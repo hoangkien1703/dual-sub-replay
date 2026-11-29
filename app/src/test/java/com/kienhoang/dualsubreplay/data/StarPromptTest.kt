@@ -85,8 +85,10 @@ class StarPromptTest {
 
     @Test
     fun milestonesShowOnceEachAndOnlyTheHighestNewOne() {
-        assertNull(dueMilestone(9 * hour, seenHours = 0))
-        assertEquals(10, dueMilestone(10 * hour, seenHours = 0))
+        assertNull(dueMilestone(4 * hour, seenHours = 0))
+        assertEquals(5, dueMilestone(5 * hour, seenHours = 0))
+        assertNull(dueMilestone(9 * hour, seenHours = 5))
+        assertEquals(10, dueMilestone(10 * hour, seenHours = 5))
         assertNull(dueMilestone(19 * hour, seenHours = 10))
         assertEquals(20, dueMilestone(20 * hour, seenHours = 10))
         // Several passed at once (a backup restored): only the highest shows.
@@ -106,7 +108,8 @@ class StarPromptTest {
 
     @Test
     fun theExcitementGrowsWithTheHours() {
-        assertEquals(listOf(10, 20, 50, 100, 200, 500, 1_000, 2_000, 5_000, 10_000), MILESTONE_HOURS)
+        assertEquals(listOf(5, 10, 20, 50, 100, 200, 500, 1_000, 2_000, 5_000, 10_000), MILESTONE_HOURS)
+        assertEquals(MilestoneTier.GOOD, milestoneTier(5))
         assertEquals(MilestoneTier.GOOD, milestoneTier(10))
         assertEquals(MilestoneTier.GOOD, milestoneTier(20))
         assertEquals(MilestoneTier.GREAT, milestoneTier(50))
@@ -121,9 +124,11 @@ class StarPromptTest {
 
     @Test
     fun progressBadgesShowEveryReachedMilestoneAndTheNextOne() {
-        assertEquals(emptyList<Int>(), reachedMilestones(9 * hour))
+        assertEquals(emptyList<Int>(), reachedMilestones(4 * hour))
+        assertEquals(5, nextMilestone(4 * hour))
+        assertEquals(listOf(5), reachedMilestones(9 * hour))
         assertEquals(10, nextMilestone(9 * hour))
-        assertEquals(listOf(10, 20, 50, 100), reachedMilestones(120 * hour))
+        assertEquals(listOf(5, 10, 20, 50, 100), reachedMilestones(120 * hour))
         assertEquals(200, nextMilestone(120 * hour))
         assertEquals(MILESTONE_HOURS, reachedMilestones(10_000 * hour))
         assertNull(nextMilestone(10_000 * hour))

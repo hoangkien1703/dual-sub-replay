@@ -101,7 +101,7 @@ internal fun starPromptLearningSince(
 }
 
 /** Watched hours that get a celebration card, each once (owner request 2026-11-29). */
-internal val MILESTONE_HOURS = listOf(10, 20, 50, 100, 200, 500, 1_000, 2_000, 5_000, 10_000)
+internal val MILESTONE_HOURS = listOf(5, 10, 20, 50, 100, 200, 500, 1_000, 2_000, 5_000, 10_000)
 
 internal const val MILESTONE_SEEN_PREFERENCE = "milestone_seen_hours"
 

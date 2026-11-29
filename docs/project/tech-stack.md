@@ -92,7 +92,7 @@ Paths below are relative to
   newest `security:critical` release, a Security update dialog (daily for the fix's first 3 days,
   then weekly; a newer fix starts again), never over a
   playing video (`data/UpdateReminders.kt`, `ui/AppNotices.kt`).
-  The same host shows the one-time star card and the watched-hours milestone cards (10 h to 10,000 h)
+  The same host shows the one-time star card and the watched-hours milestone cards (5 h to 10,000 h)
   ([spec](../specs/2026-11-29-star-prompt.md)): star after 2 watched hours (1 more for people who updated),
   only with no video page or an ended video, never on TV (`data/StarPrompt.kt`, `ui/StarPrompt.kt`,
   `ui/LearningMilestones.kt`).

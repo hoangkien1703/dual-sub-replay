@@ -26,8 +26,8 @@ The app already counts watched time for the Progress screen (`data/ImmersionStat
 
 ### Milestones (owner request 2026-11-29)
 
-- A celebration card at 10, 20, 50, 100, 200, 500, 1,000, 2,000, 5,000 and 10,000 watched hours, each shown once, at the same calm moments and in the same place as the star card (the star card goes first when both are due).
-- It gets more excited in four steps (`MilestoneTier`): 10–20 h, 50–100 h, 200–500 h and 1,000 h on. Each step has its own title and line, its own icon (party popper, trophy, medal, diamond) and more confetti (in the app's accent colours, falling once through the card).
+- A celebration card at 5, 10, 20, 50, 100, 200, 500, 1,000, 2,000, 5,000 and 10,000 watched hours, each shown once, at the same calm moments and in the same place as the star card (the star card goes first when both are due).
+- It gets more excited in four steps (`MilestoneTier`): 5–20 h, 50–100 h, 200–500 h and 1,000 h on. Each step has its own title and line, its own icon (party popper, trophy, medal, diamond) and more confetti (in the app's accent colours, falling once through the card).
 - **Share** opens the share sheet with "I just reached N hours of language learning with DualSub Replay!" and the website link; **Keep learning** closes it. No star ask on milestones: it is asked once only (owner pick 2026-11-29).
 - Someone who updates with hours already watched starts from their next milestone (37 h: the next is 50 h), so old milestones never pile up. When several are passed at once (a backup restored), only the highest shows.
 - The Progress screen shows a **Milestones** row under the totals (owner request 2026-11-29): a badge for each milestone reached (tier icon in the logo's colours, "100 h"), then the next one greyed out as the goal (`MilestoneBadges`). TalkBack reads "100 h reached" and "Next: 200 h".
