@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.assertAny
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
@@ -328,6 +329,11 @@ class AiAssistantPanelUiTest {
         showTopBarAndPanel()
         composeRule.onNodeWithTag("ai_assistant_button").performClick()
         composeRule.onNodeWithTag("ai_problem_ask").performClick()
+        // Under the answer: small Copy and Report icons, named for screen readers.
+        composeRule.onNodeWithContentDescription("Copy").assertIsDisplayed()
+        composeRule.onNodeWithTag("ai_report_answer").assertContentDescriptionEquals("Report")
+        saveUiEvidence("ai_answer_tools")
+        composeRule.onNodeWithTag("ai_copy_answer").performClick().assertContentDescriptionEquals("Copied")
         composeRule.onNodeWithTag("ai_report_answer").performClick()
         composeRule.onNodeWithTag("ai_report_reason_offensive").assertIsSelected()
         composeRule.onNodeWithTag("ai_report_reason_wrong").performClick().assertIsSelected()

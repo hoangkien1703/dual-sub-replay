@@ -1,9 +1,12 @@
 package com.kienhoang.dualsubreplay.ui
 
 import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,36 +14,52 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.kienhoang.dualsubreplay.BuildConfig
 import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.assistant.formatAiReply
 import com.kienhoang.dualsubreplay.data.PROBLEM_REPORT_EMAIL
 import com.kienhoang.dualsubreplay.data.aiAnswerReportBody
 import com.kienhoang.dualsubreplay.data.aiAnswerReportEmailUri
 import com.kienhoang.dualsubreplay.data.aiAnswerReportSubject
+import kotlinx.coroutines.launch
 
 /**
  * Why the person reports an AI answer. [english] goes into the email, which is for the project;
@@ -56,32 +75,60 @@ internal enum class AiAnswerReportReason(
 }
 
 /**
- * Report under an AI answer (Google Play's rules for apps that make AI content, owner pick 2026-11-21,
- * docs/specs/2026-11-21-google-play-build.md). The app has no server, so the report goes by email to
- * the project's inbox: the person picks a reason and their mail app opens with the answer filled in.
- * Nothing is sent until they send it.
+ * Under an AI answer: Copy, then Report (Google Play's rules for apps that make AI content, owner pick
+ * 2026-11-21, docs/specs/2026-11-21-google-play-build.md). Both are small icons so answers sit close
+ * together (owner request 2026-11-28); a long press shows the name. The app has no server, so a report
+ * goes by email to the project's inbox: the person picks a reason and their mail app opens with the
+ * answer filled in. Nothing is sent until they send it.
  */
 @Composable
-internal fun AiReportAnswerButton(answer: String) {
-    var open by remember { mutableStateOf(false) }
-    TextButton(
-        onClick = { open = true },
-        modifier = Modifier.testTag("ai_report_answer"),
-    ) {
-        Icon(
-            Icons.Outlined.Flag,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(16.dp),
-        )
-        Spacer(Modifier.width(4.dp))
-        Text(
-            stringResource(R.string.ai_report_answer),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+internal fun AiAnswerTools(answer: String) {
+    val context = LocalContext.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    var copied by remember(answer) { mutableStateOf(false) }
+    var reporting by remember { mutableStateOf(false) }
+    Row(Modifier.padding(start = 2.dp)) {
+        AiAnswerToolButton(
+            icon = if (copied) Icons.Default.Check else Icons.Default.ContentCopy,
+            label = stringResource(if (copied) R.string.practice_copied else R.string.practice_copy),
+            tag = "ai_copy_answer",
+        ) {
+            val text = formatAiReply(answer).text
+            scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(context.getString(R.string.app_name), text))) }
+            copied = true
+        }
+        AiAnswerToolButton(Icons.Outlined.Flag, stringResource(R.string.ai_report_answer), "ai_report_answer") { reporting = true }
     }
-    if (open) AiReportAnswerDialog(answer, onClose = { open = false })
+    if (reporting) AiReportAnswerDialog(answer, onClose = { reporting = false })
+}
+
+/** A muted 18 dp icon in a 32 dp tap area, named by [label] for screen readers and a long-press tooltip. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AiAnswerToolButton(
+    icon: ImageVector,
+    label: String,
+    tag: String,
+    onClick: () -> Unit,
+) {
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+        tooltip = { PlainTooltip { Text(label) } },
+        state = rememberTooltipState(),
+    ) {
+        Box(
+            Modifier
+                .size(32.dp)
+                .clip(CircleShape)
+                .clickable(onClickLabel = label, role = Role.Button, onClick = onClick)
+                .semantics { contentDescription = label }
+                .testTag(tag),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+        }
+    }
 }
 
 @Composable
