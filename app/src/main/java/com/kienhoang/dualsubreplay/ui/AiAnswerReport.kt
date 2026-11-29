@@ -29,6 +29,7 @@ import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
@@ -83,8 +84,8 @@ internal enum class AiAnswerReportReason(
  */
 @Composable
 internal fun AiAnswerTools(answer: String) {
-    val context = LocalContext.current
     val clipboard = LocalClipboard.current
+    val clipLabel = stringResource(R.string.app_name)
     val scope = rememberCoroutineScope()
     var copied by remember(answer) { mutableStateOf(false) }
     var reporting by remember { mutableStateOf(false) }
@@ -95,7 +96,7 @@ internal fun AiAnswerTools(answer: String) {
             tag = "ai_copy_answer",
         ) {
             val text = formatAiReply(answer).text
-            scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(context.getString(R.string.app_name), text))) }
+            scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(clipLabel, text))) }
             copied = true
         }
         AiAnswerToolButton(Icons.Outlined.Flag, stringResource(R.string.ai_report_answer), "ai_report_answer") { reporting = true }
@@ -113,7 +114,7 @@ private fun AiAnswerToolButton(
     onClick: () -> Unit,
 ) {
     TooltipBox(
-        positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
         tooltip = { PlainTooltip { Text(label) } },
         state = rememberTooltipState(),
     ) {
