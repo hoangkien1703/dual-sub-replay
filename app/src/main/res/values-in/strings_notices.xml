@@ -12,4 +12,13 @@
     <string name="report_problem_also_copied">Juga sudah disalin. Jika GitHub menampilkan formulir kosong, pilih Bug report dan tempel di Screenshots or logs.</string>
     <string name="report_problem_email">Kirim lewat email</string>
     <string name="report_problem_no_email">Belum ada aplikasi email di ponsel ini. Ketuk Salin dan kirim laporan dengan cara lain.</string>
+    <string name="star_prompt_title">Wah, hebat sekali!</string>
+    <string name="star_prompt_since">Belajar bersama kami sejak %1$s</string>
+    <string name="star_prompt_time_label">belajar dengan DualSub Replay</string>
+    <string name="star_prompt_message">Terus semangat, setiap video membawa bahasa barumu sedikit lebih dekat. Setiap bintang di GitHub membantu pelajar lain menemukan dan memercayai aplikasi ini.</string>
+    <string name="star_prompt_star">Beri bintang di GitHub</string>
+    <string name="star_prompt_share">Bagikan ke teman</string>
+    <string name="star_prompt_later">Nanti saja</string>
+    <string name="star_prompt_share_title">Bagikan DualSub Replay</string>
+    <string name="star_prompt_share_text">Aku sedang belajar bahasa dengan DualSub Replay, aplikasi gratis yang menampilkan dua subtitle di video YouTube: %1$s</string>
 </resources>

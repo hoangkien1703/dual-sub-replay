@@ -12,4 +12,13 @@
     <string name="report_problem_also_copied">Həmçinin kopyalandı. GitHub boş forma göstərsə, Bug report seçin və mətni Screenshots or logs bölməsinə yapışdırın.</string>
     <string name="report_problem_email">E-poçtla göndər</string>
     <string name="report_problem_no_email">Bu telefonda e-poçt tətbiqi qurulmayıb. Kopyala düyməsinə toxunun və hesabatı başqa yolla göndərin.</string>
+    <string name="star_prompt_title">Vay, əla iş!</string>
+    <string name="star_prompt_since">Bizimlə öyrənməyə başladığınız tarix: %1$s</string>
+    <string name="star_prompt_time_label">DualSub Replay ilə öyrənməyə sərf olunub</string>
+    <string name="star_prompt_message">Belə davam edin, hər video sizi yeni dilə bir az da yaxınlaşdırır. GitHub-dakı hər ulduz digər öyrənənlərin tətbiqi tapmasına və ona güvənməsinə kömək edir.</string>
+    <string name="star_prompt_star">GitHub-da ulduz verin</string>
+    <string name="star_prompt_share">Dostla paylaşın</string>
+    <string name="star_prompt_later">Sonra</string>
+    <string name="star_prompt_share_title">DualSub Replay-i paylaşın</string>
+    <string name="star_prompt_share_text">DualSub Replay ilə dil öyrənirəm. Bu, YouTube videolarında iki altyazı göstərən pulsuz tətbiqdir: %1$s</string>
 </resources>

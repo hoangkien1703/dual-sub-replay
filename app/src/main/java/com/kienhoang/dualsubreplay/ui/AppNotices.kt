@@ -111,7 +111,11 @@ internal fun AppNoticesHost() {
     val notice = switches.notice
     val noticeId = notice?.let { "${it.id}:${switches.noticeKey}" }
     val showNotice = notice != null && !playing && noticeId != closedNotice
-    if (!showNotice && !(showReminder && reminder == UpdateReminder.BANNER)) return
+    val showBanner = showReminder && reminder == UpdateReminder.BANNER
+    // The star card (owner request 2026-11-29) waits until nothing else is shown, and never shows on a TV.
+    val starPrompt = rememberStarPrompt(enabled = !LocalTvLayout.current)
+    val showStar = starPrompt != null && !showNotice && !showBanner && !(showReminder && reminder == UpdateReminder.SECURITY)
+    if (!showNotice && !showBanner && !showStar) return
     Box(
         Modifier.fillMaxSize().navigationBarsPadding().padding(16.dp),
         contentAlignment = Alignment.BottomCenter,
@@ -140,6 +144,15 @@ internal fun AppNoticesHost() {
                         Text(stringResource(R.string.updates_update))
                     }
                 }
+            }
+            if (showStar && starPrompt != null) {
+                StarPromptCard(
+                    totalMs = starPrompt.totalMs,
+                    learningSince = starPrompt.learningSince,
+                    onStar = starPrompt.onStar,
+                    onShare = starPrompt.onShare,
+                    onLater = starPrompt.onLater,
+                )
             }
         }
     }

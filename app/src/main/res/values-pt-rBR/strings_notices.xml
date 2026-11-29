@@ -12,4 +12,13 @@
     <string name="report_problem_also_copied">Também foi copiado. Se o GitHub mostrar um formulário vazio, escolha Bug report e cole em Screenshots or logs.</string>
     <string name="report_problem_email">Enviar por e-mail</string>
     <string name="report_problem_no_email">Nenhum app de e-mail está configurado neste telefone. Toque em Copiar e envie o relatório de outra forma.</string>
+    <string name="star_prompt_title">Uau, mandou bem!</string>
+    <string name="star_prompt_since">Aprendendo com a gente desde %1$s</string>
+    <string name="star_prompt_time_label">aprendendo com o DualSub Replay</string>
+    <string name="star_prompt_message">Continue assim: cada vídeo deixa seu novo idioma um pouco mais perto. Cada estrela no GitHub ajuda outros estudantes a encontrar o app e confiar nele.</string>
+    <string name="star_prompt_star">Dar estrela no GitHub</string>
+    <string name="star_prompt_share">Compartilhar com um amigo</string>
+    <string name="star_prompt_later">Talvez depois</string>
+    <string name="star_prompt_share_title">Compartilhar o DualSub Replay</string>
+    <string name="star_prompt_share_text">Estou aprendendo idiomas com o DualSub Replay, um app gratuito que mostra duas legendas nos vídeos do YouTube: %1$s</string>
 </resources>

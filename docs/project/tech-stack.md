@@ -92,6 +92,9 @@ Paths below are relative to
   newest `security:critical` release, a Security update dialog (daily for the fix's first 3 days,
   then weekly; a newer fix starts again), never over a
   playing video (`data/UpdateReminders.kt`, `ui/AppNotices.kt`).
+  The same host shows the one-time star card ([spec](../specs/2026-11-29-star-prompt.md)): after 2 watched
+  hours (1 more for people who updated), only with no video page or an ended video, never on TV
+  (`data/StarPrompt.kt`, `ui/StarPrompt.kt`).
   Since 2026-11-08 ([spec](../specs/2026-11-08-smaller-app-updates.md)) an update from one of the
   last 15 releases (or the previous preview build) downloads a ~3 MB patch and rebuilds the APK
   from the installed one (`tools/apk_patch.py`, `data/UpdatePatches.kt`), falling back to the

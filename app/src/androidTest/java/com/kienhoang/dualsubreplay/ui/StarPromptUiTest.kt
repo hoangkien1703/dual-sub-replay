@@ -1,0 +1,132 @@
+package com.kienhoang.dualsubreplay.ui
+
+import android.content.Context
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
+import androidx.test.platform.app.InstrumentationRegistry
+import com.kienhoang.dualsubreplay.data.STAR_PROMPT_ASKS_PREFERENCE
+import com.kienhoang.dualsubreplay.data.STAR_PROMPT_DONE_PREFERENCE
+import com.kienhoang.dualsubreplay.data.STAR_PROMPT_DUE_PREFERENCE
+import com.kienhoang.dualsubreplay.playback.WebVideoBridge
+import com.kienhoang.dualsubreplay.playback.WebVideoPlayback
+import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Rule
+import org.junit.Test
+
+/** The one-time "star the project" card (owner request 2026-11-29). */
+class StarPromptUiTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val preferences = context.getSharedPreferences("dual_sub_preferences", Context.MODE_PRIVATE)
+
+    @After
+    fun forget() {
+        preferences
+            .edit()
+            .remove(STAR_PROMPT_DUE_PREFERENCE)
+            .remove(STAR_PROMPT_ASKS_PREFERENCE)
+            .remove(STAR_PROMPT_DONE_PREFERENCE)
+            .remove(APP_COLOR_THEME_PREFERENCE)
+            .commit()
+        WebVideoBridge.publish(null)
+    }
+
+    @Test
+    fun theCardShowsTheWatchedTimeOnDarkAndLightThemes() {
+        var starred = 0
+        var shared = 0
+        var later = 0
+        composeRule.setContent {
+            DualSubTheme {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.background)
+                        .navigationBarsPadding()
+                        .padding(16.dp),
+                    contentAlignment = Alignment.BottomCenter,
+                ) {
+                    StarPromptCard(
+                        totalMs = (2 * 60 + 15) * 60_000L,
+                        learningSince = "October 2026",
+                        onStar = { starred++ },
+                        onShare = { shared++ },
+                        onLater = { later++ },
+                    )
+                }
+            }
+        }
+        composeRule.onNodeWithText("Wow, great work!").assertIsDisplayed()
+        composeRule.onNodeWithText("2 h 15 min").assertIsDisplayed()
+        composeRule.onNodeWithText("Learning with us since October 2026").assertIsDisplayed()
+        composeRule.onNodeWithTag("star_prompt_star").assertIsDisplayed()
+        composeRule.onNodeWithTag("star_prompt_share").assertIsDisplayed()
+        composeRule.onNodeWithTag("star_prompt_later").assertIsDisplayed()
+        saveUiEvidence("star-prompt-dark")
+        composeRule.runOnIdle { preferences.edit().putString(APP_COLOR_THEME_PREFERENCE, AppColorThemeOption.LIGHT.key).commit() }
+        composeRule.waitForIdle()
+        saveUiEvidence("star-prompt-light")
+        composeRule.onNodeWithTag("star_prompt_star").performClick()
+        composeRule.onNodeWithTag("star_prompt_share").performClick()
+        composeRule.onNodeWithTag("star_prompt_later").performClick()
+        composeRule.runOnIdle {
+            assertEquals(1, starred)
+            assertEquals(1, shared)
+            assertEquals(1, later)
+        }
+    }
+
+    @Test
+    fun aDueCardWaitsWhileAVideoPlaysAndMaybeLaterAsksAgainLater() {
+        preferences
+            .edit()
+            .putLong(STAR_PROMPT_DUE_PREFERENCE, 0)
+            .putInt(STAR_PROMPT_ASKS_PREFERENCE, 0)
+            .commit()
+        WebVideoBridge.publish(
+            WebVideoPlayback("abc", "Title", paused = false, positionMs = 60_000, durationMs = 600_000, playbackRate = 1f),
+        )
+        composeRule.setContent { DualSubTheme { AppNoticesHost() } }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("star_prompt").assertDoesNotExist()
+        // A plain pause is not a calm moment: people pause to read a line.
+        composeRule.runOnIdle {
+            WebVideoBridge.publish(
+                WebVideoPlayback("abc", "Title", paused = true, positionMs = 60_000, durationMs = 600_000, playbackRate = 1f),
+            )
+        }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("star_prompt").assertDoesNotExist()
+        // The video ended.
+        composeRule.runOnIdle {
+            WebVideoBridge.publish(
+                WebVideoPlayback("abc", "Title", paused = true, positionMs = 599_500, durationMs = 600_000, playbackRate = 1f),
+            )
+        }
+        composeRule.waitUntil(5_000) { composeRule.onAllNodes(hasTestTag("star_prompt")).fetchSemanticsNodes().isNotEmpty() }
+        composeRule.onNodeWithTag("star_prompt_later").performClick()
+        composeRule.waitUntil(5_000) { composeRule.onAllNodes(hasTestTag("star_prompt")).fetchSemanticsNodes().isEmpty() }
+        composeRule.runOnIdle {
+            assertEquals(1, preferences.getInt(STAR_PROMPT_ASKS_PREFERENCE, 0))
+            assertFalse(preferences.getBoolean(STAR_PROMPT_DONE_PREFERENCE, false))
+        }
+    }
+}
