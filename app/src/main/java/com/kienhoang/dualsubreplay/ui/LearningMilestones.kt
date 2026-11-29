@@ -40,7 +40,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -142,56 +141,59 @@ internal fun MilestoneCard(
             contentColor = MaterialTheme.colorScheme.onSurface,
             shadowElevation = 8.dp,
         ) {
-            Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        Modifier.size(52.dp).brandBackground(brandColors(), CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            tier.icon,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.size(30.dp),
-                        )
-                    }
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            stringResource(tier.titleRes, milestoneHoursText(hours, locale)),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.testTag("milestone_title"),
-                        )
-                        if (learningSince != null) {
-                            Text(
-                                stringResource(R.string.star_prompt_since, learningSince),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            // Behind the words, so the confetti never covers what the card says.
+            Box {
+                ConfettiBurst(count = tier.confetti, seed = hours, modifier = Modifier.matchParentSize())
+                Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            Modifier.size(52.dp).brandBackground(brandColors(), CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                tier.icon,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.size(30.dp),
                             )
                         }
+                        Spacer(Modifier.width(14.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                stringResource(tier.titleRes, milestoneHoursText(hours, locale)),
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.testTag("milestone_title"),
+                            )
+                            if (learningSince != null) {
+                                Text(
+                                    stringResource(R.string.star_prompt_since, learningSince),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
                     }
-                }
-                Spacer(Modifier.height(12.dp))
-                Text(stringResource(tier.messageRes), style = MaterialTheme.typography.bodyMedium)
-                Spacer(Modifier.height(16.dp))
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Button(onClick = onShare, modifier = Modifier.weight(1f).testTag("milestone_share")) {
-                        Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-                        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                        Text(stringResource(R.string.milestone_share), textAlign = TextAlign.Center)
-                    }
-                    TextButton(onClick = onClose, modifier = Modifier.testTag("milestone_close")) {
-                        Text(stringResource(R.string.milestone_close), textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(12.dp))
+                    Text(stringResource(tier.messageRes), style = MaterialTheme.typography.bodyMedium)
+                    Spacer(Modifier.height(16.dp))
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Button(onClick = onShare, modifier = Modifier.weight(1f).testTag("milestone_share")) {
+                            Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                            Text(stringResource(R.string.milestone_share), textAlign = TextAlign.Center)
+                        }
+                        TextButton(onClick = onClose, modifier = Modifier.testTag("milestone_close")) {
+                            Text(stringResource(R.string.milestone_close), textAlign = TextAlign.Center)
+                        }
                     }
                 }
             }
         }
-        ConfettiBurst(count = tier.confetti, seed = hours, modifier = Modifier.matchParentSize().clip(shape))
     }
 }
 

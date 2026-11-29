@@ -33,6 +33,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 
+/** How long a screenshot waits for the frozen-clock frame to reach the screen. */
+private const val EVIDENCE_FRAME_MS = 500L
+
 /** The one-time "star the project" card (owner request 2026-11-29). */
 class StarPromptUiTest {
     @get:Rule
@@ -165,6 +168,8 @@ class StarPromptUiTest {
             composeRule.runOnIdle { hours = value }
             // Mid-fall, so the confetti shows in the screenshot.
             composeRule.mainClock.advanceTimeBy(900)
+            // The screen shows a frame only after the clock moves; give it time to draw.
+            Thread.sleep(EVIDENCE_FRAME_MS)
             saveUiEvidence("milestone-$name-dark")
         }
         composeRule.onNodeWithText("1,000 hours, legendary!").assertIsDisplayed()
@@ -172,6 +177,7 @@ class StarPromptUiTest {
         composeRule.runOnIdle { hours = 100 }
         composeRule.mainClock.advanceTimeBy(900)
         composeRule.onNodeWithText("100 hours, amazing!").assertIsDisplayed()
+        Thread.sleep(EVIDENCE_FRAME_MS)
         saveUiEvidence("milestone-100h-light")
         composeRule.mainClock.autoAdvance = true
         composeRule.onNodeWithTag("milestone_share").performClick()

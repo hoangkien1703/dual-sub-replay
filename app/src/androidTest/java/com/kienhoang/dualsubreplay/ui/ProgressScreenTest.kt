@@ -1,5 +1,6 @@
 package com.kienhoang.dualsubreplay.ui
 
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
@@ -139,15 +140,17 @@ class ProgressScreenTest {
             )
         compose.setContent {
             DualSubTheme {
-                ProgressContent(
-                    days = days,
-                    savedWordsByLanguage = emptyMap(),
-                    goalMinutes = 20,
-                    today = today,
-                    firstDayOfWeek = DayOfWeek.MONDAY,
-                    onGoalChange = {},
-                    onDismiss = {},
-                )
+                Surface {
+                    ProgressContent(
+                        days = days,
+                        savedWordsByLanguage = emptyMap(),
+                        goalMinutes = 20,
+                        today = today,
+                        firstDayOfWeek = DayOfWeek.MONDAY,
+                        onGoalChange = {},
+                        onDismiss = {},
+                    )
+                }
             }
         }
         compose.onNodeWithTag("progress_milestones").performScrollTo().assertIsDisplayed()
