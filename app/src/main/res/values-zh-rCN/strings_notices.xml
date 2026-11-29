@@ -22,4 +22,15 @@
     <string name="star_prompt_later">以后再说</string>
     <string name="star_prompt_share_title">分享 DualSub Replay</string>
     <string name="star_prompt_share_text">我在用 DualSub Replay 学外语，这是一款免费应用，能在 YouTube 视频上同时显示两种字幕：%1$s</string>
+    <string name="milestone_title_good">已学习 %1$s 小时！</string>
+    <string name="milestone_message_good">你正在养成真正的习惯，继续保持！</string>
+    <string name="milestone_title_great">%1$s 小时，太厉害了！</string>
+    <string name="milestone_message_great">大多数学习者都走不到这一步，你应该为自己骄傲！</string>
+    <string name="milestone_title_amazing">%1$s 小时，势不可挡！</string>
+    <string name="milestone_message_amazing">这是真正的坚持，新语言已经成为你生活的一部分。</string>
+    <string name="milestone_title_legendary">%1$s 小时，传奇级别！</string>
+    <string name="milestone_message_legendary">很少有学习者能投入这么多时间，真了不起！</string>
+    <string name="milestone_share">分享</string>
+    <string name="milestone_close">继续学习</string>
+    <string name="milestone_share_text">我用 DualSub Replay 学外语已经达到 %1$s 小时了！%2$s</string>
 </resources>

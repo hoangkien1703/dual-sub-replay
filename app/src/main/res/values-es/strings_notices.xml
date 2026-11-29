@@ -22,4 +22,15 @@
     <string name="star_prompt_later">Quizás más tarde</string>
     <string name="star_prompt_share_title">Compartir DualSub Replay</string>
     <string name="star_prompt_share_text">Estoy aprendiendo idiomas con DualSub Replay, una app gratuita que muestra dos subtítulos en los videos de YouTube: %1$s</string>
+    <string name="milestone_title_good">¡%1$s horas de aprendizaje!</string>
+    <string name="milestone_message_good">Estás creando un hábito de verdad. ¡Sigue así!</string>
+    <string name="milestone_title_great">¡%1$s horas, increíble!</string>
+    <string name="milestone_message_great">La mayoría de los estudiantes nunca llega tan lejos. ¡Puedes estar orgulloso!</string>
+    <string name="milestone_title_amazing">¡%1$s horas, nadie te para!</string>
+    <string name="milestone_message_amazing">Eso es dedicación de verdad. Tu nuevo idioma ya es parte de tu vida.</string>
+    <string name="milestone_title_legendary">¡%1$s horas, legendario!</string>
+    <string name="milestone_message_legendary">Muy pocos estudiantes llegan a dedicar tanto. ¡Realmente extraordinario!</string>
+    <string name="milestone_share">Compartir</string>
+    <string name="milestone_close">Seguir aprendiendo</string>
+    <string name="milestone_share_text">¡Acabo de llegar a %1$s horas aprendiendo idiomas con DualSub Replay! %2$s</string>
 </resources>

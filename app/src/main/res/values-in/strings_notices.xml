@@ -22,4 +22,15 @@
     <string name="star_prompt_later">Nanti saja</string>
     <string name="star_prompt_share_title">Bagikan DualSub Replay</string>
     <string name="star_prompt_share_text">Aku sedang belajar bahasa dengan DualSub Replay, aplikasi gratis yang menampilkan dua subtitle di video YouTube: %1$s</string>
+    <string name="milestone_title_good">%1$s jam belajar!</string>
+    <string name="milestone_message_good">Kamu sedang membangun kebiasaan sungguhan. Pertahankan!</string>
+    <string name="milestone_title_great">%1$s jam, luar biasa!</string>
+    <string name="milestone_message_great">Sebagian besar pelajar tidak pernah sampai sejauh ini. Kamu patut bangga!</string>
+    <string name="milestone_title_amazing">%1$s jam, kamu tak terhentikan!</string>
+    <string name="milestone_message_amazing">Itu dedikasi yang serius. Bahasa barumu kini sudah jadi bagian hidupmu.</string>
+    <string name="milestone_title_legendary">%1$s jam, legendaris!</string>
+    <string name="milestone_message_legendary">Sangat sedikit pelajar yang berlatih sebanyak ini. Sungguh luar biasa!</string>
+    <string name="milestone_share">Bagikan</string>
+    <string name="milestone_close">Terus belajar</string>
+    <string name="milestone_share_text">Aku baru saja mencapai %1$s jam belajar bahasa dengan DualSub Replay! %2$s</string>
 </resources>

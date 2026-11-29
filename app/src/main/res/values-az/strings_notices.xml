@@ -22,4 +22,15 @@
     <string name="star_prompt_later">Sonra</string>
     <string name="star_prompt_share_title">DualSub Replay-i paylaşın</string>
     <string name="star_prompt_share_text">DualSub Replay ilə dil öyrənirəm. Bu, YouTube videolarında iki altyazı göstərən pulsuz tətbiqdir: %1$s</string>
+    <string name="milestone_title_good">%1$s saat öyrəndiniz!</string>
+    <string name="milestone_message_good">Siz əsl vərdiş qurursunuz. Belə davam edin!</string>
+    <string name="milestone_title_great">%1$s saat, möhtəşəm!</string>
+    <string name="milestone_message_great">Öyrənənlərin çoxu bu qədər irəli getmir. Özünüzlə fəxr edə bilərsiniz!</string>
+    <string name="milestone_title_amazing">%1$s saat, sizi heç nə dayandıra bilməz!</string>
+    <string name="milestone_message_amazing">Bu, əsl fədakarlıqdır. Yeni dil artıq həyatınızın bir hissəsidir.</string>
+    <string name="milestone_title_legendary">%1$s saat, əfsanəvi!</string>
+    <string name="milestone_message_legendary">Çox az öyrənən bu qədər vaxt sərf edir. Həqiqətən heyrətamizdir!</string>
+    <string name="milestone_share">Paylaşın</string>
+    <string name="milestone_close">Öyrənməyə davam edin</string>
+    <string name="milestone_share_text">DualSub Replay ilə dil öyrənməkdə %1$s saata çatdım! %2$s</string>
 </resources>

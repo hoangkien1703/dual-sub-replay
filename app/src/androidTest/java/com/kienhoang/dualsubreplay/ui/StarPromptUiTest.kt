@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
@@ -17,6 +20,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
+import com.kienhoang.dualsubreplay.data.MILESTONE_SEEN_PREFERENCE
 import com.kienhoang.dualsubreplay.data.STAR_PROMPT_ASKS_PREFERENCE
 import com.kienhoang.dualsubreplay.data.STAR_PROMPT_DONE_PREFERENCE
 import com.kienhoang.dualsubreplay.data.STAR_PROMPT_DUE_PREFERENCE
@@ -44,6 +48,7 @@ class StarPromptUiTest {
             .remove(STAR_PROMPT_DUE_PREFERENCE)
             .remove(STAR_PROMPT_ASKS_PREFERENCE)
             .remove(STAR_PROMPT_DONE_PREFERENCE)
+            .remove(MILESTONE_SEEN_PREFERENCE)
             .remove(APP_COLOR_THEME_PREFERENCE)
             .commit()
         WebVideoBridge.publish(null)
@@ -128,6 +133,52 @@ class StarPromptUiTest {
         composeRule.runOnIdle {
             assertEquals(1, preferences.getInt(STAR_PROMPT_ASKS_PREFERENCE, 0))
             assertFalse(preferences.getBoolean(STAR_PROMPT_DONE_PREFERENCE, false))
+        }
+    }
+
+    @Test
+    fun milestoneCardsGetMoreExcitedWithTheHours() {
+        var hours by mutableIntStateOf(10)
+        var shared = 0
+        var closed = 0
+        composeRule.mainClock.autoAdvance = false
+        composeRule.setContent {
+            DualSubTheme {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.background)
+                        .navigationBarsPadding()
+                        .padding(16.dp),
+                    contentAlignment = Alignment.BottomCenter,
+                ) {
+                    MilestoneCard(
+                        hours = hours,
+                        learningSince = "October 2026",
+                        onShare = { shared++ },
+                        onClose = { closed++ },
+                    )
+                }
+            }
+        }
+        for ((value, name) in listOf(10 to "10h", 100 to "100h", 500 to "500h", 1_000 to "1000h")) {
+            composeRule.runOnIdle { hours = value }
+            // Mid-fall, so the confetti shows in the screenshot.
+            composeRule.mainClock.advanceTimeBy(900)
+            saveUiEvidence("milestone-$name-dark")
+        }
+        composeRule.onNodeWithText("1,000 hours, legendary!").assertIsDisplayed()
+        composeRule.runOnIdle { preferences.edit().putString(APP_COLOR_THEME_PREFERENCE, AppColorThemeOption.LIGHT.key).commit() }
+        composeRule.runOnIdle { hours = 100 }
+        composeRule.mainClock.advanceTimeBy(900)
+        composeRule.onNodeWithText("100 hours, amazing!").assertIsDisplayed()
+        saveUiEvidence("milestone-100h-light")
+        composeRule.mainClock.autoAdvance = true
+        composeRule.onNodeWithTag("milestone_share").performClick()
+        composeRule.onNodeWithTag("milestone_close").performClick()
+        composeRule.runOnIdle {
+            assertEquals(1, shared)
+            assertEquals(1, closed)
         }
     }
 }

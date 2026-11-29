@@ -22,4 +22,15 @@
     <string name="star_prompt_later">나중에</string>
     <string name="star_prompt_share_title">DualSub Replay 공유</string>
     <string name="star_prompt_share_text">DualSub Replay로 외국어를 공부하고 있어요. YouTube 영상에 자막 두 개를 보여 주는 무료 앱이에요: %1$s</string>
+    <string name="milestone_title_good">%1$s시간 공부 달성!</string>
+    <string name="milestone_message_good">진짜 습관이 만들어지고 있어요. 계속 이어가세요!</string>
+    <string name="milestone_title_great">%1$s시간, 대단해요!</string>
+    <string name="milestone_message_great">대부분의 학습자는 여기까지 오지 못해요. 스스로 자랑스러워하세요!</string>
+    <string name="milestone_title_amazing">%1$s시간, 아무도 못 말려요!</string>
+    <string name="milestone_message_amazing">정말 대단한 열정이에요. 새 언어가 이제 생활의 일부가 됐어요.</string>
+    <string name="milestone_title_legendary">%1$s시간, 전설이에요!</string>
+    <string name="milestone_message_legendary">이만큼 공부하는 학습자는 정말 드물어요. 놀라운 기록이에요!</string>
+    <string name="milestone_share">공유</string>
+    <string name="milestone_close">계속 공부하기</string>
+    <string name="milestone_share_text">DualSub Replay로 외국어 공부 %1$s시간을 달성했어요! %2$s</string>
 </resources>

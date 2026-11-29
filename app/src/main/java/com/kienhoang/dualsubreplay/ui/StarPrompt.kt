@@ -32,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -47,11 +48,15 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.ImmersionRepository
+import com.kienhoang.dualsubreplay.data.LEARNING_SINCE_MIN_MS
+import com.kienhoang.dualsubreplay.data.MILESTONE_SEEN_PREFERENCE
 import com.kienhoang.dualsubreplay.data.PROJECT_SITE_URL
 import com.kienhoang.dualsubreplay.data.STAR_PROMPT_ASKS_PREFERENCE
 import com.kienhoang.dualsubreplay.data.STAR_PROMPT_DONE_PREFERENCE
 import com.kienhoang.dualsubreplay.data.STAR_PROMPT_DUE_PREFERENCE
 import com.kienhoang.dualsubreplay.data.StarPromptMemory
+import com.kienhoang.dualsubreplay.data.dueMilestone
+import com.kienhoang.dualsubreplay.data.firstMilestoneSeen
 import com.kienhoang.dualsubreplay.data.firstStarPromptDue
 import com.kienhoang.dualsubreplay.data.starPromptCalm
 import com.kienhoang.dualsubreplay.data.starPromptDue
@@ -67,11 +72,17 @@ import java.time.YearMonth
 import java.time.ZoneId
 import java.util.Locale
 
-/** Reads and keeps when the star card is due, whether Maybe later was used, and whether it is finished. */
+/**
+ * Reads and keeps when the star card is due, whether Maybe later was used, whether it is finished, and
+ * the highest milestone already celebrated.
+ */
 internal class StarPromptController(
     private val preferences: SharedPreferences,
 ) {
     var memory by mutableStateOf(read())
+        private set
+
+    var milestoneSeen by mutableIntStateOf(preferences.getInt(MILESTONE_SEEN_PREFERENCE, -1))
         private set
 
     private fun read() =
@@ -90,34 +101,52 @@ internal class StarPromptController(
         }
     }
 
-    /** The first time this version runs: when the card becomes due, from the time already watched. */
+    /** The first time this version runs: when the star card becomes due, and which milestones are already passed. */
     fun start(
         totalMs: Long,
         updatedFromOlderVersion: Boolean,
     ) {
         if (memory.dueMs < 0 && !memory.done) save(memory.copy(dueMs = firstStarPromptDue(totalMs, updatedFromOlderVersion)))
+        if (milestoneSeen < 0) seeMilestone(firstMilestoneSeen(totalMs))
     }
 
     fun later(totalMs: Long) = save(starPromptLater(memory, totalMs))
 
     fun finish() = save(memory.copy(done = true))
+
+    fun seeMilestone(hours: Int) {
+        milestoneSeen = hours
+        preferences.edit { putInt(MILESTONE_SEEN_PREFERENCE, hours) }
+    }
 }
 
-/** The star card to show now, with its actions; see [rememberStarPrompt]. */
-internal class StarPromptShown(
-    val totalMs: Long,
-    val learningSince: String?,
-    val onStar: () -> Unit,
-    val onShare: () -> Unit,
-    val onLater: () -> Unit,
-)
+/** A card to show now with its actions: the one-time star card or a watched-hours milestone. */
+internal sealed interface LearningCelebration {
+    val learningSince: String?
+
+    class Star(
+        val totalMs: Long,
+        override val learningSince: String?,
+        val onStar: () -> Unit,
+        val onShare: () -> Unit,
+        val onLater: () -> Unit,
+    ) : LearningCelebration
+
+    class Milestone(
+        val hours: Int,
+        override val learningSince: String?,
+        val onShare: () -> Unit,
+        val onClose: () -> Unit,
+    ) : LearningCelebration
+}
 
 /**
- * The star card when it is due and the moment is calm (no video page, or the video ended), else null.
- * Star on GitHub and Share with a friend finish it for good; Maybe later asks once more 5 watched hours later.
+ * The star card or a milestone card when one is due and the moment is calm (no video page, or the video
+ * ended), else null; the star card goes first. Star on GitHub and Share with a friend finish the star card
+ * for good; Maybe later asks once more 5 watched hours later. A milestone shows once.
  */
 @Composable
-internal fun rememberStarPrompt(enabled: Boolean): StarPromptShown? {
+internal fun rememberLearningCelebration(enabled: Boolean): LearningCelebration? {
     val context = LocalContext.current
     val preferences = remember(context) { context.getSharedPreferences("dual_sub_preferences", 0) }
     val controller = remember(preferences) { StarPromptController(preferences) }
@@ -129,29 +158,64 @@ internal fun rememberStarPrompt(enabled: Boolean): StarPromptShown? {
         controller.start(repository.days.value.sumOf { it.ms }, updatedFromOlderVersion(context))
         loaded = true
     }
-    // Until the first value arrives the moment is not calm, so the card can never flash over a video.
+    // Until the first value arrives the moment is not calm, so a card can never flash over a video.
     val calm by remember { WebVideoBridge.playback.map(::starPromptCalm).distinctUntilChanged() }.collectAsState(initial = false)
     val totalMs = remember(days) { days.sumOf { it.ms } }
     val locale = LocalConfiguration.current.locales[0]
+    val longEnough = totalMs >= LEARNING_SINCE_MIN_MS
     val since =
-        remember(context, locale) {
-            starPromptLearningSince(firstInstallTime(context), System.currentTimeMillis(), ZoneId.systemDefault())
+        remember(context, locale, longEnough) {
+            starPromptLearningSince(firstInstallTime(context), System.currentTimeMillis(), ZoneId.systemDefault(), totalMs)
                 ?.let { learningSinceText(it, locale) }
         }
-    if (!enabled || !loaded || !calm || !starPromptDue(controller.memory, totalMs)) return null
-    return StarPromptShown(
-        totalMs = totalMs,
+    if (!enabled || !loaded || !calm) return null
+    if (starPromptDue(controller.memory, totalMs)) {
+        return LearningCelebration.Star(
+            totalMs = totalMs,
+            learningSince = since,
+            onStar = {
+                controller.finish()
+                openInBrowser(context, PROJECT_REPOSITORY_URL)
+            },
+            onShare = {
+                controller.finish()
+                shareTheApp(context)
+            },
+            onLater = { controller.later(totalMs) },
+        )
+    }
+    val milestone = dueMilestone(totalMs, controller.milestoneSeen) ?: return null
+    return LearningCelebration.Milestone(
+        hours = milestone,
         learningSince = since,
-        onStar = {
-            controller.finish()
-            openInBrowser(context, PROJECT_REPOSITORY_URL)
-        },
         onShare = {
-            controller.finish()
-            shareTheApp(context)
+            controller.seeMilestone(milestone)
+            shareMilestone(context, milestone)
         },
-        onLater = { controller.later(totalMs) },
+        onClose = { controller.seeMilestone(milestone) },
     )
+}
+
+/** The card for [celebration]: the star card or a milestone card. */
+@Composable
+internal fun LearningCelebrationCard(celebration: LearningCelebration) {
+    when (celebration) {
+        is LearningCelebration.Star ->
+            StarPromptCard(
+                totalMs = celebration.totalMs,
+                learningSince = celebration.learningSince,
+                onStar = celebration.onStar,
+                onShare = celebration.onShare,
+                onLater = celebration.onLater,
+            )
+        is LearningCelebration.Milestone ->
+            MilestoneCard(
+                hours = celebration.hours,
+                learningSince = celebration.learningSince,
+                onShare = celebration.onShare,
+                onClose = celebration.onClose,
+            )
+    }
 }
 
 /** True when this install came from an update rather than a fresh install. */

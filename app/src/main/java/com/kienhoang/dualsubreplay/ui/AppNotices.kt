@@ -112,9 +112,9 @@ internal fun AppNoticesHost() {
     val noticeId = notice?.let { "${it.id}:${switches.noticeKey}" }
     val showNotice = notice != null && !playing && noticeId != closedNotice
     val showBanner = showReminder && reminder == UpdateReminder.BANNER
-    // The star card (owner request 2026-11-29) waits until nothing else is shown, and never shows on a TV.
-    val starPrompt = rememberStarPrompt(enabled = !LocalTvLayout.current)
-    val showStar = starPrompt != null && !showNotice && !showBanner && !(showReminder && reminder == UpdateReminder.SECURITY)
+    // The star and milestone cards (owner requests 2026-11-29) wait until nothing else is shown, and never shows on a TV.
+    val celebration = rememberLearningCelebration(enabled = !LocalTvLayout.current)
+    val showStar = celebration != null && !showNotice && !showBanner && !(showReminder && reminder == UpdateReminder.SECURITY)
     if (!showNotice && !showBanner && !showStar) return
     Box(
         Modifier.fillMaxSize().navigationBarsPadding().padding(16.dp),
@@ -145,15 +145,7 @@ internal fun AppNoticesHost() {
                     }
                 }
             }
-            if (showStar && starPrompt != null) {
-                StarPromptCard(
-                    totalMs = starPrompt.totalMs,
-                    learningSince = starPrompt.learningSince,
-                    onStar = starPrompt.onStar,
-                    onShare = starPrompt.onShare,
-                    onLater = starPrompt.onLater,
-                )
-            }
+            if (showStar && celebration != null) LearningCelebrationCard(celebration)
         }
     }
 }

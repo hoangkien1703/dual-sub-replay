@@ -66,21 +66,56 @@ class StarPromptTest {
     }
 
     @Test
-    fun learningSinceShowsOnlyForInstallsBeforeWatchedTimeWasCounted() {
+    fun learningSinceShowsAnEarlierMonthOnceFiveHoursAreWatched() {
         fun at(
             year: Int,
             month: Int,
             day: Int,
         ) = ZonedDateTime.of(year, month, day, 12, 0, 0, 0, ZoneOffset.UTC).toInstant().toEpochMilli()
         val now = at(2026, 11, 29)
-        assertEquals(YearMonth.of(2026, 10), starPromptLearningSince(at(2026, 10, 3), now, ZoneOffset.UTC))
-        assertEquals(YearMonth.of(2025, 12), starPromptLearningSince(at(2025, 12, 31), now, ZoneOffset.UTC))
-        assertEquals(YearMonth.of(2026, 11), starPromptLearningSince(at(2026, 11, 9), now, ZoneOffset.UTC))
-        // Installed once watched time was counted: the total is complete, so a new user sees no such line.
-        assertNull(starPromptLearningSince(at(2026, 11, 10), now, ZoneOffset.UTC))
-        assertNull(starPromptLearningSince(at(2026, 11, 20), now, ZoneOffset.UTC))
-        assertNull(starPromptLearningSince(at(2027, 1, 5), at(2027, 3, 1), ZoneOffset.UTC))
-        assertNull(starPromptLearningSince(0, now, ZoneOffset.UTC))
-        assertNull(starPromptLearningSince(now + 1, now, ZoneOffset.UTC))
+        val watched = 5 * hour
+        assertEquals(YearMonth.of(2026, 10), starPromptLearningSince(at(2026, 10, 3), now, ZoneOffset.UTC, watched))
+        assertEquals(YearMonth.of(2025, 12), starPromptLearningSince(at(2025, 12, 31), now, ZoneOffset.UTC, 40 * hour))
+        // Only 2 or 3 hours watched: no such line (owner pick 2026-11-29).
+        assertNull(starPromptLearningSince(at(2026, 10, 3), now, ZoneOffset.UTC, 3 * hour))
+        assertNull(starPromptLearningSince(at(2026, 11, 1), now, ZoneOffset.UTC, watched))
+        assertNull(starPromptLearningSince(0, now, ZoneOffset.UTC, watched))
+        assertNull(starPromptLearningSince(now + 1, now, ZoneOffset.UTC, watched))
+    }
+
+    @Test
+    fun milestonesShowOnceEachAndOnlyTheHighestNewOne() {
+        assertNull(dueMilestone(9 * hour, seenHours = 0))
+        assertEquals(10, dueMilestone(10 * hour, seenHours = 0))
+        assertNull(dueMilestone(19 * hour, seenHours = 10))
+        assertEquals(20, dueMilestone(20 * hour, seenHours = 10))
+        // Several passed at once (a backup restored): only the highest shows.
+        assertEquals(100, dueMilestone(150 * hour, seenHours = 20))
+        assertEquals(10_000, dueMilestone(12_000 * hour, seenHours = 5_000))
+        assertNull(dueMilestone(20_000 * hour, seenHours = 10_000))
+    }
+
+    @Test
+    fun someoneWhoUpdatesWithManyHoursStartsFromTheirNextMilestone() {
+        val seen = firstMilestoneSeen(37 * hour)
+        assertEquals(20, seen)
+        assertNull(dueMilestone(37 * hour, seen))
+        assertEquals(50, dueMilestone(50 * hour, seen))
+        assertEquals(0, firstMilestoneSeen(0))
+    }
+
+    @Test
+    fun theExcitementGrowsWithTheHours() {
+        assertEquals(listOf(10, 20, 50, 100, 200, 500, 1_000, 2_000, 5_000, 10_000), MILESTONE_HOURS)
+        assertEquals(MilestoneTier.GOOD, milestoneTier(10))
+        assertEquals(MilestoneTier.GOOD, milestoneTier(20))
+        assertEquals(MilestoneTier.GREAT, milestoneTier(50))
+        assertEquals(MilestoneTier.GREAT, milestoneTier(100))
+        assertEquals(MilestoneTier.AMAZING, milestoneTier(200))
+        assertEquals(MilestoneTier.AMAZING, milestoneTier(500))
+        assertEquals(MilestoneTier.LEGENDARY, milestoneTier(1_000))
+        assertEquals(MilestoneTier.LEGENDARY, milestoneTier(10_000))
+        val confetti = MilestoneTier.entries.map { it.confetti }
+        assertEquals(confetti.sorted(), confetti)
     }
 }

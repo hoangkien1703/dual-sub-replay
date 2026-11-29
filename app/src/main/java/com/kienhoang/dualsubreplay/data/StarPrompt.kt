@@ -2,7 +2,6 @@ package com.kienhoang.dualsubreplay.data
 
 import com.kienhoang.dualsubreplay.playback.WebVideoPlayback
 import java.time.Instant
-import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 
@@ -81,20 +80,62 @@ internal fun starPromptCalm(playback: WebVideoPlayback?): Boolean {
     return duration > 0 && playback.positionMs >= duration - STAR_PROMPT_END_SLACK_MS
 }
 
-/** Watched time has been counted since this day (PR #214, the Progress screen). */
-internal val WATCHED_TIME_COUNTED_SINCE: LocalDate = LocalDate.of(2026, 11, 10)
+/** The "Learning with us since …" line needs at least this much watched time (owner pick 2026-11-29). */
+internal const val LEARNING_SINCE_MIN_MS = 5L * 60 * 60 * 1000
 
 /**
- * The month the app was installed, shown as "Learning with us since …" only to people who installed it
- * before watched time was counted, whose total misses their early hours. Newer users' totals are
- * complete, so they get no such line (owner question 2026-11-29).
+ * The month the app was installed, shown as "Learning with us since …" when it is before this month and
+ * the person has watched at least 5 hours: someone with only 2 or 3 hours gets no such line (owner pick
+ * 2026-11-29). Watched time is only counted since 2026-11-10, so it also tells long-time users the rest.
  */
 internal fun starPromptLearningSince(
     firstInstallMs: Long,
     nowMs: Long,
     zone: ZoneId,
+    totalMs: Long,
 ): YearMonth? {
-    if (firstInstallMs <= 0 || firstInstallMs > nowMs) return null
-    val installed = Instant.ofEpochMilli(firstInstallMs).atZone(zone).toLocalDate()
-    return YearMonth.from(installed).takeIf { installed < WATCHED_TIME_COUNTED_SINCE }
+    if (firstInstallMs <= 0 || firstInstallMs > nowMs || totalMs < LEARNING_SINCE_MIN_MS) return null
+    val installed = YearMonth.from(Instant.ofEpochMilli(firstInstallMs).atZone(zone))
+    val now = YearMonth.from(Instant.ofEpochMilli(nowMs).atZone(zone))
+    return installed.takeIf { it < now }
 }
+
+/** Watched hours that get a celebration card, each once (owner request 2026-11-29). */
+internal val MILESTONE_HOURS = listOf(10, 20, 50, 100, 200, 500, 1_000, 2_000, 5_000, 10_000)
+
+internal const val MILESTONE_SEEN_PREFERENCE = "milestone_seen_hours"
+
+private const val HOUR_MS = 60L * 60 * 1000
+
+/** How excited a milestone card is: the words, the icon and the amount of confetti grow with it. */
+internal enum class MilestoneTier(
+    val confetti: Int,
+) {
+    GOOD(28),
+    GREAT(48),
+    AMAZING(72),
+    LEGENDARY(110),
+}
+
+internal fun milestoneTier(hours: Int): MilestoneTier =
+    when {
+        hours >= 1_000 -> MilestoneTier.LEGENDARY
+        hours >= 200 -> MilestoneTier.AMAZING
+        hours >= 50 -> MilestoneTier.GREAT
+        else -> MilestoneTier.GOOD
+    }
+
+/** The highest milestone at or below [totalMs], or 0. */
+internal fun milestoneReached(totalMs: Long): Int = MILESTONE_HOURS.lastOrNull { totalMs >= it * HOUR_MS } ?: 0
+
+/**
+ * The first time this version runs, milestones already passed count as seen, so someone who updates
+ * with 37 hours is not shown the 10 and 20 hour cards at once; their next one is 50.
+ */
+internal fun firstMilestoneSeen(totalMs: Long): Int = milestoneReached(totalMs)
+
+/** The milestone to celebrate now, or null. Only the highest new one shows when several were passed at once. */
+internal fun dueMilestone(
+    totalMs: Long,
+    seenHours: Int,
+): Int? = milestoneReached(totalMs).takeIf { it > 0 && it > seenHours }

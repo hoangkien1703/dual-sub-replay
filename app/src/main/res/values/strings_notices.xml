@@ -22,4 +22,15 @@
     <string name="star_prompt_later">Maybe later</string>
     <string name="star_prompt_share_title">Share DualSub Replay</string>
     <string name="star_prompt_share_text">I\'m learning languages with DualSub Replay, a free app that shows two subtitles on YouTube videos: %1$s</string>
+    <string name="milestone_title_good">%1$s hours of learning!</string>
+    <string name="milestone_message_good">You\'re building a real habit. Keep it going!</string>
+    <string name="milestone_title_great">%1$s hours, amazing!</string>
+    <string name="milestone_message_great">Most learners never get this far. You should be proud!</string>
+    <string name="milestone_title_amazing">%1$s hours, you\'re unstoppable!</string>
+    <string name="milestone_message_amazing">That\'s serious dedication. Your new language is part of your life now.</string>
+    <string name="milestone_title_legendary">%1$s hours, legendary!</string>
+    <string name="milestone_message_legendary">Very few learners ever put in this much. Truly remarkable!</string>
+    <string name="milestone_share">Share</string>
+    <string name="milestone_close">Keep learning</string>
+    <string name="milestone_share_text">I just reached %1$s hours of language learning with DualSub Replay! %2$s</string>
 </resources>
