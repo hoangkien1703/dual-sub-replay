@@ -213,6 +213,10 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "update_reminder_skipped" to never(S),
         "update_reminder_version" to never(S),
         "remote_notice_closed" to never(S),
+        "star_prompt_due_ms" to never(I),
+        "star_prompt_asks" to never(I),
+        "star_prompt_done" to never(B),
+        "milestone_seen_hours" to never(I),
     )
 
 /** The AI model picked for each service (`ai_model_gemini`, …), kept in backups. */
