@@ -66,7 +66,7 @@ class StarPromptTest {
     }
 
     @Test
-    fun learningSinceShowsOnlyAnEarlierMonth() {
+    fun learningSinceShowsOnlyForInstallsBeforeWatchedTimeWasCounted() {
         fun at(
             year: Int,
             month: Int,
@@ -75,7 +75,11 @@ class StarPromptTest {
         val now = at(2026, 11, 29)
         assertEquals(YearMonth.of(2026, 10), starPromptLearningSince(at(2026, 10, 3), now, ZoneOffset.UTC))
         assertEquals(YearMonth.of(2025, 12), starPromptLearningSince(at(2025, 12, 31), now, ZoneOffset.UTC))
-        assertNull(starPromptLearningSince(at(2026, 11, 1), now, ZoneOffset.UTC))
+        assertEquals(YearMonth.of(2026, 11), starPromptLearningSince(at(2026, 11, 9), now, ZoneOffset.UTC))
+        // Installed once watched time was counted: the total is complete, so a new user sees no such line.
+        assertNull(starPromptLearningSince(at(2026, 11, 10), now, ZoneOffset.UTC))
+        assertNull(starPromptLearningSince(at(2026, 11, 20), now, ZoneOffset.UTC))
+        assertNull(starPromptLearningSince(at(2027, 1, 5), at(2027, 3, 1), ZoneOffset.UTC))
         assertNull(starPromptLearningSince(0, now, ZoneOffset.UTC))
         assertNull(starPromptLearningSince(now + 1, now, ZoneOffset.UTC))
     }

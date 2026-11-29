@@ -2,6 +2,7 @@ package com.kienhoang.dualsubreplay.data
 
 import com.kienhoang.dualsubreplay.playback.WebVideoPlayback
 import java.time.Instant
+import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 
@@ -80,9 +81,13 @@ internal fun starPromptCalm(playback: WebVideoPlayback?): Boolean {
     return duration > 0 && playback.positionMs >= duration - STAR_PROMPT_END_SLACK_MS
 }
 
+/** Watched time has been counted since this day (PR #214, the Progress screen). */
+internal val WATCHED_TIME_COUNTED_SINCE: LocalDate = LocalDate.of(2026, 11, 10)
+
 /**
- * The month the app was installed, shown as "Learning with us since …" when it is before this month.
- * Watched time is only counted since the Progress screen arrived, so this tells long-time users the rest.
+ * The month the app was installed, shown as "Learning with us since …" only to people who installed it
+ * before watched time was counted, whose total misses their early hours. Newer users' totals are
+ * complete, so they get no such line (owner question 2026-11-29).
  */
 internal fun starPromptLearningSince(
     firstInstallMs: Long,
@@ -90,7 +95,6 @@ internal fun starPromptLearningSince(
     zone: ZoneId,
 ): YearMonth? {
     if (firstInstallMs <= 0 || firstInstallMs > nowMs) return null
-    val installed = YearMonth.from(Instant.ofEpochMilli(firstInstallMs).atZone(zone))
-    val now = YearMonth.from(Instant.ofEpochMilli(nowMs).atZone(zone))
-    return installed.takeIf { it < now }
+    val installed = Instant.ofEpochMilli(firstInstallMs).atZone(zone).toLocalDate()
+    return YearMonth.from(installed).takeIf { installed < WATCHED_TIME_COUNTED_SINCE }
 }

@@ -15,7 +15,8 @@
     <string name="star_prompt_title">Wah, hebat sekali!</string>
     <string name="star_prompt_since">Belajar bersama kami sejak %1$s</string>
     <string name="star_prompt_time_label">belajar dengan DualSub Replay</string>
-    <string name="star_prompt_message">Terus semangat, setiap video membawa bahasa barumu sedikit lebih dekat. Setiap bintang di GitHub membantu pelajar lain menemukan dan memercayai aplikasi ini.</string>
+    <string name="star_prompt_message">Terus semangat, setiap video membawa bahasa barumu sedikit lebih dekat.</string>
+    <string name="star_prompt_why">Setiap bintang di GitHub membantu pelajar lain menemukan dan memercayai aplikasi ini.</string>
     <string name="star_prompt_star">Beri bintang di GitHub</string>
     <string name="star_prompt_share">Bagikan ke teman</string>
     <string name="star_prompt_later">Nanti saja</string>

@@ -15,7 +15,8 @@
     <string name="star_prompt_title">Vay, əla iş!</string>
     <string name="star_prompt_since">Bizimlə öyrənməyə başladığınız tarix: %1$s</string>
     <string name="star_prompt_time_label">DualSub Replay ilə öyrənməyə sərf olunub</string>
-    <string name="star_prompt_message">Belə davam edin, hər video sizi yeni dilə bir az da yaxınlaşdırır. GitHub-dakı hər ulduz digər öyrənənlərin tətbiqi tapmasına və ona güvənməsinə kömək edir.</string>
+    <string name="star_prompt_message">Belə davam edin, hər video sizi yeni dilə bir az da yaxınlaşdırır.</string>
+    <string name="star_prompt_why">GitHub-dakı hər ulduz digər öyrənənlərin tətbiqi tapmasına və ona güvənməsinə kömək edir.</string>
     <string name="star_prompt_star">GitHub-da ulduz verin</string>
     <string name="star_prompt_share">Dostla paylaşın</string>
     <string name="star_prompt_later">Sonra</string>

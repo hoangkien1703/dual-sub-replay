@@ -254,7 +254,15 @@ internal fun StarPromptCard(
             )
             Spacer(Modifier.height(12.dp))
             Text(stringResource(R.string.star_prompt_message), style = MaterialTheme.typography.bodyMedium)
-            Spacer(Modifier.height(16.dp))
+            // The reason for the ask sits on its own, right above the button it explains.
+            Spacer(Modifier.height(12.dp))
+            Text(
+                stringResource(R.string.star_prompt_why),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.testTag("star_prompt_why"),
+            )
+            Spacer(Modifier.height(12.dp))
             Button(onClick = onStar, modifier = Modifier.fillMaxWidth().testTag("star_prompt_star")) {
                 Icon(Icons.Default.Star, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                 Spacer(Modifier.width(ButtonDefaults.IconSpacing))

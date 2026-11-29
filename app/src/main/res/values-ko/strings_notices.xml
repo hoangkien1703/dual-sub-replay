@@ -15,7 +15,8 @@
     <string name="star_prompt_title">와, 정말 대단해요!</string>
     <string name="star_prompt_since">%1$s부터 함께 공부 중</string>
     <string name="star_prompt_time_label">DualSub Replay로 공부한 시간</string>
-    <string name="star_prompt_message">이대로 계속해 보세요. 영상 하나하나가 새 언어에 조금씩 더 가까워지게 해 줘요. GitHub 별 하나하나가 다른 학습자들이 이 앱을 찾고 믿는 데 도움이 돼요.</string>
+    <string name="star_prompt_message">이대로 계속해 보세요. 영상 하나하나가 새 언어에 조금씩 더 가까워지게 해 줘요.</string>
+    <string name="star_prompt_why">GitHub 별 하나하나가 다른 학습자들이 이 앱을 찾고 믿는 데 도움이 돼요.</string>
     <string name="star_prompt_star">GitHub에서 별 주기</string>
     <string name="star_prompt_share">친구에게 공유</string>
     <string name="star_prompt_later">나중에</string>

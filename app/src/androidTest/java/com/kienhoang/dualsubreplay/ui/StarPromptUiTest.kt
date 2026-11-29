@@ -75,6 +75,7 @@ class StarPromptUiTest {
             }
         }
         composeRule.onNodeWithText("Wow, great work!").assertIsDisplayed()
+        composeRule.onNodeWithText("Each star on GitHub helps other learners find and trust the app.").assertIsDisplayed()
         composeRule.onNodeWithText("2 h 15 min").assertIsDisplayed()
         composeRule.onNodeWithText("Learning with us since October 2026").assertIsDisplayed()
         composeRule.onNodeWithTag("star_prompt_star").assertIsDisplayed()

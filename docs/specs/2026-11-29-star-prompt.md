@@ -16,7 +16,7 @@ The app already counts watched time for the Progress screen (`data/ImmersionStat
   - 2 hours for a new install;
   - the total at the first start of this version plus 1 hour for someone who updated from an older version (Android's `lastUpdateTime > firstInstallTime`), or who already has watched time stored.
 - It shows the real watched total large ("2 h 15 min"), "Wow, great work!", and one warm line: keep going, and each star on GitHub helps other learners find and trust the app.
-- Watched time is only counted since 2026-11-10, so long-time users also see "Learning with us since October 2026" (the install month, only when it is before this month).
+- Watched time is only counted since 2026-11-10, so people who installed before that day also see "Learning with us since October 2026" (their install month). Anyone who installed later has a complete total and gets no such line (owner question 2026-11-29).
 - **Star on GitHub** opens the repository (in a browser tab, like Report a problem, so a Chrome GitHub sign-in is there). **Share with a friend** opens the Android share sheet with one line and the website link (`PROJECT_SITE_URL`). Either one ends the card for good.
 - **Maybe later** asks once more after 5 more watched hours; a second Maybe later ends it for good.
 - Calm moments only: no video page open (home, search, settings), or a video that has ended. A playing or merely paused video never gets it (people pause to read a line or look up a word). If the next video starts, the card goes away and comes back at the next calm moment, because nothing was answered.
