@@ -118,4 +118,14 @@ class StarPromptTest {
         val confetti = MilestoneTier.entries.map { it.confetti }
         assertEquals(confetti.sorted(), confetti)
     }
+
+    @Test
+    fun progressBadgesShowEveryReachedMilestoneAndTheNextOne() {
+        assertEquals(emptyList<Int>(), reachedMilestones(9 * hour))
+        assertEquals(10, nextMilestone(9 * hour))
+        assertEquals(listOf(10, 20, 50, 100), reachedMilestones(120 * hour))
+        assertEquals(200, nextMilestone(120 * hour))
+        assertEquals(MILESTONE_HOURS, reachedMilestones(10_000 * hour))
+        assertNull(nextMilestone(10_000 * hour))
+    }
 }

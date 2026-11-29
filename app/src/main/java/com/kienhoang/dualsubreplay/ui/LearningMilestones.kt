@@ -7,6 +7,8 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -46,6 +49,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -53,6 +58,8 @@ import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.MilestoneTier
 import com.kienhoang.dualsubreplay.data.PROJECT_SITE_URL
 import com.kienhoang.dualsubreplay.data.milestoneTier
+import com.kienhoang.dualsubreplay.data.nextMilestone
+import com.kienhoang.dualsubreplay.data.reachedMilestones
 import com.kienhoang.dualsubreplay.ui.theme.brandBackground
 import com.kienhoang.dualsubreplay.ui.theme.brandColors
 import java.text.NumberFormat
@@ -185,6 +192,66 @@ internal fun MilestoneCard(
             }
         }
         ConfettiBurst(count = tier.confetti, seed = hours, modifier = Modifier.matchParentSize().clip(shape))
+    }
+}
+
+/**
+ * The Progress screen's milestones (owner request 2026-11-29): a badge for each one reached, in its tier's
+ * icon and the logo's colours, then the next one greyed out as the goal.
+ */
+@Composable
+internal fun MilestoneBadges(
+    totalMs: Long,
+    modifier: Modifier = Modifier,
+) {
+    val reached = reachedMilestones(totalMs)
+    val next = nextMilestone(totalMs)
+    Column(modifier.testTag("progress_milestones"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.progress_milestones), style = MaterialTheme.typography.titleMedium)
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            reached.forEach { hours -> MilestoneBadge(hours, reached = true) }
+            next?.let { MilestoneBadge(it, reached = false) }
+        }
+    }
+}
+
+@Composable
+private fun MilestoneBadge(
+    hours: Int,
+    reached: Boolean,
+) {
+    val label = immersionDurationText(hours * 3_600_000L)
+    val description =
+        stringResource(if (reached) R.string.progress_milestone_reached else R.string.progress_milestone_next, label)
+    Column(
+        Modifier.width(64.dp).semantics(mergeDescendants = true) { contentDescription = description }.testTag("milestone_badge_$hours"),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        val circle =
+            if (reached) {
+                Modifier.size(48.dp).brandBackground(brandColors(), CircleShape)
+            } else {
+                Modifier.size(48.dp).border(1.5.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+            }
+        Box(circle, contentAlignment = Alignment.Center) {
+            Icon(
+                milestoneTier(hours).icon,
+                contentDescription = null,
+                tint = if (reached) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.outline,
+                modifier = Modifier.size(26.dp),
+            )
+        }
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (reached) FontWeight.SemiBold else FontWeight.Normal,
+            color = if (reached) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
     }
 }
 

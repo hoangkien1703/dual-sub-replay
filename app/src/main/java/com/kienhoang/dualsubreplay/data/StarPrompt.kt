@@ -128,6 +128,12 @@ internal fun milestoneTier(hours: Int): MilestoneTier =
 /** The highest milestone at or below [totalMs], or 0. */
 internal fun milestoneReached(totalMs: Long): Int = MILESTONE_HOURS.lastOrNull { totalMs >= it * HOUR_MS } ?: 0
 
+/** Every milestone at or below [totalMs], smallest first: the Progress screen's badges. */
+internal fun reachedMilestones(totalMs: Long): List<Int> = MILESTONE_HOURS.filter { totalMs >= it * HOUR_MS }
+
+/** The next milestone to reach, or null after 10,000 hours. */
+internal fun nextMilestone(totalMs: Long): Int? = MILESTONE_HOURS.firstOrNull { totalMs < it * HOUR_MS }
+
 /**
  * The first time this version runs, milestones already passed count as seen, so someone who updates
  * with 37 hours is not shown the 10 and 20 hour cards at once; their next one is 50.

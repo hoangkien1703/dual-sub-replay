@@ -33,4 +33,7 @@
     <string name="milestone_share">공유</string>
     <string name="milestone_close">계속 공부하기</string>
     <string name="milestone_share_text">DualSub Replay로 외국어 공부 %1$s시간을 달성했어요! %2$s</string>
+    <string name="progress_milestones">마일스톤</string>
+    <string name="progress_milestone_reached">%1$s 달성</string>
+    <string name="progress_milestone_next">다음 목표: %1$s</string>
 </resources>

@@ -33,4 +33,7 @@
     <string name="milestone_share">Compartir</string>
     <string name="milestone_close">Seguir aprendiendo</string>
     <string name="milestone_share_text">¡Acabo de llegar a %1$s horas aprendiendo idiomas con DualSub Replay! %2$s</string>
+    <string name="progress_milestones">Hitos</string>
+    <string name="progress_milestone_reached">%1$s alcanzadas</string>
+    <string name="progress_milestone_next">Siguiente: %1$s</string>
 </resources>

@@ -33,4 +33,7 @@
     <string name="milestone_share">Bagikan</string>
     <string name="milestone_close">Terus belajar</string>
     <string name="milestone_share_text">Aku baru saja mencapai %1$s jam belajar bahasa dengan DualSub Replay! %2$s</string>
+    <string name="progress_milestones">Pencapaian</string>
+    <string name="progress_milestone_reached">%1$s tercapai</string>
+    <string name="progress_milestone_next">Berikutnya: %1$s</string>
 </resources>

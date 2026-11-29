@@ -33,4 +33,7 @@
     <string name="milestone_share">Chia sẻ</string>
     <string name="milestone_close">Học tiếp</string>
     <string name="milestone_share_text">Mình vừa đạt %1$s giờ học ngoại ngữ với DualSub Replay! %2$s</string>
+    <string name="progress_milestones">Cột mốc</string>
+    <string name="progress_milestone_reached">Đã đạt %1$s</string>
+    <string name="progress_milestone_next">Tiếp theo: %1$s</string>
 </resources>

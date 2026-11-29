@@ -33,4 +33,7 @@
     <string name="milestone_share">Paylaşın</string>
     <string name="milestone_close">Öyrənməyə davam edin</string>
     <string name="milestone_share_text">DualSub Replay ilə dil öyrənməkdə %1$s saata çatdım! %2$s</string>
+    <string name="progress_milestones">Mərhələlər</string>
+    <string name="progress_milestone_reached">%1$s çatıldı</string>
+    <string name="progress_milestone_next">Növbəti: %1$s</string>
 </resources>

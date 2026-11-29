@@ -30,6 +30,7 @@ The app already counts watched time for the Progress screen (`data/ImmersionStat
 - It gets more excited in four steps (`MilestoneTier`): 10–20 h, 50–100 h, 200–500 h and 1,000 h on. Each step has its own title and line, its own icon (party popper, trophy, medal, diamond) and more confetti (in the app's accent colours, falling once through the card).
 - **Share** opens the share sheet with "I just reached N hours of language learning with DualSub Replay!" and the website link; **Keep learning** closes it. No star ask on milestones: it is asked once only (owner pick 2026-11-29).
 - Someone who updates with hours already watched starts from their next milestone (37 h: the next is 50 h), so old milestones never pile up. When several are passed at once (a backup restored), only the highest shows.
+- The Progress screen shows a **Milestones** row under the totals (owner request 2026-11-29): a badge for each milestone reached (tier icon in the logo's colours, "100 h"), then the next one greyed out as the goal (`MilestoneBadges`). TalkBack reads "100 h reached" and "Next: 200 h".
 - Its preference `milestone_seen_hours` (the highest one celebrated) is `never` in `SETTING_SPECS`.
 
 ## Non-goals
@@ -37,7 +38,6 @@ The app already counts watched time for the Progress screen (`data/ImmersionStat
 - No setting for it, and no hint text.
 - No GitHub sign-in or star check from the app (it can't know whether someone starred).
 - Not in the browser extension.
-- No milestone badges on the Progress screen yet (suggested for later).
 
 ## Technical constraints / invariants
 
@@ -59,7 +59,7 @@ The app already counts watched time for the Progress screen (`data/ImmersionStat
 - [x] Maybe later moves it 5 watched hours on, the second one ends it (`StarPromptTest`, `StarPromptUiTest`).
 - [x] Not shown over a playing or paused video; shown when the video ended (`StarPromptTest`, `StarPromptUiTest`).
 - [x] Dark and light screenshots (`star-prompt-dark`, `star-prompt-light`).
-- [x] Milestones show once each, the highest new one only, updaters start from the next one, tiers grow (`StarPromptTest`); screenshots `milestone-10h-dark`, `milestone-100h-dark`, `milestone-500h-dark`, `milestone-1000h-dark`, `milestone-100h-light` (`StarPromptUiTest`).
+- [x] Milestones show once each, the highest new one only, updaters start from the next one, tiers grow (`StarPromptTest`); screenshots `milestone-10h-dark`, `milestone-100h-dark`, `milestone-500h-dark`, `milestone-1000h-dark`, `milestone-100h-light` (`StarPromptUiTest`); Progress badges `progress-milestones` (`ProgressScreenTest`).
 - [ ] Owner's phone test of the preview: the card appears after an hour more of watching, Star opens GitHub, Share opens the share sheet.
 
 ## Validation
