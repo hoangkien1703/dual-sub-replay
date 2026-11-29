@@ -24,7 +24,59 @@ internal data class WebVideoPlayback(
     val channel: String = "",
     /** YouTube files the video under Music (or marks it a music video), so its captions may be song lyrics. */
     val music: Boolean = false,
+    /** YouTube's player shows an ad (its own video, on the same page element). */
+    val ad: Boolean = false,
 )
+
+/**
+ * With the screen off, an ad is a new video that the hidden page may not start, and the main video
+ * after it may not start again either (lion737, Discussion #81, 2026-11-29: listening stopped at every
+ * ad until the phone was unlocked). Off screen, a video left paused during an ad or just after one is
+ * played again, unless the learner paused it (notification, earphones).
+ */
+internal class OffScreenAdResume {
+    private var learnerPaused = false
+    private var lastAdMs: Long? = null
+    private var lastPlayMs: Long? = null
+
+    /** A pause or play the learner sent from the notification or earphones. */
+    fun learnerCommand(command: WebVideoCommand) {
+        when (command) {
+            WebVideoCommand.Pause -> learnerPaused = true
+            WebVideoCommand.Play -> learnerPaused = false
+            is WebVideoCommand.SeekTo -> Unit
+        }
+    }
+
+    /** True when the page video should be told to play again now. */
+    fun shouldPlay(
+        playback: WebVideoPlayback?,
+        offScreen: Boolean,
+        nowMs: Long,
+    ): Boolean {
+        if (!offScreen) {
+            learnerPaused = false
+            lastAdMs = null
+            return false
+        }
+        if (playback == null) return false
+        if (playback.ad) lastAdMs = nowMs
+        val adNear = lastAdMs?.let { nowMs - it <= OFF_SCREEN_AD_RESUME_WINDOW_MS } == true
+        val atEnd = !playback.ad && playback.durationMs?.let { playback.positionMs >= it - VIDEO_END_MARGIN_MS } == true
+        val due = lastPlayMs?.let { nowMs - it >= OFF_SCREEN_AD_RESUME_INTERVAL_MS } != false
+        if (learnerPaused || !playback.paused || !adNear || atEnd || !due) return false
+        lastPlayMs = nowMs
+        return true
+    }
+}
+
+/** How long after an ad was last seen a paused video still counts as stopped by it. */
+internal const val OFF_SCREEN_AD_RESUME_WINDOW_MS = 15_000L
+
+/** The least time between two plays sent for the same stop. */
+internal const val OFF_SCREEN_AD_RESUME_INTERVAL_MS = 2_000L
+
+private const val VIDEO_END_MARGIN_MS = 1_000L
 
 internal sealed interface WebVideoCommand {
     data object Play : WebVideoCommand
@@ -171,6 +223,7 @@ internal fun parseWebVideoPlayback(rawValue: String?): WebVideoPlayback? {
             playbackRate = rate.toFloat(),
             channel = cleanChannelName(json.optString("channel")),
             music = json.optBoolean("music"),
+            ad = json.optBoolean("ad"),
         )
     }.getOrNull()
 }
@@ -247,6 +300,7 @@ internal val WEB_VIDEO_STATE_SCRIPT: String =
         title: document.title,
         channel: channel,
         music: music,
+        ad: !!document.querySelector('.ad-showing, .ad-interrupting'),
         paused: video.paused || video.ended,
         currentSecond: video.currentTime,
         durationSecond: isFinite(video.duration) ? video.duration : null,
