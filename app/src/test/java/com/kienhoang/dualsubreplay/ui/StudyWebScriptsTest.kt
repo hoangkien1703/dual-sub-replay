@@ -15,7 +15,7 @@ class StudyWebScriptsTest {
         )
 
     @Test
-    fun studyScriptsRunOnlyOnYouTubeAndTouchOnlyThePageVideoOrTheirBox() {
+    fun studyScriptsRunOnlyOnVideoSitesAndTouchOnlyThePageVideoOrTheirBox() {
         scripts.forEach { script ->
             assertTrue(script.contains("window.location.protocol !== 'https:'"))
             assertTrue(script.contains("host.endsWith('.youtube.com')"))
@@ -23,6 +23,13 @@ class StudyWebScriptsTest {
             assertFalse(script.contains("preventDefault"))
             assertFalse(script.contains("setPlaybackRate"))
         }
+        // Pause between repeats and Read first wait on Bilibili (Beta) too (25kiuo, Discussion #81); the
+        // blur box needs YouTube's own player.
+        listOf(webSeekPausedScript(3.5f), webGapSpeedScript(2f, 1_500)).forEach { script ->
+            assertTrue(script.contains("host.endsWith('.bilibili.com')"))
+            assertTrue(script.contains("host.endsWith('.bilibili.tv')"))
+        }
+        assertFalse(webBlurBoxScript(true).contains("bilibili"))
         assertTrue(webSeekPausedScript(Float.NaN).contains("video.currentTime = 0.0;"))
         assertTrue(webSeekPausedScript(-2f).contains("video.currentTime = 0.0;"))
     }
