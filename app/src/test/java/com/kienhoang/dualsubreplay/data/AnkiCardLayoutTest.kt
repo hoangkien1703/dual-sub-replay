@@ -240,11 +240,13 @@ class AnkiCardLayoutTest {
         val hint = ankiCardTemplate(CardFront.FILL_GAP, CardSides(translation = CardPlace.FRONT))
         assertTrue(hint.question.indexOf(translation) > hint.question.indexOf("{{Sentence}}"))
         assertFalse(translation in hint.answer)
-        assertEquals("fill_gap+translationfront", cardTemplateKey(CardFront.FILL_GAP, CardSides(translation = CardPlace.FRONT)))
+        assertEquals("fill_gap+translationlast", cardTemplateKey(CardFront.FILL_GAP, CardSides(translation = CardPlace.FRONT)))
 
         CardFront.entries.filterNot { it == CardFront.MEANING }.forEach { front ->
             val onFront = ankiCardTemplate(front, CardSides(translation = CardPlace.FRONT))
             assertTrue(front.name, translation in onFront.question)
+            // Its read-aloud voice plays after the sentence's and the word's sounds (lion737, Discussion #81).
+            assertTrue(front.name, onFront.question.endsWith(translation))
             assertFalse(front.name, translation in onFront.answer)
             val off = ankiCardTemplate(front, CardSides(translation = CardPlace.OFF))
             assertFalse(front.name, translation in off.question + off.answer)

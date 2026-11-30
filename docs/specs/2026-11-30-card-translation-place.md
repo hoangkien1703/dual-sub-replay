@@ -27,7 +27,7 @@ sentence's translation on the front, as a hint for the hidden word; today it is 
 - Back: unchanged cards. Front: the translation shows under the sentence on the front (under the gap on Fill the
   gap) and is not repeated on the back. Off: no translation on the card. The pick is hidden on a Meaning front.
 - The note type's template updates on the next Send to, like the other places (template key suffixes
-  `+translationfront` / `+translationoff`; Back keeps today's keys, so nothing changes for current users).
+  `+translationlast` / `+translationoff`; Back keeps today's keys, so nothing changes for current users).
 
 ## Technical constraints / invariants
 
@@ -54,3 +54,16 @@ sentence's translation on the front, as a hint for the hidden word; today it is 
 ## Risks / edge cases
 
 - A note type the learner edited in Anki is left alone (existing `cardFrontNeedsUpdate` rule).
+
+## Follow-up: sound order (owner pick 2026-11-30)
+
+lion737 (comment 20022874) asked for an audio playback order setting, because a front with the translation played
+the translation's read-aloud voice before the sentence. Owner picked a fixed order instead of a setting: on the front
+the translation now comes last, under the picture and the sounds, so the line's sound and the word's voice (in Play
+first's order) play before the translation. This matches lion737's own mockups (translation at the bottom). The
+template key suffix changed from `+translationfront` (v1.9.30) to `+translationlast`, so note types set by v1.9.30
+update once on the next Send to. The back is unchanged.
+
+- [x] Every front except Meaning ends with the translation when it is on the front (`AnkiCardLayoutTest`).
+- [ ] Phone: a Fill the gap card with Read aloud → Sentence translation and the translation on the front plays the
+      sentence first, then the translation.
