@@ -347,6 +347,7 @@ private const val SENTENCE_FIRST_SUFFIX = "+sentencefirst"
 private const val WORD_FIRST_SUFFIX = "+wordfirst"
 private const val READING_FRONT_SUFFIX = "+readingfront"
 private const val READING_OFF_SUFFIX = "+readingoff"
+
 // "+translationfront" (v1.9.30) put it above the picture; the new key updates those note types once.
 private const val TRANSLATION_FRONT_SUFFIX = "+translationlast"
 private const val TRANSLATION_OFF_SUFFIX = "+translationoff"
