@@ -36,7 +36,7 @@ internal data class WebPlaybackSnapshot(
  * The pages whose `<video>` the app reads and steers: YouTube, and Bilibili (Beta). The app checks
  * the page's own address again, with the Beta switches, before it uses an answer.
  */
-private const val VIDEO_SITE_HOST_CHECK =
+internal const val VIDEO_SITE_HOST_CHECK =
     "(host === 'youtube.com' || host.endsWith('.youtube.com') || host === 'bilibili.com' || host.endsWith('.bilibili.com') || " +
         "host === 'bilibili.tv' || host.endsWith('.bilibili.tv'))"
 

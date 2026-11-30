@@ -14,13 +14,17 @@ private const val MAX_GAP_SPEED = 4f
 
 internal const val BLUR_BOX_ELEMENT_ID = "dualsub-blur-box"
 
-/** Pauses the page video with it at [second] (Read first stops at the next line this way). */
+/**
+ * Pauses the page video with it at [second] (Read first stops at the next line this way, and Pause between
+ * repeats waits so). Runs on Bilibili too: 25kiuo (Discussion #81, 2026-11-30) found Repeat each line did
+ * nothing there with a pause between repeats, as this pause never reached Bilibili's video.
+ */
 internal fun webSeekPausedScript(second: Float): String {
     val safeSecond = second.takeIf { it.isFinite() }?.coerceAtLeast(0f) ?: 0f
     return """
         (function() {
           const host = window.location.hostname.toLowerCase().replace(/\.${'$'}/, '');
-          if (window.location.protocol !== 'https:' || !(host === 'youtube.com' || host.endsWith('.youtube.com'))) return false;
+          if (window.location.protocol !== 'https:' || !$VIDEO_SITE_HOST_CHECK) return false;
           const videos = Array.from(document.querySelectorAll('video'));
           const video = videos.find(function(item) { return !item.paused && !item.ended; })
             || videos.find(function(item) { return item.readyState > 0; })
@@ -49,7 +53,7 @@ internal fun webGapSpeedScript(
     return """
         (function() {
           const host = window.location.hostname.toLowerCase().replace(/\.${'$'}/, '');
-          if (window.location.protocol !== 'https:' || !(host === 'youtube.com' || host.endsWith('.youtube.com'))) return false;
+          if (window.location.protocol !== 'https:' || !$VIDEO_SITE_HOST_CHECK) return false;
           const restore = function() {
             clearTimeout(window.__dualSubGapTimer);
             window.__dualSubGapTimer = null;
