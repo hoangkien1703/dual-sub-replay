@@ -73,11 +73,11 @@
     <string name="study_card_translation_title">Sentence translation</string>
     <string name="study_card_translation_description">The sentence\'s translation in your language. On the front, it is a hint.</string>
     <string name="anki_sentence_sound_label">Sentence from the video</string>
-    <string name="study_card_read_aloud_title">Read aloud on the back</string>
+    <string name="study_card_read_aloud_title">Read aloud</string>
     <string name="study_card_read_aloud_meaning">Meaning in this sentence</string>
     <string name="study_card_read_aloud_dictionary">Dictionary meaning</string>
     <string name="study_card_read_aloud_translation">Sentence translation</string>
-    <string name="study_card_read_aloud_description">New cards read these aloud on the back, in the voice of the meaning\'s language, so you can review without looking. A part with no voice for its language is left out.</string>
+    <string name="study_card_read_aloud_description">New cards read these aloud where they show, in the voice of the meaning\'s language, so you can review without looking. A part with no voice for its language is left out.</string>
     <string name="study_card_place_note">What is on the front also shows on the back, because Anki shows the front above the answer.</string>
     <string name="study_card_front_title">Card front</string>
     <string name="study_card_front_word_sentence">Word and sentence</string>

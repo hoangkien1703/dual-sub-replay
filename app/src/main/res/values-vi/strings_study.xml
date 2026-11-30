@@ -73,11 +73,11 @@
     <string name="study_card_translation_title">Bản dịch câu</string>
     <string name="study_card_translation_description">Bản dịch của câu sang ngôn ngữ của bạn. Ở mặt trước, nó là gợi ý.</string>
     <string name="anki_sentence_sound_label">Câu trong video</string>
-    <string name="study_card_read_aloud_title">Đọc to ở mặt sau</string>
+    <string name="study_card_read_aloud_title">Đọc to</string>
     <string name="study_card_read_aloud_meaning">Nghĩa trong câu này</string>
     <string name="study_card_read_aloud_dictionary">Nghĩa từ điển</string>
     <string name="study_card_read_aloud_translation">Bản dịch câu</string>
-    <string name="study_card_read_aloud_description">Thẻ mới đọc to những phần này ở mặt sau bằng giọng của ngôn ngữ nghĩa, để bạn ôn mà không cần nhìn. Phần không có giọng cho ngôn ngữ đó sẽ bị bỏ qua.</string>
+    <string name="study_card_read_aloud_description">Thẻ mới đọc to những phần này ở nơi chúng hiện, bằng giọng của ngôn ngữ nghĩa, để bạn ôn mà không cần nhìn. Phần không có giọng cho ngôn ngữ đó sẽ bị bỏ qua.</string>
     <string name="study_card_place_note">Thứ ở mặt trước cũng hiện ở mặt sau, vì Anki hiện mặt trước phía trên câu trả lời.</string>
     <string name="study_card_front_title">Mặt trước thẻ</string>
     <string name="study_card_front_word_sentence">Từ và câu</string>

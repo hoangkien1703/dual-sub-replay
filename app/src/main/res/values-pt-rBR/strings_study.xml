@@ -73,11 +73,11 @@
     <string name="study_card_translation_title">Tradução da frase</string>
     <string name="study_card_translation_description">A tradução da frase no seu idioma. Na frente, serve de dica.</string>
     <string name="anki_sentence_sound_label">Frase do vídeo</string>
-    <string name="study_card_read_aloud_title">Ler em voz alta no verso</string>
+    <string name="study_card_read_aloud_title">Ler em voz alta</string>
     <string name="study_card_read_aloud_meaning">Significado nesta frase</string>
     <string name="study_card_read_aloud_dictionary">Significado do dicionário</string>
     <string name="study_card_read_aloud_translation">Tradução da frase</string>
-    <string name="study_card_read_aloud_description">Os cartões novos leem isso em voz alta no verso, com a voz do idioma do significado, para revisar sem olhar. A parte sem voz para o idioma fica de fora.</string>
+    <string name="study_card_read_aloud_description">Os cartões novos leem isso em voz alta onde aparece, com a voz do idioma do significado, para revisar sem olhar. A parte sem voz para o idioma fica de fora.</string>
     <string name="study_card_place_note">O que está na frente também aparece no verso, porque o Anki mostra a frente acima da resposta.</string>
     <string name="study_card_front_title">Frente do cartão</string>
     <string name="study_card_front_word_sentence">Palavra e frase</string>

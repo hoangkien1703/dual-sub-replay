@@ -73,11 +73,11 @@
     <string name="study_card_translation_title">句子翻译</string>
     <string name="study_card_translation_description">句子译成你的语言。放在正面时可作提示。</string>
     <string name="anki_sentence_sound_label">视频原句</string>
-    <string name="study_card_read_aloud_title">背面朗读</string>
+    <string name="study_card_read_aloud_title">朗读</string>
     <string name="study_card_read_aloud_meaning">在这句话中的意思</string>
     <string name="study_card_read_aloud_dictionary">词典释义</string>
     <string name="study_card_read_aloud_translation">句子翻译</string>
-    <string name="study_card_read_aloud_description">新卡片会在背面用释义语言的声音朗读这些内容，不看屏幕也能复习。没有该语言声音的部分会被跳过。</string>
+    <string name="study_card_read_aloud_description">新卡片会在这些内容显示的地方用释义语言的声音朗读，不看屏幕也能复习。没有该语言声音的部分会被跳过。</string>
     <string name="study_card_place_note">Anki 会在答案上方显示正面，所以放在正面的内容也会显示在背面。</string>
     <string name="study_card_front_title">卡片正面</string>
     <string name="study_card_front_word_sentence">单词和句子</string>
