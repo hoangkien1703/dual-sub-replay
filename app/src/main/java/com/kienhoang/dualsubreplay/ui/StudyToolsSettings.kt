@@ -270,6 +270,16 @@ private fun CardReadingAndReadAloudSettings(
         onChange = { preferences.edit().putString(CARD_READING_PLACE_PREFERENCE, it.storageValue).apply() },
         testTag = "card_reading",
     )
+    // A Meaning front asks with the translation, so it always stays on the front there.
+    if (settings.cardFront != CardFront.MEANING) {
+        CardPlaceSettings(
+            title = stringResource(R.string.study_card_translation_title),
+            description = stringResource(R.string.study_card_translation_description),
+            place = settings.cardTranslation,
+            onChange = { preferences.edit().putString(CARD_TRANSLATION_PLACE_PREFERENCE, it.storageValue).apply() },
+            testTag = "card_translation",
+        )
+    }
     val readAloud = settings.cardReadAloud
     Column(Modifier.fillMaxWidth().settingAnchor("card_read_aloud").padding(start = 16.dp, bottom = 6.dp)) {
         Text(stringResource(R.string.study_card_read_aloud_title), style = MaterialTheme.typography.bodyMedium)

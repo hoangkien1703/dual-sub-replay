@@ -120,6 +120,8 @@ internal data class CardOptions(
     /** Where the card shows the word's reading (kana, pinyin, English IPA). */
     val reading: CardPlace = CardPlace.BACK,
     val readAloud: CardReadAloud = CardReadAloud.NONE,
+    /** Where the card shows the sentence's translation; a Meaning front always shows it as its question. */
+    val translation: CardPlace = CardPlace.BACK,
 ) {
     val wordAudio: Boolean get() = wordSound != CardPlace.OFF
     val sentenceAudio: Boolean get() = sentenceSound != CardPlace.OFF
@@ -136,6 +138,7 @@ internal data class CardOptions(
                 sentenceFirst = first == CardSoundFirst.SENTENCE && wordAudio && sentenceAudio,
                 listeningWordFirst = front == CardFront.LISTENING && first == CardSoundFirst.WORD && wordSound == CardPlace.FRONT,
                 reading = reading,
+                translation = translation,
             )
         }
 }
@@ -154,6 +157,11 @@ internal data class CardSides(
     val listeningWordFirst: Boolean = false,
     /** Where `{{Reading}}` shows: with the word on the front, after it on the back (the default), or nowhere. */
     val reading: CardPlace = CardPlace.BACK,
+    /**
+     * Where `{{Translation}}` shows: on the back (the default), on the front as a hint (lion737's Fill the gap
+     * card, Discussion #81, 2026-11-29), or nowhere. A Meaning front keeps it on the front.
+     */
+    val translation: CardPlace = CardPlace.BACK,
 )
 
 /** Whether the word's voice is on the front for [front] and [sides]. */
@@ -242,31 +250,34 @@ internal fun ankiCardTemplate(
     val frontWord = WORD_HTML + if (readingFront) READING_HTML else ""
     val readingBack = sides.reading != CardPlace.OFF && !readingFront
     val details = (if (readingBack) READING_HTML else "") + MEANING_HTML
+    // On the front, the translation sits under the sentence; the back shows the front above it, so not again.
+    val translationFront = if (sides.translation == CardPlace.FRONT) TRANSLATION_HTML else ""
+    val translationBack = if (sides.translation == CardPlace.BACK) TRANSLATION_HTML else ""
     return when (front) {
         CardFront.WORD_AND_SENTENCE ->
             AnkiCardTemplate(
-                frontWord + SENTENCE_HTML + picture + wordSound(true) + sentenceSound(true),
-                BACK_START + wordSound(false) + details + TRANSLATION_HTML + sentenceSound(false) + source,
+                frontWord + SENTENCE_HTML + translationFront + picture + wordSound(true) + sentenceSound(true),
+                BACK_START + wordSound(false) + details + translationBack + sentenceSound(false) + source,
             )
         CardFront.WORD ->
             AnkiCardTemplate(
-                frontWord + picture + wordSound(true) + sentenceSound(true),
-                BACK_START + wordSound(false) + details + SENTENCE_HTML + TRANSLATION_HTML + sentenceSound(false) + source,
+                frontWord + translationFront + picture + wordSound(true) + sentenceSound(true),
+                BACK_START + wordSound(false) + details + SENTENCE_HTML + translationBack + sentenceSound(false) + source,
             )
         CardFront.SENTENCE ->
             AnkiCardTemplate(
-                SENTENCE_FRONT_HTML + picture + wordSound(true) + sentenceSound(true),
-                BACK_START + WORD_HTML + wordSound(false) + details + TRANSLATION_HTML + sentenceSound(false) + source,
+                SENTENCE_FRONT_HTML + translationFront + picture + wordSound(true) + sentenceSound(true),
+                BACK_START + WORD_HTML + wordSound(false) + details + translationBack + sentenceSound(false) + source,
             )
         CardFront.LISTENING ->
             AnkiCardTemplate(
                 if (sides.listeningWordFirst) {
-                    "$WORD_AUDIO$SENTENCE_AUDIO{{^Sentence audio}}$SENTENCE_HTML{{/Sentence audio}}" + picture
+                    "$WORD_AUDIO$SENTENCE_AUDIO{{^Sentence audio}}$SENTENCE_HTML{{/Sentence audio}}" + translationFront + picture
                 } else {
-                    "$SENTENCE_AUDIO{{^Sentence audio}}$SENTENCE_HTML{{/Sentence audio}}" + picture + wordSound(true)
+                    "$SENTENCE_AUDIO{{^Sentence audio}}$SENTENCE_HTML{{/Sentence audio}}" + translationFront + picture + wordSound(true)
                 },
                 BACK_START + "{{#Sentence audio}}$SENTENCE_HTML{{/Sentence audio}}" +
-                    WORD_HTML + wordSound(false) + details + TRANSLATION_HTML + source,
+                    WORD_HTML + wordSound(false) + details + translationBack + source,
             )
         CardFront.MEANING ->
             AnkiCardTemplate(
@@ -278,8 +289,8 @@ internal fun ankiCardTemplate(
             )
         CardFront.FILL_GAP ->
             AnkiCardTemplate(
-                GAP_FRONT_HTML + picture + wordSound(true) + sentenceSound(true),
-                BACK_START + GAP_REVEAL_HTML + WORD_HTML + wordSound(false) + details + TRANSLATION_HTML + sentenceSound(false) + source,
+                GAP_FRONT_HTML + translationFront + picture + wordSound(true) + sentenceSound(true),
+                BACK_START + GAP_REVEAL_HTML + WORD_HTML + wordSound(false) + details + translationBack + sentenceSound(false) + source,
             )
     }
 }
@@ -315,7 +326,13 @@ internal fun cardTemplateKey(
             CardPlace.BACK -> ""
             CardPlace.OFF -> READING_OFF_SUFFIX
         }
-    return front.storageValue + sound + word + picture + order + reading
+    val translation =
+        when {
+            front == CardFront.MEANING || sides.translation == CardPlace.BACK -> ""
+            sides.translation == CardPlace.FRONT -> TRANSLATION_FRONT_SUFFIX
+            else -> TRANSLATION_OFF_SUFFIX
+        }
+    return front.storageValue + sound + word + picture + order + reading + translation
 }
 
 /** Whether [front] shows the word, so its reading can go with it. */
@@ -329,6 +346,8 @@ private const val SENTENCE_FIRST_SUFFIX = "+sentencefirst"
 private const val WORD_FIRST_SUFFIX = "+wordfirst"
 private const val READING_FRONT_SUFFIX = "+readingfront"
 private const val READING_OFF_SUFFIX = "+readingoff"
+private const val TRANSLATION_FRONT_SUFFIX = "+translationfront"
+private const val TRANSLATION_OFF_SUFFIX = "+translationoff"
 
 /**
  * Whether the note type's template has to change: it was last set to [applied] (null: never by this

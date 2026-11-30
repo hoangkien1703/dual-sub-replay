@@ -301,7 +301,7 @@ private fun aiStudySettingValue(
         else -> aiReplaySettingValue(study, setting)
     }
 
-/** Pause between repeats and Slow replay on a second tap (2026-11-23). */
+/** Pause between repeats, Slow replay on a second tap (2026-11-23) and the card's translation place (2026-11-30). */
 private fun aiReplaySettingValue(
     study: StudySettings,
     setting: AiSetting,
@@ -309,6 +309,7 @@ private fun aiReplaySettingValue(
     when (setting) {
         AiSetting.STUDY_REPEAT_PAUSE -> study.repeatPause.storageValue
         AiSetting.SLOW_REPLAY -> if (study.slowReplay) study.slowReplaySpeed.storageValue else "off"
+        AiSetting.CARD_TRANSLATION -> study.cardTranslation.storageValue
         else -> aiFlashcardSwitchValue(study, setting)
     }
 
@@ -793,7 +794,7 @@ internal class AppAiActions(
         return true
     }
 
-    /** Writes Pause between repeats or Slow replay on a second tap, else a flashcard switch. */
+    /** Writes Pause between repeats, Slow replay on a second tap or the card's translation place, else a flashcard switch. */
     private fun putReplaySetting(
         editor: SharedPreferences.Editor,
         setting: AiSetting,
@@ -805,6 +806,8 @@ internal class AppAiActions(
                 editor.putBoolean(SLOW_REPLAY_PREFERENCE, value != "off")
                 if (value != "off") editor.putString(SLOW_REPLAY_SPEED_PREFERENCE, storedSlowReplaySpeed(value).storageValue)
             }
+            AiSetting.CARD_TRANSLATION ->
+                editor.putString(CARD_TRANSLATION_PLACE_PREFERENCE, storedCardPlace(value, CardPlace.BACK).storageValue)
             else -> return putFlashcardSwitch(editor, setting, value == "on")
         }
         return true
@@ -1035,6 +1038,8 @@ internal class AppAiActions(
             AiSetting.CARD_PICTURE -> named(R.string.study_card_picture_place_title, string(storedCardPlace(value, CardPlace.OFF).labelRes))
             AiSetting.CARD_SOUND_FIRST -> named(R.string.study_card_sound_first_title, string(storedCardSoundFirst(value).labelRes))
             AiSetting.CARD_READING -> named(R.string.study_card_reading_title, string(storedCardPlace(value, CardPlace.BACK).labelRes))
+            AiSetting.CARD_TRANSLATION ->
+                named(R.string.study_card_translation_title, string(storedCardPlace(value, CardPlace.BACK).labelRes))
             AiSetting.CARD_READ_MEANING -> switch(R.string.study_card_read_aloud_meaning, value)
             AiSetting.CARD_READ_DICTIONARY -> switch(R.string.study_card_read_aloud_dictionary, value)
             AiSetting.CARD_READ_TRANSLATION -> switch(R.string.study_card_read_aloud_translation, value)

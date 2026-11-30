@@ -166,6 +166,7 @@ internal enum class AiSetting(
     CARD_PICTURE("anki_card_picture_place", AI_CARD_PLACES),
     CARD_SOUND_FIRST("anki_card_sound_first", AI_CARD_SOUNDS_FIRST),
     CARD_READING("anki_card_reading_place", AI_CARD_PLACES),
+    CARD_TRANSLATION("anki_card_translation_place", AI_CARD_PLACES),
     CARD_READ_MEANING("anki_card_read_meaning"),
     CARD_READ_DICTIONARY("anki_card_read_dictionary"),
     CARD_READ_TRANSLATION("anki_card_read_translation"),
@@ -947,6 +948,10 @@ private fun otherSettingValues(setting: AiSetting): String =
             choiceList(setting.choices) +
                 " (where an Anki card shows the word's reading: kana, pinyin or an English word's IPA; back by default; " +
                 "front only on fronts that show the word)"
+        AiSetting.CARD_TRANSLATION ->
+            choiceList(setting.choices) +
+                " (where an Anki card shows the sentence's translation; back by default; front gives a hint, for example " +
+                "on a fill the gap card; a meaning front always shows it)"
         AiSetting.CARD_READ_MEANING, AiSetting.CARD_READ_DICTIONARY, AiSetting.CARD_READ_TRANSLATION ->
             choiceList(setting.choices) +
                 " (Read aloud on the back: new Anki cards read the meaning in this sentence, the dictionary meaning or the " +
