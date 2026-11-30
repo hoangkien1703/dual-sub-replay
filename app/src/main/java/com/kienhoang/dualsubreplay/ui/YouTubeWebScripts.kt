@@ -40,6 +40,9 @@ internal const val VIDEO_SITE_HOST_CHECK =
     "(host === 'youtube.com' || host.endsWith('.youtube.com') || host === 'bilibili.com' || host.endsWith('.bilibili.com') || " +
         "host === 'bilibili.tv' || host.endsWith('.bilibili.tv'))"
 
+/** How long the snapshot reuses its style and layout reads when nothing touched or moved the page. */
+internal const val PAGE_LAYOUT_READ_MS = 300
+
 internal val WEB_PLAYBACK_SNAPSHOT_SCRIPT: String =
     """
     (function() {
@@ -92,12 +95,28 @@ internal val WEB_PLAYBACK_SNAPSHOT_SCRIPT: String =
         return style.display !== 'none' && style.visibility !== 'hidden' &&
           opacity > 0.05 && rect.width > 0 && rect.height > 0;
       };
+      // Style and layout reads are the costly part of this 100 ms poll on the real page, so the
+      // controls' look and the player's place are read again only after 300 ms, or at once after
+      // a touch, scroll, resize or full-screen change (docs/specs/2026-11-30-battery-use.md).
+      let layout = window.__dualSubPageLayout;
+      if (!layout) {
+        layout = window.__dualSubPageLayout = { at: -1, stale: true, controls: false, frame: null };
+        ['touchstart', 'pointerdown', 'click', 'keydown', 'scroll', 'resize', 'fullscreenchange'].forEach(function(event) {
+          window.addEventListener(event, function() { layout.stale = true; }, { capture: true, passive: true });
+        });
+      }
+      const layoutNow = performance.now();
+      const readLayout = layout.stale || layoutNow - layout.at >= $PAGE_LAYOUT_READ_MS;
+      if (readLayout) {
+        layout.stale = false;
+        layout.at = layoutNow;
+        layout.controls = isVisible(chromeBottom) || isVisible(progressBar);
+      }
       const controlsVisible = !!player && (
         player.classList.contains('ytp-paused') ||
         player.classList.contains('ytp-scrubbing') ||
         !player.classList.contains('ytp-autohide') ||
-        isVisible(chromeBottom) ||
-        isVisible(progressBar)
+        layout.controls
       );
       // YouTube's mobile dialog wrapper can have zero bounds; its fixed scrim/layout is visible.
       const nativeDialogVisible = Array.from(document.querySelectorAll('[role="dialog"][aria-modal="true"]'))
@@ -109,13 +128,16 @@ internal val WEB_PLAYBACK_SNAPSHOT_SCRIPT: String =
       const watchPlayer = document.getElementById('movie_player') || player;
       const viewportHeight = window.innerHeight;
       const viewportWidth = window.innerWidth;
-      const playerRect = watchPlayer && !document.fullscreenElement ? watchPlayer.getBoundingClientRect() : null;
-      const playerFrame = playerRect && viewportHeight > 0 && viewportWidth > 0 &&
-          playerRect.width > 0 && playerRect.height > 0 &&
-          playerRect.bottom > 0 && playerRect.top < viewportHeight ? {
-        bottom: Math.min(playerRect.bottom, viewportHeight) / viewportHeight,
-        aspect: viewportWidth / viewportHeight
-      } : null;
+      if (readLayout) {
+        const playerRect = watchPlayer && !document.fullscreenElement ? watchPlayer.getBoundingClientRect() : null;
+        layout.frame = playerRect && viewportHeight > 0 && viewportWidth > 0 &&
+            playerRect.width > 0 && playerRect.height > 0 &&
+            playerRect.bottom > 0 && playerRect.top < viewportHeight ? {
+          bottom: Math.min(playerRect.bottom, viewportHeight) / viewportHeight,
+          aspect: viewportWidth / viewportHeight
+        } : null;
+      }
+      const playerFrame = layout.frame;
       return JSON.stringify({
         url: window.location.href,
         currentSecond: second,

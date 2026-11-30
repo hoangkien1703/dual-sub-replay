@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.isActive
 
 // The YouTube page with a TV remote (spec 2026-10-30-android-tv-layout.md). m.youtube.com is a
@@ -117,7 +118,7 @@ internal fun webTvFocusScript(enabled: Boolean): String =
 internal fun TvPageScripts(
     webView: WebView,
     tvLayout: Boolean,
-    active: Boolean,
+    active: StateFlow<Boolean>,
 ) {
     LaunchedEffect(webView, tvLayout) {
         // m.youtube.com serves its touch site only to a browser that says it is mobile.
@@ -129,17 +130,18 @@ internal fun TvPageScripts(
     }
     var installed by remember(webView) { mutableStateOf(false) }
     LaunchedEffect(webView, tvLayout, active) {
-        if (!active) return@LaunchedEffect
-        if (!tvLayout) {
-            if (installed) webView.evaluateJavascript(webTvFocusScript(enabled = false), null)
-            installed = false
-            return@LaunchedEffect
-        }
-        installed = true
-        val script = webTvFocusScript(enabled = true)
-        while (isActive) {
-            if (isYouTubeWebUrl(webView.url.orEmpty())) webView.evaluateJavascript(script, null)
-            delay(TV_FOCUS_CHECK_MS)
+        active.whileOn {
+            if (!tvLayout) {
+                if (installed) webView.evaluateJavascript(webTvFocusScript(enabled = false), null)
+                installed = false
+                return@whileOn
+            }
+            installed = true
+            val script = webTvFocusScript(enabled = true)
+            while (isActive) {
+                if (isYouTubeWebUrl(webView.url.orEmpty())) webView.evaluateJavascript(script, null)
+                delay(TV_FOCUS_CHECK_MS)
+            }
         }
     }
 }
