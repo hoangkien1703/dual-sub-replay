@@ -1,6 +1,7 @@
 package com.kienhoang.dualsubreplay.ui
 
 import com.kienhoang.dualsubreplay.data.SponsorSegment
+import com.kienhoang.dualsubreplay.playback.WebVideoPlayback
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -143,5 +144,23 @@ class AdSkipScriptsTest {
         assertEquals(AdSkipSettings(skipAds = true, skipSponsors = true, alwaysSkipSponsors = false), AdSkipSettings())
         assertEquals(listOf("skip_ads", "skip_sponsors", "always_skip_sponsors"), AD_SKIP_SETTING_KEYS)
         assertTrue(RESETTABLE_SETTING_KEYS.containsAll(AD_SKIP_SETTING_KEYS))
+    }
+
+    @Test
+    fun offScreenTheSkipLoopRunsWhileAVideoOrAdPlays() {
+        val playing =
+            WebVideoPlayback(
+                videoId = "dQw4w9WgXcQ",
+                title = "Song",
+                paused = false,
+                positionMs = 3_000,
+                durationMs = 15_000,
+                playbackRate = 4f,
+                ad = true,
+            )
+        assertFalse(adSkipRests(onScreen = true, playback = null))
+        assertFalse(adSkipRests(onScreen = false, playback = playing))
+        assertTrue(adSkipRests(onScreen = false, playback = playing.copy(paused = true)))
+        assertTrue(adSkipRests(onScreen = false, playback = null))
     }
 }

@@ -16,6 +16,8 @@ import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.RemoteSwitchState
 import com.kienhoang.dualsubreplay.data.SponsorSegment
 import com.kienhoang.dualsubreplay.data.SponsorSegmentSource
+import com.kienhoang.dualsubreplay.playback.WebVideoPlayback
+import com.kienhoang.dualsubreplay.playback.isPlaying
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -420,6 +422,12 @@ private suspend fun WebView.evaluate(script: String): String? {
 internal fun AdSkipPageScripts(
     webView: WebView,
     active: StateFlow<Boolean>,
+    /**
+     * True while the loop should only wait: off screen with no video or ad playing. Off screen the loop must
+     * run, or ads play to the end muted at 4x: YouTube ignores the page's own click and takes only the app's
+     * real tap, which reaches a hidden WebView too (laptop emulator, lion737 #81, 2026-11-30).
+     */
+    resting: () -> Boolean = { false },
     /** The view the page shows in: the full-screen view while the video is full screen. */
     pageView: () -> View = { webView },
 ) {
@@ -430,7 +438,7 @@ internal fun AdSkipPageScripts(
     val source = remember { SponsorSegmentSource() }
     val currentPageView by rememberUpdatedState(pageView)
     LaunchedEffect(webView, settings, note, active) {
-        active.whileOn { runAdSkip(webView, settings, note, source) { currentPageView() } }
+        active.whileOn { runAdSkip(webView, settings, note, source, resting) { currentPageView() } }
     }
 }
 
@@ -440,6 +448,7 @@ private suspend fun runAdSkip(
     settings: AdSkipSettings,
     note: String,
     source: SponsorSegmentSource,
+    resting: () -> Boolean,
     pageView: () -> View,
 ) {
     var videoId: String? = null
@@ -451,6 +460,11 @@ private suspend fun runAdSkip(
     // WebView calls must stay on the main thread, also after the SponsorBlock request resumes.
     withContext(Dispatchers.Main.immediate) {
         while (isActive) {
+            if (on && resting()) {
+                tapper.adGone()
+                delay(OFF_SCREEN_IDLE_MS)
+                continue
+            }
             val url = webView.url.orEmpty()
             var status = PageAdStatus.IDLE
             if (isYouTubeWebUrl(url)) {
@@ -480,6 +494,12 @@ private suspend fun runAdSkip(
         }
     }
 }
+
+/** Off screen the Skip loop only waits while no video or ad plays ([AdSkipPageScripts] `resting`). */
+internal fun adSkipRests(
+    onScreen: Boolean,
+    playback: WebVideoPlayback?,
+): Boolean = !onScreen && !playback.isPlaying()
 
 /** What the page's config call says: an ad shows, the video plays, or neither. */
 internal enum class PageAdStatus { AD, PLAYING, IDLE }
