@@ -157,6 +157,29 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      # An installable APK of the Play build, so the owner can try it before Play has it. Its own package
+      # (com.kienhoang.dualsubreplay.playtest) and this runner's throwaway debug key, so it never blocks
+      # installing the real Play app; each build needs the last one uninstalled first.
+      - name: Build an installable Google Play test APK
+        run: |
+          set -euo pipefail
+          bash ./gradlew assemblePlay -PplayTestApk=true --stacktrace
+          badging="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging app/build/outputs/apk/play/app-play.apk | head -n 1)"
+          echo "$badging"
+          if [[ "$badging" != *"name='com.kienhoang.dualsubreplay.playtest'"* ]]; then
+            echo "The Play test APK does not use its own package" >&2
+            exit 1
+          fi
+          cp app/build/outputs/apk/play/app-play.apk DualSub-Replay-play-test.apk
+
+      - name: Upload the Google Play test APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: DualSub-Replay-play-test
+          path: DualSub-Replay-play-test.apk
+          if-no-files-found: error
+          retention-days: 7
+
   managed-device-tests:
     runs-on: ubuntu-latest
     # Room for one full retry when the emulator crashes a run.

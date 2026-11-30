@@ -39,6 +39,9 @@ Google Play's Developer Program Policies forbid parts of the GitHub build:
 - Report under each AI assistant answer, in both builds.
 - CI builds the Play bundle on every PR and fails when its manifest asks for a forbidden permission
   or declares the playback service or update receiver again, or its package is not `.play`.
+- PR CI also uploads an installable test APK of the Play build (`DualSub-Replay-play-test`, package
+  `com.kienhoang.dualsubreplay.playtest`, the runner's throwaway debug key), so the owner can try it
+  before Play has it without blocking the real Play install later.
 
 ## Non-goals
 
