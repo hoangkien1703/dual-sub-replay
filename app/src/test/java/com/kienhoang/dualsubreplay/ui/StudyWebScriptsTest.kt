@@ -50,4 +50,14 @@ class StudyWebScriptsTest {
         assertTrue(webBlurBoxScript(false).contains("if (!false) {"))
         assertTrue(box.contains("if (!true) {"))
     }
+
+    @Test
+    fun thePlayModesPauseAndSpeedReachBilibiliToo() {
+        listOf(webSeekPausedScript(3.5f), webGapSpeedScript(2f, 1_500), webGapSpeedScript(null, 0)).forEach { script ->
+            assertTrue(script.contains("host === 'bilibili.com' || host.endsWith('.bilibili.com')"))
+            assertTrue(script.contains("host === 'bilibili.tv' || host.endsWith('.bilibili.tv')"))
+        }
+        // The blur box sits over YouTube's own caption area only.
+        assertFalse(webBlurBoxScript(true).contains("bilibili"))
+    }
 }

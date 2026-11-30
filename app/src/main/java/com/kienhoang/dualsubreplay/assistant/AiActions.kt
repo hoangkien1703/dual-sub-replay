@@ -954,8 +954,8 @@ private fun otherSettingValues(setting: AiSetting): String =
                 "on a fill the gap card; a meaning front always shows it)"
         AiSetting.CARD_READ_MEANING, AiSetting.CARD_READ_DICTIONARY, AiSetting.CARD_READ_TRANSLATION ->
             choiceList(setting.choices) +
-                " (Read aloud on the back: new Anki cards read the meaning in this sentence, the dictionary meaning or the " +
-                "sentence translation aloud on the back, in the meaning's language; anki_card_read_meaning on by default, the other two off)"
+                " (Read aloud: new Anki cards read the meaning in this sentence, the dictionary meaning or the " +
+                "sentence translation aloud where it shows, in the meaning's language; anki_card_read_meaning on by default, the other two off)"
         AiSetting.TAP_BAR_READING ->
             choiceList(setting.choices) +
                 " (Pronunciation in the tap bar: a single tapped word's IPA, kana or pinyin shows above its meaning in the bar " +

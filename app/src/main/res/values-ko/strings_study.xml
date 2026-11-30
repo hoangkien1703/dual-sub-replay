@@ -73,11 +73,11 @@
     <string name="study_card_translation_title">문장 번역</string>
     <string name="study_card_translation_description">내 언어로 된 문장 번역입니다. 앞면에 두면 힌트가 됩니다.</string>
     <string name="anki_sentence_sound_label">동영상 속 문장</string>
-    <string name="study_card_read_aloud_title">뒷면에서 읽어 주기</string>
+    <string name="study_card_read_aloud_title">읽어 주기</string>
     <string name="study_card_read_aloud_meaning">이 문장에서의 뜻</string>
     <string name="study_card_read_aloud_dictionary">사전 뜻</string>
     <string name="study_card_read_aloud_translation">문장 번역</string>
-    <string name="study_card_read_aloud_description">새 카드는 뒷면에서 이것들을 뜻의 언어 음성으로 읽어 주므로 화면을 보지 않고 복습할 수 있습니다. 그 언어의 음성이 없는 부분은 빠집니다.</string>
+    <string name="study_card_read_aloud_description">새 카드는 이것들이 보이는 면에서 뜻의 언어 음성으로 읽어 주므로 화면을 보지 않고 복습할 수 있습니다. 그 언어의 음성이 없는 부분은 빠집니다.</string>
     <string name="study_card_place_note">Anki는 답 위에 앞면을 보여 주므로, 앞면에 있는 것은 뒷면에도 보입니다.</string>
     <string name="study_card_front_title">카드 앞면</string>
     <string name="study_card_front_word_sentence">단어와 문장</string>

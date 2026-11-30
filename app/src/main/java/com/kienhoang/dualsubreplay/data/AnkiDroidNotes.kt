@@ -103,9 +103,9 @@ internal data class CardMedia(
     val word: String = "",
     val sentence: String = "",
     val picture: String = "",
-    /** Read aloud on the back: the meanings' sounds, after the Meaning field's text. */
+    /** Read aloud: the meanings' sounds, after the Meaning field's text. */
     val meaningSounds: String = "",
-    /** Read aloud on the back: the sentence translation's sound, after the Translation field's text. */
+    /** Read aloud: the sentence translation's sound, after the Translation field's text (on the front when the translation is). */
     val translationSound: String = "",
 )
 

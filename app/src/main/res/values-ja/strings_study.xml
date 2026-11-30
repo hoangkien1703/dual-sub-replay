@@ -73,11 +73,11 @@
     <string name="study_card_translation_title">文の訳</string>
     <string name="study_card_translation_description">あなたの言語での文の訳。表面に置くとヒントになります。</string>
     <string name="anki_sentence_sound_label">動画の文</string>
-    <string name="study_card_read_aloud_title">裏面で読み上げ</string>
+    <string name="study_card_read_aloud_title">読み上げ</string>
     <string name="study_card_read_aloud_meaning">この文での意味</string>
     <string name="study_card_read_aloud_dictionary">辞書の意味</string>
     <string name="study_card_read_aloud_translation">文の訳</string>
-    <string name="study_card_read_aloud_description">新しいカードは裏面でこれらを意味の言語の音声で読み上げるので、画面を見ずに復習できます。その言語の音声がない部分は省きます。</string>
+    <string name="study_card_read_aloud_description">新しいカードは、これらが表示される面で意味の言語の音声で読み上げるので、画面を見ずに復習できます。その言語の音声がない部分は省きます。</string>
     <string name="study_card_place_note">Ankiは答えの上に表面を表示するので、表面のものは裏面にも表示されます。</string>
     <string name="study_card_front_title">カードの表面</string>
     <string name="study_card_front_word_sentence">単語と文</string>
