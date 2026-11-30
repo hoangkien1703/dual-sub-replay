@@ -75,6 +75,7 @@ internal const val CARD_SOUND_FIRST_PREFERENCE = "anki_card_sound_first"
 
 /** Flashcards & Anki → Reading (2026-11-16): a [CardPlace] storage value, the back by default. */
 internal const val CARD_READING_PLACE_PREFERENCE = "anki_card_reading_place"
+internal const val CARD_TRANSLATION_PLACE_PREFERENCE = "anki_card_translation_place"
 
 /**
  * Flashcards & Anki → Read aloud on the back (lion737, #81, 2026-11-15; owner pick 2026-11-16: all
@@ -130,6 +131,7 @@ internal val STUDY_SETTING_KEYS =
         CARD_PICTURE_PLACE_PREFERENCE,
         CARD_SOUND_FIRST_PREFERENCE,
         CARD_READING_PLACE_PREFERENCE,
+        CARD_TRANSLATION_PLACE_PREFERENCE,
         CARD_READ_MEANING_PREFERENCE,
         CARD_READ_DICTIONARY_PREFERENCE,
         CARD_READ_TRANSLATION_PREFERENCE,
@@ -306,6 +308,8 @@ internal data class StudySettings(
     val cardFront: CardFront = CardFront.WORD_AND_SENTENCE,
     /** Where cards show the word's reading (kana, pinyin, English IPA). */
     val cardReading: CardPlace = CardPlace.BACK,
+    /** Where cards show the sentence's translation. */
+    val cardTranslation: CardPlace = CardPlace.BACK,
     /** Which parts of the back Anki reads aloud. */
     val cardReadAloud: CardReadAloud = CardReadAloud(),
     val blurBox: Boolean = false,
@@ -328,6 +332,7 @@ internal data class StudySettings(
             soundFirst = cardSoundFirstPicked,
             reading = cardReading,
             readAloud = cardReadAloud,
+            translation = cardTranslation,
         )
 
     /** Pause on lines with one new word needs the known-word list; without it the video plays normally. */
@@ -380,6 +385,7 @@ internal fun readStudySettings(preferences: SharedPreferences): StudySettings =
         cardSoundFirstPicked = pickedCardSoundFirst(preferences.getString(CARD_SOUND_FIRST_PREFERENCE, null)),
         cardFront = storedCardFront(preferences.getString(CARD_FRONT_PREFERENCE, null)),
         cardReading = storedCardPlace(preferences.getString(CARD_READING_PLACE_PREFERENCE, null), otherwise = CardPlace.BACK),
+        cardTranslation = storedCardPlace(preferences.getString(CARD_TRANSLATION_PLACE_PREFERENCE, null), otherwise = CardPlace.BACK),
         cardReadAloud =
             CardReadAloud(
                 meaningInSentence = preferences.getBoolean(CARD_READ_MEANING_PREFERENCE, true),

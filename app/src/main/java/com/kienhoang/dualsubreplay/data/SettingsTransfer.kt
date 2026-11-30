@@ -149,6 +149,7 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "anki_card_picture_place" to share(S),
         "anki_card_sound_first" to share(S),
         "anki_card_reading_place" to share(S),
+        "anki_card_translation_place" to share(S),
         "anki_card_read_meaning" to share(B),
         "anki_card_read_dictionary" to share(B),
         "anki_card_read_translation" to share(B),

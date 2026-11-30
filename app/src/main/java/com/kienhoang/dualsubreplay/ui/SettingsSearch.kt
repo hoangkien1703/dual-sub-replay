@@ -352,6 +352,13 @@ internal enum class SearchableSetting(
         setOf(CARD_READING_PLACE_PREFERENCE),
         CARD_PLACE_LABELS,
     ),
+    CARD_TRANSLATION(
+        R.string.study_card_translation_title,
+        MoreSettingsSection.FLASHCARDS,
+        "card_translation",
+        setOf(CARD_TRANSLATION_PLACE_PREFERENCE),
+        CARD_PLACE_LABELS,
+    ),
     CARD_READ_ALOUD(
         R.string.study_card_read_aloud_title,
         MoreSettingsSection.FLASHCARDS,

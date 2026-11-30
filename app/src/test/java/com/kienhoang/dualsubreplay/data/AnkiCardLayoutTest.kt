@@ -227,4 +227,34 @@ class AnkiCardLayoutTest {
         assertFalse("{{Reading}}" in off.question + off.answer)
         assertEquals("word_sentence+readingoff", cardTemplateKey(CardFront.WORD_AND_SENTENCE, CardSides(reading = CardPlace.OFF)))
     }
+
+    @Test
+    fun theTranslationGoesOnTheFrontAsAHintOrNowhereWhenPicked() {
+        val translation = "<div class=translation>{{Translation}}</div>"
+        val usual = ankiCardTemplate(CardFront.FILL_GAP)
+        assertFalse(translation in usual.question)
+        assertTrue(translation in usual.answer)
+        assertEquals("fill_gap", cardTemplateKey(CardFront.FILL_GAP, CardSides(translation = CardPlace.BACK)))
+
+        // lion737's Fill the gap card: the translation under the sentence with the hidden word, once.
+        val hint = ankiCardTemplate(CardFront.FILL_GAP, CardSides(translation = CardPlace.FRONT))
+        assertTrue(hint.question.indexOf(translation) > hint.question.indexOf("{{Sentence}}"))
+        assertFalse(translation in hint.answer)
+        assertEquals("fill_gap+translationfront", cardTemplateKey(CardFront.FILL_GAP, CardSides(translation = CardPlace.FRONT)))
+
+        CardFront.entries.filterNot { it == CardFront.MEANING }.forEach { front ->
+            val onFront = ankiCardTemplate(front, CardSides(translation = CardPlace.FRONT))
+            assertTrue(front.name, translation in onFront.question)
+            assertFalse(front.name, translation in onFront.answer)
+            val off = ankiCardTemplate(front, CardSides(translation = CardPlace.OFF))
+            assertFalse(front.name, translation in off.question + off.answer)
+            assertEquals(front.storageValue + "+translationoff", cardTemplateKey(front, CardSides(translation = CardPlace.OFF)))
+        }
+
+        // A Meaning front asks with the translation, so the pick changes nothing there.
+        CardPlace.entries.forEach { place ->
+            assertEquals(ankiCardTemplate(CardFront.MEANING), ankiCardTemplate(CardFront.MEANING, CardSides(translation = place)))
+            assertEquals("meaning", cardTemplateKey(CardFront.MEANING, CardSides(translation = place)))
+        }
+    }
 }

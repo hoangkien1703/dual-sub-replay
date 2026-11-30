@@ -280,6 +280,24 @@ class StudyToolsUiTest {
     }
 
     @Test
+    fun fillTheGapCanShowTheTranslationOnTheFront() {
+        showSettings("settings_section_flashcards")
+        composeRule.onNodeWithTag("card_front_fill_gap").performScrollTo().performClick()
+        // On the back by default, like before; lion737's Fill the gap card shows it on the front as a hint.
+        composeRule.onNodeWithTag("card_translation_back").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("card_translation_front").performClick()
+        composeRule.runOnIdle {
+            assertEquals("fill_gap", preferences.getString(CARD_FRONT_PREFERENCE, null))
+            assertEquals("front", preferences.getString(CARD_TRANSLATION_PLACE_PREFERENCE, null))
+        }
+        composeRule.waitForIdle()
+        saveUiEvidence("flashcards-fill-gap-translation-front")
+        // A Meaning front asks with the translation, so the pick isn't offered there.
+        composeRule.onNodeWithTag("card_front_meaning").performScrollTo().performClick()
+        composeRule.onNodeWithTag("card_translation_front").assertDoesNotExist()
+    }
+
+    @Test
     fun theSleepTimerLivesInPlaybackAndOnlyJoinsTheGearPopupWhenAsked() {
         showSettings("settings_section_playback")
         composeRule.onNodeWithTag("sleep_timer").performScrollTo().assertIsDisplayed()
