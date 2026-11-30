@@ -1,9 +1,11 @@
 package com.kienhoang.dualsubreplay.ui
 
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -128,5 +130,33 @@ class ProgressScreenTest {
         compose.onNodeWithTag("daily_goal_30").performClick()
         compose.onNodeWithTag("daily_goal_confirm").performClick()
         compose.runOnIdle { assertEquals(30, result) }
+    }
+
+    @Test fun milestoneBadgesShowWhatWasReachedAndTheNextGoal() {
+        val days =
+            listOf(
+                ImmersionDay(today, "ja", 30 * 60_000L, 1),
+                ImmersionDay(today.minusDays(40), "ja", 120 * 3_600_000L, 90),
+            )
+        compose.setContent {
+            DualSubTheme {
+                Surface {
+                    ProgressContent(
+                        days = days,
+                        savedWordsByLanguage = emptyMap(),
+                        goalMinutes = 20,
+                        today = today,
+                        firstDayOfWeek = DayOfWeek.MONDAY,
+                        onGoalChange = {},
+                        onDismiss = {},
+                    )
+                }
+            }
+        }
+        compose.onNodeWithTag("progress_milestones").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription("100 h reached").assertExists()
+        compose.onNodeWithContentDescription("Next: 200 h").assertExists()
+        compose.onNodeWithTag("milestone_badge_500").assertDoesNotExist()
+        saveUiEvidence("progress-milestones")
     }
 }

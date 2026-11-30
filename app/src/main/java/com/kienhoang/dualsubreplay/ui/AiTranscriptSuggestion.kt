@@ -29,6 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.assistant.AiSubtitleProblem
 import com.kienhoang.dualsubreplay.data.AI_SUBTITLE_TRACK_ID
+import com.kienhoang.dualsubreplay.data.SONG_LYRICS_TRACK_ID
 import com.kienhoang.dualsubreplay.playback.WebVideoBridge
 import com.kienhoang.dualsubreplay.playback.WebVideoPlayback
 import com.kienhoang.dualsubreplay.translation.TranslationLanguages
@@ -68,7 +69,8 @@ internal fun shouldSuggestAiTranscript(
 ): Boolean {
     val videoId = state.activeVideoId ?: return false
     if (!song || videoId in state.aiTranscriptSuggestionClosed) return false
-    if (state.liveFallback || state.segments.isEmpty() || state.loadedTrackId == AI_SUBTITLE_TRACK_ID) return false
+    if (state.liveFallback || state.segments.isEmpty()) return false
+    if (state.loadedTrackId == AI_SUBTITLE_TRACK_ID || state.loadedTrackId == SONG_LYRICS_TRACK_ID) return false
     if (!state.generatedCaptions) return false
     val loaded = state.resolvedSourceLanguage?.let(TranslationLanguages::normalize)
     val humanTrack =
@@ -85,6 +87,18 @@ internal fun aiTranscriptChoiceLabel(): String? {
     val actions = LocalAiSubtitleActions.current ?: return null
     if (LocalAiAssistant.current == null || !actions.videoOpen()) return null
     return stringResource(R.string.ai_transcript_choice)
+}
+
+/**
+ * The Original language list's free song lyrics choice (owner pick 2026-11-25), while a song is
+ * open. It needs no AI key, so it shows in every build.
+ */
+@Composable
+internal fun songLyricsChoiceLabel(): String? {
+    val actions = LocalAiSubtitleActions.current ?: return null
+    val playback by WebVideoBridge.playback.collectAsStateWithLifecycle()
+    if (!actions.videoOpen() || !looksLikeSong(playback)) return null
+    return stringResource(R.string.song_lyrics_choice)
 }
 
 /**
@@ -148,7 +162,7 @@ private fun AiTranscriptOffer(actions: AiSubtitleActions) {
             CloseIconButton(actions.closeSuggestion, Modifier.size(36.dp), tag = "ai_transcript_offer_close")
         }
         Row(Modifier.padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            FilledTonalButton(onClick = actions.useTranscript, modifier = Modifier.testTag("ai_transcript_make")) {
+            FilledTonalButton(onClick = actions.findLyrics, modifier = Modifier.testTag("ai_transcript_make")) {
                 Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.ai_transcript_make))
@@ -187,25 +201,47 @@ private fun AiTranscriptProblem(
     actions: AiSubtitleActions,
 ) {
     val problem = status.problem ?: return
+    val freeLyricsShort = problem == AiSubtitleProblem.NO_FREE_LYRICS || problem == AiSubtitleProblem.SOME_FREE_LYRICS
+    val text =
+        when {
+            !freeLyricsShort || !geminiReady -> stringResource(aiSubtitleProblemText(problem))
+            problem == AiSubtitleProblem.SOME_FREE_LYRICS && status.lyricsTotal > 0 ->
+                stringResource(R.string.ai_transcript_some_free_lyrics, status.lyricsFound, status.lyricsTotal)
+            else -> stringResource(R.string.ai_transcript_no_free_lyrics)
+        }
     BannerSurface("ai_transcript_problem") {
         Row(verticalAlignment = Alignment.Top) {
             Text(
-                stringResource(aiSubtitleProblemText(problem)),
+                text,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
+                color = if (freeLyricsShort) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
                 modifier = Modifier.weight(1f).padding(top = 4.dp),
             )
             CloseIconButton(actions.closeSuggestion, Modifier.size(36.dp), tag = "ai_transcript_problem_close")
         }
-        val needsKey = problem == AiSubtitleProblem.NO_LYRICS_NEEDS_KEY || problem == AiSubtitleProblem.SOME_LYRICS_NEEDS_KEY
-        if (needsKey && !geminiReady) {
-            TextButton(onClick = actions.openAiSettings, modifier = Modifier.testTag("ai_transcript_add_key")) {
-                Text(stringResource(R.string.ai_subtitles_add_key))
-            }
-        } else {
-            TextButton(onClick = actions.useTranscript, modifier = Modifier.testTag("ai_transcript_retry")) {
-                Text(stringResource(R.string.ai_subtitles_try_again))
-            }
+        when {
+            freeLyricsShort && !geminiReady ->
+                TextButton(onClick = actions.openAiSettings, modifier = Modifier.testTag("ai_transcript_add_key")) {
+                    Text(stringResource(R.string.ai_subtitles_add_key))
+                }
+            // AI only on this tap (owner pick 2026-11-24): free lyrics never fall back to Gemini by themselves.
+            freeLyricsShort -> WriteWithAiButton(rest = problem == AiSubtitleProblem.SOME_FREE_LYRICS, onClick = actions.writeWithAi)
+            else ->
+                TextButton(onClick = actions.useTranscript, modifier = Modifier.testTag("ai_transcript_retry")) {
+                    Text(stringResource(R.string.ai_subtitles_try_again))
+                }
         }
+    }
+}
+
+@Composable
+private fun WriteWithAiButton(
+    rest: Boolean,
+    onClick: () -> Unit,
+) {
+    FilledTonalButton(onClick = onClick, modifier = Modifier.padding(end = 8.dp).testTag("ai_transcript_write_with_ai")) {
+        Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(if (rest) R.string.ai_transcript_write_rest_with_ai else R.string.ai_transcript_write_with_ai))
     }
 }

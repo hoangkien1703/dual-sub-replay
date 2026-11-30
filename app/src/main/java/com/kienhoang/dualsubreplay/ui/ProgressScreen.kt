@@ -156,6 +156,7 @@ internal fun ProgressContent(
             StatTile(stringResource(R.string.onboarding_progress_this_year), totals.yearMs, Modifier.weight(1f).testTag("progress_year"))
             StatTile(stringResource(R.string.onboarding_progress_total), totals.totalMs, Modifier.weight(1f).testTag("progress_total"))
         }
+        MilestoneBadges(totals.totalMs)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ImmersionPeriod.entries.forEach { choice ->
                 FilterChip(

@@ -96,6 +96,7 @@ internal enum class SearchableSetting(
         MoreSettingsSection.READING,
         ORIGINAL_VISIBILITY,
         setOf(ORIGINAL_VISIBILITY),
+        alsoFinds = listOf(R.string.listening_practice_title),
     ),
     TRANSLATED_CAPTIONS(
         R.string.settings_translated_captions_name,
@@ -214,6 +215,12 @@ internal enum class SearchableSetting(
         "prepare_meanings_switch",
         setOf(PREPARE_MEANINGS_PREFERENCE),
     ),
+    TRANSLATE_AGAIN(
+        R.string.settings_translate_again_title,
+        MoreSettingsSection.WORD_LEARNING,
+        "translate_again_switch",
+        setOf(TRANSLATE_AGAIN_PREFERENCE),
+    ),
     TAP_BAR_READING(
         R.string.settings_tap_bar_reading_title,
         MoreSettingsSection.WORD_LEARNING,
@@ -266,7 +273,12 @@ internal enum class SearchableSetting(
         listOf(R.string.study_repeat_pause_search),
     ),
     LOOP_BUTTON(R.string.study_loop_button_title, MoreSettingsSection.STUDY, "loop_button_switch", setOf(LOOP_BUTTON_PREFERENCE)),
-    SLOW_REPLAY(R.string.study_slow_replay_title, MoreSettingsSection.STUDY, "slow_replay_switch", setOf(SLOW_REPLAY_PREFERENCE)),
+    SLOW_REPLAY(
+        R.string.study_slow_replay_title,
+        MoreSettingsSection.STUDY,
+        "slow_replay_switch",
+        setOf(SLOW_REPLAY_PREFERENCE, SLOW_REPLAY_SPEED_PREFERENCE),
+    ),
     SKIP_SILENCE(R.string.study_skip_silence_title, MoreSettingsSection.STUDY, "skip_silence", setOf(SKIP_SILENCE_PREFERENCE)),
     KNOWN_WORDS(
         R.string.study_known_words_title,

@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.assertAny
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
@@ -32,6 +34,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeRight
 import androidx.test.espresso.Espresso
 import androidx.test.platform.app.InstrumentationRegistry
 import com.kienhoang.dualsubreplay.assistant.AI_FIND_VIDEOS_TOOLS
@@ -230,6 +234,27 @@ class AiAssistantPanelUiTest {
         assertTrue(requests.isEmpty())
     }
 
+    /** Owner request 2026-11-28: a wider tap area, and a swipe to the right closes the panel. */
+    @Test
+    fun theButtonIsAsWideAsTheMenuButtonAndASwipeRightClosesThePanel() {
+        showTopBarAndPanel()
+        composeRule.onNodeWithTag("ai_assistant_button").assertWidthIsEqualTo(TOP_BAR_BUTTON_WIDTH)
+        composeRule.onNodeWithTag("ai_assistant_button").performClick()
+        composeRule.onNodeWithTag("ai_panel").assertIsDisplayed()
+        // A short drag springs back.
+        composeRule.onNodeWithTag("ai_panel").performTouchInput {
+            down(center)
+            moveBy(
+                androidx.compose.ui.geometry
+                    .Offset(20f, 0f),
+            )
+            up()
+        }
+        composeRule.onNodeWithTag("ai_panel").assertIsDisplayed()
+        composeRule.onNodeWithTag("ai_panel").performTouchInput { swipeRight(startX = centerX, endX = right) }
+        composeRule.waitUntil(5_000) { composeRule.onAllNodesWithTag("ai_panel").fetchSemanticsNodes().isEmpty() }
+    }
+
     @Test
     fun dontUseAiOnTheFirstPageTurnsTheAssistantOff() {
         settings = AiAssistantSettings()
@@ -304,6 +329,11 @@ class AiAssistantPanelUiTest {
         showTopBarAndPanel()
         composeRule.onNodeWithTag("ai_assistant_button").performClick()
         composeRule.onNodeWithTag("ai_problem_ask").performClick()
+        // Under the answer: small Copy and Report icons, named for screen readers.
+        composeRule.onNodeWithContentDescription("Copy").assertIsDisplayed()
+        composeRule.onNodeWithTag("ai_report_answer").assertContentDescriptionEquals("Report")
+        saveUiEvidence("ai_answer_tools")
+        composeRule.onNodeWithTag("ai_copy_answer").performClick().assertContentDescriptionEquals("Copied")
         composeRule.onNodeWithTag("ai_report_answer").performClick()
         composeRule.onNodeWithTag("ai_report_reason_offensive").assertIsSelected()
         composeRule.onNodeWithTag("ai_report_reason_wrong").performClick().assertIsSelected()
@@ -559,6 +589,8 @@ class AiAssistantPanelUiTest {
         composeRule.onNodeWithTag("ai_model_button").performClick()
         // Fixed versions such as gemini-2.5-flash are on the full model page only.
         composeRule.onNodeWithText("gemini-2.5-flash").assertDoesNotExist()
+        composeRule.onNodeWithText("gemini-4-hydrogen").assertIsDisplayed()
+        saveUiEvidence("ai_panel_model_menu")
         composeRule.onNodeWithText("gemini-flash-latest").performClick()
         composeRule.onNodeWithTag("ai_model_button").assertTextContains("gemini-flash-latest")
         assertEquals("gemini-flash-latest", requests.last().model)

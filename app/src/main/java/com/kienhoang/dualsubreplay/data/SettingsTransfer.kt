@@ -135,6 +135,7 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "study_repeat_count" to share(I),
         "study_repeat_pause" to share(S),
         "slow_replay_second_tap" to share(B),
+        "slow_replay_speed" to share(S),
         "skip_silence" to share(S),
         "blur_box_enabled" to share(B),
         "line_loop_button" to share(B),
@@ -179,6 +180,7 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "ai_translation_thinking" to backup(S),
         "meaning_in_context" to backup(B),
         "prepare_meanings_ahead" to backup(B),
+        "translate_line_again" to backup(B),
         "ai_enabled" to backup(B),
         "ai_provider" to backup(S),
         "ai_history_retention" to backup(S),
@@ -211,6 +213,10 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "update_reminder_skipped" to never(S),
         "update_reminder_version" to never(S),
         "remote_notice_closed" to never(S),
+        "star_prompt_due_ms" to never(I),
+        "star_prompt_asks" to never(I),
+        "star_prompt_done" to never(B),
+        "milestone_seen_hours" to never(I),
     )
 
 /** The AI model picked for each service (`ai_model_gemini`, …), kept in backups. */

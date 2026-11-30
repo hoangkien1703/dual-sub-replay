@@ -62,13 +62,15 @@ import com.kienhoang.dualsubreplay.BuildConfig
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.VideoKeys
 import com.kienhoang.dualsubreplay.playback.WEB_KEEP_PLAYING_WHEN_HIDDEN_SCRIPT
+import com.kienhoang.dualsubreplay.playback.OffScreenAdResume
 import com.kienhoang.dualsubreplay.playback.WEB_VIDEO_STATE_SCRIPT
-import com.kienhoang.dualsubreplay.playback.YOUTUBE_DOCUMENT_START_ORIGINS
+import com.kienhoang.dualsubreplay.playback.VIDEO_SITE_DOCUMENT_START_ORIGINS
 import com.kienhoang.dualsubreplay.playback.WebVideoBridge
 import com.kienhoang.dualsubreplay.playback.WebVideoCommand
 import com.kienhoang.dualsubreplay.playback.WebVideoPlaybackService
 import com.kienhoang.dualsubreplay.playback.isPlaying
 import com.kienhoang.dualsubreplay.playback.parseWebVideoPlayback
+import com.kienhoang.dualsubreplay.playback.watchEarphonesUnplugged
 import com.kienhoang.dualsubreplay.playback.webVideoCommandScript
 import java.net.URI
 import java.util.Collections
@@ -140,6 +142,13 @@ internal fun isYouTubeWebUrl(url: String): Boolean {
 
 /** A page the app shows and reads: YouTube, or a Bilibili site whose Beta switch is on. */
 internal fun isVideoSiteUrl(url: String): Boolean = classifyMainFrameUrl(url).isVideoSite()
+
+/**
+ * A watch page whose video gets the notification, earphone buttons and off-screen playback: a YouTube
+ * video, or a Bilibili one while its Beta switch is on (25kiuo, Discussion #81, 2026-11-29: Bilibili still
+ * paused with the screen off, because the app published no video for its page and paused it).
+ */
+internal fun isPlayableVideoPage(url: String): Boolean = isVideoSiteUrl(url) && browseVideoSelection(url) != null
 
 internal fun EmbeddedNavigationDecision.isVideoSite(): Boolean =
     this == EmbeddedNavigationDecision.YOUTUBE_WEB || this == EmbeddedNavigationDecision.BILIBILI_WEB
@@ -517,12 +526,12 @@ internal fun SingleYouTubePage(
                     WebViewCompat.addDocumentStartJavaScript(
                         this,
                         WEB_KEEP_PLAYING_WHEN_HIDDEN_SCRIPT,
-                        YOUTUBE_DOCUMENT_START_ORIGINS,
+                        VIDEO_SITE_DOCUMENT_START_ORIGINS,
                     )
                 }
                 // Before the page player loads, so its caption downloads are kept for the full transcript.
-                WebViewCompat.addDocumentStartJavaScript(this, WEB_CAPTION_CAPTURE_SCRIPT, YOUTUBE_DOCUMENT_START_ORIGINS)
-                WebViewCompat.addDocumentStartJavaScript(this, WEB_HIDE_OPEN_APP_SCRIPT, YOUTUBE_DOCUMENT_START_ORIGINS)
+                WebViewCompat.addDocumentStartJavaScript(this, WEB_CAPTION_CAPTURE_SCRIPT, VIDEO_SITE_DOCUMENT_START_ORIGINS)
+                WebViewCompat.addDocumentStartJavaScript(this, WEB_HIDE_OPEN_APP_SCRIPT, VIDEO_SITE_DOCUMENT_START_ORIGINS)
             }
 
             webViewClient = object : WebViewClient() {
@@ -610,9 +619,11 @@ internal fun SingleYouTubePage(
                         view.evaluateJavascript(WEB_HIDE_BILIBILI_APP_SCRIPT, null)
                         view.evaluateJavascript(webCaptionVisibilityScript(currentSuppressPageCaptions), null)
                     }
+                    if (url?.let(::isVideoSiteUrl) == true && playsOffScreen()) {
+                        view.evaluateJavascript(WEB_KEEP_PLAYING_WHEN_HIDDEN_SCRIPT, null)
+                    }
                     if (url?.let(::isYouTubeWebUrl) == true) {
                         cookies.flush()
-                        if (playsOffScreen()) view.evaluateJavascript(WEB_KEEP_PLAYING_WHEN_HIDDEN_SCRIPT, null)
                         view.evaluateJavascript(WEB_HIDE_OPEN_APP_SCRIPT, null)
                         view.evaluateJavascript(webCaptionTrackSyncScript(currentCaptionTrackTarget), null)
                         view.evaluateJavascript(
@@ -849,10 +860,12 @@ internal fun SingleYouTubePage(
         onDispose { controller.unbind(token) }
     }
 
+    val adResume = remember(webView) { OffScreenAdResume() }
+
     fun refreshMediaState() {
         // Only a watch page's video is published, so other pages need no script run.
         val url = webView.url.orEmpty()
-        if (!isYouTubeWebUrl(url) || browseVideoSelection(url) == null) {
+        if (!isPlayableVideoPage(url)) {
             WebVideoBridge.publish(null)
             return
         }
@@ -862,6 +875,10 @@ internal fun SingleYouTubePage(
             val currentVideoId = browseVideoSelection(webView.url.orEmpty())?.videoId
             val playback = parseWebVideoPlayback(rawValue)?.takeIf { it.videoId == currentVideoId }
             WebVideoBridge.publish(playback)
+            if (playsOffScreen() && adResume.shouldPlay(playback, !lifecycleStarted, android.os.SystemClock.elapsedRealtime())) {
+                keepPageShownOffScreen()
+                webView.evaluateJavascript(webVideoCommandScript(WebVideoCommand.Play), null)
+            }
             if (playback.isPlaying() && playsOffScreen()) WebVideoPlaybackService.startIfNeeded(context)
         }
     }
@@ -875,14 +892,20 @@ internal fun SingleYouTubePage(
 
     DisposableEffect(webView) {
         fun runCommand(command: WebVideoCommand) {
+            adResume.learnerCommand(command)
             if (command == WebVideoCommand.Pause) controller.pause()
             if (command == WebVideoCommand.Play && !lifecycleStarted) keepPageShownOffScreen()
-            if (webView.url.orEmpty().let(::isYouTubeWebUrl)) {
+            if (webView.url.orEmpty().let(::isVideoSiteUrl)) {
                 webView.evaluateJavascript(webVideoCommandScript(command)) { refreshMediaState() }
             }
         }
         val token = WebVideoBridge.bindCommands(::runCommand)
-        onDispose { WebVideoBridge.unbindCommands(token) }
+        // Each tab pauses its own video, so no tab keeps playing out of the speaker.
+        val stopEarphonesWatch = watchEarphonesUnplugged(context) { runCommand(WebVideoCommand.Pause) }
+        onDispose {
+            stopEarphonesWatch()
+            WebVideoBridge.unbindCommands(token)
+        }
     }
 
     DisposableEffect(lifecycleOwner, webView) {

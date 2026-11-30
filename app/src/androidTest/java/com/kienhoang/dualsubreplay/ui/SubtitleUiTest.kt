@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -31,9 +32,10 @@ import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.data.CaptionLanguage
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
+import com.kienhoang.dualsubreplay.playback.WebVideoBridge
+import com.kienhoang.dualsubreplay.playback.WebVideoPlayback
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -86,6 +88,38 @@ class SubtitleUiTest {
         composeRule.runOnIdle { assertEquals("en", selectedTarget) }
         composeRule.onNodeWithTag("close_settings").performClick()
         composeRule.runOnIdle { assertTrue(dismissed) }
+    }
+
+    @Test
+    fun aSongsOriginalLanguageListOffersItsFreeLyrics() {
+        // Owner pick 2026-11-25: the song lyrics are their own choice, apart from YouTube's track and the AI transcript.
+        var selected: String? = null
+        WebVideoBridge.publish(WebVideoPlayback("dQw4w9WgXcQ", "Opalite - Taylor Swift (Lyrics)", false, 0L, 210_000L, 1f))
+        try {
+            composeRule.setContent {
+                DualSubTheme {
+                    CompositionLocalProvider(LocalAiSubtitleActions provides AiSubtitleActions(make = {}, openAiSettings = {})) {
+                        QuickLanguageSettingsDialog(
+                            sourcePreference = SONG_LYRICS_CHOICE,
+                            targetLanguage = "vi",
+                            availableSourceLanguages = listOf(CaptionLanguage("en", "English (auto-generated)", "a.en", generated = true)),
+                            onSourceChange = { selected = it },
+                            onTargetChange = {},
+                            onOpenAllSettings = {},
+                            onDismiss = {},
+                        )
+                    }
+                }
+            }
+            composeRule.onNodeWithText("Song lyrics (LRCLIB)").assertIsDisplayed()
+            composeRule.onNodeWithTag("source_language_picker").performClick()
+            Thread.sleep(700)
+            saveUiEvidence("original-language-song-lyrics")
+            composeRule.onNodeWithTag("language_option_source_track:a.en").performClick()
+            composeRule.runOnIdle { assertEquals("track:a.en", selected) }
+        } finally {
+            WebVideoBridge.publish(null)
+        }
     }
 
     @Test
@@ -157,8 +191,8 @@ class SubtitleUiTest {
 
     @Test
     fun quickSettingsShowWhilePlayingTogglesCaptionVisibility() {
+        var original by mutableStateOf(CaptionVisibility.ALWAYS)
         var translated by mutableStateOf(CaptionVisibility.PAUSED)
-        var originalChanged = false
         composeRule.setContent {
             DualSubTheme {
                 QuickLanguageSettingsDialog(
@@ -168,9 +202,10 @@ class SubtitleUiTest {
                     onSourceChange = {},
                     onTargetChange = {},
                     onOpenAllSettings = {},
+                    originalVisibility = original,
                     translatedVisibility = translated,
                     onCaptionVisibilityChange = { isOriginal, visibility ->
-                        if (isOriginal) originalChanged = true else translated = visibility
+                        if (isOriginal) original = visibility else translated = visibility
                     },
                     onDismiss = {},
                 )
@@ -178,8 +213,7 @@ class SubtitleUiTest {
         }
 
         composeRule.onNodeWithText("Show while playing").assertIsDisplayed()
-        // Only Translation is offered here, so the popup can never hide both lines.
-        composeRule.onNodeWithTag("show_original_while_playing").assertDoesNotExist()
+        composeRule.onNodeWithTag("show_original_while_playing").assertIsSelected()
         // Only when paused: the translation doesn't show while playing, so the chip is not ticked.
         composeRule.onNodeWithTag("show_translation_while_playing").assertIsNotSelected()
         composeRule.onNodeWithTag("show_translation_while_playing").performClick()
@@ -188,11 +222,17 @@ class SubtitleUiTest {
         Thread.sleep(700)
         saveUiEvidence("subtitle-quick-show-while-playing")
         composeRule.onNodeWithTag("show_translation_while_playing").performClick()
+        composeRule.runOnIdle { assertEquals(CaptionVisibility.PAUSED, translated) }
+
+        // Both off turns on Listening practice: the panel keeps the lines as dots (owner pick 2026-11-27).
+        composeRule.onNodeWithTag("show_original_while_playing").performClick()
         composeRule.runOnIdle {
-            assertEquals(CaptionVisibility.PAUSED, translated)
-            assertFalse(originalChanged)
+            assertEquals(CaptionVisibility.PAUSED, original)
+            assertTrue(listeningPractice(original, translated))
         }
-        composeRule.onNodeWithTag("show_translation_while_playing").assertIsNotSelected()
+        composeRule.onNodeWithTag("show_original_while_playing").assertIsNotSelected()
+        Thread.sleep(700)
+        saveUiEvidence("subtitle-quick-show-while-playing-both-off")
     }
 
     @Test

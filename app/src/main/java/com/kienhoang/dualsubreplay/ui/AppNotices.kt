@@ -111,7 +111,11 @@ internal fun AppNoticesHost() {
     val notice = switches.notice
     val noticeId = notice?.let { "${it.id}:${switches.noticeKey}" }
     val showNotice = notice != null && !playing && noticeId != closedNotice
-    if (!showNotice && !(showReminder && reminder == UpdateReminder.BANNER)) return
+    val showBanner = showReminder && reminder == UpdateReminder.BANNER
+    // The star and milestone cards (owner requests 2026-11-29) wait until nothing else is shown, and never shows on a TV.
+    val celebration = rememberLearningCelebration(enabled = !LocalTvLayout.current)
+    val showStar = celebration != null && !showNotice && !showBanner && !(showReminder && reminder == UpdateReminder.SECURITY)
+    if (!showNotice && !showBanner && !showStar) return
     Box(
         Modifier.fillMaxSize().navigationBarsPadding().padding(16.dp),
         contentAlignment = Alignment.BottomCenter,
@@ -141,6 +145,7 @@ internal fun AppNoticesHost() {
                     }
                 }
             }
+            if (showStar && celebration != null) LearningCelebrationCard(celebration)
         }
     }
 }

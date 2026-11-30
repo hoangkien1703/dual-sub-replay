@@ -2,7 +2,7 @@ package com.kienhoang.dualsubreplay.playback
 
 import android.support.v4.media.session.PlaybackStateCompat
 import com.kienhoang.dualsubreplay.ui.browseVideoSelection
-import com.kienhoang.dualsubreplay.ui.isYouTubeWebUrl
+import com.kienhoang.dualsubreplay.ui.isVideoSiteUrl
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,7 +24,59 @@ internal data class WebVideoPlayback(
     val channel: String = "",
     /** YouTube files the video under Music (or marks it a music video), so its captions may be song lyrics. */
     val music: Boolean = false,
+    /** YouTube's player shows an ad (its own video, on the same page element). */
+    val ad: Boolean = false,
 )
+
+/**
+ * With the screen off, an ad is a new video that the hidden page may not start, and the main video
+ * after it may not start again either (lion737, Discussion #81, 2026-11-29: listening stopped at every
+ * ad until the phone was unlocked). Off screen, a video left paused during an ad or just after one is
+ * played again, unless the learner paused it (notification, earphones).
+ */
+internal class OffScreenAdResume {
+    private var learnerPaused = false
+    private var lastAdMs: Long? = null
+    private var lastPlayMs: Long? = null
+
+    /** A pause or play the learner sent from the notification or earphones. */
+    fun learnerCommand(command: WebVideoCommand) {
+        when (command) {
+            WebVideoCommand.Pause -> learnerPaused = true
+            WebVideoCommand.Play -> learnerPaused = false
+            is WebVideoCommand.SeekTo -> Unit
+        }
+    }
+
+    /** True when the page video should be told to play again now. */
+    fun shouldPlay(
+        playback: WebVideoPlayback?,
+        offScreen: Boolean,
+        nowMs: Long,
+    ): Boolean {
+        if (!offScreen) {
+            learnerPaused = false
+            lastAdMs = null
+            return false
+        }
+        if (playback == null) return false
+        if (playback.ad) lastAdMs = nowMs
+        val adNear = lastAdMs?.let { nowMs - it <= OFF_SCREEN_AD_RESUME_WINDOW_MS } == true
+        val atEnd = !playback.ad && playback.durationMs?.let { playback.positionMs >= it - VIDEO_END_MARGIN_MS } == true
+        val due = lastPlayMs?.let { nowMs - it >= OFF_SCREEN_AD_RESUME_INTERVAL_MS } != false
+        if (learnerPaused || !playback.paused || !adNear || atEnd || !due) return false
+        lastPlayMs = nowMs
+        return true
+    }
+}
+
+/** How long after an ad was last seen a paused video still counts as stopped by it. */
+internal const val OFF_SCREEN_AD_RESUME_WINDOW_MS = 15_000L
+
+/** The least time between two plays sent for the same stop. */
+internal const val OFF_SCREEN_AD_RESUME_INTERVAL_MS = 2_000L
+
+private const val VIDEO_END_MARGIN_MS = 1_000L
 
 internal sealed interface WebVideoCommand {
     data object Play : WebVideoCommand
@@ -123,9 +175,13 @@ internal fun sessionActions(playback: WebVideoPlayback?): Long {
     return toggle or playOrPause or seek
 }
 
+/** bilibili.com's page title ends with "_哔哩哔哩_bilibili" (after the part number on a multi-part video). */
+private val BILIBILI_TITLE_SUFFIX = Regex("_哔哩哔哩_bilibili$")
+
 /**
  * YouTube's page title is "(3) Video name - YouTube" (the count is unread notifications); the
  * notification shows only the video's name. Blank while the page still says just "YouTube".
+ * Bilibili's title loses its site suffix the same way.
  */
 internal fun cleanVideoTitle(pageTitle: String?): String =
     pageTitle
@@ -134,6 +190,7 @@ internal fun cleanVideoTitle(pageTitle: String?): String =
         .trim()
         .replace(Regex("^\\(\\d+\\+?\\) "), "")
         .removeSuffix(" - YouTube")
+        .replace(BILIBILI_TITLE_SUFFIX, "")
         .trim()
         .takeUnless { it == "YouTube" }
         .orEmpty()
@@ -152,7 +209,7 @@ internal fun parseWebVideoPlayback(rawValue: String?): WebVideoPlayback? {
         val decoded = JSONTokener(rawValue).nextValue() as? String ?: return@runCatching null
         val json = JSONObject(decoded)
         val url = json.optString("url")
-        if (!isYouTubeWebUrl(url)) return@runCatching null
+        if (!isVideoSiteUrl(url)) return@runCatching null
         val selection = browseVideoSelection(url) ?: return@runCatching null
         val positionSecond = json.optDouble("currentSecond", 0.0).takeIf { it.isFinite() && it >= 0 } ?: 0.0
         val durationSecond = json.optDouble("durationSecond", Double.NaN).takeIf { it.isFinite() && it > 0 }
@@ -166,6 +223,7 @@ internal fun parseWebVideoPlayback(rawValue: String?): WebVideoPlayback? {
             playbackRate = rate.toFloat(),
             channel = cleanChannelName(json.optString("channel")),
             music = json.optBoolean("music"),
+            ad = json.optBoolean("ad"),
         )
     }.getOrNull()
 }
@@ -181,11 +239,20 @@ private const val CHANNEL_NAME_SELECTORS =
     ".ytVideoSubtitleViewModelBoldSubstring, .slim-owner-channel-name, " +
         "ytd-watch-metadata ytd-channel-name a"
 
+/**
+ * The sites whose page video gets the notification, earphone buttons and off-screen playback:
+ * YouTube, and Bilibili (Beta; 25kiuo, Discussion #81, 2026-11-27: the video stopped with the screen
+ * off). The page only loads a Bilibili site while its Beta switch is on.
+ */
+private const val PLAYBACK_SITE_HOST_CHECK =
+    "(host === 'youtube.com' || host.endsWith('.youtube.com') || host === 'bilibili.com' || host.endsWith('.bilibili.com') || " +
+        "host === 'bilibili.tv' || host.endsWith('.bilibili.tv'))"
+
 private const val YOUTUBE_ORIGIN_CHECK =
     """
       const host = window.location.hostname.toLowerCase().replace(/\.$/, '');
       if (window.location.protocol !== 'https:' ||
-          !(host === 'youtube.com' || host.endsWith('.youtube.com'))) return null;
+          !$PLAYBACK_SITE_HOST_CHECK) return null;
       const videos = Array.from(document.querySelectorAll('video'));
       const video = videos.find(function(item) { return !item.paused && !item.ended; })
         || videos.find(function(item) { return item.readyState > 0; })
@@ -233,6 +300,7 @@ internal val WEB_VIDEO_STATE_SCRIPT: String =
         title: document.title,
         channel: channel,
         music: music,
+        ad: !!document.querySelector('.ad-showing, .ad-interrupting'),
         paused: video.paused || video.ended,
         currentSecond: video.currentTime,
         durationSecond: isFinite(video.duration) ? video.duration : null,
@@ -260,7 +328,7 @@ internal fun webVideoCommandScript(command: WebVideoCommand): String {
 
 /**
  * YouTube's page pauses its video when the page becomes hidden (screen off, app in the
- * background) unless the account has Premium. The owner chose on 2026-10-13 that the video keeps
+ * background) unless the account has Premium; Bilibili's page pauses it too. The owner chose on 2026-10-13 that the video keeps
  * playing for every account, so the page is always told it is visible: `document.hidden` and
  * `visibilityState` report visible and `visibilitychange` never reaches the page's own listeners.
  * Runs before the page's scripts where WebView supports it, and again after each load otherwise.
@@ -270,7 +338,7 @@ internal val WEB_KEEP_PLAYING_WHEN_HIDDEN_SCRIPT: String =
     (function() {
       const host = window.location.hostname.toLowerCase().replace(/\.$/, '');
       if (window.location.protocol !== 'https:' ||
-          !(host === 'youtube.com' || host.endsWith('.youtube.com'))) return false;
+          !$PLAYBACK_SITE_HOST_CHECK) return false;
       if (window.__dualSubAlwaysVisible) return true;
       window.__dualSubAlwaysVisible = true;
       const visible = function(name, value) {
@@ -291,4 +359,12 @@ internal val WEB_KEEP_PLAYING_WHEN_HIDDEN_SCRIPT: String =
     """.trimIndent()
 
 /** Origins [WEB_KEEP_PLAYING_WHEN_HIDDEN_SCRIPT] is injected into before the page's own scripts. */
-internal val YOUTUBE_DOCUMENT_START_ORIGINS = setOf("https://youtube.com", "https://*.youtube.com")
+internal val VIDEO_SITE_DOCUMENT_START_ORIGINS =
+    setOf(
+        "https://youtube.com",
+        "https://*.youtube.com",
+        "https://bilibili.com",
+        "https://*.bilibili.com",
+        "https://bilibili.tv",
+        "https://*.bilibili.tv",
+    )

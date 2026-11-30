@@ -1,6 +1,9 @@
 package com.kienhoang.dualsubreplay.playback
 
 import android.support.v4.media.session.PlaybackStateCompat
+import com.kienhoang.dualsubreplay.data.VideoSite
+import com.kienhoang.dualsubreplay.ui.BetaSites
+import com.kienhoang.dualsubreplay.ui.isPlayableVideoPage
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -144,7 +147,7 @@ class WebVideoPlaybackTest {
     }
 
     @Test
-    fun everyScriptChecksTheYouTubeOrigin() {
+    fun everyScriptChecksTheVideoSiteOrigin() {
         val scripts =
             listOf(
                 WEB_VIDEO_STATE_SCRIPT,
@@ -178,12 +181,113 @@ class WebVideoPlaybackTest {
     }
 
     @Test
-    fun pageIsAlwaysToldItIsVisibleOnYouTubeOnly() {
+    fun pageIsAlwaysToldItIsVisibleOnYouTubeAndBilibiliOnly() {
         val script = WEB_KEEP_PLAYING_WHEN_HIDDEN_SCRIPT
         assertTrue(script.contains("visible('hidden', false);"))
         assertTrue(script.contains("visible('visibilityState', 'visible');"))
         assertTrue(script.contains("window.addEventListener(type, swallow, true);"))
         assertTrue(script.contains("'visibilitychange', 'webkitvisibilitychange'"))
-        assertEquals(setOf("https://youtube.com", "https://*.youtube.com"), YOUTUBE_DOCUMENT_START_ORIGINS)
+        assertTrue(script.contains("host === 'bilibili.com' || host.endsWith('.bilibili.com')"))
+        assertTrue(script.contains("host === 'bilibili.tv' || host.endsWith('.bilibili.tv')"))
+        assertEquals(
+            setOf(
+                "https://youtube.com",
+                "https://*.youtube.com",
+                "https://bilibili.com",
+                "https://*.bilibili.com",
+                "https://bilibili.tv",
+                "https://*.bilibili.tv",
+            ),
+            VIDEO_SITE_DOCUMENT_START_ORIGINS,
+        )
+    }
+
+    @Test
+    fun readsABilibiliVideoOnlyWhileItsBetaSiteIsOn() {
+        val raw =
+            scriptResult(
+                JSONObject()
+                    .put("url", "https://m.bilibili.com/video/BV1GJ411x7h7")
+                    .put("title", "学中文_哔哩哔哩_bilibili")
+                    .put("paused", false)
+                    .put("currentSecond", 3.0),
+            )
+        try {
+            BetaSites.set(emptySet())
+            assertNull(parseWebVideoPlayback(raw))
+            BetaSites.set(setOf(VideoSite.BILIBILI))
+            val playback = parseWebVideoPlayback(raw)!!
+            assertEquals("bili-BV1GJ411x7h7", playback.videoId)
+            assertEquals("学中文", playback.title)
+            assertFalse(playback.paused)
+        } finally {
+            BetaSites.set(emptySet())
+        }
+    }
+
+    @Test
+    fun aBilibiliWatchPageGetsBackgroundPlayOnlyWhileItsBetaSiteIsOn() {
+        val url = "https://m.bilibili.com/video/BV1GJ411x7h7"
+        try {
+            BetaSites.set(emptySet())
+            assertFalse(isPlayableVideoPage(url))
+            BetaSites.set(setOf(VideoSite.BILIBILI))
+            assertTrue(isPlayableVideoPage(url))
+            assertTrue(isPlayableVideoPage("https://m.youtube.com/watch?v=dQw4w9WgXcQ"))
+            assertFalse(isPlayableVideoPage("https://m.youtube.com/"))
+            assertFalse(isPlayableVideoPage("https://example.com/video/BV1GJ411x7h7"))
+        } finally {
+            BetaSites.set(emptySet())
+        }
+    }
+
+    @Test
+    fun readsWhetherAnAdShows() {
+        val raw =
+            scriptResult(
+                JSONObject()
+                    .put("url", "https://m.youtube.com/watch?v=dQw4w9WgXcQ")
+                    .put("title", "Video - YouTube")
+                    .put("paused", true)
+                    .put("ad", true),
+            )
+        assertTrue(parseWebVideoPlayback(raw)!!.ad)
+        assertTrue(WEB_VIDEO_STATE_SCRIPT.contains("ad: !!document.querySelector('.ad-showing, .ad-interrupting')"))
+    }
+
+    @Test
+    fun offScreenAVideoStoppedByAnAdPlaysAgain() {
+        val resume = OffScreenAdResume()
+        assertFalse(resume.shouldPlay(playing.copy(ad = true), offScreen = true, nowMs = 0))
+        assertTrue(resume.shouldPlay(paused.copy(ad = true), offScreen = true, nowMs = 1_000))
+        // Not again at once: the page gets time to start.
+        assertFalse(resume.shouldPlay(paused.copy(ad = true), offScreen = true, nowMs = 2_000))
+        assertTrue(resume.shouldPlay(paused.copy(ad = true), offScreen = true, nowMs = 3_000))
+        // The main video after the ad, stuck paused, is played too.
+        assertTrue(resume.shouldPlay(paused, offScreen = true, nowMs = 10_000))
+        // Long after the last ad, a pause is someone else's.
+        assertFalse(resume.shouldPlay(paused, offScreen = true, nowMs = 3_000 + OFF_SCREEN_AD_RESUME_WINDOW_MS + 1))
+    }
+
+    @Test
+    fun offScreenAdResumeLeavesTheLearnersPauseAlone() {
+        val resume = OffScreenAdResume()
+        resume.learnerCommand(WebVideoCommand.Pause)
+        assertFalse(resume.shouldPlay(paused.copy(ad = true), offScreen = true, nowMs = 0))
+        resume.learnerCommand(WebVideoCommand.Play)
+        assertTrue(resume.shouldPlay(paused.copy(ad = true), offScreen = true, nowMs = 1_000))
+    }
+
+    @Test
+    fun offScreenAdResumeDoesNothingOnScreenWithoutAnAdOrAtTheEnd() {
+        val resume = OffScreenAdResume()
+        assertFalse(resume.shouldPlay(paused.copy(ad = true), offScreen = false, nowMs = 0))
+        assertFalse(resume.shouldPlay(paused, offScreen = true, nowMs = 1_000))
+        assertFalse(resume.shouldPlay(null, offScreen = true, nowMs = 2_000))
+        resume.shouldPlay(playing.copy(ad = true), offScreen = true, nowMs = 3_000)
+        assertFalse(resume.shouldPlay(paused.copy(positionMs = 60_000), offScreen = true, nowMs = 4_000))
+        // Back on screen, the ad is forgotten.
+        resume.shouldPlay(paused, offScreen = false, nowMs = 5_000)
+        assertFalse(resume.shouldPlay(paused, offScreen = true, nowMs = 6_000))
     }
 }

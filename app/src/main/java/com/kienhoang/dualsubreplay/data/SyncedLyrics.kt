@@ -2,6 +2,7 @@ package com.kienhoang.dualsubreplay.data
 
 import com.kienhoang.dualsubreplay.BuildConfig
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
@@ -10,6 +11,7 @@ import org.json.JSONArray
 import org.json.JSONException
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
+import kotlin.random.Random
 
 /*
  * Free synced lyrics for songs (owner pick 2026-11-17): before Gemini writes a song's transcript,
@@ -24,6 +26,21 @@ internal const val LRCLIB_HOST = "lrclib.net"
 private const val MAX_LYRICS_REPLY_BYTES = 2 * 1024 * 1024
 
 private const val LYRICS_TIMEOUT_MS = 10_000L
+
+/**
+ * LRCLIB's public ID for this app (registered as a client-side Android app on 2026-11-25), sent as
+ * `Lrclib-App-Id`. It is not a secret: it names the app so LRCLIB can reach its developer.
+ */
+internal const val LRCLIB_APP_ID = "vayTMJ6YCjJ60p0rtI7Q2p56iZPmzxs1hA99R82r2R0"
+
+/** A "too many requests" wait this short is waited out once; a longer one skips lookups until it ends. */
+private const val LYRICS_LONGEST_RETRY_WAIT_MS = 10_000L
+
+/** How long to leave LRCLIB alone when it is busy without saying for how long. */
+private const val LYRICS_DEFAULT_RETRY_MS = 30_000L
+
+/** Up to this share of a wait is added at random, so phones told to wait at once don't all come back at once. */
+private const val LYRICS_RETRY_JITTER = 0.3
 
 /** A song may be this much longer or shorter than the video (lyric videos add a second or two). */
 internal const val LYRICS_LENGTH_SLACK_MS = 3_000L
@@ -99,12 +116,13 @@ internal data class SyncedLyrics(
 /**
  * The song in LRCLIB's search reply whose length is closest to the video's [videoDurationMs]
  * (within [LYRICS_LENGTH_SLACK_MS]), that has timed lyrics and whose name appears in [title].
- * Null when none fits: the wrong song's lyrics would be worse than none.
+ * Null when none fits: the wrong song's lyrics would be worse than none. With no length (a song
+ * of a playlist, placed later by [alignLyrics]), the song that best names [title] wins.
  */
 internal fun pickSyncedLyrics(
     reply: String,
     title: String,
-    videoDurationMs: Long,
+    videoDurationMs: Long?,
     slackMs: Long = LYRICS_LENGTH_SLACK_MS,
 ): SyncedLyrics? {
     val songs =
@@ -121,11 +139,54 @@ internal fun pickSyncedLyrics(
             val seconds = song.optDouble("duration", Double.NaN).takeIf { it.isFinite() && it > 0 } ?: return@mapNotNull null
             val durationMs = (seconds * 1000).toLong()
             val track = song.optString("trackName")
-            if (song.optBoolean("instrumental") || abs(durationMs - videoDurationMs) > slackMs) return@mapNotNull null
+            if (song.optBoolean("instrumental")) return@mapNotNull null
+            if (videoDurationMs != null && abs(durationMs - videoDurationMs) > slackMs) return@mapNotNull null
             if (!namesTheSong(lowerTitle, track)) return@mapNotNull null
             val cues = parseLrc(synced)
             if (cues.isEmpty()) null else SyncedLyrics(track, song.optString("artistName"), durationMs, cues)
-        }.minByOrNull { abs(it.durationMs - videoDurationMs) }
+        }.let { songs ->
+            if (videoDurationMs != null) {
+                songs.minByOrNull { abs(it.durationMs - videoDurationMs) }
+            } else {
+                // LRCLIB lists the best matches first; a song whose whole name and artist are in the title goes ahead.
+                songs.maxByOrNull { titleScore(it, lowerTitle) }
+            }
+        }
+}
+
+/** 2 when the song's name (without an "Artist - " in front) is in the title, plus 1 when its artist is. */
+private fun titleScore(
+    song: SyncedLyrics,
+    lowerTitle: String,
+): Int {
+    val artist = song.artist.lowercase()
+    val name =
+        song.track
+            .lowercase()
+            .removePrefix("$artist - ")
+            .trim()
+    return (if (name.isNotEmpty() && name in lowerTitle) 2 else 0) + (if (artist.isNotEmpty() && artist in lowerTitle) 1 else 0)
+}
+
+/** Words in brackets after a song's name that are not its artist: "(Remix)", "(Live)", "(feat. X)". */
+private val NOT_AN_ARTIST =
+    Regex(
+        "\\b(remix|live|acoustic|version|edit|cover|sped|slowed|reverb|feat|ft|mix|instrumental|remaster(ed)?)\\b",
+        RegexOption.IGNORE_CASE,
+    )
+
+private val SONG_THEN_BRACKETS = Regex("""^(.+?)\s*[(\[]([^)\]]{2,60})[)\]]\s*$""")
+
+/**
+ * A playlist chapter's name as LRCLIB finds it: "2002 (Anne-Marie)" names its artist in brackets,
+ * which [lyricsSearchQuery] would drop, so it becomes "2002 - Anne-Marie". Other names stay as they are.
+ */
+internal fun chapterSongName(title: String): String {
+    if (" - " in title) return title
+    val match = SONG_THEN_BRACKETS.matchEntire(title.trim()) ?: return title
+    val (song, inBrackets) = match.destructured
+    if (NOT_AN_ARTIST.containsMatchIn(inBrackets) || TITLE_NOISE.containsMatchIn(inBrackets)) return title
+    return "$song - $inBrackets"
 }
 
 /** True when a word of the song's name (or the whole name, for languages without spaces) is in the title. */
@@ -165,7 +226,31 @@ internal fun parseLrc(text: String): List<RawCaptionCue> {
     }
 }
 
-/** Asks LRCLIB for a song's synced lyrics; null when it has none that fit or cannot be reached. */
+/** What LRCLIB answered: its reply (null when it failed), or "busy, ask again in [retryAfterMs]". */
+private sealed interface LyricsAnswer {
+    data class Reply(
+        val body: String?,
+    ) : LyricsAnswer
+
+    data class Busy(
+        val retryAfterMs: Long,
+    ) : LyricsAnswer
+}
+
+/** A `Retry-After` in seconds; LRCLIB's default wait when it gives none or a date. */
+internal fun lyricsRetryAfterMs(header: String?): Long =
+    header
+        ?.trim()
+        ?.toLongOrNull()
+        ?.takeIf { it >= 0 }
+        ?.let { it * 1000 }
+        ?: LYRICS_DEFAULT_RETRY_MS
+
+/**
+ * Asks LRCLIB for a song's synced lyrics; null when it has none that fit or cannot be reached.
+ * Follows LRCLIB's API terms: names the app, and when told "too many requests" (429 or 503) waits
+ * the time it gives, plus a little at random, before asking again (owner pick 2026-11-25).
+ */
 internal class SyncedLyricsSource(
     private val client: OkHttpClient =
         OkHttpClient
@@ -175,19 +260,43 @@ internal class SyncedLyricsSource(
             .callTimeout(LYRICS_TIMEOUT_MS, TimeUnit.MILLISECONDS)
             .followRedirects(false)
             .build(),
+    private val now: () -> Long = System::currentTimeMillis,
+    private val wait: suspend (Long) -> Unit = { delay(it) },
+    private val jitter: (Long) -> Long = { (it * LYRICS_RETRY_JITTER * Random.nextDouble()).toLong() },
 ) {
+    /** LRCLIB said to wait until then: no lookups are sent before it. */
+    @Volatile private var busyUntil = 0L
+
     suspend fun find(
         title: String,
         channel: String,
-        videoDurationMs: Long,
+        videoDurationMs: Long?,
         slackMs: Long = LYRICS_LENGTH_SLACK_MS,
-    ): SyncedLyrics? {
+    ): SyncedLyrics? = search(title, channel)?.let { pickSyncedLyrics(it, title, videoDurationMs, slackMs) }
+
+    /** LRCLIB's search reply for the song [title] names, for [pickSyncedLyrics]; null when it can't be reached. */
+    suspend fun search(
+        title: String,
+        channel: String,
+    ): String? {
         val query = lyricsSearchQuery(title, channel) ?: return null
-        val reply = withContext(Dispatchers.IO) { runCatching { download(query) }.getOrNull() } ?: return null
-        return pickSyncedLyrics(reply, title, videoDurationMs, slackMs)
+        for (attempt in 0..1) {
+            if (now() < busyUntil) return null
+            when (val answer = withContext(Dispatchers.IO) { runCatching { download(query) }.getOrNull() }) {
+                null -> return null
+                is LyricsAnswer.Reply -> return answer.body
+                is LyricsAnswer.Busy -> {
+                    val waitMs = answer.retryAfterMs + jitter(answer.retryAfterMs)
+                    busyUntil = maxOf(busyUntil, now() + waitMs)
+                    if (attempt > 0 || answer.retryAfterMs > LYRICS_LONGEST_RETRY_WAIT_MS) return null
+                    wait(waitMs)
+                }
+            }
+        }
+        return null
     }
 
-    private fun download(query: String): String? {
+    private fun download(query: String): LyricsAnswer {
         val request =
             Request
                 .Builder()
@@ -195,11 +304,18 @@ internal class SyncedLyricsSource(
                 .header("Accept", "application/json")
                 // LRCLIB asks apps to name themselves.
                 .header("User-Agent", "DualSub-Replay/${BuildConfig.VERSION_NAME} (https://github.com/hoangkien1703/dual-sub-replay)")
+                .header("Lrclib-App-Id", LRCLIB_APP_ID)
                 .get()
                 .build()
         client.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) return null
-            return response.body.byteStream().use { readUtf8WithLimit(it, MAX_LYRICS_REPLY_BYTES) }
+            if (response.code == HTTP_TOO_MANY_REQUESTS || response.code == HTTP_UNAVAILABLE) {
+                return LyricsAnswer.Busy(lyricsRetryAfterMs(response.header("Retry-After")))
+            }
+            if (!response.isSuccessful) return LyricsAnswer.Reply(null)
+            return LyricsAnswer.Reply(response.body.byteStream().use { readUtf8WithLimit(it, MAX_LYRICS_REPLY_BYTES) })
         }
     }
 }
+
+private const val HTTP_TOO_MANY_REQUESTS = 429
+private const val HTTP_UNAVAILABLE = 503

@@ -49,6 +49,7 @@ import androidx.compose.material3.MaterialTheme
 import com.kienhoang.dualsubreplay.data.VideoKeys
 import com.kienhoang.dualsubreplay.data.WordTap
 import com.kienhoang.dualsubreplay.data.AI_SUBTITLE_TRACK_ID
+import com.kienhoang.dualsubreplay.data.SONG_LYRICS_TRACK_ID
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -116,6 +117,8 @@ fun DualSubApp(
     effectivePlayerMode: PlayerExperienceMode = playerMode,
     onPlayerModeChange: (PlayerExperienceMode) -> Unit = {},
     externalSettingsRequestId: Long = 0L,
+    /** The no-captions button on the box over the video: opens Settings → AI assistant to add a Gemini key. */
+    externalAiSettingsRequestId: Long = 0L,
     fullscreenLearningOverlay: (@Composable BoxScope.() -> Unit)? = null,
     onNavigationVisibilityChange: (Boolean) -> Unit = {},
 ) {
@@ -135,6 +138,7 @@ fun DualSubApp(
         meaningInSentence = { tap -> viewModel.meaningInContext(tap) },
         ankiCard = viewModel::ankiCard,
         translateFrom = viewModel::translateLineText,
+        translateAgain = viewModel::translateLineAgain,
     )
     BindLineSoundReplay(webController, state.activeVideoId.takeUnless { state.liveFallback })
     val betaSiteOffer by viewModel.betaSiteOffer.collectAsStateWithLifecycle()
@@ -160,14 +164,14 @@ fun DualSubApp(
     val aiAssistantHost = LocalAiAssistant.current
     val aiSubtitleActions =
         remember(viewModel, aiAssistantHost) {
+            val keyReady = { aiAssistantHost?.controller?.state?.value?.let(::geminiReady) == true }
             AiSubtitleActions(
                 make = viewModel::makeAiSubtitles,
                 openAiSettings = { aiSettingsRequestId++ },
                 // Without a Gemini key and nothing free to try, it opens Settings → AI assistant.
-                useTranscript = {
-                    val keyReady = aiAssistantHost?.controller?.state?.value?.let(::geminiReady) == true
-                    if (!viewModel.useAiTranscript(keyReady)) aiSettingsRequestId++
-                },
+                useTranscript = { if (!viewModel.useAiTranscript(keyReady())) aiSettingsRequestId++ },
+                findLyrics = { viewModel.useAiTranscript(keyReady(), TranscriptAsk.FREE_LYRICS) },
+                writeWithAi = { if (!viewModel.useAiTranscript(keyReady(), TranscriptAsk.AI_NOW)) aiSettingsRequestId++ },
                 closeSuggestion = viewModel::closeAiTranscriptSuggestion,
                 videoOpen = { viewModel.state.value.activeVideoId != null },
             )
@@ -188,6 +192,8 @@ fun DualSubApp(
             CompositionLocalProvider(
                 LocalLineLoop provides studyRunner.lineLoop,
                 LocalDictation provides studyRunner.dictation,
+                LocalListeningPractice provides studyRunner.listening,
+                LocalLinePractice provides studyRunner.linePractice,
                 LocalAiSubtitleActions provides aiSubtitleActions,
                 LocalWholeTranscript provides wholeTranscript,
             ) {
@@ -205,7 +211,7 @@ fun DualSubApp(
                     effectivePlayerMode = effectivePlayerMode,
                     onPlayerModeChange = onPlayerModeChange,
                     externalSettingsRequestId = externalSettingsRequestId,
-                    aiSettingsRequestId = aiSettingsRequestId,
+                    aiSettingsRequestId = aiSettingsRequestId + externalAiSettingsRequestId,
                     wordSettingsRequestId = wordSettingsRequestId,
                     fullscreenLearningOverlay = fullscreenLearningOverlay,
                     onNavigationVisibilityChange = onNavigationVisibilityChange,
@@ -216,7 +222,11 @@ fun DualSubApp(
                     onHideSubtitles = viewModel::closeSubtitles,
                     onRetry = viewModel::retryCaptions,
                     onSourceChange = { choice ->
-                        if (choice == AI_TRANSCRIPT_CHOICE) aiSubtitleActions.useTranscript() else viewModel.setSourcePreference(choice)
+                        when (choice) {
+                            AI_TRANSCRIPT_CHOICE -> aiSubtitleActions.writeWithAi()
+                            SONG_LYRICS_CHOICE -> aiSubtitleActions.findLyrics()
+                            else -> viewModel.setSourcePreference(choice)
+                        }
                     },
                     onTargetChange = viewModel::setTargetLanguage,
                     onThirdLineChange = viewModel::setThirdLine,
@@ -401,9 +411,16 @@ private fun DualSubExperience(
 ) {
     // Slow replay on a second tap (Settings → Study tools): a tapped line again while it replays plays slower once.
     val slowReplayTaps = remember { SlowReplayTaps() }
-    val slowReplayOn = rememberStudySettings().value.slowReplay
+    val studySettings by rememberStudySettings()
     val replayTappedLine: (SubtitleSegment) -> Unit = { segment ->
-        replayLine(segment, webController, slowReplayTaps, slowReplayOn, SystemClock.elapsedRealtime())
+        replayLine(
+            segment,
+            webController,
+            slowReplayTaps,
+            studySettings.slowReplay,
+            studySettings.slowReplaySpeed,
+            SystemClock.elapsedRealtime(),
+        )
     }
     // The assistant panel beside the app may pause, replay and change the speed of the page video.
     BindAiPlayerControls(webController)
@@ -499,13 +516,16 @@ private fun DualSubExperience(
     ) { menuButton ->
         Scaffold(contentWindowInsets = contentInsets, snackbarHost = { SnackbarHost(snackbars) }, topBar = {
             Surface {
-                Row(Modifier.fillMaxWidth().statusBarsPadding(), verticalAlignment = Alignment.CenterVertically) {
-                    menuButton()
+                // Top-aligned: a button moved below a corner camera hole leaves the other one where it was.
+                Row(Modifier.fillMaxWidth().statusBarsPadding(), verticalAlignment = Alignment.Top) {
+                    Box(Modifier.clearOfCornerCutout(start = true, TOP_BAR_BUTTON_WIDTH, TOP_BAR_BUTTON_HEIGHT)) { menuButton() }
                     Spacer(Modifier.weight(1f))
                     // Translation problems show here instead of interrupting the video: in the
                     // assistant panel when the assistant is on, otherwise in their own icon.
                     val tryGoogleAgain = LocalTranslationEngineActions.current?.tryGoogleAgain ?: {}
-                    TopBarAssistantOrIssueButton(state, appProblems(state, tryGoogleAgain, onRetry), tryGoogleAgain, onRetry)
+                    Box(Modifier.clearOfCornerCutout(start = false, TOP_BAR_BUTTON_WIDTH, TOP_BAR_BUTTON_HEIGHT)) {
+                        TopBarAssistantOrIssueButton(state, appProblems(state, tryGoogleAgain, onRetry), tryGoogleAgain, onRetry)
+                    }
                 }
             }
         }) { innerPadding ->
@@ -646,6 +666,7 @@ private fun DualSubExperience(
             onTargetChange = onTargetChange,
             thirdLine = state.thirdLine,
             onThirdLineChange = onThirdLineChange,
+            originalVisibility = state.originalVisibility,
             translatedVisibility = state.translatedVisibility,
             onCaptionVisibilityChange = onCaptionVisibilityChange,
             onOpenAllSettings = {
@@ -831,13 +852,16 @@ private fun SubtitlePanel(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        Text(
-                            text = state.statusMessage ?: stringResource(R.string.player_tap_paragraph_to_replay),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        // Only while something is happening (loading, a problem): no note once the lines are ready.
+                        state.statusMessage?.let { status ->
+                            Text(
+                                text = status,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                     ComprehensionChip()
                     PanelSettingsButton(onClick = onSettings, onLongClick = onLongPressSettings, size = 48.dp, iconSize = 24.dp)
@@ -945,6 +969,10 @@ private fun LandscapeSplitDivider(
 
 internal const val SIDE_PANEL_SWIPE_VELOCITY_THRESHOLD = 1_500f
 
+/** The top bar's corner buttons (menu, AI assistant): wide, so a tap near the corner reaches them. */
+internal val TOP_BAR_BUTTON_WIDTH = 72.dp
+internal val TOP_BAR_BUTTON_HEIGHT = 48.dp
+
 internal fun shouldCollapseSidePanel(
     dragOffsetPx: Float,
     velocityPxPerSecond: Float,
@@ -1024,13 +1052,16 @@ private fun SideSubtitlePanel(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        Text(
-                            text = state.statusMessage ?: stringResource(R.string.player_tap_paragraph_to_replay),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        // Only while something is happening (loading, a problem): no note once the lines are ready.
+                        state.statusMessage?.let { status ->
+                            Text(
+                                text = status,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                     ComprehensionChip()
                     PanelSettingsButton(onClick = onSettings, onLongClick = onLongPressSettings, size = 36.dp, iconSize = 20.dp)
@@ -1084,10 +1115,9 @@ internal fun SubtitleTimeline(
 
     // TV layout: OK on a line opens its words (no touch to select them), and text is larger.
     val tvLayout = LocalTvLayout.current
-    // Dictation hides each line until it is revealed; on TV (no box to type in) it acts like Listen first.
-    val hiding = dictation?.takeIf { !tvLayout && state.dictationInPanel() }
-    val showOriginal = if (hiding != null) state.originalVisibility != CaptionVisibility.NEVER else state.showOriginal()
-    val showTranslation = if (hiding != null) state.translatedVisibility != CaptionVisibility.NEVER else state.showTranslation()
+    val hiding = rememberPanelLineHiding(state, dictation, tvLayout)
+    val showOriginal = if (hiding.active) state.originalVisibility != CaptionVisibility.NEVER else state.showOriginal()
+    val showTranslation = if (hiding.active) state.translatedVisibility != CaptionVisibility.NEVER else state.showTranslation()
     val sourceLanguage = state.resolvedSourceLanguage ?: state.sourcePreference
     val activeWordIndex = if (state.wordHighlightEnabled) state.activeWordIndex else -1
     var tvLine by remember { mutableStateOf<SubtitleSegment?>(null) }
@@ -1109,16 +1139,19 @@ internal fun SubtitleTimeline(
         ) {
             itemsIndexed(state.segments, key = { _, segment -> segment.id }) { index, segment ->
                 val active = index == state.currentIndex
-                val hidden = hiding != null && !hiding.isRevealed(DictationKey(state.activeVideoId, segment.id))
+                val hidden = hiding.hidden(segment.id)
+                val reveal = hiding.revealAction(segment.id)
                 CompactSubtitleCard(
                     hiddenHint = if (hidden) DictationCheck.hiddenDots(segment.originalText, sourceLanguage) else null,
+                    onRevealHidden = reveal.takeIf { !tvLayout },
+                    onHideLine = hiding.hideAction(segment.id).takeIf { !tvLayout },
                     segment = segment,
                     showOriginal = showOriginal,
                     showTranslation = showTranslation,
                     translationPosition = state.translationPosition,
                     active = active,
                     fontScale = fontScale,
-                    onReplay = { if (tvLayout) tvLine = segment else onReplay(segment) },
+                    onReplay = panelRowTap(tvLayout, reveal, openTvWords = { tvLine = segment }, replay = { onReplay(segment) }),
                     focusModifier = if (active) Modifier.focusRequester(activeRowFocus) else Modifier,
                     // Only the active row draws the spoken word. Giving the others a constant lets them
                     // skip recomposition each time the highlighted word moves.
@@ -1156,6 +1189,60 @@ internal fun SubtitleTimeline(
     }
     tvLine?.let { TvLineWords(it, state.resolvedSourceLanguage ?: state.sourcePreference, onReplay, onWordClick) { tvLine = null } }
 }
+
+/**
+ * Which panel rows are hidden: Dictation hides each line until Check or Show (on TV, with no box to
+ * type in, it acts like Listen first); Listening practice until a tap on its dots (on TV, OK on the row).
+ */
+private class PanelLineHiding(
+    private val videoId: String?,
+    private val dictation: DictationState?,
+    private val listening: ListeningPracticeState?,
+) {
+    val active: Boolean get() = dictation != null || listening != null
+
+    fun hidden(lineId: Long): Boolean {
+        val key = DictationKey(videoId, lineId)
+        return dictation?.isRevealed(key) == false || listening?.isRevealed(key) == false
+    }
+
+    /** What shows a hidden line, or null when a tap can't (Dictation, or the line already shows). */
+    fun revealAction(lineId: Long): (() -> Unit)? {
+        val key = DictationKey(videoId, lineId)
+        return listening?.takeIf { !it.isRevealed(key) }?.let { practice -> { practice.reveal(key) } }
+    }
+
+    /** What turns a line the learner showed back into dots, or null when it is hidden (or not Listening practice). */
+    fun hideAction(lineId: Long): (() -> Unit)? {
+        val key = DictationKey(videoId, lineId)
+        return listening?.takeIf { it.isRevealed(key) }?.let { practice -> { practice.hide(key) } }
+    }
+}
+
+@Composable
+private fun rememberPanelLineHiding(
+    state: DualSubUiState,
+    dictation: DictationState?,
+    tvLayout: Boolean,
+): PanelLineHiding {
+    val listeningState = LocalListeningPractice.current ?: remember { ListeningPracticeState() }
+    val dictating = dictation?.takeIf { !tvLayout && state.dictationInPanel() }
+    val listening = listeningState.takeIf { dictating == null && state.listeningInPanel() }
+    return PanelLineHiding(state.activeVideoId, dictating, listening)
+}
+
+/** A tap on a panel row: on TV, OK shows a hidden line or opens a shown line's words; on a phone it replays the line. */
+private fun panelRowTap(
+    tvLayout: Boolean,
+    reveal: (() -> Unit)?,
+    openTvWords: () -> Unit,
+    replay: () -> Unit,
+): () -> Unit =
+    when {
+        tvLayout && reveal != null -> reveal
+        tvLayout -> openTvWords
+        else -> replay
+    }
 
 /**
  * Scrolls the transcript with playback: in the middle ([TranscriptFollow.CENTER]) every line
@@ -1544,7 +1631,7 @@ private fun sourceDescription(state: DualSubUiState): String {
     val resources = LocalResources.current
     val interfaceLocale = currentInterfaceLocale()
     val source = state.resolvedSourceLanguage?.let { resolved ->
-        if (state.loadedTrackId == AI_SUBTITLE_TRACK_ID) {
+        if (state.loadedTrackId == AI_SUBTITLE_TRACK_ID || state.loadedTrackId == SONG_LYRICS_TRACK_ID) {
             val label = if (state.loadedLyrics) R.string.ai_transcript_lyrics_track_label else R.string.ai_subtitles_track_label
             return@let stringResource(label, languageDisplayName(resolved, interfaceLocale))
         }
