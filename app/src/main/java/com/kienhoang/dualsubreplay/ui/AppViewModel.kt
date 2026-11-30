@@ -70,6 +70,7 @@ import com.kienhoang.dualsubreplay.data.retireLegacyDownloadJobs
 import com.kienhoang.dualsubreplay.data.savedWordFrom
 import com.kienhoang.dualsubreplay.data.storedDailyGoalMinutes
 import com.kienhoang.dualsubreplay.data.storedPageTokenMode
+import com.kienhoang.dualsubreplay.playback.VideoPositionStore
 import com.kienhoang.dualsubreplay.playback.WebVideoBridge
 import com.kienhoang.dualsubreplay.playback.WebVideoPlayback
 import com.kienhoang.dualsubreplay.translation.AI_TRANSLATION_ONLY_PREFERENCE
@@ -287,11 +288,12 @@ class AppViewModel internal constructor(
     private var leftTabUrl: String? = null
     private var leftTabUrlUntil = 0L
     private val tabStore = BrowserTabStore(preferences, preferences.getString("last_browser_url", null))
+    private val videoPositions = VideoPositionStore.get(application)
 
     private val _state =
         MutableStateFlow(
             DualSubUiState(
-                browserUrl = tabStore.value.active?.url ?: YOUTUBE_HOME_URL,
+                browserUrl = tabStore.value.active?.url?.let(::urlAtSavedPosition) ?: YOUTUBE_HOME_URL,
                 browserTabs = tabStore.value,
                 originalVisibility = storedCaptionVisibility(preferences.getString(ORIGINAL_VISIBILITY, null)),
                 translatedVisibility = storedCaptionVisibility(preferences.getString(TRANSLATED_VISIBILITY, null)),
@@ -1805,7 +1807,18 @@ class AppViewModel internal constructor(
         val playback = WebVideoBridge.playback.value
         val videoId = YouTubeUrlParser.extractVideoId(active.url)
         if (playback == null || videoId == null || playback.videoId != videoId) return tabs
+        if (!playback.ad) videoPositions.remember(videoId, playback.positionMs, System.currentTimeMillis())
         return tabs.withActiveUrl(watchUrlAt(active.url, playback.positionMs))
+    }
+
+    /**
+     * A tab's video opens where the app last saw it, not at an old `t=` in the tab's address
+     * (YouTube keeps a link's start time in the address, so it stays there after the video moved on).
+     */
+    private fun urlAtSavedPosition(url: String): String {
+        val videoId = YouTubeUrlParser.extractVideoId(url) ?: return url
+        val saved = videoPositions.positionOf(videoId) ?: return url
+        return watchUrlAt(url, saved)
     }
 
     /** Loads the open tab in the YouTube page, or, with every tab closed, stops the video's subtitles. */
@@ -1818,7 +1831,8 @@ class AppViewModel internal constructor(
         leftTabUrl = _state.value.browserUrl.takeIf { it != tab.url }
         leftTabUrlUntil = SystemClock.elapsedRealtime() + LEFT_TAB_REPORT_MS
         preferences.edit().putString("last_browser_url", tab.url).apply()
-        _state.update { it.copy(browserUrl = tab.url, browserNavigationRequestId = it.browserNavigationRequestId + 1) }
+        val url = urlAtSavedPosition(tab.url)
+        _state.update { it.copy(browserUrl = url, browserNavigationRequestId = it.browserNavigationRequestId + 1) }
         val videoId = browseVideoSelection(tab.url)?.videoId
         if (videoId == null) clearActiveVideo() else openVideo(videoId)
     }

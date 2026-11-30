@@ -63,6 +63,8 @@ import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.VideoKeys
 import com.kienhoang.dualsubreplay.playback.WEB_KEEP_PLAYING_WHEN_HIDDEN_SCRIPT
 import com.kienhoang.dualsubreplay.playback.OffScreenAdResume
+import com.kienhoang.dualsubreplay.playback.VideoPositionStore
+import com.kienhoang.dualsubreplay.playback.VideoResumeKeeper
 import com.kienhoang.dualsubreplay.playback.WEB_VIDEO_STATE_SCRIPT
 import com.kienhoang.dualsubreplay.playback.VIDEO_SITE_DOCUMENT_START_ORIGINS
 import com.kienhoang.dualsubreplay.playback.WebVideoBridge
@@ -443,6 +445,8 @@ internal fun SingleYouTubePage(
     var signInReturnUrl by remember { mutableStateOf<String?>(null) }
     var lastKnownUrl by remember { mutableStateOf(trustedEmbeddedUrlOrHome(initialUrl)) }
     var handledNavigationRequestId by remember { mutableLongStateOf(navigationRequestId) }
+    // Where each video was left, so it reopens there (VideoResume.kt).
+    val resumeKeeper = remember { VideoResumeKeeper(VideoPositionStore.get(context)) }
     // Every tab shows in this one web view: after a switch, Back must not lead into the last tab's pages.
     val tabId = LocalBrowserTabId.current
     var shownTabId by remember { mutableStateOf(tabId) }
@@ -686,7 +690,9 @@ internal fun SingleYouTubePage(
                     return true
                 }
             }
-            loadUrl(trustedEmbeddedUrlOrHome(lastKnownUrl))
+            val firstUrl = trustedEmbeddedUrlOrHome(lastKnownUrl)
+            resumeKeeper.expectLoad(firstUrl)
+            loadUrl(firstUrl)
         }
     }
 
@@ -698,6 +704,7 @@ internal fun SingleYouTubePage(
             shownTabId = tabId
             forgetHistoryOnLoad = true
         }
+        resumeKeeper.expectLoad(initialUrl)
         webView.loadUrl(initialUrl)
     }
 
@@ -867,6 +874,7 @@ internal fun SingleYouTubePage(
         val url = webView.url.orEmpty()
         if (!isPlayableVideoPage(url)) {
             WebVideoBridge.publish(null)
+            resumeKeeper.onPlayback(null, System.currentTimeMillis())
             return
         }
         webView.evaluateJavascript(WEB_VIDEO_STATE_SCRIPT) { rawValue ->
@@ -875,6 +883,9 @@ internal fun SingleYouTubePage(
             val currentVideoId = browseVideoSelection(webView.url.orEmpty())?.videoId
             val playback = parseWebVideoPlayback(rawValue)?.takeIf { it.videoId == currentVideoId }
             WebVideoBridge.publish(playback)
+            resumeKeeper.onPlayback(playback, System.currentTimeMillis())?.let { positionMs ->
+                webView.evaluateJavascript(webVideoCommandScript(WebVideoCommand.SeekTo(positionMs)), null)
+            }
             if (playsOffScreen() && adResume.shouldPlay(playback, !lifecycleStarted, android.os.SystemClock.elapsedRealtime())) {
                 keepPageShownOffScreen()
                 webView.evaluateJavascript(webVideoCommandScript(WebVideoCommand.Play), null)
@@ -911,6 +922,8 @@ internal fun SingleYouTubePage(
     DisposableEffect(lifecycleOwner, webView) {
         val observer = LifecycleEventObserver { _, _ ->
             lifecycleStarted = lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+            // Leaving the screen saves the video's time now, in case Android stops the app next.
+            if (!lifecycleStarted) resumeKeeper.flush()
             when {
                 lifecycleStarted -> webView.onResume()
                 // A playing video keeps playing with the screen off. Android may hide the window
@@ -934,6 +947,7 @@ internal fun SingleYouTubePage(
 
     DisposableEffect(webView) {
         onDispose {
+            resumeKeeper.flush()
             youtubePlayerControlsVisible.value = false
             youtubeNativeDialogVisible.value = false
             youtubeFullscreenActive.value = false
