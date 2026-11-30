@@ -2,7 +2,7 @@
 
 ## Status
 
-Implemented; CI numbers below. The owner's phone check is still open. On 2026-11-30 the owner
+Implemented and green in CI (shipped inside PR #286 with the screen-off ad Skip); CI numbers below. The owner's phone check is still open. On 2026-11-30 the owner
 asked for a CI check for battery use because the app "drains the battery like crazy" in real use
 (project thread "Cut battery drain and add a CI check"). He watches with the screen on.
 
@@ -85,4 +85,22 @@ earphones starts them again. An ad that stops a hidden video is still skipped an
 
 ## Results
 
-(Filled in from CI.)
+`PageCpuUseTest`, ms of CPU a second (app + page), on the CI emulator:
+
+| Scenario | Before (88840a9, test only) | After (147493a) |
+| --- | --- | --- |
+| off_screen_paused (lowest of 3) | 0.7 (windows 0.9 / 2.1 / 0.7) | 0.3 (windows 0.5 / 0.4 / 0.3) |
+| paused (lowest of 3) | 1.7 | 1.5 |
+| no_video (lowest of 3) | 1.8 | 1.6 |
+| playing | 18.0 (app 8.4, page 9.7) | 15.9 (app 6.9, page 9.0) |
+
+Runs vary by about a third, so the on-screen numbers are within noise; the fixture page is light,
+so the layout-read saving shows on the real page (0.9 ms per run measured there), not here. Off
+screen, the app's own CPU fell from 0.7 to 0.3 ms a second. The off-screen budget is 1.5 ms a
+second on the lowest of three windows: a page script on a short timer that keeps running off
+screen costs several ms a second and fails it. The leak this PR fixed (0.7) was smaller than
+that on CI hardware, so the budget guards against bigger regressions, not that exact one;
+`PageWorkTest` covers the stopping itself.
+
+Phone: not checked yet. Compare Settings > Battery > Battery usage > DualSub Replay over a
+similar day of use.

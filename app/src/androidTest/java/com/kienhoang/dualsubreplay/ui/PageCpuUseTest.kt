@@ -298,8 +298,9 @@ class PageCpuUseTest {
         private const val OFF_SCREEN_SETTLE_MS = 40_000L
 
         // Off screen with the video paused, which is most of an app's time in the background
-        // (docs/specs/2026-11-30-battery-use.md). The spec records what CI measured.
-        private const val OFF_SCREEN_BUDGET_MS_PER_SECOND = 5.0
+        // (docs/specs/2026-11-30-battery-use.md). CI measured 0.3 to 0.5 (lowest window); any page
+        // script on a short timer off screen adds several ms a second.
+        private const val OFF_SCREEN_BUDGET_MS_PER_SECOND = 1.5
 
         /** YouTube's churn: a feed, a time display and progress bar every 250 ms, a caption every 2 s. */
         private val FEED =
