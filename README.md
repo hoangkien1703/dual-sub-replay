@@ -268,3 +268,9 @@ The code is released under the [MIT license](LICENSE). You may copy it, change i
 The MIT license covers the code, not the name. Please don't call your app "DualSub Replay", use its logo, or present your app as made, approved or supported by this project without written permission. A fork should use its own name, icon and Android package name (not `com.kienhoang.dualsubreplay`). Saying "based on DualSub Replay" with a link here is welcome.
 
 This project is independently implemented and is not affiliated with 1Letters, YouTube, or Google.
+
+---
+
+the last thing AI could replace is the connection between human with human. therefore I believe that learning languages will be one of the most important and beautiful things we should do
+
+— Kien
