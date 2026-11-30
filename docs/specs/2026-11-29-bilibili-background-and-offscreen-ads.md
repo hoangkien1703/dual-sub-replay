@@ -71,3 +71,20 @@ Two reports in Discussion #81, 2026-11-28/29:
 - A system pause (phone call) during an ad could be followed by a play; the window is 15 s after an ad and the
   play request needs audio focus, so this is unlikely.
 - If YouTube renames the ad classes, nothing changes from today's behavior.
+
+## Follow-up 2026-11-30: Skip ads with the screen off
+
+lion737 also asked that Skip ads work while listening with the screen off (owner pick 2026-11-29: check on the
+laptop emulator first).
+
+- Cause (laptop emulator, API 36, CDP + logcat, 2026-11-30): `AdSkipPageScripts` ran only while the activity was
+  started (`active = lifecycleStarted`), so the status poll, the Skip target script and the app's real tap all
+  stopped when the screen went off. The page script alone muted the ad and played it at 4x, but its own click is
+  ignored by YouTube, so every ad played to its end. Off screen the page still works: the Skip button shows with a
+  real size, `elementFromPoint` finds it, timers run (`requestAnimationFrame` slows to 1 to 3 fps; nothing uses it),
+  and a `dispatchTouchEvent` tap on the hidden WebView reaches YouTube.
+- Fix: the loop also runs off screen where the build plays off screen (`playsOffScreen()`), and rests while no video
+  or ad plays (`adSkipRests`), so a backgrounded app with nothing playing makes no page calls.
+- Checked on the emulator with the screen off: 2 of 2 skippable ads skipped 140 to 240 ms after the button showed
+  (one a 278 s mid-roll), and the main video went on playing. The extra CPU was below the emulator's noise.
+- Phone: not yet tried (owner or lion737).

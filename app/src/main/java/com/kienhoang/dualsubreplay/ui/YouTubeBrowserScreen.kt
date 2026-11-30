@@ -733,7 +733,12 @@ internal fun SingleYouTubePage(
     PageTranslationReader(webView, active = lifecycleStarted)
     StudyPageScripts(webView, enabled = rememberStudySettings().value.blurBox, active = lifecycleStarted)
     LineAudioPageScripts(webView, active = lifecycleStarted)
-    AdSkipPageScripts(webView, active = lifecycleStarted, pageView = { fullscreenSession?.view ?: webView })
+    AdSkipPageScripts(
+        webView,
+        active = lifecycleStarted || playsOffScreen(),
+        resting = { adSkipRests(onScreen = lifecycleStarted, WebVideoBridge.playback.value) },
+        pageView = { fullscreenSession?.view ?: webView },
+    )
     TvPageScripts(webView, tvLayout = LocalTvLayout.current, active = lifecycleStarted)
     DisposableEffect(webView) {
         val focusPage: () -> Unit = { webView.requestFocus() }
