@@ -24,8 +24,6 @@ val testReleaseSigning = providers.gradleProperty("testReleaseSigning").orNull =
 val previewVersionCode = providers.gradleProperty("previewVersionCode").orNull?.toIntOrNull()
 val previewVersionNameSuffix = providers.gradleProperty("previewVersionNameSuffix").orNull.orEmpty()
 val previewApplicationIdSuffix = providers.gradleProperty("previewApplicationIdSuffix").orNull.orEmpty()
-// CI's installable Play test APK (`assemblePlay -PplayTestApk=true`): see the `play` build type.
-val playTestApk = providers.gradleProperty("playTestApk").orNull == "true"
 
 if (requireReleaseSigning && !hasReleaseSigning) {
     throw GradleException(
@@ -248,22 +246,15 @@ android {
             )
         }
         // Google Play (owner picks 2026-11-21, docs/specs/2026-11-21-google-play-build.md): the release
-        // build, same version, as an Android App Bundle (`bundlePlay`), with its own package (owner pick
-        // 2026-12-01) so the Play and GitHub versions install side by side. It leaves out what Play's
-        // rules forbid (ad and sponsor skipping, screen-off playback, installing its own updates, the
-        // Bilibili beta) and drops their permissions in src/play/AndroidManifest.xml. The bundle is never
-        // signed here: the upload key signs it outside Gradle, like the GitHub APK.
+        // build, same version, its own package, as an Android App Bundle (`bundlePlay`). It leaves out what
+        // Play's rules forbid (ad and sponsor skipping, screen-off playback, installing its own updates,
+        // the Bilibili beta) and drops their permissions in src/play/AndroidManifest.xml. It is never
+        // signed here: the upload key signs the bundle outside Gradle, like the GitHub APK.
         create("play") {
             initWith(getByName("release"))
-            if (playTestApk) {
-                // PR CI's test APK: the runner's debug key and a package of its own, so it never blocks
-                // installing the real Play app.
-                signingConfig = signingConfigs.getByName("debug")
-                applicationIdSuffix = ".playtest"
-            } else {
-                signingConfig = null
-                applicationIdSuffix = ".play"
-            }
+            signingConfig = null
+            // Its own package (owner pick 2026-12-01), so the Play and GitHub versions install side by side.
+            applicationIdSuffix = ".play"
             buildConfigField("boolean", "PLAY_STORE", "true")
             matchingFallbacks += "release"
         }
