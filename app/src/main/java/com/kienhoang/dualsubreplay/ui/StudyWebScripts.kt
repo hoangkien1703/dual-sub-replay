@@ -4,6 +4,7 @@ import android.webkit.WebView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.isActive
 
 /** The page's blur box is put back this often, as YouTube may rebuild its player. */
@@ -173,15 +174,16 @@ internal fun webBlurBoxScript(enabled: Boolean): String =
 internal fun StudyPageScripts(
     webView: WebView,
     enabled: Boolean,
-    active: Boolean,
+    active: StateFlow<Boolean>,
 ) {
     LaunchedEffect(webView, enabled, active) {
-        if (!active) return@LaunchedEffect
-        val script = webBlurBoxScript(enabled)
-        do {
-            if (isYouTubeWebUrl(webView.url.orEmpty())) webView.evaluateJavascript(script, null)
-            if (!enabled) break
-            delay(BLUR_BOX_CHECK_MS)
-        } while (isActive)
+        active.whileOn {
+            val script = webBlurBoxScript(enabled)
+            do {
+                if (isYouTubeWebUrl(webView.url.orEmpty())) webView.evaluateJavascript(script, null)
+                if (!enabled) break
+                delay(BLUR_BOX_CHECK_MS)
+            } while (isActive)
+        }
     }
 }

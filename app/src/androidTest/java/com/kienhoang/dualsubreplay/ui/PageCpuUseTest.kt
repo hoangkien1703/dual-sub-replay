@@ -8,8 +8,10 @@ import android.system.OsConstants
 import android.util.Log
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.test.platform.app.InstrumentationRegistry
 import com.kienhoang.dualsubreplay.data.CaptionProvider
@@ -45,7 +47,7 @@ private const val VIDEO_ID = "cpubudget01"
  * (tools/report_memory.py).
  */
 class PageCpuUseTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test
     fun appWorkAroundThePageStaysWithinItsCpuBudget() {
@@ -98,6 +100,13 @@ class PageCpuUseTest {
             javascript(page.get(), "window.setPaused(true); true")
             Thread.sleep(SETTLE_MS)
             val paused = quietest("paused")
+            // Off screen (another app on top, or the screen off) with the video paused, nothing of ours
+            // should keep working: the page helpers stop once their grace time for ads has passed.
+            compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+            Thread.sleep(OFF_SCREEN_SETTLE_MS)
+            val offScreen = quietest("off_screen_paused")
+            compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+            compose.waitForIdle()
             javascript(page.get(), "window.location.href = 'https://m.youtube.com/'; true")
             compose.waitUntil(10_000) { javascript(page.get(), "window.location.pathname") == "\"/\"" }
             Thread.sleep(SETTLE_MS)
@@ -106,6 +115,10 @@ class PageCpuUseTest {
             assertTrue("Playing used ${playing.total} ms of CPU a second", playing.total <= PLAYING_BUDGET_MS_PER_SECOND)
             assertTrue("Paused used ${paused.total} ms of CPU a second", paused.total <= IDLE_BUDGET_MS_PER_SECOND)
             assertTrue("A page without a video used ${noVideo.total} ms of CPU a second", noVideo.total <= IDLE_BUDGET_MS_PER_SECOND)
+            assertTrue(
+                "Off screen with the video paused used ${offScreen.total} ms of CPU a second",
+                offScreen.total <= OFF_SCREEN_BUDGET_MS_PER_SECOND,
+            )
         } finally {
             instrumentation.runOnMainSync { model.viewModelScope.cancel() }
             val editor = preferences.edit().clear()
@@ -280,6 +293,14 @@ class PageCpuUseTest {
         // a video; runs vary by a third). The spec records the numbers.
         private const val PLAYING_BUDGET_MS_PER_SECOND = 40.0
         private const val IDLE_BUDGET_MS_PER_SECOND = 5.0
+
+        /** Longer than PAGE_WORK_STOP_DELAY_MS, after which the page helpers stop off screen. */
+        private const val OFF_SCREEN_SETTLE_MS = 40_000L
+
+        // Off screen with the video paused, which is most of an app's time in the background
+        // (docs/specs/2026-11-30-battery-use.md). CI measured 0.3 to 0.5 (lowest window); any page
+        // script on a short timer off screen adds several ms a second.
+        private const val OFF_SCREEN_BUDGET_MS_PER_SECOND = 1.5
 
         /** YouTube's churn: a feed, a time display and progress bar every 250 ms, a caption every 2 s. */
         private val FEED =

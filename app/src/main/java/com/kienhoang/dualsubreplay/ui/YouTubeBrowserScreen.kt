@@ -81,6 +81,9 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
@@ -434,6 +437,19 @@ internal fun SingleYouTubePage(
     var lifecycleStarted by remember {
         mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
     }
+    // Flows, not Compose state, because Compose does not recompose while the app is stopped
+    // (docs/specs/2026-11-30-battery-use.md): the page helpers must still stop when it leaves the screen.
+    val onScreen = remember { MutableStateFlow(lifecycleStarted) }
+    val pageActive = remember { MutableStateFlow(lifecycleStarted) }
+    LaunchedEffect(Unit) {
+        combine(onScreen, WebVideoBridge.playback) { shown, playback ->
+            pageWorkWanted(shown, playback.isPlaying(), playsOffScreen())
+        }.distinctUntilChanged().collectLatest { wanted ->
+            // An ad or a short pause off screen keeps them going a while: the ad resume needs them.
+            if (!wanted && pageActive.value) delay(PAGE_WORK_STOP_DELAY_MS)
+            pageActive.value = wanted
+        }
+    }
     var webViewGeneration by remember { mutableIntStateOf(0) }
     var rendererRecoveryUsed by remember { mutableStateOf(false) }
     var webViewUnavailable by remember { mutableStateOf(false) }
@@ -720,21 +736,25 @@ internal fun SingleYouTubePage(
         }
     }
 
-    LaunchedEffect(webView, liveCaptionCaptureEnabled, lifecycleStarted) {
-        if (webView.url.orEmpty().let(::isYouTubeWebUrl)) {
-            webView.evaluateJavascript(
-                webLiveCaptionConfigurationScript(liveCaptionCaptureEnabled && lifecycleStarted),
-                null,
-            )
+    LaunchedEffect(webView, liveCaptionCaptureEnabled) {
+        onScreen.collect { shown ->
+            if (webView.url.orEmpty().let(::isYouTubeWebUrl)) {
+                webView.evaluateJavascript(webLiveCaptionConfigurationScript(liveCaptionCaptureEnabled && shown), null)
+            }
         }
     }
 
-    PageTranscriptReader(webView, active = lifecycleStarted)
-    PageTranslationReader(webView, active = lifecycleStarted)
-    StudyPageScripts(webView, enabled = rememberStudySettings().value.blurBox, active = lifecycleStarted)
-    LineAudioPageScripts(webView, active = lifecycleStarted)
-    AdSkipPageScripts(webView, active = lifecycleStarted, pageView = { fullscreenSession?.view ?: webView })
-    TvPageScripts(webView, tvLayout = LocalTvLayout.current, active = lifecycleStarted)
+    PageTranscriptReader(webView, active = pageActive)
+    PageTranslationReader(webView, active = pageActive)
+    StudyPageScripts(webView, enabled = rememberStudySettings().value.blurBox, active = pageActive)
+    LineAudioPageScripts(webView, active = pageActive)
+    AdSkipPageScripts(
+        webView,
+        active = pageActive,
+        resting = { adSkipRests(onScreen = onScreen.value, WebVideoBridge.playback.value) },
+        pageView = { fullscreenSession?.view ?: webView },
+    )
+    TvPageScripts(webView, tvLayout = LocalTvLayout.current, active = pageActive)
     DisposableEffect(webView) {
         val focusPage: () -> Unit = { webView.requestFocus() }
         TvRemoteKeys.focusPage = focusPage
@@ -814,7 +834,9 @@ internal fun SingleYouTubePage(
                     }
                 }
                 // A play, pause or seek the app sent is read back at once, not after the slower wait.
-                woken = withTimeoutOrNull(PLAYBACK_POLL_INTERVAL_MS) { pollNow.receive() } != null
+                // Off screen with nothing to steer it only waits for that.
+                val wait = if (polling()) PLAYBACK_POLL_INTERVAL_MS else OFF_SCREEN_IDLE_MS
+                woken = withTimeoutOrNull(wait) { pollNow.receive() } != null
             }
         } finally {
             ticker.cancel()
@@ -897,7 +919,7 @@ internal fun SingleYouTubePage(
     LaunchedEffect(webView) {
         while (isActive) {
             refreshMediaState()
-            delay(MEDIA_STATE_POLL_INTERVAL_MS)
+            delay(if (pageActive.value) MEDIA_STATE_POLL_INTERVAL_MS else OFF_SCREEN_MEDIA_STATE_POLL_MS)
         }
     }
 
@@ -922,6 +944,7 @@ internal fun SingleYouTubePage(
     DisposableEffect(lifecycleOwner, webView) {
         val observer = LifecycleEventObserver { _, _ ->
             lifecycleStarted = lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+            onScreen.value = lifecycleStarted
             // Leaving the screen saves the video's time now, in case Android stops the app next.
             if (!lifecycleStarted) resumeKeeper.flush()
             when {

@@ -38,6 +38,7 @@ import com.kienhoang.dualsubreplay.playback.WebVideoBridge
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -240,7 +241,7 @@ private class PendingCardAudioDelivery(
 @Composable
 internal fun LineAudioPageScripts(
     webView: WebView,
-    active: Boolean,
+    active: StateFlow<Boolean>,
 ) {
     val context = LocalContext.current
     val settings by rememberStudySettings()
@@ -248,21 +249,22 @@ internal fun LineAudioPageScripts(
     val audio = lineAudioWanted(settings, ankiDroidInstalled)
     val picture = linePictureWanted(settings, ankiDroidInstalled)
     LaunchedEffect(webView, audio, picture, active) {
-        if (!active) return@LaunchedEffect
-        val onYouTube = isYouTubeWebUrl(webView.url.orEmpty())
-        if (!audio && onYouTube) webView.evaluateJavascript(webLineAudioScript(on = false, videoId = null), null)
-        if (!audio && !picture) return@LaunchedEffect
-        val page = PageCardMedia(context, webView, audio, picture)
-        val token = if (audio) LineAudioBridge.bind(page::captureClip) else null
-        val pictureToken = if (picture) LinePictureBridge.bind(page::capturePicture) else null
-        try {
-            while (isActive) {
-                page.check()
-                withTimeoutOrNull(LINE_AUDIO_CHECK_MS) { LineAudioBridge.wake.receive() }
+        active.whileOn {
+            val onYouTube = isYouTubeWebUrl(webView.url.orEmpty())
+            if (!audio && onYouTube) webView.evaluateJavascript(webLineAudioScript(on = false, videoId = null), null)
+            if (!audio && !picture) return@whileOn
+            val page = PageCardMedia(context, webView, audio, picture)
+            val token = if (audio) LineAudioBridge.bind(page::captureClip) else null
+            val pictureToken = if (picture) LinePictureBridge.bind(page::capturePicture) else null
+            try {
+                while (isActive) {
+                    page.check()
+                    withTimeoutOrNull(LINE_AUDIO_CHECK_MS) { LineAudioBridge.wake.receive() }
+                }
+            } finally {
+                token?.let(LineAudioBridge::unbind)
+                pictureToken?.let(LinePictureBridge::unbind)
             }
-        } finally {
-            token?.let(LineAudioBridge::unbind)
-            pictureToken?.let(LinePictureBridge::unbind)
         }
     }
 }

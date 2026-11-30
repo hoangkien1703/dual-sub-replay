@@ -16,10 +16,13 @@ import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.RemoteSwitchState
 import com.kienhoang.dualsubreplay.data.SponsorSegment
 import com.kienhoang.dualsubreplay.data.SponsorSegmentSource
+import com.kienhoang.dualsubreplay.playback.WebVideoPlayback
+import com.kienhoang.dualsubreplay.playback.isPlaying
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -418,7 +421,13 @@ private suspend fun WebView.evaluate(script: String): String? {
 @Composable
 internal fun AdSkipPageScripts(
     webView: WebView,
-    active: Boolean,
+    active: StateFlow<Boolean>,
+    /**
+     * True while the loop should only wait: off screen with no video or ad playing. Off screen the loop must
+     * run, or ads play to the end muted at 4x: YouTube ignores the page's own click and takes only the app's
+     * real tap, which reaches a hidden WebView too (laptop emulator, lion737 #81, 2026-11-30).
+     */
+    resting: () -> Boolean = { false },
     /** The view the page shows in: the full-screen view while the video is full screen. */
     pageView: () -> View = { webView },
 ) {
@@ -429,47 +438,68 @@ internal fun AdSkipPageScripts(
     val source = remember { SponsorSegmentSource() }
     val currentPageView by rememberUpdatedState(pageView)
     LaunchedEffect(webView, settings, note, active) {
-        if (!active) return@LaunchedEffect
-        var videoId: String? = null
-        var segments = emptyList<SponsorSegment>()
-        val tapper = SkipTapper()
-        val on = settings.skipAds || settings.skipSponsors
-        val always = settings.skipSponsors && settings.alwaysSkipSponsors
-        val install = if (on) WEB_AD_SKIP_SCRIPT + "\n" else ""
-        // WebView calls must stay on the main thread, also after the SponsorBlock request resumes.
-        withContext(Dispatchers.Main.immediate) {
-            while (isActive) {
-                val url = webView.url.orEmpty()
-                var status = PageAdStatus.IDLE
-                if (isYouTubeWebUrl(url)) {
-                    val id = browseVideoSelection(url)?.videoId?.takeIf { settings.skipSponsors }
-                    if (id != videoId) {
-                        videoId = id
-                        segments = emptyList()
-                        webView.evaluate(install + webAdSkipConfigScript(settings.skipAds, id, segments, note, always))
-                        if (id != null) {
-                            segments = source.segments(id)
-                            AdSkipReport.sponsorParts.value = segments.size
-                        }
-                    }
-                    status =
-                        parsePageAdStatus(
-                            webView.evaluate(install + webAdSkipConfigScript(settings.skipAds, videoId, segments, note, always)),
-                        )
-                    if (status ==
-                        PageAdStatus.AD
-                    ) {
-                        tapper.check(webView.evaluate(WEB_SKIP_TARGET_SCRIPT), currentPageView())
-                    } else {
-                        tapper.adGone()
+        active.whileOn { runAdSkip(webView, settings, note, source, resting) { currentPageView() } }
+    }
+}
+
+/** The loop of [AdSkipPageScripts], while the page helpers run. */
+private suspend fun runAdSkip(
+    webView: WebView,
+    settings: AdSkipSettings,
+    note: String,
+    source: SponsorSegmentSource,
+    resting: () -> Boolean,
+    pageView: () -> View,
+) {
+    var videoId: String? = null
+    var segments = emptyList<SponsorSegment>()
+    val tapper = SkipTapper()
+    val on = settings.skipAds || settings.skipSponsors
+    val always = settings.skipSponsors && settings.alwaysSkipSponsors
+    val install = if (on) WEB_AD_SKIP_SCRIPT + "\n" else ""
+    // WebView calls must stay on the main thread, also after the SponsorBlock request resumes.
+    withContext(Dispatchers.Main.immediate) {
+        while (isActive) {
+            if (on && resting()) {
+                tapper.adGone()
+                delay(OFF_SCREEN_IDLE_MS)
+                continue
+            }
+            val url = webView.url.orEmpty()
+            var status = PageAdStatus.IDLE
+            if (isYouTubeWebUrl(url)) {
+                val id = browseVideoSelection(url)?.videoId?.takeIf { settings.skipSponsors }
+                if (id != videoId) {
+                    videoId = id
+                    segments = emptyList()
+                    webView.evaluate(install + webAdSkipConfigScript(settings.skipAds, id, segments, note, always))
+                    if (id != null) {
+                        segments = source.segments(id)
+                        AdSkipReport.sponsorParts.value = segments.size
                     }
                 }
-                if (!on) break
-                delay(adSkipCheckDelay(status, settings.skipAds))
+                val config = webAdSkipConfigScript(settings.skipAds, videoId, segments, note, always)
+                // The page keeps the installed script, so it is sent again only to a page without it.
+                var reply = webView.evaluate(config)
+                if (reply == "false" && on) reply = webView.evaluate(install + config)
+                status = parsePageAdStatus(reply)
+                if (status == PageAdStatus.AD) {
+                    tapper.check(webView.evaluate(WEB_SKIP_TARGET_SCRIPT), pageView())
+                } else {
+                    tapper.adGone()
+                }
             }
+            if (!on) break
+            delay(adSkipCheckDelay(status, settings.skipAds))
         }
     }
 }
+
+/** Off screen the Skip loop only waits while no video or ad plays ([AdSkipPageScripts] `resting`). */
+internal fun adSkipRests(
+    onScreen: Boolean,
+    playback: WebVideoPlayback?,
+): Boolean = !onScreen && !playback.isPlaying()
 
 /** What the page's config call says: an ad shows, the video plays, or neither. */
 internal enum class PageAdStatus { AD, PLAYING, IDLE }
