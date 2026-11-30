@@ -4,8 +4,9 @@ import com.kienhoang.dualsubreplay.BuildConfig
 
 /**
  * The Google Play build (owner picks 2026-11-21, docs/specs/2026-11-21-google-play-build.md): the same
- * app, package and signing key as the GitHub release, built as the `play` build type. Google Play's
- * rules forbid some of what the GitHub build does, so the Play build leaves it out:
+ * app as the GitHub release, built as the `play` build type with its own package, [PLAY_APPLICATION_ID]
+ * (owner pick 2026-12-01), so a person can keep both installed. Google Play's rules forbid some of what
+ * the GitHub build does, so the Play build leaves it out:
  *
  * - ad and sponsor skipping (Settings → Ads & sponsors),
  * - playing a video with the screen off or the app in the background, with its media notification,
@@ -18,5 +19,8 @@ import com.kienhoang.dualsubreplay.BuildConfig
  */
 internal const val IS_PLAY_BUILD: Boolean = BuildConfig.PLAY_STORE
 
+/** The Play build's package: the GitHub one plus `.play`, so the two install side by side with their own data. */
+internal const val PLAY_APPLICATION_ID = "$OFFICIAL_APPLICATION_ID.play"
+
 /** The app's Play Store page: Check for updates opens it in the Play build. */
-internal const val PLAY_STORE_PAGE_URL = "https://play.google.com/store/apps/details?id=$OFFICIAL_APPLICATION_ID"
+internal const val PLAY_STORE_PAGE_URL = "https://play.google.com/store/apps/details?id=$PLAY_APPLICATION_ID"

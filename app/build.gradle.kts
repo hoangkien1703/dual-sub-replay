@@ -253,7 +253,8 @@ android {
         create("play") {
             initWith(getByName("release"))
             signingConfig = null
-            applicationIdSuffix = null
+            // Its own package (owner pick 2026-12-01), so the Play and GitHub versions install side by side.
+            applicationIdSuffix = ".play"
             buildConfigField("boolean", "PLAY_STORE", "true")
             matchingFallbacks += "release"
         }

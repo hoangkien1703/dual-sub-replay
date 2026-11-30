@@ -5,6 +5,8 @@ import com.kienhoang.dualsubreplay.assistant.AiSetting
 import com.kienhoang.dualsubreplay.assistant.aiSettingsInBuild
 import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import com.kienhoang.dualsubreplay.data.MAX_REPORTED_ANSWER_CHARS
+import com.kienhoang.dualsubreplay.data.PLAY_APPLICATION_ID
+import com.kienhoang.dualsubreplay.data.PLAY_STORE_PAGE_URL
 import com.kienhoang.dualsubreplay.data.UpdateChannel
 import com.kienhoang.dualsubreplay.data.aiAnswerReportBody
 import com.kienhoang.dualsubreplay.data.aiAnswerReportEmailUri
@@ -23,8 +25,14 @@ class PlayBuildTest {
     }
 
     @Test
+    fun thePlayBuildHasItsOwnPackageAndStorePage() {
+        assertEquals("com.kienhoang.dualsubreplay.play", PLAY_APPLICATION_ID)
+        assertEquals("https://play.google.com/store/apps/details?id=com.kienhoang.dualsubreplay.play", PLAY_STORE_PAGE_URL)
+    }
+
+    @Test
     fun playUpdatesThePlayBuild() {
-        val channel = updateChannelFor("com.kienhoang.dualsubreplay", debuggable = false, versionName = "1.9.16", playStore = true)
+        val channel = updateChannelFor("com.kienhoang.dualsubreplay.play", debuggable = false, versionName = "1.9.16", playStore = true)
         assertEquals(UpdateChannel.GooglePlay, channel)
         assertFalse(canUpdateItself(channel))
         assertEquals(UpdateChannel.Official, updateChannelFor("com.kienhoang.dualsubreplay", false, "1.9.16", playStore = false))

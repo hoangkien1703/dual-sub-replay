@@ -4,13 +4,20 @@
 
 Implemented (owner picks 2026-11-21 in the "Publish the app on Google Play" thread: publish on
 Google Play with the same package and signing key, a separate Play build without what Play forbids,
-then "create a PR for the Play Store version"). Merge and release stay the owner's call.
+then "create a PR for the Play Store version"). Amended 2026-12-01: the owner picked a separate
+`.play` package so the two builds install side by side (see below). Merge and release stay the
+owner's call.
 
 ## Context / problem
 
 The app has shipped only as GitHub releases. The owner now wants it on Google Play too, under the
-title "DualSub Replay: Dual Subtitles", with the same package (`com.kienhoang.dualsubreplay`) and the
-same signing key (`f664…116c`, through Play App Signing), so a person can move between the two.
+title "DualSub Replay: Dual Subtitles". The first plan was the same package and signing key, so a person
+could move between the two. On 2026-12-01 the owner picked its own package instead,
+`com.kienhoang.dualsubreplay.play`: a phone keeps one app per package, a different key blocks updating
+across, and Play and GitHub release on different days, so a shared package would have made people
+choose one build. With `.play` someone can keep the GitHub build (screen-off playback) and test or use
+the Play build next to it, each with its own data. The GitHub package stays registered for Android
+developer verification under the same Play Console account.
 
 Google Play's Developer Program Policies forbid parts of the GitHub build:
 
@@ -26,11 +33,12 @@ Google Play's Developer Program Policies forbid parts of the GitHub build:
 
 ## Goals
 
-- A `play` build type: the release build with the same package and version, as an Android App Bundle
+- A `play` build type: the release build with the same version and the package
+  `com.kienhoang.dualsubreplay.play`, as an Android App Bundle
   (`./gradlew bundlePlay`), that leaves out everything above.
 - Report under each AI assistant answer, in both builds.
 - CI builds the Play bundle on every PR and fails when its manifest asks for a forbidden permission
-  or declares the playback service or update receiver again.
+  or declares the playback service or update receiver again, or its package is not `.play`.
 
 ## Non-goals
 
