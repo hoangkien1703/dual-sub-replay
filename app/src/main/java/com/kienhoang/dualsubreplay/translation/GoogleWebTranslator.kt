@@ -5,6 +5,7 @@ import com.kienhoang.dualsubreplay.data.ProblemLog
 import com.kienhoang.dualsubreplay.data.RemoteSwitchState
 import com.kienhoang.dualsubreplay.data.ResponseLimitExceededException
 import com.kienhoang.dualsubreplay.data.readUtf8WithLimit
+import com.kienhoang.dualsubreplay.data.writingSystems
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -222,6 +223,37 @@ internal fun parseGoogleBatchTranslation(
     }
 }
 
+/**
+ * Whether Google sent [text] back as its own translation into [target]: the same letters, mostly in a
+ * writing system [target] does not use. A Chinese line came back as the same Chinese for English
+ * (Kien's screenshot, 2026-12-01). Names and words kept in Latin letters ("OK", "iPhone") are not echoes.
+ */
+internal fun isSourceEcho(
+    text: String,
+    translation: String,
+    target: String,
+): Boolean {
+    val letters = text.codePoints().filter(Character::isLetter).toArray()
+    if (letters.isEmpty() || comparable(text) != comparable(translation)) return false
+    val targetScripts = writingSystems(target)
+    val foreign =
+        letters.count { codePoint ->
+            val script = Character.UnicodeScript.of(codePoint)
+            script != Character.UnicodeScript.LATIN && script !in targetScripts
+        }
+    return foreign * 2 > letters.size
+}
+
+/** [text]'s letters and digits, lower case, without spaces or punctuation. */
+private fun comparable(text: String): String =
+    buildString {
+        text
+            .lowercase()
+            .codePoints()
+            .filter(Character::isLetterOrDigit)
+            .forEach(::appendCodePoint)
+    }
+
 /** Joins the translated text of every sentence segment in Google's `[[["text","source",…],…],…]` reply; null when blank. */
 internal fun parseGoogleTranslation(body: String): String? {
     val trimmed = body.trimStart()
@@ -420,8 +452,10 @@ class GoogleWebTranslator(
         target: String,
         text: String,
     ): String? =
-        cache.get(source, target, text)
-            ?: withContext(Dispatchers.IO) { diskCache?.get(source, target, text) }?.also { cache.put(source, target, text, it) }
+        (
+            cache.get(source, target, text)
+                ?: withContext(Dispatchers.IO) { diskCache?.get(source, target, text) }?.also { cache.put(source, target, text, it) }
+        )?.takeUnless { isSourceEcho(text, it, target) } // kept by versions before 1.9.34
 
     private suspend fun requestWithRetry(
         source: String,
@@ -513,7 +547,11 @@ class GoogleWebTranslator(
         if (texts.size > 1 && translated.all { it == null }) {
             throw GoogleTranslateException("Google Translate answered with only blank lines (${endpoint.label}).", blocked = true)
         }
-        return translated
+        // A line sent back untranslated counts as blank: it is asked again elsewhere, then on the device.
+        val echoes = translated.indices.count { translated[it]?.let { line -> isSourceEcho(texts[it], line, target) } == true }
+        if (echoes == 0) return translated
+        ProblemLog.record(ProblemArea.GOOGLE_TRANSLATE, "${endpoint.label} sent back $echoes of ${texts.size} lines untranslated")
+        return translated.mapIndexed { index, line -> line?.takeUnless { isSourceEcho(texts[index], it, target) } }
     }
 
     /** The reply body; a refusal throws a [GoogleTranslateException] marked [GoogleTranslateException.blocked]. */

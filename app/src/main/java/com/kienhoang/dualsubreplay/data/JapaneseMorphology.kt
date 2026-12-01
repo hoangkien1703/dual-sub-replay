@@ -21,6 +21,8 @@ internal data class Morpheme(
     val conjugationForm: String = "*",
     val baseForm: String = "*",
     val reading: String = "*",
+    /** Read as another verb than the analyzer's by its sentence ([withContextReadings]). */
+    val readByContext: Boolean = false,
 ) {
     val end: Int get() = start + surface.length
 }
@@ -181,7 +183,8 @@ private val INFLECTION_CONNECTORS = setOf("て", "で", "ば", "ちゃ", "じゃ
  * keep their counters (５歳), nouns keep suffixes (子どもたち), and word prefixes join their noun
  * (お茶). Particles, copulas (です, でした) and punctuation stay separate. Spaces are dropped.
  */
-internal fun groupJapaneseMorphemes(morphemes: List<Morpheme>): List<AnalyzedToken> {
+internal fun groupJapaneseMorphemes(analyzed: List<Morpheme>): List<AnalyzedToken> {
+    val morphemes = withContextReadings(analyzed)
     val words = mutableListOf<MutableList<Morpheme>>()
     var kind = WordKind.CLOSED
     var previous: Morpheme? = null
@@ -202,6 +205,63 @@ internal fun groupJapaneseMorphemes(morphemes: List<Morpheme>): List<AnalyzedTok
         previous = morpheme
     }
     return words.map(::learnerWord)
+}
+
+/**
+ * A verb stem that two verbs share, which the analyzer reads as [otherBase] when the clause before it
+ * names one of [subjects]: 降り in 雪が降ります is 降る "fall" (ふります), not 降りる "get off" (おります),
+ * which the analyzer picks before ます and そう (Kien's screenshot, 2026-12-01).
+ */
+private data class SharedStem(
+    val surface: String,
+    val analyzerBase: String,
+    val otherBase: String,
+    val otherReading: String,
+    val subjects: (String) -> Boolean,
+)
+
+private val SHARED_STEMS =
+    listOf(
+        SharedStem("降り", "降りる", "降る", "フリ") { noun ->
+            noun.endsWith("雨") || noun.endsWith("雪") || noun in FALLING_THINGS
+        },
+    )
+
+/** What falls from the sky besides words ending in 雨 or 雪 (大雨, 粉雪). */
+private val FALLING_THINGS = setOf("あめ", "ゆき", "霰", "あられ", "雹", "ひょう", "霙", "みぞれ", "霜", "灰", "火山灰", "星", "流れ星", "花びら")
+
+/** Particles that mark where one gets off from (電車を降ります, バスから降ります, 駅で降ります): the clause is not about the weather. */
+private val GET_OFF_PARTICLES = setOf("を", "から", "で")
+
+/** The clause before a shared stem is searched this many morphemes back for its subject. */
+private const val SUBJECT_LOOK_BACK = 6
+
+/** [morphemes] with each [SharedStem] read as its other verb when its clause names one of that verb's subjects. */
+internal fun withContextReadings(morphemes: List<Morpheme>): List<Morpheme> =
+    morphemes.mapIndexed { index, morpheme ->
+        val stem =
+            SHARED_STEMS.firstOrNull { it.surface == morpheme.surface && it.analyzerBase == morpheme.baseForm && morpheme.pos == VERB }
+                ?: return@mapIndexed morpheme
+        if (clauseSubject(morphemes, index)?.let(stem.subjects) == true) {
+            morpheme.copy(baseForm = stem.otherBase, reading = stem.otherReading, readByContext = true)
+        } else {
+            morpheme
+        }
+    }
+
+/** The noun marked by が, は or も in the clause before [index], or null when the clause has none or is about a place one leaves. */
+private fun clauseSubject(
+    morphemes: List<Morpheme>,
+    index: Int,
+): String? {
+    for (back in index - 1 downTo maxOf(0, index - SUBJECT_LOOK_BACK)) {
+        val morpheme = morphemes[back]
+        if (morpheme.pos == "記号") return null
+        if (morpheme.pos != PARTICLE) continue
+        if (morpheme.surface in GET_OFF_PARTICLES && morpheme.detail == "格助詞") return null
+        if (morpheme.surface in setOf("が", "は", "も")) return morphemes.getOrNull(back - 1)?.takeIf { it.pos == NOUN }?.surface
+    }
+    return null
 }
 
 private fun kindOf(morpheme: Morpheme): WordKind =
@@ -297,6 +357,8 @@ private fun learnerWord(parts: List<Morpheme>): AnalyzedToken {
             head.pos == VERB || head.pos == ADJECTIVE -> head.baseForm.takeIf { it != "*" && parts.size > 1 }
             else -> null
         }
+    // Alone, 降ります reads as 降りる "get off"; the verb the sentence means is asked instead.
+    val meaningQuery = head.baseForm.takeIf { head.readByContext }
     val first = parts.first()
     return AnalyzedToken(
         text = text,
@@ -305,6 +367,7 @@ private fun learnerWord(parts: List<Morpheme>): AnalyzedToken {
         partOfSpeech = if (suruVerb) PartOfSpeech.VERB else partOfSpeechOf(head),
         reading = reading,
         baseForm = baseForm,
+        meaningQuery = meaningQuery,
     )
 }
 

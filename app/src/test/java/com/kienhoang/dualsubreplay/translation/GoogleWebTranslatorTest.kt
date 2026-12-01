@@ -517,6 +517,38 @@ class GoogleWebTranslatorTest {
             assertEquals(1, calls)
         }
 
+    @Test fun aLineSentBackUntranslatedCountsAsBlank() =
+        runBlocking {
+            // Kien's screenshot (2026-12-01): a Chinese line came back as the same Chinese for English.
+            val echoed = "一般般一般一般这个可以便宜吗啊我们都是明码实价不打折的哦哦哦"
+            val seen = mutableListOf<String>()
+            val translator =
+                GoogleWebTranslator(
+                    client =
+                        fakeGoogle { endpoint, texts ->
+                            seen += "${endpoint.client}:${texts.joinToString()}"
+                            val stuck = endpoint == GoogleEndpoint.BATCH
+                            200 to batchReply(texts.map { if (stuck && it == echoed) "$it。" else "en:$it" })
+                        },
+                )
+            assertEquals(listOf("en:你好", null), translator.translateAll("zh-CN", "en", listOf("你好", echoed)))
+            assertNull(translator.cachedTranslation("zh-CN", "en", echoed))
+            assertEquals("en:$echoed", translator.translate("zh-CN", "en", echoed))
+            assertEquals(listOf("gtx:你好, $echoed", "gtx:$echoed", "dict-chrome-ex:$echoed"), seen)
+        }
+
+    @Test fun echoesAreLinesStillInTheSourceWriting() {
+        assertTrue(isSourceEcho("这个可以便宜吗", "这个可以便宜吗？", "en"))
+        assertTrue(isSourceEcho("雪が降ります", "雪が降ります", "zh-CN"))
+        assertTrue(isSourceEcho("Привет, мир", "привет мир", "en"))
+        // Same writing in both languages, or a name kept in Latin letters: a real translation.
+        assertFalse(isSourceEcho("中国", "中国", "ja"))
+        assertFalse(isSourceEcho("OK", "OK", "ja"))
+        assertFalse(isSourceEcho("iPhone", "iPhone", "zh-CN"))
+        assertFalse(isSourceEcho("这个可以便宜吗", "Can this be cheaper?", "en"))
+        assertFalse(isSourceEcho("123", "123", "en"))
+    }
+
     @Test fun sameLanguageAndBlankTextNeverCallGoogle() =
         runBlocking {
             val translator = GoogleWebTranslator(client = fakeGoogle { _, _ -> error("no request expected") })
