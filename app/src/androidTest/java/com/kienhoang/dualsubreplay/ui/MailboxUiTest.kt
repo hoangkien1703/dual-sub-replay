@@ -41,10 +41,10 @@ class MailboxUiTest {
     fun aNewMessageShowsADotUntilTheMailboxIsOpened() {
         RemoteSwitchState.set(RemoteSwitches(messages = listOf(AppMessage.PLAY_TESTERS)))
         compose.setContent { DualSubTheme { AppNavigation(onPractice = {}, onSettings = {}) { menu -> menu() } } }
-        compose.onNodeWithTag("menu_unread_dot").assertIsDisplayed()
+        compose.onNodeWithTag("menu_unread_dot", useUnmergedTree = true).assertIsDisplayed()
         saveUiEvidence("mailbox-menu-button-unread")
         compose.onNodeWithTag("navigation_menu_button").performClick()
-        compose.onNodeWithTag("mailbox_unread_dot").assertIsDisplayed()
+        compose.onNodeWithTag("mailbox_unread_dot", useUnmergedTree = true).assertIsDisplayed()
         saveUiEvidence("mailbox-drawer-unread")
         compose.onNodeWithTag("open_mailbox").performClick()
         compose.onNodeWithTag("mailbox_message_play_testers").assertIsDisplayed()
@@ -55,15 +55,15 @@ class MailboxUiTest {
         compose.waitForIdle()
         saveUiEvidence("mailbox-dialog")
         compose.onNodeWithTag("mailbox_close").performClick()
-        compose.onNodeWithTag("mailbox_unread_dot").assertDoesNotExist()
-        compose.onNodeWithTag("menu_unread_dot").assertDoesNotExist()
+        compose.onNodeWithTag("mailbox_unread_dot", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithTag("menu_unread_dot", useUnmergedTree = true).assertDoesNotExist()
         saveUiEvidence("mailbox-drawer-read")
     }
 
     @Test
     fun anEmptyMailboxSaysSo() {
         compose.setContent { DualSubTheme { AppNavigation(onPractice = {}, onSettings = {}) { menu -> menu() } } }
-        compose.onNodeWithTag("menu_unread_dot").assertDoesNotExist()
+        compose.onNodeWithTag("menu_unread_dot", useUnmergedTree = true).assertDoesNotExist()
         compose.onNodeWithTag("navigation_menu_button").performClick()
         compose.onNodeWithTag("open_mailbox").performClick()
         compose.onNodeWithText("No messages yet.").assertIsDisplayed()

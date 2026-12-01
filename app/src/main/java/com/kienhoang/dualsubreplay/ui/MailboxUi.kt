@@ -1,6 +1,7 @@
 package com.kienhoang.dualsubreplay.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -93,7 +94,8 @@ internal fun UnreadDot(
     modifier: Modifier = Modifier,
     tag: String,
 ) {
-    Surface(modifier.size(8.dp).testTag(tag), shape = CircleShape, color = MaterialTheme.colorScheme.error) {}
+    // A plain box, not a Surface: a Surface would take the taps meant for the button under it.
+    Box(modifier.size(8.dp).background(MaterialTheme.colorScheme.error, CircleShape).testTag(tag))
 }
 
 /**
