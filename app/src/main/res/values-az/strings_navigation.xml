@@ -4,6 +4,7 @@
     <string name="navigation_progress">İrəliləyiş</string>
     <string name="navigation_settings">Ayarlar</string>
     <string name="navigation_open_menu">Naviqasiya menyusunu aç</string>
+    <string name="navigation_open_menu_unread">Naviqasiya menyusunu aç, yeni mesaj var</string>
     <string name="navigation_close_menu">Naviqasiya menyusunu bağla</string>
     <string name="navigation_tagline">YouTube ilə dil öyrənin</string>
     <string name="navigation_app_language">Tətbiqin dili</string>

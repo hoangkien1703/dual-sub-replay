@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mailbox_open">Messages</string>
+    <string name="mailbox_open_unread">Messages, new message</string>
+    <string name="mailbox_title">Messages</string>
+    <string name="mailbox_empty">No messages yet.</string>
+    <string name="message_play_testers_title">Help test DualSub Replay on Google Play</string>
+    <string name="message_play_testers_body">DualSub Replay is coming to Google Play, and Google asks for testers first. Join the testers group, then join the test and install the Play version. Please keep it installed for 14 days. It installs next to this app, so you can keep both.</string>
+    <string name="message_play_testers_group">Join the group</string>
+    <string name="message_play_testers_join">Join the test</string>
+    <string name="message_play_testers_discuss">Discuss on GitHub</string>
+</resources>

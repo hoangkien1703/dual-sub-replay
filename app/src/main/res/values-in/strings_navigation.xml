@@ -4,6 +4,7 @@
     <string name="navigation_progress">Kemajuan</string>
     <string name="navigation_settings">Setelan</string>
     <string name="navigation_open_menu">Buka menu navigasi</string>
+    <string name="navigation_open_menu_unread">Buka menu navigasi, ada pesan baru</string>
     <string name="navigation_close_menu">Tutup menu navigasi</string>
     <string name="navigation_tagline">Belajar bahasa dengan YouTube</string>
     <string name="navigation_app_language">Bahasa aplikasi</string>

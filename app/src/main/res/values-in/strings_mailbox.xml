@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mailbox_open">Pesan</string>
+    <string name="mailbox_open_unread">Pesan, ada pesan baru</string>
+    <string name="mailbox_title">Pesan</string>
+    <string name="mailbox_empty">Belum ada pesan.</string>
+    <string name="message_play_testers_title">Bantu uji DualSub Replay di Google Play</string>
+    <string name="message_play_testers_body">DualSub Replay akan hadir di Google Play, dan Google meminta penguji terlebih dahulu. Gabung ke grup penguji, lalu gabung ke pengujian dan instal versi Play. Mohon biarkan terpasang selama 14 hari. Versi ini terpasang di samping aplikasi ini, jadi Anda bisa menyimpan keduanya.</string>
+    <string name="message_play_testers_group">Gabung ke grup</string>
+    <string name="message_play_testers_join">Gabung ke pengujian</string>
+    <string name="message_play_testers_discuss">Diskusi di GitHub</string>
+</resources>

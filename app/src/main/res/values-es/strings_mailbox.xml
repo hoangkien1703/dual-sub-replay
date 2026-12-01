@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mailbox_open">Mensajes</string>
+    <string name="mailbox_open_unread">Mensajes, mensaje nuevo</string>
+    <string name="mailbox_title">Mensajes</string>
+    <string name="mailbox_empty">Aún no hay mensajes.</string>
+    <string name="message_play_testers_title">Ayuda a probar DualSub Replay en Google Play</string>
+    <string name="message_play_testers_body">DualSub Replay llega a Google Play, y Google pide probadores primero. Únete al grupo de probadores, luego únete a la prueba e instala la versión de Play. Mantenla instalada durante 14 días, por favor. Se instala junto a esta app, así que puedes conservar las dos.</string>
+    <string name="message_play_testers_group">Unirse al grupo</string>
+    <string name="message_play_testers_join">Unirse a la prueba</string>
+    <string name="message_play_testers_discuss">Comentar en GitHub</string>
+</resources>

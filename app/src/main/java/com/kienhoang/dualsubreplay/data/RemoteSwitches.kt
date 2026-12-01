@@ -41,6 +41,8 @@ internal data class RemoteSwitches(
     val notice: RemoteNotice? = null,
     /** Tells one notice apart from an earlier one with the same [notice], so Close is remembered per incident. */
     val noticeKey: String = "",
+    /** The project's messages that are on, for the menu's mailbox; the text is in the app. */
+    val messages: List<AppMessage> = emptyList(),
 )
 
 private val NOTICE_KEY = Regex("^[A-Za-z0-9_.-]{1,40}$")
@@ -91,6 +93,10 @@ private fun RemoteSwitches.withRule(
         val notice = RemoteNotice.entries.firstOrNull { it.id == switches.optString("notice") }
         val key = switches.optString("notice_key").takeIf(NOTICE_KEY::matches).orEmpty()
         result = result.copy(notice = notice, noticeKey = if (notice == null) "" else key)
+    }
+    switches.optJSONArray("messages")?.let { list ->
+        val ids = list.strings()
+        result = result.copy(messages = AppMessage.entries.filter { it.id in ids })
     }
     return result
 }

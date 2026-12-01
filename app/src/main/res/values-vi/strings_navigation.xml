@@ -4,6 +4,7 @@
     <string name="navigation_progress">Tiến độ</string>
     <string name="navigation_settings">Cài đặt</string>
     <string name="navigation_open_menu">Mở menu điều hướng</string>
+    <string name="navigation_open_menu_unread">Mở menu điều hướng, có tin nhắn mới</string>
     <string name="navigation_close_menu">Đóng menu điều hướng</string>
     <string name="navigation_tagline">Học ngôn ngữ qua YouTube</string>
     <string name="navigation_app_language">Ngôn ngữ ứng dụng</string>
