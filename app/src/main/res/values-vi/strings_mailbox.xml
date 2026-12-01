@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mailbox_open">Tin nhắn</string>
+    <string name="mailbox_open_unread">Tin nhắn, có tin mới</string>
+    <string name="mailbox_title">Tin nhắn</string>
+    <string name="mailbox_empty">Chưa có tin nhắn nào.</string>
+    <string name="message_play_testers_title">Cùng thử DualSub Replay trên Google Play</string>
+    <string name="message_play_testers_body">DualSub Replay sắp có trên Google Play, và Google cần người dùng thử trước. Hãy tham gia nhóm người thử, rồi tham gia chương trình thử và cài bản Play. Bạn vui lòng giữ ứng dụng trong 14 ngày. Bản Play được cài song song với ứng dụng này, nên bạn có thể giữ cả hai.</string>
+    <string name="message_play_testers_group">Tham gia nhóm</string>
+    <string name="message_play_testers_join">Tham gia thử</string>
+    <string name="message_play_testers_discuss">Thảo luận trên GitHub</string>
+</resources>

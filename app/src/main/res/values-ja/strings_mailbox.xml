@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mailbox_open">メッセージ</string>
+    <string name="mailbox_open_unread">メッセージ、新着あり</string>
+    <string name="mailbox_title">メッセージ</string>
+    <string name="mailbox_empty">まだメッセージはありません。</string>
+    <string name="message_play_testers_title">Google Play 版 DualSub Replay のテストにご協力ください</string>
+    <string name="message_play_testers_body">DualSub Replay が Google Play に登場します。公開の前に、Google はテスターを求めています。テスターグループに参加してから、テストに参加して Play 版をインストールしてください。14 日間はインストールしたままにしてください。このアプリと並べてインストールされるので、両方を使えます。</string>
+    <string name="message_play_testers_group">グループに参加</string>
+    <string name="message_play_testers_join">テストに参加</string>
+    <string name="message_play_testers_discuss">GitHub で話し合う</string>
+</resources>

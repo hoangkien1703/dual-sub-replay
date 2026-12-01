@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mailbox_open">Mesajlar</string>
+    <string name="mailbox_open_unread">Mesajlar, yeni mesaj var</string>
+    <string name="mailbox_title">Mesajlar</string>
+    <string name="mailbox_empty">Hələ mesaj yoxdur.</string>
+    <string name="message_play_testers_title">DualSub Replay-i Google Play-də sınamağa kömək edin</string>
+    <string name="message_play_testers_body">DualSub Replay Google Play-ə gəlir və Google əvvəlcə sınaqçılar istəyir. Sınaqçılar qrupuna qoşulun, sonra sınağa qoşulub Play versiyasını quraşdırın. Zəhmət olmasa onu 14 gün saxlayın. O, bu tətbiqin yanında quraşdırılır, ona görə hər ikisini saxlaya bilərsiniz.</string>
+    <string name="message_play_testers_group">Qrupa qoşul</string>
+    <string name="message_play_testers_join">Sınağa qoşul</string>
+    <string name="message_play_testers_discuss">GitHub-da müzakirə et</string>
+</resources>

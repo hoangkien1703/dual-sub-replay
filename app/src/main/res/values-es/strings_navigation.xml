@@ -4,6 +4,7 @@
     <string name="navigation_progress">Progreso</string>
     <string name="navigation_settings">Ajustes</string>
     <string name="navigation_open_menu">Abrir menú de navegación</string>
+    <string name="navigation_open_menu_unread">Abrir menú de navegación, mensaje nuevo</string>
     <string name="navigation_close_menu">Cerrar menú de navegación</string>
     <string name="navigation_tagline">Aprende idiomas con YouTube</string>
     <string name="navigation_app_language">Idioma de la app</string>

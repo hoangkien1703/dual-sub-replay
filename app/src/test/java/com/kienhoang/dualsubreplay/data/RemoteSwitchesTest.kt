@@ -45,6 +45,14 @@ class RemoteSwitchesTest {
     }
 
     @Test
+    fun messagesNameOnlyKnownIdsAndALaterRuleCanClearThem() {
+        val listed = parse("""{"switches":{"messages":["play_testers","unknown"]}}""")
+        assertEquals(listOf(AppMessage.PLAY_TESTERS), listed.messages)
+        val cleared = parse("""{"switches":{"messages":["play_testers"]}},{"switches":{"messages":[]}}""")
+        assertEquals(emptyList<AppMessage>(), cleared.messages)
+    }
+
+    @Test
     fun rulesApplyOnlyToTheirVersionsAndLaterOnesWin() {
         val rules =
             """{"max_version_code":49,"switches":{"skip_ads":"off"}},

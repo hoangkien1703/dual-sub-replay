@@ -4,6 +4,7 @@
     <string name="navigation_progress">진행 상황</string>
     <string name="navigation_settings">설정</string>
     <string name="navigation_open_menu">탐색 메뉴 열기</string>
+    <string name="navigation_open_menu_unread">탐색 메뉴 열기, 새 메시지</string>
     <string name="navigation_close_menu">탐색 메뉴 닫기</string>
     <string name="navigation_tagline">YouTube로 언어 배우기</string>
     <string name="navigation_app_language">앱 언어</string>

@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.data.MailboxState
 import com.kienhoang.dualsubreplay.ui.theme.brandBackground
 import com.kienhoang.dualsubreplay.ui.theme.brandColors
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -107,24 +108,39 @@ internal fun AppNavigation(
         },
     ) {
         AppUpdateDialogHost()
+        MailboxUpdates()
         // TV home holds the menu's places; a remote that reached the menu could not leave it.
         val tvLayout = LocalTvLayout.current
         content {
-            if (tvLayout) return@content
-            Box(
-                modifier = Modifier.size(width = TOP_BAR_BUTTON_WIDTH, height = TOP_BAR_BUTTON_HEIGHT)
-                    .testTag("navigation_menu_button")
-                    .clickable(role = Role.Button) { scope.launch { drawer.open() } },
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                Icon(
-                    Icons.Default.Menu,
-                    contentDescription = stringResource(R.string.navigation_open_menu),
-                    modifier = Modifier.padding(start = 12.dp).size(24.dp),
-                )
-            }
+            if (!tvLayout) NavigationMenuButton { scope.launch { drawer.open() } }
         }
         AppNoticesHost()
+    }
+}
+
+/** The ☰ button, with a dot while a message in the mailbox is unread. */
+@Composable
+private fun NavigationMenuButton(onClick: () -> Unit) {
+    val mailbox by MailboxState.mailbox.collectAsState()
+    Box(
+        modifier = Modifier.size(width = TOP_BAR_BUTTON_WIDTH, height = TOP_BAR_BUTTON_HEIGHT)
+            .testTag("navigation_menu_button")
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Box(Modifier.padding(start = 12.dp)) {
+            Icon(
+                Icons.Default.Menu,
+                contentDescription =
+                    if (mailbox.unread) {
+                        stringResource(R.string.navigation_open_menu_unread)
+                    } else {
+                        stringResource(R.string.navigation_open_menu)
+                    },
+                modifier = Modifier.size(24.dp),
+            )
+            if (mailbox.unread) UnreadDot(Modifier.align(Alignment.TopEnd).offset(x = 2.dp, y = (-1).dp), "menu_unread_dot")
+        }
     }
 }
 
@@ -155,6 +171,7 @@ private fun DrawerHeader(onClose: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        MailboxButton()
         IconButton(onClick = onClose, modifier = Modifier.testTag("close_navigation_menu")) {
             Icon(Icons.Default.Close, contentDescription = stringResource(R.string.navigation_close_menu))
         }

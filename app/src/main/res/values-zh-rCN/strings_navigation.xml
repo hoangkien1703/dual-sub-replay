@@ -4,6 +4,7 @@
     <string name="navigation_progress">进度</string>
     <string name="navigation_settings">设置</string>
     <string name="navigation_open_menu">打开导航菜单</string>
+    <string name="navigation_open_menu_unread">打开导航菜单，有新消息</string>
     <string name="navigation_close_menu">关闭导航菜单</string>
     <string name="navigation_tagline">用 YouTube 学语言</string>
     <string name="navigation_app_language">应用语言</string>

@@ -4,6 +4,7 @@
     <string name="navigation_progress">進捗</string>
     <string name="navigation_settings">設定</string>
     <string name="navigation_open_menu">ナビゲーションメニューを開く</string>
+    <string name="navigation_open_menu_unread">ナビゲーションメニューを開く、新しいメッセージあり</string>
     <string name="navigation_close_menu">ナビゲーションメニューを閉じる</string>
     <string name="navigation_tagline">YouTube で語学を学ぼう</string>
     <string name="navigation_app_language">アプリの言語</string>
