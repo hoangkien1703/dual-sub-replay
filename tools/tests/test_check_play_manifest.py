@@ -5,7 +5,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import check_play_manifest
 
-HEAD = '<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.kienhoang.dualsubreplay">'
+HEAD = '<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.kienhoang.dualsubreplay.play">'
 
 
 class PlayManifestTests(unittest.TestCase):
@@ -32,6 +32,12 @@ class PlayManifestTests(unittest.TestCase):
         )
         found = check_play_manifest.problems(manifest)
         self.assertEqual(2, len(found), found)
+
+    def test_the_github_package_fails(self):
+        manifest = HEAD.replace(".play", "") + "<application /></manifest>"
+        found = check_play_manifest.problems(manifest)
+        self.assertEqual(1, len(found), found)
+        self.assertIn("instead of com.kienhoang.dualsubreplay.play", found[0])
 
 
 if __name__ == "__main__":
