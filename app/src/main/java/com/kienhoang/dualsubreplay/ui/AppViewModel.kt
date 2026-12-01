@@ -64,6 +64,7 @@ import com.kienhoang.dualsubreplay.data.YouTubeCaptionProvider
 import com.kienhoang.dualsubreplay.data.YouTubeUrlParser
 import com.kienhoang.dualsubreplay.data.immersionLanguage
 import com.kienhoang.dualsubreplay.data.initialDailyGoalPromptCompleted
+import com.kienhoang.dualsubreplay.data.lyricsLanguage
 import com.kienhoang.dualsubreplay.data.meansBilibiliSignInNeeded
 import com.kienhoang.dualsubreplay.data.meansNoCaptionsAtAll
 import com.kienhoang.dualsubreplay.data.retireLegacyDownloadJobs
@@ -834,7 +835,13 @@ class AppViewModel internal constructor(
         // A transcript Gemini made for this video earlier, or the song's free lyrics, when picked;
         // with nothing picked, the AI transcript and then the lyrics, as YouTube's captions are often worse.
         val saved = savedTranscripts.forPick(videoId, picked)
-        if (saved != null) return saved.second.asCaptionTrack(aiSubtitleLanguage(saved.second.language), saved.first)
+        if (saved != null) {
+            val (trackId, track) = saved
+            val named = aiSubtitleLanguage(track.language)
+            // Lyrics saved before v1.9.34 were named after the captions or the learning language.
+            val language = if (trackId == SONG_LYRICS_TRACK_ID) lyricsLanguage(track.cues().map { it.text }, named) else named
+            return track.asCaptionTrack(language, trackId)
+        }
         return captionProvider.fetch(
             videoId,
             preferredCaptionLanguages(_state.value.sourcePreference),
@@ -997,8 +1004,11 @@ class AppViewModel internal constructor(
             }
         _state.update { state -> if (state.aiSubtitles?.lookingForLyrics == true) state.copy(aiSubtitles = null) else state }
         if (_state.value.activeVideoId != videoId) return true
-        val language = current.resolvedSourceLanguage ?: learningLanguage() ?: "en"
-        val track = found.track(videoId, language, duration, youtubeTracks, aiForGaps)
+        val guess = current.resolvedSourceLanguage ?: learningLanguage() ?: "en"
+        val track =
+            found.track(videoId, guess, duration, youtubeTracks, aiForGaps)?.let { lyrics ->
+                lyrics.copy(language = lyricsLanguage(lyrics.cues().map { it.text }, guess))
+            }
         ProblemLog.record(ProblemArea.CAPTIONS, "Free synced lyrics: ${found.summary()}")
         if (track == null) return false
         withContext(Dispatchers.IO) { songLyricsStore.write(track.copy(complete = true)) }
@@ -1378,7 +1388,7 @@ class AppViewModel internal constructor(
     }
 
     internal suspend fun translateSelection(selection: LearningWordSelection): String =
-        translateText(selection.wordLanguage, selection.meaningLanguage, selection.token.text)
+        translateText(selection.wordLanguage, selection.meaningLanguage, selection.meaningQuery())
 
     /** Answers already given for a word in a sentence, so tapping it again costs no request. */
     private val contextMeanings = LruCache<String, String>(CONTEXT_MEANING_CACHE_SIZE)

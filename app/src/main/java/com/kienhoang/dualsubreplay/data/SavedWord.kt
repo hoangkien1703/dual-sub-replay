@@ -31,6 +31,9 @@ data class LearningWordSelection(
     val lineLanguage: String? = null,
 ) {
     val isPhrase: Boolean get() = parts.size > 1
+
+    /** The text translated for the meaning: the word's own, or the verb its sentence means ([AnalyzedToken.meaningQuery]). */
+    fun meaningQuery(): String = token.meaningQuery?.takeUnless { isPhrase } ?: token.text
 }
 
 internal fun learningSelection(

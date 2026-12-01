@@ -34,6 +34,8 @@ data class AnalyzedToken(
     val partOfSpeech: PartOfSpeech,
     val reading: String? = null,
     val baseForm: String? = null,
+    /** What to translate for the word's meaning when [text] alone reads as another word; null means [text]. */
+    val meaningQuery: String? = null,
 )
 
 /**
