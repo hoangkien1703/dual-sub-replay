@@ -1,0 +1,152 @@
+name: Google Play bundle
+
+# Builds the Google Play version (docs/specs/2026-11-21-google-play-build.md) of a published GitHub
+# release and signs it with the Play upload key, for upload to a Play Console testing track. Google
+# Play App Signing re-signs it with the app signing key that Google holds; the upload key only proves
+# the upload came from us.
+#
+# Like the GitHub release: `build` runs Gradle with no secrets, then `sign` signs the bundle in the
+# `play` environment (main only) with the JDK's jarsigner and no Gradle, and checks the pinned upload
+# certificate. Only this workflow may name the `play` environment.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build, such as v1.9.31 (empty = the latest release)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.repository == 'hoangkien1703/dual-sub-replay' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - name: Choose the release
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$TAG" ]]; then
+            TAG="$(gh api "repos/${GH_REPO}/releases/latest" --jq .tag_name)"
+          fi
+          if [[ ! "$TAG" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]]; then
+            echo "::error::Not a release tag: $TAG" >&2
+            exit 1
+          fi
+          gh api "repos/${GH_REPO}/releases/tags/${TAG}" --jq '.draft == false and .prerelease == false' | grep -qx true
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Building $TAG"
+
+      - name: Check out the release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ steps.tag.outputs.tag }}
+          persist-credentials: false
+
+      - name: Set up Java 17
+        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+
+      - name: Install Android build SDK
+        run: sdkmanager "platforms;android-37.0" "build-tools;36.0.0"
+
+      - name: Set up Gradle cache (read-only)
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: true
+
+      - name: Build the Play bundle and check its manifest
+        run: |
+          set -euo pipefail
+          bash ./gradlew bundlePlay --stacktrace
+          python3 tools/check_play_manifest.py \
+            app/build/intermediates/merged_manifest/play/processPlayMainManifest/AndroidManifest.xml
+
+      - name: Upload the unsigned bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned-play-bundle
+          path: app/build/outputs/bundle/play/app-play.aab
+          if-no-files-found: error
+          retention-days: 1
+
+  sign:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: play
+    env:
+      # The Play upload certificate's SHA-256 (made 2026-12-01; backup on the owner's laptop).
+      UPLOAD_CERT_SHA256: "4B:87:2D:93:84:4A:58:64:47:BC:5C:2A:5F:41:59:EE:62:02:9B:19:7E:B7:0D:22:A3:CF:5B:55:C3:21:93:28"
+    steps:
+      - name: Set up Java 17
+        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Download the unsigned bundle
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unsigned-play-bundle
+          path: unsigned
+
+      - name: Sign with the upload key
+        env:
+          PLAY_UPLOAD_KEYSTORE_BASE64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_BASE64 }}
+          PLAY_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD }}
+          PLAY_UPLOAD_KEY_ALIAS: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$PLAY_UPLOAD_KEYSTORE_BASE64" ]]; then
+            echo "PLAY_UPLOAD_KEYSTORE_BASE64 is not configured" >&2
+            exit 1
+          fi
+          keystore="$RUNNER_TEMP/play-upload.jks"
+          printf '%s' "$PLAY_UPLOAD_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          chmod 600 "$keystore"
+          out="DualSub-Replay-play-${TAG#v}.aab"
+          jarsigner -keystore "$keystore" -storepass:env PLAY_UPLOAD_KEYSTORE_PASSWORD \
+            -keypass:env PLAY_UPLOAD_KEYSTORE_PASSWORD -sigalg SHA256withRSA -digestalg SHA-256 \
+            -signedjar "$out" unsigned/app-play.aab "$PLAY_UPLOAD_KEY_ALIAS"
+          rm -f "$keystore"
+          echo "BUNDLE=$out" >> "$GITHUB_ENV"
+
+      - name: Check the upload certificate
+        run: |
+          set -euo pipefail
+          jarsigner -verify -strict "$BUNDLE" > /dev/null
+          actual="$(keytool -printcert -jarfile "$BUNDLE" | sed -n 's/^[[:space:]]*SHA256: //p' | head -n 1 | tr -d ':' | tr 'A-F' 'a-f')"
+          expected="$(printf '%s' "$UPLOAD_CERT_SHA256" | tr -d ':' | tr 'A-F' 'a-f')"
+          if [[ "$actual" != "$expected" ]]; then
+            echo "::error::The bundle is signed with $actual, not the pinned upload certificate." >&2
+            exit 1
+          fi
+          echo "Signed $BUNDLE with the upload certificate $actual" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the signed bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: DualSub-Replay-play-bundle-signed
+          path: ${{ env.BUNDLE }}
+          if-no-files-found: error
+          retention-days: 7
