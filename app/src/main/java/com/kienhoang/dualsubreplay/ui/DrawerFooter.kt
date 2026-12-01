@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -25,12 +26,20 @@ internal val LICENSE_ASSETS =
 
 internal const val PROJECT_REPOSITORY_URL = "https://github.com/hoangkien1703/dual-sub-replay"
 
+/** Google Play asks for the privacy policy inside the app too; the Play build has its own page, without the GitHub build's extras. */
+internal fun privacyPolicyUrl(playBuild: Boolean = IS_PLAY_BUILD): String =
+    if (playBuild) {
+        "https://hoangkien1703.github.io/dual-sub-replay/privacy/"
+    } else {
+        "$PROJECT_REPOSITORY_URL/blob/main/PRIVACY.md"
+    }
+
 @Composable
 private fun FooterLinkText(text: String) {
     Text(text, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
-/** The bottom of the drawer: Check for updates, Report a problem, then the open-source licences and the GitHub link in small text. */
+/** The bottom of the drawer: Check for updates, Report a problem, Privacy policy, then the open-source licences and the GitHub link in small text. */
 @Composable
 internal fun DrawerFooter(beforeOpen: suspend () -> Unit = {}) {
     val context = LocalContext.current
@@ -52,6 +61,17 @@ internal fun DrawerFooter(beforeOpen: suspend () -> Unit = {}) {
         FooterLinkText(stringResource(R.string.report_problem_title))
     }
     if (showReport) ReportProblemDialog(onDismiss = { showReport = false })
+    TextButton(
+        onClick = {
+            scope.launch {
+                beforeOpen()
+                uriHandler.openUri(privacyPolicyUrl())
+            }
+        },
+        modifier = Modifier.padding(start = 4.dp).testTag("privacy_policy_link"),
+    ) {
+        FooterLinkText(stringResource(R.string.navigation_privacy_policy))
+    }
     Row(Modifier.padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         TextButton(
             onClick = {
