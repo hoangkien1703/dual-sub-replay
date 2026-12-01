@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy policy · DualSub Replay</title>
+  <meta name="description" content="How DualSub Replay: Dual Subtitles on Google Play handles your data.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <meta name="theme-color" content="#0b1c20">
+  <style>
+    .policy { max-width: 720px; margin: 0 auto; padding: 48px 16px; }
+    .policy h1 { font-size: 1.6rem; line-height: 1.3; margin: 16px 0 8px; }
+    .policy h2 { font-size: 1.15rem; margin: 28px 0 8px; }
+    .policy li { margin: 6px 0; }
+    .policy .muted { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main class="policy">
+    <a class="brand" href="../"><img src="../favicon.svg" alt="" width="32" height="32">DualSub Replay</a>
+    <h1>Privacy policy</h1>
+    <p class="muted">DualSub Replay: Dual Subtitles on Google Play (com.kienhoang.dualsubreplay.play). Last updated 1 December 2026.</p>
+    <p>DualSub Replay is a free, open-source app by Kien Hoang. It has no account, no analytics or advertising SDK, and no server run by this project. It does not sell or share your data, and it does not collect advertising identifiers or crash telemetry.</p>
+
+    <h2>What leaves your phone, and when</h2>
+    <ul>
+      <li><strong>YouTube.</strong> The app shows the YouTube website inside the app. YouTube receives normal browsing and playback requests, and Google's and YouTube's privacy policies apply. The app asks YouTube for a video's public captions to build the subtitle lines. With "Load captions with a page token" (on by default), the YouTube page may ask YouTube and Google (<code>www.google.com/js/th/</code>) for the same proof-of-origin token YouTube's own player makes; the token stays in the page.</li>
+      <li><strong>Google Translate (online, on by default).</strong> Subtitle text and words you translate are sent to Google Translate (<code>translate.googleapis.com</code>, or <code>clients5.google.com</code>) with the two languages. A Chinese word you ask to hear is sent to Google Translate's speech address. Turn Settings → Translation → Google Translate (online) off to translate on the phone instead with Google ML Kit, which may download the language models you choose.</li>
+      <li><strong>AI assistant (off until you add your own key).</strong> Nothing is sent until you add an API key from an AI service you choose (such as Google Gemini, OpenRouter or OpenAI) and ask something. Each question then goes to that service with a short description of the app, its current settings, the app version and your interface language, plus the subtitle lines, pictures or files that question needs. That service's terms and privacy policy apply. Your key is encrypted with the Android Keystore, left out of backups and sent only to its own service. Chats and the assistant's notes stay on the phone and are left out of backups.</li>
+      <li><strong>AI subtitles (only when you tap it, with your Gemini key).</strong> The video's YouTube address is sent to Google Gemini, which returns subtitles. No audio leaves the phone.</li>
+      <li><strong>Song lyrics (only when you tap "Get real lyrics").</strong> The song name from the video title is sent to LRCLIB (<code>lrclib.net</code>), a free lyrics database.</li>
+      <li><strong>Japanese dictionary.</strong> The first time Japanese subtitles load, the app downloads a public dictionary file from Maven Central or Google's mirror of it. No subtitle text is sent.</li>
+      <li><strong>Pronunciation.</strong> A word you ask to hear goes to your phone's text-to-speech engine, which may use an online voice under its provider's settings.</li>
+      <li><strong>Remote switches.</strong> Once a day the app reads one small public file from GitHub (<code>raw.githubusercontent.com</code>) that can turn some features off or show a notice. The request carries no account, cookie or identifier.</li>
+      <li><strong>Flashcards.</strong> "Send to" gives a word card to a flashcard app on the same phone (AnkiDroid, or AnkiConnect at <code>127.0.0.1</code>). Nothing leaves the phone.</li>
+    </ul>
+    <p>Any website the app talks to sees your IP address, as with any browser.</p>
+
+    <h2>What stays on your phone</h2>
+    <ul>
+      <li>Saved words, meanings, example sentences, video IDs and review dates, in a local database.</li>
+      <li>Progress (time watched per day and language), your daily goal and your settings.</li>
+      <li>Caption, translation and AI subtitle caches, which Android may clear at any time.</li>
+      <li>YouTube sign-in cookies, if you sign in to YouTube inside the app. They are left out of backups.</li>
+    </ul>
+    <p>Android's normal app backup may include saved words, Progress and settings. Uninstalling the app or clearing its storage deletes all of this.</p>
+
+    <h2>Reporting a problem</h2>
+    <p>Menu → Report a problem shows the problems the app noted on the phone (which step failed and the error code, never your videos, subtitles or account). It only opens an email or a GitHub bug report for you to read, change and send yourself. Every AI answer has Report, which opens an email in the same way.</p>
+
+    <h2>Children</h2>
+    <p>The app is not made for children under 13 and does not knowingly collect their data.</p>
+
+    <h2>Contact</h2>
+    <p>Questions: <a href="mailto:dualsubreplay.help@gmail.com">dualsubreplay.help@gmail.com</a>. The full source code is on <a href="https://github.com/hoangkien1703/dual-sub-replay">GitHub</a>.</p>
+  </main>
+</body>
+</html>
