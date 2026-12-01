@@ -134,7 +134,10 @@ jobs:
       - name: Check the upload certificate
         run: |
           set -euo pipefail
-          jarsigner -verify -strict "$BUNDLE" > /dev/null
+          # Not -strict: the upload certificate is self-signed, which -strict counts as an error (exit 4).
+          # A plain -verify exits 0 even for an unsigned file, so check its verdict line too.
+          verdict="$(jarsigner -verify "$BUNDLE")"
+          grep -qx 'jar verified[.]' <<< "$verdict"
           actual="$(keytool -printcert -jarfile "$BUNDLE" | sed -n 's/^[[:space:]]*SHA256: //p' | head -n 1 | tr -d ':' | tr 'A-F' 'a-f')"
           expected="$(printf '%s' "$UPLOAD_CERT_SHA256" | tr -d ':' | tr 'A-F' 'a-f')"
           if [[ "$actual" != "$expected" ]]; then
