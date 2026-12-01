@@ -31,6 +31,12 @@ class PlayBuildTest {
     }
 
     @Test
+    fun eachBuildLinksItsOwnPrivacyPolicy() {
+        assertEquals("https://hoangkien1703.github.io/dual-sub-replay/privacy/", privacyPolicyUrl(playBuild = true))
+        assertEquals("https://github.com/hoangkien1703/dual-sub-replay/blob/main/PRIVACY.md", privacyPolicyUrl(playBuild = false))
+    }
+
+    @Test
     fun playUpdatesThePlayBuild() {
         val channel = updateChannelFor("com.kienhoang.dualsubreplay.play", debuggable = false, versionName = "1.9.16", playStore = true)
         assertEquals(UpdateChannel.GooglePlay, channel)
