@@ -129,4 +129,36 @@ class JapaneseMorphologyTest {
         assertEquals("おちゃ", words[0].reading)
         assertEquals("飲む", words[2].baseForm)
     }
+
+    private fun word(
+        sentence: String,
+        text: String,
+    ) = LanguageAwareTokenizer.tokenize(sentence, "ja").single { it.text == text }
+
+    @Test
+    fun snowAndRainFallInsteadOfGettingOff() {
+        // Kien's screenshot (2026-12-01): 雪が降ります showed 降りる "get off", read おります.
+        listOf("雪が降ります" to "降ります", "明日は雨が降りますか" to "降ります", "大雪が降りました" to "降りました", "雨は降りません" to "降りません")
+            .forEach { (sentence, text) ->
+                val verb = word(sentence, text)
+                assertEquals(sentence, "降る", verb.baseForm)
+                assertTrue(sentence, verb.reading!!.startsWith("ふり"))
+                assertEquals(sentence, "降る", verb.meaningQuery)
+            }
+        assertEquals("降る", word("空から雪がたくさん降ります", "降ります").baseForm)
+        assertEquals("降る", word("星が降りそうな夜", "降りそう").baseForm)
+    }
+
+    @Test
+    fun gettingOffATrainStaysGettingOff() {
+        listOf("電車を降ります", "バスから降ります", "次の駅で降ります", "雪の日はバスを降ります").forEach { sentence ->
+            val verb = word(sentence, "降ります")
+            assertEquals(sentence, "降りる", verb.baseForm)
+            assertEquals(sentence, "おります", verb.reading)
+            assertNull(sentence, verb.meaningQuery)
+        }
+        // The analyzer already reads these right; their whole word is translated as before.
+        assertNull(word("雨が降り始めた", "降り始めた").meaningQuery)
+        assertNull(word("雪が降る", "降る").meaningQuery)
+    }
 }
