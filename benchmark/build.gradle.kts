@@ -4,7 +4,9 @@ plugins {
 
 android {
     namespace = "com.kienhoang.dualsubreplay.benchmarktests"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
     targetProjectPath = ":app"
     defaultConfig {
         minSdk = 28
