@@ -181,7 +181,9 @@ androidComponents {
 
 android {
     namespace = "com.kienhoang.dualsubreplay"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "com.kienhoang.dualsubreplay"

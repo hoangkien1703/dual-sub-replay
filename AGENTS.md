@@ -2,7 +2,7 @@
 
 ## Project
 
-Android app (`:app`, package `com.kienhoang.dualsubreplay`) with a separate test-only `:benchmark` module: Kotlin, Jetpack Compose / Material 3 and the Android Gradle Plugin (versions in the root `build.gradle.kts`, raised monthly by Dependabot), committed Gradle wrapper (no local Gradle needed), JDK 17, compile SDK 37, target SDK 36, minSdk 26.
+Android app (`:app`, package `com.kienhoang.dualsubreplay`) with a separate test-only `:benchmark` module: Kotlin, Jetpack Compose / Material 3 and the Android Gradle Plugin (versions in the root `build.gradle.kts`, raised monthly by Dependabot), committed Gradle wrapper (no local Gradle needed), JDK 17, compile SDK 37.2, target SDK 36, minSdk 26.
 
 ## Commands (Windows)
 

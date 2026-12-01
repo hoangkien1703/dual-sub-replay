@@ -8,7 +8,7 @@ version snapshot here drifts, and update relevant documentation with lasting cha
 
 | Area | Current context | Source of truth |
 | --- | --- | --- |
-| Android application | `:app`, `com.kienhoang.dualsubreplay`; min SDK 26, compile SDK 37, target SDK 36 | [App build](../../app/build.gradle.kts) |
+| Android application | `:app`, `com.kienhoang.dualsubreplay`; min SDK 26, compile SDK 37.2, target SDK 36 | [App build](../../app/build.gradle.kts) |
 | Language/build | Kotlin and AGP (versions in the root build, raised monthly by Dependabot), JDK 17; committed Gradle wrapper | [Root build](../../build.gradle.kts), [wrapper](../../gradle/wrapper/gradle-wrapper.properties), [CI](../../.github/workflows/android.yml) |
 | UI | Jetpack Compose / Material 3; Compose BOM (version in the app build) | [App dependencies](../../app/build.gradle.kts) |
 | Translation/network | ML Kit Translate 17.0.3, OkHttp, Kotlin coroutines | [App dependencies](../../app/build.gradle.kts) |
