@@ -12,8 +12,10 @@ name: Google Play bundle
 # Then `upload` (owner OK 2026-12-02) sends the signed bundle to the closed test track ("alpha") with
 # the Play Developer API, in its own main-only `play-upload` environment, so the upload key and the
 # service account key never share a job. It uses only curl, openssl and jq. The service account may
-# release to testing tracks only; promoting to production stays a hand step in Play Console. It runs
-# every Monday for the latest release, and skips a version code Play already has.
+# release to testing tracks only; promoting to production stays a hand step in Play Console.
+# Uploads happen when the owner asks (a hand run, optionally with release notes). As a fallback the
+# Monday run uploads the latest release only when the track's last upload is 14 or more days old
+# (read from the release name, "1.9.36 (2026-12-02)"). Any run skips a version code Play already has.
 
 on:
   schedule:
@@ -29,6 +31,14 @@ on:
         required: false
         type: boolean
         default: true
+      notes_en:
+        description: "Release notes in English (max 500 characters; empty = Bug fixes and improvements.)"
+        required: false
+        type: string
+      notes_vi:
+        description: "Release notes in Vietnamese (max 500 characters; empty = Sửa lỗi và cải thiện.)"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -212,8 +222,19 @@ jobs:
       - name: Upload to the closed test track
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          EVENT: ${{ github.event_name }}
+          NOTES_EN: ${{ inputs.notes_en }}
+          NOTES_VI: ${{ inputs.notes_vi }}
         run: |
           set -euo pipefail
+          NOTES_EN="${NOTES_EN:-Bug fixes and improvements.}"
+          NOTES_VI="${NOTES_VI:-Sửa lỗi và cải thiện.}"
+          for notes in "$NOTES_EN" "$NOTES_VI"; do
+            if (( ${#notes} > 500 )); then
+              echo "::error::Play allows at most 500 characters of release notes per language." >&2
+              exit 1
+            fi
+          done
           if [[ -z "$PLAY_SERVICE_ACCOUNT_JSON" ]]; then
             echo "::error::The play-upload environment has no PLAY_SERVICE_ACCOUNT_JSON secret." >&2
             exit 1
@@ -240,6 +261,15 @@ jobs:
           auth=(-H "Authorization: Bearer $token")
 
           edit="$(curl -sS --fail-with-body -X POST "${auth[@]}" "$API/edits" | jq -r .id)"
+          if [[ "$EVENT" == schedule ]]; then
+            last="$(curl -sS --fail-with-body "${auth[@]}" "$API/edits/$edit/tracks/$TRACK" \
+              | jq -r '[.releases[]?.name // empty | capture("[(](?<d>[0-9]{4}-[0-9]{2}-[0-9]{2})[)]$").d] | max // empty')"
+            if [[ -n "$last" ]] && (( $(date -u -d "$last" +%s) > $(date -u -d '14 days ago' +%s) )); then
+              curl -sS --fail-with-body -X DELETE "${auth[@]}" "$API/edits/$edit" > /dev/null
+              echo "Last upload to $TRACK was on $last, less than 14 days ago; nothing to do." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          fi
           if curl -sS --fail-with-body "${auth[@]}" "$API/edits/$edit/bundles" | jq -e --argjson code "$VERSION_CODE" 'any(.bundles[]?; .versionCode == $code)' > /dev/null; then
             curl -sS --fail-with-body -X DELETE "${auth[@]}" "$API/edits/$edit" > /dev/null
             echo "Play already has version code $VERSION_CODE ($TAG); nothing to upload." >> "$GITHUB_STEP_SUMMARY"
@@ -253,16 +283,17 @@ jobs:
             exit 1
           fi
 
-          # Plain notes: the Play listing never mentions what only the GitHub version has.
-          release="$(jq -cn --arg track "$TRACK" --arg name "${TAG#v}" --arg code "$VERSION_CODE" '{
+          # Notes come from the owner's run or stay generic: never mention what only the GitHub version has.
+          release="$(jq -cn --arg track "$TRACK" --arg name "${TAG#v} ($(date -u +%F))" --arg code "$VERSION_CODE" \
+            --arg en "$NOTES_EN" --arg vi "$NOTES_VI" '{
             track: $track,
             releases: [{
               name: $name,
               versionCodes: [$code],
               status: "completed",
               releaseNotes: [
-                {language: "en-US", text: "Bug fixes and improvements."},
-                {language: "vi", text: "Sửa lỗi và cải thiện."}
+                {language: "en-US", text: $en},
+                {language: "vi", text: $vi}
               ]
             }]
           }')"
