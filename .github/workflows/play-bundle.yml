@@ -8,17 +8,34 @@ name: Google Play bundle
 # Like the GitHub release: `build` runs Gradle with no secrets, then `sign` signs the bundle in the
 # `play` environment (main only) with the JDK's jarsigner and no Gradle, and checks the pinned upload
 # certificate. Only this workflow may name the `play` environment.
+#
+# Then `upload` (owner OK 2026-12-02) sends the signed bundle to the closed test track ("alpha") with
+# the Play Developer API, in its own main-only `play-upload` environment, so the upload key and the
+# service account key never share a job. It uses only curl, openssl and jq. The service account may
+# release to testing tracks only; promoting to production stays a hand step in Play Console. It runs
+# every Monday for the latest release, and skips a version code Play already has.
 
 on:
+  schedule:
+    - cron: "17 2 * * 1" # Mondays 02:17 UTC (09:17 in Vietnam)
   workflow_dispatch:
     inputs:
       tag:
         description: "Release tag to build, such as v1.9.31 (empty = the latest release)"
         required: false
         type: string
+      upload:
+        description: "Upload the signed bundle to the closed test track"
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: read
+
+concurrency:
+  group: play-bundle
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -27,6 +44,7 @@ jobs:
     timeout-minutes: 30
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
+      version_code: ${{ steps.bundle.outputs.version_code }}
     steps:
       - name: Choose the release
         id: tag
@@ -74,11 +92,28 @@ jobs:
           cache-read-only: true
 
       - name: Build the Play bundle and check its manifest
+        id: bundle
         run: |
           set -euo pipefail
           bash ./gradlew bundlePlay --stacktrace
-          python3 tools/check_play_manifest.py \
-            app/build/intermediates/merged_manifest/play/processPlayMainManifest/AndroidManifest.xml
+          manifest=app/build/intermediates/merged_manifest/play/processPlayMainManifest/AndroidManifest.xml
+          python3 tools/check_play_manifest.py "$manifest"
+          # The version code goes in at a later manifest step than the merged manifest above, so read
+          # it from whichever Play manifest under build/intermediates carries one.
+          code="$(find app/build/intermediates -path '*play*' -name AndroidManifest.xml -print0 | xargs -0 python3 -c '
+          import sys, xml.etree.ElementTree as E
+          for path in sys.argv[1:]:
+              root = E.parse(path).getroot()
+              code = root.get("{http://schemas.android.com/apk/res/android}versionCode")
+              if code and root.get("package") == "com.kienhoang.dualsubreplay.play":
+                  print(code)
+                  break
+          ')"
+          if [[ ! "$code" =~ ^[0-9]+$ ]]; then
+            echo "::error::No version code in the Play build's manifests." >&2
+            exit 1
+          fi
+          echo "version_code=$code" >> "$GITHUB_OUTPUT"
 
       - name: Upload the unsigned bundle
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -153,3 +188,85 @@ jobs:
           path: ${{ env.BUNDLE }}
           if-no-files-found: error
           retention-days: 7
+
+  upload:
+    needs: [build, sign]
+    if: github.event_name == 'schedule' || inputs.upload
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: play-upload
+    env:
+      PACKAGE: com.kienhoang.dualsubreplay.play
+      TRACK: alpha
+      API: https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.kienhoang.dualsubreplay.play
+      UPLOAD_API: https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/com.kienhoang.dualsubreplay.play
+      TAG: ${{ needs.build.outputs.tag }}
+      VERSION_CODE: ${{ needs.build.outputs.version_code }}
+    steps:
+      - name: Download the signed bundle
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: DualSub-Replay-play-bundle-signed
+          path: signed
+
+      - name: Upload to the closed test track
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$PLAY_SERVICE_ACCOUNT_JSON" ]]; then
+            echo "::error::The play-upload environment has no PLAY_SERVICE_ACCOUNT_JSON secret." >&2
+            exit 1
+          fi
+          bundle="signed/DualSub-Replay-play-${TAG#v}.aab"
+          [[ -f "$bundle" ]] || { echo "::error::No signed bundle at $bundle" >&2; exit 1; }
+
+          # A service account signs a short-lived JWT and trades it for an access token.
+          b64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
+          key="$RUNNER_TEMP/play-service-account.pem"
+          umask 077
+          jq -r .private_key <<< "$PLAY_SERVICE_ACCOUNT_JSON" > "$key"
+          email="$(jq -r .client_email <<< "$PLAY_SERVICE_ACCOUNT_JSON")"
+          now="$(date +%s)"
+          header="$(printf '{"alg":"RS256","typ":"JWT"}' | b64url)"
+          claims="$(jq -cjn --arg iss "$email" --argjson iat "$now" --argjson exp "$((now + 600))" \
+            '{iss: $iss, scope: "https://www.googleapis.com/auth/androidpublisher", aud: "https://oauth2.googleapis.com/token", iat: $iat, exp: $exp}' | b64url)"
+          signature="$(printf '%s.%s' "$header" "$claims" | openssl dgst -sha256 -sign "$key" | b64url)"
+          rm -f "$key"
+          token="$(curl -sS --fail-with-body https://oauth2.googleapis.com/token \
+            --data-urlencode 'grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer' \
+            --data-urlencode "assertion=$header.$claims.$signature" | jq -r .access_token)"
+          echo "::add-mask::$token"
+          auth=(-H "Authorization: Bearer $token")
+
+          edit="$(curl -sS --fail-with-body -X POST "${auth[@]}" "$API/edits" | jq -r .id)"
+          if curl -sS --fail-with-body "${auth[@]}" "$API/edits/$edit/bundles" | jq -e --argjson code "$VERSION_CODE" 'any(.bundles[]?; .versionCode == $code)' > /dev/null; then
+            curl -sS --fail-with-body -X DELETE "${auth[@]}" "$API/edits/$edit" > /dev/null
+            echo "Play already has version code $VERSION_CODE ($TAG); nothing to upload." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          uploaded="$(curl -sS --fail-with-body -X POST "${auth[@]}" -H 'Content-Type: application/octet-stream' \
+            --data-binary @"$bundle" "$UPLOAD_API/edits/$edit/bundles?uploadType=media" | jq -r .versionCode)"
+          if [[ "$uploaded" != "$VERSION_CODE" ]]; then
+            echo "::error::Play read version code $uploaded, expected $VERSION_CODE." >&2
+            exit 1
+          fi
+
+          # Plain notes: the Play listing never mentions what only the GitHub version has.
+          release="$(jq -cn --arg track "$TRACK" --arg name "${TAG#v}" --arg code "$VERSION_CODE" '{
+            track: $track,
+            releases: [{
+              name: $name,
+              versionCodes: [$code],
+              status: "completed",
+              releaseNotes: [
+                {language: "en-US", text: "Bug fixes and improvements."},
+                {language: "vi", text: "Sửa lỗi và cải thiện."}
+              ]
+            }]
+          }')"
+          curl -sS --fail-with-body -X PUT "${auth[@]}" -H 'Content-Type: application/json' \
+            --data "$release" "$API/edits/$edit/tracks/$TRACK" > /dev/null
+          curl -sS --fail-with-body -X POST "${auth[@]}" "$API/edits/$edit:commit" > /dev/null
+          echo "Sent $TAG (version code $VERSION_CODE) to the $TRACK track for Google's review." >> "$GITHUB_STEP_SUMMARY"
