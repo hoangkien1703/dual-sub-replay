@@ -1,4 +1,10 @@
 {
   "schema": 1,
-  "rules": []
+  "rules": [
+    {
+      "switches": {
+        "messages": ["play_testers"]
+      }
+    }
+  ]
 }
