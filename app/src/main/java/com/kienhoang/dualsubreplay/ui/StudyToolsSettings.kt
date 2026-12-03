@@ -68,6 +68,15 @@ internal fun StudyToolsSettingsSection() {
             settings.repeatPause,
         ) { pause -> preferences.edit().putString(STUDY_REPEAT_PAUSE_PREFERENCE, pause.storageValue).apply() }
     }
+    if (settings.playMode == StudyPlayMode.LISTEN_FIRST) {
+        SettingsSwitchRow(
+            title = stringResource(R.string.study_listen_first_replay_title),
+            description = stringResource(R.string.study_listen_first_replay_description),
+            checked = settings.listenFirstReplay,
+            onCheckedChange = { preferences.edit().putBoolean(STUDY_LISTEN_REPLAY_PREFERENCE, it).apply() },
+            testTag = "listen_first_replay_switch",
+        )
+    }
     if (settings.playMode == StudyPlayMode.NEW_WORD_LINES && !settings.knownWords) {
         SettingsHint(stringResource(R.string.study_play_mode_needs_known_words))
     }

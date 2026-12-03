@@ -311,6 +311,7 @@ private fun aiReplaySettingValue(
 ): String? =
     when (setting) {
         AiSetting.STUDY_REPEAT_PAUSE -> study.repeatPause.storageValue
+        AiSetting.LISTEN_FIRST_REPLAY -> onOff(study.listenFirstReplay)
         AiSetting.SLOW_REPLAY -> if (study.slowReplay) study.slowReplaySpeed.storageValue else "off"
         AiSetting.CARD_TRANSLATION -> study.cardTranslation.storageValue
         else -> aiFlashcardSwitchValue(study, setting)
@@ -806,6 +807,7 @@ internal class AppAiActions(
     ): Boolean {
         when (setting) {
             AiSetting.STUDY_REPEAT_PAUSE -> editor.putString(STUDY_REPEAT_PAUSE_PREFERENCE, storedRepeatPause(value).storageValue)
+            AiSetting.LISTEN_FIRST_REPLAY -> editor.putBoolean(STUDY_LISTEN_REPLAY_PREFERENCE, value == "on")
             AiSetting.SLOW_REPLAY -> {
                 editor.putBoolean(SLOW_REPLAY_PREFERENCE, value != "off")
                 if (value != "off") editor.putString(SLOW_REPLAY_SPEED_PREFERENCE, storedSlowReplaySpeed(value).storageValue)
@@ -922,10 +924,10 @@ internal class AppAiActions(
                 named(
                     R.string.settings_meaning_order_title,
                     string(
-                        if (storedMeaningOrder(value) == MEANING_ORDER_SENTENCE_FIRST) {
-                            R.string.settings_meaning_order_sentence
-                        } else {
-                            R.string.settings_meaning_order_dictionary
+                        when (storedMeaningOrder(value)) {
+                            MEANING_ORDER_SENTENCE_FIRST -> R.string.settings_meaning_order_sentence
+                            MEANING_ORDER_SENTENCE_ONLY -> R.string.settings_meaning_order_sentence_only
+                            else -> R.string.settings_meaning_order_dictionary
                         },
                     ),
                 )
@@ -1131,6 +1133,7 @@ private val SETTING_SWITCH_TITLES =
         AiSetting.HIGHLIGHT_ACTIVE_SENTENCE_ONLY to R.string.settings_active_sentence_only_title,
         AiSetting.PHONE_VOICE to R.string.settings_phone_voice_title,
         AiSetting.MEANING_IN_CONTEXT to R.string.settings_meaning_in_context_title,
+        AiSetting.LISTEN_FIRST_REPLAY to R.string.study_listen_first_replay_title,
         AiSetting.PREPARE_MEANINGS to R.string.settings_prepare_meanings_title,
         AiSetting.TRANSLATE_AGAIN to R.string.settings_translate_again_title,
         AiSetting.TAP_BAR_READING to R.string.settings_tap_bar_reading_title,

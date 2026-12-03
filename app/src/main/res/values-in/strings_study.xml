@@ -12,6 +12,8 @@
     <string name="study_play_mode_read_first_description">Berhenti di awal setiap baris agar Anda bisa membacanya sebelum mendengarnya.</string>
     <string name="study_play_mode_listen_first">Dengar dulu</string>
     <string name="study_play_mode_listen_first_description">Menyembunyikan subtitle saat video diputar, lalu berhenti setelah setiap baris dan menampilkannya.</string>
+    <string name="study_listen_first_replay_title">Lalu putar ulang dengan subtitle</string>
+    <string name="study_listen_first_replay_description">Setiap baris diputar tanpa subtitle, lalu sekali lagi dengan subtitle, dan video berlanjut.</string>
     <string name="study_play_mode_dictation">Dikte</string>
     <string name="study_play_mode_dictation_description">Menyembunyikan setiap baris sampai kamu mengetik apa yang kamu dengar. Video berhenti setelah setiap baris; ketuk Periksa untuk melihat yang terlewat. Paling baik dengan subtitle buatan manusia: subtitle otomatis bisa berisi kesalahan.</string>
     <string name="study_play_mode_repeat">Ulangi setiap baris</string>

@@ -12,6 +12,8 @@
     <string name="study_play_mode_read_first_description">Para no início de cada linha para você lê-la antes de ouvi-la.</string>
     <string name="study_play_mode_listen_first">Ouvir primeiro</string>
     <string name="study_play_mode_listen_first_description">Esconde as legendas enquanto o vídeo toca e depois pausa após cada linha e as mostra.</string>
+    <string name="study_listen_first_replay_title">Depois repetir com legendas</string>
+    <string name="study_listen_first_replay_description">Cada linha toca sem legendas, depois mais uma vez com elas, e o vídeo continua.</string>
     <string name="study_play_mode_dictation">Ditado</string>
     <string name="study_play_mode_dictation_description">Esconde cada linha até você digitar o que ouviu. O vídeo pausa após cada linha; toque em Verificar para ver o que você perdeu. Funciona melhor com legendas feitas por pessoas: as automáticas podem ter erros.</string>
     <string name="study_play_mode_repeat">Repetir cada linha</string>

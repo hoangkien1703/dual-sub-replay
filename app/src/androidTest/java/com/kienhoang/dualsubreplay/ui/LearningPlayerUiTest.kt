@@ -240,6 +240,9 @@ class LearningPlayerUiTest {
             composeRule.onNodeWithTag("meaning_order_dictionary").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
             composeRule.onNodeWithTag("meaning_order_dictionary").assertIsSelected()
             composeRule.runOnIdle { assertEquals(MEANING_ORDER_DICTIONARY_FIRST, preferences.getString(MEANING_ORDER_PREFERENCE, null)) }
+            // lion737 (#81, 2026-11-30): only the meaning in the sentence, no dictionary line.
+            composeRule.onNodeWithTag("meaning_order_sentence_only").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+            composeRule.runOnIdle { assertEquals(MEANING_ORDER_SENTENCE_ONLY, preferences.getString(MEANING_ORDER_PREFERENCE, null)) }
             saveUiEvidence("pronunciation-volume-setting")
         } finally {
             preferences

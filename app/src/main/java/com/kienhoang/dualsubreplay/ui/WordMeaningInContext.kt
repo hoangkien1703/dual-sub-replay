@@ -43,7 +43,14 @@ internal const val MEANING_IN_CONTEXT_PREFERENCE = "meaning_in_context"
 internal const val MEANING_ORDER_PREFERENCE = "meaning_order"
 internal const val MEANING_ORDER_SENTENCE_FIRST = "sentence_first"
 internal const val MEANING_ORDER_DICTIONARY_FIRST = "dictionary_first"
-internal val MEANING_ORDERS = listOf(MEANING_ORDER_SENTENCE_FIRST, MEANING_ORDER_DICTIONARY_FIRST)
+
+/**
+ * Only the meaning in the sentence: no "Dictionary: …" line on the word card and no dictionary meaning
+ * saved with the word, so the Anki card's back has one meaning (lion737, #81, 2026-11-30; owner pick
+ * 2026-12-03). The dictionary meaning still shows when the AI has no meaning in the sentence.
+ */
+internal const val MEANING_ORDER_SENTENCE_ONLY = "sentence_only"
+internal val MEANING_ORDERS = listOf(MEANING_ORDER_SENTENCE_FIRST, MEANING_ORDER_DICTIONARY_FIRST, MEANING_ORDER_SENTENCE_ONLY)
 
 /**
  * Settings → Word learning → Prepare meanings ahead (lion737, #81, 2026-11-15; owner pick
@@ -57,10 +64,14 @@ internal fun readPrepareMeanings(context: Context): Boolean =
 
 internal fun storedMeaningOrder(value: String?): String = value?.takeIf { it in MEANING_ORDERS } ?: MEANING_ORDER_SENTENCE_FIRST
 
-/** True when the meaning in the sentence comes first (the default). */
-internal fun readMeaningInContextFirst(context: Context): Boolean =
-    storedMeaningOrder(context.getSharedPreferences("dual_sub_preferences", 0).getString(MEANING_ORDER_PREFERENCE, null)) ==
-        MEANING_ORDER_SENTENCE_FIRST
+private fun readMeaningOrder(context: Context): String =
+    storedMeaningOrder(context.getSharedPreferences("dual_sub_preferences", 0).getString(MEANING_ORDER_PREFERENCE, null))
+
+/** True when the meaning in the sentence comes first (the default, and Only the meaning in this sentence). */
+internal fun readMeaningInContextFirst(context: Context): Boolean = readMeaningOrder(context) != MEANING_ORDER_DICTIONARY_FIRST
+
+/** False with Only the meaning in this sentence: the dictionary meaning is not shown or saved next to it. */
+internal fun readDictionaryMeaningShown(context: Context): Boolean = readMeaningOrder(context) != MEANING_ORDER_SENTENCE_ONLY
 
 /** A longer reply is an explanation, not the few words asked for. */
 private const val MAX_CONTEXT_MEANING_CHARS = 80
@@ -224,10 +235,12 @@ internal fun combinedMeaning(
     inContext: String?,
     dictionary: String,
     contextFirst: Boolean = true,
+    /** False with Only the meaning in this sentence: just "gedirəm". */
+    withDictionary: Boolean = true,
 ): String =
     when {
         !differsFromDictionary(inContext, dictionary) -> dictionary
-        dictionary.isBlank() -> inContext.orEmpty().trim()
+        dictionary.isBlank() || !withDictionary -> inContext.orEmpty().trim()
         contextFirst -> "${inContext.orEmpty().trim()} (${dictionary.trim()})"
         else -> "${dictionary.trim()} (${inContext.orEmpty().trim()})"
     }
@@ -241,14 +254,14 @@ internal fun MeaningInContextSetting() {
     val context = LocalContext.current
     val preferences = remember(context) { context.getSharedPreferences("dual_sub_preferences", 0) }
     var enabled by remember { mutableStateOf(readMeaningInContext(context)) }
-    var contextFirst by remember { mutableStateOf(readMeaningInContextFirst(context)) }
+    var order by remember { mutableStateOf(readMeaningOrder(context)) }
     var prepareAhead by remember { mutableStateOf(readPrepareMeanings(context)) }
     DisposableEffect(preferences) {
         // "Reset all settings" and the AI assistant change the key while this section is open.
         val listener =
             SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
                 if (key == MEANING_IN_CONTEXT_PREFERENCE || key == null) enabled = readMeaningInContext(context)
-                if (key == MEANING_ORDER_PREFERENCE || key == null) contextFirst = readMeaningInContextFirst(context)
+                if (key == MEANING_ORDER_PREFERENCE || key == null) order = readMeaningOrder(context)
                 if (key == PREPARE_MEANINGS_PREFERENCE || key == null) prepareAhead = readPrepareMeanings(context)
             }
         preferences.registerOnSharedPreferenceChangeListener(listener)
@@ -265,10 +278,9 @@ internal fun MeaningInContextSetting() {
         testTag = "meaning_in_context_switch",
     )
     if (enabled) {
-        MeaningOrderChoice(contextFirst) { first ->
-            contextFirst = first
-            val order = if (first) MEANING_ORDER_SENTENCE_FIRST else MEANING_ORDER_DICTIONARY_FIRST
-            preferences.edit().putString(MEANING_ORDER_PREFERENCE, order).apply()
+        MeaningOrderChoice(order) { picked ->
+            order = picked
+            preferences.edit().putString(MEANING_ORDER_PREFERENCE, picked).apply()
         }
         SettingsSwitchRow(
             title = stringResource(R.string.settings_prepare_meanings_title),
@@ -283,25 +295,26 @@ internal fun MeaningInContextSetting() {
     }
 }
 
-/** Show first: the meaning in the sentence or the dictionary meaning, only while Meaning in this sentence is on. */
+/** Show first: the meaning in the sentence, the dictionary meaning, or only the meaning in the sentence. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MeaningOrderChoice(
-    contextFirst: Boolean,
-    onChange: (Boolean) -> Unit,
+    order: String,
+    onChange: (String) -> Unit,
 ) {
     Column(Modifier.fillMaxWidth().padding(bottom = 6.dp).testTag("meaning_order")) {
         Text(stringResource(R.string.settings_meaning_order_title), style = MaterialTheme.typography.bodyMedium)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(
-                true to R.string.settings_meaning_order_sentence,
-                false to R.string.settings_meaning_order_dictionary,
-            ).forEach { (first, label) ->
+                Triple(MEANING_ORDER_SENTENCE_FIRST, R.string.settings_meaning_order_sentence, "meaning_order_sentence"),
+                Triple(MEANING_ORDER_DICTIONARY_FIRST, R.string.settings_meaning_order_dictionary, "meaning_order_dictionary"),
+                Triple(MEANING_ORDER_SENTENCE_ONLY, R.string.settings_meaning_order_sentence_only, "meaning_order_sentence_only"),
+            ).forEach { (value, label, tag) ->
                 FilterChip(
-                    selected = contextFirst == first,
-                    onClick = { onChange(first) },
+                    selected = order == value,
+                    onClick = { onChange(value) },
                     label = { Text(stringResource(label)) },
-                    modifier = Modifier.testTag(if (first) "meaning_order_sentence" else "meaning_order_dictionary"),
+                    modifier = Modifier.testTag(tag),
                 )
             }
         }

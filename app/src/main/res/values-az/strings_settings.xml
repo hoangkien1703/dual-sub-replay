@@ -129,6 +129,7 @@
     <string name="settings_meaning_order_title">Əvvəlcə göstər</string>
     <string name="settings_meaning_order_sentence">Bu cümlədəki mənası</string>
     <string name="settings_meaning_order_dictionary">Lüğət mənası</string>
+    <string name="settings_meaning_order_sentence_only">Yalnız bu cümlədəki mənası</string>
     <string name="settings_prepare_meanings_title">Mənaları əvvəlcədən hazırla</string>
     <string name="settings_prepare_meanings_description">Sətir oynayarkən Sİ-dən onun hər sözünün mənasını soruşur, belə ki, toxunduğunuz sözün mənası dərhal görünür. Bu, toxunmadığınız sətirlər üçün də açarınızı istifadə edir.</string>
     <string name="settings_translate_again_title">Sİ ilə yenidən tərcümə</string>

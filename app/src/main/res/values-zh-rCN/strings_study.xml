@@ -12,6 +12,8 @@
     <string name="study_play_mode_read_first_description">在每行开头停下，让你先读再听。</string>
     <string name="study_play_mode_listen_first">先听</string>
     <string name="study_play_mode_listen_first_description">播放时隐藏字幕，每行之后暂停并显示字幕。</string>
+    <string name="study_listen_first_replay_title">然后带字幕重播</string>
+    <string name="study_listen_first_replay_description">每句先不带字幕播放，再带字幕播放一次，然后视频继续。</string>
     <string name="study_play_mode_dictation">听写</string>
     <string name="study_play_mode_dictation_description">在你输入听到的内容之前隐藏每一行。每行之后视频会暂停，点“检查”查看漏听的部分。人工制作的字幕效果最好，自动字幕可能有错误。</string>
     <string name="study_play_mode_repeat">每行重复</string>

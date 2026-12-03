@@ -146,7 +146,8 @@ private fun youTubeText(text: JSONObject?): String {
 /** TV home's grid holds more videos than the assistant is given. */
 internal const val TV_YOUTUBE_SEARCH_RESULTS = 24
 
-private const val YOUTUBE_SEARCH_TIMEOUT_MS = 20_000L
+/** Where YouTube is blocked a search only ends at this timeout, so it is short (25kiuo's TV, #81, 2026-11-30). */
+internal const val YOUTUBE_SEARCH_TIMEOUT_MS = 10_000L
 
 /** YouTube's web search for TV home: the videos found, or an [IOException] when YouTube cannot be asked. */
 internal object YouTubeVideoSearch {
