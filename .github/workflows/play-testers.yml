@@ -1,0 +1,80 @@
+name: Update Play tester count
+
+# Google's Play Developer API can't tell how many testers opted in to the closed test, so the owner
+# reads the number in Play Console (Dashboard, "testers currently opted-in") and types it here.
+# The job rewrites the "Testers so far: N of 12" line at the top of the tester guide, Discussion
+# #259, then republishes the site so the README's "Google Play testers" badge (testers.json, read
+# back from #259 by pages.yml) shows the new number. Nothing is committed.
+#
+# The edit goes out with the owner's DISCUSSIONS_TOKEN from the main-only `discussions`
+# environment, like discussion-post.yml; it only ever replaces the block between the
+# tester-count markers that tools/play_testers.py writes.
+
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "Testers currently opted in (the number in Play Console)"
+        required: true
+        type: number
+
+permissions: {}
+
+concurrency:
+  group: play-testers
+  cancel-in-progress: false
+
+env:
+  DISCUSSION: "259"
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: discussions
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Update the count in the Discussion
+        env:
+          GH_TOKEN: ${{ secrets.DISCUSSIONS_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+          REPO: ${{ github.event.repository.name }}
+          COUNT: ${{ inputs.count }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::error::The discussions environment has no DISCUSSIONS_TOKEN secret." >&2
+            exit 1
+          fi
+          [[ "$COUNT" =~ ^[0-9]{1,4}$ ]] || { echo "::error::Type a whole number, like 5." >&2; exit 1; }
+          gh api graphql -f owner="$OWNER" -f name="$REPO" -F number="$DISCUSSION" -f query='
+            query($owner: String!, $name: String!, $number: Int!) {
+              repository(owner: $owner, name: $name) { discussion(number: $number) { id body } }
+            }' > discussion.json
+          discussion_id="$(jq -r '.data.repository.discussion.id' discussion.json)"
+          jq -r '.data.repository.discussion.body' discussion.json \
+            | python3 tools/play_testers.py update "$COUNT" > body.md
+          url="$(gh api graphql -f id="$discussion_id" -F body=@body.md -f query='
+            mutation($id: ID!, $body: String!) {
+              updateDiscussion(input: {discussionId: $id, body: $body}) { discussion { url } }
+            }' --jq '.data.updateDiscussion.discussion.url')"
+          echo "Updated: $url ($COUNT testers)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # Separate job, so the job that can publish the site never sees the owner's token.
+  refresh-badge:
+    needs: update
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Republish the site for the README badge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run pages.yml --ref main

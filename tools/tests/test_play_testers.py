@@ -1,0 +1,65 @@
+"""Checks for tools/play_testers.py, the Play tester count in Discussion #259 and the README."""
+
+import datetime
+import json
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import play_testers  # noqa: E402
+
+DAY = datetime.date(2026, 12, 3)
+BODY = "DualSub Replay is coming to Google Play!\r\n\r\n**How to join**\r\n1. Join the group."
+
+
+class PlayTestersTest(unittest.TestCase):
+    def test_first_update_adds_the_block_above_the_post(self):
+        new = play_testers.replace_block(BODY, play_testers.render_block(3, DAY))
+        self.assertTrue(new.startswith(play_testers.START))
+        self.assertIn("**Testers so far: 3 of 12** 🟩🟩🟩⬜⬜⬜⬜⬜⬜⬜⬜⬜ (updated 3 Dec 2026)", new)
+        self.assertTrue(new.endswith("**How to join**\n1. Join the group."))
+
+    def test_later_updates_replace_only_the_block(self):
+        once = play_testers.replace_block(BODY, play_testers.render_block(3, DAY))
+        twice = play_testers.replace_block(once, play_testers.render_block(5, DAY))
+        self.assertEqual(1, twice.count(play_testers.START))
+        self.assertNotIn("3 of 12", twice)
+        self.assertIn("5 of 12", twice)
+        self.assertEqual(once.split(play_testers.END)[1], twice.split(play_testers.END)[1])
+
+    def test_reaching_the_goal_thanks_and_asks_to_stay(self):
+        block = play_testers.render_block(13, DAY)
+        self.assertIn("13 testers: we reached Google's 12!", block)
+        self.assertNotIn("⬜", block)
+
+    def test_badge_reads_the_count_back_from_the_body(self):
+        body = play_testers.replace_block(BODY, play_testers.render_block(4, DAY))
+        self.assertEqual(4, play_testers.count_in(body))
+        self.assertEqual("4 of 12", play_testers.badge(4)["message"])
+        self.assertEqual("orange", play_testers.badge(4)["color"])
+        self.assertEqual("brightgreen", play_testers.badge(12)["color"])
+
+    def test_badge_before_the_first_update(self):
+        self.assertIsNone(play_testers.count_in(BODY))
+        self.assertIsNone(play_testers.count_in(None))
+        self.assertEqual("wanted", play_testers.badge(None)["message"])
+
+    def test_badge_command_survives_a_bad_answer(self):
+        import io
+        from contextlib import redirect_stdout
+
+        for text in ("not json", "[]", json.dumps({"message": "Not Found"})):
+            out = io.StringIO()
+            sys.stdin = io.StringIO(text)
+            try:
+                with redirect_stdout(out):
+                    play_testers.main(["play_testers.py", "badge"])
+            finally:
+                sys.stdin = sys.__stdin__
+            self.assertEqual("wanted", json.loads(out.getvalue())["message"])
+
+
+if __name__ == "__main__":
+    unittest.main()

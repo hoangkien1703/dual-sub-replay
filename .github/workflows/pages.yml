@@ -18,6 +18,7 @@ on:
 
 permissions:
   contents: read
+  discussions: read
 
 concurrency:
   group: github-pages
@@ -85,6 +86,18 @@ jobs:
           gh api --paginate --slurp "repos/$GH_REPO/releases?per_page=100" \
             | python3 tools/download_badge.py > _site/downloads.json
           cat _site/downloads.json
+
+      # The README's "Google Play testers" badge: the count that play-testers.yml writes into the
+      # tester guide, Discussion #259. A failed read gives a "wanted" badge, never a failed deploy.
+      - name: Read the Play tester count for the README badge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          { gh api "repos/$GH_REPO/discussions/259" || echo '{}'; } \
+            | python3 tools/play_testers.py badge > _site/testers.json
+          cat _site/testers.json
 
       - name: Upload site
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
