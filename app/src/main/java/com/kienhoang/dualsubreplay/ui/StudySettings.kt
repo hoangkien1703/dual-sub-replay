@@ -31,6 +31,12 @@ internal const val STUDY_REPEAT_COUNT_PREFERENCE = "study_repeat_count"
 /** Repeat each line → Pause between repeats (ansidalia-lansi, Discussion #257, 2026-11-23): a [RepeatPause] storage value, off by default. */
 internal const val STUDY_REPEAT_PAUSE_PREFERENCE = "study_repeat_pause"
 
+/**
+ * Listen first → Then replay it with subtitles (lion737's "two-step" mode, #81, 2026-12-02; owner pick
+ * 2026-12-03): each line plays without subtitles, then once more with them, then the next line plays.
+ */
+internal const val STUDY_LISTEN_REPLAY_PREFERENCE = "study_listen_first_replay"
+
 /** Study tools → Slow replay on a second tap (25kiuo, Discussion #81, 2026-11-21), off by default. */
 internal const val SLOW_REPLAY_PREFERENCE = "slow_replay_second_tap"
 
@@ -113,6 +119,7 @@ internal val STUDY_SETTING_KEYS =
         STUDY_PLAY_MODE_PREFERENCE,
         STUDY_REPEAT_COUNT_PREFERENCE,
         STUDY_REPEAT_PAUSE_PREFERENCE,
+        STUDY_LISTEN_REPLAY_PREFERENCE,
         SLOW_REPLAY_PREFERENCE,
         SLOW_REPLAY_SPEED_PREFERENCE,
         SKIP_SILENCE_PREFERENCE,
@@ -282,6 +289,8 @@ internal data class StudySettings(
     val playMode: StudyPlayMode = StudyPlayMode.NORMAL,
     val repeatCount: Int = DEFAULT_STUDY_REPEAT_COUNT,
     val repeatPause: RepeatPause = RepeatPause.OFF,
+    /** Listen first plays each line again with subtitles instead of pausing after it. */
+    val listenFirstReplay: Boolean = false,
     /** Tapping the line that is replaying again plays it once more, slower. */
     val slowReplay: Boolean = false,
     val slowReplaySpeed: SlowReplaySpeed = SlowReplaySpeed.HALF,
@@ -362,6 +371,7 @@ internal fun readStudySettings(preferences: SharedPreferences): StudySettings =
         playMode = storedStudyPlayMode(preferences.getString(STUDY_PLAY_MODE_PREFERENCE, null)),
         repeatCount = storedStudyRepeatCount(preferences.getInt(STUDY_REPEAT_COUNT_PREFERENCE, DEFAULT_STUDY_REPEAT_COUNT)),
         repeatPause = storedRepeatPause(preferences.getString(STUDY_REPEAT_PAUSE_PREFERENCE, null)),
+        listenFirstReplay = preferences.getBoolean(STUDY_LISTEN_REPLAY_PREFERENCE, false),
         slowReplay = preferences.getBoolean(SLOW_REPLAY_PREFERENCE, false),
         slowReplaySpeed = storedSlowReplaySpeed(preferences.getString(SLOW_REPLAY_SPEED_PREFERENCE, null)),
         loopButton = preferences.getBoolean(LOOP_BUTTON_PREFERENCE, false),
@@ -446,7 +456,14 @@ internal fun studyPreferences(context: Context): SharedPreferences = context.get
 internal fun studyCaptionVisibility(
     stored: CaptionVisibility,
     mode: StudyPlayMode,
-): CaptionVisibility = if (mode.hidesWhilePlaying && stored == CaptionVisibility.ALWAYS) CaptionVisibility.PAUSED else stored
+    /** Listen first's replay with subtitles: a line that is not set to Never shows while it plays. */
+    replayShowsLines: Boolean = false,
+): CaptionVisibility =
+    when {
+        replayShowsLines && mode == StudyPlayMode.LISTEN_FIRST && stored != CaptionVisibility.NEVER -> CaptionVisibility.ALWAYS
+        mode.hidesWhilePlaying && stored == CaptionVisibility.ALWAYS -> CaptionVisibility.PAUSED
+        else -> stored
+    }
 
 /** Listen first and Dictation keep subtitles (and YouTube's own captions) hidden while the video plays. */
 internal val StudyPlayMode.hidesWhilePlaying: Boolean

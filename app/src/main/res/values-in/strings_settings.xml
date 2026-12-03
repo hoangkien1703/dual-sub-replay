@@ -129,6 +129,7 @@
     <string name="settings_meaning_order_title">Tampilkan dulu</string>
     <string name="settings_meaning_order_sentence">Arti dalam kalimat ini</string>
     <string name="settings_meaning_order_dictionary">Arti kamus</string>
+    <string name="settings_meaning_order_sentence_only">Hanya arti dalam kalimat ini</string>
     <string name="settings_prepare_meanings_title">Siapkan arti lebih dulu</string>
     <string name="settings_prepare_meanings_description">Saat satu baris diputar, AI ditanya arti setiap katanya, jadi kata yang diketuk langsung menampilkan artinya. Ini memakai kuncimu bahkan untuk baris yang tidak kamu ketuk.</string>
     <string name="settings_translate_again_title">Terjemahkan ulang dengan AI</string>

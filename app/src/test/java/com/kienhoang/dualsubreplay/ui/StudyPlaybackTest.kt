@@ -317,6 +317,28 @@ class StudyPlaybackTest {
     }
 
     @Test
+    fun listenFirstReplayPlaysEachLineAgainWithSubtitlesThenGoesOn() {
+        val driver = StudyPlaybackDriver()
+        val settings = StudySettings(playMode = StudyPlayMode.LISTEN_FIRST, listenFirstReplay = true)
+        // The line ends without subtitles: it starts again, now with them.
+        assertEquals(listOf(StudyAction.PlayFrom(1_000)), play(driver, settings, 900, 3_000).map { it.second })
+        assertTrue(driver.showsLinesWhilePlaying)
+        // The second time it ends the video plays on, and the next line hides its subtitles again.
+        assertEquals(emptyList<StudyAction>(), play(driver, settings, 1_000, 3_400, session = "s2").map { it.second })
+        assertFalse(driver.showsLinesWhilePlaying)
+        assertEquals(listOf(StudyAction.PlayFrom(3_500)), play(driver, settings, 3_430, 5_000, session = "s2").map { it.second })
+        assertEquals(
+            CaptionVisibility.ALWAYS,
+            studyCaptionVisibility(CaptionVisibility.ALWAYS, StudyPlayMode.LISTEN_FIRST, replayShowsLines = true),
+        )
+        assertEquals(
+            CaptionVisibility.NEVER,
+            studyCaptionVisibility(CaptionVisibility.NEVER, StudyPlayMode.LISTEN_FIRST, replayShowsLines = true),
+        )
+        assertEquals(CaptionVisibility.PAUSED, studyCaptionVisibility(CaptionVisibility.ALWAYS, StudyPlayMode.LISTEN_FIRST))
+    }
+
+    @Test
     fun dictationPausesAfterEachLineAndHidesSubtitlesOutsideThePanelWhilePlaying() {
         val settings = StudySettings(playMode = StudyPlayMode.DICTATION)
         assertEquals(StudyAction.Pause, play(StudyPlaybackDriver(), settings, 900, 3_000).single().second)

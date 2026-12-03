@@ -129,6 +129,7 @@
     <string name="settings_meaning_order_title">Show first</string>
     <string name="settings_meaning_order_sentence">Meaning in this sentence</string>
     <string name="settings_meaning_order_dictionary">Dictionary meaning</string>
+    <string name="settings_meaning_order_sentence_only">Only the meaning in this sentence</string>
     <string name="settings_prepare_meanings_title">Prepare meanings ahead</string>
     <string name="settings_prepare_meanings_description">While a line plays, asks the AI for the meaning of each of its words, so a tapped word shows its meaning at once. This uses your key even for lines you don\'t tap.</string>
     <string name="settings_translate_again_title">Translate again with AI</string>

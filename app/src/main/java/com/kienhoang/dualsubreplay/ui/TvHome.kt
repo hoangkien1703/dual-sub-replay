@@ -213,6 +213,9 @@ internal fun TvHome(
         home.searched = asked
     }
     LaunchedEffect(Unit) { runCatching { firstFocus.requestFocus() } }
+    // When the search box closes, the remote's focus goes back to the page, not to nowhere.
+    var searchBoxClosed by remember { mutableIntStateOf(0) }
+    LaunchedEffect(searchBoxClosed) { if (searchBoxClosed > 0) runCatching { firstFocus.requestFocus() } }
     BackHandler {
         if (videoOpen) actions.backToVideo() else (context as? Activity)?.leaveKeepingState()
     }
@@ -257,9 +260,13 @@ internal fun TvHome(
             initial = (home.search as? TvSearchState.Found)?.query.orEmpty(),
             onSearch = { query ->
                 askQuery = false
+                searchBoxClosed += 1
                 runSearch(query)
             },
-            onDismiss = { askQuery = false },
+            onDismiss = {
+                askQuery = false
+                searchBoxClosed += 1
+            },
         )
     }
 }
@@ -420,7 +427,14 @@ private fun androidx.compose.foundation.lazy.grid.LazyGridScope.tvSearchResults(
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     TvHint(stringResource(R.string.tv_home_search_failed))
-                    OutlinedButton(onClick = onTryAgain, modifier = Modifier.tvFocusRing(RoundedCornerShape(24.dp))) {
+                    // The search box closed before the search ended, so nothing held the remote's focus and
+                    // the remote seemed dead after "Search failed" (25kiuo, #81, 2026-11-30).
+                    val tryAgain = remember { FocusRequester() }
+                    LaunchedEffect(search) { runCatching { tryAgain.requestFocus() } }
+                    OutlinedButton(
+                        onClick = onTryAgain,
+                        modifier = Modifier.focusRequester(tryAgain).tvFocusRing(RoundedCornerShape(24.dp)).testTag("tv_search_try_again"),
+                    ) {
                         Text(stringResource(R.string.tv_home_try_again))
                     }
                 }

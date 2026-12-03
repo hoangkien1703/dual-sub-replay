@@ -150,6 +150,12 @@ internal class StudyPlaybackDriver {
     /** The line Repeat each line is counting, and how many times it has played again. */
     private var repeatedLine: Long? = null
     private var repeats = 0
+
+    /** Listen first → Then replay it with subtitles: the line playing its second time, with subtitles. */
+    private var listenAgainLine: Long? = null
+
+    /** True while Listen first plays a line again with its subtitles showing. */
+    val showsLinesWhilePlaying: Boolean get() = listenAgainLine != null
     private var jumpedGap: Long? = null
     private var gapRate: Float? = null
     private var ownSeek: OwnSeek? = null
@@ -440,6 +446,7 @@ internal class StudyPlaybackDriver {
         readStartHandled = null
         repeatedLine = null
         repeats = 0
+        listenAgainLine = null
         jumpedGap = null
     }
 
@@ -475,7 +482,8 @@ internal class StudyPlaybackDriver {
         if (index != line && tick.timeMs >= end + STUDY_CATCH_UP_MS) return null
         handled = id
         return when (mode) {
-            StudyPlayMode.PAUSE_AFTER_LINE, StudyPlayMode.LISTEN_FIRST, StudyPlayMode.DICTATION -> StudyAction.Pause
+            StudyPlayMode.LISTEN_FIRST -> if (tick.settings.listenFirstReplay) listenAgain(tick, line) else StudyAction.Pause
+            StudyPlayMode.PAUSE_AFTER_LINE, StudyPlayMode.DICTATION -> StudyAction.Pause
             StudyPlayMode.NEW_WORD_LINES -> StudyAction.Pause.takeIf { line in tick.newWordLines }
             StudyPlayMode.READ_FIRST -> readNext(tick.segments, line + 1) ?: StudyAction.Pause
             StudyPlayMode.REPEAT_LINE -> repeat(tick, line)
@@ -506,6 +514,24 @@ internal class StudyPlaybackDriver {
         seekFloor = start
         floorLanded = false
         return if (pause == null) StudyAction.PlayFrom(start) else StudyAction.PlayFromAfter(start, pause)
+    }
+
+    /** Listen first's first end of a line plays it again with subtitles; the second end lets the video go on. */
+    private fun listenAgain(
+        tick: StudyTick,
+        line: Int,
+    ): StudyAction? {
+        val segment = tick.segments[line]
+        if (listenAgainLine == segment.id) {
+            listenAgainLine = null
+            return null
+        }
+        listenAgainLine = segment.id
+        val start = segment.startMs
+        ownSeek = OwnSeek(start, replay = true)
+        seekFloor = start
+        floorLanded = false
+        return StudyAction.PlayFrom(start)
     }
 
     private fun readNext(
@@ -542,6 +568,8 @@ internal class StudyPlaybackDriver {
         if (seekFloor?.let { segment.startMs + LEARNER_SEEK_EARLY_MS < it } == true) return null
         if (tick.timeMs >= lineBoundary(tick.segments, index) - STUDY_PAUSE_LEAD_MS) return null
         entered = segment.id
+        // Another line plays: Listen first's replay with subtitles is over.
+        if (listenAgainLine != segment.id) listenAgainLine = null
         return null
     }
 
@@ -666,6 +694,11 @@ internal class StudyPlaybackRunner(
 
     private var steering = false
 
+    /** Told when Listen first's replay with subtitles starts or ends. */
+    @Volatile var onReplayShowsLines: ((Boolean) -> Unit)? = null
+
+    private var replayShowsLines = false
+
     /** Tells the page poll and [onSteeringChanged] whether the play modes steer the video now. */
     fun updateSteering() {
         val now = studySteersPlayback(settings, if (settings.loopButton) lineLoop.lineId else null, linePractice.list != null)
@@ -743,6 +776,11 @@ internal class StudyPlaybackRunner(
         driver.takeLoopMove()?.let(lineLoop::follow)
         driver.takePracticeEnd()?.let(linePractice::ended)
         updateSteering()
+        val shows = driver.showsLinesWhilePlaying && settings.effectivePlayMode == StudyPlayMode.LISTEN_FIRST
+        if (shows != replayShowsLines) {
+            replayShowsLines = shows
+            onReplayShowsLines?.invoke(shows)
+        }
         when (action) {
             StudyAction.Pause -> controller.pause()
             is StudyAction.PlayFrom -> controller.replayFrom(action.ms / MS_PER_SECOND, byPlayMode = true)
