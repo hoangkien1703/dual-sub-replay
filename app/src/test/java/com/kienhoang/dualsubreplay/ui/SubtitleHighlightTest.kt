@@ -255,6 +255,7 @@ class SubtitleWordHighlightTest {
                 BLUR_BOX_PREFERENCE,
                 LOOP_BUTTON_PREFERENCE,
                 STUDY_REPEAT_PAUSE_PREFERENCE,
+                STUDY_LISTEN_REPLAY_PREFERENCE,
                 SLOW_REPLAY_PREFERENCE,
                 SLOW_REPLAY_SPEED_PREFERENCE,
                 KANJI_DETAILS_PREFERENCE,
