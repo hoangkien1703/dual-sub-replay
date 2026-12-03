@@ -125,6 +125,8 @@ internal fun AdvancedAppearanceSettings() {
         accentKey = it
         save(APP_THEME_ACCENT_PREFERENCE, it)
     }
+    Spacer(Modifier.height(4.dp))
+    FlatSubtitleLinesSetting()
 }
 
 /** A titled row of color swatches with a short hint. */

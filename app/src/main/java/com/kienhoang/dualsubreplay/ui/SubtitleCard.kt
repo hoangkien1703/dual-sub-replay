@@ -29,7 +29,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -100,7 +99,9 @@ internal fun CompactSubtitleCard(
 ) {
     if (hiddenHint == null && !showOriginal && !showTranslation) return
     val rowState = stringResource(if (active) R.string.player_active_subtitle else R.string.player_subtitle)
-    OutlinedCard(
+    // Settings → Colors & theme → Flat subtitle lines: off (boxed lines) by default.
+    val boxed = !LocalFlatSubtitleLines.current
+    Card(
         modifier =
             Modifier
                 .fillMaxWidth()
@@ -108,20 +109,15 @@ internal fun CompactSubtitleCard(
                 .then(focusModifier)
                 .tvFocusRing()
                 .clickable(enabled = replayEnabled, onClick = onReplay),
-        border = if (active) activeLineBorder() else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        colors =
-            CardDefaults.outlinedCardColors(
-                containerColor =
-                    if (active) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerLow,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-            ),
+        border = subtitleLineBorder(active, boxed),
+        colors = CardDefaults.cardColors(subtitleLineColor(active, boxed), MaterialTheme.colorScheme.onSurface),
         shape = RoundedCornerShape(10.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (replayEnabled) ReplayCircle(active)
+            if (replayEnabled) ReplayCircle(active, boxed)
             if (replayEnabled) Spacer(Modifier.size(9.dp))
             if (hiddenHint != null) {
                 HiddenLineText(hiddenHint, fontScale, Modifier.weight(1f), onRevealHidden)
@@ -195,6 +191,30 @@ internal fun CompactSubtitleCard(
     }
 }
 
+/** A line's outline: none on flat lines, the logo's gradient on the playing line in a box. */
+@Composable
+private fun subtitleLineBorder(
+    active: Boolean,
+    boxed: Boolean,
+): BorderStroke? =
+    when {
+        !boxed -> null
+        active -> activeLineBorder()
+        else -> BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    }
+
+/** A line's background: the playing line's is always soft; other lines are filled only in a box. */
+@Composable
+private fun subtitleLineColor(
+    active: Boolean,
+    boxed: Boolean,
+): Color =
+    when {
+        active -> MaterialTheme.colorScheme.surfaceContainerHigh
+        boxed -> MaterialTheme.colorScheme.surfaceContainerLow
+        else -> Color.Transparent
+    }
+
 /**
  * The playing row's outline in the logo's gradient (owner pick 2026-11-21): the accent, with sapphire
  * fading in from the bottom-left corner; a plain accent outline when the person picked another accent.
@@ -210,9 +230,15 @@ private fun activeLineBorder(): BorderStroke =
 private const val ACTIVE_LINE_SAPPHIRE_WIDTH_SHARE = 0.45f
 private const val ACTIVE_LINE_SAPPHIRE_MAX_HEIGHTS = 2f
 
-/** The round play icon at a row's start: filled with the logo's gradient on the playing row. */
+/**
+ * The round play icon at a row's start: filled with the logo's gradient on the playing row. Other rows show a
+ * filled circle only with [boxed] lines; flat lines show just the quieter icon.
+ */
 @Composable
-private fun ReplayCircle(active: Boolean) {
+private fun ReplayCircle(
+    active: Boolean,
+    boxed: Boolean,
+) {
     val brand = brandColors()
     Card(
         modifier = Modifier.size(34.dp).then(if (active) Modifier.brandBackground(brand, CircleShape) else Modifier),
@@ -220,7 +246,7 @@ private fun ReplayCircle(active: Boolean) {
         colors =
             CardDefaults.cardColors(
                 // The playing row's circle shows the logo's gradient drawn behind it.
-                containerColor = if (active) Color.Transparent else MaterialTheme.colorScheme.surfaceVariant,
+                containerColor = if (active || !boxed) Color.Transparent else MaterialTheme.colorScheme.surfaceVariant,
             ),
     ) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -228,7 +254,12 @@ private fun ReplayCircle(active: Boolean) {
                 Icons.Default.PlayArrow,
                 contentDescription = stringResource(R.string.player_replay_paragraph),
                 modifier = Modifier.size(22.dp),
-                tint = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                tint =
+                    when {
+                        active -> MaterialTheme.colorScheme.onPrimary
+                        boxed -> MaterialTheme.colorScheme.onSurface
+                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+                    },
             )
         }
     }

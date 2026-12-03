@@ -119,6 +119,7 @@ internal enum class AiSetting(
     OVERLAY_BACKGROUND("overlay_background", AI_OVERLAY_BACKGROUNDS),
     APP_COLORS("app_colors", AI_APP_COLORS),
     ACCENT_COLOR("accent_color", AI_ACCENT_COLORS),
+    FLAT_SUBTITLE_LINES("flat_subtitle_lines"),
     PRONOUNCE_TAPPED_WORDS("pronounce_tapped_words"),
     PRONUNCIATION_VOLUME("pronunciation_volume", emptyList(), 25f..200f),
     PHONE_VOICE("phone_voice"),
@@ -976,6 +977,10 @@ private fun otherSettingValues(setting: AiSetting): String =
             choiceList(setting.choices) +
                 " (adds Translate again to the tap bar's list: the AI translates the selected line's sentence again with the " +
                 "lines around it, when its translation looks wrong; uses the key only on that tap; off by default)"
+        AiSetting.FLAT_SUBTITLE_LINES ->
+            choiceList(setting.choices) +
+                " (Flat subtitle lines: transcript lines sit flat on the panel without boxes and only the playing line has " +
+                "a soft background; off by default, then each line is an outlined box)"
         else -> choiceList(setting.choices)
     }
 

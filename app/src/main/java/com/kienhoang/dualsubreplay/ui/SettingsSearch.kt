@@ -433,6 +433,12 @@ internal enum class SearchableSetting(
     ),
     APP_COLORS(R.string.settings_app_colors_title, MoreSettingsSection.COLORS, "app_colors", setOf(APP_COLOR_THEME_PREFERENCE)),
     ACCENT_COLOR(R.string.settings_accent_color_title, MoreSettingsSection.COLORS, "theme_accent", setOf(APP_THEME_ACCENT_PREFERENCE)),
+    FLAT_SUBTITLE_LINES(
+        R.string.settings_flat_subtitle_lines_title,
+        MoreSettingsSection.COLORS,
+        "flat_subtitle_lines_switch",
+        setOf(FLAT_SUBTITLE_LINES_PREFERENCE),
+    ),
     DIFFERENT_TAB_ACCOUNTS(
         R.string.tabs_different_accounts_title,
         MoreSettingsSection.TABS,

@@ -24,9 +24,11 @@ import com.kienhoang.dualsubreplay.ui.APP_THEME_ACCENT_PREFERENCE
 import com.kienhoang.dualsubreplay.ui.AppColorThemeOption
 import com.kienhoang.dualsubreplay.ui.DEFAULT_APP_COLOR_THEME_KEY
 import com.kienhoang.dualsubreplay.ui.DEFAULT_APP_THEME_ACCENT_KEY
+import com.kienhoang.dualsubreplay.ui.LocalFlatSubtitleLines
 import com.kienhoang.dualsubreplay.ui.appThemeAccentColor
 import com.kienhoang.dualsubreplay.ui.findActivity
 import com.kienhoang.dualsubreplay.ui.inLineDirection
+import com.kienhoang.dualsubreplay.ui.rememberFlatSubtitleLines
 import com.kienhoang.dualsubreplay.ui.storedAppColorTheme
 import com.kienhoang.dualsubreplay.ui.storedAppThemeAccentKey
 
@@ -190,7 +192,7 @@ fun DualSubTheme(content: @Composable () -> Unit) {
     }
     // The logo's sapphire corner joins only the default accent; any other accent stays flat.
     val brandCorner = if (accentKey == DEFAULT_APP_THEME_ACCENT_KEY) BRAND_SAPPHIRE else null
-    CompositionLocalProvider(LocalBrandCorner provides brandCorner) {
+    CompositionLocalProvider(LocalBrandCorner provides brandCorner, LocalFlatSubtitleLines provides rememberFlatSubtitleLines()) {
         MaterialTheme(colorScheme = colors, typography = contentDirectionTypography, content = content)
     }
 }
