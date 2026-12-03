@@ -129,6 +129,7 @@
     <string name="settings_meaning_order_title">优先显示</string>
     <string name="settings_meaning_order_sentence">在这句话中的意思</string>
     <string name="settings_meaning_order_dictionary">词典释义</string>
+    <string name="settings_meaning_order_sentence_only">只显示在这句话中的意思</string>
     <string name="settings_prepare_meanings_title">提前准备释义</string>
     <string name="settings_prepare_meanings_description">播放一行时，先向 AI 询问这一行每个词的意思，点词时立即显示释义。即使你没点的行也会使用你的密钥。</string>
     <string name="settings_translate_again_title">用 AI 重新翻译</string>

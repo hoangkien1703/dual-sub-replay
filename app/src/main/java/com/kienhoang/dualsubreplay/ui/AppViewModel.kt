@@ -459,6 +459,11 @@ class AppViewModel internal constructor(
         updatePlaybackRequest()
     }
 
+    /** Listen first's replay with subtitles started or ended (see [StudyPlaybackDriver.showsLinesWhilePlaying]). */
+    internal fun setStudyReplayShowsLines(shows: Boolean) {
+        _state.update { if (it.studyReplayShowsLines == shows) it else it.copy(studyReplayShowsLines = shows) }
+    }
+
     /**
      * The play modes or the loop steer the video (see `studySteersPlayback`): off screen the lines
      * around the playing time keep coming, or a repeat or loop would lose its line (25kiuo, #81,

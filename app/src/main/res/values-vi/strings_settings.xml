@@ -129,6 +129,7 @@
     <string name="settings_meaning_order_title">Hiện trước</string>
     <string name="settings_meaning_order_sentence">Nghĩa trong câu này</string>
     <string name="settings_meaning_order_dictionary">Nghĩa từ điển</string>
+    <string name="settings_meaning_order_sentence_only">Chỉ nghĩa trong câu này</string>
     <string name="settings_prepare_meanings_title">Chuẩn bị nghĩa trước</string>
     <string name="settings_prepare_meanings_description">Khi một dòng đang phát, ứng dụng hỏi AI nghĩa của từng từ trong dòng, để từ bạn chạm hiện nghĩa ngay. Việc này dùng khóa của bạn cả với những dòng bạn không chạm.</string>
     <string name="settings_translate_again_title">Dịch lại bằng AI</string>

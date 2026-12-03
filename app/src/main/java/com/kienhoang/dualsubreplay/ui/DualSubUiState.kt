@@ -74,6 +74,8 @@ data class DualSubUiState(
     val playbackPaused: Boolean = false,
     /** Settings → Study tools → Play mode; Listen first shows subtitles only while paused. */
     val studyPlayMode: StudyPlayMode = StudyPlayMode.NORMAL,
+    /** Listen first → Then replay it with subtitles: the line plays its second time, subtitles showing. */
+    val studyReplayShowsLines: Boolean = false,
     val originalVisibility: CaptionVisibility = CaptionVisibility.ALWAYS,
     val translatedVisibility: CaptionVisibility = CaptionVisibility.ALWAYS,
     val currentIndex: Int = -1,

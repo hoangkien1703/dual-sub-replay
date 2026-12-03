@@ -129,6 +129,7 @@
     <string name="settings_meaning_order_title">Mostrar primeiro</string>
     <string name="settings_meaning_order_sentence">Significado nesta frase</string>
     <string name="settings_meaning_order_dictionary">Significado do dicionário</string>
+    <string name="settings_meaning_order_sentence_only">Só o significado nesta frase</string>
     <string name="settings_prepare_meanings_title">Preparar significados antes</string>
     <string name="settings_prepare_meanings_description">Enquanto uma linha toca, pergunta à IA o significado de cada palavra dela, para que a palavra tocada mostre o significado na hora. Isso usa sua chave até em linhas que você não toca.</string>
     <string name="settings_translate_again_title">Traduzir de novo com IA</string>

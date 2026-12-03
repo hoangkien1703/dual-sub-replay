@@ -12,6 +12,8 @@
     <string name="study_play_mode_read_first_description">Dừng ở đầu mỗi dòng để bạn đọc trước khi nghe.</string>
     <string name="study_play_mode_listen_first">Nghe trước</string>
     <string name="study_play_mode_listen_first_description">Ẩn phụ đề khi video đang phát, rồi dừng sau mỗi dòng và hiện phụ đề.</string>
+    <string name="study_listen_first_replay_title">Rồi phát lại có phụ đề</string>
+    <string name="study_listen_first_replay_description">Mỗi câu phát không có phụ đề, rồi phát lại một lần có phụ đề, sau đó video chạy tiếp.</string>
     <string name="study_play_mode_dictation">Nghe chép</string>
     <string name="study_play_mode_dictation_description">Ẩn từng dòng cho đến khi bạn gõ lại những gì nghe được. Video dừng sau mỗi dòng; nhấn Kiểm tra để xem chỗ bạn nghe sót. Phụ đề do người làm cho kết quả tốt nhất: phụ đề tự động có thể có lỗi.</string>
     <string name="study_play_mode_repeat">Lặp lại mỗi dòng</string>

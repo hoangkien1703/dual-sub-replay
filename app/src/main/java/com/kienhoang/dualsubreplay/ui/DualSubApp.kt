@@ -149,9 +149,11 @@ fun DualSubApp(
     DisposableEffect(studyRunner, viewModel) {
         studyRunner.liveState = { viewModel.state.value }
         studyRunner.onSteeringChanged = viewModel::setStudySteering
+        studyRunner.onReplayShowsLines = viewModel::setStudyReplayShowsLines
         onDispose {
             studyRunner.liveState = null
             studyRunner.onSteeringChanged = null
+            studyRunner.onReplayShowsLines = null
             StudyOffScreen.steering = false
         }
     }

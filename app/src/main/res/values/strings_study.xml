@@ -12,6 +12,8 @@
     <string name="study_play_mode_read_first_description">Stops at the start of each line so you can read it before you hear it.</string>
     <string name="study_play_mode_listen_first">Listen first</string>
     <string name="study_play_mode_listen_first_description">Hides subtitles while the video plays, then pauses after each line and shows them.</string>
+    <string name="study_listen_first_replay_title">Then replay it with subtitles</string>
+    <string name="study_listen_first_replay_description">Each line plays without subtitles, then once more with them, and the video goes on.</string>
     <string name="study_play_mode_dictation">Dictation</string>
     <string name="study_play_mode_dictation_description">Hides each line until you type what you heard. The video pauses after each line; tap Check to see what you missed. Works best with subtitles made by people: automatic ones can contain mistakes.</string>
     <string name="study_play_mode_repeat">Repeat each line</string>

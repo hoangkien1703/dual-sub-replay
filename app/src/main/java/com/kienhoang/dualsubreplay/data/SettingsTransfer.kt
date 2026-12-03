@@ -135,6 +135,7 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "study_play_mode" to share(S),
         "study_repeat_count" to share(I),
         "study_repeat_pause" to share(S),
+        "study_listen_first_replay" to share(B),
         "slow_replay_second_tap" to share(B),
         "slow_replay_speed" to share(S),
         "skip_silence" to share(S),

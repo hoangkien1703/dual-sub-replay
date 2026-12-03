@@ -271,6 +271,8 @@ internal class PhraseActions(
     val meaningInSentence: (suspend (WordTap) -> ContextMeaning)? = null,
     /** Show first: true puts the meaning in the sentence above the dictionary meaning. */
     val meaningInSentenceFirst: Boolean = true,
+    /** Show first → Only the meaning in this sentence makes this false: no "Dictionary: …" line, none on the card. */
+    val meaningWithDictionary: Boolean = true,
     /** Sends the selected text to the Google Translate app. */
     val openGoogleTranslate: (text: String) -> Unit = {},
     /** Settings → Word learning → Pronunciation in the tap bar (off by default): a single word's reading shows in the bar. */
@@ -426,6 +428,7 @@ internal fun BindPhraseActions(
                 translate = translate,
                 meaningInSentence = meaningInSentence.takeIf { askAi },
                 meaningInSentenceFirst = readMeaningInContextFirst(context),
+                meaningWithDictionary = readDictionaryMeaningShown(context),
                 readingInBar = readTapBarReading(context),
                 buttons = readTapBarButtons(context),
                 ankiCard = ankiCard,
@@ -632,6 +635,7 @@ internal fun SelectableSubtitleText(
                         controller.actions.meaningInSentence
                             ?.let { ask -> { ask(phraseTap(text, tokens, words, segment, translated, lineLanguage)) } },
                     meaningInSentenceFirst = controller.actions.meaningInSentenceFirst,
+                    withDictionary = controller.actions.meaningWithDictionary,
                     onTranslate = {
                         val tap = phraseTap(text, tokens, words, segment, translated, lineLanguage)
                         controller.clear(owner)
@@ -919,6 +923,7 @@ private fun PhraseActionBar(
     quickTranslate: (suspend () -> String)?,
     meaningInSentence: (suspend () -> ContextMeaning)?,
     meaningInSentenceFirst: Boolean,
+    withDictionary: Boolean,
     onTranslate: () -> Unit,
     onPronounce: () -> Unit,
     onOpenGoogleTranslate: () -> Unit,
@@ -971,7 +976,7 @@ private fun PhraseActionBar(
                         },
                         PhraseAction(Icons.Default.Translate, R.string.practice_translate, "translate", onClick = onTranslate),
                         PhraseAction(Icons.AutoMirrored.Filled.VolumeUp, R.string.practice_pronounce, "pronounce", onClick = onPronounce),
-                        anki?.action(scope, meaning, meaningInSentenceFirst),
+                        anki?.action(scope, meaning, meaningInSentenceFirst, withDictionary),
                         googleTranslateAction(onOpenGoogleTranslate),
                         onTranslateAgain?.let(::translateAgainAction),
                     ).filterNotNull()
@@ -1006,7 +1011,7 @@ private fun PhraseActionBar(
                         modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 2.dp).testTag("phrase_reading"),
                     )
                 }
-                quickTranslate?.let { QuickTranslation(phrase, meaning, it, meaningInSentence, meaningInSentenceFirst) }
+                quickTranslate?.let { QuickTranslation(phrase, meaning, it, meaningInSentence, meaningInSentenceFirst, withDictionary) }
                 // After Add to Anki: what stopped a send, when the card's sound comes, Send again.
                 anki?.word?.let { WordCardStatusInBar(anki.send, it) }
                 val note =
@@ -1053,6 +1058,7 @@ private class BarAnki(
         scope: CoroutineScope,
         meaning: QuickMeaning,
         contextFirst: Boolean,
+        withDictionary: Boolean = true,
     ): PhraseAction {
         val sent = word?.let(send::isSent) == true
         return PhraseAction(
@@ -1065,7 +1071,7 @@ private class BarAnki(
             scope.launch {
                 try {
                     // The card carries the meaning in the sentence too, once the AI has answered.
-                    val made = card(meaning.awaitForCard(contextFirst) ?: return@launch)
+                    val made = card(meaning.awaitForCard(contextFirst, withDictionary) ?: return@launch)
                     word = made
                     send.tap(made)
                 } finally {
@@ -1142,6 +1148,7 @@ private fun QuickTranslation(
     translate: suspend () -> String,
     meaningInSentence: (suspend () -> ContextMeaning)?,
     contextFirst: Boolean,
+    withDictionary: Boolean = true,
 ) {
     val unavailable = stringResource(R.string.practice_translation_unavailable)
     LaunchedEffect(word) {
@@ -1183,6 +1190,7 @@ private fun QuickTranslation(
     val small =
         when {
             !differs -> null
+            contextFirst && !withDictionary -> null
             contextFirst -> stringResource(R.string.practice_meaning_dictionary, dictionary.orEmpty())
             else -> stringResource(R.string.practice_meaning_in_sentence_under, inContext.orEmpty())
         }
@@ -1231,11 +1239,14 @@ internal class QuickMeaning(
      * meaning and for the AI's meaning in the sentence, at most [QUICK_MEANING_CARD_WAIT_MS]. Null when
      * no meaning came.
      */
-    suspend fun awaitForCard(contextFirst: Boolean): String? {
+    suspend fun awaitForCard(
+        contextFirst: Boolean,
+        withDictionary: Boolean = true,
+    ): String? {
         withTimeoutOrNull(QUICK_MEANING_CARD_WAIT_MS) { snapshotFlow { dictionary != null && !asking }.first { it } }
         val found = dictionary?.takeUnless { failed }
         return when {
-            found != null -> combinedMeaning(inContext, found, contextFirst)
+            found != null -> combinedMeaning(inContext, found, contextFirst, withDictionary)
             else -> inContext
         }?.takeIf { it.isNotBlank() }
     }

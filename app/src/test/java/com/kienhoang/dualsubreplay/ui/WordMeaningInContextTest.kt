@@ -121,6 +121,11 @@ class WordMeaningInContextTest {
         assertEquals(MEANING_ORDER_SENTENCE_FIRST, storedMeaningOrder(null))
         assertEquals(MEANING_ORDER_SENTENCE_FIRST, storedMeaningOrder("sideways"))
         assertEquals(MEANING_ORDER_DICTIONARY_FIRST, storedMeaningOrder("dictionary_first"))
+        // Show first → Only the meaning in this sentence (lion737, #81, 2026-11-30).
+        assertEquals(MEANING_ORDER_SENTENCE_ONLY, storedMeaningOrder("sentence_only"))
+        assertEquals("gedirəm", combinedMeaning("gedirəm", "getmək", withDictionary = false))
+        assertEquals("getmək", combinedMeaning(null, "getmək", withDictionary = false))
+        assertEquals("getmək", combinedMeaning("Getmək", "getmək", withDictionary = false))
         assertTrue(differsFromDictionary("gedirəm", "getmək"))
         assertFalse(differsFromDictionary(" ", "getmək"))
     }
