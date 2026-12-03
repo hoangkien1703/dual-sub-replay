@@ -26,6 +26,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fhoangkien1703.github.io%2Fdual-sub-replay%2Ftesters.json" alt="Google Play testers so far. Opens the tester guide"></a><br>
   <b>DualSub Replay is coming to Google Play.</b> <a href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259">Become a tester</a>: it takes 2 minutes, and Google needs 12 of us to keep the test app for 14 days before it can go public.
 </p>
 
