@@ -25,6 +25,10 @@
   Want to try changes before they are released? <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/tag/preview">Get a preview build</a> of an open pull request (may be less stable).
 </p>
 
+<p align="center">
+  <b>DualSub Replay is coming to Google Play.</b> <a href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259">Become a tester</a>: it takes 2 minutes, and Google needs 12 of us to keep the test app for 14 days before it can go public.
+</p>
+
 ### How to install
 
 1. Tap the green **Download for Android** button above on your phone.
