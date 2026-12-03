@@ -105,6 +105,7 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "subtitle_box_background" to share(S),
         "app_color_theme" to share(S),
         "app_theme_accent" to share(S),
+        "boxed_subtitle_lines" to share(B),
         // Word learning and the word card.
         "auto_pronounce" to share(B),
         "pronunciation_volume" to share(F),

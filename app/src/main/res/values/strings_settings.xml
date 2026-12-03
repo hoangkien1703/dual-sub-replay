@@ -47,6 +47,8 @@
     <string name="settings_app_theme_title">App theme</string>
     <string name="settings_accent_color_title">Accent color</string>
     <string name="settings_accent_color_hint">Changes switches, sliders, buttons, active borders, and other app accents.</string>
+    <string name="settings_boxed_subtitle_lines_title">Boxes around subtitle lines</string>
+    <string name="settings_boxed_subtitle_lines_description">Shows each line in the subtitle panel in an outlined box, as in earlier versions.</string>
     <string name="settings_app_colors_title">App colors</string>
     <string name="settings_app_colors_hint">Changes the backgrounds, cards, menus and text of the whole app. The overlay on the video keeps its own background.</string>
     <string name="settings_section_layout_title">Screen layout</string>

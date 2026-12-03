@@ -47,6 +47,8 @@
     <string name="settings_app_theme_title">Tema de la app</string>
     <string name="settings_accent_color_title">Color de acento</string>
     <string name="settings_accent_color_hint">Cambia los interruptores, controles deslizantes, botones, bordes activos y otros acentos de la app.</string>
+    <string name="settings_boxed_subtitle_lines_title">Recuadros en las líneas de subtítulos</string>
+    <string name="settings_boxed_subtitle_lines_description">Muestra cada línea del panel de subtítulos en un recuadro con borde, como en versiones anteriores.</string>
     <string name="settings_app_colors_title">Colores de la app</string>
     <string name="settings_app_colors_hint">Cambia los fondos, las tarjetas, los menús y el texto de toda la app. La superposición sobre el video mantiene su propio fondo.</string>
     <string name="settings_section_layout_title">Diseño de pantalla</string>
