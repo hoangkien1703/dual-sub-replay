@@ -141,7 +141,7 @@ internal data class AiStoredSettings(
     val overlayBackground: String = DEFAULT_SUBTITLE_BOX_BACKGROUND_KEY,
     val appColors: String = DEFAULT_APP_COLOR_THEME_KEY,
     val accentColor: String = DEFAULT_APP_THEME_ACCENT_KEY,
-    val boxedSubtitleLines: Boolean = false,
+    val flatSubtitleLines: Boolean = false,
     val pronunciationVolume: Float = DEFAULT_PRONUNCIATION_VOLUME,
     val phoneVoice: Boolean = false,
     val meaningInContext: Boolean = false,
@@ -190,7 +190,7 @@ internal fun readAiStoredSettings(context: Context): AiStoredSettings {
         overlayBackground = storedSubtitleBoxBackgroundKey(preferences.getString(SUBTITLE_BOX_BACKGROUND_PREFERENCE, null)),
         appColors = storedAppColorTheme(preferences.getString(APP_COLOR_THEME_PREFERENCE, null)).key,
         accentColor = storedAppThemeAccentKey(preferences.getString(APP_THEME_ACCENT_PREFERENCE, null)),
-        boxedSubtitleLines = preferences.getBoolean(BOXED_SUBTITLE_LINES_PREFERENCE, false),
+        flatSubtitleLines = preferences.getBoolean(FLAT_SUBTITLE_LINES_PREFERENCE, false),
         pronunciationVolume = readPronunciationVolume(context),
         phoneVoice = preferences.getBoolean(PHONE_VOICE_PREFERENCE, false),
         meaningInContext = preferences.getBoolean(MEANING_IN_CONTEXT_PREFERENCE, false),
@@ -237,7 +237,7 @@ private fun aiStoredSettingValue(
         AiSetting.OVERLAY_BACKGROUND -> stored.overlayBackground
         AiSetting.APP_COLORS -> stored.appColors
         AiSetting.ACCENT_COLOR -> stored.accentColor
-        AiSetting.BOXED_SUBTITLE_LINES -> onOff(stored.boxedSubtitleLines)
+        AiSetting.FLAT_SUBTITLE_LINES -> onOff(stored.flatSubtitleLines)
         AiSetting.OVERLAY_IN_FULLSCREEN -> onOff(stored.overlayInFullscreen)
         AiSetting.OVERLAY_WHEN_ROTATED -> onOff(stored.overlayWhenRotated)
         AiSetting.MOVABLE_SUBTITLE_CONTROLS -> onOff(stored.movableControls)
@@ -734,7 +734,7 @@ internal class AppAiActions(
             AiSetting.OVERLAY_BACKGROUND -> editor.putString(SUBTITLE_BOX_BACKGROUND_PREFERENCE, value)
             AiSetting.APP_COLORS -> editor.putString(APP_COLOR_THEME_PREFERENCE, value)
             AiSetting.ACCENT_COLOR -> editor.putString(APP_THEME_ACCENT_PREFERENCE, value)
-            AiSetting.BOXED_SUBTITLE_LINES -> editor.putBoolean(BOXED_SUBTITLE_LINES_PREFERENCE, on)
+            AiSetting.FLAT_SUBTITLE_LINES -> editor.putBoolean(FLAT_SUBTITLE_LINES_PREFERENCE, on)
             AiSetting.PRONUNCIATION_VOLUME -> editor.putFloat(PRONUNCIATION_VOLUME_PREFERENCE, value.toFloat() / PERCENT)
             AiSetting.PHONE_VOICE -> editor.putBoolean(PHONE_VOICE_PREFERENCE, on)
             AiSetting.MEANING_IN_CONTEXT -> editor.putBoolean(MEANING_IN_CONTEXT_PREFERENCE, on)
@@ -1134,7 +1134,7 @@ private val SETTING_SWITCH_TITLES =
         AiSetting.PREPARE_MEANINGS to R.string.settings_prepare_meanings_title,
         AiSetting.TRANSLATE_AGAIN to R.string.settings_translate_again_title,
         AiSetting.TAP_BAR_READING to R.string.settings_tap_bar_reading_title,
-        AiSetting.BOXED_SUBTITLE_LINES to R.string.settings_boxed_subtitle_lines_title,
+        AiSetting.FLAT_SUBTITLE_LINES to R.string.settings_flat_subtitle_lines_title,
         AiSetting.OVERLAY_IN_FULLSCREEN to R.string.settings_overlay_fullscreen_title,
         AiSetting.OVERLAY_WHEN_ROTATED to R.string.settings_overlay_landscape_title,
         AiSetting.MOVABLE_SUBTITLE_CONTROLS to R.string.settings_movable_controls_title,

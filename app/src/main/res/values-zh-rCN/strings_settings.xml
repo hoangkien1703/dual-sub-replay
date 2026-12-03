@@ -47,8 +47,8 @@
     <string name="settings_app_theme_title">应用主题</string>
     <string name="settings_accent_color_title">强调色</string>
     <string name="settings_accent_color_hint">更改开关、滑块、按钮、选中边框及其他应用强调元素的颜色。</string>
-    <string name="settings_boxed_subtitle_lines_title">字幕行边框</string>
-    <string name="settings_boxed_subtitle_lines_description">像以前的版本一样，用带边框的方框显示字幕面板中的每一行。</string>
+    <string name="settings_flat_subtitle_lines_title">无边框字幕行</string>
+    <string name="settings_flat_subtitle_lines_description">字幕面板中的行不显示方框，只有正在播放的行带有浅色背景。</string>
     <string name="settings_app_colors_title">应用颜色</string>
     <string name="settings_app_colors_hint">更改整个应用的背景、卡片、菜单和文字颜色。视频上的叠加字幕保留自己的背景。</string>
     <string name="settings_section_layout_title">屏幕布局</string>

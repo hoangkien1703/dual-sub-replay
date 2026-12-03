@@ -47,8 +47,8 @@
     <string name="settings_app_theme_title">Giao diện ứng dụng</string>
     <string name="settings_accent_color_title">Màu nhấn</string>
     <string name="settings_accent_color_hint">Đổi màu công tắc, thanh trượt, nút, viền đang chọn và các điểm nhấn khác của ứng dụng.</string>
-    <string name="settings_boxed_subtitle_lines_title">Khung quanh dòng phụ đề</string>
-    <string name="settings_boxed_subtitle_lines_description">Hiện mỗi dòng trong bảng phụ đề trong một khung có viền, như các phiên bản trước.</string>
+    <string name="settings_flat_subtitle_lines_title">Dòng phụ đề phẳng</string>
+    <string name="settings_flat_subtitle_lines_description">Hiện các dòng trong bảng phụ đề không có khung. Chỉ dòng đang phát có nền nhạt.</string>
     <string name="settings_app_colors_title">Màu ứng dụng</string>
     <string name="settings_app_colors_hint">Đổi màu nền, thẻ, menu và chữ của toàn bộ ứng dụng. Lớp phụ đề trên video vẫn giữ màu nền riêng.</string>
     <string name="settings_section_layout_title">Bố cục màn hình</string>

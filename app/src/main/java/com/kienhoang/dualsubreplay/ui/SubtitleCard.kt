@@ -99,8 +99,8 @@ internal fun CompactSubtitleCard(
 ) {
     if (hiddenHint == null && !showOriginal && !showTranslation) return
     val rowState = stringResource(if (active) R.string.player_active_subtitle else R.string.player_subtitle)
-    // Settings → Colors & theme → Boxes around subtitle lines: off (flat lines) by default.
-    val boxed = LocalBoxedSubtitleLines.current
+    // Settings → Colors & theme → Flat subtitle lines: off (boxed lines) by default.
+    val boxed = !LocalFlatSubtitleLines.current
     Card(
         modifier =
             Modifier

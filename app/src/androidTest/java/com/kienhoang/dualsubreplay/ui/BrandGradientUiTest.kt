@@ -25,15 +25,11 @@ import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import org.junit.After
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import kotlin.math.abs
 
-/**
- * Logo "G" (owner pick 2026-11-21): the playing line's outline fades to sapphire only with the default accent.
- * The outline shows with Boxes around subtitle lines on (off by default since 2026-12-03).
- */
+/** Logo "G" (owner pick 2026-11-21): the playing line's outline fades to sapphire only with the default accent. */
 class BrandGradientUiTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -42,18 +38,9 @@ class BrandGradientUiTest {
     private val preferences = context.getSharedPreferences("dual_sub_preferences", Context.MODE_PRIVATE)
     private val density = context.resources.displayMetrics.density
 
-    @Before
-    fun showBoxes() {
-        preferences.edit().putBoolean(BOXED_SUBTITLE_LINES_PREFERENCE, true).commit()
-    }
-
     @After
     fun forgetTheAccent() {
-        preferences
-            .edit()
-            .remove(APP_THEME_ACCENT_PREFERENCE)
-            .remove(BOXED_SUBTITLE_LINES_PREFERENCE)
-            .commit()
+        preferences.edit().remove(APP_THEME_ACCENT_PREFERENCE).commit()
     }
 
     private fun showPlayingLine() {

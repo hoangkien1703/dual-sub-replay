@@ -874,8 +874,8 @@ private fun SubtitlePanel(
                     }
                 }
             }
-            // Flat subtitle lines (the default) need no line under the header.
-            if (LocalBoxedSubtitleLines.current) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            // Flat subtitle lines need no line under the header.
+            if (!LocalFlatSubtitleLines.current) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
             Box(Modifier.fillMaxWidth().weight(1f)) {
                 when {
@@ -1076,8 +1076,8 @@ private fun SideSubtitlePanel(
                     }
                 }
             }
-            // Flat subtitle lines (the default) need no line under the header.
-            if (LocalBoxedSubtitleLines.current) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            // Flat subtitle lines need no line under the header.
+            if (!LocalFlatSubtitleLines.current) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
             when {
                 state.liveFallback -> LiveSubtitlePanel(state, onRetry, onWordClick)

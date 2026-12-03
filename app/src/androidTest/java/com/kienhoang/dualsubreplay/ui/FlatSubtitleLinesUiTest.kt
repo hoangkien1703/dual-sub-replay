@@ -30,8 +30,8 @@ import org.junit.Rule
 import org.junit.Test
 import kotlin.math.abs
 
-/** Settings → Colors & theme → Boxes around subtitle lines (owner pick 2026-12-03): flat lines unless it is on. */
-class BoxedSubtitleLinesUiTest {
+/** Settings → Colors & theme → Flat subtitle lines (owner pick 2026-12-03): boxed lines unless it is on. */
+class FlatSubtitleLinesUiTest {
     @get:Rule
     val composeRule = createComposeRule()
 
@@ -43,7 +43,7 @@ class BoxedSubtitleLinesUiTest {
     fun forgetTheSettings() {
         preferences
             .edit()
-            .remove(BOXED_SUBTITLE_LINES_PREFERENCE)
+            .remove(FLAT_SUBTITLE_LINES_PREFERENCE)
             .remove(APP_COLOR_THEME_PREFERENCE)
             .commit()
     }
@@ -95,35 +95,35 @@ class BoxedSubtitleLinesUiTest {
     }
 
     @Test
-    fun linesAreFlatByDefault() {
-        showTranscript()
-        assertFalse(hasOutline(composeRule.onNodeWithTag("quiet_line").captureToImage()))
-        saveUiEvidence("subtitle-lines-flat-dark", composeRule.onRoot().captureToImage())
-    }
-
-    @Test
-    fun theSettingBringsBackTheBoxes() {
-        preferences.edit().putBoolean(BOXED_SUBTITLE_LINES_PREFERENCE, true).commit()
+    fun linesAreBoxedByDefault() {
         showTranscript()
         assertTrue(hasOutline(composeRule.onNodeWithTag("quiet_line").captureToImage()))
         saveUiEvidence("subtitle-lines-boxed-dark", composeRule.onRoot().captureToImage())
     }
 
     @Test
-    fun theLightThemeShowsBothStyles() {
-        preferences.edit().putString(APP_COLOR_THEME_PREFERENCE, AppColorThemeOption.LIGHT.key).commit()
+    fun theSettingMakesTheLinesFlat() {
+        preferences.edit().putBoolean(FLAT_SUBTITLE_LINES_PREFERENCE, true).commit()
         showTranscript()
         assertFalse(hasOutline(composeRule.onNodeWithTag("quiet_line").captureToImage()))
-        saveUiEvidence("subtitle-lines-flat-light", composeRule.onRoot().captureToImage())
-
-        // The lines follow the setting while they are on screen, as when the AI assistant changes it.
-        composeRule.runOnIdle { preferences.edit().putBoolean(BOXED_SUBTITLE_LINES_PREFERENCE, true).commit() }
-        composeRule.waitUntil(5_000) { hasOutline(composeRule.onNodeWithTag("quiet_line").captureToImage()) }
-        saveUiEvidence("subtitle-lines-boxed-light", composeRule.onRoot().captureToImage())
+        saveUiEvidence("subtitle-lines-flat-dark", composeRule.onRoot().captureToImage())
     }
 
     @Test
-    fun theColorsSectionTurnsTheBoxesOn() {
+    fun theLightThemeShowsBothStyles() {
+        preferences.edit().putString(APP_COLOR_THEME_PREFERENCE, AppColorThemeOption.LIGHT.key).commit()
+        showTranscript()
+        assertTrue(hasOutline(composeRule.onNodeWithTag("quiet_line").captureToImage()))
+        saveUiEvidence("subtitle-lines-boxed-light", composeRule.onRoot().captureToImage())
+
+        // The lines follow the setting while they are on screen, as when the AI assistant changes it.
+        composeRule.runOnIdle { preferences.edit().putBoolean(FLAT_SUBTITLE_LINES_PREFERENCE, true).commit() }
+        composeRule.waitUntil(5_000) { !hasOutline(composeRule.onNodeWithTag("quiet_line").captureToImage()) }
+        saveUiEvidence("subtitle-lines-flat-light", composeRule.onRoot().captureToImage())
+    }
+
+    @Test
+    fun theColorsSectionMakesTheLinesFlat() {
         composeRule.setContent {
             DualSubTheme {
                 SubtitleSettingsDialog(
@@ -142,9 +142,11 @@ class BoxedSubtitleLinesUiTest {
         }
 
         composeRule.onNodeWithTag("settings_section_colors").performScrollTo().performClick()
-        composeRule.onNodeWithTag("boxed_subtitle_lines_switch").performScrollTo().performClick()
-        composeRule.waitUntil(5_000) { preferences.getBoolean(BOXED_SUBTITLE_LINES_PREFERENCE, false) }
-        assertEquals(true, preferences.getBoolean(BOXED_SUBTITLE_LINES_PREFERENCE, false))
-        saveUiEvidence("settings-boxed-subtitle-lines")
+        composeRule.onNodeWithTag("flat_subtitle_lines_switch").performScrollTo().performClick()
+        composeRule.waitUntil(5_000) { preferences.getBoolean(FLAT_SUBTITLE_LINES_PREFERENCE, false) }
+        assertEquals(true, preferences.getBoolean(FLAT_SUBTITLE_LINES_PREFERENCE, false))
+        composeRule.onNodeWithTag("flat_subtitle_lines_switch").performScrollTo()
+        composeRule.waitForIdle()
+        saveUiEvidence("settings-flat-subtitle-lines")
     }
 }

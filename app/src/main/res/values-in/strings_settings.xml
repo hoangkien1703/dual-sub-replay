@@ -47,8 +47,8 @@
     <string name="settings_app_theme_title">Tema aplikasi</string>
     <string name="settings_accent_color_title">Warna aksen</string>
     <string name="settings_accent_color_hint">Mengubah sakelar, penggeser, tombol, bingkai aktif, dan aksen aplikasi lainnya.</string>
-    <string name="settings_boxed_subtitle_lines_title">Kotak di sekitar baris subtitel</string>
-    <string name="settings_boxed_subtitle_lines_description">Menampilkan setiap baris di panel subtitel dalam kotak berbingkai, seperti di versi sebelumnya.</string>
+    <string name="settings_flat_subtitle_lines_title">Baris subtitel datar</string>
+    <string name="settings_flat_subtitle_lines_description">Menampilkan baris di panel subtitel tanpa kotak. Hanya baris yang sedang diputar yang diberi latar lembut.</string>
     <string name="settings_app_colors_title">Warna aplikasi</string>
     <string name="settings_app_colors_hint">Mengubah latar, kartu, menu, dan teks di seluruh aplikasi. Overlay di atas video tetap memakai latarnya sendiri.</string>
     <string name="settings_section_layout_title">Tata letak layar</string>
