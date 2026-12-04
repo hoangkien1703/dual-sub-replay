@@ -11,6 +11,7 @@
   <link rel="alternate" hreflang="x-default" href="https://hoangkien1703.github.io/dual-sub-replay/">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../styles.css">
+  <script>document.documentElement.classList.add('js')</script>
   <meta name="theme-color" content="#0b1c20">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="DualSub Replay">
@@ -80,7 +81,7 @@
       {
         "@type": "Question",
         "name": "DualSub Replay có trên Google Play không?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Chưa có. Bạn tải tệp APK chính thức từ trang phát hành trên GitHub. Lần đầu cài, Android có thể hỏi bạn cho phép trình duyệt cài ứng dụng." }
+        "acceptedAnswer": { "@type": "Answer", "text": "Sắp có. Ứng dụng đang thử nghiệm kín trên Google Play và ai cũng có thể tham gia thử nghiệm. Trong lúc chờ, bạn tải tệp APK chính thức từ trang phát hành trên GitHub. Lần đầu cài, Android có thể hỏi bạn cho phép trình duyệt cài ứng dụng." }
       },
       {
         "@type": "Question",
@@ -109,7 +110,8 @@
 
   <main>
     <div class="wrap hero">
-      <div>
+      <div class="hero-text">
+        <a class="pill" href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259"><span class="pill-dot" aria-hidden="true"></span>Sắp có trên Google Play: tham gia thử nghiệm</a>
         <h1>Phụ đề song ngữ cho YouTube. <span>Chạm để nghe lại từng câu.</span></h1>
         <p class="lead">DualSub Replay là ứng dụng Android miễn phí, mã nguồn mở giúp bạn học ngoại ngữ qua YouTube. Xem phụ đề gốc và bản dịch cùng lúc, rồi chạm vào câu bất kỳ để nghe lại.</p>
         <div class="cta">
@@ -125,49 +127,101 @@
       </div>
     </div>
 
+    <div class="wrap">
+      <aside class="tester reveal" aria-labelledby="tester-title">
+        <div>
+          <h2 id="tester-title">DualSub Replay sắp có trên Google Play</h2>
+          <p>Google cần 12 người thử nghiệm giữ ứng dụng thử trong 14 ngày thì ứng dụng mới được phát hành công khai. Đăng ký chỉ mất 2 phút.</p>
+          <div class="tester-meter" data-testers data-testers-src="../testers.json" data-label="Đã có {n}/{goal} người thử nghiệm" hidden>
+            <div class="bar" role="presentation"><span></span></div>
+            <p class="fineprint"></p>
+          </div>
+        </div>
+        <a class="button primary" href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259">Tham gia thử nghiệm</a>
+      </aside>
+    </div>
+
     <section id="tinh-nang">
       <div class="wrap">
-        <h2>Học tiếng Anh và ngoại ngữ qua video YouTube thật</h2>
-        <p>Chọn bất kỳ video nào có phụ đề, chọn ngôn ngữ của bạn và luyện nghe từng câu như với một bài hội thoại trong giáo trình.</p>
+        <h2 class="reveal">Học tiếng Anh và ngoại ngữ qua video YouTube thật</h2>
+        <p class="reveal">Chọn bất kỳ video nào có phụ đề, chọn ngôn ngữ của bạn và luyện nghe từng câu như với một bài hội thoại trong giáo trình.</p>
+
+        <div class="tour">
+          <article class="tour-row reveal">
+            <img class="tour-shot" src="../images/tour-two-lines.webp" width="560" height="1238" loading="lazy" alt="Phụ đề tiếng Nhật kèm bản dịch tiếng Anh dưới video YouTube; câu đang phát được làm nổi bật">
+            <div>
+              <h3>Hai phụ đề cùng lúc</h3>
+              <p>Phụ đề gốc và bản dịch nằm cạnh nhau ngay dưới video, vừa nghe vừa hiểu nghĩa.</p>
+              <ul class="ticks">
+                <li>Chạm vào một câu, video tua về đúng câu đó. Không cần kéo thanh thời gian.</li>
+                <li>Với phụ đề tự động, từ đang được nói sẽ sáng lên khi bạn nghe.</li>
+                <li>Xoay ngang để xem video và phụ đề cạnh nhau.</li>
+              </ul>
+            </div>
+          </article>
+          <article class="tour-row reveal">
+            <img class="tour-shot" src="../images/tour-translate.webp" width="560" height="1238" loading="lazy" alt="Phụ đề tiếng Anh kèm bản dịch tiếng Trung; các từ trong câu đang phát được tô màu theo từ loại">
+            <div>
+              <h3>Dịch sang 102 ngôn ngữ</h3>
+              <p>Mặc định dùng Google Dịch trực tuyến cho chất lượng tốt nhất. Muốn dịch ngay trên điện thoại? Chuyển sang Google ML Kit, dịch được 59 ngôn ngữ không cần gửi đi đâu.</p>
+              <ul class="ticks">
+                <li>Các từ trong câu đang phát được tô màu theo từ loại.</li>
+                <li>Thêm dòng thứ ba với một ngôn ngữ nữa khi bạn cần.</li>
+              </ul>
+            </div>
+          </article>
+          <article class="tour-row reveal">
+            <img class="tour-shot" src="../images/tour-word-card.webp" width="560" height="1238" loading="lazy" alt="Thẻ từ của từ tiếng Trung 所以: nghĩa so, liên từ, phiên âm suǒyǐ, từng chữ Hán và mẫu ngữ pháp 因为…所以 kèm cấp HSK">
+            <div>
+              <h3>Chạm vào từ để xem nghĩa và ngữ pháp</h3>
+              <p>Nghe phát âm, xem từ loại và ngữ pháp xung quanh. Tiếng Anh, tiếng Tây Ban Nha, tiếng Nhật và tiếng Trung có giải thích ngữ pháp kèm cấp CEFR, JLPT hoặc HSK, dùng được cả khi không có mạng.</p>
+              <ul class="ticks">
+                <li>Lưu từ kèm câu gốc và ôn tập theo phương pháp lặp lại ngắt quãng.</li>
+                <li>Gửi sang Anki, hoặc đánh dấu những từ bạn đã biết từ bộ thẻ Anki.</li>
+              </ul>
+            </div>
+          </article>
+          <article class="tour-row reveal">
+            <img class="tour-shot" src="../images/tour-ai-help.webp" width="560" height="1238" loading="lazy" alt="Bảng trợ lý AI với các gợi ý như ứng dụng làm được gì và giải thích câu hiện tại">
+            <div>
+              <h3>Trợ lý AI tùy chọn, dùng khóa của bạn</h3>
+              <p>Hỏi một câu nghĩa là gì, vì sao lại nói như vậy, hay một cài đặt nằm ở đâu. Thêm khóa miễn phí hoặc trả phí từ Gemini, OpenAI, Claude hay OpenRouter; chưa thêm thì trợ lý vẫn tắt.</p>
+              <ul class="ticks">
+                <li>Video không có phụ đề? AI có thể nghe và viết phụ đề cho bạn.</li>
+                <li>Bản dịch trông sai? Dịch lại câu đó bằng AI.</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+
+        <h3 class="more-title reveal">Và còn nữa</h3>
         <div class="grid">
-          <div class="card">
-            <h3>Hai phụ đề cùng lúc</h3>
-            <p>Phụ đề gốc và bản dịch nằm cạnh nhau, vừa nghe vừa hiểu nghĩa.</p>
+          <div class="card reveal">
+            <h3>Ôn tập nhớ lâu</h3>
+            <p>Ôn từ đã lưu bằng lặp lại ngắt quãng, thẻ ghi nhớ phát lại câu gốc, luyện nghe và chép chính tả.</p>
           </div>
-          <div class="card">
-            <h3>Chạm để nghe lại</h3>
-            <p>Chạm vào đoạn phụ đề, video tua về đúng câu đó. Không cần kéo thanh thời gian.</p>
+          <div class="card reveal">
+            <h3>Toàn bộ phụ đề</h3>
+            <p>Đọc, tìm kiếm và xuất mọi câu của video, hoặc chọn những câu muốn học.</p>
           </div>
-          <div class="card">
-            <h3>Dịch trực tuyến hoặc ngay trên máy</h3>
-            <p>Mặc định dùng Google Dịch trực tuyến cho chất lượng tốt nhất, hoặc chuyển sang Google ML Kit dịch ngay trên điện thoại. Nội dung bạn xem không bị gửi lên máy chủ của dự án.</p>
-          </div>
-          <div class="card">
-            <h3>Tô sáng từng từ</h3>
-            <p>Với phụ đề tự động, từ đang được nói sẽ sáng lên để bạn nghe theo dễ hơn.</p>
-          </div>
-          <div class="card">
-            <h3>Lưu từ vựng và ôn tập</h3>
-            <p>Chạm vào một từ để nghe phát âm và lưu kèm câu gốc. Ôn tập ngắt quãng hoặc xuất sang Anki.</p>
-          </div>
-          <div class="card">
-            <h3>Giải thích ngữ pháp tiếng Nhật</h3>
-            <p>Chạm vào từ tiếng Nhật để xem cách đọc, nghĩa, từ loại và ngữ pháp xung quanh, từ trợ từ đến đuôi động từ.</p>
-          </div>
-          <div class="card">
+          <div class="card reveal">
             <h3>Nghe tiếp khi tắt màn hình</h3>
             <p>Khóa máy mà vẫn nghe tiếp. Phát và tạm dừng bằng tai nghe, màn hình khóa hoặc thông báo.</p>
           </div>
-          <div class="card">
-            <h3>Trợ lý AI tùy chọn</h3>
-            <p>Hỏi nghĩa một câu hay một cài đặt nằm ở đâu. Thêm khóa miễn phí hoặc trả phí của riêng bạn từ Gemini, OpenAI, Claude hay OpenRouter; chưa thêm thì trợ lý không gửi gì.</p>
-          </div>
-          <div class="card">
+          <div class="card reveal">
             <h3>Vẫn là YouTube quen thuộc</h3>
             <p>Tìm kiếm, Shorts, bình luận và video đề xuất giữ nguyên. Chia sẻ liên kết YouTube vào ứng dụng để mở ngay.</p>
           </div>
+          <div class="card reveal">
+            <h3>Cả Bilibili (beta)</h3>
+            <p>Bật Bilibili trong Cài đặt để xem video bilibili.com và bilibili.tv với phụ đề song ngữ.</p>
+          </div>
+          <div class="card reveal">
+            <h3>Riêng tư ngay từ đầu</h3>
+            <p>Không tài khoản, không theo dõi, không quảng cáo. Nội dung bạn xem không bị gửi lên máy chủ của dự án.</p>
+          </div>
         </div>
-        <img class="shot" src="../images/dualsub-replay-full-hd.jpg" width="1920" height="1080" loading="lazy" alt="Video phỏng vấn nằm ngang với phụ đề tiếng Anh và bản dịch tiếng Việt bên dưới">
+        <img class="shot reveal" src="../images/dualsub-replay-full-hd.jpg" width="1920" height="1080" loading="lazy" alt="Video phỏng vấn nằm ngang với phụ đề tiếng Anh và bản dịch tiếng Việt bên dưới">
       </div>
     </section>
 
@@ -187,7 +241,7 @@
       <div class="wrap">
         <h2>Phụ đề song ngữ trên Android TV (beta)</h2>
         <p>Cùng một tệp APK chạy được trên Android TV và Google TV. Tìm video YouTube bằng điều khiển từ xa, dùng ◀ ▶ để chuyển câu, ▲ để nghe lại, và nhấn OK trên một dòng phụ đề để chọn từ và xem nghĩa.</p>
-        <img class="shot" src="../images/dualsub-replay-android-tv.webp" width="1193" height="663" loading="lazy" alt="DualSub Replay trên Android TV: video YouTube tiếng Nhật với bảng phụ đề bên cạnh, câu tiếng Nhật tô màu theo từ loại kèm bản dịch tiếng Anh">
+        <img class="shot reveal" src="../images/dualsub-replay-android-tv.webp" width="1193" height="663" loading="lazy" alt="DualSub Replay trên Android TV: video YouTube tiếng Nhật với bảng phụ đề bên cạnh, câu tiếng Nhật tô màu theo từ loại kèm bản dịch tiếng Anh">
       </div>
     </section>
 
@@ -217,7 +271,7 @@
         </details>
         <details>
           <summary>DualSub Replay có trên Google Play không?</summary>
-          <p>Chưa có. Bạn tải tệp APK chính thức từ trang phát hành trên GitHub. Lần đầu cài, Android có thể hỏi bạn cho phép trình duyệt cài ứng dụng.</p>
+          <p>Sắp có. Ứng dụng đang thử nghiệm kín trên Google Play và ai cũng có thể tham gia thử nghiệm. Trong lúc chờ, bạn tải tệp APK chính thức từ trang phát hành trên GitHub. Lần đầu cài, Android có thể hỏi bạn cho phép trình duyệt cài ứng dụng.</p>
         </details>
         <details>
           <summary>DualSub Replay có an toàn không?</summary>
@@ -252,5 +306,6 @@
     </div>
   </footer>
   <script src="../downloads.js" defer></script>
+  <script src="../site.js" defer></script>
 </body>
 </html>

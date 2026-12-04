@@ -4,7 +4,7 @@
 
 Key facts:
 
-- Platform: Android 8.0 or newer. Install the APK from GitHub releases; updates install from the app's menu. It is not on Google Play.
+- Platform: Android 8.0 or newer. Install the APK from GitHub releases; updates install from the app's menu. It is in a closed test on Google Play (not public yet); testers can join at https://github.com/hoangkien1703/dual-sub-replay/discussions/259.
 - Price: free. No subscription, no ads, no account, no API key needed.
 - Not the same project as "Dualsub", a separate browser extension for Chrome and Firefox by Dualsub Studio.
 - Not affiliated with YouTube, Google or Language Reactor. Language Reactor has no Android app; DualSub Replay gives a similar two-language subtitle view on Android.
