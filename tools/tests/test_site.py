@@ -165,6 +165,8 @@ class SiteTest(unittest.TestCase):
                     if target.netloc != urlparse(BASE_URL).netloc or ref.startswith("#"):
                         continue
                     relative = target.path.removeprefix(urlparse(BASE_URL).path)
+                    if relative.startswith("images/") and (SITE / relative).is_file():
+                        continue  # site/images/ is published as-is by `cp -R site _site`.
                     if relative.startswith("images/"):
                         name = relative.removeprefix("images/")
                         self.assertIn(name, images, ref)
