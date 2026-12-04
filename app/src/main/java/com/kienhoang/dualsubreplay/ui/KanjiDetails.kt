@@ -236,8 +236,8 @@ private fun kanjiPageData(
 
 /**
  * One kanji's page inside the word card (owner request 2026-10-24): meaning and Hán Việt,
- * readings, stroke order with Play, parts with the radical and sound part marked, and how to
- * remember it: the bundled story, the learner's own story, and another story from the assistant.
+ * readings, parts with the radical and sound part marked (above the strokes, owner request
+ * 2026-12-05), stroke order with Play, and how to remember it: the bundled story, the learner's own story, and another story from the assistant.
  */
 @Composable
 internal fun KanjiPage(
@@ -261,8 +261,8 @@ internal fun KanjiPage(
         val page = data ?: return@Column
         KanjiHeading(page, hanViet)
         KanjiReadings(page.info)
-        KanjiWriting(literal, page.strokes)
         KanjiParts(page)
+        KanjiWriting(literal, page.strokes)
         KanjiMemory(literal, page, hanViet, selection, onAskedAi)
     }
 }
