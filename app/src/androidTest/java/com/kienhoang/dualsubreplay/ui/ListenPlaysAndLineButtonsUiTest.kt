@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -93,7 +94,8 @@ class ListenPlaysAndLineButtonsUiTest {
         composeRule.onNodeWithTag("overlay_replay_line").assertIsDisplayed()
         composeRule.onNodeWithTag("overlay_next_line").assertIsDisplayed()
         composeRule.waitForIdle()
-        saveUiEvidence("overlay-replay-and-next-buttons")
+        // A screen capture came back blank here (PR #303's first run); the node's own image does not.
+        saveUiEvidence("overlay-replay-and-next-buttons", composeRule.onNodeWithTag("learning_subtitle_overlay").captureToImage())
         composeRule.onNodeWithTag("overlay_replay_line").performClick()
         composeRule.onNodeWithTag("overlay_next_line").performClick()
         assertEquals(1, replays)
