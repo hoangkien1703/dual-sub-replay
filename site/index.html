@@ -11,6 +11,7 @@
   <link rel="alternate" hreflang="x-default" href="https://hoangkien1703.github.io/dual-sub-replay/">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.add('js')</script>
   <meta name="theme-color" content="#0b1c20">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="DualSub Replay">
@@ -85,7 +86,7 @@
       {
         "@type": "Question",
         "name": "Is DualSub Replay on Google Play?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Not yet. Download the official APK from the GitHub releases page. Android may ask you to allow installs from your browser the first time." }
+        "acceptedAnswer": { "@type": "Answer", "text": "Soon. It is in a closed test on Google Play now, and anyone can join as a tester. Until then, download the official APK from the GitHub releases page. Android may ask you to allow installs from your browser the first time." }
       },
       {
         "@type": "Question",
@@ -114,7 +115,8 @@
 
   <main>
     <div class="wrap hero">
-      <div>
+      <div class="hero-text">
+        <a class="pill" href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259"><span class="pill-dot" aria-hidden="true"></span>Coming to Google Play: become a tester</a>
         <h1>Dual subtitles for YouTube. <span>Replay any sentence.</span></h1>
         <p class="lead">DualSub Replay is a free, open-source Android app for learning languages with YouTube. See the original captions and a translation together, then tap any line to hear it again.</p>
         <div class="cta">
@@ -130,49 +132,101 @@
       </div>
     </div>
 
+    <div class="wrap">
+      <aside class="tester reveal" aria-labelledby="tester-title">
+        <div>
+          <h2 id="tester-title">DualSub Replay is coming to Google Play</h2>
+          <p>Google needs 12 testers to keep the test app for 14 days before it can go public. Joining takes 2 minutes.</p>
+          <div class="tester-meter" data-testers data-testers-src="testers.json" data-label="{n} of {goal} testers so far" hidden>
+            <div class="bar" role="presentation"><span></span></div>
+            <p class="fineprint"></p>
+          </div>
+        </div>
+        <a class="button primary" href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259">Become a tester</a>
+      </aside>
+    </div>
+
     <section id="features">
       <div class="wrap">
-        <h2>Learn from real YouTube videos, one sentence at a time</h2>
-        <p>Pick any captioned video, choose your language, and study it the way you would with a textbook dialogue.</p>
+        <h2 class="reveal">Learn from real YouTube videos, one sentence at a time</h2>
+        <p class="reveal">Pick any captioned video, choose your language, and study it the way you would with a textbook dialogue.</p>
+
+        <div class="tour">
+          <article class="tour-row reveal">
+            <img class="tour-shot" src="images/tour-two-lines.webp" width="560" height="1238" loading="lazy" alt="Japanese subtitles with English translations under a YouTube video; the playing line is highlighted">
+            <div>
+              <h3>Two subtitle lines at once</h3>
+              <p>The original captions and their translation sit together under the video, so you never lose the meaning while you listen.</p>
+              <ul class="ticks">
+                <li>Tap a line and the video jumps back to that sentence. No scrubbing.</li>
+                <li>On auto-generated captions, the spoken word lights up as you hear it.</li>
+                <li>Rotate to landscape for the video and subtitles side by side.</li>
+              </ul>
+            </div>
+          </article>
+          <article class="tour-row reveal">
+            <img class="tour-shot" src="images/tour-translate.webp" width="560" height="1238" loading="lazy" alt="English subtitles with Chinese translations; the playing line's words are colored by part of speech">
+            <div>
+              <h3>Translate into 102 languages</h3>
+              <p>Google Translate online gives the best quality by default. Prefer your phone to do it? Switch to Google ML Kit, which translates 59 languages on the device.</p>
+              <ul class="ticks">
+                <li>Words in the playing line are colored by part of speech.</li>
+                <li>Add a third line with one more language when you want it.</li>
+              </ul>
+            </div>
+          </article>
+          <article class="tour-row reveal">
+            <img class="tour-shot" src="images/tour-word-card.webp" width="560" height="1238" loading="lazy" alt="Word card for the Chinese word 所以: meaning so, conjunction, pinyin suǒyǐ, each character, and the grammar pattern 因为…所以 with its HSK level">
+            <div>
+              <h3>Tap a word for its meaning and grammar</h3>
+              <p>Hear it, see its part of speech and the grammar around it. English, Spanish, Japanese and Chinese get grammar notes with their CEFR, JLPT or HSK level, all working offline.</p>
+              <ul class="ticks">
+                <li>Save the word with its sentence and practice it with spaced repetition.</li>
+                <li>Send it to Anki, or mark words you already know from your Anki deck.</li>
+              </ul>
+            </div>
+          </article>
+          <article class="tour-row reveal">
+            <img class="tour-shot" src="images/tour-ai-help.webp" width="560" height="1238" loading="lazy" alt="The AI assistant panel with suggestions such as What can this app do and Explain the current line">
+            <div>
+              <h3>Optional AI help, with your own key</h3>
+              <p>Ask what a line means, why it is said that way, or where a setting is. Add a free or paid key from Gemini, OpenAI, Claude or OpenRouter. It stays off until you do.</p>
+              <ul class="ticks">
+                <li>No captions on a video? AI can listen to it and write them.</li>
+                <li>A translation looks wrong? Translate the line again with AI.</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+
+        <h3 class="more-title reveal">And more</h3>
         <div class="grid">
-          <div class="card">
-            <h3>Two subtitle languages at once</h3>
-            <p>Original captions and their translation sit together, so you never lose the meaning while listening.</p>
+          <div class="card reveal">
+            <h3>Practice that sticks</h3>
+            <p>Review saved words with spaced repetition, flashcards that play the sentence, listening practice and dictation.</p>
           </div>
-          <div class="card">
-            <h3>Tap to replay</h3>
-            <p>Tap a subtitle paragraph and the video jumps back to that sentence. No scrubbing.</p>
+          <div class="card reveal">
+            <h3>Whole transcript</h3>
+            <p>Read, search and export every line of a video, or pick lines to study.</p>
           </div>
-          <div class="card">
-            <h3>Online or on-device translation</h3>
-            <p>Google Translate online gives the best quality by default, or switch to Google ML Kit on your phone. Nothing you watch is sent to a project server.</p>
-          </div>
-          <div class="card">
-            <h3>Word-by-word highlight</h3>
-            <p>On auto-generated captions, the current spoken word lights up so you can follow along.</p>
-          </div>
-          <div class="card">
-            <h3>Save words and practice</h3>
-            <p>Tap a word to hear it and save it with its sentence. Review with spaced repetition or export to Anki.</p>
-          </div>
-          <div class="card">
-            <h3>Japanese grammar explained</h3>
-            <p>Tap a Japanese word for its reading, meaning and part of speech, and see the grammar around it, from particles to verb endings.</p>
-          </div>
-          <div class="card">
+          <div class="card reveal">
             <h3>Keeps playing with the screen off</h3>
             <p>Lock your phone and keep listening. Play and pause from your earphones, the lock screen or the notification.</p>
           </div>
-          <div class="card">
-            <h3>Optional AI tutor</h3>
-            <p>Ask what a line means or where a setting is. Add your own free or paid key from Gemini, OpenAI, Claude or OpenRouter; it is off until you do.</p>
-          </div>
-          <div class="card">
+          <div class="card reveal">
             <h3>The YouTube you know</h3>
             <p>Search, Shorts, comments and recommendations stay as they are. Share any YouTube link to the app to open it.</p>
           </div>
+          <div class="card reveal">
+            <h3>Bilibili too (beta)</h3>
+            <p>Turn on Bilibili in Settings to watch bilibili.com and bilibili.tv videos with dual subtitles.</p>
+          </div>
+          <div class="card reveal">
+            <h3>Private by default</h3>
+            <p>No account, no tracking, no ads. Nothing you watch is sent to a project server.</p>
+          </div>
         </div>
-        <img class="shot" src="images/dualsub-replay-full-hd.jpg" width="1920" height="1080" loading="lazy" alt="Landscape interview video with English subtitles and a Vietnamese translation shown below them">
+        <img class="shot reveal" src="images/dualsub-replay-full-hd.jpg" width="1920" height="1080" loading="lazy" alt="Landscape interview video with English subtitles and a Vietnamese translation shown below them">
       </div>
     </section>
 
@@ -185,7 +239,7 @@
           <li>Choose a video with captions. The original and translated subtitles appear under the video, or beside it in landscape.</li>
           <li>Tap any subtitle paragraph to replay that sentence. Swipe the panel away to see comments and other videos.</li>
         </ol>
-        <img class="shot" src="images/dualsub-replay-landscape.png" width="1054" height="502" loading="lazy" alt="Landscape mode with the YouTube video on the left and replayable Japanese and English subtitles on the right">
+        <img class="shot reveal" src="images/dualsub-replay-landscape.webp" width="1054" height="502" loading="lazy" alt="Landscape mode with the YouTube video on the left and replayable Japanese and English subtitles on the right">
       </div>
     </section>
 
@@ -193,7 +247,7 @@
       <div class="wrap">
         <h2>Dual subtitles on Android TV (beta)</h2>
         <p>The same APK works on Android TV and Google TV. Search YouTube with your remote, then use ◀ ▶ to move between lines, ▲ to replay one, and OK on a subtitle line to pick a word and see its meaning.</p>
-        <img class="shot" src="images/dualsub-replay-android-tv.webp" width="1193" height="663" loading="lazy" alt="DualSub Replay on Android TV: a Japanese YouTube video with the subtitle panel beside it, Japanese lines colored by part of speech with English translations">
+        <img class="shot reveal" src="images/dualsub-replay-android-tv.webp" width="1193" height="663" loading="lazy" alt="DualSub Replay on Android TV: a Japanese YouTube video with the subtitle panel beside it, Japanese lines colored by part of speech with English translations">
       </div>
     </section>
 
@@ -338,7 +392,7 @@
         </details>
         <details>
           <summary>Is DualSub Replay on Google Play?</summary>
-          <p>Not yet. Download the official APK from the GitHub releases page. Android may ask you to allow installs from your browser the first time.</p>
+          <p>Soon. It is in a closed test on Google Play now, and anyone can join as a tester. Until then, download the official APK from the GitHub releases page. Android may ask you to allow installs from your browser the first time.</p>
         </details>
         <details>
           <summary>Is DualSub Replay safe to install?</summary>
@@ -374,5 +428,6 @@
     </div>
   </footer>
   <script src="downloads.js" defer></script>
+  <script src="site.js" defer></script>
 </body>
 </html>
