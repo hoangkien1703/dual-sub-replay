@@ -2,6 +2,7 @@ package com.kienhoang.dualsubreplay.ui
 
 import android.content.SharedPreferences
 import android.content.res.Configuration
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
@@ -13,6 +14,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -20,6 +26,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -44,6 +52,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
@@ -514,11 +523,27 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
         }
 
     val noFreeLyricsText = stringResource(R.string.ai_transcript_no_free_lyrics)
+    // Listening practice's revealed lines, shared by the panel, the box and fullscreen; kept while the panel closes or the phone turns.
+    val listeningPractice = remember { ListeningPracticeState() }
     val overlayContent =
-        learningOverlayContent(state)?.let { content ->
+        learningOverlayContent(state, listeningPractice)?.let { content ->
             // With a key, the AI button says the rest; the key advice would be wrong.
             val status = if (keyReady && state.noFreeLyrics()) noFreeLyricsText else content.statusText
             content.copy(noCaptionsAction = noCaptionsAction, statusText = status)
+        }
+    val overlayStudySettings by rememberStudySettings()
+    val overlayLineButtons =
+        if (overlayStudySettings.overlayLineButtons) {
+            OverlayLineButtons(
+                onReplay = { overlayContent?.segment?.let { aiAssistant.player.replayFrom(it.startMs / 1_000f) } },
+                onNext = {
+                    overlayContent?.segment?.let { line ->
+                        lineAfter(state.segments, line)?.let { aiAssistant.player.replayFrom(it.startMs / 1_000f) }
+                    }
+                },
+            )
+        } else {
+            null
         }
     val controlsLiftDp =
         playerControlsAvoidanceLiftDp(
@@ -580,6 +605,7 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
                     onHorizontalPositionChange = ::updateOverlayHorizontalPosition,
                     onPositionChangeFinished = ::commitOverlayPosition,
                     onRetryTranscript = overlayButton,
+                    lineButtons = overlayLineButtons,
                     onSettings = ::requestSubtitleSettings,
                     onClose = viewModel::closeSubtitles,
                 )
@@ -607,6 +633,7 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
         LocalTranslationEngineActions provides translationEngineActions,
         LocalAiAssistant provides aiAssistant,
         LocalStudyTools provides studyTools,
+        LocalListeningPractice provides listeningPractice,
         LocalTvLayout provides tvLayout,
         tvFocusShading(tvLayout),
     ) {
@@ -682,6 +709,7 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
                         onHorizontalPositionChange = ::updateOverlayHorizontalPosition,
                         onPositionChangeFinished = ::commitOverlayPosition,
                         onRetryTranscript = overlayButton,
+                        lineButtons = overlayLineButtons,
                         onSettings = ::requestSubtitleSettings,
                         onClose = {
                             selectMode(PlayerExperienceMode.TRANSCRIPT_PANEL)
@@ -743,9 +771,10 @@ internal fun LearningSubtitleOverlay(
     onPositionChangeFinished: () -> Unit = {},
     onSettings: () -> Unit,
     onRetryTranscript: (() -> Unit)? = null,
+    lineButtons: OverlayLineButtons? = null,
     onClose: () -> Unit,
 ) {
-    if (content.originalText == null && content.translatedText == null && content.statusText == null && content.thirdText == null) {
+    if (content.isEmpty() && content.thirdText == null) {
         Box(modifier) { TextButton(onClick = onSettings) { Text(stringResource(R.string.player_subtitle_settings)) } }
         return
     }
@@ -840,6 +869,9 @@ internal fun LearningSubtitleOverlay(
                     ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (lineButtons != null && content.segment != null) {
+                OverlayLineButton(Icons.Default.Replay, R.string.study_overlay_replay_line, "overlay_replay_line", lineButtons.onReplay)
+            }
             Column(
                 modifier =
                     if (isFullscreen) {
@@ -967,12 +999,16 @@ internal fun LearningSubtitleOverlay(
                     if (index > 0) Spacer(Modifier.size(2.dp))
                     line()
                 }
+                content.hiddenLine?.let { hidden -> OverlayHiddenLine(hidden, fontScale, originalColor) }
                 content.thirdText?.let { third ->
                     Spacer(Modifier.size(2.dp))
                     val align = if (isFullscreen) TextAlign.Center else TextAlign.Unspecified
                     ThirdLineText(third, fontScale, translatedColor, textAlign = align)
                 }
                 OverlayStatusAndButton(content, onRetryTranscript)
+            }
+            if (lineButtons != null && content.segment != null) {
+                OverlayLineButton(Icons.Default.PlayArrow, R.string.study_overlay_next_line, "overlay_next_line", lineButtons.onNext)
             }
             if (overlayActionsVisible) {
                 IconButton(onClick = onSettings) {
@@ -983,6 +1019,47 @@ internal fun LearningSubtitleOverlay(
                 }
             }
         }
+    }
+}
+
+/** Study tools → Replay and Next buttons on the subtitle box: what ↻ and ▶ do. */
+internal class OverlayLineButtons(
+    val onReplay: () -> Unit,
+    val onNext: () -> Unit,
+)
+
+/** ↻ or ▶ beside the line in the box on the video, small so the line keeps its room. */
+@Composable
+private fun OverlayLineButton(
+    icon: ImageVector,
+    @StringRes description: Int,
+    tag: String,
+    onClick: () -> Unit,
+) {
+    IconButton(onClick = onClick, modifier = Modifier.size(36.dp).testTag(tag)) {
+        Icon(icon, contentDescription = stringResource(description), modifier = Modifier.size(22.dp))
+    }
+}
+
+/** Listening practice on the box: the playing line as dots, like the panel's rows; a tap shows it. */
+@Composable
+private fun OverlayHiddenLine(
+    hidden: HiddenOverlayLine,
+    fontScale: Float,
+    color: Color,
+) {
+    val description = stringResource(R.string.dictation_hidden_line)
+    Box(
+        Modifier
+            .heightIn(min = 36.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(onClickLabel = stringResource(R.string.listening_show_line), role = Role.Button, onClick = hidden.onReveal)
+            .semantics { contentDescription = description }
+            .testTag("overlay_hidden_line")
+            .padding(horizontal = 4.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text = hidden.dots, color = color, fontSize = (17f * fontScale).sp, fontWeight = FontWeight.Medium, letterSpacing = 1.sp)
     }
 }
 

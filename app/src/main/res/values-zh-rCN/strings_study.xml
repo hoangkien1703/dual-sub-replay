@@ -13,7 +13,13 @@
     <string name="study_play_mode_listen_first">先听</string>
     <string name="study_play_mode_listen_first_description">播放时隐藏字幕，每行之后暂停并显示字幕。</string>
     <string name="study_listen_first_replay_title">然后带字幕重播</string>
-    <string name="study_listen_first_replay_description">每句先不带字幕播放，再带字幕播放一次，然后视频继续。</string>
+    <string name="study_listen_first_replay_description">每句先不带字幕、再带字幕，按这里选的次数播放，然后视频继续。</string>
+    <string name="study_listen_hidden_plays">不带字幕</string>
+    <string name="study_listen_shown_plays">带字幕</string>
+    <string name="study_overlay_line_buttons_title">字幕框上的重播和下一句按钮</string>
+    <string name="study_overlay_line_buttons_description">句前的 ↻ 重播这一句；句后的 ▶ 播放下一句。</string>
+    <string name="study_overlay_replay_line">重播这一句</string>
+    <string name="study_overlay_next_line">播放下一句</string>
     <string name="study_play_mode_dictation">听写</string>
     <string name="study_play_mode_dictation_description">在你输入听到的内容之前隐藏每一行。每行之后视频会暂停，点“检查”查看漏听的部分。人工制作的字幕效果最好，自动字幕可能有错误。</string>
     <string name="study_play_mode_repeat">每行重复</string>

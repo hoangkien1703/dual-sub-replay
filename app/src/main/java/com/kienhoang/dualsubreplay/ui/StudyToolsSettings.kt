@@ -76,6 +76,20 @@ internal fun StudyToolsSettingsSection() {
             onCheckedChange = { preferences.edit().putBoolean(STUDY_LISTEN_REPLAY_PREFERENCE, it).apply() },
             testTag = "listen_first_replay_switch",
         )
+        if (settings.listenFirstReplay) {
+            ListenPlaysStepper(
+                label = stringResource(R.string.study_listen_hidden_plays),
+                count = settings.listenHiddenPlays,
+                range = LISTEN_HIDDEN_PLAYS_RANGE,
+                tag = "listen_hidden_plays",
+            ) { preferences.edit().putInt(STUDY_LISTEN_HIDDEN_PLAYS_PREFERENCE, it).apply() }
+            ListenPlaysStepper(
+                label = stringResource(R.string.study_listen_shown_plays),
+                count = settings.listenShownPlays,
+                range = LISTEN_SHOWN_PLAYS_RANGE,
+                tag = "listen_shown_plays",
+            ) { preferences.edit().putInt(STUDY_LISTEN_SHOWN_PLAYS_PREFERENCE, it).apply() }
+        }
     }
     if (settings.playMode == StudyPlayMode.NEW_WORD_LINES && !settings.knownWords) {
         SettingsHint(stringResource(R.string.study_play_mode_needs_known_words))
@@ -87,6 +101,13 @@ internal fun StudyToolsSettingsSection() {
         checked = settings.loopButton,
         onCheckedChange = { preferences.edit().putBoolean(LOOP_BUTTON_PREFERENCE, it).apply() },
         testTag = "loop_button_switch",
+    )
+    SettingsSwitchRow(
+        title = stringResource(R.string.study_overlay_line_buttons_title),
+        description = stringResource(R.string.study_overlay_line_buttons_description),
+        checked = settings.overlayLineButtons,
+        onCheckedChange = { preferences.edit().putBoolean(OVERLAY_LINE_BUTTONS_PREFERENCE, it).apply() },
+        testTag = "overlay_line_buttons_switch",
     )
     SettingsSwitchRow(
         title = stringResource(R.string.study_slow_replay_title),
@@ -586,6 +607,39 @@ private fun StudyRepeatCountSettings(
                 ) { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.study_repeat_more)) }
             }
         }
+    }
+}
+
+/** One of Listen first's play counts: its name, then − count + (lion737's picture, #81, 2026-12-03). */
+@Composable
+private fun ListenPlaysStepper(
+    label: String,
+    count: Int,
+    range: IntRange,
+    tag: String,
+    onChange: (Int) -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().padding(start = 48.dp).testTag(tag),
+    ) {
+        Text(label, modifier = Modifier.weight(1f))
+        IconButton(
+            onClick = { onChange((count - 1).coerceIn(range)) },
+            enabled = count > range.first,
+            modifier = Modifier.testTag("${tag}_less"),
+        ) { Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.study_repeat_less)) }
+        Text(
+            pluralStringResource(R.plurals.study_repeat_count, count, count),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.testTag("${tag}_count"),
+        )
+        IconButton(
+            onClick = { onChange((count + 1).coerceIn(range)) },
+            enabled = count < range.last,
+            modifier = Modifier.testTag("${tag}_more"),
+        ) { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.study_repeat_more)) }
     }
 }
 

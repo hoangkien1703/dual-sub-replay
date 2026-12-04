@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalResources
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.assistant.AiSubtitleProblem
+import com.kienhoang.dualsubreplay.data.DictationCheck
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.data.SubtitleWord
 import com.kienhoang.dualsubreplay.data.VideoKeys
@@ -21,7 +22,24 @@ internal data class LearningOverlayContent(
     val thirdText: String? = null,
     /** A video with no captions: what the box's button offers (see [noCaptionsOverlayAction]); null shows Retry. */
     val noCaptionsAction: NoCaptionsOverlayAction? = null,
+    /** Listening practice while the video plays: the line as dots, shown with a tap (see [listeningOverlayContent]). */
+    val hiddenLine: HiddenOverlayLine? = null,
 )
+
+/** The box's line hidden as dots for Listening practice, and what a tap on them does. */
+internal class HiddenOverlayLine(
+    val dots: String,
+    val onReveal: () -> Unit,
+)
+
+/**
+ * The line the box's ▶ plays: the first one starting after [line]. The lines are a window around the
+ * playing time, so it is looked up by time, not by index.
+ */
+internal fun lineAfter(
+    segments: List<SubtitleSegment>,
+    line: SubtitleSegment,
+): SubtitleSegment? = segments.filter { it.startMs > line.startMs }.minByOrNull { it.startMs }
 
 /** Looks up the app's own texts, so plain JVM tests can pass a stub instead of Android resources. */
 internal interface UiStrings {
@@ -42,19 +60,56 @@ internal fun Resources.uiStrings(): UiStrings =
 
 /** [learningOverlayContent] with the app's own texts in the interface language. */
 @Composable
-internal fun learningOverlayContent(state: DualSubUiState): LearningOverlayContent? =
-    learningOverlayContent(state, LocalResources.current.uiStrings())
+internal fun learningOverlayContent(
+    state: DualSubUiState,
+    listening: ListeningPracticeState? = null,
+): LearningOverlayContent? = learningOverlayContent(state, LocalResources.current.uiStrings(), listening)
 
 internal fun learningOverlayContent(
     state: DualSubUiState,
     strings: UiStrings,
+    listening: ListeningPracticeState? = null,
 ): LearningOverlayContent? {
     val content = unfilteredLearningOverlayContent(state, strings) ?: return null
+    listening?.let { practice -> listeningOverlayContent(state, content, practice)?.let { return it } }
     return content.copy(
         originalText = content.originalText.takeIf { state.showOriginal() },
         translatedText = content.translatedText.takeIf { state.showTranslation() },
         thirdText = content.thirdText.takeIf { state.showTranslation() },
         statusText = content.statusText.takeIf { state.showOriginal() || state.showTranslation() },
+    )
+}
+
+/**
+ * Listening practice on the box and in fullscreen (owner report 2026-12-04): while the video plays,
+ * the line shows as dots like the panel's rows, and a tap on them shows it. Null when the usual rules
+ * apply (paused, a line set to show, Listen first or Dictation, live subtitles, or no line).
+ */
+private fun listeningOverlayContent(
+    state: DualSubUiState,
+    content: LearningOverlayContent,
+    listening: ListeningPracticeState,
+): LearningOverlayContent? {
+    val segment = content.segment ?: return null
+    if (!state.listeningInPanel() || state.showOriginal() || state.showTranslation()) return null
+    val key = DictationKey(state.activeVideoId, segment.id)
+    if (!listening.isRevealed(key)) {
+        val dots = DictationCheck.hiddenDots(segment.originalText, state.resolvedSourceLanguage ?: state.sourcePreference)
+        return content.copy(
+            originalText = null,
+            translatedText = null,
+            thirdText = null,
+            statusText = null,
+            hiddenLine = HiddenOverlayLine(dots) { listening.reveal(key) },
+        )
+    }
+    val original = state.originalVisibility != CaptionVisibility.NEVER
+    val translation = state.translatedVisibility != CaptionVisibility.NEVER
+    return content.copy(
+        originalText = content.originalText.takeIf { original },
+        translatedText = content.translatedText.takeIf { translation },
+        thirdText = content.thirdText.takeIf { translation },
+        statusText = null,
     )
 }
 
@@ -153,4 +208,5 @@ private fun noCaptionsStatus(
     return strings.get(R.string.ai_subtitles_no_captions_body)
 }
 
-internal fun LearningOverlayContent.isEmpty(): Boolean = originalText == null && translatedText == null && statusText == null
+internal fun LearningOverlayContent.isEmpty(): Boolean =
+    originalText == null && translatedText == null && statusText == null && hiddenLine == null

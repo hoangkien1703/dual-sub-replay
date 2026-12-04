@@ -12,7 +12,13 @@
     <string name="study_play_mode_listen_first">Əvvəl dinlə</string>
     <string name="study_play_mode_listen_first_description">Video oynayarkən altyazıları gizlədir, sonra hər sətirdən sonra dayanıb onları göstərir.</string>
     <string name="study_listen_first_replay_title">Sonra altyazı ilə təkrar oxut</string>
-    <string name="study_listen_first_replay_description">Hər sətir əvvəl altyazısız, sonra bir dəfə də altyazı ilə oxunur və video davam edir.</string>
+    <string name="study_listen_first_replay_description">Hər sətir əvvəl altyazısız, sonra altyazı ilə, burada seçdiyiniz qədər oxunur və video davam edir.</string>
+    <string name="study_listen_hidden_plays">Altyazısız</string>
+    <string name="study_listen_shown_plays">Altyazı ilə</string>
+    <string name="study_overlay_line_buttons_title">Altyazı qutusunda Təkrar və Növbəti düymələri</string>
+    <string name="study_overlay_line_buttons_description">Sətirdən əvvəlki ↻ onu yenidən oxudur; sonrakı ▶ növbəti sətri oxudur.</string>
+    <string name="study_overlay_replay_line">Bu sətri yenidən oxut</string>
+    <string name="study_overlay_next_line">Növbəti sətri oxut</string>
     <string name="study_play_mode_dictation">Diktə</string>
     <string name="study_play_mode_dictation_description">Eşitdiyinizi yazana qədər hər sətri gizlədir. Hər sətirdən sonra video dayanır; nəyi qaçırdığınızı görmək üçün Yoxla düyməsinə toxunun. İnsanların hazırladığı altyazılarla daha yaxşı işləyir: avtomatik altyazılarda səhvlər ola bilər.</string>
     <string name="study_play_mode_repeat">Hər sətri təkrarla</string>

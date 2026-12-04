@@ -312,6 +312,9 @@ private fun aiReplaySettingValue(
     when (setting) {
         AiSetting.STUDY_REPEAT_PAUSE -> study.repeatPause.storageValue
         AiSetting.LISTEN_FIRST_REPLAY -> onOff(study.listenFirstReplay)
+        AiSetting.LISTEN_HIDDEN_PLAYS -> study.listenHiddenPlays.toString()
+        AiSetting.LISTEN_SHOWN_PLAYS -> study.listenShownPlays.toString()
+        AiSetting.OVERLAY_LINE_BUTTONS -> onOff(study.overlayLineButtons)
         AiSetting.SLOW_REPLAY -> if (study.slowReplay) study.slowReplaySpeed.storageValue else "off"
         AiSetting.CARD_TRANSLATION -> study.cardTranslation.storageValue
         else -> aiFlashcardSwitchValue(study, setting)
@@ -808,6 +811,11 @@ internal class AppAiActions(
         when (setting) {
             AiSetting.STUDY_REPEAT_PAUSE -> editor.putString(STUDY_REPEAT_PAUSE_PREFERENCE, storedRepeatPause(value).storageValue)
             AiSetting.LISTEN_FIRST_REPLAY -> editor.putBoolean(STUDY_LISTEN_REPLAY_PREFERENCE, value == "on")
+            AiSetting.LISTEN_HIDDEN_PLAYS ->
+                editor.putInt(STUDY_LISTEN_HIDDEN_PLAYS_PREFERENCE, storedListenPlays(value.toIntOrNull() ?: 0, LISTEN_HIDDEN_PLAYS_RANGE))
+            AiSetting.LISTEN_SHOWN_PLAYS ->
+                editor.putInt(STUDY_LISTEN_SHOWN_PLAYS_PREFERENCE, storedListenPlays(value.toIntOrNull() ?: -1, LISTEN_SHOWN_PLAYS_RANGE))
+            AiSetting.OVERLAY_LINE_BUTTONS -> editor.putBoolean(OVERLAY_LINE_BUTTONS_PREFERENCE, value == "on")
             AiSetting.SLOW_REPLAY -> {
                 editor.putBoolean(SLOW_REPLAY_PREFERENCE, value != "off")
                 if (value != "off") editor.putString(SLOW_REPLAY_SPEED_PREFERENCE, storedSlowReplaySpeed(value).storageValue)
@@ -1013,6 +1021,13 @@ internal class AppAiActions(
     ): String =
         when (setting) {
             AiSetting.STUDY_REPEAT_PAUSE -> named(R.string.study_repeat_pause_title, string(storedRepeatPause(value).labelRes))
+            AiSetting.LISTEN_HIDDEN_PLAYS, AiSetting.LISTEN_SHOWN_PLAYS -> {
+                val count = value.toIntOrNull() ?: DEFAULT_LISTEN_PLAYS
+                named(
+                    if (setting == AiSetting.LISTEN_HIDDEN_PLAYS) R.string.study_listen_hidden_plays else R.string.study_listen_shown_plays,
+                    context.resources.getQuantityString(R.plurals.study_repeat_count, count, count),
+                )
+            }
             AiSetting.SLOW_REPLAY ->
                 if (value == "off") {
                     switch(R.string.study_slow_replay_title, value)
@@ -1134,6 +1149,7 @@ private val SETTING_SWITCH_TITLES =
         AiSetting.PHONE_VOICE to R.string.settings_phone_voice_title,
         AiSetting.MEANING_IN_CONTEXT to R.string.settings_meaning_in_context_title,
         AiSetting.LISTEN_FIRST_REPLAY to R.string.study_listen_first_replay_title,
+        AiSetting.OVERLAY_LINE_BUTTONS to R.string.study_overlay_line_buttons_title,
         AiSetting.PREPARE_MEANINGS to R.string.settings_prepare_meanings_title,
         AiSetting.TRANSLATE_AGAIN to R.string.settings_translate_again_title,
         AiSetting.TAP_BAR_READING to R.string.settings_tap_bar_reading_title,

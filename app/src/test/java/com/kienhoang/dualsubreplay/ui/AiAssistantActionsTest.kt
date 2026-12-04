@@ -7,6 +7,8 @@ import com.kienhoang.dualsubreplay.assistant.AI_CARD_FRONTS
 import com.kienhoang.dualsubreplay.assistant.AI_DAILY_GOALS
 import com.kienhoang.dualsubreplay.assistant.AI_KNOWN_WORDS_AFTER
 import com.kienhoang.dualsubreplay.assistant.AI_KNOWN_WORDS_MODES
+import com.kienhoang.dualsubreplay.assistant.AI_LISTEN_HIDDEN_PLAYS
+import com.kienhoang.dualsubreplay.assistant.AI_LISTEN_SHOWN_PLAYS
 import com.kienhoang.dualsubreplay.assistant.AI_OVERLAY_BACKGROUNDS
 import com.kienhoang.dualsubreplay.assistant.AI_PAGE_TOKEN_MODES
 import com.kienhoang.dualsubreplay.assistant.AI_REPEAT_FOREVER
@@ -68,6 +70,8 @@ class AiAssistantActionsTest {
         assertEquals(PageTokenMode.entries.map { it.storageValue }, AI_PAGE_TOKEN_MODES)
         assertEquals(KnownWordsMode.entries.map { it.storageValue }, AI_KNOWN_WORDS_MODES)
         assertEquals(KNOWN_WORDS_AFTER_CHOICES.map { it.toString() }, AI_KNOWN_WORDS_AFTER)
+        assertEquals(LISTEN_HIDDEN_PLAYS_RANGE.map { it.toString() }, AI_LISTEN_HIDDEN_PLAYS)
+        assertEquals(LISTEN_SHOWN_PLAYS_RANGE.map { it.toString() }, AI_LISTEN_SHOWN_PLAYS)
         assertEquals(FlashcardApp.entries.map { it.storageValue }, AI_SEND_TO_APPS)
         assertEquals(CardFront.entries.map { it.storageValue }, AI_CARD_FRONTS)
         assertEquals(listOf("off") + SlowReplaySpeed.entries.map { it.storageValue }, AI_SLOW_REPLAY)

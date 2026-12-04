@@ -276,9 +276,15 @@ internal enum class SearchableSetting(
         R.string.study_listen_first_replay_title,
         MoreSettingsSection.STUDY,
         "listen_first_replay_switch",
-        setOf(STUDY_LISTEN_REPLAY_PREFERENCE),
+        setOf(STUDY_LISTEN_REPLAY_PREFERENCE, STUDY_LISTEN_HIDDEN_PLAYS_PREFERENCE, STUDY_LISTEN_SHOWN_PLAYS_PREFERENCE),
     ),
     LOOP_BUTTON(R.string.study_loop_button_title, MoreSettingsSection.STUDY, "loop_button_switch", setOf(LOOP_BUTTON_PREFERENCE)),
+    OVERLAY_LINE_BUTTONS(
+        R.string.study_overlay_line_buttons_title,
+        MoreSettingsSection.STUDY,
+        "overlay_line_buttons_switch",
+        setOf(OVERLAY_LINE_BUTTONS_PREFERENCE),
+    ),
     SLOW_REPLAY(
         R.string.study_slow_replay_title,
         MoreSettingsSection.STUDY,

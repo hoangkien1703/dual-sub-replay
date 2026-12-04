@@ -194,7 +194,6 @@ fun DualSubApp(
             CompositionLocalProvider(
                 LocalLineLoop provides studyRunner.lineLoop,
                 LocalDictation provides studyRunner.dictation,
-                LocalListeningPractice provides studyRunner.listening,
                 LocalLinePractice provides studyRunner.linePractice,
                 LocalAiSubtitleActions provides aiSubtitleActions,
                 LocalWholeTranscript provides wholeTranscript,
