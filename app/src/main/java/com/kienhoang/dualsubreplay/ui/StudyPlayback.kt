@@ -151,11 +151,16 @@ internal class StudyPlaybackDriver {
     private var repeatedLine: Long? = null
     private var repeats = 0
 
-    /** Listen first → Then replay it with subtitles: the line playing its second time, with subtitles. */
+    /**
+     * Listen first → Then replay it with subtitles: the line being played again, how many of its plays
+     * have ended, and whether the play now running shows subtitles.
+     */
     private var listenAgainLine: Long? = null
+    private var listenPlaysEnded = 0
+    private var listenShowing = false
 
     /** True while Listen first plays a line again with its subtitles showing. */
-    val showsLinesWhilePlaying: Boolean get() = listenAgainLine != null
+    val showsLinesWhilePlaying: Boolean get() = listenAgainLine != null && listenShowing
     private var jumpedGap: Long? = null
     private var gapRate: Float? = null
     private var ownSeek: OwnSeek? = null
@@ -447,6 +452,8 @@ internal class StudyPlaybackDriver {
         repeatedLine = null
         repeats = 0
         listenAgainLine = null
+        listenPlaysEnded = 0
+        listenShowing = false
         jumpedGap = null
     }
 
@@ -516,17 +523,29 @@ internal class StudyPlaybackDriver {
         return if (pause == null) StudyAction.PlayFrom(start) else StudyAction.PlayFromAfter(start, pause)
     }
 
-    /** Listen first's first end of a line plays it again with subtitles; the second end lets the video go on. */
+    /**
+     * Listen first with Then replay it with subtitles: a line plays [StudySettings.listenHiddenPlays]
+     * times without subtitles, then [StudySettings.listenShownPlays] times with them; after the last
+     * play the video goes on to the next line.
+     */
     private fun listenAgain(
         tick: StudyTick,
         line: Int,
     ): StudyAction? {
         val segment = tick.segments[line]
-        if (listenAgainLine == segment.id) {
+        if (listenAgainLine != segment.id) {
+            listenAgainLine = segment.id
+            listenPlaysEnded = 0
+        }
+        listenPlaysEnded++
+        val hidden = tick.settings.listenHiddenPlays
+        if (listenPlaysEnded >= hidden + tick.settings.listenShownPlays) {
             listenAgainLine = null
+            listenPlaysEnded = 0
+            listenShowing = false
             return null
         }
-        listenAgainLine = segment.id
+        listenShowing = listenPlaysEnded >= hidden
         val start = segment.startMs
         ownSeek = OwnSeek(start, replay = true)
         seekFloor = start
@@ -569,7 +588,11 @@ internal class StudyPlaybackDriver {
         if (tick.timeMs >= lineBoundary(tick.segments, index) - STUDY_PAUSE_LEAD_MS) return null
         entered = segment.id
         // Another line plays: Listen first's replay with subtitles is over.
-        if (listenAgainLine != segment.id) listenAgainLine = null
+        if (listenAgainLine != segment.id) {
+            listenAgainLine = null
+            listenPlaysEnded = 0
+            listenShowing = false
+        }
         return null
     }
 
@@ -673,9 +696,6 @@ internal class StudyPlaybackRunner(
 
     /** Dictation's revealed lines and answers, kept while the panel closes or the phone turns. */
     val dictation = DictationState()
-
-    /** Listening practice's revealed lines, kept the same way. */
-    val listening = ListeningPracticeState()
 
     /** The lines picked in Whole transcript, and the ones playing. */
     val linePractice = LinePractice()

@@ -13,7 +13,13 @@
     <string name="study_play_mode_listen_first">先に聞く</string>
     <string name="study_play_mode_listen_first_description">再生中は字幕を隠し、各行の後で一時停止して字幕を表示します。</string>
     <string name="study_listen_first_replay_title">そのあと字幕つきでもう一度</string>
-    <string name="study_listen_first_replay_description">各行をまず字幕なしで、次に字幕つきでもう一度再生し、動画が続きます。</string>
+    <string name="study_listen_first_replay_description">各行をまず字幕なしで、次に字幕つきで、ここで選んだ回数だけ再生し、動画が続きます。</string>
+    <string name="study_listen_hidden_plays">字幕なし</string>
+    <string name="study_listen_shown_plays">字幕つき</string>
+    <string name="study_overlay_line_buttons_title">字幕ボックスにもう一度・次へボタン</string>
+    <string name="study_overlay_line_buttons_description">行の前の ↻ でもう一度、後ろの ▶ で次の行を再生します。</string>
+    <string name="study_overlay_replay_line">この行をもう一度再生</string>
+    <string name="study_overlay_next_line">次の行を再生</string>
     <string name="study_play_mode_dictation">ディクテーション</string>
     <string name="study_play_mode_dictation_description">聞き取った内容を入力するまで各行を隠します。各行の後で動画が一時停止し、「確認」をタップすると聞き逃した部分がわかります。人が作った字幕がおすすめです（自動字幕には誤りがあることがあります）。</string>
     <string name="study_play_mode_repeat">各行を繰り返す</string>
