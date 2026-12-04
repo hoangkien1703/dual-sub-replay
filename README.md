@@ -176,7 +176,7 @@ Facts checked in October and November 2026. See the [full comparison](https://ho
 
 **Does it work on Android TV?** Yes, in beta. Sideload the same APK (for example with the Downloader app) and the app shows on the TV home screen with a remote-friendly layout. See [Watch on Android TV](#watch-on-android-tv-beta).
 
-**Is it on Google Play?** Not yet. Install the official APK from [GitHub releases](https://github.com/hoangkien1703/dual-sub-replay/releases/latest).
+**Is it on Google Play?** Soon. It is in a closed test now; [become a tester](https://github.com/hoangkien1703/dual-sub-replay/discussions/259) to help it go public. Until then, install the official APK from [GitHub releases](https://github.com/hoangkien1703/dual-sub-replay/releases/latest).
 
 ## Is it safe?
 
