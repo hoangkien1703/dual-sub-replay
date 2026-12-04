@@ -1,4 +1,4 @@
-# Listen first play counts, Replay/Next on the subtitle box, tap outside in fullscreen
+# Listen first play counts, Replay/Next on the subtitle box, tap outside in fullscreen, Listening practice dots on the box
 
 ## Status
 
@@ -14,6 +14,9 @@ Implemented. lion737's Discussion #81 requests of 2026-12-03/04 (recommended opt
 3. **Tap outside closes the word bar.** A tap outside the subtitle lines already clears the selection
    (`clearPhraseSelectionOnTapElsewhere`, 2026-10-27), but fullscreen is a `Dialog` window of its own, so a tap on the
    video there never reached it and the bar stayed until its X.
+4. **Listening practice dots on the box (owner report, 2026-12-04).** With both Original and Translation off while
+   playing, the panel shows each line as tappable dots, but the box over the video and fullscreen showed nothing (the
+   bubble), so there was no way to show the line without pausing.
 
 Also asked, not done here: show only the current line (already the Scroll-friendly overlay), Netflix (Netflix plays
 only in its own app on Android phones), a list of "as many steps as you want" (too much setup for a small gain).
@@ -27,6 +30,9 @@ only in its own app on Android phones), a list of "as many steps as you want" (t
   on-screen buttons). ↻ plays the shown line again from its start; ▶ plays the line after it. Both only while the box
   shows a line.
 - In fullscreen, a tap anywhere outside the subtitle lines closes the word tap bar, as it does outside fullscreen.
+- Listening practice on the box and in fullscreen: while the video plays, the line shows as dots like the panel's
+  rows; a tap shows it (lines set to Never stay hidden). Paused, the box keeps Only when paused. The shown lines are
+  the same set as the panel's, so a line shown in one place shows in the other.
 
 ## Non-goals
 
@@ -48,6 +54,9 @@ only in its own app on Android phones), a list of "as many steps as you want" (t
   `LearningPlayerRoot` passes it for both the box over the video and fullscreen. `lineAfter` finds the next line by
   time, since the lines are a window around the playing time.
 - `YouTubeBrowserScreen`'s fullscreen `Dialog` box gets `clearPhraseSelectionOnTapElsewhere`.
+- `learningOverlayContent(state, strings, listening)` returns a `HiddenOverlayLine` (dots + reveal) instead of the texts
+  while `listeningInPanel()` and neither line shows; `ListeningPracticeState` moves from the study runner up to
+  `LearningPlayerRoot`, which draws the box, and is provided to the panel from there.
 
 ## Acceptance criteria
 
@@ -59,6 +68,9 @@ only in its own app on Android phones), a list of "as many steps as you want" (t
 - [ ] The two counts show under the switch, step within their ranges and save (`ListenPlaysAndLineButtonsUiTest`, PR CI).
 - [ ] ↻ and ▶ show beside the line and call their actions (`ListenPlaysAndLineButtonsUiTest`, PR CI).
 - [ ] Fullscreen: a tap on the video closes the tap bar, subtitles stay (owner's phone or emulator).
+- [x] Both lines off and playing: the box has dots, not the bubble; a tap shows both lines, a Never line stays hidden;
+      paused and Listen first keep their rules (`LearningPlayerRootTest`).
+- [ ] The box draws the dots and a tap on them reveals (`ListenPlaysAndLineButtonsUiTest`, PR CI).
 
 ## Validation plan
 
@@ -81,7 +93,7 @@ only in its own app on Android phones), a list of "as many steps as you want" (t
 
 ## Implementation result
 
-As planned. Thanks: @lion737 (all three requests).
+As planned. Thanks: @lion737 (requests 1 to 3); item 4 is the owner's report.
 
 ## Validation result
 
@@ -89,4 +101,5 @@ As planned. Thanks: @lion737 (all three requests).
   `lineButtons`), `compileDebugAndroidTestKotlin`, and `testDebugUnitTest` for StudyPlaybackTest,
   AiAssistantActionsTest, SettingsSearchTest, BackupSharingTest, AiAssistantPromptTest, PlayBuildTest and the
   assistant tests.
+- Item 4: `formatCheck`, `complexityCheck`, `compileDebugAndroidTestKotlin` and the full `testDebugUnitTest` passed.
 - Not run here: `lintDebug`, device tests and screenshots (PR CI), phone checks.

@@ -14,6 +14,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -518,8 +523,10 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
         }
 
     val noFreeLyricsText = stringResource(R.string.ai_transcript_no_free_lyrics)
+    // Listening practice's revealed lines, shared by the panel, the box and fullscreen; kept while the panel closes or the phone turns.
+    val listeningPractice = remember { ListeningPracticeState() }
     val overlayContent =
-        learningOverlayContent(state)?.let { content ->
+        learningOverlayContent(state, listeningPractice)?.let { content ->
             // With a key, the AI button says the rest; the key advice would be wrong.
             val status = if (keyReady && state.noFreeLyrics()) noFreeLyricsText else content.statusText
             content.copy(noCaptionsAction = noCaptionsAction, statusText = status)
@@ -626,6 +633,7 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
         LocalTranslationEngineActions provides translationEngineActions,
         LocalAiAssistant provides aiAssistant,
         LocalStudyTools provides studyTools,
+        LocalListeningPractice provides listeningPractice,
         LocalTvLayout provides tvLayout,
         tvFocusShading(tvLayout),
     ) {
@@ -766,7 +774,7 @@ internal fun LearningSubtitleOverlay(
     lineButtons: OverlayLineButtons? = null,
     onClose: () -> Unit,
 ) {
-    if (content.originalText == null && content.translatedText == null && content.statusText == null && content.thirdText == null) {
+    if (content.isEmpty() && content.thirdText == null) {
         Box(modifier) { TextButton(onClick = onSettings) { Text(stringResource(R.string.player_subtitle_settings)) } }
         return
     }
@@ -991,6 +999,7 @@ internal fun LearningSubtitleOverlay(
                     if (index > 0) Spacer(Modifier.size(2.dp))
                     line()
                 }
+                content.hiddenLine?.let { hidden -> OverlayHiddenLine(hidden, fontScale, originalColor) }
                 content.thirdText?.let { third ->
                     Spacer(Modifier.size(2.dp))
                     val align = if (isFullscreen) TextAlign.Center else TextAlign.Unspecified
@@ -1029,6 +1038,28 @@ private fun OverlayLineButton(
 ) {
     IconButton(onClick = onClick, modifier = Modifier.size(36.dp).testTag(tag)) {
         Icon(icon, contentDescription = stringResource(description), modifier = Modifier.size(22.dp))
+    }
+}
+
+/** Listening practice on the box: the playing line as dots, like the panel's rows; a tap shows it. */
+@Composable
+private fun OverlayHiddenLine(
+    hidden: HiddenOverlayLine,
+    fontScale: Float,
+    color: Color,
+) {
+    val description = stringResource(R.string.dictation_hidden_line)
+    Box(
+        Modifier
+            .heightIn(min = 36.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(onClickLabel = stringResource(R.string.listening_show_line), role = Role.Button, onClick = hidden.onReveal)
+            .semantics { contentDescription = description }
+            .testTag("overlay_hidden_line")
+            .padding(horizontal = 4.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text = hidden.dots, color = color, fontSize = (17f * fontScale).sp, fontWeight = FontWeight.Medium, letterSpacing = 1.sp)
     }
 }
 

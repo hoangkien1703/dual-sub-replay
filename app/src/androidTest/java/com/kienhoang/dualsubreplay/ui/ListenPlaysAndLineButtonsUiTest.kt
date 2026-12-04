@@ -21,7 +21,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
-/** lion737's #81 requests of 2026-12-03/04: Listen first play counts and ↻ / ▶ on the subtitle box. */
+/**
+ * lion737's #81 requests of 2026-12-03/04: Listen first play counts and ↻ / ▶ on the subtitle box; the
+ * owner's report of the same day: Listening practice dots on the box and in fullscreen.
+ */
 class ListenPlaysAndLineButtonsUiTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -100,5 +103,33 @@ class ListenPlaysAndLineButtonsUiTest {
         composeRule.onNodeWithTag("overlay_next_line").performClick()
         assertEquals(1, replays)
         assertEquals(1, nexts)
+    }
+
+    @Test
+    fun theBoxShowsListeningPracticeDotsThatShowTheLineWhenTapped() {
+        var reveals = 0
+        composeRule.setContent {
+            DualSubTheme {
+                LearningSubtitleOverlay(
+                    content =
+                        LearningOverlayContent(
+                            originalText = null,
+                            translatedText = null,
+                            statusText = null,
+                            segment = SubtitleSegment(1, 1_000, 3_000, "So a change in leader in one member state can"),
+                            hiddenLine = HiddenOverlayLine("• • • • • • • • • •") { reveals++ },
+                        ),
+                    fontScale = 1f,
+                    isFullscreen = true,
+                    onSettings = {},
+                    onClose = {},
+                )
+            }
+        }
+        composeRule.onNodeWithTag("overlay_hidden_line").assertIsDisplayed()
+        composeRule.waitForIdle()
+        saveUiEvidence("overlay-listening-practice-dots", composeRule.onNodeWithTag("learning_subtitle_overlay").captureToImage())
+        composeRule.onNodeWithTag("overlay_hidden_line").performClick()
+        assertEquals(1, reveals)
     }
 }

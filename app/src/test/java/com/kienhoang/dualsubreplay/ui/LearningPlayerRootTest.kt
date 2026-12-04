@@ -99,6 +99,45 @@ class LearningPlayerRootTest {
     }
 
     @Test
+    fun listeningPracticeShowsTheBoxLineAsDotsUntilTappedWhileTheVideoPlays() {
+        val videoId = "dQw4w9WgXcQ"
+        val segment = SubtitleSegment(4, 1_000, 3_000, "So a change in leader", "Vì vậy, một sự thay đổi")
+        val playing =
+            DualSubUiState(
+                activeVideoId = videoId,
+                segments = listOf(segment),
+                currentIndex = 0,
+                originalVisibility = CaptionVisibility.PAUSED,
+                translatedVisibility = CaptionVisibility.PAUSED,
+                playbackPaused = false,
+            )
+        val listening = ListeningPracticeState()
+
+        val hidden = learningOverlayContent(playing, TestUiStrings, listening)!!
+        assertNull(hidden.originalText)
+        assertNull(hidden.translatedText)
+        assertEquals("• • • • •", hidden.hiddenLine?.dots)
+        assertFalse("Fullscreen shows the box, not the bubble", hidden.isEmpty())
+
+        hidden.hiddenLine!!.onReveal()
+        assertTrue(listening.isRevealed(DictationKey(videoId, 4)))
+        val shown = learningOverlayContent(playing, TestUiStrings, listening)!!
+        assertEquals("So a change in leader", shown.originalText)
+        assertEquals("Vì vậy, một sự thay đổi", shown.translatedText)
+        assertNull(shown.hiddenLine)
+
+        // A line set to Never stays hidden after the tap.
+        val noTranslation = playing.copy(translatedVisibility = CaptionVisibility.NEVER)
+        assertNull(learningOverlayContent(noTranslation, TestUiStrings, listening)!!.translatedText)
+        // Paused, a line set to show, or Listen first: the usual rules.
+        val paused = learningOverlayContent(playing.copy(playbackPaused = true), TestUiStrings, ListeningPracticeState())!!
+        assertEquals("So a change in leader", paused.originalText)
+        assertNull(paused.hiddenLine)
+        val listenFirst = playing.copy(studyPlayMode = StudyPlayMode.LISTEN_FIRST)
+        assertNull(learningOverlayContent(listenFirst, TestUiStrings, ListeningPracticeState())!!.hiddenLine)
+    }
+
+    @Test
     fun portraitOverlayDefaultsNearTheBottomAndStaysBounded() {
         assertEquals(84, portraitLearningOverlayTopPaddingDp(0))
         assertEquals(181, portraitLearningOverlayTopPaddingDp(393))

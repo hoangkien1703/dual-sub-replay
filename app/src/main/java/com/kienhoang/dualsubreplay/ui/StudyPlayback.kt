@@ -697,9 +697,6 @@ internal class StudyPlaybackRunner(
     /** Dictation's revealed lines and answers, kept while the panel closes or the phone turns. */
     val dictation = DictationState()
 
-    /** Listening practice's revealed lines, kept the same way. */
-    val listening = ListeningPracticeState()
-
     /** The lines picked in Whole transcript, and the ones playing. */
     val linePractice = LinePractice()
 
