@@ -1029,7 +1029,10 @@ internal fun SingleYouTubePage(
             ),
         ) {
             RemeasureFullscreenInsets(fullscreenView = session.view, webView = webView)
-            Box(Modifier.fillMaxSize().background(Color.Black)) {
+            // Fullscreen is a window of its own, so the root's tap-elsewhere never sees a tap on the
+            // video here: the word tap bar stayed open until its X (lion737, Discussion #81, 2026-12-04).
+            val phraseSelection = rememberPhraseSelection()
+            Box(Modifier.fillMaxSize().background(Color.Black).clearPhraseSelectionOnTapElsewhere(phraseSelection)) {
                 AndroidView(
                     factory = { frameContext ->
                         (session.view.parent as? ViewGroup)?.removeView(session.view)

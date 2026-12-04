@@ -13,7 +13,13 @@
     <string name="study_play_mode_listen_first">Ouvir primeiro</string>
     <string name="study_play_mode_listen_first_description">Esconde as legendas enquanto o vídeo toca e depois pausa após cada linha e as mostra.</string>
     <string name="study_listen_first_replay_title">Depois repetir com legendas</string>
-    <string name="study_listen_first_replay_description">Cada linha toca sem legendas, depois mais uma vez com elas, e o vídeo continua.</string>
+    <string name="study_listen_first_replay_description">Cada linha toca sem legendas e depois com elas, quantas vezes você escolher aqui, e o vídeo continua.</string>
+    <string name="study_listen_hidden_plays">Sem legendas</string>
+    <string name="study_listen_shown_plays">Com legendas</string>
+    <string name="study_overlay_line_buttons_title">Botões Repetir e Próxima na caixa de legendas</string>
+    <string name="study_overlay_line_buttons_description">↻ antes da linha a repete; ▶ depois toca a próxima.</string>
+    <string name="study_overlay_replay_line">Repetir esta linha</string>
+    <string name="study_overlay_next_line">Tocar a próxima linha</string>
     <string name="study_play_mode_dictation">Ditado</string>
     <string name="study_play_mode_dictation_description">Esconde cada linha até você digitar o que ouviu. O vídeo pausa após cada linha; toque em Verificar para ver o que você perdeu. Funciona melhor com legendas feitas por pessoas: as automáticas podem ter erros.</string>
     <string name="study_play_mode_repeat">Repetir cada linha</string>

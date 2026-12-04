@@ -23,6 +23,15 @@ internal data class LearningOverlayContent(
     val noCaptionsAction: NoCaptionsOverlayAction? = null,
 )
 
+/**
+ * The line the box's ▶ plays: the first one starting after [line]. The lines are a window around the
+ * playing time, so it is looked up by time, not by index.
+ */
+internal fun lineAfter(
+    segments: List<SubtitleSegment>,
+    line: SubtitleSegment,
+): SubtitleSegment? = segments.filter { it.startMs > line.startMs }.minByOrNull { it.startMs }
+
 /** Looks up the app's own texts, so plain JVM tests can pass a stub instead of Android resources. */
 internal interface UiStrings {
     fun get(

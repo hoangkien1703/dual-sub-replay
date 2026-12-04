@@ -37,6 +37,13 @@ internal const val STUDY_REPEAT_PAUSE_PREFERENCE = "study_repeat_pause"
  */
 internal const val STUDY_LISTEN_REPLAY_PREFERENCE = "study_listen_first_replay"
 
+/**
+ * With Then replay it with subtitles on: how many times each line plays without subtitles, then with
+ * them (lion737, #81, 2026-12-03: "both repetition counters must be independently adjustable").
+ */
+internal const val STUDY_LISTEN_HIDDEN_PLAYS_PREFERENCE = "study_listen_first_hidden_plays"
+internal const val STUDY_LISTEN_SHOWN_PLAYS_PREFERENCE = "study_listen_first_shown_plays"
+
 /** Study tools → Slow replay on a second tap (25kiuo, Discussion #81, 2026-11-21), off by default. */
 internal const val SLOW_REPLAY_PREFERENCE = "slow_replay_second_tap"
 
@@ -102,6 +109,13 @@ internal const val PAGE_TOKEN_NEEDED_PREFERENCE = "page_token_needed"
 internal const val LOOP_BUTTON_PREFERENCE = "line_loop_button"
 
 /**
+ * Study tools → Replay and Next buttons on the subtitle box (lion737, #81, 2026-12-04; owner rule:
+ * settings over extra on-screen buttons, so off by default): ↻ before the line plays it again, ▶
+ * after it plays the next line.
+ */
+internal const val OVERLAY_LINE_BUTTONS_PREFERENCE = "overlay_line_buttons"
+
+/**
  * Flashcards & Anki → Also send saved words (owner pick 2026-11-17): Save to Practice on the word card
  * also sends the card to the Send to app. Off by default.
  */
@@ -120,6 +134,8 @@ internal val STUDY_SETTING_KEYS =
         STUDY_REPEAT_COUNT_PREFERENCE,
         STUDY_REPEAT_PAUSE_PREFERENCE,
         STUDY_LISTEN_REPLAY_PREFERENCE,
+        STUDY_LISTEN_HIDDEN_PLAYS_PREFERENCE,
+        STUDY_LISTEN_SHOWN_PLAYS_PREFERENCE,
         SLOW_REPLAY_PREFERENCE,
         SLOW_REPLAY_SPEED_PREFERENCE,
         SKIP_SILENCE_PREFERENCE,
@@ -144,6 +160,7 @@ internal val STUDY_SETTING_KEYS =
         CARD_READ_TRANSLATION_PREFERENCE,
         BLUR_BOX_PREFERENCE,
         LOOP_BUTTON_PREFERENCE,
+        OVERLAY_LINE_BUTTONS_PREFERENCE,
         KANJI_DETAILS_PREFERENCE,
         PAGE_TOKEN_CAPTIONS_PREFERENCE,
         PAGE_TOKEN_NEEDED_PREFERENCE,
@@ -285,16 +302,33 @@ internal val STUDY_REPEAT_CUSTOM_RANGE = AI_STUDY_REPEAT_RANGE
 
 internal const val DEFAULT_STUDY_REPEAT_COUNT = 2
 
+/**
+ * Plays without subtitles: at least one (Listen first listens first). With subtitles may be 0, so a
+ * line only ever plays hidden and the video goes on. Both default to 1, the v1.9.38 two-step mode.
+ */
+internal val LISTEN_HIDDEN_PLAYS_RANGE = 1..10
+internal val LISTEN_SHOWN_PLAYS_RANGE = 0..10
+internal const val DEFAULT_LISTEN_PLAYS = 1
+
+internal fun storedListenPlays(
+    value: Int,
+    range: IntRange,
+): Int = value.takeIf { it in range } ?: DEFAULT_LISTEN_PLAYS
+
 internal data class StudySettings(
     val playMode: StudyPlayMode = StudyPlayMode.NORMAL,
     val repeatCount: Int = DEFAULT_STUDY_REPEAT_COUNT,
     val repeatPause: RepeatPause = RepeatPause.OFF,
     /** Listen first plays each line again with subtitles instead of pausing after it. */
     val listenFirstReplay: Boolean = false,
+    /** With [listenFirstReplay]: plays of each line without subtitles, then with them. */
+    val listenHiddenPlays: Int = DEFAULT_LISTEN_PLAYS,
+    val listenShownPlays: Int = DEFAULT_LISTEN_PLAYS,
     /** Tapping the line that is replaying again plays it once more, slower. */
     val slowReplay: Boolean = false,
     val slowReplaySpeed: SlowReplaySpeed = SlowReplaySpeed.HALF,
     val loopButton: Boolean = false,
+    val overlayLineButtons: Boolean = false,
     val skipSilence: SkipSilence = SkipSilence.OFF,
     val knownWordsMode: KnownWordsMode = KnownWordsMode.OFF,
     val knownWordsAfter: Int = DEFAULT_KNOWN_WORDS_AFTER,
@@ -372,9 +406,20 @@ internal fun readStudySettings(preferences: SharedPreferences): StudySettings =
         repeatCount = storedStudyRepeatCount(preferences.getInt(STUDY_REPEAT_COUNT_PREFERENCE, DEFAULT_STUDY_REPEAT_COUNT)),
         repeatPause = storedRepeatPause(preferences.getString(STUDY_REPEAT_PAUSE_PREFERENCE, null)),
         listenFirstReplay = preferences.getBoolean(STUDY_LISTEN_REPLAY_PREFERENCE, false),
+        listenHiddenPlays =
+            storedListenPlays(
+                preferences.getInt(STUDY_LISTEN_HIDDEN_PLAYS_PREFERENCE, DEFAULT_LISTEN_PLAYS),
+                LISTEN_HIDDEN_PLAYS_RANGE,
+            ),
+        listenShownPlays =
+            storedListenPlays(
+                preferences.getInt(STUDY_LISTEN_SHOWN_PLAYS_PREFERENCE, DEFAULT_LISTEN_PLAYS),
+                LISTEN_SHOWN_PLAYS_RANGE,
+            ),
         slowReplay = preferences.getBoolean(SLOW_REPLAY_PREFERENCE, false),
         slowReplaySpeed = storedSlowReplaySpeed(preferences.getString(SLOW_REPLAY_SPEED_PREFERENCE, null)),
         loopButton = preferences.getBoolean(LOOP_BUTTON_PREFERENCE, false),
+        overlayLineButtons = preferences.getBoolean(OVERLAY_LINE_BUTTONS_PREFERENCE, false),
         skipSilence = storedSkipSilence(preferences.getString(SKIP_SILENCE_PREFERENCE, null)),
         knownWordsMode = storedKnownWordsMode(preferences.getString(KNOWN_WORDS_PREFERENCE, null)),
         knownWordsAfter = storedKnownWordsAfter(preferences.getInt(KNOWN_WORDS_AFTER_PREFERENCE, DEFAULT_KNOWN_WORDS_AFTER)),
