@@ -46,3 +46,7 @@ main { max-width: 760px; margin: 0 auto; padding: 16px; }
 .level-C { background: #f06292; }
 .word-info { color: var(--muted); font-size: 13px; }
 .grammar-text { margin: 2px 0 6px; }
+.editable { min-height: 1.4em; border-radius: 6px; outline: 1px solid transparent; cursor: text; }
+.editable:hover { outline-color: var(--line); }
+.editable:focus { outline-color: var(--accent); }
+.editable:empty::before { content: 'Add a translation'; color: var(--muted); opacity: 0.6; }

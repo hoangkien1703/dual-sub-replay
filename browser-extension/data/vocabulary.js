@@ -31,6 +31,7 @@ async function saveWord(entry) {
   const id = wordId(entry.word, entry.sentence);
   const old = words.find((w) => w.id === id);
   const word = { ...entry, id, added: old ? old.added : Date.now(), dueAt: old ? old.dueAt : 0, intervalMs: old ? old.intervalMs : 0 };
+  if (!entry.notes && old?.notes) word.notes = old.notes; // saving again keeps the notes, as the app's mergeResaved
   await chrome.storage.local.set({ words: [word, ...words.filter((w) => w.id !== id)] });
 }
 

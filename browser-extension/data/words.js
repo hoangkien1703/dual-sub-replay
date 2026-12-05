@@ -74,6 +74,23 @@ function tokens(text, lang) {
   return [...segmenter.segment(text)].map((s) => ({ text: s.segment, word: !!s.isWordLike, pos: s.isWordLike ? partOfSpeech(s.segment, lang) : null }));
 }
 
+// The first and last word tokens that the characters [from, to) of the line touch, so a selection made with the
+// mouse grows to whole words; null when it holds no word.
+function selectedTokens(tokens, from, to) {
+  let first = -1;
+  let last = -1;
+  let at = 0;
+  tokens.forEach((t, i) => {
+    const end = at + t.text.length;
+    if (t.word && end > from && at < to) {
+      if (first < 0) first = i;
+      last = i;
+    }
+    at = end;
+  });
+  return first < 0 ? null : [first, last];
+}
+
 // Up to three parts of speech with three definitions each from a Wiktionary definition reply,
 // preferring the caption language. [toText] turns Wiktionary's HTML into plain text.
 function meanings(reply, lang, toText) {
@@ -84,4 +101,4 @@ function meanings(reply, lang, toText) {
     .slice(0, 3);
 }
 
-globalThis.DualSub = Object.assign(globalThis.DualSub || {}, { PARTS_OF_SPEECH, partOfSpeech, tokens, meanings });
+globalThis.DualSub = Object.assign(globalThis.DualSub || {}, { PARTS_OF_SPEECH, partOfSpeech, tokens, selectedTokens, meanings });
