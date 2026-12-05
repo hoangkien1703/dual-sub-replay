@@ -148,11 +148,13 @@
     <string name="settings_tap_definition_description">単語をタップすると、読み、品詞、翻訳を表示します。</string>
     <string name="settings_active_sentence_only_title">再生中の文だけ色分け</string>
     <string name="settings_active_sentence_only_description">話されている文だけを色分けして、トランスクリプトを見やすく保ちます。</string>
-    <string name="settings_overlay_fullscreen_heading">全画面と横向き</string>
+    <string name="settings_overlay_fullscreen_heading">全画面・横向き・ショート</string>
     <string name="settings_overlay_fullscreen_title">全画面でオーバーレイを使う</string>
     <string name="settings_overlay_fullscreen_description">YouTube が全画面になったら、コンパクトな2言語字幕オーバーレイを表示します。</string>
     <string name="settings_overlay_landscape_title">横向きでオーバーレイを使う</string>
     <string name="settings_overlay_landscape_description">横向きでは、トランスクリプトパネルの代わりにコンパクトなオーバーレイを表示します。</string>
+    <string name="settings_overlay_shorts_title">ショートでオーバーレイを使う</string>
+    <string name="settings_overlay_shorts_description">YouTube ショートの再生中は、トランスクリプトパネルの代わりにコンパクトなオーバーレイを表示します。</string>
     <string name="settings_overlay_moving_heading">オーバーレイの移動</string>
     <string name="settings_movable_controls_title">字幕コントロールを移動可能にする</string>
     <string name="settings_movable_controls_description">オーバーレイや折りたたんだ CC ボタンを好きな位置へドラッグできます。全画面ではオーバーレイを上端まで移動できます。</string>

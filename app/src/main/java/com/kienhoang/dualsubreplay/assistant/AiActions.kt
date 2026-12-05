@@ -138,6 +138,7 @@ internal enum class AiSetting(
     HIGHLIGHT_ACTIVE_SENTENCE_ONLY("highlight_active_sentence_only"),
     OVERLAY_IN_FULLSCREEN("overlay_in_fullscreen"),
     OVERLAY_WHEN_ROTATED("overlay_when_rotated"),
+    OVERLAY_ON_SHORTS("overlay_on_shorts"),
     MOVABLE_SUBTITLE_CONTROLS("movable_subtitle_controls"),
     LOCK_OVERLAY_TO_VIDEO("lock_overlay_to_video"),
     AVOID_VIDEO_CONTROLS("avoid_video_controls"),

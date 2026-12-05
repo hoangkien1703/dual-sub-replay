@@ -148,11 +148,13 @@
     <string name="settings_tap_definition_description">단어를 탭하면 읽는 법, 품사, 번역을 볼 수 있어요.</string>
     <string name="settings_active_sentence_only_title">현재 문장만 강조</string>
     <string name="settings_active_sentence_only_description">지금 말하는 문장만 색을 입혀 스크립트를 깔끔하게 유지해요.</string>
-    <string name="settings_overlay_fullscreen_heading">전체 화면 및 가로 모드</string>
+    <string name="settings_overlay_fullscreen_heading">전체 화면, 가로 모드 및 Shorts</string>
     <string name="settings_overlay_fullscreen_title">전체 화면에서 오버레이 사용</string>
     <string name="settings_overlay_fullscreen_description">YouTube가 전체 화면으로 바뀌면 작은 이중 자막 오버레이를 표시해요.</string>
     <string name="settings_overlay_landscape_title">가로로 돌리면 오버레이 사용</string>
     <string name="settings_overlay_landscape_description">가로 모드에서는 스크립트 패널 대신 작은 오버레이를 표시해요.</string>
+    <string name="settings_overlay_shorts_title">Shorts에서 오버레이 사용</string>
+    <string name="settings_overlay_shorts_description">YouTube Shorts를 볼 때는 스크립트 패널 대신 작은 오버레이를 표시해요.</string>
     <string name="settings_overlay_moving_heading">오버레이 이동</string>
     <string name="settings_movable_controls_title">자막 컨트롤 이동 허용</string>
     <string name="settings_movable_controls_description">오버레이나 접힌 CC 버튼을 원하는 곳으로 드래그하세요. 전체 화면에서는 오버레이를 맨 위까지 옮길 수 있어요.</string>

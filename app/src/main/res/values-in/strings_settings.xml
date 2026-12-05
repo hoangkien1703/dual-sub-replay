@@ -148,11 +148,13 @@
     <string name="settings_tap_definition_description">Ketuk kata apa pun untuk melihat cara baca, kelas kata, dan terjemahannya.</string>
     <string name="settings_active_sentence_only_title">Sorot kalimat aktif saja</string>
     <string name="settings_active_sentence_only_description">Hanya warnai kalimat yang sedang diucapkan agar transkrip tetap rapi.</string>
-    <string name="settings_overlay_fullscreen_heading">Layar penuh dan lanskap</string>
+    <string name="settings_overlay_fullscreen_heading">Layar penuh, lanskap, dan Shorts</string>
     <string name="settings_overlay_fullscreen_title">Gunakan overlay di layar penuh</string>
     <string name="settings_overlay_fullscreen_description">Tampilkan overlay subtitel ganda ringkas saat YouTube masuk ke layar penuh.</string>
     <string name="settings_overlay_landscape_title">Gunakan overlay saat diputar menyamping</string>
     <string name="settings_overlay_landscape_description">Ganti panel transkrip dengan overlay ringkas dalam mode lanskap.</string>
+    <string name="settings_overlay_shorts_title">Gunakan overlay di Shorts</string>
+    <string name="settings_overlay_shorts_description">Ganti panel transkrip dengan overlay ringkas saat YouTube Shorts diputar.</string>
     <string name="settings_overlay_moving_heading">Memindahkan overlay</string>
     <string name="settings_movable_controls_title">Kontrol subtitel dapat dipindah</string>
     <string name="settings_movable_controls_description">Seret overlay atau tombol CC yang diciutkan ke mana pun Anda mau. Di layar penuh, overlay bisa mencapai tepi atas.</string>

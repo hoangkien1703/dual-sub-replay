@@ -148,11 +148,13 @@
     <string name="settings_tap_definition_description">点按任意单词即可查看读音、词性和翻译。</string>
     <string name="settings_active_sentence_only_title">仅高亮当前句子</string>
     <string name="settings_active_sentence_only_description">只为正在说出的句子着色，让字幕文稿保持整洁。</string>
-    <string name="settings_overlay_fullscreen_heading">全屏与横屏</string>
+    <string name="settings_overlay_fullscreen_heading">全屏、横屏与 Shorts</string>
     <string name="settings_overlay_fullscreen_title">全屏时使用悬浮层</string>
     <string name="settings_overlay_fullscreen_description">YouTube 进入全屏时显示紧凑的双语字幕悬浮层。</string>
     <string name="settings_overlay_landscape_title">横屏时使用悬浮层</string>
     <string name="settings_overlay_landscape_description">横屏时用紧凑悬浮层代替字幕文稿面板。</string>
+    <string name="settings_overlay_shorts_title">观看 Shorts 时使用悬浮层</string>
+    <string name="settings_overlay_shorts_description">播放 YouTube Shorts 时用紧凑悬浮层代替字幕文稿面板。</string>
     <string name="settings_overlay_moving_heading">移动悬浮层</string>
     <string name="settings_movable_controls_title">可移动的字幕控件</string>
     <string name="settings_movable_controls_description">可将悬浮层或收起后的 CC 按钮拖到任意位置。全屏时悬浮层可移到顶部边缘。</string>

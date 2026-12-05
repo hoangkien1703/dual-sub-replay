@@ -148,11 +148,13 @@
     <string name="settings_tap_definition_description">Chạm vào bất kỳ từ nào để xem cách đọc, từ loại và bản dịch.</string>
     <string name="settings_active_sentence_only_title">Chỉ tô màu câu đang phát</string>
     <string name="settings_active_sentence_only_description">Chỉ tô màu câu đang được nói để bản chép lời gọn gàng.</string>
-    <string name="settings_overlay_fullscreen_heading">Toàn màn hình &amp; màn hình ngang</string>
+    <string name="settings_overlay_fullscreen_heading">Toàn màn hình, màn hình ngang &amp; Shorts</string>
     <string name="settings_overlay_fullscreen_title">Dùng lớp phủ khi toàn màn hình</string>
     <string name="settings_overlay_fullscreen_description">Hiện lớp phủ phụ đề kép thu gọn khi YouTube chuyển sang toàn màn hình.</string>
     <string name="settings_overlay_landscape_title">Dùng lớp phủ khi xoay ngang</string>
     <string name="settings_overlay_landscape_description">Thay bảng chép lời bằng lớp phủ thu gọn khi ở chế độ ngang.</string>
+    <string name="settings_overlay_shorts_title">Dùng lớp phủ khi xem Shorts</string>
+    <string name="settings_overlay_shorts_description">Thay bảng chép lời bằng lớp phủ thu gọn khi đang xem YouTube Shorts.</string>
     <string name="settings_overlay_moving_heading">Di chuyển lớp phủ</string>
     <string name="settings_movable_controls_title">Cho phép di chuyển phụ đề</string>
     <string name="settings_movable_controls_description">Kéo lớp phủ hoặc nút CC thu gọn đến nơi bạn muốn. Khi toàn màn hình, lớp phủ có thể lên tới mép trên.</string>

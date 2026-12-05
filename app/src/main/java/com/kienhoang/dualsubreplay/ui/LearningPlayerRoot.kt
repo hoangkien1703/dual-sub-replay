@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
@@ -58,7 +57,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -88,6 +86,7 @@ import kotlin.math.roundToInt
 internal const val PLAYER_EXPERIENCE_MODE_PREFERENCE = "player_experience_mode"
 internal const val AUTO_OVERLAY_FULLSCREEN_PREFERENCE = "auto_overlay_fullscreen"
 internal const val AUTO_OVERLAY_LANDSCAPE_PREFERENCE = "auto_overlay_landscape"
+internal const val AUTO_OVERLAY_SHORTS_PREFERENCE = "auto_overlay_shorts"
 internal const val AUTO_AVOID_PLAYER_CONTROLS_PREFERENCE = "auto_avoid_player_controls"
 internal const val REMEMBER_OVERLAY_POSITION_PREFERENCE = "remember_overlay_position"
 internal const val OVERLAY_VERTICAL_POSITION_PREFERENCE = "overlay_vertical_position"
@@ -113,6 +112,10 @@ internal const val FULLSCREEN_OVERLAY_ESTIMATED_HEIGHT_DP = 88
 
 /** Like YouTube's captions, the fullscreen box is only as wide as its text, up to this much of the screen. */
 internal const val FULLSCREEN_OVERLAY_MAX_WIDTH_FRACTION = 0.80f
+
+/** The box on the video outside fullscreen also fits its text, up to the width it always had. */
+internal const val OVERLAY_MAX_WIDTH_FRACTION = 0.90f
+private const val OVERLAY_LINE_BUTTON_DP = 36
 internal const val OVERLAY_MAX_WIDTH_DP = 720
 private const val OVERLAY_ACTION_BUTTON_DP = 48
 
@@ -120,11 +123,29 @@ private const val OVERLAY_ACTION_BUTTON_DP = 48
 internal fun fullscreenOverlayTextMaxWidthDp(
     screenWidthDp: Int,
     actionsVisible: Boolean,
+    lineButtonsVisible: Boolean = false,
+    widthFraction: Float = FULLSCREEN_OVERLAY_MAX_WIDTH_FRACTION,
 ): Int {
-    val box = (screenWidthDp * FULLSCREEN_OVERLAY_MAX_WIDTH_FRACTION).roundToInt().coerceAtMost(OVERLAY_MAX_WIDTH_DP)
+    val box = (screenWidthDp * widthFraction).roundToInt().coerceAtMost(OVERLAY_MAX_WIDTH_DP)
     val actions = if (actionsVisible) 2 * OVERLAY_ACTION_BUTTON_DP - 12 else 0
-    return (box - 28 - actions).coerceAtLeast(80)
+    val lineButtons = if (lineButtonsVisible) 2 * OVERLAY_LINE_BUTTON_DP else 0
+    return (box - 28 - actions - lineButtons).coerceAtLeast(80)
 }
+
+/** A YouTube Shorts page (youtube.com/shorts/ID), where the tall video fills the screen. */
+internal fun isShortsPageUrl(url: String?): Boolean {
+    val uri = url?.let { runCatching { java.net.URI(it) }.getOrNull() } ?: return false
+    val host = uri.host?.lowercase() ?: return false
+    if (host != "youtube.com" && !host.endsWith(".youtube.com")) return false
+    return uri.path.orEmpty().startsWith("/shorts/")
+}
+
+/** Settings → Use overlay on Shorts: the panel steps aside while a Short plays, like in fullscreen. */
+internal fun shouldUseAutomaticShortsOverlay(
+    mode: PlayerExperienceMode,
+    autoShorts: Boolean,
+    url: String?,
+): Boolean = mode == PlayerExperienceMode.TRANSCRIPT_PANEL && autoShorts && isShortsPageUrl(url)
 
 internal const val PLAYER_CONTROLS_AVOIDANCE_LIFT_DP = 88
 
@@ -300,6 +321,9 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
     var autoOverlayLandscape by remember {
         mutableStateOf(preferences.getBoolean(AUTO_OVERLAY_LANDSCAPE_PREFERENCE, true))
     }
+    var autoOverlayShorts by remember {
+        mutableStateOf(preferences.getBoolean(AUTO_OVERLAY_SHORTS_PREFERENCE, true))
+    }
     var autoAvoidPlayerControls by remember {
         mutableStateOf(preferences.getBoolean(AUTO_AVOID_PLAYER_CONTROLS_PREFERENCE, true))
     }
@@ -367,6 +391,9 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
                     AUTO_OVERLAY_LANDSCAPE_PREFERENCE -> {
                         autoOverlayLandscape = sharedPreferences.getBoolean(key, true)
                     }
+                    AUTO_OVERLAY_SHORTS_PREFERENCE -> {
+                        autoOverlayShorts = sharedPreferences.getBoolean(key, true)
+                    }
                     AUTO_AVOID_PLAYER_CONTROLS_PREFERENCE -> {
                         autoAvoidPlayerControls = sharedPreferences.getBoolean(key, true)
                     }
@@ -416,6 +443,11 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
         } else {
             autoOverlayLandscape = false
             editor.putBoolean(AUTO_OVERLAY_LANDSCAPE_PREFERENCE, false)
+            // Asking for the panel on a Short (the box's X, or the layout picker) keeps the panel on Shorts.
+            if (isShortsPageUrl(state.browserUrl)) {
+                autoOverlayShorts = false
+                editor.putBoolean(AUTO_OVERLAY_SHORTS_PREFERENCE, false)
+            }
             restoreTranscriptAfterAutomaticOverlay = false
             viewModel.reopenSubtitles()
         }
@@ -454,7 +486,9 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
             )
     val automaticFullscreenOverlay =
         mode == PlayerExperienceMode.TRANSCRIPT_PANEL && autoOverlayFullscreen && youtubeFullscreen
-    val automaticPresentationOverlay = automaticLandscapeOverlay || automaticFullscreenOverlay
+    val automaticShortsOverlay =
+        !tvLayout && shouldUseAutomaticShortsOverlay(mode, autoOverlayShorts, state.browserUrl)
+    val automaticPresentationOverlay = automaticLandscapeOverlay || automaticFullscreenOverlay || automaticShortsOverlay
     val effectiveMode =
         if (
             (mode == PlayerExperienceMode.SCROLL_FRIENDLY_OVERLAY && !tvLayout) || automaticPresentationOverlay
@@ -464,7 +498,7 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
             PlayerExperienceMode.TRANSCRIPT_PANEL
         }
 
-    // Fullscreen and landscape auto-overlay are temporary. Restore the transcript panel only after
+    // Fullscreen, landscape and Shorts auto-overlay are temporary. Restore the transcript panel only after
     // every automatic overlay condition has ended, so landscape/fullscreen transitions do not flicker.
     LaunchedEffect(automaticPresentationOverlay, mode) {
         if (automaticPresentationOverlay) {
@@ -823,7 +857,7 @@ internal fun LearningSubtitleOverlay(
     Surface(
         modifier =
             modifier
-                .then(if (isFullscreen) Modifier else Modifier.fillMaxWidth(0.90f).widthIn(max = OVERLAY_MAX_WIDTH_DP.dp))
+                .then(if (isFullscreen) Modifier else Modifier.widthIn(max = OVERLAY_MAX_WIDTH_DP.dp))
                 .testTag("learning_subtitle_overlay")
                 .onGloballyPositioned { coordinates ->
                     selfWidthPx = coordinates.size.width
@@ -860,7 +894,6 @@ internal fun LearningSubtitleOverlay(
         Row(
             modifier =
                 Modifier
-                    .then(if (isFullscreen) Modifier else Modifier.fillMaxWidth())
                     .padding(
                         start = 14.dp,
                         end = if (overlayActionsVisible) 2.dp else 14.dp,
@@ -872,16 +905,19 @@ internal fun LearningSubtitleOverlay(
             if (lineButtons != null && content.segment != null) {
                 OverlayLineButton(Icons.Default.Replay, R.string.study_overlay_replay_line, "overlay_replay_line", lineButtons.onReplay)
             }
+            // Fullscreen or not, the box is as wide as its line and the words sit in the middle, like YouTube's captions.
             Column(
                 modifier =
-                    if (isFullscreen) {
-                        Modifier.widthIn(
-                            max = fullscreenOverlayTextMaxWidthDp(configuration.screenWidthDp, overlayActionsVisible).dp,
-                        )
-                    } else {
-                        Modifier.weight(1f)
-                    },
-                horizontalAlignment = if (isFullscreen) Alignment.CenterHorizontally else Alignment.Start,
+                    Modifier.widthIn(
+                        max =
+                            fullscreenOverlayTextMaxWidthDp(
+                                screenWidthDp = configuration.screenWidthDp,
+                                actionsVisible = overlayActionsVisible,
+                                lineButtonsVisible = lineButtons != null && content.segment != null,
+                                widthFraction = if (isFullscreen) FULLSCREEN_OVERLAY_MAX_WIDTH_FRACTION else OVERLAY_MAX_WIDTH_FRACTION,
+                            ).dp,
+                    ),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 val originalLine: (@Composable () -> Unit)? =
                     content.originalText?.let { original ->
@@ -917,14 +953,13 @@ internal fun LearningSubtitleOverlay(
                                     onWordClick = onWordClick,
                                     onBlankTap = { overlayActionsVisible = !overlayActionsVisible },
                                     overflow = TextOverflow.Ellipsis,
-                                    centered = isFullscreen,
+                                    centered = true,
                                 )
                             } else {
                                 Text(
                                     text = annotated,
-                                    modifier = if (isFullscreen) Modifier else Modifier.lineSide(annotated, LocalLayoutDirection.current),
                                     style = LocalTextStyle.current.inLineDirection(),
-                                    textAlign = if (isFullscreen) TextAlign.Center else TextAlign.Unspecified,
+                                    textAlign = TextAlign.Center,
                                     fontSize = (17f * fontScale).sp,
                                     lineHeight = (21f * fontScale).sp,
                                     fontWeight = FontWeight.Medium,
@@ -978,14 +1013,13 @@ internal fun LearningSubtitleOverlay(
                                     onBlankTap = { overlayActionsVisible = !overlayActionsVisible },
                                     alignedOriginalTokens = origTokens,
                                     overflow = TextOverflow.Ellipsis,
-                                    centered = isFullscreen,
+                                    centered = true,
                                 )
                             } else {
                                 Text(
                                     text = annotated,
-                                    modifier = if (isFullscreen) Modifier else Modifier.lineSide(annotated, LocalLayoutDirection.current),
                                     style = LocalTextStyle.current.inLineDirection(),
-                                    textAlign = if (isFullscreen) TextAlign.Center else TextAlign.Unspecified,
+                                    textAlign = TextAlign.Center,
                                     fontSize = (14f * fontScale).sp,
                                     lineHeight = (18f * fontScale).sp,
                                     color = translatedColor,
@@ -1002,8 +1036,7 @@ internal fun LearningSubtitleOverlay(
                 content.hiddenLine?.let { hidden -> OverlayHiddenLine(hidden, fontScale, originalColor) }
                 content.thirdText?.let { third ->
                     Spacer(Modifier.size(2.dp))
-                    val align = if (isFullscreen) TextAlign.Center else TextAlign.Unspecified
-                    ThirdLineText(third, fontScale, translatedColor, textAlign = align)
+                    ThirdLineText(third, fontScale, translatedColor, textAlign = TextAlign.Center)
                 }
                 OverlayStatusAndButton(content, onRetryTranscript)
             }
