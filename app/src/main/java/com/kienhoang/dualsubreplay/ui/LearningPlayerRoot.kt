@@ -684,69 +684,70 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
                     state.guideCompleted && state.dailyGoalPromptCompleted &&
                     state.activeVideoId != null &&
                     effectiveMode == PlayerExperienceMode.SCROLL_FRIENDLY_OVERLAY
-            if (videoOverlayShown && state.subtitlesClosedByUser) {
-                // Closed earlier (often in fullscreen): the box stays closed until the bubble is tapped.
-                // Fullscreen draws its own bubble above this window.
-                if (overlayContent != null && !youtubeFullscreen) {
-                    // Drawn beside DualSubApp, so it needs the app theme for the logo's colors, not Material's purple.
-                    DualSubTheme {
+            // Drawn beside DualSubApp, so the bubble, the word tap bar and the selection handles need the
+            // app theme; without it they show Material's default purple (owner screenshots, 2026-12-05).
+            DualSubTheme {
+                if (videoOverlayShown && state.subtitlesClosedByUser) {
+                    // Closed earlier (often in fullscreen): the box stays closed until the bubble is tapped.
+                    // Fullscreen draws its own bubble above this window.
+                    if (overlayContent != null && !youtubeFullscreen) {
                         MovableSubtitleFab(onClick = ::reopenSubtitlesFromBubble, modifier = Modifier.fillMaxSize())
                     }
-                }
-            } else if (videoOverlayShown) {
-                overlayContent?.let { content ->
-                    val overlayModifier =
-                        if (
-                            configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-                        ) {
-                            Modifier
-                                .align(Alignment.BottomCenter)
-                                .padding(start = 18.dp, end = 18.dp, bottom = bottomPadding)
-                        } else {
-                            val baseTop =
-                                portraitLearningOverlayTopPaddingDp(
-                                    screenWidthDp = configuration.screenWidthDp,
-                                    position = overlayVerticalPosition,
-                                    screenHeightDp = configuration.screenHeightDp,
-                                    lockToVideo = state.lockOverlayToVideo,
-                                )
-                            Modifier
-                                .align(Alignment.TopCenter)
-                                .padding(
-                                    start = 18.dp,
-                                    end = 18.dp,
-                                    top = (baseTop - controlsLiftDp).coerceAtLeast(72).dp,
-                                )
-                        }
-                    LearningSubtitleOverlay(
-                        content = content,
-                        fontScale = state.fontScale,
-                        position = overlayVerticalPosition,
-                        orientation = configuration.orientation,
-                        movableEnabled = movableSubtitleBox,
-                        horizontalPosition = overlayHorizontalPosition,
-                        originalColor = effectiveOriginalColor(state),
-                        translatedColor = effectiveTranslatedColor(state),
-                        highlightColor = effectiveHighlightColor(state),
-                        backgroundColor = subtitleBoxBackgroundColor,
-                        wordLearningEnabled = state.wordLearningEnabled,
-                        wordLearningTarget = state.wordLearningTarget,
-                        tapToLearnEnabled = state.tapToLearnEnabled,
-                        originalLanguageCode = state.resolvedSourceLanguage ?: state.sourcePreference,
-                        targetLanguageCode = state.targetLanguage,
-                        lockToVideo = state.lockOverlayToVideo,
-                        translationPosition = state.translationPosition,
-                        onWordClick = viewModel::selectLearningWord,
-                        modifier = overlayModifier,
-                        onPositionChange = ::updateOverlayPosition,
-                        onHorizontalPositionChange = ::updateOverlayHorizontalPosition,
-                        onPositionChangeFinished = ::commitOverlayPosition,
-                        onRetryTranscript = overlayButton,
-                        lineButtons = overlayLineButtons,
-                        onSettings = ::requestSubtitleSettings,
-                        // X only hides the box until the bubble is tapped, like in fullscreen (owner, 2026-12-05).
-                        onClose = viewModel::closeSubtitles,
-                    )
+                } else if (videoOverlayShown) {
+                    overlayContent?.let { content ->
+                        val overlayModifier =
+                            if (
+                                configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+                            ) {
+                                Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .padding(start = 18.dp, end = 18.dp, bottom = bottomPadding)
+                            } else {
+                                val baseTop =
+                                    portraitLearningOverlayTopPaddingDp(
+                                        screenWidthDp = configuration.screenWidthDp,
+                                        position = overlayVerticalPosition,
+                                        screenHeightDp = configuration.screenHeightDp,
+                                        lockToVideo = state.lockOverlayToVideo,
+                                    )
+                                Modifier
+                                    .align(Alignment.TopCenter)
+                                    .padding(
+                                        start = 18.dp,
+                                        end = 18.dp,
+                                        top = (baseTop - controlsLiftDp).coerceAtLeast(72).dp,
+                                    )
+                            }
+                        LearningSubtitleOverlay(
+                            content = content,
+                            fontScale = state.fontScale,
+                            position = overlayVerticalPosition,
+                            orientation = configuration.orientation,
+                            movableEnabled = movableSubtitleBox,
+                            horizontalPosition = overlayHorizontalPosition,
+                            originalColor = effectiveOriginalColor(state),
+                            translatedColor = effectiveTranslatedColor(state),
+                            highlightColor = effectiveHighlightColor(state),
+                            backgroundColor = subtitleBoxBackgroundColor,
+                            wordLearningEnabled = state.wordLearningEnabled,
+                            wordLearningTarget = state.wordLearningTarget,
+                            tapToLearnEnabled = state.tapToLearnEnabled,
+                            originalLanguageCode = state.resolvedSourceLanguage ?: state.sourcePreference,
+                            targetLanguageCode = state.targetLanguage,
+                            lockToVideo = state.lockOverlayToVideo,
+                            translationPosition = state.translationPosition,
+                            onWordClick = viewModel::selectLearningWord,
+                            modifier = overlayModifier,
+                            onPositionChange = ::updateOverlayPosition,
+                            onHorizontalPositionChange = ::updateOverlayHorizontalPosition,
+                            onPositionChangeFinished = ::commitOverlayPosition,
+                            onRetryTranscript = overlayButton,
+                            lineButtons = overlayLineButtons,
+                            onSettings = ::requestSubtitleSettings,
+                            // X only hides the box until the bubble is tapped, like in fullscreen (owner, 2026-12-05).
+                            onClose = viewModel::closeSubtitles,
+                        )
+                    }
                 }
             }
 

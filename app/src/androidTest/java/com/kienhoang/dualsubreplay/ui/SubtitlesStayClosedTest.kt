@@ -8,6 +8,7 @@ import android.widget.FrameLayout
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.test.assertIsDisplayed
@@ -18,6 +19,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
@@ -97,6 +99,18 @@ class SubtitlesStayClosedTest {
             compose.waitForIdle()
             saveUiEvidence("shorts-box-instead-of-panel", compose.onRoot().captureToImage())
 
+            // A tapped word's bar and handles wear the app's colors, not Material's light purple.
+            val line = compose.onAllNodesWithText("One two three four five", useUnmergedTree = true)[0]
+            line.performTouchInput { click(center) }
+            compose.waitUntil(5000) { exists("phrase_action_bar") }
+            val bar = compose.onNodeWithTag("phrase_action_bar").captureToImage().toPixelMap()
+            assertNotColor("word tap bar", bar[16, bar.height / 2], lightColorScheme().surfaceContainerHighest)
+            compose.waitForIdle()
+            Thread.sleep(500)
+            saveUiEvidence("shorts-box-word-tap-bar")
+            compose.onNodeWithTag("phrase_close").performClick()
+            compose.waitUntil(5000) { !exists("phrase_action_bar") }
+
             // X hides the box and leaves the bubble; the panel stays away and the setting stays on.
             compose.onNodeWithTag("learning_subtitle_overlay").performTouchInput { click(centerLeft.copy(x = 6f)) }
             compose.onNodeWithContentDescription("Hide dual subtitles").performClick()
@@ -108,9 +122,7 @@ class SubtitlesStayClosedTest {
             // The bubble wears the app's colors (the logo's gradient), not Material's default purple.
             val bubble = compose.onNodeWithTag("show_subtitles").captureToImage().toPixelMap()
             val top = bubble[bubble.width / 2, bubble.height / 6]
-            val purple = lightColorScheme().primary
-            val distance = abs(top.red - purple.red) + abs(top.green - purple.green) + abs(top.blue - purple.blue)
-            assertTrue("bubble color $top is Material's purple", distance > 0.25f)
+            assertNotColor("bubble", top, lightColorScheme().primary)
             compose.waitForIdle()
             saveUiEvidence("shorts-box-closed-bubble", compose.onRoot().captureToImage())
 
@@ -122,6 +134,18 @@ class SubtitlesStayClosedTest {
         }
 
     private fun instrumentation() = InstrumentationRegistry.getInstrumentation()
+
+    private fun assertNotColor(
+        what: String,
+        actual: Color,
+        materialDefault: Color,
+    ) {
+        val red = abs(actual.red - materialDefault.red)
+        val green = abs(actual.green - materialDefault.green)
+        val blue = abs(actual.blue - materialDefault.blue)
+        val distance = red + green + blue
+        assertTrue("$what color $actual is Material's default $materialDefault", distance > 0.25f)
+    }
 
     /** The player with an offline page, in portrait, the transcript panel chosen and a transcript loaded. */
     private fun onPlayer(check: (AppViewModel, AtomicReference<WebView>) -> Unit) {
