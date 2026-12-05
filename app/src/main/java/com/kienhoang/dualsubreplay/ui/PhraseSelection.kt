@@ -625,7 +625,6 @@ internal fun SelectableSubtitleText(
                     selection = textLayout.getPathForRange(start, end).getBounds(),
                     phrase = text.substring(start, end),
                     copyText = copiedPhrase(text, tokens, words),
-                    singleWord = words.first == words.last,
                     reading = rememberBarReading(tokens, words, languageCode, controller.actions.readingInBar),
                     speechMessage = controller.actions.speechMessage(),
                     dictionaryNote =
@@ -916,7 +915,6 @@ private fun PhraseActionBar(
     selection: Rect,
     phrase: String,
     copyText: String,
-    singleWord: Boolean,
     reading: String?,
     speechMessage: String?,
     @StringRes dictionaryNote: Int?,
@@ -1017,7 +1015,6 @@ private fun PhraseActionBar(
                 val note =
                     speechMessage
                         ?: dictionaryNote?.let { stringResource(it) }
-                        ?: if (singleWord) stringResource(R.string.practice_drag_handles) else null
                 note?.let {
                     Text(
                         it,
