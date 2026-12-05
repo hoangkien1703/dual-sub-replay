@@ -7,9 +7,12 @@ on:
     # 2026-11-11, docs/specs/2026-11-11-earlier-pr-preview.md). completed: the fallback, as before,
     # if that early run could not publish. Both jobs still gate the merge and the release.
     types: [requested, completed]
-  # pull_request_target so fork PRs get a write token too; this job checks out no PR code.
-  pull_request_target:
-    types: [closed]
+  # Closed PRs' previews are swept once a day. This was pull_request_target (closed) until GitHub
+  # blocked that event in public repositories (2026-12-02, docs/specs/2026-12-05-off-pull-request-target.md);
+  # a schedule runs main's copy of this file with a write token, for fork PRs too.
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -279,33 +282,34 @@ jobs:
           echo "Published $ASSET_NAME from the CI artifact of a build job that passed."
 
   cleanup-pr-preview:
-    if: >-
-      github.event_name == 'pull_request_target' &&
-      github.event.action == 'closed'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       contents: write
+      pull-requests: read
 
     steps:
-      - name: Remove closed PR preview APKs
+      - name: Remove preview APKs of closed PRs
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           set -euo pipefail
           assets="$(gh release view preview --json assets --jq '.assets[].name' || true)"
-          removed=false
+          declare -A state=()
+          removed=0
           while IFS= read -r asset; do
-            [[ -z "$asset" ]] && continue
-            if [[ "$asset" =~ ^DualSub-Replay-PR${PR_NUMBER}-((build[0-9]+-)?preview\.apk|build[0-9]+-from-build[0-9]+\.patch)$ ]]; then
+            [[ "$asset" =~ ^DualSub-Replay-PR([0-9]+)-((build[0-9]+-)?preview\.apk|build[0-9]+-from-build[0-9]+\.patch)$ ]] || continue
+            pr="${BASH_REMATCH[1]}"
+            if [[ -z "${state[$pr]:-}" ]]; then
+              # Keep the asset when GitHub can't say: only a PR known to be closed loses its preview.
+              state[$pr]="$(gh api "repos/${GH_REPO}/pulls/${pr}" --jq '.state' || echo unknown)"
+            fi
+            if [[ "${state[$pr]}" == "closed" ]]; then
               gh release delete-asset preview "$asset" --yes
-              echo "Deleted $asset from the preview release."
-              removed=true
+              echo "Deleted $asset (PR #$pr is closed)."
+              removed=$((removed + 1))
             fi
           done <<< "$assets"
-
-          if [[ "$removed" == "false" ]]; then
-            echo "PR #$PR_NUMBER preview APK is already absent from the preview release."
-          fi
+          echo "Removed $removed preview file(s) of closed PRs."

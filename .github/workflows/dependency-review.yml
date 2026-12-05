@@ -1,0 +1,33 @@
+name: Dependency review
+
+# Owner request 2026-11-15 (docs/specs/2026-11-15-flag-risky-outside-prs.md): review every PR's new
+# dependencies against known advisories. Every PR, the owner's and Dependabot's too. GitHub's own action
+# compares the dependency graph of main and the PR head through the API; it checks out and runs nothing
+# from the PR. The graph sees GitHub Actions and the promo-video npm packages; Gradle libraries are not in
+# it (no dependency submission yet), so outside-pr-flags.yml lists changes to gradle/libs.versions.toml.
+#
+# It ran on pull_request_target until GitHub blocked that event in public repositories (2026-12-02,
+# docs/specs/2026-12-05-off-pull-request-target.md). It needs only a read token, so plain pull_request
+# is enough: a fork PR's run waits for the owner's approval like the Android CI.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions: {}
+
+concurrency:
+  group: dependency-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  dependency-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Review new dependencies for known advisories
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: never

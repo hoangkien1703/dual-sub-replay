@@ -12,7 +12,7 @@ the fork PR will have apk file too, the same way as us do".
 - GitHub leaves `workflow_run.pull_requests` empty for runs from forks, so the PR is found by
   the run's head commit among open PRs. A run is published only while its PR is open and its head
   is still that commit, so an older build never replaces a newer one.
-- Closed-PR cleanup uses `pull_request_target`, because a fork's `pull_request` event only gets a
+- (2026-12-05: now a daily sweep, see [off pull_request_target](2026-12-05-off-pull-request-target.md).) Closed-PR cleanup uses `pull_request_target`, because a fork's `pull_request` event only gets a
   read-only token. That job checks out no PR code; it only deletes assets named after the PR number.
 - Nothing from the artifact is executed in the publishing job. Fork PR CI still runs only when
   GitHub's fork-workflow approval setting allows it.
