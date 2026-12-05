@@ -148,11 +148,13 @@
     <string name="settings_tap_definition_description">Toca cualquier palabra para ver su lectura, su categoría gramatical y su traducción.</string>
     <string name="settings_active_sentence_only_title">Resaltar solo la oración activa</string>
     <string name="settings_active_sentence_only_description">Colorea solo la oración que se está diciendo para mantener limpia la transcripción.</string>
-    <string name="settings_overlay_fullscreen_heading">Pantalla completa y horizontal</string>
+    <string name="settings_overlay_fullscreen_heading">Pantalla completa, horizontal y Shorts</string>
     <string name="settings_overlay_fullscreen_title">Usar superposición en pantalla completa</string>
     <string name="settings_overlay_fullscreen_description">Muestra la superposición compacta de subtítulos dobles cuando YouTube pasa a pantalla completa.</string>
     <string name="settings_overlay_landscape_title">Usar superposición al girar el teléfono</string>
     <string name="settings_overlay_landscape_description">Sustituye el panel de transcripción por la superposición compacta en horizontal.</string>
+    <string name="settings_overlay_shorts_title">Usar superposición en Shorts</string>
+    <string name="settings_overlay_shorts_description">Sustituye el panel de transcripción por la superposición compacta mientras se reproduce un Short de YouTube.</string>
     <string name="settings_overlay_moving_heading">Mover la superposición</string>
     <string name="settings_movable_controls_title">Controles de subtítulos movibles</string>
     <string name="settings_movable_controls_description">Arrastra la superposición o el botón CC contraído adonde quieras. En pantalla completa, la superposición puede llegar al borde superior.</string>

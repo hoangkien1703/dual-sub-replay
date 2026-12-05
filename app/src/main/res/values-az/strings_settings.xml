@@ -148,11 +148,13 @@
     <string name="settings_tap_definition_description">Oxunuşunu, nitq hissəsini və tərcüməsini görmək üçün istənilən sözə toxunun.</string>
     <string name="settings_active_sentence_only_title">Yalnız aktiv cümləni vurğula</string>
     <string name="settings_active_sentence_only_description">Mətn səliqəli qalsın deyə yalnız deyilən cümləni rəngləyir.</string>
-    <string name="settings_overlay_fullscreen_heading">Tam ekran və üfüqi rejim</string>
+    <string name="settings_overlay_fullscreen_heading">Tam ekran, üfüqi rejim və Shorts</string>
     <string name="settings_overlay_fullscreen_title">Tam ekranda qatdan istifadə et</string>
     <string name="settings_overlay_fullscreen_description">YouTube tam ekrana keçəndə yığcam ikidilli altyazı qatını göstərir.</string>
     <string name="settings_overlay_landscape_title">Telefon yana çevriləndə qatdan istifadə et</string>
     <string name="settings_overlay_landscape_description">Üfüqi rejimdə mətn panelini yığcam qatla əvəz edir.</string>
+    <string name="settings_overlay_shorts_title">Shorts-da qatdan istifadə et</string>
+    <string name="settings_overlay_shorts_description">YouTube Shorts oynayanda mətn panelini yığcam qatla əvəz edir.</string>
     <string name="settings_overlay_moving_heading">Qatın yerini dəyişmək</string>
     <string name="settings_movable_controls_title">Yeri dəyişən altyazı idarəetməsi</string>
     <string name="settings_movable_controls_description">Qatı və ya yığılmış CC düyməsini istədiyiniz yerə sürüşdürün. Tam ekranda qat yuxarı kənara qədər çata bilər.</string>

@@ -148,11 +148,13 @@
     <string name="settings_tap_definition_description">Toque em qualquer palavra para ver a leitura, a classe gramatical e a tradução.</string>
     <string name="settings_active_sentence_only_title">Destacar só a frase ativa</string>
     <string name="settings_active_sentence_only_description">Colore só a frase que está sendo falada para manter a transcrição limpa.</string>
-    <string name="settings_overlay_fullscreen_heading">Tela cheia e horizontal</string>
+    <string name="settings_overlay_fullscreen_heading">Tela cheia, horizontal e Shorts</string>
     <string name="settings_overlay_fullscreen_title">Usar sobreposição em tela cheia</string>
     <string name="settings_overlay_fullscreen_description">Mostra a sobreposição compacta de legendas duplas quando o YouTube entra em tela cheia.</string>
     <string name="settings_overlay_landscape_title">Usar sobreposição ao girar o celular</string>
     <string name="settings_overlay_landscape_description">Substitui o painel de transcrição pela sobreposição compacta na horizontal.</string>
+    <string name="settings_overlay_shorts_title">Usar sobreposição nos Shorts</string>
+    <string name="settings_overlay_shorts_description">Substitui o painel de transcrição pela sobreposição compacta enquanto um Short do YouTube toca.</string>
     <string name="settings_overlay_moving_heading">Mover a sobreposição</string>
     <string name="settings_movable_controls_title">Controles de legenda móveis</string>
     <string name="settings_movable_controls_description">Arraste a sobreposição ou o botão CC recolhido para onde quiser. Em tela cheia, a sobreposição pode chegar à borda superior.</string>

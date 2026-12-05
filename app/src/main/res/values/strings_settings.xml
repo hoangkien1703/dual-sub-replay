@@ -148,11 +148,13 @@
     <string name="settings_tap_definition_description">Tap any word to see its reading, part of speech, and translation.</string>
     <string name="settings_active_sentence_only_title">Highlight active sentence only</string>
     <string name="settings_active_sentence_only_description">Only color the sentence being spoken to keep the transcript clean.</string>
-    <string name="settings_overlay_fullscreen_heading">Fullscreen &amp; landscape</string>
+    <string name="settings_overlay_fullscreen_heading">Fullscreen, landscape &amp; Shorts</string>
     <string name="settings_overlay_fullscreen_title">Use overlay in fullscreen</string>
     <string name="settings_overlay_fullscreen_description">Show the compact dual-subtitle overlay when YouTube enters fullscreen.</string>
     <string name="settings_overlay_landscape_title">Use overlay when rotated sideways</string>
     <string name="settings_overlay_landscape_description">Replace the transcript panel with the compact overlay in landscape.</string>
+    <string name="settings_overlay_shorts_title">Use overlay on Shorts</string>
+    <string name="settings_overlay_shorts_description">Replace the transcript panel with the compact overlay while a YouTube Short plays.</string>
     <string name="settings_overlay_moving_heading">Moving the overlay</string>
     <string name="settings_movable_controls_title">Movable subtitle controls</string>
     <string name="settings_movable_controls_description">Drag the overlay or the collapsed CC button where you want. In fullscreen the overlay can reach the top edge.</string>

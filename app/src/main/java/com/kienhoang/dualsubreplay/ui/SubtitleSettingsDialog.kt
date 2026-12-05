@@ -1488,6 +1488,9 @@ private fun OverlaySettings(
     var autoOverlayLandscape by remember {
         mutableStateOf(preferences.getBoolean(AUTO_OVERLAY_LANDSCAPE_PREFERENCE, true))
     }
+    var autoOverlayShorts by remember {
+        mutableStateOf(preferences.getBoolean(AUTO_OVERLAY_SHORTS_PREFERENCE, true))
+    }
     var autoAvoidPlayerControls by remember {
         mutableStateOf(preferences.getBoolean(AUTO_AVOID_PLAYER_CONTROLS_PREFERENCE, true))
     }
@@ -1503,6 +1506,7 @@ private fun OverlaySettings(
                 when (key) {
                     AUTO_OVERLAY_FULLSCREEN_PREFERENCE -> autoOverlayFullscreen = sharedPreferences.getBoolean(key, true)
                     AUTO_OVERLAY_LANDSCAPE_PREFERENCE -> autoOverlayLandscape = sharedPreferences.getBoolean(key, true)
+                    AUTO_OVERLAY_SHORTS_PREFERENCE -> autoOverlayShorts = sharedPreferences.getBoolean(key, true)
                     AUTO_AVOID_PLAYER_CONTROLS_PREFERENCE -> autoAvoidPlayerControls = sharedPreferences.getBoolean(key, true)
                     REMEMBER_OVERLAY_POSITION_PREFERENCE -> rememberOverlayPosition = sharedPreferences.getBoolean(key, true)
                     MOVABLE_OVERLAY_PREFERENCE -> movableSubtitleBox = sharedPreferences.getBoolean(key, true)
@@ -1539,6 +1543,16 @@ private fun OverlaySettings(
             setBooleanPreference(AUTO_OVERLAY_LANDSCAPE_PREFERENCE, it)
         },
         testTag = "auto_overlay_landscape_switch",
+    )
+    SettingsSwitchRow(
+        title = stringResource(R.string.settings_overlay_shorts_title),
+        description = stringResource(R.string.settings_overlay_shorts_description),
+        checked = autoOverlayShorts,
+        onCheckedChange = {
+            autoOverlayShorts = it
+            setBooleanPreference(AUTO_OVERLAY_SHORTS_PREFERENCE, it)
+        },
+        testTag = "auto_overlay_shorts_switch",
     )
 
     SettingsSectionDivider()

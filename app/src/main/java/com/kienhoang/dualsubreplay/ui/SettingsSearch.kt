@@ -402,6 +402,12 @@ internal enum class SearchableSetting(
         "auto_overlay_landscape_switch",
         setOf(AUTO_OVERLAY_LANDSCAPE_PREFERENCE),
     ),
+    OVERLAY_SHORTS(
+        R.string.settings_overlay_shorts_title,
+        MoreSettingsSection.OVERLAY,
+        "auto_overlay_shorts_switch",
+        setOf(AUTO_OVERLAY_SHORTS_PREFERENCE),
+    ),
     MOVABLE_CONTROLS(
         R.string.settings_movable_controls_title,
         MoreSettingsSection.OVERLAY,

@@ -89,6 +89,7 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         // Overlay and fullscreen; dragged positions fit this screen only.
         "auto_overlay_fullscreen" to share(B),
         "auto_overlay_landscape" to share(B),
+        "auto_overlay_shorts" to share(B),
         "auto_avoid_player_controls" to share(B),
         "remember_overlay_position" to share(B),
         "movable_subtitle_box" to share(B),
