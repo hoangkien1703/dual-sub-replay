@@ -67,20 +67,29 @@ jobs:
       - name: Test, lint, and build
         run: |
           set -euo pipefail
-          preview_version_code=$(( $(date -u +%s) - 1700000000 ))
-          bash ./gradlew formatCheck complexityCheck testDebugUnitTest lintDebug assembleDebug assembleDebugAndroidTest \
-            -PpreviewVersionCode="$preview_version_code" \
-            -PpreviewVersionNameSuffix="-pr${{ github.event.pull_request.number || 'manual' }}-build${GITHUB_RUN_NUMBER}" \
-            -PpreviewApplicationIdSuffix="$PREVIEW_SUFFIX" \
-            --stacktrace
+          bash ./gradlew formatCheck complexityCheck testDebugUnitTest lintDebug assembleDebugAndroidTest --stacktrace
 
       - name: List failed unit tests
         if: failure()
         run: python3 tools/report_failed_tests.py app/build/test-results/ --title "Failed unit tests"
 
+      # The PR preview is this optimized release build (owner pick 2026-12-05): R8 and ARM libraries
+      # only, about 30 MB instead of the 70 MB debug build, and it tests the code that ships. It keeps
+      # the preview package, so it never installs over the official app.
+      - name: Build optimized release APK with test signing
+        run: |
+          set -euo pipefail
+          preview_version_code=$(( $(date -u +%s) - 1700000000 ))
+          bash ./gradlew assembleRelease \
+            -PtestReleaseSigning=true \
+            -PpreviewVersionCode="$preview_version_code" \
+            -PpreviewVersionNameSuffix="-pr${{ github.event.pull_request.number || 'manual' }}-build${GITHUB_RUN_NUMBER}" \
+            -PpreviewApplicationIdSuffix="$PREVIEW_SUFFIX" \
+            --stacktrace
+
       - name: Verify preview package id
         run: |
-          badging="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging app/build/outputs/apk/debug/app-debug.apk | head -n 1)"
+          badging="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging app/build/outputs/apk/release/app-release.apk | head -n 1)"
           echo "$badging"
           if [[ "$badging" != *"name='com.kienhoang.dualsubreplay${PREVIEW_SUFFIX}'"* ]]; then
             echo "Preview APK does not use the isolated preview application id" >&2
@@ -88,7 +97,7 @@ jobs:
           fi
 
       - name: Name preview APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk DualSub-Replay-preview.apk
+        run: cp app/build/outputs/apk/release/app-release.apk DualSub-Replay-preview.apk
 
       - name: Upload verified preview APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -97,14 +106,6 @@ jobs:
           path: DualSub-Replay-preview.apk
           if-no-files-found: error
           retention-days: 7
-
-      - name: Build optimized release APK with test signing
-        run: |
-          set -euo pipefail
-          bash ./gradlew assembleRelease \
-            -PtestReleaseSigning=true \
-            -PpreviewApplicationIdSuffix=".releasesmoke" \
-            --stacktrace
 
       - name: Verify release APK size, permissions, and forbidden components
         env:
