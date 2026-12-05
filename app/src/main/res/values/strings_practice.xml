@@ -104,7 +104,6 @@
     <string name="practice_translate">Translate</string>
     <string name="practice_all_actions">All actions</string>
     <string name="practice_clear_selection">Clear selection</string>
-    <string name="practice_drag_handles">Drag the handles to select more words</string>
     <string name="practice_translation_unavailable">Translation unavailable</string>
     <string name="practice_translating">Translating…</string>
     <string name="practice_preparing_pronunciation">Preparing pronunciation…</string>

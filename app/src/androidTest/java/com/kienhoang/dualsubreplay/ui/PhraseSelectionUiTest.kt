@@ -257,14 +257,12 @@ class PhraseSelectionUiTest {
         compose.onNodeWithTag("phrase_action_bar").assertIsDisplayed()
         compose.onNodeWithTag("phrase_handle_start").assertIsDisplayed()
         compose.onNodeWithTag("phrase_handle_end").assertIsDisplayed()
-        compose.onNodeWithText("Drag the handles to select more words").assertIsDisplayed()
         // One word shows its meaning in the bar at once.
         compose.onNodeWithTag("phrase_quick_translation").assertIsDisplayed()
         compose.onNodeWithText("nghĩa của looking").assertIsDisplayed()
         saveUiEvidence("phrase-action-bar-word")
         dragEndHandle(original, from = "looking", to = "to ")
         saveUiEvidence("phrase-action-bar")
-        compose.onNodeWithText("Drag the handles to select more words").assertDoesNotExist()
         // A phrase shows its meaning in the bar too, once the finger lets go.
         compose.onNodeWithTag("phrase_quick_translation").assertIsDisplayed()
         compose.onNodeWithText("nghĩa của looking forward to").assertIsDisplayed()
