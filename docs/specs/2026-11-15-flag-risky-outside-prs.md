@@ -26,7 +26,7 @@ No app change. On GitHub, a fork PR touching a flagged file gets the red `needs 
 
 ## Technical constraints / invariants
 
-- `.github/workflows/outside-pr-flags.yml` uses `pull_request_target` so it runs from `main`, before approval, with a token that can label fork PRs. It checks out only `main`'s `tools/` (`persist-credentials: false`), reads the PR's files and diffs from the API, runs `python3 -I` on `tools/pr_review_flags.py`, and puts no PR text into a shell command. `tools/tests/test_pr_review_flags.py` fails if the workflow checks out anything else, names PR text in an expression, names an environment or secret, or uses an unpinned action.
+- (Superseded 2026-12-05 by [off pull_request_target](2026-12-05-off-pull-request-target.md): GitHub now blocks the event, so the flags run on a 30-minute schedule and the dependency review on `pull_request`.) `.github/workflows/outside-pr-flags.yml` uses `pull_request_target` so it runs from `main`, before approval, with a token that can label fork PRs. It checks out only `main`'s `tools/` (`persist-credentials: false`), reads the PR's files and diffs from the API, runs `python3 -I` on `tools/pr_review_flags.py`, and puts no PR text into a shell command. `tools/tests/test_pr_review_flags.py` fails if the workflow checks out anything else, names PR text in an expression, names an environment or secret, or uses an unpinned action.
 - `pr_review_flags.py` only matches names and diff lines; every quoted piece is stripped of backticks, line breaks and control characters, so a hostile file name can't escape its code span, add headings or mention anyone.
 - Like `pr-preview-auto.yml`, it runs from `main`, so a change to it shows its effect on the first fork PR after it merges.
 

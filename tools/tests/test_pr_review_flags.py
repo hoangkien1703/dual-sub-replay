@@ -129,15 +129,15 @@ class RenderTests(unittest.TestCase):
 
 
 class WorkflowSafetyTests(unittest.TestCase):
-    """pull_request_target has a write token, so the PR's code must never reach this workflow."""
+    """The scheduled run has a write token, so a PR's code must never reach this workflow."""
 
     def setUp(self):
         # Comments may name the forbidden patterns; only the workflow itself must not use them.
         self.text = "\n".join(line for line in WORKFLOW.read_text(encoding="utf-8").splitlines()
                               if not line.lstrip().startswith("#"))
 
-    def test_uses_pull_request_target_with_no_default_permissions(self):
-        self.assertIn("pull_request_target:", self.text)
+    def test_runs_on_a_schedule_with_no_default_permissions(self):
+        self.assertIn("schedule:", self.text)
         self.assertRegex(self.text, r"(?m)^permissions: \{\}$")
         self.assertNotIn("environment:", self.text)
         self.assertNotIn("secrets.", self.text)
@@ -173,6 +173,19 @@ class WorkflowSafetyTests(unittest.TestCase):
         self.assertIn("python3 -I main-tools/tools/pr_review_flags.py", self.text)
         self.assertIn(flags.MARKER, self.text)
         self.assertIn(f'label="{flags.LABEL}"', self.text)
+
+
+
+class NoPullRequestTargetTests(unittest.TestCase):
+    """GitHub blocks pull_request_target in public repositories since 2026-12-02: such a run fails at
+    startup and emails the owner (docs/specs/2026-12-05-off-pull-request-target.md)."""
+
+    def test_no_workflow_uses_pull_request_target(self):
+        for workflow in sorted((ROOT / ".github/workflows").glob("*.y*ml")):
+            code = "\n".join(line for line in workflow.read_text(encoding="utf-8").splitlines()
+                             if not line.lstrip().startswith("#"))
+            with self.subTest(workflow=workflow.name):
+                self.assertNotIn("pull_request_target", code)
 
 
 if __name__ == "__main__":
