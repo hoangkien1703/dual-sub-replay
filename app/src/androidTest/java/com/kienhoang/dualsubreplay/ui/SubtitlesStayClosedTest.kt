@@ -77,8 +77,11 @@ class SubtitlesStayClosedTest {
 
     @Test
     fun aShortShowsTheBoxAndItsXOnlyHidesIt() =
-        onPlayer { model, _ ->
-            instrumentation().runOnMainSync { model.onYouTubePageChanged("https://m.youtube.com/shorts/cdefghijklm") }
+        onPlayer { model, page ->
+            // Open the Short in the page itself, so the page reports that video's playing time.
+            val short = "https://m.youtube.com/shorts/cdefghijklm"
+            instrumentation().runOnMainSync { page.get().loadUrl(short) }
+            compose.waitUntil(15_000) { model.state.value.activeVideoId == "cdefghijklm" }
             compose.waitUntil(15_000) {
                 val shown = model.state.value
                 shown.activeVideoId == "cdefghijklm" && shown.segments.isNotEmpty() && exists("learning_subtitle_overlay")
@@ -117,6 +120,7 @@ class SubtitlesStayClosedTest {
             .edit()
             .putBoolean("onboarding_completed", true)
             .putBoolean(GUIDE_COMPLETED_PREFERENCE, true)
+            .putBoolean(DAILY_GOAL_PROMPT_COMPLETED_PREFERENCE, true)
             .putBoolean(PRELOAD_MODELS_ENABLED_PREFERENCE, false)
             .putBoolean(AUTO_OVERLAY_FULLSCREEN_PREFERENCE, true)
             .putBoolean(AUTO_OVERLAY_SHORTS_PREFERENCE, true)
