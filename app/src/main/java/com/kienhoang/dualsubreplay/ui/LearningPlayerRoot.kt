@@ -443,11 +443,6 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
         } else {
             autoOverlayLandscape = false
             editor.putBoolean(AUTO_OVERLAY_LANDSCAPE_PREFERENCE, false)
-            // Asking for the panel on a Short (the box's X, or the layout picker) keeps the panel on Shorts.
-            if (isShortsPageUrl(state.browserUrl)) {
-                autoOverlayShorts = false
-                editor.putBoolean(AUTO_OVERLAY_SHORTS_PREFERENCE, false)
-            }
             restoreTranscriptAfterAutomaticOverlay = false
             viewModel.reopenSubtitles()
         }
@@ -746,7 +741,12 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
                         lineButtons = overlayLineButtons,
                         onSettings = ::requestSubtitleSettings,
                         onClose = {
-                            selectMode(PlayerExperienceMode.TRANSCRIPT_PANEL)
+                            // On a Short, X only hides the box until the bubble is tapped (owner, 2026-12-05).
+                            if (automaticShortsOverlay) {
+                                viewModel.closeSubtitles()
+                            } else {
+                                selectMode(PlayerExperienceMode.TRANSCRIPT_PANEL)
+                            }
                         },
                     )
                 }

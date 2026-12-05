@@ -19,8 +19,9 @@ panel and under the box). Unit tests pass locally; UI tests and screenshots come
   sideways (the heading becomes "Fullscreen, landscape & Shorts"). While a `youtube.com/shorts/ID` page is open and
   Screen layout is the transcript panel, the box shows instead; leaving Shorts brings the panel back. Not on the TV
   layout (a remote cannot reach the box), like the other automatic overlays.
-- Asking for the panel while on a Short (the box's X, or picking Transcript panel) turns the Shorts switch off, so
-  people who prefer the panel keep it, as the X already does for landscape.
+- The box's X on a Short only hides it, like fullscreen's X: the bubble shows, the box stays closed on the next
+  Shorts until the bubble is tapped (the 2026-11-15 "subtitles stay closed" rule), and nothing switches to the panel
+  or changes a setting (owner, 2026-12-05: people pressing X just want it out of the way for now).
 - The box on the video, fullscreen or not, is only as wide as its line (up to its old 90% outside fullscreen) and its
   lines are centered.
 - The AI assistant can read and change the switch (`overlay_on_shorts`).
@@ -46,7 +47,7 @@ After: Shorts open with the box; the box is a centered caption-like box everywhe
 
 - `LearningPlayerRoot.kt`: `AUTO_OVERLAY_SHORTS_PREFERENCE`, `isShortsPageUrl`, `shouldUseAutomaticShortsOverlay`;
   the Shorts overlay joins `automaticPresentationOverlay`, which already hides the panel and restores it afterwards.
-  `selectMode(TRANSCRIPT_PANEL)` on a Short turns the switch off. `LearningSubtitleOverlay` drops the fixed 90% width
+  The box's X calls `closeSubtitles()` while the Shorts overlay is on. `LearningSubtitleOverlay` drops the fixed 90% width
   and left alignment for the fullscreen rules, with `OVERLAY_MAX_WIDTH_FRACTION` = 0.90 and room for ↻/▶.
 - `SubtitleSettingsDialog.kt` switch, `SettingsSearch.kt`, `SettingsTransfer.kt`, reset list in `SubtitleColors.kt`,
   `AiSetting.OVERLAY_ON_SHORTS`.
@@ -58,7 +59,7 @@ After: Shorts open with the box; the box is a centered caption-like box everywhe
 - [x] Outside fullscreen a short line makes a narrow centered box and a long one stays within 90%
   (`ShortsOverlayUiTest`, screenshots `overlay-short-line-centered`, `overlay-long-line-centered`).
 - [x] The switch is on by default and turns off (`ShortsOverlayUiTest`, screenshot `settings-overlay-on-shorts`).
-- [ ] On a phone: a Short opens with the box; back to a normal video brings the panel back; X on a Short keeps the panel.
+- [ ] On a phone: a Short opens with the box; back to a normal video brings the panel back; X on a Short hides the box and shows the bubble.
 
 ## Validation plan
 
@@ -67,7 +68,7 @@ After: Shorts open with the box; the box is a centered caption-like box everywhe
 | Unit tests | `ShortsOverlayTest`, `OverlayDragRegressionTest`, `SettingsSearchTest`, settings transfer and AI action tests pass | Cloud container, passed |
 | Android lint/build | `formatCheck complexityCheck compileDebugAndroidTestKotlin` pass; full set in PR CI | Cloud container + PR CI |
 | Managed-device/emulator | `ShortsOverlayUiTest` and existing overlay tests | PR CI |
-| Physical-device/manual | Open a Short, swipe to the next, go back to a normal video, tap X on a Short | Owner's phone, open |
+| Physical-device/manual | Open a Short, swipe to the next, go back to a normal video, tap X on a Short then the bubble | Owner's phone, open |
 
 ## Risks / edge cases
 
