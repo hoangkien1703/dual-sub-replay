@@ -377,6 +377,12 @@ class WordLearningDialogTest {
         compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("kanji_han_viet")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("kanji_han_viet").assertTextEquals("DIỆP")
         compose.onNodeWithTag("kanji_part_世").performScrollTo().assertIsDisplayed()
+        // Parts come before How to write (owner request 2026-12-05).
+        assertTrue(
+            compose.onNodeWithTag("kanji_part_世").getBoundsInRoot().top <
+                compose.onNodeWithTag("kanji_play_strokes").getBoundsInRoot().top,
+        )
+        saveUiEvidence("kanji-page-parts-first")
         compose.onNodeWithTag("kanji_story").performScrollTo().assertTextContains("DIỆP", substring = true)
         saveUiEvidence("kanji-page")
         compose.onNodeWithTag("kanji_play_strokes").performScrollTo().performClick()
@@ -418,6 +424,11 @@ class WordLearningDialogTest {
         compose.onNodeWithTag("hanzi_han_viet").assertTextEquals("DIỆP")
         compose.onNodeWithTag("hanzi_pinyin").assertTextContains("yè", substring = true)
         compose.onNodeWithTag("hanzi_part_口").performScrollTo().assertIsDisplayed()
+        assertTrue(
+            compose.onNodeWithTag("hanzi_part_口").getBoundsInRoot().top <
+                compose.onNodeWithTag("kanji_play_strokes").getBoundsInRoot().top,
+        )
+        saveUiEvidence("hanzi-page-parts-first")
         compose.onNodeWithTag("hanzi_story").performScrollTo().assertTextContains("DIỆP", substring = true)
         saveUiEvidence("hanzi-page")
         compose.onNodeWithTag("kanji_play_strokes").performScrollTo().performClick()

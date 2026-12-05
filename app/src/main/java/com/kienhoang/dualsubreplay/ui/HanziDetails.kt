@@ -194,8 +194,8 @@ private fun hanziPageData(
 
 /**
  * One Chinese character's page inside the word card (owner request 2026-10-24): pinyin, Hán Việt
- * for Vietnamese learners, meaning, HSK level and the other form; stroke order with Play; parts
- * with the meaning part and the sound part marked; words with it; and how to remember it.
+ * for Vietnamese learners, meaning, HSK level and the other form; parts with the meaning part and
+ * the sound part marked (above the strokes, as on the kanji page); stroke order with Play; words with it; and how to remember it.
  */
 @Composable
 internal fun HanziPage(
@@ -217,12 +217,12 @@ internal fun HanziPage(
         }
         val page = data ?: return@Column
         HanziHeading(page, hanViet)
+        HanziParts(page)
         page.strokes?.let { strokes ->
             CharacterWriting(literal, strokes.outlines.size) { modifier, progress, shown, highlightLast, guides ->
                 HanziDrawing(strokes, modifier, progress, shown, highlightLast, guides)
             }
         }
-        HanziParts(page)
         HanziWords(page.words)
         HanziMemory(literal, page, hanViet, selection, onAskedAi)
     }
