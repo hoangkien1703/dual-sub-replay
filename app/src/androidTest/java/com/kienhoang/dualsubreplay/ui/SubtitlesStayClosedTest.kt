@@ -5,8 +5,10 @@ import android.content.res.Configuration
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.widget.FrameLayout
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
@@ -30,6 +32,7 @@ import org.junit.Rule
 import org.junit.Test
 import java.io.ByteArrayInputStream
 import java.util.concurrent.atomic.AtomicReference
+import kotlin.math.abs
 
 /** Closing the subtitles (fullscreen, or the box on a Short) keeps them closed until the bubble is tapped. */
 class SubtitlesStayClosedTest {
@@ -102,6 +105,12 @@ class SubtitlesStayClosedTest {
             assertFalse(exists("learning_subtitle_overlay"))
             val preferences = instrumentation().targetContext.getSharedPreferences("dual_sub_preferences", 0)
             assertTrue(preferences.getBoolean(AUTO_OVERLAY_SHORTS_PREFERENCE, true))
+            // The bubble wears the app's colors (the logo's gradient), not Material's default purple.
+            val bubble = compose.onNodeWithTag("show_subtitles").captureToImage().toPixelMap()
+            val top = bubble[bubble.width / 2, bubble.height / 6]
+            val purple = lightColorScheme().primary
+            val distance = abs(top.red - purple.red) + abs(top.green - purple.green) + abs(top.blue - purple.blue)
+            assertTrue("bubble color $top is Material's purple", distance > 0.25f)
             compose.waitForIdle()
             saveUiEvidence("shorts-box-closed-bubble", compose.onRoot().captureToImage())
 

@@ -80,6 +80,7 @@ import com.kienhoang.dualsubreplay.data.LanguageAwareTokenizer
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.data.WordTap
 import com.kienhoang.dualsubreplay.playback.WebVideoBridge
+import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
@@ -687,7 +688,10 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
                 // Closed earlier (often in fullscreen): the box stays closed until the bubble is tapped.
                 // Fullscreen draws its own bubble above this window.
                 if (overlayContent != null && !youtubeFullscreen) {
-                    MovableSubtitleFab(onClick = ::reopenSubtitlesFromBubble, modifier = Modifier.fillMaxSize())
+                    // Drawn beside DualSubApp, so it needs the app theme for the logo's colors, not Material's purple.
+                    DualSubTheme {
+                        MovableSubtitleFab(onClick = ::reopenSubtitlesFromBubble, modifier = Modifier.fillMaxSize())
+                    }
                 }
             } else if (videoOverlayShown) {
                 overlayContent?.let { content ->
