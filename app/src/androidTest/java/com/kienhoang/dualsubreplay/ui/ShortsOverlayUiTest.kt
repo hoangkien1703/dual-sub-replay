@@ -108,6 +108,8 @@ class ShortsOverlayUiTest {
         composeRule.onNodeWithTag("settings_section_overlay").performScrollTo().performClick()
         composeRule.onNodeWithTag("auto_overlay_shorts_switch").performScrollTo().assertIsOn()
         composeRule.waitForIdle()
+        // The section opens with an animation; the device screenshot waits for it to settle.
+        Thread.sleep(1_000)
         saveUiEvidence("settings-overlay-on-shorts")
         composeRule.onNodeWithTag("auto_overlay_shorts_switch").performClick()
         composeRule.waitUntil(5_000) { !preferences.getBoolean(AUTO_OVERLAY_SHORTS_PREFERENCE, true) }

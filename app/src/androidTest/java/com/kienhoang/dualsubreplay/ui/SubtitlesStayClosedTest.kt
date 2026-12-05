@@ -9,6 +9,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
@@ -17,6 +18,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.viewModelScope
@@ -89,7 +91,8 @@ class SubtitlesStayClosedTest {
             // The box replaces the panel on Shorts.
             assertFalse(model.state.value.subtitlePanelVisible)
             assertFalse(exists("subtitle_timeline"))
-            saveUiEvidence("shorts-box-instead-of-panel")
+            compose.waitForIdle()
+            saveUiEvidence("shorts-box-instead-of-panel", compose.onRoot().captureToImage())
 
             // X hides the box and leaves the bubble; the panel stays away and the setting stays on.
             compose.onNodeWithTag("learning_subtitle_overlay").performTouchInput { click(centerLeft.copy(x = 6f)) }
@@ -99,7 +102,8 @@ class SubtitlesStayClosedTest {
             assertFalse(exists("learning_subtitle_overlay"))
             val preferences = instrumentation().targetContext.getSharedPreferences("dual_sub_preferences", 0)
             assertTrue(preferences.getBoolean(AUTO_OVERLAY_SHORTS_PREFERENCE, true))
-            saveUiEvidence("shorts-box-closed-bubble")
+            compose.waitForIdle()
+            saveUiEvidence("shorts-box-closed-bubble", compose.onRoot().captureToImage())
 
             // The bubble brings the box back, not the panel.
             compose.onNodeWithTag("show_subtitles").performClick()
