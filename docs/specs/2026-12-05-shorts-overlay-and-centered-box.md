@@ -19,9 +19,11 @@ panel and under the box). Unit tests pass locally; UI tests and screenshots come
   sideways (the heading becomes "Fullscreen, landscape & Shorts"). While a `youtube.com/shorts/ID` page is open and
   Screen layout is the transcript panel, the box shows instead; leaving Shorts brings the panel back. Not on the TV
   layout (a remote cannot reach the box), like the other automatic overlays.
-- The box's X on a Short only hides it, like fullscreen's X: the bubble shows, the box stays closed on the next
-  Shorts until the bubble is tapped (the 2026-11-15 "subtitles stay closed" rule), and nothing switches to the panel
-  or changes a setting (owner, 2026-12-05: people pressing X just want it out of the way for now).
+- The box's X, on Shorts and on every other video, only hides it, like fullscreen's X: the bubble shows, the box stays
+  closed on the next videos until the bubble is tapped (the 2026-11-15 "subtitles stay closed" rule), and nothing
+  switches to the panel or changes a setting (owner, 2026-12-05: people pressing X just want it out of the way for
+  now). Before, the X outside fullscreen switched Screen layout to the transcript panel (and turned off the landscape
+  switch); people pick the panel in Settings → Screen layout.
 - The box on the video, fullscreen or not, is only as wide as its line (up to its old 90% outside fullscreen) and its
   lines are centered.
 - The AI assistant can read and change the switch (`overlay_on_shorts`).
@@ -47,7 +49,7 @@ After: Shorts open with the box; the box is a centered caption-like box everywhe
 
 - `LearningPlayerRoot.kt`: `AUTO_OVERLAY_SHORTS_PREFERENCE`, `isShortsPageUrl`, `shouldUseAutomaticShortsOverlay`;
   the Shorts overlay joins `automaticPresentationOverlay`, which already hides the panel and restores it afterwards.
-  The box's X calls `closeSubtitles()` while the Shorts overlay is on. `LearningSubtitleOverlay` drops the fixed 90% width
+  The box's X outside fullscreen calls `closeSubtitles()`, as fullscreen's does. `LearningSubtitleOverlay` drops the fixed 90% width
   and left alignment for the fullscreen rules, with `OVERLAY_MAX_WIDTH_FRACTION` = 0.90 and room for ↻/▶.
 - `SubtitleSettingsDialog.kt` switch, `SettingsSearch.kt`, `SettingsTransfer.kt`, reset list in `SubtitleColors.kt`,
   `AiSetting.OVERLAY_ON_SHORTS`.
@@ -59,6 +61,9 @@ After: Shorts open with the box; the box is a centered caption-like box everywhe
 - [x] Outside fullscreen a short line makes a narrow centered box and a long one stays within 90%
   (`ShortsOverlayUiTest`, screenshots `overlay-short-line-centered`, `overlay-long-line-centered`).
 - [x] The switch is on by default and turns off (`ShortsOverlayUiTest`, screenshot `settings-overlay-on-shorts`).
+- [x] A Short shows the box instead of the panel; X leaves the bubble with the panel closed and the switch on; the
+  bubble brings the box back (`SubtitlesStayClosedTest.aShortShowsTheBoxAndItsXOnlyHidesIt`, screenshots
+  `shorts-box-instead-of-panel`, `shorts-box-closed-bubble`).
 - [ ] On a phone: a Short opens with the box; back to a normal video brings the panel back; X on a Short hides the box and shows the bubble.
 
 ## Validation plan

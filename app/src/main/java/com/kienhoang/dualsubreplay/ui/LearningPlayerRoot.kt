@@ -740,14 +740,8 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
                         onRetryTranscript = overlayButton,
                         lineButtons = overlayLineButtons,
                         onSettings = ::requestSubtitleSettings,
-                        onClose = {
-                            // On a Short, X only hides the box until the bubble is tapped (owner, 2026-12-05).
-                            if (automaticShortsOverlay) {
-                                viewModel.closeSubtitles()
-                            } else {
-                                selectMode(PlayerExperienceMode.TRANSCRIPT_PANEL)
-                            }
-                        },
+                        // X only hides the box until the bubble is tapped, like in fullscreen (owner, 2026-12-05).
+                        onClose = viewModel::closeSubtitles,
                     )
                 }
             }
