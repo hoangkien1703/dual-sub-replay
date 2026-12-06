@@ -1,0 +1,14 @@
+# Settings backup, sharing and first launch
+
+Part of the [technical context](../tech-stack.md). Paths are relative to
+[`app/src/main/java/com/kienhoang/dualsubreplay`](../../../app/src/main/java/com/kienhoang/dualsubreplay).
+
+## Invariants
+
+### Settings backup and sharing
+
+- Backup & sharing (owner pick 2026-11-10, [spec](../../specs/2026-11-11-backup-and-setup-sharing.md)): every key in `dual_sub_preferences` and `ai_assistant` has a scope and type in `SETTING_SPECS` (`data/SettingsTransfer.kt`): SHARE (look and study, travels in shared setup links), BACKUP (personal, Anki apps, every AI choice) or NEVER (the AI custom address, full access, sign-ins, phone state). Add each new setting there, read it through a `*_PREFERENCE` constant, and keep anything that uses an API key out of SHARE; `BackupSharingTest` fails otherwise. Values from a backup file or link are type- and range-checked; unknown keys are skipped.
+
+### First launch
+
+- First-launch flow is `LanguageSetupScreen` → `GuideScreen` → main experience. Preserve the guide migration behavior: if `guide_completed` is absent, users who already completed onboarding are treated as guide-complete, while brand-new users see the guide. Do not simplify this to `getBoolean("guide_completed", false)` or existing users will see the guide after upgrading. Preserve vocabulary, review scheduling, backup/import compatibility, and retained legacy clip files.

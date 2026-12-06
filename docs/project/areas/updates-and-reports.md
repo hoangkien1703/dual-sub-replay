@@ -1,0 +1,45 @@
+# App updates, remote switches and problem reports
+
+Part of the [technical context](../tech-stack.md). Paths are relative to
+[`app/src/main/java/com/kienhoang/dualsubreplay`](../../../app/src/main/java/com/kienhoang/dualsubreplay).
+
+## Component boundaries
+
+- App updates (owner request 2026-10-20, [spec](../../specs/2026-10-20-check-for-updates.md)):
+  `update/AppUpdater.kt` asks GitHub's releases API only when the drawer's Check for updates is
+  tapped, or once a day with Settings → App updates → Update automatically (off by default; Wi-Fi
+  downloads, installed when the app leaves the screen and no video plays). Official builds follow
+  `releases/latest`, preview builds newer builds of the same PR on `preview`
+  (`data/AppUpdates.kt`). Each APK must match GitHub's SHA-256 digest, be this package and be
+  newer before `PackageInstaller` gets it (`REQUEST_INSTALL_PACKAGES`); Android checks the signature.
+  Since 2026-10-30 ([spec](../../specs/2026-10-30-scale-readiness.md)) Settings → App updates → Tell
+  me about new versions (on by default) makes the same daily check read the latest release's
+  `update-info.json` from GitHub's download hosts (not the API's 60-an-hour limit), falling back to
+  the API, and shows a banner (at most once a week whatever the version, and not in the week after the app was
+  installed or updated; Skip this version) or, below the
+  newest `security:critical` release, a Security update dialog (daily for the fix's first 3 days,
+  then weekly; a newer fix starts again), never over a
+  playing video (`data/UpdateReminders.kt`, `ui/AppNotices.kt`).
+  The same host shows the one-time star card and the watched-hours milestone cards (5 h to 10,000 h)
+  ([spec](../../specs/2026-11-29-star-prompt.md)): star after 2 watched hours (1 more for people who updated),
+  only with no video page or an ended video, never on TV (`data/StarPrompt.kt`, `ui/StarPrompt.kt`,
+  `ui/LearningMilestones.kt`).
+  Since 2026-11-08 ([spec](../../specs/2026-11-08-smaller-app-updates.md)) an update from one of the
+  last 15 releases (or the previous preview build) downloads a ~3 MB patch and rebuilds the APK
+  from the installed one (`tools/apk_patch.py`, `data/UpdatePatches.kt`), falling back to the
+  whole APK; the release APK carries ARM libraries only (about 25 MB).
+- Remote switches (owner decision 2026-10-30, switches only): `update/RemoteSwitchFetcher.kt` reads
+  `remote-config/switches.json` from `raw.githubusercontent.com` with the daily check (64 KiB cap,
+  saved 30 days). `data/RemoteSwitches.kt` can only reorder or drop built-in Google Translate
+  addresses, slow background translation (3–60 s), turn Skip ads, Skip sponsors or page-token
+  captions off, and show one of the notices in `strings_notices.xml`; it never carries code,
+  scripts, selectors or addresses. See [remote-config/README.md](../../../remote-config/README.md).
+- Problem log (owner decision 2026-10-30, no server): `data/ProblemLog.kt` keeps the last 50 failed
+  steps (Google statuses and addresses, caption step names, update problems; never video IDs,
+  titles or text) in the cache folder. Menu → Report a problem shows them and opens a prefilled
+  GitHub bug report the person sends themselves. Background translation pauses double while Google
+  refuses (3 s to 60 s) and failed background steps rest 2 to 16 minutes (`PlaybackTranslation.kt`).
+
+## Invariants
+
+- App updates (owner request 2026-10-20, [spec](../../specs/2026-10-20-check-for-updates.md)): the drawer's Check for updates asks GitHub's releases API only when tapped; Settings → App updates → Update automatically (off by default) checks once a day on opening, downloads on Wi-Fi and installs when the app leaves the screen, never while a video plays. Downloads come only from GitHub hosts, must match GitHub's SHA-256 digest and be a newer version of this package before `update/AppUpdater.kt` hands them to `PackageInstaller` (`REQUEST_INSTALL_PACKAGES`, allowed in `tools/report_apk.py` for this only). Preview builds update to newer builds of the same PR from the `preview` release; local builds only open GitHub. Interrupted updates (owner pick 2026-11-08, [spec](../../specs/2026-11-08-retry-interrupted-updates.md)): the download lives in `cacheDir/app-update/` with `update.json` describing it, so it survives the app being closed, a broken one carries on with an HTTP `Range` request, an install Android never answered shows Install again when the app returns, and the APK is deleted once the new version opens. Smaller updates (owner pick 2026-11-08, [spec](../../specs/2026-11-08-smaller-app-updates.md)): each release publishes patches from its last 15 releases (`tools/apk_patch.py`, listed in `update-info.json`'s `patches`), and each preview build one from the build it replaces; the app rebuilds the new APK from its installed one (`data/UpdatePatches.kt`), which must still match the release's SHA-256, and downloads the whole APK when anything about the patch fails. The release APK carries ARM libraries only (`abiFilters` in `app/build.gradle.kts`; debug and benchmark builds keep every ABI), so a device that can't run ARM apps gets `UpdateChannel.UnsupportedDevice`. Never add a project server or a store. Scale readiness (owner request 2026-10-30, [spec](../../specs/2026-10-30-scale-readiness.md)): Settings → App updates → Tell me about new versions (on by default) makes the daily check read the latest release's `update-info.json` (download hosts, not the rate-limited API) and show a banner for a new version (at most once a week whatever the version, so daily releases never bring a daily banner, and not in the week after the app was installed or updated; Skip this version) or, below the newest `security:critical` release, a Security update dialog (no skip; after Not now daily for that fix's first 3 days, then weekly, and a newer fix starts again), never over a playing video; turning the setting off sends nothing and says that security updates go unannounced too; the release workflow writes that file and publishing requires it. The same check reads `remote-config/switches.json` (remote switches, switches only: reorder or drop built-in Google addresses, slow background translation, turn Skip ads, Skip sponsors or page-token captions off, show a built-in notice); never let it carry code, scripts, selectors or addresses. Menu → Report a problem shows the local problem log (`data/ProblemLog.kt`: step names, statuses, Google addresses; never video IDs, titles or text) and opens an email to `PROBLEM_REPORT_EMAIL` (dualsubreplay.help@gmail.com, the project's report inbox) or a prefilled GitHub issue in an in-app browser tab, which the person sends; nothing is uploaded by itself.

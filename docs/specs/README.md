@@ -27,8 +27,9 @@ checkable acceptance criteria. Risk and behavior matter more than line count.
 
 ## Start and lifecycle
 
-1. Read [mission](../project/mission.md), [technical context](../project/tech-stack.md),
-   [AGENTS.md](../../AGENTS.md), [ROADMAP.md](../../ROADMAP.md), related specs and source/tests.
+1. Read [mission](../project/mission.md), [AGENTS.md](../../AGENTS.md), [ROADMAP.md](../../ROADMAP.md),
+   the [technical context](../project/tech-stack.md) index and only the area file(s) under
+   `docs/project/areas/` that your change touches, plus related specs and source/tests.
    Repository documentation carries stable intent; chat history alone is insufficient.
 2. Copy [TEMPLATE.md](TEMPLATE.md) to `YYYY-MM-DD-short-change-name.md` using the creation
    date and a lowercase kebab-case name. Add a specific suffix if that name already
