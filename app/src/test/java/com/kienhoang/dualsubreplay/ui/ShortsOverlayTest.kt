@@ -40,9 +40,9 @@ class ShortsOverlayTest {
     fun theBoxOutsideFullscreenFitsItsTextUpToItsOldWidth() {
         // A 400dp-wide phone: 90% is 360dp, minus the box's side padding.
         assertEquals(332, fullscreenOverlayTextMaxWidthDp(400, actionsVisible = false, widthFraction = OVERLAY_MAX_WIDTH_FRACTION))
-        // Replay and Next take their room beside the line.
+        // Previous and Next take their room beside the line.
         assertEquals(
-            260,
+            244,
             fullscreenOverlayTextMaxWidthDp(
                 400,
                 actionsVisible = false,

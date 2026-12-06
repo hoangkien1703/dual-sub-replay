@@ -109,9 +109,9 @@ internal const val PAGE_TOKEN_NEEDED_PREFERENCE = "page_token_needed"
 internal const val LOOP_BUTTON_PREFERENCE = "line_loop_button"
 
 /**
- * Study tools → Replay and Next buttons on the subtitle box (lion737, #81, 2026-12-04; owner rule:
- * settings over extra on-screen buttons, so off by default): ↻ before the line plays it again, ▶
- * after it plays the next line.
+ * Study tools → Previous and Next buttons on the subtitle box (lion737, #81, 2026-12-04; owner rule:
+ * settings over extra on-screen buttons, so off by default): ⏮ before the line plays the previous line,
+ * ⏭ after it plays the next one. ⏮ replaced a ↻ Replay button at lion737's request (2026-12-05).
  */
 internal const val OVERLAY_LINE_BUTTONS_PREFERENCE = "overlay_line_buttons"
 

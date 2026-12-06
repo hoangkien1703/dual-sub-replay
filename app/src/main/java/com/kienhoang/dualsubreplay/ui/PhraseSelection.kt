@@ -260,6 +260,10 @@ internal fun japaneseDictionaryNote(status: JapaneseDictionaryStatus): Int? =
 /** Actions the app root supplies to every selectable subtitle line. */
 internal class PhraseActions(
     val pause: () -> Unit = {},
+    /** Plays the video again: a tap elsewhere closing a selection that paused it (lion737, #81, 2026-12-05). */
+    val play: () -> Unit = {},
+    /** True while the video plays, read when a selection starts. */
+    val isPlaying: () -> Boolean = { false },
     /** Speaks the selection; [text] is what the speech engine reads, kana in place of kanji where known. */
     val pronounce: (text: String, translated: Boolean) -> Unit = { _, _ -> },
     /** Runs whenever the selected text changes, before any button is pressed, with the text to speak. */
@@ -308,6 +312,9 @@ internal class PhraseSelectionController {
     /** True from a press on a subtitle line until the next press anywhere, so that press keeps the selection. */
     internal var pressedSubtitle = false
 
+    /** True while the selection is open and its first word paused a playing video. */
+    private var pausedPlayback = false
+
     fun tap(
         owner: Any,
         word: Int,
@@ -324,7 +331,11 @@ internal class PhraseSelectionController {
     ): Boolean {
         val current = selection
         if (current?.owner === owner && current.words == words) return false
-        if (current?.owner !== owner) actions.pause()
+        if (current?.owner !== owner) {
+            // A word in another line keeps what the first one found: the video is already paused by then.
+            if (current == null) pausedPlayback = actions.isPlaying()
+            actions.pause()
+        }
         selection = PhraseSelection(owner, words)
         return true
     }
@@ -332,12 +343,21 @@ internal class PhraseSelectionController {
     fun clear(owner: Any) {
         if (selection?.owner !== owner) return
         selection = null
+        pausedPlayback = false
         actions.stopSpeech()
     }
 
     /** Drops any selection, for example when the video starts playing again. */
     fun clearAll() {
         selection?.let { clear(it.owner) }
+    }
+
+    /** A tap elsewhere or the bar's ✕: closes the selection, and plays on when the selection was what paused the video. */
+    fun dismiss() {
+        if (selection == null) return
+        val resume = pausedPlayback
+        clearAll()
+        if (resume) actions.play()
     }
 }
 
@@ -358,7 +378,7 @@ internal fun Modifier.clearPhraseSelectionOnTapElsewhere(controller: PhraseSelec
                 val change = awaitPointerEvent(PointerEventPass.Final).changes.firstOrNull { it.id == down.id } ?: break
                 if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) break
                 if (change.changedToUpIgnoreConsumed()) {
-                    if (!controller.pressedSubtitle) controller.clearAll()
+                    if (!controller.pressedSubtitle) controller.dismiss()
                     break
                 }
             }
@@ -400,6 +420,8 @@ internal fun BindPhraseActions(
         controller.actions =
             PhraseActions(
                 pause = webController::pause,
+                play = webController::play,
+                isPlaying = { !state.playbackPaused },
                 pronounce = { text, translated ->
                     webController.pause()
                     pronouncer.speak(text, if (translated) target else source)
@@ -648,7 +670,7 @@ internal fun SelectableSubtitleText(
                         controller.actions.openGoogleTranslate(text.substring(start, end))
                     },
                     onTranslateAgain = translateAgainOf(controller.actions, segment, lineLanguage) { controller.clear(owner) },
-                    onClose = { controller.clear(owner) },
+                    onClose = { controller.dismiss() },
                 )
             }
         }

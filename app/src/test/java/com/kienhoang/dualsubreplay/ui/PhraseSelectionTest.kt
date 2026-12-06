@@ -206,6 +206,44 @@ class PhraseSelectionTest {
     }
 
     @Test
+    fun closingASelectionPlaysOnOnlyWhenItPausedAPlayingVideo() {
+        var playing = true
+        var plays = 0
+        val controller = PhraseSelectionController()
+        controller.actions =
+            PhraseActions(
+                pause = { playing = false },
+                play = {
+                    plays++
+                    playing = true
+                },
+                isPlaying = { playing },
+            )
+        val line = Any()
+
+        // The video played, the word paused it: a tap elsewhere closes the bar and plays on (lion737, #81).
+        controller.tap(line, 2)
+        // A word in another line keeps that, though the video is paused by then.
+        controller.tap(Any(), 0)
+        controller.dismiss()
+        assertNull(controller.selection)
+        assertEquals(1, plays)
+
+        // The video was already paused: it stays paused.
+        playing = false
+        controller.tap(line, 1)
+        controller.dismiss()
+        assertEquals(1, plays)
+
+        // Playing again in between already closed it; nothing to resume.
+        playing = true
+        controller.tap(line, 1)
+        controller.clearAll()
+        controller.dismiss()
+        assertEquals(1, plays)
+    }
+
+    @Test
     fun selectingPausesOnceAndResumingClearsTheSelection() {
         var pauses = 0
         var stops = 0

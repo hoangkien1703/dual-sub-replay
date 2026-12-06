@@ -83,4 +83,44 @@ class SavedWordsScreenTest {
             context.deleteDatabase(name)
         }
     }
+
+    @Test fun closingAWordComesBackToItsPlaceInTheList() {
+        // rim3l, Discussion #313: the list went back to the top after a word far down was opened and closed.
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val name = "vocabulary-ui-${UUID.randomUUID()}.db"
+        val repository = VocabularyRepository(context, name)
+        val visible = androidx.compose.runtime.mutableStateOf(true)
+        val words =
+            (1..40).map { n ->
+                val text = "word$n"
+                val selection =
+                    LearningWordSelection(
+                        AnalyzedToken(text, 0, text.length, PartOfSpeech.NOUN),
+                        "en",
+                        "vi",
+                        "dQw4w9WgXcQ",
+                        SubtitleSegment(n, n * 1_000L, n * 1_000L + 900, "$text here", "từ $n"),
+                        false,
+                    )
+                savedWordFrom(selection, "từ $n", false)
+            }
+        runBlocking { words.forEach { repository.save(it) } }
+        try {
+            compose.setContent { DualSubTheme { if (visible.value) SavedWordsScreen(repository, {}, {}, {}) } }
+            compose.waitUntil(5000) { repository.words.value.size == 40 }
+            // The list shows the words in the repository's order, so item 30 is the 31st word there.
+            val shownId = repository.words.value[30].id
+            compose.onNodeWithTag("saved_words_list").performScrollToIndex(30)
+            compose.onNodeWithTag("saved_word_$shownId").performClick()
+            compose.onNodeWithTag("saved_word_back").performScrollTo().performClick()
+            compose.waitForIdle()
+            compose.onNodeWithTag("saved_word_$shownId").assertIsDisplayed()
+            saveUiEvidence("saved-words-keeps-its-place")
+        } finally {
+            compose.runOnIdle { visible.value = false }
+            compose.waitForIdle()
+            repository.close()
+            context.deleteDatabase(name)
+        }
+    }
 }

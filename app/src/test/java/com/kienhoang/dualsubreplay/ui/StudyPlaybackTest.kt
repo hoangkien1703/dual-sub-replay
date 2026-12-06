@@ -379,6 +379,13 @@ class StudyPlaybackTest {
     }
 
     @Test
+    fun theBoxPreviousButtonPlaysTheLineStartingBeforeTheShownOne() {
+        assertEquals(lines[1], lineBefore(lines, lines[2]))
+        assertEquals(lines[0], lineBefore(lines.reversed(), lines[1]))
+        assertEquals(null, lineBefore(lines, lines[0]))
+    }
+
+    @Test
     fun listenFirstPlayCountsKeepTheirRangesWhenRead() {
         assertEquals(DEFAULT_LISTEN_PLAYS, storedListenPlays(0, LISTEN_HIDDEN_PLAYS_RANGE))
         assertEquals(0, storedListenPlays(0, LISTEN_SHOWN_PLAYS_RANGE))
