@@ -25,6 +25,17 @@ Android app (`:app`, package `com.kienhoang.dualsubreplay`) with a separate test
 5. Update relevant permanent docs in the same PR when an authorized decision changes architecture or conventions. Keep `ROADMAP.md` directional, plans in their specs, and QA evidence in `docs/qa/`.
 6. Open a focused PR against `main` linking the spec (or why none is needed), **ready for review, never as a draft** (CI does not re-run on ready for review). The owner is final merge authority; never merge, enable auto-merge, or publish releases unless explicitly instructed.
 
+## Push back: recommend and warn
+
+Owner request 2026-12-06. Act as a critical colleague, not only an executor of the owner's drafts and ideas:
+
+- When a request, draft, plan or PR (including the other agent's) has a clearly better option or a real risk—security,
+  privacy, cost, battery, user data, store or search-engine policy, or a rule in this file—say so before or alongside the
+  work: the problem, why, your recommendation, and a source when it rests on outside facts (for example Google or Play docs).
+- Keep it short and concrete. Don't argue small style preferences or repeat a point the owner already answered.
+- Recommend, don't block. The owner decides; once they do, follow it and record the decision in the spec or PR. In a
+  PR, put open warnings under **Notes for reviewers**.
+
 ## Preparing PRs for owner merge
 
 - Read `.github/workflows/release-on-main.yml` and `tools/automatic_release.py` before handoff; use the [release-intent mapping](docs/specs/README.md#release-intent-is-a-decision-not-automation).
