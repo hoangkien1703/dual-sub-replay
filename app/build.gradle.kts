@@ -352,6 +352,9 @@ dependencies {
     learnerData("com.huaban:jieba-analysis:1.0.2")
     learnerData("com.hankcs:hanlp:portable-1.8.6")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+    // Google Play build only (owner pick 2026-12-06): Play's in-app updates download a new version in the
+    // background and ask for a restart (update/AppUpdater.kt in src/play). The GitHub build never has it.
+    "playImplementation"("com.google.android.play:app-update:2.1.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")

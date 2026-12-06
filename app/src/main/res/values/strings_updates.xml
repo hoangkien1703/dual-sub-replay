@@ -39,4 +39,6 @@
     <string name="updates_security_message">Version %1$s fixes a security problem in the version you have (%2$s). Update now? Your saved words and settings stay.</string>
     <string name="updates_reminders_off_hint">While this is off, you won\'t hear about new versions or security updates.</string>
     <string name="updates_security_details">What was fixed</string>
+    <string name="updates_play_ready">A new version is ready.</string>
+    <string name="updates_restart">Restart</string>
 </resources>

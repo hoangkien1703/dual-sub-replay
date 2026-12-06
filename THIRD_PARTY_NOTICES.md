@@ -18,6 +18,7 @@ Current releases bundle only:
 - AndroidX / Jetpack Compose libraries: Apache-2.0.
 - Google ML Kit Translate: Google APIs Terms of Service / Apache-2.0.
 - Square OkHttp: Apache-2.0.
+- Google Play In-App Updates (`com.google.android.play:app-update`, Google Play build only): Play Core Software Development Kit Terms of Service ([terms](https://developer.android.com/guide/playcore#license)).
 - Kotlin / Coroutines: Apache-2.0.
 - Kuromoji 0.9.0 (`com.atilika.kuromoji:kuromoji-ipadic`, code only): Apache-2.0, copyright 2010-2015 Atilika Inc. and contributors. Its license and notice files are kept in the APK under `META-INF/`.
 
@@ -52,7 +53,7 @@ The HSK levels of the Chinese grammar points are taken from the grammar syllabus
 
 Study tools (2026-10-20) include no third-party code or data. Load captions with a page token (beta) follows the proof-of-origin token flow that LuanRT's [BgUtils](https://github.com/LuanRT/BgUtils) (MIT) documents, written for this app; it uses YouTube's own public web values that the web player sends. Send to AnkiDroid talks to AnkiDroid's public content provider directly, without the AnkiDroid API library. Send to AnkiConnect (2026-10-23) speaks AnkiConnect's public JSON protocol to the phone's own address; no code of AnkiConnect or AnkiConnect Android (GPL-3.0) is used. The play modes, known words and blur box are ideas seen in Migaku and jidoujisho (GPL-3.0); none of their code, assets, data, keys or endpoints are used.
 
-The app's licence screen (Settings → Licenses) shows the MIT licence, the libraries and data above with the Apache-2.0 text, jieba's MIT notice and the WordNet License, the Spanish Wiktionary and FrequencyWords credits, the English IPA credits with the ipa-dict and cmudict-ipa MIT notice and the CMU Pronouncing Dictionary licence, the KANJIDIC2 and KanjiVG credits, the Chinese character data credits with the Arphic Public License and the GNU LGPL, and the ML Kit translation terms.
+The app's licence screen (Settings → Licenses) shows the MIT licence, the libraries and data above with the Apache-2.0 text, jieba's MIT notice and the WordNet License, the Spanish Wiktionary and FrequencyWords credits, the English IPA credits with the ipa-dict and cmudict-ipa MIT notice and the CMU Pronouncing Dictionary licence, the KANJIDIC2 and KanjiVG credits, the Chinese character data credits with the Arphic Public License and the GNU LGPL, and the ML Kit translation terms; the Google Play build adds the Play Core terms for its in-app updates library.
 
 ## LRCLIB lyrics (asked for after a tap)
 

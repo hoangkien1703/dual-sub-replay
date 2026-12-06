@@ -28,6 +28,11 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
   last 15 releases (or the previous preview build) downloads a ~3 MB patch and rebuilds the APK
   from the installed one (`tools/apk_patch.py`, `data/UpdatePatches.kt`), falling back to the
   whole APK; the release APK carries ARM libraries only (about 25 MB).
+- Google Play build updates (owner pick 2026-12-06, [spec](../../specs/2026-12-06-play-in-app-updates.md)):
+  `src/play/.../update/AppUpdater.kt` asks Google Play's in-app updates (`com.google.android.play:app-update`,
+  Play build only) in Flexible mode: Play's own offer when Play has had the update 3+ days, at most weekly and
+  never over a playing video (`update/PlayUpdatePrompt.kt`), or at once from Check for updates; Play downloads
+  it, and the "A new version is ready." card's Restart calls `completeUpdate()` so Play installs it.
 - Remote switches (owner decision 2026-10-30, switches only): `update/RemoteSwitchFetcher.kt` reads
   `remote-config/switches.json` from `raw.githubusercontent.com` with the daily check (64 KiB cap,
   saved 30 days). `data/RemoteSwitches.kt` can only reorder or drop built-in Google Translate
