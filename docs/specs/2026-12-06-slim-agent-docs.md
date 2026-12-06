@@ -83,7 +83,7 @@ overhead and no silent truncation of `AGENTS.md`.
 
 ## Acceptance criteria
 
-- [x] `AGENTS.md` is under 18,000 bytes (17,833 bytes, down from 34,915 bytes) and
+- [x] `AGENTS.md` is under 18,000 bytes (17,994 bytes, down from 34,915 bytes) and
       contains the full `The owner's two agents: Claude and Antigravity` section plus
       all universal rules.
 - [x] `docs/project/tech-stack.md` is under 9,000 bytes (8,106 bytes, down from 66,437
@@ -125,7 +125,7 @@ overhead and no silent truncation of `AGENTS.md`.
 
 ## Implementation result
 
-- `AGENTS.md`: 34,915 → 17,833 bytes (-48.9%, ~6 KB below Antigravity's ~23.9 KB
+- `AGENTS.md`: 34,915 → 17,994 bytes (-48.5%, ~5.9 KB below Antigravity's ~23.9 KB
   truncation limit). Kept all core workflow, PR, signing/environment guardrails,
   architecture, default-settings, UI, testing, and Claude/Antigravity teamwork rules;
   kept short stub headings for `#crediting-contributors`, `#browser-extension`, and
@@ -159,7 +159,7 @@ overhead and no silent truncation of `AGENTS.md`.
   `tech-stack.md#*` anchors resolve; all active `AGENTS.md#*` anchors resolve (only 4
   pre-existing October 2026 specs still reference the previously renamed
   `#architecture-invariants*` headings).
-- **Passed:** Byte-size checks (`AGENTS.md` = 17,833 B; `docs/project/tech-stack.md` =
+- **Passed:** Byte-size checks (`AGENTS.md` = 17,994 B; `docs/project/tech-stack.md` =
   8,106 B).
 - **Not run locally / delegated to PR CI:** Android Gradle build, lint, and
   managed-device tests (no APK, Kotlin, or Gradle files modified; PR CI still runs
