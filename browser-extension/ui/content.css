@@ -31,7 +31,7 @@
   font-family: Roboto, Arial, sans-serif;
 }
 .dualsub-overlay:empty { display: none; }
-.dualsub-overlay .dualsub-orig { color: var(--ds-text); font-size: 24px; line-height: 1.35; }
+.dualsub-overlay .dualsub-orig { color: var(--ds-text); font-size: 24px; line-height: 1.35; user-select: text; }
 .dualsub-overlay .dualsub-tr { margin-top: 2px; color: var(--ds-tr); font-size: 20px; line-height: 1.35; }
 .dualsub-overlay .dualsub-tr:empty { display: none; }
 
@@ -91,6 +91,19 @@
   cursor: pointer;
 }
 .dualsub-active .dualsub-play { background: var(--ds-accent); color: var(--ds-bg); }
+.dualsub-keep {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin-top: 2px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ds-muted);
+  font-size: 16px;
+  cursor: pointer;
+}
+.dualsub-keep:hover { background: var(--ds-card-hi); color: var(--ds-mint); }
 .dualsub-text { flex: 1; min-width: 0; }
 .dualsub-row .dualsub-orig { font-size: 16px; }
 .dualsub-row .dualsub-tr { color: var(--ds-tr); font-size: 14px; }
@@ -129,6 +142,22 @@
 .dualsub-level-C { background: #f06292; }
 .dualsub-section { margin: 12px 0 4px; font-size: 14px; font-weight: 500; }
 .dualsub-meaning { position: relative; margin-top: 14px; padding: 12px 14px 10px; border: 1px solid rgba(243, 250, 250, 0.35); border-radius: 10px; font-size: 18px; }
+.dualsub-meaning:focus-within { border-color: var(--ds-accent); }
+.dualsub-card-tr { display: block; box-sizing: border-box; width: 100%; padding: 0; border: 0; outline: none; background: none; color: inherit; font: inherit; resize: none; field-sizing: content; }
+.dualsub-card-notes {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--ds-line);
+  border-radius: 10px;
+  background: var(--ds-bg);
+  color: var(--ds-text);
+  font: 14px/1.4 Roboto, Arial, sans-serif;
+  resize: vertical;
+}
+.dualsub-card-notes:focus { border-color: var(--ds-accent); outline: none; }
 .dualsub-meaning-label { position: absolute; top: -9px; inset-inline-start: 12px; padding: 0 4px; background: var(--ds-card); color: var(--ds-muted); font-size: 12px; }
 .dualsub-grammar-point { padding: 8px 12px; border-radius: 12px; background: var(--ds-card-hi); }
 .dualsub-grammar-point + .dualsub-grammar-point { margin-top: 6px; }

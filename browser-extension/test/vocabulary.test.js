@@ -82,3 +82,20 @@ assert.deepStrictEqual(tsv.slice(0, 2), ['#separator:Tab', '#html:false']);
 assert.strictEqual(tsv[2], '#columns:word\tmeaning\treading\twordLanguage\tmeaningLanguage\tsentence\ttranslatedSentence\tsource\tstartMs\tendMs\tdeck\tsourceTitle\tnotes\tthirdSentence\tthirdLanguage');
 assert.ok(tsv[3].startsWith('"procrastination"\t"به تعویق انداختن"\t""\t"en"\t"fa"'));
 assert.ok(tsv[3].includes('"https://www.youtube.com/watch?v=arj7oStGLkU"\t"3000"\t"6500"\t""\t"TED ""talk"""\t"line one'));
+
+// Saving a word again keeps its notes unless the new copy has its own (the app's mergeResaved).
+{
+  const store = {};
+  globalThis.chrome = { storage: { local: { get: async (key) => ({ [key]: store[key] }), set: async (values) => Object.assign(store, values) } } };
+  const { saveWord, savedWords } = globalThis.DualSub;
+  (async () => {
+    const entry = { word: 'give up', sentence: 'Never give up.', translation: 'تسلیم شدن' };
+    await saveWord({ ...entry, notes: 'phrasal verb' });
+    await saveWord({ ...entry, translation: 'دست کشیدن', notes: '' });
+    let [w] = await savedWords();
+    assert.deepStrictEqual([w.translation, w.notes, store.words.length], ['دست کشیدن', 'phrasal verb', 1]);
+    await saveWord({ ...entry, notes: 'new note' });
+    [w] = await savedWords();
+    assert.strictEqual(w.notes, 'new note');
+  })();
+}

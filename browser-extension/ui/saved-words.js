@@ -58,6 +58,18 @@ function meaningList(w) {
   return node;
 }
 
+// A text the learner can change in place (a meaning or the sentence's translation), saved when it loses focus.
+function editable(tag, cls, w, key) {
+  const node = el(tag, `${cls} editable`, w[key] || '');
+  node.contentEditable = 'plaintext-only';
+  node.title = 'Click to edit';
+  node.onblur = () => {
+    const text = node.textContent.trim();
+    if (text !== (w[key] || '')) DualSub.updateWord(w.id, { [key]: text });
+  };
+  return node;
+}
+
 function renderList() {
   const query = $('search').value.trim().toLowerCase();
   const shown = words.filter((w) => inVideo(w) && (!query || [w.word, w.translation, w.sentence, w.sentenceTr, w.notes].join('\n').toLowerCase().includes(query)));
@@ -77,7 +89,7 @@ function renderList() {
       notes.value = w.notes || '';
       notes.maxLength = 5000;
       notes.onchange = () => DualSub.updateWord(w.id, { notes: notes.value });
-      item.append(remove, head(w), el('div', 'translation', w.translation), sentence(w), el('p', 'sentence-tr', w.sentenceTr), notes, foot);
+      item.append(remove, head(w), editable('div', 'translation', w, 'translation'), sentence(w), editable('p', 'sentence-tr', w, 'sentenceTr'), notes, foot);
       return item;
     }),
   );

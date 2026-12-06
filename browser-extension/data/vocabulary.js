@@ -143,6 +143,7 @@ async function saveWord(entry) {
     fsrsStability: old ? old.fsrsStability : null, fsrsDifficulty: old ? old.fsrsDifficulty : null,
     fsrsReps: old ? old.fsrsReps : 0, fsrsLapses: old ? old.fsrsLapses : 0, fsrsLastReviewAt: old ? old.fsrsLastReviewAt : 0,
   };
+  if (!entry.notes && old?.notes) word.notes = old.notes; // saving again keeps the notes, as the app's mergeResaved
   await chrome.storage.local.set({ words: [word, ...words.filter((w) => w.id !== id)] });
 }
 

@@ -162,7 +162,12 @@ as `zh`.
 
 Pronounce uses Google's voice (`translate_tts`, as Android's `GoogleWebSpeech`), played as a `data:` URL on the page,
 and the browser's `speechSynthesis` when that fails. A second word clicked in the same line selects the phrase between
-the two. English lines are tagged by the service worker with Android's OpenNLP model and analyzed as on Android: WordNet
+the two. Words selected with the mouse in one line open the card for them (`drawnLines` keeps each drawn line's
+tokens; `selectedTokens` widens the range to whole words), and ☆ on a row opens it for the whole line, with the row's
+translation and no dictionary. Pressing the mouse on a line pauses the video, so the line stays put while words are
+selected. The card's meaning is a `textarea` (YouTube's shortcuts skip form fields, not `contenteditable`) and the card
+has a note; they go into the saved word's existing `translation` and `notes`
+([spec](../specs/2026-12-05-browser-extension-phrases-edited-meanings-and-notes.md)). English lines are tagged by the service worker with Android's OpenNLP model and analyzed as on Android: WordNet
 dictionary forms, CEFR-J levels, IPA, and the grammar points of the clicked word in its sentence
 ([spec](../specs/2026-11-21-browser-extension-english-grammar-points.md)). The data in `data/learner-data/` is extracted by
 `tools/english/build_extension_english_data.py` from the same Maven Central jars as Android's build; the catalogue is generated
