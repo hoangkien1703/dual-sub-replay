@@ -47,6 +47,59 @@ class VocabularyRepositoryTest {
         } finally { repository.close(); context.deleteDatabase(name) }
     }
 
+    @Test
+    fun fsrsStatePersistsAcrossReopenAndLegacyRowsUpgradeSmoothly() =
+        runBlocking {
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            val name = "vocabulary-fsrs-${UUID.randomUUID()}.db"
+            var repository = VocabularyRepository(context, name)
+            val t0 = 1_700_000_000_000L
+            try {
+                // Insert a legacy JSON row with no FSRS keys, as an older app version wrote.
+                repository.save(makeWord("seed"))
+                val db = context.openOrCreateDatabase(name, 0, null)
+                val legacyJson = encodeWord(makeWord("legacy-1").copy(dueAt = t0, intervalMs = 10 * DAY_MS))
+                legacyJson.remove("fsrsStability")
+                legacyJson.remove("fsrsDifficulty")
+                legacyJson.remove("fsrsReps")
+                legacyJson.remove("fsrsLapses")
+                legacyJson.remove("fsrsLastReviewAt")
+                val values =
+                    ContentValues().apply {
+                        put("id", "legacy-1")
+                        put("payload", legacyJson.toString())
+                    }
+                db.insert("words", null, values)
+                db.close()
+
+                repository.refresh()
+                val loadedLegacy = repository.words.value.first { it.id == "legacy-1" }
+                assertNull(loadedLegacy.fsrsStability)
+                assertEquals(10 * DAY_MS, loadedLegacy.intervalMs)
+
+                // Reviewing upgrades the legacy row seamlessly into FSRS state and persists across reopen.
+                repository.update("legacy-1") { reviewWord(it, ReviewRating.GOOD, t0) }
+                val upgraded = repository.words.value.first { it.id == "legacy-1" }
+                assertEquals(33 * DAY_MS, upgraded.intervalMs)
+                assertNotNull(upgraded.fsrsStability)
+                assertEquals(2, upgraded.fsrsReps)
+                repository.close()
+
+                repository = VocabularyRepository(context, name)
+                repository.refresh()
+                val reopened = repository.words.value.first { it.id == "legacy-1" }
+                assertEquals(upgraded.intervalMs, reopened.intervalMs)
+                assertEquals(upgraded.fsrsStability!!, reopened.fsrsStability!!, 1e-6)
+                assertEquals(upgraded.fsrsDifficulty!!, reopened.fsrsDifficulty!!, 1e-6)
+                assertEquals(upgraded.fsrsReps, reopened.fsrsReps)
+                assertEquals(upgraded.fsrsLapses, reopened.fsrsLapses)
+                assertEquals(upgraded.fsrsLastReviewAt, reopened.fsrsLastReviewAt)
+            } finally {
+                repository.close()
+                context.deleteDatabase(name)
+            }
+        }
+
     @Test fun orderPreservedAcrossUpdates() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val name = "vocabulary-order-${UUID.randomUUID()}.db"

@@ -58,11 +58,11 @@ Free · Android 8.0 or newer · See [How to install](#how-to-install) if you nee
 
 ## Why DualSub Replay?
 
-DualSub Replay is a free, open-source **dual subtitles app for YouTube on Android**. It shows bilingual captions (the original and a translation into any of 102 languages), replays a sentence with one tap, explains words and English, Spanish, Japanese and Chinese grammar, and saves words for spaced-repetition practice. [Website](https://hoangkien1703.github.io/dual-sub-replay/) · [Tiếng Việt](https://hoangkien1703.github.io/dual-sub-replay/vi/)
+DualSub Replay is a free, open-source **dual subtitles app for YouTube on Android**. It shows bilingual captions (the original and a translation into any of 102 languages), replays a sentence with one tap, explains words and English, Spanish, German, Japanese and Chinese grammar, and saves words for spaced-repetition practice. [Website](https://hoangkien1703.github.io/dual-sub-replay/) · [Tiếng Việt](https://hoangkien1703.github.io/dual-sub-replay/vi/)
 
 - **See every meaning.** The original caption and its translation stay together while you watch.
 - **Repeat without scrubbing.** Tap a subtitle line and the video jumps back to that exact moment.
-- **Learn the words you hear.** Tap a word for its meaning, part of speech, pronunciation and, for English, Spanish, Japanese and Chinese, the grammar around it.
+- **Learn the words you hear.** Tap a word for its meaning, part of speech, pronunciation and, for English, Spanish, German, Japanese and Chinese, the grammar around it.
 - **Remember them.** Save words with their original sentence and review them with spaced repetition.
 - **Stay private.** There is no account, no tracking, and no ads. Translation uses Google Translate by default, or turn it off and your phone translates on its own.
 
@@ -107,6 +107,7 @@ If DualSub Replay helps your learning, consider [starring the repository](https:
 - For Japanese, the card also explains the grammar of the selection and the particle right after it (for example に or 〜てくれました), with its JLPT level.
 - For English, each word is colored by its part of speech in that sentence, the card shows its dictionary form (went → go) and CEFR word level (A1–B2), and it explains grammar points such as be going to, the present perfect or phrasal verbs with their CEFR level. The data is in the app, so it works offline.
 - For Spanish, each word is colored by its part of speech in that sentence, the card shows its dictionary form (fuimos → ir, canciones → canción), the verb's tense and person (Preterite · nosotros) and pronouns joined to it (dámelo), and it explains grammar points such as ser and estar, the preterite and imperfect, the subjunctive after quiero que or ojalá, or se, with their CEFR level. The data is in the app, so it works offline.
+- For German, each word is colored by its part of speech in that sentence, the card shows its dictionary form (ging → gehen, Häuser → Haus), verb conjugation (tense, mood, person, auxiliary and separable prefix), noun gender, plural, case and sentence role, and it explains grammar points such as Perfekt, separable verbs, passive voice, prepositions with case, adjective endings, Konjunktiv I/II and subordinate clauses (weil, dass) with their CEFR level. The data is in the app, so it works offline.
 - For Chinese, lines are split into words colored by their part of speech, the card shows each word's pinyin (银行 yínháng), and it explains grammar points such as 了, 把 or 虽然…但是 with their HSK 3.0 level. Traditional characters work too. The data is in the app, so it works offline from the first video.
 - **Pronounce** uses the voices installed on your phone, preferring offline voices.
 - A translation that looks wrong? Turn on **Settings → Word learning → Translate again with AI** (off by default), select a word in that line and pick **Translate again** from the bar's ▾ list: the AI from your own key translates the sentence again with the lines around it, and the line keeps the new translation.
@@ -115,7 +116,7 @@ If DualSub Replay helps your learning, consider [starring the repository](https:
 
 - Open **Saved words** to search, edit, or practice your cards. Each card keeps its original sentence and can replay it in the video.
 - Each card remembers which video it came from, so **Video: All videos** shows and practices the words of one video. Add your own **Notes** to any card; search finds them too.
-- Reviews use spaced repetition: **Again** (10 minutes), **Hard** (1 day), **Good** (3 days), or **Easy** (7 days), with intervals growing on later reviews.
+- Reviews use adaptive **FSRS** spaced repetition (**Again**, **Hard**, **Good**, **Easy**), adjusting each word's stability and difficulty from your review history.
 - Export a full backup or Anki text, and import it on another phone. See [Practice transfer](docs/practice-transfer.md).
 - Already studying in AnkiDroid? With **Known words** on, **Settings → Word learning → Add words from Anki** marks the words of a deck's cards as known, so known words show from your first video. Nothing in Anki changes.
 

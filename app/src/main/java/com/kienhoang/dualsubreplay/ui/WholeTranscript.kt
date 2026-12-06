@@ -119,6 +119,23 @@ internal class WholeTranscript(
         return matches
     }
 
+    /** Streams every row of the transcript in bounded batches without holding the whole video in memory. */
+    suspend fun forEachBatch(
+        batchSize: Int = SCAN_ROWS,
+        action: suspend (List<SubtitleSegment>) -> Unit,
+    ): Boolean {
+        val step = batchSize.coerceAtLeast(1)
+        var first = 0
+        while (first < size) {
+            currentCoroutineContext().ensureActive()
+            val range = first..minOf(size - 1, first + step - 1)
+            val rows = read(range) ?: return false
+            action(rows)
+            first = range.last + 1
+        }
+        return true
+    }
+
     /**
      * Writes the transcript to [out] one sentence per entry: [format] text ("[m:ss] sentence" lines) or
      * SRT. With [withTranslation], each sentence's translation follows it; sentences the engine can't

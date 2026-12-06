@@ -115,7 +115,8 @@ Paths below are relative to
   transcript text/timing on disk and exposes bounded playback windows. Preserve
   bounded loading and cancellation when changing long-video behavior.
   The Whole transcript sheet (`ui/WholeTranscript.kt`, 2026-11-17) reads the same store a page at
-  a time (at most 8 pages of 50 rows), and its search and export stream through it; never load
+  a time (at most 8 pages of 50 rows), and its search, export and pre-watch Key words preview
+  (`data/VideoKeyWords.kt`) stream through it; never load
   every row of a video into memory (a 6-hour video once used up the app's memory).
 - `translation/OnDeviceTranslator.kt` uses downloadable ML Kit models with memory
   and disk caches. `ui/PlaybackTranslation.kt` and `TranslationCoordinator.kt`
@@ -178,7 +179,8 @@ Paths below are relative to
   [Chinese spec](../specs/2026-10-18-chinese-learner-help.md) and the
   [English spec](../specs/2026-10-18-english-learner-help.md) and the
   [Spanish spec](../specs/2026-11-13-spanish-learner-help.md).
-- `data/VocabularyRepository.kt` stores study cards/review data in local SQLite;
+- `data/VocabularyRepository.kt` stores study cards/review data in local SQLite (scheduled by
+  `data/FsrsScheduler.kt`, pure-math FSRS-5);
   `PracticeTransfer.kt` handles JSON/Anki TSV transfer. `data/ImmersionRepository.kt` keeps
   watched time per local day and language in a separate SQLite database; `ImmersionStats.kt`
   holds the testable tracking, batching and aggregation used by `ui/ProgressScreen.kt`. App preferences use Android

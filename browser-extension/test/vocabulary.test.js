@@ -1,17 +1,35 @@
 // Run all tests: node --test (from the extension folder)
 const assert = require('node:assert');
 require('../data/vocabulary.js');
-const { reviewInterval, DAY_MS } = globalThis.DualSub;
+const { reviewInterval, reviewWord, DAY_MS } = globalThis.DualSub;
 
-// The Android app's intervals: a new word, then a word already a day or more apart.
-assert.strictEqual(reviewInterval(0, 'again'), 600_000);
-assert.strictEqual(reviewInterval(0, 'hard'), DAY_MS);
-assert.strictEqual(reviewInterval(0, 'good'), 3 * DAY_MS);
-assert.strictEqual(reviewInterval(0, 'easy'), 7 * DAY_MS);
-assert.strictEqual(reviewInterval(10 * DAY_MS, 'again'), 600_000);
-assert.strictEqual(reviewInterval(10 * DAY_MS, 'hard'), 12 * DAY_MS);
-assert.strictEqual(reviewInterval(10 * DAY_MS, 'good'), 20 * DAY_MS);
-assert.strictEqual(reviewInterval(10 * DAY_MS, 'easy'), 30 * DAY_MS);
+// FSRS-5 intervals and state transitions (must match Android's FsrsSchedulerTest golden vectors).
+const t0 = 1_700_000_000_000;
+const fresh = { dueAt: 0, intervalMs: 0 };
+assert.strictEqual(reviewWord(fresh, 'again', t0).intervalMs, 600_000);
+assert.strictEqual(reviewWord(fresh, 'hard', t0).intervalMs, DAY_MS);
+assert.strictEqual(reviewWord(fresh, 'good', t0).intervalMs, 3 * DAY_MS);
+assert.strictEqual(reviewWord(fresh, 'easy', t0).intervalMs, 16 * DAY_MS);
+
+const r1 = reviewWord(fresh, 'good', t0);
+const r2 = reviewWord(r1, 'good', t0 + 3 * DAY_MS);
+assert.strictEqual(r2.intervalMs, 11 * DAY_MS);
+assert.strictEqual(r2.fsrsReps, 2);
+assert.strictEqual(r2.fsrsLapses, 0);
+const r3 = reviewWord(r2, 'easy', r2.fsrsLastReviewAt + r2.intervalMs);
+assert.strictEqual(r3.intervalMs, 82 * DAY_MS);
+const lapsed = reviewWord(r2, 'again', r2.fsrsLastReviewAt + r2.intervalMs);
+assert.strictEqual(lapsed.intervalMs, 600_000);
+assert.strictEqual(lapsed.fsrsLapses, 1);
+const recovered = reviewWord(lapsed, 'good', lapsed.fsrsLastReviewAt + 600_000);
+assert.strictEqual(recovered.intervalMs, 3 * DAY_MS);
+
+// Legacy cards (no FSRS metadata, intervalMs >= 1 day) seed stability from intervalMs.
+const legacy = { dueAt: t0, intervalMs: 10 * DAY_MS };
+assert.strictEqual(reviewWord(legacy, 'again', t0).intervalMs, 600_000);
+assert.strictEqual(reviewWord(legacy, 'hard', t0).intervalMs, 15 * DAY_MS);
+assert.strictEqual(reviewWord(legacy, 'good', t0).intervalMs, 33 * DAY_MS);
+assert.strictEqual(reviewWord(legacy, 'easy', t0).intervalMs, 79 * DAY_MS);
 assert.strictEqual(reviewInterval(3000 * DAY_MS, 'easy'), 3650 * DAY_MS); // capped at ten years
 
 // Practice transfer in the Android app's formats.
@@ -30,10 +48,11 @@ assert.deepStrictEqual(backup.words[0], {
   sentence: 'It is about procrastination.', translatedSentence: 'درباره تعلل است.', videoId: 'arj7oStGLkU', startMs: 3000, endMs: 6500,
   translated: false, online: true, dueAt: 5, intervalMs: DAY_MS, deck: null, sourceTitle: 'TED "talk"', notes: 'line one\nline two',
 });
-// Round trip keeps what a word needs.
-const [back] = parseBackup(exportBackup([saved]), pos).words;
-for (const key of ['id', 'word', 'translation', 'sentence', 'sentenceTr', 'lang', 'target', 'videoId', 'title', 'time', 'end', 'dueAt', 'intervalMs', 'notes']) {
-  assert.deepStrictEqual(back[key], saved[key], key);
+// Round trip keeps what a word needs, including optional FSRS metadata when reviewed.
+const reviewedSaved = reviewWord(saved, 'good', t0);
+const [back] = parseBackup(exportBackup([reviewedSaved]), pos).words;
+for (const key of ['id', 'word', 'translation', 'sentence', 'sentenceTr', 'lang', 'target', 'videoId', 'title', 'time', 'end', 'dueAt', 'intervalMs', 'fsrsStability', 'fsrsDifficulty', 'fsrsReps', 'fsrsLapses', 'fsrsLastReviewAt', 'notes']) {
+  assert.deepStrictEqual(back[key], reviewedSaved[key], key);
 }
 // An Android record (no meanings, personalNotes from Triple Sub Replay) imports; invalid ones are counted and skipped.
 const android = JSON.stringify({

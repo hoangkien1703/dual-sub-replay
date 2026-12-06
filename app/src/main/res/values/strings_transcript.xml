@@ -23,4 +23,16 @@
         <item quantity="one">Practice %1$d line</item>
         <item quantity="other">Practice %1$d lines</item>
     </plurals>
+    <!-- Pre-watch key words preview inside Whole transcript. -->
+    <string name="whole_transcript_tab_transcript">Transcript</string>
+    <string name="whole_transcript_tab_key_words">Key words</string>
+    <string name="whole_transcript_key_words_loading">Finding key words in this video…</string>
+    <string name="whole_transcript_key_words_empty">No unfamiliar key words found in this video.</string>
+    <string name="whole_transcript_key_words_summary">Top words to study before or while watching. Tap a word for its meaning.</string>
+    <plurals name="whole_transcript_key_words_occurrences">
+        <item quantity="one">%1$d time</item>
+        <item quantity="other">%1$d times</item>
+    </plurals>
+    <string name="whole_transcript_key_words_mark_known">Mark as known</string>
+    <string name="whole_transcript_key_words_jump">Jump to %1$s</string>
 </resources>

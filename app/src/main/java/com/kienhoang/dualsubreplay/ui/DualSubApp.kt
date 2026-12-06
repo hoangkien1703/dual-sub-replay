@@ -679,7 +679,11 @@ private fun DualSubExperience(
         )
     }
     if (showWholeTranscript) {
-        PlayerWholeTranscript(state, onJump = { segment -> webController.replayFrom(segment.startMs / 1_000f) }) {
+        PlayerWholeTranscript(
+            state = state,
+            onJump = { segment -> webController.replayFrom(segment.startMs / 1_000f) },
+            onSelectWord = onWordClick,
+        ) {
             showWholeTranscript = false
         }
     }

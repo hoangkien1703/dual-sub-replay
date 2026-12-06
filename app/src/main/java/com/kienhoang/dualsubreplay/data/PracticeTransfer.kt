@@ -300,4 +300,10 @@ internal fun validateTransferWord(word: SavedWord) {
     require(word.notes.length <= MAX_WORD_NOTES_LENGTH)
     require(word.thirdSentence == cleanThirdSentence(word.thirdSentence))
     require(word.thirdLanguage == null || (word.thirdSentence != null && word.thirdLanguage == cleanThirdLanguage(word.thirdLanguage)))
+    require(word.fsrsStability == null || (word.fsrsStability.isFinite() && word.fsrsStability > 0.0))
+    require(
+        word.fsrsDifficulty == null ||
+            (word.fsrsDifficulty.isFinite() && word.fsrsDifficulty in FsrsScheduler.MIN_DIFFICULTY..FsrsScheduler.MAX_DIFFICULTY),
+    )
+    require(word.fsrsReps >= 0 && word.fsrsLapses >= 0 && word.fsrsLastReviewAt >= 0L)
 }

@@ -89,21 +89,54 @@ data class SavedWord(
      */
     val thirdSentence: String? = null,
     val thirdLanguage: String? = null,
+    /** FSRS-5 memory stability in days; null for unreviewed or legacy cards. */
+    val fsrsStability: Double? = null,
+    /** FSRS-5 item difficulty in [1.0, 10.0]; null for unreviewed or legacy cards. */
+    val fsrsDifficulty: Double? = null,
+    /** Total FSRS reviews recorded for this word. */
+    val fsrsReps: Int = 0,
+    /** Total lapses (Again ratings) recorded for this word. */
+    val fsrsLapses: Int = 0,
+    /** Epoch ms of the most recent FSRS review; 0 when unknown or never reviewed. */
+    val fsrsLastReviewAt: Long = 0L,
 )
 
 enum class ReviewRating { AGAIN, HARD, GOOD, EASY }
 internal const val DAY_MS = 86_400_000L
 
-internal fun reviewInterval(previous: Long, rating: ReviewRating): Long = when (rating) {
-    ReviewRating.AGAIN -> 600_000L
-    ReviewRating.HARD -> if (previous < DAY_MS) DAY_MS else (previous * 1.2).toLong()
-    ReviewRating.GOOD -> if (previous < DAY_MS) 3 * DAY_MS else previous * 2
-    ReviewRating.EASY -> if (previous < DAY_MS) 7 * DAY_MS else previous * 3
-}.coerceIn(600_000L, 3650 * DAY_MS)
+internal fun reviewInterval(previous: Long, rating: ReviewRating): Long {
+    val synthetic =
+        SavedWord(
+            id = "",
+            word = "",
+            reading = null,
+            wordLanguage = "en",
+            meaningLanguage = "en",
+            meaning = "",
+            sentence = "",
+            translatedSentence = null,
+            videoId = null,
+            startMs = 0L,
+            endMs = 0L,
+            translated = false,
+            online = false,
+            dueAt = 0L,
+            intervalMs = previous.coerceAtLeast(0L),
+        )
+    return FsrsScheduler.review(synthetic, rating, 0L).intervalMs
+}
 
 internal fun reviewWord(word: SavedWord, rating: ReviewRating, now: Long): SavedWord {
-    val interval = reviewInterval(word.intervalMs, rating)
-    return word.copy(dueAt = now + interval, intervalMs = interval)
+    val reviewed = FsrsScheduler.review(word, rating, now)
+    return word.copy(
+        dueAt = reviewed.dueAt,
+        intervalMs = reviewed.intervalMs,
+        fsrsStability = reviewed.state.stability,
+        fsrsDifficulty = reviewed.state.difficulty,
+        fsrsReps = reviewed.state.reps,
+        fsrsLapses = reviewed.state.lapses,
+        fsrsLastReviewAt = reviewed.state.lastReviewAt,
+    )
 }
 
 internal fun validClipRange(videoId: String?, start: Long, end: Long): Boolean =
@@ -149,6 +182,11 @@ internal fun mergeResaved(
     new.withThirdLineOf(old).copy(
         dueAt = old.dueAt,
         intervalMs = old.intervalMs,
+        fsrsStability = old.fsrsStability,
+        fsrsDifficulty = old.fsrsDifficulty,
+        fsrsReps = old.fsrsReps,
+        fsrsLapses = old.fsrsLapses,
+        fsrsLastReviewAt = old.fsrsLastReviewAt,
         sourceTitle = new.sourceTitle ?: old.sourceTitle,
         notes = new.notes.ifBlank { old.notes },
     )

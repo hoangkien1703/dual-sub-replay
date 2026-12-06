@@ -21,4 +21,15 @@
         <item quantity="one">Praticar %1$d linha</item>
         <item quantity="other">Praticar %1$d linhas</item>
     </plurals>
+    <string name="whole_transcript_tab_transcript">Transcrição</string>
+    <string name="whole_transcript_tab_key_words">Palavras-chave</string>
+    <string name="whole_transcript_key_words_loading">Buscando palavras-chave neste vídeo…</string>
+    <string name="whole_transcript_key_words_empty">Nenhuma palavra-chave desconhecida encontrada neste vídeo.</string>
+    <string name="whole_transcript_key_words_summary">Principais palavras para estudar antes ou durante o vídeo. Toque em uma palavra para ver o significado.</string>
+    <plurals name="whole_transcript_key_words_occurrences">
+        <item quantity="one">%1$d vez</item>
+        <item quantity="other">%1$d vezes</item>
+    </plurals>
+    <string name="whole_transcript_key_words_mark_known">Marcar como conhecida</string>
+    <string name="whole_transcript_key_words_jump">Pular para %1$s</string>
 </resources>
