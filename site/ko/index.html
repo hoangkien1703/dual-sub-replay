@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DualSub Replay: 무료 오픈소스 안드로이드 유튜브 이중 자막 앱</title>
+  <meta name="description" content="유튜브 원어 자막과 한국어 번역을 동시에 보여주는 무료 오픈소스 안드로이드 앱. 문장을 탭해 반복 재생하고 단어 뜻과 문법까지 확인하세요. 광고·계정·API 키 불필요.">
+  <link rel="canonical" href="https://hoangkien1703.github.io/dual-sub-replay/ko/">
+  <link rel="alternate" hreflang="en" href="https://hoangkien1703.github.io/dual-sub-replay/">
+  <link rel="alternate" hreflang="vi" href="https://hoangkien1703.github.io/dual-sub-replay/vi/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://hoangkien1703.github.io/dual-sub-replay/zh-cn/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://hoangkien1703.github.io/dual-sub-replay/zh-tw/">
+  <link rel="alternate" hreflang="ja" href="https://hoangkien1703.github.io/dual-sub-replay/ja/">
+  <link rel="alternate" hreflang="ko" href="https://hoangkien1703.github.io/dual-sub-replay/ko/">
+  <link rel="alternate" hreflang="es" href="https://hoangkien1703.github.io/dual-sub-replay/es/">
+  <link rel="alternate" hreflang="pt-BR" href="https://hoangkien1703.github.io/dual-sub-replay/pt-br/">
+  <link rel="alternate" hreflang="de" href="https://hoangkien1703.github.io/dual-sub-replay/de/">
+  <link rel="alternate" hreflang="fr" href="https://hoangkien1703.github.io/dual-sub-replay/fr/">
+  <link rel="alternate" hreflang="ru" href="https://hoangkien1703.github.io/dual-sub-replay/ru/">
+  <link rel="alternate" hreflang="id" href="https://hoangkien1703.github.io/dual-sub-replay/id/">
+  <link rel="alternate" hreflang="az" href="https://hoangkien1703.github.io/dual-sub-replay/az/">
+  <link rel="alternate" hreflang="x-default" href="https://hoangkien1703.github.io/dual-sub-replay/">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <script>document.documentElement.classList.add('js')</script>
+  <meta name="theme-color" content="#0b1c20">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DualSub Replay">
+  <meta property="og:title" content="DualSub Replay: 안드로이드 유튜브 이중 자막 및 문장 반복">
+  <meta property="og:description" content="유튜브 영상 아래 원어 자막과 한국어 번역을 함께 보고, 원하는 문장을 한 번 탭해 다시 들으세요. 무료·오픈소스.">
+  <meta property="og:url" content="https://hoangkien1703.github.io/dual-sub-replay/ko/">
+  <meta property="og:image" content="https://hoangkien1703.github.io/dual-sub-replay/images/dualsub-replay-social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="안드로이드 스마트폰에서 유튜브 원어 자막과 번역 자막을 함께 보여주는 DualSub Replay">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="vi_VN">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:locale:alternate" content="zh_TW">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:locale:alternate" content="pt_BR">
+  <meta property="og:locale:alternate" content="de_DE">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="id_ID">
+  <meta property="og:locale:alternate" content="az_AZ">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MobileApplication",
+    "name": "DualSub Replay",
+    "alternateName": "Dual Sub Replay",
+    "description": "유튜브 원어 자막과 번역 자막을 함께 표시하고 한 번의 탭으로 원하는 문장을 반복 재생하는 무료 오픈소스 안드로이드 앱입니다. 번역은 온라인 Google 번역 또는 기기 내 Google ML Kit를 사용합니다.",
+    "url": "https://hoangkien1703.github.io/dual-sub-replay/ko/",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Android 8.0 이상",
+    "downloadUrl": "https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk",
+    "installUrl": "https://github.com/hoangkien1703/dual-sub-replay/releases/latest",
+    "screenshot": "https://hoangkien1703.github.io/dual-sub-replay/images/dualsub-replay-full-hd.jpg",
+    "image": "https://hoangkien1703.github.io/dual-sub-replay/images/dualsub-replay-social-preview.png",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "KRW"
+    },
+    "license": "https://github.com/hoangkien1703/dual-sub-replay/blob/main/LICENSE",
+    "codeRepository": "https://github.com/hoangkien1703/dual-sub-replay",
+    "inLanguage": "ko",
+    "author": {
+      "@type": "Person",
+      "name": "Kien Hoang",
+      "url": "https://github.com/hoangkien1703"
+    },
+    "sameAs": [
+      "https://github.com/hoangkien1703/dual-sub-replay"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "DualSub Replay는 무료인가요?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "네. DualSub Replay는 무료이며 오픈소스입니다. 광고, 구독, 회원가입, API 키가 모두 필요 없습니다."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "안드로이드 유튜브에서 두 개의 자막을 동시에 띄우려면 어떻게 하나요?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "DualSub Replay를 설치하고 자막이 있는 유튜브 영상을 연 뒤 원어 자막 옆에 표시할 번역 언어를 선택하세요. 영상 아래에 원어와 번역 자막이 함께 나타납니다."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "안드로이드에서 Language Reactor처럼 쓸 수 있나요?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Language Reactor 같은 브라우저 확장 프로그램은 PC용 Chrome에서만 작동하며 안드로이드 유튜브 앱에서는 쓸 수 없습니다. DualSub Replay는 별도의 안드로이드 앱으로 비슷한 이중 자막 보기, 문장 반복 재생, 단어장 기능을 제공합니다. Language Reactor와는 무관합니다."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "어떤 언어를 지원하나요?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "영상이 제공하는 모든 자막 언어를 원어로 사용할 수 있습니다. 번역은 한국어, 영어, 일본어, 중국어, 스페인어, 독일어, 프랑스어, 베트남어를 포함한 102개 언어를 지원하며, 그중 59개는 Google ML Kit로 오프라인 번역도 됩니다."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "DualSub Replay로 일본어나 영어를 공부할 수 있나요?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "네. 단어를 탭하면 뜻, 품사, 발음은 물론 주변 문법까지 확인할 수 있습니다. 일본어는 읽기, 조사, 〜てくれました 같은 어미 표현도 안내하며 예문과 함께 저장할 수 있습니다."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Dualsub 브라우저 확장 프로그램과 같은 프로젝트인가요?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "아니요. DualSub Replay는 Kien Hoang이 GitHub에 공개한 오픈소스 안드로이드 앱입니다. Dualsub은 Dualsub Studio가 만든 Chrome·Firefox 확장 프로그램으로 서로 관련 없는 별도 프로젝트입니다."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Google Play에서도 받을 수 있나요?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "곧 출시됩니다. 현재 Google Play 비공개 테스트 중이며 누구나 테스터로 참여할 수 있습니다. 정식 출시 전까지는 GitHub 릴리스 페이지에서 공식 APK를 다운로드해 설치하세요."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "DualSub Replay를 설치해도 안전한가요?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "개발자는 Google의 Android 개발자 본인 인증을 완료해 신원이 확인되었으며 앱 패키지명과 서명 키가 해당 계정에 등록되어 있습니다(게시자 확인 절차이며 앱 심사 자체는 아닙니다). 모든 공식 릴리스는 GitHub의 오픈소스 코드로 빌드되며 동일한 키(SHA-256 지문 F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C)로 서명됩니다. 광고와 분석 도구가 없습니다."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "번역할 때 자막이 서버로 전송되나요?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "기본적으로는 가장 자연스러운 번역을 위해 자막 텍스트가 Google 번역으로 전송됩니다. 설정 → 번역에서 Google 번역(온라인)을 끄면 Google ML Kit가 휴대폰 안에서 오프라인으로 번역합니다. 프로젝트 자체 서버나 분석 수집은 없습니다."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="wrap topbar">
+    <a class="brand" href="./"><img src="../favicon.svg" alt="" width="32" height="32">DualSub Replay</a>
+    <nav aria-label="메인 메뉴">
+      <a class="optional" href="#features">기능</a>
+      <a class="optional" href="#faq">자주 묻는 질문</a>
+      <details class="lang-picker">
+        <summary aria-label="언어"><svg class="lang-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 0 0 18M12 3a13 13 0 0 1 0 18"/></svg><span class="lang-name-full">한국어</span><span class="lang-name-short" aria-hidden="true">한국어</span><svg class="lang-caret" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></summary>
+        <ul class="lang-menu">
+          <li><a href="../" hreflang="en" lang="en" data-site-lang="en">English</a></li>
+          <li><a href="../vi/" hreflang="vi" lang="vi" data-site-lang="vi">Tiếng Việt</a></li>
+          <li><a href="../zh-cn/" hreflang="zh-Hans" lang="zh-CN" data-site-lang="zh-cn">简体中文</a></li>
+          <li><a href="../zh-tw/" hreflang="zh-Hant" lang="zh-TW" data-site-lang="zh-tw">繁體中文</a></li>
+          <li><a href="../ja/" hreflang="ja" lang="ja" data-site-lang="ja">日本語</a></li>
+          <li><a href="./" hreflang="ko" lang="ko" data-site-lang="ko" aria-current="page">한국어</a></li>
+          <li><a href="../es/" hreflang="es" lang="es" data-site-lang="es">Español</a></li>
+          <li><a href="../pt-br/" hreflang="pt-BR" lang="pt-BR" data-site-lang="pt-br">Português (Brasil)</a></li>
+          <li><a href="../de/" hreflang="de" lang="de" data-site-lang="de">Deutsch</a></li>
+          <li><a href="../fr/" hreflang="fr" lang="fr" data-site-lang="fr">Français</a></li>
+          <li><a href="../ru/" hreflang="ru" lang="ru" data-site-lang="ru">Русский</a></li>
+          <li><a href="../id/" hreflang="id" lang="id" data-site-lang="id">Bahasa Indonesia</a></li>
+          <li><a href="../az/" hreflang="az" lang="az" data-site-lang="az">Azərbaycan dili</a></li>
+        </ul>
+      </details>
+      <a href="https://github.com/hoangkien1703/dual-sub-replay">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <div class="hero-text">
+        <a class="pill" href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259"><span class="pill-dot" aria-hidden="true"></span>Google Play 출시 예정: 테스터 모집 중</a>
+        <h1>유튜브 이중 자막, <span>원하는 문장을 한 번에 반복 재생.</span></h1>
+        <p class="lead">DualSub Replay는 유튜브로 외국어를 공부하는 <mark class="hl">무료 오픈소스</mark> 안드로이드 앱입니다. 원어 자막과 번역 자막을 동시에 보고, 아무 문장이나 탭해 바로 다시 들으세요.</p>
+        <div class="cta">
+          <a class="button primary" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">APK 다운로드</a>
+          <a class="button" href="https://github.com/hoangkien1703/dual-sub-replay">★ GitHub 스타 누르기</a>
+        </div>
+        <p class="fineprint" data-download-backup hidden>다운로드가 안 되나요? <a href="https://hoangkien1703.github.io/dual-sub-replay/DualSub-Replay.apk">이 링크를 시도해 보세요</a>.</p>
+        <p class="fineprint"><strong data-download-count data-suffix="회 다운로드. " hidden></strong>Android 8.0 이상. 계정 없음, 광고 없음, API 키 불필요.</p>
+      </div>
+      <div class="phones">
+        <img class="phone" src="../images/dualsub-replay-japanese-english.webp" width="560" height="1196" alt="안드로이드 스마트폰의 DualSub Replay: 일본어 유튜브 영상 아래 일본어 자막과 영어 번역이 표시되며 재생 중인 문장의 단어가 품사별 색으로 구분된 화면">
+        <img class="phone" src="../images/dualsub-replay-english-vietnamese.webp" width="560" height="1196" alt="안드로이드 스마트폰의 DualSub Replay: 영어 유튜브 영상 아래 영어 자막과 베트남어 번역이 표시되며 재생 중인 문장의 단어가 품사별 색으로 구분된 화면">
+      </div>
+    </div>
+
+    <div class="wrap">
+      <aside class="tester reveal" aria-labelledby="tester-title">
+        <div>
+          <h2 id="tester-title">DualSub Replay가 곧 Google Play에 출시됩니다</h2>
+          <p>Google 정책상 정식 출시 전 12명의 테스터가 14일간 테스트 앱을 유지해야 합니다. 참여하는 데 2분이면 충분합니다.</p>
+          <div class="tester-meter" data-testers data-testers-src="../testers.json" data-label="현재 {n}/{goal}명 테스터 참여 중" hidden>
+            <div class="bar" role="presentation"><span></span></div>
+            <p class="fineprint"></p>
+          </div>
+        </div>
+        <a class="button primary" href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259">테스터 참여하기</a>
+      </aside>
+    </div>
+
+    <section id="features">
+      <div class="wrap">
+        <h2 class="reveal">실제 유튜브 영상으로 한 문장씩 외국어 공부하기</h2>
+        <p class="reveal">자막이 있는 영상을 열고 원하는 언어를 선택하면, 교과서 대화문처럼 반복 듣기·단어 찾기·복습을 할 수 있습니다.</p>
+
+        <div class="tour">
+          <article class="tour-row reveal">
+            <img class="tour-shot" src="../images/tour-two-lines.webp" width="560" height="1238" loading="lazy" alt="유튜브 영상 아래 일본어 자막과 영어 번역이 함께 표시되고 현재 재생 줄이 강조된 화면">
+            <div>
+              <h3>두 가지 언어 자막을 한눈에</h3>
+              <p>원어 자막과 번역이 영상 바로 아래 나란히 표시되어 듣는 동안 의미를 놓치지 않습니다.</p>
+              <ul class="ticks">
+                <li>문장을 탭하면 해당 문장 시작으로 바로 돌아갑니다. 탐색 바를 끌어 맞출 필요가 없습니다.</li>
+                <li>자동 생성 자막에서는 들리는 단어가 실시간으로 강조 표시됩니다.</li>
+                <li>가로 모드로 돌리면 영상과 자막이 좌우로 나란히 보입니다.</li>
+              </ul>
+            </div>
+          </article>
+          <article class="tour-row reveal">
+            <img class="tour-shot" src="../images/tour-translate.webp" width="560" height="1238" loading="lazy" alt="영어 자막과 중국어 번역이 표시되고 재생 중인 문장의 단어가 품사별로 색칠된 화면">
+            <div>
+              <h3>102개 언어 번역 지원</h3>
+              <p>기본값은 품질이 뛰어난 온라인 Google 번역입니다. 기기 안에서 처리하고 싶다면 59개 언어를 오프라인으로 번역하는 Google ML Kit로 전환할 수 있습니다.</p>
+              <ul class="ticks">
+                <li>재생 중인 문장의 단어들이 품사별 색상으로 표시됩니다.</li>
+                <li>원할 때 세 번째 줄에 다른 언어 자막을 하나 더 추가할 수 있습니다.</li>
+              </ul>
+            </div>
+          </article>
+          <article class="tour-row reveal">
+            <img class="tour-shot" src="../images/tour-word-card.webp" width="560" height="1238" loading="lazy" alt="중국어 단어 所以의 단어 카드: 뜻, 접속사, 병음 suǒyǐ, 글자별 풀이 및 因为…所以 문법 패턴과 HSK 등급 표시">
+            <div>
+              <h3>단어를 탭해 뜻과 문법 바로 확인</h3>
+              <p>발음을 듣고 품사와 주변 문법까지 확인하세요. 영어·스페인어·독일어·일본어·중국어는 CEFR·JLPT·HSK 등급이 포함된 문법 설명을 오프라인으로 제공합니다.</p>
+              <ul class="ticks">
+                <li>단어를 예문과 함께 저장하고 간격 반복으로 복습할 수 있습니다.</li>
+                <li>Anki로 카드를 보내거나, 기존 Anki 덱에서 이미 아는 단어를 표시할 수 있습니다.</li>
+              </ul>
+            </div>
+          </article>
+          <article class="tour-row reveal">
+            <img class="tour-shot" src="../images/tour-ai-help.webp" width="560" height="1238" loading="lazy" alt="앱 기능 안내와 현재 문장 설명 같은 추천 질문이 표시된 AI 도우미 패널">
+            <div>
+              <h3>내 키로 쓰는 선택형 AI 도우미</h3>
+              <p>문장의 뉘앙스, 표현 이유, 설정 위치 등을 물어보세요. Gemini, OpenAI, Claude, OpenRouter의 무료 또는 유료 키를 넣기 전까지는 완전히 꺼져 있습니다.</p>
+              <ul class="ticks">
+                <li>영상에 자막이 없나요? AI가 음성을 듣고 자막을 만들어 줍니다.</li>
+                <li>번역이 어색한가요? 해당 문장만 AI로 다시 번역할 수 있습니다.</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+
+        <h3 class="more-title reveal">그 밖의 기능</h3>
+        <div class="grid">
+          <div class="card reveal">
+            <h3>오래 기억에 남는 복습</h3>
+            <p>간격 반복, 원어 문장이 재생되는 플래시카드, 듣기 연습, 받아쓰기로 저장한 단어를 복습하세요.</p>
+          </div>
+          <div class="card reveal">
+            <h3>전체 대본 보기</h3>
+            <p>영상의 모든 자막을 읽고 검색·내보내기하거나 공부할 문장만 골라볼 수 있습니다.</p>
+          </div>
+          <div class="card reveal">
+            <h3>화면 꺼짐 상태에서도 재생</h3>
+            <p>화면을 잠근 채로 계속 들으세요. 이어폰, 잠금 화면, 알림창에서 재생과 일시정지가 가능합니다.</p>
+          </div>
+          <div class="card reveal">
+            <h3>익숙한 유튜브 그대로</h3>
+            <p>검색, 쇼츠, 댓글, 추천 영상이 그대로 유지됩니다. 유튜브 링크를 앱으로 공유해 바로 열 수 있습니다.</p>
+          </div>
+          <div class="card reveal">
+            <h3>Bilibili도 지원 (베타)</h3>
+            <p>설정에서 Bilibili를 켜면 bilibili.com과 bilibili.tv 영상도 이중 자막으로 볼 수 있습니다.</p>
+          </div>
+          <div class="card reveal">
+            <h3>기본부터 프라이버시 보호</h3>
+            <p>계정 없음, 추적 없음, 광고 없음. 시청 기록이 프로젝트 서버로 전송되지 않습니다.</p>
+          </div>
+        </div>
+        <img class="shot reveal" src="../images/dualsub-replay-full-hd.jpg" width="1920" height="1080" loading="lazy" alt="가로 인터뷰 영상 아래 영어 자막과 베트남어 번역이 표시된 화면">
+      </div>
+    </section>
+
+    <section id="how">
+      <div class="wrap">
+        <h2>안드로이드에서 유튜브 이중 자막 보는 방법</h2>
+        <ol class="steps">
+          <li><a href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">DualSub-Replay.apk</a> 파일을 다운로드해 여세요. 안드로이드가 물어보면 브라우저의 알 수 없는 앱 설치를 허용하세요.</li>
+          <li>DualSub Replay를 열고 번역할 언어를 선택한 뒤 평소처럼 유튜브를 검색하세요.</li>
+          <li>자막이 있는 영상을 선택하면 영상 아래(가로 모드에서는 옆)에 원어 자막과 번역이 나타납니다.</li>
+          <li>자막 문단을 탭하면 그 문장을 다시 재생합니다. 패널을 옆으로 밀면 댓글과 다른 영상을 볼 수 있습니다.</li>
+        </ol>
+        <img class="shot reveal" src="../images/dualsub-replay-landscape.webp" width="1054" height="502" loading="lazy" alt="가로 모드에서 왼쪽에 유튜브 영상, 오른쪽에 탭해 반복 재생할 수 있는 일본어·영어 이중 자막이 표시된 화면">
+      </div>
+    </section>
+
+    <section id="android-tv">
+      <div class="wrap">
+        <h2>Android TV 이중 자막 지원 (베타)</h2>
+        <p>같은 APK가 Android TV와 Google TV에서도 작동합니다. 리모컨으로 유튜브를 검색하고 ◀ ▶로 문장 이동, ▲로 반복 재생, 자막 줄에서 OK를 눌러 단어 뜻을 확인할 수 있습니다.</p>
+        <img class="shot reveal" src="../images/dualsub-replay-android-tv.webp" width="1193" height="663" loading="lazy" alt="Android TV의 DualSub Replay: 일본어 유튜브 영상 옆에 품사별 색상과 영어 번역이 포함된 자막 패널">
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="wrap">
+        <h2>자주 묻는 질문</h2>
+        <details>
+          <summary>DualSub Replay는 무료인가요?</summary>
+          <p>네. DualSub Replay는 무료이며 오픈소스입니다. 광고, 구독, 회원가입, API 키가 모두 필요 없습니다.</p>
+        </details>
+        <details>
+          <summary>안드로이드 유튜브에서 두 개의 자막을 동시에 띄우려면 어떻게 하나요?</summary>
+          <p>DualSub Replay를 설치하고 자막이 있는 유튜브 영상을 연 뒤 원어 자막 옆에 표시할 번역 언어를 선택하세요. 영상 아래에 원어와 번역 자막이 함께 나타납니다.</p>
+        </details>
+        <details>
+          <summary>안드로이드에서 Language Reactor처럼 쓸 수 있나요?</summary>
+          <p>Language Reactor 같은 브라우저 확장 프로그램은 PC용 Chrome에서만 작동하며 안드로이드 유튜브 앱에서는 쓸 수 없습니다. DualSub Replay는 별도의 안드로이드 앱으로 비슷한 이중 자막 보기, 문장 반복 재생, 단어장 기능을 제공합니다. Language Reactor와는 무관합니다.</p>
+        </details>
+        <details>
+          <summary>어떤 언어를 지원하나요?</summary>
+          <p>영상이 제공하는 모든 자막 언어를 원어로 사용할 수 있습니다. 번역은 한국어, 영어, 일본어, 중국어, 스페인어, 독일어, 프랑스어, 베트남어를 포함한 102개 언어를 지원하며, 그중 59개는 Google ML Kit로 오프라인 번역도 됩니다.</p>
+        </details>
+        <details>
+          <summary>DualSub Replay로 일본어나 영어를 공부할 수 있나요?</summary>
+          <p>네. 단어를 탭하면 뜻, 품사, 발음은 물론 주변 문법까지 확인할 수 있습니다. 일본어는 읽기, 조사, 〜てくれました 같은 어미 표현도 안내하며 예문과 함께 저장할 수 있습니다.</p>
+        </details>
+        <details>
+          <summary>Dualsub 브라우저 확장 프로그램과 같은 프로젝트인가요?</summary>
+          <p>아니요. DualSub Replay는 Kien Hoang이 GitHub에 공개한 오픈소스 안드로이드 앱입니다. Dualsub은 Dualsub Studio가 만든 Chrome·Firefox 확장 프로그램으로 서로 관련 없는 별도 프로젝트입니다.</p>
+        </details>
+        <details>
+          <summary>Google Play에서도 받을 수 있나요?</summary>
+          <p>곧 출시됩니다. 현재 Google Play 비공개 테스트 중이며 누구나 테스터로 참여할 수 있습니다. 정식 출시 전까지는 GitHub 릴리스 페이지에서 공식 APK를 다운로드해 설치하세요.</p>
+        </details>
+        <details>
+          <summary>DualSub Replay를 설치해도 안전한가요?</summary>
+          <p>개발자는 Google의 Android 개발자 본인 인증을 완료해 신원이 확인되었으며 앱 패키지명과 서명 키가 해당 계정에 등록되어 있습니다(게시자 확인 절차이며 앱 심사 자체는 아닙니다). 모든 공식 릴리스는 GitHub의 오픈소스 코드로 빌드되며 동일한 키(SHA-256 지문 F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C)로 서명됩니다. 광고와 분석 도구가 없습니다.</p>
+        </details>
+        <details>
+          <summary>번역할 때 자막이 서버로 전송되나요?</summary>
+          <p>기본적으로는 가장 자연스러운 번역을 위해 자막 텍스트가 Google 번역으로 전송됩니다. 설정 → 번역에서 Google 번역(온라인)을 끄면 Google ML Kit가 휴대폰 안에서 오프라인으로 번역합니다. 프로젝트 자체 서버나 분석 수집은 없습니다.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="wrap">
+        <h2>오늘부터 유튜브로 외국어 공부를 시작해 보세요</h2>
+        <p>DualSub Replay가 도움이 되었다면 GitHub에서 스타를 눌러 다른 학습자들도 쉽게 찾을 수 있게 도와주세요.</p>
+        <div class="cta">
+          <a class="button primary" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">APK 다운로드</a>
+          <a class="button" href="https://github.com/hoangkien1703/dual-sub-replay">★ GitHub 스타 누르기</a>
+          <a class="button" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest">릴리스 노트</a>
+        </div>
+        <p class="fineprint" data-download-backup hidden>다운로드가 안 되나요? <a href="https://hoangkien1703.github.io/dual-sub-replay/DualSub-Replay.apk">이 링크를 시도해 보세요</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>영어 가이드: <a href="../learn-english/">유튜브로 영어 공부하기 (EN)</a> · <a href="../learn-german/">유튜브로 독일어 공부하기 (EN)</a> · <a href="../learn-japanese/">유튜브로 일본어 공부하기 (EN)</a> · <a href="../best-android-apps-learn-languages-youtube/">유튜브 언어 학습 안드로이드 앱 비교 (EN)</a> · <a href="../dual-subtitles-youtube-android/">안드로이드 이중 자막 6가지 방법 (EN)</a> · <a href="../language-reactor-alternative/">Language Reactor 대안 앱 (EN)</a></p>
+      <p>DualSub Replay는 MIT 라이선스 오픈소스입니다: <a href="https://github.com/hoangkien1703/dual-sub-replay#license-reuse-and-the-name">코드를 자유롭게 재사용할 수 있지만</a>, 별도의 앱 이름을 사용해 주세요. <a href="https://github.com/hoangkien1703/dual-sub-replay/blob/main/PRIVACY.md">개인정보 처리방침</a> · <a href="https://github.com/hoangkien1703/dual-sub-replay/issues">문제 신고</a></p>
+      <p>YouTube, Google, Language Reactor와 제휴 관계가 아닙니다. 자막 불러오기는 YouTube 공개 웹페이지를 이용하므로 YouTube 변경 시 작동이 중단될 수 있습니다.</p>
+      <p class="kien-note" lang="en">the last thing AI could replace is the connection between human with human. therefore I believe that learning languages will be one of the most important and beautiful things we should do<br>— Kien</p>
+    </div>
+  </footer>
+  <script src="../downloads.js" defer></script>
+  <script src="../site.js" defer></script>
+</body>
+</html>

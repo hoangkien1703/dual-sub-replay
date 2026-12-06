@@ -12,6 +12,9 @@
   <meta name="theme-color" content="#0b1c20">
   <style>
     .setup { max-width: 560px; margin: 0 auto; padding: 48px 16px; }
+    .setup-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .setup-lang { padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg-raised); color: var(--text); font: 600 14px/1.3 inherit; cursor: pointer; }
+    .setup-lang:hover, .setup-lang:focus-visible { border-color: var(--accent); outline: none; }
     .setup h1 { font-size: 1.6rem; line-height: 1.3; margin: 0 0 12px; }
     .setup p { color: var(--muted); }
     .setup .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0; }
@@ -21,34 +24,297 @@
 </head>
 <body>
   <main class="setup">
-    <a class="brand" href="../"><img src="../favicon.svg" alt="" width="32" height="32">DualSub Replay</a>
+    <div class="setup-bar">
+      <a class="brand" data-home-link href="../"><img src="../favicon.svg" alt="" width="32" height="32">DualSub Replay</a>
+      <select id="lang-select" class="setup-lang" aria-label="Language">
+        <option value="en">English</option>
+        <option value="vi">Tiếng Việt</option>
+        <option value="zh-cn">简体中文</option>
+        <option value="zh-tw">繁體中文</option>
+        <option value="ja">日本語</option>
+        <option value="ko">한국어</option>
+        <option value="es">Español</option>
+        <option value="pt-br">Português (Brasil)</option>
+        <option value="de">Deutsch</option>
+        <option value="fr">Français</option>
+        <option value="ru">Русский</option>
+        <option value="id">Bahasa Indonesia</option>
+        <option value="az">Azərbaycan dili</option>
+      </select>
+    </div>
     <section id="ok" hidden>
-      <h1 data-en="A friend shared their DualSub Replay setup" data-vi="Bạn bè đã chia sẻ cài đặt DualSub Replay">A friend shared their DualSub Replay setup</h1>
-      <p data-en="Open it in the app. The app shows which settings will change and asks before using them. Your words, progress, AI settings and keys never change."
-         data-vi="Mở trong ứng dụng. Ứng dụng sẽ cho bạn xem những cài đặt nào thay đổi và hỏi trước khi dùng. Từ, tiến độ, cài đặt AI và khóa của bạn không bao giờ bị thay đổi.">Open it in the app. The app shows which settings will change and asks before using them. Your words, progress, AI settings and keys never change.</p>
+      <h1 data-i18n="okTitle">A friend shared their DualSub Replay setup</h1>
+      <p data-i18n="okBody">Open it in the app. The app shows which settings will change and asks before using them. Your words, progress, AI settings and keys never change.</p>
       <div class="actions">
-        <a id="open" class="button primary" href="#" data-en="Open in DualSub Replay" data-vi="Mở trong DualSub Replay">Open in DualSub Replay</a>
-        <button id="copy" class="button" type="button" data-en="Copy link" data-vi="Sao chép link">Copy link</button>
+        <a id="open" class="button primary" href="#" data-i18n="openBtn">Open in DualSub Replay</a>
+        <button id="copy" class="button" type="button" data-i18n="copyBtn">Copy link</button>
       </div>
-      <p class="note" data-en="Nothing happens? Copy the link, then in the app open Settings, Backup &amp; sharing, Use a setup, and paste it."
-         data-vi="Không có gì xảy ra? Sao chép link, rồi trong ứng dụng mở Cài đặt, Sao lưu &amp; chia sẻ, Dùng cài đặt và dán vào.">Nothing happens? Copy the link, then in the app open Settings, Backup &amp; sharing, Use a setup, and paste it.</p>
-      <p data-en="Don't have the app yet?" data-vi="Chưa có ứng dụng?">Don't have the app yet?</p>
-      <a class="button" href="../" data-en="Get DualSub Replay" data-vi="Tải DualSub Replay">Get DualSub Replay</a>
+      <p class="note" data-i18n="note">Nothing happens? Copy the link, then in the app open Settings, Backup &amp; sharing, Use a setup, and paste it.</p>
+      <p data-i18n="noApp">Don't have the app yet?</p>
+      <a class="button" data-home-link href="../" data-i18n="getApp">Get DualSub Replay</a>
     </section>
     <section id="broken" hidden>
-      <h1 data-en="This setup link is incomplete" data-vi="Link cài đặt này bị thiếu">This setup link is incomplete</h1>
-      <p data-en="Ask your friend to share it again from Settings, Backup &amp; sharing, Share link."
-         data-vi="Hãy nhờ bạn bè chia sẻ lại từ Cài đặt, Sao lưu &amp; chia sẻ, Chia sẻ link.">Ask your friend to share it again from Settings, Backup &amp; sharing, Share link.</p>
-      <a class="button" href="../" data-en="About DualSub Replay" data-vi="Về DualSub Replay">About DualSub Replay</a>
+      <h1 data-i18n="brokenTitle">This setup link is incomplete</h1>
+      <p data-i18n="brokenBody">Ask your friend to share it again from Settings, Backup &amp; sharing, Share link.</p>
+      <a class="button" data-home-link href="../" data-i18n="aboutApp">About DualSub Replay</a>
     </section>
   </main>
   <script>
     (function () {
-      var vietnamese = /^vi\b/i.test(navigator.language || "");
-      if (vietnamese) {
-        document.documentElement.lang = "vi";
-        document.querySelectorAll("[data-vi]").forEach(function (node) { node.textContent = node.getAttribute("data-vi"); });
+      var STRINGS = {
+        en: {
+          htmlLang: "en",
+          okTitle: "A friend shared their DualSub Replay setup",
+          okBody: "Open it in the app. The app shows which settings will change and asks before using them. Your words, progress, AI settings and keys never change.",
+          openBtn: "Open in DualSub Replay",
+          copyBtn: "Copy link",
+          copiedBtn: "Copied",
+          note: "Nothing happens? Copy the link, then in the app open Settings, Backup & sharing, Use a setup, and paste it.",
+          noApp: "Don't have the app yet?",
+          getApp: "Get DualSub Replay",
+          brokenTitle: "This setup link is incomplete",
+          brokenBody: "Ask your friend to share it again from Settings, Backup & sharing, Share link.",
+          aboutApp: "About DualSub Replay"
+        },
+        vi: {
+          htmlLang: "vi",
+          okTitle: "Bạn bè đã chia sẻ cài đặt DualSub Replay",
+          okBody: "Mở trong ứng dụng. Ứng dụng sẽ cho bạn xem những cài đặt nào thay đổi và hỏi trước khi dùng. Từ, tiến độ, cài đặt AI và khóa của bạn không bao giờ bị thay đổi.",
+          openBtn: "Mở trong DualSub Replay",
+          copyBtn: "Sao chép link",
+          copiedBtn: "Đã sao chép",
+          note: "Không có gì xảy ra? Sao chép link, rồi trong ứng dụng mở Cài đặt, Sao lưu & chia sẻ, Dùng cài đặt và dán vào.",
+          noApp: "Chưa có ứng dụng?",
+          getApp: "Tải DualSub Replay",
+          brokenTitle: "Link cài đặt này bị thiếu",
+          brokenBody: "Hãy nhờ bạn bè chia sẻ lại từ Cài đặt, Sao lưu & chia sẻ, Chia sẻ link.",
+          aboutApp: "Về DualSub Replay"
+        },
+        "zh-cn": {
+          htmlLang: "zh-CN",
+          okTitle: "好友分享了 DualSub Replay 设置方案",
+          okBody: "在应用中打开它。应用会先展示将更改哪些设置并征得你同意。你的生词、学习进度、AI 设置和密钥永远不会被修改。",
+          openBtn: "在 DualSub Replay 中打开",
+          copyBtn: "复制链接",
+          copiedBtn: "已复制",
+          note: "没有反应？复制此链接，然后在应用中打开「设置 → 备份与分享 → 使用设置方案」并粘贴。",
+          noApp: "还没有安装应用？",
+          getApp: "获取 DualSub Replay",
+          brokenTitle: "此设置链接不完整",
+          brokenBody: "请让好友从「设置 → 备份与分享 → 分享链接」重新分享。",
+          aboutApp: "了解 DualSub Replay"
+        },
+        "zh-tw": {
+          htmlLang: "zh-TW",
+          okTitle: "朋友分享了 DualSub Replay 設定方案",
+          okBody: "在應用中開啟它。應用會先顯示哪些設定會變更並詢問是否套用。你的單字、進度、AI 設定與金鑰絕不會被更改。",
+          openBtn: "在 DualSub Replay 中開啟",
+          copyBtn: "複製連結",
+          copiedBtn: "已複製",
+          note: "沒有反應？複製連結後，在應用中打開「設定 → 備份與分享 → 使用設定方案」並貼上。",
+          noApp: "還沒有安裝應用？",
+          getApp: "取得 DualSub Replay",
+          brokenTitle: "這個設定連結不完整",
+          brokenBody: "請朋友從「設定 → 備份與分享 → 分享連結」重新分享一次。",
+          aboutApp: "關於 DualSub Replay"
+        },
+        ja: {
+          htmlLang: "ja",
+          okTitle: "友達が DualSub Replay の設定を共有しました",
+          okBody: "アプリで開いてください。変更される設定が一覧で表示され、適用前に確認できます。保存した単語、進捗、AI 設定やキーは一切変わりません。",
+          openBtn: "DualSub Replay で開く",
+          copyBtn: "リンクをコピー",
+          copiedBtn: "コピーしました",
+          note: "開かない場合はリンクをコピーし、アプリの「設定 → バックアップと共有 → 設定を使う」に貼り付けてください。",
+          noApp: "まだアプリをお持ちではありませんか？",
+          getApp: "DualSub Replay を入手",
+          brokenTitle: "この設定リンクは不完全です",
+          brokenBody: "友達に「設定 → バックアップと共有 → リンクを共有」からもう一度送ってもらってください。",
+          aboutApp: "DualSub Replay について"
+        },
+        ko: {
+          htmlLang: "ko",
+          okTitle: "친구가 DualSub Replay 설정을 공유했습니다",
+          okBody: "앱에서 열어 보세요. 어떤 설정이 바뀌는지 먼저 보여주고 적용 전에 확인합니다. 저장한 단어, 학습 기록, AI 설정과 키는 절대 바뀌지 않습니다.",
+          openBtn: "DualSub Replay에서 열기",
+          copyBtn: "링크 복사",
+          copiedBtn: "복사됨",
+          note: "열리지 않나요? 링크를 복사한 뒤 앱에서 설정 → 백업 및 공유 → 설정 사용으로 들어가 붙여 넣으세요.",
+          noApp: "아직 앱이 없나요?",
+          getApp: "DualSub Replay 받기",
+          brokenTitle: "이 설정 링크가 완전하지 않습니다",
+          brokenBody: "친구에게 설정 → 백업 및 공유 → 링크 공유에서 다시 보내 달라고 요청하세요.",
+          aboutApp: "DualSub Replay 알아보기"
+        },
+        es: {
+          htmlLang: "es",
+          okTitle: "Un amigo compartió su configuración de DualSub Replay",
+          okBody: "Ábrela en la app. Te mostrará qué ajustes cambiarán y te pedirá confirmación antes de aplicarlos. Tus palabras, progreso, ajustes de IA y claves nunca cambian.",
+          openBtn: "Abrir en DualSub Replay",
+          copyBtn: "Copiar enlace",
+          copiedBtn: "Copiado",
+          note: "¿No ocurre nada? Copia el enlace, abre en la app Ajustes, Copia y compartir, Usar una configuración y pégalo.",
+          noApp: "¿Aún no tienes la app?",
+          getApp: "Descargar DualSub Replay",
+          brokenTitle: "Este enlace de configuración está incompleto",
+          brokenBody: "Pide a tu amigo que lo comparta de nuevo desde Ajustes, Copia y compartir, Compartir enlace.",
+          aboutApp: "Acerca de DualSub Replay"
+        },
+        "pt-br": {
+          htmlLang: "pt-BR",
+          okTitle: "Um amigo compartilhou a configuração do DualSub Replay",
+          okBody: "Abra no aplicativo. O app mostra quais ajustes vão mudar e pede confirmação antes de aplicar. Suas palavras, progresso, ajustes de IA e chaves nunca mudam.",
+          openBtn: "Abrir no DualSub Replay",
+          copyBtn: "Copiar link",
+          copiedBtn: "Copiado",
+          note: "Nada aconteceu? Copie o link e no app abra Configurações, Backup e compartilhamento, Usar uma configuração e cole.",
+          noApp: "Ainda não tem o app?",
+          getApp: "Baixar DualSub Replay",
+          brokenTitle: "Este link de configuração está incompleto",
+          brokenBody: "Peça ao seu amigo para compartilhar novamente em Configurações, Backup e compartilhamento, Compartilhar link.",
+          aboutApp: "Sobre o DualSub Replay"
+        },
+        de: {
+          htmlLang: "de",
+          okTitle: "Ein Freund hat seine DualSub-Replay-Konfiguration geteilt",
+          okBody: "Öffne sie in der App. Die App zeigt, welche Einstellungen sich ändern, und fragt vor der Übernahme. Deine Wörter, dein Fortschritt, KI-Einstellungen und Schlüssel bleiben unberührt.",
+          openBtn: "In DualSub Replay öffnen",
+          copyBtn: "Link kopieren",
+          copiedBtn: "Kopiert",
+          note: "Passiert nichts? Kopiere den Link, öffne in der App Einstellungen, Backup & Teilen, Konfiguration verwenden und füge ihn ein.",
+          noApp: "Noch keine App installiert?",
+          getApp: "DualSub Replay herunterladen",
+          brokenTitle: "Dieser Konfigurationslink ist unvollständig",
+          brokenBody: "Bitte deinen Freund, ihn erneut unter Einstellungen, Backup & Teilen, Link teilen zu senden.",
+          aboutApp: "Über DualSub Replay"
+        },
+        fr: {
+          htmlLang: "fr",
+          okTitle: "Un ami a partagé sa configuration DualSub Replay",
+          okBody: "Ouvrez-la dans l'app. L'app affiche les réglages qui changeront et demande confirmation avant de les appliquer. Vos mots, progrès, réglages IA et clés ne changent jamais.",
+          openBtn: "Ouvrir dans DualSub Replay",
+          copyBtn: "Copier le lien",
+          copiedBtn: "Copié",
+          note: "Rien ne se passe ? Copiez le lien, puis dans l'app ouvrez Paramètres, Sauvegarde et partage, Utiliser une configuration et collez-le.",
+          noApp: "Vous n'avez pas encore l'app ?",
+          getApp: "Télécharger DualSub Replay",
+          brokenTitle: "Ce lien de configuration est incomplet",
+          brokenBody: "Demandez à votre ami de le partager à nouveau depuis Paramètres, Sauvegarde et partage, Partager le lien.",
+          aboutApp: "À propos de DualSub Replay"
+        },
+        ru: {
+          htmlLang: "ru",
+          okTitle: "Друг поделился настройками DualSub Replay",
+          okBody: "Откройте их в приложении. Оно покажет, какие настройки изменятся, и спросит подтверждение. Ваши слова, прогресс, настройки ИИ и ключи не изменятся.",
+          openBtn: "Открыть в DualSub Replay",
+          copyBtn: "Скопировать ссылку",
+          copiedBtn: "Скопировано",
+          note: "Ничего не происходит? Скопируйте ссылку, откройте в приложении Настройки, Резервное копирование и обмен, Использовать настройки и вставьте её.",
+          noApp: "Ещё нет приложения?",
+          getApp: "Скачать DualSub Replay",
+          brokenTitle: "Эта ссылка с настройками неполная",
+          brokenBody: "Попросите друга отправить её снова через Настройки, Резервное копирование и обмен, Поделиться ссылкой.",
+          aboutApp: "О DualSub Replay"
+        },
+        id: {
+          htmlLang: "id",
+          okTitle: "Teman membagikan pengaturan DualSub Replay miliknya",
+          okBody: "Buka di aplikasi. Aplikasi akan menampilkan pengaturan apa saja yang berubah dan meminta persetujuanmu. Kata tersimpan, progres, pengaturan AI, dan kuncimu tidak pernah berubah.",
+          openBtn: "Buka di DualSub Replay",
+          copyBtn: "Salin tautan",
+          copiedBtn: "Tersalin",
+          note: "Tidak terjadi apa-apa? Salin tautan, lalu di aplikasi buka Pengaturan, Pencadangan & berbagi, Gunakan pengaturan, lalu tempel.",
+          noApp: "Belum punya aplikasinya?",
+          getApp: "Dapatkan DualSub Replay",
+          brokenTitle: "Tautan pengaturan ini tidak lengkap",
+          brokenBody: "Minta temanmu membagikannya lagi dari Pengaturan, Pencadangan & berbagi, Bagikan tautan.",
+          aboutApp: "Tentang DualSub Replay"
+        },
+        az: {
+          htmlLang: "az",
+          okTitle: "Dostunuz DualSub Replay ayarlarını paylaşdı",
+          okBody: "Tətbiqdə açın. Tətbiq hansı ayarların dəyişəcəyini göstərəcək və tətbiq etməzdən əvvəl soruşacaq. Sözləriniz, irəliləyişiniz, AI ayarlarınız və açarlarınız dəyişmir.",
+          openBtn: "DualSub Replay-də aç",
+          copyBtn: "Keçidi kopyala",
+          copiedBtn: "Kopyalandı",
+          note: "Heç nə baş vermir? Keçidi kopyalayın, sonra tətbiqdə Ayarlar, Ehtiyat nüsxə və paylaşım, Ayarlardan istifadə et bölməsinə yapışdırın.",
+          noApp: "Hələ tətbiqiniz yoxdur?",
+          getApp: "DualSub Replay yüklə",
+          brokenTitle: "Bu ayar keçidi natamamdır",
+          brokenBody: "Dostunuzdan Ayarlar, Ehtiyat nüsxə və paylaşım, Keçidi paylaş bölməsindən yenidən göndərməsini xahiş edin.",
+          aboutApp: "DualSub Replay haqqında"
+        }
+      };
+
+      function homeHrefFor(code) {
+        switch (code) {
+          case "vi": return "../vi/";
+          case "zh-cn": return "../zh-cn/";
+          case "zh-tw": return "../zh-tw/";
+          case "ja": return "../ja/";
+          case "ko": return "../ko/";
+          case "es": return "../es/";
+          case "pt-br": return "../pt-br/";
+          case "de": return "../de/";
+          case "fr": return "../fr/";
+          case "ru": return "../ru/";
+          case "id": return "../id/";
+          case "az": return "../az/";
+          default: return "../";
+        }
       }
+
+      function hasOwn(obj, key) {
+        return Object.prototype.hasOwnProperty.call(obj, key);
+      }
+
+      function detectLang() {
+        try {
+          var saved = localStorage.getItem("dualsub-site-lang") || sessionStorage.getItem("dualsub-site-lang");
+          if (saved && hasOwn(STRINGS, saved)) return saved;
+        } catch (e) {}
+        var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+        var map = { en: "en", vi: "vi", ja: "ja", ko: "ko", es: "es", pt: "pt-br", de: "de", fr: "fr", ru: "ru", id: "id", "in": "id", az: "az" };
+        for (var i = 0; i < langs.length; i++) {
+          var raw = String(langs[i] || "").toLowerCase().replace(/_/g, "-");
+          if (!raw) continue;
+          var parts = raw.split("-");
+          var primary = parts[0];
+          if (primary === "zh") {
+            var trad = parts.indexOf("hant") !== -1 || (parts.indexOf("hans") === -1 && (parts.indexOf("tw") !== -1 || parts.indexOf("hk") !== -1 || parts.indexOf("mo") !== -1));
+            return trad ? "zh-tw" : "zh-cn";
+          }
+          if (hasOwn(map, primary)) return map[primary];
+        }
+        return "en";
+      }
+
+      var currentLang = detectLang();
+      var select = document.getElementById("lang-select");
+      var copyBtn = document.getElementById("copy");
+
+      function applyLang(code) {
+        currentLang = hasOwn(STRINGS, code) ? code : "en";
+        var dict = STRINGS[currentLang];
+        document.documentElement.lang = dict.htmlLang;
+        select.value = currentLang;
+        document.querySelectorAll("[data-i18n]").forEach(function (node) {
+          var key = node.getAttribute("data-i18n");
+          if (key && hasOwn(dict, key)) node.textContent = dict[key];
+        });
+        var homeHref = homeHrefFor(currentLang);
+        document.querySelectorAll("[data-home-link]").forEach(function (node) {
+          node.setAttribute("href", homeHref);
+        });
+      }
+
+      applyLang(currentLang);
+      select.addEventListener("change", function () {
+        applyLang(select.value);
+        try { localStorage.setItem("dualsub-site-lang", currentLang); } catch (e) {}
+        try { sessionStorage.setItem("dualsub-site-lang", currentLang); } catch (e) {}
+      });
+
       var code = location.hash.slice(1);
       var valid = /^1\.[A-Za-z0-9_-]{8,}$/.test(code);
       document.getElementById(valid ? "ok" : "broken").hidden = false;
@@ -56,10 +322,9 @@
       var fallback = encodeURIComponent(location.origin + location.pathname.replace(/setup\/?$/, ""));
       document.getElementById("open").href =
         "intent://setup?d=" + code + "#Intent;scheme=dualsubreplay;S.browser_fallback_url=" + fallback + ";end";
-      document.getElementById("copy").addEventListener("click", function () {
-        var done = this;
+      copyBtn.addEventListener("click", function () {
         navigator.clipboard.writeText(location.href).then(function () {
-          done.textContent = vietnamese ? "Đã sao chép" : "Copied";
+          copyBtn.textContent = STRINGS[currentLang].copiedBtn;
         });
       });
     })();

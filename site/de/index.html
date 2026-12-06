@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DualSub Replay: Doppelte YouTube-Untertitel für Android</title>
+  <meta name="description" content="Kostenlose Open-Source-Android-App für zwei YouTube-Untertitel gleichzeitig. Tippe einen Satz an, um ihn zu wiederholen. Ohne Konto, Werbung oder API-Key.">
+  <link rel="canonical" href="https://hoangkien1703.github.io/dual-sub-replay/de/">
+  <link rel="alternate" hreflang="en" href="https://hoangkien1703.github.io/dual-sub-replay/">
+  <link rel="alternate" hreflang="vi" href="https://hoangkien1703.github.io/dual-sub-replay/vi/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://hoangkien1703.github.io/dual-sub-replay/zh-cn/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://hoangkien1703.github.io/dual-sub-replay/zh-tw/">
+  <link rel="alternate" hreflang="ja" href="https://hoangkien1703.github.io/dual-sub-replay/ja/">
+  <link rel="alternate" hreflang="ko" href="https://hoangkien1703.github.io/dual-sub-replay/ko/">
+  <link rel="alternate" hreflang="es" href="https://hoangkien1703.github.io/dual-sub-replay/es/">
+  <link rel="alternate" hreflang="pt-BR" href="https://hoangkien1703.github.io/dual-sub-replay/pt-br/">
+  <link rel="alternate" hreflang="de" href="https://hoangkien1703.github.io/dual-sub-replay/de/">
+  <link rel="alternate" hreflang="fr" href="https://hoangkien1703.github.io/dual-sub-replay/fr/">
+  <link rel="alternate" hreflang="ru" href="https://hoangkien1703.github.io/dual-sub-replay/ru/">
+  <link rel="alternate" hreflang="id" href="https://hoangkien1703.github.io/dual-sub-replay/id/">
+  <link rel="alternate" hreflang="az" href="https://hoangkien1703.github.io/dual-sub-replay/az/">
+  <link rel="alternate" hreflang="x-default" href="https://hoangkien1703.github.io/dual-sub-replay/">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <script>document.documentElement.classList.add('js')</script>
+  <meta name="theme-color" content="#0b1c20">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DualSub Replay">
+  <meta property="og:title" content="DualSub Replay: Doppelte Untertitel für YouTube auf Android">
+  <meta property="og:description" content="YouTube mit Original- und übersetzten Untertiteln ansehen und jeden Satz per Tipp wiederholen. Kostenlos und Open Source.">
+  <meta property="og:url" content="https://hoangkien1703.github.io/dual-sub-replay/de/">
+  <meta property="og:image" content="https://hoangkien1703.github.io/dual-sub-replay/images/dualsub-replay-social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="DualSub Replay zeigt Original- und übersetzte YouTube-Untertitel auf einem Android-Smartphone">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="vi_VN">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:locale:alternate" content="zh_TW">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta property="og:locale:alternate" content="ko_KR">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:locale:alternate" content="pt_BR">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="id_ID">
+  <meta property="og:locale:alternate" content="az_AZ">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MobileApplication",
+    "name": "DualSub Replay",
+    "alternateName": "Dual Sub Replay",
+    "description": "Kostenlose Open-Source-Android-App, die Original- und übersetzte YouTube-Untertitel gleichzeitig anzeigt und jeden Satz per Tipp wiederholt. Übersetzung über Google Übersetzer online oder Google ML Kit auf dem Gerät.",
+    "url": "https://hoangkien1703.github.io/dual-sub-replay/de/",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Android 8.0 oder neuer",
+    "downloadUrl": "https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk",
+    "installUrl": "https://github.com/hoangkien1703/dual-sub-replay/releases/latest",
+    "screenshot": "https://hoangkien1703.github.io/dual-sub-replay/images/dualsub-replay-full-hd.jpg",
+    "image": "https://hoangkien1703.github.io/dual-sub-replay/images/dualsub-replay-social-preview.png",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "EUR"
+    },
+    "license": "https://github.com/hoangkien1703/dual-sub-replay/blob/main/LICENSE",
+    "codeRepository": "https://github.com/hoangkien1703/dual-sub-replay",
+    "inLanguage": "de",
+    "author": {
+      "@type": "Person",
+      "name": "Kien Hoang",
+      "url": "https://github.com/hoangkien1703"
+    },
+    "sameAs": [
+      "https://github.com/hoangkien1703/dual-sub-replay"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Ist DualSub Replay kostenlos?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ja. DualSub Replay ist kostenlos und Open Source. Es gibt keine Werbung, kein Abo, kein Konto und keinen API-Key-Zwang."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Wie zeige ich zwei Untertitel gleichzeitig bei YouTube auf Android an?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Installiere DualSub Replay, öffne ein YouTube-Video mit Untertiteln und wähle die gewünschte Zielsprache neben dem Original. Die App zeigt Original und Übersetzung gemeinsam unter dem Video."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Funktioniert es wie Language Reactor auf Android?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Browser-Erweiterungen wie Language Reactor laufen in Desktop-Chrome, nicht in der Android-YouTube-App. DualSub Replay ist eine eigenständige Android-App mit zweisprachigen Untertiteln, Satz-Wiederholung per Tipp und Wortliste. Keine Verbindung zu Language Reactor."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Welche Sprachen werden unterstützt?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Jede vom Video angebotene Untertitelsprache kann das Original sein. Übersetzungen funktionieren in 102 Sprachen, darunter Deutsch, Englisch, Japanisch, Koreanisch, Chinesisch, Spanisch, Französisch und Vietnamesisch; 59 davon auch offline mit Google ML Kit."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Kann ich mit DualSub Replay Englisch, Deutsch oder Japanisch lernen?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ja. Tippe auf ein Wort für Bedeutung, Aussprache, Wortart und Grammatikhinweise – im Japanischen inklusive Lesung, Partikeln und Endungen wie 〜てくれました – und speichere es mit dem Satz."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Ist DualSub Replay dasselbe wie die Dualsub-Browser-Erweiterung?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Nein. DualSub Replay ist eine Open-Source-Android-App von Kien Hoang auf GitHub. Dualsub ist eine separate Chrome- und Firefox-Erweiterung von Dualsub Studio. Beide Projekte gehören nicht zusammen."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Gibt es DualSub Replay im Google Play Store?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Bald. Die App befindet sich im geschlossenen Google-Play-Test und jeder kann als Tester mitmachen. Bis dahin gibt es die offizielle APK auf der GitHub-Release-Seite."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Ist die Installation von DualSub Replay sicher?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Der Entwickler ist über Googles Android-Entwicklerverifizierung geprüft: Google hat die Identität bestätigt und Paketname sowie Signaturschlüssel diesem Konto zugeordnet (das prüft den Herausgeber, ist aber keine App-Prüfung). Jedes offizielle Release wird aus dem offenen GitHub-Code gebaut und mit demselben Schlüssel signiert, SHA-256-Fingerabdruck F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C. Keine Werbung, keine Analyse-SDKs."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Sendet die Übersetzung meine Untertitel an einen Server?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Standardmäßig gehen Untertiteltexte für beste Qualität an Google Übersetzer. Schalte Google Übersetzer (online) unter Einstellungen → Übersetzung aus, damit Google ML Kit direkt auf dem Gerät übersetzt. Das Projekt betreibt keinen eigenen Server und sammelt keine Analysedaten."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="wrap topbar">
+    <a class="brand" href="./"><img src="../favicon.svg" alt="" width="32" height="32">DualSub Replay</a>
+    <nav aria-label="Hauptmenü">
+      <a class="optional" href="#features">Funktionen</a>
+      <a class="optional" href="#faq">FAQ</a>
+      <details class="lang-picker">
+        <summary aria-label="Sprache"><svg class="lang-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 0 0 18M12 3a13 13 0 0 1 0 18"/></svg><span class="lang-name-full">Deutsch</span><span class="lang-name-short" aria-hidden="true">Deutsch</span><svg class="lang-caret" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></summary>
+        <ul class="lang-menu">
+          <li><a href="../" hreflang="en" lang="en" data-site-lang="en">English</a></li>
+          <li><a href="../vi/" hreflang="vi" lang="vi" data-site-lang="vi">Tiếng Việt</a></li>
+          <li><a href="../zh-cn/" hreflang="zh-Hans" lang="zh-CN" data-site-lang="zh-cn">简体中文</a></li>
+          <li><a href="../zh-tw/" hreflang="zh-Hant" lang="zh-TW" data-site-lang="zh-tw">繁體中文</a></li>
+          <li><a href="../ja/" hreflang="ja" lang="ja" data-site-lang="ja">日本語</a></li>
+          <li><a href="../ko/" hreflang="ko" lang="ko" data-site-lang="ko">한국어</a></li>
+          <li><a href="../es/" hreflang="es" lang="es" data-site-lang="es">Español</a></li>
+          <li><a href="../pt-br/" hreflang="pt-BR" lang="pt-BR" data-site-lang="pt-br">Português (Brasil)</a></li>
+          <li><a href="./" hreflang="de" lang="de" data-site-lang="de" aria-current="page">Deutsch</a></li>
+          <li><a href="../fr/" hreflang="fr" lang="fr" data-site-lang="fr">Français</a></li>
+          <li><a href="../ru/" hreflang="ru" lang="ru" data-site-lang="ru">Русский</a></li>
+          <li><a href="../id/" hreflang="id" lang="id" data-site-lang="id">Bahasa Indonesia</a></li>
+          <li><a href="../az/" hreflang="az" lang="az" data-site-lang="az">Azərbaycan dili</a></li>
+        </ul>
+      </details>
+      <a href="https://github.com/hoangkien1703/dual-sub-replay">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <div class="hero-text">
+        <a class="pill" href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259"><span class="pill-dot" aria-hidden="true"></span>Bald bei Google Play: Werde Tester</a>
+        <h1>Doppelte Untertitel für YouTube. <span>Jeden Satz wiederholen.</span></h1>
+        <p class="lead">DualSub Replay ist eine <mark class="hl">kostenlose Open-Source-</mark>Android-App zum Sprachenlernen mit YouTube. Sieh Original-Untertitel und Übersetzung zusammen und tippe jede Zeile an, um sie erneut zu hören.</p>
+        <div class="cta">
+          <a class="button primary" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">APK herunterladen</a>
+          <a class="button" href="https://github.com/hoangkien1703/dual-sub-replay">★ Stern auf GitHub</a>
+        </div>
+        <p class="fineprint" data-download-backup hidden>Download klappt nicht? <a href="https://hoangkien1703.github.io/dual-sub-replay/DualSub-Replay.apk">Diesen Link probieren</a>.</p>
+        <p class="fineprint"><strong data-download-count data-suffix=" Downloads. " hidden></strong>Android 8.0 oder neuer. Kein Konto, keine Werbung, kein API-Key.</p>
+      </div>
+      <div class="phones">
+        <img class="phone" src="../images/dualsub-replay-japanese-english.webp" width="560" height="1196" alt="DualSub Replay auf einem Android-Smartphone: Japanisches YouTube-Video mit japanischen Untertiteln und englischer Übersetzung, Wörter nach Wortart gefärbt">
+        <img class="phone" src="../images/dualsub-replay-english-vietnamese.webp" width="560" height="1196" alt="DualSub Replay auf einem Android-Smartphone: Englisches YouTube-Video mit englischen Untertiteln und vietnamesischer Übersetzung, Wörter nach Wortart gefärbt">
+      </div>
+    </div>
+
+    <div class="wrap">
+      <aside class="tester reveal" aria-labelledby="tester-title">
+        <div>
+          <h2 id="tester-title">DualSub Replay kommt bald zu Google Play</h2>
+          <p>Google verlangt 12 Tester, die die Test-App 14 Tage lang behalten, bevor sie öffentlich erscheinen darf. Die Teilnahme dauert 2 Minuten.</p>
+          <div class="tester-meter" data-testers data-testers-src="../testers.json" data-label="Bisher {n} von {goal} Testern" hidden>
+            <div class="bar" role="presentation"><span></span></div>
+            <p class="fineprint"></p>
+          </div>
+        </div>
+        <a class="button primary" href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259">Tester werden</a>
+      </aside>
+    </div>
+
+    <section id="features">
+      <div class="wrap">
+        <h2 class="reveal">Mit echten YouTube-Videos lernen, Satz für Satz</h2>
+        <p class="reveal">Wähle ein beliebiges Video mit Untertiteln, stelle deine Sprache ein und lerne damit wie mit einem Lehrbuch-Dialog.</p>
+
+        <div class="tour">
+          <article class="tour-row reveal">
+            <img class="tour-shot" src="../images/tour-two-lines.webp" width="560" height="1238" loading="lazy" alt="Japanische Untertitel mit englischer Übersetzung unter einem YouTube-Video; die aktuelle Zeile ist hervorgehoben">
+            <div>
+              <h3>Zwei Untertitelzeilen gleichzeitig</h3>
+              <p>Original-Untertitel und Übersetzung stehen gemeinsam unter dem Video, sodass du beim Zuhören nie den Faden verlierst.</p>
+              <ul class="ticks">
+                <li>Tippe auf eine Zeile und das Video springt direkt zu diesem Satz – ohne Suchen in der Zeitleiste.</li>
+                <li>Bei automatisch erstellten Untertiteln leuchtet jedes Wort genau dann auf, wenn es gesprochen wird.</li>
+                <li>Im Querformat stehen Video und Untertitel nebeneinander.</li>
+              </ul>
+            </div>
+          </article>
+          <article class="tour-row reveal">
+            <img class="tour-shot" src="../images/tour-translate.webp" width="560" height="1238" loading="lazy" alt="Englische Untertitel mit chinesischer Übersetzung; die Wörter der aktuellen Zeile sind nach Wortart gefärbt">
+            <div>
+              <h3>Übersetzung in 102 Sprachen</h3>
+              <p>Google Übersetzer online liefert standardmäßig die beste Qualität. Lieber lokal auf dem Handy? Wechsle zu Google ML Kit für 59 Sprachen offline.</p>
+              <ul class="ticks">
+                <li>Wörter in der aktuellen Zeile werden nach Wortart farbig markiert.</li>
+                <li>Füge bei Bedarf eine dritte Zeile mit einer weiteren Sprache hinzu.</li>
+              </ul>
+            </div>
+          </article>
+          <article class="tour-row reveal">
+            <img class="tour-shot" src="../images/tour-word-card.webp" width="560" height="1238" loading="lazy" alt="Wortkarte für das chinesische Wort 所以 mit Bedeutung, Konjunktion, Pinyin suǒyǐ, einzelnen Schriftzeichen und Grammatikmuster 因为…所以 mit HSK-Stufe">
+            <div>
+              <h3>Wort antippen für Bedeutung und Grammatik</h3>
+              <p>Höre die Aussprache und sieh Wortart sowie Grammatik im Kontext. Englisch, Spanisch, Deutsch, Japanisch und Chinesisch bieten Offline-Grammatiknotizen mit CEFR-, JLPT- oder HSK-Niveau.</p>
+              <ul class="ticks">
+                <li>Speichere Wörter samt Satz und übe sie mit Spaced Repetition.</li>
+                <li>Sende Karten an Anki oder markiere bekannte Wörter aus deinem Anki-Stapel.</li>
+              </ul>
+            </div>
+          </article>
+          <article class="tour-row reveal">
+            <img class="tour-shot" src="../images/tour-ai-help.webp" width="560" height="1238" loading="lazy" alt="KI-Assistenten-Panel mit Vorschlägen wie Was kann diese App und Aktuelle Zeile erklären">
+            <div>
+              <h3>Optionale KI-Hilfe mit eigenem Schlüssel</h3>
+              <p>Frag nach der Bedeutung einer Zeile, warum sie so formuliert ist oder wo eine Einstellung liegt. Mit kostenlosem oder bezahltem Key von Gemini, OpenAI, Claude oder OpenRouter; bleibt sonst komplett aus.</p>
+              <ul class="ticks">
+                <li>Kein Untertitel im Video? Die KI kann zuhören und Untertitel erstellen.</li>
+                <li>Eine Übersetzung wirkt ungenau? Lass die Zeile per KI neu übersetzen.</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+
+        <h3 class="more-title reveal">Und noch mehr</h3>
+        <div class="grid">
+          <div class="card reveal">
+            <h3>Übungen, die im Kopf bleiben</h3>
+            <p>Wiederhole gespeicherte Wörter mit Spaced Repetition, Lernkarten mit Satz-Audio, Hörübungen und Diktat.</p>
+          </div>
+          <div class="card reveal">
+            <h3>Gesamtes Transkript</h3>
+            <p>Lies, durchsuche und exportiere alle Zeilen eines Videos oder wähle einzelne Sätze zum Üben aus.</p>
+          </div>
+          <div class="card reveal">
+            <h3>Läuft bei ausgeschaltetem Bildschirm weiter</h3>
+            <p>Sperre dein Handy und höre weiter. Steuere Wiedergabe und Pause über Kopfhörer, Sperrbildschirm oder Benachrichtigung.</p>
+          </div>
+          <div class="card reveal">
+            <h3>Das YouTube, das du kennst</h3>
+            <p>Suche, Shorts, Kommentare und Empfehlungen bleiben unverändert. Teile jeden YouTube-Link direkt an die App.</p>
+          </div>
+          <div class="card reveal">
+            <h3>Auch Bilibili (Beta)</h3>
+            <p>Aktiviere Bilibili in den Einstellungen, um Videos auf bilibili.com und bilibili.tv mit doppelten Untertiteln zu sehen.</p>
+          </div>
+          <div class="card reveal">
+            <h3>Datenschutz ab Werk</h3>
+            <p>Kein Konto, kein Tracking, keine Werbung. Nichts, was du ansiehst, landet auf einem Projektserver.</p>
+          </div>
+        </div>
+        <img class="shot reveal" src="../images/dualsub-replay-full-hd.jpg" width="1920" height="1080" loading="lazy" alt="Interview-Video im Querformat mit englischen Untertiteln und vietnamesischer Übersetzung darunter">
+      </div>
+    </section>
+
+    <section id="how">
+      <div class="wrap">
+        <h2>So schaust du YouTube mit doppelten Untertiteln auf Android</h2>
+        <ol class="steps">
+          <li>Lade <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">DualSub-Replay.apk</a> herunter und öffne die Datei. Erlaube dem Browser bei Bedarf die Installation aus unbekannten Quellen.</li>
+          <li>Öffne DualSub Replay, wähle deine Sprache und suche wie gewohnt auf YouTube.</li>
+          <li>Wähle ein Video mit Untertiteln. Original und Übersetzung erscheinen unter dem Video oder im Querformat daneben.</li>
+          <li>Tippe auf einen Untertitel-Abschnitt, um den Satz zu wiederholen. Wische das Panel weg für Kommentare und weitere Videos.</li>
+        </ol>
+        <img class="shot reveal" src="../images/dualsub-replay-landscape.webp" width="1054" height="502" loading="lazy" alt="Querformat mit dem YouTube-Video links und wiederholbaren japanischen und englischen Untertiteln rechts">
+      </div>
+    </section>
+
+    <section id="android-tv">
+      <div class="wrap">
+        <h2>Doppelte Untertitel auf Android TV (Beta)</h2>
+        <p>Dieselbe APK läuft auf Android TV und Google TV. Suche YouTube mit der Fernbedienung, wechsle Zeilen mit ◀ ▶, wiederhole mit ▲ und drücke OK auf einer Zeile, um ein Wort nachzuschlagen.</p>
+        <img class="shot reveal" src="../images/dualsub-replay-android-tv.webp" width="1193" height="663" loading="lazy" alt="DualSub Replay auf Android TV: Japanisches YouTube-Video mit Untertitel-Panel daneben, farbig markierten Wörtern und englischer Übersetzung">
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="wrap">
+        <h2>Häufig gestellte Fragen</h2>
+        <details>
+          <summary>Ist DualSub Replay kostenlos?</summary>
+          <p>Ja. DualSub Replay ist kostenlos und Open Source. Es gibt keine Werbung, kein Abo, kein Konto und keinen API-Key-Zwang.</p>
+        </details>
+        <details>
+          <summary>Wie zeige ich zwei Untertitel gleichzeitig bei YouTube auf Android an?</summary>
+          <p>Installiere DualSub Replay, öffne ein YouTube-Video mit Untertiteln und wähle die gewünschte Zielsprache neben dem Original. Die App zeigt Original und Übersetzung gemeinsam unter dem Video.</p>
+        </details>
+        <details>
+          <summary>Funktioniert es wie Language Reactor auf Android?</summary>
+          <p>Browser-Erweiterungen wie Language Reactor laufen in Desktop-Chrome, nicht in der Android-YouTube-App. DualSub Replay ist eine eigenständige Android-App mit zweisprachigen Untertiteln, Satz-Wiederholung per Tipp und Wortliste. Keine Verbindung zu Language Reactor.</p>
+        </details>
+        <details>
+          <summary>Welche Sprachen werden unterstützt?</summary>
+          <p>Jede vom Video angebotene Untertitelsprache kann das Original sein. Übersetzungen funktionieren in 102 Sprachen, darunter Deutsch, Englisch, Japanisch, Koreanisch, Chinesisch, Spanisch, Französisch und Vietnamesisch; 59 davon auch offline mit Google ML Kit.</p>
+        </details>
+        <details>
+          <summary>Kann ich mit DualSub Replay Englisch, Deutsch oder Japanisch lernen?</summary>
+          <p>Ja. Tippe auf ein Wort für Bedeutung, Aussprache, Wortart und Grammatikhinweise – im Japanischen inklusive Lesung, Partikeln und Endungen wie 〜てくれました – und speichere es mit dem Satz.</p>
+        </details>
+        <details>
+          <summary>Ist DualSub Replay dasselbe wie die Dualsub-Browser-Erweiterung?</summary>
+          <p>Nein. DualSub Replay ist eine Open-Source-Android-App von Kien Hoang auf GitHub. Dualsub ist eine separate Chrome- und Firefox-Erweiterung von Dualsub Studio. Beide Projekte gehören nicht zusammen.</p>
+        </details>
+        <details>
+          <summary>Gibt es DualSub Replay im Google Play Store?</summary>
+          <p>Bald. Die App befindet sich im geschlossenen Google-Play-Test und jeder kann als Tester mitmachen. Bis dahin gibt es die offizielle APK auf der GitHub-Release-Seite.</p>
+        </details>
+        <details>
+          <summary>Ist die Installation von DualSub Replay sicher?</summary>
+          <p>Der Entwickler ist über Googles Android-Entwicklerverifizierung geprüft: Google hat die Identität bestätigt und Paketname sowie Signaturschlüssel diesem Konto zugeordnet (das prüft den Herausgeber, ist aber keine App-Prüfung). Jedes offizielle Release wird aus dem offenen GitHub-Code gebaut und mit demselben Schlüssel signiert, SHA-256-Fingerabdruck F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C. Keine Werbung, keine Analyse-SDKs.</p>
+        </details>
+        <details>
+          <summary>Sendet die Übersetzung meine Untertitel an einen Server?</summary>
+          <p>Standardmäßig gehen Untertiteltexte für beste Qualität an Google Übersetzer. Schalte Google Übersetzer (online) unter Einstellungen → Übersetzung aus, damit Google ML Kit direkt auf dem Gerät übersetzt. Das Projekt betreibt keinen eigenen Server und sammelt keine Analysedaten.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="wrap">
+        <h2>Starte heute mit YouTube-Sprachlernen</h2>
+        <p>Wenn DualSub Replay dir hilft, sorgt ein Stern auf GitHub dafür, dass auch andere Lernende die App finden.</p>
+        <div class="cta">
+          <a class="button primary" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">APK herunterladen</a>
+          <a class="button" href="https://github.com/hoangkien1703/dual-sub-replay">★ Stern auf GitHub</a>
+          <a class="button" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest">Versionshinweise</a>
+        </div>
+        <p class="fineprint" data-download-backup hidden>Download klappt nicht? <a href="https://hoangkien1703.github.io/dual-sub-replay/DualSub-Replay.apk">Diesen Link probieren</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Guides auf Englisch: <a href="../learn-english/">Englisch lernen mit YouTube (EN)</a> · <a href="../learn-german/">Deutsch lernen mit YouTube (EN)</a> · <a href="../learn-japanese/">Japanisch lernen mit YouTube (EN)</a> · <a href="../best-android-apps-learn-languages-youtube/">Beste Android-Apps für YouTube-Lernen (EN)</a> · <a href="../dual-subtitles-youtube-android/">Doppelte Untertitel auf Android: 6 Wege (EN)</a> · <a href="../language-reactor-alternative/">Language-Reactor-Alternative (EN)</a></p>
+      <p>DualSub Replay ist Open Source unter der MIT-Lizenz: <a href="https://github.com/hoangkien1703/dual-sub-replay#license-reuse-and-the-name">Code frei wiederverwenden</a>, aber bitte gib deiner App einen eigenen Namen. <a href="https://github.com/hoangkien1703/dual-sub-replay/blob/main/PRIVACY.md">Datenschutz</a> · <a href="https://github.com/hoangkien1703/dual-sub-replay/issues">Problem melden</a></p>
+      <p>Nicht verbunden mit YouTube, Google oder Language Reactor. Der Abruf von Untertiteln nutzt öffentliche YouTube-Webseiten und kann bei Änderungen durch YouTube ausfallen.</p>
+      <p class="kien-note" lang="en">the last thing AI could replace is the connection between human with human. therefore I believe that learning languages will be one of the most important and beautiful things we should do<br>— Kien</p>
+    </div>
+  </footer>
+  <script src="../downloads.js" defer></script>
+  <script src="../site.js" defer></script>
+</body>
+</html>
