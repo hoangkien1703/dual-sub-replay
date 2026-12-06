@@ -22,7 +22,7 @@ matching area file in the same PR when a change moves a boundary or invariant.
 | Tests | JUnit4 4.13.2; Compose/Android instrumentation, API 36 AOSP x86_64 managed Pixel 2 | [App test configuration](../../app/build.gradle.kts) |
 | Performance | Separate test-only `:benchmark` module, Macrobenchmark and app Baseline Profile | [Benchmark build](../../benchmark/build.gradle.kts), [methodology](../quality-and-performance.md) |
 | Browser extension | Chrome extension in `browser-extension/` (Manifest V3, plain JavaScript); see [its technical context](browser-extension.md) | [manifest](../../browser-extension/manifest.json) |
-| Website | Static English/Vietnamese landing page in `site/`, published to GitHub Pages from `main`; offline checks in `tools/tests/test_site.py` | [Pages workflow](../../.github/workflows/pages.yml), [discoverability](../promotion/discoverability.md) |
+| Website | Static landing site in `site/` (13-language home pages generated from `tools/site_i18n/` via `tools/build_site.py`, plus English/Vietnamese guides), published to GitHub Pages from `main`; offline checks in `tools/tests/test_site.py` | [Pages workflow](../../.github/workflows/pages.yml), [discoverability](../promotion/discoverability.md) |
 
 ## Architecture invariants
 

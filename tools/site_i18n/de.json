@@ -1,0 +1,194 @@
+{
+  "title": "DualSub Replay: Doppelte YouTube-Untertitel für Android",
+  "description": "Kostenlose Open-Source-Android-App für zwei YouTube-Untertitel gleichzeitig. Tippe einen Satz an, um ihn zu wiederholen. Ohne Konto, Werbung oder API-Key.",
+  "og_title": "DualSub Replay: Doppelte Untertitel für YouTube auf Android",
+  "og_description": "YouTube mit Original- und übersetzten Untertiteln ansehen und jeden Satz per Tipp wiederholen. Kostenlos und Open Source.",
+  "og_image_alt": "DualSub Replay zeigt Original- und übersetzte YouTube-Untertitel auf einem Android-Smartphone",
+  "app_description": "Kostenlose Open-Source-Android-App, die Original- und übersetzte YouTube-Untertitel gleichzeitig anzeigt und jeden Satz per Tipp wiederholt. Übersetzung über Google Übersetzer online oder Google ML Kit auf dem Gerät.",
+  "operating_system": "Android 8.0 oder neuer",
+  "price_currency": "EUR",
+  "nav_label": "Hauptmenü",
+  "nav_features": "Funktionen",
+  "nav_faq": "FAQ",
+  "lang_picker_label": "Sprache",
+  "hero": {
+    "pill": "Bald bei Google Play: Werde Tester",
+    "h1_before": "Doppelte Untertitel für YouTube. ",
+    "h1_accent": "Jeden Satz wiederholen.",
+    "lead_before": "DualSub Replay ist eine ",
+    "lead_hl": "kostenlose Open-Source-",
+    "lead_after": "Android-App zum Sprachenlernen mit YouTube. Sieh Original-Untertitel und Übersetzung zusammen und tippe jede Zeile an, um sie erneut zu hören.",
+    "cta_download": "APK herunterladen",
+    "cta_star": "★ Stern auf GitHub",
+    "backup_before": "Download klappt nicht? ",
+    "backup_link": "Diesen Link probieren",
+    "backup_after": ".",
+    "download_suffix": " Downloads. ",
+    "fineprint": "Android 8.0 oder neuer. Kein Konto, keine Werbung, kein API-Key.",
+    "phone_alts": [
+      "DualSub Replay auf einem Android-Smartphone: Japanisches YouTube-Video mit japanischen Untertiteln und englischer Übersetzung, Wörter nach Wortart gefärbt",
+      "DualSub Replay auf einem Android-Smartphone: Englisches YouTube-Video mit englischen Untertiteln und vietnamesischer Übersetzung, Wörter nach Wortart gefärbt"
+    ]
+  },
+  "tester": {
+    "title": "DualSub Replay kommt bald zu Google Play",
+    "body": "Google verlangt 12 Tester, die die Test-App 14 Tage lang behalten, bevor sie öffentlich erscheinen darf. Die Teilnahme dauert 2 Minuten.",
+    "label": "Bisher {n} von {goal} Testern",
+    "cta": "Tester werden"
+  },
+  "features": {
+    "title": "Mit echten YouTube-Videos lernen, Satz für Satz",
+    "intro": "Wähle ein beliebiges Video mit Untertiteln, stelle deine Sprache ein und lerne damit wie mit einem Lehrbuch-Dialog.",
+    "tour": [
+      {
+        "image": "tour-two-lines.webp",
+        "alt": "Japanische Untertitel mit englischer Übersetzung unter einem YouTube-Video; die aktuelle Zeile ist hervorgehoben",
+        "title": "Zwei Untertitelzeilen gleichzeitig",
+        "body": "Original-Untertitel und Übersetzung stehen gemeinsam unter dem Video, sodass du beim Zuhören nie den Faden verlierst.",
+        "ticks": [
+          "Tippe auf eine Zeile und das Video springt direkt zu diesem Satz – ohne Suchen in der Zeitleiste.",
+          "Bei automatisch erstellten Untertiteln leuchtet jedes Wort genau dann auf, wenn es gesprochen wird.",
+          "Im Querformat stehen Video und Untertitel nebeneinander."
+        ]
+      },
+      {
+        "image": "tour-translate.webp",
+        "alt": "Englische Untertitel mit chinesischer Übersetzung; die Wörter der aktuellen Zeile sind nach Wortart gefärbt",
+        "title": "Übersetzung in 102 Sprachen",
+        "body": "Google Übersetzer online liefert standardmäßig die beste Qualität. Lieber lokal auf dem Handy? Wechsle zu Google ML Kit für 59 Sprachen offline.",
+        "ticks": [
+          "Wörter in der aktuellen Zeile werden nach Wortart farbig markiert.",
+          "Füge bei Bedarf eine dritte Zeile mit einer weiteren Sprache hinzu."
+        ]
+      },
+      {
+        "image": "tour-word-card.webp",
+        "alt": "Wortkarte für das chinesische Wort 所以 mit Bedeutung, Konjunktion, Pinyin suǒyǐ, einzelnen Schriftzeichen und Grammatikmuster 因为…所以 mit HSK-Stufe",
+        "title": "Wort antippen für Bedeutung und Grammatik",
+        "body": "Höre die Aussprache und sieh Wortart sowie Grammatik im Kontext. Englisch, Spanisch, Deutsch, Japanisch und Chinesisch bieten Offline-Grammatiknotizen mit CEFR-, JLPT- oder HSK-Niveau.",
+        "ticks": [
+          "Speichere Wörter samt Satz und übe sie mit Spaced Repetition.",
+          "Sende Karten an Anki oder markiere bekannte Wörter aus deinem Anki-Stapel."
+        ]
+      },
+      {
+        "image": "tour-ai-help.webp",
+        "alt": "KI-Assistenten-Panel mit Vorschlägen wie Was kann diese App und Aktuelle Zeile erklären",
+        "title": "Optionale KI-Hilfe mit eigenem Schlüssel",
+        "body": "Frag nach der Bedeutung einer Zeile, warum sie so formuliert ist oder wo eine Einstellung liegt. Mit kostenlosem oder bezahltem Key von Gemini, OpenAI, Claude oder OpenRouter; bleibt sonst komplett aus.",
+        "ticks": [
+          "Kein Untertitel im Video? Die KI kann zuhören und Untertitel erstellen.",
+          "Eine Übersetzung wirkt ungenau? Lass die Zeile per KI neu übersetzen."
+        ]
+      }
+    ],
+    "more_title": "Und noch mehr",
+    "cards": [
+      {
+        "title": "Übungen, die im Kopf bleiben",
+        "body": "Wiederhole gespeicherte Wörter mit Spaced Repetition, Lernkarten mit Satz-Audio, Hörübungen und Diktat."
+      },
+      {
+        "title": "Gesamtes Transkript",
+        "body": "Lies, durchsuche und exportiere alle Zeilen eines Videos oder wähle einzelne Sätze zum Üben aus."
+      },
+      {
+        "title": "Läuft bei ausgeschaltetem Bildschirm weiter",
+        "body": "Sperre dein Handy und höre weiter. Steuere Wiedergabe und Pause über Kopfhörer, Sperrbildschirm oder Benachrichtigung."
+      },
+      {
+        "title": "Das YouTube, das du kennst",
+        "body": "Suche, Shorts, Kommentare und Empfehlungen bleiben unverändert. Teile jeden YouTube-Link direkt an die App."
+      },
+      {
+        "title": "Auch Bilibili (Beta)",
+        "body": "Aktiviere Bilibili in den Einstellungen, um Videos auf bilibili.com und bilibili.tv mit doppelten Untertiteln zu sehen."
+      },
+      {
+        "title": "Datenschutz ab Werk",
+        "body": "Kein Konto, kein Tracking, keine Werbung. Nichts, was du ansiehst, landet auf einem Projektserver."
+      }
+    ],
+    "shot_alt": "Interview-Video im Querformat mit englischen Untertiteln und vietnamesischer Übersetzung darunter"
+  },
+  "how": {
+    "title": "So schaust du YouTube mit doppelten Untertiteln auf Android",
+    "steps_first_before": "Lade ",
+    "steps_first_after": " herunter und öffne die Datei. Erlaube dem Browser bei Bedarf die Installation aus unbekannten Quellen.",
+    "steps_rest": [
+      "Öffne DualSub Replay, wähle deine Sprache und suche wie gewohnt auf YouTube.",
+      "Wähle ein Video mit Untertiteln. Original und Übersetzung erscheinen unter dem Video oder im Querformat daneben.",
+      "Tippe auf einen Untertitel-Abschnitt, um den Satz zu wiederholen. Wische das Panel weg für Kommentare und weitere Videos."
+    ],
+    "shot_alt": "Querformat mit dem YouTube-Video links und wiederholbaren japanischen und englischen Untertiteln rechts"
+  },
+  "android_tv": {
+    "title": "Doppelte Untertitel auf Android TV (Beta)",
+    "body": "Dieselbe APK läuft auf Android TV und Google TV. Suche YouTube mit der Fernbedienung, wechsle Zeilen mit ◀ ▶, wiederhole mit ▲ und drücke OK auf einer Zeile, um ein Wort nachzuschlagen.",
+    "shot_alt": "DualSub Replay auf Android TV: Japanisches YouTube-Video mit Untertitel-Panel daneben, farbig markierten Wörtern und englischer Übersetzung"
+  },
+  "faq": {
+    "title": "Häufig gestellte Fragen",
+    "items": [
+      {
+        "q": "Ist DualSub Replay kostenlos?",
+        "a": "Ja. DualSub Replay ist kostenlos und Open Source. Es gibt keine Werbung, kein Abo, kein Konto und keinen API-Key-Zwang."
+      },
+      {
+        "q": "Wie zeige ich zwei Untertitel gleichzeitig bei YouTube auf Android an?",
+        "a": "Installiere DualSub Replay, öffne ein YouTube-Video mit Untertiteln und wähle die gewünschte Zielsprache neben dem Original. Die App zeigt Original und Übersetzung gemeinsam unter dem Video."
+      },
+      {
+        "q": "Funktioniert es wie Language Reactor auf Android?",
+        "a": "Browser-Erweiterungen wie Language Reactor laufen in Desktop-Chrome, nicht in der Android-YouTube-App. DualSub Replay ist eine eigenständige Android-App mit zweisprachigen Untertiteln, Satz-Wiederholung per Tipp und Wortliste. Keine Verbindung zu Language Reactor."
+      },
+      {
+        "q": "Welche Sprachen werden unterstützt?",
+        "a": "Jede vom Video angebotene Untertitelsprache kann das Original sein. Übersetzungen funktionieren in 102 Sprachen, darunter Deutsch, Englisch, Japanisch, Koreanisch, Chinesisch, Spanisch, Französisch und Vietnamesisch; 59 davon auch offline mit Google ML Kit."
+      },
+      {
+        "q": "Kann ich mit DualSub Replay Englisch, Deutsch oder Japanisch lernen?",
+        "a": "Ja. Tippe auf ein Wort für Bedeutung, Aussprache, Wortart und Grammatikhinweise – im Japanischen inklusive Lesung, Partikeln und Endungen wie 〜てくれました – und speichere es mit dem Satz."
+      },
+      {
+        "q": "Ist DualSub Replay dasselbe wie die Dualsub-Browser-Erweiterung?",
+        "a": "Nein. DualSub Replay ist eine Open-Source-Android-App von Kien Hoang auf GitHub. Dualsub ist eine separate Chrome- und Firefox-Erweiterung von Dualsub Studio. Beide Projekte gehören nicht zusammen."
+      },
+      {
+        "q": "Gibt es DualSub Replay im Google Play Store?",
+        "a": "Bald. Die App befindet sich im geschlossenen Google-Play-Test und jeder kann als Tester mitmachen. Bis dahin gibt es die offizielle APK auf der GitHub-Release-Seite."
+      },
+      {
+        "q": "Ist die Installation von DualSub Replay sicher?",
+        "a": "Der Entwickler ist über Googles Android-Entwicklerverifizierung geprüft: Google hat die Identität bestätigt und Paketname sowie Signaturschlüssel diesem Konto zugeordnet (das prüft den Herausgeber, ist aber keine App-Prüfung). Jedes offizielle Release wird aus dem offenen GitHub-Code gebaut und mit demselben Schlüssel signiert, SHA-256-Fingerabdruck F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C. Keine Werbung, keine Analyse-SDKs."
+      },
+      {
+        "q": "Sendet die Übersetzung meine Untertitel an einen Server?",
+        "a": "Standardmäßig gehen Untertiteltexte für beste Qualität an Google Übersetzer. Schalte Google Übersetzer (online) unter Einstellungen → Übersetzung aus, damit Google ML Kit direkt auf dem Gerät übersetzt. Das Projekt betreibt keinen eigenen Server und sammelt keine Analysedaten."
+      }
+    ]
+  },
+  "download": {
+    "title": "Starte heute mit YouTube-Sprachlernen",
+    "body": "Wenn DualSub Replay dir hilft, sorgt ein Stern auf GitHub dafür, dass auch andere Lernende die App finden.",
+    "cta_release_notes": "Versionshinweise"
+  },
+  "footer": {
+    "guides_label": "Guides auf Englisch: ",
+    "guides_prefix": "../",
+    "guides": [
+      { "slug": "learn-english/", "label": "Englisch lernen mit YouTube (EN)" },
+      { "slug": "learn-german/", "label": "Deutsch lernen mit YouTube (EN)" },
+      { "slug": "learn-japanese/", "label": "Japanisch lernen mit YouTube (EN)" },
+      { "slug": "best-android-apps-learn-languages-youtube/", "label": "Beste Android-Apps für YouTube-Lernen (EN)" },
+      { "slug": "dual-subtitles-youtube-android/", "label": "Doppelte Untertitel auf Android: 6 Wege (EN)" },
+      { "slug": "language-reactor-alternative/", "label": "Language-Reactor-Alternative (EN)" }
+    ],
+    "license_before": "DualSub Replay ist Open Source unter der MIT-Lizenz: ",
+    "license_link": "Code frei wiederverwenden",
+    "license_after": ", aber bitte gib deiner App einen eigenen Namen. ",
+    "privacy_label": "Datenschutz",
+    "report_label": "Problem melden",
+    "disclaimer": "Nicht verbunden mit YouTube, Google oder Language Reactor. Der Abruf von Untertiteln nutzt öffentliche YouTube-Webseiten und kann bei Änderungen durch YouTube ausfallen."
+  }
+}

@@ -2,6 +2,7 @@
 
 import json
 import re
+import sys
 import unittest
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
@@ -9,27 +10,25 @@ from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import build_site  # noqa: E402
+
 SITE = ROOT / "site"
-BASE_URL = "https://hoangkien1703.github.io/dual-sub-replay/"
-# Each English page and its Vietnamese translation, as paths under site/.
-PAGE_PAIRS = [
-    ("", "vi/"),
-    ("learn-english/", "vi/learn-english/"),
-    ("learn-german/", "vi/learn-german/"),
-    ("learn-japanese/", "vi/learn-japanese/"),
-    ("best-android-apps-learn-languages-youtube/", "vi/best-android-apps-learn-languages-youtube/"),
-    ("dual-subtitles-youtube-android/", "vi/dual-subtitles-youtube-android/"),
-    ("language-reactor-alternative/", "vi/language-reactor-alternative/"),
-]
-PAGES = {path + "index.html": BASE_URL + path for pair in PAGE_PAIRS for path in pair}
-LANGUAGES_SOURCE = (
-    ROOT / "app/src/main/java/com/kienhoang/dualsubreplay/translation/TranslationLanguages.kt"
-)
+BASE_URL = build_site.BASE_URL
+HOME_PATHS = [lang.path for lang in build_site.HOME_LANGUAGES]
+GUIDE_PAIRS = [(slug, "vi/" + slug) for slug in build_site.GUIDE_SLUGS]
+PAGES = {
+    **{path + "index.html": BASE_URL + path for path in HOME_PATHS},
+    **{path + "index.html": BASE_URL + path for pair in GUIDE_PAIRS for path in pair},
+}
+LANGUAGES_SOURCE = build_site.LANGUAGES_SOURCE
 
 
 class PageParser(HTMLParser):
     def __init__(self):
         super().__init__()
+        self.html_lang = ""
         self.title = ""
         self.meta = {}
         self.links = []
@@ -37,13 +36,17 @@ class PageParser(HTMLParser):
         self.json_ld = []
         self.summaries = []
         self.language_items = []
+        self.picker_langs = []
         self._capture = None
         self._buffer = ""
         self._in_langs = False
+        self._details_stack = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        if tag == "title":
+        if tag == "html":
+            self.html_lang = attrs.get("lang", "")
+        elif tag == "title":
             self._start("title")
         elif tag == "meta":
             key = attrs.get("name") or attrs.get("property")
@@ -53,12 +56,19 @@ class PageParser(HTMLParser):
             self.links.append(attrs)
         elif tag == "script" and attrs.get("type") == "application/ld+json":
             self._start("json")
+        elif tag == "details":
+            classes = set((attrs.get("class") or "").split())
+            self._details_stack.append("lang-picker" in classes)
         elif tag == "summary":
-            self._start("summary")
+            in_picker = bool(self._details_stack and self._details_stack[-1])
+            if not in_picker:
+                self._start("summary")
         elif tag == "ul" and attrs.get("class") == "langs":
             self._in_langs = True
         elif tag == "li" and self._in_langs:
             self._start("lang")
+        if tag == "a" and "data-site-lang" in attrs:
+            self.picker_langs.append(attrs["data-site-lang"])
         for key in ("href", "src"):
             if tag != "link" and key in attrs:
                 self.refs.append(attrs[key])
@@ -66,6 +76,8 @@ class PageParser(HTMLParser):
             self.refs.append(attrs["href"])
 
     def handle_endtag(self, tag):
+        if tag == "details" and self._details_stack:
+            self._details_stack.pop()
         if tag == "ul":
             self._in_langs = False
         if self._capture is None:
@@ -111,20 +123,46 @@ def published_release_files():
 
 
 class SiteTest(unittest.TestCase):
+    def test_generated_files_are_up_to_date(self):
+        for path, expected in build_site.expected_outputs().items():
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                self.assertTrue(path.is_file(), f"Missing generated file: {path}")
+                self.assertEqual(
+                    expected,
+                    path.read_text(encoding="utf-8"),
+                    f"{path.relative_to(ROOT)} is out of date; run `python3 tools/build_site.py`",
+                )
+
     def test_pages_have_search_metadata(self):
         for path, url in PAGES.items():
             with self.subTest(path=path):
                 page = parse(path)
-                self.assertTrue(10 <= len(page.title) <= 65, page.title)
+                self.assertTrue(10 <= len(page.title) <= 65, f"{len(page.title)}: {page.title}")
                 description = page.meta.get("description", "")
-                self.assertTrue(70 <= len(description) <= 160, description)
+                self.assertTrue(70 <= len(description) <= 160, f"{len(description)}: {description}")
                 canonical = [link["href"] for link in page.links if link.get("rel") == "canonical"]
                 self.assertEqual([url], canonical)
                 self.assertEqual(url, page.meta.get("og:url"))
                 self.assertTrue(page.meta.get("og:image", "").startswith(BASE_URL + "images/"))
 
-    def test_hreflang_alternates_are_reciprocal(self):
-        for english, vietnamese in PAGE_PAIRS:
+    def test_home_hreflang_alternates_are_reciprocal(self):
+        expected = {
+            (lang.hreflang, BASE_URL + lang.path) for lang in build_site.HOME_LANGUAGES
+        } | {("x-default", BASE_URL)}
+        for lang in build_site.HOME_LANGUAGES:
+            path = lang.path + "index.html"
+            with self.subTest(path=path):
+                page = parse(path)
+                self.assertEqual(lang.html_lang, page.html_lang)
+                alternates = {
+                    (link["hreflang"], link["href"])
+                    for link in page.links
+                    if link.get("rel") == "alternate" and "hreflang" in link
+                }
+                self.assertEqual(expected, alternates)
+
+    def test_guide_hreflang_alternates_are_reciprocal(self):
+        for english, vietnamese in GUIDE_PAIRS:
             expected = {
                 ("en", BASE_URL + english),
                 ("vi", BASE_URL + vietnamese),
@@ -139,6 +177,14 @@ class SiteTest(unittest.TestCase):
                         if link.get("rel") == "alternate" and "hreflang" in link
                     }
                     self.assertEqual(expected, alternates)
+
+    def test_every_page_has_all_language_picker_links(self):
+        expected_codes = {lang.code for lang in build_site.HOME_LANGUAGES}
+        for path in PAGES:
+            with self.subTest(path=path):
+                page = parse(path)
+                self.assertEqual(expected_codes, set(page.picker_langs))
+                self.assertEqual(len(expected_codes), len(page.picker_langs))
 
     def test_structured_data_matches_visible_faq(self):
         for path in PAGES:
@@ -159,7 +205,8 @@ class SiteTest(unittest.TestCase):
     def test_local_links_resolve_in_published_site(self):
         images = published_images()
         release_files = published_release_files()
-        for path, url in PAGES.items():
+        checked_pages = {**PAGES, "setup/index.html": BASE_URL + "setup/"}
+        for path, url in checked_pages.items():
             with self.subTest(path=path):
                 for ref in parse(path).refs:
                     target = urlparse(urljoin(url, ref))
@@ -180,18 +227,58 @@ class SiteTest(unittest.TestCase):
                             file = SITE / relative / "index.html"
                         self.assertTrue(file.is_file(), ref)
 
-    def test_sitemap_lists_every_page(self):
-        namespace = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+    def test_sitemap_lists_every_page_and_alternates(self):
+        ns = {
+            "s": "http://www.sitemaps.org/schemas/sitemap/0.9",
+            "x": "http://www.w3.org/1999/xhtml",
+        }
         root = ET.parse(SITE / "sitemap.xml").getroot()
-        locations = {node.text for node in root.findall("s:url/s:loc", namespace)}
+        urls = root.findall("s:url", ns)
+        locations = {node.find("s:loc", ns).text for node in urls}
         self.assertEqual(set(PAGES.values()), locations)
+        home_urls = {BASE_URL + lang.path for lang in build_site.HOME_LANGUAGES}
+        expected_home_alts = {
+            (lang.hreflang, BASE_URL + lang.path) for lang in build_site.HOME_LANGUAGES
+        } | {("x-default", BASE_URL)}
+        for node in urls:
+            loc = node.find("s:loc", ns).text
+            alts = {
+                (link.attrib["hreflang"], link.attrib["href"])
+                for link in node.findall("x:link", ns)
+            }
+            if loc in home_urls:
+                self.assertEqual(expected_home_alts, alts, loc)
+            else:
+                self.assertEqual({"en", "vi", "x-default"}, {code for code, _ in alts}, loc)
+
+    def test_llms_txt_lists_every_home_language(self):
+        llms = (SITE / "llms.txt").read_text(encoding="utf-8")
+        for lang in build_site.HOME_LANGUAGES:
+            self.assertIn(BASE_URL + lang.path, llms)
+
+    def test_root_keeps_verification_hook_and_auto_redirect(self):
+        index_html = (SITE / "index.html").read_text(encoding="utf-8")
+        # pages.yml inserts GOOGLE_SITE_VERIFICATION right before <meta name="theme-color".
+        self.assertIn('<meta name="theme-color"', index_html)
+        self.assertIn("dualsub-site-lang", index_html)
+        self.assertIn("navigator.languages", index_html)
+
+    def test_setup_page_stays_noindex_and_covers_all_languages(self):
+        setup_html = (SITE / "setup/index.html").read_text(encoding="utf-8")
+        page = parse("setup/index.html")
+        self.assertEqual("noindex", page.meta.get("robots"))
+        for lang in build_site.HOME_LANGUAGES:
+            self.assertIn(f'value="{lang.code}"', setup_html)
 
     def test_language_list_matches_app(self):
         source = LANGUAGES_SOURCE.read_text(encoding="utf-8")
         app_languages = re.findall(r'TranslationLanguageOption\("[^"]+", "([^"]+)"', source)
         page = parse("index.html")
         self.assertEqual(app_languages, page.language_items)
-        self.assertIn(f"these {len(app_languages)} languages", (SITE / "index.html").read_text(encoding="utf-8"))
+        self.assertIn(
+            f"these {len(app_languages)} languages",
+            (SITE / "index.html").read_text(encoding="utf-8"),
+        )
 
 
 if __name__ == "__main__":

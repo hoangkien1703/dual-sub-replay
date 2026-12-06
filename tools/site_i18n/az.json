@@ -1,0 +1,194 @@
+{
+  "title": "DualSub Replay: Android üçün YouTube İkili Altyazı Tətbiqi",
+  "description": "YouTube-da eyni anda iki altyazı göstərən pulsuz və açıq mənbəli Android tətbiqi. İstənilən cümləyə toxunub təkrar dinləyin. Hesabsız, reklamsız, API açarsız.",
+  "og_title": "DualSub Replay: Android üçün YouTube İkili Altyazılar",
+  "og_description": "YouTube videolarını orijinal və tərcümə altyazılarla birlikdə izləyin, istənilən cümləyə toxunaraq təkrar dinləyin. Pulsuz və açıq mənbəli.",
+  "og_image_alt": "Android telefonda orijinal və tərcümə edilmiş YouTube altyazılarını göstərən DualSub Replay",
+  "app_description": "YouTube videolarında orijinal və tərcümə altyazıları birlikdə göstərən və bir toxunuşla istənilən cümləni təkrar oxudan pulsuz, açıq mənbəli Android tətbiqi. Tərcümə onlayn Google Tərcümə və ya cihazda Google ML Kit ilə işləyir.",
+  "operating_system": "Android 8.0 və ya daha yeni",
+  "price_currency": "AZN",
+  "nav_label": "Əsas menyu",
+  "nav_features": "İmkanlar",
+  "nav_faq": "Suallar",
+  "lang_picker_label": "Dil",
+  "hero": {
+    "pill": "Tezliklə Google Play-də: test iştirakçısı olun",
+    "h1_before": "YouTube üçün ikili altyazı. ",
+    "h1_accent": "İstənilən cümləni təkrar dinləyin.",
+    "lead_before": "DualSub Replay YouTube ilə dil öyrənmək üçün ",
+    "lead_hl": "pulsuz, açıq mənbəli",
+    "lead_after": " Android tətbiqidir. Orijinal altyazı və tərcüməni birlikdə görün, yenidən dinləmək üçün istənilən sətrə toxunun.",
+    "cta_download": "APK yüklə",
+    "cta_star": "★ GitHub-da ulduz ver",
+    "backup_before": "Yüklənmir? ",
+    "backup_link": "Bu keçidi yoxlayın",
+    "backup_after": ".",
+    "download_suffix": " yükləmə. ",
+    "fineprint": "Android 8.0 və ya daha yeni. Hesabsız, reklamsız, API açarı tələb etmir.",
+    "phone_alts": [
+      "Android telefonda DualSub Replay: Yapon dilində YouTube videosu, altında yaponca altyazı və ingiliscə tərcümə, sözlər nitq hissələrinə görə rənglənib",
+      "Android telefonda DualSub Replay: İngilis dilində YouTube videosu, altında ingiliscə altyazı və vyetnamca tərcümə, sözlər nitq hissələrinə görə rənglənib"
+    ]
+  },
+  "tester": {
+    "title": "DualSub Replay tezliklə Google Play-də olacaq",
+    "body": "Google tətbiqin ictimai yayımlanması üçün 12 testçinin tətbiqi 14 gün saxlamasını tələb edir. Qoşulmaq cəmi 2 dəqiqə çəkir.",
+    "label": "İndiyədək {n}/{goal} testçi",
+    "cta": "Testçi ol"
+  },
+  "features": {
+    "title": "Real YouTube videoları ilə cümlə-cümlə dil öyrənin",
+    "intro": "Altyazılı istənilən videonu seçin, dilinizi təyin edin və onu dərslik dialoqu kimi araşdırıb təkrarlayın.",
+    "tour": [
+      {
+        "image": "tour-two-lines.webp",
+        "alt": "YouTube videosunun altında yaponca altyazı və ingiliscə tərcümə; hazırda oxunan sətir seçilib",
+        "title": "Eyni anda iki altyazı sətri",
+        "body": "Orijinal altyazı və tərcümə videonun altında yanaşı görünür, beləliklə dinləyərkən mənanı itirmirsiniz.",
+        "ticks": [
+          "Sətrə toxunun və video həmin cümlənin əvvəlinə qayıtsın. Zaman xəttini sürüşdürməyə ehtiyac yoxdur.",
+          "Avtomatik altyazılarda səslənən söz eşidildikcə işıqlanır.",
+          "Üfüqi rejimdə video və altyazılar yan-yana açılır."
+        ]
+      },
+      {
+        "image": "tour-translate.webp",
+        "alt": "İngiliscə altyazı və çincə tərcümə; hazırkı sətrin sözləri nitq hissələrinə görə rənglənib",
+        "title": "102 dilə tərcümə",
+        "body": "Varsayılan olaraq ən yaxşı keyfiyyət üçün onlayn Google Tərcümə işləyir. Tərcümənin telefonda qalmasını istəyirsiniz? 59 dili oflayn tərcümə edən Google ML Kit-ə keçin.",
+        "ticks": [
+          "Oxunan cümlədəki sözlər nitq hissələrinə görə rənglənir.",
+          "İstədiyiniz vaxt üçüncü sətrə daha bir dil əlavə edə bilərsiniz."
+        ]
+      },
+      {
+        "image": "tour-word-card.webp",
+        "alt": "Çincə 所以 sözünün kartı: mənası, bağlayıcı, pinyin suǒyǐ, hər heroqlifin izahı və HSK səviyyəsi ilə 因为…所以 qrammatikası",
+        "title": "Məna və qrammatika üçün sözə toxunun",
+        "body": "Tələffüzü dinləyin, nitq hissəsini və ətrafdakı qrammatikanı görün. İngilis, ispan, alman, yapon və çin dillərində CEFR, JLPT və ya HSK səviyyəli oflayn qrammatika qeydləri mövcuddur.",
+        "ticks": [
+          "Sözü cümləsi ilə birlikdə yadda saxlayın və aralıqlı təkrarla məşq edin.",
+          "Anki-yə göndərin və ya Anki dəstənizdən artıq bildiyiniz sözləri işarələyin."
+        ]
+      },
+      {
+        "image": "tour-ai-help.webp",
+        "alt": "Bu tətbiq nə edə bilir və Hazırkı sətri izah et kimi təklifləri göstərən süni intellekt paneli",
+        "title": "Öz açarınızla isteğe bağlı AI köməkçi",
+        "body": "Bir cümlənin mənasını, niyə belə deyildiyini və ya bir ayarın yerini soruşun. Gemini, OpenAI, Claude və ya OpenRouter-dən pulsuz və ya ödənişli açar əlavə edin; əlavə etməyincə tamamilə sönülü qalır.",
+        "ticks": [
+          "Videoda altyazı yoxdur? AI onu dinləyib altyazı yaza bilər.",
+          "Tərcümə qəribə görünür? Həmin sətri AI ilə yenidən tərcümə edin."
+        ]
+      }
+    ],
+    "more_title": "Və daha çoxu",
+    "cards": [
+      {
+        "title": "Yadda qalan məşqlər",
+        "body": "Yadda saxlanmış sözləri aralıqlı təkrar, cümləni səsləndirən kartlar, dinləmə məşqi və imla ilə təkrarlayın."
+      },
+      {
+        "title": "Tam transkript",
+        "body": "Videonun bütün sətirlərini oxuyun, axtarın və ixrac edin, yaxud öyrənmək üçün müəyyən cümlələri seçin."
+      },
+      {
+        "title": "Ekran sönülü ikən də oxuyur",
+        "body": "Telefonu kilidləyib dinləməyə davam edin. Qulaqlıqdan, kilid ekranından və ya bildirişdən idarə edin."
+      },
+      {
+        "title": "Tanıdığınız YouTube",
+        "body": "Axtarış, Shorts, şərhlər və tövsiyələr olduğu kimi qalır. İstənilən YouTube keçidini tətbiqə paylaşaraq açın."
+      },
+      {
+        "title": "Bilibili də var (beta)",
+        "body": "bilibili.com və bilibili.tv videolarını ikili altyazı ilə izləmək üçün Ayarlarda Bilibili-ni aktiv edin."
+      },
+      {
+        "title": "Varsayılan olaraq məxfi",
+        "body": "Hesab yoxdur, izləmə yoxdur, reklam yoxdur. İzlədiyiniz heç nə layihə serverinə göndərilmir."
+      }
+    ],
+    "shot_alt": "Üfüqi müsahibə videosu, altında ingiliscə altyazı və vyetnamca tərcümə"
+  },
+  "how": {
+    "title": "Android-də YouTube-u ikili altyazı ilə necə izləmək olar",
+    "steps_first_before": "",
+    "steps_first_after": " faylını yükləyib açın. Android soruşsa, brauzerinizə naməlum tətbiqləri quraşdırmağa icazə verin.",
+    "steps_rest": [
+      "DualSub Replay tətbiqini açın, dilinizi seçin və YouTube-da həmişəki kimi axtarış edin.",
+      "Altyazılı video seçin. Orijinal və tərcümə altyazıları videonun altında, üfüqi rejimdə isə yanında görünəcək.",
+      "Həmin cümləni təkrar dinləmək üçün istənilən altyazı blokuna toxunun. Şərhləri görmək üçün paneli sürüşdürün."
+    ],
+    "shot_alt": "Üfüqi rejimdə solda YouTube videosu, sağda toxunaraq təkrarlanan yaponca və ingiliscə altyazılar"
+  },
+  "android_tv": {
+    "title": "Android TV-də ikili altyazılar (beta)",
+    "body": "Eyni APK Android TV və Google TV-də də işləyir. Pultla YouTube axtarın, sətirlər arası keçid üçün ◀ ▶, təkrar üçün ▲, söz seçib mənasını görmək üçün isə sətir üzərində OK düyməsini basın.",
+    "shot_alt": "Android TV-də DualSub Replay: yanında nitq hissələrinə görə rənglənmiş yaponca altyazı və ingiliscə tərcümə paneli olan video"
+  },
+  "faq": {
+    "title": "Tez-tez verilən suallar",
+    "items": [
+      {
+        "q": "DualSub Replay pulsuzdur?",
+        "a": "Bəli. DualSub Replay pulsuz və açıq mənbəlidir. Reklam, abunəlik və hesab yoxdur, API açarı da tələb olunmur."
+      },
+      {
+        "q": "Android üçün YouTube-da eyni anda iki altyazı necə göstərilir?",
+        "a": "DualSub Replay-i quraşdırın, altyazılı YouTube videosu açın və orijinalın yanında görmək istədiyiniz dili seçin. Tətbiq orijinal altyazı və tərcüməni videonun altında birlikdə göstərir."
+      },
+      {
+        "q": "Android-də Language Reactor kimi işləyir?",
+        "a": "Language Reactor kimi brauzer genişləndirmələri kompüterdəki Chrome-da işləyir, Android YouTube tətbiqində yox. DualSub Replay oxşar ikili altyazı, toxunub təkrarlama və söz yaddaşı təqdim edən ayrıca Android tətbiqidir. Language Reactor ilə əlaqəsi yoxdur."
+      },
+      {
+        "q": "Hansı dillər dəstəklənir?",
+        "a": "YouTube videosunun təqdim etdiyi istənilən altyazı dili orijinal ola bilər. Tərcümələr Azərbaycan, ingilis, yapon, koreya, çin, alman, fransız, ispan və vyetnam dilləri daxil 102 dili əhatə edir; bunlardan 59-u Google ML Kit ilə oflayn da işləyir."
+      },
+      {
+        "q": "DualSub Replay ilə ingilis və ya yapon dili öyrənmək olar?",
+        "a": "Bəli. Sözə toxunaraq onun mənasını, tələffüzünü, nitq hissəsini və qrammatika qeydlərini (yapon dilində oxunuş, ədatlar və 〜てくれました kimi sonluqlar daxil) görə və cümləsi ilə saxlaya bilərsiniz."
+      },
+      {
+        "q": "DualSub Replay ilə Dualsub brauzer genişləndirməsi eynidir?",
+        "a": "Xeyr. DualSub Replay Kien Hoang tərəfindən GitHub-da dərc edilən açıq mənbəli Android tətbiqidir. Dualsub isə Dualsub Studio-nun Chrome və Firefox genişləndirməsidir. İki layihə bir-biri ilə əlaqəli deyil."
+      },
+      {
+        "q": "DualSub Replay Google Play-də var?",
+        "a": "Tezliklə. Hazırda Google Play-də qapalı test mərhələsindədir və hər kəs testçi kimi qoşula bilər. O vaxtadək rəsmi APK faylını GitHub buraxılış səhifəsindən yükləyin."
+      },
+      {
+        "q": "DualSub Replay-i quraşdırmaq təhlükəsizdir?",
+        "a": "Tərtibatçı Google-un Android tərtibatçı yoxlamasından keçib: Google şəxsiyyəti təsdiqləyib və tətbiqin paket adı ilə imza açarını həmin hesaba bağlayıb (bu, yayımçını təsdiqləyir, tətbiqin yoxlanması deyil). Hər rəsmi buraxılış GitHub-dakı açıq koddan yığılır və eyni açarla imzalanır, SHA-256 barmaq izi: F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C. Reklam və analitika yoxdur."
+      },
+      {
+        "q": "Tərcümə altyazılarımı serverə göndərir?",
+        "a": "Varsayılan olaraq ən yaxşı keyfiyyət üçün altyazı mətni Google Tərcüməyə göndərilir. Ayarlar → Tərcümə bölməsində Google Tərcümə (onlayn) seçimini söndürsəniz, Google ML Kit birbaşa telefonda tərcümə edəcək. Layihənin öz serveri və analitikası yoxdur."
+      }
+    ]
+  },
+  "download": {
+    "title": "Bu gün YouTube ilə öyrənməyə başlayın",
+    "body": "DualSub Replay sizə kömək edirsə, GitHub-da bir ulduz digər öyrənənlərin də onu tapmasına kömək edər.",
+    "cta_release_notes": "Buraxılış qeydləri"
+  },
+  "footer": {
+    "guides_label": "İngiliscə bələdçilər: ",
+    "guides_prefix": "../",
+    "guides": [
+      { "slug": "learn-english/", "label": "YouTube ilə ingilis dili öyrən (EN)" },
+      { "slug": "learn-german/", "label": "YouTube ilə alman dili öyrən (EN)" },
+      { "slug": "learn-japanese/", "label": "YouTube ilə yapon dili öyrən (EN)" },
+      { "slug": "best-android-apps-learn-languages-youtube/", "label": "YouTube ilə dil öyrənmək üçün ən yaxşı Android tətbiqləri (EN)" },
+      { "slug": "dual-subtitles-youtube-android/", "label": "Android-də ikili altyazı: 6 üsul (EN)" },
+      { "slug": "language-reactor-alternative/", "label": "Language Reactor alternativi (EN)" }
+    ],
+    "license_before": "DualSub Replay MIT lisenziyası ilə açıq mənbəlidir: ",
+    "license_link": "koddan sərbəst istifadə edin",
+    "license_after": ", amma tətbiqinizə öz adınızı verin. ",
+    "privacy_label": "Məxfilik",
+    "report_label": "Problem bildir",
+    "disclaimer": "YouTube, Google və ya Language Reactor ilə əlaqəsi yoxdur. Altyazıların alınması YouTube-un açıq veb səhifələrindən istifadə edir və YouTube onları dəyişdikdə dayana bilər."
+  }
+}

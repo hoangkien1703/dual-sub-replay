@@ -1,0 +1,195 @@
+{
+  "title": "DualSub Replay: Phụ đề song ngữ YouTube mã nguồn mở trên Android",
+  "description": "Ứng dụng Android miễn phí, mã nguồn mở: xem YouTube với hai phụ đề cùng lúc, chạm vào câu để nghe lại. Không quảng cáo, không cần tài khoản.",
+  "og_title": "DualSub Replay: Phụ đề song ngữ YouTube trên Android",
+  "og_description": "Xem YouTube với phụ đề gốc và bản dịch cùng lúc, chạm vào câu bất kỳ để nghe lại. Miễn phí và mã nguồn mở.",
+  "og_image_alt": "DualSub Replay hiển thị phụ đề YouTube gốc và bản dịch trên điện thoại Android",
+  "app_description": "Ứng dụng Android miễn phí, mã nguồn mở hiển thị phụ đề YouTube gốc và bản dịch cùng lúc, chạm một lần để nghe lại từng câu. Bản dịch dùng Google Dịch trực tuyến, hoặc Google ML Kit ngay trên điện thoại.",
+  "operating_system": "Android 8.0 trở lên",
+  "price_currency": "VND",
+  "nav_label": "Menu chính",
+  "nav_features": "Tính năng",
+  "nav_faq": "Hỏi đáp",
+  "lang_picker_label": "Ngôn ngữ",
+  "section_ids": {
+    "features": "tinh-nang",
+    "how": "cach-dung",
+    "faq": "hoi-dap",
+    "download": "tai-ve"
+  },
+  "hero": {
+    "pill": "Sắp có trên Google Play: tham gia thử nghiệm",
+    "h1_before": "Phụ đề song ngữ cho YouTube. ",
+    "h1_accent": "Chạm để nghe lại từng câu.",
+    "lead_before": "DualSub Replay là ứng dụng Android ",
+    "lead_hl": "miễn phí, mã nguồn mở",
+    "lead_after": " giúp bạn học ngoại ngữ qua YouTube. Xem phụ đề gốc và bản dịch cùng lúc, rồi chạm vào câu bất kỳ để nghe lại.",
+    "cta_download": "Tải APK",
+    "cta_star": "★ Gắn sao trên GitHub",
+    "backup_before": "Không tải được? ",
+    "backup_link": "Thử link này",
+    "backup_after": ".",
+    "download_suffix": " lượt tải. ",
+    "fineprint": "Android 8.0 trở lên. Không cần tài khoản, không quảng cáo, không cần API key.",
+    "phone_alts": [
+      "DualSub Replay trên điện thoại Android: video YouTube tiếng Nhật với phụ đề tiếng Nhật và bản dịch tiếng Anh ở dưới, các từ trong câu đang phát được tô màu theo từ loại",
+      "DualSub Replay trên điện thoại Android: video YouTube tiếng Anh với phụ đề tiếng Anh và bản dịch tiếng Việt ở dưới, các từ trong câu đang phát được tô màu theo từ loại"
+    ]
+  },
+  "tester": {
+    "title": "DualSub Replay sắp có trên Google Play",
+    "body": "Google cần 12 người thử nghiệm giữ ứng dụng thử trong 14 ngày thì ứng dụng mới được phát hành công khai. Đăng ký chỉ mất 2 phút.",
+    "label": "Đã có {n}/{goal} người thử nghiệm",
+    "cta": "Tham gia thử nghiệm"
+  },
+  "features": {
+    "title": "Học tiếng Anh và ngoại ngữ qua video YouTube thật",
+    "intro": "Chọn bất kỳ video nào có phụ đề, chọn ngôn ngữ của bạn và luyện nghe từng câu như với một bài hội thoại trong giáo trình.",
+    "tour": [
+      {
+        "image": "tour-two-lines.webp",
+        "alt": "Phụ đề tiếng Nhật kèm bản dịch tiếng Anh dưới video YouTube; câu đang phát được làm nổi bật",
+        "title": "Hai phụ đề cùng lúc",
+        "body": "Phụ đề gốc và bản dịch nằm cạnh nhau ngay dưới video, vừa nghe vừa hiểu nghĩa.",
+        "ticks": [
+          "Chạm vào một câu, video tua về đúng câu đó. Không cần kéo thanh thời gian.",
+          "Với phụ đề tự động, từ đang được nói sẽ sáng lên khi bạn nghe.",
+          "Xoay ngang để xem video và phụ đề cạnh nhau."
+        ]
+      },
+      {
+        "image": "tour-translate.webp",
+        "alt": "Phụ đề tiếng Anh kèm bản dịch tiếng Trung; các từ trong câu đang phát được tô màu theo từ loại",
+        "title": "Dịch sang 102 ngôn ngữ",
+        "body": "Mặc định dùng Google Dịch trực tuyến cho chất lượng tốt nhất. Muốn dịch ngay trên điện thoại? Chuyển sang Google ML Kit, dịch được 59 ngôn ngữ không cần gửi đi đâu.",
+        "ticks": [
+          "Các từ trong câu đang phát được tô màu theo từ loại.",
+          "Thêm dòng thứ ba với một ngôn ngữ nữa khi bạn cần."
+        ]
+      },
+      {
+        "image": "tour-word-card.webp",
+        "alt": "Thẻ từ của từ tiếng Trung 所以: nghĩa so, liên từ, phiên âm suǒyǐ, từng chữ Hán và mẫu ngữ pháp 因为…所以 kèm cấp HSK",
+        "title": "Chạm vào từ để xem nghĩa và ngữ pháp",
+        "body": "Nghe phát âm, xem từ loại và ngữ pháp xung quanh. Tiếng Anh, tiếng Tây Ban Nha, tiếng Đức, tiếng Nhật và tiếng Trung có giải thích ngữ pháp kèm cấp CEFR, JLPT hoặc HSK, dùng được cả khi không có mạng.",
+        "ticks": [
+          "Lưu từ kèm câu gốc và ôn tập theo phương pháp lặp lại ngắt quãng.",
+          "Gửi sang Anki, hoặc đánh dấu những từ bạn đã biết từ bộ thẻ Anki."
+        ]
+      },
+      {
+        "image": "tour-ai-help.webp",
+        "alt": "Bảng trợ lý AI với các gợi ý như ứng dụng làm được gì và giải thích câu hiện tại",
+        "title": "Trợ lý AI tùy chọn, dùng khóa của bạn",
+        "body": "Hỏi một câu nghĩa là gì, vì sao lại nói như vậy, hay một cài đặt nằm ở đâu. Thêm khóa miễn phí hoặc trả phí từ Gemini, OpenAI, Claude hay OpenRouter; chưa thêm thì trợ lý vẫn tắt.",
+        "ticks": [
+          "Video không có phụ đề? AI có thể nghe và viết phụ đề cho bạn.",
+          "Bản dịch trông sai? Dịch lại câu đó bằng AI."
+        ]
+      }
+    ],
+    "more_title": "Và còn nữa",
+    "cards": [
+      {
+        "title": "Ôn tập nhớ lâu",
+        "body": "Ôn từ đã lưu bằng lặp lại ngắt quãng, thẻ ghi nhớ phát lại câu gốc, luyện nghe và chép chính tả."
+      },
+      {
+        "title": "Toàn bộ phụ đề",
+        "body": "Đọc, tìm kiếm và xuất mọi câu của video, hoặc chọn những câu muốn học."
+      },
+      {
+        "title": "Nghe tiếp khi tắt màn hình",
+        "body": "Khóa máy mà vẫn nghe tiếp. Phát và tạm dừng bằng tai nghe, màn hình khóa hoặc thông báo."
+      },
+      {
+        "title": "Vẫn là YouTube quen thuộc",
+        "body": "Tìm kiếm, Shorts, bình luận và video đề xuất giữ nguyên. Chia sẻ liên kết YouTube vào ứng dụng để mở ngay."
+      },
+      {
+        "title": "Cả Bilibili (beta)",
+        "body": "Bật Bilibili trong Cài đặt để xem video bilibili.com và bilibili.tv với phụ đề song ngữ."
+      },
+      {
+        "title": "Riêng tư ngay từ đầu",
+        "body": "Không tài khoản, không theo dõi, không quảng cáo. Nội dung bạn xem không bị gửi lên máy chủ của dự án."
+      }
+    ],
+    "shot_alt": "Video phỏng vấn nằm ngang với phụ đề tiếng Anh và bản dịch tiếng Việt bên dưới"
+  },
+  "how": {
+    "title": "Cách xem YouTube với phụ đề song ngữ trên Android",
+    "steps_first_before": "Tải ",
+    "steps_first_after": " và mở tệp. Nếu Android hỏi, hãy cho phép trình duyệt cài ứng dụng không rõ nguồn.",
+    "steps_rest": [
+      "Mở DualSub Replay, chọn ngôn ngữ và tìm video trên YouTube như bình thường.",
+      "Chọn video có phụ đề. Phụ đề gốc và bản dịch hiện dưới video, hoặc bên cạnh khi xoay ngang.",
+      "Chạm vào đoạn phụ đề để nghe lại câu đó. Vuốt bảng phụ đề sang bên để xem bình luận và video khác."
+    ]
+  },
+  "android_tv": {
+    "title": "Phụ đề song ngữ trên Android TV (beta)",
+    "body": "Cùng một tệp APK chạy được trên Android TV và Google TV. Tìm video YouTube bằng điều khiển từ xa, dùng ◀ ▶ để chuyển câu, ▲ để nghe lại, và nhấn OK trên một dòng phụ đề để chọn từ và xem nghĩa.",
+    "shot_alt": "DualSub Replay trên Android TV: video YouTube tiếng Nhật với bảng phụ đề bên cạnh, câu tiếng Nhật tô màu theo từ loại kèm bản dịch tiếng Anh"
+  },
+  "faq": {
+    "title": "Câu hỏi thường gặp",
+    "intro_html": "Đang học tiếng Anh? Xem <a href=\"learn-english/\">cách học tiếng Anh qua YouTube</a>. Đang học tiếng Đức? Xem <a href=\"learn-german/\">cách DualSub Replay giải thích ngữ pháp tiếng Đức</a>. Đang học tiếng Nhật? Xem <a href=\"learn-japanese/\">cách DualSub Replay giải thích ngữ pháp tiếng Nhật</a>. Đang so sánh ứng dụng? Đọc <a href=\"best-android-apps-learn-languages-youtube/\">các ứng dụng Android học ngoại ngữ qua YouTube tốt nhất</a> hoặc <a href=\"dual-subtitles-youtube-android/\">sáu cách xem phụ đề song ngữ trên Android</a>.",
+    "items": [
+      {
+        "q": "DualSub Replay có miễn phí không?",
+        "a": "Có. DualSub Replay miễn phí và mã nguồn mở. Không quảng cáo, không thuê bao, không cần tài khoản hay API key."
+      },
+      {
+        "q": "Làm sao để xem YouTube với hai phụ đề cùng lúc trên Android?",
+        "a": "Cài DualSub Replay, mở một video YouTube có phụ đề và chọn ngôn ngữ bạn muốn dịch sang. Ứng dụng hiển thị phụ đề gốc và bản dịch cùng nhau ngay dưới video."
+      },
+      {
+        "q": "Ứng dụng hỗ trợ những ngôn ngữ nào?",
+        "a": "Phụ đề gốc có thể là bất kỳ ngôn ngữ nào video cung cấp. Bản dịch hỗ trợ 102 ngôn ngữ, gồm tiếng Việt, tiếng Anh, tiếng Nhật, tiếng Hàn, tiếng Trung, tiếng Pháp và tiếng Đức; 59 ngôn ngữ trong đó còn dịch được không cần mạng nhờ Google ML Kit."
+      },
+      {
+        "q": "Có học tiếng Nhật bằng DualSub Replay được không?",
+        "a": "Được. Chạm vào một từ tiếng Nhật để xem cách đọc, nghĩa, từ loại và ngữ pháp xung quanh nó, như trợ từ đứng sau hay đuôi câu 〜てくれました. Bạn có thể nghe phát âm và lưu từ kèm câu gốc."
+      },
+      {
+        "q": "DualSub Replay có phải là tiện ích trình duyệt Dualsub không?",
+        "a": "Không. DualSub Replay là ứng dụng Android mã nguồn mở của Kien Hoang, phát hành trên GitHub. Dualsub là một tiện ích trình duyệt khác cho Chrome và Firefox của Dualsub Studio. Hai dự án không liên quan đến nhau."
+      },
+      {
+        "q": "DualSub Replay có trên Google Play không?",
+        "a": "Sắp có. Ứng dụng đang thử nghiệm kín trên Google Play và ai cũng có thể tham gia thử nghiệm. Trong lúc chờ, bạn tải tệp APK chính thức từ trang phát hành trên GitHub. Lần đầu cài, Android có thể hỏi bạn cho phép trình duyệt cài ứng dụng."
+      },
+      {
+        "q": "DualSub Replay có an toàn không?",
+        "a": "Nhà phát triển đã được xác minh qua chương trình xác minh nhà phát triển Android của Google: Google đã kiểm tra danh tính, và tên gói cùng khóa ký của ứng dụng được đăng ký với tài khoản đó. Đây là xác minh người phát hành, không phải Google kiểm duyệt ứng dụng. Mọi bản phát hành chính thức được build từ mã nguồn mở trên GitHub và ký bằng cùng một khóa, có dấu vân tay SHA-256 F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C. Không quảng cáo, không thu thập dữ liệu phân tích."
+      },
+      {
+        "q": "Phụ đề của tôi có bị gửi lên máy chủ để dịch không?",
+        "a": "Mặc định, nội dung phụ đề được gửi tới Google Dịch để có bản dịch tốt nhất. Tắt Google Dịch (trực tuyến) trong Cài đặt → Dịch thì Google ML Kit sẽ dịch ngay trên điện thoại. Dự án không vận hành máy chủ và không thu thập dữ liệu phân tích."
+      }
+    ]
+  },
+  "download": {
+    "title": "Bắt đầu học ngoại ngữ với YouTube ngay hôm nay",
+    "body": "Nếu DualSub Replay giúp ích cho bạn, hãy gắn sao trên GitHub để nhiều người học khác tìm thấy ứng dụng."
+  },
+  "footer": {
+    "guides_label": "Hướng dẫn: ",
+    "guides_prefix": "",
+    "guides": [
+      { "slug": "learn-english/", "label": "Học tiếng Anh qua YouTube" },
+      { "slug": "learn-german/", "label": "Học tiếng Đức qua YouTube" },
+      { "slug": "learn-japanese/", "label": "Học tiếng Nhật qua YouTube" },
+      { "slug": "best-android-apps-learn-languages-youtube/", "label": "Ứng dụng học ngoại ngữ qua YouTube tốt nhất" },
+      { "slug": "dual-subtitles-youtube-android/", "label": "Phụ đề song ngữ trên Android: 6 cách" },
+      { "slug": "language-reactor-alternative/", "label": "Thay thế Language Reactor" }
+    ],
+    "license_before": "DualSub Replay là phần mềm mã nguồn mở theo giấy phép MIT: ",
+    "license_link": "bạn được tự do dùng lại mã nguồn",
+    "license_after": ", nhưng hãy đặt tên riêng cho ứng dụng của bạn. ",
+    "privacy_label": "Quyền riêng tư",
+    "report_label": "Báo lỗi",
+    "disclaimer": "Không liên kết với YouTube hay Google. Việc lấy phụ đề dựa trên trang web công khai của YouTube và có thể ngừng hoạt động khi YouTube thay đổi."
+  }
+}
