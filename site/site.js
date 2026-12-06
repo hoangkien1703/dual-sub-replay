@@ -35,3 +35,41 @@
     })
     .catch(function () {});
 })();
+
+// Language picker: remember manual choices so `/` auto-redirect never overrides them,
+// and close the menu on outside click or Escape.
+(function () {
+  var pickers = document.querySelectorAll('details.lang-picker');
+  if (!pickers.length) return;
+
+  function saveChoice(code) {
+    if (!code) return;
+    try { localStorage.setItem('dualsub-site-lang', code); } catch (e) {}
+    try { sessionStorage.setItem('dualsub-site-lang', code); } catch (e) {}
+  }
+
+  pickers.forEach(function (picker) {
+    picker.addEventListener('click', function (event) {
+      var link = event.target.closest && event.target.closest('a[data-site-lang]');
+      if (!link) return;
+      saveChoice(link.getAttribute('data-site-lang'));
+    });
+  });
+
+  document.addEventListener('click', function (event) {
+    pickers.forEach(function (picker) {
+      if (picker.open && !picker.contains(event.target)) picker.open = false;
+    });
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape') return;
+    pickers.forEach(function (picker) {
+      if (!picker.open) return;
+      picker.open = false;
+      var summary = picker.querySelector('summary');
+      if (summary) summary.focus();
+    });
+  });
+})();
+
