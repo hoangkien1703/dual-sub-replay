@@ -99,7 +99,7 @@ class SavedWordsScreenTest {
                         "en",
                         "vi",
                         "dQw4w9WgXcQ",
-                        SubtitleSegment(n, n * 1_000L, n * 1_000L + 900, "$text here", "từ $n"),
+                        SubtitleSegment(n.toLong(), n * 1_000L, n * 1_000L + 900, "$text here", "từ $n"),
                         false,
                     )
                 savedWordFrom(selection, "từ $n", false)
