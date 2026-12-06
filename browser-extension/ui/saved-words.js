@@ -84,9 +84,17 @@ function renderList() {
 }
 
 async function rate(w, rating) {
-  const interval = DualSub.reviewInterval(w.intervalMs, rating);
+  const next = DualSub.reviewWord(w, rating, Date.now());
   revealed = false;
-  await DualSub.updateWord(w.id, { dueAt: Date.now() + interval, intervalMs: interval });
+  await DualSub.updateWord(w.id, {
+    dueAt: next.dueAt,
+    intervalMs: next.intervalMs,
+    fsrsStability: next.fsrsStability,
+    fsrsDifficulty: next.fsrsDifficulty,
+    fsrsReps: next.fsrsReps,
+    fsrsLapses: next.fsrsLapses,
+    fsrsLastReviewAt: next.fsrsLastReviewAt,
+  });
 }
 
 function renderPractice() {
@@ -107,9 +115,11 @@ function renderPractice() {
     box.replaceChildren(...front, show);
     return;
   }
+  const now = Date.now();
   const ratings = el('div', 'ratings');
   DualSub.RATINGS.forEach((rating, i) => {
-    const button = el('button', `rating ${rating}`, `${rating[0].toUpperCase()}${rating.slice(1)} · ${intervalLabel(DualSub.reviewInterval(w.intervalMs, rating))}`);
+    const previewMs = DualSub.reviewWord(w, rating, now).intervalMs;
+    const button = el('button', `rating ${rating}`, `${rating[0].toUpperCase()}${rating.slice(1)} · ${intervalLabel(previewMs)}`);
     button.title = `Key ${i + 1}`;
     button.onclick = () => rate(w, rating);
     ratings.append(button);

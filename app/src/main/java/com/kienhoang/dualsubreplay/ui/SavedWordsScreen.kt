@@ -319,7 +319,7 @@ internal fun SavedWordsScreen(
                                                         pronouncer.stop()
                                                     }
                                                 },
-                                            ) { Text(ratingText(rating, reviewInterval(selected.intervalMs, rating)), textAlign = TextAlign.Center) }
+                                            ) { Text(ratingText(rating, reviewWord(selected, rating, now).intervalMs), textAlign = TextAlign.Center) }
                                         }
                                     }
                                 }

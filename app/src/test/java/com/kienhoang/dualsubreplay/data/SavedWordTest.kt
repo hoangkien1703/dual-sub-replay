@@ -40,11 +40,13 @@ class SavedWordTest {
         assertEquals(now + 600_000, reviewWord(card, ReviewRating.AGAIN, now).dueAt)
         assertEquals(now + DAY_MS, reviewWord(card, ReviewRating.HARD, now).dueAt)
         assertEquals(now + 3 * DAY_MS, reviewWord(card, ReviewRating.GOOD, now).dueAt)
-        assertEquals(now + 7 * DAY_MS, reviewWord(card, ReviewRating.EASY, now).dueAt)
+        assertEquals(now + 16 * DAY_MS, reviewWord(card, ReviewRating.EASY, now).dueAt)
         val reviewed = reviewWord(card, ReviewRating.GOOD, now)
-        assertEquals(6 * DAY_MS, reviewWord(reviewed, ReviewRating.GOOD, now).intervalMs)
-        val lapsed = reviewWord(reviewed, ReviewRating.AGAIN, now)
-        assertEquals(3 * DAY_MS, reviewWord(lapsed, ReviewRating.GOOD, now).intervalMs)
+        assertEquals(11 * DAY_MS, reviewWord(reviewed, ReviewRating.GOOD, now + 3 * DAY_MS).intervalMs)
+        val lapsed = reviewWord(reviewed, ReviewRating.AGAIN, now + 3 * DAY_MS)
+        assertEquals(600_000L, lapsed.intervalMs)
+        assertEquals(1, lapsed.fsrsLapses)
+        assertTrue(reviewWord(lapsed, ReviewRating.GOOD, now + 3 * DAY_MS + 600_000L).intervalMs < 11 * DAY_MS)
     }
     @Test fun savedDataRoundTripsWithReviewState() {
         val saved = card.copy(intervalMs = 99, dueAt = 123)

@@ -195,7 +195,7 @@ Android's other analyzers (OpenNLP for Spanish and German, Kuromoji, jieba) are 
 `chrome.storage.local.words` is an array, newest first. Each entry holds `id` (word + sentence, so saving the same
 word from the same line updates it; an imported word keeps its Android id), `word`, `pos`, `translation`, `meanings`,
 `sentence`, `sentenceTr`, `lang`, `target`, `videoId`, `title`, `time`, `end`, `added`, `dueAt`, `intervalMs`, and
-the optional `notes`, `base`, `ipa` and `level`. Export and import use Android's JSON backup v1 and Anki TSV
+the optional `notes`, `base`, `ipa`, `level`, and FSRS-5 fields (`fsrsStability`, `fsrsDifficulty`, `fsrsReps`,
+`fsrsLapses`, `fsrsLastReviewAt`). Export and import use Android's JSON backup v1 and Anki TSV
 ([spec](../specs/2026-11-21-browser-extension-word-card-and-practice-parity.md)), so words move between the phone and the browser. Practice shows due words, oldest first, and
-uses Android's intervals: Again 10 min; Hard, Good and Easy 1, 3 and 7 days for a new word, otherwise ×1.2, ×2 and
-×3 of the last interval, capped at 10 years.
+uses Android's FSRS-5 scheduler (`FsrsScheduler.kt`): Again 10 min; Hard, Good and Easy start at 1, 3 and 16 days for a new word and adapt to stability, difficulty, elapsed time and lapses on later reviews (capped at 10 years). Legacy cards without FSRS fields seed stability from `intervalMs`.

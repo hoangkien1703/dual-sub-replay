@@ -222,7 +222,15 @@ internal class VocabularyRepository internal constructor(
                                 ).withThirdLineOf(existing)
                             val replacement =
                                 if (preserveReviewHistory) {
-                                    kept.copy(dueAt = existing.dueAt, intervalMs = existing.intervalMs)
+                                    kept.copy(
+                                        dueAt = existing.dueAt,
+                                        intervalMs = existing.intervalMs,
+                                        fsrsStability = existing.fsrsStability,
+                                        fsrsDifficulty = existing.fsrsDifficulty,
+                                        fsrsReps = existing.fsrsReps,
+                                        fsrsLapses = existing.fsrsLapses,
+                                        fsrsLastReviewAt = existing.fsrsLastReviewAt,
+                                    )
                                 } else {
                                     kept
                                 }
@@ -295,7 +303,15 @@ internal fun encodeWord(w: SavedWord): JSONObject =
         if (w.notes.isNotEmpty()) put("notes", w.notes)
         w.thirdSentence?.let { put("thirdSentence", it) }
         w.thirdLanguage?.let { put("thirdLanguage", it) }
+        w.fsrsStability?.let { put("fsrsStability", it) }
+        w.fsrsDifficulty?.let { put("fsrsDifficulty", it) }
+        if (w.fsrsReps > 0) put("fsrsReps", w.fsrsReps)
+        if (w.fsrsLapses > 0) put("fsrsLapses", w.fsrsLapses)
+        if (w.fsrsLastReviewAt > 0L) put("fsrsLastReviewAt", w.fsrsLastReviewAt)
     }
+
+private fun JSONObject.optFiniteDouble(name: String): Double? =
+    if (!has(name) || isNull(name)) null else optDouble(name, Double.NaN).takeIf(Double::isFinite)
 
 internal fun decodeWord(j: JSONObject): SavedWord =
     SavedWord(
@@ -318,4 +334,10 @@ internal fun decodeWord(j: JSONObject): SavedWord =
         sourceTitle = cleanSourceTitle(j.optString("sourceTitle")),
         // "personalNotes" is the name in Triple Sub Replay's backups (mrAlishah's fork), so they import here too.
         notes = j.optString("notes").ifEmpty { j.optString("personalNotes") }.take(MAX_WORD_NOTES_LENGTH),
+        fsrsStability = j.optFiniteDouble("fsrsStability")?.takeIf { it > 0.0 },
+        fsrsDifficulty =
+            j.optFiniteDouble("fsrsDifficulty")?.takeIf { it in FsrsScheduler.MIN_DIFFICULTY..FsrsScheduler.MAX_DIFFICULTY },
+        fsrsReps = j.optInt("fsrsReps", 0).coerceAtLeast(0),
+        fsrsLapses = j.optInt("fsrsLapses", 0).coerceAtLeast(0),
+        fsrsLastReviewAt = j.optLong("fsrsLastReviewAt", 0L).coerceAtLeast(0L),
     ).withThirdLine(j.optString("thirdSentence"), j.optString("thirdLanguage"))
