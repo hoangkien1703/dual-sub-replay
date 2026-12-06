@@ -15,3 +15,9 @@ internal class SiteCaptionProvider(
         return provider.fetch(videoId, preferredLanguages, learningLanguage, preferredTrack)
     }
 }
+
+/** GitHub build: routes Bilibili beta videos to [BilibiliCaptionProvider] using WebView cookies. */
+internal fun createSiteCaptionProvider(
+    youtube: CaptionProvider,
+    cookies: (String) -> String?,
+): CaptionProvider = SiteCaptionProvider(youtube = youtube, bilibili = BilibiliCaptionProvider.withCookies(cookies))

@@ -1,6 +1,5 @@
 package com.kienhoang.dualsubreplay.playback
 
-import android.support.v4.media.session.PlaybackStateCompat
 import com.kienhoang.dualsubreplay.ui.browseVideoSelection
 import com.kienhoang.dualsubreplay.ui.isVideoSiteUrl
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -8,9 +7,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONObject
 import org.json.JSONTokener
-
-/** How long a paused video keeps the app in the foreground so earphones can resume it. */
-internal const val PAUSED_FOREGROUND_GRACE_MS = 10 * 60 * 1000L
 
 /** The YouTube page video, as the media session and its notification show it. */
 internal data class WebVideoPlayback(
@@ -128,53 +124,6 @@ internal object WebVideoBridge {
 /** True while something is playing that the app must not pause when it leaves the screen. */
 internal fun WebVideoPlayback?.isPlaying(): Boolean = this != null && !paused
 
-/**
- * The service stays in the foreground while the video plays, and for [PAUSED_FOREGROUND_GRACE_MS]
- * after it pauses so an earphone touch can resume it; after that Android may stop the app.
- */
-internal fun shouldStayInForeground(
-    playback: WebVideoPlayback?,
-    pausedSinceMs: Long?,
-    nowMs: Long,
-): Boolean {
-    if (playback == null) return false
-    if (!playback.paused) return true
-    return pausedSinceMs == null || nowMs - pausedSinceMs < PAUSED_FOREGROUND_GRACE_MS
-}
-
-/**
- * The session extrapolates the position from its last state, so it needs a new state only when
- * something besides the moving position changed, or the position drifted (a seek or buffering).
- */
-internal fun sessionNeedsUpdate(
-    previous: WebVideoPlayback?,
-    previousAtMs: Long,
-    current: WebVideoPlayback,
-    nowMs: Long,
-): Boolean {
-    if (previous == null) return true
-    if (previous.copy(positionMs = current.positionMs) != current) return true
-    val elapsed = if (previous.paused) 0L else ((nowMs - previousAtMs) * previous.playbackRate).toLong()
-    return kotlin.math.abs(previous.positionMs + elapsed - current.positionMs) > SESSION_POSITION_DRIFT_MS
-}
-
-private const val SESSION_POSITION_DRIFT_MS = 1_500L
-
-internal fun sessionPlaybackState(playback: WebVideoPlayback?): Int =
-    when {
-        playback == null -> PlaybackStateCompat.STATE_NONE
-        playback.paused -> PlaybackStateCompat.STATE_PAUSED
-        else -> PlaybackStateCompat.STATE_PLAYING
-    }
-
-internal fun sessionActions(playback: WebVideoPlayback?): Long {
-    if (playback == null) return 0L
-    val toggle = PlaybackStateCompat.ACTION_PLAY_PAUSE or PlaybackStateCompat.ACTION_STOP
-    val playOrPause = if (playback.paused) PlaybackStateCompat.ACTION_PLAY else PlaybackStateCompat.ACTION_PAUSE
-    val seek = if (playback.durationMs != null) PlaybackStateCompat.ACTION_SEEK_TO else 0L
-    return toggle or playOrPause or seek
-}
-
 /** bilibili.com's page title ends with "_哔哩哔哩_bilibili" (after the part number on a multi-part video). */
 private val BILIBILI_TITLE_SUFFIX = Regex("_哔哩哔哩_bilibili$")
 
@@ -244,7 +193,7 @@ private const val CHANNEL_NAME_SELECTORS =
  * YouTube, and Bilibili (Beta; 25kiuo, Discussion #81, 2026-11-27: the video stopped with the screen
  * off). The page only loads a Bilibili site while its Beta switch is on.
  */
-private const val PLAYBACK_SITE_HOST_CHECK =
+internal const val PLAYBACK_SITE_HOST_CHECK =
     "(host === 'youtube.com' || host.endsWith('.youtube.com') || host === 'bilibili.com' || host.endsWith('.bilibili.com') || " +
         "host === 'bilibili.tv' || host.endsWith('.bilibili.tv'))"
 
@@ -326,39 +275,7 @@ internal fun webVideoCommandScript(command: WebVideoCommand): String {
         """.trimIndent()
 }
 
-/**
- * YouTube's page pauses its video when the page becomes hidden (screen off, app in the
- * background) unless the account has Premium; Bilibili's page pauses it too. The owner chose on 2026-10-13 that the video keeps
- * playing for every account, so the page is always told it is visible: `document.hidden` and
- * `visibilityState` report visible and `visibilitychange` never reaches the page's own listeners.
- * Runs before the page's scripts where WebView supports it, and again after each load otherwise.
- */
-internal val WEB_KEEP_PLAYING_WHEN_HIDDEN_SCRIPT: String =
-    """
-    (function() {
-      const host = window.location.hostname.toLowerCase().replace(/\.$/, '');
-      if (window.location.protocol !== 'https:' ||
-          !$PLAYBACK_SITE_HOST_CHECK) return false;
-      if (window.__dualSubAlwaysVisible) return true;
-      window.__dualSubAlwaysVisible = true;
-      const visible = function(name, value) {
-        try {
-          Object.defineProperty(Document.prototype, name, { configurable: true, get: function() { return value; } });
-        } catch (error) {}
-      };
-      visible('hidden', false);
-      visible('webkitHidden', false);
-      visible('visibilityState', 'visible');
-      visible('webkitVisibilityState', 'visible');
-      const swallow = function(event) { event.stopImmediatePropagation(); };
-      ['visibilitychange', 'webkitvisibilitychange'].forEach(function(type) {
-        window.addEventListener(type, swallow, true);
-      });
-      return true;
-    })();
-    """.trimIndent()
-
-/** Origins [WEB_KEEP_PLAYING_WHEN_HIDDEN_SCRIPT] is injected into before the page's own scripts. */
+/** Origins document-start page scripts are injected into before the page's own scripts. */
 internal val VIDEO_SITE_DOCUMENT_START_ORIGINS =
     setOf(
         "https://youtube.com",

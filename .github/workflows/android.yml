@@ -141,14 +141,18 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-      # The Google Play build (docs/specs/2026-11-21-google-play-build.md): an unsigned App Bundle, so a
-      # change that breaks it fails here, and its manifest must not ask for what Play forbids.
-      - name: Build the Google Play bundle and check its manifest
+      # The Google Play build (docs/specs/2026-11-21-google-play-build.md,
+      # docs/specs/2026-12-06-play-strip-forbidden-code.md): an unsigned App Bundle, so a change
+      # that breaks it fails here, and neither its manifest nor its DEX may carry what Play forbids.
+      - name: Build the Google Play bundle and check its manifest and DEX
         run: |
           set -euo pipefail
           bash ./gradlew bundlePlay --stacktrace
           python3 tools/check_play_manifest.py \
             app/build/intermediates/merged_manifest/play/processPlayMainManifest/AndroidManifest.xml
+          python3 tools/check_play_bundle.py \
+            app/build/outputs/bundle/play/app-play.aab \
+            --mapping app/build/outputs/mapping/play/mapping.txt
 
       - name: Upload the unsigned Google Play bundle
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
