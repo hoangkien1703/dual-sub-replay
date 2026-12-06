@@ -37,12 +37,12 @@ class RemoteSwitchesTest {
         val switches =
             parse(
                 """{"switches":{"google_translate_addresses":["WEB_BATCH","BATCH"],"background_translate_pause_seconds":10,
-                |"skip_ads":"off","skip_sponsors":"off","page_token_captions":"off","notice":"youtube_changed","notice_key":"2026-11-02"}}
+                |"skip_ads":"off","skip_sponsors":"off","page_token_captions":"off","auto_caption_word_times":"off","notice":"youtube_changed","notice_key":"2026-11-02"}}
                 """.trimMargin(),
             )
         assertEquals(listOf("WEB_BATCH", "BATCH"), switches.googleTranslateAddresses)
         assertEquals(10_000L, switches.backgroundPauseMs)
-        assertTrue(switches.skipAdsOff && switches.skipSponsorsOff && switches.pageTokenOff)
+        assertTrue(switches.skipAdsOff && switches.skipSponsorsOff && switches.pageTokenOff && switches.autoCaptionWordTimesOff)
         assertEquals(RemoteNotice.YOUTUBE_CHANGED, switches.notice)
         assertEquals("2026-11-02", switches.noticeKey)
     }
@@ -59,7 +59,7 @@ class RemoteSwitchesTest {
     fun rulesApplyOnlyToTheirVersionsAndLaterOnesWin() {
         val rules =
             """{"max_version_code":49,"switches":{"skip_ads":"off"}},
-            |{"min_version_code":40,"switches":{"page_token_captions":"off","notice":"update_recommended"}},
+            |{"min_version_code":40,"switches":{"page_token_captions":"off","auto_caption_word_times":"off","notice":"update_recommended"}},
             |{"min_version_code":50,"max_version_code":50,"switches":{"page_token_captions":"default"}}
             """.trimMargin()
         val old = parse(rules, versionCode = 45)
