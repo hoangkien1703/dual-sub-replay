@@ -1,5 +1,6 @@
 package com.kienhoang.dualsubreplay.ui
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -14,6 +15,14 @@ class LicenseAssetsTest {
         }
         assertFalse(File("src/main/assets/licenses/GPL-3.0.txt").exists())
         assertTrue("Apache License" in File("src/main/assets/licenses/libraries.txt").readText())
+    }
+
+    @Test
+    fun onlyThePlayBuildListsThePlayCoreTerms() {
+        assertEquals(LICENSE_ASSETS, licenseAssets(playBuild = false))
+        assertEquals(LICENSE_ASSETS + PLAY_LICENSE_ASSET, licenseAssets(playBuild = true))
+        assertTrue("Play Core" in File("src/play/assets/$PLAY_LICENSE_ASSET").readText())
+        assertFalse(File("src/main/assets/$PLAY_LICENSE_ASSET").exists())
     }
 
     @Test
