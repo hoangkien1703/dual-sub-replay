@@ -1,0 +1,194 @@
+{
+  "title": "DualSub Replay：無料・オープンソースの Android 版 YouTube 二重字幕アプリ",
+  "description": "YouTube の原文と日本語訳を同時に表示する無料・オープンソースの Android アプリ。1タップで文をリピート再生、単語の意味や文法も解説。広告・アカウント不要。",
+  "og_title": "DualSub Replay：Android で YouTube 二重字幕とワンタップ再生",
+  "og_description": "YouTube の原文字幕と翻訳を並べて表示。気になる文をタップして何度でも聞き直せます。無料・オープンソース。",
+  "og_image_alt": "Android スマホで YouTube の原文と翻訳字幕を並べて表示する DualSub Replay",
+  "app_description": "YouTube の原文字幕と翻訳字幕を同時に表示し、1タップで任意の文をリピートできる無料・オープンソースの Android アプリ。翻訳は Google 翻訳（オンライン）または端末上の Google ML Kit を使用します。",
+  "operating_system": "Android 8.0 以降",
+  "price_currency": "JPY",
+  "nav_label": "メインメニュー",
+  "nav_features": "機能",
+  "nav_faq": "よくある質問",
+  "lang_picker_label": "言語",
+  "hero": {
+    "pill": "Google Play 公開準備中：テスター募集中",
+    "h1_before": "YouTube に二重字幕。",
+    "h1_accent": "どの文もタップでリピート。",
+    "lead_before": "DualSub Replay は YouTube で語学学習するための",
+    "lead_hl": "無料・オープンソース",
+    "lead_after": " Android アプリです。原文字幕と翻訳を同時に見ながら、気になった文をタップして何度でも聞き直せます。",
+    "cta_download": "APK をダウンロード",
+    "cta_star": "★ GitHub でスターする",
+    "backup_before": "ダウンロードできない場合は",
+    "backup_link": "こちらのリンクをお試しください",
+    "backup_after": "。",
+    "download_suffix": " ダウンロード。",
+    "fineprint": "Android 8.0 以降。アカウント不要・広告なし・API キー不要。",
+    "phone_alts": [
+      "Android スマホ上の DualSub Replay：日本語の YouTube 動画の下に日本語字幕と英語訳が表示され、再生中の文の単語が品詞別に色分けされている画面",
+      "Android スマホ上の DualSub Replay：英語の YouTube 動画の下に英語字幕とベトナム語訳が表示され、再生中の文の単語が品詞別に色分けされている画面"
+    ]
+  },
+  "tester": {
+    "title": "DualSub Replay はまもなく Google Play に公開されます",
+    "body": "公開には Google の要件で 12 人のテスターに 14 日間アプリを保持していただく必要があります。参加は 2 分で完了します。",
+    "label": "現在 {n}/{goal} 人のテスターが参加中",
+    "cta": "テスターに参加"
+  },
+  "features": {
+    "title": "実際の YouTube 動画で、一文ずつしっかり学ぶ",
+    "intro": "字幕付きの動画を開いて言語を選ぶだけで、教科書の会話文のように聞き返し・辞書引き・復習ができます。",
+    "tour": [
+      {
+        "image": "tour-two-lines.webp",
+        "alt": "YouTube 動画の下に日本語字幕と英語訳が表示され、再生中の行がハイライトされている画面",
+        "title": "2つの字幕を同時に表示",
+        "body": "原文と翻訳が動画の下に並んで表示されるので、聞きながら意味を見失いません。",
+        "ticks": [
+          "字幕をタップするとその文の先頭へジャンプ。シークバー操作は不要です。",
+          "自動生成字幕では、話している単語に合わせてリアルタイムにハイライトされます。",
+          "横画面にすると動画と字幕が左右に並んで表示されます。"
+        ]
+      },
+      {
+        "image": "tour-translate.webp",
+        "alt": "英語字幕と中国語訳が表示され、再生中の行の単語が品詞ごとに色分けされている画面",
+        "title": "102 言語への翻訳に対応",
+        "body": "初期設定では精度の高いオンラインの Google 翻訳を使用。端末内だけで翻訳したい場合は、59 言語をオフライン翻訳できる Google ML Kit に切り替えられます。",
+        "ticks": [
+          "再生中の行の単語を品詞ごとに色分け表示します。",
+          "必要なときは3行目にもう1言語を追加できます。"
+        ]
+      },
+      {
+        "image": "tour-word-card.webp",
+        "alt": "中国語「所以」の単語カード：意味、品詞、ピンイン suǒyǐ、漢字ごとの意味、文法パターン 因为…所以 と HSK レベルを表示",
+        "title": "単語をタップして意味と文法を確認",
+        "body": "発音を聞き、品詞や前後の文法まで確認できます。英語・スペイン語・ドイツ語・日本語・中国語は CEFR・JLPT・HSK レベル付きの文法解説をオフラインで利用できます。",
+        "ticks": [
+          "単語を例文ごと保存し、間隔反復で定着するまで復習できます。",
+          "Anki への送信や、手持ちの Anki デッキから既知の単語を登録することもできます。"
+        ]
+      },
+      {
+        "image": "tour-ai-help.webp",
+        "alt": "「このアプリでできること」「現在の文を解説」などの提案が並ぶ AI アシスタントパネル",
+        "title": "自分のキーで使える任意 AI アシスタント",
+        "body": "文のニュアンスや文法、設定の場所などを質問できます。Gemini・OpenAI・Claude・OpenRouter の無料または有料キーを追加するまで完全にオフのままです。",
+        "ticks": [
+          "字幕がない動画でも、AI が音声を聞いて字幕を作成できます。",
+          "翻訳が不自然なときは、その行だけ AI で再翻訳できます。"
+        ]
+      }
+    ],
+    "more_title": "さらに便利な機能",
+    "cards": [
+      {
+        "title": "記憶に残る復習モード",
+        "body": "間隔反復、例文音声が流れるフラッシュカード、リスニング練習、ディクテーションで保存した単語を復習できます。"
+      },
+      {
+        "title": "全編トランスクリプト",
+        "body": "動画全体の字幕を一覧表示・検索・エクスポートしたり、学びたい文だけ選んだりできます。"
+      },
+      {
+        "title": "画面オフでも再生継続",
+        "body": "スマホをロックしたままリスニング可能。イヤホン、ロック画面、通知から再生・一時停止できます。"
+      },
+      {
+        "title": "いつもの YouTube のまま",
+        "body": "検索、ショート動画、コメント、おすすめはそのまま。YouTube のリンクを共有してアプリで開くこともできます。"
+      },
+      {
+        "title": "Bilibili にも対応（ベータ）",
+        "body": "設定で Bilibili をオンにすると、bilibili.com と bilibili.tv の動画も二重字幕で視聴できます。"
+      },
+      {
+        "title": "プライバシー重視の設計",
+        "body": "アカウント不要、トラッキングなし、広告なし。視聴内容がプロジェクトのサーバーへ送信されることはありません。"
+      }
+    ],
+    "shot_alt": "横画面のインタビュー動画の下に英語字幕とベトナム語訳が表示されている画面"
+  },
+  "how": {
+    "title": "Android で YouTube 二重字幕を見る方法",
+    "steps_first_before": "",
+    "steps_first_after": " をダウンロードして開きます。Android に確認されたら、ブラウザからのインストールを許可してください。",
+    "steps_rest": [
+      "DualSub Replay を開き、翻訳先の言語を選んで、普段どおり YouTube を検索します。",
+      "字幕のある動画を選ぶと、動画の下（横向きでは隣）に原文と翻訳の字幕が表示されます。",
+      "字幕をタップするとその文をリピート再生します。字幕パネルをスワイプするとコメントや関連動画が見られます。"
+    ],
+    "shot_alt": "横画面で左に YouTube 動画、右にタップ再生できる日本語・英語の二重字幕を表示した画面"
+  },
+  "android_tv": {
+    "title": "Android TV の二重字幕にも対応（ベータ）",
+    "body": "同じ APK が Android TV と Google TV でも動作します。リモコンで YouTube を検索し、◀ ▶ で行を移動、▲ でリピート、字幕行で OK を押して単語の意味を確認できます。",
+    "shot_alt": "Android TV 上の DualSub Replay：日本語の YouTube 動画の横に品詞色分けされた日本語字幕と英語訳を表示"
+  },
+  "faq": {
+    "title": "よくある質問",
+    "items": [
+      {
+        "q": "DualSub Replay は無料ですか？",
+        "a": "はい。DualSub Replay は無料かつオープンソースです。広告、サブスクリプション、アカウント登録、API キーは一切不要です。"
+      },
+      {
+        "q": "Android の YouTube で2つの字幕を同時に表示するには？",
+        "a": "DualSub Replay をインストールして字幕付きの YouTube 動画を開き、原文と並べて表示したい言語を選ぶだけです。動画の下に原文と翻訳が同時に表示されます。"
+      },
+      {
+        "q": "Android で Language Reactor のように使えますか？",
+        "a": "Language Reactor のようなブラウザ拡張機能はパソコンの Chrome 向けで、Android 版 YouTube アプリでは動きません。DualSub Replay は独立した Android アプリで、二重字幕・ワンタップ再生・単語保存などを提供します。Language Reactor とは無関係です。"
+      },
+      {
+        "q": "どの言語に対応していますか？",
+        "a": "動画に用意されているすべての字幕言語を原文にできます。翻訳先は日本語・英語・中国語・韓国語・スペイン語・ドイツ語・フランス語・ベトナム語を含む 102 言語に対応しており、そのうち 59 言語は Google ML Kit でオフライン翻訳も可能です。"
+      },
+      {
+        "q": "DualSub Replay で英語や日本語を学べますか？",
+        "a": "はい。単語をタップすると意味・品詞・発音に加えて前後の文法解説が表示されます。日本語では読み方や助詞、「〜てくれました」のような文末表現も確認でき、例文ごと保存できます。"
+      },
+      {
+        "q": "Dualsub ブラウザ拡張機能と同じプロジェクトですか？",
+        "a": "いいえ。DualSub Replay は Kien Hoang が GitHub で公開しているオープンソースの Android アプリです。Dualsub は Dualsub Studio による Chrome・Firefox 向け拡張機能であり、別のプロジェクトです。"
+      },
+      {
+        "q": "Google Play で配信されていますか？",
+        "a": "まもなく公開予定です。現在は Google Play でクローズドテストを実施中で、どなたでもテスターとして参加できます。公開までは GitHub のリリースページから公式 APK をダウンロードしてご利用ください。"
+      },
+      {
+        "q": "DualSub Replay は安全にインストールできますか？",
+        "a": "開発者は Google の Android デベロッパー本人確認を完了しており、アプリ ID と署名鍵がそのアカウントに登録されています（これは配布者の本人確認であり、アプリ内容の審査ではありません）。すべての公式版は GitHub の公開ソースからビルドされ、同一の鍵（SHA-256 フィンガープリント F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C）で署名されています。広告もアクセス解析もありません。"
+      },
+      {
+        "q": "翻訳時に字幕がサーバーへ送信されますか？",
+        "a": "初期設定では翻訳品質を優先して Google 翻訳へ字幕テキストを送信します。設定 → 翻訳 で「Google 翻訳（オンライン）」をオフにすると、Google ML Kit により端末内だけで翻訳します。プロジェクト独自のサーバーや分析機能はありません。"
+      }
+    ]
+  },
+  "download": {
+    "title": "今日から YouTube で語学学習を始めよう",
+    "body": "DualSub Replay が役に立ったら、GitHub でスターを付けていただけると他の学習者にも届きやすくなります。",
+    "cta_release_notes": "リリースノート"
+  },
+  "footer": {
+    "guides_label": "英語ガイド：",
+    "guides_prefix": "../",
+    "guides": [
+      { "slug": "learn-english/", "label": "YouTube で英語を学ぶ (EN)" },
+      { "slug": "learn-german/", "label": "YouTube でドイツ語を学ぶ (EN)" },
+      { "slug": "learn-japanese/", "label": "YouTube で日本語を学ぶ (EN)" },
+      { "slug": "best-android-apps-learn-languages-youtube/", "label": "YouTube 語学学習 Android アプリ比較 (EN)" },
+      { "slug": "dual-subtitles-youtube-android/", "label": "Android で二重字幕を見る6つの方法 (EN)" },
+      { "slug": "language-reactor-alternative/", "label": "Language Reactor の代替アプリ (EN)" }
+    ],
+    "license_before": "DualSub Replay は MIT ライセンスのオープンソースです：",
+    "license_link": "コードは自由に再利用できます",
+    "license_after": "が、別のアプリ名を付けてください。",
+    "privacy_label": "プライバシー",
+    "report_label": "不具合を報告",
+    "disclaimer": "YouTube、Google、Language Reactor とは無関係です。字幕取得には YouTube の公開ウェブページを使用しているため、YouTube 側の変更により一時的に動かなくなる場合があります。"
+  }
+}

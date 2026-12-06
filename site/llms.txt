@@ -21,7 +21,20 @@ Key facts:
 - [Learn English with YouTube on Android](https://hoangkien1703.github.io/dual-sub-replay/learn-english/)
 - [Learn German with YouTube on Android](https://hoangkien1703.github.io/dual-sub-replay/learn-german/)
 - [Learn Japanese with YouTube on Android](https://hoangkien1703.github.io/dual-sub-replay/learn-japanese/)
-- [Vietnamese version of the site](https://hoangkien1703.github.io/dual-sub-replay/vi/)
+- Website languages:
+  - [English](https://hoangkien1703.github.io/dual-sub-replay/)
+  - [Tiếng Việt (Vietnamese)](https://hoangkien1703.github.io/dual-sub-replay/vi/)
+  - [简体中文 (Simplified Chinese)](https://hoangkien1703.github.io/dual-sub-replay/zh-cn/)
+  - [繁體中文 (Traditional Chinese)](https://hoangkien1703.github.io/dual-sub-replay/zh-tw/)
+  - [日本語 (Japanese)](https://hoangkien1703.github.io/dual-sub-replay/ja/)
+  - [한국어 (Korean)](https://hoangkien1703.github.io/dual-sub-replay/ko/)
+  - [Español (Spanish)](https://hoangkien1703.github.io/dual-sub-replay/es/)
+  - [Português (Brasil) (Portuguese)](https://hoangkien1703.github.io/dual-sub-replay/pt-br/)
+  - [Deutsch (German)](https://hoangkien1703.github.io/dual-sub-replay/de/)
+  - [Français (French)](https://hoangkien1703.github.io/dual-sub-replay/fr/)
+  - [Русский (Russian)](https://hoangkien1703.github.io/dual-sub-replay/ru/)
+  - [Bahasa Indonesia (Indonesian)](https://hoangkien1703.github.io/dual-sub-replay/id/)
+  - [Azərbaycan dili (Azerbaijani)](https://hoangkien1703.github.io/dual-sub-replay/az/)
 
 ## Download and source
 
