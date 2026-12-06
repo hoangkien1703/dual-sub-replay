@@ -766,6 +766,21 @@ internal fun parseWebPlaybackSnapshot(rawValue: String?): WebPlaybackSnapshot? {
     }.getOrNull()
 }
 
+/** Plays the page video on from where it paused, as YouTube's own play button does. */
+internal fun webPlayScript(): String =
+    """
+    (function() {
+      const host = window.location.hostname.toLowerCase().replace(/\.${'$'}/, '');
+      if (window.location.protocol !== 'https:' || !$VIDEO_SITE_HOST_CHECK) return false;
+      const videos = Array.from(document.querySelectorAll('video'));
+      const video = videos.find(function(item) { return item.readyState > 0; }) || videos[0];
+      if (!video || video.ended) return false;
+      const request = video.play();
+      if (request && request.catch) request.catch(function() {});
+      return true;
+    })();
+    """.trimIndent()
+
 internal fun webPauseScript(): String =
     """
     (function() {

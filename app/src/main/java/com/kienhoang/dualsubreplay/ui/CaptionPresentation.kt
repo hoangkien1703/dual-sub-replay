@@ -41,6 +41,12 @@ internal fun lineAfter(
     line: SubtitleSegment,
 ): SubtitleSegment? = segments.filter { it.startMs > line.startMs }.minByOrNull { it.startMs }
 
+/** The line the box's ⏮ plays: the last one starting before [line], looked up by time like [lineAfter]. */
+internal fun lineBefore(
+    segments: List<SubtitleSegment>,
+    line: SubtitleSegment,
+): SubtitleSegment? = segments.filter { it.startMs < line.startMs }.maxByOrNull { it.startMs }
+
 /** Looks up the app's own texts, so plain JVM tests can pass a stub instead of Android resources. */
 internal interface UiStrings {
     fun get(

@@ -316,6 +316,11 @@ internal class YouTubeWebController {
         scriptAction?.invoke(webPauseScript())
     }
 
+    /** Plays the page video on from where it is. */
+    fun play() {
+        scriptAction?.invoke(webPlayScript())
+    }
+
     /** Plays [word]'s clip in the page video; [muted] (a replay only for the card's sound) keeps it silent. */
     fun replayClip(
         word: com.kienhoang.dualsubreplay.data.SavedWord,

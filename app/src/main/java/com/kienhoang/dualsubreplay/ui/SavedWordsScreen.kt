@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -99,6 +100,9 @@ internal fun SavedWordsScreen(
         (currentDeck?.let { deck -> words.filter { deckOf(it) == deck } } ?: words)
             .filter { shownVideo == null || it.videoId == shownVideo }
     val due = shown.filter { it.dueAt <= now }.sortedBy { it.dueAt }
+    // Held here, outside the list, so opening a word and closing it again comes back to the same place (#313).
+    val listStates = remember { mutableMapOf<Pair<PracticeDeck?, String?>, LazyListState>() }
+    val listState = listStates.getOrPut(currentDeck to shownVideo) { LazyListState() }
     val locale = currentInterfaceLocale()
     val searchLabel = stringResource(R.string.practice_search_label)
     val clips = remember(context) { LineAudioStore.of(context) }
@@ -208,7 +212,7 @@ internal fun SavedWordsScreen(
                         if (showDeckList && search.isBlank() && shownVideo == null) {
                             DeckList(decks, { openDeck = it }, Modifier.weight(1f))
                         } else {
-                            LazyColumn(Modifier.weight(1f)) {
+                            LazyColumn(Modifier.weight(1f).testTag("saved_words_list"), state = listState) {
                                 items(shown.filter { matchesPracticeSearch(it, search) }, key = { it.id }) { word ->
                                     ListItem(headlineContent = { Text(word.word) }, supportingContent = { Text(word.meaning) },
                                         modifier = Modifier.clickable { selectedId = word.id }.testTag("saved_word_${word.id}"))
@@ -325,7 +329,7 @@ internal fun SavedWordsScreen(
                         }
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        TextButton(onClick = {
+                        TextButton(modifier = Modifier.testTag("saved_word_back"), onClick = {
                             if (!practice) saveNotesIfChanged()
                             selectedId = null; practice = false; pronouncer.stop()
                         }) { Text(backLabel) }
