@@ -246,10 +246,32 @@
         }
       };
 
+      function homeHrefFor(code) {
+        switch (code) {
+          case "vi": return "../vi/";
+          case "zh-cn": return "../zh-cn/";
+          case "zh-tw": return "../zh-tw/";
+          case "ja": return "../ja/";
+          case "ko": return "../ko/";
+          case "es": return "../es/";
+          case "pt-br": return "../pt-br/";
+          case "de": return "../de/";
+          case "fr": return "../fr/";
+          case "ru": return "../ru/";
+          case "id": return "../id/";
+          case "az": return "../az/";
+          default: return "../";
+        }
+      }
+
+      function hasOwn(obj, key) {
+        return Object.prototype.hasOwnProperty.call(obj, key);
+      }
+
       function detectLang() {
         try {
           var saved = localStorage.getItem("dualsub-site-lang") || sessionStorage.getItem("dualsub-site-lang");
-          if (saved && STRINGS[saved]) return saved;
+          if (saved && hasOwn(STRINGS, saved)) return saved;
         } catch (e) {}
         var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
         var map = { en: "en", vi: "vi", ja: "ja", ko: "ko", es: "es", pt: "pt-br", de: "de", fr: "fr", ru: "ru", id: "id", "in": "id", az: "az" };
@@ -262,7 +284,7 @@
             var trad = parts.indexOf("hant") !== -1 || (parts.indexOf("hans") === -1 && (parts.indexOf("tw") !== -1 || parts.indexOf("hk") !== -1 || parts.indexOf("mo") !== -1));
             return trad ? "zh-tw" : "zh-cn";
           }
-          if (map[primary]) return map[primary];
+          if (hasOwn(map, primary)) return map[primary];
         }
         return "en";
       }
@@ -272,15 +294,15 @@
       var copyBtn = document.getElementById("copy");
 
       function applyLang(code) {
-        currentLang = STRINGS[code] ? code : "en";
+        currentLang = hasOwn(STRINGS, code) ? code : "en";
         var dict = STRINGS[currentLang];
         document.documentElement.lang = dict.htmlLang;
         select.value = currentLang;
         document.querySelectorAll("[data-i18n]").forEach(function (node) {
           var key = node.getAttribute("data-i18n");
-          if (dict[key]) node.textContent = dict[key];
+          if (key && hasOwn(dict, key)) node.textContent = dict[key];
         });
-        var homeHref = currentLang === "en" ? "../" : "../" + currentLang + "/";
+        var homeHref = homeHrefFor(currentLang);
         document.querySelectorAll("[data-home-link]").forEach(function (node) {
           node.setAttribute("href", homeHref);
         });
