@@ -42,7 +42,7 @@ RUNS_CODE = [
 # Files that AI agents (the owner's reviewers too) read as instructions.
 AGENT_INSTRUCTIONS = [
     "AGENTS.md", "*/AGENTS.md", "CLAUDE.md", "*/CLAUDE.md", ".claude/*", ".cursor/*", ".cursorrules",
-    ".mcp.json", ".windsurfrules", "GEMINI.md", ".github/copilot-instructions.md",
+    ".mcp.json", ".windsurfrules", "GEMINI.md", ".github/copilot-instructions.md", "docs/agents/*",
 ]
 # What the installed app may do: permissions, exported parts, network rules, code shrinking.
 APP_PERMISSIONS = ["*AndroidManifest.xml", "app/src/main/res/xml/network_security_config*", "app/proguard-rules.pro"]
