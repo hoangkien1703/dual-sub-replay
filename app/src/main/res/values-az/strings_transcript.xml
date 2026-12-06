@@ -25,7 +25,6 @@
     <string name="whole_transcript_tab_key_words">Açar sözlər</string>
     <string name="whole_transcript_key_words_loading">Bu videodakı açar sözlər axtarılır…</string>
     <string name="whole_transcript_key_words_empty">Bu videoda tanış olmayan açar söz tapılmadı.</string>
-    <string name="whole_transcript_key_words_summary">İzləməzdən əvvəl və ya izləyərkən öyrənmək üçün əsas sözlər. Mənasını görmək üçün sözə toxunun.</string>
     <plurals name="whole_transcript_key_words_occurrences">
         <item quantity="one">%1$d dəfə</item>
         <item quantity="other">%1$d dəfə</item>

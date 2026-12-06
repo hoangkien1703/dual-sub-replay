@@ -25,7 +25,6 @@
     <string name="whole_transcript_tab_key_words">Palavras-chave</string>
     <string name="whole_transcript_key_words_loading">Buscando palavras-chave neste vídeo…</string>
     <string name="whole_transcript_key_words_empty">Nenhuma palavra-chave desconhecida encontrada neste vídeo.</string>
-    <string name="whole_transcript_key_words_summary">Principais palavras para estudar antes ou durante o vídeo. Toque em uma palavra para ver o significado.</string>
     <plurals name="whole_transcript_key_words_occurrences">
         <item quantity="one">%1$d vez</item>
         <item quantity="other">%1$d vezes</item>

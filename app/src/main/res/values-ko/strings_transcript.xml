@@ -24,7 +24,6 @@
     <string name="whole_transcript_tab_key_words">핵심 단어</string>
     <string name="whole_transcript_key_words_loading">이 영상의 핵심 단어를 찾는 중…</string>
     <string name="whole_transcript_key_words_empty">이 영상에서 새로운 핵심 단어를 찾지 못했습니다.</string>
-    <string name="whole_transcript_key_words_summary">시청 전이나 시청 중에 미리 익히면 좋은 단어입니다. 단어를 탭해 뜻을 확인하세요.</string>
     <plurals name="whole_transcript_key_words_occurrences">
         <item quantity="other">%1$d회</item>
     </plurals>

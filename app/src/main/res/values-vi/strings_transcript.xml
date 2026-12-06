@@ -24,7 +24,6 @@
     <string name="whole_transcript_tab_key_words">Từ khóa</string>
     <string name="whole_transcript_key_words_loading">Đang tìm từ khóa trong video này…</string>
     <string name="whole_transcript_key_words_empty">Không tìm thấy từ khóa mới nào trong video này.</string>
-    <string name="whole_transcript_key_words_summary">Những từ nổi bật nên học trước hoặc trong khi xem. Chạm vào từ để xem nghĩa.</string>
     <plurals name="whole_transcript_key_words_occurrences">
         <item quantity="other">%1$d lần</item>
     </plurals>

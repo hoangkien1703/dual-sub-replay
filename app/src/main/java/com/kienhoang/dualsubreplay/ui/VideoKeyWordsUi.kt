@@ -94,16 +94,18 @@ internal fun VideoKeyWordsTab(
     onJump: (SubtitleSegment) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val keyWords by produceState<List<VideoKeyWord>?>(null, transcript, access.languageCode, access.knownWords) {
+    // Scan once per transcript and language; a word marked known just leaves the list (no rescan, no lost place).
+    val scanned by produceState<List<VideoKeyWord>?>(null, transcript, access.languageCode) {
         value = null
+        val knownAtStart = access.knownWords
         value =
             withContext(Dispatchers.IO) {
-                val accumulator = KeyWordsAccumulator(access.languageCode, access.knownWords)
+                val accumulator = KeyWordsAccumulator(access.languageCode, knownAtStart)
                 val ok = transcript.forEachBatch(KEY_WORD_SCAN_ROWS) { batch -> accumulator.addBatch(batch) }
                 if (ok) accumulator.top(DEFAULT_KEY_WORDS_LIMIT) else emptyList()
             }
     }
-    val items = keyWords
+    val items = scanned?.filter { it.key !in access.knownWords }
     when {
         items == null ->
             Column(
@@ -129,14 +131,6 @@ internal fun VideoKeyWordsTab(
                 modifier = modifier.fillMaxWidth().testTag("whole_transcript_key_words_list"),
                 contentPadding = PaddingValues(vertical = 8.dp),
             ) {
-                item(key = "summary") {
-                    Text(
-                        stringResource(R.string.whole_transcript_key_words_summary),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                    )
-                }
                 items(items, key = { it.key }) { item ->
                     KeyWordRow(
                         item = item,

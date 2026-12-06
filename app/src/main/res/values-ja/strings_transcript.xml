@@ -24,7 +24,6 @@
     <string name="whole_transcript_tab_key_words">重要単語</string>
     <string name="whole_transcript_key_words_loading">この動画の重要単語を探しています…</string>
     <string name="whole_transcript_key_words_empty">この動画に未学習の重要単語は見つかりませんでした。</string>
-    <string name="whole_transcript_key_words_summary">視聴前や視聴中に学ぶと役立つ単語です。単語をタップして意味を確認できます。</string>
     <plurals name="whole_transcript_key_words_occurrences">
         <item quantity="other">%1$d回</item>
     </plurals>
