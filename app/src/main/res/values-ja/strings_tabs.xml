@@ -10,6 +10,8 @@
     <string name="tabs_account">アカウント %1$d</string>
     <string name="tabs_full">開けるタブは %1$d 個までです。別のタブを開くには 1 つ閉じてください。</string>
     <string name="tabs_close">タブ「%1$s」を閉じる</string>
+    <string name="tabs_move_up">タブを上へ移動</string>
+    <string name="tabs_move_down">タブを下へ移動</string>
     <string name="tabs_name_video">YouTube の動画</string>
     <string name="tabs_name_home">YouTube ホーム</string>
     <string name="tabs_name_search">YouTube 検索</string>
@@ -21,7 +23,7 @@
     <string name="tabs_open_here">ここで開く</string>
     <string name="tabs_opened_in_new_tab">新しいタブで開きました</string>
     <string name="tabs_show">表示</string>
-    <string name="tabs_settings_note">メニューの「タブ」からタブを開いたり切り替えたりできます。再生されるのは開いているタブだけで、動画は前に止めた所から再開します。YouTube で動画を長押しすると新しいタブで開けます。</string>
+    <string name="tabs_settings_note">メニューの「タブ」からタブを開いたり切り替えたりできます。再生されるのは開いているタブだけで、動画は前に止めた所から再開します。YouTube で動画を長押しすると新しいタブで開けます。一覧でタブを長押ししてドラッグすると順番を入れ替えられます。</string>
     <string name="tabs_different_accounts_title">別々の Google アカウントを使う</string>
     <string name="tabs_different_accounts_description">「タブ」に「別のアカウントで新しいタブ」を追加します。アカウント 2 と 3 はそれぞれ別の Google ログインを保持し、アカウント 1 はいつものアカウントです。オフ: すべてのタブがアカウント 1 を使います。</string>
     <string name="tabs_different_accounts_unsupported">別々の Google アカウントを使うには、新しい Android System WebView が必要です。Google Play で更新してください。</string>

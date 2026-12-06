@@ -7,7 +7,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -15,8 +17,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.platform.app.InstrumentationRegistry
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -28,11 +32,26 @@ class YouTubeTabsUiTest {
     @get:Rule val compose = createComposeRule()
 
     private val video = "https://m.youtube.com/watch?v=dQw4w9WgXcQ"
+    private val secondVideo = "https://m.youtube.com/watch?v=M7lc1UVf-VE"
     private val search = "https://m.youtube.com/results?search_query=japanese"
 
     @Before fun foldTheTabList() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         studyPreferences(context).edit().remove(DRAWER_TABS_OPEN_PREFERENCE).commit()
+        context
+            .getSharedPreferences("dual_sub_preferences", 0)
+            .edit()
+            .remove(APP_COLOR_THEME_PREFERENCE)
+            .commit()
+    }
+
+    @After fun clearThemeOverride() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        context
+            .getSharedPreferences("dual_sub_preferences", 0)
+            .edit()
+            .remove(APP_COLOR_THEME_PREFERENCE)
+            .commit()
     }
 
     private fun twoTabs() =
@@ -40,6 +59,15 @@ class YouTubeTabsUiTest {
             .opened(video)!!
             .withActive { it.copy(title = "Learn Japanese with anime") }
             .opened(search)!!
+
+    private fun mixedHeightTabs() =
+        BrowserTabs()
+            .opened(YOUTUBE_HOME_URL)!!
+            .opened(video)!!
+            .withActive { it.copy(title = "SQL Full Course for Beginners (30 Hours) — From Zero to Hero") }
+            .opened(secondVideo, account = 2)!!
+            .withActive { it.copy(title = "N4 Japanese Listening Practice — Let's go on a trip!") }
+            .switchedTo(2)
 
     @Test fun tabsSitAbovePracticeAndUnfoldIntoTheList() {
         var tabs by mutableStateOf(twoTabs())
@@ -198,5 +226,138 @@ class YouTubeTabsUiTest {
         compose.runOnIdle { link = LongPressedVideoLink(video, 40f, 80f) }
         compose.onNodeWithTag("open_link_here").performClick()
         compose.runOnIdle { assertEquals(listOf(video), here) }
+    }
+
+    @Test fun holdingAndDraggingATabReordersWithoutSwitchingOrClosingDrawer() {
+        var tabs by mutableStateOf(mixedHeightTabs())
+        val switched = mutableListOf<Long>()
+        val actions =
+            BrowserTabActions(
+                switchTo = { id ->
+                    switched += id
+                    tabs = tabs.switchedTo(id)
+                },
+                close = { id -> tabs = tabs.closed(id) },
+                move = { from, to -> tabs = tabs.moved(from, to) },
+            )
+        compose.setContent {
+            DualSubTheme {
+                AppNavigation(
+                    onPractice = {},
+                    onSettings = {},
+                    tabs = tabs,
+                    differentTabAccounts = true,
+                    tabActions = actions,
+                ) { menu ->
+                    menu()
+                }
+            }
+        }
+        compose.onNodeWithTag("navigation_menu_button").performClick()
+        compose.onNodeWithTag("open_tabs").performClick()
+        compose.waitForIdle()
+
+        val listBounds = compose.onNodeWithTag("browser_tabs_list").fetchSemanticsNode().boundsInRoot
+        val tab1Bounds = compose.onNodeWithTag("browser_tab_1").fetchSemanticsNode().boundsInRoot
+        val tab1CenterY = tab1Bounds.center.y - listBounds.top
+        val tab3Bounds = compose.onNodeWithTag("browser_tab_3").fetchSemanticsNode().boundsInRoot
+        val tab3Start = Offset(x = listBounds.width * 0.3f, y = tab3Bounds.center.y - listBounds.top)
+        val tab1Target = Offset(x = listBounds.width * 0.3f, y = tab1CenterY)
+
+        // Hold and drag the bottom Account 2 tab up to the top slot, capturing mid-drag evidence.
+        compose.onNodeWithTag("browser_tabs_list").performTouchInput {
+            down(tab3Start)
+            advanceEventTime(viewConfiguration.longPressTimeoutMillis + 150L)
+            moveTo(Offset(tab3Start.x, (tab3Start.y + tab1Target.y) / 2f))
+        }
+        compose.waitForIdle()
+        saveUiEvidence("tabs-reorder-dragging-dark")
+
+        compose.onNodeWithTag("browser_tabs_list").performTouchInput {
+            moveTo(tab1Target)
+            up()
+        }
+        compose.waitForIdle()
+
+        compose.runOnIdle {
+            assertEquals(listOf(3L, 1L, 2L), tabs.tabs.map { it.id })
+            assertEquals(2L, tabs.activeId)
+            assertTrue("Reordering must not switch tabs", switched.isEmpty())
+        }
+        compose.onNodeWithTag("browser_tab_3").assertIsDisplayed()
+
+        // Holding a tab without moving must not switch to it.
+        val tab1BoundsAfter = compose.onNodeWithTag("browser_tab_1").fetchSemanticsNode().boundsInRoot
+        val tab1Hold = Offset(x = listBounds.width * 0.3f, y = tab1BoundsAfter.center.y - listBounds.top)
+        compose.onNodeWithTag("browser_tabs_list").performTouchInput {
+            down(tab1Hold)
+            advanceEventTime(viewConfiguration.longPressTimeoutMillis + 150L)
+            up()
+        }
+        compose.runOnIdle { assertTrue("Stationary hold must not switch tabs", switched.isEmpty()) }
+
+        // Holding the close button and dragging must not reorder.
+        val closeBounds = compose.onNodeWithTag("close_browser_tab_3", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val closeStart = Offset(x = closeBounds.center.x - listBounds.left, y = closeBounds.center.y - listBounds.top)
+        compose.onNodeWithTag("browser_tabs_list").performTouchInput {
+            down(closeStart)
+            advanceEventTime(viewConfiguration.longPressTimeoutMillis + 150L)
+            moveTo(Offset(closeStart.x, listBounds.height - 10f))
+            up()
+        }
+        compose.runOnIdle { assertEquals(listOf(3L, 1L, 2L), tabs.tabs.map { it.id }) }
+    }
+
+    @Test fun lightThemeDragAndTalkBackActionsReorderTabs() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        context
+            .getSharedPreferences("dual_sub_preferences", 0)
+            .edit()
+            .putString(APP_COLOR_THEME_PREFERENCE, AppColorThemeOption.LIGHT.key)
+            .commit()
+        var tabs by mutableStateOf(mixedHeightTabs())
+        val actions = BrowserTabActions(move = { from, to -> tabs = tabs.moved(from, to) })
+        compose.setContent {
+            DualSubTheme {
+                AppNavigation(
+                    onPractice = {},
+                    onSettings = {},
+                    tabs = tabs,
+                    differentTabAccounts = true,
+                    tabActions = actions,
+                ) { menu ->
+                    menu()
+                }
+            }
+        }
+        compose.onNodeWithTag("navigation_menu_button").performClick()
+        compose.onNodeWithTag("open_tabs").performClick()
+        compose.waitForIdle()
+
+        // Verify TalkBack custom actions reflect each tab's position.
+        val firstActions = compose.onNodeWithTag("browser_tab_1").fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        assertEquals(listOf("Move tab down"), firstActions.map { it.label })
+        val middleActions = compose.onNodeWithTag("browser_tab_2").fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        assertEquals(listOf("Move tab up", "Move tab down"), middleActions.map { it.label })
+        val lastActions = compose.onNodeWithTag("browser_tab_3").fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        assertEquals(listOf("Move tab up"), lastActions.map { it.label })
+
+        // Invoke TalkBack "Move tab up" on the last tab.
+        compose.runOnIdle { assertTrue(lastActions.single().action()) }
+        compose.waitForIdle()
+        compose.runOnIdle { assertEquals(listOf(1L, 3L, 2L), tabs.tabs.map { it.id }) }
+
+        // Capture a Light-theme mid-drag screenshot to verify lifted styling on Light theme too.
+        val listBounds = compose.onNodeWithTag("browser_tabs_list").fetchSemanticsNode().boundsInRoot
+        val tab3Bounds = compose.onNodeWithTag("browser_tab_3").fetchSemanticsNode().boundsInRoot
+        val start = Offset(x = listBounds.width * 0.3f, y = tab3Bounds.center.y - listBounds.top)
+        compose.onNodeWithTag("browser_tabs_list").performTouchInput {
+            down(start)
+            advanceEventTime(viewConfiguration.longPressTimeoutMillis + 150L)
+            moveTo(Offset(start.x, start.y - 30f))
+        }
+        compose.waitForIdle()
+        saveUiEvidence("tabs-reorder-dragging-light")
+        compose.onNodeWithTag("browser_tabs_list").performTouchInput { up() }
     }
 }

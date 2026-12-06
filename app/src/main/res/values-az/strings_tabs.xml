@@ -10,6 +10,8 @@
     <string name="tabs_account">Hesab %1$d</string>
     <string name="tabs_full">Ən çox %1$d vərəq açıq ola bilər. Başqasını açmaq üçün birini bağlayın.</string>
     <string name="tabs_close">%1$s vərəqini bağla</string>
+    <string name="tabs_move_up">Vərəqi yuxarı köçür</string>
+    <string name="tabs_move_down">Vərəqi aşağı köçür</string>
     <string name="tabs_name_video">YouTube videosu</string>
     <string name="tabs_name_home">YouTube əsas səhifəsi</string>
     <string name="tabs_name_search">YouTube axtarışı</string>
@@ -21,7 +23,7 @@
     <string name="tabs_open_here">Burada aç</string>
     <string name="tabs_opened_in_new_tab">Yeni vərəqdə açıldı</string>
     <string name="tabs_show">Göstər</string>
-    <string name="tabs_settings_note">Vərəqləri menyudakı Vərəqlər bölməsindən açın və dəyişin. Yalnız açıq vərəq oynayır, video isə dayandığınız yerdən yenidən açılır. Videonu yeni vərəqdə açmaq üçün YouTube-da onu basıb saxlayın.</string>
+    <string name="tabs_settings_note">Vərəqləri menyudakı Vərəqlər bölməsindən açın və dəyişin. Yalnız açıq vərəq oynayır, video isə dayandığınız yerdən yenidən açılır. Videonu yeni vərəqdə açmaq üçün YouTube-da onu basıb saxlayın. Sırasını dəyişmək üçün siyahıdakı vərəqi basıb saxlayıb sürüşdürün.</string>
     <string name="tabs_different_accounts_title">Fərqli Google hesablarından istifadə et</string>
     <string name="tabs_different_accounts_description">Vərəqlər bölməsinə “Başqa hesabla yeni vərəq” əlavə edir. Hesab 2 və 3-ün hər birinin öz Google girişi olur; Hesab 1 adi hesabınızdır. Söndürüləndə: bütün vərəqlər Hesab 1-dən istifadə edir.</string>
     <string name="tabs_different_accounts_unsupported">Fərqli Google hesabları üçün Android System WebView-un daha yeni versiyası lazımdır. Onlardan istifadə etmək üçün onu Google Play-dən yeniləyin.</string>

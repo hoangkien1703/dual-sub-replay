@@ -11,9 +11,16 @@ import android.webkit.WebView
 import androidx.activity.compose.BackHandler
 import androidx.annotation.VisibleForTesting
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -51,26 +58,41 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -78,6 +100,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.kienhoang.dualsubreplay.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -89,11 +112,16 @@ import java.util.concurrent.TimeUnit
 private const val THUMBNAIL_CACHE_SIZE = 24
 private const val THUMBNAIL_MAX_BYTES = 256 * 1024L
 private const val THUMBNAIL_TIMEOUT_MS = 8_000L
+private const val DRAG_ROW_SCALE = 1.02f
+private val DRAG_ROW_ELEVATION = 8.dp
+private val DRAG_AUTO_SCROLL_EDGE = 56.dp
+private val DRAG_AUTO_SCROLL_MAX_STEP = 10.dp
 
 /** What the menu's Tabs list and the YouTube page can do with tabs (AppViewModel does the work). */
 internal class BrowserTabActions(
     val switchTo: (Long) -> Unit = {},
     val close: (Long) -> Unit = {},
+    val move: (fromIndex: Int, toIndex: Int) -> Unit = { _, _ -> },
     /** False when [MAX_BROWSER_TABS] are open. */
     val openNew: (account: Int) -> Boolean = { false },
     val openInNew: (url: String) -> Boolean = { false },
@@ -107,19 +135,24 @@ internal fun browserTabActions(viewModel: AppViewModel) =
     BrowserTabActions(
         switchTo = viewModel::switchTab,
         close = viewModel::closeTab,
+        move = viewModel::moveTab,
         openNew = { account -> viewModel.openNewTab(account) },
         openInNew = viewModel::openInNewTab,
         openSite = { url -> viewModel.openNewTabAt(url) },
         pageTitle = viewModel::onYouTubePageTitle,
     )
 
-/** Menu → Tabs (N): tap to unfold the tabs; each tab opens with a tap and closes with its X. */
+/** Menu → Tabs (N): tap to unfold the tabs; each tab opens with a tap, reorders on hold-and-drag, and closes with its X. */
 @Composable
 internal fun DrawerTabsSection(
     tabs: BrowserTabs,
     differentAccounts: Boolean,
     actions: BrowserTabActions,
     closeDrawer: () -> Unit,
+    drawerScrollState: ScrollState? = null,
+    drawerViewportTop: Float = 0f,
+    drawerViewportBottom: Float = 0f,
+    onDraggingChange: (Boolean) -> Unit = {},
 ) {
     val context = LocalContext.current
     val preferences = remember(context) { studyPreferences(context) }
@@ -138,24 +171,168 @@ internal fun DrawerTabsSection(
     )
     AnimatedVisibility(open) {
         Column(Modifier.padding(start = 8.dp, bottom = 4.dp)) {
-            tabs.tabs.forEach { tab ->
-                BrowserTabRow(
-                    tab = tab,
-                    active = tab.id == tabs.activeId,
-                    showAccount = differentAccounts && tab.account != MAIN_TAB_ACCOUNT,
-                    onOpen = {
-                        actions.switchTo(tab.id)
-                        closeDrawer()
-                    },
-                    onClose = { actions.close(tab.id) },
-                )
-            }
+            BrowserTabList(
+                tabs = tabs,
+                differentAccounts = differentAccounts,
+                actions = actions,
+                closeDrawer = closeDrawer,
+                drawerScrollState = drawerScrollState,
+                drawerViewportTop = drawerViewportTop,
+                drawerViewportBottom = drawerViewportBottom,
+                onDraggingChange = onDraggingChange,
+            )
             NewTabRows(
                 full = tabs.full,
                 differentAccounts = differentAccounts,
                 onNewTab = { account -> if (actions.openNew(account)) closeDrawer() },
                 onNewSite = { url -> if (actions.openSite(url)) closeDrawer() },
             )
+        }
+    }
+}
+
+@Composable
+private fun BrowserTabList(
+    tabs: BrowserTabs,
+    differentAccounts: Boolean,
+    actions: BrowserTabActions,
+    closeDrawer: () -> Unit,
+    drawerScrollState: ScrollState?,
+    drawerViewportTop: Float,
+    drawerViewportBottom: Float,
+    onDraggingChange: (Boolean) -> Unit,
+) {
+    val reorderState = remember { BrowserTabReorderState() }
+    val haptics = LocalHapticFeedback.current
+    var listCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val latestTabs by rememberUpdatedState(tabs.tabs)
+    val latestOnMove by rememberUpdatedState(actions.move)
+
+    TabDragEffects(
+        tabs = tabs.tabs,
+        reorderState = reorderState,
+        drawerScrollState = drawerScrollState,
+        drawerViewportTop = drawerViewportTop,
+        drawerViewportBottom = drawerViewportBottom,
+        onDraggingChange = onDraggingChange,
+    )
+
+    val displayedTabs = reorderState.displayTabs(tabs.tabs)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .testTag("browser_tabs_list")
+            .onGloballyPositioned { coords ->
+                listCoordinates = coords
+                reorderState.listTopInRoot = coords.positionInRoot().y
+            }.pointerInput(Unit) {
+                detectDragGesturesAfterLongPress(
+                    onDragStart = { offset -> reorderState.startDrag(offset, latestTabs, haptics) },
+                    onDrag = { change, dragAmount ->
+                        if (reorderState.isDragging) {
+                            change.consume()
+                            reorderState.dragBy(dragAmount.y, haptics)
+                        }
+                    },
+                    onDragEnd = { reorderState.finishDrag(latestTabs, latestOnMove) },
+                    onDragCancel = { reorderState.cancelDrag() },
+                )
+            },
+    ) {
+        displayedTabs.forEachIndexed { index, tab ->
+            key(tab.id) {
+                val isDragged = reorderState.draggingIndex == index
+                val targetShift = reorderState.displacementFor(index)
+                val siblingShift by animateFloatAsState(
+                    targetValue = if (reorderState.isDragging && !isDragged) targetShift else 0f,
+                    animationSpec = if (reorderState.isDragging) spring(stiffness = Spring.StiffnessMediumLow) else snap(),
+                    label = "tab_reorder_shift",
+                )
+                BrowserTabRow(
+                    tab = tab,
+                    active = tab.id == tabs.activeId,
+                    showAccount = differentAccounts && tab.account != MAIN_TAB_ACCOUNT,
+                    isDragged = isDragged,
+                    isAnyDragging = reorderState.isDragging,
+                    translationY = if (isDragged) targetShift else siblingShift,
+                    canMoveUp = index > 0,
+                    canMoveDown = index < displayedTabs.lastIndex,
+                    onMoveUp = { actions.move(index, index - 1) },
+                    onMoveDown = { actions.move(index, index + 1) },
+                    onRowPositioned = { coords ->
+                        if (!reorderState.isDragging) {
+                            val top = listCoordinates?.localPositionOf(coords, Offset.Zero)?.y ?: coords.positionInParent().y
+                            reorderState.recordRowBounds(tab.id, top, coords.size.height.toFloat())
+                        }
+                    },
+                    onClosePositioned = { coords ->
+                        if (!reorderState.isDragging) {
+                            val left = listCoordinates?.localPositionOf(coords, Offset.Zero)?.x ?: coords.positionInParent().x
+                            reorderState.recordCloseButtonRange(tab.id, left, left + coords.size.width)
+                        }
+                    },
+                    onOpen = {
+                        if (!reorderState.isDragging) {
+                            actions.switchTo(tab.id)
+                            closeDrawer()
+                        }
+                    },
+                    onClose = {
+                        if (!reorderState.isDragging) actions.close(tab.id)
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TabDragEffects(
+    tabs: List<BrowserTab>,
+    reorderState: BrowserTabReorderState,
+    drawerScrollState: ScrollState?,
+    drawerViewportTop: Float,
+    drawerViewportBottom: Float,
+    onDraggingChange: (Boolean) -> Unit,
+) {
+    val haptics = LocalHapticFeedback.current
+    val density = LocalDensity.current
+    val latestOnDraggingChange by rememberUpdatedState(onDraggingChange)
+    val latestViewportTop by rememberUpdatedState(drawerViewportTop)
+    val latestViewportBottom by rememberUpdatedState(drawerViewportBottom)
+    val tabIds = tabs.map { it.id }
+
+    LaunchedEffect(tabIds) { reorderState.syncTabs(tabs) }
+    LaunchedEffect(reorderState.pendingBeforeIds) {
+        if (reorderState.pendingBeforeIds != null) {
+            withFrameNanos { }
+            withFrameNanos { }
+            reorderState.clearPending()
+        }
+    }
+    LaunchedEffect(reorderState.isDragging) { latestOnDraggingChange(reorderState.isDragging) }
+    DisposableEffect(Unit) { onDispose { latestOnDraggingChange(false) } }
+
+    val edgeZone = with(density) { DRAG_AUTO_SCROLL_EDGE.toPx() }
+    val maxStep = with(density) { DRAG_AUTO_SCROLL_MAX_STEP.toPx() }
+    val shouldAutoScroll by
+        remember(reorderState, drawerScrollState, edgeZone, maxStep) {
+            derivedStateOf {
+                val scroll = drawerScrollState ?: return@derivedStateOf false
+                val step = reorderState.autoScrollStep(latestViewportTop, latestViewportBottom, edgeZone, maxStep)
+                (step > 0f && scroll.canScrollForward) || (step < 0f && scroll.canScrollBackward)
+            }
+        }
+    LaunchedEffect(shouldAutoScroll, drawerScrollState) {
+        val scroll = drawerScrollState ?: return@LaunchedEffect
+        if (!shouldAutoScroll) return@LaunchedEffect
+        while (reorderState.isDragging) {
+            withFrameNanos { }
+            val step = reorderState.autoScrollStep(latestViewportTop, latestViewportBottom, edgeZone, maxStep)
+            if (step == 0f) break
+            val consumed = scroll.scrollBy(step)
+            if (consumed == 0f) break
+            reorderState.dragBy(consumed, haptics)
         }
     }
 }
@@ -282,19 +459,70 @@ private fun BrowserTabRow(
     tab: BrowserTab,
     active: Boolean,
     showAccount: Boolean,
+    isDragged: Boolean,
+    isAnyDragging: Boolean,
+    translationY: Float,
+    canMoveUp: Boolean,
+    canMoveDown: Boolean,
+    onMoveUp: () -> Unit,
+    onMoveDown: () -> Unit,
+    onRowPositioned: (LayoutCoordinates) -> Unit,
+    onClosePositioned: (LayoutCoordinates) -> Unit,
     onOpen: () -> Unit,
     onClose: () -> Unit,
 ) {
     val title = browserTabName(tab)
+    val moveUpLabel = stringResource(R.string.tabs_move_up)
+    val moveDownLabel = stringResource(R.string.tabs_move_down)
+    val rowShape = RoundedCornerShape(16.dp)
+    val dragScale by animateFloatAsState(if (isDragged) DRAG_ROW_SCALE else 1f, label = "tab_drag_scale")
+    val targetElevationPx = with(LocalDensity.current) { if (isDragged) DRAG_ROW_ELEVATION.toPx() else 0f }
+    val dragElevationPx by animateFloatAsState(targetElevationPx, label = "tab_drag_elevation")
+    val containerColor =
+        when {
+            active -> MaterialTheme.colorScheme.secondaryContainer
+            isDragged -> MaterialTheme.colorScheme.surfaceContainerHighest
+            else -> Color.Transparent
+        }
     Row(
         Modifier
             .fillMaxWidth()
+            .zIndex(if (isDragged) 1f else 0f)
+            .onGloballyPositioned(onRowPositioned)
             .padding(vertical = 2.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(if (active) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
-            .clickable(role = Role.Tab, onClick = onOpen)
-            .semantics { selected = active }
-            .padding(start = 8.dp, top = 6.dp, bottom = 6.dp)
+            .graphicsLayer {
+                this.translationY = translationY
+                scaleX = dragScale
+                scaleY = dragScale
+                shadowElevation = dragElevationPx
+                shape = rowShape
+                clip = false
+            }.clip(rowShape)
+            .background(containerColor)
+            .clickable(enabled = !isAnyDragging, role = Role.Tab, onClick = onOpen)
+            .semantics {
+                selected = active
+                val actions =
+                    buildList {
+                        if (canMoveUp) {
+                            add(
+                                CustomAccessibilityAction(moveUpLabel) {
+                                    onMoveUp()
+                                    true
+                                },
+                            )
+                        }
+                        if (canMoveDown) {
+                            add(
+                                CustomAccessibilityAction(moveDownLabel) {
+                                    onMoveDown()
+                                    true
+                                },
+                            )
+                        }
+                    }
+                if (actions.isNotEmpty()) customActions = actions
+            }.padding(start = 8.dp, top = 6.dp, bottom = 6.dp)
             .testTag("browser_tab_${tab.id}"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -317,7 +545,10 @@ private fun BrowserTabRow(
                 )
             }
         }
-        IconButton(onClick = onClose, modifier = Modifier.testTag("close_browser_tab_${tab.id}")) {
+        IconButton(
+            onClick = onClose,
+            modifier = Modifier.onGloballyPositioned(onClosePositioned).testTag("close_browser_tab_${tab.id}"),
+        ) {
             Icon(Icons.Default.Close, contentDescription = stringResource(R.string.tabs_close, title))
         }
     }
@@ -556,6 +787,7 @@ internal fun rememberPageTabActions(
         BrowserTabActions(
             switchTo = actions.switchTo,
             close = actions.close,
+            move = actions.move,
             openNew = actions.openNew,
             pageTitle = actions.pageTitle,
             openInNew = { url ->

@@ -1808,6 +1808,14 @@ class AppViewModel internal constructor(
         if (wasActive) showActiveTab()
     }
 
+    /** Reorders open tabs in the menu without switching or reloading the active page. */
+    fun moveTab(
+        fromIndex: Int,
+        toIndex: Int,
+    ) {
+        changeTabs { it.moved(fromIndex, toIndex) }
+    }
+
     /** Just after a tab switch the page may still report the tab it is leaving. */
     private fun isLeftTabReport(url: String): Boolean = url == leftTabUrl && SystemClock.elapsedRealtime() < leftTabUrlUntil
 
