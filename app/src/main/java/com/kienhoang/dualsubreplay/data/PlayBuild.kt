@@ -14,8 +14,10 @@ import com.kienhoang.dualsubreplay.BuildConfig
  * - the Bilibili beta sites.
  *
  * Each part of the app asks the small function next to its own code, with this value as the default,
- * so unit tests can check both builds. The left-out code stays in the bundle but never runs, and
- * src/play/AndroidManifest.xml removes the permissions and components it would need.
+ * so unit tests can check both builds. GitHub-only implementations live in `src/github/java` (compiled
+ * into `debug`, `release`, and `benchmark` only) while `src/play/java` provides no-op stubs so Play-forbidden
+ * code and strings are not compiled into the Play bundle (`tools/check_play_bundle.py`), and
+ * `src/play/AndroidManifest.xml` removes the permissions and components (`tools/check_play_manifest.py`).
  */
 internal const val IS_PLAY_BUILD: Boolean = BuildConfig.PLAY_STORE
 

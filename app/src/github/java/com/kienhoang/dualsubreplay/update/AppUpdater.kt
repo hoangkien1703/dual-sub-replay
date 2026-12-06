@@ -60,19 +60,8 @@ import java.io.OutputStream
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 
-/** Settings → App updates → Update automatically, off by default (owner request 2026-10-20). */
-internal const val APP_AUTO_UPDATE_PREFERENCE = "app_auto_update"
-
-/**
- * Settings → App updates → Tell me about new versions, on by default (owner request 2026-10-30): once a
- * day the app reads the latest release's `update-info.json` (and the remote switches) and shows a
- * reminder for a newer version. Off, it asks GitHub only when Check for updates is tapped.
- */
-internal const val UPDATE_REMINDERS_PREFERENCE = "update_reminders"
-
 /** When the daily check last asked GitHub; not a setting, so Reset all settings keeps it. */
 private const val APP_UPDATE_LAST_CHECK_PREFERENCE = "app_update_last_check"
-private const val DAY_MS = 24L * 60 * 60 * 1000
 
 /** The update download in the app's cache: the APK, the half-downloaded part, and what they are. */
 private const val UPDATE_FOLDER = "app-update"
@@ -93,50 +82,6 @@ private const val REMINDER_SHOWN_AT_PREFERENCE = "update_reminder_shown_at"
 private const val REMINDER_SKIPPED_PREFERENCE = "update_reminder_skipped"
 private const val REMINDER_SECURITY_FIX_PREFERENCE = "update_reminder_security_fix"
 private const val REMINDER_SECURITY_SINCE_PREFERENCE = "update_reminder_security_since"
-
-/** The daily check asks GitHub at most once a day. */
-internal fun isAutoUpdateCheckDue(
-    lastCheckMs: Long,
-    nowMs: Long,
-): Boolean = lastCheckMs <= 0 || nowMs - lastCheckMs >= DAY_MS || nowMs < lastCheckMs
-
-/** What went wrong, shown in the update dialog. */
-internal enum class UpdateProblem { OFFLINE, INTERRUPTED, GITHUB_BUSY, GITHUB_ERROR, CHECKSUM, WRONG_APP, INSTALL_FAILED, CANCELLED }
-
-internal sealed interface UpdateState {
-    data object Idle : UpdateState
-
-    data object Checking : UpdateState
-
-    data object UpToDate : UpdateState
-
-    data class Available(
-        val update: AppUpdate,
-    ) : UpdateState
-
-    /** [progress] is 0..1, or null while the size is unknown. */
-    data class Downloading(
-        val update: AppUpdate,
-        val progress: Float?,
-    ) : UpdateState
-
-    /** Downloaded and verified, waiting for Install (or for the user to leave the app). */
-    data class Ready(
-        val update: AppUpdate,
-        val file: File,
-    ) : UpdateState
-
-    data class Installing(
-        val update: AppUpdate,
-    ) : UpdateState
-
-    data class Failed(
-        val problem: UpdateProblem,
-        /** What Install or Try again retries. */
-        val update: AppUpdate?,
-        val file: File? = null,
-    ) : UpdateState
-}
 
 private class UpdateException(
     val problem: UpdateProblem,
@@ -926,9 +871,6 @@ internal object AppUpdater {
 
     fun remindersEnabled(context: Context): Boolean = preferences(context).getBoolean(UPDATE_REMINDERS_PREFERENCE, true)
 }
-
-/** Official and preview builds find newer versions of themselves; the others only open GitHub. */
-internal fun canUpdateItself(channel: UpdateChannel): Boolean = channel is UpdateChannel.Official || channel is UpdateChannel.Preview
 
 /** Android's answer to an install session [AppUpdater] committed. */
 class AppUpdateReceiver : BroadcastReceiver() {

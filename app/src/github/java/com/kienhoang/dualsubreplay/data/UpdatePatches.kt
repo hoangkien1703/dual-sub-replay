@@ -13,19 +13,6 @@ import java.io.RandomAccessFile
 import java.security.MessageDigest
 import java.util.zip.InflaterInputStream
 
-/**
- * A small download that turns the installed APK into the new one (owner pick 2026-11-08,
- * docs/specs/2026-11-08-smaller-app-updates.md): about 3 MB instead of the whole 40 MB, because the
- * native libraries and data files keep their bytes between versions. `tools/apk_patch.py` makes it.
- * The rebuilt APK must still have the release's SHA-256, so a patch can never make anything else.
- */
-internal data class UpdatePatch(
-    val downloadUrl: String,
-    /** Lowercase hex of the patch file itself. */
-    val sha256: String,
-    val sizeBytes: Long,
-)
-
 /** One `patches` entry of `update-info.json`: the patch from the release with [fromVersionCode]. */
 internal data class UpdateInfoPatch(
     val fromVersionCode: Long,

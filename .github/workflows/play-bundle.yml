@@ -101,13 +101,16 @@ jobs:
         with:
           cache-read-only: true
 
-      - name: Build the Play bundle and check its manifest
+      - name: Build the Play bundle and check its manifest and DEX
         id: bundle
         run: |
           set -euo pipefail
           bash ./gradlew bundlePlay --stacktrace
           manifest=app/build/intermediates/merged_manifest/play/processPlayMainManifest/AndroidManifest.xml
           python3 tools/check_play_manifest.py "$manifest"
+          python3 tools/check_play_bundle.py \
+            app/build/outputs/bundle/play/app-play.aab \
+            --mapping app/build/outputs/mapping/play/mapping.txt
           # The version code goes in at a later manifest step than the merged manifest above, so read
           # it from whichever Play manifest under build/intermediates carries one.
           code="$(find app/build/intermediates -path '*play*' -name AndroidManifest.xml -print0 | xargs -0 python3 -c '
