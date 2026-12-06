@@ -1,0 +1,194 @@
+{
+  "title": "DualSub Replay: Legendas duplas no YouTube para Android",
+  "description": "App Android grátis e código aberto que mostra duas legendas ao mesmo tempo no YouTube. Toque em qualquer frase para repetir. Sem conta, anúncios ou chave API.",
+  "og_title": "DualSub Replay: Legendas duplas para YouTube no Android",
+  "og_description": "Assista ao YouTube com legendas originais e traduzidas juntas, e toque em qualquer frase para repetir. Grátis e código aberto.",
+  "og_image_alt": "DualSub Replay exibindo legendas originais e traduzidas do YouTube em um celular Android",
+  "app_description": "Aplicativo Android gratuito e de código aberto que exibe legendas originais e traduzidas do YouTube juntas e repete qualquer frase com um toque. A tradução usa o Google Tradutor online ou o Google ML Kit no celular.",
+  "operating_system": "Android 8.0 ou superior",
+  "price_currency": "BRL",
+  "nav_label": "Menu principal",
+  "nav_features": "Recursos",
+  "nav_faq": "Dúvidas",
+  "lang_picker_label": "Idioma",
+  "hero": {
+    "pill": "Em breve no Google Play: seja um testador",
+    "h1_before": "Legendas duplas no YouTube. ",
+    "h1_accent": "Repita qualquer frase.",
+    "lead_before": "DualSub Replay é um app Android ",
+    "lead_hl": "grátis e código aberto",
+    "lead_after": " para aprender idiomas com o YouTube. Veja a legenda original e a tradução juntas, e toque em qualquer linha para ouvir de novo.",
+    "cta_download": "Baixar APK",
+    "cta_star": "★ Dar estrela no GitHub",
+    "backup_before": "Não conseguiu baixar? ",
+    "backup_link": "Tente este link alternativo",
+    "backup_after": ".",
+    "download_suffix": " downloads. ",
+    "fineprint": "Android 8.0 ou superior. Sem conta, sem anúncios, sem chave de API.",
+    "phone_alts": [
+      "DualSub Replay em um celular Android: vídeo em japonês no YouTube com legendas em japonês e tradução em inglês abaixo, palavras coloridas por classe gramatical",
+      "DualSub Replay em um celular Android: vídeo em inglês no YouTube com legendas em inglês e tradução em vietnamita abaixo, palavras coloridas por classe gramatical"
+    ]
+  },
+  "tester": {
+    "title": "DualSub Replay está chegando ao Google Play",
+    "body": "O Google exige 12 testadores mantendo o app de teste por 14 dias antes do lançamento público. Participar leva só 2 minutos.",
+    "label": "{n} de {goal} testadores até agora",
+    "cta": "Participar do teste"
+  },
+  "features": {
+    "title": "Aprenda com vídeos reais do YouTube, uma frase de cada vez",
+    "intro": "Escolha qualquer vídeo com legendas, selecione seu idioma e estude como se fosse um diálogo de livro didático.",
+    "tour": [
+      {
+        "image": "tour-two-lines.webp",
+        "alt": "Legendas em japonês com tradução em inglês abaixo de um vídeo do YouTube; a linha atual está destacada",
+        "title": "Duas linhas de legenda ao mesmo tempo",
+        "body": "A legenda original e a tradução aparecem juntas abaixo do vídeo para você nunca perder o sentido enquanto ouve.",
+        "ticks": [
+          "Toque em uma linha e o vídeo volta direto para aquela frase. Sem arrastar a barra de tempo.",
+          "Em legendas automáticas, cada palavra acende no momento em que é falada.",
+          "Gire para a horizontal para ver o vídeo e as legendas lado a lado."
+        ]
+      },
+      {
+        "image": "tour-translate.webp",
+        "alt": "Legendas em inglês com tradução em chinês; as palavras da linha atual estão coloridas por classe gramatical",
+        "title": "Traduza para 102 idiomas",
+        "body": "O Google Tradutor online entrega a melhor qualidade por padrão. Prefere traduzir no celular? Troque para o Google ML Kit, que traduz 59 idiomas offline.",
+        "ticks": [
+          "As palavras da frase em reprodução são coloridas por classe gramatical.",
+          "Adicione uma terceira linha com mais um idioma sempre que quiser."
+        ]
+      },
+      {
+        "image": "tour-word-card.webp",
+        "alt": "Cartão da palavra chinesa 所以 com significado, conjunção, pinyin suǒyǐ, cada caractere e o padrão gramatical 因为…所以 com nível HSK",
+        "title": "Toque em uma palavra para ver significado e gramática",
+        "body": "Ouça a pronúncia, veja a classe gramatical e a gramática ao redor. Inglês, espanhol, alemão, japonês e chinês têm notas gramaticais com nível CEFR, JLPT ou HSK, tudo funcionando offline.",
+        "ticks": [
+          "Salve a palavra com a frase e revise com repetição espaçada.",
+          "Envie para o Anki ou marque palavras que você já conhece do seu baralho Anki."
+        ]
+      },
+      {
+        "image": "tour-ai-help.webp",
+        "alt": "Painel do assistente de IA com sugestões como O que este app faz e Explicar a frase atual",
+        "title": "Ajuda opcional de IA, com sua própria chave",
+        "body": "Pergunte o que uma frase significa, por que é dita assim ou onde fica um ajuste. Adicione uma chave grátis ou paga do Gemini, OpenAI, Claude ou OpenRouter; fica desativado até você adicionar.",
+        "ticks": [
+          "O vídeo não tem legendas? A IA pode ouvir e gerá-las.",
+          "Uma tradução parece estranha? Traduza a frase novamente com IA."
+        ]
+      }
+    ],
+    "more_title": "E muito mais",
+    "cards": [
+      {
+        "title": "Prática que fixa na memória",
+        "body": "Revise palavras salvas com repetição espaçada, flashcards que tocam a frase, prática de escuta e ditado."
+      },
+      {
+        "title": "Transcrição completa",
+        "body": "Leia, pesquise e exporte todas as linhas de um vídeo ou escolha frases específicas para estudar."
+      },
+      {
+        "title": "Continua tocando com a tela apagada",
+        "body": "Bloqueie o celular e continue ouvindo. Controle pelos fones, pela tela de bloqueio ou pela notificação."
+      },
+      {
+        "title": "O YouTube que você já conhece",
+        "body": "Busca, Shorts, comentários e recomendações continuam iguais. Compartilhe qualquer link do YouTube para abrir no app."
+      },
+      {
+        "title": "Bilibili também (beta)",
+        "body": "Ative o Bilibili nas Configurações para assistir a vídeos do bilibili.com e bilibili.tv com legendas duplas."
+      },
+      {
+        "title": "Privado por padrão",
+        "body": "Sem conta, sem rastreamento, sem anúncios. Nada do que você assiste é enviado a servidores do projeto."
+      }
+    ],
+    "shot_alt": "Vídeo de entrevista na horizontal com legendas em inglês e tradução em vietnamita abaixo"
+  },
+  "how": {
+    "title": "Como assistir ao YouTube com legendas duplas no Android",
+    "steps_first_before": "Baixe ",
+    "steps_first_after": " e abra o arquivo. Se o Android pedir, permita que o navegador instale apps desconhecidos.",
+    "steps_rest": [
+      "Abra o DualSub Replay, escolha seu idioma e pesquise no YouTube normalmente.",
+      "Escolha um vídeo com legendas. As legendas originais e traduzidas aparecem abaixo do vídeo, ou ao lado na horizontal.",
+      "Toque em qualquer bloco de legenda para repetir a frase. Deslize o painel para ver comentários e outros vídeos."
+    ],
+    "shot_alt": "Modo horizontal com o vídeo do YouTube à esquerda e legendas em japonês e inglês à direita prontas para repetir"
+  },
+  "android_tv": {
+    "title": "Legendas duplas na Android TV (beta)",
+    "body": "O mesmo APK funciona na Android TV e no Google TV. Pesquise no YouTube com o controle remoto, use ◀ ▶ para mudar de linha, ▲ para repetir e OK em uma linha para escolher uma palavra e ver o significado.",
+    "shot_alt": "DualSub Replay na Android TV: vídeo em japonês no YouTube com painel de legendas ao lado, palavras coloridas e tradução em inglês"
+  },
+  "faq": {
+    "title": "Perguntas frequentes",
+    "items": [
+      {
+        "q": "O DualSub Replay é gratuito?",
+        "a": "Sim. O DualSub Replay é gratuito e de código aberto. Não há anúncios, assinaturas ou contas, e nenhuma chave de API é necessária."
+      },
+      {
+        "q": "Como mostrar duas legendas ao mesmo tempo no YouTube para Android?",
+        "a": "Instale o DualSub Replay, abra um vídeo do YouTube com legendas e escolha o idioma que você quer junto ao original. O app mostra a legenda original e a tradução juntas abaixo do vídeo."
+      },
+      {
+        "q": "Ele funciona como o Language Reactor no Android?",
+        "a": "Extensões como o Language Reactor rodam no Chrome para computador, não no app do YouTube para Android. O DualSub Replay é um app Android independente que oferece legenda dupla para YouTube, repetição com um toque e palavras salvas. Não tem afiliação com o Language Reactor."
+      },
+      {
+        "q": "Quais idiomas são suportados?",
+        "a": "Qualquer idioma de legenda oferecido pelo vídeo pode ser o original. As traduções funcionam para 102 idiomas, incluindo português, inglês, espanhol, japonês, coreano, chinês, alemão, francês e vietnamita; 59 também funcionam offline com o Google ML Kit."
+      },
+      {
+        "q": "Posso aprender inglês ou japonês com o DualSub Replay?",
+        "a": "Sim. Toque em uma palavra para ver significado, pronúncia, classe gramatical e notas de gramática (em japonês inclui leitura, partículas e terminações como 〜てくれました), e salve-a com a frase."
+      },
+      {
+        "q": "O DualSub Replay é o mesmo que a extensão Dualsub?",
+        "a": "Não. O DualSub Replay é um app Android de código aberto criado por Kien Hoang no GitHub. Dualsub é uma extensão separada para Chrome e Firefox da Dualsub Studio. Os projetos não são relacionados."
+      },
+      {
+        "q": "O DualSub Replay está no Google Play?",
+        "a": "Em breve. Agora está em teste fechado no Google Play e qualquer pessoa pode participar como testador. Até lá, baixe o APK oficial na página de lançamentos no GitHub."
+      },
+      {
+        "q": "É seguro instalar o DualSub Replay?",
+        "a": "O desenvolvedor foi verificado pela verificação de desenvolvedores Android do Google: o Google confirmou a identidade do desenvolvedor e registrou o nome do pacote e a chave de assinatura nessa conta (verifica quem publica o app, não é uma revisão do app). Cada versão oficial é compilada do código aberto no GitHub e assinada com a mesma chave, impressão digital SHA-256 F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C. Sem anúncios e sem telemetria."
+      },
+      {
+        "q": "A tradução envia minhas legendas para um servidor?",
+        "a": "Por padrão, o texto das legendas vai para o Google Tradutor para oferecer a melhor qualidade. Desative Google Tradutor (online) em Configurações → Tradução e o Google ML Kit traduz no próprio celular. O projeto não opera servidores nem coleta análises."
+      }
+    ]
+  },
+  "download": {
+    "title": "Comece a aprender com o YouTube hoje",
+    "body": "Se o DualSub Replay ajudar você, uma estrela no GitHub ajuda outros estudantes a encontrá-lo.",
+    "cta_release_notes": "Notas da versão"
+  },
+  "footer": {
+    "guides_label": "Guias em inglês: ",
+    "guides_prefix": "../",
+    "guides": [
+      { "slug": "learn-english/", "label": "Aprender inglês com YouTube (EN)" },
+      { "slug": "learn-german/", "label": "Aprender alemão com YouTube (EN)" },
+      { "slug": "learn-japanese/", "label": "Aprender japonês com YouTube (EN)" },
+      { "slug": "best-android-apps-learn-languages-youtube/", "label": "Melhores apps Android para aprender com YouTube (EN)" },
+      { "slug": "dual-subtitles-youtube-android/", "label": "Legendas duplas no Android: 6 opções (EN)" },
+      { "slug": "language-reactor-alternative/", "label": "Alternativa ao Language Reactor (EN)" }
+    ],
+    "license_before": "DualSub Replay é código aberto sob licença MIT: ",
+    "license_link": "reutilize o código livremente",
+    "license_after": ", mas dê um nome próprio ao seu app. ",
+    "privacy_label": "Privacidade",
+    "report_label": "Relatar um problema",
+    "disclaimer": "Sem afiliação com YouTube, Google ou Language Reactor. A leitura de legendas usa páginas públicas do YouTube e pode parar de funcionar quando o YouTube as altera."
+  }
+}

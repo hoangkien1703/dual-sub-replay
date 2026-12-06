@@ -1,0 +1,194 @@
+{
+  "title": "DualSub Replay：开源免费的安卓 YouTube 双语字幕应用",
+  "description": "免费开源的 Android YouTube 双语字幕应用：同时显示原文字幕与中文翻译，点句复读、点词查义学语法、间隔重复复习，支持 102 种语言翻译。无广告、无需账号或 API 密钥。",
+  "og_title": "DualSub Replay：安卓 YouTube 双语字幕与点句复读",
+  "og_description": "用 YouTube 看原文字幕和中文翻译，点一下句子立即复读，点词看释义与语法。免费、开源、无广告。",
+  "og_image_alt": "DualSub Replay 在安卓手机上同时显示 YouTube 原文字幕和翻译字幕",
+  "app_description": "免费开源的 Android 应用，可在观看 YouTube 视频时同时显示原文字幕和翻译字幕，轻点任意句子即可复读。翻译默认使用在线 Google 翻译，也可切换为本地 Google ML Kit 离线翻译。",
+  "operating_system": "Android 8.0 及以上",
+  "price_currency": "CNY",
+  "nav_label": "主导航",
+  "nav_features": "功能",
+  "nav_faq": "常见问题",
+  "lang_picker_label": "切换语言",
+  "hero": {
+    "pill": "即将上架 Google Play：欢迎加入内测",
+    "h1_before": "YouTube 双语字幕，",
+    "h1_accent": "点一下就能复读任意句子。",
+    "lead_before": "DualSub Replay 是一款",
+    "lead_hl": "免费开源",
+    "lead_after": "的 Android 语言学习应用。观看 YouTube 视频时同时显示原文字幕和中文翻译，点击任意一句立即重听。",
+    "cta_download": "下载 APK",
+    "cta_star": "★ 在 GitHub 点赞 Star",
+    "backup_before": "无法下载？",
+    "backup_link": "试试备用链接",
+    "backup_after": "。",
+    "download_suffix": " 次下载。",
+    "fineprint": "支持 Android 8.0 及以上。无需账号、无广告、无需 API 密钥。",
+    "phone_alts": [
+      "安卓手机上的 DualSub Replay：日语 YouTube 视频下方同时显示日语字幕和英语翻译，当前句单词按词性着色",
+      "安卓手机上的 DualSub Replay：英语 YouTube 视频下方同时显示英语字幕和越南语翻译，当前句单词按词性着色"
+    ]
+  },
+  "tester": {
+    "title": "DualSub Replay 即将登陆 Google Play",
+    "body": "Google 要求 12 名测试者保留测试版 14 天后才能公开发布。只需 2 分钟即可加入帮助我们。",
+    "label": "已有 {n}/{goal} 位测试者",
+    "cta": "加入内测"
+  },
+  "features": {
+    "title": "用真实的 YouTube 视频学外语，一句一句听懂",
+    "intro": "打开任意带字幕的视频，选择你的母语，像精读课本对话一样跟读、查词和复习。",
+    "tour": [
+      {
+        "image": "tour-two-lines.webp",
+        "alt": "YouTube 视频下方同时显示日语字幕和英语翻译，当前播放的句子高亮显示",
+        "title": "同时显示双语字幕",
+        "body": "原文字幕与翻译并排显示在视频下方，边听边看意思，不再跟丢节奏。",
+        "ticks": [
+          "轻点任意字幕，视频立刻跳回该句开头，无需反复拖动进度条。",
+          "自动字幕会随发音逐词高亮，听力定位更轻松。",
+          "横屏时视频与字幕左右分屏显示。"
+        ]
+      },
+      {
+        "image": "tour-translate.webp",
+        "alt": "英语字幕搭配中文翻译，当前播放句子中的单词按词性着色",
+        "title": "支持翻译为 102 种语言",
+        "body": "默认使用在线 Google 翻译，译文自然准确。更偏好本地处理？可切换到 Google ML Kit，支持 59 种语言离线翻译。",
+        "ticks": [
+          "当前播放句子的单词会按词性自动着色。",
+          "需要时还可开启第三行字幕，同时对照多一种语言。"
+        ]
+      },
+      {
+        "image": "tour-word-card.webp",
+        "alt": "中文词语「所以」的单词卡：释义 so、连词、拼音 suǒyǐ、逐字解析以及「因为…所以」语法与 HSK 等级",
+        "title": "点词查释义、发音和语法",
+        "body": "点击任意单词即可听发音、看词性及上下文语法。英语、西班牙语、德语、日语和中文内置语法解析及 CEFR、JLPT、HSK 等级，完全离线可用。",
+        "ticks": [
+          "连同原句一键收藏生词，使用间隔重复科学复习。",
+          "可发送到 Anki，或从 Anki 牌组导入已掌握词汇。"
+        ]
+      },
+      {
+        "image": "tour-ai-help.webp",
+        "alt": "AI 助手面板，展示「应用能做什么」和「解释当前句子」等快捷建议",
+        "title": "可选 AI 助手，自带密钥",
+        "body": "随时询问某句话的意思、地道用法或设置位置。支持填写你自己的 Gemini、OpenAI、Claude 或 OpenRouter 免费/付费密钥；未填写时完全关闭。",
+        "ticks": [
+          "视频没有字幕？AI 可以听视频并生成字幕。",
+          "某句翻译看着不准确？用 AI 重新翻译这一句。"
+        ]
+      }
+    ],
+    "more_title": "更多实用功能",
+    "cards": [
+      {
+        "title": "记得更牢的练习",
+        "body": "用间隔重复复习生词，支持带原句音频的闪卡、听力练习和听写模式。"
+      },
+      {
+        "title": "完整字幕文稿",
+        "body": "浏览、搜索并导出整段视频的全部字幕，或挑选重点句子集中学习。"
+      },
+      {
+        "title": "息屏继续听",
+        "body": "锁屏后音频不中断，支持通过耳机、锁屏界面和通知栏控制播放与暂停。"
+      },
+      {
+        "title": "熟悉的 YouTube 体验",
+        "body": "搜索、Shorts、评论和推荐全部保留。也可直接从其他应用分享 YouTube 链接打开。"
+      },
+      {
+        "title": "也支持 B站 Bilibili（测试版）",
+        "body": "在设置中开启 Bilibili，即可在 bilibili.com 和 bilibili.tv 上看双语字幕。"
+      },
+      {
+        "title": "默认保护隐私",
+        "body": "无需账号、无追踪统计、无广告。你的观看内容不会发送到项目服务器。"
+      }
+    ],
+    "shot_alt": "横屏访谈视频下方显示英文字幕和越南语翻译"
+  },
+  "how": {
+    "title": "如何在安卓手机上看 YouTube 双语字幕",
+    "steps_first_before": "下载 ",
+    "steps_first_after": " 并打开安装。如系统提示，请允许浏览器安装未知来源应用。",
+    "steps_rest": [
+      "打开 DualSub Replay，选择你的翻译语言，像平时一样搜索 YouTube 视频。",
+      "打开任意带字幕的视频，原文字幕与翻译会显示在视频下方（横屏时显示在右侧）。",
+      "轻点任意字幕即可复读该句；侧滑字幕面板可查看评论和推荐视频。"
+    ],
+    "shot_alt": "横屏模式下左侧播放 YouTube 视频，右侧显示可点句复读的日语与英语双语字幕"
+  },
+  "android_tv": {
+    "title": "支持 Android TV 双语字幕（测试版）",
+    "body": "同一个 APK 也可在 Android TV 和 Google TV 上运行。用遥控器搜索 YouTube，按 ◀ ▶ 切换句子，按 ▲ 复读当前句，在字幕行按确定键即可选词查义。",
+    "shot_alt": "Android TV 上的 DualSub Replay：日语 YouTube 视频旁显示带词性着色与英语翻译的字幕面板"
+  },
+  "faq": {
+    "title": "常见问题",
+    "items": [
+      {
+        "q": "DualSub Replay 是免费的吗？",
+        "a": "是的。DualSub Replay 完全免费且开源，没有广告、没有订阅付费、无需注册账号，也无需填写 API 密钥。"
+      },
+      {
+        "q": "如何在安卓版 YouTube 上同时显示双语字幕？",
+        "a": "安装 DualSub Replay，打开任意带有字幕的 YouTube 视频，并选择你想要的翻译语言。应用会在视频下方同时显示原文字幕和翻译字幕。"
+      },
+      {
+        "q": "它像手机版的 Language Reactor 吗？",
+        "a": "Language Reactor 等浏览器插件运行在桌面端 Chrome 中，无法用于安卓 YouTube。DualSub Replay 是一款独立的安卓应用，提供类似的双语字幕视图，并支持点句复读和生词本，与 Language Reactor 无关。"
+      },
+      {
+        "q": "支持哪些语言？",
+        "a": "视频自带的任意字幕语言都可作为原文，翻译支持 102 种语言，包括简体中文、繁体中文、英语、日语、韩语、西班牙语、德语、法语和越南语；其中 59 种还可通过 Google ML Kit 在手机上离线翻译。"
+      },
+      {
+        "q": "可以用 DualSub Replay 学日语或英语吗？",
+        "a": "可以。点击日语单词即可查看读音、释义、词性以及周边语法（例如助词或 〜てくれました 等句尾用法），英语、德语、西班牙语和中文同样提供离线语法与分级说明，并可发音和收藏。"
+      },
+      {
+        "q": "DualSub Replay 和 Dualsub 浏览器插件是同一个项目吗？",
+        "a": "不是。DualSub Replay 是 Kien Hoang 在 GitHub 发布的开源安卓应用；Dualsub 是 Dualsub Studio 开发的 Chrome/Firefox 浏览器插件，两个项目互无关联。"
+      },
+      {
+        "q": "应用会上架 Google Play 吗？",
+        "a": "即将上架。目前正在 Google Play 封闭测试阶段，任何人都可加入成为测试者。在此之前，你可以直接从 GitHub 发布页下载官方 APK；首次安装时系统可能会询问是否允许浏览器安装应用。"
+      },
+      {
+        "q": "安装 DualSub Replay 安全吗？",
+        "a": "开发者已通过 Google 的 Android 开发者身份验证：Google 核验了开发者身份，并将应用包名与签名密钥登记在该账号下（此项验证确认发布者身份，并非对应用内容的人工审核）。每个官方版本均由 GitHub 开源代码构建并以同一密钥签名，SHA-256 指纹为 F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C。无广告、无数据统计。"
+      },
+      {
+        "q": "翻译时字幕会被发送到服务器吗？",
+        "a": "默认情况下，字幕文本会发送给 Google 翻译以获得最佳译文质量。你可以在「设置 → 翻译」中关闭「Google 翻译（在线）」，改由 Google ML Kit 在手机本地离线翻译。本项目不运行任何自有服务器，也不收集分析数据。"
+      }
+    ]
+  },
+  "download": {
+    "title": "今天就开始用 YouTube 学外语",
+    "body": "如果 DualSub Replay 对你有帮助，欢迎在 GitHub 点一颗 Star，让更多语言学习者发现它。",
+    "cta_release_notes": "更新日志"
+  },
+  "footer": {
+    "guides_label": "英语学习指南：",
+    "guides_prefix": "../",
+    "guides": [
+      { "slug": "learn-english/", "label": "用 YouTube 学英语 (EN)" },
+      { "slug": "learn-german/", "label": "用 YouTube 学德语 (EN)" },
+      { "slug": "learn-japanese/", "label": "用 YouTube 学日语 (EN)" },
+      { "slug": "best-android-apps-learn-languages-youtube/", "label": "安卓 YouTube 学外语应用对比 (EN)" },
+      { "slug": "dual-subtitles-youtube-android/", "label": "安卓 YouTube 双语字幕 6 种方案 (EN)" },
+      { "slug": "language-reactor-alternative/", "label": "Language Reactor 安卓替代方案 (EN)" }
+    ],
+    "license_before": "DualSub Replay 基于 MIT 协议开源：",
+    "license_link": "可自由复用代码",
+    "license_after": "，但请为你的应用使用独立名称。",
+    "privacy_label": "隐私政策",
+    "report_label": "反馈问题",
+    "disclaimer": "本应用与 YouTube、Google 或 Language Reactor 无关。字幕获取依赖 YouTube 公开网页，如 YouTube 页面改版可能暂时失效。"
+  }
+}
