@@ -38,6 +38,8 @@ internal data class RemoteSwitches(
     val skipAdsOff: Boolean = false,
     val skipSponsorsOff: Boolean = false,
     val pageTokenOff: Boolean = false,
+    /** Creator-written captions keep the letter-count highlight instead of borrowing the auto track's word times. */
+    val autoCaptionWordTimesOff: Boolean = false,
     val notice: RemoteNotice? = null,
     /** Tells one notice apart from an earlier one with the same [notice], so Close is remembered per incident. */
     val noticeKey: String = "",
@@ -89,6 +91,7 @@ private fun RemoteSwitches.withRule(
     switches.offSwitch("skip_ads")?.let { result = result.copy(skipAdsOff = it) }
     switches.offSwitch("skip_sponsors")?.let { result = result.copy(skipSponsorsOff = it) }
     switches.offSwitch("page_token_captions")?.let { result = result.copy(pageTokenOff = it) }
+    switches.offSwitch("auto_caption_word_times")?.let { result = result.copy(autoCaptionWordTimesOff = it) }
     if (switches.has("notice")) {
         val notice = RemoteNotice.entries.firstOrNull { it.id == switches.optString("notice") }
         val key = switches.optString("notice_key").takeIf(NOTICE_KEY::matches).orEmpty()
