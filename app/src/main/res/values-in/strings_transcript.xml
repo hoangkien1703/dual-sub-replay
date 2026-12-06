@@ -20,4 +20,13 @@
     <plurals name="whole_transcript_practice_lines">
         <item quantity="other">Latih %1$d baris</item>
     </plurals>
+    <string name="whole_transcript_tab_transcript">Transkrip</string>
+    <string name="whole_transcript_tab_key_words">Kata kunci</string>
+    <string name="whole_transcript_key_words_loading">Mencari kata kunci dalam video ini…</string>
+    <string name="whole_transcript_key_words_empty">Tidak ada kata kunci baru yang ditemukan di video ini.</string>
+    <plurals name="whole_transcript_key_words_occurrences">
+        <item quantity="other">%1$d kali</item>
+    </plurals>
+    <string name="whole_transcript_key_words_mark_known">Tandai sudah tahu</string>
+    <string name="whole_transcript_key_words_jump">Lompat ke %1$s</string>
 </resources>

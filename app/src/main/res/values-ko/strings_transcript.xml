@@ -20,4 +20,13 @@
     <plurals name="whole_transcript_practice_lines">
         <item quantity="other">%1$d줄 연습</item>
     </plurals>
+    <string name="whole_transcript_tab_transcript">자막</string>
+    <string name="whole_transcript_tab_key_words">핵심 단어</string>
+    <string name="whole_transcript_key_words_loading">이 영상의 핵심 단어를 찾는 중…</string>
+    <string name="whole_transcript_key_words_empty">이 영상에서 새로운 핵심 단어를 찾지 못했습니다.</string>
+    <plurals name="whole_transcript_key_words_occurrences">
+        <item quantity="other">%1$d회</item>
+    </plurals>
+    <string name="whole_transcript_key_words_mark_known">아는 단어로 표시</string>
+    <string name="whole_transcript_key_words_jump">%1$s(으)로 이동</string>
 </resources>

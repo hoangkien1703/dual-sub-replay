@@ -1,5 +1,9 @@
 package com.kienhoang.dualsubreplay.ui
 
+import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -12,6 +16,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.kienhoang.dualsubreplay.data.CaptionLanguage
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.data.SubtitleStore
+import com.kienhoang.dualsubreplay.data.WordTap
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -30,11 +35,13 @@ class WholeTranscriptUiTest {
     val composeRule = createComposeRule()
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val preferences = context.getSharedPreferences("dual_sub_preferences", Context.MODE_PRIVATE)
     private val folder = File(context.cacheDir, "whole-transcript-test").apply { mkdirs() }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     @After
     fun cleanUp() {
+        preferences.edit().remove(APP_COLOR_THEME_PREFERENCE).commit()
         folder.deleteRecursively()
     }
 
@@ -172,5 +179,75 @@ class WholeTranscriptUiTest {
         saveUiEvidence("gear-popup-whole-transcript")
         composeRule.onNodeWithTag("open_whole_transcript").performClick()
         composeRule.runOnIdle { assertTrue(opened) }
+    }
+
+    @Test
+    fun keyWordsTabListsUnknownWordsSupportsSelectionMarkKnownJumpAndLightTheme() {
+        val whole =
+            runBlocking {
+                val rows =
+                    listOf(
+                        SubtitleSegment(1, 5_000, 9_000, "Fermentation transforms fresh cabbage into kimchi."),
+                        SubtitleSegment(2, 12_000, 16_000, "Fermentation brings complex flavor to every jar."),
+                        SubtitleSegment(3, 20_000, 24_000, "Traditional kimchi stays crisp after fermentation."),
+                    )
+                WholeTranscript(SubtitleStore.create(folder, rows), { it }, null)
+            }
+        var known by mutableStateOf(setOf("cabbage"))
+        var selectedWord: WordTap? = null
+        var jumped: SubtitleSegment? = null
+        var closed = false
+        composeRule.setContent {
+            DualSubTheme {
+                WholeTranscriptSheet(
+                    transcript = whole,
+                    currentStartMs = 0,
+                    exporter = TranscriptExporter(scope, context.contentResolver),
+                    title = "Kimchi talk",
+                    onJump = { jumped = it },
+                    onDismiss = { closed = true },
+                    keyWords =
+                        KeyWordsAccess(
+                            languageCode = "en",
+                            knownWords = known,
+                            onSelectWord = { selectedWord = it },
+                            onMarkKnown = { key -> known = known + key },
+                        ),
+                )
+            }
+        }
+        composeRule.onNodeWithTag("whole_transcript_tab_key_words").performClick()
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithTag("key_word_row_fermentation").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("key_word_row_cabbage").assertDoesNotExist()
+        saveUiEvidence("whole-transcript-key-words-dark")
+
+        // Switch to Light theme and capture evidence to verify contrast and color roles.
+        composeRule.runOnIdle {
+            preferences.edit().putString(APP_COLOR_THEME_PREFERENCE, AppColorThemeOption.LIGHT.key).commit()
+        }
+        composeRule.waitForIdle()
+        saveUiEvidence("whole-transcript-key-words-light")
+
+        // Tap word row -> opens word card selection with sample sentence.
+        composeRule.onNodeWithTag("key_word_row_fermentation").performClick()
+        composeRule.runOnIdle {
+            assertEquals("Fermentation", selectedWord?.token?.text)
+            assertEquals(5_000L, selectedWord?.segment?.startMs)
+        }
+
+        // Mark word as known -> disappears from unknown key words list.
+        composeRule.onNodeWithTag("key_word_mark_known_fermentation").performClick()
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithTag("key_word_row_fermentation").fetchSemanticsNodes().isEmpty()
+        }
+
+        // Tap timestamp on another key word -> seeks video and closes sheet.
+        composeRule.onNodeWithTag("key_word_jump_kimchi").performClick()
+        composeRule.runOnIdle {
+            assertEquals(5_000L, jumped?.startMs)
+            assertTrue(closed)
+        }
     }
 }

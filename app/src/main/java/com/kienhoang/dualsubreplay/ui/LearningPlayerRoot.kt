@@ -25,8 +25,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Replay
+import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -116,7 +116,7 @@ internal const val FULLSCREEN_OVERLAY_MAX_WIDTH_FRACTION = 0.80f
 
 /** The box on the video outside fullscreen also fits its text, up to the width it always had. */
 internal const val OVERLAY_MAX_WIDTH_FRACTION = 0.90f
-private const val OVERLAY_LINE_BUTTON_DP = 36
+private const val OVERLAY_LINE_BUTTON_DP = 44
 internal const val OVERLAY_MAX_WIDTH_DP = 720
 private const val OVERLAY_ACTION_BUTTON_DP = 48
 
@@ -565,7 +565,11 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
     val overlayLineButtons =
         if (overlayStudySettings.overlayLineButtons) {
             OverlayLineButtons(
-                onReplay = { overlayContent?.segment?.let { aiAssistant.player.replayFrom(it.startMs / 1_000f) } },
+                onPrevious = {
+                    overlayContent?.segment?.let { line ->
+                        lineBefore(state.segments, line)?.let { aiAssistant.player.replayFrom(it.startMs / 1_000f) }
+                    }
+                },
                 onNext = {
                     overlayContent?.segment?.let { line ->
                         lineAfter(state.segments, line)?.let { aiAssistant.player.replayFrom(it.startMs / 1_000f) }
@@ -902,7 +906,12 @@ internal fun LearningSubtitleOverlay(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (lineButtons != null && content.segment != null) {
-                OverlayLineButton(Icons.Default.Replay, R.string.study_overlay_replay_line, "overlay_replay_line", lineButtons.onReplay)
+                OverlayLineButton(
+                    Icons.Default.SkipPrevious,
+                    R.string.study_overlay_previous_line,
+                    "overlay_previous_line",
+                    lineButtons.onPrevious,
+                )
             }
             // Fullscreen or not, the box is as wide as its line and the words sit in the middle, like YouTube's captions.
             Column(
@@ -1040,7 +1049,12 @@ internal fun LearningSubtitleOverlay(
                 OverlayStatusAndButton(content, onRetryTranscript)
             }
             if (lineButtons != null && content.segment != null) {
-                OverlayLineButton(Icons.Default.PlayArrow, R.string.study_overlay_next_line, "overlay_next_line", lineButtons.onNext)
+                OverlayLineButton(
+                    Icons.Default.SkipNext,
+                    R.string.study_overlay_next_line,
+                    "overlay_next_line",
+                    lineButtons.onNext,
+                )
             }
             if (overlayActionsVisible) {
                 IconButton(onClick = onSettings) {
@@ -1054,13 +1068,13 @@ internal fun LearningSubtitleOverlay(
     }
 }
 
-/** Study tools → Replay and Next buttons on the subtitle box: what ↻ and ▶ do. */
+/** Study tools → Previous and Next buttons on the subtitle box: what ⏮ and ⏭ do. */
 internal class OverlayLineButtons(
-    val onReplay: () -> Unit,
+    val onPrevious: () -> Unit,
     val onNext: () -> Unit,
 )
 
-/** ↻ or ▶ beside the line in the box on the video, small so the line keeps its room. */
+/** ⏮ or ⏭ beside the line in the box on the video, big enough to hit while the video plays. */
 @Composable
 private fun OverlayLineButton(
     icon: ImageVector,
@@ -1068,8 +1082,8 @@ private fun OverlayLineButton(
     tag: String,
     onClick: () -> Unit,
 ) {
-    IconButton(onClick = onClick, modifier = Modifier.size(36.dp).testTag(tag)) {
-        Icon(icon, contentDescription = stringResource(description), modifier = Modifier.size(22.dp))
+    IconButton(onClick = onClick, modifier = Modifier.size(OVERLAY_LINE_BUTTON_DP.dp).testTag(tag)) {
+        Icon(icon, contentDescription = stringResource(description), modifier = Modifier.size(30.dp))
     }
 }
 

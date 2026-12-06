@@ -273,6 +273,15 @@ android {
         }
     }
 
+    sourceSets {
+        // GitHub-only features (ad/sponsor skipping, screen-off playback service, self-updater,
+        // Bilibili beta) compile only into non-Play builds; src/play/java holds no-op stubs.
+        // AGP 9 built-in Kotlin reads `kotlin` source directories separately from `java`.
+        listOf("debug", "release", "benchmark").forEach { name ->
+            getByName(name).kotlin.directories.add("src/github/java")
+        }
+    }
+
     packaging {
         jniLibs.useLegacyPackaging = true
         resources.excludes += setOf(

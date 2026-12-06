@@ -74,8 +74,8 @@ class ListenPlaysAndLineButtonsUiTest {
     }
 
     @Test
-    fun theBoxShowsReplayBeforeTheLineAndNextAfterIt() {
-        var replays = 0
+    fun theBoxShowsPreviousBeforeTheLineAndNextAfterIt() {
+        var previous = 0
         var nexts = 0
         composeRule.setContent {
             DualSubTheme {
@@ -88,20 +88,20 @@ class ListenPlaysAndLineButtonsUiTest {
                             segment = SubtitleSegment(1, 1_000, 3_000, "So a change in leader in one member state can"),
                         ),
                     fontScale = 1f,
-                    lineButtons = OverlayLineButtons(onReplay = { replays++ }, onNext = { nexts++ }),
+                    lineButtons = OverlayLineButtons(onPrevious = { previous++ }, onNext = { nexts++ }),
                     onSettings = {},
                     onClose = {},
                 )
             }
         }
-        composeRule.onNodeWithTag("overlay_replay_line").assertIsDisplayed()
+        composeRule.onNodeWithTag("overlay_previous_line").assertIsDisplayed()
         composeRule.onNodeWithTag("overlay_next_line").assertIsDisplayed()
         composeRule.waitForIdle()
         // A screen capture came back blank here (PR #303's first run); the node's own image does not.
-        saveUiEvidence("overlay-replay-and-next-buttons", composeRule.onNodeWithTag("learning_subtitle_overlay").captureToImage())
-        composeRule.onNodeWithTag("overlay_replay_line").performClick()
+        saveUiEvidence("overlay-previous-and-next-buttons", composeRule.onNodeWithTag("learning_subtitle_overlay").captureToImage())
+        composeRule.onNodeWithTag("overlay_previous_line").performClick()
         composeRule.onNodeWithTag("overlay_next_line").performClick()
-        assertEquals(1, replays)
+        assertEquals(1, previous)
         assertEquals(1, nexts)
     }
 

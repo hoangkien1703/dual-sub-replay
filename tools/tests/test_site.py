@@ -15,6 +15,7 @@ BASE_URL = "https://hoangkien1703.github.io/dual-sub-replay/"
 PAGE_PAIRS = [
     ("", "vi/"),
     ("learn-english/", "vi/learn-english/"),
+    ("learn-german/", "vi/learn-german/"),
     ("learn-japanese/", "vi/learn-japanese/"),
     ("best-android-apps-learn-languages-youtube/", "vi/best-android-apps-learn-languages-youtube/"),
     ("dual-subtitles-youtube-android/", "vi/dual-subtitles-youtube-android/"),

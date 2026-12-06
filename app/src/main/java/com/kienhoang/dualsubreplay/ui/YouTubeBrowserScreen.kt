@@ -61,7 +61,6 @@ import androidx.webkit.WebViewFeature
 import com.kienhoang.dualsubreplay.BuildConfig
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.VideoKeys
-import com.kienhoang.dualsubreplay.playback.WEB_KEEP_PLAYING_WHEN_HIDDEN_SCRIPT
 import com.kienhoang.dualsubreplay.playback.OffScreenAdResume
 import com.kienhoang.dualsubreplay.playback.VideoPositionStore
 import com.kienhoang.dualsubreplay.playback.VideoResumeKeeper
@@ -69,9 +68,11 @@ import com.kienhoang.dualsubreplay.playback.WEB_VIDEO_STATE_SCRIPT
 import com.kienhoang.dualsubreplay.playback.VIDEO_SITE_DOCUMENT_START_ORIGINS
 import com.kienhoang.dualsubreplay.playback.WebVideoBridge
 import com.kienhoang.dualsubreplay.playback.WebVideoCommand
-import com.kienhoang.dualsubreplay.playback.WebVideoPlaybackService
+import com.kienhoang.dualsubreplay.playback.evaluateKeepPlayingWhenHiddenScript
+import com.kienhoang.dualsubreplay.playback.installKeepPlayingWhenHiddenScript
 import com.kienhoang.dualsubreplay.playback.isPlaying
 import com.kienhoang.dualsubreplay.playback.parseWebVideoPlayback
+import com.kienhoang.dualsubreplay.playback.startPlaybackServiceIfNeeded
 import com.kienhoang.dualsubreplay.playback.watchEarphonesUnplugged
 import com.kienhoang.dualsubreplay.playback.webVideoCommandScript
 import java.net.URI
@@ -316,6 +317,11 @@ internal class YouTubeWebController {
         scriptAction?.invoke(webPauseScript())
     }
 
+    /** Plays the page video on from where it is. */
+    fun play() {
+        scriptAction?.invoke(webPlayScript())
+    }
+
     /** Plays [word]'s clip in the page video; [muted] (a replay only for the card's sound) keeps it silent. */
     fun replayClip(
         word: com.kienhoang.dualsubreplay.data.SavedWord,
@@ -543,11 +549,7 @@ internal fun SingleYouTubePage(
             if (tabActions != null) listenForVideoLongPress { longPressedLink = it }
             if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
                 if (playsOffScreen()) {
-                    WebViewCompat.addDocumentStartJavaScript(
-                        this,
-                        WEB_KEEP_PLAYING_WHEN_HIDDEN_SCRIPT,
-                        VIDEO_SITE_DOCUMENT_START_ORIGINS,
-                    )
+                    installKeepPlayingWhenHiddenScript(this, VIDEO_SITE_DOCUMENT_START_ORIGINS)
                 }
                 // Before the page player loads, so its caption downloads are kept for the full transcript.
                 WebViewCompat.addDocumentStartJavaScript(this, WEB_CAPTION_CAPTURE_SCRIPT, VIDEO_SITE_DOCUMENT_START_ORIGINS)
@@ -636,11 +638,11 @@ internal fun SingleYouTubePage(
                     if (url != null && classifyMainFrameUrl(url) == EmbeddedNavigationDecision.BILIBILI_WEB) {
                         // Keeps a Bilibili sign-in, whose cookies the subtitle requests send.
                         cookies.flush()
-                        view.evaluateJavascript(WEB_HIDE_BILIBILI_APP_SCRIPT, null)
+                        hideBilibiliAppOverlay(view)
                         view.evaluateJavascript(webCaptionVisibilityScript(currentSuppressPageCaptions), null)
                     }
                     if (url?.let(::isVideoSiteUrl) == true && playsOffScreen()) {
-                        view.evaluateJavascript(WEB_KEEP_PLAYING_WHEN_HIDDEN_SCRIPT, null)
+                        evaluateKeepPlayingWhenHiddenScript(view)
                     }
                     if (url?.let(::isYouTubeWebUrl) == true) {
                         cookies.flush()
@@ -912,7 +914,7 @@ internal fun SingleYouTubePage(
                 keepPageShownOffScreen()
                 webView.evaluateJavascript(webVideoCommandScript(WebVideoCommand.Play), null)
             }
-            if (playback.isPlaying() && playsOffScreen()) WebVideoPlaybackService.startIfNeeded(context)
+            if (playback.isPlaying() && playsOffScreen()) startPlaybackServiceIfNeeded(context)
         }
     }
 

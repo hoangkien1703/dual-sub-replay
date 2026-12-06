@@ -45,7 +45,8 @@ class ClassifyTests(unittest.TestCase):
         self.assertIn("Runs on CI or on your computer", self.sections(moved))
 
     def test_agent_instruction_files_are_flagged(self):
-        for name in ["AGENTS.md", "CLAUDE.md", ".claude/settings.json", "app/AGENTS.md", ".mcp.json"]:
+        for name in ["AGENTS.md", "CLAUDE.md", ".claude/settings.json", "app/AGENTS.md", ".mcp.json",
+                     "docs/agents/outside-contributors.md"]:
             with self.subTest(name=name):
                 self.assertIn("Instructions for AI agents (could steer a reviewing agent)", self.sections(file(name)))
 

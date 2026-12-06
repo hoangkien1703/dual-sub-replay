@@ -20,4 +20,13 @@
     <plurals name="whole_transcript_practice_lines">
         <item quantity="other">练习 %1$d 句</item>
     </plurals>
+    <string name="whole_transcript_tab_transcript">字幕</string>
+    <string name="whole_transcript_tab_key_words">关键词</string>
+    <string name="whole_transcript_key_words_loading">正在查找本视频中的关键词…</string>
+    <string name="whole_transcript_key_words_empty">本视频中未找到陌生的关键词。</string>
+    <plurals name="whole_transcript_key_words_occurrences">
+        <item quantity="other">%1$d 次</item>
+    </plurals>
+    <string name="whole_transcript_key_words_mark_known">标记为已掌握</string>
+    <string name="whole_transcript_key_words_jump">跳转到 %1$s</string>
 </resources>

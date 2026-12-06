@@ -26,7 +26,7 @@ import com.kienhoang.dualsubreplay.assistant.storedAiTranslationThinking
 import com.kienhoang.dualsubreplay.data.AI_SUBTITLE_TRACK_ID
 import com.kienhoang.dualsubreplay.data.AiSubtitleStore
 import com.kienhoang.dualsubreplay.data.AiSubtitleTrack
-import com.kienhoang.dualsubreplay.data.BilibiliCaptionProvider
+import com.kienhoang.dualsubreplay.data.AutoCaptionWordTimes
 import com.kienhoang.dualsubreplay.data.CaptionLanguage
 import com.kienhoang.dualsubreplay.data.CaptionProvider
 import com.kienhoang.dualsubreplay.data.CaptionTrackResult
@@ -50,7 +50,6 @@ import com.kienhoang.dualsubreplay.data.RemoteSwitchState
 import com.kienhoang.dualsubreplay.data.SONG_LYRICS_TRACK_ID
 import com.kienhoang.dualsubreplay.data.SavedTranscripts
 import com.kienhoang.dualsubreplay.data.SavedWord
-import com.kienhoang.dualsubreplay.data.SiteCaptionProvider
 import com.kienhoang.dualsubreplay.data.SoundCues
 import com.kienhoang.dualsubreplay.data.SubtitleMerger
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
@@ -62,6 +61,7 @@ import com.kienhoang.dualsubreplay.data.VocabularyRepository
 import com.kienhoang.dualsubreplay.data.WordTap
 import com.kienhoang.dualsubreplay.data.YouTubeCaptionProvider
 import com.kienhoang.dualsubreplay.data.YouTubeUrlParser
+import com.kienhoang.dualsubreplay.data.createSiteCaptionProvider
 import com.kienhoang.dualsubreplay.data.immersionLanguage
 import com.kienhoang.dualsubreplay.data.initialDailyGoalPromptCompleted
 import com.kienhoang.dualsubreplay.data.lyricsLanguage
@@ -159,10 +159,11 @@ class AppViewModel internal constructor(
         // Survives Android closing the app in the background, so returning skips the caption download.
         // The YouTube page fetches the track first; the app's own lookup runs alongside as the fallback.
         RecentCaptionTracks(
-            SiteCaptionProvider(
-                youtube = PageFirstCaptionProvider(PageTranscriptSource.Shared, YouTubeCaptionProvider()),
-                // Bilibili beta: asked with the web view's cookies, so a sign-in on Bilibili's page counts.
-                bilibili = BilibiliCaptionProvider.withCookies { url -> CookieManager.getInstance().getCookie(url) },
+            createSiteCaptionProvider(
+                // Creator-written lines borrow word times from the same language's auto-generated track.
+                youtube = AutoCaptionWordTimes(PageFirstCaptionProvider(PageTranscriptSource.Shared, YouTubeCaptionProvider())),
+                // Bilibili beta (GitHub builds): asked with the web view's cookies, so a sign-in on Bilibili's page counts.
+                cookies = { url -> CookieManager.getInstance().getCookie(url) },
             ),
             File(application.cacheDir, "recent-caption-tracks"),
         ),

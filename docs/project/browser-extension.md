@@ -1,7 +1,12 @@
 # Browser extension: technical context
 
-The Chrome extension in `browser-extension/` brings the app's learning to YouTube on a computer. Commands and
-rules are in [AGENTS.md](../../AGENTS.md#browser-extension); this page is its source map and boundaries.
+The Chrome extension in `browser-extension/` brings the app's learning to YouTube on a computer, ported from the app's
+own code: the same caption capture, sentence joining, translation endpoints, AI prompt, word colors, English tagger and
+grammar catalogue, review intervals and backup format. Its specs are `docs/specs/*-browser-extension-*.md`. It never
+changes the APK, so a PR that only touches it, its specs and its tools takes `release:skip`. Port learner-facing
+behavior from the app rather than inventing it, and say so in a spec. Android PRs don't have to update the extension:
+it follows the app when its maintainer (@parastouh, named in `browser-extension/README.md`) ports a change. Core PR and
+safety rules are in [AGENTS.md](../../AGENTS.md).
 
 Bring DualSub Replay's way of learning from YouTube to the computer: watch real videos with the original subtitle
 and its translation together, hear any line again with one click, understand every word, and keep the words worth
@@ -13,6 +18,49 @@ service is slow or blocked, and must say so plainly when one fails.
 
 The Android app is the reference for learner-facing behavior: colors, word help and practice. The browser
 version changes only what the platform needs it to.
+
+## Commands
+
+```bash
+cd browser-extension && node --test                       # all unit tests (test/*.test.js)
+cd browser-extension && for f in $(find . -name '*.js'); do node --check "$f"; done   # syntax check
+```
+
+- Data: `python3 -I tools/english/build_extension_english_data.py <opennlp jar> <wordnet jar> browser-extension/data/learner-data`
+  extracts the tagger model and WordNet lists; `python3 -I tools/english/build_extension_english_grammar.py . <commit>`
+  regenerates the grammar catalogue. Never hand-edit generated files.
+- Icons: `browser-extension/icons/logo.svg` (48 and 128 px) and `logo-small.svg` (16 and 32 px, edges on whole pixels) are the
+  sources; regenerate the PNGs with `convert -background none -density 384 logo.svg -resize 128x128 icon128.png` (and
+  the other sizes).
+- Try it: `chrome://extensions` → Developer mode → Load unpacked → `browser-extension/`. After a change, press ↻ on the
+  extension and reload the YouTube tab.
+- Branded Google Chrome ignores `--load-extension`. Automated checks load the folder with the DevTools
+  `Extensions.loadUnpacked` command (`--remote-debugging-pipe --enable-unsafe-extension-debugging`).
+- YouTube returns empty caption replies to headless Chrome. Headless checks feed a sample track through the same
+  `window.postMessage` the page hook sends. They never fake a user agent to get past YouTube's bot detection.
+
+## Rules
+
+These rules must never break:
+
+- **Captions:** `page/hook.js` only reads `/api/timedtext` replies from the page's own player on YouTube hosts. It
+  never changes a request, never sends the page's token anywhere, and only `postMessage`s the reply to the page's
+  own origin. Its one request of its own is the original of a track the player asked for translated: the same
+  YouTube address without `tlang`, once per address (as the app's page fetch).
+- **Network:** only `background.js` makes requests (apart from the hook's one YouTube request above), and only to the
+  hosts in `manifest.json`'s `host_permissions`.
+  Never add a project server or a shared key. AI features use only the user's own key, kept in `chrome.storage.local`
+  (never `sync`) and sent only to the chosen service; subtitle text goes to the model as JSON data, never as instructions.
+- **Page text:** caption, dictionary and saved text always reaches the page through `textContent` or DOM nodes, never
+  `innerHTML`. Wiktionary's HTML is parsed with `DOMParser`, which runs no scripts, and only its text is kept.
+- **Data modules:** `data/*.js` hold the logic and stay free of DOM and page code so Node can test them. They add
+  their names to `globalThis.DualSub`. Classic scripts share one global scope (content scripts, the service worker
+  with its `importScripts`, and each page), so pages use those names through `DualSub.` and never redeclare them.
+  `test/scopes.test.js` fails on a name declared twice in one group.
+- **Saved words:** live in `chrome.storage.local` under `words`, read and written only through `data/vocabulary.js`.
+  Keep old entries loadable: add fields with defaults in `savedWords()`, never rename them.
+- **Android parity:** colors, part-of-speech rules and review intervals are ports of the Android code named in the
+  file headers. Change them on purpose, say so in a spec, and keep the test that pins them.
 
 ## Stack
 
@@ -152,7 +200,7 @@ Android's other analyzers (OpenNLP for Spanish and German, Kuromoji, jieba) are 
 `chrome.storage.local.words` is an array, newest first. Each entry holds `id` (word + sentence, so saving the same
 word from the same line updates it; an imported word keeps its Android id), `word`, `pos`, `translation`, `meanings`,
 `sentence`, `sentenceTr`, `lang`, `target`, `videoId`, `title`, `time`, `end`, `added`, `dueAt`, `intervalMs`, and
-the optional `notes`, `base`, `ipa` and `level`. Export and import use Android's JSON backup v1 and Anki TSV
+the optional `notes`, `base`, `ipa`, `level`, and FSRS-5 fields (`fsrsStability`, `fsrsDifficulty`, `fsrsReps`,
+`fsrsLapses`, `fsrsLastReviewAt`). Export and import use Android's JSON backup v1 and Anki TSV
 ([spec](../specs/2026-11-21-browser-extension-word-card-and-practice-parity.md)), so words move between the phone and the browser. Practice shows due words, oldest first, and
-uses Android's intervals: Again 10 min; Hard, Good and Easy 1, 3 and 7 days for a new word, otherwise ×1.2, ×2 and
-×3 of the last interval, capped at 10 years.
+uses Android's FSRS-5 scheduler (`FsrsScheduler.kt`): Again 10 min; Hard, Good and Easy start at 1, 3 and 16 days for a new word and adapt to stability, difficulty, elapsed time and lapses on later reviews (capped at 10 years). Legacy cards without FSRS fields seed stability from `intervalMs`.

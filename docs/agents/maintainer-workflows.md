@@ -1,0 +1,39 @@
+# Maintainer workflows: Discussions, Play tester count and contributor credits
+
+Read this page before posting to GitHub Discussions, updating the Play tester count, or
+crediting a contributor in a PR. Core rules live in [AGENTS.md](../../AGENTS.md).
+
+## GitHub Discussions and Play tester count
+
+Owner pick 2026-11-23: cloud sessions cannot reach GitHub's GraphQL API, so start
+*Post to Discussions* (`discussion-post.yml`, `workflow_dispatch` on `main`) to start a
+Discussion, comment on one, or reply under a comment.
+
+- It posts as the owner with `DISCUSSIONS_TOKEN`, a fine-grained token limited to
+  Discussions on this repository, kept in the main-only `discussions` environment.
+- Only post text the owner has OK'd (clarifying questions to users excepted).
+- Never give the `discussions` environment to another job, except *Update Play tester
+  count* (`play-testers.yml`): Google's Play API cannot report how many testers opted in
+  to the closed test, so the owner (or an agent, with the number the owner gave) types
+  the Play Console number into that dispatch and it rewrites only the count block at the
+  top of the tester guide, Discussion #259. `pages.yml` reads that block back into
+  `testers.json` for the README's Google Play testers badge.
+
+## Crediting contributors
+
+Owner decision 2026-11-21 ([spec](../specs/2026-11-21-contributor-credits.md)): people
+who help through Discussions and Issues get credit even without code. When a PR ships
+what a specific person clearly asked for, reported or tested (check their comment and
+login on GitHub first; never credit a guess, a vote or a "+1"):
+
+- Put `Thanks: @login` (several: `Thanks: @a, @b`) on its own line in the PR body,
+  outside comments. `tools/automatic_release.py` turns it into the thank-you line of
+  that release's notes; nobody edits notes by hand.
+- Only when the feature was clearly their idea, end the commit that ships it with
+  `Co-authored-by: login <ID+login@users.noreply.github.com>` (`ID` is their numeric
+  GitHub user id). Not for bug reports or small tweaks to someone else's idea.
+- Add or update their entry in `.all-contributorsrc` (types from the
+  [CONTRIBUTORS.md](../../CONTRIBUTORS.md) key, usually `ideas`, `bug` or `userTesting`)
+  and run `npx all-contributors-cli@6.26.1 generate`; commit `CONTRIBUTORS.md` and
+  README's badge with it. The full table stays in `CONTRIBUTORS.md`; README only shows
+  the badge and a link. `tools/tests/test_contributors.py` checks they match.

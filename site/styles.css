@@ -399,6 +399,26 @@ table.compare tr:last-child > * {
   animation-delay: 0.3s, 2.2s;
 }
 
+/* A marker stroke draws under "free, open-source" once, then stays.
+   The end state is the default, so reduced motion shows it already drawn. */
+.lead .hl {
+  color: var(--text);
+  font-weight: 600;
+  padding: 0 0.15em;
+  margin: 0 -0.15em;
+  border-radius: 0.3em 0.15em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background-color: transparent;
+  background-image: linear-gradient(100deg,
+    rgb(0 197 229 / 0) 0.4%, rgb(0 197 229 / 0.42) 2%, rgb(0 197 229 / 0.3) 8%,
+    rgb(0 197 229 / 0.26) 90%, rgb(0 197 229 / 0.4) 97%, rgb(0 197 229 / 0) 99.6%);
+  background-repeat: no-repeat;
+  background-position: 0 92%;
+  background-size: 100% 62%;
+  animation: sweep 0.85s 0.95s cubic-bezier(0.65, 0, 0.35, 1) backwards;
+}
+
 .button {
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
@@ -602,6 +622,10 @@ table.compare tr:last-child > * {
 @keyframes glow {
   from { transform: translate(0, 0) scale(1); opacity: 0.8; }
   to { transform: translate(-40px, 30px) scale(1.15); opacity: 1; }
+}
+
+@keyframes sweep {
+  from { background-size: 0% 62%; }
 }
 
 @keyframes ping {
