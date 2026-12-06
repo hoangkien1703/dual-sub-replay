@@ -125,7 +125,8 @@ internal class RecentCaptionTracks(
         // 2: Auto also weighs the title's script and the learning language; older picks are dropped.
         // 3: a Romaji (ja-Latn) track no longer beats the Japanese one; saved Romaji picks are dropped.
         // 4: every track is listed with its id, and the loaded track's id is kept.
-        const val VERSION = 4
+        // 5: creator-written tracks carry word times borrowed from the auto-generated track.
+        const val VERSION = 5
         val KEY_PATTERN = Regex("[a-f0-9]{64}")
     }
 }

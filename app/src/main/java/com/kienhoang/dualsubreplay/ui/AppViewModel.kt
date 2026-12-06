@@ -26,6 +26,7 @@ import com.kienhoang.dualsubreplay.assistant.storedAiTranslationThinking
 import com.kienhoang.dualsubreplay.data.AI_SUBTITLE_TRACK_ID
 import com.kienhoang.dualsubreplay.data.AiSubtitleStore
 import com.kienhoang.dualsubreplay.data.AiSubtitleTrack
+import com.kienhoang.dualsubreplay.data.AutoCaptionWordTimes
 import com.kienhoang.dualsubreplay.data.BilibiliCaptionProvider
 import com.kienhoang.dualsubreplay.data.CaptionLanguage
 import com.kienhoang.dualsubreplay.data.CaptionProvider
@@ -160,7 +161,8 @@ class AppViewModel internal constructor(
         // The YouTube page fetches the track first; the app's own lookup runs alongside as the fallback.
         RecentCaptionTracks(
             SiteCaptionProvider(
-                youtube = PageFirstCaptionProvider(PageTranscriptSource.Shared, YouTubeCaptionProvider()),
+                // Creator-written lines borrow word times from the same language's auto-generated track.
+                youtube = AutoCaptionWordTimes(PageFirstCaptionProvider(PageTranscriptSource.Shared, YouTubeCaptionProvider())),
                 // Bilibili beta: asked with the web view's cookies, so a sign-in on Bilibili's page counts.
                 bilibili = BilibiliCaptionProvider.withCookies { url -> CookieManager.getInstance().getCookie(url) },
             ),
