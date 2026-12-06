@@ -432,12 +432,12 @@ async function openCard(anchor, token, line) {
   const meaning = el('div', 'dualsub-meaning');
   // A textarea, as the note: YouTube's shortcuts ignore keys typed into form fields, not into contenteditable.
   const translation = el('textarea', 'dualsub-card-tr');
-  translation.value = '…';
+  translation.placeholder = '…'; // never the value, so it cannot end up in a saved meaning
   translation.rows = 1;
   translation.title = 'Click to change the meaning';
-  meaning.append(el('span', 'dualsub-meaning-label', `Meaning (${target}) · editable`), translation);
+  meaning.append(el('span', 'dualsub-meaning-label', `Meaning (${target})`), translation);
   const notes = el('textarea', 'dualsub-card-notes');
-  notes.placeholder = 'Your note (optional)';
+  notes.placeholder = 'Note';
   notes.maxLength = 5000;
   // Typing here never reaches YouTube's keyboard shortcuts.
   for (const field of [translation, notes]) field.addEventListener('keydown', (e) => e.key !== 'Escape' && e.stopPropagation());
@@ -528,7 +528,8 @@ async function openCard(anchor, token, line) {
   const translated = (wholeLine && line.tr ? Promise.resolve({ texts: [line.tr] }) : lookup('translate', word)).then((tr) => {
     if (card !== current || edited) return;
     entry.translation = tr.texts ? tr.texts[0] : '';
-    translation.value = entry.translation || `Translation failed: ${tr.error}`;
+    translation.value = entry.translation;
+    if (!entry.translation) translation.placeholder = `Translation failed: ${tr.error}`;
   });
   const dict = long ? {} : await lookup('define', word);
   await translated;

@@ -99,6 +99,10 @@ As planned, with two changes found testing in a real Chrome:
 - A drag over a playing line often missed: the overlay is redrawn when the next line starts, and the panel scrolls.
   Pressing the mouse on a line now pauses the video.
 
+After review: the label is just `Meaning (<language>)` and the note's placeholder `Note`, with no how-to text. The
+meaning's `…` while loading and its `Translation failed: …` are placeholders, never its value, so neither can be saved
+as part of an edited meaning.
+
 ## Validation result
 
 - Unit tests: passed (`selectedTokens`, notes kept on a second save), with all earlier tests.
@@ -118,5 +122,7 @@ As planned, with two changes found testing in a real Chrome:
     showed **Save changes**, and the second save showed "Saved to vocabulary ✓".
   - Not driven in the real browser: the Saved words page's editing (it opened outside the tab group the tests could
     reach). Covered by the headless check.
+- After review, headless again: while the translation loads, the meaning's value is empty with the placeholder `…`;
+  the label reads `Meaning (fa)` and the note's placeholder `Note`. All the checks above still pass.
 - Seen during the test, not from this extension: a "Too many requests … Will retry in 30 minutes" tooltip from another
   extension installed in that Chrome.
