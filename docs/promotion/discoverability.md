@@ -44,6 +44,18 @@ https://hoangkien1703.github.io/dual-sub-replay/vi/ (Vietnamese).
    but its policies on apps that use YouTube content are a real rejection risk. Read the
    current policy first. Obtainium users can already track the GitHub releases.
 
+## After a merge that adds site pages
+
+- **Bing** (Edge, Copilot, ChatGPT search, DuckDuckGo): automatic. The `indexnow` job in
+  `.github/workflows/pages.yml` sends changed pages to IndexNow on every deploy.
+- **Google**: automatic from `sitemap.xml` and the hreflang links. Optional speed-up:
+  Search Console → Sitemaps → resubmit.
+- **Brave Search**: manual, done by the agent that opened the PR once it is merged. Brave
+  has no submission API, does not support IndexNow, and its form answers server requests
+  with a captcha, so it cannot be scripted. Open https://search.brave.com/submit-url in a
+  browser and submit each **new** URL once; Brave re-crawls pages it already knows. Say
+  in a PR comment which URLs were submitted.
+
 ## Measuring
 
 - Search Console → Performance shows queries, impressions, and clicks once indexed.
