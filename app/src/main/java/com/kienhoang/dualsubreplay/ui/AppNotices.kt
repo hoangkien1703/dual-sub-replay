@@ -60,6 +60,7 @@ import com.kienhoang.dualsubreplay.data.PROBLEM_REPORT_EMAIL
 import com.kienhoang.dualsubreplay.data.ProblemLog
 import com.kienhoang.dualsubreplay.data.RemoteNotice
 import com.kienhoang.dualsubreplay.data.RemoteSwitchState
+import com.kienhoang.dualsubreplay.data.RemoteSwitches
 import com.kienhoang.dualsubreplay.data.UpdateReminder
 import com.kienhoang.dualsubreplay.data.problemEmailSubject
 import com.kienhoang.dualsubreplay.data.problemEmailUri
@@ -69,6 +70,7 @@ import com.kienhoang.dualsubreplay.data.reminderVisible
 import com.kienhoang.dualsubreplay.playback.WebVideoBridge
 import com.kienhoang.dualsubreplay.playback.isPlaying
 import com.kienhoang.dualsubreplay.update.AppUpdater
+import com.kienhoang.dualsubreplay.update.PlayUpdateRestart
 import com.kienhoang.dualsubreplay.update.UpdateState
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -76,6 +78,20 @@ import kotlinx.coroutines.launch
 
 /** The remote notice last closed, as `id:key`, so it stays closed until a different one arrives. */
 internal const val REMOTE_NOTICE_CLOSED_PREFERENCE = "remote_notice_closed"
+
+/** Which notice, and which sending of it, so a notice sent again shows again after Close. */
+private fun remoteNoticeId(switches: RemoteSwitches): String? = switches.notice?.let { "${it.id}:${switches.noticeKey}" }
+
+private fun saveClosedNotice(
+    context: Context,
+    noticeId: String?,
+) {
+    context
+        .getSharedPreferences("dual_sub_preferences", 0)
+        .edit()
+        .putString(REMOTE_NOTICE_CLOSED_PREFERENCE, noticeId)
+        .apply()
+}
 
 private val RemoteNotice.textRes: Int
     get() =
@@ -86,9 +102,10 @@ private val RemoteNotice.textRes: Int
         }
 
 /**
- * The update reminder, the security update dialog and a remote notice (owner request 2026-10-30).
- * They sit over the main screen at the bottom and never over a playing video: one found while a video
- * plays waits until it is paused.
+ * The update reminder, the security update dialog and a remote notice (owner request 2026-10-30), and
+ * the Google Play build's restart card for a downloaded update (owner pick 2026-12-06). They sit over
+ * the main screen at the bottom and never over a playing video: one found while a video plays waits
+ * until it is paused.
  */
 @Composable
 internal fun AppNoticesHost() {
@@ -107,45 +124,78 @@ internal fun AppNoticesHost() {
     LaunchedEffect(showReminder, update?.versionName) {
         if (showReminder) AppUpdater.onReminderShown(context)
     }
-    if (showReminder && reminder == UpdateReminder.SECURITY && update != null) SecurityUpdateDialog(update)
+    val showSecurity = showReminder && reminder == UpdateReminder.SECURITY
+    if (showSecurity && update != null) SecurityUpdateDialog(update)
     val notice = switches.notice
-    val noticeId = notice?.let { "${it.id}:${switches.noticeKey}" }
+    val noticeId = remoteNoticeId(switches)
     val showNotice = notice != null && !playing && noticeId != closedNotice
     val showBanner = showReminder && reminder == UpdateReminder.BANNER
+    val showRestart = playUpdateRestartVisible(playing)
     // The star and milestone cards (owner requests 2026-11-29) wait until nothing else is shown, and never shows on a TV.
     val celebration = rememberLearningCelebration(enabled = !LocalTvLayout.current)
-    val showStar = celebration != null && !showNotice && !showBanner && !(showReminder && reminder == UpdateReminder.SECURITY)
-    if (!showNotice && !showBanner && !showStar) return
+    val showStar = celebration != null && !showNotice && !showBanner && !showRestart && !showSecurity
+    if (!showNotice && !showBanner && !showRestart && !showStar) return
     Box(
         Modifier.fillMaxSize().navigationBarsPadding().padding(16.dp),
         contentAlignment = Alignment.BottomCenter,
     ) {
         Column(Modifier.widthIn(max = 560.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (showNotice && notice != null) {
-                NoticeCard(Icons.Default.Info, stringResource(notice.textRes), "remote_notice") {
-                    TextButton(
-                        onClick = {
-                            closedNotice = noticeId
-                            preferences.edit().putString(REMOTE_NOTICE_CLOSED_PREFERENCE, noticeId).apply()
-                        },
-                        modifier = Modifier.testTag("remote_notice_close"),
-                    ) { Text(stringResource(R.string.notice_close)) }
+                RemoteNoticeCard(notice) {
+                    closedNotice = noticeId
+                    saveClosedNotice(context, noticeId)
                 }
             }
-            if (showReminder && reminder == UpdateReminder.BANNER && update != null) {
-                NoticeCard(Icons.Default.SystemUpdate, stringResource(R.string.updates_banner, update.versionName), "update_banner") {
-                    TextButton(onClick = { AppUpdater.skipReminderVersion(context) }, modifier = Modifier.testTag("update_banner_skip")) {
-                        Text(stringResource(R.string.updates_skip_version))
-                    }
-                    TextButton(onClick = { AppUpdater.dismissReminder() }, modifier = Modifier.testTag("update_banner_not_now")) {
-                        Text(stringResource(R.string.updates_not_now))
-                    }
-                    TextButton(onClick = { AppUpdater.updateFromReminder(context) }, modifier = Modifier.testTag("update_banner_update")) {
-                        Text(stringResource(R.string.updates_update))
-                    }
-                }
-            }
+            if (showBanner && update != null) UpdateBannerCard(update)
+            if (showRestart) PlayUpdateRestartCard()
             if (showStar && celebration != null) LearningCelebrationCard(celebration)
+        }
+    }
+}
+
+@Composable
+private fun RemoteNoticeCard(
+    notice: RemoteNotice,
+    onClose: () -> Unit,
+) {
+    NoticeCard(Icons.Default.Info, stringResource(notice.textRes), "remote_notice") {
+        TextButton(onClick = onClose, modifier = Modifier.testTag("remote_notice_close")) { Text(stringResource(R.string.notice_close)) }
+    }
+}
+
+/** A newer GitHub version: Skip this version, Not now, or Update. */
+@Composable
+private fun UpdateBannerCard(update: AppUpdate) {
+    val context = LocalContext.current
+    NoticeCard(Icons.Default.SystemUpdate, stringResource(R.string.updates_banner, update.versionName), "update_banner") {
+        TextButton(onClick = { AppUpdater.skipReminderVersion(context) }, modifier = Modifier.testTag("update_banner_skip")) {
+            Text(stringResource(R.string.updates_skip_version))
+        }
+        TextButton(onClick = { AppUpdater.dismissReminder() }, modifier = Modifier.testTag("update_banner_not_now")) {
+            Text(stringResource(R.string.updates_not_now))
+        }
+        TextButton(onClick = { AppUpdater.updateFromReminder(context) }, modifier = Modifier.testTag("update_banner_update")) {
+            Text(stringResource(R.string.updates_update))
+        }
+    }
+}
+
+/** The Google Play build's downloaded update (owner pick 2026-12-06), never over a playing video. */
+@Composable
+private fun playUpdateRestartVisible(playing: Boolean): Boolean {
+    val ready by PlayUpdateRestart.ready.collectAsState()
+    return ready && !playing
+}
+
+/** The Google Play build's downloaded update: Restart lets Play install it and open the app again. */
+@Composable
+private fun PlayUpdateRestartCard() {
+    NoticeCard(Icons.Default.SystemUpdate, stringResource(R.string.updates_play_ready), "play_update_ready") {
+        TextButton(onClick = { PlayUpdateRestart.notNow() }, modifier = Modifier.testTag("play_update_not_now")) {
+            Text(stringResource(R.string.updates_not_now))
+        }
+        TextButton(onClick = { PlayUpdateRestart.restart() }, modifier = Modifier.testTag("play_update_restart")) {
+            Text(stringResource(R.string.updates_restart))
         }
     }
 }

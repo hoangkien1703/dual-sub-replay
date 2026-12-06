@@ -18,6 +18,7 @@ import com.kienhoang.dualsubreplay.data.RemoteSwitches
 import com.kienhoang.dualsubreplay.data.UpdateReminder
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import com.kienhoang.dualsubreplay.update.AppUpdater
+import com.kienhoang.dualsubreplay.update.PlayUpdateRestart
 import com.kienhoang.dualsubreplay.update.UPDATE_REMINDERS_PREFERENCE
 import com.kienhoang.dualsubreplay.update.UpdateState
 import org.junit.After
@@ -67,6 +68,8 @@ class AppNoticesUiTest {
         AppUpdater.hideDialog()
         RemoteSwitchState.set(RemoteSwitches())
         ProblemLog.clear()
+        PlayUpdateRestart.offerAgain {}
+        PlayUpdateRestart.clear()
     }
 
     @Test
@@ -97,6 +100,20 @@ class AppNoticesUiTest {
         composeRule.onNodeWithTag("security_update_not_now").performClick()
         composeRule.waitUntil(5_000) { composeRule.onAllNodes(hasTestTag("security_update_message")).fetchSemanticsNodes().isEmpty() }
         composeRule.runOnIdle { assertEquals(UpdateReminder.NONE, AppUpdater.reminder.value) }
+    }
+
+    @Test
+    fun thePlayBuildsDownloadedUpdateAsksForARestart() {
+        var restarts = 0
+        PlayUpdateRestart.offer { restarts++ }
+        composeRule.setContent { DualSubTheme { AppNoticesHost() } }
+        composeRule.onNodeWithText("A new version is ready.").assertIsDisplayed()
+        composeRule.onNodeWithTag("play_update_not_now").assertIsDisplayed()
+        composeRule.onNodeWithTag("play_update_restart").assertIsDisplayed()
+        saveUiEvidence("play-update-restart")
+        composeRule.onNodeWithTag("play_update_restart").performClick()
+        composeRule.waitUntil(5_000) { composeRule.onAllNodes(hasTestTag("play_update_ready")).fetchSemanticsNodes().isEmpty() }
+        composeRule.runOnIdle { assertEquals(1, restarts) }
     }
 
     @Test

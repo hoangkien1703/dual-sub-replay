@@ -24,6 +24,12 @@ import kotlinx.coroutines.withContext
 internal val LICENSE_ASSETS =
     listOf("licenses/MIT.txt", "licenses/libraries.txt", "licenses/hanzi.txt", "licenses/translation.txt")
 
+/** The Google Play build also carries Google's Play In-App Updates library; its terms come last there. */
+internal const val PLAY_LICENSE_ASSET = "licenses/google-play.txt"
+
+internal fun licenseAssets(playBuild: Boolean = IS_PLAY_BUILD): List<String> =
+    if (playBuild) LICENSE_ASSETS + PLAY_LICENSE_ASSET else LICENSE_ASSETS
+
 internal const val PROJECT_REPOSITORY_URL = "https://github.com/hoangkien1703/dual-sub-replay"
 
 /** Google Play asks for the privacy policy inside the app too; the Play build has its own page, without the GitHub build's extras. */
@@ -102,7 +108,7 @@ internal fun DrawerFooter(beforeOpen: suspend () -> Unit = {}) {
         val license by produceState(loadingLicense) {
             value =
                 withContext(Dispatchers.IO) {
-                    LICENSE_ASSETS.joinToString("\n\n") { name ->
+                    licenseAssets().joinToString("\n\n") { name ->
                         context.assets
                             .open(name)
                             .bufferedReader()

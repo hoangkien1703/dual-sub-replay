@@ -36,7 +36,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.BuildConfig
 import com.kienhoang.dualsubreplay.R
-import com.kienhoang.dualsubreplay.data.PLAY_STORE_PAGE_URL
 import com.kienhoang.dualsubreplay.data.UPDATE_PREVIEW_PAGE_URL
 import com.kienhoang.dualsubreplay.data.UPDATE_RELEASES_PAGE_URL
 import com.kienhoang.dualsubreplay.data.UpdateChannel
@@ -47,7 +46,7 @@ import com.kienhoang.dualsubreplay.update.UpdateProblem
 import com.kienhoang.dualsubreplay.update.UpdateState
 import com.kienhoang.dualsubreplay.update.canUpdateItself
 
-/** The drawer's Check for updates row: it asks GitHub only when tapped; the Play build opens its Play Store page. */
+/** The drawer's Check for updates row: it asks GitHub only when tapped; the Play build asks Google Play. */
 @Composable
 internal fun CheckForUpdatesRow(onOpen: () -> Unit) {
     val context = LocalContext.current
@@ -65,9 +64,9 @@ internal fun CheckForUpdatesRow(onOpen: () -> Unit) {
                 .clip(RoundedCornerShape(28.dp))
                 .clickable(role = Role.Button) {
                     onOpen()
-                    // Google Play updates the Play build: its Play Store page shows whether one is waiting.
+                    // Google Play updates the Play build: it asks Play, which offers a waiting update or opens the Play Store page.
                     if (AppUpdater.channel(context) == UpdateChannel.GooglePlay) {
-                        openExternalPage(context, PLAY_STORE_PAGE_URL)
+                        AppUpdater.check(context)
                         return@clickable
                     }
                     AppUpdater.showDialog()

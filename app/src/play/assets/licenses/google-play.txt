@@ -1,0 +1,5 @@
+GOOGLE PLAY
+
+App updates from Google Play use the Google Play In-App Updates library
+(com.google.android.play:app-update), which is provided under the Play Core Software Development
+Kit Terms of Service (https://developer.android.com/guide/playcore#license).
