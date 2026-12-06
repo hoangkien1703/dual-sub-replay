@@ -50,38 +50,12 @@ CHEVRON_SVG = (
     'stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>'
 )
 
-AUTO_REDIRECT_SCRIPT = """  <script>
-  (function () {
-    try {
-      if (localStorage.getItem('dualsub-site-lang') || sessionStorage.getItem('dualsub-site-lang')) return;
-    } catch (e) {}
-    if (navigator.webdriver || /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|bingpreview|lighthouse|headless/i.test(navigator.userAgent || '')) return;
-    try {
-      var base = new URL('./', location.href).href;
-      if (document.referrer && document.referrer.indexOf(base) === 0) return;
-    } catch (e) {}
-    var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
-    var map = { vi: 'vi', ja: 'ja', ko: 'ko', es: 'es', pt: 'pt-br', de: 'de', fr: 'fr', ru: 'ru', id: 'id', 'in': 'id', az: 'az' };
-    var target = '';
-    for (var i = 0; i < langs.length; i++) {
-      var raw = String(langs[i] || '').toLowerCase().replace(/_/g, '-');
-      if (!raw) continue;
-      var parts = raw.split('-');
-      var primary = parts[0];
-      if (primary === 'en') return;
-      if (primary === 'zh') {
-        var trad = parts.indexOf('hant') !== -1 || (parts.indexOf('hans') === -1 && (parts.indexOf('tw') !== -1 || parts.indexOf('hk') !== -1 || parts.indexOf('mo') !== -1));
-        target = trad ? 'zh-tw' : 'zh-cn';
-        break;
-      }
-      if (map[primary]) { target = map[primary]; break; }
-    }
-    if (!target) return;
-    try {
-      location.replace(new URL(target + '/', location.href).href + location.search + location.hash);
-    } catch (e) {}
-  })();
-  </script>"""
+LANG_BAR_HTML = """  <div class="lang-bar" id="lang-bar" hidden>
+    <div class="wrap lang-bar-inner">
+      <a class="lang-bar-link" href="./"></a>
+      <button class="lang-bar-close" type="button" aria-label="Close">✕</button>
+    </div>
+  </div>"""
 
 
 @dataclass(frozen=True)
@@ -364,7 +338,7 @@ def render_home(lang, data, translation_languages):
     )
 
     kien_lang_attr = "" if lang.code == "en" else ' lang="en"'
-    redirect_block = f"\n{AUTO_REDIRECT_SCRIPT}" if lang.code == "en" else ""
+    lang_bar_block = f"\n{LANG_BAR_HTML}" if lang.code == "en" else ""
     picker_html = render_home_picker(lang, data["lang_picker_label"])
 
     return f"""<!doctype html>
@@ -378,7 +352,7 @@ def render_home(lang, data, translation_languages):
 {chr(10).join(hreflangs)}
   <link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="{root}styles.css">
-  <script>document.documentElement.classList.add('js')</script>{redirect_block}
+  <script>document.documentElement.classList.add('js')</script>
   <meta name="theme-color" content="#0b1c20">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="DualSub Replay">
@@ -395,7 +369,7 @@ def render_home(lang, data, translation_languages):
 {json_ld_block(app_ld)}
 {json_ld_block(faq_ld)}
 </head>
-<body>
+<body>{lang_bar_block}
   <header class="wrap topbar">
     <a class="brand" href="./"><img src="{root}favicon.svg" alt="" width="32" height="32">DualSub Replay</a>
     <nav aria-label="{esc(data['nav_label'])}">

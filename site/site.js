@@ -36,40 +36,108 @@
     .catch(function () {});
 })();
 
-// Language picker: remember manual choices so `/` auto-redirect never overrides them,
-// and close the menu on outside click or Escape.
+// Language picker and root suggestion bar: remember manual choices, close the picker
+// on outside click or Escape, and suggest a matching language on `/` without redirecting.
 (function () {
-  var pickers = document.querySelectorAll('details.lang-picker');
-  if (!pickers.length) return;
-
   function saveChoice(code) {
     if (!code) return;
     try { localStorage.setItem('dualsub-site-lang', code); } catch (e) {}
     try { sessionStorage.setItem('dualsub-site-lang', code); } catch (e) {}
   }
 
-  pickers.forEach(function (picker) {
-    picker.addEventListener('click', function (event) {
-      var link = event.target.closest && event.target.closest('a[data-site-lang]');
-      if (!link) return;
-      saveChoice(link.getAttribute('data-site-lang'));
+  function savedChoice() {
+    try {
+      return localStorage.getItem('dualsub-site-lang') || sessionStorage.getItem('dualsub-site-lang') || '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  var pickers = document.querySelectorAll('details.lang-picker');
+  if (pickers.length) {
+    pickers.forEach(function (picker) {
+      picker.addEventListener('click', function (event) {
+        var link = event.target.closest && event.target.closest('a[data-site-lang]');
+        if (!link) return;
+        saveChoice(link.getAttribute('data-site-lang'));
+      });
     });
+
+    document.addEventListener('click', function (event) {
+      pickers.forEach(function (picker) {
+        if (picker.open && !picker.contains(event.target)) picker.open = false;
+      });
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape') return;
+      pickers.forEach(function (picker) {
+        if (!picker.open) return;
+        picker.open = false;
+        var summary = picker.querySelector('summary');
+        if (summary) summary.focus();
+      });
+    });
+  }
+
+  var bar = document.getElementById('lang-bar');
+  if (!bar || savedChoice()) return;
+
+  function suggestionFor(code) {
+    switch (code) {
+      case 'vi': return { code: 'vi', href: 'vi/', lang: 'vi', hreflang: 'vi', text: 'Xem bằng Tiếng Việt →' };
+      case 'zh-cn': return { code: 'zh-cn', href: 'zh-cn/', lang: 'zh-CN', hreflang: 'zh-Hans', text: '查看简体中文版 →' };
+      case 'zh-tw': return { code: 'zh-tw', href: 'zh-tw/', lang: 'zh-TW', hreflang: 'zh-Hant', text: '查看繁體中文版 →' };
+      case 'ja': return { code: 'ja', href: 'ja/', lang: 'ja', hreflang: 'ja', text: '日本語で見る →' };
+      case 'ko': return { code: 'ko', href: 'ko/', lang: 'ko', hreflang: 'ko', text: '한국어로 보기 →' };
+      case 'es': return { code: 'es', href: 'es/', lang: 'es', hreflang: 'es', text: 'Ver en Español →' };
+      case 'pt-br': return { code: 'pt-br', href: 'pt-br/', lang: 'pt-BR', hreflang: 'pt-BR', text: 'Ver em Português (Brasil) →' };
+      case 'de': return { code: 'de', href: 'de/', lang: 'de', hreflang: 'de', text: 'Auf Deutsch ansehen →' };
+      case 'fr': return { code: 'fr', href: 'fr/', lang: 'fr', hreflang: 'fr', text: 'Voir en Français →' };
+      case 'ru': return { code: 'ru', href: 'ru/', lang: 'ru', hreflang: 'ru', text: 'Открыть на русском →' };
+      case 'id': return { code: 'id', href: 'id/', lang: 'id', hreflang: 'id', text: 'Lihat dalam Bahasa Indonesia →' };
+      case 'az': return { code: 'az', href: 'az/', lang: 'az', hreflang: 'az', text: 'Azərbaycan dilində bax →' };
+      default: return null;
+    }
+  }
+
+  function detectTarget() {
+    var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+    var map = { vi: 'vi', ja: 'ja', ko: 'ko', es: 'es', pt: 'pt-br', de: 'de', fr: 'fr', ru: 'ru', id: 'id', 'in': 'id', az: 'az' };
+    for (var i = 0; i < langs.length; i++) {
+      var raw = String(langs[i] || '').toLowerCase().replace(/_/g, '-');
+      if (!raw) continue;
+      var parts = raw.split('-');
+      var primary = parts[0];
+      if (primary === 'en') return '';
+      if (primary === 'zh') {
+        var trad = parts.indexOf('hant') !== -1 || (parts.indexOf('hans') === -1 && (parts.indexOf('tw') !== -1 || parts.indexOf('hk') !== -1 || parts.indexOf('mo') !== -1));
+        return trad ? 'zh-tw' : 'zh-cn';
+      }
+      if (Object.prototype.hasOwnProperty.call(map, primary)) return map[primary];
+    }
+    return '';
+  }
+
+  var match = suggestionFor(detectTarget());
+  if (!match) return;
+
+  var link = bar.querySelector('.lang-bar-link');
+  var close = bar.querySelector('.lang-bar-close');
+  if (!link || !close) return;
+
+  link.setAttribute('href', match.href);
+  link.setAttribute('lang', match.lang);
+  link.setAttribute('hreflang', match.hreflang);
+  link.setAttribute('data-site-lang', match.code);
+  link.textContent = match.text;
+  link.addEventListener('click', function () { saveChoice(match.code); });
+
+  close.addEventListener('click', function () {
+    saveChoice('en');
+    bar.hidden = true;
   });
 
-  document.addEventListener('click', function (event) {
-    pickers.forEach(function (picker) {
-      if (picker.open && !picker.contains(event.target)) picker.open = false;
-    });
-  });
-
-  document.addEventListener('keydown', function (event) {
-    if (event.key !== 'Escape') return;
-    pickers.forEach(function (picker) {
-      if (!picker.open) return;
-      picker.open = false;
-      var summary = picker.querySelector('summary');
-      if (summary) summary.focus();
-    });
-  });
+  bar.hidden = false;
 })();
 

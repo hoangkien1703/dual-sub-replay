@@ -23,38 +23,6 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <script>document.documentElement.classList.add('js')</script>
-  <script>
-  (function () {
-    try {
-      if (localStorage.getItem('dualsub-site-lang') || sessionStorage.getItem('dualsub-site-lang')) return;
-    } catch (e) {}
-    if (navigator.webdriver || /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|bingpreview|lighthouse|headless/i.test(navigator.userAgent || '')) return;
-    try {
-      var base = new URL('./', location.href).href;
-      if (document.referrer && document.referrer.indexOf(base) === 0) return;
-    } catch (e) {}
-    var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
-    var map = { vi: 'vi', ja: 'ja', ko: 'ko', es: 'es', pt: 'pt-br', de: 'de', fr: 'fr', ru: 'ru', id: 'id', 'in': 'id', az: 'az' };
-    var target = '';
-    for (var i = 0; i < langs.length; i++) {
-      var raw = String(langs[i] || '').toLowerCase().replace(/_/g, '-');
-      if (!raw) continue;
-      var parts = raw.split('-');
-      var primary = parts[0];
-      if (primary === 'en') return;
-      if (primary === 'zh') {
-        var trad = parts.indexOf('hant') !== -1 || (parts.indexOf('hans') === -1 && (parts.indexOf('tw') !== -1 || parts.indexOf('hk') !== -1 || parts.indexOf('mo') !== -1));
-        target = trad ? 'zh-tw' : 'zh-cn';
-        break;
-      }
-      if (map[primary]) { target = map[primary]; break; }
-    }
-    if (!target) return;
-    try {
-      location.replace(new URL(target + '/', location.href).href + location.search + location.hash);
-    } catch (e) {}
-  })();
-  </script>
   <meta name="theme-color" content="#0b1c20">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="DualSub Replay">
@@ -208,6 +176,12 @@
   </script>
 </head>
 <body>
+  <div class="lang-bar" id="lang-bar" hidden>
+    <div class="wrap lang-bar-inner">
+      <a class="lang-bar-link" href="./"></a>
+      <button class="lang-bar-close" type="button" aria-label="Close">✕</button>
+    </div>
+  </div>
   <header class="wrap topbar">
     <a class="brand" href="./"><img src="favicon.svg" alt="" width="32" height="32">DualSub Replay</a>
     <nav aria-label="Main">

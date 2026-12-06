@@ -41,6 +41,51 @@ img {
   margin-inline: auto;
 }
 
+.lang-bar {
+  background: var(--bg-raised);
+  border-bottom: 1px solid var(--line);
+}
+
+.lang-bar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  font-size: 14px;
+}
+
+.lang-bar-link {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.lang-bar-link:hover,
+.lang-bar-link:focus-visible {
+  text-decoration: underline;
+  outline: none;
+}
+
+.lang-bar-close {
+  flex: none;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.lang-bar-close:hover,
+.lang-bar-close:focus-visible {
+  color: var(--text);
+  border-color: var(--line);
+  outline: none;
+}
+
 .topbar {
   display: flex;
   align-items: center;

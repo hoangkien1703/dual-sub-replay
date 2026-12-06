@@ -256,12 +256,22 @@ class SiteTest(unittest.TestCase):
         for lang in build_site.HOME_LANGUAGES:
             self.assertIn(BASE_URL + lang.path, llms)
 
-    def test_root_keeps_verification_hook_and_auto_redirect(self):
+    def test_root_uses_suggestion_bar_without_auto_redirect(self):
         index_html = (SITE / "index.html").read_text(encoding="utf-8")
         # pages.yml inserts GOOGLE_SITE_VERIFICATION right before <meta name="theme-color".
         self.assertIn('<meta name="theme-color"', index_html)
-        self.assertIn("dualsub-site-lang", index_html)
-        self.assertIn("navigator.languages", index_html)
+        self.assertNotIn("location.replace", index_html)
+        self.assertIn('id="lang-bar" hidden', index_html)
+        for lang in build_site.HOME_LANGUAGES:
+            if lang.code == "en":
+                continue
+            html = (SITE / lang.path / "index.html").read_text(encoding="utf-8")
+            self.assertNotIn('id="lang-bar"', html)
+            self.assertNotIn("location.replace", html)
+        site_js = (SITE / "site.js").read_text(encoding="utf-8")
+        self.assertIn("dualsub-site-lang", site_js)
+        self.assertIn("navigator.languages", site_js)
+        self.assertNotIn("location.replace", site_js)
 
     def test_setup_page_stays_noindex_and_covers_all_languages(self):
         setup_html = (SITE / "setup/index.html").read_text(encoding="utf-8")
