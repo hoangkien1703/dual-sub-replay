@@ -22,7 +22,7 @@ tasks.register<JavaExec>("complexityCheck") {
     group = "verification"
     classpath = detektCli
     mainClass.set("io.gitlab.arturbosch.detekt.cli.Main")
-    args("--input", "app/src/main/java,benchmark/src/main/java", "--config", "config/quality/detekt.yml",
+    args("--input", "app/src/main/java,app/src/github/java,app/src/play/java,benchmark/src/main/java", "--config", "config/quality/detekt.yml",
         "--baseline", "config/quality/detekt-baseline.xml", "--report", "txt:build/reports/complexity.txt")
 }
 
