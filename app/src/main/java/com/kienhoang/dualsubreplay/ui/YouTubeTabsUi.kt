@@ -60,6 +60,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -311,17 +312,27 @@ private fun TabDragEffects(
     }
     LaunchedEffect(reorderState.isDragging) { latestOnDraggingChange(reorderState.isDragging) }
     DisposableEffect(Unit) { onDispose { latestOnDraggingChange(false) } }
-    LaunchedEffect(reorderState.isDragging, drawerScrollState) {
-        if (!reorderState.isDragging || drawerScrollState == null) return@LaunchedEffect
-        val edgeZone = with(density) { DRAG_AUTO_SCROLL_EDGE.toPx() }
-        val maxStep = with(density) { DRAG_AUTO_SCROLL_MAX_STEP.toPx() }
+
+    val edgeZone = with(density) { DRAG_AUTO_SCROLL_EDGE.toPx() }
+    val maxStep = with(density) { DRAG_AUTO_SCROLL_MAX_STEP.toPx() }
+    val shouldAutoScroll by
+        remember(reorderState, drawerScrollState, edgeZone, maxStep) {
+            derivedStateOf {
+                val scroll = drawerScrollState ?: return@derivedStateOf false
+                val step = reorderState.autoScrollStep(latestViewportTop, latestViewportBottom, edgeZone, maxStep)
+                (step > 0f && scroll.canScrollForward) || (step < 0f && scroll.canScrollBackward)
+            }
+        }
+    LaunchedEffect(shouldAutoScroll, drawerScrollState) {
+        val scroll = drawerScrollState ?: return@LaunchedEffect
+        if (!shouldAutoScroll) return@LaunchedEffect
         while (reorderState.isDragging) {
             withFrameNanos { }
             val step = reorderState.autoScrollStep(latestViewportTop, latestViewportBottom, edgeZone, maxStep)
-            if (step != 0f) {
-                val consumed = drawerScrollState.scrollBy(step)
-                if (consumed != 0f) reorderState.dragBy(consumed, haptics)
-            }
+            if (step == 0f) break
+            val consumed = scroll.scrollBy(step)
+            if (consumed == 0f) break
+            reorderState.dragBy(consumed, haptics)
         }
     }
 }
