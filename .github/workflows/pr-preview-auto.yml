@@ -7,9 +7,12 @@ on:
     # 2026-11-11, docs/specs/2026-11-11-earlier-pr-preview.md). completed: the fallback, as before,
     # if that early run could not publish. Both jobs still gate the merge and the release.
     types: [requested, completed]
-  # Closed PRs' previews are swept once a day. This was pull_request_target (closed) until GitHub
-  # blocked that event in public repositories (2026-12-02, docs/specs/2026-12-05-off-pull-request-target.md);
-  # a schedule runs main's copy of this file with a write token, for fork PRs too.
+  # Clean up immediately when any PR (own-branch or fork) merges into main, and sweep once a day for
+  # PRs closed without merging. This was pull_request_target (closed) until GitHub blocked that event
+  # in public repositories (2026-12-02, docs/specs/2026-12-05-off-pull-request-target.md); all triggers
+  # here run main's copy of this file with a write token.
+  push:
+    branches: [main]
   schedule:
     - cron: "23 3 * * *"
   workflow_dispatch:
@@ -18,9 +21,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: pr-preview-${{ github.event.workflow_run.id || github.event.pull_request.number || github.run_id }}
+  group: pr-preview-${{ github.event.workflow_run.id || 'cleanup' }}
   # The run that waits for the build job and the fallback share a group: the fallback queues behind an
-  # upload instead of cutting it off half-way.
+  # upload instead of cutting it off half-way. Cleanup runs share one group so back-to-back merges
+  # never race to delete the same asset.
   cancel-in-progress: false
 
 jobs:
@@ -264,6 +268,11 @@ jobs:
           PATCH_NAME: ${{ steps.package.outputs.patch_name }}
         run: |
           set -euo pipefail
+          state="$(gh api "repos/${GH_REPO}/pulls/${PR_NUMBER}" --jq '.state')"
+          if [[ "$state" != "open" ]]; then
+            echo "PR #$PR_NUMBER is $state; skipping late preview upload."
+            exit 0
+          fi
           # The patch goes up first, so a phone that sees the new APK finds its patch too.
           if [[ -n "$PATCH_NAME" ]]; then
             gh release upload preview "release/$PATCH_NAME" --clobber
@@ -282,7 +291,7 @@ jobs:
           echo "Published $ASSET_NAME from the CI artifact of a build job that passed."
 
   cleanup-pr-preview:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
