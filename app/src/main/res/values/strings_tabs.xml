@@ -10,6 +10,8 @@
     <string name="tabs_account">Account %1$d</string>
     <string name="tabs_full">Up to %1$d tabs can be open. Close one to open another.</string>
     <string name="tabs_close">Close tab %1$s</string>
+    <string name="tabs_move_up">Move tab up</string>
+    <string name="tabs_move_down">Move tab down</string>
     <string name="tabs_name_video">YouTube video</string>
     <string name="tabs_name_home">YouTube home</string>
     <string name="tabs_name_search">YouTube search</string>
@@ -21,7 +23,7 @@
     <string name="tabs_open_here">Open here</string>
     <string name="tabs_opened_in_new_tab">Opened in a new tab</string>
     <string name="tabs_show">Show</string>
-    <string name="tabs_settings_note">Open and switch tabs from Tabs in the menu. Only the open tab plays, and a video opens again where you left it. Long-press a video on YouTube to open it in a new tab.</string>
+    <string name="tabs_settings_note">Open and switch tabs from Tabs in the menu. Only the open tab plays, and a video opens again where you left it. Long-press a video on YouTube to open it in a new tab. Hold and drag a tab in the list to reorder it.</string>
     <string name="tabs_different_accounts_title">Use different Google accounts</string>
     <string name="tabs_different_accounts_description">Adds “New tab with another account” under Tabs. Accounts 2 and 3 each keep their own Google sign-in; Account 1 is your usual one. Off: every tab uses Account 1.</string>
     <string name="tabs_different_accounts_unsupported">Different Google accounts need a newer Android System WebView. Update it from Google Play to use them.</string>

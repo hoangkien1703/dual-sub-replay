@@ -137,4 +137,111 @@ class BrowserTabsTest {
         assertNull(videoLinkOrNull(null))
         assertFalse(tabs(video).full)
     }
+
+    @Test
+    fun movingATabReordersWithoutChangingTheOpenOneAndSurvivesRestart() {
+        val three = tabs(YOUTUBE_HOME_URL, video, search).switchedTo(2)
+        val down = three.moved(fromIndex = 0, toIndex = 2)
+        assertEquals(listOf(2L, 3L, 1L), down.tabs.map { it.id })
+        assertEquals(2L, down.activeId)
+        assertEquals(down, decodeBrowserTabs(encodeBrowserTabs(down)))
+
+        val up = down.moved(fromIndex = 2, toIndex = 0)
+        assertEquals(three, up)
+
+        // Out-of-bounds and no-op moves return the state unchanged.
+        assertEquals(three, three.moved(fromIndex = 1, toIndex = 1))
+        assertEquals(three, three.moved(fromIndex = -1, toIndex = 2))
+        assertEquals(three, three.moved(fromIndex = 0, toIndex = 9))
+    }
+
+    @Test
+    fun targetTabIndexHandlesVariableRowHeightsWithoutOscillation() {
+        // Mixed heights: 1-line home (48), tall 2-line video + Account 2 (100), 2-line video (60).
+        val heights = listOf(48f, 100f, 60f)
+
+        // Tall row (index 1, top=48) dragging up past short row (index 0, midpoint=24).
+        assertEquals(1, targetTabIndex(heights, startIndex = 1, draggedTop = 48f))
+        assertEquals(1, targetTabIndex(heights, startIndex = 1, draggedTop = 24.5f))
+        assertEquals(0, targetTabIndex(heights, startIndex = 1, draggedTop = 23.5f))
+        // Dragging down past third row (otherHeights=[48, 60] -> threshold at 48 + 30 = 78).
+        assertEquals(1, targetTabIndex(heights, startIndex = 1, draggedTop = 77.5f))
+        assertEquals(2, targetTabIndex(heights, startIndex = 1, draggedTop = 78.5f))
+
+        // Short row (index 0, top=0) dragging down past tall row (midpoint=50).
+        assertEquals(0, targetTabIndex(heights, startIndex = 0, draggedTop = 0f))
+        assertEquals(0, targetTabIndex(heights, startIndex = 0, draggedTop = 49.5f))
+        assertEquals(1, targetTabIndex(heights, startIndex = 0, draggedTop = 50.5f))
+        assertEquals(2, targetTabIndex(heights, startIndex = 0, draggedTop = 131f))
+    }
+
+    @Test
+    fun clampTabDragOffsetStaysInsideListAndReachesBothEnds() {
+        val heights = listOf(48f, 100f, 60f)
+        val total = heights.sum()
+        val min = clampTabDragOffset(rawOffsetY = -500f, startTop = 48f, draggedHeight = 100f, totalHeight = total)
+        val max = clampTabDragOffset(rawOffsetY = 500f, startTop = 48f, draggedHeight = 100f, totalHeight = total)
+        assertEquals(-48f, min, 0.01f)
+        assertEquals(60f, max, 0.01f)
+        assertEquals(0, targetTabIndex(heights, startIndex = 1, draggedTop = 48f + min))
+        assertEquals(2, targetTabIndex(heights, startIndex = 1, draggedTop = 48f + max))
+    }
+
+    @Test
+    fun nonDraggedRowDisplacementShiftsOnlyRowsBetweenStartAndTarget() {
+        // Dragging index 0 (height 50) down to index 2 shifts 1 and 2 up by -50.
+        assertEquals(0f, nonDraggedRowDisplacement(0, startIndex = 0, targetIndex = 2, draggedHeight = 50f), 0.01f)
+        assertEquals(-50f, nonDraggedRowDisplacement(1, startIndex = 0, targetIndex = 2, draggedHeight = 50f), 0.01f)
+        assertEquals(-50f, nonDraggedRowDisplacement(2, startIndex = 0, targetIndex = 2, draggedHeight = 50f), 0.01f)
+        assertEquals(0f, nonDraggedRowDisplacement(3, startIndex = 0, targetIndex = 2, draggedHeight = 50f), 0.01f)
+
+        // Dragging index 2 (height 80) up to index 0 shifts 0 and 1 down by +80.
+        assertEquals(80f, nonDraggedRowDisplacement(0, startIndex = 2, targetIndex = 0, draggedHeight = 80f), 0.01f)
+        assertEquals(80f, nonDraggedRowDisplacement(1, startIndex = 2, targetIndex = 0, draggedHeight = 80f), 0.01f)
+        assertEquals(0f, nonDraggedRowDisplacement(2, startIndex = 2, targetIndex = 0, draggedHeight = 80f), 0.01f)
+    }
+
+    @Test
+    fun hitTestTabRowSkipsTheCloseButton() {
+        val tops = listOf(0f, 50f)
+        val heights = listOf(50f, 70f)
+        val closeRanges = listOf(220f..268f, 220f..268f)
+
+        assertEquals(0, hitTestTabRow(x = 100f, y = 25f, rowTops = tops, rowHeights = heights, closeRanges = closeRanges))
+        assertEquals(1, hitTestTabRow(x = 100f, y = 90f, rowTops = tops, rowHeights = heights, closeRanges = closeRanges))
+        assertNull(hitTestTabRow(x = 240f, y = 25f, rowTops = tops, rowHeights = heights, closeRanges = closeRanges))
+        assertNull(hitTestTabRow(x = 100f, y = 140f, rowTops = tops, rowHeights = heights, closeRanges = closeRanges))
+    }
+
+    @Test
+    fun autoScrollStepScrollsNearViewportEdgesWithinTabList() {
+        // Near bottom edge and tab list has room below -> positive scroll.
+        val down =
+            tabDragAutoScrollStep(
+                visualTop = 700f,
+                visualBottom = 790f,
+                viewportTop = 0f,
+                viewportBottom = 800f,
+                edgeZone = 50f,
+                maxStep = 10f,
+                canScrollUp = true,
+                canScrollDown = true,
+            )
+        assertTrue(down > 0f && down <= 10f)
+        // Already at bottom of tab list -> no scroll into drawer footer.
+        assertEquals(
+            0f,
+            tabDragAutoScrollStep(700f, 790f, 0f, 800f, 50f, 10f, canScrollUp = true, canScrollDown = false),
+            0.01f,
+        )
+        // Near top edge and tab list has room above -> negative scroll.
+        val up = tabDragAutoScrollStep(10f, 90f, 0f, 800f, 50f, 10f, canScrollUp = true, canScrollDown = true)
+        assertTrue(up < 0f && up >= -10f)
+        // Middle of viewport -> no scroll.
+        assertEquals(
+            0f,
+            tabDragAutoScrollStep(300f, 380f, 0f, 800f, 50f, 10f, canScrollUp = true, canScrollDown = true),
+            0.01f,
+        )
+    }
 }

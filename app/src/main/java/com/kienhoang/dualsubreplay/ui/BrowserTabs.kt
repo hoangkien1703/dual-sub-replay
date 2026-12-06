@@ -66,6 +66,17 @@ data class BrowserTabs(
 
     fun switchedTo(id: Long): BrowserTabs = if (tabs.any { it.id == id }) copy(activeId = id) else this
 
+    /** Moves the tab at [fromIndex] to [toIndex], keeping the open tab as it is. */
+    fun moved(
+        fromIndex: Int,
+        toIndex: Int,
+    ): BrowserTabs {
+        if (fromIndex !in tabs.indices || toIndex !in tabs.indices || fromIndex == toIndex) return this
+        val reordered = tabs.toMutableList()
+        reordered.add(toIndex, reordered.removeAt(fromIndex))
+        return copy(tabs = reordered)
+    }
+
     fun withActive(change: (BrowserTab) -> BrowserTab): BrowserTabs = copy(tabs = tabs.map { if (it.id == activeId) change(it) else it })
 
     fun withActiveUrl(url: String): BrowserTabs = if (active?.url == url) this else withActive { it.copy(url = url) }

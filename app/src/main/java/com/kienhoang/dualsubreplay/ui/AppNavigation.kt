@@ -17,6 +17,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -44,6 +46,10 @@ internal fun AppNavigation(
     content: @Composable (menuButton: @Composable () -> Unit) -> Unit,
 ) {
     val drawer = rememberDrawerState(DrawerValue.Closed)
+    val drawerScrollState = rememberScrollState()
+    var draggingTab by remember { mutableStateOf(false) }
+    var viewportTop by remember { mutableFloatStateOf(0f) }
+    var viewportBottom by remember { mutableFloatStateOf(0f) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(drawer.currentValue, drawer.targetValue) {
         val open = drawer.currentValue == DrawerValue.Open || drawer.targetValue == DrawerValue.Open
@@ -59,19 +65,34 @@ internal fun AppNavigation(
     BackHandler(drawer.isOpen) { scope.launch { drawer.close() } }
     ModalNavigationDrawer(
         drawerState = drawer,
-        gesturesEnabled = drawer.isOpen,
+        gesturesEnabled = drawer.isOpen && !draggingTab,
         drawerContent = {
             ModalDrawerSheet {
-                BoxWithConstraints(Modifier.fillMaxHeight()) {
+                BoxWithConstraints(
+                    Modifier.fillMaxHeight().onGloballyPositioned { coords ->
+                        val top = coords.positionInRoot().y
+                        viewportTop = top
+                        viewportBottom = top + coords.size.height
+                    },
+                ) {
                     Column(
-                        Modifier.verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(12.dp),
+                        Modifier.verticalScroll(drawerScrollState).heightIn(min = maxHeight).padding(12.dp),
                         verticalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Column {
                             DrawerHeader(onClose = { scope.launch { drawer.close() } })
                             Spacer(Modifier.height(8.dp))
                             if (tabs != null) {
-                                DrawerTabsSection(tabs, differentTabAccounts, tabActions, closeDrawer = { scope.launch { drawer.close() } })
+                                DrawerTabsSection(
+                                    tabs = tabs,
+                                    differentAccounts = differentTabAccounts,
+                                    actions = tabActions,
+                                    closeDrawer = { scope.launch { drawer.close() } },
+                                    drawerScrollState = drawerScrollState,
+                                    drawerViewportTop = viewportTop,
+                                    drawerViewportBottom = viewportBottom,
+                                    onDraggingChange = { draggingTab = it },
+                                )
                             }
                             NavigationDrawerItem(
                                 icon = { Icon(Icons.Default.School, contentDescription = null) },
