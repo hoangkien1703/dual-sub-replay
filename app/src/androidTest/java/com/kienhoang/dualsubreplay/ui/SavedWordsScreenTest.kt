@@ -112,7 +112,7 @@ class SavedWordsScreenTest {
             val shownId = repository.words.value[30].id
             compose.onNodeWithTag("saved_words_list").performScrollToIndex(30)
             compose.onNodeWithTag("saved_word_$shownId").performClick()
-            compose.onNodeWithTag("saved_word_back").performScrollTo().performClick()
+            compose.onNodeWithTag("saved_word_back").performClick()
             compose.waitForIdle()
             compose.onNodeWithTag("saved_word_$shownId").assertIsDisplayed()
             saveUiEvidence("saved-words-keeps-its-place")
