@@ -10,6 +10,7 @@
     <string name="status_finding_caption_track">Mencari trek subtitel terbaik…</string>
     <string name="status_preparing_subtitles">Menyiapkan subtitel di sekitar posisi putar…</string>
     <string name="status_downloading_translation_model">Mengunduh model terjemahan…</string>
+    <string name="status_downloading_translation_language">Mengunduh %1$s untuk terjemahan…</string>
     <string name="status_subtitles_load_failed">Subtitel tidak dapat dimuat. Coba lagi untuk melanjutkan.</string>
     <string name="status_original_captions_only">Hanya subtitel asli · terjemahan tidak tersedia</string>
     <string name="status_preparing_translation">Menyiapkan terjemahan %1$s…</string>

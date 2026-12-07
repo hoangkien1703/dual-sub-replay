@@ -10,6 +10,7 @@
     <string name="status_finding_caption_track">Procurando a melhor faixa de legendas…</string>
     <string name="status_preparing_subtitles">Preparando legendas perto da reprodução…</string>
     <string name="status_downloading_translation_model">Baixando modelo de tradução…</string>
+    <string name="status_downloading_translation_language">Baixando %1$s para tradução…</string>
     <string name="status_subtitles_load_failed">Não foi possível carregar as legendas. Tente novamente para continuar.</string>
     <string name="status_original_captions_only">Somente legendas originais · tradução indisponível</string>
     <string name="status_preparing_translation">Preparando a tradução para %1$s…</string>

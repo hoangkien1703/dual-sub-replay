@@ -8,6 +8,7 @@ import com.google.mlkit.nl.translate.TranslateRemoteModel
 import com.google.mlkit.nl.translate.Translation
 import com.google.mlkit.nl.translate.Translator
 import com.google.mlkit.nl.translate.TranslatorOptions
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.ensureActive
@@ -37,7 +38,7 @@ class OnDeviceTranslator(
     suspend fun prepare(
         sourceLanguageCode: String,
         targetLanguageCode: String,
-        onDownloadingChange: ((Boolean) -> Unit)? = null,
+        onDownloadingChange: DownloadingChange? = null,
     ) {
         val languages = resolveLanguages(sourceLanguageCode, targetLanguageCode)
         if (languages.source == languages.target) return
@@ -59,7 +60,7 @@ class OnDeviceTranslator(
     internal suspend fun <T> withSession(
         sourceLanguageCode: String,
         targetLanguageCode: String,
-        onDownloadingChange: ((Boolean) -> Unit)? = null,
+        onDownloadingChange: DownloadingChange? = null,
         block: suspend (suspend (String) -> String) -> T,
     ): T {
         val languages = resolveLanguages(sourceLanguageCode, targetLanguageCode)
@@ -103,7 +104,7 @@ class OnDeviceTranslator(
         sourceLanguageCode: String,
         targetLanguageCode: String,
         texts: List<String>,
-        onDownloadingChange: ((Boolean) -> Unit)? = null,
+        onDownloadingChange: DownloadingChange? = null,
         onTranslation: suspend (index: Int, translatedText: String) -> Unit,
     ) = withSession(sourceLanguageCode, targetLanguageCode, onDownloadingChange) { translate ->
         texts.forEachIndexed { index, text ->
@@ -204,13 +205,13 @@ class OnDeviceTranslator(
     private suspend fun ensureModelReady(
         languages: TranslationPair,
         translator: Translator,
-        onDownloadingChange: ((Boolean) -> Unit)? = null,
+        onDownloadingChange: DownloadingChange? = null,
     ) {
         val pairKey = "${languages.source}>${languages.target}"
         modelDownloadMutex.withLock {
             if (pairKey in preparedPairs) return
             try {
-                onDownloadingChange?.invoke(true)
+                onDownloadingChange?.invoke(true, missingLanguages(languages))
                 withTimeout(MODEL_DOWNLOAD_TIMEOUT_MS) {
                     translator.downloadModelIfNeeded(DownloadConditions.Builder().build()).awaitResult()
                 }
@@ -221,10 +222,20 @@ class OnDeviceTranslator(
                     error,
                 )
             } finally {
-                onDownloadingChange?.invoke(false)
+                onDownloadingChange?.invoke(false, emptyList())
             }
         }
     }
+
+    /** The languages of [languages] that still need a download, for the status line; empty when that is unknown. */
+    private suspend fun missingLanguages(languages: TranslationPair): List<String> =
+        try {
+            languagesToDownload(languages.source, languages.target, downloadedLanguages())
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            emptyList()
+        }
 
     private suspend fun <T> Task<T>.awaitResult(): T =
         suspendCancellableCoroutine { continuation ->
@@ -245,3 +256,17 @@ class OnDeviceTranslator(
         const val LANGUAGE_DOWNLOAD_TIMEOUT_MS = 5 * 60_000L
     }
 }
+
+/** Called with true and the languages being downloaded (empty when unknown) as a download starts, and false as it ends. */
+internal typealias DownloadingChange = (downloading: Boolean, languages: List<String>) -> Unit
+
+/** Which of [source] and [target] still need their model; English is built in. */
+internal fun languagesToDownload(
+    source: String,
+    target: String,
+    downloaded: Set<String>,
+): List<String> =
+    listOf(source, target)
+        .map(TranslationLanguages::normalize)
+        .distinct()
+        .filter { it != TranslateLanguage.ENGLISH && it !in downloaded }
