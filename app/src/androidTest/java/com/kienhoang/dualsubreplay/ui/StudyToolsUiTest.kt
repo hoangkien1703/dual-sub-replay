@@ -145,13 +145,14 @@ class StudyToolsUiTest {
         saveUiEvidence("study-tools-settings")
         composeRule.onNodeWithTag("blur_box_switch").performScrollTo()
         saveUiEvidence("study-tools-settings-lower")
-        // The section's line follows the stored value.
-        composeRule.onNodeWithTag("settings_section_study").assertTextContains("Play mode: Repeat each line")
         // Page tokens are about loading captions, so they sit in Captions & translation (owner pick 2026-11-11).
         assertTrue(composeRule.onAllNodes(hasTestTag("page_token_on")).fetchSemanticsNodes().isEmpty())
         // Send to and card audio moved to their own section (owner pick 2026-11-09).
         assertTrue(composeRule.onAllNodes(hasTestTag("ankidroid_switch")).fetchSemanticsNodes().isEmpty())
         assertTrue(composeRule.onAllNodes(hasTestTag("known_words_off")).fetchSemanticsNodes().isEmpty())
+        // Returning to Settings home shows the updated value on the Study tools row.
+        composeRule.onNodeWithTag("settings_back").performClick()
+        composeRule.onNodeWithTag("settings_section_study").performScrollTo().assertTextContains("Play mode: Repeat each line")
     }
 
     @Test

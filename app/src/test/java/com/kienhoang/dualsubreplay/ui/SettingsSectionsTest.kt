@@ -3,17 +3,28 @@ package com.kienhoang.dualsubreplay.ui
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SettingsSectionsTest {
     @Test
-    fun toggleOpensOneSectionAtATime() {
-        val layout = toggleMoreSettingsSection(null, MoreSettingsSection.LAYOUT)
-        assertEquals(MoreSettingsSection.LAYOUT, layout)
-        assertEquals(MoreSettingsSection.COLORS, toggleMoreSettingsSection(layout, MoreSettingsSection.COLORS))
-        assertNull(toggleMoreSettingsSection(layout, MoreSettingsSection.LAYOUT))
+    fun backPressUnpeeksThenClearsSearchThenPopsSubpageThenCloses() {
+        assertEquals(
+            SettingsBackAction.UNPEEK,
+            settingsBackAction(peekLocked = true, searchFocused = true, openSection = MoreSettingsSection.LAYOUT),
+        )
+        assertEquals(
+            SettingsBackAction.CLEAR_SEARCH_FOCUS,
+            settingsBackAction(peekLocked = false, searchFocused = true, openSection = MoreSettingsSection.LAYOUT),
+        )
+        assertEquals(
+            SettingsBackAction.BACK_TO_HOME,
+            settingsBackAction(peekLocked = false, searchFocused = false, openSection = MoreSettingsSection.LAYOUT),
+        )
+        assertEquals(
+            SettingsBackAction.CLOSE_DIALOG,
+            settingsBackAction(peekLocked = false, searchFocused = false, openSection = null),
+        )
     }
 
     @Test

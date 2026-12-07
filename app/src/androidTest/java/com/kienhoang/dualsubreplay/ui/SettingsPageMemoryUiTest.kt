@@ -134,4 +134,25 @@ class SettingsPageMemoryUiTest {
             assertEquals(1, longPresses)
         }
     }
+
+    @Test
+    fun subpageBackReturnsToHomeAndCloseExitsSettings() {
+        showSettings(SettingsPageMemory())
+        composeRule.onNodeWithTag("settings_back").assertDoesNotExist()
+        composeRule.onNodeWithTag("settings_section_word_learning").performScrollTo().performClick()
+        composeRule.onNodeWithTag("settings_subpage_word_learning").assertIsDisplayed()
+        composeRule.onNodeWithTag("settings_back").assertIsDisplayed()
+        composeRule.onNodeWithTag("settings_peek").assertIsDisplayed()
+        composeRule.onNodeWithTag("close_settings").assertIsDisplayed()
+        saveUiEvidence("settings-subpage-word-learning")
+
+        composeRule.onNodeWithTag("settings_back").performClick()
+        composeRule.onNodeWithTag("settings_back").assertDoesNotExist()
+        composeRule.onNodeWithTag("settings_section_word_learning").assertIsDisplayed()
+        composeRule.runOnIdle { assertEquals(true, settingsOpen) }
+
+        composeRule.onNodeWithTag("settings_section_layout").performScrollTo().performClick()
+        composeRule.onNodeWithTag("close_settings").performClick()
+        composeRule.runOnIdle { assertEquals(false, settingsOpen) }
+    }
 }

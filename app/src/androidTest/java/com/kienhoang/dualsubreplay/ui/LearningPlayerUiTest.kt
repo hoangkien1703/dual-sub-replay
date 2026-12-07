@@ -97,16 +97,21 @@ class LearningPlayerUiTest {
         composeRule.onNodeWithTag("reset_all_settings").performScrollTo()
         saveUiEvidence("settings-app-group")
 
-        // Subtitle text: what the words look like.
+        // Subtitle text: what the words look like (opens as its own sub-page).
         composeRule.onNodeWithTag("settings_section_reading").performScrollTo().performClick()
         composeRule.waitForIdle()
+        composeRule.onNodeWithTag("settings_back").assertIsDisplayed()
+        composeRule.onNodeWithTag("settings_subpage_reading").assertIsDisplayed()
+        composeRule.onNodeWithText("Subtitle text").assertIsDisplayed()
         saveUiEvidence("settings-reading-open")
         composeRule.onNodeWithTag("word_highlight_switch").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("caption_format_short_phrases").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("third_line_switch").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("player_mode_transcript_panel").assertDoesNotExist()
+        composeRule.onNodeWithTag("settings_section_layout").assertDoesNotExist()
 
-        // Screen layout: where things sit.
+        // Back returns to Settings home, then Screen layout opens as its own sub-page.
+        composeRule.onNodeWithTag("settings_back").performClick()
         composeRule.onNodeWithTag("portrait_panel_position_slider").assertDoesNotExist()
         composeRule.onNodeWithTag("settings_section_layout").performScrollTo().performClick()
         composeRule.onNodeWithTag("third_line_switch").assertDoesNotExist()
@@ -143,7 +148,8 @@ class LearningPlayerUiTest {
         composeRule.onNodeWithTag("karaoke_mode_transcript").assertDoesNotExist()
         composeRule.onNodeWithTag("landscape_split_switch").performScrollTo().assertIsDisplayed()
 
-        // Opening another section closes the one that was open.
+        // Navigate back to Settings home to open other sub-pages.
+        composeRule.onNodeWithTag("settings_back").performClick()
         composeRule.onNodeWithTag("settings_section_colors").performScrollTo().performClick()
         composeRule.onNodeWithTag("portrait_panel_position_slider").assertDoesNotExist()
         composeRule.onNodeWithTag("custom_colors_switch").performScrollTo().assertIsDisplayed()
@@ -155,8 +161,10 @@ class LearningPlayerUiTest {
             .onNodeWithTag("color_option_theme_accent_cyan")
             .performScrollTo()
             .assertIsDisplayed()
+        composeRule.onNodeWithTag("settings_back").performClick()
         composeRule.onNodeWithTag("settings_section_word_learning").performScrollTo().performClick()
         composeRule.onNodeWithTag("word_learning_mode_switch").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("settings_back").performClick()
         composeRule.onNodeWithTag("settings_section_overlay").performScrollTo().performClick()
         composeRule
             .onNodeWithTag("auto_overlay_fullscreen_switch")
@@ -175,8 +183,10 @@ class LearningPlayerUiTest {
             .performScrollTo()
             .assertIsDisplayed()
         composeRule.onNodeWithTag("reset_overlay_position").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("settings_back").performClick()
         composeRule.onNodeWithTag("settings_section_translation").performScrollTo().performClick()
         composeRule.onNodeWithTag("preload_models_switch").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("settings_back").performClick()
         composeRule.onNodeWithTag("reset_all_settings").performScrollTo().performClick()
         composeRule.onNodeWithTag("confirm_reset_settings").performClick()
         composeRule.runOnIdle {
