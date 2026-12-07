@@ -131,6 +131,13 @@ internal fun StudyToolsSettingsSection() {
         onCheckedChange = { preferences.edit().putBoolean(BLUR_BOX_PREFERENCE, it).apply() },
         testTag = "blur_box_switch",
     )
+    SettingsSwitchRow(
+        title = stringResource(R.string.study_bottom_touch_lock_title),
+        description = stringResource(R.string.study_bottom_touch_lock_description),
+        checked = settings.bottomTouchLock,
+        onCheckedChange = { preferences.edit().putBoolean(BOTTOM_TOUCH_LOCK_PREFERENCE, it).apply() },
+        testTag = "bottom_touch_lock_switch",
+    )
 }
 
 /**
@@ -174,6 +181,13 @@ internal fun KnownWordsAndCharacterSettings() {
         )
         AnkiKnownWordsButton()
     }
+    SettingsSwitchRow(
+        title = stringResource(R.string.study_mark_learning_words_title),
+        description = stringResource(R.string.study_mark_learning_words_description),
+        checked = settings.markLearningWords,
+        onCheckedChange = { preferences.edit().putBoolean(MARK_LEARNING_WORDS_PREFERENCE, it).apply() },
+        testTag = "mark_learning_words_switch",
+    )
     KnownWordsCountRow()
     SettingsSwitchRow(
         title = stringResource(R.string.study_kanji_details_title),

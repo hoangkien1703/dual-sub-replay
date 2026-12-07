@@ -189,4 +189,12 @@
     <string name="study_card_front_meaning_description">앞면에 단어의 뜻과 문장 번역(내 언어)을 보여 줍니다. 단어를 말해 본 뒤 카드를 뒤집어 문장 속에서 확인하세요.</string>
     <string name="study_card_front_fill_gap">빈칸 채우기</string>
     <string name="study_card_front_fill_gap_description">앞면에는 단어를 가린 문장을, 뒷면에는 그 자리에 단어와 뜻을 보여 줍니다.</string>
+    <string name="study_ignore_word_toggle">이 단어 무시</string>
+    <string name="study_mark_learning_words_title">자막에서 저장한 단어 표시</string>
+    <string name="study_mark_learning_words_description">연습에 저장한 단어에 자막에서 따뜻한 색 배경을 넣습니다.</string>
+    <string name="study_bottom_touch_lock_title">동영상 아래 터치 잠금</string>
+    <string name="study_bottom_touch_lock_description">세로 화면에서 플레이어 아래의 댓글과 추천 동영상에 실수로 닿는 것을 막습니다. 잠금 배지의 ✕를 누르면 언제든 해제됩니다.</string>
+    <string name="study_bottom_touch_lock_active">터치 잠금</string>
+    <string name="study_bottom_touch_lock_hide">동영상 아래 영역 잠금 해제</string>
+    <string name="study_bottom_touch_lock_restore">동영상 아래 영역 잠금</string>
 </resources>

@@ -237,6 +237,7 @@ class SubtitleWordHighlightTest {
                 SKIP_SILENCE_PREFERENCE,
                 KNOWN_WORDS_PREFERENCE,
                 MARK_NEW_WORDS_PREFERENCE,
+                MARK_LEARNING_WORDS_PREFERENCE,
                 ANKIDROID_PREFERENCE,
                 SEND_TO_APP_PREFERENCE,
                 ANKICONNECT_DECK_PREFERENCE,
@@ -254,6 +255,7 @@ class SubtitleWordHighlightTest {
                 CARD_READ_DICTIONARY_PREFERENCE,
                 CARD_READ_TRANSLATION_PREFERENCE,
                 BLUR_BOX_PREFERENCE,
+                BOTTOM_TOUCH_LOCK_PREFERENCE,
                 LOOP_BUTTON_PREFERENCE,
                 OVERLAY_LINE_BUTTONS_PREFERENCE,
                 STUDY_REPEAT_PAUSE_PREFERENCE,
@@ -348,5 +350,28 @@ class SubtitleWordHighlightTest {
                 languageCode = "en",
             )
         assertTrue("Active sentence should have POS spans", activeAnnotated.spanStyles.isNotEmpty())
+    }
+
+    @Test
+    fun newAndLearningWordRangesUseDistinctBackgroundColors() {
+        val newColor = newWordTint(Color.Cyan)
+        val learningColor = learningWordTint(Color.Yellow)
+        val annotated =
+            annotatedSubtitleText(
+                text = "I need coffee",
+                words = emptyList(),
+                activeWordIndex = -1,
+                baseColor = Color.White,
+                highlightColor = Color.Cyan,
+                wordLearningEnabled = false,
+                newWordRanges = listOf(7..12),
+                newWordColor = newColor,
+                learningWordRanges = listOf(2..5),
+                learningWordColor = learningColor,
+            )
+        val newSpan = annotated.spanStyles.first { it.start == 7 && it.end == 13 }
+        val learningSpan = annotated.spanStyles.first { it.start == 2 && it.end == 6 }
+        assertEquals(newColor, newSpan.item.background)
+        assertEquals(learningColor, learningSpan.item.background)
     }
 }

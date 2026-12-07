@@ -163,6 +163,7 @@ internal enum class AiSetting(
     KNOWN_WORDS("known_words", AI_KNOWN_WORDS_MODES),
     KNOWN_WORDS_AFTER("known_words_after", AI_KNOWN_WORDS_AFTER),
     MARK_NEW_WORDS("mark_new_words"),
+    MARK_LEARNING_WORDS("mark_learning_words"),
     SEND_TO_ANKIDROID("send_to_ankidroid"),
     SEND_TO_APP("send_to_app", AI_SEND_TO_APPS),
 
@@ -180,6 +181,7 @@ internal enum class AiSetting(
     CARD_READ_DICTIONARY("anki_card_read_dictionary"),
     CARD_READ_TRANSLATION("anki_card_read_translation"),
     BLUR_BOX("blur_box"),
+    BOTTOM_TOUCH_LOCK("bottom_touch_lock"),
     LOOP_BUTTON("loop_button"),
     OVERLAY_LINE_BUTTONS("overlay_line_buttons"),
     SLOW_REPLAY("slow_replay_second_tap", AI_SLOW_REPLAY),

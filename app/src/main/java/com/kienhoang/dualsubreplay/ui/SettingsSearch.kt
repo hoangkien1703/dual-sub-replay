@@ -304,6 +304,12 @@ internal enum class SearchableSetting(
         "mark_new_words_switch",
         setOf(MARK_NEW_WORDS_PREFERENCE),
     ),
+    MARK_LEARNING_WORDS(
+        R.string.study_mark_learning_words_title,
+        MoreSettingsSection.WORD_LEARNING,
+        "mark_learning_words_switch",
+        setOf(MARK_LEARNING_WORDS_PREFERENCE),
+    ),
     SAVED_WORD_VIDEO_EXAMPLE(
         R.string.study_saved_word_video_example_title,
         MoreSettingsSection.FLASHCARDS,
@@ -383,6 +389,12 @@ internal enum class SearchableSetting(
         ),
     ),
     BLUR_BOX(R.string.study_blur_box_title, MoreSettingsSection.STUDY, "blur_box_switch", setOf(BLUR_BOX_PREFERENCE)),
+    BOTTOM_TOUCH_LOCK(
+        R.string.study_bottom_touch_lock_title,
+        MoreSettingsSection.STUDY,
+        "bottom_touch_lock_switch",
+        setOf(BOTTOM_TOUCH_LOCK_PREFERENCE),
+    ),
     CHARACTER_DETAILS(
         R.string.study_kanji_details_title,
         MoreSettingsSection.WORD_LEARNING,

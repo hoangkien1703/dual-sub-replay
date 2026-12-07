@@ -204,6 +204,7 @@ private class BackupController(
                                 },
                             words = words,
                             knownWords = if (chosen.words) KnownWordsRepository.get(context).allKnown() else emptyMap(),
+                            ignoredWords = if (chosen.words) KnownWordsRepository.get(context).allIgnored() else emptyMap(),
                             stories =
                                 if (chosen.words) {
                                     mapOf(
@@ -272,6 +273,7 @@ private class BackupController(
                 plan.words?.let { VocabularyRepository.get(context).importWords(it.words, replace = true) }
                 val known = KnownWordsRepository.get(context)
                 plan.contents.knownWords.forEach { (language, keys) -> known.setKnown(language, keys, known = true) }
+                plan.contents.ignoredWords.forEach { (language, keys) -> known.setIgnored(language, keys, ignored = true) }
                 withContext(Dispatchers.IO) {
                     plan.contents.stories["ja"]?.let { restoreStories(MyKanjiStories.inDirectory(context.filesDir), it) }
                     plan.contents.stories["zh"]?.let { restoreStories(myHanziStories(context.filesDir), it) }

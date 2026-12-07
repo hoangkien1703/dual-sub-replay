@@ -197,4 +197,12 @@
     <string name="study_card_front_meaning_description">The front shows the word\'s meaning and the sentence\'s translation in your language: say the word, then turn the card to see it in its sentence.</string>
     <string name="study_card_front_fill_gap">Fill the gap</string>
     <string name="study_card_front_fill_gap_description">The front shows the sentence with the word hidden; the back shows the word in its place, with its meaning.</string>
+    <string name="study_ignore_word_toggle">Ignore this word</string>
+    <string name="study_mark_learning_words_title">Mark saved words in subtitles</string>
+    <string name="study_mark_learning_words_description">Gives words saved in Practice a warm highlight in subtitles.</string>
+    <string name="study_bottom_touch_lock_title">Touch lock below video</string>
+    <string name="study_bottom_touch_lock_description">Blocks accidental taps on comments and recommended videos below the player in portrait view. Tap ✕ on the lock badge to unlock anytime.</string>
+    <string name="study_bottom_touch_lock_active">Touch lock</string>
+    <string name="study_bottom_touch_lock_hide">Unlock area below video</string>
+    <string name="study_bottom_touch_lock_restore">Lock area below video</string>
 </resources>

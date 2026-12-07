@@ -132,6 +132,7 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "known_words_mode" to share(S),
         "known_words_after" to share(I),
         "mark_new_words" to share(B),
+        "mark_learning_words" to share(B),
         // Study tools and flashcards; which flashcard app and deck depends on this phone's apps.
         "study_play_mode" to share(S),
         "study_repeat_count" to share(I),
@@ -143,6 +144,7 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "slow_replay_speed" to share(S),
         "skip_silence" to share(S),
         "blur_box_enabled" to share(B),
+        "bottom_touch_lock" to share(B),
         "line_loop_button" to share(B),
         "overlay_line_buttons" to share(B),
         "page_token_captions" to backup(S),
@@ -365,11 +367,29 @@ internal data class BackupContents(
     /** Null when the backup has no Practice words. */
     val words: List<SavedWord>?,
     val knownWords: Map<String, Set<String>> = emptyMap(),
+    val ignoredWords: Map<String, Set<String>> = emptyMap(),
     /** Stories by language ("ja" kanji, "zh" hanzi), then by character. */
     val stories: Map<String, Map<String, String>> = emptyMap(),
     /** Null when the backup has no Progress. */
     val progress: List<ImmersionDay>?,
 )
+
+private fun parseWordMap(languages: JSONObject?): Map<String, Set<String>> =
+    languages
+        ?.let { map ->
+            var total = 0
+            map
+                .keys()
+                .asSequence()
+                .filter { it.matches(LANGUAGE_CODE) }
+                .associateWith { language ->
+                    val list = map.optJSONArray(language) ?: JSONArray()
+                    total += list.length()
+                    require(total <= MAX_KNOWN_WORDS) { "Too many known words." }
+                    val words = (0 until list.length()).mapNotNull { list.opt(it) as? String }
+                    words.filter { it.isNotBlank() && it.length <= 200 }.toSet()
+                }.filterValues { it.isNotEmpty() }
+        }.orEmpty()
 
 internal fun encodeBackup(contents: BackupContents): String {
     val json =
@@ -394,6 +414,14 @@ internal fun encodeBackup(contents: BackupContents): String {
                         contents.knownWords.toSortedMap().forEach { (language, keys) -> put(language, JSONArray(keys.sorted())) }
                     },
                 )
+                if (contents.ignoredWords.isNotEmpty()) {
+                    put(
+                        "ignoredWords",
+                        JSONObject().apply {
+                            contents.ignoredWords.toSortedMap().forEach { (language, keys) -> put(language, JSONArray(keys.sorted())) }
+                        },
+                    )
+                }
                 put(
                     "stories",
                     JSONObject().apply {
@@ -458,23 +486,8 @@ internal fun parseBackup(text: String): BackupContents {
         json.optJSONObject("practice")?.let { practice ->
             parseTransfer(practice.toString()).backup ?: emptyList()
         }
-    val knownWords =
-        json
-            .optJSONObject("knownWords")
-            ?.let { languages ->
-                var total = 0
-                languages
-                    .keys()
-                    .asSequence()
-                    .filter { it.matches(LANGUAGE_CODE) }
-                    .associateWith { language ->
-                        val list = languages.optJSONArray(language) ?: JSONArray()
-                        total += list.length()
-                        require(total <= MAX_KNOWN_WORDS) { "Too many known words." }
-                        val words = (0 until list.length()).mapNotNull { list.opt(it) as? String }
-                        words.filter { it.isNotBlank() && it.length <= 200 }.toSet()
-                    }.filterValues { it.isNotEmpty() }
-            }.orEmpty()
+    val knownWords = parseWordMap(json.optJSONObject("knownWords"))
+    val ignoredWords = parseWordMap(json.optJSONObject("ignoredWords"))
     val stories =
         json
             .optJSONObject("stories")
@@ -519,6 +532,7 @@ internal fun parseBackup(text: String): BackupContents {
         settings = settings,
         words = words,
         knownWords = knownWords,
+        ignoredWords = ignoredWords,
         stories = stories,
         progress = progress,
     )

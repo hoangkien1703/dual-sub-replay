@@ -128,4 +128,60 @@ class KnownWordsTest {
             assertTrue(repository.seen("en").value.isEmpty())
             assertEquals(2, repository.total.value)
         }
+
+    @Test
+    fun ignoredWordsAreSkippedInComprehensionAndEncounters() {
+        val lines =
+            listOf(
+                listOf("naruto", "likes", "ramen"),
+                listOf("naruto", "runs"),
+            )
+        val result =
+            videoComprehension(
+                lines = lines,
+                known = setOf("likes"),
+                learning = setOf("ramen"),
+                ignored = setOf("naruto"),
+            )
+        // "naruto" is skipped completely: only likes, ramen and runs count.
+        assertEquals(3, result.words)
+        assertEquals(1, result.known)
+        assertEquals(1, result.learning)
+        assertEquals(setOf("runs"), result.newWords)
+        assertEquals(setOf(1), result.oneNewWordLines)
+
+        val enc = countEncounters(emptyMap(), listOf("naruto", "runs"), emptySet(), emptySet(), 1, ignored = setOf("naruto"))
+        assertEquals(setOf("runs"), enc.nowKnown)
+        assertTrue(enc.counts.isEmpty())
+    }
+
+    @Test
+    fun ignoredWordsPersistAndStayMutuallyExclusiveWithKnownWords() =
+        runBlocking {
+            val directory = File(folder.root, "known-words")
+            val repository = KnownWordsRepository(directory)
+            repository.setKnown("en", listOf("naruto", "cats"), known = true)
+            assertEquals(2, repository.total.value)
+
+            // Ignoring a known word removes it from known and updates total.
+            repository.setIgnored("en", listOf("Naruto"), ignored = true)
+            assertEquals(setOf("cats"), repository.words("en").value)
+            assertEquals(setOf("naruto"), repository.ignored("en").value)
+            assertEquals(1, repository.total.value)
+            assertEquals(mapOf("en" to setOf("naruto")), repository.allIgnored())
+
+            // Survives restart.
+            val restarted = KnownWordsRepository(directory)
+            assertEquals(setOf("naruto"), withTimeout(5_000) { restarted.ignored("en").first { it.isNotEmpty() } })
+
+            // Marking an ignored word known un-ignores it.
+            restarted.setKnown("en", listOf("naruto"), known = true)
+            assertTrue(restarted.ignored("en").value.isEmpty())
+            assertEquals(setOf("cats", "naruto"), restarted.words("en").value)
+
+            restarted.setIgnored("ja", listOf("ナルト"), ignored = true)
+            restarted.clearAll()
+            assertTrue(restarted.ignored("ja").value.isEmpty())
+            assertTrue(restarted.allIgnored().isEmpty())
+        }
 }
