@@ -25,6 +25,9 @@ class SavedWordsScreenTest {
         try {
             compose.setContent { DualSubTheme { if (visible.value) SavedWordsScreen(repository, {}, {}, {}) } }
             compose.waitForIdle()
+            // The page rises in; let it settle before the screenshot.
+            compose.mainClock.advanceTimeBy(PAGE_ENTER_MILLIS + 100L)
+            compose.waitForIdle()
             saveUiEvidence("saved-words")
             compose.onNodeWithTag("practice_words").performClick()
             compose.onNodeWithTag("review_meaning").assertDoesNotExist()

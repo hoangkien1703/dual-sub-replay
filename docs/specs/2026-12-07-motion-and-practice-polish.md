@@ -66,9 +66,11 @@ confetti does not show); predictive back still follows the finger because it is 
 - [x] `MotionPolishTest`: back-swipe scale/shift/corner math, progress fraction, tally, answer haptics, setup step order.
 - [x] `SavedWordsScreenTest` still reveals, rates (answers now outside the scroll, so no `performScrollTo`) and reaches
       `practice_complete`.
-- [ ] CI `saveUiEvidence` screenshots of Practice, Settings and Whole transcript show the page filling the screen with no
-      grey bar strips, on dark and light themes.
-- [ ] `PageCpuUseTest` playing/paused numbers within noise of main (no per-frame work added while playing).
+- [x] CI `saveUiEvidence` screenshots (run 47802740963) of Practice review, Settings (dark and light) and Whole
+      transcript fill the screen with dark status/navigation bars, no grey strips. The first Practice list shot was
+      taken mid-rise; the test now advances the clock past the rise before its screenshot.
+- [x] `PageCpuUseTest` within noise of main: playing 15.5 vs 15.0 ms/s, paused lowest 2.1 vs 1.5 (samples 2.3/2.2/2.1
+      vs 2.2/1.5/2.1; the page counter steps in 0.6–0.7 ms), off screen 0.3 vs 0.3, no video 1.5 vs 1.5.
 - [ ] Owner's phone (Android 16): back swipe on Practice and Settings shrinks the page; answers and haptics feel right.
 
 ## Validation plan
@@ -94,4 +96,5 @@ confetti does not show); predictive back still follows the finger because it is 
 
 ## Results
 
-(Filled in after CI.)
+Local: formatCheck, complexityCheck, testDebugUnitTest, lintDebug, assembleDebug, assembleDebugAndroidTest pass.
+PR CI on 1974411: verify-build and managed-device-tests green. Not yet tried on a phone.
