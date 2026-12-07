@@ -10,6 +10,7 @@
     <string name="status_finding_caption_track">Finding the best caption track…</string>
     <string name="status_preparing_subtitles">Preparing subtitles near playback…</string>
     <string name="status_downloading_translation_model">Downloading translation model…</string>
+    <string name="status_downloading_translation_language">Downloading %1$s for translation…</string>
     <string name="status_subtitles_load_failed">The subtitles could not be loaded. Retry to continue.</string>
     <string name="status_original_captions_only">Original captions only · translation unavailable</string>
     <string name="status_preparing_translation">Preparing %1$s translation…</string>

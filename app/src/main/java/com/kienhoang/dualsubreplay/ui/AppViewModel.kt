@@ -380,10 +380,8 @@ class AppViewModel internal constructor(
                     storedFeatureEnabled(
                         preferences.getBoolean(LOCK_OVERLAY_TO_VIDEO_PREFERENCE, false),
                     ),
-                preloadModelsEnabled =
-                    storedFeatureEnabled(
-                        preferences.getBoolean(PRELOAD_MODELS_ENABLED_PREFERENCE, true),
-                    ),
+                // Off by default (owner decision 2026-12-07): a language downloads only when it is needed.
+                preloadModelsEnabled = preferences.getBoolean(PRELOAD_MODELS_ENABLED_PREFERENCE, false),
                 naturalSubtitlesEnabled =
                     storedFeatureEnabled(
                         preferences.getBoolean(NATURAL_SUBTITLES_PREFERENCE, true),
@@ -1176,7 +1174,7 @@ class AppViewModel internal constructor(
             .apply()
         preferences.edit().putString("target_language", native).apply()
         _state.update { it.copy(sourcePreference = learning, targetLanguage = native) }
-        warmTranslationModel(sourceLanguage = learning, targetLanguage = native)
+        if (_state.value.preloadModelsEnabled) warmTranslationModel(sourceLanguage = learning, targetLanguage = native)
         finishOnboarding()
     }
 
@@ -1797,7 +1795,7 @@ class AppViewModel internal constructor(
                 translationPosition = TranslationPosition.BELOW,
                 transcriptFollow = TranscriptFollow.PAGE,
                 lockOverlayToVideo = false,
-                preloadModelsEnabled = true,
+                preloadModelsEnabled = false,
                 naturalSubtitlesEnabled = true,
                 hideSoundCues = true,
                 wordLearningEnabled = true,
@@ -2514,8 +2512,8 @@ class AppViewModel internal constructor(
             }
             return@coroutineScope
         }
-        translator.withSession(sourceLanguage, targetLanguage, onDownloadingChange = { downloading ->
-            showTranslationModelDownload(videoId, generation, downloading)
+        translator.withSession(sourceLanguage, targetLanguage, onDownloadingChange = { downloading, languages ->
+            showTranslationModelDownload(videoId, generation, downloading, languages)
         }) { translate ->
             if (fromYouTube == null || youTubeInTime == null) {
                 follow(translate)
@@ -2549,7 +2547,9 @@ class AppViewModel internal constructor(
     ): String {
         // Without an on-device model the line Google left blank stays blank.
         if (!translator.supports(source, target)) return ""
-        val onDownloadingChange = { downloading: Boolean -> showTranslationModelDownload(videoId, generation, downloading) }
+        val onDownloadingChange = { downloading: Boolean, languages: List<String> ->
+            showTranslationModelDownload(videoId, generation, downloading, languages)
+        }
         return translator.withSession(source, target, onDownloadingChange) { translate -> translate(text) }
     }
 
@@ -2593,22 +2593,19 @@ class AppViewModel internal constructor(
         videoId: String,
         generation: Long,
         downloading: Boolean,
+        languages: List<String>,
     ) {
+        val status =
+            when {
+                !downloading -> text(R.string.status_preparing_nearby_translations)
+                languages.isEmpty() -> text(R.string.status_downloading_translation_model)
+                else -> text(R.string.status_downloading_translation_language, languages.joinToString(", ", transform = ::languageName))
+            }
         _state.update { current ->
             if (!isCurrentLoad(current, videoId, generation)) {
                 current
             } else {
-                current.copy(
-                    isDownloadingTranslationModel = downloading,
-                    statusMessage =
-                        text(
-                            if (downloading) {
-                                R.string.status_downloading_translation_model
-                            } else {
-                                R.string.status_preparing_nearby_translations
-                            },
-                        ),
-                )
+                current.copy(isDownloadingTranslationModel = downloading, statusMessage = status)
             }
         }
     }

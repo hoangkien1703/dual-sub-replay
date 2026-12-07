@@ -10,6 +10,7 @@
     <string name="status_finding_caption_track">正在查找最佳字幕轨道…</string>
     <string name="status_preparing_subtitles">正在准备播放位置附近的字幕…</string>
     <string name="status_downloading_translation_model">正在下载翻译模型…</string>
+    <string name="status_downloading_translation_language">正在下载用于翻译的%1$s…</string>
     <string name="status_subtitles_load_failed">无法加载字幕。请重试以继续。</string>
     <string name="status_original_captions_only">仅原文字幕 · 翻译不可用</string>
     <string name="status_preparing_translation">正在准备%1$s翻译…</string>

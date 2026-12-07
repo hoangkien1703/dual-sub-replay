@@ -93,7 +93,7 @@ data class DualSubUiState(
     val transcriptFollow: TranscriptFollow = TranscriptFollow.PAGE,
     val isDownloadingTranslationModel: Boolean = false,
     val lockOverlayToVideo: Boolean = false,
-    val preloadModelsEnabled: Boolean = true,
+    val preloadModelsEnabled: Boolean = false,
     val naturalSubtitlesEnabled: Boolean = true,
     val hideSoundCues: Boolean = true,
     val wordLearningEnabled: Boolean = true,

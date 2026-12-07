@@ -10,6 +10,7 @@
     <string name="status_finding_caption_track">最適な字幕トラックを探しています…</string>
     <string name="status_preparing_subtitles">再生位置付近の字幕を準備しています…</string>
     <string name="status_downloading_translation_model">翻訳モデルをダウンロードしています…</string>
+    <string name="status_downloading_translation_language">翻訳用の%1$sをダウンロードしています…</string>
     <string name="status_subtitles_load_failed">字幕を読み込めませんでした。再試行して続けてください。</string>
     <string name="status_original_captions_only">元の字幕のみ · 翻訳は利用できません</string>
     <string name="status_preparing_translation">%1$s への翻訳を準備しています…</string>
