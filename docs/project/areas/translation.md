@@ -10,6 +10,10 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
   support playback-prioritized work; obsolete loads must not update current state.
   It also lists, downloads and removes whole languages for the
   Settings → Captions & translation → Languages on this device screen (`ui/LanguageDownloads.kt`).
+  Languages download only when needed (owner decision 2026-12-07,
+  [spec](../../specs/2026-12-07-offline-languages-on-demand.md)): "Preload translation models
+  in background" is off by default, and onboarding, app start and per-video Wi-Fi warm-ups all
+  follow it.
 - `translation/GoogleWebTranslator.kt` is the default engine (Settings →
   Captions & translation → Google Translate, `translation/TranslationEngine.kt`). It calls Google Translate's
   unofficial web endpoints with its own caches, sending upcoming sentences in one batch request

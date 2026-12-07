@@ -10,6 +10,7 @@
     <string name="status_finding_caption_track">Ən yaxşı altyazı treki axtarılır…</string>
     <string name="status_preparing_subtitles">Oynatma yerinin yaxınlığındakı altyazılar hazırlanır…</string>
     <string name="status_downloading_translation_model">Tərcümə modeli endirilir…</string>
+    <string name="status_downloading_translation_language">Tərcümə üçün %1$s endirilir…</string>
     <string name="status_subtitles_load_failed">Altyazılar yüklənmədi. Davam etmək üçün yenidən cəhd edin.</string>
     <string name="status_original_captions_only">Yalnız orijinal altyazılar · tərcümə mümkün deyil</string>
     <string name="status_preparing_translation">Tərcümə hazırlanır: %1$s…</string>
