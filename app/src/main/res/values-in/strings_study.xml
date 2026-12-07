@@ -13,9 +13,11 @@
     <string name="study_play_mode_listen_first">Dengar dulu</string>
     <string name="study_play_mode_listen_first_description">Menyembunyikan subtitle saat video diputar, lalu berhenti setelah setiap baris dan menampilkannya.</string>
     <string name="study_listen_first_replay_title">Lalu putar ulang dengan subtitle</string>
-    <string name="study_listen_first_replay_description">Setiap baris diputar tanpa subtitle, lalu dengan subtitle, sebanyak yang Anda pilih di sini, dan video berlanjut.</string>
+    <string name="study_listen_first_replay_description">Setiap baris diputar tanpa subtitle, lalu dengan subtitle, sebanyak yang Anda pilih di sini.</string>
     <string name="study_listen_hidden_plays">Tanpa subtitle</string>
     <string name="study_listen_shown_plays">Dengan subtitle</string>
+    <string name="study_listen_pause_after_title">Jeda setelah putaran terakhir</string>
+    <string name="study_listen_pause_after_description">Berhenti di baris itu sampai Anda menekan putar.</string>
     <string name="study_overlay_line_buttons_title">Tombol Sebelumnya dan Berikutnya di kotak subtitle</string>
     <string name="study_overlay_line_buttons_description">⏮ sebelum baris memutar baris sebelumnya; ⏭ sesudahnya memutar baris berikutnya.</string>
     <string name="study_overlay_previous_line">Putar baris sebelumnya</string>

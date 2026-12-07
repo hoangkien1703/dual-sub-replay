@@ -159,6 +159,7 @@ internal enum class AiSetting(
     LISTEN_FIRST_REPLAY("study_listen_first_replay"),
     LISTEN_HIDDEN_PLAYS("study_listen_first_hidden_plays", AI_LISTEN_HIDDEN_PLAYS),
     LISTEN_SHOWN_PLAYS("study_listen_first_shown_plays", AI_LISTEN_SHOWN_PLAYS),
+    LISTEN_PAUSE_AFTER("study_listen_first_pause_after"),
     SKIP_SILENCE("skip_silence", AI_SKIP_SILENCE),
     KNOWN_WORDS("known_words", AI_KNOWN_WORDS_MODES),
     KNOWN_WORDS_AFTER("known_words_after", AI_KNOWN_WORDS_AFTER),
@@ -983,8 +984,12 @@ private fun otherSettingValues(setting: AiSetting): String =
         AiSetting.LISTEN_FIRST_REPLAY ->
             choiceList(setting.choices) +
                 " (Then replay it with subtitles, under play_mode listen_first: each line plays study_listen_first_hidden_plays " +
-                "times without subtitles, then study_listen_first_shown_plays times with them, then the next line plays, with " +
-                "no pause; off by default)"
+                "times without subtitles, then study_listen_first_shown_plays times with them, then the next line plays " +
+                "(or the video pauses when study_listen_first_pause_after is on); off by default)"
+        AiSetting.LISTEN_PAUSE_AFTER ->
+            choiceList(setting.choices) +
+                " (with study_listen_first_replay on: after a line's last play the video pauses until the user plays on or " +
+                "taps Next, instead of going on; off by default)"
         AiSetting.LISTEN_HIDDEN_PLAYS ->
             choiceList(setting.choices) + " (plays of each line without subtitles when study_listen_first_replay is on; 1 by default)"
         AiSetting.LISTEN_SHOWN_PLAYS ->

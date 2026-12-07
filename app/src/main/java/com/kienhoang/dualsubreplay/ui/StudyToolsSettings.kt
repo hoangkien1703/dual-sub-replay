@@ -89,6 +89,13 @@ internal fun StudyToolsSettingsSection() {
                 range = LISTEN_SHOWN_PLAYS_RANGE,
                 tag = "listen_shown_plays",
             ) { preferences.edit().putInt(STUDY_LISTEN_SHOWN_PLAYS_PREFERENCE, it).apply() }
+            SettingsSwitchRow(
+                title = stringResource(R.string.study_listen_pause_after_title),
+                description = stringResource(R.string.study_listen_pause_after_description),
+                checked = settings.listenPauseAfter,
+                onCheckedChange = { preferences.edit().putBoolean(STUDY_LISTEN_PAUSE_AFTER_PREFERENCE, it).apply() },
+                testTag = "listen_first_pause_after_switch",
+            )
         }
     }
     if (settings.playMode == StudyPlayMode.NEW_WORD_LINES && !settings.knownWords) {

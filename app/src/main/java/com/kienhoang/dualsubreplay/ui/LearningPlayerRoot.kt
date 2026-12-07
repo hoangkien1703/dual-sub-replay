@@ -566,14 +566,24 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
         if (overlayStudySettings.overlayLineButtons) {
             OverlayLineButtons(
                 onPrevious = {
-                    overlayContent?.segment?.let { line ->
-                        lineBefore(state.segments, line)?.let { aiAssistant.player.replayFrom(it.startMs / 1_000f) }
-                    }
+                    val line = overlayContent?.segment
+                    val target =
+                        if (line != null) {
+                            lineBefore(state.segments, line)
+                        } else {
+                            lineBeforeTime(state.segments, viewModel.playbackTimeMs())
+                        }
+                    target?.let { aiAssistant.player.replayFrom(it.startMs / 1_000f) }
                 },
                 onNext = {
-                    overlayContent?.segment?.let { line ->
-                        lineAfter(state.segments, line)?.let { aiAssistant.player.replayFrom(it.startMs / 1_000f) }
-                    }
+                    val line = overlayContent?.segment
+                    val target =
+                        if (line != null) {
+                            lineAfter(state.segments, line)
+                        } else {
+                            lineAfterTime(state.segments, viewModel.playbackTimeMs())
+                        }
+                    target?.let { aiAssistant.player.replayFrom(it.startMs / 1_000f) }
                 },
             )
         } else {
@@ -905,7 +915,7 @@ internal fun LearningSubtitleOverlay(
                     ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (lineButtons != null && content.segment != null) {
+            if (lineButtons != null && content.hasLineButtons()) {
                 OverlayLineButton(
                     Icons.Default.SkipPrevious,
                     R.string.study_overlay_previous_line,
@@ -921,7 +931,7 @@ internal fun LearningSubtitleOverlay(
                             fullscreenOverlayTextMaxWidthDp(
                                 screenWidthDp = configuration.screenWidthDp,
                                 actionsVisible = overlayActionsVisible,
-                                lineButtonsVisible = lineButtons != null && content.segment != null,
+                                lineButtonsVisible = lineButtons != null && content.hasLineButtons(),
                                 widthFraction = if (isFullscreen) FULLSCREEN_OVERLAY_MAX_WIDTH_FRACTION else OVERLAY_MAX_WIDTH_FRACTION,
                             ).dp,
                     ),
@@ -1048,7 +1058,7 @@ internal fun LearningSubtitleOverlay(
                 }
                 OverlayStatusAndButton(content, onRetryTranscript)
             }
-            if (lineButtons != null && content.segment != null) {
+            if (lineButtons != null && content.hasLineButtons()) {
                 OverlayLineButton(
                     Icons.Default.SkipNext,
                     R.string.study_overlay_next_line,

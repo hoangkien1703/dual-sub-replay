@@ -317,6 +317,7 @@ private fun aiReplaySettingValue(
         AiSetting.LISTEN_FIRST_REPLAY -> onOff(study.listenFirstReplay)
         AiSetting.LISTEN_HIDDEN_PLAYS -> study.listenHiddenPlays.toString()
         AiSetting.LISTEN_SHOWN_PLAYS -> study.listenShownPlays.toString()
+        AiSetting.LISTEN_PAUSE_AFTER -> onOff(study.listenPauseAfter)
         AiSetting.OVERLAY_LINE_BUTTONS -> onOff(study.overlayLineButtons)
         AiSetting.MARK_LEARNING_WORDS -> onOff(study.markLearningWords)
         AiSetting.BOTTOM_TOUCH_LOCK -> onOff(study.bottomTouchLock)
@@ -821,6 +822,7 @@ internal class AppAiActions(
                 editor.putInt(STUDY_LISTEN_HIDDEN_PLAYS_PREFERENCE, storedListenPlays(value.toIntOrNull() ?: 0, LISTEN_HIDDEN_PLAYS_RANGE))
             AiSetting.LISTEN_SHOWN_PLAYS ->
                 editor.putInt(STUDY_LISTEN_SHOWN_PLAYS_PREFERENCE, storedListenPlays(value.toIntOrNull() ?: -1, LISTEN_SHOWN_PLAYS_RANGE))
+            AiSetting.LISTEN_PAUSE_AFTER -> editor.putBoolean(STUDY_LISTEN_PAUSE_AFTER_PREFERENCE, value == "on")
             AiSetting.OVERLAY_LINE_BUTTONS -> editor.putBoolean(OVERLAY_LINE_BUTTONS_PREFERENCE, value == "on")
             AiSetting.MARK_LEARNING_WORDS -> editor.putBoolean(MARK_LEARNING_WORDS_PREFERENCE, value == "on")
             AiSetting.BOTTOM_TOUCH_LOCK -> editor.putBoolean(BOTTOM_TOUCH_LOCK_PREFERENCE, value == "on")
@@ -1159,6 +1161,7 @@ private val SETTING_SWITCH_TITLES =
         AiSetting.PHONE_VOICE to R.string.settings_phone_voice_title,
         AiSetting.MEANING_IN_CONTEXT to R.string.settings_meaning_in_context_title,
         AiSetting.LISTEN_FIRST_REPLAY to R.string.study_listen_first_replay_title,
+        AiSetting.LISTEN_PAUSE_AFTER to R.string.study_listen_pause_after_title,
         AiSetting.OVERLAY_LINE_BUTTONS to R.string.study_overlay_line_buttons_title,
         AiSetting.PREPARE_MEANINGS to R.string.settings_prepare_meanings_title,
         AiSetting.TRANSLATE_AGAIN to R.string.settings_translate_again_title,

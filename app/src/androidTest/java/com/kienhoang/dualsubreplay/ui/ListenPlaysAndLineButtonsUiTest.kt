@@ -23,7 +23,8 @@ import org.junit.Test
 
 /**
  * lion737's #81 requests of 2026-12-03/04: Listen first play counts and ↻ / ▶ on the subtitle box; the
- * owner's report of the same day: Listening practice dots on the box and in fullscreen.
+ * owner's report of the same day: Listening practice dots on the box and in fullscreen. 2026-12-07: ⏮ / ⏭
+ * stay while waiting for the next caption, and Listen first can pause after a line's last play.
  */
 class ListenPlaysAndLineButtonsUiTest {
     @get:Rule
@@ -39,6 +40,7 @@ class ListenPlaysAndLineButtonsUiTest {
             .remove(STUDY_LISTEN_REPLAY_PREFERENCE)
             .remove(STUDY_LISTEN_HIDDEN_PLAYS_PREFERENCE)
             .remove(STUDY_LISTEN_SHOWN_PLAYS_PREFERENCE)
+            .remove(STUDY_LISTEN_PAUSE_AFTER_PREFERENCE)
             .remove(OVERLAY_LINE_BUTTONS_PREFERENCE)
             .commit()
     }
@@ -69,6 +71,11 @@ class ListenPlaysAndLineButtonsUiTest {
         saveUiEvidence("listen-first-play-counts")
         assertEquals(3, preferences.getInt(STUDY_LISTEN_HIDDEN_PLAYS_PREFERENCE, -1))
         assertEquals(0, preferences.getInt(STUDY_LISTEN_SHOWN_PLAYS_PREFERENCE, -1))
+        // lion737, #81, 2026-12-07: wait on the line after its last play.
+        composeRule.onNodeWithTag("listen_first_pause_after_switch").performScrollTo().performClick()
+        assertEquals(true, preferences.getBoolean(STUDY_LISTEN_PAUSE_AFTER_PREFERENCE, false))
+        composeRule.waitForIdle()
+        saveUiEvidence("listen-first-pause-after")
         composeRule.onNodeWithTag("overlay_line_buttons_switch").performScrollTo().performClick()
         assertEquals(true, preferences.getBoolean(OVERLAY_LINE_BUTTONS_PREFERENCE, false))
     }
@@ -99,6 +106,37 @@ class ListenPlaysAndLineButtonsUiTest {
         composeRule.waitForIdle()
         // A screen capture came back blank here (PR #303's first run); the node's own image does not.
         saveUiEvidence("overlay-previous-and-next-buttons", composeRule.onNodeWithTag("learning_subtitle_overlay").captureToImage())
+        composeRule.onNodeWithTag("overlay_previous_line").performClick()
+        composeRule.onNodeWithTag("overlay_next_line").performClick()
+        assertEquals(1, previous)
+        assertEquals(1, nexts)
+    }
+
+    @Test
+    fun theBoxKeepsPreviousAndNextWhileWaitingForTheNextCaption() {
+        var previous = 0
+        var nexts = 0
+        composeRule.setContent {
+            DualSubTheme {
+                LearningSubtitleOverlay(
+                    content =
+                        LearningOverlayContent(
+                            originalText = null,
+                            translatedText = null,
+                            statusText = "Waiting for the next caption…",
+                            betweenLines = true,
+                        ),
+                    fontScale = 1f,
+                    lineButtons = OverlayLineButtons(onPrevious = { previous++ }, onNext = { nexts++ }),
+                    onSettings = {},
+                    onClose = {},
+                )
+            }
+        }
+        composeRule.onNodeWithTag("overlay_previous_line").assertIsDisplayed()
+        composeRule.onNodeWithTag("overlay_next_line").assertIsDisplayed()
+        composeRule.waitForIdle()
+        saveUiEvidence("overlay-buttons-between-lines", composeRule.onNodeWithTag("learning_subtitle_overlay").captureToImage())
         composeRule.onNodeWithTag("overlay_previous_line").performClick()
         composeRule.onNodeWithTag("overlay_next_line").performClick()
         assertEquals(1, previous)

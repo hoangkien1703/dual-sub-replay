@@ -13,9 +13,11 @@
     <string name="study_play_mode_listen_first">Escuchar primero</string>
     <string name="study_play_mode_listen_first_description">Oculta los subtítulos mientras el video se reproduce y luego pausa después de cada línea y los muestra.</string>
     <string name="study_listen_first_replay_title">Luego repetirla con subtítulos</string>
-    <string name="study_listen_first_replay_description">Cada línea suena sin subtítulos y luego con ellos, las veces que elijas aquí, y el vídeo sigue.</string>
+    <string name="study_listen_first_replay_description">Cada línea suena sin subtítulos y luego con ellos, las veces que elijas aquí.</string>
     <string name="study_listen_hidden_plays">Sin subtítulos</string>
     <string name="study_listen_shown_plays">Con subtítulos</string>
+    <string name="study_listen_pause_after_title">Pausar tras la última vez</string>
+    <string name="study_listen_pause_after_description">Se queda en la línea hasta que pulses reproducir.</string>
     <string name="study_overlay_line_buttons_title">Botones Anterior y Siguiente en el cuadro de subtítulos</string>
     <string name="study_overlay_line_buttons_description">⏮ antes de la línea reproduce la anterior; ⏭ después reproduce la siguiente.</string>
     <string name="study_overlay_previous_line">Reproducir la línea anterior</string>
