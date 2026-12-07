@@ -17,6 +17,12 @@ https://claude.ai/artifact/W9WCMkiwdueDbZZhwhU96d
   services) and email + password. **No phone/SMS sign-in**: about $0.12 per SMS to Vietnam, Vietnam blocks
   unregistered senders, and SMS sign-up pages attract SMS-pumping fraud. Passkeys later.
 - **Timing:** after v2.0.0 is public, so the launch review does not also cover accounts.
+- **Word sync is unlimited for everyone.** Saved words, Practice state and settings sync with no free/paid
+  difference: about 1.5 KB per word, so even 1,000 words cost about $0.0002 a month on Supabase Pro. One
+  very high safety limit applies to every account alike (for example 50,000 words) to stop bots and abuse.
+- **Supporter perk: clip and picture sync.** Anki sentence clips and pictures (about 25 KB each, roughly 20
+  times a word) sync only for supporters, because they cost real storage. Free users keep them on the phone
+  as today; nothing existing moves behind payment.
 
 ## Phases
 
@@ -31,6 +37,8 @@ https://claude.ai/artifact/W9WCMkiwdueDbZZhwhU96d
 6. **Supporter tiers and AI credits** ([supporter plan report](https://claude.ai/artifact/44c3PZkZvULmCWhGuhtLCG)):
    Play purchase checks, Real-time Developer Notifications, credit ledger and AI proxy as Supabase Edge
    Functions; Play Integrity on the AI proxy.
+   Supporters also get sentence clip and picture sync (Supabase Storage, per-user folders with the same
+   own-rows-only rule).
 
 ## How it looks
 
@@ -74,7 +82,7 @@ database with review history, and about 1 KB with only the latest state.
 
 Rules for every step:
 
-- Never cap free accounts (word limits, sync limits). Free forever stays.
+- Never cap free accounts (word limits, sync limits) beyond the shared abuse limit. Free forever stays.
 - Never move secrets into the app or the repo to save money.
 - Before money is involved (phase 6), be on a plan with backups (step 3), whatever the size.
 - Re-check prices before each step; the numbers above are from 2026-12-07.
