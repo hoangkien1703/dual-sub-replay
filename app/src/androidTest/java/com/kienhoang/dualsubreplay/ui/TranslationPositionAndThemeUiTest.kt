@@ -110,6 +110,7 @@ class TranslationPositionAndThemeUiTest {
         composeRule.runOnIdle { assertEquals(TranslationPosition.ABOVE, position) }
         assertTrue(background < 0.1f)
 
+        composeRule.onNodeWithTag("settings_back").performClick()
         composeRule.onNodeWithTag("settings_section_colors").performScrollTo().performClick()
         composeRule.onNodeWithTag("color_option_app_colors_light").performScrollTo().performClick()
         composeRule.waitUntil(5_000) { background > 0.8f }

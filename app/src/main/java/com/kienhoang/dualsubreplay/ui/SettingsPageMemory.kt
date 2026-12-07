@@ -3,15 +3,47 @@ package com.kienhoang.dualsubreplay.ui
 /** How long after closing the settings page it still reopens where it was (owner request 2026-10-31). */
 internal const val SETTINGS_PAGE_MEMORY_MILLIS = 3 * 60_000L
 
-/** Where the settings page was: the open section and how far it was scrolled. */
+/**
+ * Where the settings page was: the open sub-page (null on Settings home), its scroll position,
+ * and Settings home's scroll position so tapping Back from a reopened sub-page lands where the
+ * user tapped it.
+ */
 internal data class SettingsPagePlace(
     val openSection: MoreSettingsSection? = null,
     val scrollOffset: Int = 0,
-)
+    val homeScrollOffset: Int = 0,
+) {
+    /** Scroll offset to restore on Settings home. */
+    fun initialHomeScrollOffset(): Int = if (openSection == null) scrollOffset else homeScrollOffset
+
+    /** Scroll offset to restore on [openSection] when reopening directly onto a sub-page. */
+    fun initialSubpageScrollOffset(): Int = if (openSection != null) scrollOffset else 0
+}
+
+/** What pressing system Back on the settings dialog does. */
+internal enum class SettingsBackAction {
+    UNPEEK,
+    CLEAR_SEARCH_FOCUS,
+    BACK_TO_HOME,
+    CLOSE_DIALOG,
+}
+
+/** Priority order for system Back inside Settings: unpeek → clear search focus → pop sub-page → close. */
+internal fun settingsBackAction(
+    peekLocked: Boolean,
+    searchFocused: Boolean,
+    openSection: MoreSettingsSection?,
+): SettingsBackAction =
+    when {
+        peekLocked -> SettingsBackAction.UNPEEK
+        searchFocused -> SettingsBackAction.CLEAR_SEARCH_FOCUS
+        openSection != null -> SettingsBackAction.BACK_TO_HOME
+        else -> SettingsBackAction.CLOSE_DIALOG
+    }
 
 /**
  * Remembers [SettingsPagePlace] between openings of the settings page, so a user who closes it to
- * check the video comes back to the same section and scroll position. It lives in memory only
+ * check the video comes back to the same sub-page and scroll position. It lives in memory only
  * (kept by [DualSubApp]), so restarting the app starts at the top again, and a place older than
  * [SETTINGS_PAGE_MEMORY_MILLIS] is forgotten.
  */
