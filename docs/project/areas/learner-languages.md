@@ -43,6 +43,16 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
   (`SpanishConjugation.kt`) reads each verb's dictionary form, tense and person from regular
   endings plus the irregular forms in `es-verbs.txt`; `SpanishWords` gives noun and adjective
   dictionary forms (canciones → canción). `ui/SpanishVerbForm.kt` shows the form on the word card.
+- Word colors (Settings → Study → Word colors, owner pick 2026-12-07,
+  [spec](../../specs/2026-12-07-better-word-colors.md)): only lines with a real tagger
+  (`LanguageAwareTokenizer.hasWordTagger`: English, Spanish, German, Japanese, Chinese) get parts of
+  speech; any other explicit language comes out `OTHER` (no color, "Other" on the word card). The
+  translation line uses its own tagger when it has one; otherwise `alignAndTokenizeTranslation`
+  colors only words matched through `data/WordLinks.kt` (`WordLinkStore`: the original words
+  translated one by one by `ui/WordLinking.kt`, one request per six rows through the chosen
+  translator, or the AI's line meanings while Match words with AI is on), same whole words, and
+  Vietnamese grammar word lists. Never a substring or position guess. Tap word for definition does
+  not depend on the colors switch.
 
 ## Invariants
 

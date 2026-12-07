@@ -57,6 +57,8 @@ internal data class SettingsSummaryState(
     val translationPosition: TranslationPosition = TranslationPosition.BELOW,
     val playerMode: PlayerExperienceMode = PlayerExperienceMode.TRANSCRIPT_PANEL,
     val wordColors: Boolean = true,
+    val wordColorLines: String = DEFAULT_WORD_LEARNING_TARGET,
+    val tapForDefinition: Boolean = true,
     val study: StudySettings = StudySettings(),
     val overlayInFullscreen: Boolean = true,
     val ads: AdSkipSettings = AdSkipSettings(),
@@ -87,6 +89,14 @@ private fun betaSummary(state: SettingsSummaryState): List<SummaryPart> {
 
 @StringRes
 private fun onOff(on: Boolean): Int = if (on) R.string.ai_action_on else R.string.ai_action_off
+
+/** The Colored subtitle lines chip [target] names. */
+private fun coloredLinesLabel(target: String): Int =
+    when (target) {
+        "translation" -> R.string.settings_colored_lines_translation
+        "both" -> R.string.settings_colored_lines_both
+        else -> R.string.settings_colored_lines_original
+    }
 
 /**
  * The line under a closed section's name: the current value of the setting people open it for,
@@ -122,9 +132,15 @@ internal fun settingsSectionSummary(
             )
         MoreSettingsSection.WORD_LEARNING ->
             listOf(
-                SummaryPart.Value(R.string.settings_summary_word_colors, onOff(state.wordColors)),
+                SummaryPart.Value(R.string.settings_tap_definition_title, onOff(state.tapForDefinition)),
                 SummaryPart.Value(R.string.study_known_words_title, state.study.knownWordsMode.labelRes),
             )
+        MoreSettingsSection.WORD_COLORS ->
+            if (state.wordColors) {
+                listOf(SummaryPart.Value(R.string.settings_colored_lines_title, coloredLinesLabel(state.wordColorLines)))
+            } else {
+                listOf(SummaryPart.Label(onOff(false)))
+            }
         MoreSettingsSection.STUDY -> listOf(SummaryPart.Value(R.string.study_play_mode_title, state.study.playMode.titleRes))
         MoreSettingsSection.FLASHCARDS ->
             if (state.study.ankiDroid) {

@@ -236,13 +236,13 @@ internal enum class SearchableSetting(
     ),
     WORD_LEARNING_MODE(
         R.string.settings_word_learning_mode_title,
-        MoreSettingsSection.WORD_LEARNING,
+        MoreSettingsSection.WORD_COLORS,
         "word_learning_mode_switch",
         setOf(WORD_LEARNING_ENABLED_PREFERENCE),
     ),
     COLORED_LINES(
         R.string.settings_colored_lines_title,
-        MoreSettingsSection.WORD_LEARNING,
+        MoreSettingsSection.WORD_COLORS,
         "colored_lines",
         setOf(WORD_LEARNING_TARGET_PREFERENCE),
     ),
@@ -254,9 +254,22 @@ internal enum class SearchableSetting(
     ),
     ACTIVE_SENTENCE_ONLY(
         R.string.settings_active_sentence_only_title,
-        MoreSettingsSection.WORD_LEARNING,
+        MoreSettingsSection.WORD_COLORS,
         "word_learning_active_only_switch",
         setOf(WORD_LEARNING_ACTIVE_ONLY_PREFERENCE),
+    ),
+    WORD_TYPES(
+        R.string.settings_word_types_title,
+        MoreSettingsSection.WORD_COLORS,
+        WORD_TYPES_ANCHOR,
+        setOf(WORD_COLOR_HIDDEN_PREFERENCE),
+        WORD_COLOR_TYPES.map(::partOfSpeechLabel),
+    ),
+    AI_WORD_MATCHING(
+        R.string.settings_ai_word_matching_title,
+        MoreSettingsSection.WORD_COLORS,
+        "ai_word_matching_switch",
+        setOf(AI_WORD_MATCHING_PREFERENCE),
     ),
     PLAY_MODE(
         R.string.study_play_mode_title,

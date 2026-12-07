@@ -953,7 +953,7 @@ internal fun LearningSubtitleOverlay(
                                     languageCode = originalLanguageCode,
                                     markNewWords = true,
                                 )
-                            if (wordLearningEnabled && tapToLearnEnabled) {
+                            if (tapToLearnEnabled) {
                                 SelectableSubtitleText(
                                     text = original,
                                     annotated = annotated,
@@ -1013,7 +1013,7 @@ internal fun LearningSubtitleOverlay(
                                 } else {
                                     AnnotatedString(translated)
                                 }
-                            if (wordLearningEnabled && tapToLearnEnabled) {
+                            if (tapToLearnEnabled) {
                                 SelectableSubtitleText(
                                     text = translated,
                                     annotated = annotated,

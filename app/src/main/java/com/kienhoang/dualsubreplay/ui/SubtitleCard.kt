@@ -167,7 +167,7 @@ internal fun CompactSubtitleCard(
                         }
                     }
                     thirdText?.let { third ->
-                        if (wordLearningEnabled && tapToLearnEnabled && thirdLanguage != null) {
+                        if (tapToLearnEnabled && thirdLanguage != null) {
                             TappableThirdLineText(
                                 third,
                                 thirdLanguage,
@@ -411,7 +411,7 @@ private fun OriginalCardText(
             languageCode = resolvedSourceLanguage,
             markNewWords = true,
         )
-    if (wordLearningEnabled && tapToLearnEnabled) {
+    if (tapToLearnEnabled) {
         SelectableSubtitleText(
             text = segment.originalText,
             annotated = annotatedOriginal,
@@ -466,7 +466,7 @@ private fun TranslatedCardText(
         wordLearningEnabled && isSentenceEligibleForPos && (wordLearningTarget == "translation" || wordLearningTarget == "both")
     val translatedText = segment.translatedText
     // Tokens only feed word colors and tap-to-learn, so skip tokenizing when neither is on.
-    val needsOriginalTokens = shouldHighlightTrans || (wordLearningEnabled && tapToLearnEnabled)
+    val needsOriginalTokens = shouldHighlightTrans || tapToLearnEnabled
     val originalTokens: List<AnalyzedToken> =
         remember(segment.originalText, resolvedSourceLanguage, needsOriginalTokens, tokenizerRevision()) {
             if (needsOriginalTokens) {
@@ -490,7 +490,7 @@ private fun TranslatedCardText(
         } else {
             AnnotatedString(translatedText ?: fallbackText)
         }
-    if (wordLearningEnabled && tapToLearnEnabled && translatedText != null) {
+    if (tapToLearnEnabled && translatedText != null) {
         SelectableSubtitleText(
             text = translatedText,
             annotated = annotatedTrans,

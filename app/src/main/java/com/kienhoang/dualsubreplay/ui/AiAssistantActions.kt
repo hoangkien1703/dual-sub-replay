@@ -147,6 +147,7 @@ internal data class AiStoredSettings(
     val meaningInContext: Boolean = false,
     val meaningOrder: String = MEANING_ORDER_SENTENCE_FIRST,
     val prepareMeanings: Boolean = false,
+    val aiWordMatching: Boolean = false,
     val translateAgain: Boolean = false,
     val tapBarReading: Boolean = false,
     val overlayInFullscreen: Boolean = true,
@@ -197,6 +198,7 @@ internal fun readAiStoredSettings(context: Context): AiStoredSettings {
         meaningInContext = preferences.getBoolean(MEANING_IN_CONTEXT_PREFERENCE, false),
         meaningOrder = storedMeaningOrder(preferences.getString(MEANING_ORDER_PREFERENCE, null)),
         prepareMeanings = preferences.getBoolean(PREPARE_MEANINGS_PREFERENCE, false),
+        aiWordMatching = preferences.getBoolean(AI_WORD_MATCHING_PREFERENCE, false),
         translateAgain = preferences.getBoolean(TRANSLATE_AGAIN_PREFERENCE, false),
         tapBarReading = preferences.getBoolean(TAP_BAR_READING_PREFERENCE, false),
         overlayInFullscreen = preferences.getBoolean(AUTO_OVERLAY_FULLSCREEN_PREFERENCE, true),
@@ -268,6 +270,7 @@ private fun aiWordSettingValue(
         AiSetting.MEANING_IN_CONTEXT -> onOff(stored.meaningInContext)
         AiSetting.MEANING_ORDER -> stored.meaningOrder
         AiSetting.PREPARE_MEANINGS -> onOff(stored.prepareMeanings)
+        AiSetting.AI_WORD_MATCHING -> onOff(stored.aiWordMatching)
         AiSetting.TRANSLATE_AGAIN -> onOff(stored.translateAgain)
         AiSetting.TAP_BAR_READING -> onOff(stored.tapBarReading)
         AiSetting.SLEEP_TIMER_QUICK -> onOff(stored.sleepTimerInQuickSettings)
@@ -750,6 +753,7 @@ internal class AppAiActions(
             AiSetting.MEANING_IN_CONTEXT -> editor.putBoolean(MEANING_IN_CONTEXT_PREFERENCE, on)
             AiSetting.MEANING_ORDER -> editor.putString(MEANING_ORDER_PREFERENCE, storedMeaningOrder(value))
             AiSetting.PREPARE_MEANINGS -> editor.putBoolean(PREPARE_MEANINGS_PREFERENCE, on)
+            AiSetting.AI_WORD_MATCHING -> editor.putBoolean(AI_WORD_MATCHING_PREFERENCE, on)
             AiSetting.TRANSLATE_AGAIN -> editor.putBoolean(TRANSLATE_AGAIN_PREFERENCE, on)
             AiSetting.TAP_BAR_READING -> editor.putBoolean(TAP_BAR_READING_PREFERENCE, on)
             AiSetting.OVERLAY_IN_FULLSCREEN -> editor.putBoolean(AUTO_OVERLAY_FULLSCREEN_PREFERENCE, on)
@@ -1164,6 +1168,7 @@ private val SETTING_SWITCH_TITLES =
         AiSetting.LISTEN_PAUSE_AFTER to R.string.study_listen_pause_after_title,
         AiSetting.OVERLAY_LINE_BUTTONS to R.string.study_overlay_line_buttons_title,
         AiSetting.PREPARE_MEANINGS to R.string.settings_prepare_meanings_title,
+        AiSetting.AI_WORD_MATCHING to R.string.settings_ai_word_matching_title,
         AiSetting.TRANSLATE_AGAIN to R.string.settings_translate_again_title,
         AiSetting.TAP_BAR_READING to R.string.settings_tap_bar_reading_title,
         AiSetting.FLAT_SUBTITLE_LINES to R.string.settings_flat_subtitle_lines_title,

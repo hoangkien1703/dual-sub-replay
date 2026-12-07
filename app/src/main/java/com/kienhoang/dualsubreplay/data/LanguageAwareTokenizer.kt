@@ -6,16 +6,20 @@ import java.util.Locale
  * Grammatical roles for Word Learning Mode (Issue #42 V1-V5).
  */
 enum class PartOfSpeech(val label: String, val colorHex: Long) {
-    NOUN("Noun", 0xFF4FC3F7),           // Soft Sky Blue
-    VERB("Verb", 0xFF81C784),           // Soft Emerald Green
-    ADJECTIVE("Adjective", 0xFFFFB74D), // Soft Amber / Gold
-    ADVERB("Adverb", 0xFFBA68C8),       // Soft Lavender / Purple
-    PRONOUN("Pronoun", 0xFF4DD0E1),     // Soft Teal / Cyan
-    CONJUNCTION("Conjunction", 0xFFFF8A65), // Soft Warm Coral
-    PREPOSITION("Preposition", 0xFFF06292), // Soft Rose Pink
-    PARTICLE("Particle / Grammar", 0xFFE57373), // Soft Rose
-    UNALIGNED("Unaligned / Idiom", 0xFF78909C), // Dark Slate Gray (cannot be translated word-to-word)
-    OTHER("Other", 0xFFCFD8DC);        // Neutral Light
+    // Every pair stays at least ΔE2000 ≈ 18 apart on the dark cards (spec 2026-12-07-better-word-colors).
+    NOUN("Noun", 0xFF4FC3F7),           // Sky blue
+    VERB("Verb", 0xFF81C784),           // Green
+    ADJECTIVE("Adjective", 0xFFFFB74D), // Amber
+    ADVERB("Adverb", 0xFFBA68C8),       // Purple
+    PRONOUN("Pronoun", 0xFFFFF176),     // Lemon yellow (was cyan, too close to Noun)
+    CONJUNCTION("Conjunction", 0xFF4DB6AC), // Teal (was coral, too close to Particle)
+    PREPOSITION("Preposition", 0xFFF06292), // Pink
+    PARTICLE("Particle / Grammar", 0xFFFF8A65), // Coral (was rose, too close to Preposition)
+    UNALIGNED("Unaligned / Idiom", 0xFF78909C), // Slate gray: a translated word no original word matches
+    OTHER("Other", 0xFFCFD8DC);        // Not colored
+
+    /** Whether words of this kind take a color of their own from an original word. */
+    val colored: Boolean get() = this != OTHER && this != UNALIGNED
 
     companion object {
         fun fromKey(key: String): PartOfSpeech = entries.firstOrNull {
@@ -110,7 +114,8 @@ object LanguageAwareTokenizer {
 
     // Vietnamese lexical sets for cross-language alignment and POS tagging (Issue #42 V4 & V5)
     private val VIETNAMESE_CONJUNCTIONS = setOf(
-        "và", "hoặc", "nhưng", "bởi vì", "vì", "nếu", "mà", "thì", "cả", "tuy", "cho nên"
+        "và", "hoặc", "nhưng", "bởi vì", "vì", "nếu", "mà", "thì", "tuy", "cho nên",
+        "cũng như", "vì vậy", "tuy nhiên", "nhưng mà"
     )
 
     private val VIETNAMESE_PREPOSITIONS = setOf(
@@ -221,9 +226,24 @@ object LanguageAwareTokenizer {
             isGermanCode(languageCode) ->
                 GermanMorphology.analyze(text)
                     ?: tokenizeSpacedLanguage(text).map { it.copy(partOfSpeech = PartOfSpeech.OTHER) }
-            else -> tokenizeSpacedLanguage(text)
+            // No language: the English word lists, as before. A language without a tagger (French, Korean,
+            // Vietnamese…) gets words without a part of speech rather than English guesses (spec 2026-12-07).
+            languageCode.isNullOrBlank() -> tokenizeSpacedLanguage(text)
+            else -> tokenizeSpacedLanguage(text).map { it.copy(partOfSpeech = PartOfSpeech.OTHER) }
         }
     }
+
+    /**
+     * Whether [text] in [languageCode] goes through a real part-of-speech tagger: English, Spanish and
+     * German (OpenNLP models), Japanese (Kuromoji) and Chinese (jieba). Only these lines get word colors
+     * of their own; any other language would only be guessed.
+     */
+    fun hasWordTagger(
+        text: String,
+        languageCode: String?,
+    ): Boolean =
+        isJapanese(text, languageCode) || isChineseCode(languageCode) || isEnglishCode(languageCode) ||
+            isSpanishCode(languageCode) || isGermanCode(languageCode)
 
     /**
      * Japanese and Chinese go through their analyzers once loaded, so a tap selects the whole word
@@ -476,75 +496,119 @@ object LanguageAwareTokenizer {
     }
 
     /**
-     * Aligns translated subtitle text with the original sentence's tokens (Issue #42 V4 & V5).
-     * Matching words share the original grammatical POS colors. Words that have no direct
-     * word-for-word counterpart or represent grammatical filler/aspect markers are colored
-     * in dark gray (PartOfSpeech.UNALIGNED).
+     * Colors the words of a translation line (spec 2026-12-07-better-word-colors). A translation in a
+     * language with its own tagger ([hasWordTagger]) is colored by it. Otherwise a word takes the color
+     * of the original word it was matched to: through [links] (the original words translated one by
+     * one, or the AI's word matching), or by being the same word (names, numbers). Vietnamese grammar
+     * words come from short word lists. A word nothing places stays plain ([PartOfSpeech.OTHER]) until
+     * the line's [links] arrive, then gray ([PartOfSpeech.UNALIGNED]). Nothing is guessed from a word's
+     * position, and an original line without parts of speech colors nothing.
      */
     fun alignAndTokenizeTranslation(
         translationText: String,
         originalTokens: List<AnalyzedToken>,
         translationLanguage: String? = null,
+        links: WordLinks? = WordLinkStore.links(translationText),
     ): List<AnalyzedToken> {
         if (translationText.isBlank()) return emptyList()
-        val isCjk = isCjk(translationText) || (translationLanguage != null && (translationLanguage.startsWith("ja") || translationLanguage.startsWith("zh")))
-
-        val rawTokens = if (isCjk) {
-            tokenizeCjk(translationText, translationLanguage)
-        } else {
-            tokenizeWordsWithOffsets(translationText)
+        val isCjk =
+            isCjk(translationText) ||
+                (translationLanguage != null && (translationLanguage.startsWith("ja") || translationLanguage.startsWith("zh")))
+        if (hasWordTagger(translationText, translationLanguage)) {
+            return tokenize(translationText, translationLanguage)
         }
+        val rawTokens =
+            if (isCjk) tokenizeCjk(translationText, translationLanguage) else tokenizeWordsWithOffsets(translationText)
+        val colored = originalTokens.filter { it.partOfSpeech.colored }
+        if (colored.isEmpty()) return rawTokens.map { it.copy(partOfSpeech = PartOfSpeech.OTHER) }
 
-        if (originalTokens.isEmpty()) {
-            return rawTokens
+        val parts = arrayOfNulls<PartOfSpeech>(rawTokens.size)
+        // 1. Matched by meaning: the longest phrases first, so "xu hướng" is one noun, not two halves.
+        linkedPhrases(colored, links).forEach { (phrase, partOfSpeech) ->
+            phraseSpans(translationText, rawTokens, phrase)
+                .firstOrNull { span -> span.none { parts[it] != null } }
+                ?.forEach { parts[it] = partOfSpeech }
         }
-
-        val originalMeaningfulTokens = originalTokens.filter {
-            it.partOfSpeech != PartOfSpeech.OTHER
-        }
-
-        val totalRaw = rawTokens.size
-        val totalOrig = originalMeaningfulTokens.size
-        val result = mutableListOf<AnalyzedToken>()
-
+        // 2. The same word on both lines: names, numbers, loanwords. Whole words only, never one letter.
         rawTokens.forEachIndexed { index, token ->
-            val lower = token.text.lowercase(Locale.ROOT)
+            if (parts[index] != null || !sameWordCandidate(token.text)) return@forEachIndexed
+            val same = colored.firstOrNull { it.text.equals(token.text, ignoreCase = true) }
+            if (same != null) parts[index] = same.partOfSpeech
+        }
+        // 3. Vietnamese grammar words, two-word ones first.
+        if (isVietnameseCode(translationLanguage)) vietnameseWordParts(rawTokens, parts)
+        val unplaced = if (links != null) PartOfSpeech.UNALIGNED else PartOfSpeech.OTHER
+        return rawTokens.mapIndexed { index, token -> token.copy(partOfSpeech = parts[index] ?: unplaced) }
+    }
 
-            // 1. Untranslatable auxiliary / filler marker -> Dark Gray
-            if (lower in VIETNAMESE_UNALIGNED_MARKERS) {
-                result += token.copy(partOfSpeech = PartOfSpeech.UNALIGNED)
-                return@forEachIndexed
-            }
+    private fun isVietnameseCode(languageCode: String?): Boolean =
+        languageCode?.lowercase(Locale.ROOT)?.let { it == "vi" || it.startsWith("vi-") || it.startsWith("vi_") } == true
 
-            // 2. Direct literal / transliteration match with original word
-            val directMatch = originalTokens.find { orig ->
-                orig.text.equals(token.text, ignoreCase = true) ||
-                orig.text.lowercase(Locale.ROOT).contains(lower) ||
-                lower.contains(orig.text.lowercase(Locale.ROOT))
-            }
-            if (directMatch != null) {
-                result += token.copy(partOfSpeech = directMatch.partOfSpeech)
-                return@forEachIndexed
-            }
+    /** A word long enough to be the same word in both lines: two letters or more, or a number. */
+    private fun sameWordCandidate(word: String): Boolean = word.length >= 2 || word.any(Char::isDigit)
 
-            // 3. Known lexical classification for target language
-            val knownPos = classifyVietnameseWord(lower)
-            if (knownPos != null) {
-                result += token.copy(partOfSpeech = knownPos)
-                return@forEachIndexed
-            }
+    /** Each original word's linked phrases with its part of speech, longest phrase first. */
+    private fun linkedPhrases(
+        colored: List<AnalyzedToken>,
+        links: WordLinks?,
+    ): List<Pair<String, PartOfSpeech>> {
+        if (links == null) return emptyList()
+        return colored
+            .flatMap { token -> links.phrasesFor(token.text).map { it to token.partOfSpeech } }
+            .distinctBy { it.first.lowercase(Locale.ROOT) }
+            .sortedByDescending { it.first.length }
+    }
 
-            // 4. Positional sequence alignment to corresponding original word
-            if (totalOrig > 0 && totalRaw > 0) {
-                val origIndex = ((index.toFloat() / totalRaw) * totalOrig).toInt().coerceIn(0, totalOrig - 1)
-                val alignedOrig = originalMeaningfulTokens[origIndex]
-                result += token.copy(partOfSpeech = alignedOrig.partOfSpeech)
-            } else {
-                result += token.copy(partOfSpeech = PartOfSpeech.UNALIGNED)
+    /**
+     * Where [phrase] appears in [text] as whole words of [tokens]: each match is the indices of the
+     * tokens it covers. Case and accents written as separate marks do not matter.
+     */
+    internal fun phraseSpans(
+        text: String,
+        tokens: List<AnalyzedToken>,
+        phrase: String,
+    ): List<List<Int>> {
+        val wanted = normalizedPhrase(phrase) ?: return emptyList()
+        val composed = java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFC)
+        if (composed.length != text.length) return emptyList()
+        val spans = mutableListOf<List<Int>>()
+        tokens.forEachIndexed { first, token ->
+            val starts = composed.regionMatches(token.startIndex, wanted, 0, wanted.length, ignoreCase = true)
+            if (!starts) return@forEachIndexed
+            val end = token.startIndex + wanted.length
+            val last = (first until tokens.size).firstOrNull { tokens[it].endIndex >= end } ?: return@forEachIndexed
+            if (tokens[last].endIndex == end) spans += (first..last).toList()
+        }
+        return spans
+    }
+
+    /** [phrase] without outer punctuation or doubled spaces; null when nothing word-like is left. */
+    private fun normalizedPhrase(phrase: String): String? =
+        java.text.Normalizer
+            .normalize(phrase, java.text.Normalizer.Form.NFC)
+            .trim { !it.isLetterOrDigit() }
+            .replace(Regex("\\s+"), " ")
+            .takeIf { it.any(Char::isLetterOrDigit) }
+
+    /** Fills the Vietnamese grammar words of [tokens] still without a part in [parts]. */
+    private fun vietnameseWordParts(
+        tokens: List<AnalyzedToken>,
+        parts: Array<PartOfSpeech?>,
+    ) {
+        for (index in 0 until tokens.size - 1) {
+            if (parts[index] != null || parts[index + 1] != null) continue
+            val pair = tokens[index].text.lowercase(Locale.ROOT) + " " + tokens[index + 1].text.lowercase(Locale.ROOT)
+            classifyVietnameseWord(pair)?.let {
+                parts[index] = it
+                parts[index + 1] = it
             }
         }
-
-        return result
+        tokens.forEachIndexed { index, token ->
+            if (parts[index] != null) return@forEachIndexed
+            val lower = token.text.lowercase(Locale.ROOT)
+            parts[index] =
+                if (lower in VIETNAMESE_UNALIGNED_MARKERS) PartOfSpeech.UNALIGNED else classifyVietnameseWord(lower)
+        }
     }
 
     private fun classifyVietnameseWord(lower: String): PartOfSpeech? {
