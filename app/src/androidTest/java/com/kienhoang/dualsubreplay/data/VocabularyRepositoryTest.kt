@@ -177,6 +177,80 @@ class VocabularyRepositoryTest {
         } finally { repository.close(); context.deleteDatabase(name) }
     }
 
+    @Test
+    fun changeTimesAndDeletionsAreKeptForSync() =
+        runBlocking {
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            val name = "vocabulary-sync-${UUID.randomUUID()}.db"
+            var clock = 1_000L
+            val repository = VocabularyRepository(context, name) { clock }
+            try {
+                repository.save(makeWord("a"))
+                repository.save(makeWord("b"))
+                assertEquals(mapOf("a" to 1_000L, "b" to 1_000L), repository.changeTimes())
+
+                clock = 2_000L
+                repository.update("a") { reviewWord(it, ReviewRating.GOOD, clock) }
+                clock = 3_000L
+                repository.updateWhere({ it.id == "b" }) { it.copy(deck = "Deck") }
+                clock = 4_000L
+                repository.save(makeWord("a", meaning = "edited"))
+                assertEquals(mapOf("a" to 4_000L, "b" to 3_000L), repository.changeTimes())
+
+                clock = 5_000L
+                repository.remove("b")
+                repository.remove("missing")
+                assertEquals(mapOf("b" to 5_000L), repository.deletions())
+                assertEquals(setOf("a"), repository.changeTimes().keys)
+
+                // Saving a removed word again brings it back and clears its deletion record.
+                clock = 6_000L
+                repository.save(makeWord("b"))
+                assertTrue(repository.deletions().isEmpty())
+                assertEquals(6_000L, repository.changeTimes()["b"])
+
+                clock = 7_000L
+                repository.remove("b")
+                repository.importWords(listOf(makeWord("b"), makeWord("a", meaning = "imported")), replace = true)
+                assertTrue(repository.deletions().isEmpty())
+                assertEquals(mapOf("a" to 7_000L, "b" to 7_000L), repository.changeTimes())
+            } finally {
+                repository.close()
+                context.deleteDatabase(name)
+            }
+        }
+
+    @Test
+    fun versionOneDatabaseUpgradesWithWordsKept() =
+        runBlocking {
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            val name = "vocabulary-v1-${UUID.randomUUID()}.db"
+            // The table exactly as app versions before change times created it.
+            val old = context.openOrCreateDatabase(name, 0, null)
+            old.execSQL("CREATE TABLE words (id TEXT PRIMARY KEY, payload TEXT NOT NULL)")
+            val legacyRow =
+                ContentValues().apply {
+                    put("id", "old-1")
+                    put("payload", encodeWord(makeWord("old-1", word = "kept")).toString())
+                }
+            old.insert("words", null, legacyRow)
+            old.version = 1
+            old.close()
+
+            val repository = VocabularyRepository(context, name) { 9_000L }
+            try {
+                repository.refresh()
+                assertEquals(listOf("kept"), repository.words.value.map { it.word })
+                assertEquals(mapOf("old-1" to 0L), repository.changeTimes())
+                assertTrue(repository.deletions().isEmpty())
+                repository.remove("old-1")
+                assertEquals(mapOf("old-1" to 9_000L), repository.deletions())
+            } finally {
+                repository.close()
+                context.deleteDatabase(name)
+            }
+        }
+
     @Test fun legacyDownloadJobsAreRetired() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val scheduler = context.getSystemService(JobScheduler::class.java)

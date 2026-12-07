@@ -20,7 +20,9 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
   the blur box is a page element over the
   player (`webBlurBoxScript`) that hides subtitles burned into the picture.
 - `data/VocabularyRepository.kt` stores study cards/review data in local SQLite (scheduled by
-  `data/FsrsScheduler.kt`, pure-math FSRS-5);
+  `data/FsrsScheduler.kt`, pure-math FSRS-5); each row keeps `updated_at` and each removed word a
+  `deleted_words` record for the planned account sync ([spec](../../specs/2026-12-07-saved-words-sync-prep.md));
+  every new write path must set both the same way;
   `PracticeTransfer.kt` handles JSON/Anki TSV transfer. `data/ImmersionRepository.kt` keeps
   watched time per local day and language in a separate SQLite database; `ImmersionStats.kt`
   holds the testable tracking, batching and aggregation used by `ui/ProgressScreen.kt`. App preferences use Android
