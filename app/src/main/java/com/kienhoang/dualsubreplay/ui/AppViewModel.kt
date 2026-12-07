@@ -2441,8 +2441,8 @@ class AppViewModel internal constructor(
             }
             return@coroutineScope
         }
-        translator.withSession(sourceLanguage, targetLanguage, onDownloadingChange = { downloading ->
-            showTranslationModelDownload(videoId, generation, downloading)
+        translator.withSession(sourceLanguage, targetLanguage, onDownloadingChange = { downloading, languages ->
+            showTranslationModelDownload(videoId, generation, downloading, languages)
         }) { translate ->
             if (fromYouTube == null || youTubeInTime == null) {
                 follow(translate)
@@ -2476,7 +2476,9 @@ class AppViewModel internal constructor(
     ): String {
         // Without an on-device model the line Google left blank stays blank.
         if (!translator.supports(source, target)) return ""
-        val onDownloadingChange = { downloading: Boolean -> showTranslationModelDownload(videoId, generation, downloading) }
+        val onDownloadingChange = { downloading: Boolean, languages: List<String> ->
+            showTranslationModelDownload(videoId, generation, downloading, languages)
+        }
         return translator.withSession(source, target, onDownloadingChange) { translate -> translate(text) }
     }
 
@@ -2520,22 +2522,19 @@ class AppViewModel internal constructor(
         videoId: String,
         generation: Long,
         downloading: Boolean,
+        languages: List<String>,
     ) {
+        val status =
+            when {
+                !downloading -> text(R.string.status_preparing_nearby_translations)
+                languages.isEmpty() -> text(R.string.status_downloading_translation_model)
+                else -> text(R.string.status_downloading_translation_language, languages.joinToString(", ", transform = ::languageName))
+            }
         _state.update { current ->
             if (!isCurrentLoad(current, videoId, generation)) {
                 current
             } else {
-                current.copy(
-                    isDownloadingTranslationModel = downloading,
-                    statusMessage =
-                        text(
-                            if (downloading) {
-                                R.string.status_downloading_translation_model
-                            } else {
-                                R.string.status_preparing_nearby_translations
-                            },
-                        ),
-                )
+                current.copy(isDownloadingTranslationModel = downloading, statusMessage = status)
             }
         }
     }

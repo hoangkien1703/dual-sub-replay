@@ -10,6 +10,7 @@
     <string name="status_finding_caption_track">Đang tìm bản phụ đề phù hợp nhất…</string>
     <string name="status_preparing_subtitles">Đang chuẩn bị phụ đề gần vị trí phát…</string>
     <string name="status_downloading_translation_model">Đang tải mô hình dịch…</string>
+    <string name="status_downloading_translation_language">Đang tải %1$s để dịch…</string>
     <string name="status_subtitles_load_failed">Không thể tải phụ đề. Hãy thử lại để tiếp tục.</string>
     <string name="status_original_captions_only">Chỉ phụ đề gốc · không có bản dịch</string>
     <string name="status_preparing_translation">Đang chuẩn bị bản dịch sang %1$s…</string>
