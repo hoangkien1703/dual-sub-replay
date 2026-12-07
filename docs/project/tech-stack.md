@@ -96,6 +96,9 @@ Choose evidence appropriate to the change in its [spec](../specs/README.md).
 unit tests, lint, APK builds, optimized-build checks, and managed-device tests.
 [PR previews](../../.github/workflows/pr-preview-auto.yml) publish the APK of a PR whose build job
 passed (device tests may still be running), including fork PRs, and clean up closed-PR previews.
+CodeQL runs as GitHub's default setup (no workflow file in the repo). Its Kotlin scan builds every
+app variant in one Kotlin daemon, so `kotlin.daemon.jvmargs` in `gradle.properties` keeps a heap above
+Gradle's own; lower it only if that scan still passes.
 
 After an owner merge, [release-on-main.yml](../../.github/workflows/release-on-main.yml)
 and [automatic_release.py](../../tools/automatic_release.py) verify final-head PR CI,
