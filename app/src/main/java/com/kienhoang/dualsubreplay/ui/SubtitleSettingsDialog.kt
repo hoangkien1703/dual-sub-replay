@@ -42,6 +42,7 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FastForward
@@ -168,6 +169,14 @@ internal enum class MoreSettingsSection(
         SettingsGroup.STUDY,
         R.string.settings_section_word_learning_title,
         Icons.Default.School,
+    ),
+
+    /** Part-of-speech colors, out of Word learning (owner pick 2026-12-07, spec 2026-12-07-better-word-colors). */
+    WORD_COLORS(
+        "word_colors",
+        SettingsGroup.STUDY,
+        R.string.settings_summary_word_colors,
+        Icons.Default.ColorLens,
     ),
     STUDY(
         "study",
@@ -879,6 +888,8 @@ internal fun SubtitleSettingsDialog(
                 translationPosition = translationPosition,
                 playerMode = playerMode,
                 wordColors = wordLearningEnabled,
+                wordColorLines = wordLearningTarget,
+                tapForDefinition = tapToLearnEnabled,
             ),
         )
 
@@ -1018,16 +1029,20 @@ internal fun SubtitleSettingsDialog(
                 WordLearningSettings(
                     autoPronounce = autoPronounce,
                     onAutoPronounceChange = onAutoPronounceChange,
+                    tapToLearnEnabled = tapToLearnEnabled,
+                    onTapToLearnChange = onTapToLearnChange,
+                )
+                KnownWordsAndCharacterSettings()
+            },
+            wordColors = {
+                WordColorSettings(
                     wordLearningEnabled = wordLearningEnabled,
                     onWordLearningChange = onWordLearningChange,
                     wordLearningTarget = wordLearningTarget,
                     onWordLearningTargetChange = onWordLearningTargetChange,
-                    tapToLearnEnabled = tapToLearnEnabled,
-                    onTapToLearnChange = onTapToLearnChange,
                     wordLearningActiveOnly = wordLearningActiveOnly,
                     onWordLearningActiveOnlyChange = onWordLearningActiveOnlyChange,
                 )
-                KnownWordsAndCharacterSettings()
             },
             overlay = {
                 OverlaySettings(lockOverlayToVideo, onLockOverlayToVideoChange)
@@ -1365,6 +1380,7 @@ private class PageSectionSettings(
     val reading: SectionSettingsContent,
     val layout: SectionSettingsContent,
     val wordLearning: SectionSettingsContent,
+    val wordColors: SectionSettingsContent,
     val overlay: SectionSettingsContent,
     val colors: SectionSettingsContent,
 )
@@ -1381,6 +1397,7 @@ private fun ColumnScope.SectionSettings(
         MoreSettingsSection.READING -> page.reading(this)
         MoreSettingsSection.LAYOUT -> page.layout(this)
         MoreSettingsSection.WORD_LEARNING -> page.wordLearning(this)
+        MoreSettingsSection.WORD_COLORS -> page.wordColors(this)
         MoreSettingsSection.STUDY -> StudyToolsSettingsSection()
         MoreSettingsSection.FLASHCARDS -> FlashcardSettingsSection()
         MoreSettingsSection.OVERLAY -> page.overlay(this)
@@ -1494,14 +1511,8 @@ internal fun SettingsExpandableCard(
 private fun WordLearningSettings(
     autoPronounce: Boolean,
     onAutoPronounceChange: (Boolean) -> Unit,
-    wordLearningEnabled: Boolean,
-    onWordLearningChange: (Boolean) -> Unit,
-    wordLearningTarget: String,
-    onWordLearningTargetChange: (String) -> Unit,
     tapToLearnEnabled: Boolean,
     onTapToLearnChange: (Boolean) -> Unit,
-    wordLearningActiveOnly: Boolean,
-    onWordLearningActiveOnlyChange: (Boolean) -> Unit,
 ) {
     SettingsSwitchRow(
         title = stringResource(R.string.settings_pronounce_tapped_title),
@@ -1517,50 +1528,11 @@ private fun WordLearningSettings(
     MeaningInContextSetting()
     TranslateAgainSetting()
     SettingsSwitchRow(
-        title = stringResource(R.string.settings_word_learning_mode_title),
-        description = stringResource(R.string.settings_word_learning_mode_description),
-        checked = wordLearningEnabled,
-        onCheckedChange = onWordLearningChange,
-        testTag = "word_learning_mode_switch",
-    )
-    if (!wordLearningEnabled) return
-    Spacer(Modifier.height(8.dp))
-    Column(Modifier.fillMaxWidth().settingAnchor("colored_lines")) {
-        Text(
-            stringResource(R.string.settings_colored_lines_title),
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium,
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            listOf(
-                "original" to R.string.settings_colored_lines_original,
-                "translation" to R.string.settings_colored_lines_translation,
-                "both" to R.string.settings_colored_lines_both,
-            ).forEach { (targetKey, targetLabelRes) ->
-                FilterChip(
-                    selected = wordLearningTarget == targetKey,
-                    onClick = { onWordLearningTargetChange(targetKey) },
-                    label = { Text(stringResource(targetLabelRes)) },
-                )
-            }
-        }
-    }
-    SettingsSwitchRow(
         title = stringResource(R.string.settings_tap_definition_title),
         description = stringResource(R.string.settings_tap_definition_description),
         checked = tapToLearnEnabled,
         onCheckedChange = onTapToLearnChange,
         testTag = "tap_to_learn_switch",
-    )
-    SettingsSwitchRow(
-        title = stringResource(R.string.settings_active_sentence_only_title),
-        description = stringResource(R.string.settings_active_sentence_only_description),
-        checked = wordLearningActiveOnly,
-        onCheckedChange = onWordLearningActiveOnlyChange,
-        testTag = "word_learning_active_only_switch",
     )
 }
 

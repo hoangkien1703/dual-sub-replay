@@ -237,6 +237,8 @@ class AppViewModel internal constructor(
         JapaneseMorphology.useStore(JapaneseDictionaryStore(File(application.filesDir, "japanese-dictionary")))
         // Chinese word analysis reads data packaged in the APK.
         LearnerData.useAssets(application.assets)
+        // Settings → Word colors → the word types whose color is off.
+        HiddenWordTypes.attach(preferences)
     }
 
     /** Settings → Translation → Languages on this device. */
@@ -716,9 +718,74 @@ class AppViewModel internal constructor(
         val wordIndex = position?.wordIndex ?: -1
         if (index != current.currentIndex || wordIndex != current.activeWordIndex) {
             _state.update { it.copy(currentIndex = index, activeWordIndex = wordIndex) }
-            if (index != current.currentIndex && index >= 0) prepareMeaningsAhead(index)
+            if (index != current.currentIndex && index >= 0) {
+                prepareMeaningsAhead(index)
+                prepareWordLinks(index)
+            }
         }
     }
+
+    /**
+     * Settings → Word colors with the translation line colored: finds which words of the translation
+     * carry each original word of the lines about to play (spec 2026-12-07-better-word-colors). The
+     * words go through the chosen translator in one request per few lines; with Match words with AI on
+     * (off by default) the AI is also asked about the playing line.
+     */
+    private fun prepareWordLinks(index: Int) {
+        val current = _state.value
+        if (!current.wordLearningEnabled || current.wordLearningTarget == "original" || current.liveFallback) return
+        val source =
+            com.kienhoang.dualsubreplay.data
+                .learningSourceLanguage(current.resolvedSourceLanguage, current.sourcePreference)
+        wordLinks.prepare(current.segments, index, source, current.targetLanguage)
+        if (!readAiWordMatching(getApplication())) return
+        val segment = current.segments.getOrNull(index) ?: return
+        val tokens = LanguageAwareTokenizer.tokenize(segment.originalText, source)
+        if (!needsWordLinks(segment, tokens, current.targetLanguage)) return
+        val context = meaningContext(segment, translated = false, current.segments) ?: return
+        val translation = context.translation ?: return
+        sentenceRowTranslations.remember(
+            translation,
+            current.segments
+                .filter { it.id == segment.id || (segment.sentence != null && it.sentence?.text == segment.sentence.text) }
+                .mapNotNull { it.translatedText },
+        )
+        lineMeanings.prepare(context, source, current.targetLanguage)
+    }
+
+    private val wordLinks =
+        WordLinkPreparer(
+            scope = viewModelScope,
+            tokens = { text, language -> LanguageAwareTokenizer.tokenize(text, language) },
+            translateWords = ::translateWordsForLinks,
+        )
+
+    private val sentenceRowTranslations = SentenceRowTranslations()
+
+    /**
+     * [words] one by one through the translator the learner picked, in one request; null when it
+     * cannot. A failure here never moves the video off Google: the words just stay without links.
+     */
+    private suspend fun translateWordsForLinks(
+        source: String,
+        target: String,
+        words: List<String>,
+    ): List<String?>? =
+        try {
+            when {
+                _state.value.translatesWithGoogle() -> googleTranslator.translateAll(source, target, words)
+                translator.supports(source, target) -> {
+                    val found = arrayOfNulls<String>(words.size)
+                    translator.translateAll(source, target, words) { index, text -> found[index] = text }
+                    found.toList()
+                }
+                else -> null
+            }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            null
+        }
 
     /**
      * Settings → Word learning → Prepare meanings ahead (off by default: it spends the AI key on lines
@@ -1446,7 +1513,11 @@ class AppViewModel internal constructor(
         LineMeanings(
             scope = viewModelScope,
             cached = contextMeanings::get,
-            store = { key, meaning -> contextMeanings.put(key, meaning) },
+            store = { key, meaning ->
+                contextMeanings.put(key, meaning)
+                // The answers say which words of the translation render each word: they color it too.
+                sentenceRowTranslations.linkMeaning(key, meaning)
+            },
             words = { sentence, language -> LanguageAwareTokenizer.tokenize(sentence, language).map { it.text } },
             ask = { system, user, urgent, onText ->
                 val model =

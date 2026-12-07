@@ -138,8 +138,11 @@
     <string name="settings_tap_bar_reading_description">Khi bạn chạm một từ, thanh phía trên cũng cho biết cách đọc: IPA cho tiếng Anh, kana cho tiếng Nhật, pinyin cho tiếng Trung.</string>
     <string name="settings_tap_bar_buttons_title">Nút trên thanh khi chạm</string>
     <string name="settings_tap_bar_buttons_description">Chọn những nút hiện trên thanh phía trên từ bạn chạm. Các nút khác vẫn có trong danh sách ▾. Thêm vào Anki hiện khi Thẻ ghi nhớ &amp; Anki gửi được thẻ, và biểu tượng của nó lên thanh sau khi bạn chọn nó 3 lần trong một ngày từ danh sách ▾.</string>
-    <string name="settings_word_learning_mode_title">Chế độ học từ (màu theo từ loại)</string>
+    <string name="settings_word_learning_mode_title">Tô màu từ theo từ loại</string>
     <string name="settings_word_learning_mode_description">Tô màu từ theo vai trò ngữ pháp (danh từ, động từ, tính từ, trợ từ) để thấy cấu trúc câu.</string>
+    <string name="settings_word_types_title">Từ loại</string>
+    <string name="settings_ai_word_matching_title">Ghép từ bằng AI</string>
+    <string name="settings_ai_word_matching_description">Khi một dòng đang phát, ứng dụng hỏi AI những từ nào trong bản dịch ứng với từng từ của dòng, để chúng cùng màu. Việc này dùng khóa của bạn cho mọi dòng được phát.</string>
     <string name="settings_colored_lines_title">Dòng phụ đề được tô màu</string>
     <string name="settings_colored_lines_original">Gốc</string>
     <string name="settings_colored_lines_translation">Bản dịch</string>

@@ -1143,7 +1143,7 @@ internal fun SubtitleTimeline(
         segments = state.segments,
         currentIndex = state.currentIndex,
         languageCode = state.resolvedSourceLanguage ?: state.sourcePreference,
-        enabled = state.wordLearningEnabled,
+        enabled = state.wordLearningEnabled || state.tapToLearnEnabled,
     )
 
     // TV layout: OK on a line opens its words (no touch to select them), and text is larger.

@@ -87,13 +87,19 @@ class SettingsSummariesTest {
                 sendTo = FlashcardApp.ANKICONNECT,
                 cardSentenceSound = CardPlace.OFF,
             )
-        val state = defaults.copy(study = study, wordColors = false)
+        val state = defaults.copy(study = study, wordColors = false, tapForDefinition = false)
         assertEquals(
             listOf(
-                value(R.string.settings_summary_word_colors, on = false),
+                value(R.string.settings_tap_definition_title, on = false),
                 SummaryPart.Value(R.string.study_known_words_title, R.string.study_known_words_auto),
             ),
             summary(MoreSettingsSection.WORD_LEARNING, state),
+        )
+        // Word colors (owner pick 2026-12-07): off, or which lines are colored.
+        assertEquals(listOf(SummaryPart.Label(R.string.ai_action_off)), summary(MoreSettingsSection.WORD_COLORS, state))
+        assertEquals(
+            listOf(SummaryPart.Value(R.string.settings_colored_lines_title, R.string.settings_colored_lines_both)),
+            summary(MoreSettingsSection.WORD_COLORS, state.copy(wordColors = true, wordColorLines = "both")),
         )
         assertEquals(
             listOf(SummaryPart.Value(R.string.study_play_mode_title, R.string.study_play_mode_dictation)),

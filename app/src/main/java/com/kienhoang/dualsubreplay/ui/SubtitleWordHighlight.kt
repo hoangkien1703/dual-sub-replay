@@ -21,6 +21,7 @@ import com.kienhoang.dualsubreplay.data.PartOfSpeech
 import com.kienhoang.dualsubreplay.data.SpanishMorphology
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.data.SubtitleWord
+import com.kienhoang.dualsubreplay.data.WordLinkStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -82,6 +83,8 @@ internal fun annotatedSubtitleText(
     newWordColor: Color = Color.Unspecified,
     learningWordRanges: List<IntRange> = emptyList(),
     learningWordColor: Color = Color.Unspecified,
+    /** Word types the learner turned off in Settings → Word colors. */
+    hiddenParts: Set<PartOfSpeech> = emptySet(),
 ): AnnotatedString {
     if (text.isBlank()) return AnnotatedString("")
     CaptionTimingDiagnostics.record("presentation") { "presentation word=$activeWordIndex" }
@@ -117,7 +120,7 @@ internal fun annotatedSubtitleText(
         if (wordLearningEnabled && tokens.isNotEmpty()) {
             tokens.forEach { token ->
                 if (token.startIndex >= 0 && token.endIndex <= text.length && token.startIndex < token.endIndex) {
-                    if (token.partOfSpeech != PartOfSpeech.OTHER) {
+                    if (token.partOfSpeech != PartOfSpeech.OTHER && token.partOfSpeech !in hiddenParts) {
                         addStyle(
                             SpanStyle(color = partOfSpeechColor(token.partOfSpeech, onLight)),
                             token.startIndex,
@@ -181,8 +184,9 @@ private fun AnnotatedString.Builder.addBackgroundRanges(
 
 /**
  * Changes once the Japanese, English, Chinese, German or Spanish analyzer finishes loading in the
- * background. Use it as a `remember` key wherever subtitle text is tokenized, so lines shown before
- * it loaded are split again. Each revision only grows, so their sum changes whenever one does.
+ * background, or a translation line's word links arrive ([WordLinkStore]). Use it as a `remember`
+ * key wherever subtitle text is tokenized, so lines shown before it loaded are split again. Each
+ * revision only grows, so their sum changes whenever one does.
  */
 @Composable
 internal fun tokenizerRevision(): Int =
@@ -191,7 +195,8 @@ internal fun tokenizerRevision(): Int =
         ChineseMorphology.revision.collectAsState().value +
         GermanMorphology.revision.collectAsState().value +
         GermanMorphology.lexiconRevision.collectAsState().value +
-        SpanishMorphology.revision.collectAsState().value
+        SpanishMorphology.revision.collectAsState().value +
+        WordLinkStore.revision.collectAsState().value
 
 /** Rows split ahead of the playing line; about a screenful of subtitle rows. */
 private const val UPCOMING_TOKEN_ROWS = 12
@@ -273,6 +278,7 @@ internal fun rememberAnnotatedSubtitleText(
             }
         }
     val learningColor = learningWordTint(MaterialTheme.colorScheme.tertiary)
+    val hiddenParts = hiddenWordTypes()
     return remember(
         text,
         spans,
@@ -284,6 +290,7 @@ internal fun rememberAnnotatedSubtitleText(
         newWordRanges,
         learningWordRanges,
         learningColor,
+        hiddenParts,
     ) {
         annotatedSubtitleText(
             text,
@@ -300,6 +307,7 @@ internal fun rememberAnnotatedSubtitleText(
             newWordTint(highlightColor),
             learningWordRanges,
             learningColor,
+            hiddenParts,
         )
     }
 }

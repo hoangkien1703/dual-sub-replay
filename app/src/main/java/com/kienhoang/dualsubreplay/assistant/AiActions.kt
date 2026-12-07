@@ -136,6 +136,7 @@ internal enum class AiSetting(
     COLORED_SUBTITLE_LINES("colored_subtitle_lines", listOf("original", "translation", "both")),
     TAP_WORD_FOR_DEFINITION("tap_word_for_definition"),
     HIGHLIGHT_ACTIVE_SENTENCE_ONLY("highlight_active_sentence_only"),
+    AI_WORD_MATCHING("ai_word_matching"),
     OVERLAY_IN_FULLSCREEN("overlay_in_fullscreen"),
     OVERLAY_WHEN_ROTATED("overlay_when_rotated"),
     OVERLAY_ON_SHORTS("overlay_on_shorts"),
@@ -1004,6 +1005,11 @@ private fun otherSettingValues(setting: AiSetting): String =
             choiceList(setting.choices) +
                 " (with meaning_in_context on, asks the AI about every word of each line while it plays, so tapped words show " +
                 "their meaning at once; uses the user's key even for lines they don't tap; off by default)"
+        AiSetting.AI_WORD_MATCHING ->
+            choiceList(setting.choices) +
+                " (Word colors: while the translation line is colored, asks the AI which words of the translation render " +
+                "each word of the playing line, so they share its color; uses the user's key for every line that plays; " +
+                "off by default)"
         AiSetting.TRANSLATE_AGAIN ->
             choiceList(setting.choices) +
                 " (adds Translate again to the tap bar's list: the AI translates the selected line's sentence again with the " +

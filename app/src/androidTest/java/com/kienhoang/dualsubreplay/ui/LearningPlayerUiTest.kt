@@ -163,6 +163,10 @@ class LearningPlayerUiTest {
             .assertIsDisplayed()
         composeRule.onNodeWithTag("settings_back").performClick()
         composeRule.onNodeWithTag("settings_section_word_learning").performScrollTo().performClick()
+        composeRule.onNodeWithTag("tap_to_learn_switch").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("settings_back").performClick()
+        // Word colors have their own section (owner pick 2026-12-07).
+        composeRule.onNodeWithTag("settings_section_word_colors").performScrollTo().performClick()
         composeRule.onNodeWithTag("word_learning_mode_switch").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("settings_back").performClick()
         composeRule.onNodeWithTag("settings_section_overlay").performScrollTo().performClick()
@@ -277,6 +281,8 @@ class LearningPlayerUiTest {
                             statusText = null,
                         ),
                     fontScale = 1f,
+                    // With Tap word for definition on, a tap on a word opens it; this test taps the line itself.
+                    tapToLearnEnabled = false,
                     onSettings = {},
                     onClose = {},
                 )

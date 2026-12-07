@@ -119,7 +119,7 @@ internal fun LiveSubtitlePanel(
                 replayEnabled = false,
                 wordLearningEnabled = state.wordLearningEnabled && state.resolvedSourceLanguage != null,
                 wordLearningTarget = state.wordLearningTarget,
-                tapToLearnEnabled = state.tapToLearnEnabled,
+                tapToLearnEnabled = state.tapToLearnEnabled && state.resolvedSourceLanguage != null,
                 resolvedSourceLanguage = state.resolvedSourceLanguage,
                 targetLanguage = state.targetLanguage,
                 onWordClick = { onWordClick(it.copy(segment = null)) },
