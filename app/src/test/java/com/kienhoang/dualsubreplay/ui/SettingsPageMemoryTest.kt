@@ -63,4 +63,15 @@ class SettingsPageMemoryTest {
         assertEquals(0f, settingsPageAlpha(peeking = false, sliderHeld = true))
         assertEquals(0f, settingsPageAlpha(peeking = true, sliderHeld = false))
     }
+
+    @Test
+    fun homeAndSubpageScrollOffsetsRestoreIndependently() {
+        val subpagePlace = SettingsPagePlace(MoreSettingsSection.WORD_LEARNING, scrollOffset = 420, homeScrollOffset = 750)
+        assertEquals(750, subpagePlace.initialHomeScrollOffset())
+        assertEquals(420, subpagePlace.initialSubpageScrollOffset())
+
+        val homePlace = SettingsPagePlace(openSection = null, scrollOffset = 310, homeScrollOffset = 0)
+        assertEquals(310, homePlace.initialHomeScrollOffset())
+        assertEquals(0, homePlace.initialSubpageScrollOffset())
+    }
 }

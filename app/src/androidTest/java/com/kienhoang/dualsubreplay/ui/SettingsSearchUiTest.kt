@@ -127,7 +127,8 @@ class SettingsSearchUiTest {
             assertTrue(preferences.getBoolean(LOOP_BUTTON_PREFERENCE, false))
             assertEquals(listOf("LOOP_BUTTON"), decodeSettingHistory(usage.getString("changes", null)).map { it.setting })
         }
-        // One change is not enough yet: the search field says what will show there.
+        // One change is not enough yet: back on Settings home, the search field says what will show there.
+        composeRule.onNodeWithTag("settings_back").performClick()
         composeRule.onNodeWithTag("settings_search").performScrollTo().performClick()
         composeRule.onNodeWithTag("often_changed_empty").assertIsDisplayed()
         assertTrue(composeRule.onAllNodes(hasTestTag("often_changed_settings")).fetchSemanticsNodes().isEmpty())
