@@ -140,6 +140,7 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "study_listen_first_replay" to share(B),
         "study_listen_first_hidden_plays" to share(I),
         "study_listen_first_shown_plays" to share(I),
+        "study_listen_first_pause_after" to share(B),
         "slow_replay_second_tap" to share(B),
         "slow_replay_speed" to share(S),
         "skip_silence" to share(S),

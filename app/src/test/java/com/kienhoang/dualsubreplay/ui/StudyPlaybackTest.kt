@@ -372,6 +372,31 @@ class StudyPlaybackTest {
     }
 
     @Test
+    fun listenFirstReplayPausesAfterTheLastPlayWhenAsked() {
+        val driver = StudyPlaybackDriver()
+        val settings =
+            StudySettings(
+                playMode = StudyPlayMode.LISTEN_FIRST,
+                listenFirstReplay = true,
+                listenPauseAfter = true,
+            )
+        assertEquals(listOf(StudyAction.PlayFrom(1_000)), play(driver, settings, 900, 3_000).map { it.second })
+        assertTrue(driver.showsLinesWhilePlaying)
+        // The play with subtitles ends: the video waits on the line (lion737, #81, 2026-12-07).
+        assertEquals(listOf(StudyAction.Pause), play(driver, settings, 1_000, 3_400, session = "s2").map { it.second })
+    }
+
+    @Test
+    fun betweenLinesTheBoxButtonsPlayTheLineJustHeardAndTheNextOne() {
+        val gap = lines[0].endMs + 1
+        assertEquals(lines[0], lineBeforeTime(lines, gap))
+        assertEquals(lines[1], lineAfterTime(lines.reversed(), gap))
+        assertEquals(null, lineBeforeTime(lines, lines[0].startMs - 1))
+        assertEquals(lines[0], lineAfterTime(lines, lines[0].startMs - 1))
+        assertEquals(null, lineAfterTime(lines, lines[2].startMs))
+    }
+
+    @Test
     fun theBoxNextButtonPlaysTheLineStartingAfterTheShownOne() {
         assertEquals(lines[1], lineAfter(lines, lines[0]))
         assertEquals(lines[2], lineAfter(lines.reversed(), lines[1]))

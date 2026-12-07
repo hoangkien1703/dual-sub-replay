@@ -24,7 +24,12 @@ internal data class LearningOverlayContent(
     val noCaptionsAction: NoCaptionsOverlayAction? = null,
     /** Listening practice while the video plays: the line as dots, shown with a tap (see [listeningOverlayContent]). */
     val hiddenLine: HiddenOverlayLine? = null,
+    /** "Waiting for the next caption…" between two lines: the box's ⏮ and ⏭ still show (lion737, #81, 2026-12-07). */
+    val betweenLines: Boolean = false,
 )
+
+/** True when the box's ⏮ and ⏭ can play a line: on a line, or between two of them. */
+internal fun LearningOverlayContent.hasLineButtons(): Boolean = segment != null || betweenLines
 
 /** The box's line hidden as dots for Listening practice, and what a tap on them does. */
 internal class HiddenOverlayLine(
@@ -46,6 +51,18 @@ internal fun lineBefore(
     segments: List<SubtitleSegment>,
     line: SubtitleSegment,
 ): SubtitleSegment? = segments.filter { it.startMs < line.startMs }.maxByOrNull { it.startMs }
+
+/** Between lines, ⏮ plays the line that just ended: the last one starting at or before [timeMs]. */
+internal fun lineBeforeTime(
+    segments: List<SubtitleSegment>,
+    timeMs: Long,
+): SubtitleSegment? = segments.filter { it.startMs <= timeMs }.maxByOrNull { it.startMs }
+
+/** Between lines, ⏭ plays the next one: the first starting after [timeMs]. */
+internal fun lineAfterTime(
+    segments: List<SubtitleSegment>,
+    timeMs: Long,
+): SubtitleSegment? = segments.filter { it.startMs > timeMs }.minByOrNull { it.startMs }
 
 /** Looks up the app's own texts, so plain JVM tests can pass a stub instead of Android resources. */
 internal interface UiStrings {
@@ -148,11 +165,12 @@ private fun unfilteredLearningOverlayContent(
             thirdText = state.thirdLineFor(active),
         )
     }
+    val betweenLines = state.errorMessage == null && state.statusMessage == null && state.segments.isNotEmpty()
     val status =
         state.errorMessage ?: state.statusMessage
-            ?: if (state.segments.isNotEmpty()) strings.get(R.string.player_waiting_next_caption) else null
+            ?: if (betweenLines) strings.get(R.string.player_waiting_next_caption) else null
     return status?.let {
-        LearningOverlayContent(originalText = null, translatedText = null, statusText = it)
+        LearningOverlayContent(originalText = null, translatedText = null, statusText = it, betweenLines = betweenLines)
     }
 }
 

@@ -278,6 +278,12 @@ internal enum class SearchableSetting(
         "listen_first_replay_switch",
         setOf(STUDY_LISTEN_REPLAY_PREFERENCE, STUDY_LISTEN_HIDDEN_PLAYS_PREFERENCE, STUDY_LISTEN_SHOWN_PLAYS_PREFERENCE),
     ),
+    LISTEN_FIRST_PAUSE_AFTER(
+        R.string.study_listen_pause_after_title,
+        MoreSettingsSection.STUDY,
+        "listen_first_pause_after_switch",
+        setOf(STUDY_LISTEN_PAUSE_AFTER_PREFERENCE),
+    ),
     LOOP_BUTTON(R.string.study_loop_button_title, MoreSettingsSection.STUDY, "loop_button_switch", setOf(LOOP_BUTTON_PREFERENCE)),
     OVERLAY_LINE_BUTTONS(
         R.string.study_overlay_line_buttons_title,

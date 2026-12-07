@@ -267,6 +267,9 @@ class AppViewModel internal constructor(
     private var translationWarmupJob: Job? = null
     private var loadGeneration = 0L
     private var latestPlaybackSecondMs = 0L
+
+    /** The open video's latest playing time, for the box's ⏮ and ⏭ between two lines. */
+    fun playbackTimeMs(): Long = latestPlaybackSecondMs
     private val subtitleDirectory by lazy {
         File(application.cacheDir, "subtitle-transcripts").apply {
             // Cached transcripts belong to this ViewModel; discard leftovers after process death.

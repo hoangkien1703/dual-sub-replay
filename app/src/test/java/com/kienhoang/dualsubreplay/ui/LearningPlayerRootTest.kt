@@ -99,6 +99,24 @@ class LearningPlayerRootTest {
     }
 
     @Test
+    fun betweenTwoLinesTheBoxKeepsItsPreviousAndNextButtons() {
+        val waiting =
+            learningOverlayContent(
+                DualSubUiState(
+                    activeVideoId = "dQw4w9WgXcQ",
+                    segments = listOf(SubtitleSegment(1, 1_000, 2_000, "Line")),
+                    currentIndex = -1,
+                ),
+                TestUiStrings,
+            )!!
+        assertEquals(TestUiStrings.get(R.string.player_waiting_next_caption), waiting.statusText)
+        assertTrue(waiting.hasLineButtons())
+        val loading =
+            learningOverlayContent(DualSubUiState(activeVideoId = "dQw4w9WgXcQ", statusMessage = "Loading captions…"), TestUiStrings)!!
+        assertFalse(loading.hasLineButtons())
+    }
+
+    @Test
     fun listeningPracticeShowsTheBoxLineAsDotsUntilTappedWhileTheVideoPlays() {
         val videoId = "dQw4w9WgXcQ"
         val segment = SubtitleSegment(4, 1_000, 3_000, "So a change in leader", "Vì vậy, một sự thay đổi")

@@ -13,9 +13,11 @@
     <string name="study_play_mode_listen_first">Listen first</string>
     <string name="study_play_mode_listen_first_description">Hides subtitles while the video plays, then pauses after each line and shows them.</string>
     <string name="study_listen_first_replay_title">Then replay it with subtitles</string>
-    <string name="study_listen_first_replay_description">Each line plays without subtitles, then with them, as many times as you pick here, and the video goes on.</string>
+    <string name="study_listen_first_replay_description">Each line plays without subtitles, then with them, as many times as you pick here.</string>
     <string name="study_listen_hidden_plays">Without subtitles</string>
     <string name="study_listen_shown_plays">With subtitles</string>
+    <string name="study_listen_pause_after_title">Pause after the last play</string>
+    <string name="study_listen_pause_after_description">Waits on the line until you press play.</string>
     <string name="study_overlay_line_buttons_title">Previous and Next buttons on the subtitle box</string>
     <string name="study_overlay_line_buttons_description">⏮ before the line plays the previous line; ⏭ after it plays the next line.</string>
     <string name="study_overlay_previous_line">Play the previous line</string>

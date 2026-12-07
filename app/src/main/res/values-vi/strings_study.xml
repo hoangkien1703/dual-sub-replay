@@ -13,9 +13,11 @@
     <string name="study_play_mode_listen_first">Nghe trước</string>
     <string name="study_play_mode_listen_first_description">Ẩn phụ đề khi video đang phát, rồi dừng sau mỗi dòng và hiện phụ đề.</string>
     <string name="study_listen_first_replay_title">Rồi phát lại có phụ đề</string>
-    <string name="study_listen_first_replay_description">Mỗi câu phát không có phụ đề, rồi có phụ đề, theo số lần bạn chọn ở đây, sau đó video chạy tiếp.</string>
+    <string name="study_listen_first_replay_description">Mỗi câu phát không có phụ đề, rồi có phụ đề, theo số lần bạn chọn ở đây.</string>
     <string name="study_listen_hidden_plays">Không phụ đề</string>
     <string name="study_listen_shown_plays">Có phụ đề</string>
+    <string name="study_listen_pause_after_title">Tạm dừng sau lần phát cuối</string>
+    <string name="study_listen_pause_after_description">Dừng ở câu đó cho đến khi bạn bấm phát.</string>
     <string name="study_overlay_line_buttons_title">Nút Câu trước và Câu tiếp theo trên khung phụ đề</string>
     <string name="study_overlay_line_buttons_description">⏮ trước câu để phát câu trước; ⏭ sau câu để phát câu tiếp theo.</string>
     <string name="study_overlay_previous_line">Phát câu trước</string>

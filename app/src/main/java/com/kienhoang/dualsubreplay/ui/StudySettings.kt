@@ -44,6 +44,12 @@ internal const val STUDY_LISTEN_REPLAY_PREFERENCE = "study_listen_first_replay"
 internal const val STUDY_LISTEN_HIDDEN_PLAYS_PREFERENCE = "study_listen_first_hidden_plays"
 internal const val STUDY_LISTEN_SHOWN_PLAYS_PREFERENCE = "study_listen_first_shown_plays"
 
+/**
+ * With Then replay it with subtitles on: after a line's last play the video pauses until the learner
+ * plays on or taps ⏭, instead of going on (lion737, #81, 2026-12-07). Off by default.
+ */
+internal const val STUDY_LISTEN_PAUSE_AFTER_PREFERENCE = "study_listen_first_pause_after"
+
 /** Study tools → Slow replay on a second tap (25kiuo, Discussion #81, 2026-11-21), off by default. */
 internal const val SLOW_REPLAY_PREFERENCE = "slow_replay_second_tap"
 
@@ -142,6 +148,7 @@ internal val STUDY_SETTING_KEYS =
         STUDY_LISTEN_REPLAY_PREFERENCE,
         STUDY_LISTEN_HIDDEN_PLAYS_PREFERENCE,
         STUDY_LISTEN_SHOWN_PLAYS_PREFERENCE,
+        STUDY_LISTEN_PAUSE_AFTER_PREFERENCE,
         SLOW_REPLAY_PREFERENCE,
         SLOW_REPLAY_SPEED_PREFERENCE,
         SKIP_SILENCE_PREFERENCE,
@@ -332,6 +339,8 @@ internal data class StudySettings(
     /** With [listenFirstReplay]: plays of each line without subtitles, then with them. */
     val listenHiddenPlays: Int = DEFAULT_LISTEN_PLAYS,
     val listenShownPlays: Int = DEFAULT_LISTEN_PLAYS,
+    /** With [listenFirstReplay]: pause after a line's last play instead of going on. */
+    val listenPauseAfter: Boolean = false,
     /** Tapping the line that is replaying again plays it once more, slower. */
     val slowReplay: Boolean = false,
     val slowReplaySpeed: SlowReplaySpeed = SlowReplaySpeed.HALF,
@@ -426,6 +435,7 @@ internal fun readStudySettings(preferences: SharedPreferences): StudySettings =
                 preferences.getInt(STUDY_LISTEN_SHOWN_PLAYS_PREFERENCE, DEFAULT_LISTEN_PLAYS),
                 LISTEN_SHOWN_PLAYS_RANGE,
             ),
+        listenPauseAfter = preferences.getBoolean(STUDY_LISTEN_PAUSE_AFTER_PREFERENCE, false),
         slowReplay = preferences.getBoolean(SLOW_REPLAY_PREFERENCE, false),
         slowReplaySpeed = storedSlowReplaySpeed(preferences.getString(SLOW_REPLAY_SPEED_PREFERENCE, null)),
         loopButton = preferences.getBoolean(LOOP_BUTTON_PREFERENCE, false),
