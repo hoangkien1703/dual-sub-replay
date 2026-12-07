@@ -10,11 +10,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -114,29 +114,35 @@ class WordColorsUiTest {
 
     private fun renderedColors(text: String): Map<String, Color> {
         composeRule.waitForIdle()
-        val results = mutableListOf<TextLayoutResult>()
-        composeRule
-            .onAllNodesWithText(text)
-            .onFirst()
-            .fetchSemanticsNode()
-            .config[SemanticsActions.GetTextLayoutResult]
-            .action
-            ?.invoke(results)
-        val layout = results.first().layoutInput.text
+        // The card merges both lines into one node, so read the unmerged Text that shows exactly this line.
+        val layout =
+            composeRule
+                .onAllNodesWithText(text, useUnmergedTree = true)
+                .fetchSemanticsNodes()
+                .flatMap { node ->
+                    val results = mutableListOf<TextLayoutResult>()
+                    node.config
+                        .getOrNull(SemanticsActions.GetTextLayoutResult)
+                        ?.action
+                        ?.invoke(results)
+                    results.map { it.layoutInput.text }
+                }.first { it.text == text }
         return layout.spanStyles
             .filter { it.item.color != Color.Unspecified }
-            .associate { text.substring(it.start, it.end) to it.item.color }
+            .associate { layout.text.substring(it.start, it.end) to it.item.color }
     }
 
     @Test
     fun wordColorsHaveTheirOwnSectionWithAChipPerWordType() {
         showSettings("both")
         composeRule.onNodeWithTag("settings_section_word_colors").performScrollTo().performClick()
+        composeRule.onNodeWithTag("settings_subpage_word_colors").assertIsDisplayed()
         composeRule.onNodeWithTag("word_learning_mode_switch").assertIsDisplayed()
         composeRule.onNodeWithTag("colored_lines").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("word_type_noun").performScrollTo().assertIsDisplayed()
         // Match words with AI shows while the translation is colored, and is off until turned on.
         composeRule.onNodeWithTag("ai_word_matching_switch").performScrollTo().assertIsDisplayed()
+        composeRule.waitForIdle()
         saveUiEvidence("word-colors-section-dark")
 
         composeRule.onNodeWithTag("word_type_particle").performScrollTo().performClick()
@@ -179,7 +185,9 @@ class WordColorsUiTest {
         preferences.edit().putString(APP_COLOR_THEME_PREFERENCE, AppColorThemeOption.LIGHT.key).commit()
         showSettings("both")
         composeRule.onNodeWithTag("settings_section_word_colors").performScrollTo().performClick()
+        composeRule.onNodeWithTag("settings_subpage_word_colors").assertIsDisplayed()
         composeRule.onNodeWithTag("word_type_unaligned").performScrollTo().assertIsDisplayed()
+        composeRule.waitForIdle()
         saveUiEvidence("word-colors-section-light")
     }
 

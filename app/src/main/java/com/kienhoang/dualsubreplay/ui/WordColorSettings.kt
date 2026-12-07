@@ -144,7 +144,7 @@ private fun ColoredLinesChoice(
     target: String,
     onTargetChange: (String) -> Unit,
 ) {
-    Column(Modifier.fillMaxWidth().settingAnchor("colored_lines")) {
+    Column(Modifier.fillMaxWidth().settingAnchor("colored_lines").testTag("colored_lines")) {
         Text(
             stringResource(R.string.settings_colored_lines_title),
             style = MaterialTheme.typography.bodyMedium,

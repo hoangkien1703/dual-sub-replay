@@ -281,6 +281,8 @@ class LearningPlayerUiTest {
                             statusText = null,
                         ),
                     fontScale = 1f,
+                    // With Tap word for definition on, a tap on a word opens it; this test taps the line itself.
+                    tapToLearnEnabled = false,
                     onSettings = {},
                     onClose = {},
                 )
