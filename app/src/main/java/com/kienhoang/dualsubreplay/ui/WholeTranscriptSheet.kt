@@ -62,8 +62,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.KnownWordsRepository
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
@@ -233,7 +231,7 @@ internal fun WholeTranscriptSheet(
         }
     TranslateRowsOnScreen(transcript, listState, translations, enabled = !showKeyWords && query.isBlank())
 
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    FullScreenPage(onDismiss = onDismiss) { close ->
         Surface(
             modifier = Modifier.fillMaxSize().testTag("whole_transcript"),
             color = MaterialTheme.colorScheme.background,
@@ -244,7 +242,7 @@ internal fun WholeTranscriptSheet(
                     picking = picking.takeIf { picks != null && !showKeyWords },
                     onPick = { picking = !picking },
                     onExport = { exporting = true },
-                    onDismiss = onDismiss,
+                    onDismiss = close,
                 )
                 if (keyWords != null) {
                     WholeTranscriptTabs(showKeyWords = showKeyWords, onSelect = { showKeyWords = it })
@@ -255,7 +253,7 @@ internal fun WholeTranscriptSheet(
                         access = keyWords,
                         onJump = { row ->
                             onJump(row)
-                            onDismiss()
+                            close()
                         },
                         modifier = Modifier.weight(1f),
                     )
@@ -273,7 +271,7 @@ internal fun WholeTranscriptSheet(
                         picks = picks,
                         onJump = { row ->
                             onJump(row)
-                            onDismiss()
+                            close()
                         },
                         modifier = Modifier.weight(1f),
                     )

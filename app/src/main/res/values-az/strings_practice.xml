@@ -8,8 +8,6 @@
     <string name="practice_example_video_title">Nümunə video · internet lazımdır</string>
     <string name="practice_example_video_unavailable_hint">Video əlçatan deyilsə, məşqə davam etmək üçün geri qayıdın.</string>
     <string name="practice_return_to_practice">Məşqə qayıt</string>
-    <string name="practice_session_complete">Sessiya bitdi</string>
-    <string name="practice_session_complete_body">Təkrarlarınız saxlanıldı. Təkrar vaxtı çatan sözlər olanda yenidən gəlin.</string>
     <string name="practice_back_to_saved_words">Saxlanmış sözlərə qayıt</string>
     <string name="practice_word_summary">%1$s · %2$s</string>
     <string name="practice_due_words_button">Vaxtı çatan sözləri məşq et</string>
@@ -46,7 +44,6 @@
     <string name="practice_rating_hard">Çətin</string>
     <string name="practice_rating_good">Yaxşı</string>
     <string name="practice_rating_easy">Asan</string>
-    <string name="practice_rating_with_interval">%1$s · %2$s</string>
     <string name="practice_interval_ten_minutes">10 dəq</string>
     <string name="practice_delete_word">Sözü sil</string>
     <string name="practice_delete_word_title">%1$s silinsin?</string>
@@ -182,4 +179,9 @@
     <string name="word_card_more">Daha çox</string>
     <string name="word_card_more_description">Bu söz üçün daha çox</string>
     <string name="word_card_settings">Söz kartı ayarları</string>
+    <plurals name="practice_session_reviewed">
+        <item quantity="one">%1$d söz təkrarlandı</item>
+        <item quantity="other">%1$d söz təkrarlandı</item>
+    </plurals>
+    <string name="practice_session_remembered">Yadda qaldı</string>
 </resources>

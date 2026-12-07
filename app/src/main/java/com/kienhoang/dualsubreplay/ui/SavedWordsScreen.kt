@@ -27,8 +27,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.*
@@ -54,13 +52,6 @@ private fun ratingLabel(rating: ReviewRating): Int =
         ReviewRating.EASY -> R.string.practice_rating_easy
     }
 
-/** A review button's label: the rating and the wait until the word comes back. */
-@Composable
-private fun ratingText(
-    rating: ReviewRating,
-    interval: Long,
-): String = stringResource(R.string.practice_rating_with_interval, stringResource(ratingLabel(rating)), intervalLabel(interval))
-
 @Composable
 internal fun SavedWordsScreen(
     repository: VocabularyRepository,
@@ -76,6 +67,7 @@ internal fun SavedWordsScreen(
     var selectedId by remember { mutableStateOf<String?>(null) }
     var practice by remember { mutableStateOf(false) }
     var queue by remember { mutableStateOf<List<String>>(emptyList()) }
+    var tally by remember { mutableStateOf(PracticeTally()) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<Int?>(null) }
@@ -160,13 +152,23 @@ internal fun SavedWordsScreen(
         return
     }
 
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxWidth(0.96f).fillMaxHeight(0.9f), shape = MaterialTheme.shapes.large) {
+    FullScreenPage(onDismiss = onDismiss) { close ->
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
             BackHandler(enabled = currentDeck != null && selected == null && !practice) { openDeck = null }
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            BackHandler(enabled = practice && selected == null) { practice = false }
+            // Back from a word or a session goes back to the list, as the Back button does.
+            BackHandler(enabled = selected != null) {
+                if (!practice) saveNotesIfChanged()
+                selectedId = null; practice = false; pronouncer.stop()
+            }
+            Column(Modifier.safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.practice_title), style = MaterialTheme.typography.titleLarge)
-                    CloseIconButton(onDismiss, tag = "practice_close")
+                    if (practice && selected != null) {
+                        PracticeProgress(answered = tally.total - queue.size, total = tally.total, modifier = Modifier.weight(1f))
+                    } else {
+                        Text(stringResource(R.string.practice_title), style = MaterialTheme.typography.titleLarge)
+                    }
+                    CloseIconButton(close, tag = "practice_close")
                 }
                 error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
                 if (malformed > 0) {
@@ -178,9 +180,7 @@ internal fun SavedWordsScreen(
                 }
                 if (selected == null) {
                     if (practice) {
-                        Text(stringResource(R.string.practice_session_complete), modifier = Modifier.testTag("practice_complete"))
-                        Text(stringResource(R.string.practice_session_complete_body))
-                        TextButton(onClick = { practice = false }) { Text(backLabel) }
+                        PracticeSessionDone(tally, backLabel, onBack = { practice = false }, modifier = Modifier.weight(1f))
                     } else {
                         if (currentDeck == null) {
                             PracticeTransferControls(repository, words)
@@ -200,7 +200,7 @@ internal fun SavedWordsScreen(
                             ),
                         )
                         Button(enabled = due.isNotEmpty(), modifier = Modifier.testTag("practice_words"), onClick = {
-                            queue = due.map { it.id }; practice = true
+                            queue = due.map { it.id }; tally = PracticeTally(total = queue.size); practice = true
                         }) { Text(stringResource(R.string.practice_due_words_button)) }
                         OutlinedTextField(search, { search = it }, label = { Text(searchLabel) }, modifier = Modifier.fillMaxWidth())
                         if (videos.isNotEmpty()) VideoFilterChip(videos, shownVideo) { videoFilter = it }
@@ -230,7 +230,10 @@ internal fun SavedWordsScreen(
                         onPause()
                         pronouncer.speak(text, language)
                     }
-                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(
+                        Modifier.weight(1f).verticalScroll(rememberScrollState()).practiceCardEnter(selected.id, revealed, enabled = practice),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
                         PracticeWordTitle(selected) {
                             onPause()
                             pronouncer.speak(spokenWord(selected.word, selected.reading), selected.wordLanguage)
@@ -249,7 +252,6 @@ internal fun SavedWordsScreen(
                             // The front of the card, as on the Anki card: the word's own line as a hint, translations hidden.
                             PracticeExample(selected, revealed = false, onPlayLine = playLine)
                             PracticePicture(selected, studySettings.cardPicture, revealed = false)
-                            Button(onClick = { revealed = true }, modifier = Modifier.testTag("reveal_meaning")) { Text(showMeaningLabel) }
                         } else {
                             WithSpeaker(practiceMeaningText(selected), selected.meaningLanguage, speak) {
                                 MeaningPanel(
@@ -304,27 +306,28 @@ internal fun SavedWordsScreen(
                             if (selected.online) TextButton(onClick = {
                                 pronouncer.stop(); onlinePreview = true; onOnline(selected)
                             }, modifier = Modifier.testTag("play_online_clip")) { Text(playOnlineLabel) }
-                            if (practice) {
-                                // Two rows of two, so all four answers fit on a phone without scrolling.
-                                ReviewRating.entries.chunked(2).forEach { pair ->
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        pair.forEach { rating ->
-                                            OutlinedButton(
-                                                enabled = !busy,
-                                                modifier = Modifier.weight(1f).testTag("review_${rating.name.lowercase()}"),
-                                                onClick = {
-                                                    action {
-                                                        repository.update(selected.id) { reviewWord(it, rating, System.currentTimeMillis()) }
-                                                        queue = queue.drop(1)
-                                                        pronouncer.stop()
-                                                    }
-                                                },
-                                            ) { Text(ratingText(rating, reviewWord(selected, rating, now).intervalMs), textAlign = TextAlign.Center) }
-                                        }
-                                    }
-                                }
-                            } else if (validClipRange(selected.videoId, selected.startMs, selected.endMs)) {
+                            if (!practice && validClipRange(selected.videoId, selected.startMs, selected.endMs)) {
                                 ClipChoice(onlineExampleLabel, selected.online, { enabled -> action { repository.update(selected.id) { it.copy(online = enabled) } } }, "saved_online_choice")
+                            }
+                        }
+                    }
+                    // The answers stay in the same place under every card, where the thumb is.
+                    if (practice && !revealed) {
+                        Button(
+                            onClick = { revealed = true },
+                            modifier = Modifier.fillMaxWidth().height(52.dp).testTag("reveal_meaning"),
+                        ) { Text(showMeaningLabel) }
+                    } else if (practice) {
+                        PracticeAnswerButtons(
+                            enabled = !busy,
+                            label = { stringResource(ratingLabel(it)) },
+                            interval = { intervalLabel(reviewWord(selected, it, now).intervalMs) },
+                        ) { rating ->
+                            action {
+                                repository.update(selected.id) { reviewWord(it, rating, System.currentTimeMillis()) }
+                                tally = tally.answered(rating)
+                                queue = queue.drop(1)
+                                pronouncer.stop()
                             }
                         }
                     }

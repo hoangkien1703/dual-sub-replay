@@ -105,8 +105,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.AI_SUBTITLE_TRACK_ID
 import com.kienhoang.dualsubreplay.data.CaptionLanguage
@@ -1070,17 +1068,20 @@ internal fun SubtitleSettingsDialog(
             },
         )
 
-    Dialog(
-        onDismissRequest = {
-            when (settingsBackAction(peek.locked, searchFocused, openSection)) {
+    val backAction = settingsBackAction(peek.locked, searchFocused, openSection)
+    // Back closes the page (and the page shrinks with the swipe) only from the home page; otherwise it steps back.
+    FullScreenPage(
+        onDismiss = onDismiss,
+        backClosesPage = backAction == SettingsBackAction.CLOSE_DIALOG,
+        onBackStep = {
+            when (backAction) {
                 SettingsBackAction.UNPEEK -> peek.locked = false
                 SettingsBackAction.CLEAR_SEARCH_FOCUS -> focusManager.clearFocus()
                 SettingsBackAction.BACK_TO_HOME -> openSection = null
-                SettingsBackAction.CLOSE_DIALOG -> onDismiss()
+                SettingsBackAction.CLOSE_DIALOG -> Unit
             }
         },
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-    ) {
+    ) { close ->
         SeeThroughDialogWindow()
         Surface(
             modifier = Modifier.fillMaxSize().graphicsLayer { alpha = pageAlpha },
@@ -1091,7 +1092,7 @@ internal fun SubtitleSettingsDialog(
                 SettingsTopBar(
                     openSection = openSection,
                     onBack = { openSection = null },
-                    onDismiss = onDismiss,
+                    onDismiss = close,
                     peek = peek,
                 )
                 CompositionLocalProvider(LocalSettingsAnchors provides anchors) {

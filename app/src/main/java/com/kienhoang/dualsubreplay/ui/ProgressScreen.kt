@@ -9,9 +9,11 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -41,8 +43,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.DAILY_GOAL_CHOICES
@@ -83,18 +83,24 @@ internal fun ProgressScreen(
             loadFailed = true
         }
     }
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxWidth(0.96f).fillMaxHeight(0.9f), shape = MaterialTheme.shapes.large) {
-            ProgressContent(
-                days = days,
-                savedWordsByLanguage = remember(savedWords) { savedWordsByLanguage(savedWords) },
-                goalMinutes = goalMinutes,
-                today = LocalDate.now(),
-                firstDayOfWeek = WeekFields.of(LocalConfiguration.current.locales[0]).firstDayOfWeek,
-                error = if (loadFailed) stringResource(R.string.onboarding_progress_load_error) else null,
-                onGoalChange = onGoalChange,
-                onDismiss = onDismiss,
-            )
+    FullScreenPage(onDismiss = onDismiss) { close ->
+        Surface(
+            Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background,
+            contentColor = MaterialTheme.colorScheme.onBackground,
+        ) {
+            Box(Modifier.safeDrawingPadding()) {
+                ProgressContent(
+                    days = days,
+                    savedWordsByLanguage = remember(savedWords) { savedWordsByLanguage(savedWords) },
+                    goalMinutes = goalMinutes,
+                    today = LocalDate.now(),
+                    firstDayOfWeek = WeekFields.of(LocalConfiguration.current.locales[0]).firstDayOfWeek,
+                    error = if (loadFailed) stringResource(R.string.onboarding_progress_load_error) else null,
+                    onGoalChange = onGoalChange,
+                    onDismiss = close,
+                )
+            }
         }
     }
 }

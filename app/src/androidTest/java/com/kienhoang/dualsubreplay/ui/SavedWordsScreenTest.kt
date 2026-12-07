@@ -39,7 +39,7 @@ class SavedWordsScreenTest {
             compose.onNodeWithTag("play_online_clip").assertDoesNotExist()
             compose.onNodeWithTag("play_offline_clip").assertDoesNotExist()
             saveUiEvidence("word-practice")
-            compose.onNodeWithTag("review_good").performScrollTo().performClick()
+            compose.onNodeWithTag("review_good").performClick()
             compose.waitUntil(5000) { repository.words.value.single().intervalMs == 3 * DAY_MS }
             compose.onNodeWithTag("practice_complete").assertIsDisplayed()
             assertTrue(repository.words.value.single().dueAt > System.currentTimeMillis())

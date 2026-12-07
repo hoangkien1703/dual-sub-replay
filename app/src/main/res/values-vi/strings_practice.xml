@@ -8,8 +8,6 @@
     <string name="practice_example_video_title">Video ví dụ · cần kết nối internet</string>
     <string name="practice_example_video_unavailable_hint">Nếu video không khả dụng, hãy quay lại để tiếp tục luyện tập.</string>
     <string name="practice_return_to_practice">Quay lại Luyện tập</string>
-    <string name="practice_session_complete">Đã hoàn thành phiên ôn tập</string>
-    <string name="practice_session_complete_body">Kết quả ôn tập của bạn đã được lưu. Hãy quay lại khi có thêm từ đến hạn.</string>
     <string name="practice_back_to_saved_words">Quay lại từ đã lưu</string>
     <string name="practice_word_summary">%1$s · %2$s</string>
     <string name="practice_due_words_button">Luyện các từ đến hạn</string>
@@ -46,7 +44,6 @@
     <string name="practice_rating_hard">Khó</string>
     <string name="practice_rating_good">Tốt</string>
     <string name="practice_rating_easy">Dễ</string>
-    <string name="practice_rating_with_interval">%1$s · %2$s</string>
     <string name="practice_interval_ten_minutes">10 phút</string>
     <string name="practice_delete_word">Xóa từ</string>
     <string name="practice_delete_word_title">Xóa %1$s?</string>
@@ -172,4 +169,8 @@
     <string name="word_card_more">Thêm</string>
     <string name="word_card_more_description">Thêm tùy chọn cho từ này</string>
     <string name="word_card_settings">Cài đặt thẻ từ</string>
+    <plurals name="practice_session_reviewed">
+        <item quantity="other">Đã ôn %1$d từ</item>
+    </plurals>
+    <string name="practice_session_remembered">Đã nhớ</string>
 </resources>

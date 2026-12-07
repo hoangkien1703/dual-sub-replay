@@ -2,6 +2,9 @@ package com.kienhoang.dualsubreplay.ui
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,6 +36,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -43,7 +47,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -119,6 +126,19 @@ private fun SaveToPracticeButton(
     modifier: Modifier,
 ) {
     val saved = state == SaveToPracticeState.SAVED
+    // Saving lands with a light tick and the bookmark pops, only right after a save, not for a word saved before.
+    val haptics = LocalHapticFeedback.current
+    val pop = remember { Animatable(1f) }
+    val wasSaving = remember { booleanArrayOf(false) }
+    LaunchedEffect(state) {
+        val justSaved = saved && wasSaving[0]
+        wasSaving[0] = state == SaveToPracticeState.SAVING
+        if (justSaved) {
+            haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+            pop.snapTo(SAVE_POP_FROM)
+            pop.animateTo(1f, spring(dampingRatio = SAVE_POP_DAMPING, stiffness = Spring.StiffnessMedium))
+        }
+    }
     // A saved word's button stays in the accent's quieter shade instead of the grey of a disabled button.
     val colors =
         if (saved) {
@@ -139,7 +159,11 @@ private fun SaveToPracticeButton(
         Icon(
             if (saved) Icons.Default.BookmarkAdded else Icons.Default.BookmarkAdd,
             contentDescription = null,
-            modifier = Modifier.size(20.dp),
+            modifier =
+                Modifier.size(20.dp).graphicsLayer {
+                    scaleX = pop.value
+                    scaleY = pop.value
+                },
         )
         Spacer(Modifier.width(6.dp))
         Text(
@@ -447,3 +471,6 @@ internal fun WordCardStatus(
         )
     }
 }
+
+private const val SAVE_POP_FROM = 0.5f
+private const val SAVE_POP_DAMPING = 0.45f
