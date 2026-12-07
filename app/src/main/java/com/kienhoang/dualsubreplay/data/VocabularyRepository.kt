@@ -15,22 +15,35 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
-/** Separate from preferences: resetting appearance/settings never erases learning history. */
+/**
+ * Separate from preferences: resetting appearance/settings never erases learning history.
+ *
+ * Each word row keeps `updated_at` (ms, 0 = saved before change times were kept) and every removed word leaves a
+ * `deleted_words` record, so a later account sync can tell the newer copy apart and keep a deleted word deleted
+ * (docs/specs/2026-12-07-saved-words-sync-prep.md).
+ */
 internal class VocabularyRepository internal constructor(
     context: Context,
     databaseName: String = "vocabulary.db",
+    private val now: () -> Long = System::currentTimeMillis,
 ) {
     private val database =
-        object : SQLiteOpenHelper(context, databaseName, null, 1) {
+        object : SQLiteOpenHelper(context, databaseName, null, VOCABULARY_DB_VERSION) {
             override fun onCreate(db: SQLiteDatabase) {
-                db.execSQL("CREATE TABLE words (id TEXT PRIMARY KEY, payload TEXT NOT NULL)")
+                db.execSQL("CREATE TABLE words (id TEXT PRIMARY KEY, payload TEXT NOT NULL, updated_at INTEGER NOT NULL DEFAULT 0)")
+                db.execSQL(CREATE_DELETED_WORDS)
             }
 
             override fun onUpgrade(
                 db: SQLiteDatabase,
                 oldVersion: Int,
                 newVersion: Int,
-            ) = Unit
+            ) {
+                if (oldVersion < 2) {
+                    db.execSQL("ALTER TABLE words ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0")
+                    db.execSQL(CREATE_DELETED_WORDS)
+                }
+            }
         }
     private val mutex = Mutex()
     private val _words = MutableStateFlow<List<SavedWord>>(emptyList())
@@ -110,15 +123,18 @@ internal class VocabularyRepository internal constructor(
                             ContentValues().apply {
                                 put("id", updated.id)
                                 put("payload", encodeWord(updated).toString())
+                                put("updated_at", now())
                             },
                         )
                     check(rowId != -1L) { "Could not save word" }
+                    forgetDeletion(updated.id)
                 } else {
                     val rows =
                         database.writableDatabase.update(
                             "words",
                             ContentValues().apply {
                                 put("payload", encodeWord(updated).toString())
+                                put("updated_at", now())
                             },
                             "id = ?",
                             arrayOf(updated.id),
@@ -143,6 +159,7 @@ internal class VocabularyRepository internal constructor(
                         "words",
                         ContentValues().apply {
                             put("payload", encodeWord(updated).toString())
+                            put("updated_at", now())
                         },
                         "id = ?",
                         arrayOf(id),
@@ -164,8 +181,13 @@ internal class VocabularyRepository internal constructor(
                 var changed = 0
                 db.beginTransaction()
                 try {
+                    val changedAt = now()
                     readAll().filter(matches).forEach { old ->
-                        val values = ContentValues().apply { put("payload", encodeWord(change(old)).toString()) }
+                        val values =
+                            ContentValues().apply {
+                                put("payload", encodeWord(change(old)).toString())
+                                put("updated_at", changedAt)
+                            }
                         check(db.update("words", values, "id = ?", arrayOf(old.id)) == 1) { "Could not update word" }
                         changed++
                     }
@@ -181,7 +203,24 @@ internal class VocabularyRepository internal constructor(
     suspend fun remove(id: String) =
         withContext(Dispatchers.IO) {
             mutex.withLock {
-                database.writableDatabase.delete("words", "id = ?", arrayOf(id))
+                val db = database.writableDatabase
+                db.beginTransaction()
+                try {
+                    if (db.delete("words", "id = ?", arrayOf(id)) > 0) {
+                        db.insertWithOnConflict(
+                            "deleted_words",
+                            null,
+                            ContentValues().apply {
+                                put("id", id)
+                                put("deleted_at", now())
+                            },
+                            SQLiteDatabase.CONFLICT_REPLACE,
+                        )
+                    }
+                    db.setTransactionSuccessful()
+                } finally {
+                    db.endTransaction()
+                }
                 publish()
             }
         }
@@ -196,6 +235,7 @@ internal class VocabularyRepository internal constructor(
             mutex.withLock {
                 val db = database.writableDatabase
                 var changed = 0
+                val changedAt = now()
                 db.beginTransaction()
                 try {
                     words.forEach { word ->
@@ -209,17 +249,20 @@ internal class VocabularyRepository internal constructor(
                                 ContentValues().apply {
                                     put("id", word.id)
                                     put("payload", encodeWord(word).toString())
+                                    put("updated_at", changedAt)
                                 },
                             )
+                            forgetDeletion(word.id)
                             changed++
                         } else if (replace) {
                             // A file without notes or a video title (an older backup, a TSV without those
                             // columns) never erases the ones already saved.
                             val kept =
-                                word.copy(
-                                    sourceTitle = word.sourceTitle ?: existing.sourceTitle,
-                                    notes = word.notes.ifBlank { existing.notes },
-                                ).withThirdLineOf(existing)
+                                word
+                                    .copy(
+                                        sourceTitle = word.sourceTitle ?: existing.sourceTitle,
+                                        notes = word.notes.ifBlank { existing.notes },
+                                    ).withThirdLineOf(existing)
                             val replacement =
                                 if (preserveReviewHistory) {
                                     kept.copy(
@@ -239,6 +282,7 @@ internal class VocabularyRepository internal constructor(
                                     "words",
                                     ContentValues().apply {
                                         put("payload", encodeWord(replacement).toString())
+                                        put("updated_at", changedAt)
                                     },
                                     "id = ?",
                                     arrayOf(word.id),
@@ -257,6 +301,28 @@ internal class VocabularyRepository internal constructor(
             }
         }
 
+    /** A word saved again after it was removed is no longer deleted. */
+    private fun forgetDeletion(id: String) {
+        database.writableDatabase.delete("deleted_words", "id = ?", arrayOf(id))
+    }
+
+    /** When each saved word last changed (ms; 0 = before change times were kept). For sync and its tests. */
+    internal suspend fun changeTimes(): Map<String, Long> =
+        withContext(Dispatchers.IO) {
+            mutex.withLock { readTimes("SELECT id, updated_at FROM words") }
+        }
+
+    /** When each removed word was removed (ms). For sync and its tests. */
+    internal suspend fun deletions(): Map<String, Long> =
+        withContext(Dispatchers.IO) {
+            mutex.withLock { readTimes("SELECT id, deleted_at FROM deleted_words") }
+        }
+
+    private fun readTimes(sql: String): Map<String, Long> =
+        database.readableDatabase.rawQuery(sql, null).use { cursor ->
+            buildMap { while (cursor.moveToNext()) put(cursor.getString(0), cursor.getLong(1)) }
+        }
+
     companion object {
         @Volatile private var instance: VocabularyRepository? = null
 
@@ -266,6 +332,10 @@ internal class VocabularyRepository internal constructor(
             }
     }
 }
+
+internal const val VOCABULARY_DB_VERSION = 2
+
+private const val CREATE_DELETED_WORDS = "CREATE TABLE deleted_words (id TEXT PRIMARY KEY, deleted_at INTEGER NOT NULL)"
 
 internal fun retireLegacyDownloadJobs(context: Context) {
     val scheduler = context.getSystemService(JobScheduler::class.java) ?: return
