@@ -18,8 +18,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
@@ -75,7 +77,7 @@ class BottomTouchLockAndWordStatusUiTest {
         }
 
         composeRule.onNodeWithTag("bottom_touch_lock_shield").assertIsDisplayed()
-        saveUiEvidence("bottom-touch-lock-dark")
+        saveUiEvidence("bottom-touch-lock-dark", composeRule.onRoot().captureToImage())
         composeRule.onNodeWithTag("bottom_touch_lock_shield").performClick()
         composeRule.runOnIdle { assertEquals(0, underlyingTaps) }
 
@@ -106,7 +108,7 @@ class BottomTouchLockAndWordStatusUiTest {
             }
         }
         composeRule.onNodeWithTag("bottom_touch_lock_shield").assertIsDisplayed()
-        saveUiEvidence("bottom-touch-lock-light")
+        saveUiEvidence("bottom-touch-lock-light", composeRule.onRoot().captureToImage())
     }
 
     @Test

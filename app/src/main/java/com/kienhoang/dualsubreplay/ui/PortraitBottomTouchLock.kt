@@ -168,14 +168,20 @@ private fun BoxScope.BottomTouchLockShield(
                     width = 1.5.dp,
                     color = MaterialTheme.colorScheme.outline.copy(alpha = SHIELD_BORDER_ALPHA),
                     shape = shieldShape,
-                ).pointerInput(Unit) {
+                ).testTag("bottom_touch_lock_shield"),
+    ) {
+        // Drawn behind the unlock badge so pointer consumption never cancels taps on the ✕ button.
+        Box(
+            Modifier
+                .matchParentSize()
+                .pointerInput(Unit) {
                     awaitPointerEventScope {
                         while (true) {
                             awaitPointerEvent().changes.forEach { it.consume() }
                         }
                     }
-                }.testTag("bottom_touch_lock_shield"),
-    ) {
+                },
+        )
         Surface(
             shape = RoundedCornerShape(20.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = BADGE_SURFACE_ALPHA),
