@@ -12,6 +12,12 @@ Discussion, comment on one, or reply under a comment.
 - It posts as the owner with `DISCUSSIONS_TOKEN`, a fine-grained token limited to
   Discussions on this repository, kept in the main-only `discussions` environment.
 - Only post text the owner has OK'd (clarifying questions to users excepted).
+- **Reply to every addressed comment (owner rule 2026-12-06):** whenever you triage,
+  start work on, ship, defer, or decline user requests or bug reports in GitHub
+  Discussions or Issues, reply on every thread where those comments were posted (once
+  the owner OKs the text), covering each addressed item—including declined or deferred
+  ones—so both users and future agent checks can see at a glance that those comments
+  were already handled.
 - Never give the `discussions` environment to another job, except *Update Play tester
   count* (`play-testers.yml`): Google's Play API cannot report how many testers opted in
   to the closed test, so the owner (or an agent, with the number the owner gave) types
