@@ -1,0 +1,83 @@
+# Owner preferences: how the owner likes to work
+
+Written for the owner's own agents (Claude and Antigravity) so both work the same way. These are the
+owner's standing decisions about product, workflow and communication. Hard repo rules live in
+[AGENTS.md](../../AGENTS.md); where a topic is already there, this page links to it instead of repeating
+it. When the owner says something different in a conversation, the newer words win: update this page in
+the same PR or a small follow-up.
+
+Outside contributors' agents skip this page (see
+[outside-contributors.md](outside-contributors.md)).
+
+## Product
+
+- **Free forever.** Every feature stays free. Charge only for what costs the project money to run, such as
+  servers or hosted AI, and only as an optional extra (owner, 2026-12-01).
+- **Stable defaults, AI off.** A new user must be able to use the app without changing a setting or adding
+  an AI key. Every AI setting is off by default. Details: [AGENTS.md "Default settings"](../../AGENTS.md#default-settings).
+- **No explanatory hint text in the UI.** Don't add notes like "Both off: lines hide while the video plays.
+  Tap a line to show it." Users can just try it, and such notes look unprofessional. Status lines appear
+  only while something is happening (owner, 2026-11-27). A setting keeps its usual one-line description.
+- **Simple for normal users.** Prefer features that work without setup, and keep the main screen simple and
+  minimal.
+- **Options in Settings, not extra buttons.** Prefer a setting over a new on-screen button. The AI
+  assistant should be able to change settings too (owner, 2026-10-16).
+- **Don't copy YouTube's player.** Don't add what YouTube's own player already has, such as a speed button
+  (owner, 2026-11-12).
+- **As few permission prompts as possible** (owner, 2026-10-20).
+- **The mission sentence** at the bottom of README and the site footer (English and Vietnamese pages) is the
+  owner's own words. Keep it verbatim and lowercase; never polish, rewrite or translate it.
+
+## Working style
+
+- **Push back.** Recommend the better option and warn about real risks, even on the owner's own drafts.
+  Rules: [AGENTS.md "Push back"](../../AGENTS.md#push-back-recommend-and-warn).
+- **"Discuss first."** When the owner asks to discuss first, propose a few options with a recommendation and
+  wait for a pick before opening a PR.
+- **One PR for work going on at the same time.** When several fixes are in progress together, ship them in
+  one PR, so the owner tests one preview APK. One agent owns that PR; the others push their branch and hand
+  it over (see the hand-off rules in [AGENTS.md](../../AGENTS.md#the-owners-two-agents-claude-and-antigravity)).
+- **Screenshots before UI PRs.** Check UI changes in screenshots (Light theme too) before handing a PR over,
+  and put them in the PR so the owner sees the change without installing it.
+- **Long runs on GitHub.** Full test suites, device tests and long builds run in PR CI: push the branch and
+  read its checks. Locally, run only the targeted tests for what you changed (owner, 2026-11-20).
+
+## Releases and merging
+
+- **Patch releases only.** Any APK change is `release:patch`, never minor or major, unless the owner
+  explicitly asks (owner, 2026-11-13). The one exception so far: 2.0.0 (`release:major`) for the public
+  Google Play launch PR. Docs-only PRs get `release:skip` without asking ([AGENTS.md](../../AGENTS.md#preparing-prs-for-owner-merge)).
+- **What an agent may merge without asking** (owner, 2026-11-27): its own `release:skip` PRs that change
+  no APK and need no testing by the owner, such as README, site, docs and `AGENTS.md`, once every check on
+  the final head is green. This is the owner's standing instruction for AGENTS.md's "unless explicitly
+  instructed".
+- **Ask the owner first** for anything else: any PR that changes the APK, any change to workflows or CI,
+  signing or secrets, and outside contributors' PRs.
+- **Dependabot:** each month, combine the batch into one PR and merge it when CI is green.
+- **PRs open ready for review**, never as drafts ([AGENTS.md](../../AGENTS.md#development-workflow)).
+
+## Users and contributors
+
+- **Replying on GitHub.** Agents may post replies on issues and Discussions (answers, "this shipped"
+  replies, polite declines) and review comments on outside PRs without asking the owner to OK the text
+  (owner, 2026-11-28 and 2026-12-06). Tag every post as in AGENTS.md. New Announcements, and emails to
+  users, still need the owner's OK of the exact text.
+- **Credit people.** When a PR ships what a specific person asked for, reported or tested, credit them:
+  [maintainer-workflows.md "Crediting contributors"](maintainer-workflows.md#crediting-contributors).
+- **Outside contributors' PRs: review only.** Leave detailed, friendly suggestions; the contributor changes
+  their own PR and the owner merges. Only when the owner says "we take care of it" for a specific PR do
+  the owner's agents change or finish it.
+
+## Talking to the owner
+
+- **English correction first.** English is the owner's second language and they want to improve it. When
+  their message has a real grammar, word or spelling mistake, start the reply with:
+
+  ```text
+  ✏ More natural way to say this: "<corrected sentence>"
+  Reason: <one short line>
+  ```
+
+  Then answer normally. Correct only real mistakes, keep it friendly, and skip it when the message is fine.
+- **Plain, short replies.** Lead with the result or the decision needed, in simple full sentences. Give a
+  recommendation rather than a long list of options.
