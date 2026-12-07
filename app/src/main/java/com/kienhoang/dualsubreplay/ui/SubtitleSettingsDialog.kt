@@ -755,7 +755,7 @@ internal fun SubtitleSettingsDialog(
     onTranscriptFollowChange: (TranscriptFollow) -> Unit = {},
     lockOverlayToVideo: Boolean = false,
     onLockOverlayToVideoChange: (Boolean) -> Unit = {},
-    preloadModelsEnabled: Boolean = true,
+    preloadModelsEnabled: Boolean = false,
     onPreloadModelsChange: (Boolean) -> Unit = {},
     naturalSubtitlesEnabled: Boolean = true,
     onNaturalSubtitlesChange: (Boolean) -> Unit = {},
