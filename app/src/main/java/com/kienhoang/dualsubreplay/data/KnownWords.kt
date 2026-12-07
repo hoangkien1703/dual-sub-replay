@@ -76,6 +76,7 @@ internal fun videoComprehension(
     lines: List<List<String>>,
     known: Set<String>,
     learning: Set<String>,
+    ignored: Set<String> = emptySet(),
 ): VideoComprehension {
     var words = 0
     var knownCount = 0
@@ -85,6 +86,7 @@ internal fun videoComprehension(
     lines.forEachIndexed { index, keys ->
         val lineNew = HashSet<String>()
         keys.forEach { key ->
+            if (key in ignored) return@forEach
             words++
             when (key) {
                 in known -> knownCount++
@@ -106,7 +108,7 @@ internal data class Encounters(
 
 /**
  * Counts one line's words for Automatic known words: each different word of the line once, except
- * known and saved (learning) words. A word seen [threshold] times becomes known and leaves the counts.
+ * known, saved (learning) and ignored words. A word seen [threshold] times becomes known and leaves the counts.
  */
 internal fun countEncounters(
     counts: Map<String, Int>,
@@ -114,11 +116,12 @@ internal fun countEncounters(
     known: Set<String>,
     learning: Set<String>,
     threshold: Int,
+    ignored: Set<String> = emptySet(),
 ): Encounters {
     val updated = counts.toMutableMap()
     val nowKnown = LinkedHashSet<String>()
     lineKeys.toSet().forEach { key ->
-        if (key in known || key in learning) return@forEach
+        if (key in known || key in learning || key in ignored) return@forEach
         val seen = (updated[key] ?: 0) + 1
         if (seen >= threshold) {
             updated.remove(key)
@@ -175,6 +178,7 @@ internal class KnownWordsRepository internal constructor(
     private val directory: File,
 ) {
     private val lists = ConcurrentHashMap<String, MutableStateFlow<Set<String>>>()
+    private val ignoredLists = ConcurrentHashMap<String, MutableStateFlow<Set<String>>>()
     private val seenLists = ConcurrentHashMap<String, MutableStateFlow<Map<String, Int>>>()
     private val loaded = ConcurrentHashMap.newKeySet<String>()
     private val unsaved = ConcurrentHashMap.newKeySet<String>()
@@ -193,6 +197,15 @@ internal class KnownWordsRepository internal constructor(
         val created = MutableStateFlow<Set<String>>(emptySet())
         val flow = lists.putIfAbsent(language, created) ?: created
         if (flow === created) scope.launch { mutex.withLock { knownList(language) } }
+        return flow.asStateFlow()
+    }
+
+    /** The ignored words of [language] (proper nouns, names, noise); empty until the list is read. */
+    fun ignored(language: String): StateFlow<Set<String>> {
+        ignoredLists[language]?.let { return it.asStateFlow() }
+        val created = MutableStateFlow<Set<String>>(emptySet())
+        val flow = ignoredLists.putIfAbsent(language, created) ?: created
+        if (flow === created) scope.launch { mutex.withLock { ignoredList(language) } }
         return flow.asStateFlow()
     }
 
@@ -219,8 +232,9 @@ internal class KnownWordsRepository internal constructor(
         val nowKnown =
             mutex.withLock {
                 val known = knownList(language)
+                val ignored = ignoredList(language)
                 val seen = seenList(language)
-                val result = countEncounters(seen.value, lineKeys, known.value, learning, threshold)
+                val result = countEncounters(seen.value, lineKeys, known.value, learning, threshold, ignored.value)
                 seen.value = result.counts
                 unsaved += language
                 if (result.nowKnown.isNotEmpty()) {
@@ -272,6 +286,14 @@ internal class KnownWordsRepository internal constructor(
             val updated = if (known) flow.value + valid else flow.value - valid.toSet()
             write(language, updated)
             flow.value = updated
+            if (known) {
+                val ignoredFlow = ignoredList(language)
+                if (valid.any(ignoredFlow.value::contains)) {
+                    val nextIgnored = ignoredFlow.value - valid.toSet()
+                    writeIgnored(language, nextIgnored)
+                    ignoredFlow.value = nextIgnored
+                }
+            }
             // Marked either way, a word's count starts again from nothing.
             val seen = seenList(language)
             if (valid.any(seen.value::containsKey)) {
@@ -283,12 +305,45 @@ internal class KnownWordsRepository internal constructor(
         refreshTotal()
     }
 
-    /** Forgets every known word in every language. */
+    suspend fun setIgnored(
+        language: String,
+        keys: Collection<String>,
+        ignored: Boolean,
+    ) = withContext(Dispatchers.IO) {
+        val valid = keys.mapNotNull(::knownWordKey)
+        if (valid.isEmpty() || knownWordLanguage(language) != language) return@withContext
+        var knownChanged = false
+        mutex.withLock {
+            val flow = ignoredList(language)
+            val updated = if (ignored) flow.value + valid else flow.value - valid.toSet()
+            writeIgnored(language, updated)
+            flow.value = updated
+            if (ignored) {
+                val knownFlow = knownList(language)
+                if (valid.any(knownFlow.value::contains)) {
+                    val nextKnown = knownFlow.value - valid.toSet()
+                    write(language, nextKnown)
+                    knownFlow.value = nextKnown
+                    _total.value = null
+                    knownChanged = true
+                }
+            }
+            val seen = seenList(language)
+            if (valid.any(seen.value::containsKey)) {
+                seen.value = seen.value - valid.toSet()
+                writeSeen(language, seen.value)
+            }
+        }
+        if (knownChanged) refreshTotal()
+    }
+
+    /** Forgets every known and ignored word in every language. */
     suspend fun clearAll() =
         withContext(Dispatchers.IO) {
             mutex.withLock {
                 directory.listFiles()?.forEach { it.delete() }
                 lists.values.forEach { it.value = emptySet() }
+                ignoredLists.values.forEach { it.value = emptySet() }
                 seenLists.values.forEach { it.value = emptyMap() }
                 unsaved.clear()
                 _total.value = 0
@@ -309,6 +364,20 @@ internal class KnownWordsRepository internal constructor(
             }
         }
 
+    /** Every language's ignored words, read from their files (Backup & sharing). */
+    suspend fun allIgnored(): Map<String, Set<String>> =
+        withContext(Dispatchers.IO) {
+            mutex.withLock {
+                directory
+                    .listFiles { file -> file.name.endsWith(".ignored") }
+                    .orEmpty()
+                    .map { it.name.removeSuffix(".ignored") }
+                    .filter { knownWordLanguage(it) == it }
+                    .associateWith { ignoredList(it).value }
+                    .filterValues { it.isNotEmpty() }
+            }
+        }
+
     suspend fun refreshTotal() =
         withContext(Dispatchers.IO) {
             mutex.withLock {
@@ -318,10 +387,19 @@ internal class KnownWordsRepository internal constructor(
 
     private fun file(language: String) = File(directory, "$language.txt")
 
+    private fun ignoredFile(language: String) = File(directory, "$language.ignored")
+
     /** [language]'s known words, read from its file the first time (callers hold [mutex]). */
     private fun knownList(language: String): MutableStateFlow<Set<String>> {
         val flow = lists.getOrPut(language) { MutableStateFlow(emptySet()) }
         if (loaded.add(language)) flow.value = read(language) + flow.value
+        return flow
+    }
+
+    /** [language]'s ignored words, read from its file the first time (callers hold [mutex]). */
+    private fun ignoredList(language: String): MutableStateFlow<Set<String>> {
+        val flow = ignoredLists.getOrPut(language) { MutableStateFlow(emptySet()) }
+        if (loaded.add("ignored:$language")) flow.value = readFile(ignoredFile(language)) + flow.value
         return flow
     }
 
@@ -348,6 +426,14 @@ internal class KnownWordsRepository internal constructor(
         language: String,
         words: Set<String>,
     ) = replace(file(language), words.sorted().joinToString("\n"))
+
+    private fun writeIgnored(
+        language: String,
+        words: Set<String>,
+    ) {
+        val target = ignoredFile(language)
+        if (words.isEmpty()) target.delete() else replace(target, words.sorted().joinToString("\n"))
+    }
 
     private fun writeSeen(
         language: String,

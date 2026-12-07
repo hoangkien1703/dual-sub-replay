@@ -129,11 +129,17 @@ internal fun PlayerWholeTranscript(
         } else {
             emptySet()
         }
+    val ignoredWords =
+        if (studySettings.knownWords && knownLang != null) {
+            knownRepo.ignored(knownLang).collectAsState().value
+        } else {
+            emptySet()
+        }
     val keyWords =
         onSelectWord?.let { select ->
             KeyWordsAccess(
                 languageCode = sourceLang,
-                knownWords = knownWords,
+                knownWords = knownWords + ignoredWords,
                 onSelectWord = select,
                 onMarkKnown =
                     if (studySettings.knownWords && knownLang != null) {

@@ -318,6 +318,8 @@ private fun aiReplaySettingValue(
         AiSetting.LISTEN_HIDDEN_PLAYS -> study.listenHiddenPlays.toString()
         AiSetting.LISTEN_SHOWN_PLAYS -> study.listenShownPlays.toString()
         AiSetting.OVERLAY_LINE_BUTTONS -> onOff(study.overlayLineButtons)
+        AiSetting.MARK_LEARNING_WORDS -> onOff(study.markLearningWords)
+        AiSetting.BOTTOM_TOUCH_LOCK -> onOff(study.bottomTouchLock)
         AiSetting.SLOW_REPLAY -> if (study.slowReplay) study.slowReplaySpeed.storageValue else "off"
         AiSetting.CARD_TRANSLATION -> study.cardTranslation.storageValue
         else -> aiFlashcardSwitchValue(study, setting)
@@ -820,6 +822,8 @@ internal class AppAiActions(
             AiSetting.LISTEN_SHOWN_PLAYS ->
                 editor.putInt(STUDY_LISTEN_SHOWN_PLAYS_PREFERENCE, storedListenPlays(value.toIntOrNull() ?: -1, LISTEN_SHOWN_PLAYS_RANGE))
             AiSetting.OVERLAY_LINE_BUTTONS -> editor.putBoolean(OVERLAY_LINE_BUTTONS_PREFERENCE, value == "on")
+            AiSetting.MARK_LEARNING_WORDS -> editor.putBoolean(MARK_LEARNING_WORDS_PREFERENCE, value == "on")
+            AiSetting.BOTTOM_TOUCH_LOCK -> editor.putBoolean(BOTTOM_TOUCH_LOCK_PREFERENCE, value == "on")
             AiSetting.SLOW_REPLAY -> {
                 editor.putBoolean(SLOW_REPLAY_PREFERENCE, value != "off")
                 if (value != "off") editor.putString(SLOW_REPLAY_SPEED_PREFERENCE, storedSlowReplaySpeed(value).storageValue)
@@ -1038,6 +1042,8 @@ internal class AppAiActions(
                 } else {
                     named(R.string.study_slow_replay_title, string(storedSlowReplaySpeed(value).labelRes))
                 }
+            AiSetting.MARK_LEARNING_WORDS -> switch(R.string.study_mark_learning_words_title, value)
+            AiSetting.BOTTOM_TOUCH_LOCK -> switch(R.string.study_bottom_touch_lock_title, value)
             else -> flashcardSettingLabel(setting, value)
         }
 

@@ -287,4 +287,24 @@ class BackupSharingTest {
         assertEquals(mapOf("font_scale" to 1.0f, "caption_format" to null), undo)
         assertNull(decodeUndo(null))
     }
+
+    @Test
+    fun backupRoundTripsIgnoredWordsAndStaysCompatibleWithOlderBackups() {
+        val original =
+            BackupContents(
+                createdAtMs = 1_700_000_000_000L,
+                appVersion = "1.9.51",
+                settings = null,
+                words = emptyList(),
+                knownWords = mapOf("en" to setOf("hello")),
+                ignoredWords = mapOf("en" to setOf("naruto"), "ja" to setOf("ナルト")),
+                progress = null,
+            )
+        val parsed = parseBackup(encodeBackup(original))
+        assertEquals(mapOf("en" to setOf("hello")), parsed.knownWords)
+        assertEquals(mapOf("en" to setOf("naruto"), "ja" to setOf("ナルト")), parsed.ignoredWords)
+
+        val withoutIgnored = parseBackup(encodeBackup(original.copy(ignoredWords = emptyMap())))
+        assertTrue(withoutIgnored.ignoredWords.isEmpty())
+    }
 }

@@ -53,6 +53,9 @@ internal const val SKIP_SILENCE_PREFERENCE = "skip_silence"
 internal const val KNOWN_WORDS_PREFERENCE = "known_words_mode"
 internal const val KNOWN_WORDS_AFTER_PREFERENCE = "known_words_after"
 internal const val MARK_NEW_WORDS_PREFERENCE = "mark_new_words"
+
+/** Word learning → Mark saved words in subtitles (lion737, #259, 2026-12-06), off by default. */
+internal const val MARK_LEARNING_WORDS_PREFERENCE = "mark_learning_words"
 internal const val ANKIDROID_PREFERENCE = "ankidroid_enabled"
 
 /** Where Send to sends words: the last app picked on the button's list or in Settings. */
@@ -61,6 +64,9 @@ internal const val SEND_TO_APP_PREFERENCE = "send_to_app"
 /** The AnkiConnect deck picked in Settings, or absent for Automatic. */
 internal const val ANKICONNECT_DECK_PREFERENCE = "ankiconnect_deck"
 internal const val BLUR_BOX_PREFERENCE = "blur_box_enabled"
+
+/** Study tools → Touch lock below video (lion737, #259, 2026-12-06), off by default. */
+internal const val BOTTOM_TOUCH_LOCK_PREFERENCE = "bottom_touch_lock"
 
 /** Study tools → Send to → Add audio to cards (owner pick 2026-11-09), on by default. */
 internal const val CARD_AUDIO_PREFERENCE = "anki_card_audio"
@@ -142,6 +148,7 @@ internal val STUDY_SETTING_KEYS =
         KNOWN_WORDS_PREFERENCE,
         KNOWN_WORDS_AFTER_PREFERENCE,
         MARK_NEW_WORDS_PREFERENCE,
+        MARK_LEARNING_WORDS_PREFERENCE,
         ANKIDROID_PREFERENCE,
         SEND_TO_APP_PREFERENCE,
         ANKICONNECT_DECK_PREFERENCE,
@@ -159,6 +166,7 @@ internal val STUDY_SETTING_KEYS =
         CARD_READ_DICTIONARY_PREFERENCE,
         CARD_READ_TRANSLATION_PREFERENCE,
         BLUR_BOX_PREFERENCE,
+        BOTTOM_TOUCH_LOCK_PREFERENCE,
         LOOP_BUTTON_PREFERENCE,
         OVERLAY_LINE_BUTTONS_PREFERENCE,
         KANJI_DETAILS_PREFERENCE,
@@ -333,6 +341,7 @@ internal data class StudySettings(
     val knownWordsMode: KnownWordsMode = KnownWordsMode.OFF,
     val knownWordsAfter: Int = DEFAULT_KNOWN_WORDS_AFTER,
     val markNewWords: Boolean = false,
+    val markLearningWords: Boolean = false,
     val ankiDroid: Boolean = true,
     val sendTo: FlashcardApp = FlashcardApp.ANKIDROID,
     val ankiConnectDeck: String? = null,
@@ -356,6 +365,7 @@ internal data class StudySettings(
     /** Which parts of the back Anki reads aloud. */
     val cardReadAloud: CardReadAloud = CardReadAloud(),
     val blurBox: Boolean = false,
+    val bottomTouchLock: Boolean = false,
     val kanjiDetails: Boolean = true,
     val pageTokenCaptions: PageTokenMode = PageTokenMode.AUTO,
 ) {
@@ -424,6 +434,7 @@ internal fun readStudySettings(preferences: SharedPreferences): StudySettings =
         knownWordsMode = storedKnownWordsMode(preferences.getString(KNOWN_WORDS_PREFERENCE, null)),
         knownWordsAfter = storedKnownWordsAfter(preferences.getInt(KNOWN_WORDS_AFTER_PREFERENCE, DEFAULT_KNOWN_WORDS_AFTER)),
         markNewWords = preferences.getBoolean(MARK_NEW_WORDS_PREFERENCE, false),
+        markLearningWords = preferences.getBoolean(MARK_LEARNING_WORDS_PREFERENCE, false),
         ankiDroid = preferences.getBoolean(ANKIDROID_PREFERENCE, true),
         sendTo = storedFlashcardApp(preferences.getString(SEND_TO_APP_PREFERENCE, null)),
         ankiConnectDeck = preferences.getString(ANKICONNECT_DECK_PREFERENCE, null)?.takeIf { it.isNotBlank() },
@@ -448,6 +459,7 @@ internal fun readStudySettings(preferences: SharedPreferences): StudySettings =
                 translation = preferences.getBoolean(CARD_READ_TRANSLATION_PREFERENCE, false),
             ),
         blurBox = preferences.getBoolean(BLUR_BOX_PREFERENCE, false),
+        bottomTouchLock = preferences.getBoolean(BOTTOM_TOUCH_LOCK_PREFERENCE, false),
         kanjiDetails = preferences.getBoolean(KANJI_DETAILS_PREFERENCE, true),
         pageTokenCaptions = storedPageTokenMode(preferences.all[PAGE_TOKEN_CAPTIONS_PREFERENCE]),
     )

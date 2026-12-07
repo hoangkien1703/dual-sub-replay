@@ -201,4 +201,12 @@
     <string name="study_card_front_meaning_description">A frente mostra o significado da palavra e a tradução da frase no seu idioma: diga a palavra e vire o cartão para vê-la na frase.</string>
     <string name="study_card_front_fill_gap">Complete a lacuna</string>
     <string name="study_card_front_fill_gap_description">A frente mostra a frase com a palavra escondida; o verso mostra a palavra no lugar dela, com o significado.</string>
+    <string name="study_ignore_word_toggle">Ignorar esta palavra</string>
+    <string name="study_mark_learning_words_title">Marcar palavras salvas nas legendas</string>
+    <string name="study_mark_learning_words_description">Destaca com um fundo quente nas legendas as palavras salvas em Prática.</string>
+    <string name="study_bottom_touch_lock_title">Bloqueio de toque abaixo do vídeo</string>
+    <string name="study_bottom_touch_lock_description">Bloqueia toques acidentais em comentários e vídeos recomendados abaixo do player no modo retrato. Toque em ✕ no selo de bloqueio para desbloquear quando quiser.</string>
+    <string name="study_bottom_touch_lock_active">Bloqueio de toque</string>
+    <string name="study_bottom_touch_lock_hide">Desbloquear área abaixo do vídeo</string>
+    <string name="study_bottom_touch_lock_restore">Bloquear área abaixo do vídeo</string>
 </resources>

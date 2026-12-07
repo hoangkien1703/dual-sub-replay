@@ -220,6 +220,17 @@ private fun WordCardMore(
                     },
                     modifier = Modifier.testTag("known_word_toggle"),
                 )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.study_ignore_word_toggle)) },
+                    onClick = {
+                        open = false
+                        word.toggleIgnored()
+                    },
+                    leadingIcon = {
+                        Icon(if (word.ignored) Icons.Default.CheckBox else Icons.Default.CheckBoxOutlineBlank, contentDescription = null)
+                    },
+                    modifier = Modifier.testTag("ignore_word_toggle"),
+                )
             }
             onOpenSettings?.let { openSettings ->
                 DropdownMenuItem(
@@ -236,7 +247,7 @@ private fun WordCardMore(
     }
 }
 
-/** The word card's "I know this word": only while Known words is on, for one word in the video's language. */
+/** The word card's "I know this word" and "Ignore this word": only while Known words is on, for one word in the video's language. */
 @Immutable
 internal class KnownWordToggle(
     val known: Boolean,
@@ -244,9 +255,11 @@ internal class KnownWordToggle(
     val seen: Int,
     val after: Int,
     val toggle: () -> Unit,
+    val ignored: Boolean = false,
+    val toggleIgnored: () -> Unit = {},
 )
 
-/** "I know this word" for [selection], or null while Known words is off (the default) or it does not apply. */
+/** "I know this word" / "Ignore this word" for [selection], or null while Known words is off (the default) or it does not apply. */
 @Composable
 internal fun knownWordToggle(selection: LearningWordSelection): KnownWordToggle? {
     val tools = LocalStudyTools.current ?: return null
@@ -254,8 +267,16 @@ internal fun knownWordToggle(selection: LearningWordSelection): KnownWordToggle?
     val language = knownWordLanguage(selection.wordLanguage)?.takeIf { it == tools.wordsLanguage } ?: return null
     val key = selection.token.takeIf { !selection.isPhrase && !selection.translated }?.let(::knownWordKey) ?: return null
     val known = key in tools.known
-    val seen = if (!known && tools.settings.knownWordsMode == KnownWordsMode.AUTO) tools.seen[key] ?: 0 else 0
-    return KnownWordToggle(known, seen, tools.settings.knownWordsAfter) { tools.setKnown(language, key, !known) }
+    val ignored = key in tools.ignored
+    val seen = if (!known && !ignored && tools.settings.knownWordsMode == KnownWordsMode.AUTO) tools.seen[key] ?: 0 else 0
+    return KnownWordToggle(
+        known = known,
+        seen = seen,
+        after = tools.settings.knownWordsAfter,
+        toggle = { tools.setKnown(language, key, !known) },
+        ignored = ignored,
+        toggleIgnored = { tools.setIgnored(language, key, !ignored) },
+    )
 }
 
 /**

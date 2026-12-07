@@ -1,5 +1,6 @@
 package com.kienhoang.dualsubreplay.ui
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -79,6 +80,8 @@ internal fun annotatedSubtitleText(
     preparedSpans: List<SubtitleWordSpan>? = null,
     newWordRanges: List<IntRange> = emptyList(),
     newWordColor: Color = Color.Unspecified,
+    learningWordRanges: List<IntRange> = emptyList(),
+    learningWordColor: Color = Color.Unspecified,
 ): AnnotatedString {
     if (text.isBlank()) return AnnotatedString("")
     CaptionTimingDiagnostics.record("presentation") { "presentation word=$activeWordIndex" }
@@ -132,12 +135,11 @@ internal fun annotatedSubtitleText(
             }
         }
 
-        // Study tools: words that are neither known nor saved get a light background.
-        newWordRanges.forEach { range ->
-            if (range.first >= 0 && range.last < text.length && range.first <= range.last) {
-                addStyle(SpanStyle(background = newWordColor), range.first, range.last + 1)
-            }
-        }
+        // Study tools: words that are neither known, ignored nor saved get a light background.
+        addBackgroundRanges(text.length, newWordRanges, newWordColor)
+
+        // Saved (learning) words get a distinct warm background when enabled.
+        addBackgroundRanges(text.length, learningWordRanges, learningWordColor)
 
         // Active spoken-word karaoke highlight
         if (activeSpan != null) {
@@ -161,6 +163,18 @@ internal fun annotatedSubtitleText(
                     activeSpan.end,
                 )
             }
+        }
+    }
+}
+
+private fun AnnotatedString.Builder.addBackgroundRanges(
+    textLength: Int,
+    ranges: List<IntRange>,
+    color: Color,
+) {
+    ranges.forEach { range ->
+        if (range.first >= 0 && range.last < textLength && range.first <= range.last) {
+            addStyle(SpanStyle(background = color), range.first, range.last + 1)
         }
     }
 }
@@ -218,7 +232,9 @@ internal fun rememberAnnotatedSubtitleText(
     markNewWords: Boolean = false,
 ): AnnotatedString {
     val spans = remember(text, words) { subtitleWordSpans(text, words) }
-    val study = LocalStudyTools.current?.takeIf { markNewWords && it.marksNewWords(languageCode) }
+    val allStudy = LocalStudyTools.current?.takeIf { markNewWords }
+    val newWordStudy = allStudy?.takeIf { it.marksNewWords(languageCode) }
+    val learningWordStudy = allStudy?.takeIf { it.marksLearningWords(languageCode) }
     val tokens =
         remember(text, wordLearningEnabled, languageCode, alignedOriginalTokens, tokenizerRevision()) {
             when {
@@ -232,18 +248,43 @@ internal fun rememberAnnotatedSubtitleText(
                 else -> LanguageAwareTokenizer.tokenize(text, languageCode)
             }
         }
-    val newWordRanges =
-        remember(text, tokens, languageCode, study?.known, study?.learning) {
-            if (study == null) {
+    val wordMarkTokens =
+        remember(text, tokens, languageCode, newWordStudy != null, learningWordStudy != null) {
+            if (newWordStudy == null && learningWordStudy == null) {
                 emptyList()
             } else {
-                tokens
-                    .ifEmpty { LanguageAwareTokenizer.tokenize(text, languageCode) }
-                    .filter(study::isNew)
-                    .map { it.startIndex until it.endIndex }
+                tokens.ifEmpty { LanguageAwareTokenizer.tokenize(text, languageCode) }
             }
         }
-    return remember(text, spans, tokens, activeWordIndex, baseColor, highlightColor, wordLearningEnabled, newWordRanges) {
+    val newWordRanges =
+        remember(wordMarkTokens, newWordStudy?.known, newWordStudy?.learning, newWordStudy?.ignored) {
+            if (newWordStudy == null) {
+                emptyList()
+            } else {
+                wordMarkTokens.filter(newWordStudy::isNew).map { it.startIndex until it.endIndex }
+            }
+        }
+    val learningWordRanges =
+        remember(wordMarkTokens, learningWordStudy?.known, learningWordStudy?.learning, learningWordStudy?.ignored) {
+            if (learningWordStudy == null) {
+                emptyList()
+            } else {
+                wordMarkTokens.filter(learningWordStudy::isLearning).map { it.startIndex until it.endIndex }
+            }
+        }
+    val learningColor = learningWordTint(MaterialTheme.colorScheme.tertiary)
+    return remember(
+        text,
+        spans,
+        tokens,
+        activeWordIndex,
+        baseColor,
+        highlightColor,
+        wordLearningEnabled,
+        newWordRanges,
+        learningWordRanges,
+        learningColor,
+    ) {
         annotatedSubtitleText(
             text,
             words,
@@ -257,6 +298,8 @@ internal fun rememberAnnotatedSubtitleText(
             spans,
             newWordRanges,
             newWordTint(highlightColor),
+            learningWordRanges,
+            learningColor,
         )
     }
 }
