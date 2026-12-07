@@ -51,7 +51,7 @@ Full release, preview, signing, Google Play bundle/upload, ownership proof and r
 
 - Only `hoangkien1703` merging a PR with green final-head CI releases; direct pushes, other mergers, and `release:skip` publish nothing. Never delete release reservations or edit their hidden marker—retry the failed run instead.
 - Never commit signing material (`*.jks`/`*.keystore`). Main-only environments—`release` (`publish-main` and `package-ownership-proof.yml` only), `preview` (`publish-pr-preview` only), `play` (`play-bundle.yml` `sign` only), `play-upload` (`play-bundle.yml` `upload` only, curl/openssl/jq only, testing tracks only, generic Play release notes), and `discussions` (`discussion-post.yml` and `play-testers.yml` only)—must never be given to another job, given a Gradle step, given a wider branch rule, or have pinned certificates (`f664085b…116c`, `4b872d93…219328`) changed without the owner.
-- For GitHub Discussions (`discussion-post.yml`—owner-OK'd text only, clarifying questions excepted; always reply to every addressed user comment/thread, including declined or deferred requests, so everyone can see it was handled) and Play tester count (`play-testers.yml`), read [docs/agents/maintainer-workflows.md](docs/agents/maintainer-workflows.md).
+- For GitHub Discussions (`discussion-post.yml`—agents may auto-reply to user comments/threads without asking the owner first, and should reply to every addressed comment including declined or deferred requests so everyone can see it was handled; new Announcements still need owner OK) and Play tester count (`play-testers.yml`), read [docs/agents/maintainer-workflows.md](docs/agents/maintainer-workflows.md).
 
 ## Crediting contributors
 
