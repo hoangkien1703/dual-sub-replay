@@ -526,7 +526,7 @@ internal class StudyPlaybackDriver {
     /**
      * Listen first with Then replay it with subtitles: a line plays [StudySettings.listenHiddenPlays]
      * times without subtitles, then [StudySettings.listenShownPlays] times with them; after the last
-     * play the video goes on to the next line.
+     * play the video goes on to the next line, or pauses there with [StudySettings.listenPauseAfter].
      */
     private fun listenAgain(
         tick: StudyTick,
@@ -543,7 +543,7 @@ internal class StudyPlaybackDriver {
             listenAgainLine = null
             listenPlaysEnded = 0
             listenShowing = false
-            return null
+            return StudyAction.Pause.takeIf { tick.settings.listenPauseAfter }
         }
         listenShowing = listenPlaysEnded >= hidden
         val start = segment.startMs

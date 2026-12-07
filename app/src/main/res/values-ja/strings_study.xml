@@ -13,9 +13,11 @@
     <string name="study_play_mode_listen_first">先に聞く</string>
     <string name="study_play_mode_listen_first_description">再生中は字幕を隠し、各行の後で一時停止して字幕を表示します。</string>
     <string name="study_listen_first_replay_title">そのあと字幕つきでもう一度</string>
-    <string name="study_listen_first_replay_description">各行をまず字幕なしで、次に字幕つきで、ここで選んだ回数だけ再生し、動画が続きます。</string>
+    <string name="study_listen_first_replay_description">各行をまず字幕なしで、次に字幕つきで、ここで選んだ回数だけ再生します。</string>
     <string name="study_listen_hidden_plays">字幕なし</string>
     <string name="study_listen_shown_plays">字幕つき</string>
+    <string name="study_listen_pause_after_title">最後の再生のあとで一時停止</string>
+    <string name="study_listen_pause_after_description">再生を押すまでその行で止まります。</string>
     <string name="study_overlay_line_buttons_title">字幕ボックスに前へ・次へボタン</string>
     <string name="study_overlay_line_buttons_description">行の前の ⏮ で前の行、後ろの ⏭ で次の行を再生します。</string>
     <string name="study_overlay_previous_line">前の行を再生</string>

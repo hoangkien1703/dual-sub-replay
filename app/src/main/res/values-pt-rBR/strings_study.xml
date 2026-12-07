@@ -13,9 +13,11 @@
     <string name="study_play_mode_listen_first">Ouvir primeiro</string>
     <string name="study_play_mode_listen_first_description">Esconde as legendas enquanto o vídeo toca e depois pausa após cada linha e as mostra.</string>
     <string name="study_listen_first_replay_title">Depois repetir com legendas</string>
-    <string name="study_listen_first_replay_description">Cada linha toca sem legendas e depois com elas, quantas vezes você escolher aqui, e o vídeo continua.</string>
+    <string name="study_listen_first_replay_description">Cada linha toca sem legendas e depois com elas, quantas vezes você escolher aqui.</string>
     <string name="study_listen_hidden_plays">Sem legendas</string>
     <string name="study_listen_shown_plays">Com legendas</string>
+    <string name="study_listen_pause_after_title">Pausar depois da última vez</string>
+    <string name="study_listen_pause_after_description">Fica na linha até você tocar em reproduzir.</string>
     <string name="study_overlay_line_buttons_title">Botões Anterior e Próxima na caixa de legendas</string>
     <string name="study_overlay_line_buttons_description">⏮ antes da linha toca a anterior; ⏭ depois toca a próxima.</string>
     <string name="study_overlay_previous_line">Tocar a linha anterior</string>

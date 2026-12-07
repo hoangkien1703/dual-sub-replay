@@ -13,9 +13,11 @@
     <string name="study_play_mode_listen_first">先听</string>
     <string name="study_play_mode_listen_first_description">播放时隐藏字幕，每行之后暂停并显示字幕。</string>
     <string name="study_listen_first_replay_title">然后带字幕重播</string>
-    <string name="study_listen_first_replay_description">每句先不带字幕、再带字幕，按这里选的次数播放，然后视频继续。</string>
+    <string name="study_listen_first_replay_description">每句先不带字幕、再带字幕，按这里选的次数播放。</string>
     <string name="study_listen_hidden_plays">不带字幕</string>
     <string name="study_listen_shown_plays">带字幕</string>
+    <string name="study_listen_pause_after_title">最后一遍后暂停</string>
+    <string name="study_listen_pause_after_description">停在这一句，直到你按播放。</string>
     <string name="study_overlay_line_buttons_title">字幕框上的上一句和下一句按钮</string>
     <string name="study_overlay_line_buttons_description">句前的 ⏮ 播放上一句；句后的 ⏭ 播放下一句。</string>
     <string name="study_overlay_previous_line">播放上一句</string>
