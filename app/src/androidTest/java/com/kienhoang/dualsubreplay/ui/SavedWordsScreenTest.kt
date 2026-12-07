@@ -25,6 +25,9 @@ class SavedWordsScreenTest {
         try {
             compose.setContent { DualSubTheme { if (visible.value) SavedWordsScreen(repository, {}, {}, {}) } }
             compose.waitForIdle()
+            // The page rises in; let it settle before the screenshot.
+            compose.mainClock.advanceTimeBy(PAGE_ENTER_MILLIS + 100L)
+            compose.waitForIdle()
             saveUiEvidence("saved-words")
             compose.onNodeWithTag("practice_words").performClick()
             compose.onNodeWithTag("review_meaning").assertDoesNotExist()
@@ -39,7 +42,7 @@ class SavedWordsScreenTest {
             compose.onNodeWithTag("play_online_clip").assertDoesNotExist()
             compose.onNodeWithTag("play_offline_clip").assertDoesNotExist()
             saveUiEvidence("word-practice")
-            compose.onNodeWithTag("review_good").performScrollTo().performClick()
+            compose.onNodeWithTag("review_good").performClick()
             compose.waitUntil(5000) { repository.words.value.single().intervalMs == 3 * DAY_MS }
             compose.onNodeWithTag("practice_complete").assertIsDisplayed()
             assertTrue(repository.words.value.single().dueAt > System.currentTimeMillis())

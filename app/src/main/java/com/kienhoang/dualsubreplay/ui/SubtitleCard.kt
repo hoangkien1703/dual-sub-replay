@@ -1,7 +1,6 @@
 package com.kienhoang.dualsubreplay.ui
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -108,10 +107,10 @@ internal fun CompactSubtitleCard(
                 .semantics { stateDescription = rowState }
                 .then(focusModifier)
                 .tvFocusRing()
+                .subtitleLineSurface(active, boxed, SUBTITLE_LINE_CORNER)
                 .clickable(enabled = replayEnabled, onClick = onReplay),
-        border = subtitleLineBorder(active, boxed),
-        colors = CardDefaults.cardColors(subtitleLineColor(active, boxed), MaterialTheme.colorScheme.onSurface),
-        shape = RoundedCornerShape(10.dp),
+        colors = CardDefaults.cardColors(Color.Transparent, MaterialTheme.colorScheme.onSurface),
+        shape = RoundedCornerShape(SUBTITLE_LINE_CORNER),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp),
@@ -190,45 +189,6 @@ internal fun CompactSubtitleCard(
         }
     }
 }
-
-/** A line's outline: none on flat lines, the logo's gradient on the playing line in a box. */
-@Composable
-private fun subtitleLineBorder(
-    active: Boolean,
-    boxed: Boolean,
-): BorderStroke? =
-    when {
-        !boxed -> null
-        active -> activeLineBorder()
-        else -> BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    }
-
-/** A line's background: the playing line's is always soft; other lines are filled only in a box. */
-@Composable
-private fun subtitleLineColor(
-    active: Boolean,
-    boxed: Boolean,
-): Color =
-    when {
-        active -> MaterialTheme.colorScheme.surfaceContainerHigh
-        boxed -> MaterialTheme.colorScheme.surfaceContainerLow
-        else -> Color.Transparent
-    }
-
-/**
- * The playing row's outline in the logo's gradient (owner pick 2026-11-21): the accent, with sapphire
- * fading in from the bottom-left corner; a plain accent outline when the person picked another accent.
- */
-@Composable
-private fun activeLineBorder(): BorderStroke =
-    BorderStroke(
-        2.dp,
-        brandColors().brush(reachFraction = ACTIVE_LINE_SAPPHIRE_WIDTH_SHARE, maxReachInHeights = ACTIVE_LINE_SAPPHIRE_MAX_HEIGHTS),
-    )
-
-/** How far along the playing row's outline the sapphire reaches, as a share of the row's width. */
-private const val ACTIVE_LINE_SAPPHIRE_WIDTH_SHARE = 0.45f
-private const val ACTIVE_LINE_SAPPHIRE_MAX_HEIGHTS = 2f
 
 /**
  * The round play icon at a row's start: filled with the logo's gradient on the playing row. Other rows show a

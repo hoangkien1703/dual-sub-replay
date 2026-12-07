@@ -11,4 +11,4 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
 
 ### First launch
 
-- First-launch flow is `LanguageSetupScreen` → `GuideScreen` → main experience. Preserve the guide migration behavior: if `guide_completed` is absent, users who already completed onboarding are treated as guide-complete, while brand-new users see the guide. Do not simplify this to `getBoolean("guide_completed", false)` or existing users will see the guide after upgrading. Preserve vocabulary, review scheduling, backup/import compatibility, and retained legacy clip files.
+- First-launch flow is `LanguageSetupScreen` → `GuideScreen` → `DailyGoalSetupScreen` → main experience; `setupStep` / `SetupFlow` (`ui/SetupSteps.kt`) pick the step and slide each one in. Preserve the guide migration behavior: if `guide_completed` is absent, users who already completed onboarding are treated as guide-complete, while brand-new users see the guide. Do not simplify this to `getBoolean("guide_completed", false)` or existing users will see the guide after upgrading. Preserve vocabulary, review scheduling, backup/import compatibility, and retained legacy clip files.

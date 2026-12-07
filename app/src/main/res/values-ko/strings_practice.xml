@@ -8,8 +8,6 @@
     <string name="practice_example_video_title">예시 동영상 · 인터넷 연결 필요</string>
     <string name="practice_example_video_unavailable_hint">동영상을 재생할 수 없으면 돌아가서 연습을 계속하세요.</string>
     <string name="practice_return_to_practice">연습으로 돌아가기</string>
-    <string name="practice_session_complete">세션 완료</string>
-    <string name="practice_session_complete_body">복습 결과가 저장되었어요. 복습할 단어가 더 생기면 다시 오세요.</string>
     <string name="practice_back_to_saved_words">저장한 단어로 돌아가기</string>
     <string name="practice_word_summary">%1$s · %2$s</string>
     <string name="practice_due_words_button">복습할 단어 연습</string>
@@ -46,7 +44,6 @@
     <string name="practice_rating_hard">어려움</string>
     <string name="practice_rating_good">좋음</string>
     <string name="practice_rating_easy">쉬움</string>
-    <string name="practice_rating_with_interval">%1$s · %2$s</string>
     <string name="practice_interval_ten_minutes">10분</string>
     <string name="practice_delete_word">단어 삭제</string>
     <string name="practice_delete_word_title">%1$s을(를) 삭제할까요?</string>
@@ -172,4 +169,8 @@
     <string name="word_card_more">더보기</string>
     <string name="word_card_more_description">이 단어의 더 많은 옵션</string>
     <string name="word_card_settings">단어 카드 설정</string>
+    <plurals name="practice_session_reviewed">
+        <item quantity="other">단어 %1$d개 복습 완료</item>
+    </plurals>
+    <string name="practice_session_remembered">기억함</string>
 </resources>

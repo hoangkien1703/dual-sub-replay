@@ -3,6 +3,8 @@ package com.kienhoang.dualsubreplay.ui
 import android.content.res.Configuration
 import android.os.SystemClock
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
@@ -58,6 +60,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -184,12 +187,15 @@ fun DualSubApp(
         }
 
     DualSubTheme {
-        if (!state.onboardingCompleted) {
-            LanguageSetupScreen(onComplete = viewModel::completeOnboarding, onSkip = viewModel::skipOnboarding)
-        } else if (!state.guideCompleted) {
-            GuideScreen(onFinish = viewModel::completeGuide)
-        } else if (!state.dailyGoalPromptCompleted) {
-            DailyGoalSetupScreen(onFinish = viewModel::completeDailyGoalPrompt)
+        val setupStep = setupStep(state.onboardingCompleted, state.guideCompleted, state.dailyGoalPromptCompleted)
+        if (setupStep != null) {
+            SetupFlow(
+                step = setupStep,
+                onLanguages = viewModel::completeOnboarding,
+                onSkipLanguages = viewModel::skipOnboarding,
+                onGuideDone = viewModel::completeGuide,
+                onGoalDone = viewModel::completeDailyGoalPrompt,
+            )
         } else {
             CompositionLocalProvider(
                 LocalLineLoop provides studyRunner.lineLoop,
@@ -793,6 +799,9 @@ private fun SubtitlePanel(
 ) {
     var panelOffsetY by remember { mutableFloatStateOf(0f) }
     var panelHeightPx by remember { mutableFloatStateOf(0f) }
+    // The panel rises into place when it opens or comes back, instead of popping in.
+    val rise = remember { Animatable(0f) }
+    LaunchedEffect(rise) { rise.animateTo(1f, tween(PANEL_RISE_MILLIS, easing = LinearOutSlowInEasing)) }
     val minimumDismissDistancePx = with(LocalDensity.current) { 72.dp.toPx() }
     val scope = rememberCoroutineScope()
     val dragState = rememberDraggableState { delta ->
@@ -827,6 +836,10 @@ private fun SubtitlePanel(
         modifier = modifier
             .onSizeChanged { panelHeightPx = it.height.toFloat() }
             .offset { IntOffset(0, panelOffsetY.roundToInt()) }
+            .graphicsLayer {
+                alpha = rise.value
+                translationY = (1f - rise.value) * size.height * PANEL_RISE_SHARE
+            }
             .shadow(18.dp, RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp)),
         shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp),
         color = MaterialTheme.colorScheme.background,
@@ -1700,3 +1713,6 @@ private fun BindLineSoundReplay(
         onDispose { LineAudioBridge.unbindReplay(token) }
     }
 }
+
+private const val PANEL_RISE_MILLIS = 240
+private const val PANEL_RISE_SHARE = 0.3f

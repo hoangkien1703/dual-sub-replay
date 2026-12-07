@@ -79,6 +79,11 @@ private fun darkDualSubColorScheme(
         outline = tint(0xFF6F8B8F),
         outlineVariant = tint(0xFF2A4649),
         error = Color(0xFFFFB4AB),
+        // Practice's answer buttons: Again in a soft red, Hard in the amber of [tertiary].
+        errorContainer = Color(0xFF5C1F1C),
+        onErrorContainer = Color(0xFFFFDAD6),
+        tertiaryContainer = Color(0xFF433411),
+        onTertiaryContainer = Color(0xFFFFE3A8),
     )
 }
 
@@ -111,6 +116,10 @@ private fun lightDualSubColorScheme(accent: Color): ColorScheme {
         outlineVariant = Color(0xFFC3D1D3),
         error = Color(0xFFBA1A1A),
         onError = Color.White,
+        errorContainer = Color(0xFFFFDAD6),
+        onErrorContainer = Color(0xFF410002),
+        tertiaryContainer = Color(0xFFFFE2B0),
+        onTertiaryContainer = Color(0xFF3A2600),
     )
 }
 

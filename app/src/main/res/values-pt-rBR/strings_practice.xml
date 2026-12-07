@@ -8,8 +8,6 @@
     <string name="practice_example_video_title">Vídeo de exemplo · requer internet</string>
     <string name="practice_example_video_unavailable_hint">Se o vídeo não estiver disponível, volte para continuar praticando.</string>
     <string name="practice_return_to_practice">Voltar para Praticar</string>
-    <string name="practice_session_complete">Sessão concluída</string>
-    <string name="practice_session_complete_body">Suas revisões foram salvas. Volte quando houver mais palavras para revisar.</string>
     <string name="practice_back_to_saved_words">Voltar às palavras salvas</string>
     <string name="practice_word_summary">%1$s · %2$s</string>
     <string name="practice_due_words_button">Praticar palavras pendentes</string>
@@ -46,7 +44,6 @@
     <string name="practice_rating_hard">Difícil</string>
     <string name="practice_rating_good">Bom</string>
     <string name="practice_rating_easy">Fácil</string>
-    <string name="practice_rating_with_interval">%1$s · %2$s</string>
     <string name="practice_interval_ten_minutes">10 min</string>
     <string name="practice_delete_word">Excluir palavra</string>
     <string name="practice_delete_word_title">Excluir %1$s?</string>
@@ -192,4 +189,10 @@
     <string name="word_card_more">Mais</string>
     <string name="word_card_more_description">Mais para esta palavra</string>
     <string name="word_card_settings">Configurações do cartão de palavra</string>
+    <plurals name="practice_session_reviewed">
+        <item quantity="one">%1$d palavra revisada</item>
+        <item quantity="many">%1$d palavras revisadas</item>
+        <item quantity="other">%1$d palavras revisadas</item>
+    </plurals>
+    <string name="practice_session_remembered">Lembradas</string>
 </resources>

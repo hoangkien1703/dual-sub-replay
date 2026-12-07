@@ -270,7 +270,7 @@ private class ConfettiPiece(
 
 /** Confetti in the app's accent colours, falling once through the card; it draws nothing once it ends. */
 @Composable
-private fun ConfettiBurst(
+internal fun ConfettiBurst(
     count: Int,
     seed: Int,
     modifier: Modifier,
