@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "messages": [
+    {
+      "id": "christmas-2026",
+      "from": "2026-12-23",
+      "until": "2026-12-26",
+      "keep_until": "2027-01-31",
+      "title": {
+        "en": "Merry Christmas 🎄",
+        "vi": "Giáng sinh vui vẻ 🎄",
+        "es": "¡Feliz Navidad! 🎄",
+        "pt-BR": "Feliz Natal! 🎄",
+        "id": "Selamat Natal 🎄",
+        "ja": "メリークリスマス 🎄",
+        "ko": "메리 크리스마스 🎄",
+        "zh-CN": "圣诞快乐 🎄",
+        "az": "Milad bayramınız mübarək 🎄"
+      },
+      "body": {
+        "en": "Thank you for learning with DualSub Replay this year. Every word you saved and every line you replayed helped make the app better. Have a warm holiday, and see you in the new year!",
+        "vi": "Cảm ơn bạn đã học cùng DualSub Replay trong năm nay. Mỗi từ bạn lưu và mỗi câu bạn nghe lại đều giúp ứng dụng tốt hơn. Chúc bạn kỳ nghỉ ấm áp, hẹn gặp lại trong năm mới!",
+        "es": "Gracias por aprender con DualSub Replay este año. Cada palabra que guardaste y cada línea que repetiste ayudaron a mejorar la app. ¡Felices fiestas y nos vemos en el año nuevo!",
+        "pt-BR": "Obrigado por aprender com o DualSub Replay este ano. Cada palavra que você salvou e cada frase que você repetiu ajudaram a melhorar o app. Boas festas e até o ano novo!",
+        "id": "Terima kasih sudah belajar bersama DualSub Replay tahun ini. Setiap kata yang kamu simpan dan setiap baris yang kamu putar ulang membantu aplikasi ini jadi lebih baik. Selamat berlibur, sampai jumpa di tahun baru!",
+        "ja": "今年も DualSub Replay で学んでくれてありがとうございます。保存した単語や繰り返し再生した一行一行が、アプリをより良くしてくれました。温かい休日をお過ごしください。また新年にお会いしましょう！",
+        "ko": "올해 DualSub Replay와 함께 공부해 주셔서 감사합니다. 저장한 단어 하나하나, 다시 들은 문장 하나하나가 앱을 더 좋게 만들었어요. 따뜻한 연휴 보내시고 새해에 만나요!",
+        "zh-CN": "感谢你今年和 DualSub Replay 一起学习。你保存的每个单词、重播的每一句台词，都让这个应用变得更好。祝你假期温暖，新年再见！",
+        "az": "Bu il DualSub Replay ilə öyrəndiyiniz üçün təşəkkür edirik. Saxladığınız hər söz və təkrar dinlədiyiniz hər sətir tətbiqi daha yaxşı etdi. Xoş bayramlar, yeni ildə görüşənədək!"
+      }
+    }
+  ]
+}

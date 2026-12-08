@@ -15,6 +15,9 @@ import androidx.activity.viewModels
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.kienhoang.dualsubreplay.data.CrashReports
 import com.kienhoang.dualsubreplay.data.ProblemLog
 import com.kienhoang.dualsubreplay.ui.AppLanguageSettings
@@ -23,7 +26,10 @@ import com.kienhoang.dualsubreplay.ui.LearningPlayerRoot
 import com.kienhoang.dualsubreplay.ui.SetupLinkInbox
 import com.kienhoang.dualsubreplay.ui.TvRemoteKeys
 import com.kienhoang.dualsubreplay.update.AppUpdater
+import com.kienhoang.dualsubreplay.update.REMOTE_SWITCH_CHECK_MS
 import com.kienhoang.dualsubreplay.update.RemoteSwitchFetcher
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private val viewModel: AppViewModel by viewModels()
@@ -41,6 +47,16 @@ class MainActivity : ComponentActivity() {
         updateImmersiveMode(resources.configuration)
         setContent { LearningPlayerRoot(viewModel) }
         handleIntent(intent)
+        // Opening the app checks the switches and messages (at most hourly); this keeps checking every hour
+        // while it stays open, and stops while it is in the background (owner request 2026-12-08).
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (true) {
+                    delay(REMOTE_SWITCH_CHECK_MS)
+                    RemoteSwitchFetcher.onAppStarted(this@MainActivity)
+                }
+            }
+        }
     }
 
     override fun onStart() {

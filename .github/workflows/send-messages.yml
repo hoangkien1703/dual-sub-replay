@@ -1,0 +1,84 @@
+name: Send messages
+
+# Signs remote-config/messages.json from main and puts it on the `messages` branch, where the app's
+# mailbox reads it (owner pick 2026-12-08, docs/specs/2026-12-08-gmail-style-inbox.md). Phones show a
+# message only when this key signed it, so a PR that edits messages.json changes nothing on phones
+# until someone runs this workflow. Phones pick it up the next time they check, within about an hour
+# while the app is open.
+#
+# The private key is MESSAGES_SIGNING_KEY in the main-only `messages` environment, used by this job
+# only. The branch holds only messages.json, so pushes to it start no other workflow.
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: send-messages
+  cancel-in-progress: false
+
+jobs:
+  send:
+    if: github.repository == 'hoangkien1703/dual-sub-replay' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: messages
+    permissions:
+      contents: write
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the messages
+        run: python3 tools/messages.py check remote-config/messages.json
+
+      - name: Sign
+        env:
+          SIGNING_KEY: ${{ secrets.MESSAGES_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$SIGNING_KEY" ]]; then
+            echo "::error::The messages environment has no MESSAGES_SIGNING_KEY secret." >&2
+            exit 1
+          fi
+          umask 077
+          printf '%s\n' "$SIGNING_KEY" > "$RUNNER_TEMP/key.pem"
+          python3 tools/messages.py sign remote-config/messages.json "$RUNNER_TEMP/key.pem" > "$RUNNER_TEMP/messages.json"
+          rm -f "$RUNNER_TEMP/key.pem"
+          # A key that doesn't match the app's public key would make phones drop every message.
+          python3 tools/messages.py verify "$RUNNER_TEMP/messages.json"
+
+      - name: Put it on the messages branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          url="https://github.com/${GH_REPO}.git"
+          if git ls-remote --exit-code --heads "$url" messages > /dev/null; then
+            git clone --quiet --depth 1 --branch messages "$url" "$RUNNER_TEMP/branch"
+          else
+            git init --quiet --initial-branch messages "$RUNNER_TEMP/branch"
+            git -C "$RUNNER_TEMP/branch" remote add origin "$url"
+          fi
+          cp "$RUNNER_TEMP/messages.json" "$RUNNER_TEMP/branch/messages.json"
+          cd "$RUNNER_TEMP/branch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add messages.json
+          git commit --quiet -m "Messages from ${GITHUB_SHA::7}"
+          git push --quiet origin messages
+          {
+            echo "### Sent"
+            echo "Phones read the new messages within about an hour while the app is open."
+            python3 - "$RUNNER_TEMP/messages.json" <<'PY'
+          import base64, json, sys
+          inner = json.loads(base64.b64decode(json.load(open(sys.argv[1]))["payload"]))
+          for m in inner["messages"]:
+              print(f"- `{m['id']}` {m.get('from', 'now')} to {m.get('until', 'no end')}: {m['title']['en']}")
+          PY
+          } >> "$GITHUB_STEP_SUMMARY"
