@@ -830,7 +830,7 @@ internal class StudyPlaybackRunner(
                 loopLineId = if (settings.loopButton) lineLoop.lineId else null,
                 practice = linePractice.list,
             )
-        if (shadowing?.active == true && videoId != shadowingVideo) shadowing?.cancel()
+        if (shadowing?.active == true && videoId != shadowingVideo) shadowing.cancel()
         val action = driver.tick(tick)
         driver.takeLoopMove()?.let(lineLoop::follow)
         driver.takePracticeEnd()?.let(linePractice::ended)
