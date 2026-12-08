@@ -9,7 +9,7 @@ on:
       - ".github/workflows/pages.yml"
   # Refresh the site's copy of the APK after each release.
   workflow_run:
-    workflows: ["Release merged PR"]
+    workflows: ["Release app"]
     types: [completed]
   # Refresh downloads.json, the README's downloads badge, once a day between releases.
   schedule:

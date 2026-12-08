@@ -32,18 +32,12 @@ For docs-only work, check links/consistency/template behavior; existing PR CI st
 
 ## Release decision
 
-- Intent and reason:
-- Expected version: <!-- Estimate until reserved, or explain skipped/unavailable. -->
-- Actual applied GitHub label or exact-version directive: <!-- Default: no override. -->
+- Reaches the APK? <!-- Yes (no label) or No (release:skip label). Add security:critical for a security fix. -->
 
-<!-- Follow explicit owner intent; otherwise default patch when the APK can change.
-PRs that cannot change the APK get release:skip automatically (see AGENTS.md).
-Use at most one actual GitHub label: release:patch / release:minor / release:major /
-release:skip, OR one standalone Release-Version: X.Y.Z line outside comments/code fences.
-Writing a label here or checking a box does NOT activate it. Verify saved metadata;
-report any required label that could not be applied before handoff. Never leave an
-active example exact-version directive. Do not manually bump Gradle version constants.
-See AGENTS.md for handoff and docs/releasing.md for release recovery.
+<!-- Merging publishes nothing: official releases happen when the owner decides and ship
+everything merged since the last one (docs/releasing.md). PRs that cannot change the APK
+get release:skip automatically (see AGENTS.md). Writing a label here or checking a box
+does NOT apply it. Do not manually bump Gradle version constants.
 -->
 
 ## Credits

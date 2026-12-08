@@ -3,7 +3,7 @@ name: Browser extension checks
 # The Chrome extension in browser-extension/ (PR #253, docs/specs/2026-11-23-browser-extension-ci.md) is plain
 # JavaScript with no build step and no dependencies: this job only runs Node's own test runner and syntax check.
 # It never changes the APK and is not a required check; android.yml still runs on every PR, and
-# tools/automatic_release.py still needs both Android jobs green before a merge publishes anything.
+# tools/automatic_release.py still needs both Android jobs green on every PR before a release ships it.
 #
 # On main (push or a manual run), publish-preview-zip puts the extension, tests left out, on the rolling
 # `extension-preview` pre-release as DualSub-Chrome-extension.zip, so people can try it without git

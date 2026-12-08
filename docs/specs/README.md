@@ -66,39 +66,28 @@ each significant change owns its plan and results in its feature spec. Existing
 
 ## Release intent is a decision, not automation
 
-Record one intent and its reason before implementation where possible, and resolve it
-before opening the PR. Follow explicit owner instructions; otherwise preserve the
-existing patch default for changes that reach the APK. Recommend alternatives when
-appropriate, but do not silently change the owner's release policy.
+Merging a PR publishes nothing (owner decision 2026-12-08): official releases happen when the
+owner decides, and ship everything merged since the last one
+([releasing.md](../releasing.md#official-releases-only-when-we-decide)). A spec therefore records
+only whether the change reaches the APK:
+
+| Intent in spec | Actual PR metadata |
+| --- | --- |
+| `release:patch` | The change reaches the APK. No label needed (`release:patch` is the same) |
+| `release:skip` | Single GitHub label `release:skip`: the APK cannot change; listed under *Website, docs and tools* |
 
 Standing owner decision (2026-10-28, widening the 2026-10-04 docs-only and 2026-10-17
 website rules): a PR gets `release:skip` without asking when the shipped APK cannot
 change, that is, no changed file is in `app/src/main/**`, `app/build.gradle.kts`, `app/proguard-rules.pro`, `build.gradle.kts`, `settings.gradle.kts`, `gradle.properties` or `gradle/**` (version catalog, wrapper).
 Docs, site, promo media, workflows, release tools, `tools/**`, tests, `benchmark/**` and
 lint/quality config all qualify. A change to any of those APK files keeps the patch default.
+Add `security:critical` as well for a security fix, and suggest a release soon after it merges.
 
-| Intent in spec | Actual PR metadata |
-| --- | --- |
-| `release:patch` | No override (default patch), or the single GitHub label `release:patch` |
-| `release:minor` | Single GitHub label `release:minor` |
-| `release:major` | Single GitHub label `release:major` |
-| `release:skip` | Single GitHub label `release:skip`; nothing is published |
-| `Release-Version: X.Y.Z` | One standalone exact-version line in the PR body, outside HTML comments and code fences; no release label |
-
-The [release parser](../../tools/automatic_release.py) reads GitHub labels and exact
-PR-body directives, not specs, checkboxes, PR titles, or descriptive release prose.
-Use at most one release label OR one directive, never both. Remove superseded overrides
-when intent changes without touching unrelated labels, and verify saved metadata.
-If a required label cannot be applied, report the missing action explicitly and do
-not call the PR ready to merge: writing `release:skip` in its body still defaults to patch.
-
-Choose the release *type* early. Patch/minor/major numbers are estimates until reserved,
-since intervening releases/reservations can advance the baseline. Inspect tags, published
-and draft releases, and the Gradle baseline before estimating; report unavailable
-history instead of promising a number. An exact version must exceed all existing/reserved
-stable versions. Do not manually edit `appVersionName` or `appVersionCode` in normal PRs.
-Once reserved, use the existing [retry procedure](../releasing.md#automatic-official-releases);
-editing intent does not change a reservation.
+The version is chosen when the release is started (`patch` unless the owner asks for minor,
+major or an exact version), not by PR labels; `release:minor`, `release:major` and
+`Release-Version:` lines no longer do anything. When an APK PR merges, say it will ship in
+the next release (see the *Next release* draft) rather than promising a version number. Do not
+manually edit `appVersionName` or `appVersionCode` in normal PRs.
 
 ## Evidence proportional to the change
 

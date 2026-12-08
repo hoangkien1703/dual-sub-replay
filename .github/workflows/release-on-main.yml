@@ -1,13 +1,18 @@
-name: Release merged PR
+name: Release app
+
+# Official releases happen only when the owner decides (owner decision 2026-12-08,
+# docs/specs/2026-12-08-release-when-we-decide.md). Merging a PR publishes nothing: PR previews are
+# for phone tests, and next-release-notes.yml keeps a draft list of what is waiting. Run this
+# workflow on main to release everything merged since the last release. The owner runs it, or
+# agrees to an agent running it; tools/automatic_release.py refuses runs started by any other account.
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
-      pr_number:
-        description: Merged PR number to retry (uses its reserved version if one exists)
-        required: true
+      version:
+        description: "patch (default), or minor, major, or an exact X.Y.Z. Patch unless the owner asks."
+        required: false
+        default: patch
         type: string
 
 permissions:
@@ -50,7 +55,7 @@ jobs:
         run: |
           set -euo pipefail
           labels="$(gh label list --limit 1000 --json name --jq '.[].name')"
-          for mode in patch minor major skip; do
+          for mode in patch skip; do
             label="release:$mode"
             if ! grep -Fxq "$label" <<< "$labels"; then
               gh label create "$label" --color 1D76DB --description "Release automation: $mode"
@@ -61,11 +66,11 @@ jobs:
               --description "Release fixes a security problem: older apps are asked to update at once"
           fi
 
-      - name: Verify merge and CI, then reserve or resume the release
+      - name: Verify every PR merged since the last release, then reserve or resume the release
         id: plan
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_PR: ${{ inputs.pr_number }}
+          RELEASE_REQUEST: ${{ inputs.version }}
         run: python3 tools/automatic_release.py prepare
 
   # Builds the release APK UNSIGNED, with no secrets: every Gradle plugin, build script and library
@@ -73,7 +78,6 @@ jobs:
   # docs/specs/2026-11-18-security-review-fixes.md). publish-main signs the result with apksigner.
   build-release:
     needs: prepare
-    # release:skip merges publish nothing (owner decision 2026-10-18: no rolling main preview APK).
     if: needs.prepare.outputs.eligible == 'true' && needs.prepare.outputs.release_needed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30

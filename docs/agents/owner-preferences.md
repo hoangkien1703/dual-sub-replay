@@ -44,9 +44,13 @@ Outside contributors' agents skip this page (see
 
 ## Releases and merging
 
-- **Patch releases only.** Any APK change is `release:patch`, never minor or major, unless the owner
-  explicitly asks (owner, 2026-11-13). The one exception so far: 2.0.0 (`release:major`) for the public
-  Google Play launch PR. Docs-only PRs get `release:skip` without asking ([AGENTS.md](../../AGENTS.md#preparing-prs-for-owner-merge)).
+- **Release only when we decide** (owner, 2026-12-08). Merging publishes nothing; every PR still gets
+  a preview APK for phone tests. Release when the owner says so, or suggest it (about weekly when app
+  changes are waiting, or when something worth shipping lands) and wait for a yes. A crash or security
+  fix can go out at once as a hotfix with the owner's OK. See [releasing.md](../releasing.md#official-releases-only-when-we-decide).
+- **Patch releases only.** Start a release as `patch`, never minor or major, unless the owner
+  explicitly asks (owner, 2026-11-13). The one exception so far: 2.0.0 (`major`) for the public
+  Google Play launch. Docs-only PRs get `release:skip` without asking ([AGENTS.md](../../AGENTS.md#preparing-prs-for-owner-merge)).
 - **What an agent may merge without asking** (owner, 2026-11-27): its own `release:skip` PRs that change
   no APK and need no testing by the owner, such as README, site, docs and `AGENTS.md`, once every check on
   the final head is green. This is the owner's standing instruction for AGENTS.md's "unless explicitly
