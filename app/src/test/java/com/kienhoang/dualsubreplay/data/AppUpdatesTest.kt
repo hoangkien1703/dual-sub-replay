@@ -1,6 +1,7 @@
 package com.kienhoang.dualsubreplay.data
 
 import com.kienhoang.dualsubreplay.update.isAutoUpdateCheckDue
+import com.kienhoang.dualsubreplay.update.isRemoteSwitchCheckDue
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -118,5 +119,14 @@ class AppUpdatesTest {
         assertTrue(isAutoUpdateCheckDue(10 * day, 11 * day))
         // A clock moved backwards does not stop checks for good.
         assertTrue(isAutoUpdateCheckDue(10 * day, 5 * day))
+    }
+
+    @Test
+    fun remoteSwitchesAreReadAtMostOnceAnHourSoACrashingFeatureTurnsOffFast() {
+        val hour = 60L * 60 * 1000
+        assertTrue(isRemoteSwitchCheckDue(0, 1_000))
+        assertFalse(isRemoteSwitchCheckDue(10 * hour, 11 * hour - 1))
+        assertTrue(isRemoteSwitchCheckDue(10 * hour, 11 * hour))
+        assertTrue(isRemoteSwitchCheckDue(10 * hour, 5 * hour))
     }
 }

@@ -194,6 +194,7 @@ internal object CrashReports {
     private const val PENDING = "pending.txt"
     private const val LAST = "last.txt"
     private const val EXITS_CHECKED_PREFERENCE = "crash_exits_checked_at"
+    private const val SAFE_START = "safe-start"
 
     private val mutablePending = MutableStateFlow<CrashRecord?>(null)
 
@@ -222,6 +223,7 @@ internal object CrashReports {
                 val onMain = thread === Looper.getMainLooper().thread
                 save(PENDING, CrashRecord(System.currentTimeMillis(), CrashKind.CRASH, appVersion, crashDetails(error, onMain)))
             }
+            runCatching { File(directory, SAFE_START).createNewFile() }
             previous?.uncaughtException(thread, error)
         }
         val app = context.applicationContext
@@ -259,6 +261,15 @@ internal object CrashReports {
         val manager = context.getSystemService(ActivityManager::class.java) ?: return null
         val exits = runCatching { manager.getHistoricalProcessExitReasons(context.packageName, 0, 10) }.getOrNull() ?: return null
         return newestExit(exits, context.packageName, since, appVersion)
+    }
+
+    /**
+     * True once after the app crashed (owner OK 2026-12-08): the next start opens YouTube's home page
+     * instead of the last page, so a page that crashes the app can't do it again on every start.
+     */
+    fun takeSafeStart(): Boolean {
+        val mark = folder?.let { File(it, SAFE_START) } ?: return false
+        return runCatching { mark.exists() && mark.delete() }.getOrDefault(false)
     }
 
     /** The card was answered (Send report or Not now): it does not show again for this crash. */

@@ -31,6 +31,7 @@ import com.kienhoang.dualsubreplay.data.CaptionLanguage
 import com.kienhoang.dualsubreplay.data.CaptionProvider
 import com.kienhoang.dualsubreplay.data.CaptionTrackResult
 import com.kienhoang.dualsubreplay.data.CaptionUnavailableException
+import com.kienhoang.dualsubreplay.data.CrashReports
 import com.kienhoang.dualsubreplay.data.ImmersionAccumulator
 import com.kienhoang.dualsubreplay.data.ImmersionRepository
 import com.kienhoang.dualsubreplay.data.ImmersionTimeTracker
@@ -296,7 +297,7 @@ class AppViewModel internal constructor(
 
     private var leftTabUrl: String? = null
     private var leftTabUrlUntil = 0L
-    private val tabStore = BrowserTabStore(preferences, preferences.getString("last_browser_url", null))
+    private val tabStore = BrowserTabStore(preferences, preferences.getString("last_browser_url", null), CrashReports.takeSafeStart())
     private val videoPositions = VideoPositionStore.get(application)
 
     private val _state =
@@ -569,6 +570,12 @@ class AppViewModel internal constructor(
                 // The picture's text was picked over the captions but can't be read: the captions come back.
                 val videoId = status?.videoId?.takeIf { status.replacesCaptions && status.phase == ScreenTextPhase.UNAVAILABLE }
                 if (videoId != null && _state.value.activeVideoId == videoId) loadVideo(videoId, showPanel = _state.value.subtitlePanelVisible)
+            }
+        }
+        // The remote switch turns reading off at once: the captions come back.
+        viewModelScope.launch {
+            RemoteSwitchState.switches.collect { switches ->
+                if (switches.screenTextOff && ScreenTextBridge.request.value != null && !leaveScreenText()) ScreenTextBridge.stop()
             }
         }
     }
@@ -977,6 +984,7 @@ class AppViewModel internal constructor(
     fun readScreenText() = startScreenText(replacesCaptions = false)
 
     private fun startScreenText(replacesCaptions: Boolean) {
+        if (RemoteSwitchState.switches.value.screenTextOff) return
         val current = _state.value
         val videoId = current.activeVideoId?.takeUnless(VideoKeys::isBilibili) ?: return
         val title = videoTitle(videoId).orEmpty()
@@ -993,7 +1001,8 @@ class AppViewModel internal constructor(
     /** The Original language list offers "Text on the video" for an open YouTube video this phone can read. */
     fun canChooseScreenText(): Boolean {
         val current = _state.value
-        return current.activeVideoId?.takeUnless(VideoKeys::isBilibili) != null && !current.screenTextUnavailable()
+        return current.activeVideoId?.takeUnless(VideoKeys::isBilibili) != null && !current.screenTextUnavailable() &&
+            !RemoteSwitchState.switches.value.screenTextOff
     }
 
     /**
@@ -1004,7 +1013,7 @@ class AppViewModel internal constructor(
     fun readScreenTextOverCaptions() {
         val current = _state.value
         val videoId = current.activeVideoId?.takeUnless(VideoKeys::isBilibili) ?: return
-        if (ScreenTextBridge.replacesCaptions(videoId)) return
+        if (ScreenTextBridge.replacesCaptions(videoId) || RemoteSwitchState.switches.value.screenTextOff) return
         loadGeneration++
         loadingJob?.cancel()
         if (aiSubtitles.isRunning(videoId)) aiSubtitles.stop()

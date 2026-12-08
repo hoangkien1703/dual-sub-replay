@@ -34,6 +34,16 @@ class BrowserTabsTest {
     }
 
     @Test
+    fun afterACrashTheOpenTabStartsOnYouTubeHomeAndTheOthersStay() {
+        // Owner OK 2026-12-08: a page that crashes the app can't do it again on every start.
+        val saved = tabs(search, video)
+        val restored = initialBrowserTabs(encodeBrowserTabs(saved), lastUrl = video, afterCrash = true)
+        assertEquals(listOf(search, YOUTUBE_HOME_URL), restored.tabs.map { it.url })
+        assertEquals(saved.activeId, restored.activeId)
+        assertEquals(YOUTUBE_HOME_URL, initialBrowserTabs(stored = null, lastUrl = video, afterCrash = true).active?.url)
+    }
+
+    @Test
     fun theOpenTabTakesTheLatestPageAddress() {
         val saved = tabs(video, search)
         val later = "https://m.youtube.com/results?search_query=korean"

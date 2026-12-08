@@ -2,6 +2,8 @@ package com.kienhoang.dualsubreplay.ui
 
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.CaptionLanguage
+import com.kienhoang.dualsubreplay.data.RemoteSwitchState
+import com.kienhoang.dualsubreplay.data.RemoteSwitches
 import com.kienhoang.dualsubreplay.data.ScreenTextLine
 import com.kienhoang.dualsubreplay.data.ScreenTextScript
 import org.junit.After
@@ -55,6 +57,16 @@ class ScreenTextPresentationTest {
         ScreenTextBridge.phase(VIDEO_ID, ScreenTextPhase.UNAVAILABLE)
         assertFalse("Unreadable: the captions come back", ScreenTextBridge.replacesCaptions(VIDEO_ID))
         assertTrue("The view model still learns it was picked", ScreenTextBridge.status.value!!.replacesCaptions)
+    }
+
+    @Test fun theRemoteSwitchStopsOfferingIt() {
+        try {
+            RemoteSwitchState.set(RemoteSwitches(screenTextOff = true))
+            assertFalse(canReadScreenText(noCaptions))
+        } finally {
+            RemoteSwitchState.set(RemoteSwitches())
+        }
+        assertTrue(canReadScreenText(noCaptions))
     }
 
     @Test fun aVideoWithoutCaptionsOffersToReadItsText() {

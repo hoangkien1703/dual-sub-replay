@@ -167,8 +167,28 @@ internal fun ScreenTextReader(
         combine(ScreenTextBridge.request, onScreen, WebVideoBridge.playback) { request, shown, playback ->
             request?.takeIf { shown && playback?.videoId == it.videoId && playback.isPlaying() && !playback.ad }
         }.distinctUntilChanged().collectLatest { request ->
-            if (request != null) readWhilePlaying(context, webView, request)
+            if (request != null) readContained(context, webView, request)
         }
+    }
+}
+
+/**
+ * An optional feature must never close the app (owner OK 2026-12-08): anything the reader throws,
+ * even a library part missing from the build, ends in "This phone can't read the text on this video".
+ */
+private suspend fun readContained(
+    context: Context,
+    webView: WebView,
+    request: ScreenTextRequest,
+) {
+    try {
+        readWhilePlaying(context, webView, request)
+    } catch (cancel: CancellationException) {
+        throw cancel
+    } catch (_: RuntimeException) {
+        ScreenTextBridge.phase(request.videoId, ScreenTextPhase.UNAVAILABLE)
+    } catch (_: LinkageError) {
+        ScreenTextBridge.phase(request.videoId, ScreenTextPhase.UNAVAILABLE)
     }
 }
 
