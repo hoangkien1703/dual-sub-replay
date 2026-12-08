@@ -94,8 +94,9 @@ permission.
 - [x] The frame script keeps the origin and video id checks and only draws into its own canvas
   (`PlaybackArchitectureTest`-style literal checks in a unit test).
 - [ ] The no-captions card shows the new button (Compose test screenshot on CI).
-- [ ] Owner phone test: a video with burned-in Chinese subtitles and no captions shows tappable lines with a
-  translation.
+- [x] Owner phone test (2026-12-08, PR #346 build1113, OnePlus Ace 5): Text on the video read Japanese subtitles in
+  the phone WebView with correct translations. Furigana and a small gloss line over the subtitle were read in front
+  of it; lines under 70 % of the tallest picked line are now left out.
 
 ## Validation plan
 

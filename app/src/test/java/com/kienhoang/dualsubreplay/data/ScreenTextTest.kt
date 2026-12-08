@@ -44,6 +44,27 @@ class ScreenTextTest {
         assertEquals(listOf("我们走吧"), picked.map { it.text })
     }
 
+    @Test fun furiganaAndSmallGlossesOverTheLineAreLeftOut() {
+        // Owner's phone test 2026-12-08: the small line over the subtitle was read in front of it.
+        val gloss =
+            listOf(
+                line("ぜひ、最初から最後まで見てください。", 120, 220, 840, 262),
+                line("さいしょ beginning さいご end", 240, 190, 680, 214),
+            )
+        assertEquals("ぜひ、最初から最後まで見てください。", joinSubtitleLines(pickSubtitleLines(gloss, width, height, ScreenTextScript.JAPANESE)))
+        val furiganaOnTwoLines =
+            listOf(
+                line("今の気持ちはどうでしょうか?", 270, 250, 690, 292),
+                line("いま きも", 280, 228, 440, 246),
+                line("受験した方はいよいよ来週結果が発表されますね", 70, 165, 900, 207),
+                line("じゅけん かた らいしゅう けっか はっぴょう", 70, 143, 880, 161),
+            )
+        assertEquals(
+            "受験した方はいよいよ来週結果が発表されますね今の気持ちはどうでしょうか?",
+            joinSubtitleLines(pickSubtitleLines(furiganaOnTwoLines, width, height, ScreenTextScript.JAPANESE)),
+        )
+    }
+
     @Test fun aTwoLineSubtitleIsJoinedTopToBottom() {
         val lines =
             listOf(

@@ -45,7 +45,7 @@ The owner asked how to stop a crash loop (the app reopens the last tab's page) a
 - [x] Unit tests: `BrowserTabsTest` (after a crash the open tab starts on home, other tabs stay),
   `AppUpdatesTest` (hourly switch check), `RemoteSwitchesTest` (`read_text_on_video`), `ScreenTextPresentationTest`
   (switch hides the offer), `tools/tests/test_check_reflection_keeps.py`.
-- [ ] Owner phone test: picking "Text on the video" no longer closes the app.
+- [x] Owner phone test (build1113): picking "Text on the video" no longer closes the app.
 
 ## Release intent
 
