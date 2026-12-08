@@ -234,6 +234,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://hoangkien1703.github.io/dual-sub-replay/learn-english/"/>
   </url>
   <url>
+    <loc>https://hoangkien1703.github.io/dual-sub-replay/learn-spanish/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hoangkien1703.github.io/dual-sub-replay/learn-spanish/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://hoangkien1703.github.io/dual-sub-replay/vi/learn-spanish/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://hoangkien1703.github.io/dual-sub-replay/learn-spanish/"/>
+  </url>
+  <url>
+    <loc>https://hoangkien1703.github.io/dual-sub-replay/vi/learn-spanish/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hoangkien1703.github.io/dual-sub-replay/learn-spanish/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://hoangkien1703.github.io/dual-sub-replay/vi/learn-spanish/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://hoangkien1703.github.io/dual-sub-replay/learn-spanish/"/>
+  </url>
+  <url>
     <loc>https://hoangkien1703.github.io/dual-sub-replay/learn-german/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://hoangkien1703.github.io/dual-sub-replay/learn-german/"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://hoangkien1703.github.io/dual-sub-replay/vi/learn-german/"/>
@@ -256,6 +268,18 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://hoangkien1703.github.io/dual-sub-replay/learn-japanese/"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://hoangkien1703.github.io/dual-sub-replay/vi/learn-japanese/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://hoangkien1703.github.io/dual-sub-replay/learn-japanese/"/>
+  </url>
+  <url>
+    <loc>https://hoangkien1703.github.io/dual-sub-replay/learn-chinese/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hoangkien1703.github.io/dual-sub-replay/learn-chinese/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://hoangkien1703.github.io/dual-sub-replay/vi/learn-chinese/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://hoangkien1703.github.io/dual-sub-replay/learn-chinese/"/>
+  </url>
+  <url>
+    <loc>https://hoangkien1703.github.io/dual-sub-replay/vi/learn-chinese/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hoangkien1703.github.io/dual-sub-replay/learn-chinese/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://hoangkien1703.github.io/dual-sub-replay/vi/learn-chinese/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://hoangkien1703.github.io/dual-sub-replay/learn-chinese/"/>
   </url>
   <url>
     <loc>https://hoangkien1703.github.io/dual-sub-replay/dual-subtitles-youtube-android/</loc>

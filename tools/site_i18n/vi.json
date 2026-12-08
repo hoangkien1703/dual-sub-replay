@@ -179,8 +179,10 @@
     "guides_prefix": "",
     "guides": [
       { "slug": "learn-english/", "label": "Học tiếng Anh qua YouTube" },
+      { "slug": "learn-spanish/", "label": "Học tiếng Tây Ban Nha qua YouTube" },
       { "slug": "learn-german/", "label": "Học tiếng Đức qua YouTube" },
       { "slug": "learn-japanese/", "label": "Học tiếng Nhật qua YouTube" },
+      { "slug": "learn-chinese/", "label": "Học tiếng Trung qua YouTube" },
       { "slug": "best-android-apps-learn-languages-youtube/", "label": "Ứng dụng học ngoại ngữ qua YouTube tốt nhất" },
       { "slug": "dual-subtitles-youtube-android/", "label": "Phụ đề song ngữ trên Android: 6 cách" },
       { "slug": "language-reactor-alternative/", "label": "Thay thế Language Reactor" }

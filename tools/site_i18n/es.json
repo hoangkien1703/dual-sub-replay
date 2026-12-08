@@ -178,8 +178,10 @@
     "guides_prefix": "../",
     "guides": [
       { "slug": "learn-english/", "label": "Aprender inglés con YouTube (EN)" },
+      { "slug": "learn-spanish/", "label": "Aprender español con YouTube (EN)" },
       { "slug": "learn-german/", "label": "Aprender alemán con YouTube (EN)" },
       { "slug": "learn-japanese/", "label": "Aprender japonés con YouTube (EN)" },
+      { "slug": "learn-chinese/", "label": "Aprender chino con YouTube (EN)" },
       { "slug": "best-android-apps-learn-languages-youtube/", "label": "Mejores apps Android para aprender con YouTube (EN)" },
       { "slug": "dual-subtitles-youtube-android/", "label": "Subtítulos dobles en Android: 6 opciones (EN)" },
       { "slug": "language-reactor-alternative/", "label": "Alternativa a Language Reactor (EN)" }

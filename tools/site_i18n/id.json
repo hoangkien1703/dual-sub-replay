@@ -178,8 +178,10 @@
     "guides_prefix": "../",
     "guides": [
       { "slug": "learn-english/", "label": "Belajar Inggris lewat YouTube (EN)" },
+      { "slug": "learn-spanish/", "label": "Belajar Spanyol lewat YouTube (EN)" },
       { "slug": "learn-german/", "label": "Belajar Jerman lewat YouTube (EN)" },
       { "slug": "learn-japanese/", "label": "Belajar Jepang lewat YouTube (EN)" },
+      { "slug": "learn-chinese/", "label": "Belajar Mandarin lewat YouTube (EN)" },
       { "slug": "best-android-apps-learn-languages-youtube/", "label": "Aplikasi Android terbaik belajar lewat YouTube (EN)" },
       { "slug": "dual-subtitles-youtube-android/", "label": "Subtitle ganda di Android: 6 cara (EN)" },
       { "slug": "language-reactor-alternative/", "label": "Alternatif Language Reactor (EN)" }

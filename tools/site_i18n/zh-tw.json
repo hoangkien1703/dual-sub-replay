@@ -178,8 +178,10 @@
     "guides_prefix": "../",
     "guides": [
       { "slug": "learn-english/", "label": "用 YouTube 學英語 (EN)" },
+      { "slug": "learn-spanish/", "label": "用 YouTube 學西班牙語 (EN)" },
       { "slug": "learn-german/", "label": "用 YouTube 學德語 (EN)" },
       { "slug": "learn-japanese/", "label": "用 YouTube 學日語 (EN)" },
+      { "slug": "learn-chinese/", "label": "用 YouTube 學中文 (EN)" },
       { "slug": "best-android-apps-learn-languages-youtube/", "label": "最佳 Android YouTube 語言學習應用 (EN)" },
       { "slug": "dual-subtitles-youtube-android/", "label": "Android 雙語字幕 6 種方式 (EN)" },
       { "slug": "language-reactor-alternative/", "label": "Language Reactor 替代方案 (EN)" }

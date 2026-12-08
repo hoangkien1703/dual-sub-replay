@@ -19,8 +19,10 @@ Key facts:
 - [Dual subtitles on YouTube for Android: 6 options](https://hoangkien1703.github.io/dual-sub-replay/dual-subtitles-youtube-android/): DualSub Replay, Trancy, LingoTube, Migaku, Dualsub for Firefox and Language Reactor
 - [Language Reactor alternative for Android](https://hoangkien1703.github.io/dual-sub-replay/language-reactor-alternative/)
 - [Learn English with YouTube on Android](https://hoangkien1703.github.io/dual-sub-replay/learn-english/)
+- [Learn Spanish with YouTube on Android](https://hoangkien1703.github.io/dual-sub-replay/learn-spanish/)
 - [Learn German with YouTube on Android](https://hoangkien1703.github.io/dual-sub-replay/learn-german/)
 - [Learn Japanese with YouTube on Android](https://hoangkien1703.github.io/dual-sub-replay/learn-japanese/)
+- [Learn Chinese with YouTube on Android](https://hoangkien1703.github.io/dual-sub-replay/learn-chinese/)
 - Website languages:
   - [English](https://hoangkien1703.github.io/dual-sub-replay/)
   - [Tiếng Việt (Vietnamese)](https://hoangkien1703.github.io/dual-sub-replay/vi/)
