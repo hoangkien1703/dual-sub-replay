@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Holiday snow lying on the logo's dark player plate.
+  Drawn over the app logo from Dec 15 to Jan 1 (ui/HolidayLogo.kt). Logo units: the logo square is 18..90 and the
+  player plate 30..78. Every holiday layer uses this same 4..94 canvas, so the hat can stick out of the top-left corner.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="90dp"
+    android:height="90dp"
+    android:viewportWidth="90"
+    android:viewportHeight="90">
+    <group
+        android:translateX="-4"
+        android:translateY="-4">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M28.6,46 C28.6,39.8 33.6,35 40,35 H68 C74.4,35 79.4,39.8 79.4,46 C78,46.6 77,44 75.2,43.6 C73.2,43.2 72.6,46.2 70,46.2 C67.4,46.2 67.4,41.8 64.2,41.8 C61.4,41.8 61.4,44.8 58.6,44.8 C56,44.8 55.8,41.4 53,41.4 C50.6,41.4 49.6,42 47.2,42 C44.8,42 44.8,45.4 41.8,45.4 C39,45.4 38.8,41.8 36,42 C33.4,42.2 33,47 30.6,47 C29.6,47 28.9,46.6 28.6,46 Z" />
+        <path
+            android:fillColor="#DDEFF3"
+            android:fillAlpha="0.8"
+            android:pathData="M33.5,40.6 C41,39 60,38.8 76,40.4 C76.6,41.4 77,42.2 77.2,43 C73.6,42.2 72,43.6 70.4,43.8 C67.4,42.4 62.4,40.6 53,40.6 C45,40.8 40.5,41.2 35.4,41.8 Z" />
+    </group>
+</vector>

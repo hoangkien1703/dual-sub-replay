@@ -141,3 +141,69 @@
   bar.hidden = false;
 })();
 
+
+// Holiday look from Dec 15 to Jan 1 by the visitor's own date (same days as the app): the logo wears a
+// Santa hat and snow, and a light snowfall drifts behind the page. No snowfall with "reduce motion" on.
+// `?holiday=1` shows it on any day for checking.
+(function () {
+  var today = new Date();
+  var month = today.getMonth();
+  var day = today.getDate();
+  var forced = /[?&]holiday=1\b/.test(location.search);
+  if (!forced && !((month === 11 && day >= 15) || (month === 0 && day === 1))) return;
+
+  document.querySelectorAll('.brand img').forEach(function (img) {
+    img.src = img.getAttribute('src').replace(/favicon\.svg$/, 'holiday-logo.svg');
+    img.classList.add('holiday-logo');
+  });
+
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var canvas = document.createElement('canvas');
+  canvas.className = 'holiday-snow';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(canvas);
+  var context = canvas.getContext('2d');
+  if (!context) return;
+  var width = 0;
+  var height = 0;
+  function resize() {
+    var ratio = window.devicePixelRatio || 1;
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  var flakes = [];
+  var count = Math.round(Math.min(70, width / 18));
+  for (var i = 0; i < count; i++) {
+    flakes.push({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: 0.8 + Math.random() * 2,
+      speed: 0.3 + Math.random() * 0.7,
+      sway: Math.random() * Math.PI * 2
+    });
+  }
+  function frame() {
+    context.clearRect(0, 0, width, height);
+    flakes.forEach(function (flake) {
+      flake.y += flake.speed;
+      flake.sway += 0.01;
+      flake.x += Math.sin(flake.sway) * 0.3;
+      if (flake.y > height + 4) {
+        flake.y = -4;
+        flake.x = Math.random() * width;
+      }
+      context.beginPath();
+      context.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+      context.fillStyle = 'rgba(255, 255, 255, ' + (0.35 + flake.r / 5) + ')';
+      context.fill();
+    });
+    window.requestAnimationFrame(frame);
+  }
+  window.requestAnimationFrame(frame);
+})();

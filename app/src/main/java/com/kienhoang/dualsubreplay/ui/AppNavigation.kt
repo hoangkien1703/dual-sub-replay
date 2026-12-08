@@ -172,15 +172,24 @@ private fun DrawerHeader(onClose: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // The app logo, as on the launcher and in the README: a rounded square in the logo's gradient
-        // (owner pick 2026-11-21: only the logo changes, the header stays as it was).
+        // (owner pick 2026-11-21: only the logo changes, the header stays as it was). Hat and snow Dec 15 to Jan 1.
+        val holiday = rememberHolidayLogoLayers(withSnowflakes = true)
         Surface(
-            modifier = Modifier.size(40.dp).brandBackground(brandColors(), RoundedCornerShape(10.dp)),
+            modifier =
+                Modifier
+                    .size(40.dp)
+                    .holidayLogo(holiday, markSize = DRAWER_LOGO_MARK_SIZE)
+                    .brandBackground(brandColors(), RoundedCornerShape(10.dp)),
             shape = RoundedCornerShape(10.dp),
             color = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onPrimary,
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(painterResource(R.drawable.ic_app_logo_mark), contentDescription = null, modifier = Modifier.size(26.dp))
+                Icon(
+                    painterResource(R.drawable.ic_app_logo_mark),
+                    contentDescription = null,
+                    modifier = Modifier.size(DRAWER_LOGO_MARK_SIZE),
+                )
             }
         }
         Spacer(Modifier.width(12.dp))
@@ -198,3 +207,5 @@ private fun DrawerHeader(onClose: () -> Unit) {
         }
     }
 }
+
+private val DRAWER_LOGO_MARK_SIZE = 26.dp
