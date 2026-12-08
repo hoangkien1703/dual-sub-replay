@@ -15,6 +15,7 @@ import androidx.activity.viewModels
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.kienhoang.dualsubreplay.data.CrashReports
 import com.kienhoang.dualsubreplay.data.ProblemLog
 import com.kienhoang.dualsubreplay.ui.AppLanguageSettings
 import com.kienhoang.dualsubreplay.ui.AppViewModel
@@ -33,6 +34,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        CrashReports.install(this, BuildConfig.VERSION_NAME)
         ProblemLog.init(cacheDir)
         enableEdgeToEdge()
         allowContentInDisplayCutout()

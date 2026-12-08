@@ -25,6 +25,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.SystemUpdate
@@ -56,6 +57,9 @@ import androidx.core.net.toUri
 import com.kienhoang.dualsubreplay.BuildConfig
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.AppUpdate
+import com.kienhoang.dualsubreplay.data.CrashKind
+import com.kienhoang.dualsubreplay.data.CrashRecord
+import com.kienhoang.dualsubreplay.data.CrashReports
 import com.kienhoang.dualsubreplay.data.PROBLEM_REPORT_EMAIL
 import com.kienhoang.dualsubreplay.data.ProblemLog
 import com.kienhoang.dualsubreplay.data.RemoteNotice
@@ -102,10 +106,10 @@ private val RemoteNotice.textRes: Int
         }
 
 /**
- * The update reminder, the security update dialog and a remote notice (owner request 2026-10-30), and
- * the Google Play build's restart card for a downloaded update (owner pick 2026-12-06). They sit over
- * the main screen at the bottom and never over a playing video: one found while a video plays waits
- * until it is paused.
+ * The update reminder, the security update dialog and a remote notice (owner request 2026-10-30), the
+ * Google Play build's restart card for a downloaded update (owner pick 2026-12-06), and the card after a
+ * crash (owner pick 2026-12-08). They sit over the main screen at the bottom and never over a playing
+ * video: one found while a video plays waits until it is paused.
  */
 @Composable
 internal fun AppNoticesHost() {
@@ -131,15 +135,18 @@ internal fun AppNoticesHost() {
     val showNotice = notice != null && !playing && noticeId != closedNotice
     val showBanner = showReminder && reminder == UpdateReminder.BANNER
     val showRestart = playUpdateRestartVisible(playing)
+    val crashNotice = rememberCrashNotice(visible = !playing && !showSecurity)
+    val showOther = showNotice || showBanner || showRestart || crashNotice != null
     // The star and milestone cards (owner requests 2026-11-29) wait until nothing else is shown, and never shows on a TV.
     val celebration = rememberLearningCelebration(enabled = !LocalTvLayout.current)
-    val showStar = celebration != null && !showNotice && !showBanner && !showRestart && !showSecurity
-    if (!showNotice && !showBanner && !showRestart && !showStar) return
+    val showStar = celebration != null && !showOther && !showSecurity
+    if (!showOther && !showStar) return
     Box(
         Modifier.fillMaxSize().navigationBarsPadding().padding(16.dp),
         contentAlignment = Alignment.BottomCenter,
     ) {
         Column(Modifier.widthIn(max = 560.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            CrashCard(crashNotice)
             if (showNotice && notice != null) {
                 RemoteNoticeCard(notice) {
                     closedNotice = noticeId
@@ -160,6 +167,43 @@ private fun RemoteNoticeCard(
 ) {
     NoticeCard(Icons.Default.Info, stringResource(notice.textRes), "remote_notice") {
         TextButton(onClick = onClose, modifier = Modifier.testTag("remote_notice_close")) { Text(stringResource(R.string.notice_close)) }
+    }
+}
+
+/** A crash to ask about, and what Send report does. */
+private class CrashNotice(
+    val crash: CrashRecord,
+    val send: () -> Unit,
+)
+
+/**
+ * The crash card's state (owner pick 2026-12-08): the crash not asked about yet while [visible], and
+ * Report a problem, which Send report opens and which stays open after the card goes.
+ */
+@Composable
+private fun rememberCrashNotice(visible: Boolean): CrashNotice? {
+    val crash by CrashReports.pending.collectAsState()
+    var reporting by remember { mutableStateOf(false) }
+    if (reporting) ReportProblemDialog(onDismiss = { reporting = false })
+    val shown = crash?.takeIf { visible } ?: return null
+    return CrashNotice(shown) {
+        CrashReports.answered()
+        reporting = true
+    }
+}
+
+/** The app closed unexpectedly last time: Not now, or Send report, which opens Report a problem with the crash. */
+@Composable
+private fun CrashCard(notice: CrashNotice?) {
+    if (notice == null) return
+    val text = stringResource(if (notice.crash.kind == CrashKind.FREEZE) R.string.crash_notice_froze else R.string.crash_notice_closed)
+    NoticeCard(Icons.Default.BugReport, text, "crash_notice") {
+        TextButton(onClick = { CrashReports.answered() }, modifier = Modifier.testTag("crash_notice_not_now")) {
+            Text(stringResource(R.string.updates_not_now))
+        }
+        TextButton(onClick = notice.send, modifier = Modifier.testTag("crash_notice_send")) {
+            Text(stringResource(R.string.crash_notice_send))
+        }
     }
 }
 
@@ -277,9 +321,10 @@ internal fun ReportProblemDialog(onDismiss: () -> Unit) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     val entries by ProblemLog.entries.collectAsState()
+    val crash by CrashReports.last.collectAsState()
     val device = "${Build.MANUFACTURER} ${Build.MODEL}"
     val android = "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"
-    val report = remember(entries) { problemReport(BuildConfig.VERSION_NAME, android, device, entries) }
+    val report = remember(entries, crash) { problemReport(BuildConfig.VERSION_NAME, android, device, entries, crash) }
     var copied by remember { mutableStateOf(false) }
     var opened by remember { mutableStateOf(false) }
     var noBrowser by remember { mutableStateOf(false) }
