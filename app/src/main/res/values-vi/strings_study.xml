@@ -166,6 +166,14 @@
     <string name="dictation_type_what_you_heard">Gõ những gì bạn nghe được</string>
     <string name="dictation_replay">Nghe lại</string>
     <string name="dictation_show">Hiện</string>
+    <string name="dictation_hint">Gợi ý</string>
+    <string name="study_play_mode_shadowing">Nói đuổi (shadowing)</string>
+    <string name="study_play_mode_shadowing_description">Sau mỗi dòng, video dừng để bạn nói lại câu đó, rồi phát lại giọng của bạn để so sánh. Dùng micro; giọng của bạn chỉ ở trên điện thoại này và không được lưu.</string>
+    <string name="shadowing_your_turn">Đến lượt bạn: nói lại câu</string>
+    <string name="shadowing_your_voice">Giọng của bạn</string>
+    <string name="shadowing_done">Xong</string>
+    <string name="shadowing_microphone_needed">Nói đuổi cần micro</string>
+    <string name="shadowing_allow">Cho phép</string>
     <string name="dictation_check">Kiểm tra</string>
     <string name="dictation_next">Tiếp</string>
     <string name="dictation_perfect">Hoàn hảo!</string>

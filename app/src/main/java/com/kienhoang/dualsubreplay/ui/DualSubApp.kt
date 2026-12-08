@@ -200,6 +200,7 @@ fun DualSubApp(
             CompositionLocalProvider(
                 LocalLineLoop provides studyRunner.lineLoop,
                 LocalDictation provides studyRunner.dictation,
+                LocalShadowing provides studyRunner.shadowing,
                 LocalLinePractice provides studyRunner.linePractice,
                 LocalAiSubtitleActions provides aiSubtitleActions,
                 LocalWholeTranscript provides wholeTranscript,
@@ -1175,7 +1176,12 @@ internal fun SubtitleTimeline(
                 val hidden = hiding.hidden(segment.id)
                 val reveal = hiding.revealAction(segment.id)
                 CompactSubtitleCard(
-                    hiddenHint = if (hidden) DictationCheck.hiddenDots(segment.originalText, sourceLanguage) else null,
+                    hiddenHint =
+                        when {
+                            !hidden -> null
+                            hiding.hinted(segment.id) -> DictationCheck.hintText(segment.originalText, sourceLanguage)
+                            else -> DictationCheck.hiddenDots(segment.originalText, sourceLanguage)
+                        },
                     onRevealHidden = reveal.takeIf { !tvLayout },
                     onHideLine = hiding.hideAction(segment.id).takeIf { !tvLayout },
                     segment = segment,
@@ -1238,6 +1244,9 @@ private class PanelLineHiding(
         val key = DictationKey(videoId, lineId)
         return dictation?.isRevealed(key) == false || listening?.isRevealed(key) == false
     }
+
+    /** True when Dictation's Hint shows the first letters of the hidden line. */
+    fun hinted(lineId: Long): Boolean = dictation?.isHinted(DictationKey(videoId, lineId)) == true
 
     /** What shows a hidden line, or null when a tap can't (Dictation, or the line already shows). */
     fun revealAction(lineId: Long): (() -> Unit)? {
@@ -1502,6 +1511,14 @@ internal fun TranslatedSubtitleTimeline(
     onReplay: (SubtitleSegment) -> Unit,
 ) {
     val dictation = (LocalDictation.current ?: remember { DictationState() }).takeIf { state.dictationInPanel() && !LocalTvLayout.current }
+    val shadowing = LocalShadowing.current?.takeIf { state.shadowingInPanel() }
+    if (shadowing != null) {
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.fillMaxWidth().weight(1f)) { SubtitleTimeline(state, onWordClick = onWordClick, onReplay = onReplay) }
+            ShadowingStatusBar(shadowing)
+        }
+        return
+    }
     if (dictation == null) {
         SubtitleTimeline(state, onWordClick = onWordClick, onReplay = onReplay)
         return

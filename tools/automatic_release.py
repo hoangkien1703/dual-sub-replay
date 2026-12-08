@@ -14,8 +14,11 @@ OWNER = "hoangkien1703"
 GRADLE = "app/build.gradle.kts"
 VERSION = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
 MARKER = re.compile(r"<!-- automatic-release-v1 (\{[^\n]+\}) -->")
-# Every job in .github/workflows/android.yml; a test keeps this list in sync with the workflow.
-REQUIRED_JOBS = {"verify-build", "managed-device-tests"}
+# Every job in .github/workflows/android.yml is in one of these sets; a test keeps them in sync with the workflow.
+REQUIRED_JOBS = {"changes", "verify-build", "managed-device-tests"}
+# The device-test shards are skipped when a PR changes no file they depend on. managed-device-tests
+# (required) passes only when every shard passed or that skip was decided (docs/specs/2026-12-08-faster-pr-checks.md).
+SKIPPABLE_JOBS = {"device-tests"}
 # A release that fixes a security problem (owner decision 2026-10-30): apps older than it are
 # told at once, and this stays true after later ordinary releases. Separate from release:* labels.
 SECURITY_LABEL = "security:critical"
@@ -188,7 +191,10 @@ def verify_ci(api, pr):
         raise ValueError("The latest Android PR CI run must complete successfully before release")
     jobs = api.pages(f"actions/runs/{run['id']}/jobs?filter=latest", "jobs")
     successful = {job["name"] for job in jobs if job["conclusion"] == "success"}
-    if not REQUIRED_JOBS <= successful or any(job["conclusion"] != "success" for job in jobs):
+    # A matrix job's name is "<job id> (<matrix values>)".
+    allowed_skip = [job for job in jobs if job["conclusion"] == "skipped"
+                    and job["name"].split(" (", 1)[0] in SKIPPABLE_JOBS]
+    if not REQUIRED_JOBS <= successful or any(job["conclusion"] != "success" and job not in allowed_skip for job in jobs):
         raise ValueError("All required Android jobs must succeed; skipped/cancelled jobs do not qualify")
     return run["id"]
 

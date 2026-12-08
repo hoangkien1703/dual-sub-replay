@@ -166,6 +166,14 @@
     <string name="dictation_type_what_you_heard">Ketik apa yang kamu dengar</string>
     <string name="dictation_replay">Putar ulang</string>
     <string name="dictation_show">Tampilkan</string>
+    <string name="dictation_hint">Petunjuk</string>
+    <string name="study_play_mode_shadowing">Shadowing (ucapkan ulang)</string>
+    <string name="study_play_mode_shadowing_description">Setelah setiap baris, video berhenti saat kamu mengucapkan baris itu, lalu suaramu diputar agar bisa dibandingkan. Memakai mikrofon; suaramu tetap di ponsel ini dan tidak disimpan.</string>
+    <string name="shadowing_your_turn">Giliranmu: ucapkan barisnya</string>
+    <string name="shadowing_your_voice">Suaramu</string>
+    <string name="shadowing_done">Selesai</string>
+    <string name="shadowing_microphone_needed">Shadowing butuh mikrofon</string>
+    <string name="shadowing_allow">Izinkan</string>
     <string name="dictation_check">Periksa</string>
     <string name="dictation_next">Berikutnya</string>
     <string name="dictation_perfect">Sempurna!</string>

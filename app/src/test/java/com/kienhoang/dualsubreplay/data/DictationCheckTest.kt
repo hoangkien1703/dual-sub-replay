@@ -97,4 +97,54 @@ class DictationCheckTest {
         assertEquals("•••••••", DictationCheck.hiddenDots("我们开始堆雪人。", "zh"))
         assertEquals("•", DictationCheck.hiddenDots("♪", "en"))
     }
+
+    @Test
+    fun englishContractionsAndTheirFullFormsCountTheSame() {
+        assertTrue(DictationCheck.check("I don't know.", "I do not know", "en").perfect)
+        assertTrue(DictationCheck.check("I do not know.", "I don't know", "en").perfect)
+        assertTrue("Typed without the apostrophe", DictationCheck.check("I do not know.", "I dont know", "en").perfect)
+        assertTrue(DictationCheck.check("She's here, we're late.", "she is here we are late", "en").perfect)
+        assertTrue(DictationCheck.check("He has gone.", "he's gone", "en").perfect)
+        assertTrue(DictationCheck.check("I'd go.", "I would go", "en").perfect)
+        assertTrue(DictationCheck.check("I'd gone.", "I had gone", "en").perfect)
+        assertTrue(DictationCheck.check("I won't, you can't.", "I will not you cannot", "en").perfect)
+        assertTrue(DictationCheck.check("You cannot stay.", "you can't stay", "en").perfect)
+        assertTrue(DictationCheck.check("Let's go!", "let us go", "en").perfect)
+        assertTrue("Typed as on the screen", DictationCheck.check("I don't know.", "i don’t know", "en").perfect)
+    }
+
+    @Test
+    fun aContractionStaysOneWordOfTheLine() {
+        assertEquals(
+            listOf("I" to true, "don't" to false, "know" to true),
+            rightWords("I don't know.", "I do know"),
+        )
+        assertEquals(listOf("Were" to false, "here" to true), rightWords("Were here.", "we are here"))
+    }
+
+    @Test
+    fun englishNumbersCountAsTheirWords() {
+        assertTrue(DictationCheck.check("I have 5 cats.", "I have five cats", "en").perfect)
+        assertTrue(DictationCheck.check("I have five cats.", "I have 5 cats", "en").perfect)
+        assertTrue(DictationCheck.check("It costs 25 dollars.", "it costs twenty-five dollars", "en").perfect)
+        assertTrue(DictationCheck.check("Twenty five people.", "25 people", "en").perfect)
+        assertTrue(DictationCheck.check("Room 105.", "room one hundred five", "en").perfect)
+        assertEquals(listOf("one", "hundred", "twelve"), EnglishForms.numberWords("112"))
+        assertEquals(listOf("zero"), EnglishForms.numberWords("0"))
+        assertEquals(null, EnglishForms.numberWords("1999"))
+    }
+
+    @Test
+    fun otherLanguagesKeepTheirWordsAsTyped() {
+        assertFalse(DictationCheck.check("Tengo 5 gatos.", "tengo cinco gatos", "es").perfect)
+        assertFalse(DictationCheck.check("I'm here.", "I am here", "fr").perfect)
+    }
+
+    @Test
+    fun theHintShowsFirstLetters() {
+        assertEquals("W• b•••• t• m••• a s••••••", DictationCheck.hintText("We begin to make a snowman.", "en"))
+        assertEquals("I d••• k•••", DictationCheck.hintText("I don't know.", "en"))
+        assertEquals("我••••••", DictationCheck.hintText("我们开始堆雪人。", "zh"))
+        assertEquals("•", DictationCheck.hintText("♪", "en"))
+    }
 }

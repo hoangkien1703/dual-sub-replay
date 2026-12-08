@@ -197,6 +197,9 @@ enum class StudyPlayMode(
     /** Lines stay hidden until the learner checks what they typed (owner pick 2026-11-09); see `Dictation.kt`. */
     DICTATION("dictation", R.string.study_play_mode_dictation, R.string.study_play_mode_dictation_description),
     REPEAT_LINE("repeat_line", R.string.study_play_mode_repeat, R.string.study_play_mode_repeat_description),
+
+    /** Records the learner saying each line, then plays it back (owner pick 2026-12-08); see `ShadowingVoice.kt`. */
+    SHADOWING("shadowing", R.string.study_play_mode_shadowing, R.string.study_play_mode_shadowing_description),
     NEW_WORD_LINES("new_word_lines", R.string.study_play_mode_new_word, R.string.study_play_mode_new_word_description),
 }
 
