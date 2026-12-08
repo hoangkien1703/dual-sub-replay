@@ -35,4 +35,9 @@
     <string name="ai_transcript_some_free_lyrics">Đã tìm thấy lời đồng bộ miễn phí cho %1$d trên %2$d bài.</string>
     <string name="ai_transcript_write_with_ai">Viết lời bằng AI</string>
     <string name="ai_transcript_write_rest_with_ai">Viết phần còn lại bằng AI</string>
+    <string name="screen_text_read">Đọc chữ trên video</string>
+    <string name="screen_text_title">Chữ trên video</string>
+    <string name="screen_text_reading">Đang đọc chữ trên video…</string>
+    <string name="screen_text_preparing">Đang chuẩn bị trình đọc chữ…</string>
+    <string name="screen_text_unavailable">Điện thoại này không đọc được chữ trên video này.</string>
 </resources>

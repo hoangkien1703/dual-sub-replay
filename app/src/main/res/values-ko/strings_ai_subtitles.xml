@@ -35,4 +35,9 @@
     <string name="ai_transcript_some_free_lyrics">%2$d곡 중 %1$d곡의 무료 싱크 가사를 찾았습니다.</string>
     <string name="ai_transcript_write_with_ai">AI로 가사 쓰기</string>
     <string name="ai_transcript_write_rest_with_ai">나머지를 AI로 쓰기</string>
+    <string name="screen_text_read">영상 속 글자 읽기</string>
+    <string name="screen_text_title">영상 속 글자</string>
+    <string name="screen_text_reading">영상 속 글자를 읽는 중…</string>
+    <string name="screen_text_preparing">글자 인식을 준비하는 중…</string>
+    <string name="screen_text_unavailable">이 휴대폰에서는 이 영상의 글자를 읽을 수 없어요.</string>
 </resources>

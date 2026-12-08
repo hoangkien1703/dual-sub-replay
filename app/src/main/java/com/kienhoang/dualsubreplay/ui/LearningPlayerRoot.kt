@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -559,7 +560,11 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
         learningOverlayContent(state, listeningPractice)?.let { content ->
             // With a key, the AI button says the rest; the key advice would be wrong.
             val status = if (keyReady && state.noFreeLyrics()) noFreeLyricsText else content.statusText
-            content.copy(noCaptionsAction = noCaptionsAction, statusText = status)
+            content.copy(
+                noCaptionsAction = noCaptionsAction,
+                statusText = status,
+                onReadScreenText = if (canReadScreenText(state)) viewModel::readScreenText else null,
+            )
         }
     val overlayStudySettings by rememberStudySettings()
     val overlayLineButtons =
@@ -1141,6 +1146,13 @@ private fun OverlayStatusAndButton(
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
         )
+    }
+    content.onReadScreenText?.let { read ->
+        OverlayTextButton(read, Modifier.testTag("overlay_read_screen_text")) {
+            Icon(Icons.Default.Subtitles, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.size(8.dp))
+            Text(stringResource(R.string.screen_text_read))
+        }
     }
     if (noCaptions == null || onButton == null) return
     OverlayTextButton(onButton, Modifier.testTag("overlay_no_captions_action")) {
