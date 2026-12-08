@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Holiday Santa hat on the logo's top-left corner.
+  Drawn over the app logo from Dec 15 to Jan 1 (ui/HolidayLogo.kt). Logo units: the logo square is 18..90 and the
+  player plate 30..78. Every holiday layer uses this same 4..94 canvas, so the hat can stick out of the top-left corner.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="90dp"
+    android:height="90dp"
+    android:viewportWidth="90"
+    android:viewportHeight="90">
+    <group
+        android:translateX="-4"
+        android:translateY="-4">
+        <group
+            android:translateX="36"
+            android:translateY="28.5"
+            android:rotation="-16">
+            <path
+                android:fillColor="#D32F2F"
+                android:pathData="M-12.5,0 C-12,-13 -4,-23 7,-24 C15,-24.6 20.5,-17 22,-6 C19,-9.5 15,-12 11,-11.5 C11.4,-7.5 11.8,-3.5 12.5,0 Z" />
+            <path
+                android:fillColor="#A61B1B"
+                android:pathData="M7,-24 C15,-24.6 20.5,-17 22,-6 C19,-9.5 15,-12 11,-11.5 C11,-16 9.5,-21 7,-24 Z" />
+            <path
+                android:fillColor="#EF5350"
+                android:fillAlpha="0.6"
+                android:pathData="M-8.5,-2 C-8,-11 -3,-18.5 3.5,-21.5 C-0.5,-15 -2.5,-8 -2.5,-2 Z" />
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="M-11.3,-3.8 H11.3 A4.2,4.2 0 0 1 11.3,4.6 H-11.3 A4.2,4.2 0 0 1 -11.3,-3.8 Z" />
+            <path
+                android:strokeColor="#DDE8EA"
+                android:strokeWidth="1.6"
+                android:strokeLineCap="round"
+                android:pathData="M-12,2.7 H12" />
+            <path
+                android:fillColor="#F1F6F7"
+                android:pathData="M17.2,-5.5 A4.8,4.8 0 1 1 26.8,-5.5 A4.8,4.8 0 1 1 17.2,-5.5 Z" />
+        </group>
+    </group>
+</vector>
