@@ -81,7 +81,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.ResolvedTextDirection
@@ -315,6 +314,34 @@ internal class PhraseSelectionController {
     /** True while the selection is open and its first word paused a playing video. */
     private var pausedPlayback = false
 
+    /** The selection, as the other line of its subtitle reads it to light up the words that carry it. */
+    var linked by mutableStateOf<LinkedTap?>(null)
+        private set
+
+    /** The tap bar's answers for the selection, for [linked]. */
+    var linkedMeanings by mutableStateOf<LinkedMeanings?>(null)
+        private set
+
+    /** Shares [tap], the selection of its line, with the other line of its subtitle. */
+    fun share(tap: LinkedTap) {
+        if (selection?.owner === tap.owner) linked = tap
+    }
+
+    /** Keeps the tap bar's [answer] for [phrase] of [owner]'s selection; an answer for another selection starts over. */
+    fun answered(
+        owner: Any,
+        phrase: String,
+        answer: String,
+    ) {
+        if (answer.isBlank() || selection?.owner !== owner) return
+        val known = linkedMeanings?.takeIf { it.owner === owner && it.phrase == phrase }?.texts.orEmpty()
+        if (answer !in known) linkedMeanings = LinkedMeanings(owner, phrase, known + answer)
+    }
+
+    /** The bar's answers for [tap], or none while they are for another selection. */
+    fun meaningsFor(tap: LinkedTap): List<String> =
+        linkedMeanings?.takeIf { it.owner === tap.owner && it.phrase == tap.phrase }?.texts.orEmpty()
+
     fun tap(
         owner: Any,
         word: Int,
@@ -337,12 +364,15 @@ internal class PhraseSelectionController {
             actions.pause()
         }
         selection = PhraseSelection(owner, words)
+        linked = null
         return true
     }
 
     fun clear(owner: Any) {
         if (selection?.owner !== owner) return
         selection = null
+        linked = null
+        linkedMeanings = null
         pausedPlayback = false
         actions.stopSpeech()
     }
@@ -544,16 +574,30 @@ private fun PhraseActions.pronounceLine(
     lineLanguage: String?,
 ) = if (lineLanguage != null) pronounceIn(text, lineLanguage) else pronounce(text, translated)
 
-/** The bar's quick translation of [phrase] from its line's language, or null when there is none. */
+/**
+ * The bar's quick translation of [phrase] from its line's language, or null when there is none. An
+ * original or translation line's answer also goes to [onAnswer], so the other line can light up its
+ * words with it (no second request).
+ */
 private fun PhraseActions.quickTranslateOf(
     phrase: String,
     translated: Boolean,
     lineLanguage: String?,
+    onAnswer: (String) -> Unit = {},
 ): (suspend () -> String)? =
     if (lineLanguage != null) {
         translateFrom?.let { translate -> { translate(phrase, lineLanguage) } }
     } else {
-        translate?.let { translate -> { translate(phrase, translated) } }
+        translate?.let { translate -> { translate(phrase, translated).also(onAnswer) } }
+    }
+
+/** The bar's Meaning in this sentence for the selection [tap] makes, also handing a found meaning to [onAnswer]; null while it is off. */
+private fun PhraseActions.meaningInSentenceOf(
+    tap: () -> WordTap,
+    onAnswer: (String) -> Unit,
+): (suspend () -> ContextMeaning)? =
+    meaningInSentence?.let { ask ->
+        { ask(tap()).also { found -> if (found is ContextMeaning.Found) onAnswer(found.text) } }
     }
 
 /**
@@ -606,22 +650,19 @@ internal fun SelectableSubtitleText(
     val selectedText = if (start != null && end != null) text.substring(start, end) else null
     val spoken = if (selectedText != null && start != null && words != null) spokenText(selectedText, start, tokens.slice(words)) else null
     val singleWord = words != null && words.first == words.last
+    val glow =
+        rememberLinkedGlow(
+            controller,
+            LinkedLine(owner, segment, translated, lineLanguage, text, tokens, languageCode),
+            selected = words.takeUnless { drag.active },
+        )
     // While a finger drags, the selection changes word by word: speak and translate where it stops.
     LaunchedEffect(spoken, singleWord, drag.active) {
         if (!drag.active) {
             spoken?.let { said -> controller.actions.selectLine(said, translated, singleWord, lineLanguage) }
         }
     }
-    val shown =
-        if (start != null && end != null) {
-            AnnotatedString
-                .Builder(annotated)
-                .apply {
-                    addStyle(SpanStyle(background = highlightColor.copy(alpha = 0.38f)), start, end)
-                }.toAnnotatedString()
-        } else {
-            annotated
-        }
+    val shown = withSelectionAndGlow(annotated, start, end, glow, highlightColor)
 
     // Moves the dragged end of the selection to the word under [point], in this line's pixels.
     fun dragTo(point: Offset) = drag.moveTo(point, layout, tokens) { range -> controller.select(owner, range) }
@@ -651,10 +692,14 @@ internal fun SelectableSubtitleText(
                     speechMessage = controller.actions.speechMessage(),
                     dictionaryNote =
                         japaneseDictionaryNote(dictionaryStatus).takeIf { LanguageAwareTokenizer.isJapanese(text, languageCode) },
-                    quickTranslate = controller.actions.quickTranslateOf(text.substring(start, end), translated, lineLanguage),
+                    quickTranslate =
+                        controller.actions.quickTranslateOf(text.substring(start, end), translated, lineLanguage) { answer ->
+                            controller.answered(owner, text.substring(start, end), answer)
+                        },
                     meaningInSentence =
-                        controller.actions.meaningInSentence
-                            ?.let { ask -> { ask(phraseTap(text, tokens, words, segment, translated, lineLanguage)) } },
+                        controller.actions.meaningInSentenceOf({ phraseTap(text, tokens, words, segment, translated, lineLanguage) }) {
+                            controller.answered(owner, text.substring(start, end), it)
+                        },
                     meaningInSentenceFirst = controller.actions.meaningInSentenceFirst,
                     withDictionary = controller.actions.meaningWithDictionary,
                     onTranslate = {
