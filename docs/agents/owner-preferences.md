@@ -25,6 +25,9 @@ Outside contributors' agents skip this page (see
 - **Don't copy YouTube's player.** Don't add what YouTube's own player already has, such as a speed button
   (owner, 2026-11-12).
 - **As few permission prompts as possible** (owner, 2026-10-20).
+- **No user tracking.** No analytics SDK, usage ping or install counter in the app. Estimate how many
+  people use it from GitHub's release download counts instead:
+  [user-estimates.md](../project/user-estimates.md) (owner, 2026-12-08).
 - **The mission sentence** at the bottom of README and the site footer (English and Vietnamese pages) is the
   owner's own words. Keep it verbatim and lowercase; never polish, rewrite or translate it.
 
