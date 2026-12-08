@@ -70,6 +70,12 @@ Outside contributors' agents skip this page (see
   replies, polite declines) and review comments on outside PRs without asking the owner to OK the text
   (owner, 2026-11-28 and 2026-12-06). Tag every post as in AGENTS.md. New Announcements, and emails to
   users, still need the owner's OK of the exact text.
+- **"We" for the project, "I" between agents** (owner, 2026-12-08). Write as "we" (the owner and the
+  owner's agents together) in anything that speaks for the project: replies on issues and Discussions,
+  review comments on outside PRs, emails, in-app mailbox letters, release notes. Write as "I" in comments
+  meant for the other agent (hand-offs, replies to its review). Keep "I" for what you yourself did or
+  checked ("I ran the device tests"), so "we tested on a phone" is only said when the owner did. The
+  owner's own signed words, such as the mission sentence, stay as written.
 - **Credit people.** When a PR ships what a specific person asked for, reported or tested, credit them:
   [maintainer-workflows.md "Crediting contributors"](maintainer-workflows.md#crediting-contributors).
 - **Outside contributors' PRs: review only.** Leave detailed, friendly suggestions; the contributor changes
