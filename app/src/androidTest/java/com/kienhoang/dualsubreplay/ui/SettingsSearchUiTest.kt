@@ -114,7 +114,12 @@ class SettingsSearchUiTest {
         assertTrue(composeRule.onAllNodesWithTag("often_changed_SKIP_ADS").fetchSemanticsNodes().isEmpty())
         saveUiEvidence("settings-often-changed")
 
+        // The jump waits for the sub-page to slide in; the paused clock lets the test wait for it too.
+        composeRule.mainClock.autoAdvance = false
         composeRule.onNodeWithTag("often_changed_LOOP_BUTTON").performClick()
+        composeRule.mainClock.advanceTimeBy(1_500)
+        composeRule.mainClock.autoAdvance = true
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag("loop_button_switch").assertIsDisplayed()
     }
 
