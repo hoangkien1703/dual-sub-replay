@@ -27,6 +27,7 @@
     <string name="player_subtitle">字幕</string>
     <string name="player_replay_paragraph">この段落をリプレイ</string>
     <string name="player_youtube_unavailable">YouTube を利用できません</string>
+    <string name="player_no_internet">インターネットに接続されていません</string>
     <string name="player_youtube_could_not_load">YouTube を読み込めませんでした: %1$s</string>
     <string name="player_youtube_http_error">YouTube から HTTP %1$d が返されました。</string>
     <string name="player_webview_renderer_crashed_reload">Android WebView のレンダラーがクラッシュしました。[再読み込み] をタップして再作成してください。</string>

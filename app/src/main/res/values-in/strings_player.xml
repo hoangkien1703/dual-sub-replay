@@ -27,6 +27,7 @@
     <string name="player_subtitle">Subtitel</string>
     <string name="player_replay_paragraph">Putar ulang paragraf ini</string>
     <string name="player_youtube_unavailable">YouTube tidak tersedia</string>
+    <string name="player_no_internet">Tidak ada koneksi internet</string>
     <string name="player_youtube_could_not_load">YouTube tidak dapat dimuat: %1$s</string>
     <string name="player_youtube_http_error">YouTube mengembalikan HTTP %1$d.</string>
     <string name="player_webview_renderer_crashed_reload">Perender Android WebView mengalami error. Ketuk Muat ulang untuk membuatnya kembali.</string>

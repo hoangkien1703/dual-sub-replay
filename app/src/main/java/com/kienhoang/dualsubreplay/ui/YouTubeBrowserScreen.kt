@@ -47,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -459,7 +460,7 @@ internal fun SingleYouTubePage(
     var webViewGeneration by remember { mutableIntStateOf(0) }
     var rendererRecoveryUsed by remember { mutableStateOf(false) }
     var webViewUnavailable by remember { mutableStateOf(false) }
-    var pageError by remember { mutableStateOf<String?>(null) }
+    var pageError by remember { mutableStateOf<PageProblem?>(null) }
     var fullscreenSession by remember { mutableStateOf<WebFullscreenSession?>(null) }
     var googleSignInInProgress by remember { mutableStateOf(false) }
     var signInStartedWithCookies by remember { mutableStateOf(false) }
@@ -666,7 +667,12 @@ internal fun SingleYouTubePage(
                 ) {
                     super.onReceivedError(view, request, error)
                     if (request.isForMainFrame) {
-                        pageError = resources.getString(R.string.player_youtube_could_not_load, error.description)
+                        pageError =
+                            if (pageFailedOffline(error.errorCode, context.hasInternetNow())) {
+                                PageProblem(resources.getString(R.string.player_no_internet), offline = true)
+                            } else {
+                                PageProblem(resources.getString(R.string.player_youtube_could_not_load, error.description))
+                            }
                     }
                 }
 
@@ -677,7 +683,7 @@ internal fun SingleYouTubePage(
                 ) {
                     super.onReceivedHttpError(view, request, errorResponse)
                     if (request.isForMainFrame && errorResponse.statusCode >= 400) {
-                        pageError = resources.getString(R.string.player_youtube_http_error, errorResponse.statusCode)
+                        pageError = PageProblem(resources.getString(R.string.player_youtube_http_error, errorResponse.statusCode))
                     }
                 }
 
@@ -702,7 +708,7 @@ internal fun SingleYouTubePage(
                             webViewUnavailable = false
                             webViewGeneration += 1
                         } else {
-                            pageError = resources.getString(reloadMessage)
+                            pageError = PageProblem(resources.getString(reloadMessage))
                         }
                     }
                     return true
@@ -997,19 +1003,25 @@ internal fun SingleYouTubePage(
             factory = { webView },
             modifier = Modifier.fillMaxSize(),
         )
-        pageError?.let { message ->
+        val reloadPage = {
+            pageError = null
+            rendererRecoveryUsed = false
+            if (webViewUnavailable) {
+                webViewUnavailable = false
+                webViewGeneration += 1
+            } else {
+                webView.reload()
+            }
+        }
+        val shownProblem = pageError
+        // Offline: the page reloads by itself once the phone is back online (Reload still works meanwhile).
+        LaunchedEffect(shownProblem) {
+            if (shownProblem?.offline == true) context.internetOnline().whileOnline { reloadPage() }
+        }
+        shownProblem?.let { problem ->
             WebPageErrorCard(
-                message = message,
-                onReload = {
-                    pageError = null
-                    rendererRecoveryUsed = false
-                    if (webViewUnavailable) {
-                        webViewUnavailable = false
-                        webViewGeneration += 1
-                    } else {
-                        webView.reload()
-                    }
-                },
+                problem = problem,
+                onReload = reloadPage,
                 modifier = Modifier.align(Alignment.Center),
             )
         }
@@ -1076,25 +1088,36 @@ internal fun WebView.destroySafely() {
 
 @Composable
 internal fun WebPageErrorCard(
-    message: String,
+    problem: PageProblem,
     onReload: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        modifier = modifier.padding(24.dp).widthIn(max = 420.dp),
+        modifier = modifier.padding(24.dp).widthIn(max = 420.dp).testTag(if (problem.offline) "page_offline_card" else "page_error_card"),
         shape = MaterialTheme.shapes.large,
         tonalElevation = 8.dp,
         shadowElevation = 8.dp,
     ) {
         Column(Modifier.padding(20.dp)) {
-            Text(stringResource(R.string.player_youtube_unavailable), style = MaterialTheme.typography.titleMedium)
-            Text(message, modifier = Modifier.padding(top = 8.dp, bottom = 16.dp))
+            if (problem.offline) {
+                // The title says it all; WebView's own words (net::ERR_…) only confuse.
+                Text(problem.message, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 16.dp))
+            } else {
+                Text(stringResource(R.string.player_youtube_unavailable), style = MaterialTheme.typography.titleMedium)
+                Text(problem.message, modifier = Modifier.padding(top = 8.dp, bottom = 16.dp))
+            }
             Button(onClick = onReload, modifier = Modifier.align(Alignment.End)) {
                 Text(stringResource(R.string.player_reload))
             }
         }
     }
 }
+
+/** Why the page could not show: [offline] when the phone had no internet, so it reloads once it is back. */
+internal data class PageProblem(
+    val message: String,
+    val offline: Boolean = false,
+)
 
 /** The text read from the picture stands in only while the page shows no captions. */
 private fun captionOrScreenText(
