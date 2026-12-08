@@ -180,12 +180,9 @@
     <string name="dictation_show">Mostrar</string>
     <string name="dictation_hint">Dica</string>
     <string name="study_play_mode_shadowing">Shadowing (repetir em voz alta)</string>
-    <string name="study_play_mode_shadowing_description">Depois de cada linha, o vídeo pausa enquanto você fala a linha em voz alta e depois toca sua voz para você comparar. Usa o microfone; sua voz fica neste celular e não é salva.</string>
+    <string name="study_play_mode_shadowing_description">Depois de cada linha, o vídeo espera enquanto você fala a linha em voz alta e depois continua.</string>
     <string name="shadowing_your_turn">Sua vez: fale a linha</string>
-    <string name="shadowing_your_voice">Sua voz</string>
     <string name="shadowing_done">Pronto</string>
-    <string name="shadowing_microphone_needed">O shadowing precisa do microfone</string>
-    <string name="shadowing_allow">Permitir</string>
     <string name="dictation_check">Verificar</string>
     <string name="dictation_next">Próxima</string>
     <string name="dictation_perfect">Perfeito!</string>

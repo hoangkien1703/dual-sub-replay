@@ -22,7 +22,6 @@ internal enum class ProblemArea(
     CAPTIONS("Captions"),
     APP_UPDATE("App update"),
     REMOTE_SWITCHES("Remote switches"),
-    STUDY_TOOLS("Study tools"),
 }
 
 /** One problem, [count] times in a row, the last at [timeMs]. */

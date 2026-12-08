@@ -10,17 +10,12 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <!-- Send to AnkiDroid (Settings → Study tools): AnkiDroid asks apps for this before they add cards. -->
     <uses-permission android:name="com.ichi2.anki.permission.READ_WRITE_DATABASE" />
-    <!-- Play mode → Shadowing (spec 2026-12-08-shadowing-and-fairer-dictation.md): records the learner saying a
-         line and plays it back once. Asked only when Shadowing is picked; the voice is never saved or sent. -->
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Check for updates (drawer) and Update automatically: the app installs its own newer
          GitHub release. Android still asks once to allow installs from this app. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Android TV (spec 2026-10-30-android-tv-layout.md): the same APK runs on a TV with a remote. -->
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
-    <!-- RECORD_AUDIO would make Google Play hide the app from devices (TVs) without a microphone. -->
-    <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <queries>
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
         <!-- Open in Google Translate shares the selected text to this app; see GoogleTranslateLink.kt. -->
