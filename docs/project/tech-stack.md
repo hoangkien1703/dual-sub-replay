@@ -100,10 +100,11 @@ CodeQL runs as GitHub's default setup (no workflow file in the repo). Its Kotlin
 app variant in one Kotlin daemon, so `kotlin.daemon.jvmargs` in `gradle.properties` keeps a heap above
 Gradle's own; lower it only if that scan still passes.
 
-After an owner merge, [release-on-main.yml](../../.github/workflows/release-on-main.yml)
-and [automatic_release.py](../../tools/automatic_release.py) verify final-head PR CI,
-reserve monotonic versions, and build from the exact merge via a release-only commit.
-Production signature/package/version checks, APK/checksum publication, serialized
-reservations and retries are existing safeguards. A skip label publishes nothing. See
-[release operation and recovery](../releasing.md#automatic-official-releases)
+Merges publish nothing. When the owner decides to release, [release-on-main.yml](../../.github/workflows/release-on-main.yml)
+and [automatic_release.py](../../tools/automatic_release.py) verify final-head PR CI of every
+PR merged since the last release, reserve monotonic versions, and build `main` via a release-only
+commit; [next-release-notes.yml](../../.github/workflows/next-release-notes.yml) keeps a draft list of
+what is waiting. Production signature/package/version checks, APK/checksum publication, serialized
+reservations and retries are existing safeguards. See
+[release operation and recovery](../releasing.md#official-releases-only-when-we-decide)
 and [PR preparation](../../AGENTS.md#preparing-prs-for-owner-merge); specs do not control automation.

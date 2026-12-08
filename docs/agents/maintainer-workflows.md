@@ -36,7 +36,7 @@ login on GitHub first; never credit a guess, a vote or a "+1"):
 
 - Put `Thanks: @login` (several: `Thanks: @a, @b`) on its own line in the PR body,
   outside comments. `tools/automatic_release.py` turns it into the thank-you line of
-  that release's notes; nobody edits notes by hand.
+  the next release's notes (and the *Next release* draft); nobody edits notes by hand.
 - Only when the feature was clearly their idea, end the commit that ships it with
   `Co-authored-by: login <ID+login@users.noreply.github.com>` (`ID` is their numeric
   GitHub user id). Not for bug reports or small tweaks to someone else's idea.
