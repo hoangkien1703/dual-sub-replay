@@ -144,8 +144,16 @@ class LinkedWordsUiTest {
         saveUiEvidence("linked-word-glow-translation-tap-dark")
         // The bar moves below the translation line instead of covering the lit-up word above it.
         // The bar is a popup window of its own, so compare places on the screen.
-        val bar = compose.onNodeWithTag("phrase_action_bar").fetchSemanticsNode().layoutInfo.coordinates
-        val line = compose.onNodeWithText(translation, useUnmergedTree = true).fetchSemanticsNode().layoutInfo.coordinates
+        val bar =
+            compose
+                .onNodeWithTag("phrase_action_bar")
+                .fetchSemanticsNode()
+                .layoutInfo.coordinates
+        val line =
+            compose
+                .onNodeWithText(translation, useUnmergedTree = true)
+                .fetchSemanticsNode()
+                .layoutInfo.coordinates
         val barTop = bar.localToScreen(Offset.Zero).y
         val lineBottom = line.localToScreen(Offset(0f, line.size.height.toFloat())).y
         assertTrue("bar top $barTop, translation bottom $lineBottom", barTop >= lineBottom)
