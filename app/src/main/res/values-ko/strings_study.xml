@@ -166,6 +166,7 @@
     <string name="dictation_type_what_you_heard">들은 내용을 입력하세요</string>
     <string name="dictation_replay">다시 듣기</string>
     <string name="dictation_show">보기</string>
+    <string name="dictation_hint">힌트</string>
     <string name="dictation_check">확인</string>
     <string name="dictation_next">다음</string>
     <string name="dictation_perfect">완벽해요!</string>

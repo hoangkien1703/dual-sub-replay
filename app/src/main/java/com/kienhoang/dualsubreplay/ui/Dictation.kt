@@ -53,6 +53,7 @@ internal class DictationState {
     private val answers = mutableStateMapOf<DictationKey, String>()
     private val results = mutableStateMapOf<DictationKey, DictationResult>()
     private val revealed = mutableStateMapOf<DictationKey, Boolean>()
+    private val hinted = mutableStateMapOf<DictationKey, Boolean>()
 
     fun answer(key: DictationKey): String = answers[key].orEmpty()
 
@@ -69,6 +70,13 @@ internal class DictationState {
 
     fun reveal(key: DictationKey) {
         revealed[key] = true
+    }
+
+    /** True once Hint showed the first letters of the line (z2846852 fork's graduated hints, 2026-12-08). */
+    fun isHinted(key: DictationKey): Boolean = hinted[key] == true
+
+    fun hint(key: DictationKey) {
+        hinted[key] = true
     }
 
     fun check(
@@ -118,7 +126,8 @@ private class Remembered {
 
 /**
  * The box under the transcript: type what you heard, then Check (or Show, to write on paper).
- * Replay plays the line again; after Check, Next plays the next line.
+ * Hint turns the hidden row's dots into each word's first letter. Replay plays the line again; after
+ * Check, Next plays the next line.
  */
 @Composable
 internal fun DictationBox(
@@ -182,6 +191,11 @@ internal fun DictationBox(
                         Text(stringResource(R.string.dictation_next))
                     }
                 } else {
+                    if (key != null && !dictation.isHinted(key)) {
+                        TextButton(onClick = { dictation.hint(key) }, modifier = Modifier.testTag("dictation_hint")) {
+                            Text(stringResource(R.string.dictation_hint))
+                        }
+                    }
                     TextButton(
                         onClick = { key?.let(dictation::reveal) },
                         enabled = key != null,

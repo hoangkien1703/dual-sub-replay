@@ -166,6 +166,7 @@
     <string name="dictation_type_what_you_heard">Gõ những gì bạn nghe được</string>
     <string name="dictation_replay">Nghe lại</string>
     <string name="dictation_show">Hiện</string>
+    <string name="dictation_hint">Gợi ý</string>
     <string name="dictation_check">Kiểm tra</string>
     <string name="dictation_next">Tiếp</string>
     <string name="dictation_perfect">Hoàn hảo!</string>

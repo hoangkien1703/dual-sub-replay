@@ -166,6 +166,7 @@
     <string name="dictation_type_what_you_heard">聞こえたとおりに入力</string>
     <string name="dictation_replay">もう一度</string>
     <string name="dictation_show">表示</string>
+    <string name="dictation_hint">ヒント</string>
     <string name="dictation_check">確認</string>
     <string name="dictation_next">次へ</string>
     <string name="dictation_perfect">完璧！</string>

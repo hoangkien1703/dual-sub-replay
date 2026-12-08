@@ -171,6 +171,7 @@
     <string name="dictation_type_what_you_heard">Eşitdiyinizi yazın</string>
     <string name="dictation_replay">Yenidən dinlə</string>
     <string name="dictation_show">Göstər</string>
+    <string name="dictation_hint">İpucu</string>
     <string name="dictation_check">Yoxla</string>
     <string name="dictation_next">Növbəti</string>
     <string name="dictation_perfect">Mükəmməl!</string>

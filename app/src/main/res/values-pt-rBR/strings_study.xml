@@ -178,6 +178,7 @@
     <string name="dictation_type_what_you_heard">Digite o que você ouviu</string>
     <string name="dictation_replay">Ouvir de novo</string>
     <string name="dictation_show">Mostrar</string>
+    <string name="dictation_hint">Dica</string>
     <string name="dictation_check">Verificar</string>
     <string name="dictation_next">Próxima</string>
     <string name="dictation_perfect">Perfeito!</string>
