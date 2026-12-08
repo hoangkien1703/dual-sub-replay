@@ -181,7 +181,14 @@ private suspend fun readWhilePlaying(
         ScreenTextBridge.phase(request.videoId, ScreenTextPhase.UNAVAILABLE)
         return
     }
-    val recognizer = TextRecognition.getClient(recognizerOptions(request.script))
+    // A reader that can't even start (a missing ML Kit part) says so instead of closing the app.
+    val recognizer =
+        try {
+            TextRecognition.getClient(recognizerOptions(request.script))
+        } catch (_: RuntimeException) {
+            ScreenTextBridge.phase(request.videoId, ScreenTextPhase.UNAVAILABLE)
+            return
+        }
     try {
         if (!textReaderReady(context, recognizer, request.videoId)) return
         ScreenTextBridge.phase(request.videoId, ScreenTextPhase.READING)
