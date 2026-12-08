@@ -4,9 +4,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.IntRect
 import com.kienhoang.dualsubreplay.data.AnalyzedToken
 import com.kienhoang.dualsubreplay.data.GermanMorphology
 import com.kienhoang.dualsubreplay.data.GrammarMatch
@@ -305,4 +310,26 @@ internal fun withSelectionAndGlow(
             linkedGlow(glow, annotated.length, highlightColor)
             if (start != null && end != null) addStyle(SpanStyle(background = highlightColor.copy(alpha = 0.38f)), start, end)
         }.toAnnotatedString()
+}
+
+/** Where [glow] is drawn in the window, from the line's [layout] placed at [place]; null when nothing glows or it is not laid out. */
+internal fun glowBoundsInWindow(
+    glow: List<IntRange>,
+    layout: TextLayoutResult?,
+    place: LayoutCoordinates?,
+): IntRect? {
+    if (glow.isEmpty() || layout == null || place == null || !place.isAttached) return null
+    val length = layout.layoutInput.text.length
+    val box =
+        glow
+            .filter { !it.isEmpty() && it.first >= 0 && it.last < length }
+            .map { layout.getPathForRange(it.first, it.last + 1).getBounds() }
+            .reduceOrNull {
+                all,
+                next,
+                ->
+                Rect(minOf(all.left, next.left), minOf(all.top, next.top), maxOf(all.right, next.right), maxOf(all.bottom, next.bottom))
+            }?.translate(place.positionInWindow())
+            ?: return null
+    return IntRect(box.left.toInt(), box.top.toInt(), box.right.toInt(), box.bottom.toInt())
 }

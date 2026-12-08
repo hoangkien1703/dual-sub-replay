@@ -49,6 +49,9 @@ this in two places:
   that or a link points at one original word, that word glows.
 - When the bar's translation is not in the other line, or is there twice, nothing glows.
 - Closing the selection, moving it or playing on removes the glow.
+- The tap bar normally sits above the selection. When that would cover the lit-up words (a tap on
+  the translation line lights a word in the original line above it), it goes below the selection
+  instead, if it fits there.
 - No setting, no hint text.
 
 ## Technical constraints / invariants
@@ -108,4 +111,9 @@ this in two places:
   `assembleDebugAndroidTest` pass.
 - `LinkedWordsUiTest` (glow spans both ways, no glow without a confident match, glow off when the
   selection closes, dark and light screenshots) runs in PR CI; not run here (no emulator).
+- First PR CI run (d2d79c8): all checks green, `LinkedWordsUiTest` 5/5. Screenshots: the glow shows
+  in dark and light, but a translation-line tap put the bar right over the lit-up original word.
+  Fixed in the next commit: `phraseBarPosition(avoid, windowHeight)` puts the bar below when above
+  would cover the lit-up words (`PhraseSelectionTest`, and `LinkedWordsUiTest` now checks the bar
+  sits under the translation line).
 - Not checked yet: a real phone with a real video.

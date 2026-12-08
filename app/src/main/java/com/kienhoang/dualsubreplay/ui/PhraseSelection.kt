@@ -217,7 +217,8 @@ internal fun phraseTap(
 /**
  * Where the action bar goes, in window pixels: centered over the selection and inside the window
  * horizontally, above the selection, or [belowGap] below it (clear of the handles) when there is
- * no room above [minTop].
+ * no room above [minTop], or when above it would cover [avoid] (the other line's lit-up words) and
+ * it fits below, inside [windowHeight].
  */
 internal fun phraseBarPosition(
     selection: IntRect,
@@ -228,12 +229,17 @@ internal fun phraseBarPosition(
     gap: Int,
     margin: Int,
     belowGap: Int = gap,
+    avoid: IntRect? = null,
+    windowHeight: Int = Int.MAX_VALUE,
 ): IntOffset {
     val centered = (selection.left + selection.right) / 2 - popupWidth / 2
     val maxX = windowWidth - popupWidth - margin
     val x = if (maxX < margin) (windowWidth - popupWidth) / 2 else centered.coerceIn(margin, maxX)
     val above = selection.top - gap - popupHeight
-    val y = if (above >= minTop) above else selection.bottom + belowGap
+    val below = selection.bottom + belowGap
+    val coversGlow = avoid != null && IntRect(x, above, x + popupWidth, above + popupHeight).overlaps(avoid)
+    val fitsBelow = below.toLong() + popupHeight <= windowHeight
+    val y = if (above >= minTop && !(coversGlow && fitsBelow)) above else below
     return IntOffset(x, y)
 }
 
@@ -318,6 +324,22 @@ internal class PhraseSelectionController {
     var linked by mutableStateOf<LinkedTap?>(null)
         private set
 
+    /** Where in the window the other line's words light up, and which line drew them; the bar keeps off them. */
+    var glowBounds by mutableStateOf<Pair<Any, IntRect>?>(null)
+        private set
+
+    /** [owner]'s lit-up words are at [bounds] in the window, or it has none (null). */
+    fun glowAt(
+        owner: Any,
+        bounds: IntRect?,
+    ) {
+        if (bounds != null) {
+            glowBounds = owner to bounds
+        } else if (glowBounds?.first === owner) {
+            glowBounds = null
+        }
+    }
+
     /** The tap bar's answers for the selection, for [linked]. */
     var linkedMeanings by mutableStateOf<LinkedMeanings?>(null)
         private set
@@ -373,6 +395,7 @@ internal class PhraseSelectionController {
         selection = null
         linked = null
         linkedMeanings = null
+        glowBounds = null
         pausedPlayback = false
         actions.stopSpeech()
     }
@@ -663,13 +686,15 @@ internal fun SelectableSubtitleText(
         }
     }
     val shown = withSelectionAndGlow(annotated, start, end, glow, highlightColor)
+    var place by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    LaunchedEffect(glow, layout, place) { controller.glowAt(owner, glowBoundsInWindow(glow, layout, place)) }
 
     // Moves the dragged end of the selection to the word under [point], in this line's pixels.
     fun dragTo(point: Offset) = drag.moveTo(point, layout, tokens) { range -> controller.select(owner, range) }
 
     val currentOnBlankTap by rememberUpdatedState(onBlankTap)
     val side = lineSideUnlessCentered(text, centered)
-    Box(modifier.then(side)) {
+    Box(modifier.then(side).onGloballyPositioned { place = it }) {
         BasicText(
             text = shown,
             modifier = side.selectableWords(controller, owner, tokens, { layout }, drag, ::dragTo) { currentOnBlankTap() },
@@ -687,6 +712,7 @@ internal fun SelectableSubtitleText(
                 PhraseActionBar(
                     selection = textLayout.getPathForRange(start, end).getBounds(),
                     phrase = text.substring(start, end),
+                    avoid = controller.glowBounds?.second,
                     copyText = copiedPhrase(text, tokens, words),
                     reading = rememberBarReading(tokens, words, languageCode, controller.actions.readingInBar),
                     speechMessage = controller.actions.speechMessage(),
@@ -981,6 +1007,7 @@ private fun TextStyle.centeredIf(centered: Boolean): TextStyle = if (centered) c
 private fun PhraseActionBar(
     selection: Rect,
     phrase: String,
+    avoid: IntRect?,
     copyText: String,
     reading: String?,
     speechMessage: String?,
@@ -1009,9 +1036,10 @@ private fun PhraseActionBar(
     var copied by remember(phrase) { mutableStateOf(false) }
     val clipLabel = stringResource(R.string.practice_clipboard_label)
     val provider =
-        remember(selection, minTop, density) {
+        remember(selection, minTop, density, avoid) {
             PhraseBarPositionProvider(
                 selection = selection,
+                avoid = avoid,
                 minTop = minTop,
                 gap = with(density) { 6.dp.roundToPx() },
                 margin = with(density) { 8.dp.roundToPx() },
@@ -1324,6 +1352,7 @@ private const val QUICK_CONTEXT_MEANING_DELAY_MS = 500L
 
 private class PhraseBarPositionProvider(
     private val selection: Rect,
+    private val avoid: IntRect?,
     private val minTop: Int,
     private val gap: Int,
     private val margin: Int,
@@ -1350,5 +1379,7 @@ private class PhraseBarPositionProvider(
             gap = gap,
             margin = margin,
             belowGap = belowGap,
+            avoid = avoid,
+            windowHeight = windowSize.height,
         )
 }

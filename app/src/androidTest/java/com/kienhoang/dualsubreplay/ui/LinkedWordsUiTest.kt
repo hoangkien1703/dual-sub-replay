@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextLayoutResult
@@ -138,6 +139,11 @@ class LinkedWordsUiTest {
         showCard()
         tapWord(translation, "trong")
         awaitGlow(original, listOf("in"))
+        // The bar moves below the translation line instead of covering the lit-up word above it.
+        compose.waitForIdle()
+        val bar = compose.onNodeWithTag("phrase_action_bar").fetchSemanticsNode().boundsInWindow
+        val translationLine = compose.onNodeWithText(translation, useUnmergedTree = true).fetchSemanticsNode().boundsInWindow
+        assertTrue("bar at $bar, translation at $translationLine", bar.top >= translationLine.bottom)
         saveUiEvidence("linked-word-glow-translation-tap-dark")
     }
 
