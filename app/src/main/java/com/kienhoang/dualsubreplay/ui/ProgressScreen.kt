@@ -51,6 +51,7 @@ import com.kienhoang.dualsubreplay.data.ImmersionDay
 import com.kienhoang.dualsubreplay.data.ImmersionDurationStyle
 import com.kienhoang.dualsubreplay.data.ImmersionPeriod
 import com.kienhoang.dualsubreplay.data.ImmersionRepository
+import com.kienhoang.dualsubreplay.data.KnownWordsRepository
 import com.kienhoang.dualsubreplay.data.SavedWord
 import com.kienhoang.dualsubreplay.data.currentStreak
 import com.kienhoang.dualsubreplay.data.goalProgress
@@ -74,6 +75,18 @@ internal fun ProgressScreen(
 ) {
     val days by repository.days.collectAsStateWithLifecycle()
     var loadFailed by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    var knownWords by remember { mutableStateOf(emptyList<Pair<String, Int>>()) }
+    LaunchedEffect(Unit) {
+        knownWords =
+            try {
+                knownWordCounts(KnownWordsRepository.get(context).allKnown())
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (_: Exception) {
+                emptyList()
+            }
+    }
     LaunchedEffect(Unit) {
         try {
             repository.refresh()
@@ -93,6 +106,7 @@ internal fun ProgressScreen(
                 ProgressContent(
                     days = days,
                     savedWordsByLanguage = remember(savedWords) { savedWordsByLanguage(savedWords) },
+                    knownWords = knownWords,
                     goalMinutes = goalMinutes,
                     today = LocalDate.now(),
                     firstDayOfWeek = WeekFields.of(LocalConfiguration.current.locales[0]).firstDayOfWeek,
@@ -108,6 +122,14 @@ internal fun ProgressScreen(
 internal fun savedWordsByLanguage(words: List<SavedWord>): Map<String, Int> =
     words.groupingBy { TranslationLanguages.normalize(it.wordLanguage) }.eachCount()
 
+/** How many words are known in each language, most first (lion737, Discussion #81, 2026-12-08). */
+internal fun knownWordCounts(known: Map<String, Set<String>>): List<Pair<String, Int>> =
+    known
+        .mapValues { it.value.size }
+        .filterValues { it > 0 }
+        .toList()
+        .sortedWith(compareByDescending<Pair<String, Int>> { it.second }.thenBy { it.first })
+
 @Composable
 @Suppress("LongMethod")
 internal fun ProgressContent(
@@ -115,6 +137,8 @@ internal fun ProgressContent(
     savedWordsByLanguage: Map<String, Int>,
     goalMinutes: Int,
     today: LocalDate,
+    /** Known words per language, most first; the section shows only when there are some. */
+    knownWords: List<Pair<String, Int>> = emptyList(),
     firstDayOfWeek: DayOfWeek,
     error: String? = null,
     onGoalChange: (Int) -> Unit,
@@ -192,6 +216,16 @@ internal fun ProgressContent(
                 savedWords = savedWordsByLanguage[language.language] ?: 0,
                 modifier = Modifier.testTag("progress_language_${language.language}"),
             )
+        }
+        if (knownWords.isNotEmpty()) {
+            Text(stringResource(R.string.study_known_words_title), style = MaterialTheme.typography.titleMedium)
+            knownWords.forEach { (language, count) ->
+                KnownWordsRow(
+                    name = languageDisplayName(language, interfaceLocale),
+                    count = count,
+                    modifier = Modifier.testTag("progress_known_$language"),
+                )
+            }
         }
         Text(
             stringResource(R.string.onboarding_progress_footnote),
@@ -359,6 +393,22 @@ private fun LanguageTimeRow(
                 pluralStringResource(R.plurals.onboarding_progress_saved_words, savedWords, savedWords),
             ),
             style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun KnownWordsRow(
+    name: String,
+    count: Int,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Text(name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(
+            pluralStringResource(R.plurals.study_known_words_count, count, count),
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

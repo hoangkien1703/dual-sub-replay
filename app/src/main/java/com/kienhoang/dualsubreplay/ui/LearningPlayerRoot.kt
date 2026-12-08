@@ -977,6 +977,7 @@ internal fun LearningSubtitleOverlay(
                                     onBlankTap = { overlayActionsVisible = !overlayActionsVisible },
                                     overflow = TextOverflow.Ellipsis,
                                     centered = true,
+                                    controllerWords = true,
                                 )
                             } else {
                                 Text(

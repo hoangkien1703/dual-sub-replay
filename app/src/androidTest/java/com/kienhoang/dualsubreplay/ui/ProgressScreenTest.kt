@@ -60,6 +60,44 @@ class ProgressScreenTest {
         saveUiEvidence("progress-all")
     }
 
+    @Test fun knownWordsShowPerLanguage() {
+        compose.setContent {
+            DualSubTheme {
+                ProgressContent(
+                    days = listOf(ImmersionDay(today, "ja", 12 * 60_000L, 2)),
+                    savedWordsByLanguage = emptyMap(),
+                    goalMinutes = 20,
+                    today = today,
+                    firstDayOfWeek = DayOfWeek.MONDAY,
+                    knownWords = listOf("ja" to 1_240, "en" to 1),
+                    onGoalChange = {},
+                    onDismiss = {},
+                )
+            }
+        }
+        compose.onNodeWithTag("progress_known_ja").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("1240 words marked as known").assertExists()
+        compose.onNodeWithText("1 word marked as known").assertExists()
+        saveUiEvidence("progress-known-words")
+    }
+
+    @Test fun noKnownWordsNoSection() {
+        compose.setContent {
+            DualSubTheme {
+                ProgressContent(
+                    days = emptyList(),
+                    savedWordsByLanguage = emptyMap(),
+                    goalMinutes = 0,
+                    today = today,
+                    firstDayOfWeek = DayOfWeek.MONDAY,
+                    onGoalChange = {},
+                    onDismiss = {},
+                )
+            }
+        }
+        compose.onNodeWithText("Known words").assertDoesNotExist()
+    }
+
     @Test fun emptyHistoryExplainsHowToStart() {
         compose.setContent {
             DualSubTheme {
