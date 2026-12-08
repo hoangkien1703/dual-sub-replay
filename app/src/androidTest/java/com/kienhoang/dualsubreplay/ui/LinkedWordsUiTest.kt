@@ -11,10 +11,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
@@ -60,13 +63,18 @@ class LinkedWordsUiTest {
 
     @After
     fun forget() {
-        preferences.edit().remove(APP_COLOR_THEME_PREFERENCE).commit()
+        preferences
+            .edit()
+            .remove(APP_COLOR_THEME_PREFERENCE)
+            .remove(LINKED_WORDS_PREFERENCE)
+            .commit()
         WordLinkStore.clear()
     }
 
-    private fun showCard() {
+    /** The card, with Settings → Word learning → Light up matching words [on] (off by default). */
+    private fun showCard(on: Boolean = true) {
         val controller = PhraseSelectionController()
-        controller.actions = PhraseActions(translate = { text, _ -> answers[text.lowercase()].orEmpty() })
+        controller.actions = PhraseActions(translate = { text, _ -> answers[text.lowercase()].orEmpty() }, linkedWords = on)
         compose.setContent {
             DualSubTheme {
                 CompositionLocalProvider(LocalPhraseSelection provides controller) {
@@ -172,6 +180,41 @@ class LinkedWordsUiTest {
         compose.mainClock.advanceTimeBy(1_000)
         compose.waitForIdle()
         assertEquals(emptyList<String>(), glowing(original))
+    }
+
+    @Test
+    fun nothingLightsUpWhileTheSettingIsOff() {
+        assertTrue(!readLinkedWords(context))
+        showCard(on = false)
+        tapWord(original, "food")
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.waitForIdle()
+        assertEquals(emptyList<String>(), glowing(translation))
+    }
+
+    @Test
+    fun theSwitchIsInWordLearningAndOffByDefault() {
+        compose.setContent {
+            DualSubTheme {
+                SubtitleSettingsDialog(
+                    sourcePreference = "auto",
+                    targetLanguage = "vi",
+                    availableSourceLanguages = emptyList(),
+                    fontScale = 1f,
+                    landscapeSplitEnabled = true,
+                    onSourceChange = {},
+                    onTargetChange = {},
+                    onFontScaleChange = {},
+                    onLandscapeSplitChange = {},
+                    onDismiss = {},
+                )
+            }
+        }
+        compose.onNodeWithTag("settings_section_word_learning").performScrollTo().performClick()
+        compose.onNodeWithTag("linked_words_switch").performScrollTo().assertIsOff()
+        saveUiEvidence("linked-words-setting-off")
+        compose.onNodeWithTag("linked_words_switch").performClick()
+        compose.runOnIdle { assertTrue(readLinkedWords(context)) }
     }
 
     @Test

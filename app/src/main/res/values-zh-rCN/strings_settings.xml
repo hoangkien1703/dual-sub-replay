@@ -136,6 +136,8 @@
     <string name="settings_translate_again_description">在点词栏的 ▾ 列表中加入“重新翻译”。某行的翻译看起来不对时，选中该行的一个词，再选“重新翻译”：设置 → AI 助手中的 AI 会参考前后几行，重新翻译整句。只有在你选择时才会使用你的密钥。</string>
     <string name="settings_tap_bar_reading_title">在点词栏中显示读音</string>
     <string name="settings_tap_bar_reading_description">点一个词时，上方的栏也会显示读音：英语显示国际音标，日语显示假名，中文显示拼音。</string>
+    <string name="settings_linked_words_title">高亮对应的词</string>
+    <string name="settings_linked_words_description">点一个词时，另一行中意思相同的词也会一起亮起。</string>
     <string name="settings_tap_bar_buttons_title">点词栏按钮</string>
     <string name="settings_tap_bar_buttons_description">选择点词后上方栏里显示哪些按钮。其余按钮仍在 ▾ 列表中。可以通过“抽认卡与 Anki”发送卡片时，才会显示“添加到 Anki”；一天内从 ▾ 列表中选择它 3 次后，它的图标会加入栏中。</string>
     <string name="settings_word_learning_mode_title">按词性为单词着色</string>

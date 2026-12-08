@@ -150,6 +150,7 @@ internal data class AiStoredSettings(
     val aiWordMatching: Boolean = false,
     val translateAgain: Boolean = false,
     val tapBarReading: Boolean = false,
+    val linkedWords: Boolean = false,
     val overlayInFullscreen: Boolean = true,
     val overlayWhenRotated: Boolean = true,
     val overlayOnShorts: Boolean = true,
@@ -201,6 +202,7 @@ internal fun readAiStoredSettings(context: Context): AiStoredSettings {
         aiWordMatching = preferences.getBoolean(AI_WORD_MATCHING_PREFERENCE, false),
         translateAgain = preferences.getBoolean(TRANSLATE_AGAIN_PREFERENCE, false),
         tapBarReading = preferences.getBoolean(TAP_BAR_READING_PREFERENCE, false),
+        linkedWords = preferences.getBoolean(LINKED_WORDS_PREFERENCE, false),
         overlayInFullscreen = preferences.getBoolean(AUTO_OVERLAY_FULLSCREEN_PREFERENCE, true),
         overlayWhenRotated = preferences.getBoolean(AUTO_OVERLAY_LANDSCAPE_PREFERENCE, true),
         overlayOnShorts = preferences.getBoolean(AUTO_OVERLAY_SHORTS_PREFERENCE, true),
@@ -273,6 +275,7 @@ private fun aiWordSettingValue(
         AiSetting.AI_WORD_MATCHING -> onOff(stored.aiWordMatching)
         AiSetting.TRANSLATE_AGAIN -> onOff(stored.translateAgain)
         AiSetting.TAP_BAR_READING -> onOff(stored.tapBarReading)
+        AiSetting.LINKED_WORDS -> onOff(stored.linkedWords)
         AiSetting.SLEEP_TIMER_QUICK -> onOff(stored.sleepTimerInQuickSettings)
         AiSetting.WHOLE_TRANSCRIPT -> onOff(stored.wholeTranscript)
         AiSetting.BILIBILI -> onOff(stored.bilibili)
@@ -756,6 +759,7 @@ internal class AppAiActions(
             AiSetting.AI_WORD_MATCHING -> editor.putBoolean(AI_WORD_MATCHING_PREFERENCE, on)
             AiSetting.TRANSLATE_AGAIN -> editor.putBoolean(TRANSLATE_AGAIN_PREFERENCE, on)
             AiSetting.TAP_BAR_READING -> editor.putBoolean(TAP_BAR_READING_PREFERENCE, on)
+            AiSetting.LINKED_WORDS -> editor.putBoolean(LINKED_WORDS_PREFERENCE, on)
             AiSetting.OVERLAY_IN_FULLSCREEN -> editor.putBoolean(AUTO_OVERLAY_FULLSCREEN_PREFERENCE, on)
             AiSetting.OVERLAY_WHEN_ROTATED -> editor.putBoolean(AUTO_OVERLAY_LANDSCAPE_PREFERENCE, on)
             AiSetting.OVERLAY_ON_SHORTS -> editor.putBoolean(AUTO_OVERLAY_SHORTS_PREFERENCE, on)
@@ -1171,6 +1175,7 @@ private val SETTING_SWITCH_TITLES =
         AiSetting.AI_WORD_MATCHING to R.string.settings_ai_word_matching_title,
         AiSetting.TRANSLATE_AGAIN to R.string.settings_translate_again_title,
         AiSetting.TAP_BAR_READING to R.string.settings_tap_bar_reading_title,
+        AiSetting.LINKED_WORDS to R.string.settings_linked_words_title,
         AiSetting.FLAT_SUBTITLE_LINES to R.string.settings_flat_subtitle_lines_title,
         AiSetting.OVERLAY_IN_FULLSCREEN to R.string.settings_overlay_fullscreen_title,
         AiSetting.OVERLAY_WHEN_ROTATED to R.string.settings_overlay_landscape_title,
