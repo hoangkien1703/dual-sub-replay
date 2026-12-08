@@ -723,8 +723,7 @@ internal fun SelectableSubtitleText(
             // Hidden while a finger drags, as Android hides its text toolbar, so it never covers the words.
             if (!drag.active) {
                 PhraseActionBar(
-                    // Over the whole line, not the picked words, so the bar stays put as other words are picked.
-                    selection = textLayout.drawnTextBounds(),
+                    selection = textLayout.getPathForRange(start, end).getBounds(),
                     phrase = text.substring(start, end),
                     avoid = controller.glowBounds?.second,
                     copyText = copiedPhrase(text, tokens, words),
@@ -760,16 +759,6 @@ internal fun SelectableSubtitleText(
             }
         }
     }
-}
-
-/**
- * Where [this] layout's text is drawn, in its own pixels. The word bar sits over this, not over the
- * picked words, so it never moves or covers the line while other words are picked (lion737, #81, 2026-12-08).
- */
-internal fun TextLayoutResult.drawnTextBounds(): Rect {
-    if (lineCount == 0) return Rect.Zero
-    val lines = 0 until lineCount
-    return Rect(lines.minOf { getLineLeft(it) }, getLineTop(0), lines.maxOf { getLineRight(it) }, getLineBottom(lineCount - 1))
 }
 
 /** Lets a game controller's word buttons pick [owner]'s words, one word at a time. */

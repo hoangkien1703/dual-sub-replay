@@ -12,7 +12,7 @@ import com.kienhoang.dualsubreplay.playback.WebVideoBridge
 import com.kienhoang.dualsubreplay.playback.WebVideoCommand
 
 // A game controller on a phone or tablet (lion737, Discussion #81, 2026-12-08; spec
-// 2026-12-08-game-controller-known-words-fixed-word-bar.md). The TV layout keeps its own remote keys.
+// 2026-12-08-game-controller-and-known-words.md). The TV layout keeps its own remote keys.
 
 /** What a game controller button does on the video. */
 internal enum class ControllerAction {

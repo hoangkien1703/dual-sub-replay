@@ -1,9 +1,11 @@
-# Game controller, known words on Progress, and a tap bar that stays put
+# Game controller and known words on Progress
 
 ## Status
 
-Implemented. Waiting on PR CI, the owner's phone test, and the owner's merge (owner picked
-"Controller, word count, fixed bar" on 2026-12-08).
+Implemented. Waiting on the owner's phone test and merge (owner picked "Controller, word count,
+fixed bar" on 2026-12-08). The fixed tap bar was built, then dropped after the owner's phone test
+(2026-12-09): centered over a whole wrapped panel row it covered the rows above and sat far from the
+word. The bar stays over the picked words.
 
 ## Context / problem
 
@@ -29,8 +31,6 @@ streak, goal and saved words, but not known words.
   D-pad ◀ ▶ previous / next line, ▼ or B replay the line, A or Start play / pause, X / Y (or L1 / R1)
   previous / next word of the line on the video box (the tap bar opens with its meaning, as a tap
   does), ▲ or Select show / hide the translation. A D-pad sent as hat axes works the same.
-- The tap bar sits centered over the whole line, above it (below when there is no room or it would
-  cover the other line's lit-up words), so it stays in one place while words of that line are picked.
 - Progress lists known words per language (most first) when there are any.
 
 ## Non-goals
@@ -48,7 +48,6 @@ streak, goal and saved words, but not known words.
   as a gamepad or joystick).
 - Show / hide translation writes the same setting as the gear popup's Show while playing chips
   (translation Always ↔ Never).
-- Tapping words one after another in the same line keeps the bar where it is.
 - Progress → Known words: "Japanese — 1240 words marked as known" per language.
 
 ## Proposed approach / plan
@@ -59,8 +58,6 @@ streak, goal and saved words, but not known words.
   `BindGameController` in the phone layout next to `TvLayer`. Line moves reuse `tvLineStartMs`.
 - `PhraseSelectionController.stepWord` / `wordStepper`; `SelectableSubtitleText(controllerWords)`,
   set only on the video box's original line.
-- `TextLayoutResult.drawnTextBounds()` is what `PhraseActionBar` is placed over (`phraseBarPosition`
-  is unchanged).
 - `ProgressScreen` reads `KnownWordsRepository.allKnown()` once; `knownWordCounts` sorts it.
   Strings reuse `study_known_words_title` and `study_known_words_count` (all 9 languages already).
 
@@ -69,8 +66,7 @@ streak, goal and saved words, but not known words.
 - [x] Unit: `GameControllerTest` (button layout, other keys left alone, gamepad sources only, hat
       directions, word stepping skips punctuation and stops at the ends, known-word counts order).
 - [x] Unit: existing `PhraseSelectionTest` and `TvLayoutTest` still pass.
-- [ ] Device (CI): `PhraseSelectionUiTest.theBarStaysInOnePlaceWhileOtherWordsArePicked`,
-      `aControllersWordButtonsPickOneWordAtATime`, `LinkedWordsUiTest` (bar still moves below the glow),
+- [ ] Device (CI): `PhraseSelectionUiTest.aControllersWordButtonsPickOneWordAtATime`,
       `ProgressScreenTest.knownWordsShowPerLanguage` / `noKnownWordsNoSection` with screenshots.
 - [ ] Owner phone test (needs a Bluetooth or USB-C game controller for the controller part).
 

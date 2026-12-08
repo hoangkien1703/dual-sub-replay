@@ -246,30 +246,6 @@ class PhraseSelectionUiTest {
     }
 
     @Test
-    fun theBarStaysInOnePlaceWhileOtherWordsArePicked() {
-        showCard()
-        tapWord(original, "really")
-        compose.waitForIdle()
-        val first = barCenter()
-        tapWord(original, "you.")
-        compose.waitForIdle()
-        val second = barCenter()
-        saveUiEvidence("phrase-action-bar-fixed-place")
-        assertEquals("bar center x", first.x, second.x, 2f)
-        assertEquals("bar bottom", first.y, second.y, 2f)
-    }
-
-    /** The bar's middle across and its bottom edge, on the screen (the bar is a popup window of its own). */
-    private fun barCenter(): Offset {
-        val bar =
-            compose
-                .onNodeWithTag("phrase_action_bar")
-                .fetchSemanticsNode()
-                .layoutInfo.coordinates
-        return bar.localToScreen(Offset(bar.size.width / 2f, bar.size.height.toFloat()))
-    }
-
-    @Test
     fun aControllersWordButtonsPickOneWordAtATime() {
         val controller = PhraseSelectionController()
         compose.setContent {
