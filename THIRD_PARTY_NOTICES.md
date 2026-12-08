@@ -17,6 +17,7 @@ For historical releases (v0.9.7 and earlier) that bundled the optional downloade
 Current releases bundle only:
 - AndroidX / Jetpack Compose libraries: Apache-2.0.
 - Google ML Kit Translate: Google APIs Terms of Service / Apache-2.0.
+- Google ML Kit text recognition through Google Play services (`com.google.android.gms:play-services-mlkit-text-recognition*`; the model is downloaded by Play services, not bundled): ML Kit Terms of Service / Google APIs Terms of Service.
 - Square OkHttp: Apache-2.0.
 - Google Play In-App Updates (`com.google.android.play:app-update`, Google Play build only): Play Core Software Development Kit Terms of Service ([terms](https://developer.android.com/guide/playcore#license)).
 - Kotlin / Coroutines: Apache-2.0.

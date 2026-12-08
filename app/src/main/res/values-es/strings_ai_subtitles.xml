@@ -35,4 +35,9 @@
     <string name="ai_transcript_some_free_lyrics">Se encontró letra sincronizada gratis para %1$d de %2$d canciones.</string>
     <string name="ai_transcript_write_with_ai">Escribir la letra con IA</string>
     <string name="ai_transcript_write_rest_with_ai">Escribir el resto con IA</string>
+    <string name="screen_text_read">Leer el texto del video</string>
+    <string name="screen_text_title">Texto del video</string>
+    <string name="screen_text_reading">Leyendo el texto del video…</string>
+    <string name="screen_text_preparing">Preparando el lector de texto…</string>
+    <string name="screen_text_unavailable">Este teléfono no puede leer el texto de este video.</string>
 </resources>

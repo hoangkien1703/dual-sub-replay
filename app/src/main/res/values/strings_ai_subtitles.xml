@@ -35,4 +35,9 @@
     <string name="ai_transcript_some_free_lyrics">Free synced lyrics found for %1$d of %2$d songs.</string>
     <string name="ai_transcript_write_with_ai">Write lyrics with AI</string>
     <string name="ai_transcript_write_rest_with_ai">Write the rest with AI</string>
+    <string name="screen_text_read">Read the text on the video</string>
+    <string name="screen_text_title">Text on the video</string>
+    <string name="screen_text_reading">Reading the text on the video…</string>
+    <string name="screen_text_preparing">Getting the text reader ready…</string>
+    <string name="screen_text_unavailable">This phone can\'t read the text on this video.</string>
 </resources>

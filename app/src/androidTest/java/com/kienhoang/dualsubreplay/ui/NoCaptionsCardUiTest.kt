@@ -261,6 +261,72 @@ class NoCaptionsCardUiTest {
         saveEvidence("live-stream-captions")
     }
 
+    @Test
+    fun thePanelOffersToReadTheTextOnTheVideo() {
+        var read = 0
+        composeRule.setContent {
+            DualSubTheme {
+                CompositionLocalProvider(
+                    LocalAiSubtitleActions provides AiSubtitleActions(make = {}, openAiSettings = {}, readScreenText = { read++ }),
+                ) {
+                    AppPanel {
+                        Box(Modifier.fillMaxWidth().height(420.dp)) {
+                            LiveSubtitlePanel(noCaptions, onRetry = {}, onWordClick = {})
+                        }
+                    }
+                }
+            }
+        }
+        composeRule.onNodeWithText("Read the text on the video", useUnmergedTree = true).assertIsDisplayed()
+        saveEvidence("no-captions-read-screen-text")
+        composeRule.onNodeWithTag("read_screen_text").performClick()
+        assertEquals(1, read)
+    }
+
+    @Test
+    fun whileReadingThePanelWaitsForTextAndThenShowsTheLine() {
+        val reading = noCaptions.copy(screenText = ScreenTextStatus(videoId, ScreenTextPhase.READING))
+        showPanel(reading)
+        composeRule.onNodeWithText("Text on the video").assertIsDisplayed()
+        composeRule.onNodeWithText("Reading the text on the video…").assertIsDisplayed()
+        composeRule.onNodeWithText("No subtitles on YouTube").assertDoesNotExist()
+        composeRule.onNodeWithText("Retry full transcript").assertDoesNotExist()
+        saveEvidence("screen-text-reading")
+    }
+
+    @Test
+    fun theBoxOverTheVideoOffersToReadTheText() {
+        composeRule.setContent {
+            DualSubTheme {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .systemBarsPadding()
+                        .height(260.dp)
+                        .background(Color(0xFF263238))
+                        .testTag(PANEL),
+                ) {
+                    LearningSubtitleOverlay(
+                        content =
+                            learningOverlayContent(noCaptions)!!.copy(
+                                noCaptionsAction = NoCaptionsOverlayAction.ADD_GEMINI_KEY,
+                                onReadScreenText = {},
+                            ),
+                        fontScale = 1f,
+                        orientation = Configuration.ORIENTATION_PORTRAIT,
+                        modifier = Modifier.align(Alignment.Center).padding(horizontal = 18.dp),
+                        onSettings = {},
+                        onRetryTranscript = {},
+                        onClose = {},
+                    )
+                }
+            }
+        }
+        composeRule.onNodeWithText("Read the text on the video", useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Add a free Gemini key", useUnmergedTree = true).assertIsDisplayed()
+        saveEvidence("overlay-read-screen-text")
+    }
+
     private companion object {
         const val PANEL = "no_captions_test_panel"
     }

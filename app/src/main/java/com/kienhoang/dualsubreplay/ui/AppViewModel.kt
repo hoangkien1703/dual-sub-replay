@@ -57,6 +57,8 @@ import com.kienhoang.dualsubreplay.data.SubtitleStore
 import com.kienhoang.dualsubreplay.data.SyncedLyricsSource
 import com.kienhoang.dualsubreplay.data.VideoDescriptions
 import com.kienhoang.dualsubreplay.data.VideoKeys
+import com.kienhoang.dualsubreplay.data.screenTextFallbackLanguage
+import com.kienhoang.dualsubreplay.data.screenTextScriptFor
 import com.kienhoang.dualsubreplay.data.VocabularyRepository
 import com.kienhoang.dualsubreplay.data.WordTap
 import com.kienhoang.dualsubreplay.data.YouTubeCaptionProvider
@@ -449,6 +451,7 @@ class AppViewModel internal constructor(
         flushImmersion()
         loadingJob?.cancel()
         aiSubtitles.stop()
+        ScreenTextBridge.stop()
         preferences.unregisterOnSharedPreferenceChangeListener(visibilityListener)
         super.onCleared()
     }
@@ -558,6 +561,9 @@ class AppViewModel internal constructor(
         viewModelScope.launch {
             pageTranscripts.lateNoCaptions.collect(::showLateNoCaptions)
         }
+        viewModelScope.launch {
+            ScreenTextBridge.status.collect { status -> _state.update { it.copy(screenText = status) } }
+        }
     }
 
     private val betaSiteOfferFlow = MutableStateFlow<BetaSiteOffer?>(null)
@@ -652,8 +658,11 @@ class AppViewModel internal constructor(
         playbackKnown = true
         updatePlaybackRequest(seek)
         if (current.liveFallback) {
-            updateLiveFallbackPlayback(videoId, rollUpCaptions.transform(liveCaption, timeMs, seek), seek, liveCaption?.rollUp == true)
+            val wholeLine = liveCaption?.rollUp == true || liveCaption?.screenText == true
+            updateLiveFallbackPlayback(videoId, rollUpCaptions.transform(liveCaption, timeMs, seek), seek, wholeLine)
         } else {
+            // Captions arrived after all: they replace the text read from the picture.
+            if (ScreenTextBridge.request.value != null) ScreenTextBridge.stop()
             updateTranscriptPlayback(current, liveCaption, timeMs)
         }
     }
@@ -828,6 +837,7 @@ class AppViewModel internal constructor(
                 statusMessage =
                     when {
                         key != null -> text(R.string.status_translating_live_captions)
+                        it.readsScreenText() -> text(R.string.screen_text_reading)
                         // A Bilibili video (beta) keeps its own card's words, never "Waiting for YouTube captions" (25kiuo, #81).
                         VideoKeys.isBilibili(videoId) -> it.statusMessage
                         else -> text(R.string.status_waiting_for_captions)
@@ -948,6 +958,24 @@ class AppViewModel internal constructor(
             return
         }
         aiSubtitles.start(videoId, latestPlaybackSecondMs)
+    }
+
+    /**
+     * The no-captions card's "Read the text on the video" (owner OK 2026-12-08,
+     * docs/specs/2026-12-08-read-text-on-the-video.md): the text burned into the open video's picture
+     * becomes its live subtitle line, read on the phone.
+     */
+    fun readScreenText() {
+        val current = _state.value
+        val videoId = current.activeVideoId?.takeUnless(VideoKeys::isBilibili) ?: return
+        val title = videoTitle(videoId).orEmpty()
+        ScreenTextBridge.start(
+            ScreenTextRequest(
+                videoId = videoId,
+                script = screenTextScriptFor(title, current.sourcePreference),
+                fallbackLanguage = screenTextFallbackLanguage(current.sourcePreference),
+            ),
+        )
     }
 
     /**
@@ -1957,6 +1985,7 @@ class AppViewModel internal constructor(
 
     private fun clearActiveVideo() {
         if (_state.value.activeVideoId == null) return
+        ScreenTextBridge.stop()
         immersionTracker.reset()
         flushImmersion()
         loadGeneration += 1
@@ -2019,6 +2048,7 @@ class AppViewModel internal constructor(
         val generation = ++loadGeneration
         loadingJob?.cancel()
         leaveOtherVideo(videoId)
+        if (_state.value.activeVideoId != videoId) ScreenTextBridge.stop()
         liveCaptionTracker.reset()
         liveCaptionProgress = null
         val preserveLive = _state.value.liveFallback && _state.value.activeVideoId == videoId
