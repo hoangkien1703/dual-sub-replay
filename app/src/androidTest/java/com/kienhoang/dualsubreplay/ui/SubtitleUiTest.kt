@@ -2,17 +2,20 @@ package com.kienhoang.dualsubreplay.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -293,7 +296,7 @@ class SubtitleUiTest {
         composeRule.setContent {
             DualSubTheme {
                 WebPageErrorCard(
-                    message = "Renderer stopped",
+                    problem = PageProblem("Renderer stopped"),
                     onReload = { reloaded = true },
                 )
             }
@@ -301,6 +304,29 @@ class SubtitleUiTest {
 
         composeRule.onNodeWithText("YouTube unavailable").assertIsDisplayed()
         composeRule.onNodeWithText("Renderer stopped").assertIsDisplayed()
+        composeRule.onNodeWithText("Reload").performClick()
+        composeRule.runOnIdle { assertTrue(reloaded) }
+    }
+
+    @Test
+    fun offlinePageSaysNoInternetWithoutWebViewWords() {
+        var reloaded = false
+        composeRule.setContent {
+            DualSubTheme {
+                Box(Modifier.fillMaxSize()) {
+                    WebPageErrorCard(
+                        problem = PageProblem("No internet connection", offline = true),
+                        onReload = { reloaded = true },
+                        modifier = Modifier.align(Alignment.Center),
+                    )
+                }
+            }
+        }
+
+        composeRule.onNodeWithTag("page_offline_card").assertIsDisplayed()
+        composeRule.onNodeWithText("No internet connection").assertIsDisplayed()
+        composeRule.onAllNodesWithText("YouTube unavailable").assertCountEquals(0)
+        saveUiEvidence("page-offline-card", composeRule.onRoot().captureToImage())
         composeRule.onNodeWithText("Reload").performClick()
         composeRule.runOnIdle { assertTrue(reloaded) }
     }
