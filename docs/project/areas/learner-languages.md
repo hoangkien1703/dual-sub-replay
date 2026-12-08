@@ -55,7 +55,8 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
   not depend on the colors switch.
 - Linked words light up (owner request 2026-12-08, [spec](../../specs/2026-12-08-linked-word-glow.md),
   `ui/LinkedWords.kt`): a selection in one line of a subtitle glows the words that carry it in the
-  other line, both ways, with no setting and no extra request: `WordLinkStore` links first, else the
+  other line, both ways, with no extra request, only while Word learning → Light up matching words
+  (`linked_word_glow`) is on (off by default, owner pick 2026-12-08): `WordLinkStore` links first, else the
   tap bar's own translation (and its Meaning in this sentence answer while that is on), each only
   when found as whole words exactly once. German split verbs light both parts (`DE_TRENNBARES_VERB`).
   Never write to `WordLinkStore` at tap time: a new revision clears the open selection.

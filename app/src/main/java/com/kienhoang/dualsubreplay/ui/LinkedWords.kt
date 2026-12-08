@@ -1,17 +1,26 @@
 package com.kienhoang.dualsubreplay.ui
 
+import android.content.Context
+import android.content.SharedPreferences
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.IntRect
+import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.AnalyzedToken
 import com.kienhoang.dualsubreplay.data.GermanMorphology
 import com.kienhoang.dualsubreplay.data.GrammarMatch
@@ -24,6 +33,42 @@ import com.kienhoang.dualsubreplay.data.germanGrammar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
+
+/**
+ * Settings → Word learning → Light up matching words (owner pick 2026-12-08: off by default). While
+ * on, a selection in one line of a subtitle lights up the words that carry it in the other line.
+ */
+internal const val LINKED_WORDS_PREFERENCE = "linked_word_glow"
+
+internal fun readLinkedWords(context: Context): Boolean =
+    context.getSharedPreferences("dual_sub_preferences", 0).getBoolean(LINKED_WORDS_PREFERENCE, false)
+
+/** Settings → Word learning → Light up matching words. */
+@Composable
+internal fun LinkedWordsSetting() {
+    val context = LocalContext.current
+    val preferences = remember(context) { context.getSharedPreferences("dual_sub_preferences", 0) }
+    var enabled by remember { mutableStateOf(readLinkedWords(context)) }
+    DisposableEffect(preferences) {
+        // "Reset all settings" and the AI assistant change the key while this section is open.
+        val listener =
+            SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                if (key == LINKED_WORDS_PREFERENCE || key == null) enabled = readLinkedWords(context)
+            }
+        preferences.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+    SettingsSwitchRow(
+        title = stringResource(R.string.settings_linked_words_title),
+        description = stringResource(R.string.settings_linked_words_description),
+        checked = enabled,
+        onCheckedChange = {
+            enabled = it
+            preferences.edit().putBoolean(LINKED_WORDS_PREFERENCE, it).apply()
+        },
+        testTag = "linked_words_switch",
+    )
+}
 
 /** How strongly linked words glow: lighter than the selection's 0.38, so the selection still reads as the selection. */
 private const val LINKED_GLOW_ALPHA = 0.22f
@@ -210,7 +255,8 @@ internal class LinkedLine(
  * Shares this [line]'s [selected] words (null while none, or while a finger drags) with the other
  * line of its subtitle, and returns the characters of this line that light up for the selection in
  * [controller]: the words that carry the other line's selection, or the other part of a selected
- * German split verb. Found off the main thread. The third line neither shares nor lights up.
+ * German split verb. Found off the main thread. The third line neither shares nor lights up, and
+ * nothing does while Light up matching words is off ([PhraseActions.linkedWords]).
  */
 @Composable
 internal fun rememberLinkedGlow(
@@ -218,14 +264,15 @@ internal fun rememberLinkedGlow(
     line: LinkedLine,
     selected: IntRange?,
 ): List<IntRange> {
+    val enabled = controller.actions.linkedWords
     val owner = line.owner
     val segment = line.segment
     val translated = line.translated
     val text = line.text
     val tokens = line.tokens
     val languageCode = line.languageCode
-    LaunchedEffect(owner, selected, tokens) {
-        if (selected != null && segment != null && line.lineLanguage == null && selected.last < tokens.size) {
+    LaunchedEffect(owner, selected, tokens, enabled) {
+        if (enabled && selected != null && segment != null && line.lineLanguage == null && selected.last < tokens.size) {
             controller.share(
                 LinkedTap(owner, segment.id, translated, text, tokens, tokens[selected.first].startIndex, tokens[selected.last].endIndex),
             )
@@ -236,7 +283,7 @@ internal fun rememberLinkedGlow(
     val meanings = tap?.let(controller::meaningsFor).orEmpty()
     val role =
         when {
-            tap == null || segment == null || lineLanguage != null || tap.segmentId != segment.id -> null
+            !enabled || tap == null || segment == null || lineLanguage != null || tap.segmentId != segment.id -> null
             tap.owner === owner -> LinkRole.SELECTED
             tap.translated != translated -> LinkRole.OTHER
             else -> null

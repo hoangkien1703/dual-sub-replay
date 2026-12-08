@@ -132,6 +132,7 @@ internal enum class AiSetting(
     PREPARE_MEANINGS("prepare_meanings_ahead"),
     TRANSLATE_AGAIN("translate_line_again"),
     TAP_BAR_READING("tap_bar_reading"),
+    LINKED_WORDS("linked_word_glow"),
     WORD_LEARNING_MODE("word_learning_mode"),
     COLORED_SUBTITLE_LINES("colored_subtitle_lines", listOf("original", "translation", "both")),
     TAP_WORD_FOR_DEFINITION("tap_word_for_definition"),
@@ -1023,6 +1024,16 @@ private fun otherSettingValues(setting: AiSetting): String =
             choiceList(setting.choices) +
                 " (Flat subtitle lines: transcript lines sit flat on the panel without boxes and only the playing line has " +
                 "a soft background; off by default, then each line is an outlined box)"
+        else -> wordLearningSettingValues(setting)
+    }
+
+/** What the Word learning settings [otherSettingValues] doesn't list take. */
+private fun wordLearningSettingValues(setting: AiSetting): String =
+    when (setting) {
+        AiSetting.LINKED_WORDS ->
+            choiceList(setting.choices) +
+                " (Light up matching words: tapping a word in the original or translation line also lights up the words " +
+                "that mean it in the other line, only when the match is sure; off by default)"
         else -> choiceList(setting.choices)
     }
 

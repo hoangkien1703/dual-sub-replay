@@ -286,6 +286,8 @@ internal class PhraseActions(
     val openGoogleTranslate: (text: String) -> Unit = {},
     /** Settings → Word learning → Pronunciation in the tap bar (off by default): a single word's reading shows in the bar. */
     val readingInBar: Boolean = false,
+    /** Settings → Word learning → Light up matching words (off by default): the other line's matching words glow. */
+    val linkedWords: Boolean = false,
     /** Settings → Word learning → Tap bar buttons: the actions that show as icons in the bar. */
     val buttons: Set<TapBarButton> = TapBarButton.entries.filterTo(LinkedHashSet()) { it.inBarByDefault },
     /** The card Add to Anki sends for a selection with this meaning; null hides Add to Anki. */
@@ -505,6 +507,7 @@ internal fun BindPhraseActions(
                 meaningInSentenceFirst = readMeaningInContextFirst(context),
                 meaningWithDictionary = readDictionaryMeaningShown(context),
                 readingInBar = readTapBarReading(context),
+                linkedWords = readLinkedWords(context),
                 buttons = readTapBarButtons(context),
                 ankiCard = ankiCard,
                 ankiPickedFromList = { countAnkiPickedFromList(context.getSharedPreferences("dual_sub_preferences", 0)) },

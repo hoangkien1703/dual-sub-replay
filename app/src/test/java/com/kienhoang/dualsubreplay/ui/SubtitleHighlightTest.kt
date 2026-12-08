@@ -231,6 +231,7 @@ class SubtitleWordHighlightTest {
                 PREPARE_MEANINGS_PREFERENCE,
                 TRANSLATE_AGAIN_PREFERENCE,
                 TAP_BAR_READING_PREFERENCE,
+                LINKED_WORDS_PREFERENCE,
                 *TAP_BAR_BUTTON_PREFERENCES.toTypedArray(),
                 STUDY_PLAY_MODE_PREFERENCE,
                 STUDY_REPEAT_COUNT_PREFERENCE,

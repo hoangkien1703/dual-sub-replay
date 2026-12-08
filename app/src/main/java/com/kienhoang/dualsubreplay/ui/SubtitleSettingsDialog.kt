@@ -1534,6 +1534,7 @@ private fun WordLearningSettings(
     PronunciationVolumeSetting()
     PhoneVoiceSetting()
     TapBarReadingSetting()
+    LinkedWordsSetting()
     TapBarButtonsSetting()
     MeaningInContextSetting()
     TranslateAgainSetting()
