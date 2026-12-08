@@ -83,18 +83,28 @@ internal fun decodeProblems(text: String): List<ProblemEntry> =
         }.toList()
         .takeLast(MAX_PROBLEM_ENTRIES)
 
-/** What Report a problem shows and sends: the app, Android and phone, then the recent problems. */
+/**
+ * What Report a problem shows and sends: the app, Android and phone, the last crash from the past
+ * [CRASH_REPORT_DAYS] days (where in the code, never what was on screen), then the recent problems.
+ */
 internal fun problemReport(
     appVersion: String,
     androidVersion: String,
     device: String,
     entries: List<ProblemEntry>,
+    crash: CrashRecord? = null,
 ): String =
     buildString {
         appendLine("App: $appVersion")
         appendLine("Android: $androidVersion")
         appendLine("Phone: $device")
         appendLine()
+        if (crash != null) {
+            val time = Instant.ofEpochMilli(crash.timeMs).truncatedTo(ChronoUnit.MINUTES)
+            appendLine("${crash.kind.label} (UTC): $time, app ${crash.appVersion}")
+            appendLine(crash.details)
+            appendLine()
+        }
         if (entries.isEmpty()) {
             appendLine("No problems recorded recently.")
         } else {

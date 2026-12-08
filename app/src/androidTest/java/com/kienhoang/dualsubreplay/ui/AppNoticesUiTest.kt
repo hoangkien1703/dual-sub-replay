@@ -2,6 +2,7 @@ package com.kienhoang.dualsubreplay.ui
 
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -10,6 +11,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
 import com.kienhoang.dualsubreplay.data.AppUpdate
+import com.kienhoang.dualsubreplay.data.CrashKind
+import com.kienhoang.dualsubreplay.data.CrashRecord
+import com.kienhoang.dualsubreplay.data.CrashReports
 import com.kienhoang.dualsubreplay.data.ProblemArea
 import com.kienhoang.dualsubreplay.data.ProblemLog
 import com.kienhoang.dualsubreplay.data.RemoteNotice
@@ -68,6 +72,7 @@ class AppNoticesUiTest {
         AppUpdater.hideDialog()
         RemoteSwitchState.set(RemoteSwitches())
         ProblemLog.clear()
+        CrashReports.showForTest(null)
         PlayUpdateRestart.offerAgain {}
         PlayUpdateRestart.clear()
     }
@@ -145,6 +150,38 @@ class AppNoticesUiTest {
         saveUiEvidence("report-a-problem")
         composeRule.onNodeWithTag(DIALOG_CLOSE_TAG).performClick()
         composeRule.runOnIdle { assertTrue(closed) }
+    }
+
+    @Test
+    fun afterACrashACardOffersToSendTheReport() {
+        val details =
+            "Thread: main\njava.lang.IllegalStateException: Check failed.\n" +
+                "    at com.kienhoang.dualsubreplay.ui.AppViewModel.open(AppViewModel.kt:10)"
+        CrashReports.showForTest(CrashRecord(System.currentTimeMillis(), CrashKind.CRASH, "1.9.40", details))
+        composeRule.setContent { DualSubTheme { AppNoticesHost() } }
+        composeRule.onNodeWithText("DualSub Replay closed unexpectedly last time.").assertIsDisplayed()
+        composeRule.onNodeWithTag("crash_notice_not_now").assertIsDisplayed()
+        // The card itself: the CI emulator's own "isn't responding" dialog can cover a whole-screen shot.
+        saveUiEvidence("crash-notice", composeRule.onNodeWithTag("crash_notice").captureToImage())
+        composeRule.onNodeWithTag("crash_notice_send").performClick()
+        composeRule.waitUntil(5_000) { composeRule.onAllNodes(hasTestTag("crash_notice")).fetchSemanticsNodes().isEmpty() }
+        composeRule.onNodeWithText("AppViewModel.open(AppViewModel.kt:10)", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Last crash (UTC)", substring = true).assertIsDisplayed()
+        // The CI emulator's own "isn't responding" dialog would cover the screenshot.
+        closeSystemDialogs()
+        Thread.sleep(DIALOG_FADE_IN_MS)
+        saveUiEvidence("report-a-problem-crash")
+        composeRule.runOnIdle { assertEquals(null, CrashReports.pending.value) }
+    }
+
+    @Test
+    fun aFreezeCardCanBeClosedWithNotNow() {
+        CrashReports.showForTest(CrashRecord(System.currentTimeMillis(), CrashKind.FREEZE, "1.9.40", "\"main\" prio=5 tid=1 Blocked"))
+        composeRule.setContent { DualSubTheme { AppNoticesHost() } }
+        composeRule.onNodeWithText("DualSub Replay stopped responding last time.").assertIsDisplayed()
+        composeRule.onNodeWithTag("crash_notice_not_now").performClick()
+        composeRule.waitUntil(5_000) { composeRule.onAllNodes(hasTestTag("crash_notice")).fetchSemanticsNodes().isEmpty() }
+        composeRule.onNodeWithTag("problem_report_text").assertDoesNotExist()
     }
 
     @Test
