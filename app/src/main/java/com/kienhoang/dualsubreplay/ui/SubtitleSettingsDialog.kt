@@ -85,6 +85,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -288,6 +289,9 @@ private const val SETTINGS_SUBPAGE_SLIDE_MILLIS = 220
 /** A jump to a setting waits this long for its sub-page transition to settle before scrolling. */
 private const val SETTINGS_JUMP_SETTLE_MILLIS = 300L
 
+/** At most this many frames (about a second) a jump waits for its setting to be laid out. */
+private const val SETTINGS_JUMP_MAX_WAIT_FRAMES = 60
+
 /** The extra wait while a card inside the AI assistant sub-page opens too. */
 private const val SETTINGS_NESTED_SETTLE_MILLIS = 350L
 
@@ -318,6 +322,12 @@ private fun SettingsJumpEffect(
         // after its page enters.
         delay(if (aiSection == null) SETTINGS_JUMP_SETTLE_MILLIS else SETTINGS_JUMP_SETTLE_MILLIS + SETTINGS_NESTED_SETTLE_MILLIS)
         val anchor = target.setting?.anchor
+        // A slow phone may not have laid the sub-page out yet: wait a few frames for the setting's place.
+        var waitedFrames = 0
+        while (anchor != null && anchors.tops[anchor] == null && waitedFrames < SETTINGS_JUMP_MAX_WAIT_FRAMES) {
+            withFrameNanos {}
+            waitedFrames++
+        }
         val anchorTop = anchor?.let { anchors.tops[it] }
         if (section != null && anchorTop != null) {
             val scrollState = scrollStateFor(section)

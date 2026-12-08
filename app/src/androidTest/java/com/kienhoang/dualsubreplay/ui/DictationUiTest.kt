@@ -134,6 +134,18 @@ class DictationUiTest {
     }
 
     @Test
+    fun hintShowsTheFirstLetterOfEachWordOfTheHiddenLine() {
+        val dictation = DictationState()
+        showPanel(dictation)
+        composeRule.onNodeWithText("W• b•••• t• m••• a s••••••", useUnmergedTree = true).assertDoesNotExist()
+        composeRule.onNodeWithTag("dictation_hint").performClick()
+        composeRule.onNodeWithText("W• b•••• t• m••• a s••••••", useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithTag("dictation_hint").assertDoesNotExist()
+        composeRule.runOnIdle { assertTrue(dictation.isHinted(DictationKey(videoId, 1))) }
+        saveEvidence("dictation-hint")
+    }
+
+    @Test
     fun theCheckedLineIsReadableOnTheLightTheme() {
         preferences.edit().putString(APP_COLOR_THEME_PREFERENCE, AppColorThemeOption.LIGHT.key).commit()
         showPanel(withFirstLineRevealed())

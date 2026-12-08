@@ -436,6 +436,17 @@ class StudyPlaybackTest {
     }
 
     @Test
+    fun shadowingGivesTheLearnerATurnAfterEachLineWithTheLinesLength() {
+        val asked = play(StudyPlaybackDriver(), StudySettings(playMode = StudyPlayMode.SHADOWING), 900, 11_000)
+        assertEquals(
+            listOf(StudyAction.Shadow(2_000), StudyAction.Shadow(1_500), StudyAction.Shadow(1_000)),
+            asked.map { it.second },
+        )
+        assertEquals(3_000 - STUDY_PAUSE_LEAD_MS, asked[0].first, 33.0)
+        assertEquals(CaptionVisibility.ALWAYS, studyCaptionVisibility(CaptionVisibility.ALWAYS, StudyPlayMode.SHADOWING))
+    }
+
+    @Test
     fun newWordLinesPausesOnlyOnLinesWithOneNewWord() {
         val settings = StudySettings(playMode = StudyPlayMode.NEW_WORD_LINES, knownWordsMode = KnownWordsMode.MANUAL)
         val asked = play(StudyPlaybackDriver(), settings, 900, 11_000, newWordLines = setOf(1))
@@ -500,7 +511,8 @@ class StudyPlaybackTest {
     @Test
     fun storedStudySettingsFallBackToTheirDefaults() {
         assertEquals(StudyPlayMode.LISTEN_FIRST, storedStudyPlayMode("listen_first"))
-        assertEquals(StudyPlayMode.NORMAL, storedStudyPlayMode("shadowing"))
+        assertEquals(StudyPlayMode.SHADOWING, storedStudyPlayMode("shadowing"))
+        assertEquals(StudyPlayMode.NORMAL, storedStudyPlayMode("karaoke"))
         assertEquals(StudyPlayMode.NORMAL, storedStudyPlayMode(null))
         assertEquals(SkipSilence.JUMP, storedSkipSilence("jump"))
         assertEquals(SkipSilence.OFF, storedSkipSilence("8x"))
