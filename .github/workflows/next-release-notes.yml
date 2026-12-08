@@ -1,0 +1,42 @@
+name: Next release notes
+
+# Keeps one draft release, "Next release vX.Y.Z (not published)", that lists the PRs merged into main
+# since the last official release, with app changes first and the Thanks line (owner decision
+# 2026-12-08, docs/specs/2026-12-08-release-when-we-decide.md). It is never published: the Release app
+# workflow writes the real notes. After a release the draft is removed until the next merge.
+
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: ["Release app"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: next-release-notes
+  cancel-in-progress: true
+
+jobs:
+  notes:
+    if: github.repository == 'hoangkien1703/dual-sub-replay' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # Create, edit or delete the one unpublished draft release.
+      pull-requests: read
+    steps:
+      - name: Check out main and its release tags
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Update the next release draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/automatic_release.py next-notes

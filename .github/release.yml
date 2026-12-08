@@ -1,0 +1,10 @@
+# Groups the automatic release notes (releases/generate-notes). PRs labelled release:skip cannot
+# change the APK, so they go under their own heading after the app changes.
+changelog:
+  categories:
+    - title: App changes
+      labels: ["*"]
+      exclude:
+        labels: ["release:skip"]
+    - title: Website, docs and tools (not in the app)
+      labels: ["*"]

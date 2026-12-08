@@ -61,12 +61,10 @@ Important failure modes and compatibility risks only.
 
 ## Release intent
 
-Choose one: `release:patch`, `release:minor`, `release:major`, `release:skip`, or exact
-`Release-Version: X.Y.Z`. Give the reason before coding where possible and before PR
-creation. Follow the [release metadata rules](README.md#release-intent-is-a-decision-not-automation).
-This entry does not control automation. Numbers inferred from a bump type are estimates
-until reserved; do not change Gradle version constants. Record actual applied PR metadata
-in the PR, or the missing action if permissions prevented applying it.
+`release:patch` (reaches the APK) or `release:skip` (cannot change the APK), with the reason.
+Follow the [release metadata rules](README.md#release-intent-is-a-decision-not-automation).
+Merging publishes nothing; the change ships in the next release the owner decides on. Do not
+change Gradle version constants.
 
 ## Implementation result
 
