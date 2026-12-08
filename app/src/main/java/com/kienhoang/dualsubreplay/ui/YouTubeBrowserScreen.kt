@@ -555,6 +555,8 @@ internal fun SingleYouTubePage(
                 // Before the page player loads, so its caption downloads are kept for the full transcript.
                 WebViewCompat.addDocumentStartJavaScript(this, WEB_CAPTION_CAPTURE_SCRIPT, VIDEO_SITE_DOCUMENT_START_ORIGINS)
                 WebViewCompat.addDocumentStartJavaScript(this, WEB_HIDE_OPEN_APP_SCRIPT, VIDEO_SITE_DOCUMENT_START_ORIGINS)
+                // Before the comments load, so their GIFs can be shown (the mobile site only names them).
+                WebViewCompat.addDocumentStartJavaScript(this, WEB_COMMENT_GIFS_SCRIPT, VIDEO_SITE_DOCUMENT_START_ORIGINS)
             }
 
             webViewClient = object : WebViewClient() {
@@ -648,6 +650,7 @@ internal fun SingleYouTubePage(
                     if (url?.let(::isYouTubeWebUrl) == true) {
                         cookies.flush()
                         view.evaluateJavascript(WEB_HIDE_OPEN_APP_SCRIPT, null)
+                        view.evaluateJavascript(WEB_COMMENT_GIFS_SCRIPT, null)
                         view.evaluateJavascript(webCaptionTrackSyncScript(currentCaptionTrackTarget), null)
                         view.evaluateJavascript(
                             webLiveCaptionConfigurationScript(currentLiveCaptionCaptureEnabled),
