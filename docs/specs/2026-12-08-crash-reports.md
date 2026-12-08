@@ -57,4 +57,4 @@ If too few people send reports, an opt-in automatic sender can be reconsidered l
 
 ## Release intent
 
-`release:patch` (APK changes). Owner allowed merging once every check passes (2026-12-08).
+Reaches the APK (no label; ships in the next release the owner starts). Owner allowed merging once every check passes (2026-12-08).

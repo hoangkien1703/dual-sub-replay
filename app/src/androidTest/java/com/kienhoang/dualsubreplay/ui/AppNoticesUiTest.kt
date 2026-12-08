@@ -160,11 +160,15 @@ class AppNoticesUiTest {
         composeRule.setContent { DualSubTheme { AppNoticesHost() } }
         composeRule.onNodeWithText("DualSub Replay closed unexpectedly last time.").assertIsDisplayed()
         composeRule.onNodeWithTag("crash_notice_not_now").assertIsDisplayed()
+        // The CI emulator's own "isn't responding" dialog would cover the screenshots.
+        closeSystemDialogs()
+        Thread.sleep(DIALOG_FADE_IN_MS)
         saveUiEvidence("crash-notice")
         composeRule.onNodeWithTag("crash_notice_send").performClick()
         composeRule.waitUntil(5_000) { composeRule.onAllNodes(hasTestTag("crash_notice")).fetchSemanticsNodes().isEmpty() }
         composeRule.onNodeWithText("AppViewModel.open(AppViewModel.kt:10)", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("Last crash (UTC)", substring = true).assertIsDisplayed()
+        closeSystemDialogs()
         Thread.sleep(DIALOG_FADE_IN_MS)
         saveUiEvidence("report-a-problem-crash")
         composeRule.runOnIdle { assertEquals(null, CrashReports.pending.value) }
