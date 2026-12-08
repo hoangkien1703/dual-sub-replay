@@ -8,6 +8,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.click
@@ -139,12 +140,15 @@ class LinkedWordsUiTest {
         showCard()
         tapWord(translation, "trong")
         awaitGlow(original, listOf("in"))
-        // The bar moves below the translation line instead of covering the lit-up word above it.
         compose.waitForIdle()
-        val bar = compose.onNodeWithTag("phrase_action_bar").fetchSemanticsNode().boundsInWindow
-        val translationLine = compose.onNodeWithText(translation, useUnmergedTree = true).fetchSemanticsNode().boundsInWindow
-        assertTrue("bar at $bar, translation at $translationLine", bar.top >= translationLine.bottom)
         saveUiEvidence("linked-word-glow-translation-tap-dark")
+        // The bar moves below the translation line instead of covering the lit-up word above it.
+        // The bar is a popup window of its own, so compare places on the screen.
+        val bar = compose.onNodeWithTag("phrase_action_bar").fetchSemanticsNode().layoutInfo.coordinates
+        val line = compose.onNodeWithText(translation, useUnmergedTree = true).fetchSemanticsNode().layoutInfo.coordinates
+        val barTop = bar.localToScreen(Offset.Zero).y
+        val lineBottom = line.localToScreen(Offset(0f, line.size.height.toFloat())).y
+        assertTrue("bar top $barTop, translation bottom $lineBottom", barTop >= lineBottom)
     }
 
     @Test
