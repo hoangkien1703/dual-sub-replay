@@ -200,6 +200,7 @@ fun DualSubApp(
             CompositionLocalProvider(
                 LocalLineLoop provides studyRunner.lineLoop,
                 LocalDictation provides studyRunner.dictation,
+                LocalShadowing provides studyRunner.shadowing,
                 LocalLinePractice provides studyRunner.linePractice,
                 LocalAiSubtitleActions provides aiSubtitleActions,
                 LocalWholeTranscript provides wholeTranscript,
@@ -1510,6 +1511,14 @@ internal fun TranslatedSubtitleTimeline(
     onReplay: (SubtitleSegment) -> Unit,
 ) {
     val dictation = (LocalDictation.current ?: remember { DictationState() }).takeIf { state.dictationInPanel() && !LocalTvLayout.current }
+    val shadowing = LocalShadowing.current?.takeIf { state.shadowingInPanel() }
+    if (shadowing != null) {
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.fillMaxWidth().weight(1f)) { SubtitleTimeline(state, onWordClick = onWordClick, onReplay = onReplay) }
+            ShadowingStatusBar(shadowing)
+        }
+        return
+    }
     if (dictation == null) {
         SubtitleTimeline(state, onWordClick = onWordClick, onReplay = onReplay)
         return

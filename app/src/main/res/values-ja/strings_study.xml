@@ -167,6 +167,13 @@
     <string name="dictation_replay">もう一度</string>
     <string name="dictation_show">表示</string>
     <string name="dictation_hint">ヒント</string>
+    <string name="study_play_mode_shadowing">シャドーイング</string>
+    <string name="study_play_mode_shadowing_description">各行の後で動画が一時停止し、その行を声に出して言うと、あなたの声を再生して聞き比べられます。マイクを使います。声はこのスマホの中だけで使われ、保存されません。</string>
+    <string name="shadowing_your_turn">あなたの番です：この行を言ってみましょう</string>
+    <string name="shadowing_your_voice">あなたの声</string>
+    <string name="shadowing_done">完了</string>
+    <string name="shadowing_microphone_needed">シャドーイングにはマイクが必要です</string>
+    <string name="shadowing_allow">許可</string>
     <string name="dictation_check">確認</string>
     <string name="dictation_next">次へ</string>
     <string name="dictation_perfect">完璧！</string>

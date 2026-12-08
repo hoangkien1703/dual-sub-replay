@@ -1,6 +1,7 @@
 package com.kienhoang.dualsubreplay.ui
 
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -61,7 +62,14 @@ internal fun StudyToolsSettingsSection() {
     val context = LocalContext.current
     val preferences = remember(context) { studyPreferences(context) }
     val settings by rememberStudySettings()
-    StudyPlayModeSettings(settings) { mode -> preferences.edit().putString(STUDY_PLAY_MODE_PREFERENCE, mode.storageValue).apply() }
+    val askMicrophone = rememberMicrophoneRequest()
+    StudyPlayModeSettings(settings) { mode ->
+        preferences.edit().putString(STUDY_PLAY_MODE_PREFERENCE, mode.storageValue).apply()
+        // Shadowing asks for the microphone when picked, not before; the panel offers Allow if refused.
+        if (mode == StudyPlayMode.SHADOWING && context.checkSelfPermission(SHADOWING_PERMISSION) != PackageManager.PERMISSION_GRANTED) {
+            askMicrophone()
+        }
+    }
     if (settings.playMode == StudyPlayMode.REPEAT_LINE) {
         StudyRepeatCountSettings(settings.repeatCount) { count -> preferences.edit().putInt(STUDY_REPEAT_COUNT_PREFERENCE, count).apply() }
         RepeatPauseSettings(

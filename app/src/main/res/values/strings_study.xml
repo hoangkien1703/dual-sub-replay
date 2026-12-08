@@ -175,6 +175,13 @@
     <string name="dictation_replay">Replay</string>
     <string name="dictation_show">Show</string>
     <string name="dictation_hint">Hint</string>
+    <string name="study_play_mode_shadowing">Shadowing</string>
+    <string name="study_play_mode_shadowing_description">After each line, the video pauses while you say the line aloud, then plays your voice back so you can compare. Uses the microphone; your voice stays on this phone and is not saved.</string>
+    <string name="shadowing_your_turn">Your turn: say the line</string>
+    <string name="shadowing_your_voice">Your voice</string>
+    <string name="shadowing_done">Done</string>
+    <string name="shadowing_microphone_needed">Shadowing needs the microphone</string>
+    <string name="shadowing_allow">Allow</string>
     <string name="dictation_check">Check</string>
     <string name="dictation_next">Next</string>
     <string name="dictation_perfect">Perfect!</string>

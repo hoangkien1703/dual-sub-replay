@@ -167,6 +167,13 @@
     <string name="dictation_replay">重听</string>
     <string name="dictation_show">显示</string>
     <string name="dictation_hint">提示</string>
+    <string name="study_play_mode_shadowing">跟读</string>
+    <string name="study_play_mode_shadowing_description">每行之后视频会暂停，你把这一行说出来，然后播放你的声音供你对比。使用麦克风；你的声音只留在这部手机上，不会保存。</string>
+    <string name="shadowing_your_turn">轮到你了：说出这一行</string>
+    <string name="shadowing_your_voice">你的声音</string>
+    <string name="shadowing_done">完成</string>
+    <string name="shadowing_microphone_needed">跟读需要麦克风</string>
+    <string name="shadowing_allow">允许</string>
     <string name="dictation_check">检查</string>
     <string name="dictation_next">下一句</string>
     <string name="dictation_perfect">完全正确！</string>
