@@ -7,6 +7,7 @@ import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -15,15 +16,22 @@ import androidx.activity.viewModels
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.kienhoang.dualsubreplay.data.CrashReports
 import com.kienhoang.dualsubreplay.data.ProblemLog
 import com.kienhoang.dualsubreplay.ui.AppLanguageSettings
 import com.kienhoang.dualsubreplay.ui.AppViewModel
+import com.kienhoang.dualsubreplay.ui.GameControllerKeys
 import com.kienhoang.dualsubreplay.ui.LearningPlayerRoot
 import com.kienhoang.dualsubreplay.ui.SetupLinkInbox
 import com.kienhoang.dualsubreplay.ui.TvRemoteKeys
 import com.kienhoang.dualsubreplay.update.AppUpdater
+import com.kienhoang.dualsubreplay.update.REMOTE_SWITCH_CHECK_MS
 import com.kienhoang.dualsubreplay.update.RemoteSwitchFetcher
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private val viewModel: AppViewModel by viewModels()
@@ -41,6 +49,16 @@ class MainActivity : ComponentActivity() {
         updateImmersiveMode(resources.configuration)
         setContent { LearningPlayerRoot(viewModel) }
         handleIntent(intent)
+        // Opening the app checks the switches and messages (at most hourly); this keeps checking every hour
+        // while it stays open, and stops while it is in the background (owner request 2026-12-08).
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (true) {
+                    delay(REMOTE_SWITCH_CHECK_MS)
+                    RemoteSwitchFetcher.onAppStarted(this@MainActivity)
+                }
+            }
+        }
     }
 
     override fun onStart() {
@@ -60,10 +78,16 @@ class MainActivity : ComponentActivity() {
         handleIntent(intent)
     }
 
-    // The TV layout's remote keys come first; elsewhere TvRemoteKeys takes nothing. androidx.core marks
-    // its ComponentActivity override restricted, but overriding Activity.dispatchKeyEvent is public API.
+    // The TV layout's remote keys come first; elsewhere TvRemoteKeys takes nothing. Then a game controller's
+    // buttons on a phone layout. androidx.core marks its ComponentActivity override restricted, but
+    // overriding Activity.dispatchKeyEvent is public API.
     @SuppressLint("RestrictedApi")
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean = TvRemoteKeys.dispatch(event, currentFocus) || super.dispatchKeyEvent(event)
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean =
+        TvRemoteKeys.dispatch(event, currentFocus) || GameControllerKeys.dispatch(event) || super.dispatchKeyEvent(event)
+
+    // A controller whose D-pad moves hat axes: read before the YouTube page could take them.
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean =
+        GameControllerKeys.dispatchMotion(event) || super.dispatchGenericMotionEvent(event)
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)

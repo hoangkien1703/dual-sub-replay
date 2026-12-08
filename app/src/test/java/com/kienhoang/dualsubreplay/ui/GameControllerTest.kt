@@ -1,0 +1,90 @@
+package com.kienhoang.dualsubreplay.ui
+
+import android.view.InputDevice
+import android.view.KeyEvent
+import com.kienhoang.dualsubreplay.data.AnalyzedToken
+import com.kienhoang.dualsubreplay.data.PartOfSpeech
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class GameControllerTest {
+    @Test
+    fun buttonsFollowTheRequestedLayout() {
+        assertEquals(ControllerAction.PREVIOUS_LINE, controllerAction(KeyEvent.KEYCODE_DPAD_LEFT))
+        assertEquals(ControllerAction.NEXT_LINE, controllerAction(KeyEvent.KEYCODE_DPAD_RIGHT))
+        assertEquals(ControllerAction.TOGGLE_PLAY, controllerAction(KeyEvent.KEYCODE_BUTTON_A))
+        assertEquals(ControllerAction.REPLAY_LINE, controllerAction(KeyEvent.KEYCODE_BUTTON_B))
+        assertEquals(ControllerAction.PREVIOUS_WORD, controllerAction(KeyEvent.KEYCODE_BUTTON_X))
+        assertEquals(ControllerAction.NEXT_WORD, controllerAction(KeyEvent.KEYCODE_BUTTON_Y))
+        assertEquals(ControllerAction.TOGGLE_TRANSLATION, controllerAction(KeyEvent.KEYCODE_DPAD_UP))
+        assertEquals(ControllerAction.REPLAY_LINE, controllerAction(KeyEvent.KEYCODE_DPAD_DOWN))
+        assertEquals(ControllerAction.PREVIOUS_WORD, controllerAction(KeyEvent.KEYCODE_BUTTON_L1))
+        assertEquals(ControllerAction.NEXT_WORD, controllerAction(KeyEvent.KEYCODE_BUTTON_R1))
+    }
+
+    @Test
+    fun otherKeysStayWithAndroid() {
+        assertNull(controllerAction(KeyEvent.KEYCODE_BACK))
+        assertNull(controllerAction(KeyEvent.KEYCODE_A))
+        assertNull(controllerAction(KeyEvent.KEYCODE_SPACE))
+        assertNull(controllerAction(KeyEvent.KEYCODE_BUTTON_MODE))
+    }
+
+    @Test
+    fun onlyGameControllersCount() {
+        assertTrue(isGameControllerSource(InputDevice.SOURCE_GAMEPAD or InputDevice.SOURCE_KEYBOARD))
+        assertTrue(isGameControllerSource(InputDevice.SOURCE_JOYSTICK))
+        assertFalse(isGameControllerSource(InputDevice.SOURCE_KEYBOARD))
+        assertFalse(isGameControllerSource(InputDevice.SOURCE_DPAD))
+        assertFalse(isGameControllerSource(InputDevice.SOURCE_TOUCHSCREEN))
+    }
+
+    @Test
+    fun theHatPointsLikeTheDpad() {
+        assertEquals(KeyEvent.KEYCODE_DPAD_LEFT, hatKeyCode(-1f, 0f))
+        assertEquals(KeyEvent.KEYCODE_DPAD_RIGHT, hatKeyCode(1f, 0f))
+        assertEquals(KeyEvent.KEYCODE_DPAD_UP, hatKeyCode(0f, -1f))
+        assertEquals(KeyEvent.KEYCODE_DPAD_DOWN, hatKeyCode(0f, 1f))
+        assertNull(hatKeyCode(0f, 0f))
+        assertNull(hatKeyCode(0.2f, -0.2f))
+    }
+
+    @Test
+    fun wordButtonsStepThroughWordsAndSkipPunctuation() {
+        // "I go , to school ."
+        val tokens = listOf("I", "go", ",", "to", "school", ".").map { AnalyzedToken(it, 0, it.length, PartOfSpeech.OTHER) }
+        assertEquals(0, steppedWord(tokens, null, 1))
+        assertEquals(4, steppedWord(tokens, null, -1))
+        assertEquals(3, steppedWord(tokens, 1..1, 1))
+        assertEquals(1, steppedWord(tokens, 3..3, -1))
+        // The ends stay put.
+        assertEquals(4, steppedWord(tokens, 4..4, 1))
+        assertEquals(0, steppedWord(tokens, 0..0, -1))
+        // From a picked phrase, the word after its end or before its start.
+        assertEquals(4, steppedWord(tokens, 1..3, 1))
+        assertEquals(0, steppedWord(tokens, 1..3, -1))
+    }
+
+    @Test
+    fun aLineWithoutWordsPicksNothing() {
+        val tokens = listOf("♪", "…").map { AnalyzedToken(it, 0, it.length, PartOfSpeech.OTHER) }
+        assertNull(steppedWord(tokens, null, 1))
+        assertNull(steppedWord(emptyList(), null, -1))
+    }
+
+    @Test
+    fun knownWordCountsShowMostFirst() {
+        val known =
+            mapOf(
+                "ja" to setOf("a", "b"),
+                "es" to setOf("x", "y", "z"),
+                "de" to emptySet(),
+                "en" to setOf("q", "r"),
+            )
+        val counts = knownWordCounts(known)
+        assertEquals(listOf("es" to 3, "en" to 2, "ja" to 2), counts)
+    }
+}

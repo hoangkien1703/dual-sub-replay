@@ -407,6 +407,13 @@ internal class PhraseSelectionController {
         selection?.let { clear(it.owner) }
     }
 
+    /** Picks the next (+1) or previous (-1) word of the line on the video: a game controller's X / Y (lion737, #81, 2026-12-08). */
+    var wordStepper: ((direction: Int) -> Unit)? = null
+
+    fun stepWord(direction: Int) {
+        wordStepper?.invoke(direction)
+    }
+
     /** A tap elsewhere or the bar's ✕: closes the selection, and plays on when the selection was what paused the video. */
     fun dismiss() {
         if (selection == null) return
@@ -651,6 +658,8 @@ internal fun SelectableSubtitleText(
     centered: Boolean = false,
     /** The line's own language when it is neither the original nor the translation (the third line). */
     lineLanguage: String? = null,
+    /** This line takes a game controller's previous / next word buttons ([PhraseSelectionController.stepWord]). */
+    controllerWords: Boolean = false,
 ) {
     val controller = rememberPhraseSelection()
     val owner = remember { Any() }
@@ -659,6 +668,7 @@ internal fun SelectableSubtitleText(
         remember(text, languageCode, alignedOriginalTokens, revision) {
             subtitleWordTokens(text, languageCode, alignedOriginalTokens)
         }
+    if (controllerWords) BindControllerWords(controller, owner, tokens)
     val words =
         controller.selection
             ?.takeIf { it.owner === owner }
@@ -748,6 +758,29 @@ internal fun SelectableSubtitleText(
                 )
             }
         }
+    }
+}
+
+/** Lets a game controller's word buttons pick [owner]'s words, one word at a time. */
+@Composable
+private fun BindControllerWords(
+    controller: PhraseSelectionController,
+    owner: Any,
+    tokens: List<AnalyzedToken>,
+) {
+    val currentTokens by rememberUpdatedState(tokens)
+    DisposableEffect(controller, owner) {
+        val step = { direction: Int ->
+            val selected =
+                controller.selection
+                    ?.takeIf { it.owner === owner }
+                    ?.words
+                    ?.takeIf { it.last < currentTokens.size }
+            steppedWord(currentTokens, selected, direction)?.let { word -> controller.select(owner, word..word) }
+            Unit
+        }
+        controller.wordStepper = step
+        onDispose { if (controller.wordStepper === step) controller.wordStepper = null }
     }
 }
 

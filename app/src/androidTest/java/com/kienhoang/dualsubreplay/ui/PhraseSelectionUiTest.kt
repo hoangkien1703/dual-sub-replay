@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
@@ -23,8 +24,11 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.kienhoang.dualsubreplay.data.AnkiConnectNotes
 import com.kienhoang.dualsubreplay.data.AnkiDroidNotes
@@ -239,6 +243,42 @@ class PhraseSelectionUiTest {
         tapWord(original, "looking")
         compose.onNodeWithTag("phrase_quick_translation").assertIsDisplayed()
         compose.onNodeWithTag("phrase_reading").assertDoesNotExist()
+    }
+
+    @Test
+    fun aControllersWordButtonsPickOneWordAtATime() {
+        val controller = PhraseSelectionController()
+        compose.setContent {
+            DualSubTheme {
+                CompositionLocalProvider(LocalPhraseSelection provides controller) {
+                    SelectableSubtitleText(
+                        text = "I go to school.",
+                        annotated = AnnotatedString("I go to school."),
+                        style = TextStyle(fontSize = 20.sp),
+                        languageCode = "en",
+                        segment = null,
+                        translated = false,
+                        highlightColor = Color.Yellow,
+                        onWordClick = {},
+                        onBlankTap = {},
+                        controllerWords = true,
+                    )
+                }
+            }
+        }
+        compose.runOnIdle { controller.stepWord(1) }
+        compose.runOnIdle { assertEquals(0..0, controller.selection?.words) }
+        compose.runOnIdle {
+            controller.stepWord(1)
+            controller.stepWord(1)
+            controller.stepWord(1)
+            controller.stepWord(1)
+        }
+        // "school" is the last word: the full stop is skipped and the selection stays there.
+        compose.runOnIdle { assertEquals(3..3, controller.selection?.words) }
+        compose.runOnIdle { controller.stepWord(-1) }
+        compose.runOnIdle { assertEquals(2..2, controller.selection?.words) }
+        compose.onNodeWithTag("phrase_action_bar").assertIsDisplayed()
     }
 
     @Test

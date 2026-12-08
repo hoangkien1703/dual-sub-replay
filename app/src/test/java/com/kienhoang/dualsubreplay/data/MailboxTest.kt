@@ -7,6 +7,7 @@ import org.junit.Test
 
 class MailboxTest {
     private val day = 24L * 60 * 60 * 1000
+    private val christmas = REMOTE_ID_PREFIX + "christmas-2026"
 
     @Test
     fun thePlayBuildNeverShowsTheTesterInvite() {
@@ -16,31 +17,71 @@ class MailboxTest {
 
     @Test
     fun savedEntriesRoundTripAndBrokenOnesAreDropped() {
-        val entries = listOf(MailboxEntry(AppMessage.PLAY_TESTERS, 1234L))
+        val entries = listOf(MailboxEntry("play_testers", 1234L), MailboxEntry(christmas, 99L))
         assertEquals(entries, decodeMailbox(encodeMailbox(entries)))
-        assertEquals(entries, decodeMailbox("gone@5;play_testers@1234;play_testers@99;broken;play_testers@x"))
+        assertEquals(
+            listOf(MailboxEntry("play_testers", 1234L)),
+            decodeMailbox("play_testers@1234;play_testers@99;broken;x y@5;other@x"),
+        )
         assertEquals(emptyList<MailboxEntry>(), decodeMailbox(null))
     }
 
     @Test
     fun aNewMessageArrivesNowAndAListedOneKeepsItsTime() {
-        val arrived = updatedMailbox(emptyList(), listOf(AppMessage.PLAY_TESTERS), nowMs = 10 * day)
-        assertEquals(listOf(MailboxEntry(AppMessage.PLAY_TESTERS, 10 * day)), arrived)
-        assertEquals(arrived, updatedMailbox(arrived, listOf(AppMessage.PLAY_TESTERS), nowMs = 20 * day))
+        val arrived = updatedMailbox(emptyList(), listOf("play_testers"), emptySet(), nowMs = 10 * day)
+        assertEquals(listOf(MailboxEntry("play_testers", 10 * day)), arrived)
+        assertEquals(arrived, updatedMailbox(arrived, listOf("play_testers"), emptySet(), nowMs = 20 * day))
     }
 
     @Test
-    fun anUnlistedMessageStaysForHalfAYearAfterItArrived() {
-        val saved = listOf(MailboxEntry(AppMessage.PLAY_TESTERS, 0L))
-        assertEquals(saved, updatedMailbox(saved, emptyList(), nowMs = 179 * day))
-        assertEquals(emptyList<MailboxEntry>(), updatedMailbox(saved, emptyList(), nowMs = 180 * day))
+    fun newestComesFirst() {
+        val saved = listOf(MailboxEntry("play_testers", 1 * day))
+        val mailbox = updatedMailbox(saved, listOf(christmas, "play_testers"), emptySet(), nowMs = 5 * day)
+        assertEquals(listOf(christmas, "play_testers"), mailbox.map { it.id })
     }
 
     @Test
-    fun aMessageIsUnreadUntilTheMailboxIsOpenedAfterIt() {
-        val entries = listOf(MailboxEntry(AppMessage.PLAY_TESTERS, 100L))
-        assertTrue(mailboxHasUnread(entries, lastOpenedMs = 0L))
-        assertFalse(mailboxHasUnread(entries, lastOpenedMs = 100L))
-        assertFalse(mailboxHasUnread(emptyList(), lastOpenedMs = 0L))
+    fun anUnlistedBuiltInMessageStaysForHalfAYearAfterItArrived() {
+        val saved = listOf(MailboxEntry("play_testers", 0L))
+        assertEquals(saved, updatedMailbox(saved, emptyList(), emptySet(), nowMs = 179 * day))
+        assertEquals(emptyList<MailboxEntry>(), updatedMailbox(saved, emptyList(), emptySet(), nowMs = 180 * day))
+    }
+
+    @Test
+    fun aLetterStaysSixMonthsAfterItsArrivalDaysWhileItsTextIsKept() {
+        val saved = listOf(MailboxEntry(christmas, 0L))
+        val known: (String) -> Boolean = { it == christmas }
+        assertEquals(saved, updatedMailbox(saved, emptyList(), emptySet(), nowMs = 179 * day, hasText = known))
+        assertEquals(emptyList<MailboxEntry>(), updatedMailbox(saved, emptyList(), emptySet(), nowMs = 180 * day, hasText = known))
+        assertEquals(emptyList<MailboxEntry>(), updatedMailbox(saved, emptyList(), emptySet(), nowMs = 8 * day))
+    }
+
+    @Test
+    fun aDeletedMessageNeverComesBackWhileItIsStillSent() {
+        val saved = listOf(MailboxEntry("play_testers", 0L))
+        val mailbox = updatedMailbox(saved, listOf("play_testers", christmas), setOf("play_testers", christmas), nowMs = day)
+        assertEquals(emptyList<MailboxEntry>(), mailbox)
+    }
+
+    @Test
+    fun deletionsAreForgottenAfterMoreThanAYear() {
+        val deleted = listOf(MailboxEntry(christmas, 0L))
+        assertEquals(deleted, keptDeleted(deleted, nowMs = 399 * day))
+        assertEquals(emptyList<MailboxEntry>(), keptDeleted(deleted, nowMs = 400 * day))
+    }
+
+    @Test
+    fun theOldMailboxCountsWhatArrivedBeforeItWasLastOpenedAsRead() {
+        val entries = listOf(MailboxEntry("play_testers", 100L), MailboxEntry(christmas, 300L))
+        assertEquals(setOf("play_testers"), migratedReadIds(entries, lastOpenedMs = 200L))
+        assertEquals(emptySet<String>(), migratedReadIds(entries, lastOpenedMs = 0L))
+    }
+
+    @Test
+    fun theUnreadCountOnlyCountsMessagesStillInTheMailbox() {
+        val mailbox = Mailbox(listOf(MailboxEntry("play_testers", 1L), MailboxEntry(christmas, 2L)), setOf(christmas, "gone"))
+        assertEquals(1, mailbox.unreadCount)
+        assertTrue(mailbox.unread)
+        assertFalse(Mailbox(mailbox.entries, emptySet()).unread)
     }
 }

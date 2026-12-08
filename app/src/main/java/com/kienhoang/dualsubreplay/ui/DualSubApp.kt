@@ -679,6 +679,7 @@ private fun DualSubExperience(
             }
         }
     }
+    BindGameController(state, webController, enabled = !tvLayout, onCaptionVisibilityChange)
     TvLayer(
         state = state,
         webController = webController,

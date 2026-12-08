@@ -40,6 +40,15 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
   addresses, slow background translation (3–60 s), turn Skip ads, Skip sponsors or page-token
   captions off, and show one of the notices in `strings_notices.xml`; it never carries code,
   scripts, selectors or addresses. See [remote-config/README.md](../../../remote-config/README.md).
+- Mailbox (owner picks 2026-12-01 and 2026-12-08, [spec](../../specs/2026-12-08-gmail-style-inbox.md)): a Gmail-style
+  inbox (`ui/MailboxUi.kt`, `data/Mailbox.kt`) with per-message read, swipe or trash to delete (Undo), and a number
+  on the menu's envelope. Its messages are built-in ones the switches turn on, and **signed messages**
+  (`data/RemoteMessages.kt`): `remote-config/messages.json`, signed by the hand-run `send-messages.yml` with the
+  key in the main-only `messages` environment, read from the `messages` branch with the switches (and every hour
+  while the app is open). The app shows only text its built-in public key signed, as plain text, with links only to
+  the project's own pages (`isAllowedMessageLink`); a file signed before the saved one is refused. No notifications.
+  A signed letter arrives during its `from`..`until` days, then stays 6 months or until deleted (owner rule
+  2026-12-08), or until its own `keep_until` day, or until a later file lists it under `withdrawn`.
 - Problem log (owner decision 2026-10-30, no server): `data/ProblemLog.kt` keeps the last 50 failed
   steps (Google statuses and addresses, caption step names, update problems; never video IDs,
   titles or text) in the cache folder. Menu → Report a problem shows them and opens a prefilled

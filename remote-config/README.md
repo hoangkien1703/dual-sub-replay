@@ -46,6 +46,46 @@ Rules apply in order to apps whose version code is within `min_version_code`..`m
 | `read_text_on_video` | `"off"` or `"default"` | `"off"`: the no-captions card and the Original language list stop offering to read the text on the video, and a reading in progress stops (its captions load again). |
 | `notice` | `youtube_changed`, `google_translate_limited`, `update_recommended` | Shows that notice (its text is in the app's strings, in every interface language). An unknown name shows nothing. |
 | `notice_key` | Up to 40 letters, digits, `.`, `_` or `-` | Tells one incident apart from an earlier one with the same notice, so a notice closed before shows again. |
-| `messages` | A list of ids from `AppMessage` in `data/Mailbox.kt`: `play_testers` | Puts those messages in the menu's mailbox (their text and links are in the app). A newly listed one shows as unread; one no longer listed stays in the mailbox for 180 days after it arrived. Unknown ids are ignored; `[]` clears the list set by an earlier rule. `play_testers` shows only in the GitHub build. |
+| `messages` | A list of ids from `AppMessage` in `data/Mailbox.kt`: `play_testers` | Puts those built-in messages in the menu's mailbox (their text and links are in the app; new messages go in [signed messages](#messages-signed) instead). A newly listed one shows as unread; one no longer listed stays in the mailbox for 180 days after it arrived. Unknown ids are ignored; `[]` clears the list set by an earlier rule. `play_testers` shows only in the GitHub build. |
 
 A rule with `"notice": ""` clears a notice set by an earlier rule.
+
+## Messages (signed)
+
+The mailbox's own messages are written in [`messages.json`](messages.json) (owner pick 2026-12-08,
+[spec](../docs/specs/2026-12-08-gmail-style-inbox.md)). Editing the file through a PR changes nothing on phones:
+run **Send messages** (`send-messages.yml`, on `main`) to sign it and put it on the `messages` branch. Phones read
+it with the switches, check the signature against the key built into the app, and show only what it signed.
+`python3 tools/messages.py check remote-config/messages.json` runs the app's rules on the file.
+
+```json
+{
+  "schema": 1,
+  "messages": [
+    {
+      "id": "christmas-2026",
+      "from": "2026-12-23",
+      "until": "2026-12-26",
+      "keep_until": "2027-01-31",
+      "build": "github",
+      "min_version_code": 1,
+      "title": { "en": "Merry Christmas", "vi": "Giáng sinh vui vẻ" },
+      "body": { "en": "Thank you…", "vi": "Cảm ơn…" },
+      "links": [{ "label": { "en": "See what's new" }, "url": "https://github.com/hoangkien1703/dual-sub-replay/releases" }]
+    }
+  ]
+}
+```
+
+- `id`: 1-40 lowercase letters, digits or `-`; never reuse one (a deleted message stays deleted by id).
+- `title` (≤ 100) and `body` (≤ 1500) need `en`; add `vi`, `es`, `pt-BR`, `id`, `ja`, `ko`, `zh-CN`, `az` for the
+  other interface languages (phones fall back to English). Plain text only.
+- `links`: up to 3, labels ≤ 30, only https pages of the GitHub repository, the site, the Play app or closed test,
+  or the testers group.
+- `from` / `until`: first and last day it can **arrive** (both included, the phone's own calendar): a phone that
+  opens the app on one of those days gets it. Optional.
+- Once it has arrived, a message stays in the inbox for 6 months or until the person deletes it (owner rule
+  2026-12-08). `keep_until` (optional) ends it earlier: it leaves every inbox after that day.
+- `build`: `github` or `play`; leave it out for both. `min_version_code` / `max_version_code`: optional.
+- To take a message back after it arrived, add its id to a top-level `"withdrawn": ["id"]` list (and remove it from
+  `messages`), then run Send messages: it leaves inboxes at their next check. Removing it alone only stops new arrivals.
