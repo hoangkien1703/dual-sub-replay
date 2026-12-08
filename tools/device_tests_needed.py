@@ -33,10 +33,12 @@ SKIP_FILES = {
     "tools/download_badge.py",
     "tools/indexnow.py",
     "tools/play_testers.py",
+    "tools/usage_estimate.py",
     "tools/tests/test_site.py",
     "tools/tests/test_download_badge.py",
     "tools/tests/test_indexnow.py",
     "tools/tests/test_play_testers.py",
+    "tools/tests/test_usage_estimate.py",
 }
 # The workflow that runs the device tests always runs them when it changes; other workflows never touch them.
 DEVICE_WORKFLOW = ".github/workflows/android.yml"

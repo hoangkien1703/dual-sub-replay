@@ -1,0 +1,64 @@
+name: Save download counts
+
+# Once a day, save GitHub's running download totals for the app's releases (update checks, APK and
+# patch downloads) as one row of usage/snapshots.csv on the `usage-stats` branch. Two rows in a row
+# give exact daily numbers: `python3 tools/usage_estimate.py daily usage/snapshots.csv`.
+# This is how we estimate how many people use the app without tracking anyone
+# (docs/project/user-estimates.md). The app and the site change in no way.
+#
+# The branch holds only this file, so pushes to it start no other workflow. GitHub only keeps
+# today's totals, which is why the history has to be saved here.
+
+on:
+  schedule:
+    - cron: "41 16 * * *" # 16:41 UTC, 23:41 in Vietnam: one row per Vietnam day
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: usage-snapshot
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    if: github.repository == 'hoangkien1703/dual-sub-replay' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Save today's totals
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api --paginate --slurp "repos/${GH_REPO}/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
+          gh auth setup-git
+          url="https://github.com/${GH_REPO}.git"
+          if git ls-remote --exit-code --heads "$url" usage-stats > /dev/null; then
+            git clone --quiet --depth 1 --branch usage-stats "$url" "$RUNNER_TEMP/stats"
+          else
+            git init --quiet --initial-branch usage-stats "$RUNNER_TEMP/stats"
+            git -C "$RUNNER_TEMP/stats" remote add origin "$url"
+          fi
+          mkdir -p "$RUNNER_TEMP/stats/usage"
+          python3 tools/usage_estimate.py snapshot "$RUNNER_TEMP/stats/usage/snapshots.csv" < "$RUNNER_TEMP/releases.json"
+          python3 tools/usage_estimate.py daily "$RUNNER_TEMP/stats/usage/snapshots.csv" | tail -n 8 > "$RUNNER_TEMP/recent.csv"
+          { echo '### Last days (per 24 h)'; echo '```'; cat "$RUNNER_TEMP/recent.csv"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          cd "$RUNNER_TEMP/stats"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add usage/snapshots.csv
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          git commit --quiet -m "Download counts $(date -u +%Y-%m-%d)"
+          git push --quiet origin usage-stats
