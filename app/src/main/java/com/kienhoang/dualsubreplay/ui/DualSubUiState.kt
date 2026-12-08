@@ -31,6 +31,8 @@ data class DualSubUiState(
     val liveStream: Boolean = false,
     /** AI subtitles being made for a video, or why they could not be; null when nothing is going on. */
     val aiSubtitles: AiSubtitleStatus? = null,
+    /** Reading the text burned into a video's picture (ScreenTextReader.kt), or why it can't; null when not asked. */
+    val screenText: ScreenTextStatus? = null,
     /** The loaded AI track is a song's synced lyrics from LRCLIB rather than Gemini's transcript. */
     val loadedLyrics: Boolean = false,
     /** Videos whose "Make an AI transcript?" card the person closed; kept in memory only. */

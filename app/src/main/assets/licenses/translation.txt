@@ -3,3 +3,6 @@ TRANSLATION
 On-device translation uses Google ML Kit Translate, which is provided under the ML Kit Terms of
 Service (https://developers.google.com/ml-kit/terms) and the Google APIs Terms of Service
 (https://developers.google.com/terms).
+
+Read the text on the video uses Google ML Kit text recognition through Google Play services,
+under the same ML Kit Terms of Service and Google APIs Terms of Service.

@@ -26,6 +26,8 @@ internal data class LearningOverlayContent(
     val hiddenLine: HiddenOverlayLine? = null,
     /** "Waiting for the next caption…" between two lines: the box's ⏮ and ⏭ still show (lion737, #81, 2026-12-07). */
     val betweenLines: Boolean = false,
+    /** A video with no captions: "Read the text on the video" under the AI button; null hides it. */
+    val onReadScreenText: (() -> Unit)? = null,
 )
 
 /** True when the box's ⏮ and ⏭ can play a line: on a line, or between two of them. */
@@ -145,6 +147,14 @@ private fun unfilteredLearningOverlayContent(
         // Nothing to wait for: say so, never "Live subtitles · Waiting for YouTube captions".
         return LearningOverlayContent(originalText = null, translatedText = null, statusText = noCaptionsStatus(state, strings))
     }
+    if (state.liveFallback && state.readsScreenText()) {
+        return LearningOverlayContent(
+            words = state.liveOriginal?.let(::liveCaptionWords).orEmpty(),
+            originalText = state.liveOriginal,
+            translatedText = state.liveTranslated ?: if (state.liveOriginal != null) strings.get(R.string.player_translating) else null,
+            statusText = if (state.liveOriginal == null) screenTextStatusText(state, strings) else null,
+        )
+    }
     if (state.liveFallback) {
         return LearningOverlayContent(
             activeWordIndex = if (state.wordHighlightEnabled) state.activeWordIndex else -1,
@@ -178,7 +188,15 @@ private fun unfilteredLearningOverlayContent(
  * True while YouTube has no captions at all for the open video and its player shows none: the
  * subtitle panel shows the no-captions card, and the box on the video says so in one line.
  */
-internal fun DualSubUiState.showsNoCaptions(): Boolean = liveFallback && noCaptions && liveOriginal == null
+internal fun DualSubUiState.showsNoCaptions(): Boolean = liveFallback && noCaptions && liveOriginal == null && !readsScreenText()
+
+/** The text burned into the open video's picture is being read (or its reader is getting ready). */
+internal fun DualSubUiState.readsScreenText(): Boolean =
+    screenText?.let { it.videoId == activeVideoId && it.phase != ScreenTextPhase.UNAVAILABLE } == true
+
+/** The open video's text couldn't be read on this phone. */
+internal fun DualSubUiState.screenTextUnavailable(): Boolean =
+    screenText?.let { it.videoId == activeVideoId && it.phase == ScreenTextPhase.UNAVAILABLE } == true
 
 /** The open video's AI subtitles run, if any. */
 internal fun DualSubUiState.openVideoAiSubtitles(): AiSubtitleStatus? = aiSubtitles?.takeIf { it.videoId == activeVideoId }
@@ -217,7 +235,8 @@ internal fun DualSubUiState.noFreeLyrics(): Boolean = openVideoAiSubtitles()?.pr
 
 /** "Retry full transcript" on the box over the video: only while live subtitles may still come, or for Bilibili's Try again. */
 internal fun showsOverlayRetry(state: DualSubUiState): Boolean =
-    state.liveFallback && !state.retryingTranscript && (!state.showsNoCaptions() || VideoKeys.isBilibili(state.activeVideoId))
+    state.liveFallback && !state.retryingTranscript && !state.readsScreenText() &&
+        (!state.showsNoCaptions() || VideoKeys.isBilibili(state.activeVideoId))
 
 private fun noCaptionsStatus(
     state: DualSubUiState,
@@ -225,6 +244,7 @@ private fun noCaptionsStatus(
 ): String {
     // Bilibili's own words (sign in, or no subtitles) are already the status.
     if (VideoKeys.isBilibili(state.activeVideoId)) return state.statusMessage ?: strings.get(R.string.bilibili_no_subtitles_title)
+    if (state.screenTextUnavailable()) return strings.get(R.string.screen_text_unavailable)
     if (state.liveStream) return strings.get(R.string.live_no_captions_title)
     val ai = state.openVideoAiSubtitles()
     if (ai?.working == true) return aiSubtitleProgressText(ai, strings)
@@ -234,3 +254,16 @@ private fun noCaptionsStatus(
 
 internal fun LearningOverlayContent.isEmpty(): Boolean =
     originalText == null && translatedText == null && statusText == null && hiddenLine == null
+
+/** The status line while the open video's text is read: getting the reader, or reading. */
+internal fun screenTextStatusText(
+    state: DualSubUiState,
+    strings: UiStrings,
+): String =
+    strings.get(
+        if (state.screenText?.phase == ScreenTextPhase.PREPARING) R.string.screen_text_preparing else R.string.screen_text_reading,
+    )
+
+/** The no-captions card and box offer to read the text on the picture: a YouTube video, nothing being made. */
+internal fun canReadScreenText(state: DualSubUiState): Boolean =
+    state.showsNoCaptions() && !VideoKeys.isBilibili(state.activeVideoId) && state.openVideoAiSubtitles()?.working != true

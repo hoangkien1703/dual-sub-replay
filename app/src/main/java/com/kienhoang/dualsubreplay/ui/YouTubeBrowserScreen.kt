@@ -750,6 +750,7 @@ internal fun SingleYouTubePage(
     PageTranslationReader(webView, active = pageActive)
     StudyPageScripts(webView, enabled = rememberStudySettings().value.blurBox, active = pageActive)
     LineAudioPageScripts(webView, active = pageActive)
+    ScreenTextReader(webView, onScreen = onScreen)
     AdSkipPageScripts(
         webView,
         active = pageActive,
@@ -792,7 +793,7 @@ internal fun SingleYouTubePage(
                         currentOnPlaybackSecond(
                             selection.videoId,
                             position / 1000f,
-                            snapshot.liveCaption,
+                            captionOrScreenText(selection.videoId, snapshot.liveCaption),
                             snapshot.sessionId,
                         )
                     }
@@ -1094,3 +1095,9 @@ internal fun WebPageErrorCard(
         }
     }
 }
+
+/** The text read from the picture stands in only while the page shows no captions. */
+private fun captionOrScreenText(
+    videoId: String,
+    caption: LiveCaptionSample?,
+): LiveCaptionSample? = caption?.takeIf { it.present } ?: ScreenTextBridge.liveSample(videoId) ?: caption

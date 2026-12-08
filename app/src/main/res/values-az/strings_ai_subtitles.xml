@@ -35,4 +35,9 @@
     <string name="ai_transcript_some_free_lyrics">%2$d mahnıdan %1$d üçün pulsuz sinxron sözlər tapıldı.</string>
     <string name="ai_transcript_write_with_ai">Sözləri Sİ ilə yaz</string>
     <string name="ai_transcript_write_rest_with_ai">Qalanını Sİ ilə yaz</string>
+    <string name="screen_text_read">Videodakı mətni oxu</string>
+    <string name="screen_text_title">Videodakı mətn</string>
+    <string name="screen_text_reading">Videodakı mətn oxunur…</string>
+    <string name="screen_text_preparing">Mətn oxuyucusu hazırlanır…</string>
+    <string name="screen_text_unavailable">Bu telefon bu videodakı mətni oxuya bilmir.</string>
 </resources>

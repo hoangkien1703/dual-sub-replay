@@ -35,4 +35,9 @@
     <string name="ai_transcript_some_free_lyrics">%2$d曲中%1$d曲の無料同期歌詞が見つかりました。</string>
     <string name="ai_transcript_write_with_ai">AIで歌詞を書き起こす</string>
     <string name="ai_transcript_write_rest_with_ai">残りをAIで書き起こす</string>
+    <string name="screen_text_read">動画の文字を読む</string>
+    <string name="screen_text_title">動画の文字</string>
+    <string name="screen_text_reading">動画の文字を読んでいます…</string>
+    <string name="screen_text_preparing">文字の読み取りを準備しています…</string>
+    <string name="screen_text_unavailable">このスマホではこの動画の文字を読めません。</string>
 </resources>

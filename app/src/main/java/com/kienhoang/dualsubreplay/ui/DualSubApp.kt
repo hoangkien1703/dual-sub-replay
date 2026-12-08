@@ -179,6 +179,7 @@ fun DualSubApp(
                 writeWithAi = { if (!viewModel.useAiTranscript(keyReady(), TranscriptAsk.AI_NOW)) aiSettingsRequestId++ },
                 closeSuggestion = viewModel::closeAiTranscriptSuggestion,
                 videoOpen = { viewModel.state.value.activeVideoId != null },
+                readScreenText = viewModel::readScreenText,
             )
         }
     val wholeTranscript =

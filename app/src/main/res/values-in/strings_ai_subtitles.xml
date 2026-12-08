@@ -35,4 +35,9 @@
     <string name="ai_transcript_some_free_lyrics">Lirik tersinkron gratis ditemukan untuk %1$d dari %2$d lagu.</string>
     <string name="ai_transcript_write_with_ai">Tulis lirik dengan AI</string>
     <string name="ai_transcript_write_rest_with_ai">Tulis sisanya dengan AI</string>
+    <string name="screen_text_read">Baca teks di video</string>
+    <string name="screen_text_title">Teks di video</string>
+    <string name="screen_text_reading">Membaca teks di video…</string>
+    <string name="screen_text_preparing">Menyiapkan pembaca teks…</string>
+    <string name="screen_text_unavailable">Ponsel ini tidak bisa membaca teks di video ini.</string>
 </resources>

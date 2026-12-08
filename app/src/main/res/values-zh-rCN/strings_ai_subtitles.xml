@@ -35,4 +35,9 @@
     <string name="ai_transcript_some_free_lyrics">已为 %2$d 首歌中的 %1$d 首找到免费同步歌词。</string>
     <string name="ai_transcript_write_with_ai">用 AI 写出歌词</string>
     <string name="ai_transcript_write_rest_with_ai">用 AI 写出其余部分</string>
+    <string name="screen_text_read">读取视频里的文字</string>
+    <string name="screen_text_title">视频里的文字</string>
+    <string name="screen_text_reading">正在读取视频里的文字…</string>
+    <string name="screen_text_preparing">正在准备文字识别…</string>
+    <string name="screen_text_unavailable">这部手机无法读取这个视频里的文字。</string>
 </resources>

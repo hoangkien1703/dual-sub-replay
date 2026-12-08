@@ -87,7 +87,8 @@ internal fun LiveSubtitlePanel(
     onWordClick: (WordTap) -> Unit,
 ) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)) {
-        if (state.noCaptions && state.liveOriginal == null) {
+        val readingScreenText = state.readsScreenText()
+        if (state.noCaptions && state.liveOriginal == null && !readingScreenText) {
             // No captions to wait for: say so and offer AI subtitles; the diagnostic lines stay below for reports.
             // A live stream's TV-style captions list no track, so once the player shows some, they win.
             if (VideoKeys.isBilibili(state.activeVideoId)) {
@@ -101,11 +102,15 @@ internal fun LiveSubtitlePanel(
             }
             return@Column
         }
-        Text(stringResource(R.string.status_live_subtitles_title), style = MaterialTheme.typography.labelMedium)
-        Text(
-            state.statusMessage ?: stringResource(R.string.status_current_captions_only),
-            style = MaterialTheme.typography.bodySmall,
-        )
+        if (readingScreenText) {
+            ScreenTextPanelStatus(state)
+        } else {
+            Text(stringResource(R.string.status_live_subtitles_title), style = MaterialTheme.typography.labelMedium)
+            Text(
+                state.statusMessage ?: stringResource(R.string.status_current_captions_only),
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
         state.liveOriginal?.let { original ->
             CompactSubtitleCard(
                 segment = SubtitleSegment(0, 0, 0, original, state.liveTranslated, liveCaptionWords(original)),
@@ -125,6 +130,8 @@ internal fun LiveSubtitlePanel(
                 onWordClick = { onWordClick(it.copy(segment = null)) },
             )
         }
+        // Reading the picture's text: there is no transcript to retry.
+        if (readingScreenText) return@Column
         TextButton(onClick = onRetry, enabled = !state.retryingTranscript) {
             Text(
                 if (state.retryingTranscript) {
@@ -137,5 +144,17 @@ internal fun LiveSubtitlePanel(
         state.fullTranscriptProblem?.let { problem ->
             Text(problem, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+    }
+}
+
+/** The panel's heading while the picture's text is read, and its status until a line shows. */
+@Composable
+private fun ScreenTextPanelStatus(state: DualSubUiState) {
+    Text(stringResource(R.string.screen_text_title), style = MaterialTheme.typography.labelMedium)
+    if (state.liveOriginal == null) {
+        Text(
+            screenTextStatusText(state, androidx.compose.ui.platform.LocalResources.current.uiStrings()),
+            style = MaterialTheme.typography.bodySmall,
+        )
     }
 }
