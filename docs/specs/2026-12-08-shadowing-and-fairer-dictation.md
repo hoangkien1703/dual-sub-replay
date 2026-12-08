@@ -2,7 +2,9 @@
 
 ## Status
 
-Implemented. The owner asked on 2026-12-08 to "do what you recommend" after a scan of forks and similar
+Implemented; the Shadowing part is superseded by
+[Shadowing without the microphone](2026-12-08-shadowing-without-microphone.md) (no recording, no
+`RECORD_AUDIO`). The Dictation part stands. The owner asked on 2026-12-08 to "do what you recommend" after a scan of forks and similar
 projects: Shadowing (record and compare) first, then fairer Dictation checking. The third pick, one
 AnkiDroid subdeck per language, was dropped because it already exists (`ankiDeckName`,
 `DualSub Replay::<language>`). Merge and release need the owner's OK.

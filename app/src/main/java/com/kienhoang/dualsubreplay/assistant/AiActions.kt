@@ -877,8 +877,8 @@ internal fun aiSettingValues(setting: AiSetting): String =
             choiceList(setting.choices) +
                 " (pause_after_line pauses after each line, read_first stops at each line's start, listen_first hides subtitles " +
                 "until each line ends, dictation hides each line until the user types what they heard and checks it in the " +
-                "subtitle panel, repeat_line plays each line study_repeat_count times, shadowing pauses after each line, records " +
-                "the user saying it with the microphone (asked in the app, never saved) and plays their voice back, " +
+                "subtitle panel, repeat_line plays each line study_repeat_count times, shadowing pauses after each line " +
+                "while the user says it aloud, then plays on, " +
                 "new_word_lines pauses after lines " +
                 "with exactly one new word and needs known_words on; all need the full transcript)"
         AiSetting.STUDY_REPEAT_COUNT ->

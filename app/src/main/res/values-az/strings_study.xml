@@ -173,12 +173,9 @@
     <string name="dictation_show">Göstər</string>
     <string name="dictation_hint">İpucu</string>
     <string name="study_play_mode_shadowing">Shadowing (ucadan təkrar)</string>
-    <string name="study_play_mode_shadowing_description">Hər sətirdən sonra siz sətri ucadan deyərkən video dayanır, sonra müqayisə üçün səsiniz səsləndirilir. Mikrofondan istifadə edir; səsiniz bu telefonda qalır və saxlanmır.</string>
+    <string name="study_play_mode_shadowing_description">Hər sətirdən sonra siz sətri ucadan deyərkən video gözləyir, sonra davam edir.</string>
     <string name="shadowing_your_turn">Sizin növbəniz: sətri deyin</string>
-    <string name="shadowing_your_voice">Sizin səsiniz</string>
     <string name="shadowing_done">Hazır</string>
-    <string name="shadowing_microphone_needed">Shadowing üçün mikrofon lazımdır</string>
-    <string name="shadowing_allow">İcazə ver</string>
     <string name="dictation_check">Yoxla</string>
     <string name="dictation_next">Növbəti</string>
     <string name="dictation_perfect">Mükəmməl!</string>

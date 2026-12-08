@@ -1,6 +1,5 @@
 package com.kienhoang.dualsubreplay.ui
 
-import android.Manifest
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,19 +22,16 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 
-/** Settings → Study tools → Play mode → Shadowing (owner pick 2026-12-08): the row under the transcript and a real turn. */
+/** Settings → Study tools → Play mode → Shadowing (owner pick 2026-12-08): the row under the transcript while the video waits (no microphone). */
 class ShadowingUiTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val instrumentation = InstrumentationRegistry.getInstrumentation()
-    private val context = instrumentation.targetContext
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
     private val segments =
         listOf(
@@ -58,9 +54,7 @@ class ShadowingUiTest {
         )
 
     private fun showPanel(
-        phase: () -> ShadowingPhase,
-        allowed: () -> Boolean,
-        onAllow: () -> Unit = {},
+        waiting: () -> Boolean,
         onDone: () -> Unit = {},
     ) {
         composeRule.setContent {
@@ -72,7 +66,7 @@ class ShadowingUiTest {
                 ) {
                     Column(Modifier.fillMaxWidth()) {
                         Box(Modifier.fillMaxWidth().weight(1f)) { SubtitleTimeline(state, onWordClick = {}, onReplay = {}) }
-                        ShadowingStatusContent(phase(), allowed(), onAllow, onDone)
+                        ShadowingStatusContent(waiting(), onDone)
                     }
                 }
             }
@@ -82,33 +76,18 @@ class ShadowingUiTest {
     private fun saveEvidence(name: String) = saveUiEvidence(name, composeRule.onNodeWithTag(PANEL).captureToImage())
 
     @Test
-    fun theRowShowsTheTurnThenTheVoiceAndNothingBetweenTurns() {
-        var phase by mutableStateOf(ShadowingPhase.LISTENING)
+    fun theRowShowsTheTurnWithDoneAndNothingBetweenTurns() {
+        var waiting by mutableStateOf(true)
         var done = 0
-        showPanel(phase = { phase }, allowed = { true }, onDone = { done++ })
+        showPanel(waiting = { waiting }, onDone = { done++ })
         composeRule.onNodeWithText("Your turn: say the line").assertIsDisplayed()
         saveEvidence("shadowing-your-turn")
         composeRule.onNodeWithTag("shadowing_done").performClick()
         composeRule.runOnIdle { assertEquals(1, done) }
 
-        phase = ShadowingPhase.PLAYING
-        composeRule.onNodeWithText("Your voice").assertIsDisplayed()
-        composeRule.onNodeWithTag("shadowing_done").assertDoesNotExist()
-        saveEvidence("shadowing-your-voice")
-
-        phase = ShadowingPhase.IDLE
+        waiting = false
         composeRule.onNodeWithTag("shadowing_status").assertDoesNotExist()
         composeRule.onNodeWithText("We begin to make a snowman.").assertIsDisplayed()
-    }
-
-    @Test
-    fun withoutTheMicrophoneTheRowOffersAllow() {
-        var asked = 0
-        showPanel(phase = { ShadowingPhase.IDLE }, allowed = { false }, onAllow = { asked++ })
-        composeRule.onNodeWithText("Shadowing needs the microphone").assertIsDisplayed()
-        saveEvidence("shadowing-microphone-needed")
-        composeRule.onNodeWithTag("shadowing_allow").performClick()
-        composeRule.runOnIdle { assertEquals(1, asked) }
     }
 
     @Test
@@ -116,7 +95,7 @@ class ShadowingUiTest {
         val preferences = context.getSharedPreferences("dual_sub_preferences", android.content.Context.MODE_PRIVATE)
         preferences.edit().putString(APP_COLOR_THEME_PREFERENCE, AppColorThemeOption.LIGHT.key).commit()
         try {
-            showPanel(phase = { ShadowingPhase.LISTENING }, allowed = { true })
+            showPanel(waiting = { true })
             composeRule.onNodeWithText("Your turn: say the line").assertIsDisplayed()
             saveEvidence("shadowing-your-turn-light")
         } finally {
@@ -124,34 +103,11 @@ class ShadowingUiTest {
         }
     }
 
-    /** A real turn on the emulator's microphone: it listens, Done ends it, and the video is told to go on. */
+    /** The app must not ask for the microphone again (owner decision 2026-12-08: ColorOS flags it at install). */
     @Test
-    fun aTurnListensAndEndsWhenTheLearnerIsDone() {
-        instrumentation.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.RECORD_AUDIO)
-        val voice = ShadowingVoice(context)
-        assertTrue(voice.permitted())
-        val ended = CountDownLatch(1)
-        instrumentation.runOnMainSync {
-            assertTrue(voice.start(lineMs = 2_000) { ended.countDown() })
-            assertEquals(ShadowingPhase.LISTENING, voice.phase)
-        }
-        Thread.sleep(700)
-        voice.finishListening()
-        assertTrue("The turn ends after Done", ended.await(10, TimeUnit.SECONDS))
-        instrumentation.runOnMainSync { assertEquals(ShadowingPhase.IDLE, voice.phase) }
-    }
-
-    /** Cancel (the learner played or sought) ends the turn without telling the video to go on. */
-    @Test
-    fun aCancelledTurnNeverTellsTheVideoToGoOn() {
-        instrumentation.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.RECORD_AUDIO)
-        val voice = ShadowingVoice(context)
-        val ended = CountDownLatch(1)
-        instrumentation.runOnMainSync { voice.start(lineMs = 2_000) { ended.countDown() } }
-        Thread.sleep(300)
-        instrumentation.runOnMainSync { voice.cancel() }
-        assertTrue("onEnd must not run after cancel", !ended.await(8, TimeUnit.SECONDS))
-        instrumentation.runOnMainSync { assertEquals(ShadowingPhase.IDLE, voice.phase) }
+    fun theAppDoesNotAskForTheMicrophone() {
+        val info = context.packageManager.getPackageInfo(context.packageName, android.content.pm.PackageManager.GET_PERMISSIONS)
+        assertFalse(info.requestedPermissions.orEmpty().contains("android.permission.RECORD_AUDIO"))
     }
 
     private companion object {
