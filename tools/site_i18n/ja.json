@@ -178,8 +178,10 @@
     "guides_prefix": "../",
     "guides": [
       { "slug": "learn-english/", "label": "YouTube で英語を学ぶ (EN)" },
+      { "slug": "learn-spanish/", "label": "YouTube でスペイン語を学ぶ (EN)" },
       { "slug": "learn-german/", "label": "YouTube でドイツ語を学ぶ (EN)" },
       { "slug": "learn-japanese/", "label": "YouTube で日本語を学ぶ (EN)" },
+      { "slug": "learn-chinese/", "label": "YouTube で中国語を学ぶ (EN)" },
       { "slug": "best-android-apps-learn-languages-youtube/", "label": "YouTube 語学学習 Android アプリ比較 (EN)" },
       { "slug": "dual-subtitles-youtube-android/", "label": "Android で二重字幕を見る6つの方法 (EN)" },
       { "slug": "language-reactor-alternative/", "label": "Language Reactor の代替アプリ (EN)" }

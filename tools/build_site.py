@@ -89,8 +89,10 @@ LANGUAGE_BY_CODE = {lang.code: lang for lang in HOME_LANGUAGES}
 
 GUIDE_SLUGS = (
     "learn-english/",
+    "learn-spanish/",
     "learn-german/",
     "learn-japanese/",
+    "learn-chinese/",
     "dual-subtitles-youtube-android/",
     "language-reactor-alternative/",
     "best-android-apps-learn-languages-youtube/",

@@ -178,8 +178,10 @@
     "guides_prefix": "../",
     "guides": [
       { "slug": "learn-english/", "label": "YouTube ilə ingilis dili öyrən (EN)" },
+      { "slug": "learn-spanish/", "label": "YouTube ilə ispan dili öyrən (EN)" },
       { "slug": "learn-german/", "label": "YouTube ilə alman dili öyrən (EN)" },
       { "slug": "learn-japanese/", "label": "YouTube ilə yapon dili öyrən (EN)" },
+      { "slug": "learn-chinese/", "label": "YouTube ilə çin dili öyrən (EN)" },
       { "slug": "best-android-apps-learn-languages-youtube/", "label": "YouTube ilə dil öyrənmək üçün ən yaxşı Android tətbiqləri (EN)" },
       { "slug": "dual-subtitles-youtube-android/", "label": "Android-də ikili altyazı: 6 üsul (EN)" },
       { "slug": "language-reactor-alternative/", "label": "Language Reactor alternativi (EN)" }

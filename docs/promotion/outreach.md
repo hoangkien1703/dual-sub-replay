@@ -23,7 +23,7 @@ An independent review site with more than 500 reviews of language apps. It takes
 >
 > I'm Kien Hoang, and I made DualSub Replay, a free, open-source Android app for learning languages with YouTube. I'd like to suggest it for a review.
 >
-> It plays any YouTube video that has captions and shows the original subtitles with a translation underneath. You tap a line to hear it again and tap a word for its meaning, pronunciation and grammar (Japanese with JLPT levels, Chinese with pinyin and HSK levels, English with CEFR levels). Saved words go into spaced-repetition review or AnkiDroid. There are no ads, no account and no subscription.
+> It plays any YouTube video that has captions and shows the original subtitles with a translation into any of 102 languages (59 also work offline on-device), plus an optional third subtitle line. You tap a line to hear it again and tap a word for its meaning, pronunciation and offline grammar (Japanese with JLPT levels, Chinese with pinyin and HSK 3.0 levels, and English, Spanish and German with CEFR levels). Saved words use FSRS spaced-repetition review or export straight to AnkiDroid and AnkiConnect, and the same app works on Android TV in beta. There are no ads, no account and no subscription.
 >
 > Website: https://hoangkien1703.github.io/dual-sub-replay/
 > Source and download: https://github.com/hoangkien1703/dual-sub-replay
@@ -40,7 +40,7 @@ Search Google and Bing for these and write to the authors of neutral articles (n
 - best app to learn languages with YouTube
 - Language Reactor alternative Android
 - dual subtitles YouTube Android
-- learn Japanese with YouTube app
+- learn Japanese / Spanish / Chinese / German with YouTube app
 
 Use the contact link on each site. Template:
 
@@ -48,7 +48,7 @@ Use the contact link on each site. Template:
 >
 > Hi [name],
 >
-> I read your article "[article title]" and found it useful. I made DualSub Replay, a free, open-source Android app that adds dual subtitles, one-tap sentence replay and word lookup to YouTube videos, so I wanted to suggest it as an option for readers who study on their phone. It has no ads, no account and no subscription.
+> I read your article "[article title]" and found it useful. I made DualSub Replay, a free, open-source Android app that adds dual subtitles (102 languages, 59 offline), one-tap sentence replay, offline word and grammar lookup (English, Spanish, German, Japanese and Chinese), FSRS review and AnkiDroid export to YouTube videos. I wanted to suggest it as an option for readers who study on their phone or Android TV. It has no ads, no account and no subscription.
 >
 > Website: https://hoangkien1703.github.io/dual-sub-replay/
 >
@@ -67,21 +67,21 @@ Open these from your GitHub account. Edit the README on GitHub, which forks the 
 Add under `## :iphone: Mobile`, after the jidoujisho line:
 
 ```markdown
-- [DualSub Replay](https://github.com/hoangkien1703/dual-sub-replay) — free, open-source Android app for YouTube immersion: dual subtitles, one-tap sentence replay, pop-up word lookup with grammar for Japanese, Chinese and English, and sending cards to AnkiDroid.
+- [DualSub Replay](https://github.com/hoangkien1703/dual-sub-replay) — free, open-source Android app for YouTube immersion: dual (or triple) subtitles in 102 languages, one-tap sentence replay, pop-up word lookup with offline grammar for Japanese, Chinese, English, Spanish and German, FSRS review, and AnkiDroid/AnkiConnect export.
 ```
 
 Pull request title: `Add DualSub Replay (Android, YouTube immersion)`
 
 Pull request text:
 
-> This adds DualSub Replay to the Mobile section. It's a free, MIT-licensed Android app for immersion with YouTube: dual subtitles, tap-to-replay sentences, word lookup with on-device grammar notes, and sending cards to AnkiDroid. Disclosure: I'm the developer. jidoujisho, the other Android entry, was archived in October 2026, so this gives mobile learners a maintained option. Happy to change the wording.
+> This adds DualSub Replay to the Mobile section. It's a free, MIT-licensed Android app for immersion with YouTube: dual subtitles (plus an optional third line), tap-to-replay sentences, word lookup with offline grammar notes (Japanese, Chinese, English, Spanish, German), FSRS spaced repetition, known-word import from Anki, and sending cards to AnkiDroid/AnkiConnect. Disclosure: I'm the developer. jidoujisho, the other Android entry, was archived in October 2026, so this gives mobile learners a maintained option. Happy to change the wording.
 
 ### yudataguy/Awesome-Japanese
 
 [Awesome-Japanese](https://github.com/yudataguy/Awesome-Japanese) has a **Video** section with study players such as asbplayer. Read its contributing notes first and match the emoji tags other entries use (for example a phone emoji for mobile apps).
 
 ```markdown
-- [DualSub Replay](https://github.com/hoangkien1703/dual-sub-replay)     Free Android app for watching YouTube with Japanese and translated subtitles together; tap a line to replay it and tap a word for its reading, meaning and grammar (JLPT levels).
+- [DualSub Replay](https://github.com/hoangkien1703/dual-sub-replay)     Free Android app for watching YouTube with Japanese and translated subtitles together; tap a line to replay it, tap a word for its reading, meaning, kanji details and grammar (JLPT N5–N1), review with FSRS or send cards to AnkiDroid.
 ```
 
 Pull request title: `Add DualSub Replay to Video`

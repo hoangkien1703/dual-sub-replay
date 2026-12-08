@@ -4,7 +4,7 @@ How people find DualSub Replay: Google results for searches such as "dual subtit
 YouTube Android" or "phụ đề song ngữ YouTube", the GitHub repository page, and
 community posts. The repository carries the landing page (`site/`), README wording,
 and structured data. The steps below need the owner's GitHub or Google account.
-Tracking issue: [#53](https://github.com/hoangkien1703/dual-sub-replay/issues/53).
+Tracking issue: [#53](https://github.com/hoangkien1703/dual-sub-replay/issues/53). Prioritized checklist: [growth plan](growth-plan.md).
 
 Website: https://hoangkien1703.github.io/dual-sub-replay/ (English, default) plus localized
 home pages in 12 more languages (`/vi/`, `/zh-cn/`, `/zh-tw/`, `/ja/`, `/ko/`, `/es/`,
@@ -16,9 +16,8 @@ home pages in 12 more languages (`/vi/`, `/zh-cn/`, `/zh-tw/`, `/ja/`, `/ko/`, `
    **GitHub Actions**. The **Publish website** workflow deploys on the next `main`
    change to `site/`; to publish immediately, use Actions → Publish website → Run workflow.
 2. **Point the repository at the website.** On the repository page, About (gear icon) →
-   Website: `https://hoangkien1703.github.io/dual-sub-replay/`. Add topics up to
-   GitHub's limit of 20, for example `language-learning-app`, `learn-english`,
-   `youtube-subtitles`, `anki`, `spaced-repetition`, and `vocabulary`.
+   Website: `https://hoangkien1703.github.io/dual-sub-replay/`. Keep all 20 GitHub topic
+   slots filled (see [growth plan](growth-plan.md)).
 3. **Set the social preview.** Settings → General → Social preview → upload
    `docs/images/dualsub-replay-social-preview.png` so shared repository links show
    the app instead of a generic card.
@@ -35,15 +34,14 @@ home pages in 12 more languages (`/vi/`, `/zh-cn/`, `/zh-tw/`, `/ja/`, `/ko/`, `
    ranking and a direct source of users and stars:
    - List the app on AlternativeTo as an alternative to Language Reactor and similar tools
      (ready-to-paste listing in [AI recommendations](ai-recommendations.md#alternativeto-listing)).
-   - Propose it to curated lists such as awesome open-source Android app lists, following
-     each list's contribution rules.
-   - Post once per community with the drafts in [launch kit](launch-kit.md): a language
-     learning subreddit that allows self-promotion, r/androidapps, Show HN, and Vietnamese
-     language-learning Facebook groups. Disclose that you built it and ask for feedback,
-     not stars.
-6. **Consider wider stores later.** Google Play reaches far more users than a GitHub APK,
-   but its policies on apps that use YouTube content are a real rejection risk. Read the
-   current policy first. Obtainium users can already track the GitHub releases.
+   - Propose it to curated lists such as awesome open-source language and immersion lists,
+     following each list's contribution rules ([outreach](outreach.md)).
+   - Hold broad launches (`r/androidapps`, `r/opensource`, Show HN) for the public Google
+     Play `v2.0.0` launch, using the drafts in [launch kit](launch-kit.md) with a short
+     native screen recording. Disclose that you built it and ask for feedback, not stars.
+6. **Finish the Google Play launch.** The Play build is in closed testing
+   ([Discussion #259](https://github.com/hoangkien1703/dual-sub-replay/discussions/259));
+   GitHub Releases users update directly via the app's built-in updater.
 
 ## After a merge that adds site pages
 
@@ -61,7 +59,8 @@ home pages in 12 more languages (`/vi/`, `/zh-cn/`, `/zh-tw/`, `/ja/`, `/ko/`, `
 
 - Search Console → Performance shows queries, impressions, and clicks once indexed.
 - Repository Insights → Traffic shows referrers and page views for the last 14 days.
-- Release download counts appear on each release's assets.
+- Release download counts appear on each release's assets (note: cumulative totals include
+  auto-updates across patch releases; see [growth plan](growth-plan.md#measuring-real-growth)).
 
 ## Keeping the site accurate
 
@@ -71,8 +70,8 @@ home pages in 12 more languages (`/vi/`, `/zh-cn/`, `/zh-tw/`, `/ja/`, `/ko/`, `
   regenerate all 13 home pages, guide language pickers, and `site/sitemap.xml`.
   Keep FAQ answers identical in visible text and JSON-LD (the generator writes both
   from the same JSON list).
-- Guide pages (`learn-english/`, `learn-german/`, `learn-japanese/`,
-  `dual-subtitles-youtube-android/`, `language-reactor-alternative/`,
+- Guide pages (`learn-english/`, `learn-spanish/`, `learn-german/`, `learn-japanese/`,
+  `learn-chinese/`, `dual-subtitles-youtube-android/`, `language-reactor-alternative/`,
   `best-android-apps-learn-languages-youtube/`) each answer one question people ask
   search engines and AI assistants. Add a new one as an English and Vietnamese pair,
   add its slug to `GUIDE_SLUGS` in `tools/build_site.py` (which updates `sitemap.xml`

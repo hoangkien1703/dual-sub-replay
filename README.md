@@ -30,18 +30,6 @@
   <b>DualSub Replay is coming to Google Play.</b> <a href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259">Become a tester</a>: it takes 2 minutes, and Google needs 12 of us to keep the test app for 14 days before it can go public.
 </p>
 
-### How to install
-
-1. Tap the green **Download for Android** button above on your phone.
-2. When the download finishes, open the file `DualSub-Replay.apk`.
-3. If your phone asks, allow your browser or file manager to **install unknown apps**, then tap **Install**.
-
-Android may show a warning because the app comes from GitHub instead of Google Play. This is normal for apps installed this way. Official versions update the installed app in place. Wondering whether it is safe? See [Is it safe?](#is-it-safe).
-
-**Updating:** open the menu at the top left and tap **Check for updates**. To get new versions without asking, turn on **Settings → App updates → Update automatically**.
-
-> **About preview builds:** they install as a separate app called **DualSub Replay Preview**, so you can keep both. Your saved words do not move between them automatically; use **Saved words → Export** and **Import** to copy them.
-
 ## See it in action
 
 <p align="center">
@@ -52,9 +40,17 @@ Android may show a warning because the app comes from GitHub instead of Google P
 
 <p align="center"><a href="docs/media/dualsub-replay-promo.mp4"><strong>▶ Watch the full video (50 seconds)</strong></a></p>
 
-### [Download DualSub Replay for Android](https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk)
+### How to install
 
-Free · Android 8.0 or newer · See [How to install](#how-to-install) if you need help.
+1. Tap the green **Download for Android** button above (or download [`DualSub-Replay.apk`](https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk)) on your phone.
+2. When the download finishes, open the file `DualSub-Replay.apk`.
+3. If your phone asks, allow your browser or file manager to **install unknown apps**, then tap **Install**.
+
+Android may show a warning because the app comes from GitHub instead of Google Play. This is normal for apps installed this way. Official versions update the installed app in place. Wondering whether it is safe? See [Is it safe?](#is-it-safe).
+
+**Updating:** open the menu at the top left and tap **Check for updates**. To get new versions without asking, turn on **Settings → App updates → Update automatically**.
+
+> **About preview builds:** they install as a separate app called **DualSub Replay Preview**, so you can keep both. Your saved words do not move between them automatically; use **Saved words → Export** and **Import** to copy them.
 
 ## Why DualSub Replay?
 

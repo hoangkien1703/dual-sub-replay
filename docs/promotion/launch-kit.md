@@ -27,21 +27,21 @@ Use these drafts as starting points. Check each community's current rules, parti
 
 ### English
 
-I built DualSub Replay, a free and open-source Android app for learning languages with YouTube. It keeps original and translated subtitles together, and you can tap any subtitle paragraph to replay that exact moment. Tap a word for its meaning and, for Japanese, the grammar around it. There is no account, no ads, and no API key needed.
+I built DualSub Replay, a free and open-source Android app for learning languages with YouTube. It keeps original and translated subtitles together (102 languages, 59 offline, plus an optional third line), and you can tap any subtitle line to replay that exact moment. Tap a word for its meaning, pronunciation and offline grammar for English, Spanish, German, Japanese and Chinese, then review saved words with FSRS or send them to AnkiDroid. There is no account, no ads, and no API key needed.
 
 The app is still evolving, especially because YouTube's caption interfaces can change. I would value honest feedback from language learners: what would make this useful in your daily study?
 
 Repository: https://github.com/hoangkien1703/dual-sub-replay
-Download: https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk
+Website: https://hoangkien1703.github.io/dual-sub-replay/
 
 ### Vietnamese
 
-Mình vừa làm DualSub Replay, một ứng dụng Android miễn phí và mã nguồn mở để học ngoại ngữ qua YouTube. Ứng dụng hiển thị phụ đề gốc và bản dịch cùng lúc; bạn chỉ cần chạm vào một đoạn phụ đề để nghe lại đúng thời điểm đó. Chạm vào một từ để xem nghĩa, và với tiếng Nhật thì cả ngữ pháp xung quanh. Không quảng cáo, không cần API key hay tài khoản riêng.
+Mình vừa làm DualSub Replay, một ứng dụng Android miễn phí và mã nguồn mở để học ngoại ngữ qua YouTube. Ứng dụng hiển thị phụ đề gốc và bản dịch cùng lúc (102 ngôn ngữ, 59 ngoại tuyến, hỗ trợ dòng phụ đề thứ ba); bạn chỉ cần chạm vào một câu để nghe lại đúng thời điểm đó. Chạm vào một từ để xem nghĩa, phát âm và ngữ pháp ngoại tuyến cho tiếng Anh, Tây Ban Nha, Đức, Nhật và Trung, rồi ôn bằng FSRS hoặc gửi sang AnkiDroid. Không quảng cáo, không cần API key hay tài khoản riêng.
 
 Ứng dụng vẫn đang được hoàn thiện, đặc biệt vì giao diện phụ đề nội bộ của YouTube có thể thay đổi. Mình rất mong nhận góp ý thật từ người học ngoại ngữ: điều gì sẽ giúp ứng dụng hữu ích hơn trong việc học hằng ngày của bạn?
 
 Mã nguồn: https://github.com/hoangkien1703/dual-sub-replay
-Tải APK: https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk
+Trang web: https://hoangkien1703.github.io/dual-sub-replay/vi/
 
 Guidance: choose a relevant language-learning or Android group, read its self-promotion rules, use one short demo, and respond to every substantive question. Avoid asking only for stars.
 
@@ -77,23 +77,38 @@ https://github.com/hoangkien1703/dual-sub-replay
 
 Guidance: check the subreddit's current self-promotion rules (some only allow it in a weekly thread) and post a short screen recording of tapping a word.
 
-## Show HN
+## Show HN (hold for `v2.0.0` Google Play launch)
 
 ### English
 
 Title: Show HN: DualSub Replay – dual YouTube subtitles and tap-to-replay on Android
 
-DualSub Replay is a free, open-source Android app I built for sentence-by-sentence language learning with YouTube. It uses one embedded YouTube webpage player, displays original and translated captions together, and lets a learner tap a subtitle paragraph to seek that same player back to its start.
+DualSub Replay is a free, open-source Android app I built for sentence-by-sentence language learning with YouTube. It uses one embedded YouTube webpage player, displays original and translated captions together (102 languages, 59 offline via ML Kit, plus an optional third line), lets a learner tap a subtitle line to seek that same player back to its start, and explains word forms and grammar offline for English, Spanish, German, Japanese and Chinese. Saved words use adaptive FSRS spaced repetition or export straight to AnkiDroid / AnkiConnect. The same app also has a remote-friendly Android TV layout (beta).
 
-The project is Kotlin/Jetpack Compose. Translation uses Google Translate's web endpoint and falls back to on-device ML Kit, with no API key. Caption retrieval is deliberately isolated because it depends on YouTube's undocumented transcript interface. I would especially value feedback about the single-player architecture, caption resilience, and whether the interaction is useful for real study.
+The project is Kotlin/Jetpack Compose with no backend server and no required API key (the optional AI assistant uses the user's own key). Caption retrieval is deliberately isolated because it depends on YouTube's undocumented transcript interface. I would especially value feedback about the single-player architecture, caption resilience, and whether the interaction is useful for real study.
 
 https://github.com/hoangkien1703/dual-sub-replay
 
 ### Vietnamese reference
 
-DualSub Replay là ứng dụng Android miễn phí, mã nguồn mở để học ngoại ngữ theo từng câu trên YouTube. Ứng dụng dùng một trình phát trang web YouTube duy nhất, hiển thị phụ đề gốc cùng bản dịch và cho phép chạm vào đoạn phụ đề để tua lại chính trình phát đó.
+DualSub Replay là ứng dụng Android miễn phí, mã nguồn mở để học ngoại ngữ theo từng câu trên YouTube. Ứng dụng dùng một trình phát trang web YouTube duy nhất, hiển thị phụ đề gốc cùng bản dịch (102 ngôn ngữ, 59 ngoại tuyến, hỗ trợ thêm dòng phụ đề thứ ba), chạm vào câu để nghe lại, phân tích từ loại và ngữ pháp ngoại tuyến (Anh, Tây Ban Nha, Đức, Nhật, Trung), ôn tập FSRS và xuất sang AnkiDroid.
 
-Guidance: submit the repository URL, stay available for technical questions, and avoid marketing language or hashtags. Show HN works best as a candid explanation of what was built, how it works, and what remains imperfect.
+Guidance: submit the repository URL (add the Google Play link in the top comment once live), stay available for technical questions, and avoid marketing language or hashtags. Never mention ad-skipping. Show HN works best as a candid explanation of what was built, how it works, and what remains imperfect.
+
+## Vietnamese tech and language communities
+
+Good places for the `v2.0.0` launch (write a fresh, natural post for each — do not copy-paste identically):
+
+- **Tinh tế / Viblo:** focus on the engineering story (Kotlin + Jetpack Compose, single WebView, offline OpenNLP/WordNet/jieba/HanLP data without a backend server, FSRS, open source under MIT) and attach a 20-second screen recording.
+- **IELTS / JLPT / HSK / tiếng Đức / tiếng Tây Ban Nha Facebook groups:** lead with the learner problem (stopping to copy words breaks focus; Language Reactor doesn't have an Android app) and attach a real video showing a clip in that exact language.
+
+## Short vertical videos (TikTok / Shorts / Reels)
+
+Raw 15–30 second phone screen recordings often outperform polished animations. Show the real tap-to-replay and word-card grammar flow in the first 3 seconds.
+
+- **Hook 1 (English):** "Language Reactor doesn't work on Android, so I built a free open-source app that does."
+- **Hook 2 (Vietnamese):** "Xem YouTube song ngữ trên Android miễn phí, không quảng cáo, chạm vào từ ra luôn ngữ pháp và lưu sang Anki."
+- **Hook 3 (Japanese / Chinese / German / Spanish):** Record one fast native sentence, tap the line twice to replay it, tap the hardest word to reveal its offline JLPT / HSK 3.0 / CEFR grammar note, and tap **Save**.
 
 ## LinkedIn and X
 
@@ -101,12 +116,13 @@ Guidance: submit the repository URL, stay available for technical questions, and
 
 I built DualSub Replay, a free and open-source Android app that turns captioned YouTube videos into a sentence-by-sentence language-learning experience.
 
-• Original and translated subtitles together
-• Tap any subtitle paragraph to replay it
-• Tap a word for its meaning and Japanese grammar
-• Kotlin, Jetpack Compose, and one persistent YouTube WebView
+• Original and translated subtitles together (102 languages, 59 offline, optional 3rd line)
+• Tap any subtitle line to replay it
+• Tap a word for meaning, pronunciation and offline grammar (English, Spanish, German, Japanese, Chinese)
+• FSRS spaced repetition, AnkiDroid export, and Android TV support (beta)
+• Kotlin, Jetpack Compose, and one persistent YouTube WebView — no ads, no account, no server
 
-Demo, source, and APK: https://github.com/hoangkien1703/dual-sub-replay
+Demo, source, and download: https://github.com/hoangkien1703/dual-sub-replay
 
 I would love practical feedback from Android developers and language learners.
 
@@ -114,22 +130,23 @@ I would love practical feedback from Android developers and language learners.
 
 Mình vừa hoàn thiện DualSub Replay, một ứng dụng Android miễn phí và mã nguồn mở giúp biến video YouTube có phụ đề thành trải nghiệm học ngoại ngữ theo từng câu.
 
-• Phụ đề gốc và bản dịch hiển thị cùng nhau
-• Chạm vào đoạn phụ đề để nghe lại
-• Chạm vào từ để xem nghĩa và ngữ pháp tiếng Nhật
-• Kotlin, Jetpack Compose và một YouTube WebView duy nhất
+• Phụ đề gốc và bản dịch hiển thị cùng nhau (102 ngôn ngữ, 59 ngoại tuyến, hỗ trợ dòng thứ ba)
+• Chạm vào câu phụ đề để nghe lại ngay
+• Chạm vào từ để xem nghĩa, phát âm và ngữ pháp ngoại tuyến (Anh, Tây Ban Nha, Đức, Nhật, Trung)
+• Ôn tập FSRS, xuất sang AnkiDroid và hỗ trợ Android TV (beta)
+• Kotlin, Jetpack Compose và một YouTube WebView duy nhất — không quảng cáo, không cần tài khoản
 
-Demo, mã nguồn và APK: https://github.com/hoangkien1703/dual-sub-replay
+Demo, mã nguồn và tải về: https://github.com/hoangkien1703/dual-sub-replay
 
 Mình rất mong nhận góp ý thực tế từ cộng đồng Android và người học ngoại ngữ.
 
 ### X English
 
-I built DualSub Replay: a free, open-source Android app for dual YouTube subtitles, one-tap sentence replay, and word and grammar lookup. Demo + APK + source: https://github.com/hoangkien1703/dual-sub-replay
+I built DualSub Replay: a free, open-source Android app for dual YouTube subtitles (102 languages), one-tap sentence replay, offline grammar for 5 languages, FSRS review and Anki export. Demo + source: https://github.com/hoangkien1703/dual-sub-replay
 
 ### X Vietnamese
 
-Mình làm DualSub Replay: ứng dụng Android miễn phí, mã nguồn mở với phụ đề song ngữ YouTube, chạm để nghe lại từng câu và tra từ, ngữ pháp. Demo + APK + mã nguồn: https://github.com/hoangkien1703/dual-sub-replay
+Mình làm DualSub Replay: ứng dụng Android miễn phí, mã nguồn mở với phụ đề song ngữ YouTube (102 ngôn ngữ), chạm để nghe lại từng câu, tra ngữ pháp ngoại tuyến 5 ngôn ngữ và xuất sang Anki. Demo + mã nguồn: https://github.com/hoangkien1703/dual-sub-replay
 
 Guidance: use the social card or a short native video, add a personal lesson learned, and keep the call to action focused on feedback.
 
@@ -143,8 +160,10 @@ Use no more than three or four when the platform supports them.
 ## Posting checklist
 
 - Re-check the destination's rules and title format on posting day.
-- Test the repository, APK, release, and demo links.
-- Use the social card for link previews and the vertical MP4 for short-video platforms.
+- Test the repository, website, release, and demo links.
+- Use a fresh 15–30 s native screen recording whenever video is allowed (and the social card for link previews).
+- Never copy-paste identical wording across subreddits or repost in the same subreddit within weeks.
+- Never mention skipping YouTube ads in public promo posts.
 - Disclose that you are the developer and describe known limitations honestly.
 - Ask for specific feedback, not votes or stars.
 - Reply constructively and record recurring feedback as genuine issues only when appropriate.

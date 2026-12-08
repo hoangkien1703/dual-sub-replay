@@ -178,8 +178,10 @@
     "guides_prefix": "../",
     "guides": [
       { "slug": "learn-english/", "label": "유튜브로 영어 공부하기 (EN)" },
+      { "slug": "learn-spanish/", "label": "유튜브로 스페인어 공부하기 (EN)" },
       { "slug": "learn-german/", "label": "유튜브로 독일어 공부하기 (EN)" },
       { "slug": "learn-japanese/", "label": "유튜브로 일본어 공부하기 (EN)" },
+      { "slug": "learn-chinese/", "label": "유튜브로 중국어 공부하기 (EN)" },
       { "slug": "best-android-apps-learn-languages-youtube/", "label": "유튜브 언어 학습 안드로이드 앱 비교 (EN)" },
       { "slug": "dual-subtitles-youtube-android/", "label": "안드로이드 이중 자막 6가지 방법 (EN)" },
       { "slug": "language-reactor-alternative/", "label": "Language Reactor 대안 앱 (EN)" }
