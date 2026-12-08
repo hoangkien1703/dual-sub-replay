@@ -227,6 +227,12 @@ internal enum class SearchableSetting(
         "tap_bar_reading_switch",
         setOf(TAP_BAR_READING_PREFERENCE),
     ),
+    LINKED_WORDS(
+        R.string.settings_linked_words_title,
+        MoreSettingsSection.WORD_LEARNING,
+        "linked_words_switch",
+        setOf(LINKED_WORDS_PREFERENCE),
+    ),
     TAP_BAR_BUTTONS(
         R.string.settings_tap_bar_buttons_title,
         MoreSettingsSection.WORD_LEARNING,

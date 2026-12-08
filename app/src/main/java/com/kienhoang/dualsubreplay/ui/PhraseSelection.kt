@@ -81,7 +81,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.ResolvedTextDirection
@@ -218,7 +217,8 @@ internal fun phraseTap(
 /**
  * Where the action bar goes, in window pixels: centered over the selection and inside the window
  * horizontally, above the selection, or [belowGap] below it (clear of the handles) when there is
- * no room above [minTop].
+ * no room above [minTop], or when above it would cover [avoid] (the other line's lit-up words) and
+ * it fits below, inside [windowHeight].
  */
 internal fun phraseBarPosition(
     selection: IntRect,
@@ -229,12 +229,17 @@ internal fun phraseBarPosition(
     gap: Int,
     margin: Int,
     belowGap: Int = gap,
+    avoid: IntRect? = null,
+    windowHeight: Int = Int.MAX_VALUE,
 ): IntOffset {
     val centered = (selection.left + selection.right) / 2 - popupWidth / 2
     val maxX = windowWidth - popupWidth - margin
     val x = if (maxX < margin) (windowWidth - popupWidth) / 2 else centered.coerceIn(margin, maxX)
     val above = selection.top - gap - popupHeight
-    val y = if (above >= minTop) above else selection.bottom + belowGap
+    val below = selection.bottom + belowGap
+    val coversGlow = avoid != null && IntRect(x, above, x + popupWidth, above + popupHeight).overlaps(avoid)
+    val fitsBelow = below.toLong() + popupHeight <= windowHeight
+    val y = if (above >= minTop && !(coversGlow && fitsBelow)) above else below
     return IntOffset(x, y)
 }
 
@@ -281,6 +286,8 @@ internal class PhraseActions(
     val openGoogleTranslate: (text: String) -> Unit = {},
     /** Settings → Word learning → Pronunciation in the tap bar (off by default): a single word's reading shows in the bar. */
     val readingInBar: Boolean = false,
+    /** Settings → Word learning → Light up matching words (off by default): the other line's matching words glow. */
+    val linkedWords: Boolean = false,
     /** Settings → Word learning → Tap bar buttons: the actions that show as icons in the bar. */
     val buttons: Set<TapBarButton> = TapBarButton.entries.filterTo(LinkedHashSet()) { it.inBarByDefault },
     /** The card Add to Anki sends for a selection with this meaning; null hides Add to Anki. */
@@ -315,6 +322,50 @@ internal class PhraseSelectionController {
     /** True while the selection is open and its first word paused a playing video. */
     private var pausedPlayback = false
 
+    /** The selection, as the other line of its subtitle reads it to light up the words that carry it. */
+    var linked by mutableStateOf<LinkedTap?>(null)
+        private set
+
+    /** Where in the window the other line's words light up, and which line drew them; the bar keeps off them. */
+    var glowBounds by mutableStateOf<Pair<Any, IntRect>?>(null)
+        private set
+
+    /** [owner]'s lit-up words are at [bounds] in the window, or it has none (null). */
+    fun glowAt(
+        owner: Any,
+        bounds: IntRect?,
+    ) {
+        if (bounds != null) {
+            glowBounds = owner to bounds
+        } else if (glowBounds?.first === owner) {
+            glowBounds = null
+        }
+    }
+
+    /** The tap bar's answers for the selection, for [linked]. */
+    var linkedMeanings by mutableStateOf<LinkedMeanings?>(null)
+        private set
+
+    /** Shares [tap], the selection of its line, with the other line of its subtitle. */
+    fun share(tap: LinkedTap) {
+        if (selection?.owner === tap.owner) linked = tap
+    }
+
+    /** Keeps the tap bar's [answer] for [phrase] of [owner]'s selection; an answer for another selection starts over. */
+    fun answered(
+        owner: Any,
+        phrase: String,
+        answer: String,
+    ) {
+        if (answer.isBlank() || selection?.owner !== owner) return
+        val known = linkedMeanings?.takeIf { it.owner === owner && it.phrase == phrase }?.texts.orEmpty()
+        if (answer !in known) linkedMeanings = LinkedMeanings(owner, phrase, known + answer)
+    }
+
+    /** The bar's answers for [tap], or none while they are for another selection. */
+    fun meaningsFor(tap: LinkedTap): List<String> =
+        linkedMeanings?.takeIf { it.owner === tap.owner && it.phrase == tap.phrase }?.texts.orEmpty()
+
     fun tap(
         owner: Any,
         word: Int,
@@ -337,12 +388,16 @@ internal class PhraseSelectionController {
             actions.pause()
         }
         selection = PhraseSelection(owner, words)
+        linked = null
         return true
     }
 
     fun clear(owner: Any) {
         if (selection?.owner !== owner) return
         selection = null
+        linked = null
+        linkedMeanings = null
+        glowBounds = null
         pausedPlayback = false
         actions.stopSpeech()
     }
@@ -452,6 +507,7 @@ internal fun BindPhraseActions(
                 meaningInSentenceFirst = readMeaningInContextFirst(context),
                 meaningWithDictionary = readDictionaryMeaningShown(context),
                 readingInBar = readTapBarReading(context),
+                linkedWords = readLinkedWords(context),
                 buttons = readTapBarButtons(context),
                 ankiCard = ankiCard,
                 ankiPickedFromList = { countAnkiPickedFromList(context.getSharedPreferences("dual_sub_preferences", 0)) },
@@ -544,16 +600,30 @@ private fun PhraseActions.pronounceLine(
     lineLanguage: String?,
 ) = if (lineLanguage != null) pronounceIn(text, lineLanguage) else pronounce(text, translated)
 
-/** The bar's quick translation of [phrase] from its line's language, or null when there is none. */
+/**
+ * The bar's quick translation of [phrase] from its line's language, or null when there is none. An
+ * original or translation line's answer also goes to [onAnswer], so the other line can light up its
+ * words with it (no second request).
+ */
 private fun PhraseActions.quickTranslateOf(
     phrase: String,
     translated: Boolean,
     lineLanguage: String?,
+    onAnswer: (String) -> Unit = {},
 ): (suspend () -> String)? =
     if (lineLanguage != null) {
         translateFrom?.let { translate -> { translate(phrase, lineLanguage) } }
     } else {
-        translate?.let { translate -> { translate(phrase, translated) } }
+        translate?.let { translate -> { translate(phrase, translated).also(onAnswer) } }
+    }
+
+/** The bar's Meaning in this sentence for the selection [tap] makes, also handing a found meaning to [onAnswer]; null while it is off. */
+private fun PhraseActions.meaningInSentenceOf(
+    tap: () -> WordTap,
+    onAnswer: (String) -> Unit,
+): (suspend () -> ContextMeaning)? =
+    meaningInSentence?.let { ask ->
+        { ask(tap()).also { found -> if (found is ContextMeaning.Found) onAnswer(found.text) } }
     }
 
 /**
@@ -606,29 +676,28 @@ internal fun SelectableSubtitleText(
     val selectedText = if (start != null && end != null) text.substring(start, end) else null
     val spoken = if (selectedText != null && start != null && words != null) spokenText(selectedText, start, tokens.slice(words)) else null
     val singleWord = words != null && words.first == words.last
+    val glow =
+        rememberLinkedGlow(
+            controller,
+            LinkedLine(owner, segment, translated, lineLanguage, text, tokens, languageCode),
+            selected = words.takeUnless { drag.active },
+        )
     // While a finger drags, the selection changes word by word: speak and translate where it stops.
     LaunchedEffect(spoken, singleWord, drag.active) {
         if (!drag.active) {
             spoken?.let { said -> controller.actions.selectLine(said, translated, singleWord, lineLanguage) }
         }
     }
-    val shown =
-        if (start != null && end != null) {
-            AnnotatedString
-                .Builder(annotated)
-                .apply {
-                    addStyle(SpanStyle(background = highlightColor.copy(alpha = 0.38f)), start, end)
-                }.toAnnotatedString()
-        } else {
-            annotated
-        }
+    val shown = withSelectionAndGlow(annotated, start, end, glow, highlightColor)
+    var place by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    LaunchedEffect(glow, layout, place) { controller.glowAt(owner, glowBoundsInWindow(glow, layout, place)) }
 
     // Moves the dragged end of the selection to the word under [point], in this line's pixels.
     fun dragTo(point: Offset) = drag.moveTo(point, layout, tokens) { range -> controller.select(owner, range) }
 
     val currentOnBlankTap by rememberUpdatedState(onBlankTap)
     val side = lineSideUnlessCentered(text, centered)
-    Box(modifier.then(side)) {
+    Box(modifier.then(side).onGloballyPositioned { place = it }) {
         BasicText(
             text = shown,
             modifier = side.selectableWords(controller, owner, tokens, { layout }, drag, ::dragTo) { currentOnBlankTap() },
@@ -646,15 +715,20 @@ internal fun SelectableSubtitleText(
                 PhraseActionBar(
                     selection = textLayout.getPathForRange(start, end).getBounds(),
                     phrase = text.substring(start, end),
+                    avoid = controller.glowBounds?.second,
                     copyText = copiedPhrase(text, tokens, words),
                     reading = rememberBarReading(tokens, words, languageCode, controller.actions.readingInBar),
                     speechMessage = controller.actions.speechMessage(),
                     dictionaryNote =
                         japaneseDictionaryNote(dictionaryStatus).takeIf { LanguageAwareTokenizer.isJapanese(text, languageCode) },
-                    quickTranslate = controller.actions.quickTranslateOf(text.substring(start, end), translated, lineLanguage),
+                    quickTranslate =
+                        controller.actions.quickTranslateOf(text.substring(start, end), translated, lineLanguage) { answer ->
+                            controller.answered(owner, text.substring(start, end), answer)
+                        },
                     meaningInSentence =
-                        controller.actions.meaningInSentence
-                            ?.let { ask -> { ask(phraseTap(text, tokens, words, segment, translated, lineLanguage)) } },
+                        controller.actions.meaningInSentenceOf({ phraseTap(text, tokens, words, segment, translated, lineLanguage) }) {
+                            controller.answered(owner, text.substring(start, end), it)
+                        },
                     meaningInSentenceFirst = controller.actions.meaningInSentenceFirst,
                     withDictionary = controller.actions.meaningWithDictionary,
                     onTranslate = {
@@ -936,6 +1010,7 @@ private fun TextStyle.centeredIf(centered: Boolean): TextStyle = if (centered) c
 private fun PhraseActionBar(
     selection: Rect,
     phrase: String,
+    avoid: IntRect?,
     copyText: String,
     reading: String?,
     speechMessage: String?,
@@ -964,9 +1039,10 @@ private fun PhraseActionBar(
     var copied by remember(phrase) { mutableStateOf(false) }
     val clipLabel = stringResource(R.string.practice_clipboard_label)
     val provider =
-        remember(selection, minTop, density) {
+        remember(selection, minTop, density, avoid) {
             PhraseBarPositionProvider(
                 selection = selection,
+                avoid = avoid,
                 minTop = minTop,
                 gap = with(density) { 6.dp.roundToPx() },
                 margin = with(density) { 8.dp.roundToPx() },
@@ -1279,6 +1355,7 @@ private const val QUICK_CONTEXT_MEANING_DELAY_MS = 500L
 
 private class PhraseBarPositionProvider(
     private val selection: Rect,
+    private val avoid: IntRect?,
     private val minTop: Int,
     private val gap: Int,
     private val margin: Int,
@@ -1305,5 +1382,7 @@ private class PhraseBarPositionProvider(
             gap = gap,
             margin = margin,
             belowGap = belowGap,
+            avoid = avoid,
+            windowHeight = windowSize.height,
         )
 }

@@ -136,6 +136,8 @@
     <string name="settings_translate_again_description">Toxunma panelinin ▾ siyahısına Yenidən tərcümə əlavə edir. Bir sətrin tərcüməsi səhv görünəndə həmin sətirdə bir söz seçin və Yenidən tərcümə seçin: Ayarlar → Sİ köməkçisi bölməsindəki Sİ ətrafdakı sətirlərə baxaraq bütün cümləni yenidən tərcümə edir. Açarınız yalnız bunu seçəndə istifadə olunur.</string>
     <string name="settings_tap_bar_reading_title">Toxunma panelində tələffüz</string>
     <string name="settings_tap_bar_reading_description">Bir sözə toxunanda yuxarıdakı panel onun necə oxunduğunu da göstərir: ingilis dili üçün IPA, yapon dili üçün kana, çin dili üçün pinyin.</string>
+    <string name="settings_linked_words_title">Uyğun sözləri işıqlandır</string>
+    <string name="settings_linked_words_description">Bir sözə toxunduqda digər sətirdə eyni mənalı sözlər də işıqlanır.</string>
     <string name="settings_tap_bar_buttons_title">Toxunma panelinin düymələri</string>
     <string name="settings_tap_bar_buttons_description">Toxunduğunuz sözün üstündəki paneldə hansı düymələrin görünəcəyini seçin. Qalanları onun ▾ siyahısında qalır. Anki-yə əlavə et, Fləşkartlar və Anki kart göndərə bildikdə görünür; bir gündə ▾ siyahısından 3 dəfə seçdikdən sonra onun ikonu panelə əlavə olunur.</string>
     <string name="settings_word_learning_mode_title">Sözləri nitq hissəsinə görə rənglə</string>

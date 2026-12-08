@@ -136,6 +136,8 @@
     <string name="settings_translate_again_description">Menambahkan Terjemahkan ulang ke daftar ▾ bilah ketuk. Jika terjemahan sebuah baris tampak salah, pilih satu kata di baris itu lalu pilih Terjemahkan ulang: AI dari Setelan → Asisten AI menerjemahkan ulang seluruh kalimat dengan melihat baris di sekitarnya. Kunci Anda hanya dipakai saat Anda memilihnya.</string>
     <string name="settings_tap_bar_reading_title">Pelafalan di bilah ketuk</string>
     <string name="settings_tap_bar_reading_description">Saat Anda mengetuk satu kata, bilah di atasnya juga menunjukkan cara mengucapkannya: IPA untuk bahasa Inggris, kana untuk Jepang, pinyin untuk Mandarin.</string>
+    <string name="settings_linked_words_title">Sorot kata yang cocok</string>
+    <string name="settings_linked_words_description">Saat Anda mengetuk sebuah kata, kata dengan arti yang sama di baris lain juga ikut menyala.</string>
     <string name="settings_tap_bar_buttons_title">Tombol bilah ketuk</string>
     <string name="settings_tap_bar_buttons_description">Pilih tombol yang tampil di bilah di atas kata yang kamu ketuk. Sisanya tetap ada di daftar ▾. Tambah ke Anki muncul setelah Kartu hafalan &amp; Anki bisa mengirim kartu, dan ikonnya masuk ke bilah setelah kamu memilihnya 3 kali dalam sehari dari daftar ▾.</string>
     <string name="settings_word_learning_mode_title">Warnai kata menurut kelas kata</string>
