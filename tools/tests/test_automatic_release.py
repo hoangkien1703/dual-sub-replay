@@ -209,7 +209,9 @@ class ReleaseTests(unittest.TestCase):
     def test_every_android_ci_job_is_required(self):
         workflow = (Path(__file__).resolve().parents[2] / ".github/workflows/android.yml").read_text()
         jobs = workflow.split("\njobs:\n", 1)[1]
-        self.assertEqual(release.REQUIRED_JOBS, set(re.findall(r"^  ([A-Za-z0-9_-]+):\s*$", jobs, re.MULTILINE)))
+        self.assertEqual(release.REQUIRED_JOBS | release.SKIPPABLE_JOBS,
+                         set(re.findall(r"^  ([A-Za-z0-9_-]+):\s*$", jobs, re.MULTILINE)))
+        self.assertFalse(release.REQUIRED_JOBS & release.SKIPPABLE_JOBS)
 
     def test_failed_pending_or_missing_required_job_blocks_release(self):
         for name in sorted(release.REQUIRED_JOBS):
@@ -223,6 +225,37 @@ class ReleaseTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "All required Android jobs"):
                         release.prepare(api, self.pr)
                     self.assertEqual(api.writes, [])
+
+    def test_skipped_required_job_blocks_release(self):
+        for name in sorted(release.REQUIRED_JOBS):
+            with self.subTest(job=name):
+                api = FakeGitHub()
+                next(job for job in api.jobs if job["name"] == name)["conclusion"] = "skipped"
+                with self.assertRaisesRegex(ValueError, "All required Android jobs"):
+                    release.prepare(api, self.pr)
+
+    def test_device_test_shards_skipped_for_a_docs_only_pr_still_release(self):
+        # GitHub names a skipped matrix job without expanding its matrix values.
+        self.api.jobs.append({"name": "device-tests (${{ matrix.shard }} of ${{ strategy.job-total }})",
+                              "conclusion": "skipped"})
+        self.assertEqual(release.prepare(self.api, self.pr)["version"], "1.0.5")
+
+    def test_passed_shards_release_and_a_failed_or_cancelled_shard_blocks_it(self):
+        for conclusion in ("success", "failure", "cancelled"):
+            with self.subTest(conclusion=conclusion):
+                api = FakeGitHub()
+                api.jobs += [{"name": f"device-tests ({shard} of 3)", "conclusion": "success"} for shard in (1, 2)]
+                api.jobs.append({"name": "device-tests (3 of 3)", "conclusion": conclusion})
+                if conclusion == "success":
+                    self.assertEqual(release.prepare(api, self.pr)["version"], "1.0.5")
+                else:
+                    with self.assertRaisesRegex(ValueError, "All required Android jobs"):
+                        release.prepare(api, self.pr)
+
+    def test_a_skipped_job_outside_the_shards_blocks_release(self):
+        self.api.jobs.append({"name": "something-new", "conclusion": "skipped"})
+        with self.assertRaisesRegex(ValueError, "All required Android jobs"):
+            release.prepare(self.api, self.pr)
 
     def test_closed_unmerged_other_branch_or_other_merger_does_not_release(self):
         for field, value in [("merged", False), ("merged_by", {"login": "someone-else"}),
