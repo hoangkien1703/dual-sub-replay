@@ -27,6 +27,7 @@
     <string name="player_subtitle">Legenda</string>
     <string name="player_replay_paragraph">Repetir este parágrafo</string>
     <string name="player_youtube_unavailable">YouTube indisponível</string>
+    <string name="player_no_internet">Sem conexão com a internet</string>
     <string name="player_youtube_could_not_load">Não foi possível carregar o YouTube: %1$s</string>
     <string name="player_youtube_http_error">O YouTube retornou HTTP %1$d.</string>
     <string name="player_webview_renderer_crashed_reload">O renderizador do Android WebView travou. Toque em Recarregar para recriá-lo.</string>

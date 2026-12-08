@@ -529,6 +529,10 @@ class AppViewModel internal constructor(
     }
 
     init {
+        viewModelScope.launch { application.internetOnline().onInternetBack { retryAfterInternetBack() } }
+    }
+
+    init {
         preferences.edit().remove(KARAOKE_TIMING_MODE_PREFERENCE).apply()
         preferences.registerOnSharedPreferenceChangeListener(visibilityListener)
         readPageTokenMode()
@@ -1926,13 +1930,33 @@ class AppViewModel internal constructor(
         val current = _state.value
         val videoId = current.activeVideoId ?: return
         if (onlyTranslationFailed(current)) {
-            _state.update {
-                it.copy(translationError = null, statusMessage = text(R.string.status_preparing_nearby_translations))
-            }
-            playbackRequests.update { it.copy(translationAttempt = it.translationAttempt + 1) }
+            restartTranslation()
             return
         }
         loadVideo(videoId, showPanel = true)
+    }
+
+    /** Translation starts again from the stored captions. */
+    private fun restartTranslation() {
+        _state.update {
+            it.copy(translationError = null, statusMessage = text(R.string.status_preparing_nearby_translations))
+        }
+        playbackRequests.update { it.copy(translationAttempt = it.translationAttempt + 1) }
+    }
+
+    /**
+     * The internet came back: what failed while the phone was offline loads again by itself, without
+     * opening a subtitle panel the person closed, and Google is asked again at once instead of in 2 minutes.
+     */
+    private fun retryAfterInternetBack() {
+        val current = _state.value
+        val videoId = current.activeVideoId ?: return
+        when (internetBackRetry(current)) {
+            InternetBackRetry.TRANSLATION -> restartTranslation()
+            InternetBackRetry.CAPTIONS -> loadVideo(videoId, showPanel = current.subtitlePanelVisible)
+            InternetBackRetry.GOOGLE -> tryGoogleTranslationAgain()
+            InternetBackRetry.NONE -> Unit
+        }
     }
 
     /** The page's title, shown as the open tab's name in the menu. */

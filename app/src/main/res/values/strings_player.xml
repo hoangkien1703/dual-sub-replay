@@ -27,6 +27,7 @@
     <string name="player_subtitle">Subtitle</string>
     <string name="player_replay_paragraph">Replay this paragraph</string>
     <string name="player_youtube_unavailable">YouTube unavailable</string>
+    <string name="player_no_internet">No internet connection</string>
     <string name="player_youtube_could_not_load">YouTube could not load: %1$s</string>
     <string name="player_youtube_http_error">YouTube returned HTTP %1$d.</string>
     <string name="player_webview_renderer_crashed_reload">The Android WebView renderer crashed. Tap Reload to recreate it.</string>

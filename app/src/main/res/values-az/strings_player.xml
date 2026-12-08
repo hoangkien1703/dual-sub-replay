@@ -27,6 +27,7 @@
     <string name="player_subtitle">Altyazı</string>
     <string name="player_replay_paragraph">Bu abzası təkrar oynat</string>
     <string name="player_youtube_unavailable">YouTube əlçatan deyil</string>
+    <string name="player_no_internet">İnternet bağlantısı yoxdur</string>
     <string name="player_youtube_could_not_load">YouTube yüklənmədi: %1$s</string>
     <string name="player_youtube_http_error">YouTube HTTP %1$d qaytardı.</string>
     <string name="player_webview_renderer_crashed_reload">Android WebView renderer-i çökdü. Onu yenidən yaratmaq üçün Yenidən yüklə düyməsinə toxunun.</string>
