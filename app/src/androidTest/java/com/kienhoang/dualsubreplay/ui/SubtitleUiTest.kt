@@ -126,6 +126,33 @@ class SubtitleUiTest {
     }
 
     @Test
+    fun theOriginalLanguageListOffersTheTextOnTheVideo() {
+        // Owner OK 2026-12-08: burned-in subtitles can be read in place of YouTube's own captions.
+        var selected: String? = null
+        val actions = AiSubtitleActions(make = {}, openAiSettings = {}, screenTextChoice = { true })
+        composeRule.setContent {
+            DualSubTheme {
+                CompositionLocalProvider(LocalAiSubtitleActions provides actions) {
+                    QuickLanguageSettingsDialog(
+                        sourcePreference = "auto",
+                        targetLanguage = "vi",
+                        availableSourceLanguages = listOf(CaptionLanguage("ja", "Japanese (auto-generated)", "a.ja", generated = true)),
+                        onSourceChange = { selected = it },
+                        onTargetChange = {},
+                        onOpenAllSettings = {},
+                        onDismiss = {},
+                    )
+                }
+            }
+        }
+        composeRule.onNodeWithTag("source_language_picker").performClick()
+        Thread.sleep(700)
+        saveUiEvidence("original-language-text-on-the-video")
+        composeRule.onNodeWithTag("language_option_source_$SCREEN_TEXT_CHOICE").performClick()
+        composeRule.runOnIdle { assertEquals(SCREEN_TEXT_CHOICE, selected) }
+    }
+
+    @Test
     fun gearPopupShowsOnlyLanguagesAndOpensFullSettings() {
         var selectedTarget: String? = null
         var openedAllSettings = false

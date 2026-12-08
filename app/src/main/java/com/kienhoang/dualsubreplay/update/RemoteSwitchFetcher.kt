@@ -31,8 +31,9 @@ private const val SAVED_AT_KEY = "saved_at"
 private const val LAST_CHECK_KEY = "last_check"
 
 /**
- * Reads `remote-config/switches.json` once a day while Tell me about new versions is on (owner
- * decision 2026-10-30). The request carries no cookies or identifiers; the saved copy is used for up
+ * Reads `remote-config/switches.json` when the app opens, at most once an hour (owner decision
+ * 2026-12-08, so a feature that crashes can be turned off quickly), while Tell me about new versions
+ * is on (owner decision 2026-10-30). The request carries no cookies or identifiers; the saved copy is used for up
  * to 30 days, so a phone that stays offline goes back to the app's own behaviour.
  */
 internal object RemoteSwitchFetcher {
@@ -56,7 +57,7 @@ internal object RemoteSwitchFetcher {
         val now = System.currentTimeMillis()
         apply(usableRemoteSwitches(preferences.getString(SAVED_JSON_KEY, null), preferences.getLong(SAVED_AT_KEY, 0), now))
         if (!AppUpdater.remindersEnabled(app) || job?.isActive == true) return
-        if (!isAutoUpdateCheckDue(preferences.getLong(LAST_CHECK_KEY, 0), now)) return
+        if (!isRemoteSwitchCheckDue(preferences.getLong(LAST_CHECK_KEY, 0), now)) return
         preferences.edit().putLong(LAST_CHECK_KEY, now).apply()
         job =
             scope.launch {

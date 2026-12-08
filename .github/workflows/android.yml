@@ -87,6 +87,15 @@ jobs:
             -PpreviewApplicationIdSuffix="$PREVIEW_SUFFIX" \
             --stacktrace
 
+      # A library part created by name (ML Kit's registrars) must keep its constructor in the shrunk
+      # build; otherwise the release crashes the first time it is used (text recognition, 2026-12-08).
+      - name: Verify the release build keeps constructors created by name
+        run: |
+          python3 tools/check_reflection_keeps.py \
+            app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml \
+            app/build/outputs/apk/release/app-release.apk \
+            --dexdump "$ANDROID_HOME/build-tools/36.0.0/dexdump"
+
       - name: Verify preview package id
         run: |
           badging="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging app/build/outputs/apk/release/app-release.apk | head -n 1)"

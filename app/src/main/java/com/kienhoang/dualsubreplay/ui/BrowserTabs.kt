@@ -198,8 +198,19 @@ internal fun decodeBrowserTabs(stored: String?): BrowserTabs? {
  * The tabs to start with. Before tabs existed the app kept one page ([lastUrl]); that page becomes
  * the first tab, and a brand-new user starts with YouTube's home page open, as before. The app
  * writes [lastUrl] whenever the open tab's page changes, so it is the open tab's latest address.
+ * [afterCrash] (owner OK 2026-12-08) opens the open tab on YouTube's home page instead, once, so a
+ * page that crashes the app can't do it again on every start; the other tabs stay as they were.
  */
 internal fun initialBrowserTabs(
+    stored: String?,
+    lastUrl: String?,
+    afterCrash: Boolean = false,
+): BrowserTabs {
+    val tabs = restoredBrowserTabs(stored, lastUrl.takeUnless { afterCrash })
+    return if (afterCrash && tabs.active != null) tabs.withActiveUrl(YOUTUBE_HOME_URL) else tabs
+}
+
+private fun restoredBrowserTabs(
     stored: String?,
     lastUrl: String?,
 ): BrowserTabs {
@@ -214,8 +225,10 @@ internal fun initialBrowserTabs(
 internal class BrowserTabStore(
     private val preferences: SharedPreferences,
     lastUrl: String?,
+    afterCrash: Boolean = false,
 ) {
-    private val mutableTabs = MutableStateFlow(initialBrowserTabs(preferences.getString(BROWSER_TABS_PREFERENCE, null), lastUrl))
+    private val mutableTabs =
+        MutableStateFlow(initialBrowserTabs(preferences.getString(BROWSER_TABS_PREFERENCE, null), lastUrl, afterCrash))
     val tabs: StateFlow<BrowserTabs> = mutableTabs.asStateFlow()
 
     val value: BrowserTabs get() = mutableTabs.value

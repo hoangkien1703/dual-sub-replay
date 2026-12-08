@@ -22,6 +22,14 @@ internal fun isAutoUpdateCheckDue(
     nowMs: Long,
 ): Boolean = lastCheckMs <= 0 || nowMs - lastCheckMs >= DAY_MS || nowMs < lastCheckMs
 
+/** The remote switches are read again an hour after the last read (or at once if the clock went back). */
+internal const val REMOTE_SWITCH_CHECK_MS = 60L * 60 * 1000
+
+internal fun isRemoteSwitchCheckDue(
+    lastCheckMs: Long,
+    nowMs: Long,
+): Boolean = lastCheckMs <= 0 || nowMs - lastCheckMs >= REMOTE_SWITCH_CHECK_MS || nowMs < lastCheckMs
+
 /** What went wrong, shown in the update dialog. */
 internal enum class UpdateProblem { OFFLINE, INTERRUPTED, GITHUB_BUSY, GITHUB_ERROR, CHECKSUM, WRONG_APP, INSTALL_FAILED, CANCELLED }
 

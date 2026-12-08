@@ -1,15 +1,15 @@
 # Remote switches
 
-The app reads [`switches.json`](switches.json) from `main` once a day while Settings → App updates →
-Tell me about new versions is on (owner decision 2026-10-30,
-[spec](../docs/specs/2026-10-30-scale-readiness.md)). It can only choose among behaviour already in
+The app reads [`switches.json`](switches.json) from `main` when it opens, at most once an hour (owner
+decision 2026-12-08; once a day before), while Settings → App updates → Tell me about new versions is
+on (owner decision 2026-10-30, [spec](../docs/specs/2026-10-30-scale-readiness.md)). It can only choose among behaviour already in
 the app, so a fix for a YouTube or Google change reaches phones without a new APK. It never carries
 code, scripts, selectors or new addresses; at worst it turns something off. A file the app cannot
 read, or one with another `schema`, changes nothing, and a phone forgets the switches 30 days after
 it last read them.
 
 Change it through a normal PR. A PR that changes only this folder gets `release:skip` (it does not
-change the APK), and phones pick the change up within a day of the merge.
+change the APK), and phones pick the change up the next time they open the app, an hour or more after their last check.
 
 ## Format
 
@@ -43,6 +43,7 @@ Rules apply in order to apps whose version code is within `min_version_code`..`m
 | `background_translate_pause_seconds` | 3 to 60 | A slower pace for translating minutes 2 to 5 in the background (the app's own is 3 s). Out of range: ignored. |
 | `skip_ads`, `skip_sponsors`, `page_token_captions` | `"off"` or `"default"` | `"off"` turns that feature off whatever the user chose; `"default"` gives it back to the user's setting. |
 | `auto_caption_word_times` | `"off"` or `"default"` | `"off"`: creator-written captions stop loading the auto-generated track for word times and go back to the letter-count highlight. |
+| `read_text_on_video` | `"off"` or `"default"` | `"off"`: the no-captions card and the Original language list stop offering to read the text on the video, and a reading in progress stops (its captions load again). |
 | `notice` | `youtube_changed`, `google_translate_limited`, `update_recommended` | Shows that notice (its text is in the app's strings, in every interface language). An unknown name shows nothing. |
 | `notice_key` | Up to 40 letters, digits, `.`, `_` or `-` | Tells one incident apart from an earlier one with the same notice, so a notice closed before shows again. |
 | `messages` | A list of ids from `AppMessage` in `data/Mailbox.kt`: `play_testers` | Puts those messages in the menu's mailbox (their text and links are in the app). A newly listed one shows as unread; one no longer listed stays in the mailbox for 180 days after it arrived. Unknown ids are ignored; `[]` clears the list set by an earlier rule. `play_testers` shows only in the GitHub build. |

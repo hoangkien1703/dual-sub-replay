@@ -1,6 +1,9 @@
 package com.kienhoang.dualsubreplay.ui
 
 import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.data.CaptionLanguage
+import com.kienhoang.dualsubreplay.data.RemoteSwitchState
+import com.kienhoang.dualsubreplay.data.RemoteSwitches
 import com.kienhoang.dualsubreplay.data.ScreenTextLine
 import com.kienhoang.dualsubreplay.data.ScreenTextScript
 import org.junit.After
@@ -22,6 +25,49 @@ class ScreenTextPresentationTest {
     private val reading = noCaptions.copy(screenText = ScreenTextStatus(VIDEO_ID, ScreenTextPhase.READING))
 
     @After fun stopReading() = ScreenTextBridge.stop()
+
+    @Test fun theOriginalLanguageListOffersTheTextOnTheVideoAfterTheTracksAndShowsItWhilePicked() {
+        val tracks = listOf(CaptionLanguage("ja", "Japanese (auto-generated)", "a.ja", generated = true))
+        val choices = sourceLanguageChoices(tracks, "Auto", "AI transcript (Gemini)", "Song lyrics (LRCLIB)", "Text on the video")
+        assertEquals(listOf("auto", "track:a.ja", SCREEN_TEXT_CHOICE, SONG_LYRICS_CHOICE, AI_TRANSCRIPT_CHOICE), choices.map { it.code })
+        assertNull("Not one of YouTube's tracks", pickedCaptionTrack(SCREEN_TEXT_CHOICE, tracks))
+
+        val captions =
+            DualSubUiState(activeVideoId = VIDEO_ID, sourcePreference = "auto", availableSourceLanguages = tracks, loadedTrackId = "a.ja")
+        val picked =
+            captions.copy(liveFallback = true, screenText = ScreenTextStatus(VIDEO_ID, ScreenTextPhase.READING, replacesCaptions = true))
+        assertEquals(SCREEN_TEXT_CHOICE, sourceChoiceSelection(picked))
+        assertEquals("Text on the video", sourceLanguageLabel(sourceChoiceSelection(picked), choices, "Auto", java.util.Locale.ENGLISH))
+        assertFalse("It is not the no-captions card", picked.showsNoCaptions())
+        assertEquals(TestUiStrings.get(R.string.screen_text_reading), learningOverlayContent(picked, TestUiStrings)!!.statusText)
+        // Offered for a video without captions, the reading is not a pick in the list.
+        assertEquals("auto", sourceChoiceSelection(captions.copy(screenText = ScreenTextStatus(VIDEO_ID, ScreenTextPhase.READING))))
+        // Can't be read on this phone: the captions show as chosen again.
+        val unavailable = picked.copy(liveFallback = false, screenText = ScreenTextStatus(VIDEO_ID, ScreenTextPhase.UNAVAILABLE, true))
+        assertEquals("auto", sourceChoiceSelection(unavailable))
+    }
+
+    @Test fun onlyAReadingPickedOverTheCaptionsReplacesThem() {
+        ScreenTextBridge.start(ScreenTextRequest(VIDEO_ID, ScreenTextScript.JAPANESE, "ja"))
+        assertFalse(ScreenTextBridge.replacesCaptions(VIDEO_ID))
+        ScreenTextBridge.start(ScreenTextRequest(VIDEO_ID, ScreenTextScript.JAPANESE, "ja", replacesCaptions = true))
+        assertTrue(ScreenTextBridge.replacesCaptions(VIDEO_ID))
+        assertFalse(ScreenTextBridge.replacesCaptions("zzzzzzzzzzz"))
+        assertTrue(ScreenTextBridge.status.value!!.replacesCaptions)
+        ScreenTextBridge.phase(VIDEO_ID, ScreenTextPhase.UNAVAILABLE)
+        assertFalse("Unreadable: the captions come back", ScreenTextBridge.replacesCaptions(VIDEO_ID))
+        assertTrue("The view model still learns it was picked", ScreenTextBridge.status.value!!.replacesCaptions)
+    }
+
+    @Test fun theRemoteSwitchStopsOfferingIt() {
+        try {
+            RemoteSwitchState.set(RemoteSwitches(screenTextOff = true))
+            assertFalse(canReadScreenText(noCaptions))
+        } finally {
+            RemoteSwitchState.set(RemoteSwitches())
+        }
+        assertTrue(canReadScreenText(noCaptions))
+    }
 
     @Test fun aVideoWithoutCaptionsOffersToReadItsText() {
         assertTrue(canReadScreenText(noCaptions))

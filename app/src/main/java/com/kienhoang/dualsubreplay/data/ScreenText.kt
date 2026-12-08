@@ -54,6 +54,12 @@ private const val CENTER_MIN = 0.2
 private const val CENTER_MAX = 0.8
 private const val MIN_LINE_HEIGHT = 0.05
 private const val GROUP_GAP_LINES = 1.0
+
+/**
+ * A line under this share of the group's tallest line is furigana, a small gloss or a credit over the
+ * subtitle, not part of it (owner's phone test 2026-12-08: "さいしょ beginning" read in front of the line).
+ */
+private const val SMALL_LINE_SHARE = 0.7
 private const val GROUP_CENTER_DRIFT = 0.25
 private const val MAX_SUBTITLE_LINES = 3
 internal const val SCREEN_TEXT_SAME_LINE_SIMILARITY = 0.7
@@ -139,13 +145,15 @@ internal fun pickSubtitleLines(
         if (group.size >= MAX_SUBTITLE_LINES) break
         val upper = group.last()
         val gap = upper.top - line.bottom
-        val lineHeight = max(1, upper.bottom - upper.top)
+        // Small furigana over a line must not shrink the gap that lets the line above it join.
+        val lineHeight = max(1, max(upper.bottom - upper.top, anchor.bottom - anchor.top))
         val center = (line.left + line.right) / 2.0
         if (gap > GROUP_GAP_LINES * lineHeight) break
         if (abs(center - anchorCenter) / width > GROUP_CENTER_DRIFT) continue
         group += line
     }
-    return group.sortedBy { it.top }
+    val tallest = group.maxOf { it.bottom - it.top }
+    return group.filter { it.bottom - it.top >= SMALL_LINE_SHARE * tallest }.sortedBy { it.top }
 }
 
 /** The picked lines as one subtitle: CJK lines join without a space. */

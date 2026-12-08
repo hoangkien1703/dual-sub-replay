@@ -29,7 +29,8 @@ permission.
 
 - No transcript, tap-to-replay or Whole transcript for read lines yet (lines show live, like live captions). Keeping
   read lines as a track is a possible follow-up.
-- No reading on videos that have captions, and no automatic start (no setting).
+- No automatic start (no setting). On videos with captions it starts only when picked in the Original language list
+  (follow-up below).
 - No Bilibili yet (its video comes from another site, so the canvas may be locked).
 - No reading text anywhere else in the picture (signs, slides): only the bottom band, where subtitles sit.
 
@@ -44,6 +45,11 @@ permission.
 - **Can't read:** without Google Play services, or when the reader fails, the status says "This phone can't read
   text on videos." and the card's buttons return.
 - Opening another video stops reading; each video needs its own tap.
+- **Videos with captions (follow-up, owner OK 2026-12-08 "yes try it"):** burned-in subtitles are usually written by a
+  person and beat YouTube's automatic captions, so the Original language list offers **Text on the video** after
+  the video's tracks. Picking it reads the picture in place of the captions for this video only (the choice is not
+  saved). Picking a track, Auto, the song lyrics or the AI transcript brings the captions back; so does a phone that
+  can't read text, and the choice then leaves the list for that video.
 
 ## Technical constraints / invariants
 
@@ -72,6 +78,10 @@ permission.
   path (`updateLiveSubtitle`, translation, word taps) works unchanged.
 - `AppViewModel.readScreenText()`; `DualSubUiState.screenText` (video id + phase); `showsNoCaptions()` is false
   while reading; status lines from the phase.
+- Follow-up: `SCREEN_TEXT_CHOICE` in `sourceLanguageChoices`; `AppViewModel.readScreenTextOverCaptions()` switches
+  the open video to live mode and starts a request with `replacesCaptions`, which makes the ticker use only the read
+  line and makes `loadVideo` for that video keep reading (settings changes only reset live translation).
+  `leaveScreenText()` (any other pick in the list) stops it and loads the captions again.
 
 ## Acceptance criteria
 
@@ -84,8 +94,9 @@ permission.
 - [x] The frame script keeps the origin and video id checks and only draws into its own canvas
   (`PlaybackArchitectureTest`-style literal checks in a unit test).
 - [ ] The no-captions card shows the new button (Compose test screenshot on CI).
-- [ ] Owner phone test: a video with burned-in Chinese subtitles and no captions shows tappable lines with a
-  translation.
+- [x] Owner phone test (2026-12-08, PR #346 build1113, OnePlus Ace 5): Text on the video read Japanese subtitles in
+  the phone WebView with correct translations. Furigana and a small gloss line over the subtitle were read in front
+  of it; lines under 70 % of the tallest picked line are now left out.
 
 ## Validation plan
 
@@ -115,5 +126,8 @@ Patch (APK change).
 - Cloud container (2026-12-08): `formatCheck`, `complexityCheck` (0 smells), `testDebugUnitTest`, `lintDebug`,
   `assembleDebug` and `assembleDebugAndroidTest` pass. The merged manifest asks for no new permission; ML Kit text
   recognition is the unbundled Play services version, so the APK carries no model.
+- PR #344 merged 2026-12-08 (owner: "merge if you're confident"; no phone test yet).
+- Follow-up PR: "Text on the video" in the Original language list (unit tests in `ScreenTextPresentationTest`,
+  screenshot `original-language-text-on-the-video`).
 - Still open: CI screenshots of the three new Compose tests, and the owner's phone test (the frame read in the phone
   WebView has not been seen yet).

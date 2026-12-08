@@ -37,12 +37,13 @@ class RemoteSwitchesTest {
         val switches =
             parse(
                 """{"switches":{"google_translate_addresses":["WEB_BATCH","BATCH"],"background_translate_pause_seconds":10,
-                |"skip_ads":"off","skip_sponsors":"off","page_token_captions":"off","auto_caption_word_times":"off","notice":"youtube_changed","notice_key":"2026-11-02"}}
+                |"skip_ads":"off","skip_sponsors":"off","page_token_captions":"off","auto_caption_word_times":"off","read_text_on_video":"off","notice":"youtube_changed","notice_key":"2026-11-02"}}
                 """.trimMargin(),
             )
         assertEquals(listOf("WEB_BATCH", "BATCH"), switches.googleTranslateAddresses)
         assertEquals(10_000L, switches.backgroundPauseMs)
         assertTrue(switches.skipAdsOff && switches.skipSponsorsOff && switches.pageTokenOff && switches.autoCaptionWordTimesOff)
+        assertTrue(switches.screenTextOff)
         assertEquals(RemoteNotice.YOUTUBE_CHANGED, switches.notice)
         assertEquals("2026-11-02", switches.noticeKey)
     }

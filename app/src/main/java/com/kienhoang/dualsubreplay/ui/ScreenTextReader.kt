@@ -61,11 +61,14 @@ internal data class ScreenTextRequest(
     val videoId: String,
     val script: ScreenTextScript,
     val fallbackLanguage: String,
+    /** Picked in the Original language list over the video's own captions, not offered for lack of them. */
+    val replacesCaptions: Boolean = false,
 )
 
 data class ScreenTextStatus(
     val videoId: String,
     val phase: ScreenTextPhase,
+    val replacesCaptions: Boolean = false,
 )
 
 internal data class ScreenTextReading(
@@ -94,7 +97,7 @@ internal object ScreenTextBridge {
     fun start(request: ScreenTextRequest) {
         stabilizer.reset()
         mutableReading.value = null
-        mutableStatus.value = ScreenTextStatus(request.videoId, ScreenTextPhase.READING)
+        mutableStatus.value = ScreenTextStatus(request.videoId, ScreenTextPhase.READING, request.replacesCaptions)
         mutableRequest.value = request
     }
 
@@ -110,8 +113,8 @@ internal object ScreenTextBridge {
         videoId: String,
         phase: ScreenTextPhase,
     ) {
-        if (mutableRequest.value?.videoId != videoId) return
-        mutableStatus.value = ScreenTextStatus(videoId, phase)
+        val request = mutableRequest.value?.takeIf { it.videoId == videoId } ?: return
+        mutableStatus.value = ScreenTextStatus(videoId, phase, request.replacesCaptions)
         if (phase == ScreenTextPhase.UNAVAILABLE) {
             mutableRequest.value = null
             mutableReading.value = null
@@ -129,6 +132,9 @@ internal object ScreenTextBridge {
             mutableReading.value = ScreenTextReading(videoId, stabilizer.current, stabilizer.revision, mediaTimeMs)
         }
     }
+
+    /** True while [videoId]'s picture text is read in place of its own captions. */
+    fun replacesCaptions(videoId: String?): Boolean = mutableRequest.value?.let { it.videoId == videoId && it.replacesCaptions } == true
 
     /** The line read from [videoId]'s picture, as a live caption; null when nothing is read or shown. */
     fun liveSample(videoId: String): LiveCaptionSample? {
@@ -161,8 +167,28 @@ internal fun ScreenTextReader(
         combine(ScreenTextBridge.request, onScreen, WebVideoBridge.playback) { request, shown, playback ->
             request?.takeIf { shown && playback?.videoId == it.videoId && playback.isPlaying() && !playback.ad }
         }.distinctUntilChanged().collectLatest { request ->
-            if (request != null) readWhilePlaying(context, webView, request)
+            if (request != null) readContained(context, webView, request)
         }
+    }
+}
+
+/**
+ * An optional feature must never close the app (owner OK 2026-12-08): anything the reader throws,
+ * even a library part missing from the build, ends in "This phone can't read the text on this video".
+ */
+private suspend fun readContained(
+    context: Context,
+    webView: WebView,
+    request: ScreenTextRequest,
+) {
+    try {
+        readWhilePlaying(context, webView, request)
+    } catch (cancel: CancellationException) {
+        throw cancel
+    } catch (_: RuntimeException) {
+        ScreenTextBridge.phase(request.videoId, ScreenTextPhase.UNAVAILABLE)
+    } catch (_: LinkageError) {
+        ScreenTextBridge.phase(request.videoId, ScreenTextPhase.UNAVAILABLE)
     }
 }
 
@@ -175,7 +201,14 @@ private suspend fun readWhilePlaying(
         ScreenTextBridge.phase(request.videoId, ScreenTextPhase.UNAVAILABLE)
         return
     }
-    val recognizer = TextRecognition.getClient(recognizerOptions(request.script))
+    // A reader that can't even start (a missing ML Kit part) says so instead of closing the app.
+    val recognizer =
+        try {
+            TextRecognition.getClient(recognizerOptions(request.script))
+        } catch (_: RuntimeException) {
+            ScreenTextBridge.phase(request.videoId, ScreenTextPhase.UNAVAILABLE)
+            return
+        }
     try {
         if (!textReaderReady(context, recognizer, request.videoId)) return
         ScreenTextBridge.phase(request.videoId, ScreenTextPhase.READING)

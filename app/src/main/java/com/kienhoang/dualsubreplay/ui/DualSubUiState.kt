@@ -251,6 +251,12 @@ internal fun pickedCaptionTrack(
  */
 internal const val AI_TRANSCRIPT_CHOICE = TRACK_CHOICE_PREFIX + AI_SUBTITLE_TRACK_ID
 
+/**
+ * The Original language list's "Text on the video" (owner OK 2026-12-08): the subtitles burned into the
+ * picture are read on the phone in place of the video's own captions (ScreenTextReader.kt).
+ */
+internal const val SCREEN_TEXT_CHOICE = TRACK_CHOICE_PREFIX + "screen-text"
+
 /** The Original language list's "Song lyrics (LRCLIB)" (owner pick 2026-11-25): the song's free synced lyrics, never AI. */
 internal const val SONG_LYRICS_CHOICE = TRACK_CHOICE_PREFIX + SONG_LYRICS_TRACK_ID
 
@@ -260,6 +266,7 @@ internal const val SONG_LYRICS_CHOICE = TRACK_CHOICE_PREFIX + SONG_LYRICS_TRACK_
  */
 internal fun sourceChoiceSelection(state: DualSubUiState): String =
     when {
+        state.picksScreenText() -> SCREEN_TEXT_CHOICE
         state.loadedTrackId == AI_SUBTITLE_TRACK_ID -> AI_TRANSCRIPT_CHOICE
         state.loadedTrackId == SONG_LYRICS_TRACK_ID -> SONG_LYRICS_CHOICE
         state.sourcePreference == "auto" -> "auto"
@@ -267,6 +274,12 @@ internal fun sourceChoiceSelection(state: DualSubUiState): String =
             TRACK_CHOICE_PREFIX + state.loadedTrackId
         else -> state.sourcePreference
     }
+
+/** "Text on the video" is picked for the open video and is being read. */
+private fun DualSubUiState.picksScreenText(): Boolean {
+    val reading = screenText ?: return false
+    return reading.replacesCaptions && reading.videoId == activeVideoId && reading.phase != ScreenTextPhase.UNAVAILABLE
+}
 
 internal fun resolvedSourcePreference(
     requested: String,
