@@ -54,8 +54,7 @@ Outside contributors' agents skip this page (see
 - **Ask the owner first** for anything else: any PR that changes the APK, any change to workflows or CI,
   signing or secrets, and outside contributors' PRs.
 - **Dependabot:** each month, combine the batch into one PR and merge it when CI is green.
-- **No Obtainium.** Do not add Obtainium badges, links or instructions; users update through the app's built-in
-  updater (GitHub Releases) or Google Play (owner, 2026-12-07).
+- **No Obtainium.** Distribute through GitHub Releases (with the app's built-in updater) and Google Play only; do not add Obtainium badges, links, or instructions (owner, 2026-12-07).
 - **PRs open ready for review**, never as drafts ([AGENTS.md](../../AGENTS.md#development-workflow)).
 
 ## Users and contributors
