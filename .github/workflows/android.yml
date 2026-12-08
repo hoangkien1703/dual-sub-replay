@@ -162,14 +162,77 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  managed-device-tests:
+  # Whether this PR can change anything the device tests check (docs/specs/2026-12-08-faster-pr-checks.md).
+  # Pushes to main and manual runs always run them; a PR skips them only when every changed file is on
+  # the short list in tools/device_tests_needed.py (docs, site, extension, other workflows).
+  changes:
     runs-on: ubuntu-latest
-    # Room for one full retry when the emulator crashes a run.
-    timeout-minutes: 75
+    timeout-minutes: 5
     permissions:
       contents: read
-      # Reads main's last memory report to compare with (report only).
-      actions: read
+      pull-requests: read
+    outputs:
+      device-tests: ${{ steps.decide.outputs.device-tests }}
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: tools
+
+      - name: Decide whether the device tests run
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          CHANGED_FILES: ${{ github.event.pull_request.changed_files }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" != "pull_request" ]]; then
+            echo "device-tests=true" >> "$GITHUB_OUTPUT"
+            echo "Not a pull request: the device tests run."
+            exit 0
+          fi
+          : > changed.txt
+          listed=0
+          # The files API lists at most 3,000 files, 100 a page; a bigger PR runs the tests.
+          for page in $(seq 1 30); do
+            gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files?per_page=100&page=$page" \
+              --jq '.[] | [.filename, (.previous_filename // "")] | @tsv' > page.txt
+            count=$(wc -l < page.txt)
+            cat page.txt >> changed.txt
+            listed=$((listed + count))
+            [[ $count -eq 100 ]] || break
+          done
+          if [[ "$listed" -ne "$CHANGED_FILES" ]]; then
+            echo "Listed $listed of $CHANGED_FILES changed files, so the device tests run."
+            echo "device-tests=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          answer=$(python3 tools/device_tests_needed.py < changed.txt)
+          echo "device-tests=$answer" >> "$GITHUB_OUTPUT"
+          if [[ "$answer" == true ]]; then
+            echo "This PR changes files the device tests depend on: they run."
+          else
+            echo "Only docs, site, extension or other-workflow files changed: the device tests are skipped."
+            { echo "### Device tests skipped"; echo "Every changed file is on the skip list in \`tools/device_tests_needed.py\`:"; echo '```'; cut -f1 changed.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  # The offline device tests, split between emulators that run at the same time (owner OK 2026-12-08).
+  # tools/device_test_shards.py balances the classes by their measured time; add a number to `shard`
+  # for one more emulator. `managed-device-tests` below is the required check that gathers them.
+  device-tests:
+    needs: changes
+    if: needs.changes.outputs.device-tests == 'true'
+    name: device-tests (${{ matrix.shard }} of ${{ strategy.job-total }})
+    runs-on: ubuntu-latest
+    # Room for one full retry of this shard when the emulator crashes a run.
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
 
     steps:
       - name: Check out source
@@ -201,14 +264,30 @@ jobs:
 
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          # One shard saves main's cache; the others restore it (same job id), so main stores one copy.
+          cache-read-only: ${{ github.ref != 'refs/heads/main' || matrix.shard != 1 }}
+
+      - name: Choose this shard's test classes
+        env:
+          SHARDS: ${{ strategy.job-total }}
+          INDEX: ${{ strategy.job-index }}
+        run: |
+          set -euo pipefail
+          filter=$(python3 tools/device_test_shards.py plan --shards "$SHARDS" --index "$INDEX")
+          echo "SHARD_FILTER=$filter" >> "$GITHUB_ENV"
+          echo "Shard $((INDEX + 1)) of $SHARDS: ${filter%%=*}"
+          tr ',' '\n' <<< "${filter#*=}"
 
       - name: Run offline WebView fixture tests on API 36
         id: device_tests
         continue-on-error: true
-        run: >-
-          bash ./gradlew pixel2Api36DebugAndroidTest
-          -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect
-          --no-parallel --max-workers=2 --stacktrace
+        run: |
+          args=()
+          if [[ -n "$SHARD_FILTER" ]]; then args=("-Pandroid.testInstrumentationRunnerArguments.$SHARD_FILTER"); fi
+          bash ./gradlew pixel2Api36DebugAndroidTest \
+            -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect \
+            --no-parallel --max-workers=2 --stacktrace "${args[@]}"
 
       - name: Run failed device tests once more
         if: steps.device_tests.outcome == 'failure'
@@ -227,13 +306,18 @@ jobs:
           fi
           mv "$results" "$first_try"
           args=()
-          if [[ "$plan" != all ]]; then args=("-Pandroid.testInstrumentationRunnerArguments.class=$plan"); fi
+          if [[ "$plan" != all ]]; then
+            args=("-Pandroid.testInstrumentationRunnerArguments.class=$plan")
+          elif [[ -n "$SHARD_FILTER" ]]; then
+            # The instrumentation crashed: run this shard's classes again, not every shard's.
+            args=("-Pandroid.testInstrumentationRunnerArguments.$SHARD_FILTER")
+          fi
           status=0
           bash ./gradlew pixel2Api36DebugAndroidTest \
             -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect \
             --no-parallel --max-workers=2 --stacktrace "${args[@]}" || status=$?
           if [[ "$plan" != all ]]; then
-            # The first try ran every test, so the CPU and memory reports keep reading it.
+            # The first try ran every test of this shard, so the CPU and memory reports keep reading it.
             if [[ -d "$results" ]]; then mv "$results" "$retry"; else mkdir -p "$retry"; fi
             mv "$first_try" "$results"
             flaky="$results/"
@@ -245,42 +329,6 @@ jobs:
           fi
           exit "$status"
 
-      - name: Report page CPU use
-        if: always()
-        run: |
-          # PageCpuUseTest logs CPU milliseconds a second per scenario (docs/specs/2026-10-22-lighter-cpu-use.md).
-          lines=$(grep -rahoE "scenario=[a-z0-9_]+ app_ms_per_s=[0-9.]+ page_ms_per_s=[0-9.]+ total_ms_per_s=[0-9.]+( page_process=unreadable)?" \
-            app/build/outputs/androidTest-results/managedDevice/ 2>/dev/null | sort -u || true)
-          echo "${lines:-No PageCpuUseTest results found.}"
-          { echo "### Page CPU use (ms of CPU per second)"; echo '```'; echo "${lines:-No results found.}"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Report memory and storage use
-        if: always()
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # Report only, never fails (docs/specs/2026-11-15-ai-request-and-size-checks.md): compares with main's last green run.
-          baseline=()
-          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
-            run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow android.yml --branch main --event push \
-              --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty' 2>/dev/null || true)
-            if [[ -n "$run_id" ]] && gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name memory-use --dir memory-baseline; then
-              baseline=(--baseline memory-baseline/memory-use.json --baseline-label "main")
-            fi
-          fi
-          python3 tools/report_memory.py app/build/outputs/androidTest-results/managedDevice/ \
-            --output-json memory-use.json --summary "$GITHUB_STEP_SUMMARY" "${baseline[@]}"
-
-      - name: Upload memory use
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: memory-use
-          path: memory-use.json
-          if-no-files-found: ignore
-          retention-days: 30
-
       - name: List failed device tests
         if: failure()
         run: |
@@ -289,12 +337,114 @@ jobs:
           [[ -d "$results" ]] || results=app/build/outputs/androidTest-results/managedDevice/
           python3 tools/report_failed_tests.py "$results" --title "Failed device tests"
 
-      - name: Upload managed-device reports
+      - name: Upload this shard's results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: pixel2-api36-test-reports
+          name: device-test-shard-${{ matrix.shard }}
           path: |
             app/build/reports/androidTests/managedDevice/
             app/build/outputs/androidTest-results/
           if-no-files-found: warn
+          # managed-device-tests copies them into pixel2-api36-test-reports.
+          retention-days: 1
+
+  # The required check: passes when every shard passed, or when the PR changed no file the device tests
+  # depend on. It also writes the CPU and memory reports and the one report artifact for all shards.
+  managed-device-tests:
+    needs: [changes, device-tests]
+    # Runs when a shard failed or was skipped too, so it can report; a cancelled run stays cancelled.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # Reads main's last memory report to compare with (report only).
+      actions: read
+
+    steps:
+      - name: Check out source
+        if: needs.changes.outputs.device-tests == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: tools
+
+      - name: Download every shard's results
+        if: needs.changes.outputs.device-tests == 'true'
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: device-test-shard-*
+          path: device-tests
+
+      - name: Report page CPU use
+        if: needs.changes.outputs.device-tests == 'true'
+        run: |
+          # PageCpuUseTest logs CPU milliseconds a second per scenario (docs/specs/2026-10-22-lighter-cpu-use.md).
+          lines=$(grep -rahoE "scenario=[a-z0-9_]+ app_ms_per_s=[0-9.]+ page_ms_per_s=[0-9.]+ total_ms_per_s=[0-9.]+( page_process=unreadable)?" \
+            device-tests/*/outputs/androidTest-results/managedDevice/ 2>/dev/null | sort -u || true)
+          echo "${lines:-No PageCpuUseTest results found.}"
+          { echo "### Page CPU use (ms of CPU per second)"; echo '```'; echo "${lines:-No results found.}"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Report memory and storage use
+        if: needs.changes.outputs.device-tests == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Report only, never fails (docs/specs/2026-11-15-ai-request-and-size-checks.md): compares with main's last green run.
+          mkdir -p device-memory
+          # Each shard's first full run only, as before sharding (not its retry folders).
+          for shard in device-tests/*/; do
+            results="${shard}outputs/androidTest-results/managedDevice"
+            if [[ -d "$results" ]]; then cp -r "$results" "device-memory/$(basename "$shard")"; fi
+          done
+          baseline=()
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow android.yml --branch main --event push \
+              --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty' 2>/dev/null || true)
+            if [[ -n "$run_id" ]] && gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name memory-use --dir memory-baseline; then
+              baseline=(--baseline memory-baseline/memory-use.json --baseline-label "main")
+            fi
+          fi
+          python3 tools/report_memory.py device-memory/ \
+            --output-json memory-use.json --summary "$GITHUB_STEP_SUMMARY" "${baseline[@]}"
+
+      - name: Upload memory use
+        if: needs.changes.outputs.device-tests == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: memory-use
+          path: memory-use.json
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Upload managed-device reports
+        if: needs.changes.outputs.device-tests == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          # One folder per shard: device-test-shard-N/outputs/androidTest-results/... and .../reports/...
+          name: pixel2-api36-test-reports
+          path: device-tests/
+          if-no-files-found: warn
+
+      - name: Check the device tests
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          NEEDED: ${{ needs.changes.outputs.device-tests }}
+          SHARDS: ${{ needs.device-tests.result }}
+        run: |
+          if [[ "$CHANGES" != success ]]; then
+            echo "::error title=Device tests::Could not tell which files changed ($CHANGES), so the device tests did not run."
+            exit 1
+          fi
+          if [[ "$NEEDED" != true ]]; then
+            echo "This PR changes no file the device tests depend on; they were skipped."
+            exit 0
+          fi
+          if [[ "$SHARDS" != success ]]; then
+            echo "::error title=Device tests::A device test shard did not pass ($SHARDS). Its job lists the failed tests."
+            exit 1
+          fi
+          echo "Every device test shard passed."
