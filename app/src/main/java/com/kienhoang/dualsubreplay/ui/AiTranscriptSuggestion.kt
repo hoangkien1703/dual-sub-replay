@@ -89,6 +89,14 @@ internal fun aiTranscriptChoiceLabel(): String? {
     return stringResource(R.string.ai_transcript_choice)
 }
 
+/** The Original language list's "Text on the video" (owner OK 2026-12-08), while a YouTube video is open. */
+@Composable
+internal fun screenTextChoiceLabel(): String? {
+    val actions = LocalAiSubtitleActions.current ?: return null
+    if (!actions.screenTextChoice()) return null
+    return stringResource(R.string.screen_text_title)
+}
+
 /**
  * The Original language list's free song lyrics choice (owner pick 2026-11-25), while a song is
  * open. It needs no AI key, so it shows in every build.

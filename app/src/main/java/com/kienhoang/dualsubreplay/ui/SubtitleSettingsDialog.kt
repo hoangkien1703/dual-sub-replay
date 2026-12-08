@@ -385,21 +385,23 @@ internal class LanguagePickerState {
 
 /**
  * [autoLabel] names the "auto" choice; then every caption track of the video, named as YouTube
- * names it, each its own choice ([trackChoiceCode]); then [songLyricsLabel]'s free song lyrics, when
- * a song is open; last [aiTranscriptLabel]'s AI transcript, when a video is open in a build with the
- * AI assistant.
+ * names it, each its own choice ([trackChoiceCode]); then [screenTextLabel]'s text read from the
+ * picture, when a YouTube video is open; then [songLyricsLabel]'s free song lyrics, when a song is
+ * open; last [aiTranscriptLabel]'s AI transcript, when a video is open in a build with the AI assistant.
  */
 internal fun sourceLanguageChoices(
     availableSourceLanguages: List<CaptionLanguage>,
     autoLabel: String,
     aiTranscriptLabel: String? = null,
     songLyricsLabel: String? = null,
+    screenTextLabel: String? = null,
 ): List<LanguageChoice> =
     listOf(LanguageChoice("auto", autoLabel)) +
         availableSourceLanguages
             .filter { it.trackId != AI_SUBTITLE_TRACK_ID && it.trackId != SONG_LYRICS_TRACK_ID }
             .map { LanguageChoice(trackChoiceCode(it), it.name) } +
         listOfNotNull(
+            screenTextLabel?.let { LanguageChoice(SCREEN_TEXT_CHOICE, it) },
             songLyricsLabel?.let { LanguageChoice(SONG_LYRICS_CHOICE, it) },
             aiTranscriptLabel?.let { LanguageChoice(AI_TRANSCRIPT_CHOICE, it) },
         )
@@ -636,7 +638,14 @@ internal fun QuickLanguageSettingsDialog(
     val autoLabel = stringResource(R.string.settings_source_language_auto)
     val shortAutoLabel = stringResource(R.string.settings_source_language_auto_short)
     val interfaceLocale = currentInterfaceLocale()
-    val sourceChoices = sourceLanguageChoices(availableSourceLanguages, autoLabel, aiTranscriptChoiceLabel(), songLyricsChoiceLabel())
+    val sourceChoices =
+        sourceLanguageChoices(
+            availableSourceLanguages,
+            autoLabel,
+            aiTranscriptChoiceLabel(),
+            songLyricsChoiceLabel(),
+            screenTextChoiceLabel(),
+        )
     val pickerOpen =
         showLanguagePickerIfOpen(
             picker = languagePicker,
@@ -868,7 +877,14 @@ internal fun SubtitleSettingsDialog(
     val translationEngineActions = LocalTranslationEngineActions.current
     var showLanguageDownloads by remember { mutableStateOf(false) }
     val autoLabel = stringResource(R.string.settings_source_language_auto)
-    val sourceChoices = sourceLanguageChoices(availableSourceLanguages, autoLabel, aiTranscriptChoiceLabel(), songLyricsChoiceLabel())
+    val sourceChoices =
+        sourceLanguageChoices(
+            availableSourceLanguages,
+            autoLabel,
+            aiTranscriptChoiceLabel(),
+            songLyricsChoiceLabel(),
+            screenTextChoiceLabel(),
+        )
     val pickerOpen =
         showLanguagePickerIfOpen(
             picker = languagePicker,

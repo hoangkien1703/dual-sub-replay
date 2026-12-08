@@ -552,7 +552,9 @@ class AppViewModel internal constructor(
         viewModelScope.launch {
             pageTranscripts.lateTranscripts.collect { videoId ->
                 val current = _state.value
-                if (current.activeVideoId == videoId && current.liveFallback && !current.retryingTranscript) {
+                if (current.activeVideoId == videoId && current.liveFallback && !current.retryingTranscript &&
+                    !ScreenTextBridge.replacesCaptions(videoId)
+                ) {
                     loadVideo(videoId, showPanel = current.subtitlePanelVisible)
                 }
             }
@@ -562,7 +564,12 @@ class AppViewModel internal constructor(
             pageTranscripts.lateNoCaptions.collect(::showLateNoCaptions)
         }
         viewModelScope.launch {
-            ScreenTextBridge.status.collect { status -> _state.update { it.copy(screenText = status) } }
+            ScreenTextBridge.status.collect { status ->
+                _state.update { it.copy(screenText = status) }
+                // The picture's text was picked over the captions but can't be read: the captions come back.
+                val videoId = status?.videoId?.takeIf { status.replacesCaptions && status.phase == ScreenTextPhase.UNAVAILABLE }
+                if (videoId != null && _state.value.activeVideoId == videoId) loadVideo(videoId, showPanel = _state.value.subtitlePanelVisible)
+            }
         }
     }
 
@@ -892,6 +899,8 @@ class AppViewModel internal constructor(
      * A track is kept for this video only; its language becomes the preference for later videos.
      */
     fun setSourcePreference(language: String) {
+        // Any pick in the list ends "Text on the video"; picking the same captions again just brings them back.
+        leaveScreenText()
         val current = _state.value
         val track = pickedCaptionTrack(language, current.availableSourceLanguages)
         if (language.startsWith(TRACK_CHOICE_PREFIX) && track == null) return
@@ -965,17 +974,72 @@ class AppViewModel internal constructor(
      * docs/specs/2026-12-08-read-text-on-the-video.md): the text burned into the open video's picture
      * becomes its live subtitle line, read on the phone.
      */
-    fun readScreenText() {
+    fun readScreenText() = startScreenText(replacesCaptions = false)
+
+    private fun startScreenText(replacesCaptions: Boolean) {
         val current = _state.value
         val videoId = current.activeVideoId?.takeUnless(VideoKeys::isBilibili) ?: return
         val title = videoTitle(videoId).orEmpty()
         ScreenTextBridge.start(
             ScreenTextRequest(
                 videoId = videoId,
-                script = screenTextScriptFor(title, current.sourcePreference),
-                fallbackLanguage = screenTextFallbackLanguage(current.sourcePreference),
+                script = screenTextScriptFor(title, current.resolvedSourceLanguage ?: current.sourcePreference),
+                fallbackLanguage = screenTextFallbackLanguage(current.resolvedSourceLanguage ?: current.sourcePreference),
+                replacesCaptions = replacesCaptions,
             ),
         )
+    }
+
+    /** The Original language list offers "Text on the video" for an open YouTube video this phone can read. */
+    fun canChooseScreenText(): Boolean {
+        val current = _state.value
+        return current.activeVideoId?.takeUnless(VideoKeys::isBilibili) != null && !current.screenTextUnavailable()
+    }
+
+    /**
+     * "Text on the video" in the Original language list (owner OK 2026-12-08): the subtitles burned into
+     * the picture are read in place of the video's own captions, which are often automatic and worse.
+     * It lasts for this video only; picking a track, Auto or another video brings the captions back.
+     */
+    fun readScreenTextOverCaptions() {
+        val current = _state.value
+        val videoId = current.activeVideoId?.takeUnless(VideoKeys::isBilibili) ?: return
+        if (ScreenTextBridge.replacesCaptions(videoId)) return
+        loadGeneration++
+        loadingJob?.cancel()
+        if (aiSubtitles.isRunning(videoId)) aiSubtitles.stop()
+        liveCaptionTracker.reset()
+        liveCaptionProgress = null
+        rejectedLiveRevision = null
+        liveTranslationGate.reset()
+        liveTranslationJob?.cancel()
+        _state.update {
+            it.copy(
+                liveFallback = true,
+                liveOriginal = null,
+                liveTranslated = null,
+                retryingTranscript = false,
+                fullTranscriptProblem = null,
+                noCaptions = false,
+                captionsNeedSignIn = false,
+                segments = emptyList(),
+                currentIndex = -1,
+                activeWordIndex = -1,
+                stage = LoadStage.READY,
+                statusMessage = null,
+                errorMessage = null,
+            )
+        }
+        startScreenText(replacesCaptions = true)
+    }
+
+    /** Leaves "Text on the video" picked over the captions, loading the captions again; false when it wasn't. */
+    fun leaveScreenText(): Boolean {
+        val videoId = _state.value.activeVideoId
+        if (!ScreenTextBridge.replacesCaptions(videoId)) return false
+        ScreenTextBridge.stop()
+        videoId?.let { loadVideo(it, showPanel = _state.value.subtitlePanelVisible) }
+        return true
     }
 
     /**
@@ -2049,6 +2113,13 @@ class AppViewModel internal constructor(
         loadingJob?.cancel()
         leaveOtherVideo(videoId)
         if (_state.value.activeVideoId != videoId) ScreenTextBridge.stop()
+        // A settings change while the picture's text replaces the captions applies to its next line.
+        if (ScreenTextBridge.replacesCaptions(videoId)) {
+            rejectedLiveRevision = null
+            liveTranslationGate.reset()
+            liveTranslationJob?.cancel()
+            return
+        }
         liveCaptionTracker.reset()
         liveCaptionProgress = null
         val preserveLive = _state.value.liveFallback && _state.value.activeVideoId == videoId
@@ -2148,6 +2219,7 @@ class AppViewModel internal constructor(
         val error = liveFallbackError?.takeIf { it.first == videoId }?.second ?: return
         val shown = _state.value
         if (shown.activeVideoId != videoId || !shown.liveFallback || shown.retryingTranscript || shown.noCaptions) return
+        if (ScreenTextBridge.replacesCaptions(videoId)) return
         val problem = fullTranscriptProblem(videoId, error)
         _state.update { current ->
             if (current.activeVideoId != videoId || !current.liveFallback || current.retryingTranscript) return@update current

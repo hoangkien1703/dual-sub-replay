@@ -1096,8 +1096,16 @@ internal fun WebPageErrorCard(
     }
 }
 
-/** The text read from the picture stands in only while the page shows no captions. */
+/**
+ * The text read from the picture stands in while the page shows no captions, and replaces them when
+ * it was picked over them in the Original language list.
+ */
 private fun captionOrScreenText(
     videoId: String,
     caption: LiveCaptionSample?,
-): LiveCaptionSample? = caption?.takeIf { it.present } ?: ScreenTextBridge.liveSample(videoId) ?: caption
+): LiveCaptionSample? =
+    if (ScreenTextBridge.replacesCaptions(videoId)) {
+        ScreenTextBridge.liveSample(videoId)
+    } else {
+        caption?.takeIf { it.present } ?: ScreenTextBridge.liveSample(videoId) ?: caption
+    }

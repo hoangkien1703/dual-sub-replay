@@ -180,6 +180,7 @@ fun DualSubApp(
                 closeSuggestion = viewModel::closeAiTranscriptSuggestion,
                 videoOpen = { viewModel.state.value.activeVideoId != null },
                 readScreenText = viewModel::readScreenText,
+                screenTextChoice = viewModel::canChooseScreenText,
             )
         }
     val wholeTranscript =
@@ -232,8 +233,15 @@ fun DualSubApp(
                     onRetry = viewModel::retryCaptions,
                     onSourceChange = { choice ->
                         when (choice) {
-                            AI_TRANSCRIPT_CHOICE -> aiSubtitleActions.writeWithAi()
-                            SONG_LYRICS_CHOICE -> aiSubtitleActions.findLyrics()
+                            SCREEN_TEXT_CHOICE -> viewModel.readScreenTextOverCaptions()
+                            AI_TRANSCRIPT_CHOICE -> {
+                                viewModel.leaveScreenText()
+                                aiSubtitleActions.writeWithAi()
+                            }
+                            SONG_LYRICS_CHOICE -> {
+                                viewModel.leaveScreenText()
+                                aiSubtitleActions.findLyrics()
+                            }
                             else -> viewModel.setSourcePreference(choice)
                         }
                     },

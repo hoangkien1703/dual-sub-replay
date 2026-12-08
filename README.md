@@ -86,7 +86,7 @@ If DualSub Replay helps your learning, consider [starring the repository](https:
 
 - Browse and search the real mobile YouTube site inside the app, or share a YouTube link (watch, Shorts, live, embed, or `youtu.be`) to DualSub Replay.
 - Captions load automatically, manual or auto-generated, in any language the video offers.
-- No captions, but subtitles burned into the picture? Tap **Read the text on the video** and the phone reads them as the video plays, so you can translate them and tap their words like normal captions. It runs on the device with Google ML Kit (needs Google Play services).
+- No captions, but subtitles burned into the picture? Tap **Read the text on the video** and the phone reads them as the video plays, so you can translate them and tap their words like normal captions. On videos whose automatic captions are worse, pick **Text on the video** in the Original language list. It runs on the device with Google ML Kit (needs Google Play services).
 - Translations go into any of 102 languages. The 59 that Google ML Kit supports can also translate offline: download their models ahead of time in **Settings → Translation → Languages on this device**. The rest, such as Azerbaijani, Kazakh, Uzbek, Armenian and Burmese, translate online with Google Translate or AI.
 - Short caption fragments are merged into readable sentences, and the current one is highlighted. On eligible auto-generated captions, the spoken word is highlighted too.
 - Want a third language? Turn on **Settings → Subtitle text → Third subtitle line** (off by default) to add one more translation under each subtitle.

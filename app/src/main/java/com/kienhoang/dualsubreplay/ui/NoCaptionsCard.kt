@@ -51,6 +51,8 @@ internal class AiSubtitleActions(
     val videoOpen: () -> Boolean = { true },
     /** "Read the text on the video": the text burned into the picture becomes the live line (ScreenTextReader.kt). */
     val readScreenText: (() -> Unit)? = null,
+    /** True when the Original language list can offer "Text on the video" for the open video. */
+    val screenTextChoice: () -> Boolean = { false },
 )
 
 internal val LocalAiSubtitleActions = staticCompositionLocalOf<AiSubtitleActions?> { null }
