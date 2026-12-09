@@ -406,7 +406,7 @@ def render_home(lang, data, translation_languages):
         <div>
           <h2 id="tester-title">{esc(tester['title'])}</h2>
           <p>{esc(tester['body'])}</p>
-          <div class="tester-meter" data-testers data-testers-src="{root}testers.json" data-label="{esc(tester['label'])}" hidden>
+          <div class="tester-meter" data-testers data-testers-src="{root}testers.json" data-label="{esc(tester['label'])}" data-label-left="{esc(tester['label_left'])}" data-label-done="{esc(tester['label_done'])}" hidden>
             <div class="bar" role="presentation"><span></span></div>
             <p class="fineprint"></p>
           </div>

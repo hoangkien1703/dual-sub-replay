@@ -34,6 +34,8 @@
     "title": "DualSub Replay 即將上架 Google Play",
     "body": "Google 規定需要 12 位測試人員保留測試版 14 天才能公開發布。加入只需 2 分鐘。",
     "label": "目前已達 {n}/{goal} 位測試者",
+    "label_left": "{n} 位測試者。Google 14 天測試還剩 {days} 天",
+    "label_done": "{n} 位測試者撐完了全部 14 天，謝謝大家！",
     "cta": "加入測試"
   },
   "features": {

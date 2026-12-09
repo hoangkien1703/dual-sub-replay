@@ -34,6 +34,53 @@ class PlayTestersTest(unittest.TestCase):
         self.assertIn("13 testers: we reached Google's 12!", block)
         self.assertNotIn("⬜", block)
 
+    def test_reaching_the_goal_starts_googles_14_days(self):
+        body = play_testers.update(BODY, 12, DAY)
+        self.assertEqual(DAY, play_testers.since_in(body))
+        self.assertIn("runs until **17 Dec 2026**", body)
+        self.assertIn(play_testers.BADGE_IMAGE, body)
+
+    def test_the_goal_day_stays_while_the_count_changes(self):
+        body = play_testers.update(BODY, 12, DAY)
+        later = DAY + datetime.timedelta(days=5)
+        body = play_testers.update(body, 14, later)
+        self.assertEqual(DAY, play_testers.since_in(body))
+        self.assertIn("14 testers", body)
+        self.assertIn("(updated 8 Dec 2026)", body)
+
+    def test_dropping_below_the_goal_restarts_the_clock(self):
+        body = play_testers.update(BODY, 12, DAY)
+        body = play_testers.update(body, 11, DAY + datetime.timedelta(days=2))
+        self.assertIsNone(play_testers.since_in(body))
+        again = DAY + datetime.timedelta(days=4)
+        body = play_testers.update(body, 12, again)
+        self.assertEqual(again, play_testers.since_in(body))
+
+    def test_a_goal_block_from_before_the_countdown_keeps_its_day(self):
+        old = (
+            f"{play_testers.START}\n<!-- testers: 12 -->\n**12 testers: we reached Google's 12!** 🎉 Please keep "
+            f"the test app installed for 14 days so Google lets it go public. (updated 9 Dec 2026)\n"
+            f"{play_testers.END}\n\n{BODY}"
+        )
+        self.assertEqual(datetime.date(2026, 12, 9), play_testers.since_in(old))
+        body = play_testers.update(old, 12, datetime.date(2026, 12, 10))
+        self.assertIn("<!-- goal-since: 2026-12-09 -->", body)
+        self.assertIn("runs until **23 Dec 2026**", body)
+
+    def test_badge_counts_the_days_down(self):
+        self.assertEqual("12 of 12 · 14 days left", play_testers.badge(12, DAY, DAY)["message"])
+        day13 = DAY + datetime.timedelta(days=13)
+        self.assertEqual("12 of 12 · 1 day left", play_testers.badge(12, DAY, day13)["message"])
+        day14 = DAY + datetime.timedelta(days=14)
+        self.assertEqual("13 of 12 · 14 days done", play_testers.badge(13, DAY, day14)["message"])
+        self.assertEqual("12 of 12", play_testers.badge(12)["message"])
+
+    def test_the_last_day_thanks_the_testers(self):
+        body = play_testers.update(BODY, 12, DAY)
+        body = play_testers.update(body, 12, DAY + datetime.timedelta(days=14))
+        self.assertIn("12 testers stayed for Google's 14 days!", body)
+        self.assertNotIn(play_testers.BADGE_IMAGE, body)
+
     def test_badge_reads_the_count_back_from_the_body(self):
         body = play_testers.replace_block(BODY, play_testers.render_block(4, DAY))
         self.assertEqual(4, play_testers.count_in(body))
