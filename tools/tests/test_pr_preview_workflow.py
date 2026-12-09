@@ -115,16 +115,22 @@ class PrPreviewWorkflowTests(unittest.TestCase):
             with self.subTest(no_match=name):
                 self.assertIsNone(pattern.match(name))
 
+    def test_publish_skips_cleanly_when_preview_artifact_is_absent(self):
+        publish = self.jobs["publish-pr-preview"]
+        self.assertIn('artifacts?name=DualSub-Replay-preview', publish)
+        self.assertIn('if [[ "$artifact_count" == "0" ]]; then', publish)
+
     def test_all_run_scripts_pass_bash_syntax_check_without_inline_expressions(self):
-        blocks = extract_run_blocks(self.raw)
-        self.assertGreaterEqual(len(blocks), 6)
         bash = shutil.which("bash")
         self.assertIsNotNone(bash)
-        for index, script in enumerate(blocks):
-            with self.subTest(block=index):
-                self.assertNotIn("${{", script)
-                result = subprocess.run([bash, "-n"], input=script, text=True, capture_output=True)
-                self.assertEqual(0, result.returncode, result.stderr)
+        for workflow in (WORKFLOW, ROOT / ".github/workflows/android.yml"):
+            blocks = extract_run_blocks(workflow.read_text(encoding="utf-8"))
+            self.assertGreaterEqual(len(blocks), 6)
+            for index, script in enumerate(blocks):
+                with self.subTest(workflow=workflow.name, block=index):
+                    self.assertNotIn("${{", script)
+                    result = subprocess.run([bash, "-n"], input=script, text=True, capture_output=True)
+                    self.assertEqual(0, result.returncode, result.stderr)
 
 
 if __name__ == "__main__":
