@@ -157,6 +157,10 @@ jobs:
 
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          # Only checks-and-tests and build-preview-release write caches on main to stay well below
+          # GitHub's 10 GB repo cache limit; lint restores those shared dependency/transform caches.
+          cache-read-only: true
 
       - name: Run Android lint
         run: |
@@ -327,6 +331,9 @@ jobs:
 
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          # Restores main's checks-and-tests/build-preview-release cache instead of writing another ~600 MB copy.
+          cache-read-only: true
 
       - name: Build the Google Play bundle and check its manifest and DEX
         run: |
@@ -434,7 +441,8 @@ jobs:
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
-          # One shard saves main's cache; the others restore it (same job id), so main stores one copy.
+          # Only shard 1 on main writes: it is the one cache that holds the androidTest classpath
+          # (Espresso, Compose ui-test, managed-device/UTP artifacts) that no other job resolves.
           cache-read-only: ${{ github.ref != 'refs/heads/main' || matrix.shard != 1 }}
 
       - name: Choose this shard's test classes

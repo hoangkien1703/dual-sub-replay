@@ -132,6 +132,18 @@ class PrPreviewWorkflowTests(unittest.TestCase):
                     result = subprocess.run([bash, "-n"], input=script, text=True, capture_output=True)
                     self.assertEqual(0, result.returncode, result.stderr)
 
+    def test_only_checks_and_preview_jobs_write_gradle_cache(self):
+        android = strip_comments((ROOT / ".github/workflows/android.yml").read_text(encoding="utf-8"))
+        jobs = split_jobs(android)
+        for name in ("lint", "build-play-bundle"):
+            with self.subTest(read_only_job=name):
+                self.assertIn("cache-read-only: true", jobs[name])
+        # Shard 1 on main keeps the androidTest dependencies cached; every other shard and PR run only reads.
+        self.assertIn("cache-read-only: ${{ github.ref != 'refs/heads/main' || matrix.shard != 1 }}", jobs["device-tests"])
+        for name in ("checks-and-tests", "build-preview-release"):
+            with self.subTest(writer_job=name):
+                self.assertNotIn("cache-read-only: true", jobs[name])
+
 
 if __name__ == "__main__":
     unittest.main()
