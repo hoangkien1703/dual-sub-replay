@@ -40,6 +40,8 @@
     "title": "DualSub Replay sắp có trên Google Play",
     "body": "Google cần 12 người thử nghiệm giữ ứng dụng thử trong 14 ngày thì ứng dụng mới được phát hành công khai. Đăng ký chỉ mất 2 phút.",
     "label": "Đã có {n}/{goal} người thử nghiệm",
+    "label_left": "{n} người thử nghiệm. Còn {days} ngày nữa là xong 14 ngày thử nghiệm của Google",
+    "label_done": "{n} người thử nghiệm đã ở lại đủ 14 ngày. Cảm ơn các bạn!",
     "cta": "Tham gia thử nghiệm"
   },
   "features": {

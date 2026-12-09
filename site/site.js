@@ -17,20 +17,36 @@
   items.forEach(function (el) { observer.observe(el); });
 })();
 
-// testers.json is the shields.io endpoint file that pages.yml publishes ("6 of 12").
+// testers.json is the shields.io endpoint file that pages.yml publishes ("6 of 12"). Once Google's
+// 12 testers are in, it also counts down Google's 14 days ("12 of 12 · 9 days left", then
+// "12 of 12 · 14 days done"); pages.yml rebuilds it every day, and the bar fills as the days pass.
 (function () {
   var meter = document.querySelector('[data-testers]');
   if (!meter || !window.fetch) return;
+  var testDays = 14;
   fetch(meter.getAttribute('data-testers-src'), { cache: 'no-cache' })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (data) {
-      var match = /(\d+) of (\d+)/.exec(data.message || '');
+      var message = data.message || '';
+      var match = /(\d+) of (\d+)/.exec(message);
       if (!match) return;
+      var lang = document.documentElement.lang || 'en';
       var count = +match[1], goal = +match[2];
-      meter.querySelector('p').textContent = meter.getAttribute('data-label')
-        .replace('{n}', count.toLocaleString(document.documentElement.lang || 'en'))
+      var left = /(\d+) days? left/.exec(message);
+      var done = /days done/.test(message);
+      var label = meter.getAttribute('data-label');
+      var progress = count / goal;
+      if (done && meter.hasAttribute('data-label-done')) {
+        label = meter.getAttribute('data-label-done');
+        progress = 1;
+      } else if (left && meter.hasAttribute('data-label-left')) {
+        label = meter.getAttribute('data-label-left').replace('{days}', (+left[1]).toLocaleString(lang));
+        progress = Math.max((testDays - left[1]) / testDays, 0.04);
+      }
+      meter.querySelector('p').textContent = label
+        .replace('{n}', count.toLocaleString(lang))
         .replace('{goal}', goal);
-      meter.style.setProperty('--progress', Math.min(count / goal, 1));
+      meter.style.setProperty('--progress', Math.max(0, Math.min(progress, 1)));
       meter.hidden = false;
     })
     .catch(function () {});

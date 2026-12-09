@@ -34,6 +34,8 @@
     "title": "DualSub Replay llegará pronto a Google Play",
     "body": "Google exige 12 testers que conserven la app de prueba durante 14 días antes de publicarla. Unirse lleva solo 2 minutos.",
     "label": "{n} de {goal} testers hasta ahora",
+    "label_left": "{n} testers. Días que quedan de la prueba de 14 días de Google: {days}",
+    "label_done": "{n} testers se quedaron los 14 días. ¡Gracias!",
     "cta": "Unirme como tester"
   },
   "features": {
