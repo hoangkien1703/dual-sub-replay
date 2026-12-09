@@ -6,6 +6,7 @@
     <string name="beta_bilibili_description">bilibili.com の動画を二言語字幕で視聴します。ほとんどの字幕は Bilibili へのログインが必要です。初めてオンにすると Bilibili を開きます。</string>
     <string name="beta_bilibili_tv_title">Bilibili International</string>
     <string name="beta_bilibili_tv_description">bilibili.tv の動画を二言語字幕で視聴します。初めてオンにすると bilibili.tv を開きます。</string>
+    <string name="beta_screen_text_description">動画の映像に焼き込まれた字幕を端末上で読み取ります。元の言語の一覧に「動画の文字」を追加します。</string>
     <string name="tabs_new_tab_site">新しいタブ：%1$s</string>
     <string name="tabs_name_bilibili_video">Bilibili の動画</string>
     <string name="tabs_name_bilibili_page">Bilibili のページ</string>

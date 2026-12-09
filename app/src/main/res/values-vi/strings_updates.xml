@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_section_updates_title">Cập nhật ứng dụng</string>
+    <string name="settings_section_updates_title">Cập nhật &amp; tin nhắn</string>
     <string name="updates_check">Kiểm tra cập nhật</string>
     <string name="updates_version">Phiên bản %1$s</string>
     <string name="updates_available_short">Đã có phiên bản %1$s</string>
@@ -41,4 +41,6 @@
     <string name="updates_security_details">Đã sửa những gì</string>
     <string name="updates_play_ready">Phiên bản mới đã sẵn sàng.</string>
     <string name="updates_restart">Khởi động lại</string>
+    <string name="messages_from_us_title">Tin nhắn từ chúng mình</string>
+    <string name="messages_from_us_description">Tin tức, lời mời thử nghiệm và thư chúc mừng ngày lễ trong mục Tin nhắn của menu.</string>
 </resources>

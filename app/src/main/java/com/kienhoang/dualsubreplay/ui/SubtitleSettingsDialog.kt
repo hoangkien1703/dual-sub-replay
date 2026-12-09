@@ -217,10 +217,10 @@ internal enum class MoreSettingsSection(
 }
 
 /**
- * The sections the Google Play build leaves out ([IS_PLAY_BUILD]): it never skips ads, and Play
- * updates it, so Ads & sponsors and App updates would only hold switches that do nothing.
+ * The sections the Google Play build leaves out ([IS_PLAY_BUILD]): it never skips ads, so Ads & sponsors
+ * would only hold switches that do nothing. Updates & messages stays for Messages from us (Play updates the app).
  */
-private val SECTIONS_NOT_IN_PLAY_BUILD = setOf(MoreSettingsSection.ADS, MoreSettingsSection.UPDATES)
+private val SECTIONS_NOT_IN_PLAY_BUILD = setOf(MoreSettingsSection.ADS)
 
 /** Whether Search settings lists the setting: only in builds with its section. */
 private fun SearchableSetting.inSearch(withAiAssistant: Boolean): Boolean =
@@ -973,6 +973,7 @@ internal fun SubtitleSettingsDialog(
                         steps = fontScaleSteps,
                     )
                 }
+                FullscreenTextSizeSlider(fontScale, peek)
                 CaptionVisibilitySettings()
                 Column(Modifier.fillMaxWidth().settingAnchor("translation_position")) {
                     TranslationPositionSettings(translationPosition, onTranslationPositionChange)

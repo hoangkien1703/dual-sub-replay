@@ -11,6 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 /** Reading burned-in subtitles on screen (owner OK 2026-12-08, docs/specs/2026-12-08-read-text-on-the-video.md). */
@@ -24,7 +25,21 @@ class ScreenTextPresentationTest {
         )
     private val reading = noCaptions.copy(screenText = ScreenTextStatus(VIDEO_ID, ScreenTextPhase.READING))
 
-    @After fun stopReading() = ScreenTextBridge.stop()
+    // Settings → Beta → Text on the video is off by default; these tests turn it on.
+    @Before fun turnOn() = ScreenTextSetting.set(true)
+
+    @After fun stopReading() {
+        ScreenTextBridge.stop()
+        ScreenTextSetting.set(false)
+    }
+
+    @Test fun theBetaSwitchOffStopsOfferingIt() {
+        ScreenTextSetting.set(false)
+        assertFalse(canReadScreenText(noCaptions))
+        ScreenTextSetting.set(true)
+        assertTrue(canReadScreenText(noCaptions))
+        assertTrue("Reset all settings turns it off again", BETA_SCREEN_TEXT_PREFERENCE in BETA_SETTING_KEYS)
+    }
 
     @Test fun theOriginalLanguageListOffersTheTextOnTheVideoAfterTheTracksAndShowsItWhilePicked() {
         val tracks = listOf(CaptionLanguage("ja", "Japanese (auto-generated)", "a.ja", generated = true))

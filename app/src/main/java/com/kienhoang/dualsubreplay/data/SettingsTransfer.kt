@@ -70,6 +70,7 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "recent_target_languages" to backup(S),
         // Reading, layout and captions.
         "font_scale" to share(F),
+        "fullscreen_font_scale" to share(F),
         "portrait_panel_fit_offset_fraction" to share(F),
         "landscape_split_enabled" to share(B),
         "landscape_video_fraction" to share(F),
@@ -179,9 +180,11 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "daily_goal_prompt_completed" to backup(B),
         "app_auto_update" to backup(B),
         "update_reminders" to backup(B),
+        "messages_from_us" to backup(B),
         "tv_layout" to backup(B),
         "beta_bilibili" to share(B),
         "beta_bilibili_tv" to share(B),
+        "beta_read_text_on_video" to share(B),
         "beta_bilibili_opened" to backup(B),
         "beta_bilibili_tv_opened" to backup(B),
         // AI: backups only, so a shared link can never turn on anything that uses an API key.

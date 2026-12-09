@@ -69,6 +69,7 @@ internal class SettingsPeekState {
 
     /** The sliders that change how the subtitles look: holding one hides the page but that slider. */
     val fontScaleSlider = PeekSlider(this)
+    val fullscreenFontScaleSlider = PeekSlider(this)
     val panelPositionSlider = PeekSlider(this)
 
     /** The slider being held, shown alone on [HeldSliderCard] while the page is hidden. */

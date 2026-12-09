@@ -6,6 +6,7 @@
     <string name="beta_bilibili_description">bilibili.com videolarına ikidilli altyazı ilə baxın. Altyazıların çoxu üçün Bilibili-yə daxil olmaq lazımdır. İlk dəfə açanda Bilibili açılır.</string>
     <string name="beta_bilibili_tv_title">Bilibili International</string>
     <string name="beta_bilibili_tv_description">bilibili.tv videolarına ikidilli altyazı ilə baxın. İlk dəfə açanda bilibili.tv açılır.</string>
+    <string name="beta_screen_text_description">Video şəklinə yazılmış altyazıları telefonda oxuyur. Orijinal dil siyahısına Videodakı mətn əlavə edir.</string>
     <string name="tabs_new_tab_site">Yeni tab: %1$s</string>
     <string name="tabs_name_bilibili_video">Bilibili videosu</string>
     <string name="tabs_name_bilibili_page">Bilibili səhifəsi</string>

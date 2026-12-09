@@ -4,6 +4,7 @@ import android.content.Context
 import com.kienhoang.dualsubreplay.BuildConfig
 import com.kienhoang.dualsubreplay.data.MAX_REMOTE_MESSAGES_BYTES
 import com.kienhoang.dualsubreplay.data.MAX_REMOTE_SWITCHES_BYTES
+import com.kienhoang.dualsubreplay.data.MESSAGES_FROM_US_PREFERENCE
 import com.kienhoang.dualsubreplay.data.ProblemArea
 import com.kienhoang.dualsubreplay.data.ProblemLog
 import com.kienhoang.dualsubreplay.data.REMOTE_MESSAGES_URL
@@ -88,6 +89,9 @@ internal object RemoteSwitchFetcher {
                 } catch (error: IOException) {
                     ProblemLog.record(ProblemArea.REMOTE_SWITCHES, error.javaClass.simpleName)
                 }
+                // Messages from us off: the app doesn't ask for them at all.
+                val settings = app.getSharedPreferences("dual_sub_preferences", Context.MODE_PRIVATE)
+                if (!settings.getBoolean(MESSAGES_FROM_US_PREFERENCE, true)) return@launch
                 try {
                     val envelope = fetch(REMOTE_MESSAGES_URL, MAX_REMOTE_MESSAGES_BYTES)
                     val signed = verifiedMessages(envelope, messagesPublicKey()) ?: throw IOException("Messages not signed")

@@ -38,6 +38,12 @@ internal const val MAILBOX_KEEP_MS = 180L * 24 * 60 * 60 * 1000
 /** How long a deleted message is remembered, so it doesn't come back while it is still being sent. */
 internal const val MAILBOX_DELETED_KEEP_MS = 400L * 24 * 60 * 60 * 1000
 
+/**
+ * Settings → Updates & messages → Messages from us (owner request 2026-12-09), on by default. Off, no new
+ * message arrives and nothing shows as new; the ones already in the inbox stay until they are deleted.
+ */
+internal const val MESSAGES_FROM_US_PREFERENCE = "messages_from_us"
+
 /** Saved ids of signed messages start with this, so they never clash with a built-in one. */
 internal const val REMOTE_ID_PREFIX = "r."
 
@@ -119,8 +125,10 @@ internal data class Mailbox(
     val entries: List<MailboxEntry> = emptyList(),
     val unreadIds: Set<String> = emptySet(),
     val signed: Map<String, RemoteMessage> = emptyMap(),
+    /** Messages from us is off: no number on the envelope and no dot on ☰. */
+    val muted: Boolean = false,
 ) {
-    val unreadCount: Int get() = entries.count { it.id in unreadIds }
+    val unreadCount: Int get() = if (muted) 0 else entries.count { it.id in unreadIds }
     val unread: Boolean get() = unreadCount > 0
 }
 
@@ -173,7 +181,12 @@ internal object MailboxState {
             .putString(MAILBOX_SIGNED_KEY, JSONObject(kept.mapValues { it.value.json }).toString())
             .remove(MAILBOX_OPENED_KEY)
             .apply()
-        mutableMailbox.value = Mailbox(entries, entries.map { it.id }.toSet() - read, kept)
+        mutableMailbox.value = Mailbox(entries, entries.map { it.id }.toSet() - read, kept, mutableMailbox.value.muted)
+    }
+
+    /** Messages from us turned off ([muted]) or back on. */
+    fun setMuted(muted: Boolean) {
+        mutableMailbox.value = mutableMailbox.value.copy(muted = muted)
     }
 
     private fun savedSigned(saved: String?): Map<String, RemoteMessage> {

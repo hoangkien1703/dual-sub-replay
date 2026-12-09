@@ -4,11 +4,11 @@ import com.kienhoang.dualsubreplay.data.AppUpdate
 import com.kienhoang.dualsubreplay.data.UpdateChannel
 import java.io.File
 
-/** Settings → App updates → Update automatically, off by default (owner request 2026-10-20). */
+/** Settings → Updates & messages → Update automatically, off by default (owner request 2026-10-20). */
 internal const val APP_AUTO_UPDATE_PREFERENCE = "app_auto_update"
 
 /**
- * Settings → App updates → Tell me about new versions, on by default (owner request 2026-10-30): once a
+ * Settings → Updates & messages → Tell me about new versions, on by default (owner request 2026-10-30): once a
  * day the app reads the latest release's `update-info.json` (and the remote switches) and shows a
  * reminder for a newer version. Off, it asks GitHub only when Check for updates is tapped.
  */

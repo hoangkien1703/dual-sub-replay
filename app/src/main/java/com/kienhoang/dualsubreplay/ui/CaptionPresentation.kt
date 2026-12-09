@@ -7,7 +7,6 @@ import androidx.compose.ui.platform.LocalResources
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.assistant.AiSubtitleProblem
 import com.kienhoang.dualsubreplay.data.DictationCheck
-import com.kienhoang.dualsubreplay.data.RemoteSwitchState
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.data.SubtitleWord
 import com.kienhoang.dualsubreplay.data.VideoKeys
@@ -268,4 +267,4 @@ internal fun screenTextStatusText(
 /** The no-captions card and box offer to read the text on the picture: a YouTube video, nothing being made. */
 internal fun canReadScreenText(state: DualSubUiState): Boolean =
     state.showsNoCaptions() && !VideoKeys.isBilibili(state.activeVideoId) && state.openVideoAiSubtitles()?.working != true &&
-        !RemoteSwitchState.switches.value.screenTextOff
+        !screenTextOff()

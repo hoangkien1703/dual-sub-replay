@@ -48,7 +48,7 @@
 
 Android may show a warning because the app comes from GitHub instead of Google Play. This is normal for apps installed this way. Official versions update the installed app in place. Wondering whether it is safe? See [Is it safe?](#is-it-safe).
 
-**Updating:** open the menu at the top left and tap **Check for updates**. To get new versions without asking, turn on **Settings → App updates → Update automatically**.
+**Updating:** open the menu at the top left and tap **Check for updates**. To get new versions without asking, turn on **Settings → Updates & messages → Update automatically**.
 
 > **About preview builds:** they install as a separate app called **DualSub Replay Preview**, so you can keep both. Your saved words do not move between them automatically; use **Saved words → Export** and **Import** to copy them.
 
@@ -210,7 +210,7 @@ No account or API key is required, and the app has no analytics or advertising S
 Ideas and questions are welcome in [Discussions](https://github.com/hoangkien1703/dual-sub-replay/discussions). Bug reports and feature requests go to [Issues](https://github.com/hoangkien1703/dual-sub-replay/issues).
 
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
-[![All contributors: 14](https://img.shields.io/badge/all_contributors-14-orange.svg)](CONTRIBUTORS.md)
+[![All contributors: 15](https://img.shields.io/badge/all_contributors-15-orange.svg)](CONTRIBUTORS.md)
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 
 Many features started as someone's idea, bug report or test in Discussions and Issues. Everyone who helped, with or without code, is thanked in [CONTRIBUTORS.md](CONTRIBUTORS.md) and in the notes of the release their idea shipped in.

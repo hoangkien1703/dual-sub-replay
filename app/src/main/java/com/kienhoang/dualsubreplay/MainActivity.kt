@@ -27,6 +27,7 @@ import com.kienhoang.dualsubreplay.ui.GameControllerKeys
 import com.kienhoang.dualsubreplay.ui.LearningPlayerRoot
 import com.kienhoang.dualsubreplay.ui.SetupLinkInbox
 import com.kienhoang.dualsubreplay.ui.TvRemoteKeys
+import com.kienhoang.dualsubreplay.ui.dropLeftoverFullscreenRotation
 import com.kienhoang.dualsubreplay.update.AppUpdater
 import com.kienhoang.dualsubreplay.update.REMOTE_SWITCH_CHECK_MS
 import com.kienhoang.dualsubreplay.update.RemoteSwitchFetcher
@@ -47,6 +48,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         allowContentInDisplayCutout()
         updateImmersiveMode(resources.configuration)
+        dropLeftoverFullscreenRotation()
         setContent { LearningPlayerRoot(viewModel) }
         handleIntent(intent)
         // Opening the app checks the switches and messages (at most hourly); this keeps checking every hour

@@ -10,6 +10,8 @@ Play Console and types it into the "Update Play tester count" workflow (play-tes
                    (or added at the top the first time)
     badge          reads the Discussion as JSON (REST `GET /repos/.../discussions/N`) on stdin,
                    prints the shields.io endpoint file that pages.yml publishes as testers.json
+    status         reads the Discussion as JSON on stdin, prints "COUNT SINCE" for the inbox's live
+                   status message (send-messages.yml), with "-" for a missing part
 
 The count lives only in the Discussion body, between the two markers below, so the site reads it
 back from there and nothing has to be committed to update it.
@@ -147,8 +149,19 @@ def main(argv):
         except ValueError:
             since = None
         print(json.dumps(badge(count_in(body), since, utc_today())))
+    elif len(argv) == 2 and argv[1] == "status":
+        try:
+            body = json.loads(sys.stdin.read()).get("body")
+        except (ValueError, AttributeError):
+            body = None
+        count = count_in(body)
+        try:
+            since = since_in(body)
+        except ValueError:
+            since = None
+        print(f"{'-' if count is None else count} {since.isoformat() if since else '-'}")
     else:
-        sys.exit("usage: play_testers.py update COUNT < body.md | play_testers.py badge < discussion.json")
+        sys.exit("usage: play_testers.py update COUNT < body.md | play_testers.py badge|status < discussion.json")
 
 
 if __name__ == "__main__":

@@ -8,8 +8,19 @@ puts the result on the `messages` branch, where the app reads it. The app shows 
 signed, and drops any message that breaks the rules below, which mirror data/RemoteMessages.kt.
 
     check FILE                 prints every rule a message breaks; exits 1 if there is one
-    sign FILE KEY_PEM          prints the signed file (needs openssl); checks first
+    sign FILE KEY_PEM [--play-test COUNT SINCE]
+                               prints the signed file (needs openssl); checks first
+    preview FILE COUNT SINCE   prints the English text of each message as phones will show it
     verify ENVELOPE            verifies a signed file against the app's public key (needs openssl)
+
+A message with "hold": true stays out of the signed file until the hold is taken off (owner rule: a
+letter goes out only once Kien OKs it, so a hand run for another message never sends it early).
+
+A message with "live": "play-test" carries the Google Play test status (owner pick 2026-12-09): its
+{status_title} and {status_lines} are filled in, per language, from remote-config/play-test-status.json,
+the tester COUNT and the day the count reached the goal (SINCE, YYYY-MM-DD, or - before that). The
+"Send messages" workflow reads both from Discussion #259 (tools/play_testers.py) and runs every day, so
+the countdown moves without anyone sending anything.
 """
 
 import base64
@@ -21,6 +32,10 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import play_testers  # noqa: E402
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,6 +51,11 @@ MAX_LABEL = 30
 MESSAGE_ID = re.compile(r"^[a-z0-9-]{1,40}$")
 LANGUAGE_KEY = re.compile(r"^[a-z]{2,3}(-[A-Za-z0-9]{2,4})?$")
 LANGUAGES = {"en", "vi", "es", "pt-BR", "id", "ja", "ko", "zh-CN", "az"}
+STATUS_FILE = ROOT / "remote-config/play-test-status.json"
+LIVE_KINDS = {"play-test"}
+STATUS_KEYS = {"title_testers", "title_days", "title_done", "line_testers", "line_start", "line_days", "line_done"}
+# Keys that steer this tool and never reach phones.
+TOOL_KEYS = {"hold", "live"}
 
 
 def allowed_link(url):
@@ -126,6 +146,10 @@ def message_problems(index, message):
     for name in ("min_version_code", "max_version_code"):
         if name in message and not isinstance(message[name], int):
             problems.append(f"{where}.{name}: a whole number")
+    if "hold" in message and not isinstance(message["hold"], bool):
+        problems.append(f"{where}.hold: true or false")
+    if "live" in message and message["live"] not in LIVE_KINDS:
+        problems.append(f"{where}.live: only \"play-test\"")
     return problems
 
 
@@ -149,6 +173,68 @@ def problems(source):
     elif set(withdrawn) & set(ids):
         found.append("a withdrawn id is still in \"messages\"")
     return found
+
+
+def status_texts():
+    """The Play test status words in each language, checked: English and every key."""
+    texts = json.loads(STATUS_FILE.read_text(encoding="utf-8"))["texts"]
+    if "en" not in texts:
+        raise SystemExit("play-test-status.json needs English")
+    for language, words in texts.items():
+        missing = STATUS_KEYS - set(words)
+        if missing:
+            raise SystemExit(f"play-test-status.json: {language} has no {', '.join(sorted(missing))}")
+    return texts
+
+
+def play_test_status(count, since, today, texts=None):
+    """{language: (status_title, status_lines)} for COUNT testers that reached the goal on SINCE (or None)."""
+    texts = texts or status_texts()
+    goal = play_testers.GOAL
+    days = play_testers.days_left(since, today) if since and count >= goal else None
+    result = {}
+    for language, words in texts.items():
+        if days is None:
+            title, second = words["title_testers"], words["line_start"]
+        elif days == 0:
+            title, second = words["title_done"], words["line_done"]
+        else:
+            title = words.get("title_day", words["title_days"]) if days == 1 else words["title_days"]
+            second = words["line_days"]
+        values = {"count": count, "goal": goal, "days": days}
+        result[language] = (title.format(**values), words["line_testers"].format(**values) + "\n" + second.format(**values))
+    return result
+
+
+def filled(source, play_test=None, today=None):
+    """The file as phones get it: held messages left out, live ones filled in, tool keys dropped."""
+    messages = [m for m in source.get("messages", []) if not (isinstance(m, dict) and m.get("hold") is True)]
+    status = None
+    if any(isinstance(m, dict) and m.get("live") == "play-test" for m in messages):
+        if play_test is None:
+            raise SystemExit("a live play-test message needs --play-test COUNT SINCE")
+        count, since = play_test
+        status = play_test_status(count, since, today or play_testers.utc_today())
+    out = []
+    for message in messages:
+        if not isinstance(message, dict):
+            out.append(message)
+            continue
+        live = message.get("live") == "play-test"
+        message = {key: value for key, value in message.items() if key not in TOOL_KEYS}
+        if live:
+            for field in ("title", "body"):
+                texts = message.get(field)
+                if not isinstance(texts, dict):
+                    continue
+                message[field] = {
+                    language: str(text)
+                    .replace("{status_title}", status.get(language, status["en"])[0])
+                    .replace("{status_lines}", status.get(language, status["en"])[1])
+                    for language, text in texts.items()
+                }
+        out.append(message)
+    return {**source, "messages": out}
 
 
 def payload(source, signed_at):
@@ -178,7 +264,12 @@ def app_public_key():
     return f"-----BEGIN PUBLIC KEY-----\n{body}\n-----END PUBLIC KEY-----\n"
 
 
-def sign(source, key_path, signed_at=None):
+def sign(source, key_path, signed_at=None, play_test=None, today=None):
+    found = problems(source)
+    if found:
+        raise SystemExit("\n".join(found))
+    source = filled(source, play_test, today)
+    # The filled-in text must keep to the same limits phones check.
     found = problems(source)
     if found:
         raise SystemExit("\n".join(found))
@@ -208,6 +299,12 @@ def verify(signed_text, public_pem=None):
     return result.returncode == 0
 
 
+def parse_play_test(count, since):
+    if not re.fullmatch(r"\d{1,4}", count):
+        raise SystemExit("COUNT must be a whole number")
+    return int(count), None if since == "-" else datetime.date.fromisoformat(since)
+
+
 def main(argv):
     if len(argv) == 2 and argv[0] == "check":
         found = problems(json.loads(Path(argv[1]).read_text(encoding="utf-8")))
@@ -215,8 +312,14 @@ def main(argv):
             print(f"error: {line}")
         print("ok" if not found else f"{len(found)} problem(s)")
         return 1 if found else 0
-    if len(argv) == 3 and argv[0] == "sign":
-        sys.stdout.write(sign(json.loads(Path(argv[1]).read_text(encoding="utf-8")), argv[2]))
+    if argv[:1] == ["sign"] and len(argv) in (3, 6) and (len(argv) == 3 or argv[3] == "--play-test"):
+        play_test = parse_play_test(argv[4], argv[5]) if len(argv) == 6 else None
+        sys.stdout.write(sign(json.loads(Path(argv[1]).read_text(encoding="utf-8")), argv[2], play_test=play_test))
+        return 0
+    if len(argv) == 4 and argv[0] == "preview":
+        source = filled(json.loads(Path(argv[1]).read_text(encoding="utf-8")), parse_play_test(argv[2], argv[3]))
+        for message in source["messages"]:
+            print(f"== {message['id']} ({message.get('build', 'both builds')})\n{message['title']['en']}\n\n{message['body']['en']}\n")
         return 0
     if len(argv) == 2 and argv[0] == "verify":
         good = verify(Path(argv[1]).read_text(encoding="utf-8"))

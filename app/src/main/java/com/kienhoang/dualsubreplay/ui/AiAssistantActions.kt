@@ -23,6 +23,7 @@ import com.kienhoang.dualsubreplay.assistant.AiSetting
 import com.kienhoang.dualsubreplay.assistant.aiActionNote
 import com.kienhoang.dualsubreplay.assistant.storedAiTranslationThinking
 import com.kienhoang.dualsubreplay.data.CardPlace
+import com.kienhoang.dualsubreplay.data.MESSAGES_FROM_US_PREFERENCE
 import com.kienhoang.dualsubreplay.data.SavedWord
 import com.kienhoang.dualsubreplay.data.cleanSourceTitle
 import com.kienhoang.dualsubreplay.data.learningSourceLanguage
@@ -162,6 +163,7 @@ internal data class AiStoredSettings(
     val study: StudySettings = StudySettings(),
     val updateReminders: Boolean = true,
     val autoUpdate: Boolean = false,
+    val messagesFromUs: Boolean = true,
     val adSkip: AdSkipSettings = AdSkipSettings(),
     val differentTabAccounts: Boolean = false,
     val sleepTimerInQuickSettings: Boolean = false,
@@ -169,6 +171,7 @@ internal data class AiStoredSettings(
     val bilibili: Boolean = false,
     val bilibiliTv: Boolean = false,
     val tvLayout: Boolean = false,
+    val textOnTheVideo: Boolean = false,
 )
 
 /** On/off settings the assistant writes straight to their preference, as their settings pages do. */
@@ -176,6 +179,7 @@ private val STORED_SWITCHES =
     mapOf(
         AiSetting.UPDATE_REMINDERS to UPDATE_REMINDERS_PREFERENCE,
         AiSetting.APP_AUTO_UPDATE to APP_AUTO_UPDATE_PREFERENCE,
+        AiSetting.MESSAGES_FROM_US to MESSAGES_FROM_US_PREFERENCE,
         AiSetting.SKIP_ADS to SKIP_ADS_PREFERENCE,
         AiSetting.SKIP_SPONSORS to SKIP_SPONSORS_PREFERENCE,
         AiSetting.ALWAYS_SKIP_SPONSORS to ALWAYS_SKIP_SPONSORS_PREFERENCE,
@@ -185,6 +189,7 @@ private val STORED_SWITCHES =
         AiSetting.TV_LAYOUT to TV_LAYOUT_PREFERENCE,
         AiSetting.BILIBILI to BETA_BILIBILI_PREFERENCE,
         AiSetting.BILIBILI_TV to BETA_BILIBILI_TV_PREFERENCE,
+        AiSetting.TEXT_ON_THE_VIDEO to BETA_SCREEN_TEXT_PREFERENCE,
     )
 
 internal fun readAiStoredSettings(context: Context): AiStoredSettings {
@@ -213,6 +218,7 @@ internal fun readAiStoredSettings(context: Context): AiStoredSettings {
         study = readStudySettings(preferences),
         updateReminders = preferences.getBoolean(UPDATE_REMINDERS_PREFERENCE, true),
         autoUpdate = preferences.getBoolean(APP_AUTO_UPDATE_PREFERENCE, false),
+        messagesFromUs = preferences.getBoolean(MESSAGES_FROM_US_PREFERENCE, true),
         adSkip = readAdSkipSettings(preferences),
         differentTabAccounts = preferences.getBoolean(DIFFERENT_TAB_ACCOUNTS_PREFERENCE, false),
         sleepTimerInQuickSettings = preferences.getBoolean(SLEEP_TIMER_QUICK_PREFERENCE, false),
@@ -220,6 +226,7 @@ internal fun readAiStoredSettings(context: Context): AiStoredSettings {
         bilibili = preferences.getBoolean(BETA_BILIBILI_PREFERENCE, false),
         bilibiliTv = preferences.getBoolean(BETA_BILIBILI_TV_PREFERENCE, false),
         tvLayout = readTvLayout(preferences, isTelevisionDevice(context)),
+        textOnTheVideo = preferences.getBoolean(BETA_SCREEN_TEXT_PREFERENCE, false),
     )
 }
 
@@ -253,6 +260,7 @@ private fun aiStoredSettingValue(
         AiSetting.APP_LANGUAGE -> stored.appLanguage
         AiSetting.UPDATE_REMINDERS -> onOff(stored.updateReminders)
         AiSetting.APP_AUTO_UPDATE -> onOff(stored.autoUpdate)
+        AiSetting.MESSAGES_FROM_US -> onOff(stored.messagesFromUs)
         AiSetting.SKIP_ADS -> onOff(stored.adSkip.skipAds)
         AiSetting.SKIP_SPONSORS -> onOff(stored.adSkip.skipSponsors)
         AiSetting.ALWAYS_SKIP_SPONSORS -> onOff(stored.adSkip.alwaysSkipSponsors)
@@ -280,6 +288,7 @@ private fun aiWordSettingValue(
         AiSetting.WHOLE_TRANSCRIPT -> onOff(stored.wholeTranscript)
         AiSetting.BILIBILI -> onOff(stored.bilibili)
         AiSetting.BILIBILI_TV -> onOff(stored.bilibiliTv)
+        AiSetting.TEXT_ON_THE_VIDEO -> onOff(stored.textOnTheVideo)
         else -> null
     }
 
@@ -1020,6 +1029,7 @@ internal class AppAiActions(
             AiSetting.PAGE_TOKEN_CAPTIONS -> named(R.string.study_page_token_title, string(pageTokenModeLabel(storedPageTokenMode(value))))
             AiSetting.UPDATE_REMINDERS -> switch(R.string.updates_reminders_title, value)
             AiSetting.APP_AUTO_UPDATE -> switch(R.string.updates_auto_title, value)
+            AiSetting.MESSAGES_FROM_US -> switch(R.string.messages_from_us_title, value)
             AiSetting.SKIP_ADS -> switch(R.string.ads_skip_ads_title, value)
             AiSetting.SKIP_SPONSORS -> switch(R.string.ads_skip_sponsors_title, value)
             AiSetting.ALWAYS_SKIP_SPONSORS -> switch(R.string.ads_always_skip_sponsors_title, value)
@@ -1062,6 +1072,7 @@ internal class AppAiActions(
         when (setting) {
             AiSetting.BILIBILI -> switch(R.string.beta_bilibili_title, value)
             AiSetting.BILIBILI_TV -> switch(R.string.beta_bilibili_tv_title, value)
+            AiSetting.TEXT_ON_THE_VIDEO -> switch(R.string.screen_text_title, value)
             AiSetting.SEND_TO_ANKIDROID -> switch(R.string.study_anki_title, value)
             AiSetting.SEND_TO_APP -> named(R.string.study_send_to_app_title, string(storedFlashcardApp(value).nameRes))
             AiSetting.SEND_SAVED_WORDS -> switch(R.string.study_send_on_save_title, value)

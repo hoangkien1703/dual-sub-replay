@@ -1,7 +1,9 @@
 package com.kienhoang.dualsubreplay.ui
 
 import android.content.pm.ActivityInfo
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -46,5 +48,16 @@ class FullscreenRotationTest {
         assertTrue(fullscreenViewResized(2400, 1080, 0, 0))
         // Ordinary layout passes (YouTube's menu, the subtitle box) keep the size.
         assertFalse(fullscreenViewResized(2400, 1080, 2400, 1080))
+    }
+
+    @Test
+    fun aFullscreenLockLeftFromBeforeTheSystemClosedTheAppIsDropped() {
+        val unspecified = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        assertEquals(unspecified, orientationAfterRestart(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE, unspecified))
+        assertEquals(unspecified, orientationAfterRestart(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, unspecified))
+        assertNull(orientationAfterRestart(unspecified, unspecified))
+        // Not one of fullscreen's: left alone.
+        assertNull(orientationAfterRestart(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE, unspecified))
+        assertNull(orientationAfterRestart(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, ActivityInfo.SCREEN_ORIENTATION_PORTRAIT))
     }
 }

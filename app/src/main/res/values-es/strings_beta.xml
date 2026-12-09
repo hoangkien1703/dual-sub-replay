@@ -6,6 +6,7 @@
     <string name="beta_bilibili_description">Mira vídeos de bilibili.com con subtítulos dobles. La mayoría de los subtítulos requieren iniciar sesión en Bilibili. Abre Bilibili la primera vez que lo activas.</string>
     <string name="beta_bilibili_tv_title">Bilibili International</string>
     <string name="beta_bilibili_tv_description">Mira vídeos de bilibili.tv con subtítulos dobles. Abre bilibili.tv la primera vez que lo activas.</string>
+    <string name="beta_screen_text_description">Lee en el teléfono los subtítulos grabados en la imagen del video. Añade Texto del video a la lista Idioma original.</string>
     <string name="tabs_new_tab_site">Nueva pestaña: %1$s</string>
     <string name="tabs_name_bilibili_video">Vídeo de Bilibili</string>
     <string name="tabs_name_bilibili_page">Página de Bilibili</string>

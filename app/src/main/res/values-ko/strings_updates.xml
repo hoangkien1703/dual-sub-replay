@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_section_updates_title">앱 업데이트</string>
+    <string name="settings_section_updates_title">업데이트 및 메시지</string>
     <string name="updates_check">업데이트 확인</string>
     <string name="updates_version">버전 %1$s</string>
     <string name="updates_available_short">버전 %1$s 사용 가능</string>
@@ -41,4 +41,6 @@
     <string name="updates_security_details">수정된 내용 보기</string>
     <string name="updates_play_ready">새 버전이 준비되었습니다.</string>
     <string name="updates_restart">다시 시작</string>
+    <string name="messages_from_us_title">저희가 보내는 메시지</string>
+    <string name="messages_from_us_description">소식, 테스터 모집, 연휴 편지를 메뉴의 메시지로 보내 드려요.</string>
 </resources>

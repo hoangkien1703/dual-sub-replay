@@ -5,6 +5,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import com.kienhoang.dualsubreplay.data.ChineseMorphology
 import com.kienhoang.dualsubreplay.data.EnglishMorphology
 import com.kienhoang.dualsubreplay.data.LanguageAwareTokenizer
+import com.kienhoang.dualsubreplay.data.MESSAGES_FROM_US_PREFERENCE
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.data.SubtitleWord
 import org.junit.Assert.assertEquals
@@ -175,6 +176,7 @@ class SubtitleWordHighlightTest {
         val expected =
             setOf(
                 "font_scale",
+                FULLSCREEN_FONT_SCALE_PREFERENCE,
                 PORTRAIT_PANEL_OFFSET_PREFERENCE,
                 "preferred_caption_language",
                 "target_language",
@@ -286,6 +288,8 @@ class SubtitleWordHighlightTest {
                 TV_LAYOUT_PREFERENCE,
                 BETA_BILIBILI_PREFERENCE,
                 BETA_BILIBILI_TV_PREFERENCE,
+                BETA_SCREEN_TEXT_PREFERENCE,
+                MESSAGES_FROM_US_PREFERENCE,
             )
         assertEquals(expected, RESETTABLE_SETTING_KEYS.toSet())
         assertEquals(RESETTABLE_SETTING_KEYS.size, RESETTABLE_SETTING_KEYS.distinct().size)

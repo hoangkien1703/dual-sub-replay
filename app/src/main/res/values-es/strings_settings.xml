@@ -84,6 +84,7 @@
     <string name="settings_group_languages">Idiomas</string>
     <string name="settings_section_reading_title">Texto de subtítulos</string>
     <string name="settings_text_size">Tamaño del texto: %1$d%%</string>
+    <string name="settings_fullscreen_text_size">Tamaño del texto en pantalla completa: %1$d%%</string>
     <string name="settings_highlight_spoken_words_title">Resaltar las palabras habladas</string>
     <string name="settings_highlight_spoken_words_description">Colorea la palabra que se está diciendo para que puedas seguir el ritmo.</string>
     <string name="settings_group_default_view">Vista predeterminada</string>
@@ -222,6 +223,7 @@
     <string name="settings_often_changed">Cambiados a menudo</string>
     <string name="settings_often_changed_empty">Aquí aparecen los ajustes que cambias dos veces en una semana.</string>
     <string name="settings_text_size_name">Tamaño del texto</string>
+    <string name="settings_fullscreen_text_size_name">Tamaño del texto en pantalla completa</string>
     <string name="settings_pronunciation_volume_name">Volumen de pronunciación</string>
     <string name="settings_original_captions_name">Subtítulos originales</string>
     <string name="settings_translated_captions_name">Subtítulos traducidos</string>

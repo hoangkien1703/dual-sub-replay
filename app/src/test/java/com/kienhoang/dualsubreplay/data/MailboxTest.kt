@@ -16,6 +16,17 @@ class MailboxTest {
     }
 
     @Test
+    fun withMessagesFromUsOffNothingNewArrivesAndNothingCountsAsNew() {
+        val saved = listOf(MailboxEntry("play_testers", 1 * day))
+        // Off, the mailbox is updated with nothing on offer: what is there stays, nothing arrives.
+        assertEquals(saved, updatedMailbox(saved, emptyList(), emptySet(), nowMs = 5 * day))
+        val unread = Mailbox(saved, setOf("play_testers"))
+        assertEquals(1, unread.unreadCount)
+        assertEquals(0, unread.copy(muted = true).unreadCount)
+        assertFalse(unread.copy(muted = true).unread)
+    }
+
+    @Test
     fun savedEntriesRoundTripAndBrokenOnesAreDropped() {
         val entries = listOf(MailboxEntry("play_testers", 1234L), MailboxEntry(christmas, 99L))
         assertEquals(entries, decodeMailbox(encodeMailbox(entries)))

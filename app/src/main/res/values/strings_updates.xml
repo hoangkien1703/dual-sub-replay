@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_section_updates_title">App updates</string>
+    <string name="settings_section_updates_title">Updates &amp; messages</string>
     <string name="updates_check">Check for updates</string>
     <string name="updates_version">Version %1$s</string>
     <string name="updates_available_short">Version %1$s is available</string>
@@ -41,4 +41,6 @@
     <string name="updates_security_details">What was fixed</string>
     <string name="updates_play_ready">A new version is ready.</string>
     <string name="updates_restart">Restart</string>
+    <string name="messages_from_us_title">Messages from us</string>
+    <string name="messages_from_us_description">News, calls for testers and holiday letters in the menu\'s Messages.</string>
 </resources>

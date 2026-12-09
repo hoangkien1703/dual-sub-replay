@@ -84,6 +84,7 @@
     <string name="settings_group_languages">言語</string>
     <string name="settings_section_reading_title">字幕の文字</string>
     <string name="settings_text_size">文字サイズ: %1$d%%</string>
+    <string name="settings_fullscreen_text_size">全画面の文字サイズ: %1$d%%</string>
     <string name="settings_highlight_spoken_words_title">発話中の単語をハイライト</string>
     <string name="settings_highlight_spoken_words_description">話されている単語に色を付けて、聞きながら追えるようにします。</string>
     <string name="settings_group_default_view">デフォルトの表示</string>
@@ -222,6 +223,7 @@
     <string name="settings_often_changed">よく変更する設定</string>
     <string name="settings_often_changed_empty">1週間に2回変更した設定がここに表示されます。</string>
     <string name="settings_text_size_name">文字サイズ</string>
+    <string name="settings_fullscreen_text_size_name">全画面の文字サイズ</string>
     <string name="settings_pronunciation_volume_name">発音の音量</string>
     <string name="settings_original_captions_name">元の字幕</string>
     <string name="settings_translated_captions_name">翻訳字幕</string>

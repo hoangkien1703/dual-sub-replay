@@ -7,10 +7,22 @@ name: Send messages
 # while the app is open.
 #
 # The private key is MESSAGES_SIGNING_KEY in the main-only `messages` environment, used by this job
-# only. The branch holds only messages.json, so pushes to it start no other workflow.
+# only. The branch holds only messages.json and source.json, so pushes to it start no other workflow.
+#
+# Live Google Play test status (owner pick 2026-12-09): messages marked "live": "play-test" carry the
+# tester count and days left, read from Discussion #259 (the same count as the README badge). A hand
+# run sends main's messages.json and keeps a copy as source.json on the branch. The daily run, and the
+# run after "Update Play tester count", re-sign only that copy with fresh numbers: they never send
+# anything new from main, and they push nothing when the numbers haven't changed. Messages marked
+# "hold": true are never signed.
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "23 0 * * *"
+  workflow_run:
+    workflows: ["Update Play tester count"]
+    types: [completed]
 
 permissions: {}
 
@@ -20,24 +32,64 @@ concurrency:
 
 jobs:
   send:
-    if: github.repository == 'hoangkien1703/dual-sub-replay' && github.ref == 'refs/heads/main'
+    if: >-
+      github.repository == 'hoangkien1703/dual-sub-replay' && github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: messages
     permissions:
       contents: write
+      discussions: read
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
+      - name: Pick what to sign
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          url="https://github.com/${GH_REPO}.git"
+          if git ls-remote --exit-code --heads "$url" messages > /dev/null; then
+            git clone --quiet --depth 1 --branch messages "$url" "$RUNNER_TEMP/branch"
+          else
+            git init --quiet --initial-branch messages "$RUNNER_TEMP/branch"
+            git -C "$RUNNER_TEMP/branch" remote add origin "$url"
+          fi
+          if [[ "$EVENT" == workflow_dispatch ]]; then
+            cp remote-config/messages.json "$RUNNER_TEMP/source.json"
+          elif [[ -f "$RUNNER_TEMP/branch/source.json" ]] && grep -q '"live"' "$RUNNER_TEMP/branch/source.json"; then
+            # Only refresh the numbers in what was already sent.
+            cp "$RUNNER_TEMP/branch/source.json" "$RUNNER_TEMP/source.json"
+          else
+            echo "Nothing live was sent, so there are no numbers to refresh." >> "$GITHUB_STEP_SUMMARY"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          read -r count since < <({ gh api "repos/$GH_REPO/discussions/259" || echo '{}'; } | python3 tools/play_testers.py status)
+          echo "Play test status from #259: count $count, since $since" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "skip=false"
+            echo "count=$count"
+            echo "since=$since"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Check the messages
-        run: python3 tools/messages.py check remote-config/messages.json
+        if: steps.source.outputs.skip != 'true'
+        run: python3 tools/messages.py check "$RUNNER_TEMP/source.json"
 
       - name: Sign
+        if: steps.source.outputs.skip != 'true'
         env:
           SIGNING_KEY: ${{ secrets.MESSAGES_SIGNING_KEY }}
+          COUNT: ${{ steps.source.outputs.count }}
+          SINCE: ${{ steps.source.outputs.since }}
         run: |
           set -euo pipefail
           if [[ -z "$SIGNING_KEY" ]]; then
@@ -46,31 +98,52 @@ jobs:
           fi
           umask 077
           printf '%s\n' "$SIGNING_KEY" > "$RUNNER_TEMP/key.pem"
-          python3 tools/messages.py sign remote-config/messages.json "$RUNNER_TEMP/key.pem" > "$RUNNER_TEMP/messages.json"
+          live=()
+          if grep -q '"live"' "$RUNNER_TEMP/source.json"; then
+            if [[ ! "$COUNT" =~ ^[0-9]+$ ]]; then
+              rm -f "$RUNNER_TEMP/key.pem"
+              echo "::error::Couldn't read the Play tester count from Discussion #259." >&2
+              exit 1
+            fi
+            live=(--play-test "$COUNT" "$SINCE")
+          fi
+          python3 tools/messages.py sign "$RUNNER_TEMP/source.json" "$RUNNER_TEMP/key.pem" "${live[@]}" > "$RUNNER_TEMP/messages.json"
           rm -f "$RUNNER_TEMP/key.pem"
           # A key that doesn't match the app's public key would make phones drop every message.
           python3 tools/messages.py verify "$RUNNER_TEMP/messages.json"
 
       - name: Put it on the messages branch
+        if: steps.source.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
         run: |
           set -euo pipefail
           gh auth setup-git
-          url="https://github.com/${GH_REPO}.git"
-          if git ls-remote --exit-code --heads "$url" messages > /dev/null; then
-            git clone --quiet --depth 1 --branch messages "$url" "$RUNNER_TEMP/branch"
-          else
-            git init --quiet --initial-branch messages "$RUNNER_TEMP/branch"
-            git -C "$RUNNER_TEMP/branch" remote add origin "$url"
+          # The daily run pushes only when the messages themselves changed, not just the signing time.
+          if [[ -f "$RUNNER_TEMP/branch/messages.json" ]] && python3 - "$RUNNER_TEMP/branch/messages.json" "$RUNNER_TEMP/messages.json" <<'PY'
+          import base64, json, sys
+          def inner(path):
+              data = json.loads(base64.b64decode(json.load(open(path))["payload"]))
+              return data["messages"], data.get("withdrawn")
+          sys.exit(0 if inner(sys.argv[1]) == inner(sys.argv[2]) else 1)
+          PY
+          then
+            echo "### Nothing changed" >> "$GITHUB_STEP_SUMMARY"
+            echo "The messages on phones already have these numbers." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
           cp "$RUNNER_TEMP/messages.json" "$RUNNER_TEMP/branch/messages.json"
+          cp "$RUNNER_TEMP/source.json" "$RUNNER_TEMP/branch/source.json"
           cd "$RUNNER_TEMP/branch"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add messages.json
-          git commit --quiet -m "Messages from ${GITHUB_SHA::7}"
+          git add messages.json source.json
+          if [[ "$EVENT" == workflow_dispatch ]]; then
+            git commit --quiet -m "Messages from ${GITHUB_SHA::7}"
+          else
+            git commit --quiet -m "Play test status for $(date -u +%F)"
+          fi
           git push --quiet origin messages
           {
             echo "### Sent"

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_section_updates_title">Pembaruan aplikasi</string>
+    <string name="settings_section_updates_title">Pembaruan &amp; pesan</string>
     <string name="updates_check">Periksa pembaruan</string>
     <string name="updates_version">Versi %1$s</string>
     <string name="updates_available_short">Versi %1$s tersedia</string>
@@ -41,4 +41,6 @@
     <string name="updates_security_details">Apa yang diperbaiki</string>
     <string name="updates_play_ready">Versi baru sudah siap.</string>
     <string name="updates_restart">Mulai ulang</string>
+    <string name="messages_from_us_title">Pesan dari kami</string>
+    <string name="messages_from_us_description">Berita, ajakan menjadi penguji, dan surat hari raya di Pesan pada menu.</string>
 </resources>

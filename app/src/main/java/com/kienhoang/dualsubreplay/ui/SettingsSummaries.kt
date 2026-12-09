@@ -13,6 +13,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
+import com.kienhoang.dualsubreplay.data.MESSAGES_FROM_US_PREFERENCE
 import com.kienhoang.dualsubreplay.playback.SleepTimer
 import com.kienhoang.dualsubreplay.playback.SleepTimerChoice
 import com.kienhoang.dualsubreplay.translation.SubtitleTranslator
@@ -72,8 +74,10 @@ internal data class SettingsSummaryState(
     /** Null in builds without the assistant, which have no AI section. */
     val ai: AiSummaryState? = null,
     val autoUpdate: Boolean = false,
+    val messagesFromUs: Boolean = true,
     val tvLayout: Boolean = false,
     val betaSites: List<BetaSite> = emptyList(),
+    val textOnTheVideo: Boolean = false,
 )
 
 /** The Beta features that are on, or Off when none is. */
@@ -82,6 +86,7 @@ private fun betaSummary(state: SettingsSummaryState): List<SummaryPart> {
         listOfNotNull(
             SummaryPart.Value(R.string.beta_bilibili_title, R.string.ai_action_on).takeIf { BetaSite.BILIBILI in state.betaSites },
             SummaryPart.Value(R.string.beta_bilibili_tv_title, R.string.ai_action_on).takeIf { BetaSite.BILIBILI_TV in state.betaSites },
+            SummaryPart.Value(R.string.screen_text_title, R.string.ai_action_on).takeIf { state.textOnTheVideo },
             SummaryPart.Value(R.string.tv_layout_title, R.string.ai_action_on).takeIf { state.tvLayout },
         )
     return parts.ifEmpty { listOf(SummaryPart.Label(R.string.ai_action_off)) }
@@ -106,6 +111,7 @@ private fun coloredLinesLabel(target: String): Int =
 internal fun settingsSectionSummary(
     section: MoreSettingsSection,
     state: SettingsSummaryState,
+    playStore: Boolean = IS_PLAY_BUILD,
 ): List<SummaryPart> =
     when (section) {
         MoreSettingsSection.LANGUAGES -> listOf(SummaryPart.Plain(state.languages))
@@ -163,10 +169,21 @@ internal fun settingsSectionSummary(
         MoreSettingsSection.PLAYBACK -> playbackSummary(state)
         MoreSettingsSection.COLORS -> listOf(SummaryPart.Label(state.appColors.labelRes))
         MoreSettingsSection.AI_ASSISTANT -> aiSummary(state.ai)
-        MoreSettingsSection.UPDATES -> listOf(SummaryPart.Value(R.string.updates_auto_title, onOff(state.autoUpdate)))
+        MoreSettingsSection.UPDATES -> updatesSummary(state, playStore)
         MoreSettingsSection.BETA -> betaSummary(state)
         // Nothing to switch here, so the line says what the section does.
         MoreSettingsSection.BACKUP -> listOf(SummaryPart.Label(R.string.backup_section_summary))
+    }
+
+/** Updates & messages: Update automatically, or Messages from us in the Play build, whose section holds only that. */
+private fun updatesSummary(
+    state: SettingsSummaryState,
+    playStore: Boolean,
+): List<SummaryPart> =
+    if (playStore) {
+        listOf(SummaryPart.Value(R.string.messages_from_us_title, onOff(state.messagesFromUs)))
+    } else {
+        listOf(SummaryPart.Value(R.string.updates_auto_title, onOff(state.autoUpdate)))
     }
 
 /** "Sleep timer: 15 min left", and "Show in quick settings: On" once the gear popup shows it. */
@@ -243,6 +260,7 @@ internal fun rememberSettingsSummaryState(pageValues: SettingsSummaryState): Set
     val differentTabAccounts by rememberDifferentTabAccounts()
     val tvLayout by rememberTvLayout()
     val betaSites by rememberBetaSitesOn()
+    val textOnTheVideo by rememberStoredSetting(BETA_SCREEN_TEXT_PREFERENCE) { it.getBoolean(BETA_SCREEN_TEXT_PREFERENCE, false) }
     val sleepTimer by SleepTimer.run.collectAsState()
     val sleepTimerMinutesLeft = rememberSleepTimerMinutesLeft(sleepTimer)
     val sleepTimerInQuickSettings by rememberSleepTimerInQuickSettings()
@@ -251,6 +269,7 @@ internal fun rememberSettingsSummaryState(pageValues: SettingsSummaryState): Set
         it.getBoolean(AUTO_OVERLAY_FULLSCREEN_PREFERENCE, true)
     }
     val autoUpdate by rememberStoredSetting(APP_AUTO_UPDATE_PREFERENCE) { it.getBoolean(APP_AUTO_UPDATE_PREFERENCE, false) }
+    val messagesFromUs by rememberStoredSetting(MESSAGES_FROM_US_PREFERENCE) { it.getBoolean(MESSAGES_FROM_US_PREFERENCE, true) }
     val appColors by rememberStoredSetting(APP_COLOR_THEME_PREFERENCE) {
         storedAppColorTheme(it.getString(APP_COLOR_THEME_PREFERENCE, null))
     }
@@ -271,7 +290,9 @@ internal fun rememberSettingsSummaryState(pageValues: SettingsSummaryState): Set
         appColors = appColors,
         ai = ai,
         autoUpdate = autoUpdate,
+        messagesFromUs = messagesFromUs,
         tvLayout = tvLayout,
         betaSites = betaSites,
+        textOnTheVideo = textOnTheVideo,
     )
 }

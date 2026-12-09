@@ -84,6 +84,7 @@
     <string name="settings_group_languages">언어</string>
     <string name="settings_section_reading_title">자막 글자</string>
     <string name="settings_text_size">글자 크기: %1$d%%</string>
+    <string name="settings_fullscreen_text_size">전체 화면 글자 크기: %1$d%%</string>
     <string name="settings_highlight_spoken_words_title">말하는 단어 강조</string>
     <string name="settings_highlight_spoken_words_description">지금 말하는 단어에 색을 입혀 따라가기 쉽게 해요.</string>
     <string name="settings_group_default_view">기본 보기</string>
@@ -222,6 +223,7 @@
     <string name="settings_often_changed">자주 바꾸는 설정</string>
     <string name="settings_often_changed_empty">일주일에 두 번 바꾼 설정이 여기에 표시됩니다.</string>
     <string name="settings_text_size_name">글자 크기</string>
+    <string name="settings_fullscreen_text_size_name">전체 화면 글자 크기</string>
     <string name="settings_pronunciation_volume_name">발음 음량</string>
     <string name="settings_original_captions_name">원본 자막</string>
     <string name="settings_translated_captions_name">번역 자막</string>
