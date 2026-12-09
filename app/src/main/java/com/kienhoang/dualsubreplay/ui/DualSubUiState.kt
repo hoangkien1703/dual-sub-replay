@@ -35,8 +35,7 @@ data class PlaybackCursor(
 
 internal val LocalPlaybackCursor = staticCompositionLocalOf<StateFlow<PlaybackCursor>?> { null }
 
-internal fun DualSubUiState.playbackCursor(): PlaybackCursor =
-    PlaybackCursor(currentIndex, activeWordIndex, liveOriginal, liveTranslated)
+internal fun DualSubUiState.playbackCursor(): PlaybackCursor = PlaybackCursor(currentIndex, activeWordIndex, liveOriginal, liveTranslated)
 
 internal fun DualSubUiState.withCursor(cursor: PlaybackCursor): DualSubUiState =
     copy(

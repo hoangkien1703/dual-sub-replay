@@ -58,9 +58,14 @@ internal object TokenizerRevisions {
  */
 internal class BackgroundLoaded<T : Any>(
     private val threadName: String,
-    private val generation: () -> Int = { LearnerData.generation },
+    private val generation: () -> Int,
     private val load: () -> T,
 ) {
+    constructor(
+        threadName: String,
+        load: () -> T,
+    ) : this(threadName, { LearnerData.generation }, load)
+
     private val loaded = MutableStateFlow(0)
     val revision: StateFlow<Int> = loaded
 

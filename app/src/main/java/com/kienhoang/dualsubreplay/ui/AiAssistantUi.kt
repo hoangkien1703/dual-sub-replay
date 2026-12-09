@@ -237,8 +237,8 @@ internal fun AiAssistantOverlay(
     val context = LocalContext.current
     val explainLine = stringResource(R.string.ai_chip_explain_line)
     val cursorFlow = LocalPlaybackCursor.current
-    val panelOpenFlow = remember(host) { host.controller.state.map { it.open }.distinctUntilChanged() }
-    val panelOpen by panelOpenFlow.collectAsStateWithLifecycle(initialValue = host.controller.state.value.open)
+    val panelOpenFlow = remember(host) { host.controller.state.map { it.panelOpen }.distinctUntilChanged() }
+    val panelOpen by panelOpenFlow.collectAsStateWithLifecycle(initialValue = host.controller.state.value.panelOpen)
     val currentIndex = if (panelOpen) currentPlaybackIndex(state) else -1
     val currentLine =
         state.segments.getOrNull(currentIndex)?.takeIf { state.activeVideoId != null }?.let { segment ->
