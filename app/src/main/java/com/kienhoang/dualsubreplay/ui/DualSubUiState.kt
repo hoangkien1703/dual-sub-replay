@@ -55,7 +55,7 @@ internal fun currentPlaybackCursor(state: DualSubUiState): PlaybackCursor =
 internal fun currentPlaybackIndex(state: DualSubUiState): Int {
     val flow = LocalPlaybackCursor.current ?: return state.currentIndex
     val indexFlow = remember(flow) { flow.map { it.currentIndex }.distinctUntilChanged() }
-    return indexFlow.collectAsStateWithLifecycle(initialValue = flow.value.currentIndex).value
+    return indexFlow.collectAsStateWithLifecycle(initialValue = state.currentIndex).value
 }
 
 enum class LoadStage { IDLE, LOADING_CAPTIONS, TRANSLATING, READY, ERROR }

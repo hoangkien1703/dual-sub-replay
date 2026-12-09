@@ -530,7 +530,7 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
     val aiViewModel: AiAssistantViewModel = viewModel()
     val aiAssistant = remember(aiViewModel) { AiAssistantHost(aiViewModel.controller) { aiViewModel.guide } }
     val keyReadyFlow = remember(aiAssistant) { aiAssistant.controller.state.map(::geminiReady).distinctUntilChanged() }
-    val keyReady by keyReadyFlow.collectAsStateWithLifecycle(initialValue = geminiReady(aiAssistant.controller.state.value))
+    val keyReady by keyReadyFlow.collectAsStateWithLifecycle(initialValue = false)
     // A video with no captions: the box on the video offers a song's free lyrics, or AI subtitles, like the panel's card.
     val songFlow =
         remember(state.activeVideoId) {

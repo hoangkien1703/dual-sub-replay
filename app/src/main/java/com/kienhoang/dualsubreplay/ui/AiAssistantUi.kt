@@ -239,7 +239,7 @@ internal fun AiAssistantOverlay(
     val cursorFlow = LocalPlaybackCursor.current
     val controllerState = host.controller.state
     val panelOpenFlow = remember(controllerState) { controllerState.map { it.panelOpen }.distinctUntilChanged() }
-    val panelOpen by panelOpenFlow.collectAsStateWithLifecycle(initialValue = controllerState.value.panelOpen)
+    val panelOpen by panelOpenFlow.collectAsStateWithLifecycle(initialValue = false)
     val currentIndex = if (panelOpen) currentPlaybackIndex(state) else -1
     val currentLine =
         state.segments.getOrNull(currentIndex)?.takeIf { state.activeVideoId != null }?.let { segment ->
