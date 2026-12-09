@@ -3,8 +3,8 @@ package com.kienhoang.dualsubreplay.update
 import android.content.Context
 import com.kienhoang.dualsubreplay.BuildConfig
 import com.kienhoang.dualsubreplay.data.MAX_REMOTE_MESSAGES_BYTES
-import com.kienhoang.dualsubreplay.data.MESSAGES_FROM_US_PREFERENCE
 import com.kienhoang.dualsubreplay.data.MAX_REMOTE_SWITCHES_BYTES
+import com.kienhoang.dualsubreplay.data.MESSAGES_FROM_US_PREFERENCE
 import com.kienhoang.dualsubreplay.data.ProblemArea
 import com.kienhoang.dualsubreplay.data.ProblemLog
 import com.kienhoang.dualsubreplay.data.REMOTE_MESSAGES_URL
