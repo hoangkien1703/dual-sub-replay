@@ -33,6 +33,10 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
   [quick switch spec](../../specs/2026-10-19-quick-switch-when-google-is-slow.md)). See the
   [blank-lines spec](../../specs/2026-10-09-google-blank-lines-and-five-minutes-ahead.md).
   See the [spec](../../specs/2026-10-05-opt-in-google-translate.md).
+  When the captions are already in the language to translate to, Google is asked with `sl=auto`
+  (`googleSourceCode`), so lines in another language, such as an English clip in a Vietnamese video, are
+  translated and the rest come back unchanged (owner request 2026-12-09,
+  [spec](../../specs/2026-12-09-translate-other-language-lines-in-same-language-videos.md)).
 
 ## Invariants
 

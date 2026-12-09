@@ -144,6 +144,17 @@ internal fun googleLanguageCode(appCode: String): String =
         else -> normalized
     }
 
+/**
+ * The `sl` Google is asked to translate from. A video whose captions are already in the language to
+ * translate to still has lines in other languages, such as an English clip inside a Vietnamese video
+ * (Kien's screenshot, 2026-12-09): Google detects each line's language, translates the foreign ones
+ * and sends the others back as they are.
+ */
+internal fun googleSourceCode(
+    source: String,
+    target: String,
+): String = if (TranslationLanguages.targetCode(source) == TranslationLanguages.targetCode(target)) "auto" else googleLanguageCode(source)
+
 /** Google answers a refused client with 403 or 429 ("automated queries"); another endpoint may still work. */
 internal fun isBlockedGoogleStatus(code: Int): Boolean = code == 403 || code == 429
 
@@ -349,7 +360,6 @@ class GoogleWebTranslator(
     ): List<String?> {
         val source = TranslationLanguages.targetCode(sourceLanguageCode)
         val target = TranslationLanguages.targetCode(targetLanguageCode)
-        if (source == target) return texts
         val results = HashMap<String, String>()
         val missing = LinkedHashSet<String>()
         for (text in texts.distinct()) {
@@ -357,7 +367,7 @@ class GoogleWebTranslator(
             if (known != null) results[text] = known else missing += text
         }
         for (batch in googleBatches(missing.toList())) {
-            val translated = requestWithRetry(googleLanguageCode(source), googleLanguageCode(target), batch)
+            val translated = requestWithRetry(googleSourceCode(source, target), googleLanguageCode(target), batch)
             batch.zip(translated).forEach { (text, translation) -> if (translation != null) results[text] = translation }
             remember(source, target, batch, translated)
         }
@@ -375,10 +385,9 @@ class GoogleWebTranslator(
     ): List<String> {
         val source = TranslationLanguages.targetCode(sourceLanguageCode)
         val target = TranslationLanguages.targetCode(targetLanguageCode)
-        if (source == target) return emptyList()
         val missing = texts.distinct().filter { !it.isBlank() && cached(source, target, it) == null }
         val batch = googleBatches(missing).firstOrNull() ?: return emptyList()
-        remember(source, target, batch, request(googleLanguageCode(source), googleLanguageCode(target), batch))
+        remember(source, target, batch, request(googleSourceCode(source, target), googleLanguageCode(target), batch))
         return batch
     }
 
@@ -392,7 +401,7 @@ class GoogleWebTranslator(
         for (index in googleClientOrder(startIndex(endpoints), endpoints.size).drop(1)) {
             val translated =
                 try {
-                    sendAll(endpoints[index], googleLanguageCode(source), googleLanguageCode(target), listOf(text)).single()
+                    sendAll(endpoints[index], googleSourceCode(source, target), googleLanguageCode(target), listOf(text)).single()
                 } catch (_: GoogleTranslateException) {
                     null
                 }
@@ -412,7 +421,7 @@ class GoogleWebTranslator(
     ): String? {
         val source = TranslationLanguages.targetCode(sourceLanguageCode)
         val target = TranslationLanguages.targetCode(targetLanguageCode)
-        if (source == target || text.isBlank()) return text
+        if (text.isBlank()) return text
         return cached(source, target, text)
     }
 
@@ -424,9 +433,9 @@ class GoogleWebTranslator(
     ): Boolean {
         val source = TranslationLanguages.targetCode(sourceLanguageCode)
         val target = TranslationLanguages.targetCode(targetLanguageCode)
-        if (source == target || text.isBlank()) return true
+        if (text.isBlank()) return true
         return try {
-            val translated = request(googleLanguageCode(source), googleLanguageCode(target), listOf(text))
+            val translated = request(googleSourceCode(source, target), googleLanguageCode(target), listOf(text))
             remember(source, target, listOf(text), translated)
             translated.single() != null
         } catch (_: GoogleTranslateException) {

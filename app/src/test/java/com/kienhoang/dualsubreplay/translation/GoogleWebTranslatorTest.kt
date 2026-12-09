@@ -451,7 +451,9 @@ class GoogleWebTranslatorTest {
             assertEquals(emptyList<String>(), translator.translateNextBatch("ja", "en", texts))
             assertEquals(listOf(1, MAX_GOOGLE_BATCH_TEXTS, 2), requests.map { it.size })
             assertEquals("en:text 129", translator.cachedTranslation("ja", "en", "text 129"))
-            assertEquals(emptyList<String>(), translator.translateNextBatch("ja", "ja", listOf("same language")))
+            // A video already in the target language still sends its lines, so Google translates the foreign ones.
+            assertEquals(listOf("same language"), translator.translateNextBatch("ja", "ja", listOf("same language")))
+            assertEquals("en:same language", translator.cachedTranslation("ja", "ja", "same language"))
         }
 
     @Test fun serverErrorsThatOutlastTheRetriesFail() =
@@ -549,18 +551,67 @@ class GoogleWebTranslatorTest {
         assertFalse(isSourceEcho("123", "123", "en"))
     }
 
-    @Test fun sameLanguageAndBlankTextNeverCallGoogle() =
+    @Test fun blankTextNeverCallsGoogle() =
         runBlocking {
             val translator = GoogleWebTranslator(client = fakeGoogle { _, _ -> error("no request expected") })
-            assertEquals("hello", translator.translate("en", "en", "hello"))
             assertEquals("  ", translator.translate("ja", "en", "  "))
-            assertEquals(listOf("a", "b"), translator.translateAll("ja", "ja", listOf("a", "b")))
+            assertEquals("  ", translator.translate("vi", "vi", "  "))
+            assertEquals(listOf("", " "), translator.translateAll("vi", "vi", listOf("", " ")))
         }
+
+    @Test fun sameLanguageLetsGoogleDetectEachLineAndTranslateTheForeignOnes() =
+        runBlocking {
+            // Kien's screenshot (2026-12-09): an English clip inside a Vietnamese video stayed English for Vietnamese.
+            val english = "Not that he was poor and now he's not."
+            val vietnamese = "Khởi tố buôn lậu NVDA"
+            val sources = mutableListOf<String?>()
+            val requests = mutableListOf<List<String>>()
+            val translator =
+                GoogleWebTranslator(
+                    client =
+                        fakeGoogle(sources) { _, texts ->
+                            requests += texts
+                            200 to
+                                batchReply(
+                                    texts.map {
+                                        when (it) {
+                                            english -> "Không phải là anh ấy nghèo và bây giờ thì không."
+                                            "一つ" -> "Một"
+                                            else -> it
+                                        }
+                                    },
+                                )
+                        },
+                )
+            assertEquals(
+                listOf("Không phải là anh ấy nghèo và bây giờ thì không.", vietnamese),
+                translator.translateAll("vi", "vi", listOf(english, vietnamese)),
+            )
+            assertEquals(listOf("auto"), sources)
+            // Both answers are cached, the line already in Vietnamese as it is.
+            assertEquals(vietnamese, translator.cachedTranslation("vi", "vi", vietnamese))
+            assertEquals(vietnamese, translator.translate("vi", "vi", vietnamese))
+            assertEquals(listOf(listOf(english, vietnamese)), requests)
+            // Other pairs still name the caption language.
+            translator.translate("ja", "vi", "一つ")
+            assertEquals(listOf("auto", "ja"), sources)
+        }
+
+    @Test fun googleIsAskedToDetectTheLanguageOnlyWhenBothAreTheSame() {
+        assertEquals("auto", googleSourceCode("vi", "vi"))
+        assertEquals("auto", googleSourceCode("zh", "zh-CN"))
+        assertEquals("auto", googleSourceCode("en-US", "en"))
+        assertEquals("zh-CN", googleSourceCode("zh", "zh-TW"))
+        assertEquals("ja", googleSourceCode("ja", "vi"))
+    }
 
     private fun batchReply(translations: List<String>): String = JSONArray(translations).toString()
 
     /** Answers every request locally, so tests never reach Google. */
-    private fun fakeGoogle(reply: (endpoint: GoogleEndpoint, texts: List<String>) -> Pair<Int, String>): OkHttpClient =
+    private fun fakeGoogle(
+        sources: MutableList<String?>? = null,
+        reply: (endpoint: GoogleEndpoint, texts: List<String>) -> Pair<Int, String>,
+    ): OkHttpClient =
         OkHttpClient
             .Builder()
             .addInterceptor(
@@ -569,6 +620,7 @@ class GoogleWebTranslatorTest {
                     val form = request.body as FormBody
                     val texts = (0 until form.size).filter { form.name(it) == "q" }.map(form::value)
                     val endpoint = GoogleEndpoint.entries.single { request.url.toString().startsWith(it.url) }
+                    sources?.add(request.url.queryParameter("sl"))
                     val (code, body) = reply(endpoint, texts)
                     if (code == UNREACHABLE) throw UnknownHostException(request.url.host)
                     Response
