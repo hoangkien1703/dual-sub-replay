@@ -19,6 +19,7 @@ import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.BILIBILI_HOME_URL
 import com.kienhoang.dualsubreplay.data.BILIBILI_TV_HOME_URL
 import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
+import com.kienhoang.dualsubreplay.data.RemoteSwitchState
 import com.kienhoang.dualsubreplay.data.VideoKeys
 import com.kienhoang.dualsubreplay.data.VideoSite
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,8 +37,14 @@ internal const val BETA_BILIBILI_TV_PREFERENCE = "beta_bilibili_tv"
 private const val BETA_BILIBILI_OPENED_PREFERENCE = "beta_bilibili_opened"
 private const val BETA_BILIBILI_TV_OPENED_PREFERENCE = "beta_bilibili_tv_opened"
 
+/**
+ * Settings → Beta → Text on the video (owner, 2026-12-09: off by default). On, the Original language
+ * list offers "Text on the video" and a video with no captions offers to read the text on its picture.
+ */
+internal const val BETA_SCREEN_TEXT_PREFERENCE = "beta_read_text_on_video"
+
 /** Reset by Reset all settings. */
-internal val BETA_SETTING_KEYS = listOf(BETA_BILIBILI_PREFERENCE, BETA_BILIBILI_TV_PREFERENCE)
+internal val BETA_SETTING_KEYS = listOf(BETA_BILIBILI_PREFERENCE, BETA_BILIBILI_TV_PREFERENCE, BETA_SCREEN_TEXT_PREFERENCE)
 
 /** A Beta video site: its switch, its home page, and the name the New tab menu shows. */
 internal enum class BetaSite(
@@ -130,13 +137,39 @@ internal fun turnOnBetaSite(
     BetaSites.read(preferences)
 }
 
+/**
+ * Settings → Beta → Text on the video, for code without a composition. [AppViewModel] keeps it in step
+ * with the stored switch; off until it has read it.
+ */
+internal object ScreenTextSetting {
+    private val on = MutableStateFlow(false)
+    val enabled: StateFlow<Boolean> = on.asStateFlow()
+
+    fun read(preferences: SharedPreferences) {
+        on.value = preferences.getBoolean(BETA_SCREEN_TEXT_PREFERENCE, false)
+    }
+
+    /** For tests. */
+    fun set(value: Boolean) {
+        on.value = value
+    }
+
+    fun isOn(): Boolean = on.value
+}
+
+/** Reading the text on the video is off: the Beta switch is off, or the remote switch turned it off. */
+internal fun screenTextOff(): Boolean = !ScreenTextSetting.isOn() || RemoteSwitchState.switches.value.screenTextOff
+
 @Composable
 internal fun rememberBetaSitesOn(): State<List<BetaSite>> =
     rememberStoredSetting(*BETA_SETTING_KEYS.toTypedArray()) { preferences ->
         betaSitesInBuild().filter { preferences.getBoolean(it.preference, false) }
     }
 
-/** Settings → Beta (owner pick 2026-11-17): Bilibili, Bilibili International, then the TV layout. */
+/**
+ * Settings → Beta (owner pick 2026-11-17): Bilibili, Bilibili International, Text on the video (both
+ * builds, 2026-12-09), then the TV layout.
+ */
 @Composable
 internal fun BetaSettingsSection() {
     val context = LocalContext.current
@@ -160,6 +193,14 @@ internal fun BetaSettingsSection() {
             testTag = "beta_bilibili_tv_switch",
         )
     }
+    val screenText by rememberStoredSetting(BETA_SCREEN_TEXT_PREFERENCE) { it.getBoolean(BETA_SCREEN_TEXT_PREFERENCE, false) }
+    SettingsSwitchRow(
+        title = stringResource(R.string.screen_text_title),
+        description = stringResource(R.string.beta_screen_text_description),
+        checked = screenText,
+        onCheckedChange = { preferences.edit().putBoolean(BETA_SCREEN_TEXT_PREFERENCE, it).apply() },
+        testTag = "beta_screen_text_switch",
+    )
     TvLayoutSettingsSection()
 }
 

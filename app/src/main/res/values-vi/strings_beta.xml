@@ -6,6 +6,7 @@
     <string name="beta_bilibili_description">Xem video bilibili.com với phụ đề song ngữ. Phần lớn phụ đề cần bạn đăng nhập Bilibili. Lần đầu bật sẽ mở Bilibili.</string>
     <string name="beta_bilibili_tv_title">Bilibili Quốc tế</string>
     <string name="beta_bilibili_tv_description">Xem video bilibili.tv với phụ đề song ngữ. Lần đầu bật sẽ mở bilibili.tv.</string>
+    <string name="beta_screen_text_description">Đọc phụ đề in sẵn trên hình video, ngay trên điện thoại. Thêm Chữ trên video vào danh sách Ngôn ngữ gốc.</string>
     <string name="tabs_new_tab_site">Thẻ mới: %1$s</string>
     <string name="tabs_name_bilibili_video">Video Bilibili</string>
     <string name="tabs_name_bilibili_page">Trang Bilibili</string>

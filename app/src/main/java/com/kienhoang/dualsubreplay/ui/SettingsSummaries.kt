@@ -77,6 +77,7 @@ internal data class SettingsSummaryState(
     val messagesFromUs: Boolean = true,
     val tvLayout: Boolean = false,
     val betaSites: List<BetaSite> = emptyList(),
+    val textOnTheVideo: Boolean = false,
 )
 
 /** The Beta features that are on, or Off when none is. */
@@ -85,6 +86,7 @@ private fun betaSummary(state: SettingsSummaryState): List<SummaryPart> {
         listOfNotNull(
             SummaryPart.Value(R.string.beta_bilibili_title, R.string.ai_action_on).takeIf { BetaSite.BILIBILI in state.betaSites },
             SummaryPart.Value(R.string.beta_bilibili_tv_title, R.string.ai_action_on).takeIf { BetaSite.BILIBILI_TV in state.betaSites },
+            SummaryPart.Value(R.string.screen_text_title, R.string.ai_action_on).takeIf { state.textOnTheVideo },
             SummaryPart.Value(R.string.tv_layout_title, R.string.ai_action_on).takeIf { state.tvLayout },
         )
     return parts.ifEmpty { listOf(SummaryPart.Label(R.string.ai_action_off)) }
@@ -258,6 +260,7 @@ internal fun rememberSettingsSummaryState(pageValues: SettingsSummaryState): Set
     val differentTabAccounts by rememberDifferentTabAccounts()
     val tvLayout by rememberTvLayout()
     val betaSites by rememberBetaSitesOn()
+    val textOnTheVideo by rememberStoredSetting(BETA_SCREEN_TEXT_PREFERENCE) { it.getBoolean(BETA_SCREEN_TEXT_PREFERENCE, false) }
     val sleepTimer by SleepTimer.run.collectAsState()
     val sleepTimerMinutesLeft = rememberSleepTimerMinutesLeft(sleepTimer)
     val sleepTimerInQuickSettings by rememberSleepTimerInQuickSettings()
@@ -290,5 +293,6 @@ internal fun rememberSettingsSummaryState(pageValues: SettingsSummaryState): Set
         messagesFromUs = messagesFromUs,
         tvLayout = tvLayout,
         betaSites = betaSites,
+        textOnTheVideo = textOnTheVideo,
     )
 }

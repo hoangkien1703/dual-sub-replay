@@ -167,8 +167,10 @@ fun DualSubApp(
     // The word card's More → Word card settings opens Settings → Word learning.
     var wordSettingsRequestId by remember { mutableLongStateOf(0L) }
     val aiAssistantHost = LocalAiAssistant.current
+    // Settings → Beta → Text on the video (off by default): off, no card offers to read the picture.
+    val screenTextOn by ScreenTextSetting.enabled.collectAsStateWithLifecycle()
     val aiSubtitleActions =
-        remember(viewModel, aiAssistantHost) {
+        remember(viewModel, aiAssistantHost, screenTextOn) {
             val keyReady = { aiAssistantHost?.controller?.state?.value?.let(::geminiReady) == true }
             AiSubtitleActions(
                 make = viewModel::makeAiSubtitles,
@@ -179,7 +181,7 @@ fun DualSubApp(
                 writeWithAi = { if (!viewModel.useAiTranscript(keyReady(), TranscriptAsk.AI_NOW)) aiSettingsRequestId++ },
                 closeSuggestion = viewModel::closeAiTranscriptSuggestion,
                 videoOpen = { viewModel.state.value.activeVideoId != null },
-                readScreenText = viewModel::readScreenText,
+                readScreenText = if (screenTextOn) viewModel::readScreenText else null,
                 screenTextChoice = viewModel::canChooseScreenText,
             )
         }

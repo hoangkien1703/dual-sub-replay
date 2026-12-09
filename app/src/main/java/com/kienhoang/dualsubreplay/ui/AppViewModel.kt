@@ -152,6 +152,7 @@ class AppViewModel internal constructor(
     init {
         // Before the saved tabs are read: a Bilibili tab stays only while its Beta switch is on.
         BetaSites.read(preferences)
+        ScreenTextSetting.read(preferences)
         // Japanese word analysis downloads its dictionary here the first time Japanese is shown.
         JapaneseMorphology.useStore(JapaneseDictionaryStore(File(application.filesDir, "japanese-dictionary")))
         // Chinese word analysis reads data packaged in the APK.
@@ -302,7 +303,12 @@ class AppViewModel internal constructor(
             if (key == PAGE_TOKEN_CAPTIONS_PREFERENCE || key == PAGE_TOKEN_NEEDED_PREFERENCE || key == null) {
                 settings.readPageTokenMode(pageTranscripts)
             }
-            if (key in BETA_SETTING_KEYS || key == null) BetaSites.read(preferences)
+            if (key in BETA_SETTING_KEYS || key == null) {
+                BetaSites.read(preferences)
+                ScreenTextSetting.read(preferences)
+                // Text on the video turned off in Settings: the captions come back.
+                if (screenTextOff() && ScreenTextBridge.request.value != null && !leaveScreenText()) ScreenTextBridge.stop()
+            }
             if (key == FULLSCREEN_FONT_SCALE_PREFERENCE || key == null) {
                 _state.update { it.copy(fullscreenFontScale = storedFullscreenFontScale(preferences)) }
             }
@@ -733,7 +739,7 @@ class AppViewModel internal constructor(
     fun readScreenText() = startScreenText(replacesCaptions = false)
 
     private fun startScreenText(replacesCaptions: Boolean) {
-        if (RemoteSwitchState.switches.value.screenTextOff) return
+        if (screenTextOff()) return
         val current = _state.value
         val videoId = current.activeVideoId?.takeUnless(VideoKeys::isBilibili) ?: return
         val title = videoTitle(videoId).orEmpty()
@@ -751,7 +757,7 @@ class AppViewModel internal constructor(
     fun canChooseScreenText(): Boolean {
         val current = _state.value
         return current.activeVideoId?.takeUnless(VideoKeys::isBilibili) != null && !current.screenTextUnavailable() &&
-            !RemoteSwitchState.switches.value.screenTextOff
+            !screenTextOff()
     }
 
     /**
@@ -762,7 +768,7 @@ class AppViewModel internal constructor(
     fun readScreenTextOverCaptions() {
         val current = _state.value
         val videoId = current.activeVideoId?.takeUnless(VideoKeys::isBilibili) ?: return
-        if (ScreenTextBridge.replacesCaptions(videoId) || RemoteSwitchState.switches.value.screenTextOff) return
+        if (ScreenTextBridge.replacesCaptions(videoId) || screenTextOff()) return
         loadGeneration++
         loadingJob?.cancel()
         if (aiSubtitles.isRunning(videoId)) aiSubtitles.stop()

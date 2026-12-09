@@ -6,6 +6,7 @@
     <string name="beta_bilibili_description">Tonton video bilibili.com dengan subtitle ganda. Sebagian besar subtitle mengharuskan Anda masuk ke Bilibili. Membuka Bilibili saat pertama kali dinyalakan.</string>
     <string name="beta_bilibili_tv_title">Bilibili International</string>
     <string name="beta_bilibili_tv_description">Tonton video bilibili.tv dengan subtitle ganda. Membuka bilibili.tv saat pertama kali dinyalakan.</string>
+    <string name="beta_screen_text_description">Membaca subtitle yang tertanam di gambar video, langsung di ponsel. Menambahkan Teks di video ke daftar Bahasa asli.</string>
     <string name="tabs_new_tab_site">Tab baru: %1$s</string>
     <string name="tabs_name_bilibili_video">Video Bilibili</string>
     <string name="tabs_name_bilibili_page">Halaman Bilibili</string>

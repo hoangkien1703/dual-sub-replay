@@ -47,6 +47,30 @@ internal fun phoneHeldUpright(degrees: Int): Boolean =
     degrees != OrientationEventListener.ORIENTATION_UNKNOWN && (degrees <= 30 || degrees >= 330)
 
 /**
+ * The orientation a freshly created activity should ask for, or null to leave [requested] alone.
+ * Android keeps an activity's requested orientation when it kills the app in the background and
+ * brings the same screen back later, but fullscreen and [FullscreenRotation] do not come back with
+ * it: a landscape lock from fullscreen then stayed until the app was closed (owner report
+ * 2026-12-09). Only the two orientations [FullscreenRotation] asks for are cleared.
+ */
+internal fun orientationAfterRestart(
+    requested: Int,
+    declared: Int,
+): Int? =
+    declared.takeIf {
+        requested != declared &&
+            (requested == ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE || requested == ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
+    }
+
+/** Call from onCreate: drops a fullscreen lock left from before the system closed the app. */
+internal fun Activity.dropLeftoverFullscreenRotation() {
+    val declared =
+        runCatching { packageManager.getActivityInfo(componentName, 0).screenOrientation }
+            .getOrDefault(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED)
+    orientationAfterRestart(requestedOrientation, declared)?.let { requestedOrientation = it }
+}
+
+/**
  * Turns the screen sideways while a video is fullscreen and gives the screen back afterwards.
  * Leaving fullscreen goes upright at once, then follows the phone again once it is held upright,
  * so a phone still held sideways does not flip straight back to landscape.

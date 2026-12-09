@@ -6,6 +6,7 @@
     <string name="beta_bilibili_description">Assista a vídeos do bilibili.com com legendas duplas. A maioria das legendas exige login no Bilibili. Abre o Bilibili na primeira vez que você liga.</string>
     <string name="beta_bilibili_tv_title">Bilibili International</string>
     <string name="beta_bilibili_tv_description">Assista a vídeos do bilibili.tv com legendas duplas. Abre o bilibili.tv na primeira vez que você liga.</string>
+    <string name="beta_screen_text_description">Lê no celular as legendas gravadas na imagem do vídeo. Adiciona Texto do vídeo à lista Idioma original.</string>
     <string name="tabs_new_tab_site">Nova aba: %1$s</string>
     <string name="tabs_name_bilibili_video">Vídeo do Bilibili</string>
     <string name="tabs_name_bilibili_page">Página do Bilibili</string>

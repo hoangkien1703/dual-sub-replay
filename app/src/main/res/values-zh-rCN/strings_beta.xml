@@ -6,6 +6,7 @@
     <string name="beta_bilibili_description">用双语字幕观看 bilibili.com 视频。大多数字幕需要登录哔哩哔哩。第一次打开时会打开哔哩哔哩。</string>
     <string name="beta_bilibili_tv_title">哔哩哔哩国际版</string>
     <string name="beta_bilibili_tv_description">用双语字幕观看 bilibili.tv 视频。第一次打开时会打开 bilibili.tv。</string>
+    <string name="beta_screen_text_description">在手机上读取烧录在视频画面里的字幕。在原文语言列表中加入“视频里的文字”。</string>
     <string name="tabs_new_tab_site">新标签页：%1$s</string>
     <string name="tabs_name_bilibili_video">哔哩哔哩视频</string>
     <string name="tabs_name_bilibili_page">哔哩哔哩页面</string>

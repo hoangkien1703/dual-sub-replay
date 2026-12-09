@@ -543,6 +543,7 @@ internal enum class SearchableSetting(
     ),
     BILIBILI(R.string.beta_bilibili_title, MoreSettingsSection.BETA, "beta_bilibili_switch", setOf(BETA_BILIBILI_PREFERENCE)),
     BILIBILI_TV(R.string.beta_bilibili_tv_title, MoreSettingsSection.BETA, "beta_bilibili_tv_switch", setOf(BETA_BILIBILI_TV_PREFERENCE)),
+    TEXT_ON_THE_VIDEO(R.string.screen_text_title, MoreSettingsSection.BETA, "beta_screen_text_switch", setOf(BETA_SCREEN_TEXT_PREFERENCE)),
     TV_LAYOUT(R.string.tv_layout_title, MoreSettingsSection.BETA, "tv_layout_switch", setOf(TV_LAYOUT_PREFERENCE)),
 
     // The assistant's own settings (owner pick 2026-11-11: Search found none of them). They live in the

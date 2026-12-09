@@ -288,6 +288,7 @@ class SubtitleWordHighlightTest {
                 TV_LAYOUT_PREFERENCE,
                 BETA_BILIBILI_PREFERENCE,
                 BETA_BILIBILI_TV_PREFERENCE,
+                BETA_SCREEN_TEXT_PREFERENCE,
                 MESSAGES_FROM_US_PREFERENCE,
             )
         assertEquals(expected, RESETTABLE_SETTING_KEYS.toSet())

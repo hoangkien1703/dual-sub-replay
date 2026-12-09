@@ -6,6 +6,7 @@
     <string name="beta_bilibili_description">bilibili.com 동영상을 이중 자막으로 봅니다. 대부분의 자막은 Bilibili 로그인이 필요합니다. 처음 켜면 Bilibili가 열립니다.</string>
     <string name="beta_bilibili_tv_title">Bilibili International</string>
     <string name="beta_bilibili_tv_description">bilibili.tv 동영상을 이중 자막으로 봅니다. 처음 켜면 bilibili.tv가 열립니다.</string>
+    <string name="beta_screen_text_description">영상 화면에 박힌 자막을 휴대폰에서 읽습니다. 원본 언어 목록에 영상 속 글자를 추가합니다.</string>
     <string name="tabs_new_tab_site">새 탭: %1$s</string>
     <string name="tabs_name_bilibili_video">Bilibili 동영상</string>
     <string name="tabs_name_bilibili_page">Bilibili 페이지</string>

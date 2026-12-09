@@ -131,3 +131,12 @@ Patch (APK change).
   screenshot `original-language-text-on-the-video`).
 - Still open: CI screenshots of the three new Compose tests, and the owner's phone test (the frame read in the phone
   WebView has not been seen yet).
+
+## Off by default (owner, 2026-12-09)
+
+The owner found "Text on the video" in the Original language list not useful enough to show to everyone ("let's turn
+off that by default"). It moved behind **Settings → Beta → Text on the video** (pref `beta_read_text_on_video`,
+assistant setting `text_on_the_video`), off by default and in both builds. Off, the Original language list leaves out
+Text on the video, and the no-captions card and box leave out "Read the text on the video". Turning it off while it
+replaces the captions brings the captions back. The remote switch `read_text_on_video` still turns it off for
+everyone. Shipped in the combined PR #361.

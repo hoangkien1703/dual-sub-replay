@@ -6,6 +6,7 @@
     <string name="beta_bilibili_description">Watch bilibili.com videos with dual subtitles. Most subtitles need you to sign in to Bilibili. Opens Bilibili the first time you turn it on.</string>
     <string name="beta_bilibili_tv_title">Bilibili International</string>
     <string name="beta_bilibili_tv_description">Watch bilibili.tv videos with dual subtitles. Opens bilibili.tv the first time you turn it on.</string>
+    <string name="beta_screen_text_description">Read subtitles burned into the video picture, on your phone. Adds Text on the video to the Original language list.</string>
     <string name="tabs_new_tab_site">New tab: %1$s</string>
     <string name="tabs_name_bilibili_video">Bilibili video</string>
     <string name="tabs_name_bilibili_page">Bilibili page</string>

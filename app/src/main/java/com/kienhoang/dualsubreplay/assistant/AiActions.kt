@@ -218,6 +218,9 @@ internal enum class AiSetting(
     BILIBILI("bilibili"),
     BILIBILI_TV("bilibili_international"),
 
+    /** Settings → Beta (2026-12-09): "Text on the video" in the Original language list and the no-captions card. */
+    TEXT_ON_THE_VIDEO("text_on_the_video"),
+
     /** Of the open video only; YouTube may reset it on the next one. */
     PLAYBACK_SPEED("playback_speed", emptyList(), 0.25f..2f),
     ;
@@ -1029,13 +1032,18 @@ private fun otherSettingValues(setting: AiSetting): String =
         else -> wordLearningSettingValues(setting)
     }
 
-/** What the Word learning settings [otherSettingValues] doesn't list take. */
+/** What the Word learning and other settings [otherSettingValues] doesn't list take. */
 private fun wordLearningSettingValues(setting: AiSetting): String =
     when (setting) {
         AiSetting.LINKED_WORDS ->
             choiceList(setting.choices) +
                 " (Light up matching words: tapping a word in the original or translation line also lights up the words " +
                 "that mean it in the other line, only when the match is sure; off by default)"
+        AiSetting.TEXT_ON_THE_VIDEO ->
+            choiceList(setting.choices) +
+                " (Settings → Beta → Text on the video: the Original language list offers Text on the video and a video " +
+                "with no captions offers Read the text on the video, which read the subtitles burned into the picture on " +
+                "the phone; off by default)"
         AiSetting.MESSAGES_FROM_US ->
             choiceList(setting.choices) +
                 " (Messages from us: news, calls for testers and holiday letters from the DualSub Replay team in the menu's " +
