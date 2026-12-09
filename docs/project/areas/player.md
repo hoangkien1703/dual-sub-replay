@@ -6,8 +6,16 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
 ## Component boundaries
 
 - `ui/DualSubApp.kt` and `ui/LearningPlayerRoot.kt` compose the learning interface.
-  `ui/AppViewModel.kt` coordinates selection, caption loading, translation, playback
-  state, and preferences rather than owning another video player.
+  `ui/AppViewModel.kt` coordinates selection, caption loading, and playback state rather than
+  owning another video player, delegating settings (`ui/AppSettingsStore.kt`), browser tabs
+  (`ui/BrowserTabController.kt`), word learning (`ui/WordLearningController.kt`), and subtitle
+  translation loops (`ui/SubtitleTranslationPipeline.kt`).
+- Fast-changing playback cursor fields (`currentIndex`, `activeWordIndex`, `liveOriginal`,
+  `liveTranslated`) live on `AppViewModel.playbackCursor` (`PlaybackCursor` / `LocalPlaybackCursor`),
+  not on `AppViewModel.state`, so spoken-word ticks do not recompose the root screen tree.
+  Those four fields stay at their defaults in `AppViewModel.state`; read them through
+  `currentPlaybackCursor(state)`, `currentPlaybackIndex(state)`, `state.withCursor(...)`, or
+  `viewModel.currentStateSnapshot()`.
 - `ui/YouTubeBrowserScreen.kt` owns `SingleYouTubePage`, the persistent WebView.
   `ui/YouTubeWebScripts.kt` reads/seeks the page's native video and captures eligible
   live caption data. Caption clock, snapshot gating, and presentation helpers keep

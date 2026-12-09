@@ -36,8 +36,6 @@ import com.kienhoang.dualsubreplay.assistant.AiErrorKind
 import com.kienhoang.dualsubreplay.assistant.aiSubtitleLineContext
 import com.kienhoang.dualsubreplay.translation.TranslationLanguages
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 
 /** The assistant, the page video's controls it may use, its screenshots, and the bundled app guide it reads. */
 internal class AiAssistantHost(
@@ -238,8 +236,8 @@ internal fun AiAssistantOverlay(
     val explainLine = stringResource(R.string.ai_chip_explain_line)
     val cursorFlow = LocalPlaybackCursor.current
     val controllerState = host.controller.state
-    val panelOpenFlow = remember(controllerState) { controllerState.map { it.panelOpen }.distinctUntilChanged() }
-    val panelOpen by panelOpenFlow.collectAsStateWithLifecycle(initialValue = false)
+    val panelOpenFlow = remember(controllerState) { controllerState.mapState { it.panelOpen } }
+    val panelOpen by panelOpenFlow.collectAsStateWithLifecycle()
     val currentIndex = if (panelOpen) currentPlaybackIndex(state) else -1
     val currentLine =
         state.segments.getOrNull(currentIndex)?.takeIf { state.activeVideoId != null }?.let { segment ->

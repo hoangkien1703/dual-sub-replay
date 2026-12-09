@@ -79,8 +79,6 @@ import com.kienhoang.dualsubreplay.data.WordTap
 import com.kienhoang.dualsubreplay.playback.WebVideoBridge
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlin.math.roundToInt
 
 internal const val PLAYER_EXPERIENCE_MODE_PREFERENCE = "player_experience_mode"
@@ -529,16 +527,14 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
 
     val aiViewModel: AiAssistantViewModel = viewModel()
     val aiAssistant = remember(aiViewModel) { AiAssistantHost(aiViewModel.controller) { aiViewModel.guide } }
-    val keyReadyFlow = remember(aiAssistant) { aiAssistant.controller.state.map(::geminiReady).distinctUntilChanged() }
-    val keyReady by keyReadyFlow.collectAsStateWithLifecycle(initialValue = false)
+    val keyReadyFlow = remember(aiAssistant) { aiAssistant.controller.state.mapState(::geminiReady) }
+    val keyReady by keyReadyFlow.collectAsStateWithLifecycle()
     // A video with no captions: the box on the video offers a song's free lyrics, or AI subtitles, like the panel's card.
     val songFlow =
         remember(state.activeVideoId) {
-            WebVideoBridge.playback
-                .map { looksLikeSong(it?.takeIf { playback -> playback.videoId == state.activeVideoId }) }
-                .distinctUntilChanged()
+            WebVideoBridge.playback.mapState { looksLikeSong(it?.takeIf { playback -> playback.videoId == state.activeVideoId }) }
         }
-    val song by songFlow.collectAsStateWithLifecycle(initialValue = false)
+    val song by songFlow.collectAsStateWithLifecycle()
     var aiSettingsRequestId by remember { mutableLongStateOf(0L) }
 
     fun openAiSettings() {

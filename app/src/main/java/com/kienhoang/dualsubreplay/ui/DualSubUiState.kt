@@ -16,9 +16,8 @@ import com.kienhoang.dualsubreplay.translation.GOOGLE_RECHECK_INTERVAL_MS
 import com.kienhoang.dualsubreplay.translation.GoogleWait
 import com.kienhoang.dualsubreplay.translation.TranslationEngine
 import com.kienhoang.dualsubreplay.translation.TranslationLanguages
+import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import com.kienhoang.dualsubreplay.data.activeWordIndex as timedActiveWordIndex
 
 /**
@@ -45,6 +44,34 @@ internal fun DualSubUiState.withCursor(cursor: PlaybackCursor): DualSubUiState =
         liveTranslated = cursor.liveTranslated,
     )
 
+/**
+ * Lightweight [StateFlow] view over [this] mapped through [transform] that emits only distinct
+ * values. Collecting it with `collectAsStateWithLifecycle()` seeds frame 1 from the live value
+ * without calling `StateFlow.value` inside composition.
+ */
+internal fun <T, R> StateFlow<T>.mapState(transform: (T) -> R): StateFlow<R> = MappedStateFlow(this, transform)
+
+private class MappedStateFlow<T, R>(
+    private val source: StateFlow<T>,
+    private val transform: (T) -> R,
+) : StateFlow<R> {
+    override val value: R get() = transform(source.value)
+    override val replayCache: List<R> get() = listOf(value)
+
+    override suspend fun collect(collector: FlowCollector<R>): Nothing {
+        var hasLast = false
+        var last: Any? = null
+        source.collect { upstream ->
+            val mapped = transform(upstream)
+            if (!hasLast || mapped != last) {
+                hasLast = true
+                last = mapped
+                collector.emit(mapped)
+            }
+        }
+    }
+}
+
 /** Reads the live [PlaybackCursor] when attached to [AppViewModel], falling back to [state] in isolated tests. */
 @Composable
 internal fun currentPlaybackCursor(state: DualSubUiState): PlaybackCursor =
@@ -54,15 +81,17 @@ internal fun currentPlaybackCursor(state: DualSubUiState): PlaybackCursor =
 @Composable
 internal fun currentPlaybackIndex(state: DualSubUiState): Int {
     val flow = LocalPlaybackCursor.current ?: return state.currentIndex
-    val indexFlow = remember(flow) { flow.map { it.currentIndex }.distinctUntilChanged() }
-    return indexFlow.collectAsStateWithLifecycle(initialValue = state.currentIndex).value
+    val indexFlow = remember(flow) { flow.mapState { it.currentIndex } }
+    return indexFlow.collectAsStateWithLifecycle().value
 }
 
 enum class LoadStage { IDLE, LOADING_CAPTIONS, TRANSLATING, READY, ERROR }
 
 data class DualSubUiState(
     val liveFallback: Boolean = false,
+    /** Stays null in [AppViewModel.state]; populated only via [withCursor], [AppViewModel.currentStateSnapshot], or tests. */
     val liveOriginal: String? = null,
+    /** Stays null in [AppViewModel.state]; populated only via [withCursor], [AppViewModel.currentStateSnapshot], or tests. */
     val liveTranslated: String? = null,
     val retryingTranscript: Boolean = false,
     /** Why the full transcript is missing while live subtitles stand in, or null. */
@@ -124,7 +153,9 @@ data class DualSubUiState(
     val studyReplayShowsLines: Boolean = false,
     val originalVisibility: CaptionVisibility = CaptionVisibility.ALWAYS,
     val translatedVisibility: CaptionVisibility = CaptionVisibility.ALWAYS,
+    /** Stays -1 in [AppViewModel.state]; read via [currentPlaybackIndex], [AppViewModel.playbackCursor], or [withCursor]. */
     val currentIndex: Int = -1,
+    /** Stays -1 in [AppViewModel.state]; read via [currentPlaybackCursor], [AppViewModel.playbackCursor], or [withCursor]. */
     val activeWordIndex: Int = -1,
     val fontScale: Float = 1f,
     val portraitPanelOffsetFraction: Float = DEFAULT_PORTRAIT_PANEL_OFFSET_FRACTION,
