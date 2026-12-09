@@ -2,6 +2,8 @@
 
 ## Status
 
+**Touch lock below video removed (2026-12-09).** The owner found it not helpful and asked to remove it. The switch, the shield, its strings, the assistant setting, settings search and backup entry, and its tests are gone; Ignore words and Mark saved words stay. A saved `bottom_touch_lock` value on old installs is no longer read, exported or imported, so it does nothing.
+
 Implemented. Owner authorization on 2026-12-06 ("yes do what you recommend") after reviewing `@lion737`'s Discussion #259 requests from 2026-12-06. Local CI-parity checks (`formatCheck`, `complexityCheck`, `testDebugUnitTest`, `lintDebug`, `assembleDebug`, `assembleDebugAndroidTest`, and Python tools tests) all pass; managed-device Compose tests and screenshots run on PR CI; live YouTube / physical-device verification remains open.
 
 ## Context / problem

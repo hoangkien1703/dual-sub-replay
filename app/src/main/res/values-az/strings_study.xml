@@ -204,9 +204,4 @@
     <string name="study_ignore_word_toggle">Bu sözü məhəl qoyma</string>
     <string name="study_mark_learning_words_title">Yadda saxlanılmış sözləri altyazılarda işarələ</string>
     <string name="study_mark_learning_words_description">Məşq siyahısında saxlanılmış sözlərə altyazılarda isti rəngli fon verir.</string>
-    <string name="study_bottom_touch_lock_title">Videonun altında toxunuş kilidi</string>
-    <string name="study_bottom_touch_lock_description">Şaquli rejimdə pleyerin altındakı şərhlərə və tövsiyə olunan videolara təsadüfi toxunuşları bloklayır. İstənilən vaxt kilidi açmaq üçün nişandakı ✕ düyməsinə toxunun.</string>
-    <string name="study_bottom_touch_lock_active">Toxunuş kilidi</string>
-    <string name="study_bottom_touch_lock_hide">Videonun altındakı sahənin kilidini aç</string>
-    <string name="study_bottom_touch_lock_restore">Videonun altındakı sahəni kilidlə</string>
 </resources>

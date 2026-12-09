@@ -199,9 +199,4 @@
     <string name="study_ignore_word_toggle">Abaikan kata ini</string>
     <string name="study_mark_learning_words_title">Tandai kata tersimpan di subtitle</string>
     <string name="study_mark_learning_words_description">Memberi sorotan warna hangat pada subtitle untuk kata yang tersimpan di Latihan.</string>
-    <string name="study_bottom_touch_lock_title">Kunci sentuh di bawah video</string>
-    <string name="study_bottom_touch_lock_description">Memblokir ketukan tidak sengaja pada komentar dan video rekomendasi di bawah pemutar dalam mode potret. Ketuk ✕ pada lencana kunci untuk membuka kapan saja.</string>
-    <string name="study_bottom_touch_lock_active">Kunci sentuh</string>
-    <string name="study_bottom_touch_lock_hide">Buka kunci area di bawah video</string>
-    <string name="study_bottom_touch_lock_restore">Kunci area di bawah video</string>
 </resources>

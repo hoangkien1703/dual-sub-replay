@@ -199,9 +199,4 @@
     <string name="study_ignore_word_toggle">Bỏ qua từ này</string>
     <string name="study_mark_learning_words_title">Đánh dấu từ đã lưu trong phụ đề</string>
     <string name="study_mark_learning_words_description">Tô nền màu ấm cho những từ đã lưu trong Luyện tập trên phụ đề.</string>
-    <string name="study_bottom_touch_lock_title">Khóa chạm bên dưới video</string>
-    <string name="study_bottom_touch_lock_description">Chặn chạm nhầm vào bình luận và video đề xuất bên dưới trình phát ở chế độ dọc. Chạm ✕ trên nhãn khóa để mở khóa bất cứ lúc nào.</string>
-    <string name="study_bottom_touch_lock_active">Khóa chạm</string>
-    <string name="study_bottom_touch_lock_hide">Mở khóa vùng bên dưới video</string>
-    <string name="study_bottom_touch_lock_restore">Khóa vùng bên dưới video</string>
 </resources>

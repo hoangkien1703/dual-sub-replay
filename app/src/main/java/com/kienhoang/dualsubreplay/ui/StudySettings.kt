@@ -71,9 +71,6 @@ internal const val SEND_TO_APP_PREFERENCE = "send_to_app"
 internal const val ANKICONNECT_DECK_PREFERENCE = "ankiconnect_deck"
 internal const val BLUR_BOX_PREFERENCE = "blur_box_enabled"
 
-/** Study tools → Touch lock below video (lion737, #259, 2026-12-06), off by default. */
-internal const val BOTTOM_TOUCH_LOCK_PREFERENCE = "bottom_touch_lock"
-
 /** Study tools → Send to → Add audio to cards (owner pick 2026-11-09), on by default. */
 internal const val CARD_AUDIO_PREFERENCE = "anki_card_audio"
 
@@ -173,7 +170,6 @@ internal val STUDY_SETTING_KEYS =
         CARD_READ_DICTIONARY_PREFERENCE,
         CARD_READ_TRANSLATION_PREFERENCE,
         BLUR_BOX_PREFERENCE,
-        BOTTOM_TOUCH_LOCK_PREFERENCE,
         LOOP_BUTTON_PREFERENCE,
         OVERLAY_LINE_BUTTONS_PREFERENCE,
         KANJI_DETAILS_PREFERENCE,
@@ -377,7 +373,6 @@ internal data class StudySettings(
     /** Which parts of the back Anki reads aloud. */
     val cardReadAloud: CardReadAloud = CardReadAloud(),
     val blurBox: Boolean = false,
-    val bottomTouchLock: Boolean = false,
     val kanjiDetails: Boolean = true,
     val pageTokenCaptions: PageTokenMode = PageTokenMode.AUTO,
 ) {
@@ -472,7 +467,6 @@ internal fun readStudySettings(preferences: SharedPreferences): StudySettings =
                 translation = preferences.getBoolean(CARD_READ_TRANSLATION_PREFERENCE, false),
             ),
         blurBox = preferences.getBoolean(BLUR_BOX_PREFERENCE, false),
-        bottomTouchLock = preferences.getBoolean(BOTTOM_TOUCH_LOCK_PREFERENCE, false),
         kanjiDetails = preferences.getBoolean(KANJI_DETAILS_PREFERENCE, true),
         pageTokenCaptions = storedPageTokenMode(preferences.all[PAGE_TOKEN_CAPTIONS_PREFERENCE]),
     )

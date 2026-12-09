@@ -211,9 +211,4 @@
     <string name="study_ignore_word_toggle">Ignorar esta palabra</string>
     <string name="study_mark_learning_words_title">Marcar palabras guardadas en los subtítulos</string>
     <string name="study_mark_learning_words_description">Resalta con un fondo cálido en los subtítulos las palabras guardadas en Práctica.</string>
-    <string name="study_bottom_touch_lock_title">Bloqueo táctil debajo del video</string>
-    <string name="study_bottom_touch_lock_description">Bloquea toques accidentales en comentarios y videos recomendados debajo del reproductor en vertical. Toca ✕ en la etiqueta de bloqueo para desbloquear en cualquier momento.</string>
-    <string name="study_bottom_touch_lock_active">Bloqueo táctil</string>
-    <string name="study_bottom_touch_lock_hide">Desbloquear el área debajo del video</string>
-    <string name="study_bottom_touch_lock_restore">Bloquear el área debajo del video</string>
 </resources>

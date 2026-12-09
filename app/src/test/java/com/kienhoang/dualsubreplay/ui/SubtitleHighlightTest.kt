@@ -256,7 +256,6 @@ class SubtitleWordHighlightTest {
                 CARD_READ_DICTIONARY_PREFERENCE,
                 CARD_READ_TRANSLATION_PREFERENCE,
                 BLUR_BOX_PREFERENCE,
-                BOTTOM_TOUCH_LOCK_PREFERENCE,
                 LOOP_BUTTON_PREFERENCE,
                 OVERLAY_LINE_BUTTONS_PREFERENCE,
                 STUDY_REPEAT_PAUSE_PREFERENCE,

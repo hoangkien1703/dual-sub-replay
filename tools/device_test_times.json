@@ -13,7 +13,7 @@
   "com.kienhoang.dualsubreplay.ui.AppUpdateUiTest": 17,
   "com.kienhoang.dualsubreplay.ui.BackupSharingUiTest": 18,
   "com.kienhoang.dualsubreplay.ui.BetaSettingsUiTest": 13,
-  "com.kienhoang.dualsubreplay.ui.BottomTouchLockAndWordStatusUiTest": 9,
+  "com.kienhoang.dualsubreplay.ui.WordStatusUiTest": 4,
   "com.kienhoang.dualsubreplay.ui.BrandGradientUiTest": 4,
   "com.kienhoang.dualsubreplay.ui.BrowseWebViewLifecycleTest": 2,
   "com.kienhoang.dualsubreplay.ui.CaptionFormatDeviceTest": 5,
