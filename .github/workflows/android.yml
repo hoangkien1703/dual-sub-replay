@@ -17,9 +17,158 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verify-build:
+  # Whether this PR can change anything the Android build or device tests check
+  # (docs/specs/2026-12-08-faster-pr-checks.md, docs/specs/2026-12-09-faster-ci-pipeline.md).
+  # Pushes to main and manual runs always run everything; a PR skips Gradle builds and emulators only
+  # when every changed file is on the short list in tools/device_tests_needed.py (docs, site,
+  # extension, other workflows).
+  changes:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      device-tests: ${{ steps.decide.outputs.device-tests }}
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: tools
+
+      - name: Decide whether the Android builds and device tests run
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          CHANGED_FILES: ${{ github.event.pull_request.changed_files }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" != "pull_request" ]]; then
+            echo "device-tests=true" >> "$GITHUB_OUTPUT"
+            echo "Not a pull request: the full Android build and device tests run."
+            exit 0
+          fi
+          : > changed.txt
+          listed=0
+          # The files API lists at most 3,000 files, 100 a page; a bigger PR runs everything.
+          for page in $(seq 1 30); do
+            gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files?per_page=100&page=$page" \
+              --jq '.[] | [.filename, (.previous_filename // "")] | @tsv' > page.txt
+            count=$(wc -l < page.txt)
+            cat page.txt >> changed.txt
+            listed=$((listed + count))
+            [[ $count -eq 100 ]] || break
+          done
+          if [[ "$listed" -ne "$CHANGED_FILES" ]]; then
+            echo "Listed $listed of $CHANGED_FILES changed files, so the full build and device tests run."
+            echo "device-tests=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          answer=$(python3 tools/device_tests_needed.py < changed.txt)
+          echo "device-tests=$answer" >> "$GITHUB_OUTPUT"
+          if [[ "$answer" == true ]]; then
+            echo "This PR changes files the Android build or device tests depend on: they run."
+          else
+            echo "Only docs, site, extension or other-workflow files changed: Gradle builds and emulators are skipped."
+            { echo "### Android builds and device tests skipped"; echo "Every changed file is on the skip list in \`tools/device_tests_needed.py\`:"; echo '```'; cut -f1 changed.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  # Python tool tests always run; formatting, complexity and JVM unit tests run whenever app/build/test files change.
+  checks-and-tests:
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Test release and site tooling
+        run: python3 -m unittest discover -s tools/tests -p 'test_*.py' -v
+
+      - name: Set up Java 17
+        if: needs.changes.outputs.device-tests == 'true'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        if: needs.changes.outputs.device-tests == 'true'
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+
+      - name: Install Android build SDK
+        if: needs.changes.outputs.device-tests == 'true'
+        run: sdkmanager "platforms;android-37.2" "build-tools;36.0.0"
+
+      - name: Set up Gradle cache
+        if: needs.changes.outputs.device-tests == 'true'
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Verify Gradle wrapper
+        if: needs.changes.outputs.device-tests == 'true'
+        run: bash ./gradlew --version
+
+      - name: Format, complexity, and unit tests
+        if: needs.changes.outputs.device-tests == 'true'
+        run: |
+          set -euo pipefail
+          bash ./gradlew formatCheck complexityCheck testDebugUnitTest --stacktrace
+
+      - name: List failed unit tests
+        if: failure() && needs.changes.outputs.device-tests == 'true'
+        run: python3 tools/report_failed_tests.py app/build/test-results/ --title "Failed unit tests"
+
+  # Android Lint runs in parallel with unit tests, release preview, Play bundle and device tests.
+  lint:
+    needs: changes
+    if: needs.changes.outputs.device-tests == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Java 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+
+      - name: Install Android build SDK
+        run: sdkmanager "platforms;android-37.2" "build-tools;36.0.0"
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Run Android lint
+        run: |
+          set -euo pipefail
+          bash ./gradlew lintDebug --stacktrace
+
+  # Optimized R8 release APK for PR previews, reflection-keep checks, and APK size reporting.
+  build-preview-release:
+    needs: changes
+    if: needs.changes.outputs.device-tests == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     steps:
       - name: Check out source
@@ -58,34 +207,30 @@ jobs:
           echo "PREVIEW_SUFFIX=$suffix" >> "$GITHUB_ENV"
           echo "Preview package: com.kienhoang.dualsubreplay$suffix"
 
-      - name: Test release automation
-        run: python3 -m unittest discover -s tools/tests -p 'test_*.py' -v
-
-      - name: Verify Gradle wrapper
-        run: bash ./gradlew --version
-
-      - name: Test, lint, and build
-        run: |
-          set -euo pipefail
-          bash ./gradlew formatCheck complexityCheck testDebugUnitTest lintDebug assembleDebugAndroidTest --stacktrace
-
-      - name: List failed unit tests
-        if: failure()
-        run: python3 tools/report_failed_tests.py app/build/test-results/ --title "Failed unit tests"
-
       # The PR preview is this optimized release build (owner pick 2026-12-05): R8 and ARM libraries
-      # only, about 30 MB instead of the 70 MB debug build, and it tests the code that ships. It keeps
-      # the preview package, so it never installs over the official app.
+      # only, about 30 MB instead of the 70 MB debug build, and it tests the code that ships. On PRs
+      # a monotonic previewVersionCode lets newer builds update older previews on a phone; on main
+      # pushes constant values keep Gradle's release cache warm.
       - name: Build optimized release APK with test signing
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number || 'manual' }}
         run: |
           set -euo pipefail
-          preview_version_code=$(( $(date -u +%s) - 1700000000 ))
-          bash ./gradlew assembleRelease \
-            -PtestReleaseSigning=true \
-            -PpreviewVersionCode="$preview_version_code" \
-            -PpreviewVersionNameSuffix="-pr${{ github.event.pull_request.number || 'manual' }}-build${GITHUB_RUN_NUMBER}" \
-            -PpreviewApplicationIdSuffix="$PREVIEW_SUFFIX" \
-            --stacktrace
+          args=(
+            -PtestReleaseSigning=true
+            -PpreviewApplicationIdSuffix="$PREVIEW_SUFFIX"
+          )
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            preview_version_code=$(( $(date -u +%s) - 1700000000 ))
+            args+=(
+              -PpreviewVersionCode="$preview_version_code"
+              -PpreviewVersionNameSuffix="-pr${PR_NUMBER}-build${GITHUB_RUN_NUMBER}"
+            )
+          else
+            args+=(-PpreviewVersionNameSuffix="-main")
+          fi
+          bash ./gradlew assembleRelease "${args[@]}" --stacktrace
 
       # A library part created by name (ML Kit's registrars) must keep its constructor in the shrunk
       # build; otherwise the release crashes the first time it is used (text recognition, 2026-12-08).
@@ -150,9 +295,39 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-      # The Google Play build (docs/specs/2026-11-21-google-play-build.md,
-      # docs/specs/2026-12-06-play-strip-forbidden-code.md): an unsigned App Bundle, so a change
-      # that breaks it fails here, and neither its manifest nor its DEX may carry what Play forbids.
+  # The Google Play build (docs/specs/2026-11-21-google-play-build.md,
+  # docs/specs/2026-12-06-play-strip-forbidden-code.md): an unsigned App Bundle built in parallel
+  # with the other checks; neither its manifest nor its DEX may carry what Play forbids.
+  build-play-bundle:
+    needs: changes
+    if: needs.changes.outputs.device-tests == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Java 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+
+      - name: Install Android build SDK
+        run: sdkmanager "platforms;android-37.2" "build-tools;36.0.0"
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
       - name: Build the Google Play bundle and check its manifest and DEX
         run: |
           set -euo pipefail
@@ -171,66 +346,51 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # Whether this PR can change anything the device tests check (docs/specs/2026-12-08-faster-pr-checks.md).
-  # Pushes to main and manual runs always run them; a PR skips them only when every changed file is on
-  # the short list in tools/device_tests_needed.py (docs, site, extension, other workflows).
-  changes:
+  # The required check: passes when checks, lint, preview release and Play bundle all pass (or when
+  # a docs/site/extension PR skipped the Android builds). pr-preview-auto.yml waits for this job,
+  # after build-preview-release has already uploaded DualSub-Replay-preview.
+  verify-build:
+    needs: [changes, checks-and-tests, lint, build-preview-release, build-play-bundle]
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      device-tests: ${{ steps.decide.outputs.device-tests }}
 
     steps:
-      - name: Check out source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          sparse-checkout: tools
-
-      - name: Decide whether the device tests run
-        id: decide
+      - name: Check build and test jobs
         env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          CHANGED_FILES: ${{ github.event.pull_request.changed_files }}
+          CHANGES: ${{ needs.changes.result }}
+          NEEDED: ${{ needs.changes.outputs.device-tests }}
+          CHECKS: ${{ needs.checks-and-tests.result }}
+          LINT: ${{ needs.lint.result }}
+          PREVIEW: ${{ needs.build-preview-release.result }}
+          PLAY: ${{ needs.build-play-bundle.result }}
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" != "pull_request" ]]; then
-            echo "device-tests=true" >> "$GITHUB_OUTPUT"
-            echo "Not a pull request: the device tests run."
+          if [[ "$CHANGES" != success ]]; then
+            echo "::error title=Build checks::Could not tell which files changed ($CHANGES)."
+            exit 1
+          fi
+          if [[ "$CHECKS" != success ]]; then
+            echo "::error title=Build checks::checks-and-tests did not pass ($CHECKS)."
+            exit 1
+          fi
+          if [[ "$NEEDED" != true ]]; then
+            echo "Only docs, site, extension or other-workflow files changed; Android build jobs were skipped."
             exit 0
           fi
-          : > changed.txt
-          listed=0
-          # The files API lists at most 3,000 files, 100 a page; a bigger PR runs the tests.
-          for page in $(seq 1 30); do
-            gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files?per_page=100&page=$page" \
-              --jq '.[] | [.filename, (.previous_filename // "")] | @tsv' > page.txt
-            count=$(wc -l < page.txt)
-            cat page.txt >> changed.txt
-            listed=$((listed + count))
-            [[ $count -eq 100 ]] || break
-          done
-          if [[ "$listed" -ne "$CHANGED_FILES" ]]; then
-            echo "Listed $listed of $CHANGED_FILES changed files, so the device tests run."
-            echo "device-tests=true" >> "$GITHUB_OUTPUT"
-            exit 0
+          failed=()
+          [[ "$LINT" == success ]] || failed+=("lint=$LINT")
+          [[ "$PREVIEW" == success ]] || failed+=("build-preview-release=$PREVIEW")
+          [[ "$PLAY" == success ]] || failed+=("build-play-bundle=$PLAY")
+          if (( ${#failed[@]} > 0 )); then
+            echo "::error title=Build checks::One or more build jobs did not pass: ${failed[*]}."
+            exit 1
           fi
-          answer=$(python3 tools/device_tests_needed.py < changed.txt)
-          echo "device-tests=$answer" >> "$GITHUB_OUTPUT"
-          if [[ "$answer" == true ]]; then
-            echo "This PR changes files the device tests depend on: they run."
-          else
-            echo "Only docs, site, extension or other-workflow files changed: the device tests are skipped."
-            { echo "### Device tests skipped"; echo "Every changed file is on the skip list in \`tools/device_tests_needed.py\`:"; echo '```'; cut -f1 changed.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          fi
+          echo "Every build, lint and unit-test job passed."
 
-  # The offline device tests, split between emulators that run at the same time (owner OK 2026-12-08).
-  # tools/device_test_shards.py balances the classes by their measured time; add a number to `shard`
-  # for one more emulator. `managed-device-tests` below is the required check that gathers them.
+  # The offline device tests, split between emulators that run at the same time (owner OK 2026-12-08,
+  # widened to 6 shards 2026-12-09). tools/device_test_shards.py balances classes by measured time.
+  # `managed-device-tests` below is the required check that gathers them.
   device-tests:
     needs: changes
     if: needs.changes.outputs.device-tests == 'true'
@@ -241,7 +401,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4, 5, 6]
 
     steps:
       - name: Check out source
@@ -287,6 +447,12 @@ jobs:
           echo "SHARD_FILTER=$filter" >> "$GITHUB_ENV"
           echo "Shard $((INDEX + 1)) of $SHARDS: ${filter%%=*}"
           tr ',' '\n' <<< "${filter#*=}"
+
+      # Compile debug and androidTest APKs with full parallelism before throttling workers for the emulator.
+      - name: Build debug and test APKs
+        run: |
+          set -euo pipefail
+          bash ./gradlew assembleDebug assembleDebugAndroidTest --stacktrace
 
       - name: Run offline WebView fixture tests on API 36
         id: device_tests

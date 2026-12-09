@@ -27,9 +27,13 @@ NEXT_TAG = "next-release"
 SKIP_LABEL = "release:skip"
 # Every job in .github/workflows/android.yml is in one of these sets; a test keeps them in sync with the workflow.
 REQUIRED_JOBS = {"changes", "verify-build", "managed-device-tests"}
-# The device-test shards are skipped when a PR changes no file they depend on. managed-device-tests
-# (required) passes only when every shard passed or that skip was decided (docs/specs/2026-12-08-faster-pr-checks.md).
-SKIPPABLE_JOBS = {"device-tests"}
+# Jobs introduced after v1.9.60 that always run when present (never skippable), kept separate from
+# REQUIRED_JOBS so PRs merged before the workflow split still pass release verification.
+SUB_JOBS = {"checks-and-tests"}
+# Jobs skipped when a PR changes no file the Android build or device tests depend on. verify-build
+# and managed-device-tests (required) pass only when every non-skipped job passed or that skip was
+# decided (docs/specs/2026-12-08-faster-pr-checks.md, docs/specs/2026-12-09-faster-ci-pipeline.md).
+SKIPPABLE_JOBS = {"lint", "build-preview-release", "build-play-bundle", "device-tests"}
 # A release that fixes a security problem (owner decision 2026-10-30): apps older than it are
 # told at once, and this stays true after later ordinary releases. Separate from release:* labels.
 SECURITY_LABEL = "security:critical"

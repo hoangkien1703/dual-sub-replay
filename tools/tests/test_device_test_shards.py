@@ -76,11 +76,11 @@ class DeviceTestShardTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             shards.plan(3, 3, self.sources, self.times)
 
-    def test_the_real_suite_splits_into_three_even_shards(self):
+    def test_the_real_suite_splits_into_six_even_shards(self):
         classes = shards.test_classes()
         self.assertGreater(len(classes), 30)
         times = json.loads(shards.TIMES.read_text(encoding="utf-8"))
-        _, loads = shards.assign(classes, times, 3)
+        _, loads = shards.assign(classes, times, 6)
         self.assertLess(max(loads) - min(loads), 0.1 * sum(loads))
 
     def test_times_are_read_from_junit_results(self):
