@@ -80,6 +80,56 @@ class MessagesTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             messages.sign({"schema": 1, "messages": [message(id="Bad Id")]}, "unused.pem")
 
+    def test_a_held_message_is_never_signed(self):
+        source = {"schema": 1, "messages": [message(id="later", hold=True), message()]}
+        self.assertEqual([], messages.problems(source))
+        self.assertEqual(["hello"], [m["id"] for m in messages.filled(source)["messages"]])
+        self.assertTrue(messages.problems({"schema": 1, "messages": [message(hold="yes")]}))
+
+    def test_the_play_test_status_is_filled_in_every_language(self):
+        live = message(
+            id="status",
+            live="play-test",
+            title={"en": "Google Play test: {status_title}", "vi": "Thử nghiệm Google Play: {status_title}"},
+            body={"en": "Hi!\n\n{status_lines}\n\nThanks", "fr": "{status_lines}"},
+        )
+        source = {"schema": 1, "messages": [live]}
+        with self.assertRaises(SystemExit):
+            messages.filled(source)  # no numbers
+        day = __import__("datetime").date
+        cases = [
+            ((9, None), day(2026, 12, 10), "Google Play test: 9 of 12 testers", "Testers: 9 of 12\nThe 14 days start at 12."),
+            ((12, day(2026, 12, 9)), day(2026, 12, 10), "Google Play test: 13 days left", "Testers: 12 of 12\nDays left: 13"),
+            ((13, day(2026, 12, 9)), day(2026, 12, 9), "Google Play test: 14 days left", "Testers: 13 of 12\nDays left: 14"),
+        ]
+        for play_test, today, title, lines in cases:
+            filled = messages.filled(source, play_test, today)["messages"][0]
+            self.assertEqual(title, filled["title"]["en"])
+            self.assertEqual(f"Hi!\n\n{lines}\n\nThanks", filled["body"]["en"])
+            self.assertNotIn("live", filled)
+            # A language without status words gets English ones.
+            self.assertEqual(lines, filled["body"]["fr"])
+        one = messages.filled(source, (12, day(2026, 12, 9)), today=day(2026, 12, 22))["messages"][0]
+        self.assertEqual("Google Play test: 1 day left", one["title"]["en"])
+        done = messages.filled(source, (12, day(2026, 12, 9)), today=day(2026, 12, 23))["messages"][0]
+        self.assertEqual("Google Play test: done 🎉", done["title"]["en"])
+        self.assertIn("The 14 days are done.", done["body"]["en"])
+        self.assertTrue(messages.problems({"schema": 1, "messages": [message(live="weather")]}))
+
+    def test_the_repository_file_fits_on_every_day_of_the_test(self):
+        source = json.loads((ROOT / "remote-config/messages.json").read_text(encoding="utf-8"))
+        day = __import__("datetime").date
+        texts = messages.status_texts()
+        self.assertEqual(messages.LANGUAGES, set(texts))
+        for play_test, today in [((3, None), day(2026, 12, 9)), ((12, day(2026, 12, 9)), day(2026, 12, 22)), ((12, day(2026, 12, 9)), day(2027, 1, 5))]:
+            out = messages.filled(source, play_test, today)
+            self.assertEqual([], messages.problems(out))
+            for item in out["messages"]:
+                for field in ("title", "body"):
+                    for text in item[field].values():
+                        self.assertNotIn("{status_", text)
+            self.assertLess(len(messages.payload(out, 1)) * 4 // 3 + 2000, messages.MAX_BYTES)
+
     def test_the_apps_public_key_is_found(self):
         self.assertIn("BEGIN PUBLIC KEY", messages.app_public_key())
 
@@ -92,6 +142,8 @@ class MessagesTest(unittest.TestCase):
         self.assertEqual(["send-messages.yml"], users)
         text = (ROOT / ".github/workflows/send-messages.yml").read_text(encoding="utf-8")
         self.assertIn("refs/heads/main", text)
+        # Only a hand run sends main's file; the daily run refreshes the numbers in what was sent.
+        self.assertIn('if [[ "$EVENT" == workflow_dispatch ]]; then\n            cp remote-config/messages.json', text)
         self.assertNotIn("gradle", text.lower())
 
 

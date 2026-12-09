@@ -1,5 +1,6 @@
 package com.kienhoang.dualsubreplay.ui
 
+import android.content.SharedPreferences
 import android.text.format.Formatter
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -35,6 +36,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.BuildConfig
 import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
+import com.kienhoang.dualsubreplay.data.MESSAGES_FROM_US_PREFERENCE
 import com.kienhoang.dualsubreplay.data.UPDATE_PREVIEW_PAGE_URL
 import com.kienhoang.dualsubreplay.data.UPDATE_RELEASES_PAGE_URL
 import com.kienhoang.dualsubreplay.data.UpdateChannel
@@ -251,11 +254,31 @@ private fun Busy(
     }
 }
 
-/** Settings → App updates. */
+/**
+ * Settings → Updates & messages. The Play build shows only Messages from us: Google Play updates it
+ * (owner request 2026-12-09: a way to turn our messages off in both builds).
+ */
 @Composable
-internal fun AppUpdateSettingsSection() {
+internal fun AppUpdateSettingsSection(playStore: Boolean = IS_PLAY_BUILD) {
     val context = LocalContext.current
     val preferences = remember(context) { context.getSharedPreferences("dual_sub_preferences", 0) }
+    if (!playStore) GitHubUpdateSwitches(preferences)
+    var messages by remember { mutableStateOf(preferences.getBoolean(MESSAGES_FROM_US_PREFERENCE, true)) }
+    SettingsSwitchRow(
+        title = stringResource(R.string.messages_from_us_title),
+        description = stringResource(R.string.messages_from_us_description),
+        checked = messages,
+        onCheckedChange = {
+            messages = it
+            preferences.edit().putBoolean(MESSAGES_FROM_US_PREFERENCE, it).apply()
+        },
+        testTag = "messages_from_us_switch",
+    )
+}
+
+@Composable
+private fun GitHubUpdateSwitches(preferences: SharedPreferences) {
+    val context = LocalContext.current
     var reminders by remember { mutableStateOf(preferences.getBoolean(UPDATE_REMINDERS_PREFERENCE, true)) }
     var auto by remember { mutableStateOf(preferences.getBoolean(APP_AUTO_UPDATE_PREFERENCE, false)) }
     val channel = remember(context) { AppUpdater.channel(context) }

@@ -202,11 +202,14 @@ internal enum class AiSetting(
     SLEEP_TIMER_QUICK("sleep_timer_in_quick_settings"),
     WHOLE_TRANSCRIPT("whole_transcript"),
 
-    /** Settings → App updates (2026-10-30): reads GitHub once a day, so it waits for a tap. */
+    /** Settings → Updates & messages (2026-10-30): reads GitHub once a day, so it waits for a tap. */
     UPDATE_REMINDERS("update_reminders", asks = true),
 
-    /** Settings → App updates: downloads and installs a new version, so it waits for a tap. */
+    /** Settings → Updates & messages: downloads and installs a new version, so it waits for a tap. */
     APP_AUTO_UPDATE("auto_update", asks = true),
+
+    /** Settings → Updates & messages (2026-12-09): the menu's Messages; both builds. */
+    MESSAGES_FROM_US("messages_from_us"),
 
     /** Settings → Android TV (beta, 2026-10-30): changes the whole screen, so it waits for a tap; only a TV uses it. */
     TV_LAYOUT("tv_layout", asks = true),
@@ -921,6 +924,11 @@ internal fun aiSettingValues(setting: AiSetting): String =
             choiceList(setting.choices) +
                 " (Update automatically: once a day when the app opens it checks GitHub for a new version, downloads it on " +
                 "Wi-Fi and installs it when the user leaves the app; off by default, then only the menu's Check for updates asks)"
+        AiSetting.MESSAGES_FROM_US ->
+            choiceList(setting.choices) +
+                " (Messages from us: news, calls for testers and holiday letters from the DualSub Replay team in the menu's " +
+                "Messages; on by default; off, no new message arrives, nothing shows as new, and the app stops asking " +
+                "GitHub for messages, while messages already there stay until deleted)"
         AiSetting.TV_LAYOUT ->
             choiceList(setting.choices) +
                 " (TV layout, beta: on an Android TV, TV home with YouTube search, remote buttons on the video and words " +

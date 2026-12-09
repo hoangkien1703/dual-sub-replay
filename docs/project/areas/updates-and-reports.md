@@ -49,6 +49,10 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
   the project's own pages (`isAllowedMessageLink`); a file signed before the saved one is refused. No notifications.
   A signed letter arrives during its `from`..`until` days, then stays 6 months or until deleted (owner rule
   2026-12-08), or until its own `keep_until` day, or until a later file lists it under `withdrawn`.
+  `"hold": true` keeps a message out of the signed file; `"live": "play-test"` messages carry the Google Play
+  test status, filled in daily from Discussion #259 by the scheduled run, which only re-signs what a hand run
+  already sent ([spec](../../specs/2026-12-09-live-play-test-status-and-messages-switch.md)). Settings →
+  Updates & messages → **Messages from us** (both builds, on by default) stops new messages and the unread number.
 - Problem log (owner decision 2026-10-30, no server): `data/ProblemLog.kt` keeps the last 50 failed
   steps (Google statuses and addresses, caption step names, update problems; never video IDs,
   titles or text) in the cache folder. Menu → Report a problem shows them and opens a prefilled

@@ -13,6 +13,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
+import com.kienhoang.dualsubreplay.data.MESSAGES_FROM_US_PREFERENCE
 import com.kienhoang.dualsubreplay.playback.SleepTimer
 import com.kienhoang.dualsubreplay.playback.SleepTimerChoice
 import com.kienhoang.dualsubreplay.translation.SubtitleTranslator
@@ -72,6 +74,7 @@ internal data class SettingsSummaryState(
     /** Null in builds without the assistant, which have no AI section. */
     val ai: AiSummaryState? = null,
     val autoUpdate: Boolean = false,
+    val messagesFromUs: Boolean = true,
     val tvLayout: Boolean = false,
     val betaSites: List<BetaSite> = emptyList(),
 )
@@ -106,6 +109,7 @@ private fun coloredLinesLabel(target: String): Int =
 internal fun settingsSectionSummary(
     section: MoreSettingsSection,
     state: SettingsSummaryState,
+    playStore: Boolean = IS_PLAY_BUILD,
 ): List<SummaryPart> =
     when (section) {
         MoreSettingsSection.LANGUAGES -> listOf(SummaryPart.Plain(state.languages))
@@ -163,7 +167,13 @@ internal fun settingsSectionSummary(
         MoreSettingsSection.PLAYBACK -> playbackSummary(state)
         MoreSettingsSection.COLORS -> listOf(SummaryPart.Label(state.appColors.labelRes))
         MoreSettingsSection.AI_ASSISTANT -> aiSummary(state.ai)
-        MoreSettingsSection.UPDATES -> listOf(SummaryPart.Value(R.string.updates_auto_title, onOff(state.autoUpdate)))
+        // The Play build's section holds only Messages from us.
+        MoreSettingsSection.UPDATES ->
+            if (playStore) {
+                listOf(SummaryPart.Value(R.string.messages_from_us_title, onOff(state.messagesFromUs)))
+            } else {
+                listOf(SummaryPart.Value(R.string.updates_auto_title, onOff(state.autoUpdate)))
+            }
         MoreSettingsSection.BETA -> betaSummary(state)
         // Nothing to switch here, so the line says what the section does.
         MoreSettingsSection.BACKUP -> listOf(SummaryPart.Label(R.string.backup_section_summary))
@@ -251,6 +261,7 @@ internal fun rememberSettingsSummaryState(pageValues: SettingsSummaryState): Set
         it.getBoolean(AUTO_OVERLAY_FULLSCREEN_PREFERENCE, true)
     }
     val autoUpdate by rememberStoredSetting(APP_AUTO_UPDATE_PREFERENCE) { it.getBoolean(APP_AUTO_UPDATE_PREFERENCE, false) }
+    val messagesFromUs by rememberStoredSetting(MESSAGES_FROM_US_PREFERENCE) { it.getBoolean(MESSAGES_FROM_US_PREFERENCE, true) }
     val appColors by rememberStoredSetting(APP_COLOR_THEME_PREFERENCE) {
         storedAppColorTheme(it.getString(APP_COLOR_THEME_PREFERENCE, null))
     }
@@ -271,6 +282,7 @@ internal fun rememberSettingsSummaryState(pageValues: SettingsSummaryState): Set
         appColors = appColors,
         ai = ai,
         autoUpdate = autoUpdate,
+        messagesFromUs = messagesFromUs,
         tvLayout = tvLayout,
         betaSites = betaSites,
     )

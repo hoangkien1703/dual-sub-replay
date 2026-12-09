@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_section_updates_title">Tətbiq yeniləmələri</string>
+    <string name="settings_section_updates_title">Yeniləmələr və mesajlar</string>
     <string name="updates_check">Yeniləmələri yoxla</string>
     <string name="updates_version">Versiya %1$s</string>
     <string name="updates_available_short">Versiya %1$s mövcuddur</string>
@@ -41,4 +41,6 @@
     <string name="updates_security_details">Nə düzəldildi</string>
     <string name="updates_play_ready">Yeni versiya hazırdır.</string>
     <string name="updates_restart">Yenidən başlat</string>
+    <string name="messages_from_us_title">Bizdən mesajlar</string>
+    <string name="messages_from_us_description">Yeniliklər, test iştirakçısı çağırışları və bayram məktubları menyudakı Mesajlar bölməsində.</string>
 </resources>

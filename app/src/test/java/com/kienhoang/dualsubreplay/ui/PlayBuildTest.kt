@@ -59,10 +59,11 @@ class PlayBuildTest {
     }
 
     @Test
-    fun thePlayBuildsSettingsPageHasNoAdsOrUpdatesSection() {
+    fun thePlayBuildsSettingsPageHasNoAdsSection() {
         val play = settingsGroupsOnPage(withAiAssistant = true, playStore = true).flatMap { it.second }
         assertFalse(MoreSettingsSection.ADS in play)
-        assertFalse(MoreSettingsSection.UPDATES in play)
+        // Updates & messages stays for Messages from us; its update switches don't (Play updates the app).
+        assertTrue(MoreSettingsSection.UPDATES in play)
         // The TV layout is still a Beta setting.
         assertTrue(MoreSettingsSection.BETA in play)
         val github = settingsGroupsOnPage(withAiAssistant = true, playStore = false).flatMap { it.second }
@@ -78,10 +79,16 @@ class PlayBuildTest {
             assertTrue(it.name, it.inBuild(playStore = false))
         }
         assertTrue(SearchableSetting.TV_LAYOUT.inBuild(playStore = true))
+        listOf(SearchableSetting.UPDATE_REMINDERS, SearchableSetting.AUTO_UPDATE).forEach {
+            assertFalse(it.name, it.inBuild(playStore = true))
+            assertTrue(it.name, it.inBuild(playStore = false))
+        }
+        assertTrue(SearchableSetting.MESSAGES_FROM_US.inBuild(playStore = true))
         val play = aiSettingsInBuild(playStore = true)
         listOf(AiSetting.SKIP_ADS, AiSetting.SKIP_SPONSORS, AiSetting.APP_AUTO_UPDATE, AiSetting.UPDATE_REMINDERS, AiSetting.BILIBILI)
             .forEach { assertFalse(it.key, it in play) }
         assertTrue(AiSetting.TV_LAYOUT in play)
+        assertTrue(AiSetting.MESSAGES_FROM_US in play)
         assertEquals(AiSetting.entries.toList(), aiSettingsInBuild(playStore = false))
     }
 

@@ -2,7 +2,140 @@
   "schema": 1,
   "messages": [
     {
+      "id": "play-test-status",
+      "live": "play-test",
+      "build": "play",
+      "until": "2027-01-31",
+      "keep_until": "2027-01-31",
+      "title": {
+        "en": "Google Play test: {status_title}",
+        "vi": "Thử nghiệm Google Play: {status_title}",
+        "es": "Prueba de Google Play: {status_title}",
+        "pt-BR": "Teste do Google Play: {status_title}",
+        "id": "Uji Google Play: {status_title}",
+        "ja": "Google Play テスト：{status_title}",
+        "ko": "Google Play 테스트: {status_title}",
+        "zh-CN": "Google Play 测试：{status_title}",
+        "az": "Google Play testi: {status_title}"
+      },
+      "body": {
+        "en": "Hi, and thank you for testing DualSub Replay on Google Play!\n\n{status_lines}\n\nGoogle asks every new app to run a 14-day test with at least 12 testers before it can go public. Please keep the test app installed until the end. Using it now and then helps too.\n\nOne small favor: tell us one thing about the app. A bug, an idea, or just \"it works for me\" all help, because Google asks us what our testers told us.\n\nThank you for helping us get there!\nThe DualSub Replay Team",
+        "vi": "Chào bạn, cảm ơn bạn đã thử nghiệm DualSub Replay trên Google Play!\n\n{status_lines}\n\nGoogle yêu cầu mọi ứng dụng mới chạy thử nghiệm 14 ngày với ít nhất 12 người trước khi được phát hành công khai. Bạn hãy giữ ứng dụng thử nghiệm đến hết đợt nhé. Thỉnh thoảng mở ứng dụng ra dùng cũng giúp ích nhiều.\n\nNhờ bạn một việc nhỏ: hãy nói cho chúng mình một điều về ứng dụng. Một lỗi, một ý tưởng, hay chỉ là \"mình dùng ổn\" đều có ích, vì Google sẽ hỏi chúng mình người thử nghiệm đã góp ý những gì.\n\nCảm ơn bạn đã giúp chúng mình đi đến đích!\nĐội ngũ DualSub Replay",
+        "es": "¡Hola, y gracias por probar DualSub Replay en Google Play!\n\n{status_lines}\n\nGoogle pide que toda app nueva haga una prueba de 14 días con al menos 12 probadores antes de publicarse. Mantén instalada la app de prueba hasta el final. Usarla de vez en cuando también ayuda.\n\nUn pequeño favor: cuéntanos una cosa sobre la app. Un error, una idea o simplemente \"me funciona bien\" sirven, porque Google nos pregunta qué nos dijeron nuestros probadores.\n\n¡Gracias por ayudarnos a llegar!\nEl equipo de DualSub Replay",
+        "pt-BR": "Olá, e obrigado por testar o DualSub Replay no Google Play!\n\n{status_lines}\n\nO Google pede que todo app novo faça um teste de 14 dias com pelo menos 12 testadores antes de ser publicado. Mantenha o app de teste instalado até o fim. Usá-lo de vez em quando também ajuda.\n\nUm pequeno favor: conte para nós uma coisa sobre o app. Um bug, uma ideia ou só \"funciona para mim\" já ajudam, porque o Google pergunta o que nossos testadores nos disseram.\n\nObrigado por nos ajudar a chegar lá!\nEquipe DualSub Replay",
+        "id": "Halo, terima kasih sudah menguji DualSub Replay di Google Play!\n\n{status_lines}\n\nGoogle meminta setiap aplikasi baru menjalani uji coba 14 hari dengan setidaknya 12 penguji sebelum bisa dirilis untuk umum. Tolong biarkan aplikasi uji coba tetap terpasang sampai selesai. Sesekali memakainya juga membantu.\n\nSatu permintaan kecil: ceritakan satu hal tentang aplikasi ini. Bug, ide, atau sekadar \"berjalan lancar\" semuanya membantu, karena Google menanyakan apa kata para penguji kami.\n\nTerima kasih sudah membantu kami sampai ke sana!\nTim DualSub Replay",
+        "ja": "こんにちは。Google Play で DualSub Replay をテストしてくださり、ありがとうございます！\n\n{status_lines}\n\nGoogle は新しいアプリを一般公開する前に、12 人以上のテスターによる 14 日間のテストを求めています。最後までテスト版アプリをインストールしたままにしてください。ときどき使っていただけるとさらに助かります。\n\nひとつお願いがあります。アプリについて何かひとつ教えてください。バグでも、アイデアでも、「問題なく使えています」だけでも大丈夫です。Google から、テスターにどんな意見をもらったか聞かれるからです。\n\nご協力ありがとうございます！\nDualSub Replay チーム",
+        "ko": "안녕하세요, Google Play에서 DualSub Replay를 테스트해 주셔서 감사합니다!\n\n{status_lines}\n\nGoogle은 새 앱이 정식 출시되기 전에 12명 이상의 테스터와 14일 동안 테스트하도록 요구해요. 끝날 때까지 테스트 앱을 지우지 말아 주세요. 가끔 사용해 주시면 더 큰 도움이 돼요.\n\n작은 부탁이 있어요. 앱에 대해 한 가지만 알려 주세요. 버그, 아이디어, 또는 \"잘 돼요\"라는 한마디도 좋아요. Google이 테스터들에게 어떤 의견을 받았는지 물어보거든요.\n\n도와주셔서 감사합니다!\nDualSub Replay 팀",
+        "zh-CN": "你好，感谢你在 Google Play 上测试 DualSub Replay！\n\n{status_lines}\n\nGoogle 要求每个新应用在公开发布前，先由至少 12 位测试者进行 14 天的测试。请在测试结束前保留测试版应用。平时偶尔打开用一用，也很有帮助。\n\n有个小小的请求：告诉我们一件关于这个应用的事。一个问题、一个想法，或者只是一句“我用着没问题”都很有用，因为 Google 会问我们测试者反馈了什么。\n\n谢谢你帮助我们走到这一步！\nDualSub Replay 团队",
+        "az": "Salam, DualSub Replay-i Google Play-də test etdiyiniz üçün təşəkkür edirik!\n\n{status_lines}\n\nGoogle hər yeni tətbiqdən hamı üçün açılmazdan əvvəl ən azı 12 test iştirakçısı ilə 14 günlük test tələb edir. Xahiş edirik, test tətbiqini sona qədər silməyin. Arabir istifadə etmək də kömək edir.\n\nKiçik bir xahişimiz var: tətbiq haqqında bizə bir şey deyin. Bir xəta, bir ideya və ya sadəcə \"mənim üçün işləyir\" yazmaq da kömək edir, çünki Google test iştirakçılarımızın nə dediyini soruşur.\n\nBizə kömək etdiyiniz üçün təşəkkür edirik!\nDualSub Replay komandası"
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Write on Google Play",
+            "vi": "Viết trên Google Play",
+            "es": "Escribir en Google Play",
+            "pt-BR": "Escrever no Google Play",
+            "id": "Tulis di Google Play",
+            "ja": "Google Play に書く",
+            "ko": "Google Play에 남기기",
+            "zh-CN": "在 Google Play 留言",
+            "az": "Google Play-də yazın"
+          },
+          "url": "https://play.google.com/store/apps/details?id=com.kienhoang.dualsubreplay.play"
+        },
+        {
+          "label": {
+            "en": "Write on GitHub",
+            "vi": "Viết trên GitHub",
+            "es": "Escribir en GitHub",
+            "pt-BR": "Escrever no GitHub",
+            "id": "Tulis di GitHub",
+            "ja": "GitHub に書く",
+            "ko": "GitHub에 남기기",
+            "zh-CN": "在 GitHub 留言",
+            "az": "GitHub-da yazın"
+          },
+          "url": "https://github.com/hoangkien1703/dual-sub-replay/discussions/259"
+        }
+      ]
+    },
+    {
+      "id": "play-test-invite",
+      "live": "play-test",
+      "build": "github",
+      "until": "2027-01-31",
+      "keep_until": "2027-01-31",
+      "title": {
+        "en": "Google Play test: {status_title}",
+        "vi": "Thử nghiệm Google Play: {status_title}",
+        "es": "Prueba de Google Play: {status_title}",
+        "pt-BR": "Teste do Google Play: {status_title}",
+        "id": "Uji Google Play: {status_title}",
+        "ja": "Google Play テスト：{status_title}",
+        "ko": "Google Play 테스트: {status_title}",
+        "zh-CN": "Google Play 测试：{status_title}",
+        "az": "Google Play testi: {status_title}"
+      },
+      "body": {
+        "en": "DualSub Replay is on its way to Google Play!\n\n{status_lines}\n\nGoogle asks every new app to run a 14-day test with at least 12 testers before it can go public. Thank you to everyone who joined! More testers are still welcome, in case someone leaves before the end. The Play version installs next to this one, so you can keep both.\n\nThe DualSub Replay Team",
+        "vi": "DualSub Replay sắp có mặt trên Google Play!\n\n{status_lines}\n\nGoogle yêu cầu mọi ứng dụng mới chạy thử nghiệm 14 ngày với ít nhất 12 người trước khi được phát hành công khai. Cảm ơn tất cả các bạn đã tham gia! Chúng mình vẫn chào đón thêm người thử nghiệm, phòng khi có ai rời đi trước khi kết thúc. Bản Play cài song song với bản này, nên bạn có thể giữ cả hai.\n\nĐội ngũ DualSub Replay",
+        "es": "¡DualSub Replay está en camino a Google Play!\n\n{status_lines}\n\nGoogle pide que toda app nueva haga una prueba de 14 días con al menos 12 probadores antes de publicarse. ¡Gracias a todos los que se unieron! Todavía son bienvenidos más probadores, por si alguien se va antes del final. La versión de Play se instala junto a esta, así que puedes tener ambas.\n\nEl equipo de DualSub Replay",
+        "pt-BR": "O DualSub Replay está a caminho do Google Play!\n\n{status_lines}\n\nO Google pede que todo app novo faça um teste de 14 dias com pelo menos 12 testadores antes de ser publicado. Obrigado a todos que entraram! Mais testadores ainda são bem-vindos, caso alguém saia antes do fim. A versão do Play é instalada ao lado desta, então você pode ficar com as duas.\n\nEquipe DualSub Replay",
+        "id": "DualSub Replay sedang menuju Google Play!\n\n{status_lines}\n\nGoogle meminta setiap aplikasi baru menjalani uji coba 14 hari dengan setidaknya 12 penguji sebelum bisa dirilis untuk umum. Terima kasih untuk semua yang sudah bergabung! Penguji tambahan masih sangat diterima, untuk berjaga-jaga jika ada yang keluar sebelum selesai. Versi Play terpasang berdampingan dengan versi ini, jadi kamu bisa memakai keduanya.\n\nTim DualSub Replay",
+        "ja": "DualSub Replay がまもなく Google Play に登場します！\n\n{status_lines}\n\nGoogle は新しいアプリを一般公開する前に、12 人以上のテスターによる 14 日間のテストを求めています。参加してくださった皆さん、ありがとうございます！途中で抜ける人がいても大丈夫なように、テスターはまだ募集中です。Play 版はこのアプリと別にインストールされるので、両方使えます。\n\nDualSub Replay チーム",
+        "ko": "DualSub Replay가 곧 Google Play에 나와요!\n\n{status_lines}\n\nGoogle은 새 앱이 정식 출시되기 전에 12명 이상의 테스터와 14일 동안 테스트하도록 요구해요. 참여해 주신 모든 분께 감사드려요! 중간에 나가는 분이 있을 수 있어서 테스터는 계속 환영이에요. Play 버전은 이 앱과 따로 설치되니 둘 다 사용할 수 있어요.\n\nDualSub Replay 팀",
+        "zh-CN": "DualSub Replay 即将登陆 Google Play！\n\n{status_lines}\n\nGoogle 要求每个新应用在公开发布前，先由至少 12 位测试者进行 14 天的测试。感谢每一位加入的朋友！我们仍然欢迎更多测试者，以防有人中途退出。Play 版会和这个版本并存安装，你可以两个都保留。\n\nDualSub Replay 团队",
+        "az": "DualSub Replay Google Play-ə yola çıxır!\n\n{status_lines}\n\nGoogle hər yeni tətbiqdən hamı üçün açılmazdan əvvəl ən azı 12 test iştirakçısı ilə 14 günlük test tələb edir. Qoşulan hər kəsə təşəkkür edirik! Kimsə sona qədər qalmasa deyə, yeni test iştirakçılarını hələ də gözləyirik. Play versiyası bu versiyanın yanında quraşdırılır, ona görə hər ikisini saxlaya bilərsiniz.\n\nDualSub Replay komandası"
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Join the group",
+            "vi": "Tham gia nhóm",
+            "es": "Unirse al grupo",
+            "pt-BR": "Entrar no grupo",
+            "id": "Gabung ke grup",
+            "ja": "グループに参加",
+            "ko": "그룹 가입",
+            "zh-CN": "加入群组",
+            "az": "Qrupa qoşul"
+          },
+          "url": "https://groups.google.com/g/dualsub-replay-testers"
+        },
+        {
+          "label": {
+            "en": "Join the test",
+            "vi": "Tham gia thử",
+            "es": "Unirse a la prueba",
+            "pt-BR": "Entrar no teste",
+            "id": "Gabung ke pengujian",
+            "ja": "テストに参加",
+            "ko": "테스트 참여",
+            "zh-CN": "加入测试",
+            "az": "Sınağa qoşul"
+          },
+          "url": "https://play.google.com/apps/testing/com.kienhoang.dualsubreplay.play"
+        },
+        {
+          "label": {
+            "en": "Talk on GitHub",
+            "vi": "Thảo luận trên GitHub",
+            "es": "Comentar en GitHub",
+            "pt-BR": "Conversar no GitHub",
+            "id": "Diskusi di GitHub",
+            "ja": "GitHub で話し合う",
+            "ko": "GitHub에서 토론",
+            "zh-CN": "在 GitHub 上讨论",
+            "az": "GitHub-da müzakirə et"
+          },
+          "url": "https://github.com/hoangkien1703/dual-sub-replay/discussions/259"
+        }
+      ]
+    },
+    {
       "id": "christmas-2026",
+      "hold": true,
       "from": "2026-12-23",
       "until": "2026-12-26",
       "keep_until": "2027-01-31",

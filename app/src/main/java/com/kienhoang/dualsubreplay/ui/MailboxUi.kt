@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.BuildConfig
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.AppMessage
+import com.kienhoang.dualsubreplay.data.MESSAGES_FROM_US_PREFERENCE
 import com.kienhoang.dualsubreplay.data.MailboxEntry
 import com.kienhoang.dualsubreplay.data.MailboxState
 import com.kienhoang.dualsubreplay.data.PLAY_TEST_DISCUSSION_URL
@@ -136,11 +137,19 @@ internal fun MailboxUpdates() {
     val context = LocalContext.current
     val switches by RemoteSwitchState.switches.collectAsState()
     val remote by RemoteMessageState.messages.collectAsState()
-    LaunchedEffect(switches.messages, remote) {
+    val messagesOn by rememberStoredSetting(MESSAGES_FROM_US_PREFERENCE) { it.getBoolean(MESSAGES_FROM_US_PREFERENCE, true) }
+    LaunchedEffect(switches.messages, remote, messagesOn) {
+        MailboxState.setMuted(!messagesOn)
         val signed = remote ?: return@LaunchedEffect
         while (true) {
-            val builtIn = messagesForBuild(switches.messages).map { it.id }
-            val offered = availableRemoteMessages(signed.messages, LocalDate.now(), BuildConfig.VERSION_CODE.toLong())
+            // Off, nothing new arrives; what is already in the inbox stays.
+            val builtIn = if (messagesOn) messagesForBuild(switches.messages).map { it.id } else emptyList()
+            val offered =
+                if (messagesOn) {
+                    availableRemoteMessages(signed.messages, LocalDate.now(), BuildConfig.VERSION_CODE.toLong())
+                } else {
+                    emptyList()
+                }
             MailboxState.update(context, offered.map { REMOTE_ID_PREFIX + it.id } + builtIn, offered, signed.withdrawn)
             delay(MAILBOX_RECHECK_MS)
         }

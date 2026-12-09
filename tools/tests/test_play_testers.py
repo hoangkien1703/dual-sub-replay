@@ -93,6 +93,15 @@ class PlayTestersTest(unittest.TestCase):
         self.assertIsNone(play_testers.count_in(None))
         self.assertEqual("wanted", play_testers.badge(None)["message"])
 
+    def test_status_command_gives_the_count_and_goal_day(self):
+        import subprocess
+
+        body = play_testers.update("", 12, datetime.date(2026, 12, 9))
+        script = str(Path(__file__).resolve().parents[1] / "play_testers.py")
+        run = lambda text: subprocess.run([sys.executable, script, "status"], input=text, capture_output=True, text=True).stdout
+        self.assertEqual("12 2026-12-09\n", run(json.dumps({"body": body})))
+        self.assertEqual("- -\n", run("not json"))
+
     def test_badge_command_survives_a_bad_answer(self):
         import io
         from contextlib import redirect_stdout

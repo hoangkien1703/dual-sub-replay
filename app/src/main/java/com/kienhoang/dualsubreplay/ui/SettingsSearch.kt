@@ -58,6 +58,7 @@ import com.kienhoang.dualsubreplay.data.AI_SENTENCE_BREAKS_PREFERENCE
 import com.kienhoang.dualsubreplay.data.CardFront
 import com.kienhoang.dualsubreplay.data.CardSoundFirst
 import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
+import com.kienhoang.dualsubreplay.data.MESSAGES_FROM_US_PREFERENCE
 import com.kienhoang.dualsubreplay.translation.AI_TRANSLATION_ONLY_PREFERENCE
 import com.kienhoang.dualsubreplay.translation.AI_TRANSLATION_PREFERENCE
 import com.kienhoang.dualsubreplay.translation.GOOGLE_WAIT_PREFERENCE
@@ -528,6 +529,12 @@ internal enum class SearchableSetting(
         setOf(UPDATE_REMINDERS_PREFERENCE),
     ),
     AUTO_UPDATE(R.string.updates_auto_title, MoreSettingsSection.UPDATES, "auto_update_switch", setOf(APP_AUTO_UPDATE_PREFERENCE)),
+    MESSAGES_FROM_US(
+        R.string.messages_from_us_title,
+        MoreSettingsSection.UPDATES,
+        "messages_from_us_switch",
+        setOf(MESSAGES_FROM_US_PREFERENCE),
+    ),
     BILIBILI(R.string.beta_bilibili_title, MoreSettingsSection.BETA, "beta_bilibili_switch", setOf(BETA_BILIBILI_PREFERENCE)),
     BILIBILI_TV(R.string.beta_bilibili_tv_title, MoreSettingsSection.BETA, "beta_bilibili_tv_switch", setOf(BETA_BILIBILI_TV_PREFERENCE)),
     TV_LAYOUT(R.string.tv_layout_title, MoreSettingsSection.BETA, "tv_layout_switch", setOf(TV_LAYOUT_PREFERENCE)),
@@ -607,10 +614,11 @@ internal enum class SearchableSetting(
     }
 }
 
-/** Whether this build shows the setting: the Play build has no Ads & sponsors, App updates or Bilibili switches. */
+/** Whether this build shows the setting: the Play build has no Ads & sponsors, app update or Bilibili switches. */
 internal fun SearchableSetting.inBuild(playStore: Boolean = IS_PLAY_BUILD): Boolean {
     val betaSite = this == SearchableSetting.BILIBILI || this == SearchableSetting.BILIBILI_TV
-    return section.inBuild(playStore) && (!betaSite || betaSitesInBuild(playStore).isNotEmpty())
+    val gitHubUpdates = this == SearchableSetting.UPDATE_REMINDERS || this == SearchableSetting.AUTO_UPDATE
+    return section.inBuild(playStore) && (!betaSite || betaSitesInBuild(playStore).isNotEmpty()) && !(playStore && gitHubUpdates)
 }
 
 /** One search result: a setting, or a whole settings section when its name matches. */
