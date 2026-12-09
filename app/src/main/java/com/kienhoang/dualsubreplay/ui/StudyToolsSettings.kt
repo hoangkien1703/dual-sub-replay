@@ -138,13 +138,6 @@ internal fun StudyToolsSettingsSection() {
         onCheckedChange = { preferences.edit().putBoolean(BLUR_BOX_PREFERENCE, it).apply() },
         testTag = "blur_box_switch",
     )
-    SettingsSwitchRow(
-        title = stringResource(R.string.study_bottom_touch_lock_title),
-        description = stringResource(R.string.study_bottom_touch_lock_description),
-        checked = settings.bottomTouchLock,
-        onCheckedChange = { preferences.edit().putBoolean(BOTTOM_TOUCH_LOCK_PREFERENCE, it).apply() },
-        testTag = "bottom_touch_lock_switch",
-    )
 }
 
 /**

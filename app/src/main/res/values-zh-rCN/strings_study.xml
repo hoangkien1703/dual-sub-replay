@@ -199,9 +199,4 @@
     <string name="study_ignore_word_toggle">忽略这个词</string>
     <string name="study_mark_learning_words_title">在字幕中标记已保存的词</string>
     <string name="study_mark_learning_words_description">在字幕中用暖色背景标出已保存到练习中的单词。</string>
-    <string name="study_bottom_touch_lock_title">视频下方防误触锁定</string>
-    <string name="study_bottom_touch_lock_description">在竖屏模式下阻止误触播放器下方的评论和推荐视频。点击锁定标签上的 ✕ 可随时解锁。</string>
-    <string name="study_bottom_touch_lock_active">防误触锁定</string>
-    <string name="study_bottom_touch_lock_hide">解锁视频下方区域</string>
-    <string name="study_bottom_touch_lock_restore">锁定视频下方区域</string>
 </resources>

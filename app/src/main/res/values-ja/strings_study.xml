@@ -199,9 +199,4 @@
     <string name="study_ignore_word_toggle">この単語を無視</string>
     <string name="study_mark_learning_words_title">保存した単語を字幕で強調表示</string>
     <string name="study_mark_learning_words_description">練習に保存した単語に字幕で暖色の背景を付けます。</string>
-    <string name="study_bottom_touch_lock_title">動画下のタッチロック</string>
-    <string name="study_bottom_touch_lock_description">縦画面でプレーヤー下のコメントやおすすめ動画への誤タップを防ぎます。ロック表示の✕をタップするといつでも解除できます。</string>
-    <string name="study_bottom_touch_lock_active">タッチロック</string>
-    <string name="study_bottom_touch_lock_hide">動画下のロックを解除</string>
-    <string name="study_bottom_touch_lock_restore">動画下をロック</string>
 </resources>

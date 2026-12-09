@@ -629,20 +629,7 @@ private fun DualSubExperience(
                     }
                 }
 
-                val panelCoveringBottom =
-                    tracksVisible && !nativeDialogVisible && !sideBySide && state.activeVideoId != null && state.subtitlePanelVisible
-                PortraitBottomTouchLockLayer(
-                    enabled = studySettings.bottomTouchLock,
-                    orientation = configuration.orientation,
-                    hasActiveVideo = state.activeVideoId != null,
-                    browserUrl = state.browserUrl,
-                    tvLayout = tvLayout,
-                    nativeDialogVisible = nativeDialogVisible,
-                    panelCoveringBottom = panelCoveringBottom,
-                    playerFrame = playerFrame,
-                )
-
-                if (panelCoveringBottom) {
+                if (tracksVisible && !nativeDialogVisible && !sideBySide && state.activeVideoId != null && state.subtitlePanelVisible) {
                     val panelContent: @Composable (Modifier) -> Unit = { panelModifier ->
                         SubtitlePanel(
                             state = state,

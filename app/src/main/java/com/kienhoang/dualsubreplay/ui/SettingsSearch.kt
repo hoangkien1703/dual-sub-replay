@@ -414,12 +414,6 @@ internal enum class SearchableSetting(
         ),
     ),
     BLUR_BOX(R.string.study_blur_box_title, MoreSettingsSection.STUDY, "blur_box_switch", setOf(BLUR_BOX_PREFERENCE)),
-    BOTTOM_TOUCH_LOCK(
-        R.string.study_bottom_touch_lock_title,
-        MoreSettingsSection.STUDY,
-        "bottom_touch_lock_switch",
-        setOf(BOTTOM_TOUCH_LOCK_PREFERENCE),
-    ),
     CHARACTER_DETAILS(
         R.string.study_kanji_details_title,
         MoreSettingsSection.WORD_LEARNING,
