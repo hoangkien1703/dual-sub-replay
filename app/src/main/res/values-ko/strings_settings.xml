@@ -109,6 +109,8 @@
     <string name="settings_highlight_color_title">말하는 단어 강조 색상</string>
     <string name="settings_natural_flow_title">자연스러운 자막 흐름 및 문장 부호</string>
     <string name="settings_natural_flow_description">자동 생성 자막을 말의 쉼과 절 단위로 합치고 대소문자를 바르게 고쳐요.</string>
+    <string name="settings_ai_sentence_breaks_title">AI로 문장 나누기 고치기</string>
+    <string name="settings_ai_sentence_breaks_description">문장 부호가 없는 자동 생성 자막에 AI 번역 서비스가 문장 부호를 넣어, 각 문장이 알맞은 줄에서 시작하고 끝나게 해요. 단어와 타이밍은 그대로예요. AI 키를 사용해요.</string>
     <string name="settings_hide_sound_cues_title">소리 설명 숨기기</string>
     <string name="settings_hide_sound_cues_description">번역하기 전에 [Music], [Applause] 같은 설명을 없애요. 노래 가사는 ♪ 표시 없이 남아요.</string>
     <string name="settings_preload_models_title">백그라운드에서 번역 모델 미리 받기</string>

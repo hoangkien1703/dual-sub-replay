@@ -109,6 +109,8 @@
     <string name="settings_highlight_color_title">Spoken-word highlight</string>
     <string name="settings_natural_flow_title">Natural subtitle flow &amp; punctuation</string>
     <string name="settings_natural_flow_description">Merge auto-generated captions along speech pauses and clauses, with proper capitalization.</string>
+    <string name="settings_ai_sentence_breaks_title">Fix sentence breaks with AI</string>
+    <string name="settings_ai_sentence_breaks_description">Your AI translation service adds punctuation to auto-generated captions that have none, so each sentence starts and ends in the right line. Words and timing stay the same. Uses your AI key.</string>
     <string name="settings_hide_sound_cues_title">Hide sound descriptions</string>
     <string name="settings_hide_sound_cues_description">Remove [Music], [Applause] and similar notes before translating. Song lyrics stay, without the ♪ marks.</string>
     <string name="settings_preload_models_title">Preload translation models in background</string>

@@ -109,6 +109,8 @@
     <string name="settings_highlight_color_title">Deyilən sözün vurğusu</string>
     <string name="settings_natural_flow_title">Təbii altyazı axını və durğu işarələri</string>
     <string name="settings_natural_flow_description">Avtomatik yaradılmış altyazıları nitq fasilələri və cümlə hissələri üzrə birləşdirir, düzgün böyük hərflərlə.</string>
+    <string name="settings_ai_sentence_breaks_title">Cümlə sərhədlərini AI ilə düzəlt</string>
+    <string name="settings_ai_sentence_breaks_description">AI tərcümə xidmətiniz durğu işarəsi olmayan avtomatik altyazılara durğu işarələri əlavə edir ki, hər cümlə düzgün sətirdə başlayıb bitsin. Sözlər və vaxt eyni qalır. AI açarınızdan istifadə edir.</string>
     <string name="settings_hide_sound_cues_title">Səs təsvirlərini gizlət</string>
     <string name="settings_hide_sound_cues_description">Tərcümədən əvvəl [Musiqi], [Alqış] və bənzər qeydləri silir. Mahnı sözləri ♪ işarələri olmadan qalır.</string>
     <string name="settings_preload_models_title">Tərcümə modellərini arxa planda əvvəlcədən yüklə</string>
