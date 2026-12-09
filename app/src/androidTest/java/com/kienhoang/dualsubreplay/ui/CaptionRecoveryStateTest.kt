@@ -41,14 +41,14 @@ class CaptionRecoveryStateTest {
             withContext(Dispatchers.Main) {
                 vm.onWebPlaybackSecond("abcdefghijk", 1f, LiveCaptionSample("Hello", 1, 1000, true, "abcdefghijk", "en"))
             }
-            withTimeout(5000) { vm.state.first { it.liveTranslated == "Hello" } }
+            withTimeout(5000) { vm.playbackCursor.first { it.liveTranslated == "Hello" } }
             withContext(Dispatchers.Main) { vm.retryCaptions() }
-            assertEquals("Hello", vm.state.value.liveOriginal)
-            assertEquals("Hello", vm.state.value.liveTranslated)
+            assertEquals("Hello", vm.playbackCursor.value.liveOriginal)
+            assertEquals("Hello", vm.playbackCursor.value.liveTranslated)
             assertTrue(vm.state.value.retryingTranscript)
             retryResult.complete(CaptionTrackResult("en", false, listOf(RawCaptionCue(0, 5000, "Full transcript"))))
             withTimeout(5000) { vm.state.first { !it.liveFallback && it.segments.isNotEmpty() } }
-            assertNull(vm.state.value.liveOriginal)
+            assertNull(vm.playbackCursor.value.liveOriginal)
             assertFalse(vm.state.value.retryingTranscript)
         } finally {
             withContext(Dispatchers.Main) {

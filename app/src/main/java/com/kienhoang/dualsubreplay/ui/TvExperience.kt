@@ -86,24 +86,26 @@ private fun BindTvRemote(
     showPanel: () -> Unit,
     showHome: () -> Unit,
 ) {
+    val cursorFlow = LocalPlaybackCursor.current
     val currentState by rememberUpdatedState(state)
     val currentShowPanel by rememberUpdatedState(showPanel)
     val currentHomeShown by rememberUpdatedState(homeShown)
     val currentShowHome by rememberUpdatedState(showHome)
-    DisposableEffect(webController) {
+    DisposableEffect(webController, cursorFlow) {
         val handler = { keyCode: Int, repeat: Boolean, focused: View? ->
+            val liveState = cursorFlow?.let { currentState.withCursor(it.value) } ?: currentState
             val page = generateSequence(focused) { it.parent as? View }.filterIsInstance<WebView>().firstOrNull()
             val place =
                 TvKeyPlace(
                     homeShown = currentHomeShown,
                     onPage = page != null,
                     onPanel = page == null && TvRemoteKeys.panelFocused,
-                    watchPage = currentState.activeVideoId != null,
+                    watchPage = liveState.activeVideoId != null,
                     pageCanGoBack = page?.canGoBack() == true,
                 )
             val action = tvRemoteAction(keyCode, place)
             if (action != null && (!repeat || repeatsWhileHeld(action))) {
-                runTvRemoteAction(action, currentState, webController, currentShowPanel, currentShowHome)
+                runTvRemoteAction(action, liveState, webController, currentShowPanel, currentShowHome)
             }
             action != null
         }

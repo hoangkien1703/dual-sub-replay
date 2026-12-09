@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -115,7 +114,7 @@ internal fun DualSubUiState.dictationInPanel(): Boolean =
 @Composable
 internal fun rememberDictationLine(state: DualSubUiState): SubtitleSegment? {
     val last = remember(state.activeVideoId) { Remembered() }
-    val playing = state.segments.getOrNull(state.currentIndex)
+    val playing = state.segments.getOrNull(currentPlaybackIndex(state))
     if (playing != null) last.lineId = playing.id
     return playing ?: last.lineId?.let { id -> state.segments.firstOrNull { it.id == id } }
 }

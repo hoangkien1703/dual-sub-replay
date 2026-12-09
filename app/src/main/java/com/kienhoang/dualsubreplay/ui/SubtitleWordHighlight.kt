@@ -12,18 +12,15 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
 import com.kienhoang.dualsubreplay.data.AnalyzedToken
-import com.kienhoang.dualsubreplay.data.ChineseMorphology
-import com.kienhoang.dualsubreplay.data.EnglishMorphology
-import com.kienhoang.dualsubreplay.data.GermanMorphology
-import com.kienhoang.dualsubreplay.data.JapaneseMorphology
 import com.kienhoang.dualsubreplay.data.LanguageAwareTokenizer
 import com.kienhoang.dualsubreplay.data.PartOfSpeech
-import com.kienhoang.dualsubreplay.data.SpanishMorphology
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.data.SubtitleWord
-import com.kienhoang.dualsubreplay.data.WordLinkStore
+import com.kienhoang.dualsubreplay.data.TokenizerRevisions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+
+private val WHITESPACE_RUN = Regex("\\s+")
 
 internal data class SubtitleWordSpan(
     val wordIndex: Int,
@@ -44,7 +41,7 @@ internal fun subtitleWordSpans(
     val spans = ArrayList<SubtitleWordSpan>(words.size)
     var searchFrom = 0
     words.forEachIndexed { index, word ->
-        val token = word.text.replace(Regex("\\s+"), " ").trim()
+        val token = word.text.replace(WHITESPACE_RUN, " ").trim()
         if (token.isEmpty()) return@forEachIndexed
         val exactStart = text.indexOf(token, searchFrom)
         val start =
@@ -183,20 +180,11 @@ private fun AnnotatedString.Builder.addBackgroundRanges(
 }
 
 /**
- * Changes once the Japanese, English, Chinese, German or Spanish analyzer finishes loading in the
- * background, or a translation line's word links arrive ([WordLinkStore]). Use it as a `remember`
- * key wherever subtitle text is tokenized, so lines shown before it loaded are split again. Each
- * revision only grows, so their sum changes whenever one does.
+ * Changes once any morphology analyzer finishes loading in the background or a translation line's
+ * word links arrive. Subscribes to one combined [TokenizerRevisions.revision] flow instead of seven.
  */
 @Composable
-internal fun tokenizerRevision(): Int =
-    JapaneseMorphology.revision.collectAsState().value +
-        EnglishMorphology.revision.collectAsState().value +
-        ChineseMorphology.revision.collectAsState().value +
-        GermanMorphology.revision.collectAsState().value +
-        GermanMorphology.lexiconRevision.collectAsState().value +
-        SpanishMorphology.revision.collectAsState().value +
-        WordLinkStore.revision.collectAsState().value
+internal fun tokenizerRevision(): Int = TokenizerRevisions.revision.collectAsState().value
 
 /** Rows split ahead of the playing line; about a screenful of subtitle rows. */
 private const val UPCOMING_TOKEN_ROWS = 12

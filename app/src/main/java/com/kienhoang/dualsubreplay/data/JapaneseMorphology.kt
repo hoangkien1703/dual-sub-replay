@@ -81,6 +81,7 @@ internal object JapaneseMorphology {
                 tokenizer = load(dictionary)
                 dictionaryStatus.value = JapaneseDictionaryStatus.READY
                 loaded.value += 1
+                TokenizerRevisions.notifyChanged()
             } catch (_: Exception) {
                 failed()
             } catch (_: OutOfMemoryError) {

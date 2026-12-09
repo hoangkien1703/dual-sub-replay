@@ -22,8 +22,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Checklist
-import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -149,7 +147,7 @@ internal fun PlayerWholeTranscript(
         }
     WholeTranscriptSheet(
         transcript = transcript,
-        currentStartMs = state.segments.getOrNull(state.currentIndex)?.startMs,
+        currentStartMs = state.segments.getOrNull(currentPlaybackIndex(state))?.startMs,
         exporter = access.exporter,
         title = remember(transcript) { access.title() },
         onJump = onJump,
