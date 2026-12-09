@@ -90,7 +90,7 @@ class PageCpuUseTest {
             }
             compose.waitUntil(20_000) {
                 model.state.value.segments
-                    .isNotEmpty() && model.state.value.currentIndex >= 0
+                    .isNotEmpty() && model.playbackCursor.value.currentIndex >= 0
             }
             // Let the page, the first translation pass and the word splitting settle first.
             Thread.sleep(SETTLE_MS)

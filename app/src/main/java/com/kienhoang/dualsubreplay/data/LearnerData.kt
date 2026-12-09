@@ -3,9 +3,11 @@ package com.kienhoang.dualsubreplay.data
 import android.content.res.AssetManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import java.io.FileNotFoundException
 import java.io.InputStream
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 
 /**
@@ -15,9 +17,16 @@ import kotlin.concurrent.thread
 internal object LearnerData {
     @Volatile
     private var assets: AssetManager? = null
+    private val assetsGeneration = AtomicInteger(0)
+
+    /** Increments whenever [useAssets] attaches a new [AssetManager], so early failures before setup can retry. */
+    val generation: Int get() = assetsGeneration.get()
 
     fun useAssets(manager: AssetManager) {
-        assets = manager
+        if (assets !== manager) {
+            assets = manager
+            assetsGeneration.incrementAndGet()
+        }
     }
 
     fun open(name: String): InputStream =
@@ -29,13 +38,27 @@ internal object LearnerData {
 }
 
 /**
+ * Single revision counter bumped whenever any morphology analyzer finishes loading or [WordLinkStore]
+ * changes, so subtitle cards subscribe to one flow instead of seven.
+ */
+internal object TokenizerRevisions {
+    private val changes = MutableStateFlow(0)
+    val revision: StateFlow<Int> = changes
+
+    fun notifyChanged() {
+        changes.update { it + 1 }
+    }
+}
+
+/**
  * Something built once on a background thread the first time it is needed, such as an analyzer.
  * Until it is ready [get] returns null and callers use their heuristic; [revision] changes when it
- * becomes ready, so UI can analyze again. Bundled data does not fail to load except by running
- * out of memory, so a failure is final for this process.
+ * becomes ready, so UI can analyze again. Failures before [LearnerData.useAssets] runs retry once
+ * assets are attached; [OutOfMemoryError] stays final for this process.
  */
 internal class BackgroundLoaded<T : Any>(
     private val threadName: String,
+    private val generation: () -> Int = { LearnerData.generation },
     private val load: () -> T,
 ) {
     private val loaded = MutableStateFlow(0)
@@ -45,8 +68,13 @@ internal class BackgroundLoaded<T : Any>(
     private var value: T? = null
 
     @Volatile
-    private var failed = false
+    private var failedAtGeneration = NOT_FAILED
+
+    @Volatile
+    private var failedOom = false
     private val loading = AtomicBoolean(false)
+
+    private fun isFailed(): Boolean = failedOom || failedAtGeneration == generation()
 
     /** The loaded value, or null while it loads (starting the load if needed) or after it failed. */
     fun get(): T? =
@@ -56,16 +84,18 @@ internal class BackgroundLoaded<T : Any>(
         }
 
     fun warmUp() {
-        if (value != null || failed || !loading.compareAndSet(false, true)) return
+        if (value != null || isFailed() || !loading.compareAndSet(false, true)) return
+        val attemptGeneration = generation()
         thread(name = threadName, isDaemon = true, priority = Thread.MIN_PRIORITY) {
             try {
                 value = load()
                 loaded.value += 1
+                TokenizerRevisions.notifyChanged()
             } catch (_: Exception) {
-                failed = true
+                failedAtGeneration = attemptGeneration
             } catch (_: OutOfMemoryError) {
                 // Low-memory devices keep the heuristic rather than crash.
-                failed = true
+                failedOom = true
             } finally {
                 loading.set(false)
             }
@@ -74,13 +104,17 @@ internal class BackgroundLoaded<T : Any>(
 
     /** Loads and waits, for tests. Returns whether the value is ready. */
     fun awaitReady(timeoutMs: Long = 60_000): Boolean {
-        warmUp()
         val deadline = System.currentTimeMillis() + timeoutMs
-        while (value == null && !failed && System.currentTimeMillis() < deadline) Thread.sleep(POLL_MS)
+        while (value == null && !isFailed() && System.currentTimeMillis() < deadline) {
+            warmUp()
+            if (value != null || isFailed()) break
+            Thread.sleep(POLL_MS)
+        }
         return value != null
     }
 
     private companion object {
         const val POLL_MS = 20L
+        const val NOT_FAILED = Int.MIN_VALUE
     }
 }

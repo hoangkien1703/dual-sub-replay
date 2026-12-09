@@ -23,12 +23,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -83,6 +79,8 @@ import com.kienhoang.dualsubreplay.data.WordTap
 import com.kienhoang.dualsubreplay.playback.WebVideoBridge
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlin.math.roundToInt
 
 internal const val PLAYER_EXPERIENCE_MODE_PREFERENCE = "player_experience_mode"
@@ -531,69 +529,25 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
 
     val aiViewModel: AiAssistantViewModel = viewModel()
     val aiAssistant = remember(aiViewModel) { AiAssistantHost(aiViewModel.controller) { aiViewModel.guide } }
-    val aiAssistantState by aiAssistant.controller.state.collectAsStateWithLifecycle()
+    val keyReadyFlow = remember(aiAssistant) { aiAssistant.controller.state.map(::geminiReady).distinctUntilChanged() }
+    val keyReady by keyReadyFlow.collectAsStateWithLifecycle(initialValue = geminiReady(aiAssistant.controller.state.value))
     // A video with no captions: the box on the video offers a song's free lyrics, or AI subtitles, like the panel's card.
-    val playback by WebVideoBridge.playback.collectAsStateWithLifecycle()
-    val song = looksLikeSong(playback?.takeIf { it.videoId == state.activeVideoId })
-    val keyReady = geminiReady(aiAssistantState)
-    val noCaptionsAction = noCaptionsOverlayAction(state, keyReady, song)
+    val songFlow =
+        remember(state.activeVideoId) {
+            WebVideoBridge.playback
+                .map { looksLikeSong(it?.takeIf { playback -> playback.videoId == state.activeVideoId }) }
+                .distinctUntilChanged()
+        }
+    val song by songFlow.collectAsStateWithLifecycle(initialValue = false)
     var aiSettingsRequestId by remember { mutableLongStateOf(0L) }
 
     fun openAiSettings() {
         aiSettingsRequestId += 1L
     }
 
-    val overlayButton: (() -> Unit)? =
-        when (noCaptionsAction) {
-            NoCaptionsOverlayAction.GET_REAL_LYRICS -> {
-                { viewModel.useAiTranscript(keyReady, TranscriptAsk.FREE_LYRICS) }
-            }
-            NoCaptionsOverlayAction.MAKE_AI_SUBTITLES -> viewModel::makeAiSubtitles
-            NoCaptionsOverlayAction.ADD_GEMINI_KEY -> ::openAiSettings
-            null -> if (showsOverlayRetry(state)) viewModel::retryCaptions else null
-        }
-
-    val noFreeLyricsText = stringResource(R.string.ai_transcript_no_free_lyrics)
     // Listening practice's revealed lines, shared by the panel, the box and fullscreen; kept while the panel closes or the phone turns.
     val listeningPractice = remember { ListeningPracticeState() }
-    val overlayContent =
-        learningOverlayContent(state, listeningPractice)?.let { content ->
-            // With a key, the AI button says the rest; the key advice would be wrong.
-            val status = if (keyReady && state.noFreeLyrics()) noFreeLyricsText else content.statusText
-            content.copy(
-                noCaptionsAction = noCaptionsAction,
-                statusText = status,
-                onReadScreenText = if (canReadScreenText(state)) viewModel::readScreenText else null,
-            )
-        }
     val overlayStudySettings by rememberStudySettings()
-    val overlayLineButtons =
-        if (overlayStudySettings.overlayLineButtons) {
-            OverlayLineButtons(
-                onPrevious = {
-                    val line = overlayContent?.segment
-                    val target =
-                        if (line != null) {
-                            lineBefore(state.segments, line)
-                        } else {
-                            lineBeforeTime(state.segments, viewModel.playbackTimeMs())
-                        }
-                    target?.let { aiAssistant.player.replayFrom(it.startMs / 1_000f) }
-                },
-                onNext = {
-                    val line = overlayContent?.segment
-                    val target =
-                        if (line != null) {
-                            lineAfter(state.segments, line)
-                        } else {
-                            lineAfterTime(state.segments, viewModel.playbackTimeMs())
-                        }
-                    target?.let { aiAssistant.player.replayFrom(it.startMs / 1_000f) }
-                },
-            )
-        } else {
-            null
-        }
     val controlsLiftDp =
         playerControlsAvoidanceLiftDp(
             enabled = autoAvoidPlayerControls,
@@ -617,48 +571,32 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
 
     val fullscreenLearningOverlay: @Composable BoxScope.() -> Unit = {
         HideFullscreenSystemBars()
-        if (!youtubeDialogVisible && overlayContent != null && effectiveMode == PlayerExperienceMode.SCROLL_FRIENDLY_OVERLAY) {
-            if (state.subtitlesClosedByUser || overlayContent.isEmpty()) {
-                MovableSubtitleFab(
-                    onClick = ::reopenSubtitlesFromBubble,
-                    modifier = Modifier.fillMaxSize(),
-                    autoDimAfterMillis = 1_000L,
-                    isFullscreen = true,
-                )
-            } else {
-                LearningSubtitleOverlay(
-                    content = overlayContent,
-                    fontScale = state.fontScale,
-                    position = fullscreenVerticalPosition,
-                    orientation = configuration.orientation,
-                    movableEnabled = movableSubtitleBox,
-                    horizontalPosition = overlayHorizontalPosition,
-                    isFullscreen = true,
-                    originalColor = effectiveOriginalColor(state),
-                    translatedColor = effectiveTranslatedColor(state),
-                    highlightColor = effectiveHighlightColor(state),
-                    backgroundColor = subtitleBoxBackgroundColor,
-                    wordLearningEnabled = state.wordLearningEnabled,
-                    wordLearningTarget = state.wordLearningTarget,
-                    tapToLearnEnabled = state.tapToLearnEnabled,
-                    originalLanguageCode = state.resolvedSourceLanguage ?: state.sourcePreference,
-                    targetLanguageCode = state.targetLanguage,
-                    lockToVideo = state.lockOverlayToVideo,
-                    translationPosition = state.translationPosition,
-                    onWordClick = viewModel::selectLearningWord,
-                    modifier =
-                        Modifier
-                            .align(Alignment.BottomCenter)
-                            .padding(start = 20.dp, end = 20.dp, bottom = fullscreenBottomPadding),
-                    onPositionChange = ::updateOverlayPosition,
-                    onHorizontalPositionChange = ::updateOverlayHorizontalPosition,
-                    onPositionChangeFinished = ::commitOverlayPosition,
-                    onRetryTranscript = overlayButton,
-                    lineButtons = overlayLineButtons,
-                    onSettings = ::requestSubtitleSettings,
-                    onClose = viewModel::closeSubtitles,
-                )
-            }
+        if (!youtubeDialogVisible && effectiveMode == PlayerExperienceMode.SCROLL_FRIENDLY_OVERLAY) {
+            LearningOverlayLayer(
+                state = state,
+                viewModel = viewModel,
+                aiAssistant = aiAssistant,
+                listeningPractice = listeningPractice,
+                keyReady = keyReady,
+                song = song,
+                overlayLineButtonsEnabled = overlayStudySettings.overlayLineButtons,
+                isFullscreen = true,
+                verticalPosition = fullscreenVerticalPosition,
+                horizontalPosition = overlayHorizontalPosition,
+                movableEnabled = movableSubtitleBox,
+                backgroundColor = subtitleBoxBackgroundColor,
+                orientation = configuration.orientation,
+                overlayModifier =
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(start = 20.dp, end = 20.dp, bottom = fullscreenBottomPadding),
+                onPositionChange = ::updateOverlayPosition,
+                onHorizontalPositionChange = ::updateOverlayHorizontalPosition,
+                onPositionChangeFinished = ::commitOverlayPosition,
+                onOpenAiSettings = ::openAiSettings,
+                onSettings = ::requestSubtitleSettings,
+                onReopenFromBubble = ::reopenSubtitlesFromBubble,
+            )
         }
     }
 
@@ -677,6 +615,7 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
     val studySavedWords by viewModel.vocabulary.words.collectAsStateWithLifecycle()
     val studyTools = rememberStudyTools(state, studySavedWords)
     CompositionLocalProvider(
+        LocalPlaybackCursor provides viewModel.playbackCursor,
         LocalPhraseSelection provides phraseSelection,
         LocalLanguageDownloads provides viewModel.languageDownloads,
         LocalTranslationEngineActions provides translationEngineActions,
@@ -706,67 +645,51 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
             // Drawn beside DualSubApp, so the bubble, the word tap bar and the selection handles need the
             // app theme; without it they show Material's default purple (owner screenshots, 2026-12-05).
             DualSubTheme {
-                if (videoOverlayShown && state.subtitlesClosedByUser) {
-                    // Closed earlier (often in fullscreen): the box stays closed until the bubble is tapped.
-                    // Fullscreen draws its own bubble above this window.
-                    if (overlayContent != null && !youtubeFullscreen) {
-                        MovableSubtitleFab(onClick = ::reopenSubtitlesFromBubble, modifier = Modifier.fillMaxSize())
-                    }
-                } else if (videoOverlayShown) {
-                    overlayContent?.let { content ->
-                        val overlayModifier =
-                            if (
-                                configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-                            ) {
-                                Modifier
-                                    .align(Alignment.BottomCenter)
-                                    .padding(start = 18.dp, end = 18.dp, bottom = bottomPadding)
-                            } else {
-                                val baseTop =
-                                    portraitLearningOverlayTopPaddingDp(
-                                        screenWidthDp = configuration.screenWidthDp,
-                                        position = overlayVerticalPosition,
-                                        screenHeightDp = configuration.screenHeightDp,
-                                        lockToVideo = state.lockOverlayToVideo,
-                                    )
-                                Modifier
-                                    .align(Alignment.TopCenter)
-                                    .padding(
-                                        start = 18.dp,
-                                        end = 18.dp,
-                                        top = (baseTop - controlsLiftDp).coerceAtLeast(72).dp,
-                                    )
-                            }
-                        LearningSubtitleOverlay(
-                            content = content,
-                            fontScale = state.fontScale,
-                            position = overlayVerticalPosition,
-                            orientation = configuration.orientation,
-                            movableEnabled = movableSubtitleBox,
-                            horizontalPosition = overlayHorizontalPosition,
-                            originalColor = effectiveOriginalColor(state),
-                            translatedColor = effectiveTranslatedColor(state),
-                            highlightColor = effectiveHighlightColor(state),
-                            backgroundColor = subtitleBoxBackgroundColor,
-                            wordLearningEnabled = state.wordLearningEnabled,
-                            wordLearningTarget = state.wordLearningTarget,
-                            tapToLearnEnabled = state.tapToLearnEnabled,
-                            originalLanguageCode = state.resolvedSourceLanguage ?: state.sourcePreference,
-                            targetLanguageCode = state.targetLanguage,
-                            lockToVideo = state.lockOverlayToVideo,
-                            translationPosition = state.translationPosition,
-                            onWordClick = viewModel::selectLearningWord,
-                            modifier = overlayModifier,
-                            onPositionChange = ::updateOverlayPosition,
-                            onHorizontalPositionChange = ::updateOverlayHorizontalPosition,
-                            onPositionChangeFinished = ::commitOverlayPosition,
-                            onRetryTranscript = overlayButton,
-                            lineButtons = overlayLineButtons,
-                            onSettings = ::requestSubtitleSettings,
-                            // X only hides the box until the bubble is tapped, like in fullscreen (owner, 2026-12-05).
-                            onClose = viewModel::closeSubtitles,
-                        )
-                    }
+                if (videoOverlayShown) {
+                    val overlayModifier =
+                        if (configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+                            Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(start = 18.dp, end = 18.dp, bottom = bottomPadding)
+                        } else {
+                            val baseTop =
+                                portraitLearningOverlayTopPaddingDp(
+                                    screenWidthDp = configuration.screenWidthDp,
+                                    position = overlayVerticalPosition,
+                                    screenHeightDp = configuration.screenHeightDp,
+                                    lockToVideo = state.lockOverlayToVideo,
+                                )
+                            Modifier
+                                .align(Alignment.TopCenter)
+                                .padding(
+                                    start = 18.dp,
+                                    end = 18.dp,
+                                    top = (baseTop - controlsLiftDp).coerceAtLeast(72).dp,
+                                )
+                        }
+                    LearningOverlayLayer(
+                        state = state,
+                        viewModel = viewModel,
+                        aiAssistant = aiAssistant,
+                        listeningPractice = listeningPractice,
+                        keyReady = keyReady,
+                        song = song,
+                        overlayLineButtonsEnabled = overlayStudySettings.overlayLineButtons,
+                        isFullscreen = false,
+                        showClosedBubble = !youtubeFullscreen,
+                        verticalPosition = overlayVerticalPosition,
+                        horizontalPosition = overlayHorizontalPosition,
+                        movableEnabled = movableSubtitleBox,
+                        backgroundColor = subtitleBoxBackgroundColor,
+                        orientation = configuration.orientation,
+                        overlayModifier = overlayModifier,
+                        onPositionChange = ::updateOverlayPosition,
+                        onHorizontalPositionChange = ::updateOverlayHorizontalPosition,
+                        onPositionChangeFinished = ::commitOverlayPosition,
+                        onOpenAiSettings = ::openAiSettings,
+                        onSettings = ::requestSubtitleSettings,
+                        onReopenFromBubble = ::reopenSubtitlesFromBubble,
+                    )
                 }
             }
 
@@ -783,6 +706,121 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
         }
     }
 }
+
+@Composable
+private fun LearningOverlayLayer(
+    state: DualSubUiState,
+    viewModel: AppViewModel,
+    aiAssistant: AiAssistantHost,
+    listeningPractice: ListeningPracticeState,
+    keyReady: Boolean,
+    song: Boolean,
+    overlayLineButtonsEnabled: Boolean,
+    isFullscreen: Boolean,
+    verticalPosition: Float,
+    horizontalPosition: Float,
+    movableEnabled: Boolean,
+    backgroundColor: Color,
+    orientation: Int,
+    overlayModifier: Modifier,
+    onPositionChange: (Float) -> Unit,
+    onHorizontalPositionChange: (Float) -> Unit,
+    onPositionChangeFinished: () -> Unit,
+    onOpenAiSettings: () -> Unit,
+    onSettings: () -> Unit,
+    onReopenFromBubble: () -> Unit,
+    showClosedBubble: Boolean = true,
+) {
+    val cursor by viewModel.playbackCursor.collectAsStateWithLifecycle()
+    val overlayState = state.withCursor(cursor)
+    val noCaptionsAction = noCaptionsOverlayAction(overlayState, keyReady, song)
+    val noFreeLyricsText = stringResource(R.string.ai_transcript_no_free_lyrics)
+    val content =
+        learningOverlayContent(overlayState, listeningPractice)?.let { base ->
+            val status = if (keyReady && overlayState.noFreeLyrics()) noFreeLyricsText else base.statusText
+            base.copy(
+                noCaptionsAction = noCaptionsAction,
+                statusText = status,
+                onReadScreenText = if (canReadScreenText(overlayState)) viewModel::readScreenText else null,
+            )
+        } ?: return
+    if (isFullscreen && (overlayState.subtitlesClosedByUser || content.isEmpty())) {
+        MovableSubtitleFab(
+            onClick = onReopenFromBubble,
+            modifier = Modifier.fillMaxSize(),
+            autoDimAfterMillis = 1_000L,
+            isFullscreen = true,
+        )
+        return
+    }
+    if (!isFullscreen && overlayState.subtitlesClosedByUser) {
+        if (showClosedBubble) MovableSubtitleFab(onClick = onReopenFromBubble, modifier = Modifier.fillMaxSize())
+        return
+    }
+    val overlayButton: (() -> Unit)? =
+        when (noCaptionsAction) {
+            NoCaptionsOverlayAction.GET_REAL_LYRICS -> {
+                { viewModel.useAiTranscript(keyReady, TranscriptAsk.FREE_LYRICS) }
+            }
+            NoCaptionsOverlayAction.MAKE_AI_SUBTITLES -> viewModel::makeAiSubtitles
+            NoCaptionsOverlayAction.ADD_GEMINI_KEY -> onOpenAiSettings
+            null -> if (showsOverlayRetry(overlayState)) viewModel::retryCaptions else null
+        }
+    val lineButtons =
+        if (overlayLineButtonsEnabled) {
+            overlayLineButtons(overlayState.segments, content.segment, viewModel::playbackTimeMs) { seconds ->
+                aiAssistant.player.replayFrom(seconds)
+            }
+        } else {
+            null
+        }
+    LearningSubtitleOverlay(
+        content = content,
+        fontScale = overlayState.fontScale,
+        position = verticalPosition,
+        orientation = orientation,
+        movableEnabled = movableEnabled,
+        horizontalPosition = horizontalPosition,
+        isFullscreen = isFullscreen,
+        originalColor = effectiveOriginalColor(overlayState),
+        translatedColor = effectiveTranslatedColor(overlayState),
+        highlightColor = effectiveHighlightColor(overlayState),
+        backgroundColor = backgroundColor,
+        wordLearningEnabled = overlayState.wordLearningEnabled,
+        wordLearningTarget = overlayState.wordLearningTarget,
+        tapToLearnEnabled = overlayState.tapToLearnEnabled,
+        originalLanguageCode = overlayState.resolvedSourceLanguage ?: overlayState.sourcePreference,
+        targetLanguageCode = overlayState.targetLanguage,
+        lockToVideo = overlayState.lockOverlayToVideo,
+        translationPosition = overlayState.translationPosition,
+        onWordClick = viewModel::selectLearningWord,
+        modifier = overlayModifier,
+        onPositionChange = onPositionChange,
+        onHorizontalPositionChange = onHorizontalPositionChange,
+        onPositionChangeFinished = onPositionChangeFinished,
+        onRetryTranscript = overlayButton,
+        lineButtons = lineButtons,
+        onSettings = onSettings,
+        onClose = viewModel::closeSubtitles,
+    )
+}
+
+private fun overlayLineButtons(
+    segments: List<SubtitleSegment>,
+    line: SubtitleSegment?,
+    playbackTimeMs: () -> Long,
+    replayFrom: (Float) -> Unit,
+): OverlayLineButtons =
+    OverlayLineButtons(
+        onPrevious = {
+            val target = if (line != null) lineBefore(segments, line) else lineBeforeTime(segments, playbackTimeMs())
+            target?.let { replayFrom(it.startMs / 1_000f) }
+        },
+        onNext = {
+            val target = if (line != null) lineAfter(segments, line) else lineAfterTime(segments, playbackTimeMs())
+            target?.let { replayFrom(it.startMs / 1_000f) }
+        },
+    )
 
 @Composable
 private fun HideFullscreenSystemBars() {

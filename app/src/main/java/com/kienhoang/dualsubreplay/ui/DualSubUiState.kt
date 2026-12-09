@@ -1,5 +1,10 @@
 package com.kienhoang.dualsubreplay.ui
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kienhoang.dualsubreplay.assistant.AiTranslationThinking
 import com.kienhoang.dualsubreplay.assistant.aiTranslationModel
 import com.kienhoang.dualsubreplay.data.AI_SUBTITLE_TRACK_ID
@@ -11,8 +16,48 @@ import com.kienhoang.dualsubreplay.translation.GOOGLE_RECHECK_INTERVAL_MS
 import com.kienhoang.dualsubreplay.translation.GoogleWait
 import com.kienhoang.dualsubreplay.translation.TranslationEngine
 import com.kienhoang.dualsubreplay.translation.TranslationLanguages
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import com.kienhoang.dualsubreplay.data.activeWordIndex as timedActiveWordIndex
+
+/**
+ * Fast-changing playback fields split out of [DualSubUiState] so spoken-word ticks and segment
+ * advances only recompose subtitle renderers instead of the root screen tree.
+ */
+@Immutable
+data class PlaybackCursor(
+    val currentIndex: Int = -1,
+    val activeWordIndex: Int = -1,
+    val liveOriginal: String? = null,
+    val liveTranslated: String? = null,
+)
+
+internal val LocalPlaybackCursor = staticCompositionLocalOf<StateFlow<PlaybackCursor>?> { null }
+
+internal fun DualSubUiState.playbackCursor(): PlaybackCursor =
+    PlaybackCursor(currentIndex, activeWordIndex, liveOriginal, liveTranslated)
+
+internal fun DualSubUiState.withCursor(cursor: PlaybackCursor): DualSubUiState =
+    copy(
+        currentIndex = cursor.currentIndex,
+        activeWordIndex = cursor.activeWordIndex,
+        liveOriginal = cursor.liveOriginal,
+        liveTranslated = cursor.liveTranslated,
+    )
+
+/** Reads the live [PlaybackCursor] when attached to [AppViewModel], falling back to [state] in isolated tests. */
+@Composable
+internal fun currentPlaybackCursor(state: DualSubUiState): PlaybackCursor =
+    LocalPlaybackCursor.current?.collectAsStateWithLifecycle()?.value ?: state.playbackCursor()
+
+/** Reads only [PlaybackCursor.currentIndex], skipping recomposition on word-highlight ticks. */
+@Composable
+internal fun currentPlaybackIndex(state: DualSubUiState): Int {
+    val flow = LocalPlaybackCursor.current ?: return state.currentIndex
+    val indexFlow = remember(flow) { flow.map { it.currentIndex }.distinctUntilChanged() }
+    return indexFlow.collectAsStateWithLifecycle(initialValue = flow.value.currentIndex).value
+}
 
 enum class LoadStage { IDLE, LOADING_CAPTIONS, TRANSLATING, READY, ERROR }
 

@@ -515,7 +515,7 @@ internal class AppAiActions(
     private val fullAccess: AiFullAccessActions? = null,
     private val screen: AiScreenCapture? = null,
 ) : AiAppActions {
-    private val state: DualSubUiState get() = viewModel.state.value
+    private val state: DualSubUiState get() = viewModel.currentStateSnapshot()
 
     private fun string(
         @StringRes id: Int,

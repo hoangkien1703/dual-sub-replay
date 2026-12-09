@@ -76,7 +76,9 @@ class RestoredHighlightPlaybackTest {
                 withTimeout(5000) { vm.state.first { it.segments.isNotEmpty() } }
                 compose.setContent {
                     MaterialTheme {
-                        val current by vm.state.collectAsState()
+                        val rawState by vm.state.collectAsState()
+                        val cursor by vm.playbackCursor.collectAsState()
+                        val current = rawState.withCursor(cursor)
                         val visible = current.copy(translatedVisibility = CaptionVisibility.NEVER)
                         Column {
                             current.segments.getOrNull(current.currentIndex)?.let { segment ->

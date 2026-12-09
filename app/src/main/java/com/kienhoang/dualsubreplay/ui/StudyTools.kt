@@ -269,7 +269,7 @@ private fun CountPlayedLines(
     val lines = remember { LineEncounters() }
     val counting = settings.knownWordsMode == KnownWordsMode.AUTO && language != null && lineKeys != null
     val videoId = state.activeVideoId
-    val index = state.currentIndex
+    val index = currentPlaybackIndex(state)
     val playing = !state.playbackPaused
     LaunchedEffect(counting, videoId, index, playing) {
         if (!counting || !playing || videoId == null || language == null) return@LaunchedEffect

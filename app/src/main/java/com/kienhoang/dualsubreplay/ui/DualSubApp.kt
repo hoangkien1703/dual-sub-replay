@@ -40,7 +40,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.ClosedCaption
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -151,7 +150,7 @@ fun DualSubApp(
     }
     val studyRunner = rememberStudyPlaybackRunner(webController, state)
     DisposableEffect(studyRunner, viewModel) {
-        studyRunner.liveState = { viewModel.state.value }
+        studyRunner.liveState = { viewModel.currentStateSnapshot() }
         studyRunner.onSteeringChanged = viewModel::setStudySteering
         studyRunner.onReplayShowsLines = viewModel::setStudyReplayShowsLines
         onDispose {
@@ -201,6 +200,7 @@ fun DualSubApp(
             )
         } else {
             CompositionLocalProvider(
+                LocalPlaybackCursor provides viewModel.playbackCursor,
                 LocalLineLoop provides studyRunner.lineLoop,
                 LocalDictation provides studyRunner.dictation,
                 LocalShadowing provides studyRunner.shadowing,
@@ -1130,38 +1130,41 @@ internal fun SubtitleTimeline(
     onReplay: (SubtitleSegment) -> Unit,
     dictation: DictationState? = null,
 ) {
+    val cursor = currentPlaybackCursor(state)
+    val currentIndex = cursor.currentIndex
+    val timelineState = state.withCursor(cursor)
     // When the panel is recreated after being closed, start the lazy list at the
     // current transcript row instead of item 0. This prevents long videos from
     // visibly walking through hundreds of rows before catching up.
-    val initialItemIndex = state.currentIndex
+    val initialItemIndex = currentIndex
         .coerceAtLeast(0)
         .coerceAtMost(state.segments.lastIndex.coerceAtLeast(0))
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialItemIndex)
     val browsing = rememberLearnerBrowsing(listState)
     val centre = state.transcriptFollow == TranscriptFollow.CENTER
-    FollowPlayingRow(listState, state, browsing, centre)
+    FollowPlayingRow(listState, timelineState, browsing, centre)
 
-    KeepActiveRowOnScreen(listState, state.currentIndex)
+    KeepActiveRowOnScreen(listState, currentIndex)
     PrepareUpcomingTokens(
         segments = state.segments,
-        currentIndex = state.currentIndex,
+        currentIndex = currentIndex,
         languageCode = state.resolvedSourceLanguage ?: state.sourcePreference,
         enabled = state.wordLearningEnabled || state.tapToLearnEnabled,
     )
 
     // TV layout: OK on a line opens its words (no touch to select them), and text is larger.
     val tvLayout = LocalTvLayout.current
-    val hiding = rememberPanelLineHiding(state, dictation, tvLayout)
+    val hiding = rememberPanelLineHiding(timelineState, dictation, tvLayout)
     val showOriginal = if (hiding.active) state.originalVisibility != CaptionVisibility.NEVER else state.showOriginal()
     val showTranslation = if (hiding.active) state.translatedVisibility != CaptionVisibility.NEVER else state.showTranslation()
     val sourceLanguage = state.resolvedSourceLanguage ?: state.sourcePreference
-    val activeWordIndex = if (state.wordHighlightEnabled) state.activeWordIndex else -1
+    val activeWordIndex = if (state.wordHighlightEnabled) cursor.activeWordIndex else -1
     var tvLine by remember { mutableStateOf<SubtitleSegment?>(null) }
     // Study tools → Loop button on the playing line (off by default); not on TV, where OK opens a line's words.
     val lineLoop = LocalLineLoop.current?.takeIf { !tvLayout && rememberStudySettings().value.loopButton }
     val activeRowFocus = remember { FocusRequester() }
     val fontScale = if (tvLayout) state.fontScale * TV_TEXT_SCALE else state.fontScale
-    BindTvPanelFocus(tvLayout, activeRowFocus, state.currentIndex)
+    BindTvPanelFocus(tvLayout, activeRowFocus, currentIndex)
     val onLight = appThemeIsLight()
     val originalColor = effectiveOriginalColor(state, onLight)
     val translatedColor = effectiveTranslatedColor(state, onLight)
@@ -1174,7 +1177,7 @@ internal fun SubtitleTimeline(
             verticalArrangement = Arrangement.spacedBy(5.dp),
         ) {
             itemsIndexed(state.segments, key = { _, segment -> segment.id }) { index, segment ->
-                val active = index == state.currentIndex
+                val active = index == currentIndex
                 val hidden = hiding.hidden(segment.id)
                 val reveal = hiding.revealAction(segment.id)
                 CompactSubtitleCard(
@@ -1221,8 +1224,8 @@ internal fun SubtitleTimeline(
         }
         JumpBackPill(
             listState = listState,
-            target = state.currentIndex,
-            startMs = state.segments.getOrNull(state.currentIndex)?.startMs,
+            target = currentIndex,
+            startMs = state.segments.getOrNull(currentIndex)?.startMs,
             modifier = Modifier.align(Alignment.BottomCenter),
             browsing = browsing,
             centre = centre,

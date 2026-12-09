@@ -237,6 +237,7 @@ internal fun BindGameController(
     onCaptionVisibilityChange: (original: Boolean, visibility: CaptionVisibility) -> Unit,
 ) {
     val selection = LocalPhraseSelection.current
+    val cursorFlow = LocalPlaybackCursor.current
     val currentState by rememberUpdatedState(state)
     val currentOnCaptionVisibilityChange by rememberUpdatedState(onCaptionVisibilityChange)
     // ▲ / Select: the translation shows always or never, as the gear popup's Show while playing sets it.
@@ -244,11 +245,12 @@ internal fun BindGameController(
         val shown = currentState.translatedVisibility != CaptionVisibility.NEVER
         currentOnCaptionVisibilityChange(false, if (shown) CaptionVisibility.NEVER else CaptionVisibility.ALWAYS)
     }
-    DisposableEffect(webController, selection, enabled) {
+    DisposableEffect(webController, selection, enabled, cursorFlow) {
         if (!enabled) return@DisposableEffect onDispose {}
         val handler = { action: ControllerAction ->
-            val video = currentState.activeVideoId != null
-            if (video) runControllerAction(action, currentState, webController, selection, toggleTranslation)
+            val liveState = cursorFlow?.let { currentState.withCursor(it.value) } ?: currentState
+            val video = liveState.activeVideoId != null
+            if (video) runControllerAction(action, liveState, webController, selection, toggleTranslation)
             video
         }
         GameControllerKeys.handler = handler

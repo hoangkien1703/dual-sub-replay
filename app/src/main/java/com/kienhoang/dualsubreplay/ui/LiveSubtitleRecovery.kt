@@ -35,6 +35,9 @@ internal data class LiveTranslationKey(
     val text: String,
 )
 
+private val LIVE_LANGUAGE_CODE = Regex("[a-zA-Z]{2,3}(-[a-zA-Z0-9]+)*")
+private val LIVE_WHITESPACE = Regex("\\s+")
+
 internal fun liveTranslationKey(
     sample: LiveCaptionSample?,
     videoId: String,
@@ -44,9 +47,9 @@ internal fun liveTranslationKey(
     if (sample == null || !sample.present || sample.videoId != videoId) return null
     val language =
         sample.languageCode
-            ?.takeIf { it.matches(Regex("[a-zA-Z]{2,3}(-[a-zA-Z0-9]+)*")) }
+            ?.takeIf { it.matches(LIVE_LANGUAGE_CODE) }
             ?.let(TranslationLanguages::normalize) ?: return null
-    val spoken = sample.text.replace(Regex("\\s+"), " ").trim()
+    val spoken = sample.text.replace(LIVE_WHITESPACE, " ").trim()
     val text = if (hideSoundCues) SoundCues.strip(spoken) else spoken
     if (text.isEmpty() || text.length > 4_000) return null
     return LiveTranslationKey(videoId, language, target, text)
@@ -86,62 +89,63 @@ internal fun LiveSubtitlePanel(
     onRetry: () -> Unit,
     onWordClick: (WordTap) -> Unit,
 ) {
+    val liveState = state.withCursor(currentPlaybackCursor(state))
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)) {
-        val readingScreenText = state.readsScreenText()
-        if (state.noCaptions && state.liveOriginal == null && !readingScreenText) {
+        val readingScreenText = liveState.readsScreenText()
+        if (liveState.noCaptions && liveState.liveOriginal == null && !readingScreenText) {
             // No captions to wait for: say so and offer AI subtitles; the diagnostic lines stay below for reports.
             // A live stream's TV-style captions list no track, so once the player shows some, they win.
-            if (VideoKeys.isBilibili(state.activeVideoId)) {
-                BilibiliNoSubtitlesCard(state.captionsNeedSignIn, onRetry)
+            if (VideoKeys.isBilibili(liveState.activeVideoId)) {
+                BilibiliNoSubtitlesCard(liveState.captionsNeedSignIn, onRetry)
             } else {
-                NoCaptionsSection(state)
+                NoCaptionsSection(liveState)
             }
-            state.fullTranscriptProblem?.let { problem ->
+            liveState.fullTranscriptProblem?.let { problem ->
                 Spacer(Modifier.height(12.dp))
                 Text(problem, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             return@Column
         }
         if (readingScreenText) {
-            ScreenTextPanelStatus(state)
+            ScreenTextPanelStatus(liveState)
         } else {
             Text(stringResource(R.string.status_live_subtitles_title), style = MaterialTheme.typography.labelMedium)
             Text(
-                state.statusMessage ?: stringResource(R.string.status_current_captions_only),
+                liveState.statusMessage ?: stringResource(R.string.status_current_captions_only),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
-        state.liveOriginal?.let { original ->
+        liveState.liveOriginal?.let { original ->
             CompactSubtitleCard(
-                segment = SubtitleSegment(0, 0, 0, original, state.liveTranslated, liveCaptionWords(original)),
-                activeWordIndex = if (state.wordHighlightEnabled) state.activeWordIndex else -1,
-                showOriginal = state.showOriginal(),
-                showTranslation = state.showTranslation(),
-                translationPosition = state.translationPosition,
+                segment = SubtitleSegment(0, 0, 0, original, liveState.liveTranslated, liveCaptionWords(original)),
+                activeWordIndex = if (liveState.wordHighlightEnabled) liveState.activeWordIndex else -1,
+                showOriginal = liveState.showOriginal(),
+                showTranslation = liveState.showTranslation(),
+                translationPosition = liveState.translationPosition,
                 active = true,
-                fontScale = state.fontScale,
+                fontScale = liveState.fontScale,
                 onReplay = {},
                 replayEnabled = false,
-                wordLearningEnabled = state.wordLearningEnabled && state.resolvedSourceLanguage != null,
-                wordLearningTarget = state.wordLearningTarget,
-                tapToLearnEnabled = state.tapToLearnEnabled && state.resolvedSourceLanguage != null,
-                resolvedSourceLanguage = state.resolvedSourceLanguage,
-                targetLanguage = state.targetLanguage,
+                wordLearningEnabled = liveState.wordLearningEnabled && liveState.resolvedSourceLanguage != null,
+                wordLearningTarget = liveState.wordLearningTarget,
+                tapToLearnEnabled = liveState.tapToLearnEnabled && liveState.resolvedSourceLanguage != null,
+                resolvedSourceLanguage = liveState.resolvedSourceLanguage,
+                targetLanguage = liveState.targetLanguage,
                 onWordClick = { onWordClick(it.copy(segment = null)) },
             )
         }
         // Reading the picture's text: there is no transcript to retry.
         if (readingScreenText) return@Column
-        TextButton(onClick = onRetry, enabled = !state.retryingTranscript) {
+        TextButton(onClick = onRetry, enabled = !liveState.retryingTranscript) {
             Text(
-                if (state.retryingTranscript) {
+                if (liveState.retryingTranscript) {
                     stringResource(R.string.status_retrying_full_transcript)
                 } else {
                     stringResource(R.string.status_retry_full_transcript)
                 },
             )
         }
-        state.fullTranscriptProblem?.let { problem ->
+        liveState.fullTranscriptProblem?.let { problem ->
             Text(problem, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }

@@ -70,7 +70,7 @@ class LandscapeLiveCaptureTest {
                     LearningPlayerRoot(model)
                 }
             }
-            compose.waitUntil(15_000) { model.state.value.generatedCaptions && model.state.value.activeWordIndex == 0 }
+            compose.waitUntil(15_000) { model.state.value.generatedCaptions && model.playbackCursor.value.activeWordIndex == 0 }
             assertEquals("true", javascript(page.get(), "!!window['$LIVE_CAPTION_CAPTURE_STATE_KEY']?.enabled"))
             // The transcript starts at 2 seconds. Earlier highlights can only
             // come from the actual WebView live-caption path.
@@ -123,7 +123,7 @@ class LandscapeLiveCaptureTest {
         word: Int,
     ) {
         javascript(page, "video._time = $second; document.querySelector('.ytp-caption-segment').textContent = '$text';")
-        compose.waitUntil(5000) { model.state.value.activeWordIndex == word }
+        compose.waitUntil(5000) { model.playbackCursor.value.activeWordIndex == word }
         assertTrue("A late transcript must not explain this update", second < 1.0)
     }
 

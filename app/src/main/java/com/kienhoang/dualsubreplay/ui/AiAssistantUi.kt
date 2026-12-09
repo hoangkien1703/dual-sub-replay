@@ -12,12 +12,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +36,8 @@ import com.kienhoang.dualsubreplay.assistant.AiErrorKind
 import com.kienhoang.dualsubreplay.assistant.aiSubtitleLineContext
 import com.kienhoang.dualsubreplay.translation.TranslationLanguages
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 /** The assistant, the page video's controls it may use, its screenshots, and the bundled app guide it reads. */
 internal class AiAssistantHost(
@@ -234,8 +236,12 @@ internal fun AiAssistantOverlay(
     val locale = currentInterfaceLocale()
     val context = LocalContext.current
     val explainLine = stringResource(R.string.ai_chip_explain_line)
+    val cursorFlow = LocalPlaybackCursor.current
+    val panelOpenFlow = remember(host) { host.controller.state.map { it.open }.distinctUntilChanged() }
+    val panelOpen by panelOpenFlow.collectAsStateWithLifecycle(initialValue = host.controller.state.value.open)
+    val currentIndex = if (panelOpen) currentPlaybackIndex(state) else -1
     val currentLine =
-        state.segments.getOrNull(state.currentIndex)?.takeIf { state.activeVideoId != null }?.let { segment ->
+        state.segments.getOrNull(currentIndex)?.takeIf { state.activeVideoId != null }?.let { segment ->
             AiQuickQuestion(
                 text = explainLine,
                 context =
@@ -252,13 +258,14 @@ internal fun AiAssistantOverlay(
         host = host,
         problems = appProblems(state, onTryGoogleAgain, onRetry),
         snapshot = {
+            val liveState = cursorFlow?.let { state.withCursor(it.value) } ?: state
             aiAppSnapshot(
-                state,
+                liveState,
                 playerMode,
                 locale,
                 BuildConfig.VERSION_NAME,
                 readAiStoredSettings(context),
-                host.player.speedFor(state.activeVideoId),
+                host.player.speedFor(liveState.activeVideoId),
             )
         },
         currentLineQuestion = currentLine,

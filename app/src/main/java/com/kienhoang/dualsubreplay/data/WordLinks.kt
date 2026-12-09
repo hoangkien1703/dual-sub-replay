@@ -76,6 +76,7 @@ object WordLinkStore {
             }
         }
         changes.update { it + 1 }
+        TokenizerRevisions.notifyChanged()
     }
 
     /** Whether [translation] was looked up already. */
@@ -85,5 +86,6 @@ object WordLinkStore {
     internal fun clear() {
         synchronized(lines) { lines.clear() }
         changes.update { it + 1 }
+        TokenizerRevisions.notifyChanged()
     }
 }

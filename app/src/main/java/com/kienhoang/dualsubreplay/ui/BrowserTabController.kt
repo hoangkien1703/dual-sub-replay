@@ -1,0 +1,157 @@
+package com.kienhoang.dualsubreplay.ui
+
+import android.os.SystemClock
+import com.kienhoang.dualsubreplay.data.YouTubeUrlParser
+import com.kienhoang.dualsubreplay.playback.VideoPositionStore
+import com.kienhoang.dualsubreplay.playback.WebVideoBridge
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
+
+private const val LEFT_TAB_REPORT_MS = 5_000L
+
+/**
+ * A tab's video opens where the app last saw it, not at an old `t=` in the tab's address
+ * (YouTube keeps a link's start time in the address, so it stays there after the video moved on).
+ */
+internal fun urlAtSavedPosition(
+    url: String,
+    videoPositions: VideoPositionStore,
+): String {
+    val videoId = YouTubeUrlParser.extractVideoId(url) ?: return url
+    val saved = videoPositions.positionOf(videoId) ?: return url
+    return watchUrlAt(url, saved)
+}
+
+/**
+ * Manages the menu's video tabs, saved resume timestamps, and navigation guard around tab switches
+ * for [AppViewModel].
+ */
+internal class BrowserTabController(
+    private val tabStore: BrowserTabStore,
+    private val settings: AppSettingsStore,
+    private val videoPositions: VideoPositionStore,
+    private val state: MutableStateFlow<DualSubUiState>,
+    private val onOpenVideo: (String) -> Unit,
+    private val onClearVideo: () -> Unit,
+) {
+    private var leftTabUrl: String? = null
+    private var leftTabUrlUntil = 0L
+
+    fun onPageChanged(url: String) {
+        if (!isVideoSiteUrl(url)) return
+        if (state.value.browserTabs.active == null) return
+        if (isLeftTabReport(url)) return
+        changeTabs { it.withActiveUrl(url) }
+        if (url != state.value.browserUrl) {
+            settings.saveLastBrowserUrl(url)
+            state.update { it.copy(browserUrl = url) }
+        }
+        val videoId = browseVideoSelection(url)?.videoId
+        if (videoId == null) {
+            onClearVideo()
+        } else {
+            onOpenVideo(videoId)
+        }
+    }
+
+    /** The page's title, shown as the open tab's name in the menu. */
+    fun onPageTitle(
+        url: String,
+        title: String?,
+    ) {
+        if (isLeftTabReport(url)) return
+        val name = browserTabTitle(title)
+        changeTabs { it.withActiveTitle(name) }
+    }
+
+    /** Menu → Tabs → + New tab: YouTube's home page in a new tab, signed in with [account]. */
+    fun openNewTab(account: Int = MAIN_TAB_ACCOUNT): Boolean = openNewTabAt(YOUTUBE_HOME_URL, account)
+
+    /** A new tab at [url] (New tab → Bilibili, or a Beta site's first opening), opened at once. */
+    fun openNewTabAt(
+        url: String,
+        account: Int = MAIN_TAB_ACCOUNT,
+    ): Boolean {
+        if (!isVideoSiteUrl(url)) return false
+        val opened = rememberActiveTabPosition().opened(url, account) ?: return false
+        changeTabs { opened }
+        showActiveTab()
+        return true
+    }
+
+    /** Long-press a video → Open in new tab: the tab waits in the menu; the open page stays. */
+    fun openInNewTab(url: String): Boolean {
+        if (!isVideoSiteUrl(url)) return false
+        val current = state.value.browserTabs
+        val opened = current.opened(url, current.active?.account ?: MAIN_TAB_ACCOUNT, activate = false) ?: return false
+        changeTabs { opened }
+        return true
+    }
+
+    fun switchTab(id: Long) {
+        if (id == state.value.browserTabs.activeId) return
+        changeTabs { rememberActiveTabPosition().switchedTo(id) }
+        showActiveTab()
+    }
+
+    fun closeTab(id: Long) {
+        val wasActive = id == state.value.browserTabs.activeId
+        changeTabs { it.closed(id) }
+        if (wasActive) showActiveTab()
+    }
+
+    /** Reorders open tabs in the menu without switching or reloading the active page. */
+    fun moveTab(
+        fromIndex: Int,
+        toIndex: Int,
+    ) {
+        changeTabs { it.moved(fromIndex, toIndex) }
+    }
+
+    /** Opens [url] in the active tab (creating one if every tab was closed) and bumps navigation id. */
+    fun navigateToUrl(url: String) {
+        ensureOpenTab(url)
+        settings.saveLastBrowserUrl(url)
+        state.update { it.copy(browserUrl = url, browserNavigationRequestId = it.browserNavigationRequestId + 1) }
+    }
+
+    /** Just after a tab switch the page may still report the tab it is leaving. */
+    private fun isLeftTabReport(url: String): Boolean = url == leftTabUrl && SystemClock.elapsedRealtime() < leftTabUrlUntil
+
+    private fun changeTabs(change: (BrowserTabs) -> BrowserTabs) {
+        tabStore.update(change)
+        if (state.value.browserTabs != tabStore.value) state.update { it.copy(browserTabs = tabStore.value) }
+    }
+
+    /** The open tab's video starts where it was left when the tab is opened again. */
+    private fun rememberActiveTabPosition(): BrowserTabs {
+        val tabs = state.value.browserTabs
+        val active = tabs.active ?: return tabs
+        val playback = WebVideoBridge.playback.value
+        val videoId = YouTubeUrlParser.extractVideoId(active.url)
+        if (playback == null || videoId == null || playback.videoId != videoId) return tabs
+        if (!playback.ad) videoPositions.remember(videoId, playback.positionMs, System.currentTimeMillis())
+        return tabs.withActiveUrl(watchUrlAt(active.url, playback.positionMs))
+    }
+
+    /** Loads the open tab in the YouTube page, or, with every tab closed, stops the video's subtitles. */
+    private fun showActiveTab() {
+        val tab = state.value.browserTabs.active
+        if (tab == null) {
+            onClearVideo()
+            return
+        }
+        leftTabUrl = state.value.browserUrl.takeIf { it != tab.url }
+        leftTabUrlUntil = SystemClock.elapsedRealtime() + LEFT_TAB_REPORT_MS
+        settings.saveLastBrowserUrl(tab.url)
+        val url = urlAtSavedPosition(tab.url, videoPositions)
+        state.update { it.copy(browserUrl = url, browserNavigationRequestId = it.browserNavigationRequestId + 1) }
+        val videoId = browseVideoSelection(tab.url)?.videoId
+        if (videoId == null) onClearVideo() else onOpenVideo(videoId)
+    }
+
+    /** A page opened from outside the menu (a shared link, the assistant) needs a tab when all were closed. */
+    private fun ensureOpenTab(url: String) {
+        if (state.value.browserTabs.active == null) changeTabs { it.opened(url) ?: it }
+    }
+}

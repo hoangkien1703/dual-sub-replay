@@ -334,7 +334,8 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
-    implementation("androidx.compose.material:material-icons-extended")
+    // Core Material icons only; the 70 extended icons used by the app live in ui/AppIcons.kt.
+    implementation("androidx.compose.material:material-icons-core")
 
     implementation("com.google.mlkit:translate:17.0.3")
     // Read the text burned into a video without captions (owner OK 2026-12-08, docs/specs/2026-12-08-read-text-on-the-video.md).
