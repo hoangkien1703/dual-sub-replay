@@ -34,6 +34,8 @@
     "title": "DualSub Replay가 곧 Google Play에 출시됩니다",
     "body": "Google 정책상 정식 출시 전 12명의 테스터가 14일간 테스트 앱을 유지해야 합니다. 참여하는 데 2분이면 충분합니다.",
     "label": "현재 {n}/{goal}명 테스터 참여 중",
+    "label_left": "테스터 {n}명. Google 14일 테스트 {days}일 남음",
+    "label_done": "테스터 {n}명이 14일을 모두 함께했습니다. 감사합니다!",
     "cta": "테스터 참여하기"
   },
   "features": {

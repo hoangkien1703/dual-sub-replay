@@ -34,6 +34,8 @@
     "title": "DualSub Replay tezliklə Google Play-də olacaq",
     "body": "Google tətbiqin ictimai yayımlanması üçün 12 testçinin tətbiqi 14 gün saxlamasını tələb edir. Qoşulmaq cəmi 2 dəqiqə çəkir.",
     "label": "İndiyədək {n}/{goal} testçi",
+    "label_left": "{n} testçi. Google-un 14 günlük testinin bitməsinə qalan gün: {days}",
+    "label_done": "{n} testçi 14 günün hamısında qaldı. Təşəkkür edirik!",
     "cta": "Testçi ol"
   },
   "features": {
