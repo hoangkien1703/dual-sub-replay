@@ -97,7 +97,9 @@ data class DualSubUiState(
     val lockOverlayToVideo: Boolean = false,
     val preloadModelsEnabled: Boolean = false,
     val naturalSubtitlesEnabled: Boolean = true,
-    val hideSoundCues: Boolean = true,
+    val hideSoundCues: Boolean = false,
+    /** Settings → Captions & translation → Fix sentence breaks with AI (issue #355): off by default. */
+    val aiSentenceBreaks: Boolean = false,
     val wordLearningEnabled: Boolean = true,
     val wordLearningTarget: String = DEFAULT_WORD_LEARNING_TARGET,
     val wordLearningActiveOnly: Boolean = true,

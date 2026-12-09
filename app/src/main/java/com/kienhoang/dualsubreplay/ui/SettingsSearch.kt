@@ -55,6 +55,7 @@ import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.assistant.AI_TRANSLATION_MODEL_PREFERENCE
 import com.kienhoang.dualsubreplay.assistant.AI_TRANSLATION_THINKING_PREFERENCE
 import com.kienhoang.dualsubreplay.assistant.AiProvider
+import com.kienhoang.dualsubreplay.data.AI_SENTENCE_BREAKS_PREFERENCE
 import com.kienhoang.dualsubreplay.data.CardFront
 import com.kienhoang.dualsubreplay.data.CardSoundFirst
 import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
@@ -171,6 +172,12 @@ internal enum class SearchableSetting(
         MoreSettingsSection.TRANSLATION,
         "natural_subtitles_switch",
         setOf(NATURAL_SUBTITLES_PREFERENCE),
+    ),
+    AI_SENTENCE_BREAKS(
+        R.string.settings_ai_sentence_breaks_title,
+        MoreSettingsSection.TRANSLATION,
+        "ai_sentence_breaks_switch",
+        setOf(AI_SENTENCE_BREAKS_PREFERENCE),
     ),
     HIDE_SOUND_CUES(
         R.string.settings_hide_sound_cues_title,

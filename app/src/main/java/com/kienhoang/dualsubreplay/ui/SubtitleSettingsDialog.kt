@@ -787,8 +787,10 @@ internal fun SubtitleSettingsDialog(
     onPreloadModelsChange: (Boolean) -> Unit = {},
     naturalSubtitlesEnabled: Boolean = true,
     onNaturalSubtitlesChange: (Boolean) -> Unit = {},
-    hideSoundCues: Boolean = true,
+    hideSoundCues: Boolean = false,
     onHideSoundCuesChange: (Boolean) -> Unit = {},
+    aiSentenceBreaks: Boolean = false,
+    onAiSentenceBreaksChange: (Boolean) -> Unit = {},
     onlineTranslation: OnlineTranslationSettings = OnlineTranslationSettings(),
     wordLearningEnabled: Boolean = true,
     onWordLearningChange: (Boolean) -> Unit = {},
@@ -938,6 +940,13 @@ internal fun SubtitleSettingsDialog(
                     checked = naturalSubtitlesEnabled,
                     onCheckedChange = onNaturalSubtitlesChange,
                     testTag = "natural_subtitles_switch",
+                )
+                SettingsSwitchRow(
+                    title = stringResource(R.string.settings_ai_sentence_breaks_title),
+                    description = stringResource(R.string.settings_ai_sentence_breaks_description),
+                    checked = aiSentenceBreaks,
+                    onCheckedChange = onAiSentenceBreaksChange,
+                    testTag = "ai_sentence_breaks_switch",
                 )
                 SettingsSwitchRow(
                     title = stringResource(R.string.settings_hide_sound_cues_title),

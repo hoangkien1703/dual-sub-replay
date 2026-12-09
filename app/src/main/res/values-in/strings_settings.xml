@@ -109,6 +109,8 @@
     <string name="settings_highlight_color_title">Sorotan kata yang diucapkan</string>
     <string name="settings_natural_flow_title">Alur dan tanda baca subtitel alami</string>
     <string name="settings_natural_flow_description">Gabungkan subtitel buatan otomatis sesuai jeda bicara dan klausa, dengan huruf kapital yang tepat.</string>
+    <string name="settings_ai_sentence_breaks_title">Perbaiki batas kalimat dengan AI</string>
+    <string name="settings_ai_sentence_breaks_description">Layanan terjemahan AI Anda menambahkan tanda baca ke teks otomatis yang tidak memilikinya, sehingga setiap kalimat dimulai dan berakhir di baris yang tepat. Kata dan waktu tetap sama. Memakai kunci AI Anda.</string>
     <string name="settings_hide_sound_cues_title">Sembunyikan deskripsi suara</string>
     <string name="settings_hide_sound_cues_description">Hapus [Music], [Applause], dan catatan serupa sebelum diterjemahkan. Lirik lagu tetap ada, tanpa tanda ♪.</string>
     <string name="settings_preload_models_title">Pramuat model terjemahan di latar belakang</string>

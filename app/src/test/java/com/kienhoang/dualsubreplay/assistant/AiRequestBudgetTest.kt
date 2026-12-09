@@ -2,6 +2,8 @@ package com.kienhoang.dualsubreplay.assistant
 
 import com.kienhoang.dualsubreplay.data.AI_SUBTITLE_PART_MS
 import com.kienhoang.dualsubreplay.data.AiSubtitleStore
+import com.kienhoang.dualsubreplay.data.RawCaptionCue
+import com.kienhoang.dualsubreplay.data.punctuateTrack
 import com.kienhoang.dualsubreplay.translation.AiSubtitleTranslator
 import com.kienhoang.dualsubreplay.translation.AiTranslationModel
 import com.kienhoang.dualsubreplay.ui.AiSubtitleRunner
@@ -401,4 +403,40 @@ class AiRequestBudgetTest {
                 """"{\"language\":\"es\",\"lines\":[{\"start\":\"00:01.000\",\"end\":\"00:02.000\",\"text\":\"Hola\"}]}"}]},""" +
                 """"finishReason":"STOP"}]}"""
     }
+
+    /**
+     * Fix sentence breaks with AI (issue #355) punctuates an hour of auto captions (12,600 words,
+     * 50 parts) as background requests: the key stays within its budget, and every part is answered.
+     */
+    @Test
+    fun fixingSentenceBreaksForAnHourStaysWithinTheBudget() =
+        runTest {
+            val clock = { testScheduler.currentTime }
+            val store = AiKeyStore(MapStorage(), FakeCipher())
+            store.add(AiProvider.GEMINI, keys[0])
+            val sent = Collections.synchronizedList(mutableListOf<Sent>())
+            // The service echoes every row back with a full stop: the words stay the same.
+            val echo =
+                object : AiChatTransport {
+                    override suspend fun complete(request: AiChatRequest): AiReply {
+                        sent += Sent(clock(), request.apiKey, request.model)
+                        val rows =
+                            JSONObject(
+                                request.messages.last().content,
+                            ).getJSONArray("sentences").getJSONObject(0).getJSONArray("rows")
+                        val answer = JSONArray(List(rows.length()) { rows.getString(it) + "." })
+                        return AiReply(
+                            JSONObject().put("sentences", JSONArray().put(JSONObject().put("id", 1).put("rows", answer))).toString(),
+                        )
+                    }
+                }
+            val model = aiTranslationModel(gemini, null, store, echo, AiKeyPacer(now = clock))!!
+            val cues = List(1_800) { RawCaptionCue(it * 2_000L, it * 2_000L + 2_500, "and then we went to the river") }
+            val rows = MutableList<String?>(cues.size) { null }
+            val answered = punctuateTrack(cues, rows, "English", ask = { system, user -> model.ask(system, user) })
+            assertWithinBudget(sent)
+            assertEquals(50, answered)
+            assertEquals(50, sent.size)
+            assertTrue(rows.all { it == "and then we went to the river." })
+        }
 }

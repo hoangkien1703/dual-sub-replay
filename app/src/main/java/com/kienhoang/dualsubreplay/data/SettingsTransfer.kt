@@ -190,6 +190,7 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "ai_translation_model" to backup(S),
         "ai_translation_thinking" to backup(S),
         "meaning_in_context" to backup(B),
+        AI_SENTENCE_BREAKS_PREFERENCE to backup(B),
         "prepare_meanings_ahead" to backup(B),
         "ai_word_matching" to backup(B),
         "translate_line_again" to backup(B),

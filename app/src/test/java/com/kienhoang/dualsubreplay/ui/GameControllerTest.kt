@@ -21,8 +21,29 @@ class GameControllerTest {
         assertEquals(ControllerAction.NEXT_WORD, controllerAction(KeyEvent.KEYCODE_BUTTON_Y))
         assertEquals(ControllerAction.TOGGLE_TRANSLATION, controllerAction(KeyEvent.KEYCODE_DPAD_UP))
         assertEquals(ControllerAction.REPLAY_LINE, controllerAction(KeyEvent.KEYCODE_DPAD_DOWN))
-        assertEquals(ControllerAction.PREVIOUS_WORD, controllerAction(KeyEvent.KEYCODE_BUTTON_L1))
-        assertEquals(ControllerAction.NEXT_WORD, controllerAction(KeyEvent.KEYCODE_BUTTON_R1))
+    }
+
+    @Test
+    fun shoulderButtonsActOnThePickedWord() {
+        assertEquals(ControllerAction.SAVE_WORD, controllerAction(KeyEvent.KEYCODE_BUTTON_L1))
+        assertEquals(ControllerAction.SEND_WORD_TO_ANKI, controllerAction(KeyEvent.KEYCODE_BUTTON_R1))
+        assertEquals(ControllerAction.IGNORE_WORD, controllerAction(KeyEvent.KEYCODE_BUTTON_L2))
+        assertEquals(ControllerAction.MARK_WORD_KNOWN, controllerAction(KeyEvent.KEYCODE_BUTTON_R2))
+        assertEquals(ControllerWordAction.SAVE_TO_PRACTICE, ControllerAction.SAVE_WORD.wordAction())
+        assertEquals(ControllerWordAction.SEND_TO_ANKI, ControllerAction.SEND_WORD_TO_ANKI.wordAction())
+        assertEquals(ControllerWordAction.IGNORE, ControllerAction.IGNORE_WORD.wordAction())
+        assertEquals(ControllerWordAction.MARK_KNOWN, ControllerAction.MARK_WORD_KNOWN.wordAction())
+        assertNull(ControllerAction.NEXT_WORD.wordAction())
+        assertNull(ControllerAction.TOGGLE_PLAY.wordAction())
+    }
+
+    @Test
+    fun aTriggerPressesOncePerPull() {
+        assertFalse(triggerPressed(0.4f, was = false))
+        assertTrue(triggerPressed(0.7f, was = false))
+        // Half let go stays pressed, so a shaky finger does not press it twice.
+        assertTrue(triggerPressed(0.4f, was = true))
+        assertFalse(triggerPressed(0.1f, was = true))
     }
 
     @Test
@@ -66,6 +87,22 @@ class GameControllerTest {
         // From a picked phrase, the word after its end or before its start.
         assertEquals(4, steppedWord(tokens, 1..3, 1))
         assertEquals(0, steppedWord(tokens, 1..3, -1))
+    }
+
+    @Test
+    fun wordButtonsSkipKnownAndIgnoredWords() {
+        // "I go to school today": "go" and "school" are known or ignored.
+        val tokens = listOf("I", "go", "to", "school", "today").map { AnalyzedToken(it, 0, it.length, PartOfSpeech.OTHER) }
+        val skip = { token: AnalyzedToken -> token.text == "go" || token.text == "school" }
+        assertEquals(2, steppedWord(tokens, 0..0, 1, skip))
+        assertEquals(4, steppedWord(tokens, 2..2, 1, skip))
+        assertEquals(2, steppedWord(tokens, 4..4, -1, skip))
+        assertEquals(4, steppedWord(tokens, null, -1, skip))
+        // A word just marked known still steps on.
+        assertEquals(2, steppedWord(tokens, 1..1, 1, skip))
+        // Every word known: the picked word stays, and nothing is picked from nothing.
+        assertEquals(1, steppedWord(tokens, 1..1, 1) { true })
+        assertNull(steppedWord(tokens, null, 1) { true })
     }
 
     @Test

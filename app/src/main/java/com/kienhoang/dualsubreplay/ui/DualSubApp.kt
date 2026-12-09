@@ -142,6 +142,7 @@ fun DualSubApp(
         ankiCard = viewModel::ankiCard,
         translateFrom = viewModel::translateLineText,
         translateAgain = viewModel::translateLineAgain,
+        saveToPractice = rememberTapBarSave(viewModel),
     )
     BindLineSoundReplay(webController, state.activeVideoId.takeUnless { state.liveFallback })
     val betaSiteOffer by viewModel.betaSiteOffer.collectAsStateWithLifecycle()
@@ -267,6 +268,7 @@ fun DualSubApp(
                     naturalSubtitlesEnabled = state.naturalSubtitlesEnabled,
                     onNaturalSubtitlesChange = viewModel::setNaturalSubtitlesEnabled,
                     onHideSoundCuesChange = viewModel::setHideSoundCues,
+                    onAiSentenceBreaksChange = viewModel::setAiSentenceBreaks,
                     wordLearningEnabled = state.wordLearningEnabled,
                     onWordLearningChange = viewModel::setWordLearningEnabled,
                     wordLearningTarget = state.wordLearningTarget,
@@ -413,6 +415,7 @@ private fun DualSubExperience(
     naturalSubtitlesEnabled: Boolean = true,
     onNaturalSubtitlesChange: (Boolean) -> Unit = {},
     onHideSoundCuesChange: (Boolean) -> Unit = {},
+    onAiSentenceBreaksChange: (Boolean) -> Unit = {},
     wordLearningEnabled: Boolean = true,
     onWordLearningChange: (Boolean) -> Unit = {},
     wordLearningTarget: String = DEFAULT_WORD_LEARNING_TARGET,
@@ -736,6 +739,8 @@ private fun DualSubExperience(
             onNaturalSubtitlesChange = onNaturalSubtitlesChange,
             hideSoundCues = state.hideSoundCues,
             onHideSoundCuesChange = onHideSoundCuesChange,
+            aiSentenceBreaks = state.aiSentenceBreaks,
+            onAiSentenceBreaksChange = onAiSentenceBreaksChange,
             onlineTranslation = state.onlineTranslationSettings(),
             wordLearningEnabled = state.wordLearningEnabled,
             onWordLearningChange = onWordLearningChange,

@@ -109,6 +109,8 @@
     <string name="settings_highlight_color_title">Destaque da palavra falada</string>
     <string name="settings_natural_flow_title">Fluxo natural e pontuação das legendas</string>
     <string name="settings_natural_flow_description">Junta legendas geradas automaticamente de acordo com as pausas e orações da fala, com maiúsculas corretas.</string>
+    <string name="settings_ai_sentence_breaks_title">Corrigir quebras de frase com IA</string>
+    <string name="settings_ai_sentence_breaks_description">Seu serviço de tradução com IA adiciona pontuação às legendas automáticas que não têm, para que cada frase comece e termine na linha certa. As palavras e o tempo continuam iguais. Usa sua chave de IA.</string>
     <string name="settings_hide_sound_cues_title">Ocultar descrições de som</string>
     <string name="settings_hide_sound_cues_description">Remove [Music], [Applause] e notas parecidas antes de traduzir. A letra das músicas fica, sem as marcas ♪.</string>
     <string name="settings_preload_models_title">Pré-carregar modelos de tradução em segundo plano</string>

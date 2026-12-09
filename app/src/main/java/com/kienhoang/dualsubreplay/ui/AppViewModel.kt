@@ -30,6 +30,14 @@ import com.kienhoang.dualsubreplay.data.AutoCaptionWordTimes
 import com.kienhoang.dualsubreplay.data.CaptionLanguage
 import com.kienhoang.dualsubreplay.data.CaptionProvider
 import com.kienhoang.dualsubreplay.data.CaptionTrackResult
+import com.kienhoang.dualsubreplay.data.AI_SENTENCE_BREAKS_PREFERENCE
+import com.kienhoang.dualsubreplay.data.AI_SENTENCE_BREAK_FIRST_RELOAD
+import com.kienhoang.dualsubreplay.data.AI_SENTENCE_BREAK_TIMEOUT_MS
+import com.kienhoang.dualsubreplay.data.AiSentenceBreakCache
+import com.kienhoang.dualsubreplay.data.RawCaptionCue
+import com.kienhoang.dualsubreplay.data.applyAiSentenceBreaks
+import com.kienhoang.dualsubreplay.data.punctuateTrack
+import com.kienhoang.dualsubreplay.data.needsAiSentenceBreaks
 import com.kienhoang.dualsubreplay.data.CaptionUnavailableException
 import com.kienhoang.dualsubreplay.data.CrashReports
 import com.kienhoang.dualsubreplay.data.ImmersionAccumulator
@@ -71,7 +79,9 @@ import com.kienhoang.dualsubreplay.data.lyricsLanguage
 import com.kienhoang.dualsubreplay.data.meansBilibiliSignInNeeded
 import com.kienhoang.dualsubreplay.data.meansNoCaptionsAtAll
 import com.kienhoang.dualsubreplay.data.retireLegacyDownloadJobs
+import com.kienhoang.dualsubreplay.data.namedDecks
 import com.kienhoang.dualsubreplay.data.savedWordFrom
+import com.kienhoang.dualsubreplay.data.validClipRange
 import com.kienhoang.dualsubreplay.data.storedDailyGoalMinutes
 import com.kienhoang.dualsubreplay.data.storedPageTokenMode
 import com.kienhoang.dualsubreplay.playback.VideoPositionStore
@@ -389,7 +399,8 @@ class AppViewModel internal constructor(
                     storedFeatureEnabled(
                         preferences.getBoolean(NATURAL_SUBTITLES_PREFERENCE, true),
                     ),
-                hideSoundCues = preferences.getBoolean(HIDE_SOUND_CUES_PREFERENCE, true),
+                hideSoundCues = preferences.getBoolean(HIDE_SOUND_CUES_PREFERENCE, false),
+                aiSentenceBreaks = preferences.getBoolean(AI_SENTENCE_BREAKS_PREFERENCE, false),
                 wordLearningEnabled =
                     storedFeatureEnabled(
                         preferences.getBoolean(WORD_LEARNING_ENABLED_PREFERENCE, true),
@@ -1448,6 +1459,16 @@ class AppViewModel internal constructor(
         }
     }
 
+    fun setAiSentenceBreaks(enabled: Boolean) {
+        preferences.edit().putBoolean(AI_SENTENCE_BREAKS_PREFERENCE, enabled).apply()
+        _state.update { it.copy(aiSentenceBreaks = enabled) }
+        aiSentenceBreakTried.clear()
+        val videoId = _state.value.activeVideoId
+        if (videoId != null) {
+            loadVideo(videoId = videoId, showPanel = _state.value.subtitlePanelVisible)
+        }
+    }
+
     fun setHideSoundCues(enabled: Boolean) {
         preferences.edit().putBoolean(HIDE_SOUND_CUES_PREFERENCE, enabled).apply()
         _state.update { it.copy(hideSoundCues = enabled) }
@@ -1506,6 +1527,30 @@ class AppViewModel internal constructor(
         tap: WordTap,
         meaning: String,
     ): SavedWord = savedWordFrom(learningSelectionOf(tap), meaning, online = false)
+
+    /**
+     * Saves a tap bar selection to Practice with [meaning] (a game controller's L1, lion737, #81,
+     * 2026-12-09), as the word card's Save does: a word saved before keeps its deck and video example;
+     * a new one gets the video example while [videoExample] is on and the line can be clipped, and
+     * the deck the word card last used for its language when that deck still exists.
+     */
+    internal suspend fun saveFromTapBar(
+        tap: WordTap,
+        meaning: String,
+        videoExample: Boolean,
+    ): SavedWord {
+        val selection = learningSelectionOf(tap)
+        val words = vocabulary.words.value
+        val existing = words.firstOrNull { it.id == savedWordFrom(selection, "", false).id }
+        val canClip = validClipRange(selection.videoId, selection.segment?.startMs ?: -1, selection.segment?.endMs ?: -1)
+        val deck =
+            if (existing != null) {
+                existing.deck
+            } else {
+                rememberedDeck(getApplication(), selection.wordLanguage)?.takeIf { it in namedDecks(words) }
+            }
+        return saveWord(selection, meaning, (existing?.online ?: videoExample) && canClip, deck)
+    }
 
     /** [meaningInContext] for a selection in the bar above a subtitle line, before any word card opens. */
     internal suspend fun meaningInContext(tap: WordTap): ContextMeaning = meaningInContext(learningSelectionOf(tap))
@@ -1902,7 +1947,8 @@ class AppViewModel internal constructor(
                 lockOverlayToVideo = false,
                 preloadModelsEnabled = false,
                 naturalSubtitlesEnabled = true,
-                hideSoundCues = true,
+                hideSoundCues = false,
+                aiSentenceBreaks = false,
                 wordLearningEnabled = true,
                 wordLearningTarget = DEFAULT_WORD_LEARNING_TARGET,
                 wordLearningActiveOnly = true,
@@ -2128,6 +2174,8 @@ class AppViewModel internal constructor(
     private fun leaveOtherVideo(videoId: String) {
         _state.update { it.copy(loadedTrackId = "", loadedLyrics = false) }
         if (aiSubtitles.videoId != null && aiSubtitles.videoId != videoId) aiSubtitles.stop()
+        // Fix sentence breaks with AI stops asking for a video that is no longer open.
+        if (_state.value.activeVideoId != videoId) aiSentenceBreakJob?.cancel()
         // Reloading the same video (language change, retry) keeps tracking the
         // current position so subtitles resume exactly where playback is.
         if (shouldResetPlaybackClock(_state.value.activeVideoId, videoId)) {
@@ -2231,6 +2279,7 @@ class AppViewModel internal constructor(
                     } else if (otherPicked && aiSubtitles.isRunning(videoId)) {
                         aiSubtitles.stop()
                     }
+                    pendingAiSentenceBreaks?.takeIf { it.videoId == videoId }?.let(::startAiSentenceBreaks)
                     followStoredTranslation(checkNotNull(rawStore), videoId, generation, track.languageCode, track.isGenerated, natural)
                 } catch (error: Exception) {
                     if (error is CancellationException) throw error
@@ -2311,6 +2360,90 @@ class AppViewModel internal constructor(
         }
     }
 
+    /** A track the AI still has to punctuate, found while it loaded. */
+    private class PendingAiSentenceBreaks(
+        val videoId: String,
+        val key: String,
+        val languageCode: String,
+        val cues: List<RawCaptionCue>,
+        val rows: List<String?>,
+    )
+
+    private val aiSentenceBreakCache by lazy { AiSentenceBreakCache(File(getApplication<Application>().filesDir, "ai-sentence-breaks")) }
+    private var pendingAiSentenceBreaks: PendingAiSentenceBreaks? = null
+    private var aiSentenceBreakJob: Job? = null
+    private var aiSentenceBreakKey: String? = null
+
+    /** Tracks the AI was asked about in this app run, so a reload after its answer never asks again. */
+    private val aiSentenceBreakTried: MutableSet<String> = java.util.Collections.synchronizedSet(mutableSetOf())
+
+    /**
+     * [cues] with the punctuation the AI already wrote for them, while Fix sentence breaks with AI is
+     * on and the track is auto-generated and unpunctuated. Rows still missing are left for
+     * [startAiSentenceBreaks].
+     */
+    private fun withAiSentenceBreaks(
+        track: CaptionTrackResult,
+        cues: List<RawCaptionCue>,
+    ): List<RawCaptionCue> {
+        pendingAiSentenceBreaks = null
+        val videoId = _state.value.activeVideoId
+        if (!_state.value.aiSentenceBreaks || videoId == null || !needsAiSentenceBreaks(track.languageCode, track.isGenerated, cues)) {
+            return cues
+        }
+        val key = aiSentenceBreakCache.keyFor(track.languageCode, cues)
+        val rows = aiSentenceBreakCache.read(key, cues.size) ?: List(cues.size) { null }
+        if (rows.any { it == null } && key !in aiSentenceBreakTried) {
+            pendingAiSentenceBreaks = PendingAiSentenceBreaks(videoId, key, track.languageCode, cues, rows)
+        }
+        return applyAiSentenceBreaks(cues, rows)
+    }
+
+    /**
+     * Asks the AI translation's service to punctuate the track's unfinished parts, one request per
+     * [AI_SENTENCE_BREAK_CHUNK_WORDS] words through [AiKeyPacer] as background requests, saving each
+     * answer. The open video loads its captions again once the first parts are in, and once more at
+     * the end, so the new sentence breaks show without waiting for a long video to finish.
+     */
+    private fun startAiSentenceBreaks(pending: PendingAiSentenceBreaks) {
+        if (aiSentenceBreakKey == pending.key && aiSentenceBreakJob?.isActive == true) return
+        aiSentenceBreakJob?.cancel()
+        aiSentenceBreakKey = pending.key
+        aiSentenceBreakTried += pending.key
+        val application = getApplication<Application>()
+        aiSentenceBreakJob =
+            viewModelScope.launch {
+                val model =
+                    withContext(Dispatchers.IO) {
+                        application.aiTranslationModel(_state.value.aiTranslationModel, AiTranslationThinking.OFF, aiTransport)
+                    } ?: return@launch
+                val rows = pending.rows.toMutableList()
+                val language = TranslationLanguages.englishTargetName(pending.languageCode)
+                val answered =
+                    punctuateTrack(pending.cues, rows, language, ask = { system, user ->
+                        try {
+                            withTimeoutOrNull(AI_SENTENCE_BREAK_TIMEOUT_MS) { model.ask(system, user) }
+                        } catch (_: IOException) {
+                            null
+                        }
+                    }) { done ->
+                        withContext(Dispatchers.IO) { aiSentenceBreakCache.write(pending.key, rows) }
+                        if (done == AI_SENTENCE_BREAK_FIRST_RELOAD) reloadForAiSentenceBreaks(pending.videoId)
+                    }
+                if (answered > 0 && answered != AI_SENTENCE_BREAK_FIRST_RELOAD) reloadForAiSentenceBreaks(pending.videoId)
+            }.also { job ->
+                // Stopped for another video: coming back carries on where the saved parts end.
+                job.invokeOnCompletion { cause -> if (cause is CancellationException) aiSentenceBreakTried -= pending.key }
+            }
+    }
+
+    /** Loads the open video's captions again with the AI's punctuation; another video or no video leaves it be. */
+    private fun reloadForAiSentenceBreaks(videoId: String) {
+        val current = _state.value
+        if (current.activeVideoId != videoId || current.liveFallback) return
+        loadVideo(videoId = videoId, showPanel = current.subtitlePanelVisible)
+    }
+
     private suspend fun persistCaptionTrack(
         track: CaptionTrackResult,
         natural: Boolean,
@@ -2319,7 +2452,7 @@ class AppViewModel internal constructor(
         currentCoroutineContext().ensureActive()
         // A track of nothing but sound descriptions keeps them rather than failing as empty.
         val cues = if (_state.value.hideSoundCues) SoundCues.filter(track.cues).ifEmpty { track.cues } else track.cues
-        val merged = SubtitleMerger.merge(cues, enhancedNaturalFlow = natural)
+        val merged = SubtitleMerger.merge(withAiSentenceBreaks(track, cues), enhancedNaturalFlow = natural)
         if (merged.isEmpty()) throw CaptionUnavailableException("This caption track contains no readable text.")
         onStored(SubtitleStore.create(subtitleDirectory, merged))
         // Do not retain every raw cue across the long-lived translation coroutine.
