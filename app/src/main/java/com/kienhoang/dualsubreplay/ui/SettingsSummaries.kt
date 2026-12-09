@@ -167,16 +167,21 @@ internal fun settingsSectionSummary(
         MoreSettingsSection.PLAYBACK -> playbackSummary(state)
         MoreSettingsSection.COLORS -> listOf(SummaryPart.Label(state.appColors.labelRes))
         MoreSettingsSection.AI_ASSISTANT -> aiSummary(state.ai)
-        // The Play build's section holds only Messages from us.
-        MoreSettingsSection.UPDATES ->
-            if (playStore) {
-                listOf(SummaryPart.Value(R.string.messages_from_us_title, onOff(state.messagesFromUs)))
-            } else {
-                listOf(SummaryPart.Value(R.string.updates_auto_title, onOff(state.autoUpdate)))
-            }
+        MoreSettingsSection.UPDATES -> updatesSummary(state, playStore)
         MoreSettingsSection.BETA -> betaSummary(state)
         // Nothing to switch here, so the line says what the section does.
         MoreSettingsSection.BACKUP -> listOf(SummaryPart.Label(R.string.backup_section_summary))
+    }
+
+/** Updates & messages: Update automatically, or Messages from us in the Play build, whose section holds only that. */
+private fun updatesSummary(
+    state: SettingsSummaryState,
+    playStore: Boolean,
+): List<SummaryPart> =
+    if (playStore) {
+        listOf(SummaryPart.Value(R.string.messages_from_us_title, onOff(state.messagesFromUs)))
+    } else {
+        listOf(SummaryPart.Value(R.string.updates_auto_title, onOff(state.autoUpdate)))
     }
 
 /** "Sleep timer: 15 min left", and "Show in quick settings: On" once the gear popup shows it. */

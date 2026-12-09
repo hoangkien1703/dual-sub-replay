@@ -924,11 +924,6 @@ internal fun aiSettingValues(setting: AiSetting): String =
             choiceList(setting.choices) +
                 " (Update automatically: once a day when the app opens it checks GitHub for a new version, downloads it on " +
                 "Wi-Fi and installs it when the user leaves the app; off by default, then only the menu's Check for updates asks)"
-        AiSetting.MESSAGES_FROM_US ->
-            choiceList(setting.choices) +
-                " (Messages from us: news, calls for testers and holiday letters from the DualSub Replay team in the menu's " +
-                "Messages; on by default; off, no new message arrives, nothing shows as new, and the app stops asking " +
-                "GitHub for messages, while messages already there stay until deleted)"
         AiSetting.TV_LAYOUT ->
             choiceList(setting.choices) +
                 " (TV layout, beta: on an Android TV, TV home with YouTube search, remote buttons on the video and words " +
@@ -1041,6 +1036,11 @@ private fun wordLearningSettingValues(setting: AiSetting): String =
             choiceList(setting.choices) +
                 " (Light up matching words: tapping a word in the original or translation line also lights up the words " +
                 "that mean it in the other line, only when the match is sure; off by default)"
+        AiSetting.MESSAGES_FROM_US ->
+            choiceList(setting.choices) +
+                " (Messages from us: news, calls for testers and holiday letters from the DualSub Replay team in the menu's " +
+                "Messages; on by default; off, no new message arrives, nothing shows as new, and the app stops asking " +
+                "GitHub for messages, while messages already there stay until deleted)"
         else -> choiceList(setting.choices)
     }
 
