@@ -303,6 +303,9 @@ class AppViewModel internal constructor(
                 settings.readPageTokenMode(pageTranscripts)
             }
             if (key in BETA_SETTING_KEYS || key == null) BetaSites.read(preferences)
+            if (key == FULLSCREEN_FONT_SCALE_PREFERENCE || key == null) {
+                _state.update { it.copy(fullscreenFontScale = storedFullscreenFontScale(preferences)) }
+            }
         }
 
     override fun onCleared() {

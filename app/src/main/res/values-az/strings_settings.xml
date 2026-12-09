@@ -84,6 +84,7 @@
     <string name="settings_group_languages">Dillər</string>
     <string name="settings_section_reading_title">Altyazı mətni</string>
     <string name="settings_text_size">Mətn ölçüsü: %1$d%%</string>
+    <string name="settings_fullscreen_text_size">Tam ekranda mətn ölçüsü: %1$d%%</string>
     <string name="settings_highlight_spoken_words_title">Deyilən sözləri vurğula</string>
     <string name="settings_highlight_spoken_words_description">İzləyə bilməniz üçün deyilən sözü rəngləyir.</string>
     <string name="settings_group_default_view">Standart görünüş</string>
@@ -222,6 +223,7 @@
     <string name="settings_often_changed">Tez-tez dəyişdirilən</string>
     <string name="settings_often_changed_empty">Bir həftədə iki dəfə dəyişdiyiniz ayarlar burada görünür.</string>
     <string name="settings_text_size_name">Mətn ölçüsü</string>
+    <string name="settings_fullscreen_text_size_name">Tam ekranda mətn ölçüsü</string>
     <string name="settings_pronunciation_volume_name">Tələffüz səsi</string>
     <string name="settings_original_captions_name">Orijinal altyazılar</string>
     <string name="settings_translated_captions_name">Tərcümə altyazıları</string>

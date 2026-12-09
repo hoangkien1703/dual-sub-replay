@@ -973,6 +973,7 @@ internal fun SubtitleSettingsDialog(
                         steps = fontScaleSteps,
                     )
                 }
+                FullscreenTextSizeSlider(fontScale, peek)
                 CaptionVisibilitySettings()
                 Column(Modifier.fillMaxWidth().settingAnchor("translation_position")) {
                     TranslationPositionSettings(translationPosition, onTranslationPositionChange)

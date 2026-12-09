@@ -91,6 +91,12 @@ internal enum class SearchableSetting(
     ),
     TRANSLATE_TO(R.string.settings_translate_to, MoreSettingsSection.LANGUAGES, "target_language_picker", setOf("target_language")),
     TEXT_SIZE(R.string.settings_text_size_name, MoreSettingsSection.READING, "font_scale", setOf("font_scale")),
+    FULLSCREEN_TEXT_SIZE(
+        R.string.settings_fullscreen_text_size_name,
+        MoreSettingsSection.READING,
+        FULLSCREEN_FONT_SCALE_PREFERENCE,
+        setOf(FULLSCREEN_FONT_SCALE_PREFERENCE),
+    ),
     ORIGINAL_CAPTIONS(
         R.string.settings_original_captions_name,
         MoreSettingsSection.READING,

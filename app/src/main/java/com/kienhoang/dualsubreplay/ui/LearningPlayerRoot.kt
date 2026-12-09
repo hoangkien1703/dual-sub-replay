@@ -561,7 +561,7 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
             position = fullscreenVerticalPosition,
             screenHeightDp = configuration.screenHeightDp,
             controlsLiftDp = controlsLiftDp,
-            fontScale = state.fontScale,
+            fontScale = state.fullscreenTextScale(),
         ).dp
     val subtitleBoxBackgroundColor = subtitleBoxBackgroundColor(subtitleBoxBackgroundKey)
 
@@ -772,7 +772,7 @@ private fun LearningOverlayLayer(
         }
     LearningSubtitleOverlay(
         content = content,
-        fontScale = overlayState.fontScale,
+        fontScale = if (isFullscreen) overlayState.fullscreenTextScale() else overlayState.fontScale,
         position = verticalPosition,
         orientation = orientation,
         movableEnabled = movableEnabled,

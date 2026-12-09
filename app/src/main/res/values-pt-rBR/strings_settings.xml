@@ -84,6 +84,7 @@
     <string name="settings_group_languages">Idiomas</string>
     <string name="settings_section_reading_title">Texto das legendas</string>
     <string name="settings_text_size">Tamanho do texto: %1$d%%</string>
+    <string name="settings_fullscreen_text_size">Tamanho do texto em tela cheia: %1$d%%</string>
     <string name="settings_highlight_spoken_words_title">Destacar palavras faladas</string>
     <string name="settings_highlight_spoken_words_description">Colore a palavra que está sendo falada para você acompanhar.</string>
     <string name="settings_group_default_view">Visualização padrão</string>
@@ -222,6 +223,7 @@
     <string name="settings_often_changed">Alteradas com frequência</string>
     <string name="settings_often_changed_empty">As configurações que você muda duas vezes em uma semana aparecem aqui.</string>
     <string name="settings_text_size_name">Tamanho do texto</string>
+    <string name="settings_fullscreen_text_size_name">Tamanho do texto em tela cheia</string>
     <string name="settings_pronunciation_volume_name">Volume da pronúncia</string>
     <string name="settings_original_captions_name">Legendas originais</string>
     <string name="settings_translated_captions_name">Legendas traduzidas</string>
