@@ -6,6 +6,14 @@ import org.junit.Test
 
 class FontScaleTest {
     @Test
+    fun fullscreenTextSizeFollowsTextSizeUntilItIsSet() {
+        // Discussion #81 (jhonecard): fullscreen gets its own size; untouched, nothing changes.
+        assertEquals(1.4f, DualSubUiState(fontScale = 1.4f).fullscreenTextScale())
+        assertEquals(1.9f, DualSubUiState(fontScale = 1.1f, fullscreenFontScale = 1.9f).fullscreenTextScale())
+        assertEquals(0.9f, DualSubUiState(fontScale = 1.5f, fullscreenFontScale = 0.9f).fullscreenTextScale())
+    }
+
+    @Test
     fun textSizeGoesUpTo200Percent() {
         assertEquals(2f, MAX_FONT_SCALE)
         assertEquals(1.75f, normalizeFontScale(1.75f))

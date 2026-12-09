@@ -70,6 +70,7 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "recent_target_languages" to backup(S),
         // Reading, layout and captions.
         "font_scale" to share(F),
+        "fullscreen_font_scale" to share(F),
         "portrait_panel_fit_offset_fraction" to share(F),
         "landscape_split_enabled" to share(B),
         "landscape_video_fraction" to share(F),

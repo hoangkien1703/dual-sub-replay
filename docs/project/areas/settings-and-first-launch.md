@@ -7,6 +7,7 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
 
 ### Settings backup and sharing
 
+- Fullscreen text size (owner pick 2026-12-09, [spec](../../specs/2026-12-09-fullscreen-text-size.md)): `fullscreen_font_scale` sizes only the fullscreen overlay; while unset it follows Text size (`font_scale`).
 - Backup & sharing (owner pick 2026-11-10, [spec](../../specs/2026-11-11-backup-and-setup-sharing.md)): every key in `dual_sub_preferences` and `ai_assistant` has a scope and type in `SETTING_SPECS` (`data/SettingsTransfer.kt`): SHARE (look and study, travels in shared setup links), BACKUP (personal, Anki apps, every AI choice) or NEVER (the AI custom address, full access, sign-ins, phone state). Add each new setting there, read it through a `*_PREFERENCE` constant, and keep anything that uses an API key out of SHARE; `BackupSharingTest` fails otherwise. Values from a backup file or link are type- and range-checked; unknown keys are skipped.
 
 ### First launch

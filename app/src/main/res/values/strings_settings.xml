@@ -84,6 +84,7 @@
     <string name="settings_group_languages">Languages</string>
     <string name="settings_section_reading_title">Subtitle text</string>
     <string name="settings_text_size">Text size: %1$d%%</string>
+    <string name="settings_fullscreen_text_size">Fullscreen text size: %1$d%%</string>
     <string name="settings_highlight_spoken_words_title">Highlight spoken words</string>
     <string name="settings_highlight_spoken_words_description">Tint the word being spoken so you can follow along.</string>
     <string name="settings_group_default_view">Default view</string>
@@ -222,6 +223,7 @@
     <string name="settings_often_changed">Often changed</string>
     <string name="settings_often_changed_empty">Settings you change twice in a week show up here.</string>
     <string name="settings_text_size_name">Text size</string>
+    <string name="settings_fullscreen_text_size_name">Fullscreen text size</string>
     <string name="settings_pronunciation_volume_name">Pronunciation volume</string>
     <string name="settings_original_captions_name">Original captions</string>
     <string name="settings_translated_captions_name">Translated captions</string>

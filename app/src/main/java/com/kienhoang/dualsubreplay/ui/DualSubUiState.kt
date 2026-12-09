@@ -158,6 +158,8 @@ data class DualSubUiState(
     /** Stays -1 in [AppViewModel.state]; read via [currentPlaybackCursor], [AppViewModel.playbackCursor], or [withCursor]. */
     val activeWordIndex: Int = -1,
     val fontScale: Float = 1f,
+    /** Fullscreen text size (FullscreenTextSize.kt); null while it follows [fontScale]. */
+    val fullscreenFontScale: Float? = null,
     val portraitPanelOffsetFraction: Float = DEFAULT_PORTRAIT_PANEL_OFFSET_FRACTION,
     val landscapeSplitEnabled: Boolean = true,
     val originalColorKey: String = DEFAULT_ORIGINAL_COLOR_KEY,

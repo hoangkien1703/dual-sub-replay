@@ -84,6 +84,7 @@
     <string name="settings_group_languages">语言</string>
     <string name="settings_section_reading_title">字幕文字</string>
     <string name="settings_text_size">文字大小：%1$d%%</string>
+    <string name="settings_fullscreen_text_size">全屏文字大小：%1$d%%</string>
     <string name="settings_highlight_spoken_words_title">高亮当前说出的词</string>
     <string name="settings_highlight_spoken_words_description">为正在说出的词着色，方便跟读。</string>
     <string name="settings_group_default_view">默认视图</string>
@@ -222,6 +223,7 @@
     <string name="settings_often_changed">常改设置</string>
     <string name="settings_often_changed_empty">一周内更改过两次的设置会显示在这里。</string>
     <string name="settings_text_size_name">文字大小</string>
+    <string name="settings_fullscreen_text_size_name">全屏文字大小</string>
     <string name="settings_pronunciation_volume_name">发音音量</string>
     <string name="settings_original_captions_name">原文字幕</string>
     <string name="settings_translated_captions_name">翻译字幕</string>

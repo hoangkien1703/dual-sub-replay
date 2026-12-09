@@ -84,6 +84,7 @@
     <string name="settings_group_languages">Ngôn ngữ</string>
     <string name="settings_section_reading_title">Chữ phụ đề</string>
     <string name="settings_text_size">Cỡ chữ: %1$d%%</string>
+    <string name="settings_fullscreen_text_size">Cỡ chữ toàn màn hình: %1$d%%</string>
     <string name="settings_highlight_spoken_words_title">Tô sáng từ đang nói</string>
     <string name="settings_highlight_spoken_words_description">Tô màu từ đang được nói để bạn dễ theo dõi.</string>
     <string name="settings_group_default_view">Chế độ xem mặc định</string>
@@ -222,6 +223,7 @@
     <string name="settings_often_changed">Hay thay đổi</string>
     <string name="settings_often_changed_empty">Các cài đặt bạn đổi từ 2 lần trong một tuần sẽ hiện ở đây.</string>
     <string name="settings_text_size_name">Cỡ chữ</string>
+    <string name="settings_fullscreen_text_size_name">Cỡ chữ toàn màn hình</string>
     <string name="settings_pronunciation_volume_name">Âm lượng phát âm</string>
     <string name="settings_original_captions_name">Phụ đề gốc</string>
     <string name="settings_translated_captions_name">Phụ đề dịch</string>

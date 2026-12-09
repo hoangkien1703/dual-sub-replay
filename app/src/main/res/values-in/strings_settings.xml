@@ -84,6 +84,7 @@
     <string name="settings_group_languages">Bahasa</string>
     <string name="settings_section_reading_title">Teks subtitel</string>
     <string name="settings_text_size">Ukuran teks: %1$d%%</string>
+    <string name="settings_fullscreen_text_size">Ukuran teks layar penuh: %1$d%%</string>
     <string name="settings_highlight_spoken_words_title">Sorot kata yang diucapkan</string>
     <string name="settings_highlight_spoken_words_description">Warnai kata yang sedang diucapkan agar Anda mudah mengikutinya.</string>
     <string name="settings_group_default_view">Tampilan default</string>
@@ -222,6 +223,7 @@
     <string name="settings_often_changed">Sering diubah</string>
     <string name="settings_often_changed_empty">Pengaturan yang Anda ubah dua kali dalam seminggu muncul di sini.</string>
     <string name="settings_text_size_name">Ukuran teks</string>
+    <string name="settings_fullscreen_text_size_name">Ukuran teks layar penuh</string>
     <string name="settings_pronunciation_volume_name">Volume pengucapan</string>
     <string name="settings_original_captions_name">Subtitel asli</string>
     <string name="settings_translated_captions_name">Subtitel terjemahan</string>
