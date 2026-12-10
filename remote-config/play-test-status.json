@@ -1,5 +1,5 @@
 {
-  "_about": "Filled into messages with \"live\": \"play-test\" by tools/messages.py: {status_title} and {status_lines}. {count}, {goal} and {days} are numbers; title_day is the 1-day title where the language needs it.",
+  "_about": "Filled into messages with \"live\": \"play-test\" by tools/messages.py: {status_title} and {status_lines}. {count}, {goal} and {days} are numbers; title_day is the 1-day title where the language needs it. line_updated shows the day the numbers were signed, written with date ({d} day, {m} month, {y} year, {mon} English short month).",
   "texts": {
     "en": {
       "title_testers": "{count} of {goal} testers",
@@ -9,7 +9,9 @@
       "line_testers": "Testers: {count} of {goal}",
       "line_start": "The 14 days start at {goal}.",
       "line_days": "Days left: {days}",
-      "line_done": "The 14 days are done. Next, we ask Google to let the app go public."
+      "line_done": "The 14 days are done. Next, we ask Google to let the app go public.",
+      "line_updated": "Updated: {date}",
+      "date": "{mon} {d}, {y}"
     },
     "vi": {
       "title_testers": "{count}/{goal} người thử nghiệm",
@@ -18,7 +20,9 @@
       "line_testers": "Người thử nghiệm: {count}/{goal}",
       "line_start": "14 ngày bắt đầu khi đủ {goal} người.",
       "line_days": "Số ngày còn lại: {days}",
-      "line_done": "Đã xong 14 ngày. Tiếp theo, chúng mình sẽ đề nghị Google cho phát hành công khai."
+      "line_done": "Đã xong 14 ngày. Tiếp theo, chúng mình sẽ đề nghị Google cho phát hành công khai.",
+      "line_updated": "Cập nhật: {date}",
+      "date": "{d}/{m}/{y}"
     },
     "es": {
       "title_testers": "{count} de {goal} probadores",
@@ -28,7 +32,9 @@
       "line_testers": "Probadores: {count} de {goal}",
       "line_start": "Los 14 días empiezan al llegar a {goal}.",
       "line_days": "Días restantes: {days}",
-      "line_done": "Los 14 días terminaron. Ahora pediremos a Google que publique la app."
+      "line_done": "Los 14 días terminaron. Ahora pediremos a Google que publique la app.",
+      "line_updated": "Actualizado: {date}",
+      "date": "{d}/{m}/{y}"
     },
     "pt-BR": {
       "title_testers": "{count} de {goal} testadores",
@@ -38,7 +44,9 @@
       "line_testers": "Testadores: {count} de {goal}",
       "line_start": "Os 14 dias começam quando chegarmos a {goal}.",
       "line_days": "Dias restantes: {days}",
-      "line_done": "Os 14 dias terminaram. Agora vamos pedir ao Google para publicar o app."
+      "line_done": "Os 14 dias terminaram. Agora vamos pedir ao Google para publicar o app.",
+      "line_updated": "Atualizado em: {date}",
+      "date": "{d}/{m}/{y}"
     },
     "id": {
       "title_testers": "{count} dari {goal} penguji",
@@ -47,7 +55,9 @@
       "line_testers": "Penguji: {count} dari {goal}",
       "line_start": "14 hari dimulai saat penguji mencapai {goal}.",
       "line_days": "Sisa hari: {days}",
-      "line_done": "14 hari sudah selesai. Selanjutnya, kami meminta Google merilis aplikasi untuk umum."
+      "line_done": "14 hari sudah selesai. Selanjutnya, kami meminta Google merilis aplikasi untuk umum.",
+      "line_updated": "Diperbarui: {date}",
+      "date": "{d}/{m}/{y}"
     },
     "ja": {
       "title_testers": "テスター {count}/{goal} 人",
@@ -56,7 +66,9 @@
       "line_testers": "テスター: {count}/{goal} 人",
       "line_start": "{goal} 人そろうと 14 日間が始まります。",
       "line_days": "残り日数: {days}",
-      "line_done": "14 日間が終わりました。次は Google に一般公開を申請します。"
+      "line_done": "14 日間が終わりました。次は Google に一般公開を申請します。",
+      "line_updated": "更新日: {date}",
+      "date": "{y}年{m}月{d}日"
     },
     "ko": {
       "title_testers": "테스터 {count}/{goal}명",
@@ -65,7 +77,9 @@
       "line_testers": "테스터: {count}/{goal}명",
       "line_start": "{goal}명이 모이면 14일이 시작돼요.",
       "line_days": "남은 날: {days}일",
-      "line_done": "14일이 끝났어요. 이제 Google에 정식 출시를 신청할게요."
+      "line_done": "14일이 끝났어요. 이제 Google에 정식 출시를 신청할게요.",
+      "line_updated": "업데이트: {date}",
+      "date": "{y}년 {m}월 {d}일"
     },
     "zh-CN": {
       "title_testers": "测试者 {count}/{goal}",
@@ -74,7 +88,9 @@
       "line_testers": "测试者：{count}/{goal}",
       "line_start": "满 {goal} 人后开始计算 14 天。",
       "line_days": "剩余天数：{days}",
-      "line_done": "14 天已经结束。接下来我们会向 Google 申请公开发布。"
+      "line_done": "14 天已经结束。接下来我们会向 Google 申请公开发布。",
+      "line_updated": "更新于：{date}",
+      "date": "{y}年{m}月{d}日"
     },
     "az": {
       "title_testers": "{count}/{goal} test iştirakçısı",
@@ -83,7 +99,9 @@
       "line_testers": "Test iştirakçıları: {count}/{goal}",
       "line_start": "14 gün {goal} nəfər olanda başlayır.",
       "line_days": "Qalan günlər: {days}",
-      "line_done": "14 gün başa çatdı. İndi Google-dan tətbiqi hamı üçün açmağı xahiş edəcəyik."
+      "line_done": "14 gün başa çatdı. İndi Google-dan tətbiqi hamı üçün açmağı xahiş edəcəyik.",
+      "line_updated": "Yeniləndi: {date}",
+      "date": "{d}.{m}.{y}"
     }
   }
 }

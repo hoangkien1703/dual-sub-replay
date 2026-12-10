@@ -20,7 +20,10 @@ A message with "live": "play-test" carries the Google Play test status (owner pi
 {status_title} and {status_lines} are filled in, per language, from remote-config/play-test-status.json,
 the tester COUNT and the day the count reached the goal (SINCE, YYYY-MM-DD, or - before that). The
 "Send messages" workflow reads both from Discussion #259 (tools/play_testers.py) and runs every day, so
-the countdown moves without anyone sending anything.
+the countdown moves without anyone sending anything. The last status line says the day it was signed.
+
+A message with "quiet": true (owner ask 2026-12-10) shows as unread inside the inbox, but puts no number
+on the envelope and no dot on the menu button (app v1.9.62 and later; older versions show it as usual).
 """
 
 import base64
@@ -53,7 +56,18 @@ LANGUAGE_KEY = re.compile(r"^[a-z]{2,3}(-[A-Za-z0-9]{2,4})?$")
 LANGUAGES = {"en", "vi", "es", "pt-BR", "id", "ja", "ko", "zh-CN", "az"}
 STATUS_FILE = ROOT / "remote-config/play-test-status.json"
 LIVE_KINDS = {"play-test"}
-STATUS_KEYS = {"title_testers", "title_days", "title_done", "line_testers", "line_start", "line_days", "line_done"}
+STATUS_KEYS = {
+    "title_testers",
+    "title_days",
+    "title_done",
+    "line_testers",
+    "line_start",
+    "line_days",
+    "line_done",
+    "line_updated",
+    "date",
+}
+MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 # Keys that steer this tool and never reach phones.
 TOOL_KEYS = {"hold", "live"}
 
@@ -146,8 +160,9 @@ def message_problems(index, message):
     for name in ("min_version_code", "max_version_code"):
         if name in message and not isinstance(message[name], int):
             problems.append(f"{where}.{name}: a whole number")
-    if "hold" in message and not isinstance(message["hold"], bool):
-        problems.append(f"{where}.hold: true or false")
+    for name in ("hold", "quiet"):
+        if name in message and not isinstance(message[name], bool):
+            problems.append(f"{where}.{name}: true or false")
     if "live" in message and message["live"] not in LIVE_KINDS:
         problems.append(f"{where}.live: only \"play-test\"")
     return problems
@@ -202,7 +217,10 @@ def play_test_status(count, since, today, texts=None):
             title = words.get("title_day", words["title_days"]) if days == 1 else words["title_days"]
             second = words["line_days"]
         values = {"count": count, "goal": goal, "days": days}
-        result[language] = (title.format(**values), words["line_testers"].format(**values) + "\n" + second.format(**values))
+        # "Updated: Dec 10, 2026" (owner ask 2026-12-10): shows the numbers are live.
+        date = words["date"].format(d=today.day, m=today.month, y=today.year, mon=MONTHS[today.month - 1])
+        lines = [words["line_testers"].format(**values), second.format(**values), words["line_updated"].format(date=date)]
+        result[language] = (title.format(**values), "\n".join(lines))
     return result
 
 

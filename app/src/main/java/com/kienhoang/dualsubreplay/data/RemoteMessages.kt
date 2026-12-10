@@ -58,6 +58,11 @@ internal data class RemoteMessage(
     val build: String? = null,
     val minVersionCode: Long = 0,
     val maxVersionCode: Long = Long.MAX_VALUE,
+    /**
+     * A quiet message (owner ask 2026-12-10) shows as unread inside the inbox but puts no number on the
+     * envelope and no dot on ☰, so it waits for the person to look.
+     */
+    val quiet: Boolean = false,
     /** The message as it was signed, kept on the phone so it stays after its days end. */
     val json: String = "",
 )
@@ -143,6 +148,7 @@ internal fun parseRemoteMessage(item: JSONObject): RemoteMessage? {
         build = build,
         minVersionCode = item.optLong("min_version_code", 0),
         maxVersionCode = item.optLong("max_version_code", Long.MAX_VALUE),
+        quiet = item.optBoolean("quiet", false),
         json = item.toString(),
     )
 }

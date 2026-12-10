@@ -27,6 +27,18 @@ class MailboxTest {
     }
 
     @Test
+    fun aQuietMessageIsUnreadInTheInboxButPutsNoNumberOrDotOutside() {
+        val quiet = REMOTE_ID_PREFIX + "news"
+        val signed = RemoteMessage(id = "news", title = mapOf("en" to "News"), body = mapOf("en" to "Hi"), quiet = true)
+        val entries = listOf(MailboxEntry(quiet, 2 * day), MailboxEntry("play_testers", 1 * day))
+        val mailbox = Mailbox(entries, setOf(quiet), mapOf(quiet to signed))
+        assertTrue(quiet in mailbox.unreadIds)
+        assertEquals(0, mailbox.unreadCount)
+        assertFalse(mailbox.unread)
+        assertEquals(1, mailbox.copy(unreadIds = setOf(quiet, "play_testers")).unreadCount)
+    }
+
+    @Test
     fun savedEntriesRoundTripAndBrokenOnesAreDropped() {
         val entries = listOf(MailboxEntry("play_testers", 1234L), MailboxEntry(christmas, 99L))
         assertEquals(entries, decodeMailbox(encodeMailbox(entries)))

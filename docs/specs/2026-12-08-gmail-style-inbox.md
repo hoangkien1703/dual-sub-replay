@@ -107,3 +107,12 @@ As planned. The `messages` environment and `MESSAGES_SIGNING_KEY` secret must be
 
 - Unit tests above: passed locally (2026-12-08). Python tests: passed. Signer ↔ Java verify: passed.
 - `formatCheck`, `complexityCheck`: passed locally. Lint, device tests: see the PR's CI.
+
+## Quiet messages and the "Updated" line (owner ask 2026-12-10)
+
+- `"quiet": true` on a message in `remote-config/messages.json`: phones (v1.9.62+) show it bold with the
+  unread dot inside the inbox, but it adds nothing to the envelope's number and no dot on ☰. Older versions
+  ignore the flag and show it like any message. Use it for news that can wait.
+- Live Play test messages end their status lines with "Updated: <day it was signed>", in each language
+  (`line_updated` and `date` in `remote-config/play-test-status.json`), so readers can see the numbers are
+  live. The daily "Send messages" run moves it each day; read state stays, so nobody is notified again.
