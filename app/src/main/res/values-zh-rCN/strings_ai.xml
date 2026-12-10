@@ -84,7 +84,10 @@
     <string name="ai_settings_openrouter_note">名称以 :free 结尾的模型免费。</string>
     <string name="ai_back">返回</string>
     <string name="ai_setup_intro">助手通过 AI 服务和你自己的 AI 密钥（API key）工作。请选择一个服务：</string>
-    <string name="ai_provider_gemini_note">用 Google 帐号获取免费密钥</string>
+    <string name="ai_provider_gemini_note">用 Google 帐号免费使用。还能为没有字幕的视频生成字幕。</string>
+    <string name="ai_provider_recommended">推荐</string>
+    <string name="ai_setup_gemini_limits_tip">免费密钥每天有上限。默认模型 Flash-Lite 的免费请求次数最多。</string>
+    <string name="ai_setup_gemini_limits_link">查看你的免费额度</string>
     <string name="ai_provider_openrouter_note">模型众多，部分免费</string>
     <string name="ai_provider_openai_note">付费，ChatGPT 的开发者</string>
     <string name="ai_provider_opencode_zen_note">按用量付费，有少量免费模型</string>

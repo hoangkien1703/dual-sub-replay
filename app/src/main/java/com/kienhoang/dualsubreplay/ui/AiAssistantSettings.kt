@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,7 +35,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -94,43 +94,11 @@ internal fun AiConnectCard(
             } else {
                 Text(stringResource(R.string.ai_setup_title), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.ai_setup_intro), style = MaterialTheme.typography.bodyMedium)
-                AiServicePicker(aiState.settings.provider, includeCustom = false, onSelect = controller::selectProvider)
+                AiServiceMenu(aiState, includeCustom = false, onSelect = controller::selectProvider)
                 AiSetupSteps(aiState, controller)
             }
             TextButton(onClick = onOpenSettings, modifier = Modifier.testTag("ai_open_settings")) {
                 Text(stringResource(R.string.ai_open_settings))
-            }
-        }
-    }
-}
-
-/** One row per service with what it costs; Other only in settings, for people who know their address. */
-@Composable
-private fun AiServicePicker(
-    selected: AiProvider,
-    includeCustom: Boolean,
-    onSelect: (AiProvider) -> Unit,
-) {
-    Column(Modifier.selectableGroup().testTag("ai_service_picker")) {
-        AiProvider.entries.filter { includeCustom || it != AiProvider.CUSTOM }.forEach { provider ->
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .selectable(selected = provider == selected, role = Role.RadioButton, onClick = { onSelect(provider) })
-                    .padding(vertical = 2.dp)
-                    .testTag("ai_provider_${provider.key}"),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RadioButton(selected = provider == selected, onClick = null, modifier = Modifier.padding(horizontal = 8.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(provider.labelRes), style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        stringResource(provider.noteRes),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
             }
         }
     }
@@ -153,11 +121,60 @@ private fun AiSetupSteps(
             Text("${index + 1}. " + stringResource(step), style = MaterialTheme.typography.bodyMedium)
         }
     AiKeyButtons(provider, controller)
+    provider.freeLimitsUrl?.let { AiFreeLimitsTip(it) }
     Text(
         stringResource(R.string.ai_settings_key_note),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+}
+
+/** Free keys stop at a daily limit; one line on getting the most from it and a link to the account's own limits. */
+@Composable
+private fun AiFreeLimitsTip(url: String) {
+    val context = LocalContext.current
+    var noBrowser by remember { mutableStateOf(false) }
+    Column(Modifier.testTag("ai_free_limits_tip")) {
+        Text(
+            stringResource(R.string.ai_setup_gemini_limits_tip),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(
+            onClick = { noBrowser = !openExternalPage(context, url) },
+            contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
+            modifier = Modifier.testTag("ai_free_limits_link"),
+        ) { Text(stringResource(R.string.ai_setup_gemini_limits_link)) }
+        if (noBrowser) {
+            Text(
+                stringResource(R.string.navigation_no_browser),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
+}
+
+/** A service's name, with a small "Recommended" tag on the one we suggest. */
+@Composable
+private fun AiProviderName(provider: AiProvider) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(provider.labelRes), style = MaterialTheme.typography.bodyLarge)
+        if (provider.recommended) {
+            Spacer(Modifier.width(8.dp))
+            Surface(
+                shape = RoundedCornerShape(6.dp),
+                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            ) {
+                Text(
+                    stringResource(R.string.ai_provider_recommended),
+                    style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                )
+            }
+        }
+    }
 }
 
 /** A saved key that has not answered yet: checking, why it failed, or a button to check it. */
@@ -372,11 +389,16 @@ private fun aiSectionSummary(
     }
 }
 
-/** The chosen service in one row; tapping it lists every service with what it costs and whether a key is saved. */
+/**
+ * The chosen service in one row; tapping it lists every service with what it costs and whether a key
+ * is saved. Other (OpenAI-compatible) is left out of the first-time setup card, for people who know
+ * their address.
+ */
 @Composable
 private fun AiServiceMenu(
     aiState: AiAssistantUiState,
     onSelect: (AiProvider) -> Unit,
+    includeCustom: Boolean = true,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val selected = aiState.settings.provider
@@ -390,7 +412,7 @@ private fun AiServiceMenu(
         ) {
             Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(selected.labelRes), style = MaterialTheme.typography.bodyLarge)
+                    AiProviderName(selected)
                     Text(
                         stringResource(selected.noteRes),
                         style = MaterialTheme.typography.bodySmall,
@@ -401,12 +423,12 @@ private fun AiServiceMenu(
             }
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, modifier = Modifier.testTag("ai_service_list")) {
-            AiProvider.entries.forEach { provider ->
+            AiProvider.entries.filter { includeCustom || it != AiProvider.CUSTOM }.forEach { provider ->
                 val keys = aiState.keys[provider].orEmpty().size
                 DropdownMenuItem(
                     text = {
                         Column {
-                            Text(stringResource(provider.labelRes), style = MaterialTheme.typography.bodyLarge)
+                            AiProviderName(provider)
                             Text(
                                 if (keys > 0) {
                                     stringResource(provider.noteRes) + " · " +

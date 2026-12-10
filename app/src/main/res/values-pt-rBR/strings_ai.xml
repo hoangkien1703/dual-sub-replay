@@ -84,7 +84,10 @@
     <string name="ai_settings_openrouter_note">Modelos terminados em :free não custam nada.</string>
     <string name="ai_back">Voltar</string>
     <string name="ai_setup_intro">O assistente funciona com um serviço de IA e sua própria chave de IA (API key). Escolha um serviço:</string>
-    <string name="ai_provider_gemini_note">Chave grátis com uma conta do Google</string>
+    <string name="ai_provider_gemini_note">Grátis com uma conta do Google. Também cria legendas para vídeos que não têm.</string>
+    <string name="ai_provider_recommended">Recomendado</string>
+    <string name="ai_setup_gemini_limits_tip">Chaves grátis têm um limite diário. Flash-Lite, o modelo padrão, recebe mais solicitações grátis.</string>
+    <string name="ai_setup_gemini_limits_link">Ver seus limites grátis</string>
     <string name="ai_provider_openrouter_note">Muitos modelos, alguns grátis</string>
     <string name="ai_provider_openai_note">Pago, dos criadores do ChatGPT</string>
     <string name="ai_provider_opencode_zen_note">Pague pelo uso, com alguns modelos grátis</string>

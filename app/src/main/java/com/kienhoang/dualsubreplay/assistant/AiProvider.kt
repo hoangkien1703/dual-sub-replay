@@ -37,6 +37,10 @@ internal enum class AiProvider(
     val format: AiWireFormat = AiWireFormat.OPENAI_CHAT,
     /** Model names the service no longer offers, each with the one that took its place. */
     val replacedModels: Map<String, String> = emptyMap(),
+    /** Marked "Recommended" in the service menu (owner pick 2026-12-10: Gemini, first in the list). */
+    val recommended: Boolean = false,
+    /** Where a free key's own live limits are, for the tip under the setup steps; null hides the tip. */
+    val freeLimitsUrl: String? = null,
 ) {
     GEMINI(
         key = "gemini",
@@ -56,6 +60,9 @@ internal enum class AiProvider(
         // a free key can use, for harder questions. It is slower and has smaller free limits than
         // Flash-Lite, so it is never a default; paid keys pay $1.50 / $7.50 per million tokens in / out.
         suggestedModels = listOf("gemini-flash-lite-latest", "gemini-flash-latest", "gemini-4-hydrogen"),
+        recommended = true,
+        // Google AI Studio's page of the signed-in account's own limits and usage, per project.
+        freeLimitsUrl = "https://aistudio.google.com/rate-limit",
     ),
     OPENROUTER(
         key = "openrouter",
