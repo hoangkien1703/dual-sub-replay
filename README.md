@@ -59,6 +59,7 @@ DualSub Replay is a free, open-source **dual subtitles app for YouTube on Androi
 - **See every meaning.** The original caption and its translation stay together while you watch.
 - **Repeat without scrubbing.** Tap a subtitle line and the video jumps back to that exact moment.
 - **Learn the words you hear.** Tap a word for its meaning, part of speech, pronunciation and, for English, Spanish, German, Japanese and Chinese, the grammar around it.
+- **Learn from songs too.** Music videos get their real synced lyrics, and a video with no captions at all can get subtitles written by AI.
 - **Remember them.** Save words with their original sentence and review them with spaced repetition.
 - **Stay private.** There is no account, no tracking, and no ads. Translation uses Google Translate by default, or turn it off and your phone translates on its own.
 
@@ -90,6 +91,18 @@ If DualSub Replay helps your learning, consider [starring the repository](https:
 - Translations go into any of 102 languages. The 59 that Google ML Kit supports can also translate offline: download their models ahead of time in **Settings → Translation → Languages on this device**. The rest, such as Azerbaijani, Kazakh, Uzbek, Armenian and Burmese, translate online with Google Translate or AI.
 - Short caption fragments are merged into readable sentences, and the current one is highlighted. On eligible auto-generated captions, the spoken word is highlighted too.
 - Want a third language? Turn on **Settings → Subtitle text → Third subtitle line** (off by default) to add one more translation under each subtitle.
+
+### Songs and videos without captions
+
+<p align="center">
+  <img src="site/images/tour-songs.webp" alt="DualSub Replay on a music video with no captions: English subtitles made by AI with Chinese translations, the playing line's words colored by part of speech" width="280">
+</p>
+
+- Music videos often have no captions, or automatic ones that get the lyrics wrong. When the app sees a song like that, tap **Get real lyrics**: it finds the song's synced lyrics on [LRCLIB](https://lrclib.net), free and with no key. No AI is used.
+- A video with no captions at all, not even automatic ones? Tap **Make subtitles with AI**. For a song the app looks for free lyrics first; otherwise Gemini listens to the video and writes the subtitles, starting with the part that is playing. It uses your own free Gemini key (**Settings → AI assistant**) and runs only when you tap.
+- Long music mixes with chapters get their lyrics song by song, and AI writes only the songs that have no free lyrics.
+- Switch any time in the Original language list between YouTube's captions, **Song lyrics (LRCLIB)** (on songs) and **AI transcript (Gemini)**. Lyrics and AI subtitles are saved on the phone, so the video loads them at once next time.
+- Then everything works as usual: translate the lines, tap one to replay it, and tap a word to look it up.
 
 ### Replay any sentence
 
