@@ -12,7 +12,12 @@ Outside contributors' agents skip this page (see
 ## Product
 
 - **Free forever.** Every feature stays free. Charge only for what costs the project money to run, such as
-  servers or hosted AI, and only as an optional extra (owner, 2026-12-01).
+  servers or hosted AI, and only as an optional extra (owner, 2026-12-01). This covers companion apps
+  under the DualSub name too; only a separate project with its own name may be a normal paid product
+  (owner, 2026-12-10).
+- **Grants and free credits are welcome.** The repo publishes [funding.json](../../funding.json) for
+  FLOSS/fund. Keep its numbers (downloads, daily phones) roughly current when you update
+  [user-estimates.md](../project/user-estimates.md) (owner, 2026-12-10).
 - **Stable defaults, AI off.** A new user must be able to use the app without changing a setting or adding
   an AI key. Every AI setting is off by default. Details: [AGENTS.md "Default settings"](../../AGENTS.md#default-settings).
 - **No explanatory hint text in the UI.** Don't add notes like "Both off: lines hide while the video plays.
