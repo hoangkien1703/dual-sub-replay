@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -34,7 +35,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -49,15 +49,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kienhoang.dualsubreplay.R
@@ -94,43 +100,11 @@ internal fun AiConnectCard(
             } else {
                 Text(stringResource(R.string.ai_setup_title), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.ai_setup_intro), style = MaterialTheme.typography.bodyMedium)
-                AiServicePicker(aiState.settings.provider, includeCustom = false, onSelect = controller::selectProvider)
+                AiServiceMenu(aiState, includeCustom = false, onSelect = controller::selectProvider)
                 AiSetupSteps(aiState, controller)
             }
             TextButton(onClick = onOpenSettings, modifier = Modifier.testTag("ai_open_settings")) {
                 Text(stringResource(R.string.ai_open_settings))
-            }
-        }
-    }
-}
-
-/** One row per service with what it costs; Other only in settings, for people who know their address. */
-@Composable
-private fun AiServicePicker(
-    selected: AiProvider,
-    includeCustom: Boolean,
-    onSelect: (AiProvider) -> Unit,
-) {
-    Column(Modifier.selectableGroup().testTag("ai_service_picker")) {
-        AiProvider.entries.filter { includeCustom || it != AiProvider.CUSTOM }.forEach { provider ->
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .selectable(selected = provider == selected, role = Role.RadioButton, onClick = { onSelect(provider) })
-                    .padding(vertical = 2.dp)
-                    .testTag("ai_provider_${provider.key}"),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RadioButton(selected = provider == selected, onClick = null, modifier = Modifier.padding(horizontal = 8.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(provider.labelRes), style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        stringResource(provider.noteRes),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
             }
         }
     }
@@ -153,11 +127,68 @@ private fun AiSetupSteps(
             Text("${index + 1}. " + stringResource(step), style = MaterialTheme.typography.bodyMedium)
         }
     AiKeyButtons(provider, controller)
+    if (provider.freeLimitsTip) AiFreeLimitsTip()
     Text(
         stringResource(R.string.ai_settings_key_note),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+}
+
+/** Free keys stop at a daily limit; one line on getting the most from it (owner 2026-12-11: no link). */
+@Composable
+private fun AiFreeLimitsTip() {
+    Text(
+        stringResource(R.string.ai_setup_gemini_limits_tip),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.testTag("ai_free_limits_tip"),
+    )
+}
+
+/** A service's name, with a small "Recommended" tag on the one we suggest. */
+@Composable
+private fun AiProviderName(provider: AiProvider) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(provider.labelRes), style = MaterialTheme.typography.bodyLarge)
+        if (provider.recommended) {
+            Spacer(Modifier.width(8.dp))
+            Surface(
+                shape = RoundedCornerShape(6.dp),
+                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            ) {
+                Text(
+                    stringResource(R.string.ai_provider_recommended),
+                    style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                )
+            }
+        }
+    }
+}
+
+/** Material's menu keeps this far from the window's top and bottom; a little more covers rounding. */
+private val DROPDOWN_WINDOW_MARGIN = 52.dp
+
+/** Below the field when at least this fits, so the list never covers the choice it changes. */
+private val DROPDOWN_MIN_HEIGHT_BELOW = 240.dp
+
+/**
+ * The tallest a dropdown list may be so that it opens wholly below or above its field instead of
+ * over it (Material's menu covers the field when the list fits on neither side), scrolling the rest.
+ * Below is preferred while [preferBelow] pixels fit there.
+ */
+internal fun dropdownListMaxHeight(
+    windowHeight: Int,
+    anchorTop: Int,
+    anchorBottom: Int,
+    margin: Int,
+    preferBelow: Int,
+): Int {
+    val below = windowHeight - anchorBottom - margin
+    val above = anchorTop - margin
+    return (if (below >= preferBelow) below else maxOf(below, above)).coerceAtLeast(0)
 }
 
 /** A saved key that has not answered yet: checking, why it failed, or a button to check it. */
@@ -372,17 +403,39 @@ private fun aiSectionSummary(
     }
 }
 
-/** The chosen service in one row; tapping it lists every service with what it costs and whether a key is saved. */
+/**
+ * The chosen service in one row; tapping it lists every service with what it costs and whether a key
+ * is saved. Other (OpenAI-compatible) is left out of the first-time setup card, for people who know
+ * their address.
+ */
 @Composable
 private fun AiServiceMenu(
     aiState: AiAssistantUiState,
     onSelect: (AiProvider) -> Unit,
+    includeCustom: Boolean = true,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val selected = aiState.settings.provider
-    Box {
+    val view = LocalView.current
+    val density = LocalDensity.current
+    var anchor by remember { mutableStateOf(Rect.Zero) }
+    var listMaxHeight by remember { mutableStateOf(Dp.Unspecified) }
+    Box(Modifier.onGloballyPositioned { anchor = it.boundsInWindow() }) {
         Surface(
-            onClick = { expanded = true },
+            onClick = {
+                val frame = android.graphics.Rect().also(view::getWindowVisibleDisplayFrame)
+                listMaxHeight =
+                    with(density) {
+                        dropdownListMaxHeight(
+                            windowHeight = frame.height(),
+                            anchorTop = anchor.top.toInt(),
+                            anchorBottom = anchor.bottom.toInt(),
+                            margin = DROPDOWN_WINDOW_MARGIN.roundToPx(),
+                            preferBelow = DROPDOWN_MIN_HEIGHT_BELOW.roundToPx(),
+                        ).toDp()
+                    }
+                expanded = true
+            },
             modifier = Modifier.fillMaxWidth().testTag("ai_service_menu"),
             shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHighest,
@@ -390,7 +443,7 @@ private fun AiServiceMenu(
         ) {
             Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(selected.labelRes), style = MaterialTheme.typography.bodyLarge)
+                    AiProviderName(selected)
                     Text(
                         stringResource(selected.noteRes),
                         style = MaterialTheme.typography.bodySmall,
@@ -400,13 +453,17 @@ private fun AiServiceMenu(
                 Icon(Icons.Default.ArrowDropDown, contentDescription = stringResource(R.string.ai_settings_service_choose))
             }
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, modifier = Modifier.testTag("ai_service_list")) {
-            AiProvider.entries.forEach { provider ->
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            modifier = Modifier.heightIn(max = listMaxHeight).testTag("ai_service_list"),
+        ) {
+            AiProvider.entries.filter { includeCustom || it != AiProvider.CUSTOM }.forEach { provider ->
                 val keys = aiState.keys[provider].orEmpty().size
                 DropdownMenuItem(
                     text = {
                         Column {
-                            Text(stringResource(provider.labelRes), style = MaterialTheme.typography.bodyLarge)
+                            AiProviderName(provider)
                             Text(
                                 if (keys > 0) {
                                     stringResource(provider.noteRes) + " · " +
