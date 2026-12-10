@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -49,15 +50,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kienhoang.dualsubreplay.R
@@ -175,6 +182,29 @@ private fun AiProviderName(provider: AiProvider) {
             }
         }
     }
+}
+
+/** Material's menu keeps this far from the window's top and bottom; a little more covers rounding. */
+private val DROPDOWN_WINDOW_MARGIN = 52.dp
+
+/** Below the field when at least this fits, so the list never covers the choice it changes. */
+private val DROPDOWN_MIN_HEIGHT_BELOW = 240.dp
+
+/**
+ * The tallest a dropdown list may be so that it opens wholly below or above its field instead of
+ * over it (Material's menu covers the field when the list fits on neither side), scrolling the rest.
+ * Below is preferred while [preferBelow] pixels fit there.
+ */
+internal fun dropdownListMaxHeight(
+    windowHeight: Int,
+    anchorTop: Int,
+    anchorBottom: Int,
+    margin: Int,
+    preferBelow: Int,
+): Int {
+    val below = windowHeight - anchorBottom - margin
+    val above = anchorTop - margin
+    return (if (below >= preferBelow) below else maxOf(below, above)).coerceAtLeast(0)
 }
 
 /** A saved key that has not answered yet: checking, why it failed, or a button to check it. */
@@ -402,9 +432,26 @@ private fun AiServiceMenu(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val selected = aiState.settings.provider
-    Box {
+    val view = LocalView.current
+    val density = LocalDensity.current
+    var anchor by remember { mutableStateOf(Rect.Zero) }
+    var listMaxHeight by remember { mutableStateOf(Dp.Unspecified) }
+    Box(Modifier.onGloballyPositioned { anchor = it.boundsInWindow() }) {
         Surface(
-            onClick = { expanded = true },
+            onClick = {
+                val frame = android.graphics.Rect().also(view::getWindowVisibleDisplayFrame)
+                listMaxHeight =
+                    with(density) {
+                        dropdownListMaxHeight(
+                            windowHeight = frame.height(),
+                            anchorTop = anchor.top.toInt(),
+                            anchorBottom = anchor.bottom.toInt(),
+                            margin = DROPDOWN_WINDOW_MARGIN.roundToPx(),
+                            preferBelow = DROPDOWN_MIN_HEIGHT_BELOW.roundToPx(),
+                        ).toDp()
+                    }
+                expanded = true
+            },
             modifier = Modifier.fillMaxWidth().testTag("ai_service_menu"),
             shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHighest,
@@ -422,7 +469,11 @@ private fun AiServiceMenu(
                 Icon(Icons.Default.ArrowDropDown, contentDescription = stringResource(R.string.ai_settings_service_choose))
             }
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, modifier = Modifier.testTag("ai_service_list")) {
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            modifier = Modifier.heightIn(max = listMaxHeight).testTag("ai_service_list"),
+        ) {
             AiProvider.entries.filter { includeCustom || it != AiProvider.CUSTOM }.forEach { provider ->
                 val keys = aiState.keys[provider].orEmpty().size
                 DropdownMenuItem(

@@ -292,20 +292,21 @@ class AiAssistantPanelUiTest {
         saveUiEvidence("ai_panel_setup")
         composeRule.onNodeWithTag("ai_service_menu").performClick()
         composeRule.onNodeWithTag("ai_service_custom").assertDoesNotExist()
+        assertServiceListLeavesTheFieldVisible()
         saveUiEvidence("ai_panel_setup_service_list")
-        composeRule.onNodeWithTag("ai_service_openai").performClick()
+        composeRule.onNodeWithTag("ai_service_openai").performScrollTo().performClick()
         composeRule.onNodeWithTag("ai_service_menu").assertTextContains("OpenAI")
         composeRule.onNodeWithText("Get a key").assertExists()
         composeRule.onNode(hasText("Create new secret key", substring = true)).assertExists()
         composeRule.onNodeWithTag("ai_free_limits_tip").assertDoesNotExist()
         assertEquals(AiProvider.OPENAI, settings.provider)
         composeRule.onNodeWithTag("ai_service_menu").performScrollTo().performClick()
-        composeRule.onNodeWithTag("ai_service_claude").performClick()
+        composeRule.onNodeWithTag("ai_service_claude").performScrollTo().performClick()
         composeRule.onNodeWithTag("ai_service_menu").assertTextContains("Paid, from Anthropic")
         composeRule.onNode(hasText("Create Key", substring = true)).assertExists()
         assertEquals(AiProvider.CLAUDE, settings.provider)
         composeRule.onNodeWithTag("ai_service_menu").performScrollTo().performClick()
-        composeRule.onNodeWithTag("ai_service_opencode_zen").performClick()
+        composeRule.onNodeWithTag("ai_service_opencode_zen").performScrollTo().performClick()
         assertEquals(AiProvider.OPENCODE_ZEN, settings.provider)
         composeRule.onNodeWithTag("ai_close_button").performClick()
         composeRule.onNodeWithTag("ai_panel").assertDoesNotExist()
@@ -738,6 +739,7 @@ class AiAssistantPanelUiTest {
             .assertTextContains("Google Gemini")
             .performClick()
         composeRule.onNodeWithTag("ai_service_openrouter").assertIsDisplayed()
+        assertServiceListLeavesTheFieldVisible()
         saveUiEvidence("ai_settings_service_list")
         composeRule.onNodeWithTag("ai_service_openrouter").performClick()
         composeRule.onNodeWithTag("ai_service_menu").assertTextContains("OpenRouter")
@@ -969,6 +971,20 @@ class AiAssistantPanelUiTest {
         composeRule.onNodeWithTag("ai_back_button").performClick()
         composeRule.onNodeWithTag("ai_news_card").assertDoesNotExist()
         assertTrue(requests.isEmpty())
+    }
+
+    /** The open service list sits wholly below or above its field, never over the current choice. */
+    private fun assertServiceListLeavesTheFieldVisible() {
+        val field = composeRule.onNodeWithTag("ai_service_menu").fetchSemanticsNode()
+        val list = composeRule.onNodeWithTag("ai_service_list").fetchSemanticsNode()
+        val fieldTop = field.positionOnScreen.y
+        val fieldBottom = fieldTop + field.size.height
+        val listTop = list.positionOnScreen.y
+        val listBottom = listTop + list.size.height
+        assertTrue(
+            "list $listTop..$listBottom covers field $fieldTop..$fieldBottom",
+            listTop >= fieldBottom - 1 || listBottom <= fieldTop + 1,
+        )
     }
 }
 
