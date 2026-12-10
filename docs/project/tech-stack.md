@@ -96,6 +96,9 @@ Choose evidence appropriate to the change in its [spec](../specs/README.md).
 unit tests, lint, APK builds, optimized-build checks, and managed-device tests.
 [PR previews](../../.github/workflows/pr-preview-auto.yml) publish the APK of a PR whose build job
 passed (device tests may still be running), including fork PRs, and clean up closed-PR previews.
+[UI screenshots](../../.github/workflows/ui-screenshots.yml) compares a PR's device-test screenshots
+with main's last green run and posts the ones that changed as a before/after comment (own-branch PRs only;
+[spec](../specs/2026-12-11-ui-screenshots-on-prs.md)).
 CodeQL runs as GitHub's default setup (no workflow file in the repo). Its Kotlin scan builds every
 app variant in one Kotlin daemon, so `kotlin.daemon.jvmargs` in `gradle.properties` keeps a heap above
 Gradle's own; lower it only if that scan still passes.
