@@ -71,11 +71,12 @@ internal fun DailyGoalPage(
         // A TV screen is short: the ring shrinks to the space left, so the buttons stay on screen.
         GoalClock(
             minutes = minutes,
-            modifier = Modifier
-                .weight(1f, fill = false)
-                .sizeIn(maxWidth = 200.dp, maxHeight = 200.dp)
-                .aspectRatio(1f, matchHeightConstraintsFirst = true)
-                .testTag("daily_goal_clock"),
+            modifier =
+                Modifier
+                    .weight(1f, fill = false)
+                    .sizeIn(maxWidth = 200.dp, maxHeight = 200.dp)
+                    .aspectRatio(1f, matchHeightConstraintsFirst = true)
+                    .testTag("daily_goal_clock"),
         )
         Spacer(Modifier.height(28.dp))
         Text(
@@ -169,15 +170,16 @@ private fun GoalChoice(
     )
     val label = dailyGoalLabel(minutes)
     Box(
-        modifier = modifier
-            .height(48.dp)
-            .tvFocusRing(shape)
-            .clip(shape)
-            .background(fill)
-            .border(1.dp, if (selected) Color.Transparent else MaterialTheme.colorScheme.outlineVariant, shape)
-            .semantics { contentDescription = label }
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .testTag("daily_goal_$minutes"),
+        modifier =
+            modifier
+                .height(48.dp)
+                .tvFocusRing(shape)
+                .clip(shape)
+                .background(fill)
+                .border(1.dp, if (selected) Color.Transparent else MaterialTheme.colorScheme.outlineVariant, shape)
+                .semantics { contentDescription = label }
+                .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+                .testTag("daily_goal_$minutes"),
         contentAlignment = Alignment.Center,
     ) {
         Text(
