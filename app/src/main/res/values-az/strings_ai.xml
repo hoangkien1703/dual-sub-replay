@@ -84,7 +84,9 @@
     <string name="ai_settings_openrouter_note">:free ilə bitən modellər pulsuzdur.</string>
     <string name="ai_back">Geri</string>
     <string name="ai_setup_intro">Köməkçi Sİ xidməti və öz Sİ açarınızla (API açarı) işləyir. Xidmət seçin:</string>
-    <string name="ai_provider_gemini_note">Google hesabı ilə pulsuz açar</string>
+    <string name="ai_provider_gemini_note">Google hesabı ilə pulsuz. Altyazısı olmayan videolar üçün altyazı da yaradır.</string>
+    <string name="ai_provider_recommended">Tövsiyə olunur</string>
+    <string name="ai_setup_gemini_limits_tip">Pulsuz açarların gündəlik limiti var. Defolt model olan Flash-Lite ən çox pulsuz sorğu alır.</string>
     <string name="ai_provider_openrouter_note">Çoxlu model, bəziləri pulsuzdur</string>
     <string name="ai_provider_openai_note">Ödənişli, ChatGPT-nin yaradıcılarından</string>
     <string name="ai_provider_opencode_zen_note">İstifadəyə görə ödəniş, bir neçə pulsuz modellə</string>

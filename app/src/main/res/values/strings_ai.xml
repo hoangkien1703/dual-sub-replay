@@ -89,7 +89,9 @@
     <string name="ai_provider_opencode_go" translatable="false">OpenCode Go</string>
     <string name="ai_back">Back</string>
     <string name="ai_setup_intro">The assistant works with an AI service and your own AI key (API key). Choose a service:</string>
-    <string name="ai_provider_gemini_note">Free key with a Google account</string>
+    <string name="ai_provider_gemini_note">Free with a Google account. Also makes subtitles for videos that have none.</string>
+    <string name="ai_provider_recommended">Recommended</string>
+    <string name="ai_setup_gemini_limits_tip">Free keys have a daily limit. Flash-Lite, the default model, gets the most free requests.</string>
     <string name="ai_provider_openrouter_note">Many models, some of them free</string>
     <string name="ai_provider_openai_note">Paid, from the makers of ChatGPT</string>
     <string name="ai_provider_opencode_zen_note">Pay as you go, with a few free models</string>
