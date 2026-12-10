@@ -9,8 +9,6 @@
     <string name="onboarding_guide_replay_title">随时重播任意一句</string>
     <string name="onboarding_guide_replay_body">每句台词都会连同翻译一起列出。点按某句的播放按钮即可让视频跳回那一刻，点按齿轮图标可更改语言或文字大小。</string>
     <string name="onboarding_guide_replay_image">列出字幕行和重播按钮的字幕面板</string>
-    <string name="onboarding_guide_open_video_title">打开任意视频</string>
-    <string name="onboarding_guide_open_video_body">粘贴 YouTube 链接、直接从 YouTube 应用分享视频，或者直接在 DualSub Replay 中浏览。</string>
     <string name="onboarding_language_welcome">欢迎使用 DualSub Replay</string>
     <string name="onboarding_language_intro">只需选择一次语言，之后可以在字幕设置中更改。</string>
     <string name="onboarding_language_native_title">你的母语</string>
@@ -21,7 +19,8 @@
     <string name="onboarding_language_continue">继续</string>
     <string name="onboarding_language_skip_for_now">暂时跳过</string>
     <string name="onboarding_goal_setup_title">设置每日目标</string>
-    <string name="onboarding_goal_setup_body">你每天想用新语言观看多少分钟？可在菜单的“进度”中查看时长和连续天数，并随时更改目标。</string>
+    <string name="onboarding_goal_setup_body">随时可在进度中更改。</string>
+    <string name="onboarding_goal_per_day">分钟 / 天</string>
     <string name="onboarding_goal_set">设置目标</string>
     <string name="onboarding_goal_off">关闭</string>
     <string name="onboarding_goal_dialog_title">每日目标</string>

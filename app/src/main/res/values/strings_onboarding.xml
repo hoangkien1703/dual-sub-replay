@@ -9,8 +9,6 @@
     <string name="onboarding_guide_replay_title">Replay any line instantly</string>
     <string name="onboarding_guide_replay_body">Every spoken line is listed with its translation. Tap the play button on a line to jump the video back to that moment, and use the gear to change languages or text size.</string>
     <string name="onboarding_guide_replay_image">Caption panel listing subtitle lines with replay buttons</string>
-    <string name="onboarding_guide_open_video_title">Open any video</string>
-    <string name="onboarding_guide_open_video_body">Paste a YouTube link, share a video straight from the YouTube app, or just browse inside DualSub Replay.</string>
     <string name="onboarding_language_welcome">Welcome to DualSub Replay</string>
     <string name="onboarding_language_intro">Choose your languages once. You can change them later in subtitle settings.</string>
     <string name="onboarding_language_native_title">Your native language</string>
@@ -21,7 +19,8 @@
     <string name="onboarding_language_continue">Continue</string>
     <string name="onboarding_language_skip_for_now">Skip for now</string>
     <string name="onboarding_goal_setup_title">Set a daily goal</string>
-    <string name="onboarding_goal_setup_body">How many minutes do you want to watch in your new language each day? Track your time and streak under Progress in the menu, and change the goal there anytime.</string>
+    <string name="onboarding_goal_setup_body">Change it anytime in Progress.</string>
+    <string name="onboarding_goal_per_day">min a day</string>
     <string name="onboarding_goal_set">Set goal</string>
     <string name="onboarding_goal_off">Off</string>
     <string name="onboarding_goal_dialog_title">Daily goal</string>

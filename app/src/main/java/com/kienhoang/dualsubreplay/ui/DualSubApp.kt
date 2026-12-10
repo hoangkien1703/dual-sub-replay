@@ -197,8 +197,8 @@ fun DualSubApp(
                 step = setupStep,
                 onLanguages = viewModel::completeOnboarding,
                 onSkipLanguages = viewModel::skipOnboarding,
-                onGuideDone = viewModel::completeGuide,
-                onGoalDone = viewModel::completeDailyGoalPrompt,
+                guideCompleted = state.guideCompleted,
+                onGuideDone = viewModel::finishGuide,
             )
         } else {
             CompositionLocalProvider(

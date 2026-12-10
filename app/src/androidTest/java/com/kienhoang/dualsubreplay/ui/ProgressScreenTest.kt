@@ -13,7 +13,6 @@ import androidx.compose.ui.test.performScrollTo
 import com.kienhoang.dualsubreplay.data.ImmersionDay
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import java.time.DayOfWeek
@@ -147,27 +146,6 @@ class ProgressScreenTest {
         compose.onNodeWithTag("daily_goal_save").performClick()
         compose.onNodeWithTag("progress_goal_text").assertTextEquals("No daily goal")
         compose.runOnIdle { assertEquals(listOf(30, 0), changes) }
-    }
-
-    @Test fun firstLaunchGoalStepCanBeSetOrSkipped() {
-        var result: Int? = -1
-        compose.setContent {
-            DualSubTheme { DailyGoalSetupScreen(onFinish = { result = it }) }
-        }
-        compose.onNodeWithTag("daily_goal_setup").assertIsDisplayed()
-        saveUiEvidence("daily-goal-setup")
-        compose.onNodeWithTag("daily_goal_skip").performClick()
-        compose.runOnIdle { assertNull(result) }
-    }
-
-    @Test fun firstLaunchGoalStepReturnsTheChosenMinutes() {
-        var result: Int? = null
-        compose.setContent {
-            DualSubTheme { DailyGoalSetupScreen(onFinish = { result = it }) }
-        }
-        compose.onNodeWithTag("daily_goal_30").performClick()
-        compose.onNodeWithTag("daily_goal_confirm").performClick()
-        compose.runOnIdle { assertEquals(30, result) }
     }
 
     @Test fun milestoneBadgesShowWhatWasReachedAndTheNextGoal() {

@@ -435,18 +435,15 @@ internal fun dailyGoalLabel(minutes: Int): String =
         stringResource(R.string.onboarding_duration_minutes, minutes)
     }
 
-/** Goal chips; [includeOff] adds "Off" so a goal can be cleared. */
+/** Goal chips, starting with "Off" so a goal can be cleared. */
 @Composable
 internal fun DailyGoalPicker(
     selected: Int,
-    includeOff: Boolean,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    centered: Boolean = false,
 ) {
-    val choices = if (includeOff) listOf(0) + DAILY_GOAL_CHOICES else DAILY_GOAL_CHOICES
-    val arrangement = if (centered) Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally) else Arrangement.spacedBy(8.dp)
-    FlowRow(modifier, horizontalArrangement = arrangement) {
+    val choices = listOf(0) + DAILY_GOAL_CHOICES
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         choices.forEach { minutes ->
             FilterChip(
                 selected = selected == minutes,
@@ -471,7 +468,7 @@ private fun DailyGoalDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.onboarding_goal_dialog_body))
-                DailyGoalPicker(selected = selected, includeOff = true, onSelect = { selected = it })
+                DailyGoalPicker(selected = selected, onSelect = { selected = it })
             }
         },
         confirmButton = {
