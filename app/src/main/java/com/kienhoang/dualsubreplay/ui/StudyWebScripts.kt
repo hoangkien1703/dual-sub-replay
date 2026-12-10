@@ -82,10 +82,83 @@ internal fun webGapSpeedScript(
 }
 
 /**
+ * The blur box's drag, installed once per page (see [webBlurBoxScript]): a touch that starts in the box
+ * moves it (or resizes it from its corner) before YouTube's controls layer above the player sees it.
+ */
+private val BLUR_BOX_DRAG_LISTENERS =
+    """
+    if (window.__dualSubBlurBoxDragV1) return true;
+    window.__dualSubBlurBoxDragV1 = true;
+    // Installed once per page; it finds the current box by its id, as YouTube may rebuild the player.
+    let drag = null;
+    const pointOf = function(event) {
+      const touch = event.touches ? (event.touches[0] || event.changedTouches[0]) : event;
+      return touch && typeof touch.clientX === 'number' ? { x: touch.clientX, y: touch.clientY } : null;
+    };
+    const boxAt = function(event) {
+      const current = document.getElementById('$BLUR_BOX_ELEMENT_ID');
+      const at = pointOf(event);
+      if (!current || !current.__dualSubPlace || !at) return null;
+      const rect = current.getBoundingClientRect();
+      const inside = at.x >= rect.left && at.x <= rect.right && at.y >= rect.top && at.y <= rect.bottom;
+      return inside ? { box: current, rect: rect, at: at } : null;
+    };
+    const start = function(event) {
+      if (event.touches && event.touches.length > 1) { drag = null; return; }
+      const hit = boxAt(event);
+      if (!hit) return;
+      event.stopImmediatePropagation();
+      const area = (hit.box.parentElement || hit.box).getBoundingClientRect();
+      drag = {
+        box: hit.box, x: hit.at.x, y: hit.at.y, from: hit.box.__dualSubPlace(),
+        width: area.width || 1, height: area.height || 1,
+        resize: hit.at.x >= hit.rect.right - 32 && hit.at.y >= hit.rect.bottom - 32
+      };
+    };
+    const move = function(event) {
+      if (!drag) return;
+      const at = pointOf(event);
+      if (!at) return;
+      event.stopImmediatePropagation();
+      if (event.cancelable) event.preventDefault();
+      const dx = (at.x - drag.x) / drag.width;
+      const dy = (at.y - drag.y) / drag.height;
+      const from = drag.from;
+      drag.box.__dualSubMove(drag.resize
+        ? { x: from.x, y: from.y, w: from.w + dx, h: from.h + dy }
+        : { x: from.x + dx, y: from.y + dy, w: from.w, h: from.h });
+    };
+    const finish = function(event) {
+      if (!drag) return;
+      event.stopImmediatePropagation();
+      drag.box.__dualSubSave();
+      drag = null;
+    };
+    // A tap on the box (and the mouse and click events a touch makes) never reaches YouTube's controls.
+    const swallow = function(event) { if (drag || boxAt(event)) event.stopImmediatePropagation(); };
+    const options = { capture: true, passive: false };
+    window.addEventListener('touchstart', start, options);
+    window.addEventListener('touchmove', move, options);
+    window.addEventListener('touchend', finish, options);
+    window.addEventListener('touchcancel', finish, options);
+    window.addEventListener('mousedown', start, options);
+    window.addEventListener('mousemove', move, options);
+    window.addEventListener('mouseup', finish, options);
+    ['pointerdown', 'pointermove', 'pointerup', 'click', 'dblclick'].forEach(function(type) {
+      window.addEventListener(type, swallow, options);
+    });
+    """.trimIndent()
+
+/**
  * Settings → Study tools → Blur box: a blurred, dimmed box on the page's player that hides
  * subtitles burned into the picture. Dragging moves it and dragging its corner resizes it; its place
- * (as fractions of the player) is kept in the page's storage. Its touches stay with the box, so
- * they neither scroll the page nor reach YouTube's player. With [enabled] false the box is removed.
+ * (as fractions of the player) is kept in the page's storage. With [enabled] false the box is removed.
+ *
+ * The box sits inside `#movie_player`, so it shows in fullscreen too, but m.youtube.com draws its
+ * player controls in a layer above the whole player, which took every touch: the box could not be
+ * moved or resized (jhonecard, Discussion #81, 2026-12-10). So the page listens before anything else
+ * does (window, capture phase): a touch that starts in the box drags it, and none of its events reach
+ * YouTube's controls. Only a drag of the box holds back the page's own scrolling.
  */
 internal fun webBlurBoxScript(enabled: Boolean): String =
     """
@@ -131,40 +204,17 @@ internal fun webBlurBoxScript(enabled: Boolean): String =
         box.style.height = (place.h * 100) + '%';
       };
       show();
+      box.__dualSubPlace = function() { return { x: place.x, y: place.y, w: place.w, h: place.h }; };
+      box.__dualSubMove = function(next) { place = next; show(); };
+      box.__dualSubSave = function() {
+        try { window.localStorage.setItem(key, JSON.stringify(place)); } catch (_) {}
+      };
       const keep = function(event) { event.stopPropagation(); };
       ['touchstart', 'touchmove', 'touchend', 'click', 'dblclick', 'mousedown', 'mouseup'].forEach(function(type) {
         box.addEventListener(type, keep);
       });
-      let drag = null;
-      box.addEventListener('pointerdown', function(event) {
-        event.stopPropagation();
-        const rect = player.getBoundingClientRect();
-        drag = {
-          id: event.pointerId, resize: event.target === handle, x: event.clientX, y: event.clientY,
-          from: { x: place.x, y: place.y, w: place.w, h: place.h },
-          width: rect.width || 1, height: rect.height || 1
-        };
-        try { box.setPointerCapture(event.pointerId); } catch (_) {}
-      });
-      box.addEventListener('pointermove', function(event) {
-        if (!drag || event.pointerId !== drag.id) return;
-        event.stopPropagation();
-        const dx = (event.clientX - drag.x) / drag.width;
-        const dy = (event.clientY - drag.y) / drag.height;
-        place = drag.resize
-          ? { x: drag.from.x, y: drag.from.y, w: drag.from.w + dx, h: drag.from.h + dy }
-          : { x: drag.from.x + dx, y: drag.from.y + dy, w: drag.from.w, h: drag.from.h };
-        show();
-      });
-      const finish = function(event) {
-        if (!drag) return;
-        event.stopPropagation();
-        drag = null;
-        try { window.localStorage.setItem(key, JSON.stringify(place)); } catch (_) {}
-      };
-      box.addEventListener('pointerup', finish);
-      box.addEventListener('pointercancel', finish);
       player.appendChild(box);
+      ${BLUR_BOX_DRAG_LISTENERS.prependIndent("      ").trimStart()}
       return true;
     })();
     """.trimIndent()

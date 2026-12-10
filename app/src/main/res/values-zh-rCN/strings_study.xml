@@ -199,4 +199,9 @@
     <string name="study_ignore_word_toggle">忽略这个词</string>
     <string name="study_mark_learning_words_title">在字幕中标记已保存的词</string>
     <string name="study_mark_learning_words_description">在字幕中用暖色背景标出已保存到练习中的单词。</string>
+    <string name="study_mark_looked_up_words_title">标记查过的单词</string>
+    <string name="study_mark_looked_up_words_description">在点按栏中查过的单词会在字幕中以黄色标记，点按栏还会显示每个单词查过的次数。</string>
+    <plurals name="study_looked_up_count">
+        <item quantity="other">已查 %1$d 次</item>
+    </plurals>
 </resources>

@@ -82,6 +82,8 @@ internal fun annotatedSubtitleText(
     learningWordColor: Color = Color.Unspecified,
     /** Word types the learner turned off in Settings → Word colors. */
     hiddenParts: Set<PartOfSpeech> = emptySet(),
+    lookedUpWordRanges: List<IntRange> = emptyList(),
+    lookedUpWordColor: Color = Color.Unspecified,
 ): AnnotatedString {
     if (text.isBlank()) return AnnotatedString("")
     CaptionTimingDiagnostics.record("presentation") { "presentation word=$activeWordIndex" }
@@ -140,6 +142,9 @@ internal fun annotatedSubtitleText(
 
         // Saved (learning) words get a distinct warm background when enabled.
         addBackgroundRanges(text.length, learningWordRanges, learningWordColor)
+
+        // Looked-up words get a lighter yellow, in place of the new-word tint (lion737, #81, 2026-12-10).
+        addBackgroundRanges(text.length, lookedUpWordRanges, lookedUpWordColor)
 
         // Active spoken-word karaoke highlight
         if (activeSpan != null) {
@@ -228,6 +233,7 @@ internal fun rememberAnnotatedSubtitleText(
     val allStudy = LocalStudyTools.current?.takeIf { markNewWords }
     val newWordStudy = allStudy?.takeIf { it.marksNewWords(languageCode) }
     val learningWordStudy = allStudy?.takeIf { it.marksLearningWords(languageCode) }
+    val lookedUpStudy = allStudy?.takeIf { it.marksLookedUpWords(languageCode) }
     val tokens =
         remember(text, wordLearningEnabled, languageCode, alignedOriginalTokens, tokenizerRevision()) {
             when {
@@ -242,19 +248,27 @@ internal fun rememberAnnotatedSubtitleText(
             }
         }
     val wordMarkTokens =
-        remember(text, tokens, languageCode, newWordStudy != null, learningWordStudy != null) {
-            if (newWordStudy == null && learningWordStudy == null) {
+        remember(text, tokens, languageCode, newWordStudy != null, learningWordStudy != null, lookedUpStudy != null) {
+            if (newWordStudy == null && learningWordStudy == null && lookedUpStudy == null) {
                 emptyList()
             } else {
                 tokens.ifEmpty { LanguageAwareTokenizer.tokenize(text, languageCode) }
             }
         }
+    val lookedUpWordRanges =
+        remember(wordMarkTokens, lookedUpStudy?.lookedUp, lookedUpStudy?.known, lookedUpStudy?.learning, lookedUpStudy?.ignored) {
+            if (lookedUpStudy == null) {
+                emptyList()
+            } else {
+                wordMarkTokens.filter(lookedUpStudy::isLookedUp).map { it.startIndex until it.endIndex }
+            }
+        }
     val newWordRanges =
-        remember(wordMarkTokens, newWordStudy?.known, newWordStudy?.learning, newWordStudy?.ignored) {
+        remember(wordMarkTokens, newWordStudy?.known, newWordStudy?.learning, newWordStudy?.ignored, lookedUpWordRanges) {
             if (newWordStudy == null) {
                 emptyList()
             } else {
-                wordMarkTokens.filter(newWordStudy::isNew).map { it.startIndex until it.endIndex }
+                wordMarkTokens.filter(newWordStudy::isNew).map { it.startIndex until it.endIndex } - lookedUpWordRanges.toSet()
             }
         }
     val learningWordRanges =
@@ -266,6 +280,7 @@ internal fun rememberAnnotatedSubtitleText(
             }
         }
     val learningColor = learningWordTint(MaterialTheme.colorScheme.tertiary)
+    val lookedUpColor = lookedUpWordTint(MaterialTheme.colorScheme.tertiary)
     val hiddenParts = hiddenWordTypes()
     return remember(
         text,
@@ -279,6 +294,8 @@ internal fun rememberAnnotatedSubtitleText(
         learningWordRanges,
         learningColor,
         hiddenParts,
+        lookedUpWordRanges,
+        lookedUpColor,
     ) {
         annotatedSubtitleText(
             text,
@@ -296,6 +313,8 @@ internal fun rememberAnnotatedSubtitleText(
             learningWordRanges,
             learningColor,
             hiddenParts,
+            lookedUpWordRanges,
+            lookedUpColor,
         )
     }
 }

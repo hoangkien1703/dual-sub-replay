@@ -187,6 +187,13 @@ internal fun KnownWordsAndCharacterSettings() {
         onCheckedChange = { preferences.edit().putBoolean(MARK_LEARNING_WORDS_PREFERENCE, it).apply() },
         testTag = "mark_learning_words_switch",
     )
+    SettingsSwitchRow(
+        title = stringResource(R.string.study_mark_looked_up_words_title),
+        description = stringResource(R.string.study_mark_looked_up_words_description),
+        checked = settings.markLookedUpWords,
+        onCheckedChange = { preferences.edit().putBoolean(MARK_LOOKED_UP_WORDS_PREFERENCE, it).apply() },
+        testTag = "mark_looked_up_words_switch",
+    )
     KnownWordsCountRow()
     SettingsSwitchRow(
         title = stringResource(R.string.study_kanji_details_title),

@@ -62,6 +62,9 @@ internal const val MARK_NEW_WORDS_PREFERENCE = "mark_new_words"
 
 /** Word learning → Mark saved words in subtitles (lion737, #259, 2026-12-06), off by default. */
 internal const val MARK_LEARNING_WORDS_PREFERENCE = "mark_learning_words"
+
+/** Word learning → Mark looked-up words (lion737, #81, 2026-12-10): a yellow mark + 👁 count, off by default. */
+internal const val MARK_LOOKED_UP_WORDS_PREFERENCE = "mark_looked_up_words"
 internal const val ANKIDROID_PREFERENCE = "ankidroid_enabled"
 
 /** Where Send to sends words: the last app picked on the button's list or in Settings. */
@@ -153,6 +156,7 @@ internal val STUDY_SETTING_KEYS =
         KNOWN_WORDS_AFTER_PREFERENCE,
         MARK_NEW_WORDS_PREFERENCE,
         MARK_LEARNING_WORDS_PREFERENCE,
+        MARK_LOOKED_UP_WORDS_PREFERENCE,
         ANKIDROID_PREFERENCE,
         SEND_TO_APP_PREFERENCE,
         ANKICONNECT_DECK_PREFERENCE,
@@ -350,6 +354,7 @@ internal data class StudySettings(
     val knownWordsAfter: Int = DEFAULT_KNOWN_WORDS_AFTER,
     val markNewWords: Boolean = false,
     val markLearningWords: Boolean = false,
+    val markLookedUpWords: Boolean = false,
     val ankiDroid: Boolean = true,
     val sendTo: FlashcardApp = FlashcardApp.ANKIDROID,
     val ankiConnectDeck: String? = null,
@@ -443,6 +448,7 @@ internal fun readStudySettings(preferences: SharedPreferences): StudySettings =
         knownWordsAfter = storedKnownWordsAfter(preferences.getInt(KNOWN_WORDS_AFTER_PREFERENCE, DEFAULT_KNOWN_WORDS_AFTER)),
         markNewWords = preferences.getBoolean(MARK_NEW_WORDS_PREFERENCE, false),
         markLearningWords = preferences.getBoolean(MARK_LEARNING_WORDS_PREFERENCE, false),
+        markLookedUpWords = preferences.getBoolean(MARK_LOOKED_UP_WORDS_PREFERENCE, false),
         ankiDroid = preferences.getBoolean(ANKIDROID_PREFERENCE, true),
         sendTo = storedFlashcardApp(preferences.getString(SEND_TO_APP_PREFERENCE, null)),
         ankiConnectDeck = preferences.getString(ANKICONNECT_DECK_PREFERENCE, null)?.takeIf { it.isNotBlank() },
