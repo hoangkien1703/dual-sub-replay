@@ -44,8 +44,8 @@ Keyboard and TV remote keys in the dialog are unchanged.
 
 ## Acceptance criteria
 
-- [x] A gamepad key sent to the focused window while a Dialog with `GameControllerInDialog()` is open
-      reaches `GameControllerKeys.handler` (`GameControllerDialogTest`).
+- [x] A gamepad key given to the input of a Dialog window with `GameControllerInDialog()`
+      reaches `GameControllerKeys.handler` (`GameControllerDialogTest`). Injected keys (`sendKeySync`) cannot test this: Android gives them the virtual keyboard's device id, so they never look like a controller (first CI run).
 - [x] A keyboard key in that Dialog does not reach the handler.
 - [x] Closing the Dialog restores the window's own callback.
 - [ ] On a phone with a controller: buttons work in fullscreen (owner / lion737).

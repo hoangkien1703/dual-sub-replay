@@ -13,7 +13,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogWindowProvider
-import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -34,17 +33,19 @@ class GameControllerDialogTest {
         GameControllerKeys.handler = null
     }
 
-    @Test fun controllerButtonsPressedWhileADialogIsOpenReachTheVideo() {
+    @Test fun controllerButtonsInADialogWindowReachTheVideo() {
         GameControllerKeys.handler = { action ->
             actions += action
             true
         }
-        showDialog()
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
-        instrumentation.sendKeySync(key(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BUTTON_Y, InputDevice.SOURCE_GAMEPAD))
-        instrumentation.sendKeySync(key(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BUTTON_Y, InputDevice.SOURCE_GAMEPAD))
-        instrumentation.sendKeySync(key(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BUTTON_L1, InputDevice.SOURCE_GAMEPAD))
-        instrumentation.sendKeySync(key(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BUTTON_L1, InputDevice.SOURCE_GAMEPAD))
+        // Straight to the window's input: injected keys come from Android's virtual keyboard, never a controller.
+        val window = showDialog()
+        compose.runOnUiThread {
+            for (code in listOf(KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_BUTTON_L1)) {
+                assertTrue(window.callback.dispatchKeyEvent(key(KeyEvent.ACTION_DOWN, code, InputDevice.SOURCE_GAMEPAD)))
+                assertTrue(window.callback.dispatchKeyEvent(key(KeyEvent.ACTION_UP, code, InputDevice.SOURCE_GAMEPAD)))
+            }
+        }
         compose.waitForIdle()
         assertEquals(listOf(ControllerAction.NEXT_WORD, ControllerAction.SAVE_WORD), actions)
     }
