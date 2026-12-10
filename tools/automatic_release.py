@@ -15,6 +15,8 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
+import time
 
 
 OWNER = "hoangkien1703"
@@ -47,10 +49,17 @@ UPDATE_INFO_NAME = "update-info.json"
 THANKS = re.compile(r"^[ \t]*Thanks:[ \t]*([^\r\n]*)$", re.MULTILINE)
 GITHUB_LOGIN = re.compile(r"(?<![\w@/.-])@([A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38})(?![\w-])")
 MAX_THANKED = 20
+READ_RETRY_SECONDS = 5
 
 
 def command(*args, input_text=None):
-    return subprocess.run(args, input=input_text, text=True, check=True, capture_output=True).stdout
+    try:
+        return subprocess.run(args, input=input_text, text=True, check=True, capture_output=True).stdout
+    except subprocess.CalledProcessError as error:
+        # The log showed only the exit status, never why (next-notes, 2026-12-10): print what the command said.
+        if error.stderr:
+            print(error.stderr.strip(), file=sys.stderr)
+        raise
 
 
 class GitHub:
@@ -61,7 +70,14 @@ class GitHub:
         args = ["gh", "api", f"repos/{self.repository}/{path}"]
         if data is not None:
             args += ["--method", method or "POST", "--input", "-"]
-        return json.loads(command(*args, input_text=json.dumps(data) if data is not None else None))
+            return json.loads(command(*args, input_text=json.dumps(data)))
+        # A read changes nothing, so a passing GitHub error gets one more try (a read of a merged PR
+        # failed once and passed a minute later, next-notes 2026-12-10). Writes are never repeated.
+        try:
+            return json.loads(command(*args))
+        except subprocess.CalledProcessError:
+            time.sleep(READ_RETRY_SECONDS)
+            return json.loads(command(*args))
 
     def delete(self, path):
         command("gh", "api", "--method", "DELETE", f"repos/{self.repository}/{path}")

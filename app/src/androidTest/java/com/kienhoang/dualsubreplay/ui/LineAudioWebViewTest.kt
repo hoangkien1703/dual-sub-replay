@@ -133,7 +133,9 @@ class LineAudioWebViewTest {
             evaluate(web!!, "window.__newSource()")
             assumeTrue("the new source did not start", waitForVideo(web!!, 0.3, below = 0.9))
             playTo(web!!, 3.5)
-            val clip = parseLinePcm(evaluate(web!!, webLineAudioClipScript(audioLine("abcdefghijk", 2_000, 3_000)!!)))
+            // Asked again as the app does: at 3.5 s the last 0.7 s block of the line's tail may still be
+            // on its way, and the page answers null until it comes (CI, main 2b3e1fb, 2026-12-09).
+            val clip = clipOf(web!!, audioLine("abcdefghijk", 2_000, 3_000)!!)
             assertNotNull("the new source's line has no clip; kept runs ${runs(web!!)}", clip)
             assertTrue("the new source's clip is silent", audible(clip!!))
         } finally {
