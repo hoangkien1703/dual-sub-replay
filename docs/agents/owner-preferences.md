@@ -64,12 +64,27 @@ Outside contributors' agents skip this page (see
 - **Patch releases only.** Start a release as `patch`, never minor or major, unless the owner
   explicitly asks (owner, 2026-11-13). The one exception so far: 2.0.0 (`major`) for the public
   Google Play launch. Docs-only PRs get `release:skip` without asking ([AGENTS.md](../../AGENTS.md#preparing-prs-for-owner-merge)).
-- **What an agent may merge without asking** (owner, 2026-11-27): its own `release:skip` PRs that change
-  no APK and need no testing by the owner, such as README, site, docs and `AGENTS.md`, once every check on
-  the final head is green. This is the owner's standing instruction for AGENTS.md's "unless explicitly
-  instructed".
-- **Ask the owner first** for anything else: any PR that changes the APK, any change to workflows or CI,
-  signing or secrets, and outside contributors' PRs.
+- **What an agent may merge without asking** (owner, 2026-11-27, widened 2026-12-11): a PR from the
+  owner's agents that the owner can't test because it changes no APK, such as README, site, docs or tool
+  tests, once every check on the final head is green and the agent is confident in it. In the owner's
+  words: "if there is the PRs that i can't test (for example the is no apk change for me to test) then
+  you can decide to merge yourself when you're confident, unless it is a really important PR that need
+  another agents like Antigravity ... to review it". So a really important one (for example one that
+  changes the merge or release rules in `AGENTS.md` or this page, or touches security, privacy or user
+  data) waits for a review by the other agent: ask the owner to have it reviewed, since neither agent sees
+  the other's work until the owner says so. When unsure whether a PR is important, treat it as important.
+  This is the owner's standing instruction for AGENTS.md's "unless explicitly instructed".
+- **Ask the owner first** for anything else: any PR that changes the APK (the owner tests it on a phone),
+  signing or secrets, and outside contributors' PRs. **Workflow and CI changes are always the owner's to
+  merge**, even with no APK change: "workflow and CI are also an important too, so let me decide it"
+  (owner, 2026-12-11).
+- **The test bundle PR is never merged** (owner, 2026-12-11). The `[Test bundle] Do not merge: …` PR from
+  **Test bundle of open PRs** (`test-bundle.yml`) exists only for one phone test of several PRs. Each PR
+  in it still merges on its own, under the rules above.
+- **Branches need not be up to date** (owner, 2026-12-11). The ruleset on `main` no longer requires a PR
+  branch to be up to date with `main` before merging, so don't update a branch only to merge it.
+  `verify-build` and `managed-device-tests` must still pass on the PR's final head, and every push to
+  `main` runs the full checks again.
 - **Dependabot:** each month, combine the batch into one PR and merge it when CI is green.
 - **No Obtainium.** Distribute through GitHub Releases (with the app's built-in updater) and Google Play only; do not add Obtainium badges, links, or instructions (owner, 2026-12-07).
 - **PRs open ready for review**, never as drafts ([AGENTS.md](../../AGENTS.md#development-workflow)).
