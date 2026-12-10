@@ -766,6 +766,7 @@ internal fun SelectableSubtitleText(
                         controllerWordsOf(controller, controllerWords, tokens, words, languageCode, translated, lineLanguage) { meaning ->
                             phraseTap(text, tokens, words, segment, translated, lineLanguage) to meaning
                         },
+                    lookUp = lookUpOf(tokens, words, translated, lineLanguage, languageCode),
                 )
             }
         }
@@ -1087,6 +1088,7 @@ private fun PhraseActionBar(
     onAnkiFromList: () -> Boolean = { false },
     ankiCard: ((meaning: String) -> SavedWord)? = null,
     controllerWords: ControllerWords? = null,
+    lookUp: LookUp? = null,
 ) {
     // The third Add to Anki from the ▾ list in a day puts its icon in this bar too, not only the next one.
     var shown by remember(buttons) { mutableStateOf(buttons) }
@@ -1153,6 +1155,7 @@ private fun PhraseActionBar(
                         if (picked.tag == TapBarButton.ANKI.tag && !picked.inBar && onAnkiFromList()) shown = shown + TapBarButton.ANKI
                     }
                     Spacer(Modifier.weight(1f))
+                    LookedUpCount(lookUp)
                     IconButton(onClick = onClose, modifier = Modifier.testTag("phrase_close")) {
                         Icon(
                             Icons.Default.Close,

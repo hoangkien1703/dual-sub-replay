@@ -97,6 +97,8 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "lock_overlay_to_video_player" to share(B),
         "overlay_vertical_position" to backup(F),
         "overlay_side_position" to backup(F),
+        "overlay_fullscreen_vertical_position" to backup(F),
+        "overlay_fullscreen_side_position" to backup(F),
         "collapsed_cc_horizontal_position" to backup(F),
         "collapsed_cc_vertical_position" to backup(F),
         // Colors and theme.
@@ -136,6 +138,7 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "known_words_after" to share(I),
         "mark_new_words" to share(B),
         "mark_learning_words" to share(B),
+        "mark_looked_up_words" to share(B),
         // Study tools and flashcards; which flashcard app and deck depends on this phone's apps.
         "study_play_mode" to share(S),
         "study_repeat_count" to share(I),

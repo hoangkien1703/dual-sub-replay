@@ -167,6 +167,7 @@ internal enum class AiSetting(
     KNOWN_WORDS_AFTER("known_words_after", AI_KNOWN_WORDS_AFTER),
     MARK_NEW_WORDS("mark_new_words"),
     MARK_LEARNING_WORDS("mark_learning_words"),
+    MARK_LOOKED_UP_WORDS("mark_looked_up_words"),
     SEND_TO_ANKIDROID("send_to_ankidroid"),
     SEND_TO_APP("send_to_app", AI_SEND_TO_APPS),
 

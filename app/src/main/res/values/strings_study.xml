@@ -207,4 +207,10 @@
     <string name="study_ignore_word_toggle">Ignore this word</string>
     <string name="study_mark_learning_words_title">Mark saved words in subtitles</string>
     <string name="study_mark_learning_words_description">Gives words saved in Practice a warm highlight in subtitles.</string>
+    <string name="study_mark_looked_up_words_title">Mark looked-up words</string>
+    <string name="study_mark_looked_up_words_description">Words you look up in the tap bar get a yellow mark in subtitles, and the bar shows how many times you looked each one up.</string>
+    <plurals name="study_looked_up_count">
+        <item quantity="one">Looked up %1$d time</item>
+        <item quantity="other">Looked up %1$d times</item>
+    </plurals>
 </resources>

@@ -261,6 +261,8 @@ internal class AiFullAccessActions(
                     .putFloat(OVERLAY_HORIZONTAL_POSITION_PREFERENCE, DEFAULT_OVERLAY_HORIZONTAL_POSITION)
                     .putFloat(COLLAPSED_CC_HORIZONTAL_POSITION_PREFERENCE, DEFAULT_COLLAPSED_CC_HORIZONTAL_POSITION)
                     .putFloat(COLLAPSED_CC_VERTICAL_POSITION_PREFERENCE, DEFAULT_COLLAPSED_CC_VERTICAL_POSITION)
+                    .remove(FULLSCREEN_OVERLAY_VERTICAL_POSITION_PREFERENCE)
+                    .remove(FULLSCREEN_OVERLAY_HORIZONTAL_POSITION_PREFERENCE)
                     .apply()
         }
         return AiActionOutcome.Done(label, aiActionNote(action))

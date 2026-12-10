@@ -1,5 +1,6 @@
 package com.kienhoang.dualsubreplay.ui
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -20,9 +21,10 @@ class StudyWebScriptsTest {
             assertTrue(script.contains("window.location.protocol !== 'https:'"))
             assertTrue(script.contains("host.endsWith('.youtube.com')"))
             assertFalse(script.contains("fetch("))
-            assertFalse(script.contains("preventDefault"))
             assertFalse(script.contains("setPlaybackRate"))
         }
+        // Only a drag of the blur box may hold back the page's scrolling (see the next tests).
+        scripts.take(3).forEach { assertFalse(it.contains("preventDefault")) }
         assertTrue(webSeekPausedScript(Float.NaN).contains("video.currentTime = 0.0;"))
         assertTrue(webSeekPausedScript(-2f).contains("video.currentTime = 0.0;"))
     }
@@ -49,6 +51,24 @@ class StudyWebScriptsTest {
         assertTrue(box.contains("window.localStorage.setItem(key, JSON.stringify(place))"))
         assertTrue(webBlurBoxScript(false).contains("if (!false) {"))
         assertTrue(box.contains("if (!true) {"))
+    }
+
+    @Test
+    fun theBlurBoxTakesItsDragsBeforeYouTubesControlsLayer() {
+        // jhonecard, Discussion #81, 2026-12-10: m.youtube.com's controls layer covered the box, so it never moved.
+        val box = webBlurBoxScript(true)
+        assertTrue(box.contains("window.addEventListener('touchstart', start, options);"))
+        assertTrue(box.contains("const options = { capture: true, passive: false };"))
+        assertTrue(box.contains("event.stopImmediatePropagation();"))
+        // The page's scrolling is held back only while the box is being dragged.
+        assertEquals(1, Regex("preventDefault").findAll(box).count())
+        val prevent = box.indexOf("preventDefault")
+        assertTrue(prevent > box.indexOf("const move = function(event) {\n"))
+        assertTrue(prevent < box.indexOf("const finish = function(event) {"))
+        assertTrue(box.indexOf("if (!drag) return;", box.indexOf("const move = function")) < prevent)
+        // Installed once per page, finding the current box by its id.
+        assertTrue(box.contains("if (window.__dualSubBlurBoxDragV1) return true;"))
+        assertTrue(box.contains("const current = document.getElementById('$BLUR_BOX_ELEMENT_ID');"))
     }
 
     @Test

@@ -102,6 +102,8 @@ internal val REMEMBERED_POSITION_PREFERENCES =
         OVERLAY_HORIZONTAL_POSITION_PREFERENCE,
         COLLAPSED_CC_HORIZONTAL_POSITION_PREFERENCE,
         COLLAPSED_CC_VERTICAL_POSITION_PREFERENCE,
+        FULLSCREEN_OVERLAY_VERTICAL_POSITION_PREFERENCE,
+        FULLSCREEN_OVERLAY_HORIZONTAL_POSITION_PREFERENCE,
     )
 internal const val DEFAULT_OVERLAY_VERTICAL_POSITION = 0.86f
 internal const val FULLSCREEN_LANDSCAPE_DEFAULT_OVERLAY_VERTICAL_POSITION = 0.08f
@@ -369,6 +371,11 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
             },
         )
     }
+    var fullscreenOverlayPlace by remember {
+        mutableStateOf(
+            if (rememberOverlayPosition) FullscreenOverlayPlace.stored(preferences) else FullscreenOverlayPlace(),
+        )
+    }
     var restoreTranscriptAfterAutomaticOverlay by remember { mutableStateOf(false) }
     var settingsRequestId by remember { mutableLongStateOf(0L) }
     var navigationOpen by remember { mutableStateOf(false) }
@@ -400,7 +407,11 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
                         if (!rememberOverlayPosition) {
                             overlayVerticalPosition = DEFAULT_OVERLAY_VERTICAL_POSITION
                             overlayHorizontalPosition = DEFAULT_OVERLAY_HORIZONTAL_POSITION
+                            fullscreenOverlayPlace = FullscreenOverlayPlace()
                         }
+                    }
+                    FULLSCREEN_OVERLAY_VERTICAL_POSITION_PREFERENCE, FULLSCREEN_OVERLAY_HORIZONTAL_POSITION_PREFERENCE -> {
+                        fullscreenOverlayPlace = FullscreenOverlayPlace.stored(sharedPreferences)
                     }
                     OVERLAY_VERTICAL_POSITION_PREFERENCE -> {
                         overlayVerticalPosition =
@@ -550,11 +561,27 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
             controlsVisible = youtubeControlsVisible,
         )
     val bottomPadding = (overlayBottomPaddingDp(overlayVerticalPosition) + controlsLiftDp).dp
-    val fullscreenVerticalPosition =
-        fullscreenOverlayVerticalPosition(
-            position = overlayVerticalPosition,
-            orientation = configuration.orientation,
-        )
+    val fullscreenVerticalPosition = fullscreenOverlayPlace.verticalPosition(overlayVerticalPosition, configuration.orientation)
+    val fullscreenHorizontalPosition = fullscreenOverlayPlace.horizontalPosition(overlayHorizontalPosition)
+
+    // Fullscreen keeps a place of its own once dragged there (Discussion #81, jhonecard, 2026-12-10).
+    fun pinnedFullscreenPlace() =
+        fullscreenOverlayPlace.pinned(overlayVerticalPosition, overlayHorizontalPosition, configuration.orientation)
+
+    fun updateFullscreenOverlayPosition(position: Float) {
+        fullscreenOverlayPlace = pinnedFullscreenPlace().copy(vertical = normalizeOverlayVerticalPosition(position))
+    }
+
+    fun updateFullscreenOverlayHorizontalPosition(position: Float) {
+        fullscreenOverlayPlace = pinnedFullscreenPlace().copy(horizontal = normalizeOverlayHorizontalPosition(position))
+    }
+
+    fun commitFullscreenOverlayPosition() {
+        if (!rememberOverlayPosition) return
+        val editor = preferences.edit()
+        fullscreenOverlayPlace.store(editor)
+        editor.apply()
+    }
     // Fullscreen landscape defaults close to the top and still keeps the whole box on-screen.
     val fullscreenBottomPadding =
         fullscreenOverlayBottomPaddingWithControlsDp(
@@ -578,7 +605,7 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
                 overlayLineButtonsEnabled = overlayStudySettings.overlayLineButtons,
                 isFullscreen = true,
                 verticalPosition = fullscreenVerticalPosition,
-                horizontalPosition = overlayHorizontalPosition,
+                horizontalPosition = fullscreenHorizontalPosition,
                 movableEnabled = movableSubtitleBox,
                 backgroundColor = subtitleBoxBackgroundColor,
                 orientation = configuration.orientation,
@@ -586,9 +613,9 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
                     Modifier
                         .align(Alignment.BottomCenter)
                         .padding(start = 20.dp, end = 20.dp, bottom = fullscreenBottomPadding),
-                onPositionChange = ::updateOverlayPosition,
-                onHorizontalPositionChange = ::updateOverlayHorizontalPosition,
-                onPositionChangeFinished = ::commitOverlayPosition,
+                onPositionChange = ::updateFullscreenOverlayPosition,
+                onHorizontalPositionChange = ::updateFullscreenOverlayHorizontalPosition,
+                onPositionChangeFinished = ::commitFullscreenOverlayPosition,
                 onOpenAiSettings = ::openAiSettings,
                 onSettings = ::requestSubtitleSettings,
                 onReopenFromBubble = ::reopenSubtitlesFromBubble,
