@@ -84,7 +84,9 @@
     <string name="ai_settings_openrouter_note">名前が :free で終わるモデルは無料です。</string>
     <string name="ai_back">戻る</string>
     <string name="ai_setup_intro">アシスタントは AI サービスとあなた自身の AI キー (API キー) で動きます。サービスを選んでください:</string>
-    <string name="ai_provider_gemini_note">Google アカウントで無料のキー</string>
+    <string name="ai_provider_gemini_note">Google アカウントで無料。字幕のない動画の字幕も作れます。</string>
+    <string name="ai_provider_recommended">おすすめ</string>
+    <string name="ai_setup_gemini_limits_tip">無料キーには 1 日の上限があります。既定のモデル Flash-Lite が最も多く無料で使えます。</string>
     <string name="ai_provider_openrouter_note">多くのモデル、一部は無料</string>
     <string name="ai_provider_openai_note">有料、ChatGPT の開発元</string>
     <string name="ai_provider_opencode_zen_note">使った分だけ支払い、無料モデルもあり</string>
