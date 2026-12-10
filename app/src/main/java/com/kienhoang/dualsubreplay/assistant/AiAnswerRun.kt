@@ -75,7 +75,7 @@ internal class AiAnswerRun(
 
     suspend fun run(systemPrompt: String) {
         messages += buildAiRequestMessages(systemPrompt, history)
-        otherText = aiRequestHistory(systemPrompt, history).any { it.carriesOtherText() }
+        otherText = aiRequestHistory(history).any { it.carriesOtherText() }
         for (round in 1..MAX_AI_REQUESTS_PER_ANSWER) {
             val reply = request(firstRound = round == 1) ?: break
             addText(reply.text, continuing)

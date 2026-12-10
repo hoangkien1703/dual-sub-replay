@@ -2,11 +2,14 @@ package com.kienhoang.dualsubreplay.ui
 
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.assistant.AI_ASSISTANT_GUIDE_ASSET
+import com.kienhoang.dualsubreplay.assistant.AiChatMessage
+import com.kienhoang.dualsubreplay.assistant.AiRole
 import com.kienhoang.dualsubreplay.assistant.AiSetting
 import com.kienhoang.dualsubreplay.assistant.aiGrammarContext
 import com.kienhoang.dualsubreplay.assistant.aiProblemContext
 import com.kienhoang.dualsubreplay.assistant.aiSubtitleLineContext
 import com.kienhoang.dualsubreplay.assistant.aiSystemPrompt
+import com.kienhoang.dualsubreplay.assistant.buildAiRequestMessages
 import com.kienhoang.dualsubreplay.translation.TranslationEngine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -86,6 +89,22 @@ class AiAssistantPromptTest {
         // The assistant reads every setting it may change; speed only with a video open.
         AiSetting.entries.filter { it != AiSetting.PLAYBACK_SPEED }.forEach { assertTrue(it.key, "\n- ${it.key}: " in prompt) }
         assertFalse("playback_speed" in prompt.substringAfter("Current settings:"))
+    }
+
+    @Test
+    fun aFollowUpQuestionStillSendsTheChatBeforeIt() {
+        // The real prompt is longer than the chat's character budget; it must not crowd the chat out.
+        val snapshot = aiAppSnapshot(DualSubUiState(), PlayerExperienceMode.TRANSCRIPT_PANEL, Locale.ENGLISH, "1.9.61")
+        val prompt = aiSystemPrompt(guide, snapshot)
+        val chat =
+            listOf(
+                AiChatMessage("1", AiRole.USER, "can you reset the default setting of the app", 1),
+                AiChatMessage("2", AiRole.ASSISTANT, "Go to Settings and tap Reset all settings to defaults.", 2),
+                AiChatMessage("3", AiRole.USER, "can you do that for me", 3),
+            )
+        val wire = buildAiRequestMessages(prompt, chat)
+        assertEquals(listOf(AiRole.SYSTEM, AiRole.USER, AiRole.ASSISTANT, AiRole.USER), wire.map { it.role })
+        assertEquals("can you reset the default setting of the app", wire[1].content)
     }
 
     @Test

@@ -50,10 +50,10 @@ class AiConversationTest {
                 val role = if (index % 2 == 1) AiRole.USER else AiRole.ASSISTANT
                 message(index, role, context = "line".takeIf { index == 1 })
             }
-        assertEquals((37..40).map { "m$it" }, aiRequestHistory("guide", history, maxMessages = 5).map { it.id })
+        assertEquals((37..40).map { "m$it" }, aiRequestHistory(history, maxMessages = 5).map { it.id })
         // The subtitle line of message 1 no longer goes along, so it no longer counts.
-        assertFalse(aiRequestHistory("guide", history).any { it.carriesOtherText() })
-        assertTrue(aiRequestHistory("guide", history.take(3)).any { it.carriesOtherText() })
+        assertFalse(aiRequestHistory(history).any { it.carriesOtherText() })
+        assertTrue(aiRequestHistory(history.take(3)).any { it.carriesOtherText() })
     }
 
     @Test

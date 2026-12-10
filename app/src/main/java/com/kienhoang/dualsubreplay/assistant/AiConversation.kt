@@ -1,6 +1,10 @@
 package com.kienhoang.dualsubreplay.assistant
 
-/** Only this many recent messages, and about this many characters, go into one request. */
+/**
+ * Only this many recent messages, and about this many characters of them, go into one request. The
+ * system prompt does not count: it alone is longer than this, and counting it left only the newest
+ * question, so a follow-up such as "can you do that for me" lost what "that" was.
+ */
 internal const val MAX_AI_REQUEST_MESSAGES = 16
 internal const val MAX_AI_REQUEST_CHARS = 24_000
 private const val CHAT_TITLE_CHARS = 60
@@ -146,7 +150,7 @@ internal fun buildAiRequestMessages(
 ): List<AiWireMessage> {
     val kept = ArrayDeque<AiWireMessage>()
     var attachmentChars = 0
-    for (message in aiRequestHistory(systemPrompt, history, maxMessages, maxChars).asReversed()) {
+    for (message in aiRequestHistory(history, maxMessages, maxChars).asReversed()) {
         // The newest pictures go first; older ones are dropped once the request would get too big.
         val files =
             message.binaryAttachments().filter { file ->
@@ -157,15 +161,14 @@ internal fun buildAiRequestMessages(
     return listOf(AiWireMessage(AiRole.SYSTEM, systemPrompt)) + kept
 }
 
-/** The messages of [history] that [buildAiRequestMessages] sends with [systemPrompt], oldest first. */
+/** The messages of [history] that [buildAiRequestMessages] sends, oldest first. */
 internal fun aiRequestHistory(
-    systemPrompt: String,
     history: List<AiChatMessage>,
     maxMessages: Int = MAX_AI_REQUEST_MESSAGES,
     maxChars: Int = MAX_AI_REQUEST_CHARS,
 ): List<AiChatMessage> {
     val kept = ArrayDeque<AiChatMessage>()
-    var chars = systemPrompt.length
+    var chars = 0
     for (message in history.asReversed()) {
         if (message.role == AiRole.SYSTEM) continue
         val length = message.wireContent().length

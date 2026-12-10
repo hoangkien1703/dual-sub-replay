@@ -187,8 +187,10 @@ completely in More settings.
 - Model names change: defaults live in `AiProvider`; the model field overrides them.
 - Subtitle text is written by strangers: the system prompt marks it as quoted content, and the
   assistant cannot change anything in this PR.
-- Cost: only the last 16 messages and about 24 000 characters are sent per request, plus at most
-  16 MiB of pictures and PDFs, newest first.
+- Cost: only the last 16 messages and about 24 000 characters of chat are sent per request, plus at most
+  16 MiB of pictures and PDFs, newest first. The system prompt does not count toward the 24 000
+  (fixed 2026-12-10: once the guide grew past that size, every earlier message was left out and
+  follow-ups like "can you do that for me" lost their context).
 - Not every model reads pictures or PDFs (OpenAI's chat endpoint reads PDFs, Gemini's and
   OpenRouter's read both, many open models read neither): the refusal gets its own message, and the
   chat can go on without the files.
