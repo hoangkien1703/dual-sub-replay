@@ -18,9 +18,8 @@ it is the only service that can make AI subtitles for videos without captions (a
 - Gemini stays first and carries a small **Recommended** tag, in the card and in Settings.
 - Gemini's line says what it is for: free with a Google account, and the only one that makes subtitles for videos
   that have none.
-- With Gemini chosen, one short tip under the key buttons: free keys have a daily limit, Flash-Lite (the default)
-  gets the most free requests, and a link to the account's own limits in Google AI Studio
-  (`https://aistudio.google.com/rate-limit`).
+- With Gemini chosen, one short tip under the key buttons: free keys have a daily limit, and Flash-Lite (the default)
+  gets the most free requests. No link (owner, 2026-12-11: the "See your free limits" link did not help).
 
 ## Non-goals
 
@@ -39,7 +38,7 @@ it is the only service that can make AI subtitles for videos without captions (a
 
 ## Proposed approach / plan
 
-- `AiProvider`: `recommended` and `freeLimitsUrl` (both set on `GEMINI`).
+- `AiProvider`: `recommended` and `freeLimitsTip` (both set on `GEMINI`).
 - `AiAssistantSettings.kt`: drop the radio `AiServicePicker`; `AiServiceMenu(includeCustom = false)` in the card;
   `AiProviderName` draws the name with the tag; `AiFreeLimitsTip` under the key buttons in `AiSetupSteps` (so the
   Settings key section with no key shows it too).
@@ -58,7 +57,7 @@ it is the only service that can make AI subtitles for videos without captions (a
 | Unit tests | Not applicable: UI-only change. | |
 | Android lint/build | `formatCheck complexityCheck compileDebugAndroidTestKotlin` pass. | Cloud container |
 | Managed-device/emulator | `AiAssistantPanelUiTest.withoutAKeyThePanelShowsTheProblemAndHowToConnect` (dropdown, tag, tip, other services); evidence `ai_panel_setup`, `ai_panel_setup_service_list`. | PR CI |
-| Physical-device/manual | Owner's phone: open the panel with no key, pick services, tap the limits link. | Preview APK |
+| Physical-device/manual | Owner's phone: open the panel with no key, pick services, read the limits tip. | Preview APK |
 
 ## Notes
 

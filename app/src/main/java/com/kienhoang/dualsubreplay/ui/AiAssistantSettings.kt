@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -128,7 +127,7 @@ private fun AiSetupSteps(
             Text("${index + 1}. " + stringResource(step), style = MaterialTheme.typography.bodyMedium)
         }
     AiKeyButtons(provider, controller)
-    provider.freeLimitsUrl?.let { AiFreeLimitsTip(it) }
+    if (provider.freeLimitsTip) AiFreeLimitsTip()
     Text(
         stringResource(R.string.ai_settings_key_note),
         style = MaterialTheme.typography.bodySmall,
@@ -136,30 +135,15 @@ private fun AiSetupSteps(
     )
 }
 
-/** Free keys stop at a daily limit; one line on getting the most from it and a link to the account's own limits. */
+/** Free keys stop at a daily limit; one line on getting the most from it (owner 2026-12-11: no link). */
 @Composable
-private fun AiFreeLimitsTip(url: String) {
-    val context = LocalContext.current
-    var noBrowser by remember { mutableStateOf(false) }
-    Column(Modifier.testTag("ai_free_limits_tip")) {
-        Text(
-            stringResource(R.string.ai_setup_gemini_limits_tip),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        TextButton(
-            onClick = { noBrowser = !openExternalPage(context, url) },
-            contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
-            modifier = Modifier.testTag("ai_free_limits_link"),
-        ) { Text(stringResource(R.string.ai_setup_gemini_limits_link)) }
-        if (noBrowser) {
-            Text(
-                stringResource(R.string.navigation_no_browser),
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
-    }
+private fun AiFreeLimitsTip() {
+    Text(
+        stringResource(R.string.ai_setup_gemini_limits_tip),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.testTag("ai_free_limits_tip"),
+    )
 }
 
 /** A service's name, with a small "Recommended" tag on the one we suggest. */

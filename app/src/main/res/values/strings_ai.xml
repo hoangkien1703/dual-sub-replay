@@ -92,7 +92,6 @@
     <string name="ai_provider_gemini_note">Free with a Google account. Also makes subtitles for videos that have none.</string>
     <string name="ai_provider_recommended">Recommended</string>
     <string name="ai_setup_gemini_limits_tip">Free keys have a daily limit. Flash-Lite, the default model, gets the most free requests.</string>
-    <string name="ai_setup_gemini_limits_link">See your free limits</string>
     <string name="ai_provider_openrouter_note">Many models, some of them free</string>
     <string name="ai_provider_openai_note">Paid, from the makers of ChatGPT</string>
     <string name="ai_provider_opencode_zen_note">Pay as you go, with a few free models</string>

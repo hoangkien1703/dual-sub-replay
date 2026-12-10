@@ -87,7 +87,6 @@
     <string name="ai_provider_gemini_note">Miễn phí với tài khoản Google. Còn tạo được phụ đề cho video không có phụ đề.</string>
     <string name="ai_provider_recommended">Nên dùng</string>
     <string name="ai_setup_gemini_limits_tip">Khóa miễn phí có giới hạn mỗi ngày. Flash-Lite, mô hình mặc định, được nhiều lượt miễn phí nhất.</string>
-    <string name="ai_setup_gemini_limits_link">Xem giới hạn miễn phí của bạn</string>
     <string name="ai_provider_openrouter_note">Nhiều mô hình, có mô hình miễn phí</string>
     <string name="ai_provider_openai_note">Trả phí, của nhà phát triển ChatGPT</string>
     <string name="ai_provider_opencode_zen_note">Dùng bao nhiêu trả bấy nhiêu, có vài mô hình miễn phí</string>

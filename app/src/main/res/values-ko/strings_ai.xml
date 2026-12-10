@@ -87,7 +87,6 @@
     <string name="ai_provider_gemini_note">Google 계정으로 무료. 자막이 없는 동영상의 자막도 만들 수 있어요.</string>
     <string name="ai_provider_recommended">추천</string>
     <string name="ai_setup_gemini_limits_tip">무료 키에는 하루 한도가 있어요. 기본 모델인 Flash-Lite가 무료 요청을 가장 많이 받아요.</string>
-    <string name="ai_setup_gemini_limits_link">내 무료 한도 보기</string>
     <string name="ai_provider_openrouter_note">다양한 모델, 일부는 무료</string>
     <string name="ai_provider_openai_note">유료, ChatGPT 개발사</string>
     <string name="ai_provider_opencode_zen_note">사용한 만큼 결제, 일부 무료 모델</string>
