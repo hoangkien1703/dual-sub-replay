@@ -10,7 +10,9 @@ import java.time.LocalDate
 /**
  * Messages from the project in the menu's mailbox, an inbox like Gmail's (owner requests 2026-12-01 and
  * 2026-12-08, [spec](docs/specs/2026-12-08-gmail-style-inbox.md)): each message is read on its own page,
- * stays bold until it is opened, and can be deleted for good.
+ * stays bold until it is opened (or is marked unread again), and goes to Trash when deleted. Trash empties itself
+ * after [MAILBOX_TRASH_KEEP_MS], or sooner with Delete forever (owner request 2026-12-10,
+ * [spec](docs/specs/2026-12-10-inbox-long-press-and-trash.md)).
  *
  * Two kinds arrive: messages built into the app ([AppMessage], text in `strings_mailbox.xml`, turned on by the
  * switches file), and signed messages from the `messages` branch ([RemoteMessage], ids saved with [REMOTE_ID_PREFIX]).
@@ -34,6 +36,9 @@ internal const val PLAY_TEST_DISCUSSION_URL = "https://github.com/$UPDATE_REPOSI
 
 /** How long a message stays in the mailbox after it arrived, unless it is deleted (owner rule 2026-12-08: 6 months). */
 internal const val MAILBOX_KEEP_MS = 180L * 24 * 60 * 60 * 1000
+
+/** How long a message stays in Trash before it is deleted for good (owner request 2026-12-10: 7 days). */
+internal const val MAILBOX_TRASH_KEEP_MS = 7L * 24 * 60 * 60 * 1000
 
 /** How long a deleted message is remembered, so it doesn't come back while it is still being sent. */
 internal const val MAILBOX_DELETED_KEEP_MS = 400L * 24 * 60 * 60 * 1000
@@ -107,6 +112,16 @@ internal fun migratedReadIds(
     lastOpenedMs: Long,
 ): Set<String> = entries.filter { it.receivedAtMs <= lastOpenedMs }.map { it.id }.toSet()
 
+/**
+ * Trash at [nowMs]: only messages still in the mailbox ([entryIds]), and none moved there [MAILBOX_TRASH_KEEP_MS] or
+ * more ago (those are deleted for good). Saved as [MailboxEntry]s whose time is when each went to Trash.
+ */
+internal fun keptTrash(
+    trash: List<MailboxEntry>,
+    entryIds: Set<String>,
+    nowMs: Long,
+): List<MailboxEntry> = trash.filter { it.id in entryIds && nowMs - it.receivedAtMs < MAILBOX_TRASH_KEEP_MS }
+
 /** Deleted ids older than [MAILBOX_DELETED_KEEP_MS] are forgotten. */
 internal fun keptDeleted(
     deleted: List<MailboxEntry>,
@@ -119,10 +134,12 @@ private const val MAILBOX_OPENED_KEY = "last_opened"
 private const val MAILBOX_READ_KEY = "read"
 private const val MAILBOX_DELETED_KEY = "deleted"
 private const val MAILBOX_SIGNED_KEY = "signed"
+private const val MAILBOX_TRASH_KEY = "trash"
 
 /**
  * What the menu shows: the messages, newest first, which are still unread, and the signed ones' text by
  * entry id. A quiet signed message counts as unread inside the inbox only ([unreadCount] leaves it out).
+ * [entries] holds Trash too: [trashedAtMs] says which are there and since when.
  */
 internal data class Mailbox(
     val entries: List<MailboxEntry> = emptyList(),
@@ -130,8 +147,16 @@ internal data class Mailbox(
     val signed: Map<String, RemoteMessage> = emptyMap(),
     /** Messages from us is off: no number on the envelope and no dot on ☰. */
     val muted: Boolean = false,
+    /** Messages in Trash, by id, and when each went there. */
+    val trashedAtMs: Map<String, Long> = emptyMap(),
 ) {
-    val unreadCount: Int get() = if (muted) 0 else entries.count { it.id in unreadIds && signed[it.id]?.quiet != true }
+    /** The inbox: every message not in Trash, newest first. */
+    val inbox: List<MailboxEntry> get() = entries.filter { it.id !in trashedAtMs }
+
+    /** Trash, most recently deleted first. */
+    val trash: List<MailboxEntry> get() = entries.filter { it.id in trashedAtMs }.sortedByDescending { trashedAtMs[it.id] }
+
+    val unreadCount: Int get() = if (muted) 0 else inbox.count { it.id in unreadIds && signed[it.id]?.quiet != true }
     val unread: Boolean get() = unreadCount > 0
 }
 
@@ -160,7 +185,16 @@ internal object MailboxState {
     ) {
         val preferences = preferences(context)
         val saved = preferences.getString(MAILBOX_ENTRIES_KEY, null)
-        val deleted = keptDeleted(decodeMailbox(preferences.getString(MAILBOX_DELETED_KEY, null)), nowMs)
+        val savedTrash = decodeMailbox(preferences.getString(MAILBOX_TRASH_KEY, null))
+        // A week in Trash, and a message is deleted for good.
+        val emptied = savedTrash.filter { nowMs - it.receivedAtMs >= MAILBOX_TRASH_KEEP_MS }.map { MailboxEntry(it.id, nowMs) }
+        val deleted =
+            keptDeleted(
+                decodeMailbox(preferences.getString(MAILBOX_DELETED_KEY, null)).filter { old ->
+                    emptied.none { it.id == old.id }
+                } + emptied,
+                nowMs,
+            )
         val signed = savedSigned(preferences.getString(MAILBOX_SIGNED_KEY, null)) + offered.associateBy { REMOTE_ID_PREFIX + it.id }
         val today = LocalDate.now()
         val ended = signed.filterValues { it.keptPast(today) }.keys
@@ -170,6 +204,7 @@ internal object MailboxState {
                 builtInMessage(id) != null || id in signed
             }
         val kept = signed.filterKeys { id -> entries.any { it.id == id } }
+        val trash = keptTrash(savedTrash, entries.map { it.id }.toSet(), nowMs)
         val read =
             if (preferences.contains(MAILBOX_READ_KEY)) {
                 readIds(preferences.getString(MAILBOX_READ_KEY, null))
@@ -182,9 +217,20 @@ internal object MailboxState {
             .putString(MAILBOX_DELETED_KEY, encodeMailbox(deleted))
             .putString(MAILBOX_READ_KEY, read.joinToString(";"))
             .putString(MAILBOX_SIGNED_KEY, JSONObject(kept.mapValues { it.value.json }).toString())
+            .putString(MAILBOX_TRASH_KEY, encodeMailbox(trash))
             .remove(MAILBOX_OPENED_KEY)
             .apply()
-        mutableMailbox.value = Mailbox(entries, entries.map { it.id }.toSet() - read, kept, mutableMailbox.value.muted)
+        mutableMailbox.value =
+            Mailbox(
+                entries,
+                entries.map { it.id }.toSet() - read,
+                kept,
+                mutableMailbox.value.muted,
+                trash.associate {
+                    it.id to
+                        it.receivedAtMs
+                },
+            )
     }
 
     /** Messages from us turned off ([muted]) or back on. */
@@ -203,56 +249,98 @@ internal object MailboxState {
             }.toMap()
     }
 
+    /** Marks [id] read ([read] true) or unread again. */
     @Synchronized
-    fun markRead(
+    fun setRead(
         context: Context,
         id: String,
+        read: Boolean = true,
     ) {
         val mailbox = mutableMailbox.value
-        if (id !in mailbox.unreadIds) return
+        if (mailbox.entries.none { it.id == id } || (id !in mailbox.unreadIds) == read) return
         val preferences = preferences(context)
-        val read = readIds(preferences.getString(MAILBOX_READ_KEY, null)) + id
-        preferences.edit().putString(MAILBOX_READ_KEY, read.joinToString(";")).apply()
-        mutableMailbox.value = mailbox.copy(unreadIds = mailbox.unreadIds - id)
+        val saved = readIds(preferences.getString(MAILBOX_READ_KEY, null))
+        preferences.edit().putString(MAILBOX_READ_KEY, (if (read) saved + id else saved - id).joinToString(";")).apply()
+        mutableMailbox.value = mailbox.copy(unreadIds = if (read) mailbox.unreadIds - id else mailbox.unreadIds + id)
     }
 
-    /** Deletes [entry] for good; [restore] brings it back while the Undo bar shows. */
+    /** Moves [id] to Trash ([trashed] true, for a week) or back to the inbox. */
     @Synchronized
-    fun delete(
+    fun setTrashed(
         context: Context,
-        entry: MailboxEntry,
+        id: String,
+        trashed: Boolean,
         nowMs: Long = System.currentTimeMillis(),
     ) {
         val mailbox = mutableMailbox.value
-        val entries = mailbox.entries.filter { it.id != entry.id }
-        val preferences = preferences(context)
-        val deleted =
-            decodeMailbox(preferences.getString(MAILBOX_DELETED_KEY, null)).filter { it.id != entry.id } + MailboxEntry(entry.id, nowMs)
-        preferences
-            .edit()
-            .putString(MAILBOX_ENTRIES_KEY, encodeMailbox(entries))
-            .putString(MAILBOX_DELETED_KEY, encodeMailbox(deleted))
-            .apply()
-        mutableMailbox.value = mailbox.copy(entries = entries)
+        if (mailbox.entries.none { it.id == id } || (id in mailbox.trashedAtMs) == trashed) return
+        val trash = if (trashed) mailbox.trashedAtMs + (id to nowMs) else mailbox.trashedAtMs - id
+        saveTrash(context, trash)
+        mutableMailbox.value = mailbox.copy(trashedAtMs = trash)
     }
 
+    /** What [deleteForever] removed, so Undo can put it back where it was. */
+    data class Removed(
+        val entries: List<MailboxEntry>,
+        val trashedAtMs: Map<String, Long>,
+    )
+
+    /** Deletes [ids] for good: they leave the inbox and Trash and never come back while still sent. */
     @Synchronized
-    fun restore(
+    fun deleteForever(
         context: Context,
-        entry: MailboxEntry,
-    ) {
+        ids: Set<String>,
+        nowMs: Long = System.currentTimeMillis(),
+    ): Removed {
         val mailbox = mutableMailbox.value
-        if (mailbox.entries.any { it.id == entry.id }) return
-        val entries = (mailbox.entries + entry).sortedByDescending { it.receivedAtMs }
+        val removed = Removed(mailbox.entries.filter { it.id in ids }, mailbox.trashedAtMs.filterKeys { it in ids })
+        val entries = mailbox.entries.filter { it.id !in ids }
+        val trash = mailbox.trashedAtMs - ids
         val preferences = preferences(context)
-        val deleted = decodeMailbox(preferences.getString(MAILBOX_DELETED_KEY, null)).filter { it.id != entry.id }
+        val deleted =
+            decodeMailbox(preferences.getString(MAILBOX_DELETED_KEY, null)).filter { it.id !in ids } +
+                removed.entries.map { MailboxEntry(it.id, nowMs) }
         preferences
             .edit()
             .putString(MAILBOX_ENTRIES_KEY, encodeMailbox(entries))
             .putString(MAILBOX_DELETED_KEY, encodeMailbox(deleted))
+            .putString(MAILBOX_TRASH_KEY, encodeTrash(trash))
             .apply()
-        mutableMailbox.value = mailbox.copy(entries = entries)
+        mutableMailbox.value = mailbox.copy(entries = entries, trashedAtMs = trash)
+        return removed
     }
+
+    /** Undo for [deleteForever]: the messages come back as they were. */
+    @Synchronized
+    fun undoDelete(
+        context: Context,
+        removed: Removed,
+    ) {
+        val mailbox = mutableMailbox.value
+        val back = removed.entries.filter { entry -> mailbox.entries.none { it.id == entry.id } }
+        if (back.isEmpty()) return
+        val ids = back.map { it.id }.toSet()
+        val entries = (mailbox.entries + back).sortedByDescending { it.receivedAtMs }
+        val trash = mailbox.trashedAtMs + removed.trashedAtMs.filterKeys { it in ids }
+        val preferences = preferences(context)
+        val deleted = decodeMailbox(preferences.getString(MAILBOX_DELETED_KEY, null)).filter { it.id !in ids }
+        preferences
+            .edit()
+            .putString(MAILBOX_ENTRIES_KEY, encodeMailbox(entries))
+            .putString(MAILBOX_DELETED_KEY, encodeMailbox(deleted))
+            .putString(MAILBOX_TRASH_KEY, encodeTrash(trash))
+            .apply()
+        mutableMailbox.value = mailbox.copy(entries = entries, trashedAtMs = trash)
+    }
+
+    private fun saveTrash(
+        context: Context,
+        trash: Map<String, Long>,
+    ) {
+        preferences(context).edit().putString(MAILBOX_TRASH_KEY, encodeTrash(trash)).apply()
+    }
+
+    private fun encodeTrash(trash: Map<String, Long>): String = encodeMailbox(trash.map { (id, ms) -> MailboxEntry(id, ms) })
 
     private fun readIds(saved: String?): Set<String> =
         saved

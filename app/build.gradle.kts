@@ -334,7 +334,7 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
-    // Core Material icons only; the 70 extended icons used by the app live in ui/AppIcons.kt.
+    // Core Material icons only; the 74 extended icons used by the app live in ui/AppIcons.kt.
     implementation("androidx.compose.material:material-icons-core")
 
     implementation("com.google.mlkit:translate:17.0.3")

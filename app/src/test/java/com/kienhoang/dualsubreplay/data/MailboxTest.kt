@@ -107,4 +107,35 @@ class MailboxTest {
         assertTrue(mailbox.unread)
         assertFalse(Mailbox(mailbox.entries, emptySet()).unread)
     }
+
+    @Test
+    fun trashIsKeptOutOfTheInboxAndTheUnreadCount() {
+        val entries = listOf(MailboxEntry(christmas, 2 * day), MailboxEntry("play_testers", 1 * day))
+        val mailbox = Mailbox(entries, setOf(christmas, "play_testers"), trashedAtMs = mapOf(christmas to 3 * day))
+        assertEquals(listOf("play_testers"), mailbox.inbox.map { it.id })
+        assertEquals(listOf(christmas), mailbox.trash.map { it.id })
+        assertEquals(1, mailbox.unreadCount)
+    }
+
+    @Test
+    fun trashShowsTheMostRecentlyDeletedFirst() {
+        val entries = listOf(MailboxEntry(christmas, 2 * day), MailboxEntry("play_testers", 1 * day))
+        val mailbox = Mailbox(entries, trashedAtMs = mapOf(christmas to 3 * day, "play_testers" to 4 * day))
+        assertEquals(listOf("play_testers", christmas), mailbox.trash.map { it.id })
+        assertEquals(emptyList<MailboxEntry>(), mailbox.inbox)
+    }
+
+    @Test
+    fun aMessageStaysInTrashForAWeekThenGoesForGood() {
+        val trash = listOf(MailboxEntry(christmas, 0L))
+        val ids = setOf(christmas)
+        assertEquals(trash, keptTrash(trash, ids, nowMs = 7 * day - 1))
+        assertEquals(emptyList<MailboxEntry>(), keptTrash(trash, ids, nowMs = 7 * day))
+    }
+
+    @Test
+    fun trashOnlyKeepsMessagesStillInTheMailbox() {
+        val trash = listOf(MailboxEntry(christmas, 0L), MailboxEntry("play_testers", 0L))
+        assertEquals(listOf(MailboxEntry("play_testers", 0L)), keptTrash(trash, setOf("play_testers"), nowMs = day))
+    }
 }
