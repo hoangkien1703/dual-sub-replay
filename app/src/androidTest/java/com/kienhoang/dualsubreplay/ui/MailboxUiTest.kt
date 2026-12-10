@@ -148,6 +148,19 @@ class MailboxUiTest {
     }
 
     @Test
+    fun undoAfterASwipeBringsTheMessageBackWhileOthersStay() {
+        RemoteSwitchState.set(RemoteSwitches(messages = listOf(AppMessage.PLAY_TESTERS)))
+        RemoteMessageState.set(SignedMessages(1, listOf(CHRISTMAS)))
+        openInbox()
+        compose.onNodeWithTag("mailbox_message_$CHRISTMAS_ID").performTouchInput { swipeLeft() }
+        settle()
+        compose.onNodeWithTag("mailbox_message_$CHRISTMAS_ID").assertDoesNotExist()
+        compose.onNodeWithText("Undo").performClick()
+        settle()
+        compose.onNodeWithTag("mailbox_message_$CHRISTMAS_ID").assertIsDisplayed()
+    }
+
+    @Test
     fun holdingAMessageMarksItReadOrUnread() {
         RemoteSwitchState.set(RemoteSwitches(messages = listOf(AppMessage.PLAY_TESTERS)))
         RemoteMessageState.set(SignedMessages(1, listOf(CHRISTMAS)))
