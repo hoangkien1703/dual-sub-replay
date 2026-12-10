@@ -8,6 +8,13 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      preview_pr:
+        # test-bundle.yml sets this to its test PR's number, so the bundle's preview APK is numbered and
+        # versioned like a PR preview (docs/specs/2026-12-11-test-bundle.md). Empty for a plain manual run.
+        description: "PR number to version this build's preview APK as (the test bundle sets it)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -219,13 +226,18 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           PR_NUMBER: ${{ github.event.pull_request.number || 'manual' }}
+          PREVIEW_PR: ${{ inputs.preview_pr }}
         run: |
           set -euo pipefail
           args=(
             -PtestReleaseSigning=true
             -PpreviewApplicationIdSuffix="$PREVIEW_SUFFIX"
           )
-          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+          if [[ "$EVENT_NAME" == "workflow_dispatch" && -n "$PREVIEW_PR" ]]; then
+            [[ "$PREVIEW_PR" =~ ^[0-9]{1,7}$ ]] || { echo "::error::preview_pr must be a PR number." >&2; exit 1; }
+            PR_NUMBER="$PREVIEW_PR"
+          fi
+          if [[ "$EVENT_NAME" == "pull_request" || "$PR_NUMBER" != "manual" ]]; then
             preview_version_code=$(( $(date -u +%s) - 1700000000 ))
             args+=(
               -PpreviewVersionCode="$preview_version_code"
