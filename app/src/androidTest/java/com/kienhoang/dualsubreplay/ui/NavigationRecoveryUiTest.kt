@@ -9,6 +9,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.width
 import androidx.test.espresso.Espresso
 import org.junit.Assert.*
 import org.junit.Rule
@@ -84,6 +85,29 @@ class NavigationRecoveryUiTest {
         compose.onNodeWithContentDescription("Open navigation menu").performClick()
         compose.onNodeWithText("Practice").assertIsDisplayed()
         compose.onNodeWithTag("close_navigation_menu").assertIsDisplayed().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Practice").assertIsNotDisplayed()
+    }
+
+    @Test fun menuLeavesThePageInViewAndSlidesLikeTheAiPanel() {
+        compose.setContent {
+            MaterialTheme {
+                AppNavigation(onPractice = {}, onSettings = {}) { menu -> menu() }
+            }
+        }
+        compose.onNodeWithContentDescription("Open navigation menu").performClick()
+        compose.waitForIdle()
+        val screen = compose.onRoot().getBoundsInRoot()
+        val open = compose.onNodeWithTag("navigation_menu_sheet").getBoundsInRoot()
+        // The dimmed page stays in view beside the menu, as beside the AI assistant panel.
+        assertTrue(open.width < screen.width * 0.9f)
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithTag("close_navigation_menu").performClick()
+        compose.mainClock.advanceTimeBy(100)
+        // Material's own close spring left a few pixels after 100 ms; the softer slide is still under way.
+        val closing = compose.onNodeWithTag("navigation_menu_sheet").getBoundsInRoot()
+        assertTrue("menu right edge ${closing.right} after 100 ms", closing.right > open.width * 0.25f)
+        compose.mainClock.autoAdvance = true
         compose.waitForIdle()
         compose.onNodeWithText("Practice").assertIsNotDisplayed()
     }
