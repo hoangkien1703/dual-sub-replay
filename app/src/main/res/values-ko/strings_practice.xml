@@ -6,7 +6,6 @@
     <string name="practice_load_failed">저장한 단어를 불러오지 못했어요. 저장공간을 확인하고 이 화면을 다시 열어 재시도하세요.</string>
     <string name="practice_update_failed">저장한 단어를 업데이트하지 못했어요. 저장공간을 확인하고 다시 시도하세요.</string>
     <string name="practice_example_video_title">예시 동영상 · 인터넷 연결 필요</string>
-    <string name="practice_example_video_unavailable_hint">동영상을 재생할 수 없으면 돌아가서 연습을 계속하세요.</string>
     <string name="practice_return_to_practice">연습으로 돌아가기</string>
     <string name="practice_back_to_saved_words">저장한 단어로 돌아가기</string>
     <string name="practice_word_summary">%1$s · %2$s</string>

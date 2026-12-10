@@ -9,6 +9,8 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -138,12 +140,37 @@ internal fun SavedWordsScreen(
 
     if (onlinePreview) {
         BackHandler { returnFromVideo() }
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-            Surface(tonalElevation = 8.dp, modifier = Modifier.padding(16.dp)) {
-                Column(Modifier.padding(12.dp)) {
-                    Text(stringResource(R.string.practice_example_video_title))
-                    Text(stringResource(R.string.practice_example_video_unavailable_hint), style = MaterialTheme.typography.bodySmall)
-                    TextButton(onClick = ::returnFromVideo, modifier = Modifier.testTag("return_to_words")) {
+        // A small floating pill above the gesture bar, so the video and most subtitle rows stay visible.
+        Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.BottomCenter) {
+            Surface(
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                tonalElevation = 6.dp,
+                shadowElevation = 6.dp,
+                modifier = Modifier.padding(16.dp).testTag("online_example_bar"),
+            ) {
+                Row(
+                    Modifier.padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(
+                        stringResource(R.string.practice_example_video_title),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    Button(
+                        onClick = ::returnFromVideo,
+                        contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+                        modifier = Modifier.testTag("return_to_words"),
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = null,
+                            modifier = Modifier.size(ButtonDefaults.IconSize),
+                        )
+                        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                         Text(stringResource(R.string.practice_return_to_practice))
                     }
                 }

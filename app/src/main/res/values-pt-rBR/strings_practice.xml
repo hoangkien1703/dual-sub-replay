@@ -6,7 +6,6 @@
     <string name="practice_load_failed">Não foi possível carregar as palavras salvas. Verifique o armazenamento e abra esta tela novamente para tentar de novo.</string>
     <string name="practice_update_failed">Não foi possível atualizar as palavras salvas. Verifique o armazenamento e tente novamente.</string>
     <string name="practice_example_video_title">Vídeo de exemplo · requer internet</string>
-    <string name="practice_example_video_unavailable_hint">Se o vídeo não estiver disponível, volte para continuar praticando.</string>
     <string name="practice_return_to_practice">Voltar para Praticar</string>
     <string name="practice_back_to_saved_words">Voltar às palavras salvas</string>
     <string name="practice_word_summary">%1$s · %2$s</string>

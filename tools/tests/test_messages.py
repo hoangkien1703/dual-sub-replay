@@ -86,6 +86,17 @@ class MessagesTest(unittest.TestCase):
         self.assertEqual(["hello"], [m["id"] for m in messages.filled(source)["messages"]])
         self.assertTrue(messages.problems({"schema": 1, "messages": [message(hold="yes")]}))
 
+    def test_a_quiet_message_is_signed_with_its_flag(self):
+        source = {"schema": 1, "messages": [message(quiet=True)]}
+        self.assertEqual([], messages.problems(source))
+        self.assertTrue(messages.filled(source)["messages"][0]["quiet"])
+        self.assertTrue(messages.problems({"schema": 1, "messages": [message(quiet="yes")]}))
+
+    def test_the_updated_day_is_written_in_each_language(self):
+        status = messages.play_test_status(12, __import__("datetime").date(2026, 12, 9), __import__("datetime").date(2026, 12, 10))
+        self.assertTrue(status["vi"][1].endswith("Cập nhật: 10/12/2026"))
+        self.assertTrue(status["ja"][1].endswith("更新日: 2026年12月10日"))
+
     def test_the_play_test_status_is_filled_in_every_language(self):
         live = message(
             id="status",
@@ -98,9 +109,9 @@ class MessagesTest(unittest.TestCase):
             messages.filled(source)  # no numbers
         day = __import__("datetime").date
         cases = [
-            ((9, None), day(2026, 12, 10), "Google Play test: 9 of 12 testers", "Testers: 9 of 12\nThe 14 days start at 12."),
-            ((12, day(2026, 12, 9)), day(2026, 12, 10), "Google Play test: 13 days left", "Testers: 12 of 12\nDays left: 13"),
-            ((13, day(2026, 12, 9)), day(2026, 12, 9), "Google Play test: 14 days left", "Testers: 13 of 12\nDays left: 14"),
+            ((9, None), day(2026, 12, 10), "Google Play test: 9 of 12 testers", "Testers: 9 of 12\nThe 14 days start at 12.\nUpdated: Dec 10, 2026"),
+            ((12, day(2026, 12, 9)), day(2026, 12, 10), "Google Play test: 13 days left", "Testers: 12 of 12\nDays left: 13\nUpdated: Dec 10, 2026"),
+            ((13, day(2026, 12, 9)), day(2026, 12, 9), "Google Play test: 14 days left", "Testers: 13 of 12\nDays left: 14\nUpdated: Dec 9, 2026"),
         ]
         for play_test, today, title, lines in cases:
             filled = messages.filled(source, play_test, today)["messages"][0]

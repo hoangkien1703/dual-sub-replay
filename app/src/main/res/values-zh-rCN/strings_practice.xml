@@ -6,7 +6,6 @@
     <string name="practice_load_failed">无法加载已保存的单词。请检查存储空间,然后重新打开此页面重试。</string>
     <string name="practice_update_failed">无法更新已保存的单词。请检查存储空间后重试。</string>
     <string name="practice_example_video_title">示例视频 · 需要联网</string>
-    <string name="practice_example_video_unavailable_hint">如果视频无法播放,请返回继续练习。</string>
     <string name="practice_return_to_practice">返回练习</string>
     <string name="practice_back_to_saved_words">返回已保存的单词</string>
     <string name="practice_word_summary">%1$s · %2$s</string>

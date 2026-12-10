@@ -133,7 +133,12 @@ internal val WEB_AD_SKIP_SCRIPT: String =
         state.adVideo = null;
         if (!video) return;
         if (video.playbackRate === RATE && typeof video.__dualSubAdRate === 'number') video.playbackRate = video.__dualSubAdRate;
-        if (typeof video.__dualSubAdMuted === 'boolean') video.muted = video.__dualSubAdMuted;
+        // YouTube's own muted state wins: "Tap to unmute" may have been pressed while the ad started.
+        const root = player();
+        let youTubeMuted = null;
+        try { if (root && typeof root.isMuted === 'function') youTubeMuted = !!root.isMuted(); } catch (_) {}
+        if (youTubeMuted !== null) video.muted = youTubeMuted;
+        else if (typeof video.__dualSubAdMuted === 'boolean') video.muted = video.__dualSubAdMuted;
         delete video.__dualSubAdRate;
         delete video.__dualSubAdMuted;
       };

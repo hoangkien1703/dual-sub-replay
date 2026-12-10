@@ -6,7 +6,6 @@
     <string name="practice_load_failed">Tidak dapat memuat kata tersimpan. Periksa penyimpanan, lalu buka kembali layar ini untuk mencoba lagi.</string>
     <string name="practice_update_failed">Tidak dapat memperbarui kata tersimpan. Periksa penyimpanan, lalu coba lagi.</string>
     <string name="practice_example_video_title">Video contoh · perlu internet</string>
-    <string name="practice_example_video_unavailable_hint">Jika video tidak tersedia, kembali untuk melanjutkan latihan.</string>
     <string name="practice_return_to_practice">Kembali ke Latihan</string>
     <string name="practice_back_to_saved_words">Kembali ke kata tersimpan</string>
     <string name="practice_word_summary">%1$s · %2$s</string>
