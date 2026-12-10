@@ -74,12 +74,22 @@
         ]
       },
       {
+        "image": "tour-songs.webp",
+        "alt": "Un videoclip con subtítulos en inglés hechos por IA y su traducción al chino debajo; las palabras de la línea que suena están coloreadas por categoría gramatical",
+        "title": "Subtítulos para canciones, aunque no tengan",
+        "body": "Los videoclips a menudo no tienen subtítulos, o solo automáticos que se equivocan con la letra. DualSub Replay busca gratis la letra sincronizada real de la canción. Si no la hay, la IA escucha el vídeo y escribe los subtítulos.",
+        "ticks": [
+          "La letra sincronizada llega gratis desde LRCLIB, sin clave.",
+          "¿Sin ningún subtítulo? Los subtítulos con IA funcionan en cualquier vídeo con una clave gratuita de Gemini.",
+          "Las recopilaciones largas con capítulos reciben la letra canción por canción."
+        ]
+      },
+      {
         "image": "tour-ai-help.webp",
         "alt": "Panel del asistente de IA con sugerencias como Qué puede hacer esta app y Explica la frase actual",
         "title": "Ayuda opcional de IA con tu propia clave",
         "body": "Pregunta qué significa una frase, por qué se dice así o dónde está un ajuste. Añade una clave gratuita o de pago de Gemini, OpenAI, Claude u OpenRouter; permanece desactivada hasta que lo hagas.",
         "ticks": [
-          "¿El vídeo no tiene subtítulos? La IA puede escucharlo y crearlos.",
           "¿Una traducción parece rara? Vuelve a traducir esa línea con IA."
         ]
       }
@@ -147,6 +157,10 @@
       {
         "q": "¿Qué idiomas son compatibles?",
         "a": "Cualquier idioma de subtítulos que ofrezca un vídeo de YouTube sirve como original. Las traducciones cubren 102 idiomas, incluidos español, inglés, japonés, coreano, chino, alemán, francés y vietnamita; 59 también funcionan sin conexión con Google ML Kit."
+      },
+      {
+        "q": "¿Funciona con videoclips y vídeos sin subtítulos?",
+        "a": "Sí. Para canciones, DualSub Replay busca la letra sincronizada real en LRCLIB, gratis y sin clave. Para un vídeo sin ningún subtítulo, la IA puede escucharlo y escribir los subtítulos con tu propia clave gratuita de Gemini. Después traduce, repite y guarda palabras como siempre."
       },
       {
         "q": "¿Puedo aprender inglés o japonés con DualSub Replay?",

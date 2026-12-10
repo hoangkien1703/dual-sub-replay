@@ -74,12 +74,22 @@
         ]
       },
       {
+        "image": "tour-songs.webp",
+        "alt": "AI-ın yaratdığı ingilis altyazıları və altında Çin dilinə tərcüməsi olan musiqi klipi; oxunan sətrin sözləri nitq hissələrinə görə rənglənib",
+        "title": "Mahnılar üçün altyazı, hətta altyazısız videolarda da",
+        "body": "Musiqi kliplərində çox vaxt altyazı olmur və ya yalnız sözləri səhv eşidən avtomatik altyazılar olur. DualSub Replay mahnının əsl sinxron sözlərini pulsuz tapır. Tapılmasa, AI videonu dinləyib altyazı yazır.",
+        "ticks": [
+          "Sinxron mahnı sözləri LRCLIB-dən pulsuz gəlir, açar lazım deyil.",
+          "Heç bir altyazı yoxdur? Pulsuz Gemini açarı ilə AI altyazıları istənilən videoda işləyir.",
+          "Fəsilləri olan uzun mahnı toplularında sözlər hər mahnı üçün ayrıca gəlir."
+        ]
+      },
+      {
         "image": "tour-ai-help.webp",
         "alt": "Bu tətbiq nə edə bilir və Hazırkı sətri izah et kimi təklifləri göstərən süni intellekt paneli",
         "title": "Öz açarınızla isteğe bağlı AI köməkçi",
         "body": "Bir cümlənin mənasını, niyə belə deyildiyini və ya bir ayarın yerini soruşun. Gemini, OpenAI, Claude və ya OpenRouter-dən pulsuz və ya ödənişli açar əlavə edin; əlavə etməyincə tamamilə sönülü qalır.",
         "ticks": [
-          "Videoda altyazı yoxdur? AI onu dinləyib altyazı yaza bilər.",
           "Tərcümə qəribə görünür? Həmin sətri AI ilə yenidən tərcümə edin."
         ]
       }
@@ -147,6 +157,10 @@
       {
         "q": "Hansı dillər dəstəklənir?",
         "a": "YouTube videosunun təqdim etdiyi istənilən altyazı dili orijinal ola bilər. Tərcümələr Azərbaycan, ingilis, yapon, koreya, çin, alman, fransız, ispan və vyetnam dilləri daxil 102 dili əhatə edir; bunlardan 59-u Google ML Kit ilə oflayn da işləyir."
+      },
+      {
+        "q": "Musiqi klipləri və altyazısız videolarla işləyirmi?",
+        "a": "Bəli. Mahnılar üçün DualSub Replay əsl sinxron sözləri LRCLIB-dən pulsuz və açarsız tapır. Heç altyazısı olmayan video üçün AI öz pulsuz Gemini açarınızla onu dinləyib altyazı yaza bilər. Sonra həmişəki kimi tərcümə edin, təkrar dinləyin və sözləri yadda saxlayın."
       },
       {
         "q": "DualSub Replay ilə ingilis və ya yapon dili öyrənmək olar?",

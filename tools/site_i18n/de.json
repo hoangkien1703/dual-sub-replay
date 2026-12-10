@@ -74,12 +74,22 @@
         ]
       },
       {
+        "image": "tour-songs.webp",
+        "alt": "Ein Musikvideo mit KI-erstellten englischen Untertiteln und chinesischer Übersetzung darunter; die Wörter der laufenden Zeile sind nach Wortart eingefärbt",
+        "title": "Untertitel für Songs, auch ohne Untertitel",
+        "body": "Musikvideos haben oft keine Untertitel oder nur automatische, die den Text falsch verstehen. DualSub Replay findet kostenlos den echten, synchronisierten Songtext. Gibt es keinen, hört die KI das Video an und schreibt die Untertitel.",
+        "ticks": [
+          "Synchronisierte Songtexte kommen kostenlos von LRCLIB, ganz ohne Key.",
+          "Gar keine Untertitel? KI-Untertitel funktionieren bei jedem Video mit einem kostenlosen Gemini-Key.",
+          "Lange Musik-Mixe mit Kapiteln bekommen ihre Texte Song für Song."
+        ]
+      },
+      {
         "image": "tour-ai-help.webp",
         "alt": "KI-Assistenten-Panel mit Vorschlägen wie Was kann diese App und Aktuelle Zeile erklären",
         "title": "Optionale KI-Hilfe mit eigenem Schlüssel",
         "body": "Frag nach der Bedeutung einer Zeile, warum sie so formuliert ist oder wo eine Einstellung liegt. Mit kostenlosem oder bezahltem Key von Gemini, OpenAI, Claude oder OpenRouter; bleibt sonst komplett aus.",
         "ticks": [
-          "Kein Untertitel im Video? Die KI kann zuhören und Untertitel erstellen.",
           "Eine Übersetzung wirkt ungenau? Lass die Zeile per KI neu übersetzen."
         ]
       }
@@ -147,6 +157,10 @@
       {
         "q": "Welche Sprachen werden unterstützt?",
         "a": "Jede vom Video angebotene Untertitelsprache kann das Original sein. Übersetzungen funktionieren in 102 Sprachen, darunter Deutsch, Englisch, Japanisch, Koreanisch, Chinesisch, Spanisch, Französisch und Vietnamesisch; 59 davon auch offline mit Google ML Kit."
+      },
+      {
+        "q": "Funktioniert es mit Musikvideos und Videos ohne Untertitel?",
+        "a": "Ja. Für Songs sucht DualSub Replay den echten, synchronisierten Songtext bei LRCLIB, kostenlos und ohne Key. Bei einem Video ganz ohne Untertitel kann die KI es anhören und mit deinem eigenen kostenlosen Gemini-Key Untertitel schreiben. Danach übersetzt, wiederholst und speicherst du Wörter wie gewohnt."
       },
       {
         "q": "Kann ich mit DualSub Replay Englisch, Deutsch oder Japanisch lernen?",
