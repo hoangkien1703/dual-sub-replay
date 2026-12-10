@@ -10,8 +10,11 @@ internal const val AUTO_UNMUTE_WINDOW_MS = 30_000L
  * its muted state; setting video.muted alone leaves the banner up (checked on the emulator 2026-12-10).
  *
  * Only that banner is pressed, only while the page is on screen and no ad shows, and only in the first
- * [AUTO_UNMUTE_WINDOW_MS] a video is on screen; a volume the person set is never touched. Installed once
- * per page at document start (and again when a page finishes, for WebViews without document start).
+ * [AUTO_UNMUTE_WINDOW_MS] a video is on screen; a volume the person set is never touched. A page that
+ * loaded off screen (the app opened behind a lock screen, or left during startup) could not start its
+ * video then, so it stays "unstarted"; once it has been on screen for 1.5 s it is started, once per video.
+ * A video the person paused is "paused", not "unstarted", so it is left alone. Installed once per page
+ * at document start (and again when a page finishes, for WebViews without document start).
  */
 internal val WEB_AUTO_UNMUTE_SCRIPT: String =
     """
@@ -20,7 +23,7 @@ internal val WEB_AUTO_UNMUTE_SCRIPT: String =
       if (window.location.protocol !== 'https:' ||
           !(host === 'youtube.com' || host.endsWith('.youtube.com'))) return false;
       if (window.__dualSubAutoUnmute) return true;
-      const state = { id: null, since: 0 };
+      const state = { id: null, since: 0, started: null };
       window.__dualSubAutoUnmute = state;
       const videoId = function() {
         try {
@@ -46,6 +49,11 @@ internal val WEB_AUTO_UNMUTE_SCRIPT: String =
         if (root && (root.classList.contains('ad-showing') || root.classList.contains('ad-interrupting'))) return;
         const button = Array.prototype.find.call(document.querySelectorAll('.ytp-unmute, .ytm-unmute-button'), shown);
         if (button) button.click();
+        if (state.started !== id && Date.now() - state.since > 1500 && root &&
+            typeof root.getPlayerState === 'function' && root.getPlayerState() === -1) {
+          state.started = id;
+          root.playVideo();
+        }
       };
       window.setInterval(check, 500);
       return true;

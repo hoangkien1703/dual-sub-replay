@@ -15,6 +15,9 @@ class AutoUnmuteScriptTest {
         assertTrue(WEB_AUTO_UNMUTE_SCRIPT.contains("if (!id || document.visibilityState !== 'visible') return;"))
         assertTrue(WEB_AUTO_UNMUTE_SCRIPT.contains("root.classList.contains('ad-showing')"))
         assertTrue(WEB_AUTO_UNMUTE_SCRIPT.contains("if (Date.now() - state.since > $AUTO_UNMUTE_WINDOW_MS) return;"))
+        // A video that could not start off screen starts once; one the person paused (state 2) stays paused.
+        assertTrue(WEB_AUTO_UNMUTE_SCRIPT.contains("root.getPlayerState() === -1"))
+        assertTrue(WEB_AUTO_UNMUTE_SCRIPT.contains("state.started = id;"))
         // Only YouTube's button: setting the element's muted flag leaves YouTube's banner and state behind.
         assertFalse(WEB_AUTO_UNMUTE_SCRIPT.contains("muted = false"))
         assertFalse(WEB_AUTO_UNMUTE_SCRIPT.contains("volume"))
