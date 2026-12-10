@@ -1044,6 +1044,9 @@ internal fun SingleYouTubePage(
             ),
         ) {
             RemeasureFullscreenInsets(fullscreenView = session.view, webView = webView)
+            // Fullscreen is a window of its own, so its keys never reach MainActivity: the game
+            // controller did nothing here (lion737, Discussion #81, 2026-12-10).
+            GameControllerInDialog()
             // Fullscreen is a window of its own, so the root's tap-elsewhere never sees a tap on the
             // video here: the word tap bar stayed open until its X (lion737, Discussion #81, 2026-12-04).
             val phraseSelection = rememberPhraseSelection()

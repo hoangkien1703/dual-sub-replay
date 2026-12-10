@@ -2,12 +2,17 @@ package com.kienhoang.dualsubreplay.ui
 
 import android.view.InputDevice
 import android.view.KeyEvent
+import android.view.KeyboardShortcutGroup
+import android.view.Menu
 import android.view.MotionEvent
+import android.view.Window
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.window.DialogWindowProvider
 import com.kienhoang.dualsubreplay.data.AnalyzedToken
 import com.kienhoang.dualsubreplay.data.WordTap
 import com.kienhoang.dualsubreplay.playback.WebVideoBridge
@@ -225,6 +230,41 @@ internal object GameControllerKeys {
         leftTrigger = left
         rightTrigger = right
         return changed
+    }
+}
+
+/**
+ * A dialog window's input with the game controller's buttons taken first, as MainActivity takes them
+ * for its own window: a focused window gets the keys, so the activity never sees them while a dialog
+ * such as fullscreen video is open (lion737, Discussion #81, 2026-12-10).
+ */
+internal class GameControllerWindowCallback(
+    private val window: Window.Callback,
+) : Window.Callback by window {
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean = GameControllerKeys.dispatch(event) || window.dispatchKeyEvent(event)
+
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean =
+        GameControllerKeys.dispatchMotion(event) || window.dispatchGenericMotionEvent(event)
+
+    // Default methods in Window.Callback, which delegation would leave out.
+    override fun onProvideKeyboardShortcuts(
+        data: MutableList<KeyboardShortcutGroup>?,
+        menu: Menu?,
+        deviceId: Int,
+    ) = window.onProvideKeyboardShortcuts(data, menu, deviceId)
+
+    override fun onPointerCaptureChanged(hasCapture: Boolean) = window.onPointerCaptureChanged(hasCapture)
+}
+
+/** Call inside a Dialog: its window hands game controller buttons to the video, as the activity's does. */
+@Composable
+internal fun GameControllerInDialog() {
+    val window = (LocalView.current.parent as? DialogWindowProvider)?.window ?: return
+    DisposableEffect(window) {
+        val own = window.callback ?: return@DisposableEffect onDispose {}
+        val forwarding = GameControllerWindowCallback(own)
+        window.callback = forwarding
+        onDispose { if (window.callback === forwarding) window.callback = own }
     }
 }
 
