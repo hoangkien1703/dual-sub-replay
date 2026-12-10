@@ -72,7 +72,6 @@ internal fun AppNavigation(
             drawerContent = {
                 MaterialTheme(motionScheme = appMotion) {
                     MenuSheet(
-                        drawer = drawer,
                         closeMenu = closeMenu,
                         tabs = tabs,
                         differentTabAccounts = differentTabAccounts,
@@ -102,7 +101,6 @@ internal fun AppNavigation(
 /** The menu itself: the tabs, the app's places and the footer. */
 @Composable
 private fun MenuSheet(
-    drawer: DrawerState,
     closeMenu: () -> Unit,
     tabs: BrowserTabs?,
     differentTabAccounts: Boolean,
@@ -116,10 +114,10 @@ private fun MenuSheet(
     var viewportTop by remember { mutableFloatStateOf(0f) }
     var viewportBottom by remember { mutableFloatStateOf(0f) }
     // Narrower than the screen, like the AI assistant panel, so the dimmed page stays in view while
-    // the menu slides and a tap there closes it. With drawerState, the Back gesture drags it closed.
+    // the menu slides and a tap there closes it. No drawerState here: Material's predictive-back
+    // handler then takes Back and its close is cut short, leaving the menu open (CI, 2026-12-10).
     BoxWithConstraints {
         ModalDrawerSheet(
-            drawer,
             Modifier.widthIn(max = maxWidth * MENU_WIDTH_FRACTION).testTag("navigation_menu_sheet"),
         ) {
             BoxWithConstraints(
