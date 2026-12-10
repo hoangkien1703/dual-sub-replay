@@ -3,6 +3,7 @@ package com.kienhoang.dualsubreplay.ui
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -10,6 +11,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.test.platform.app.InstrumentationRegistry
 import com.kienhoang.dualsubreplay.data.AppMessage
+import com.kienhoang.dualsubreplay.data.MailboxState
 import com.kienhoang.dualsubreplay.data.REMOTE_ID_PREFIX
 import com.kienhoang.dualsubreplay.data.RemoteLink
 import com.kienhoang.dualsubreplay.data.RemoteMessage
@@ -19,6 +21,8 @@ import com.kienhoang.dualsubreplay.data.RemoteSwitches
 import com.kienhoang.dualsubreplay.data.SignedMessages
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -105,34 +109,149 @@ class MailboxUiTest {
         saveUiEvidence("mailbox-drawer-read")
     }
 
-    @Test
-    fun aDeletedMessageCanBeBroughtBackWithUndo() {
-        RemoteMessageState.set(SignedMessages(1, listOf(CHRISTMAS)))
+    private fun openInbox() {
         showMenu()
         compose.onNodeWithTag("navigation_menu_button").performClick()
         compose.onNodeWithTag("open_mailbox").performClick()
         settle()
+    }
+
+    private fun hold(id: String) {
+        compose.onNodeWithTag("mailbox_message_$id").performTouchInput { longClick() }
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun aDeletedMessageGoesToTrashAndUndoBringsItBack() {
+        RemoteMessageState.set(SignedMessages(1, listOf(CHRISTMAS)))
+        openInbox()
         compose.onNodeWithTag("mailbox_message_$CHRISTMAS_ID").performClick()
         compose.onNodeWithTag("mailbox_delete").performClick()
         compose.onNodeWithTag("mailbox_message_$CHRISTMAS_ID").assertDoesNotExist()
-        compose.onNodeWithText("Message deleted").assertIsDisplayed()
-        saveUiEvidence("mailbox-deleted-undo")
+        compose.onNodeWithText("Moved to Trash").assertIsDisplayed()
+        saveUiEvidence("mailbox-moved-to-trash-undo")
         compose.onNodeWithText("Undo").performClick()
         compose.waitForIdle()
         compose.onNodeWithTag("mailbox_message_$CHRISTMAS_ID").assertIsDisplayed()
     }
 
     @Test
-    fun swipingAMessageDeletesIt() {
+    fun swipingAMessageMovesItToTrash() {
         RemoteMessageState.set(SignedMessages(1, listOf(CHRISTMAS)))
-        showMenu()
-        compose.onNodeWithTag("navigation_menu_button").performClick()
-        compose.onNodeWithTag("open_mailbox").performClick()
-        settle()
+        openInbox()
         compose.onNodeWithTag("mailbox_message_$CHRISTMAS_ID").performTouchInput { swipeLeft() }
         settle()
         compose.onNodeWithTag("mailbox_message_$CHRISTMAS_ID").assertDoesNotExist()
         compose.onNodeWithText("No messages yet.").assertIsDisplayed()
+        compose.onNodeWithTag("mailbox_open_trash").performClick()
+        compose.onNodeWithTag("mailbox_message_$CHRISTMAS_ID").assertIsDisplayed()
+    }
+
+    @Test
+    fun undoAfterASwipeBringsTheMessageBackWhileOthersStay() {
+        RemoteSwitchState.set(RemoteSwitches(messages = listOf(AppMessage.PLAY_TESTERS)))
+        RemoteMessageState.set(SignedMessages(1, listOf(CHRISTMAS)))
+        openInbox()
+        compose.onNodeWithTag("mailbox_message_$CHRISTMAS_ID").performTouchInput { swipeLeft() }
+        settle()
+        compose.onNodeWithTag("mailbox_message_$CHRISTMAS_ID").assertDoesNotExist()
+        compose.onNodeWithText("Undo").performClick()
+        settle()
+        compose.onNodeWithTag("mailbox_message_$CHRISTMAS_ID").assertIsDisplayed()
+    }
+
+    @Test
+    fun holdingAMessageMarksItReadOrUnread() {
+        RemoteSwitchState.set(RemoteSwitches(messages = listOf(AppMessage.PLAY_TESTERS)))
+        RemoteMessageState.set(SignedMessages(1, listOf(CHRISTMAS)))
+        openInbox()
+        hold(CHRISTMAS_ID)
+        compose.onNodeWithTag("mailbox_menu").assertIsDisplayed()
+        compose.onNodeWithText("Mark as read").assertIsDisplayed()
+        compose.onNodeWithText("Move to Trash").assertIsDisplayed()
+        saveUiEvidence("mailbox-hold-menu-unread")
+        compose.onNodeWithTag("mailbox_menu_read").performClick()
+        compose.onNodeWithTag("mailbox_unread_$CHRISTMAS_ID", useUnmergedTree = true).assertDoesNotExist()
+
+        hold(CHRISTMAS_ID)
+        compose.onNodeWithText("Mark as unread").assertIsDisplayed()
+        saveUiEvidence("mailbox-hold-menu-read")
+        compose.onNodeWithTag("mailbox_menu_read").performClick()
+        compose.onNodeWithTag("mailbox_unread_$CHRISTMAS_ID", useUnmergedTree = true).assertIsDisplayed()
+
+        // The reader can also put a message back to unread.
+        compose.onNodeWithTag("mailbox_message_play_testers").performClick()
+        compose.onNodeWithTag("mailbox_mark_unread").performClick()
+        compose.onNodeWithTag("mailbox_list").assertIsDisplayed()
+        compose.onNodeWithTag("mailbox_unread_play_testers", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun trashRestoresDeletesForeverAndEmpties() {
+        RemoteSwitchState.set(RemoteSwitches(messages = listOf(AppMessage.PLAY_TESTERS)))
+        RemoteMessageState.set(SignedMessages(1, listOf(CHRISTMAS)))
+        openInbox()
+        hold(CHRISTMAS_ID)
+        compose.onNodeWithTag("mailbox_menu_trash").performClick()
+        hold("play_testers")
+        compose.onNodeWithTag("mailbox_menu_trash").performClick()
+        compose.onNodeWithText("No messages yet.").assertIsDisplayed()
+        compose.onNodeWithTag("menu_unread_dot", useUnmergedTree = true).assertDoesNotExist()
+
+        compose.onNodeWithTag("mailbox_open_trash").performClick()
+        compose.onNodeWithTag("mailbox_trash").assertIsDisplayed()
+        compose.onNodeWithTag("mailbox_message_$CHRISTMAS_ID").assertIsDisplayed()
+        saveUiEvidence("mailbox-trash")
+        hold(CHRISTMAS_ID)
+        compose.onNodeWithText("Restore").assertIsDisplayed()
+        compose.onNodeWithText("Delete forever").assertIsDisplayed()
+        saveUiEvidence("mailbox-trash-hold-menu")
+        compose.onNodeWithTag("mailbox_menu_restore").performClick()
+        compose.onNodeWithTag("mailbox_message_$CHRISTMAS_ID").assertDoesNotExist()
+
+        hold("play_testers")
+        compose.onNodeWithTag("mailbox_menu_delete_forever").performClick()
+        compose.onNodeWithText("Message deleted").assertIsDisplayed()
+        compose.onNodeWithText("Undo").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("mailbox_message_play_testers").assertIsDisplayed()
+
+        compose.onNodeWithTag("mailbox_empty_trash").performClick()
+        compose.onNodeWithText("Trash is empty.").assertIsDisplayed()
+        saveUiEvidence("mailbox-trash-emptied")
+        compose.onNodeWithTag("mailbox_trash_back").performClick()
+        compose.onNodeWithTag("mailbox_message_$CHRISTMAS_ID").assertIsDisplayed()
+        compose.onNodeWithTag("mailbox_message_play_testers").assertDoesNotExist()
+    }
+
+    @Test
+    fun aWeekInTrashDeletesAMessageForGood() {
+        val now = System.currentTimeMillis()
+        val day = 24L * 60 * 60 * 1000
+        context
+            .getSharedPreferences("mailbox", Context.MODE_PRIVATE)
+            .edit()
+            .putString("entries", "play_testers@${now - 10 * day}")
+            .putString("read", "")
+            .putString("trash", "play_testers@${now - 6 * day}")
+            .commit()
+        MailboxState.update(context, listOf("play_testers"), nowMs = now)
+        assertEquals(
+            listOf("play_testers"),
+            MailboxState.mailbox.value.trash
+                .map { it.id },
+        )
+        MailboxState.update(context, listOf("play_testers"), nowMs = now + day)
+        assertTrue(
+            MailboxState.mailbox.value.entries
+                .isEmpty(),
+        )
+        // Still sent, it doesn't come back.
+        MailboxState.update(context, listOf("play_testers"), nowMs = now + 2 * day)
+        assertTrue(
+            MailboxState.mailbox.value.entries
+                .isEmpty(),
+        )
     }
 
     @Test

@@ -1,6 +1,6 @@
 /*
  * Material icon vector paths extracted from androidx.compose.material:material-icons-extended:1.7.8
- * (Copyright The Android Open Source Project, Apache License 2.0). Keeping only the 70 extended
+ * (Copyright The Android Open Source Project, Apache License 2.0). Keeping only the 74 extended
  * icons this app uses avoids pulling ~11,000 unused Compose icon classes into debug builds and R8.
  */
 @file:Suppress("ktlint:standard:property-naming")
@@ -106,6 +106,10 @@ internal val Icons.Filled.Visibility: ImageVector get() = AppIconCache.filledVis
 internal val Icons.Filled.VisibilityOff: ImageVector get() = AppIconCache.filledVisibilityOff
 internal val Icons.Outlined.Flag: ImageVector get() = AppIconCache.outlinedFlag
 internal val Icons.Outlined.Mail: ImageVector get() = AppIconCache.outlinedMail
+internal val Icons.Outlined.DeleteForever: ImageVector get() = AppIconCache.outlinedDeleteForever
+internal val Icons.Outlined.Drafts: ImageVector get() = AppIconCache.outlinedDrafts
+internal val Icons.Outlined.MarkEmailUnread: ImageVector get() = AppIconCache.outlinedMarkEmailUnread
+internal val Icons.Outlined.RestoreFromTrash: ImageVector get() = AppIconCache.outlinedRestoreFromTrash
 
 private object AppIconCache {
     val autoMirroredOpenInNew: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
@@ -786,6 +790,42 @@ private object AppIconCache {
             "Outlined.Mail",
             "M22,6 c0,-1.1,-0.9,-2,-2,-2 L4,4 c-1.1,0,-2,0.9,-2,2 v12 c0,1.1,0.9,2,2,2 h16 " +
                 "c1.1,0,2,-0.9,2,-2 L22,6 Z M20,6 l-8,4.99 L4,6 h16 Z M20,18 L4,18 L4,8 l8,5 l8,-5 v10 Z",
+        )
+    }
+
+    val outlinedDeleteForever: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        appIcon(
+            "Outlined.DeleteForever",
+            "M14.12,10.47 L12,12.59 l-2.13,-2.12 l-1.41,1.41 L10.59,14 l-2.12,2.12 l1.41,1.41 L12,15.41 " +
+                "l2.12,2.12 l1.41,-1.41 L13.41,14 l2.12,-2.12 Z M15.5,4 l-1,-1 h-5 l-1,1 H5 v2 h14 V4 Z " +
+                "M6,19 c0,1.1,0.9,2,2,2 h8 c1.1,0,2,-0.9,2,-2 V7 H6 v12 Z M8,9 h8 v10 H8 V9 Z",
+        )
+    }
+
+    val outlinedDrafts: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        appIcon(
+            "Outlined.Drafts",
+            "M21.99,8 c0,-0.72,-0.37,-1.35,-0.94,-1.7 L12,1 L2.95,6.3 C2.38,6.65,2,7.28,2,8 v10 " +
+                "c0,1.1,0.9,2,2,2 h16 c1.1,0,2,-0.9,2,-2 l-0.01,-10 Z M19.99,8 v0.01 L12,13 L4,8 l8,-4.68 " +
+                "L19.99,8 Z M4,18 v-7.66 l8,5.02 l7.99,-4.99 L20,18 H4 Z",
+        )
+    }
+
+    val outlinedMarkEmailUnread: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        appIcon(
+            "Outlined.MarkEmailUnread",
+            "M22,8.98 V18 c0,1.1,-0.9,2,-2,2 H4 c-1.1,0,-2,-0.9,-2,-2 L2.01,6 C2.01,4.9,2.9,4,4,4 h10.1 " +
+                "C14.04,4.32,14,4.66,14,5 s0.04,0.68,0.1,1 H4 l8,5 l3.67,-2.29 c0.47,0.43,1.02,0.76,1.63,0.98 " +
+                "L12,13 L4,8 v10 h16 V9.9 C20.74,9.75,21.42,9.42,22,8.98 Z M16,5 c0,1.66,1.34,3,3,3 " +
+                "s3,-1.34,3,-3 s-1.34,-3,-3,-3 S16,3.34,16,5 Z",
+        )
+    }
+
+    val outlinedRestoreFromTrash: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        appIcon(
+            "Outlined.RestoreFromTrash",
+            "M15.5,4 l-1,-1 h-5 l-1,1 H5 v2 h14 V4 Z M6,19 c0,1.1,0.9,2,2,2 h8 c1.1,0,2,-0.9,2,-2 V7 H6 v12 Z " +
+                "m2,-5 V9 h8 v10 H8 v-5 Z m2,4 h4 v-4 h2 l-4,-4 l-4,4 h2 Z",
         )
     }
 }
