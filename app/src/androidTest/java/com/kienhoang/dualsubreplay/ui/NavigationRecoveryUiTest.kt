@@ -3,12 +3,18 @@ package com.kienhoang.dualsubreplay.ui
 import android.webkit.WebView
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.width
 import androidx.test.espresso.Espresso
 import org.junit.Assert.*
 import org.junit.Rule
@@ -86,6 +92,50 @@ class NavigationRecoveryUiTest {
         compose.onNodeWithTag("close_navigation_menu").assertIsDisplayed().performClick()
         compose.waitForIdle()
         compose.onNodeWithText("Practice").assertIsNotDisplayed()
+    }
+
+    @Test fun menuLeavesThePageInViewAndSlidesLikeTheAiPanel() {
+        compose.setContent {
+            MaterialTheme {
+                AppNavigation(onPractice = {}, onSettings = {}) { menu -> menu() }
+            }
+        }
+        compose.onNodeWithContentDescription("Open navigation menu").performClick()
+        compose.waitForIdle()
+        val screen = compose.onRoot().getBoundsInRoot()
+        val open = compose.onNodeWithTag("navigation_menu_sheet").getBoundsInRoot()
+        // The dimmed page stays in view beside the menu, as beside the AI assistant panel.
+        assertTrue(open.width < screen.width * 0.9f)
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithTag("close_navigation_menu").performClick()
+        compose.mainClock.advanceTimeBy(100)
+        // Material's own close spring left a few pixels after 100 ms; the softer slide is still under way.
+        val closing = compose.onNodeWithTag("navigation_menu_sheet").getBoundsInRoot()
+        assertTrue("menu right edge ${closing.right} after 100 ms", closing.right > open.width * 0.25f)
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        compose.onNodeWithText("Practice").assertIsNotDisplayed()
+    }
+
+    @Test fun menuTitleStaysOnOneLineWithLargeText() {
+        compose.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1.3f)) {
+                MaterialTheme {
+                    AppNavigation(onPractice = {}, onSettings = {}) { menu -> menu() }
+                }
+            }
+        }
+        compose.onNodeWithContentDescription("Open navigation menu").performClick()
+        compose.waitForIdle()
+        val layouts = mutableListOf<TextLayoutResult>()
+        compose
+            .onNodeWithTag("navigation_menu_title")
+            .fetchSemanticsNode()
+            .config[SemanticsActions.GetTextLayoutResult]
+            .action
+            ?.invoke(layouts)
+        assertEquals(1, layouts.single().lineCount)
     }
 
     @Test fun livePanelShowsBothLanguagesAndRetriesWithoutReplay() {

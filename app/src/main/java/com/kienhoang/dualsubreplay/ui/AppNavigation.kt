@@ -1,10 +1,15 @@
 package com.kienhoang.dualsubreplay.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -15,6 +20,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.res.painterResource
@@ -22,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.MailboxState
 import com.kienhoang.dualsubreplay.ui.theme.brandBackground
@@ -44,10 +51,7 @@ internal fun AppNavigation(
     content: @Composable (menuButton: @Composable () -> Unit) -> Unit,
 ) {
     val drawer = rememberDrawerState(DrawerValue.Closed)
-    val drawerScrollState = rememberScrollState()
     var draggingTab by remember { mutableStateOf(false) }
-    var viewportTop by remember { mutableFloatStateOf(0f) }
-    var viewportBottom by remember { mutableFloatStateOf(0f) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(drawer.currentValue, drawer.targetValue) {
         val open = drawer.currentValue == DrawerValue.Open || drawer.targetValue == DrawerValue.Open
@@ -61,81 +65,151 @@ internal fun AppNavigation(
         }
     }
     BackHandler(drawer.isOpen) { scope.launch { drawer.close() } }
-    ModalNavigationDrawer(
-        drawerState = drawer,
-        gesturesEnabled = drawer.isOpen && !draggingTab,
-        drawerContent = {
-            ModalDrawerSheet {
-                BoxWithConstraints(
-                    Modifier.fillMaxHeight().onGloballyPositioned { coords ->
-                        val top = coords.positionInRoot().y
-                        viewportTop = top
-                        viewportBottom = top + coords.size.height
-                    },
+    // Practice, Settings and the rest open while the menu slides away, so the slower slide adds no wait.
+    val closeMenu: () -> Unit = { scope.launch { drawer.close() } }
+    val appMotion = MaterialTheme.motionScheme
+    // Only ModalNavigationDrawer itself reads the menu's motion; the menu and the page keep the app's.
+    MaterialTheme(motionScheme = MenuMotionScheme) {
+        ModalNavigationDrawer(
+            drawerState = drawer,
+            gesturesEnabled = drawer.isOpen && !draggingTab,
+            drawerContent = {
+                MaterialTheme(motionScheme = appMotion) {
+                    MenuSheet(
+                        closeMenu = closeMenu,
+                        tabs = tabs,
+                        differentTabAccounts = differentTabAccounts,
+                        tabActions = tabActions,
+                        onDraggingTabChange = { draggingTab = it },
+                        onPractice = onPractice,
+                        onProgress = onProgress,
+                        onSettings = onSettings,
+                    )
+                }
+            },
+        ) {
+            MaterialTheme(motionScheme = appMotion) {
+                AppUpdateDialogHost()
+                MailboxUpdates()
+                // TV home holds the menu's places; a remote that reached the menu could not leave it.
+                val tvLayout = LocalTvLayout.current
+                content {
+                    if (!tvLayout) NavigationMenuButton { scope.launch { drawer.open() } }
+                }
+                AppNoticesHost()
+            }
+        }
+    }
+}
+
+/** The menu itself: the tabs, the app's places and the footer. */
+@Composable
+private fun MenuSheet(
+    closeMenu: () -> Unit,
+    tabs: BrowserTabs?,
+    differentTabAccounts: Boolean,
+    tabActions: BrowserTabActions,
+    onDraggingTabChange: (Boolean) -> Unit,
+    onPractice: () -> Unit,
+    onProgress: () -> Unit,
+    onSettings: () -> Unit,
+) {
+    val drawerScrollState = rememberScrollState()
+    var viewportTop by remember { mutableFloatStateOf(0f) }
+    var viewportBottom by remember { mutableFloatStateOf(0f) }
+    // Narrower than the screen, like the AI assistant panel, so the dimmed page stays in view while
+    // the menu slides and a tap there closes it. No drawerState here: Material's predictive-back
+    // handler then takes Back and its close is cut short, leaving the menu open (CI, 2026-12-10).
+    BoxWithConstraints {
+        ModalDrawerSheet(
+            Modifier.widthIn(max = maxWidth * MENU_WIDTH_FRACTION).testTag("navigation_menu_sheet"),
+        ) {
+            BoxWithConstraints(
+                Modifier.fillMaxHeight().onGloballyPositioned { coords ->
+                    val top = coords.positionInRoot().y
+                    viewportTop = top
+                    viewportBottom = top + coords.size.height
+                },
+            ) {
+                Column(
+                    Modifier.verticalScroll(drawerScrollState).heightIn(min = maxHeight).padding(12.dp),
+                    verticalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Column(
-                        Modifier.verticalScroll(drawerScrollState).heightIn(min = maxHeight).padding(12.dp),
-                        verticalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Column {
-                            DrawerHeader(onClose = { scope.launch { drawer.close() } })
-                            Spacer(Modifier.height(8.dp))
-                            if (tabs != null) {
-                                DrawerTabsSection(
-                                    tabs = tabs,
-                                    differentAccounts = differentTabAccounts,
-                                    actions = tabActions,
-                                    closeDrawer = { scope.launch { drawer.close() } },
-                                    drawerScrollState = drawerScrollState,
-                                    drawerViewportTop = viewportTop,
-                                    drawerViewportBottom = viewportBottom,
-                                    onDraggingChange = { draggingTab = it },
-                                )
-                            }
-                            NavigationDrawerItem(
-                                icon = { Icon(Icons.Default.School, contentDescription = null) },
-                                label = { Text(stringResource(R.string.navigation_practice)) }, selected = false,
-                                modifier = Modifier.testTag("open_saved_words"),
-                                onClick = { scope.launch { drawer.close(); onPractice() } },
-                            )
-                            NavigationDrawerItem(
-                                icon = { Icon(Icons.Default.Insights, contentDescription = null) },
-                                label = { Text(stringResource(R.string.navigation_progress)) },
-                                selected = false,
-                                modifier = Modifier.testTag("open_progress"),
-                                onClick = {
-                                    scope.launch {
-                                        drawer.close()
-                                        onProgress()
-                                    }
-                                },
-                            )
-                            NavigationDrawerItem(
-                                icon = { Icon(Icons.Default.Settings, contentDescription = null) },
-                                label = { Text(stringResource(R.string.navigation_settings)) }, selected = false,
-                                onClick = { scope.launch { drawer.close(); onSettings() } },
+                    Column {
+                        DrawerHeader(onClose = closeMenu)
+                        Spacer(Modifier.height(8.dp))
+                        if (tabs != null) {
+                            DrawerTabsSection(
+                                tabs = tabs,
+                                differentAccounts = differentTabAccounts,
+                                actions = tabActions,
+                                closeDrawer = closeMenu,
+                                drawerScrollState = drawerScrollState,
+                                drawerViewportTop = viewportTop,
+                                drawerViewportBottom = viewportBottom,
+                                onDraggingChange = onDraggingTabChange,
                             )
                         }
-                        Column(Modifier.padding(horizontal = 4.dp)) {
-                            HorizontalDivider(Modifier.padding(vertical = 16.dp))
-                            AppLanguageButton()
-                            DrawerFooter(beforeOpen = { drawer.close() })
-                        }
+                        NavigationDrawerItem(
+                            icon = { Icon(Icons.Default.School, contentDescription = null) },
+                            label = { Text(stringResource(R.string.navigation_practice)) }, selected = false,
+                            modifier = Modifier.testTag("open_saved_words"),
+                            onClick = {
+                                closeMenu()
+                                onPractice()
+                            },
+                        )
+                        NavigationDrawerItem(
+                            icon = { Icon(Icons.Default.Insights, contentDescription = null) },
+                            label = { Text(stringResource(R.string.navigation_progress)) },
+                            selected = false,
+                            modifier = Modifier.testTag("open_progress"),
+                            onClick = {
+                                closeMenu()
+                                onProgress()
+                            },
+                        )
+                        NavigationDrawerItem(
+                            icon = { Icon(Icons.Default.Settings, contentDescription = null) },
+                            label = { Text(stringResource(R.string.navigation_settings)) }, selected = false,
+                            onClick = {
+                                closeMenu()
+                                onSettings()
+                            },
+                        )
+                    }
+                    Column(Modifier.padding(horizontal = 4.dp)) {
+                        HorizontalDivider(Modifier.padding(vertical = 16.dp))
+                        AppLanguageButton()
+                        DrawerFooter(beforeOpen = { closeMenu() })
                     }
                 }
             }
-        },
-    ) {
-        AppUpdateDialogHost()
-        MailboxUpdates()
-        // TV home holds the menu's places; a remote that reached the menu could not leave it.
-        val tvLayout = LocalTvLayout.current
-        content {
-            if (!tvLayout) NavigationMenuButton { scope.launch { drawer.open() } }
         }
-        AppNoticesHost()
     }
 }
+
+/**
+ * The side menu's motion: one soft spring for opening, closing, swiping and Back, the same one the
+ * AI assistant panel slides with (spring, no bounce, medium-low stiffness). Material's drawer opens
+ * with a stiffer spring and closes with its "fast effects" spring, about 80 ms, which made the menu
+ * feel abrupt next to the panel (owner, 2026-12-10).
+ *
+ * Only ModalNavigationDrawer reads this scheme (its Float offset), so the 1 px threshold is safe.
+ */
+private object MenuMotionScheme : MotionScheme by MotionScheme.standard() {
+    private val slide =
+        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow, visibilityThreshold = 1f)
+
+    @Suppress("UNCHECKED_CAST")
+    override fun <T> defaultSpatialSpec(): FiniteAnimationSpec<T> = slide as FiniteAnimationSpec<T>
+
+    @Suppress("UNCHECKED_CAST")
+    override fun <T> fastEffectsSpec(): FiniteAnimationSpec<T> = slide as FiniteAnimationSpec<T>
+}
+
+/** The menu's widest share of the screen, as for the AI assistant panel; never wider than Material's 360 dp. */
+private const val MENU_WIDTH_FRACTION = 0.88f
 
 /** The ☰ button, with a dot while a message in the mailbox is unread. */
 @Composable
@@ -192,7 +266,7 @@ private fun DrawerHeader(onClose: () -> Unit) {
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text("DualSub Replay", style = MaterialTheme.typography.titleLarge)
+            MenuTitle()
             Text(
                 stringResource(R.string.navigation_tagline),
                 style = MaterialTheme.typography.bodySmall,
@@ -207,3 +281,21 @@ private fun DrawerHeader(onClose: () -> Unit) {
 }
 
 private val DRAWER_LOGO_MARK_SIZE = 26.dp
+
+/**
+ * The app's name on one line: the menu is narrower than the screen (as the AI panel), so with large
+ * text the name gets smaller instead of breaking in two (owner, 2026-12-11).
+ */
+@Composable
+private fun MenuTitle() {
+    val style = MaterialTheme.typography.titleLarge
+    BasicText(
+        "DualSub Replay",
+        modifier = Modifier.testTag("navigation_menu_title"),
+        style = style.copy(color = style.color.takeOrElse { LocalContentColor.current }),
+        maxLines = 1,
+        autoSize = TextAutoSize.StepBased(minFontSize = MENU_TITLE_MIN_SIZE, maxFontSize = style.fontSize),
+    )
+}
+
+private val MENU_TITLE_MIN_SIZE = 14.sp
