@@ -95,6 +95,16 @@ jobs:
                 }' --jq '.data.repository.discussion.id')"
               if [[ "$ACTION" == reply ]]; then
                 [[ -n "$REPLY_TO" ]] || { echo "::error::A reply needs reply_to (the comment's node_id)." >&2; exit 1; }
+                # GitHub takes replies only under a top-level comment. Given a reply's id ("Parent comment is
+                # already in a thread", 2026-12-10), answer under that reply's own top-level comment instead.
+                parent="$(gh api graphql -f id="$REPLY_TO" -f query='
+                  query($id: ID!) {
+                    node(id: $id) { ... on DiscussionComment { replyTo { id } } }
+                  }' --jq '.data.node.replyTo.id // empty')"
+                if [[ -n "$parent" ]]; then
+                  echo "reply_to is itself a reply; replying under its top-level comment $parent."
+                  REPLY_TO="$parent"
+                fi
                 url="$(gh api graphql -f discussion="$discussion_id" -f body="$BODY" -f replyTo="$REPLY_TO" -f query='
                   mutation($discussion: ID!, $body: String!, $replyTo: ID!) {
                     addDiscussionComment(input: {discussionId: $discussion, body: $body, replyToId: $replyTo}) {
