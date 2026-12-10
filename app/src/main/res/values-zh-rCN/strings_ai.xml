@@ -12,6 +12,7 @@
     <string name="ai_input_hint">询问应用、词语或句子</string>
     <string name="ai_send">发送</string>
     <string name="ai_thinking">正在思考…</string>
+    <string name="ai_step_read_guide">已阅读应用指南</string>
     <string name="ai_retry">重试</string>
     <string name="ai_stop">停止回答</string>
     <string name="ai_stopped">你已停止此回答。</string>

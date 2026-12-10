@@ -112,14 +112,23 @@ class AiWebSearchTest {
     @Test
     fun theOfferedToolsFollowTheSettings() {
         val defaults = AiAssistantSettings()
+        // Without full access its changes are offered too (each waits for a tap), but not reading the saved words.
+        val allowed = AI_FULL_ACCESS_TOOLS.filter { it.name != AI_FIND_WORDS_TOOL }
         assertEquals(
-            AI_TOOLS + AI_FIND_VIDEOS_TOOLS + AI_SCREEN_TOOLS,
+            AI_TOOLS + allowed + AI_FIND_VIDEOS_TOOLS + AI_SCREEN_TOOLS,
             aiOfferedTools(defaults, AiMemoryUse.OFF_IN_SETTINGS, AiWebSearchRoute.NONE),
         )
         val off = defaults.copy(youtubeSearch = false, screenLook = false)
-        assertEquals(AI_TOOLS, aiOfferedTools(off, AiMemoryUse.OFF_IN_SETTINGS, AiWebSearchRoute.IN_REQUEST))
-        assertEquals(AI_TOOLS + AI_WEB_SEARCH_TOOLS, aiOfferedTools(off, AiMemoryUse.OFF_IN_SETTINGS, AiWebSearchRoute.TAVILY))
-        assertEquals(AI_TOOLS + AI_WEB_SEARCH_TOOLS, aiOfferedTools(off, AiMemoryUse.OFF_IN_SETTINGS, AiWebSearchRoute.SEARCH_MODEL))
+        assertEquals(AI_TOOLS + allowed, aiOfferedTools(off, AiMemoryUse.OFF_IN_SETTINGS, AiWebSearchRoute.IN_REQUEST))
+        assertEquals(AI_TOOLS + allowed + AI_WEB_SEARCH_TOOLS, aiOfferedTools(off, AiMemoryUse.OFF_IN_SETTINGS, AiWebSearchRoute.TAVILY))
+        assertEquals(
+            AI_TOOLS + allowed + AI_WEB_SEARCH_TOOLS,
+            aiOfferedTools(off, AiMemoryUse.OFF_IN_SETTINGS, AiWebSearchRoute.SEARCH_MODEL),
+        )
+        assertEquals(
+            AI_TOOLS + AI_FULL_ACCESS_TOOLS,
+            aiOfferedTools(off.copy(fullAccess = true), AiMemoryUse.OFF_IN_SETTINGS, AiWebSearchRoute.NONE),
+        )
         val names =
             (AI_TOOLS + AI_MEMORY_TOOLS + AI_FULL_ACCESS_TOOLS + AI_FIND_VIDEOS_TOOLS + AI_WEB_SEARCH_TOOLS + AI_SCREEN_TOOLS).map {
                 it.name

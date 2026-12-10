@@ -9,7 +9,7 @@ import org.json.JSONObject
 import java.util.Locale
 
 /** At most this many actions run for one question; reading the screen, searches and video suggestions do not count. */
-internal const val MAX_AI_ACTIONS_PER_ANSWER = 3
+internal const val MAX_AI_ACTIONS_PER_ANSWER = 6
 
 /** Videos one answer can suggest with an Open card, from the app's YouTube search. */
 internal const val MAX_AI_VIDEO_SUGGESTIONS = 5
@@ -18,7 +18,7 @@ internal const val MAX_AI_VIDEO_SUGGESTIONS = 5
  * One question asks the service at most this many times: once, then again after each round of
  * actions, for example a screenshot, a search, then the suggestions it found.
  */
-internal const val MAX_AI_REQUESTS_PER_ANSWER = 6
+internal const val MAX_AI_REQUESTS_PER_ANSWER = 10
 
 /** Lines before and after the current one that reading the screen returns at most. */
 internal const val MAX_AI_LOOK_LINES_AROUND = 2
@@ -407,12 +407,28 @@ internal val AiAction.asksAfterOtherText: Boolean
 internal val AiAction.asksWithFullAccess: Boolean
     get() = this is AiAction.RemoveApiKey || this is AiAction.Reset
 
+/**
+ * The assistant's own settings, its keys, saved-word edits and resets. Without full access they are
+ * still offered, but each waits for the user's Allow tap (owner pick 2026-12-10), so asking for one
+ * never ends in "I can't". Reading the saved words is not here: it still needs full access, because
+ * its result goes straight to the model.
+ */
+internal val AiAction.needsAllowWithoutFullAccess: Boolean
+    get() =
+        this is AiAction.ChangeAiSetting || this is AiAction.AddApiKey || this is AiAction.RemoveApiKey ||
+            this is AiAction.DeleteSavedWord || this is AiAction.EditSavedWord || this is AiAction.Reset
+
 /** Whether [action] waits for the user's tap; [otherText] means subtitles, web pages, files or error text were read. */
 internal fun aiActionAsks(
     action: AiAction,
     fullAccess: Boolean,
     otherText: Boolean,
-): Boolean = if (fullAccess) action.asksWithFullAccess else action.alwaysAsks || (otherText && action.asksAfterOtherText)
+): Boolean =
+    if (fullAccess) {
+        action.asksWithFullAccess
+    } else {
+        action.alwaysAsks || action.needsAllowWithoutFullAccess || (otherText && action.asksAfterOtherText)
+    }
 
 /** What a chip shows next to the action; also how it is saved. */
 internal enum class AiActionKind(
@@ -1035,6 +1051,7 @@ private fun otherSettingValues(setting: AiSetting): String =
 /** What the Word learning and other settings [otherSettingValues] doesn't list take. */
 private fun wordLearningSettingValues(setting: AiSetting): String =
     when (setting) {
+        AiSetting.WORD_LEARNING_MODE -> choiceList(setting.choices) + " (colors the words of subtitle lines by part of speech)"
         AiSetting.LINKED_WORDS ->
             choiceList(setting.choices) +
                 " (Light up matching words: tapping a word in the original or translation line also lights up the words " +

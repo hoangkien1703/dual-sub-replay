@@ -345,7 +345,7 @@ internal fun aiOfferedTools(
 ): List<AiTool> =
     AI_TOOLS +
         (if (memoryUse == AiMemoryUse.ON) AI_MEMORY_TOOLS else emptyList()) +
-        (if (settings.fullAccess) AI_FULL_ACCESS_TOOLS else emptyList()) +
+        (if (settings.fullAccess) AI_FULL_ACCESS_TOOLS else AI_FULL_ACCESS_TOOLS.filter { it.name != AI_FIND_WORDS_TOOL }) +
         (if (settings.youtubeSearch) AI_FIND_VIDEOS_TOOLS else emptyList()) +
         (if (route == AiWebSearchRoute.SEARCH_MODEL || route == AiWebSearchRoute.TAVILY) AI_WEB_SEARCH_TOOLS else emptyList()) +
         (if (settings.screenLook) AI_SCREEN_TOOLS else emptyList())

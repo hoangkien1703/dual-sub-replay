@@ -320,7 +320,7 @@ class AiAssistantControllerTest {
         assertEquals("It marks the target.", state.messages.last().text)
         val sent = transport.requests.single().messages
         // The guide, then what memory holds.
-        assertEquals("guide\n\nSaved memories: none yet.", sent.first().content)
+        assertTrue(sent.first().content.startsWith("guide\n\nSaved memories: none yet.\n\nFull access is off"))
         assertEquals("What does に mean?\n\nline: 学校に行く", sent.last().content)
         assertEquals(listOf(state.chat), history.chats)
         assertEquals(listOf(state.chat), state.savedChats)
@@ -681,15 +681,18 @@ class AiAssistantControllerTest {
                 .last()
                 .tools
                 .map { it.name }
-        assertFalse(AI_RESET_TOOL in offOffered)
-        assertFalse(
+        // Without full access its changes are offered too, each waiting for a tap; reading saved words is not.
+        assertTrue(AI_RESET_TOOL in offOffered)
+        assertFalse(AI_FIND_WORDS_TOOL in offOffered)
+        val offPrompt =
             transport.requests
                 .last()
                 .messages
                 .first()
                 .content
-                .contains("Saved API keys"),
-        )
+        assertTrue(offPrompt.contains("Full access is off"))
+        assertTrue(offPrompt.contains("- gemini: rstu (in use)"))
+        assertFalse(offPrompt.contains(geminiKey))
         controller.setFullAccess(true)
         assertTrue(settings.value.fullAccess)
         controller.send("Again", "guide")
@@ -992,7 +995,10 @@ class AiAssistantControllerTest {
         val action = answer.actions.single()
         assertEquals(AiActionState.DONE, action.state)
         assertTrue(action.undoable)
-        assertEquals(AI_TOOLS + AI_MEMORY_TOOLS + AI_FIND_VIDEOS_TOOLS + AI_SCREEN_TOOLS, transport.requests.first().tools)
+        assertEquals(
+            AI_TOOLS + AI_MEMORY_TOOLS + ALLOWED_WITHOUT_FULL_ACCESS + AI_FIND_VIDEOS_TOOLS + AI_SCREEN_TOOLS,
+            transport.requests.first().tools,
+        )
 
         controller.undoAction(action.id)
         assertEquals(
@@ -1260,7 +1266,7 @@ class AiAssistantControllerTest {
         controller.setMemoryEnabled(false)
         controller.send("Hi", "guide")
         val off = transport.requests.last()
-        assertEquals(AI_TOOLS + AI_FIND_VIDEOS_TOOLS + AI_SCREEN_TOOLS, off.tools)
+        assertEquals(AI_TOOLS + ALLOWED_WITHOUT_FULL_ACCESS + AI_FIND_VIDEOS_TOOLS + AI_SCREEN_TOOLS, off.tools)
         assertTrue("Explain in Vietnamese." in systemPrompt(off))
         assertTrue("Memory is off in AI settings" in systemPrompt(off))
         assertFalse("JLPT" in systemPrompt(off))
@@ -1273,7 +1279,7 @@ class AiAssistantControllerTest {
         transport.replies += AiReply("", listOf(toolCall(AI_SAVE_MEMORY_TOOL, """{"text":"Likes cats"}""")))
         controller.send("I like cats", "guide")
         val chatOff = transport.requests[transport.requests.size - 2]
-        assertEquals(AI_TOOLS + AI_FIND_VIDEOS_TOOLS + AI_SCREEN_TOOLS, chatOff.tools)
+        assertEquals(AI_TOOLS + ALLOWED_WITHOUT_FULL_ACCESS + AI_FIND_VIDEOS_TOOLS + AI_SCREEN_TOOLS, chatOff.tools)
         assertTrue("Explain in Vietnamese." in systemPrompt(chatOff))
         assertTrue("Memory is off for this chat" in systemPrompt(chatOff))
         assertFalse("JLPT" in systemPrompt(chatOff))
@@ -1316,3 +1322,6 @@ class AiAssistantControllerTest {
         )
     }
 }
+
+/** The full access tools offered without it, each waiting for a tap. */
+private val ALLOWED_WITHOUT_FULL_ACCESS = AI_FULL_ACCESS_TOOLS.filter { it.name != AI_FIND_WORDS_TOOL }

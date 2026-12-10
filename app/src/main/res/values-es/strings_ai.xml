@@ -12,6 +12,7 @@
     <string name="ai_input_hint">Pregunta por la app, una palabra o una frase</string>
     <string name="ai_send">Enviar</string>
     <string name="ai_thinking">Pensando…</string>
+    <string name="ai_step_read_guide">Leyó la guía de la app</string>
     <string name="ai_retry">Volver a intentarlo</string>
     <string name="ai_stop">Detener la respuesta</string>
     <string name="ai_stopped">Detuviste esta respuesta.</string>

@@ -12,6 +12,7 @@
     <string name="ai_input_hint">アプリ、単語、文について質問</string>
     <string name="ai_send">送信</string>
     <string name="ai_thinking">考え中…</string>
+    <string name="ai_step_read_guide">アプリのガイドを読みました</string>
     <string name="ai_retry">もう一度試す</string>
     <string name="ai_stop">回答を停止</string>
     <string name="ai_stopped">この回答を停止しました。</string>

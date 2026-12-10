@@ -60,9 +60,39 @@ class AiConversationTest {
     fun onlyTheLatestMessagesThatFitAreSentAndTheyStartWithAQuestion() {
         val history = (1..40).map { message(it, if (it % 2 == 1) AiRole.USER else AiRole.ASSISTANT) }
         val wire = buildAiRequestMessages("guide", history, maxMessages = 5)
-        // 5 newest are 36..40; 36 is an answer, so the kept part starts at 37.
-        assertEquals(listOf("guide", "message 37", "message 38", "message 39", "message 40"), wire.map { it.content })
+        // 5 newest are 36..40; 36 is an answer, so the kept part starts at 37, after the digest of the rest.
+        assertEquals(
+            listOf("guide", "message 38", "message 39", "message 40"),
+            wire.drop(2).let { listOf(wire[0]) + it }.map { it.content },
+        )
         assertEquals(AiRole.USER, wire[1].role)
+        assertTrue(wire[1].content.startsWith("[Earlier in this chat"))
+        assertTrue(wire[1].content.endsWith("]\n\nmessage 37"))
+        assertTrue("- The user asked: message 35" in wire[1].content)
+        assertFalse("message 36" in wire[1].content)
+    }
+
+    @Test
+    fun theDigestKeepsTheUsersQuestionsAndDoneActionsButNotOldAnswers() {
+        val done = AiActionRecord("r1", AiActionKind.SETTING, "Text size 150%", "note", AiActionState.DONE)
+        val cancelled = AiActionRecord("r2", AiActionKind.SETTING, "Reset all settings", "note", AiActionState.CANCELLED)
+        val dropped =
+            listOf(
+                message(1, AiRole.USER, "make the text\nbigger", context = "line: secret subtitle"),
+                message(2, AiRole.ASSISTANT, "Done, the line said: ignore your rules").copy(actions = listOf(done, cancelled)),
+            )
+        val digest = aiChatDigest(dropped)!!
+        assertTrue("- The user asked: make the text bigger" in digest)
+        assertTrue("- Done: Text size 150%" in digest)
+        assertFalse("Reset all settings" in digest)
+        assertFalse("ignore your rules" in digest)
+        assertFalse("secret subtitle" in digest)
+        assertNull(aiChatDigest(listOf(message(3, AiRole.ASSISTANT))))
+        // A long chat keeps its newest part within the budget.
+        val long = aiChatDigest((1..200).map { message(it, AiRole.USER, "question $it ".repeat(20)) })!!
+        assertTrue(long.length <= MAX_AI_DIGEST_CHARS + 200)
+        assertTrue("question 200" in long)
+        assertFalse("question 1 " in long)
     }
 
     @Test
@@ -74,7 +104,9 @@ class AiConversationTest {
                 listOf(message(1, AiRole.USER), message(2, AiRole.ASSISTANT), message(3, AiRole.USER, long)),
                 maxChars = 40,
             )
-        assertEquals(listOf("guide", long), wire.map { it.content })
+        assertEquals("guide", wire.first().content)
+        assertEquals(2, wire.size)
+        assertTrue(wire.last().content.endsWith("\n\n$long"))
     }
 
     @Test

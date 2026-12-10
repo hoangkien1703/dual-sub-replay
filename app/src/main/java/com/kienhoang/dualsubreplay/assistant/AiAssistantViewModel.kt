@@ -55,5 +55,8 @@ class AiAssistantViewModel(
                 },
             searchKeys = AiSearchKeyStore(secrets, KeystoreSecretCipher()),
             poster = transport,
+            guide = { parsedGuide },
         )
+
+    private val parsedGuide: AiGuide by lazy { parseAiGuide(guide) }
 }

@@ -1,0 +1,99 @@
+name: Assistant exam
+
+# Once a week, ask the AI assistant about 30 everyday questions through its real system prompt,
+# tools and answer loop (AssistantExamTest), against a real Gemini model, and grade which actions it
+# took. It catches what unit tests can't: a prompt change that makes the model stop acting, forget
+# the chat, or change things it was not asked to (owner pick 2026-12-10,
+# docs/specs/2026-12-10-assistant-agent-upgrade.md).
+#
+# It uses the repository secret ASSISTANT_EXAM_GEMINI_KEY: a FREE Gemini key from its own Google AI
+# Studio project, so the exam never uses up the quota of the key the owner chats with. One run is
+# about 60-90 requests, paced under the free per-minute limits. Without the secret the run only
+# says so. Nothing here touches the app, releases or other secrets.
+
+on:
+  schedule:
+    - cron: "17 1 * * 1" # Mondays 01:17 UTC, 08:17 in Vietnam
+  workflow_dispatch:
+    inputs:
+      models:
+        description: "Gemini models, comma-separated"
+        required: false
+        default: "gemini-flash-lite-latest"
+      cases:
+        description: "Only these case ids, comma-separated (empty runs all)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: assistant-exam
+  cancel-in-progress: false
+
+jobs:
+  exam:
+    if: github.repository == 'hoangkien1703/dual-sub-replay'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check for the exam key
+        id: key
+        env:
+          KEY: ${{ secrets.ASSISTANT_EXAM_GEMINI_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "No ASSISTANT_EXAM_GEMINI_KEY secret yet, so the exam did not run." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out source
+        if: steps.key.outputs.present == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Java 17
+        if: steps.key.outputs.present == 'true'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        if: steps.key.outputs.present == 'true'
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+
+      - name: Install Android build SDK
+        if: steps.key.outputs.present == 'true'
+        run: sdkmanager "platforms;android-37.2" "build-tools;36.0.0"
+
+      - name: Set up Gradle cache
+        if: steps.key.outputs.present == 'true'
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: true
+
+      - name: Run the exam
+        if: steps.key.outputs.present == 'true'
+        env:
+          ASSISTANT_EXAM_GEMINI_KEY: ${{ secrets.ASSISTANT_EXAM_GEMINI_KEY }}
+          ASSISTANT_EXAM_MODELS: ${{ inputs.models || 'gemini-flash-lite-latest' }}
+          ASSISTANT_EXAM_CASES: ${{ inputs.cases }}
+        run: |
+          set -euo pipefail
+          bash ./gradlew testDebugUnitTest --rerun --tests "com.kienhoang.dualsubreplay.assistant.exam.AssistantExamTest" --stacktrace
+
+      - name: Keep the report
+        if: always() && steps.key.outputs.present == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: assistant-exam-report
+          path: app/build/assistant-exam/report.md
+          if-no-files-found: ignore
