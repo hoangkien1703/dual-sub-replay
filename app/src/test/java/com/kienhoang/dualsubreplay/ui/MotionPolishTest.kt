@@ -58,7 +58,7 @@ class MotionPolishTest {
         assertEquals(SetupStep.LANGUAGES, setupStep(false, false, false))
         assertEquals(SetupStep.LANGUAGES, setupStep(false, true, true))
         assertEquals(SetupStep.GUIDE, setupStep(true, false, false))
-        assertEquals(SetupStep.DAILY_GOAL, setupStep(true, true, false))
+        assertEquals(SetupStep.GUIDE, setupStep(true, true, false))
         assertNull(setupStep(true, true, true))
     }
 }

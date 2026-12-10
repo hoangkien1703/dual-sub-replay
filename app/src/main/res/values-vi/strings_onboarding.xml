@@ -9,8 +9,6 @@
     <string name="onboarding_guide_replay_title">Phát lại bất kỳ câu nào ngay lập tức</string>
     <string name="onboarding_guide_replay_body">Mọi câu thoại đều được liệt kê kèm bản dịch. Nhấn nút phát trên một câu để đưa video về đúng thời điểm đó, và dùng biểu tượng bánh răng để đổi ngôn ngữ hoặc cỡ chữ.</string>
     <string name="onboarding_guide_replay_image">Bảng phụ đề liệt kê các câu phụ đề kèm nút phát lại</string>
-    <string name="onboarding_guide_open_video_title">Mở bất kỳ video nào</string>
-    <string name="onboarding_guide_open_video_body">Dán liên kết YouTube, chia sẻ video trực tiếp từ ứng dụng YouTube, hoặc chỉ cần duyệt ngay trong DualSub Replay.</string>
     <string name="onboarding_language_welcome">Chào mừng bạn đến với DualSub Replay</string>
     <string name="onboarding_language_intro">Chỉ cần chọn ngôn ngữ một lần. Bạn có thể đổi lại sau trong cài đặt phụ đề.</string>
     <string name="onboarding_language_native_title">Ngôn ngữ mẹ đẻ của bạn</string>
@@ -21,7 +19,8 @@
     <string name="onboarding_language_continue">Tiếp tục</string>
     <string name="onboarding_language_skip_for_now">Để sau</string>
     <string name="onboarding_goal_setup_title">Đặt mục tiêu hằng ngày</string>
-    <string name="onboarding_goal_setup_body">Mỗi ngày bạn muốn xem bao nhiêu phút bằng ngôn ngữ mới? Theo dõi thời gian và chuỗi ngày trong mục Tiến độ ở menu, và đổi mục tiêu ở đó bất cứ lúc nào.</string>
+    <string name="onboarding_goal_setup_body">Đổi bất cứ lúc nào trong Tiến độ.</string>
+    <string name="onboarding_goal_per_day">phút mỗi ngày</string>
     <string name="onboarding_goal_set">Đặt mục tiêu</string>
     <string name="onboarding_goal_off">Tắt</string>
     <string name="onboarding_goal_dialog_title">Mục tiêu hằng ngày</string>

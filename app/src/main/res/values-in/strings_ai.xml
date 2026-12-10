@@ -84,7 +84,9 @@
     <string name="ai_settings_openrouter_note">Model yang berakhiran :free gratis.</string>
     <string name="ai_back">Kembali</string>
     <string name="ai_setup_intro">Asisten bekerja dengan layanan AI dan kunci AI (API key) milik Anda sendiri. Pilih layanan:</string>
-    <string name="ai_provider_gemini_note">Kunci gratis dengan akun Google</string>
+    <string name="ai_provider_gemini_note">Gratis dengan akun Google. Juga bisa membuat subtitel untuk video yang tidak punya.</string>
+    <string name="ai_provider_recommended">Disarankan</string>
+    <string name="ai_setup_gemini_limits_tip">Kunci gratis punya batas harian. Flash-Lite, model bawaan, mendapat permintaan gratis paling banyak.</string>
     <string name="ai_provider_openrouter_note">Banyak model, sebagian gratis</string>
     <string name="ai_provider_openai_note">Berbayar, dari pembuat ChatGPT</string>
     <string name="ai_provider_opencode_zen_note">Bayar sesuai pemakaian, ada beberapa model gratis</string>

@@ -485,5 +485,27 @@ class NextReleaseNotesTests(unittest.TestCase):
         self.assertEqual(release.prepare(self.api, "merge72", "", OWNER)["version"], "1.0.5")
 
 
+class GitHubApiTest(unittest.TestCase):
+    def test_a_read_that_fails_once_is_tried_again(self):
+        error = release.subprocess.CalledProcessError(1, ["gh"], stderr="HTTP 502")
+        with patch.object(release, "command", side_effect=[error, '{"number": 363}']) as command, \
+                patch.object(release.time, "sleep"):
+            self.assertEqual(release.GitHub("o/r").api("pulls/363"), {"number": 363})
+        self.assertEqual(command.call_count, 2)
+
+    def test_a_read_that_fails_twice_still_fails(self):
+        error = release.subprocess.CalledProcessError(1, ["gh"], stderr="HTTP 404")
+        with patch.object(release, "command", side_effect=[error, error]), patch.object(release.time, "sleep"):
+            with self.assertRaises(release.subprocess.CalledProcessError):
+                release.GitHub("o/r").api("pulls/363")
+
+    def test_a_write_is_never_repeated(self):
+        error = release.subprocess.CalledProcessError(1, ["gh"], stderr="HTTP 502")
+        with patch.object(release, "command", side_effect=[error, "{}"]) as command, patch.object(release.time, "sleep"):
+            with self.assertRaises(release.subprocess.CalledProcessError):
+                release.GitHub("o/r").api("releases", {"draft": True})
+        self.assertEqual(command.call_count, 1)
+
+
 if __name__ == "__main__":
     unittest.main()

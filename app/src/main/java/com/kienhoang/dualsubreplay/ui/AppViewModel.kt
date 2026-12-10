@@ -1029,6 +1029,12 @@ class AppViewModel internal constructor(
         _state.update { it.copy(guideCompleted = true) }
     }
 
+    /** Finishes the guide and its daily goal page together; a null goal means the goal page was skipped. */
+    fun finishGuide(goalMinutes: Int?) {
+        completeGuide()
+        completeDailyGoalPrompt(goalMinutes)
+    }
+
     fun setDailyGoal(minutes: Int) {
         val goal = storedDailyGoalMinutes(minutes)
         settings.putInt(DAILY_GOAL_MINUTES_PREFERENCE, goal)
