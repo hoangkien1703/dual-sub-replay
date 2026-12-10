@@ -80,12 +80,22 @@
         ]
       },
       {
+        "image": "tour-songs.webp",
+        "alt": "Video ca nhạc với phụ đề tiếng Anh do AI tạo và bản dịch tiếng Trung bên dưới; các từ của câu đang phát được tô màu theo từ loại",
+        "title": "Phụ đề cho bài hát, kể cả khi video không có phụ đề",
+        "body": "Video ca nhạc thường không có phụ đề, hoặc chỉ có phụ đề tự động hay nghe sai lời. DualSub Replay tìm lời bài hát thật, khớp theo thời gian, hoàn toàn miễn phí. Nếu không có, AI sẽ nghe video và viết phụ đề.",
+        "ticks": [
+          "Lời bài hát khớp thời gian lấy miễn phí từ LRCLIB, không cần khóa.",
+          "Video không có phụ đề nào? Phụ đề AI dùng được cho mọi video với khóa Gemini miễn phí.",
+          "Video tổng hợp nhiều bài có chương được lấy lời theo từng bài."
+        ]
+      },
+      {
         "image": "tour-ai-help.webp",
         "alt": "Bảng trợ lý AI với các gợi ý như ứng dụng làm được gì và giải thích câu hiện tại",
         "title": "Trợ lý AI tùy chọn, dùng khóa của bạn",
         "body": "Hỏi một câu nghĩa là gì, vì sao lại nói như vậy, hay một cài đặt nằm ở đâu. Thêm khóa miễn phí hoặc trả phí từ Gemini, OpenAI, Claude hay OpenRouter; chưa thêm thì trợ lý vẫn tắt.",
         "ticks": [
-          "Video không có phụ đề? AI có thể nghe và viết phụ đề cho bạn.",
           "Bản dịch trông sai? Dịch lại câu đó bằng AI."
         ]
       }
@@ -153,6 +163,10 @@
       {
         "q": "Có học tiếng Nhật bằng DualSub Replay được không?",
         "a": "Được. Chạm vào một từ tiếng Nhật để xem cách đọc, nghĩa, từ loại và ngữ pháp xung quanh nó, như trợ từ đứng sau hay đuôi câu 〜てくれました. Bạn có thể nghe phát âm và lưu từ kèm câu gốc."
+      },
+      {
+        "q": "Ứng dụng có dùng được với video ca nhạc và video không có phụ đề không?",
+        "a": "Có. Với bài hát, DualSub Replay tìm lời bài hát thật khớp theo thời gian từ LRCLIB, miễn phí và không cần khóa. Với video hoàn toàn không có phụ đề, AI có thể nghe video và viết phụ đề bằng khóa Gemini miễn phí của bạn. Sau đó bạn dịch, nghe lại và lưu từ như bình thường."
       },
       {
         "q": "DualSub Replay có phải là tiện ích trình duyệt Dualsub không?",

@@ -74,12 +74,22 @@
         ]
       },
       {
+        "image": "tour-songs.webp",
+        "alt": "Um clipe musical com legendas em inglês feitas por IA e a tradução em chinês embaixo; as palavras da frase tocando estão coloridas por classe gramatical",
+        "title": "Legendas para músicas, mesmo sem legenda",
+        "body": "Clipes musicais muitas vezes não têm legendas, ou só legendas automáticas que erram a letra. O DualSub Replay encontra de graça a letra sincronizada de verdade da música. Se não houver, a IA ouve o vídeo e escreve as legendas.",
+        "ticks": [
+          "A letra sincronizada vem grátis do LRCLIB, sem chave.",
+          "Nenhuma legenda? As legendas com IA funcionam em qualquer vídeo com uma chave grátis do Gemini.",
+          "Coletâneas longas com capítulos recebem a letra música por música."
+        ]
+      },
+      {
         "image": "tour-ai-help.webp",
         "alt": "Painel do assistente de IA com sugestões como O que este app faz e Explicar a frase atual",
         "title": "Ajuda opcional de IA, com sua própria chave",
         "body": "Pergunte o que uma frase significa, por que é dita assim ou onde fica um ajuste. Adicione uma chave grátis ou paga do Gemini, OpenAI, Claude ou OpenRouter; fica desativado até você adicionar.",
         "ticks": [
-          "O vídeo não tem legendas? A IA pode ouvir e gerá-las.",
           "Uma tradução parece estranha? Traduza a frase novamente com IA."
         ]
       }
@@ -147,6 +157,10 @@
       {
         "q": "Quais idiomas são suportados?",
         "a": "Qualquer idioma de legenda oferecido pelo vídeo pode ser o original. As traduções funcionam para 102 idiomas, incluindo português, inglês, espanhol, japonês, coreano, chinês, alemão, francês e vietnamita; 59 também funcionam offline com o Google ML Kit."
+      },
+      {
+        "q": "Funciona com clipes musicais e vídeos sem legendas?",
+        "a": "Sim. Para músicas, o DualSub Replay busca a letra sincronizada de verdade no LRCLIB, de graça e sem chave. Para um vídeo sem nenhuma legenda, a IA pode ouvi-lo e escrever as legendas com a sua própria chave grátis do Gemini. Depois é só traduzir, repetir e salvar palavras como sempre."
       },
       {
         "q": "Posso aprender inglês ou japonês com o DualSub Replay?",

@@ -74,12 +74,22 @@
         ]
       },
       {
+        "image": "tour-songs.webp",
+        "alt": "Un clip avec des sous-titres anglais créés par l'IA et leur traduction chinoise en dessous ; les mots de la ligne en cours sont colorés selon leur nature",
+        "title": "Des sous-titres pour les chansons, même sans sous-titres",
+        "body": "Les clips n'ont souvent pas de sous-titres, ou seulement des sous-titres automatiques qui se trompent de paroles. DualSub Replay trouve gratuitement les vraies paroles synchronisées de la chanson. S'il n'y en a pas, l'IA écoute la vidéo et écrit les sous-titres.",
+        "ticks": [
+          "Les paroles synchronisées viennent gratuitement de LRCLIB, sans clé.",
+          "Aucun sous-titre ? Les sous-titres par IA marchent sur n'importe quelle vidéo avec une clé Gemini gratuite.",
+          "Les longues compilations avec chapitres reçoivent leurs paroles chanson par chanson."
+        ]
+      },
+      {
         "image": "tour-ai-help.webp",
         "alt": "Panneau de l'assistant IA avec des suggestions comme Que peut faire cette app et Expliquer la phrase actuelle",
         "title": "Aide IA facultative, avec votre propre clé",
         "body": "Demandez ce qu'une phrase veut dire, pourquoi elle se formule ainsi ou où trouver un réglage. Ajoutez une clé gratuite ou payante Gemini, OpenAI, Claude ou OpenRouter ; tout reste désactivé sinon.",
         "ticks": [
-          "Pas de sous-titres sur une vidéo ? L'IA peut l'écouter et les écrire.",
           "Une traduction paraît étrange ? Retraduisez la ligne avec l'IA."
         ]
       }
@@ -147,6 +157,10 @@
       {
         "q": "Quelles langues sont prises en charge ?",
         "a": "Toute langue de sous-titres proposée par une vidéo YouTube peut servir d'original. Les traductions couvrent 102 langues, dont le français, l'anglais, le japonais, le coréen, le chinois, l'espagnol, l'allemand et le vietnamien ; 59 fonctionnent aussi hors ligne avec Google ML Kit."
+      },
+      {
+        "q": "Est-ce que ça marche avec les clips et les vidéos sans sous-titres ?",
+        "a": "Oui. Pour les chansons, DualSub Replay cherche les vraies paroles synchronisées sur LRCLIB, gratuitement et sans clé. Pour une vidéo sans aucun sous-titre, l'IA peut l'écouter et écrire les sous-titres avec votre propre clé Gemini gratuite. Ensuite, traduisez, réécoutez et enregistrez des mots comme d'habitude."
       },
       {
         "q": "Puis-je apprendre l'anglais ou le japonais avec DualSub Replay ?",

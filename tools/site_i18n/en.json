@@ -74,12 +74,22 @@
         ]
       },
       {
+        "image": "tour-songs.webp",
+        "alt": "A music video with AI-made English subtitles and Chinese translations under it; the playing line's words are colored by part of speech",
+        "title": "Subtitles for songs, even with no captions",
+        "body": "Music videos often have no captions, or automatic ones that get the lyrics wrong. DualSub Replay finds the song's real synced lyrics for free. If there are none, AI listens to the video and writes the subtitles.",
+        "ticks": [
+          "Synced lyrics come free from LRCLIB, with no key needed.",
+          "No captions at all? AI subtitles work on any video with a free Gemini key.",
+          "Long music mixes with chapters get their lyrics song by song."
+        ]
+      },
+      {
         "image": "tour-ai-help.webp",
         "alt": "The AI assistant panel with suggestions such as What can this app do and Explain the current line",
         "title": "Optional AI help, with your own key",
         "body": "Ask what a line means, why it is said that way, or where a setting is. Add a free or paid key from Gemini, OpenAI, Claude or OpenRouter. It stays off until you do.",
         "ticks": [
-          "No captions on a video? AI can listen to it and write them.",
           "A translation looks wrong? Translate the line again with AI."
         ]
       }
@@ -152,6 +162,10 @@
       {
         "q": "Which languages are supported?",
         "a": "Any caption language a YouTube video offers can be the original. Translations can go into 102 languages, including English, Spanish, Japanese, Korean, Chinese, French, German, and Vietnamese; 59 of them also work offline with Google ML Kit."
+      },
+      {
+        "q": "Does it work on music videos and videos without subtitles?",
+        "a": "Yes. For songs, DualSub Replay looks up the real synced lyrics from LRCLIB, free and with no key. For a video with no captions at all, AI can listen to it and write the subtitles with your own free Gemini key. Then translate, replay and save words as usual."
       },
       {
         "q": "Can I learn Japanese with DualSub Replay?",
