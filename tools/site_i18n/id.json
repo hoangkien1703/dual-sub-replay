@@ -74,12 +74,22 @@
         ]
       },
       {
+        "image": "tour-songs.webp",
+        "alt": "Video musik dengan subtitle bahasa Inggris buatan AI dan terjemahan bahasa Mandarin di bawahnya; kata-kata di baris yang sedang diputar diwarnai menurut jenis kata",
+        "title": "Subtitle untuk lagu, bahkan tanpa subtitle",
+        "body": "Video musik sering tidak punya subtitle, atau hanya subtitle otomatis yang salah menangkap lirik. DualSub Replay mencarikan lirik asli yang tersinkron secara gratis. Kalau tidak ada, AI mendengarkan video dan menuliskan subtitlenya.",
+        "ticks": [
+          "Lirik tersinkron diambil gratis dari LRCLIB, tanpa kunci.",
+          "Tidak ada subtitle sama sekali? Subtitle AI bisa dipakai di video apa pun dengan kunci Gemini gratis.",
+          "Kompilasi lagu panjang yang punya bab mendapat lirik lagu per lagu."
+        ]
+      },
+      {
         "image": "tour-ai-help.webp",
         "alt": "Panel asisten AI dengan saran seperti Apa yang bisa dilakukan aplikasi ini dan Jelaskan kalimat saat ini",
         "title": "Bantuan AI opsional dengan kunci milikmu sendiri",
         "body": "Tanyakan arti suatu kalimat, alasan pemakaiannya, atau letak pengaturan. Tambahkan kunci gratis atau berbayar dari Gemini, OpenAI, Claude, atau OpenRouter; tetap nonaktif sampai kamu menambahkannya.",
         "ticks": [
-          "Video tidak punya subtitle? AI bisa mendengarkan dan menuliskannya.",
           "Terjemahan terasa janggal? Terjemahkan ulang baris itu dengan AI."
         ]
       }
@@ -147,6 +157,10 @@
       {
         "q": "Bahasa apa saja yang didukung?",
         "a": "Semua bahasa subtitle yang disediakan video YouTube bisa menjadi teks asli. Terjemahan mendukung 102 bahasa termasuk Indonesia, Inggris, Jepang, Korea, Mandarin, Spanyol, Jerman, Prancis, dan Vietnam; 59 di antaranya juga bekerja offline dengan Google ML Kit."
+      },
+      {
+        "q": "Apakah bisa dipakai untuk video musik dan video tanpa subtitle?",
+        "a": "Bisa. Untuk lagu, DualSub Replay mencari lirik asli yang tersinkron dari LRCLIB, gratis dan tanpa kunci. Untuk video yang sama sekali tidak punya subtitle, AI bisa mendengarkannya dan menulis subtitle dengan kunci Gemini gratis milikmu sendiri. Setelah itu, terjemahkan, putar ulang, dan simpan kata seperti biasa."
       },
       {
         "q": "Bisakah saya belajar bahasa Inggris atau Jepang dengan DualSub Replay?",
