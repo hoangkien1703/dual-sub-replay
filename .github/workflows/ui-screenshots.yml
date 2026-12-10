@@ -1,0 +1,209 @@
+name: UI screenshots on PRs
+
+# After a PR's Android CI, compare the screenshots its device tests saved with main's and post the
+# screens that look different as a before/after comment on the PR (owner OK 2026-12-11,
+# docs/specs/2026-12-11-ui-screenshots-on-prs.md). The pictures live on the `ui-screenshots` branch,
+# one folder per open PR, so the comment can show them; the branch is rewritten as one commit each
+# time and drops the folders of closed PRs.
+#
+# workflow_run always runs main's copy of this file. It reads the CI run's artifact as data only:
+# tools/ui_screenshots.py checks every file is a plain PNG with a plain name, and nothing from the
+# artifact runs. Fork PRs are left out, because their pictures come from code nobody has read yet.
+
+on:
+  workflow_run:
+    workflows: ["Android build and releases"]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  # One run per PR at a time; runs for different PRs share the branch through --force-with-lease.
+  group: ui-screenshots-${{ github.event.workflow_run.pull_requests[0].number || github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  post-ui-screenshots:
+    if: >-
+      github.repository == 'hoangkien1703/dual-sub-replay' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Check out the tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: tools
+
+      - name: Find the open PR at the tested commit
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$PR_NUMBER" ]]; then
+            echo "No PR in this repository has the run's commit (fork PRs are left out)."
+            echo "post=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          pr_json="$(gh api "repos/${GH_REPO}/pulls/${PR_NUMBER}")"
+          if [[ "$(jq -r '.state' <<< "$pr_json")" != open ]]; then
+            echo "PR #$PR_NUMBER is closed; nothing to post."
+            echo "post=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ "$(jq -r '.head.sha' <<< "$pr_json")" != "$HEAD_SHA" ]]; then
+            echo "PR #$PR_NUMBER moved on to a newer commit; its own run will post."
+            echo "post=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ "$(jq -r '.head.repo.full_name' <<< "$pr_json")" != "$GH_REPO" ]]; then
+            echo "PR #$PR_NUMBER comes from a fork; its pictures are not published."
+            echo "post=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          count="$(gh api "repos/${GH_REPO}/actions/runs/${RUN_ID}/artifacts?name=pixel2-api36-test-reports" --jq '.total_count')"
+          if [[ "$count" == 0 ]]; then
+            echo "The device tests did not run for this PR (docs, site or workflow changes only)."
+            echo "post=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          device="$(gh api "repos/${GH_REPO}/actions/runs/${RUN_ID}/jobs?filter=latest&per_page=100" \
+            --jq '[.jobs[] | select(.name == "managed-device-tests")][0].conclusion // "unknown"')"
+          echo "Device tests: $device"
+          echo "tests-failed=$([[ "$device" == success ]] && echo false || echo true)" >> "$GITHUB_OUTPUT"
+          echo "number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "post=true" >> "$GITHUB_OUTPUT"
+
+      - name: Download the PR's and main's screenshots
+        if: steps.pr.outputs.post == 'true'
+        id: download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          gh run download "$RUN_ID" --repo "$GH_REPO" --name pixel2-api36-test-reports --dir "$RUNNER_TEMP/pr"
+          # Main's last green run is "before"; the one before it tells which pictures change between
+          # runs of the same code (animations caught mid-way), so they are not blamed on the PR.
+          found=0
+          for id in $(gh api "repos/${GH_REPO}/actions/workflows/android.yml/runs?branch=main&event=push&status=success&per_page=10" \
+              --jq '.workflow_runs[].id'); do
+            target="$RUNNER_TEMP/main-$found"
+            if gh run download "$id" --repo "$GH_REPO" --name pixel2-api36-test-reports --dir "$target"; then
+              echo "Main run $id is baseline $found."
+              found=$((found + 1))
+              [[ $found -lt 2 ]] || break
+            fi
+          done
+          echo "baselines=$found" >> "$GITHUB_OUTPUT"
+
+      - name: Compare the screenshots
+        if: steps.pr.outputs.post == 'true' && steps.download.outputs.baselines != '0'
+        id: compare
+        run: |
+          set -euo pipefail
+          python3 tools/ui_screenshots.py compare \
+            --before "$RUNNER_TEMP/main-0" \
+            --after "$RUNNER_TEMP/pr" \
+            --unstable "$RUNNER_TEMP/main-1" \
+            --out "$RUNNER_TEMP/shots"
+          read -r compared pictures < <(jq -r '[.compared, ([.changed[], .new[]] | length)] | @tsv' "$RUNNER_TEMP/shots/result.json")
+          echo "compared=$compared" >> "$GITHUB_OUTPUT"
+          echo "pictures=$pictures" >> "$GITHUB_OUTPUT"
+
+      - name: Publish the pictures on the ui-screenshots branch
+        if: steps.compare.outputs.compared == 'true' && steps.compare.outputs.pictures != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+          FOLDER: ${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          url="https://github.com/${GH_REPO}.git"
+          open_prs=" $(gh api "repos/${GH_REPO}/pulls?state=open&per_page=100" --jq '[.[].number] | join(" ")') "
+          # Another PR's run may push between our read and our push: --force-with-lease then refuses,
+          # and this starts again from the branch as it is now.
+          for attempt in 1 2 3 4 5; do
+            work="$RUNNER_TEMP/branch-$attempt"
+            lease=""
+            if lease="$(git ls-remote --exit-code --heads "$url" ui-screenshots | cut -f1)"; then
+              git clone --quiet --depth 1 --branch ui-screenshots "$url" "$work"
+            else
+              lease=""
+              git init --quiet --initial-branch ui-screenshots "$work"
+              git -C "$work" remote add origin "$url"
+            fi
+            # Keep only the folders of PRs that are still open, and replace this PR's folder.
+            for dir in "$work"/pr-*/; do
+              [[ -d "$dir" ]] || continue
+              number="$(basename "$dir")"; number="${number#pr-}"
+              if [[ "$open_prs" != *" $number "* || "$number" == "$PR_NUMBER" ]]; then rm -rf -- "$dir"; fi
+            done
+            mkdir -p "$work/pr-$PR_NUMBER/$FOLDER"
+            cp -r "$RUNNER_TEMP/shots/before" "$RUNNER_TEMP/shots/after" "$work/pr-$PR_NUMBER/$FOLDER/"
+            printf 'Screenshots for the UI screenshots comment on open PRs (.github/workflows/ui-screenshots.yml).\nThis branch is rewritten on every run.\n' > "$work/README.md"
+            cd "$work"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git checkout --quiet --orphan publish
+            git add -A
+            git commit --quiet -m "UI screenshots for open PRs"
+            if git push --quiet --force-with-lease="ui-screenshots:${lease}" origin publish:ui-screenshots; then
+              echo "Published pr-$PR_NUMBER/$FOLDER."
+              exit 0
+            fi
+            cd "$GITHUB_WORKSPACE"
+            echo "The branch moved; trying again."
+            sleep $((attempt * 5))
+          done
+          echo "::error title=UI screenshots::Could not update the ui-screenshots branch."
+          exit 1
+
+      - name: Post or update the PR comment
+        if: steps.compare.outputs.compared == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+          PICTURES: ${{ steps.compare.outputs.pictures }}
+          TESTS_FAILED: ${{ steps.pr.outputs.tests-failed }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          FOLDER: ${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
+        run: |
+          set -euo pipefail
+          args=(
+            --base-url "https://raw.githubusercontent.com/${GH_REPO}/ui-screenshots/pr-${PR_NUMBER}/${FOLDER}"
+            --run-url "$RUN_URL"
+            --commit "$HEAD_SHA"
+          )
+          if [[ "$TESTS_FAILED" == true ]]; then args+=(--tests-failed); fi
+          python3 tools/ui_screenshots.py comment "$RUNNER_TEMP/shots/result.json" "${args[@]}" > "$RUNNER_TEMP/comment.md"
+          cat "$RUNNER_TEMP/comment.md" >> "$GITHUB_STEP_SUMMARY"
+          existing="$(gh api --paginate "repos/${GH_REPO}/issues/${PR_NUMBER}/comments?per_page=100" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- ui-screenshots -->"))) | .id' | head -n 1)"
+          if [[ -n "$existing" ]]; then
+            gh api -X PATCH "repos/${GH_REPO}/issues/comments/${existing}" -F "body=@$RUNNER_TEMP/comment.md" > /dev/null
+            echo "Updated the UI screenshots comment."
+          elif [[ "$PICTURES" != 0 ]]; then
+            gh api -X POST "repos/${GH_REPO}/issues/${PR_NUMBER}/comments" -F "body=@$RUNNER_TEMP/comment.md" > /dev/null
+            echo "Posted the UI screenshots comment."
+          else
+            echo "No screen changed and there is no earlier comment; nothing posted."
+          fi

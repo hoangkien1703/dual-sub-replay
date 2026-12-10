@@ -88,9 +88,17 @@ Before changing an area, read its file under `docs/project/areas/` (linked below
 - Every dialog has a top-right X (owner request 2026-10-30, [spec](docs/specs/2026-10-30-dialog-close-button.md)): use `DialogTitle` or `CloseIconButton` (`ui/DialogClose.kt`). The X only closes (like Back/Cancel); drop a lone Close/Cancel/Back button and keep real choices. Omit X on the Security update dialog, confirmations (delete, clear, reset), and TV-layout dialogs. Ask before dropping changed typed text (`DiscardChangesDialog`).
 - Settings sections ([groups spec](docs/specs/2026-11-11-settings-groups-and-current-values.md), [sub-pages spec](docs/specs/2026-12-06-settings-subpages.md)) belong to four groups—Subtitles, Study, Video, App—in `MoreSettingsSection` (`ui/SubtitleSettingsDialog.kt`, stable keys, no catch-all heading). Each Settings home row opens a dedicated sub-page (with `←`, Eye peek, and `X` in its top bar), and its summary line shows its current value (`settingsSectionSummary` in `ui/SettingsSummaries.kt`), not a list of what is inside. "Subtitle text" = appearance; "Screen layout" = placement. Every switch (AI assistant included) must be in `SearchableSetting` (`ui/SettingsSearch.kt`; `SettingsSearchTest` enforces it).
 - Before handoff, inspect UI changes in Compose test screenshots (`saveUiEvidence`) or on a device, matching nearby screens.
+  After a PR's Android CI, `ui-screenshots.yml` posts a **UI screenshots** comment with main/this-PR pictures of every
+  device-test screenshot that changed ([spec](docs/specs/2026-12-11-ui-screenshots-on-prs.md)). Open the This PR pictures
+  (their raw.githubusercontent.com links), fix anything that looks wrong (Light theme too) before handing over, and name
+  for the owner only what a picture can't show, like motion or touch (owner, 2026-12-11).
 
 ## Testing conventions
 
+- Every bug fix adds a test that fails without the fix: a unit test for logic, a device test for a screen or a flow, with
+  `saveUiEvidence` when it shows something (owner OK 2026-12-11). Don't chase a coverage number.
+- Give each `saveUiEvidence` picture a unique name for the screen and state (`mailbox-trash-light`); the UI screenshots
+  comment matches pictures by name. The status bar is in demo mode (12:00), so an unchanged screen saves the same file.
 - Unit tests are plain JUnit4 (no Robolectric/mocking), calling `internal` top-level functions directly (keep new logic in small testable `internal` functions); `org.json` and `kotlinx-coroutines-test` are unit-test-only, and `unitTests.isReturnDefaultValues = true`.
 - AI request budget ([spec](docs/specs/2026-11-15-ai-request-and-size-checks.md)): new automatic AI request paths must go through `AiKeyPacer` and add a scenario in `AiRequestBudgetTest` (≤10 requests/min per key/model).
 - Instrumented tests run offline (`createComposeRule` and offline WebView fixtures—never live YouTube). Call `closeSystemDialogs()` (`ui/SystemDialogs.kt`) right before Espresso `pressBack` or `closeSoftKeyboard`. Use `useUnmergedTree = true` to find `Text` inside a clickable `Row`.

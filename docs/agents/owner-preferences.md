@@ -49,7 +49,9 @@ Outside contributors' agents skip this page (see
   the owner's agents may start it themselves (owner, 2026-12-11), and it builds one preview APK for all of
   them ([spec](../specs/2026-12-11-test-bundle.md)).
 - **Screenshots before UI PRs.** Check UI changes in screenshots (Light theme too) before handing a PR over,
-  and put them in the PR so the owner sees the change without installing it.
+  and put them in the PR so the owner sees the change without installing it. The **UI screenshots** comment
+  that CI posts shows them; the agent looks at it itself and fixes what looks wrong first ("you will look
+  yourself and fix if something wrong", owner, 2026-12-11).
 - **Long runs on GitHub.** Full test suites, device tests and long builds run in PR CI: push the branch and
   read its checks. Locally, run only the targeted tests for what you changed (owner, 2026-11-20).
 
