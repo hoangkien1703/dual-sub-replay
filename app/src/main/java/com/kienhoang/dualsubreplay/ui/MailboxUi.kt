@@ -480,6 +480,11 @@ private fun SwipeToDelete(
     content: @Composable () -> Unit,
 ) {
     val state = rememberSwipeToDismissBoxState()
+    // The list keeps a swiped row's state by its id, so a message brought back by Undo or Restore would come back
+    // still swiped away (blank); put it back in place each time the row shows (owner's test, 2026-12-11).
+    LaunchedEffect(Unit) {
+        if (state.currentValue != SwipeToDismissBoxValue.Settled) state.snapTo(SwipeToDismissBoxValue.Settled)
+    }
     SwipeToDismissBox(
         state = state,
         onDismiss = { if (it != SwipeToDismissBoxValue.Settled) onDelete() },
