@@ -6,7 +6,6 @@
     <string name="practice_load_failed">Could not load saved words. Check storage and reopen this screen to retry.</string>
     <string name="practice_update_failed">Could not update saved words. Check storage and try again.</string>
     <string name="practice_example_video_title">Example video · internet required</string>
-    <string name="practice_example_video_unavailable_hint">If the video is unavailable, return to keep practicing.</string>
     <string name="practice_return_to_practice">Return to Practice</string>
     <string name="practice_back_to_saved_words">Back to saved words</string>
     <string name="practice_word_summary">%1$s · %2$s</string>

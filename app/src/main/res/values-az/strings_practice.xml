@@ -6,7 +6,6 @@
     <string name="practice_load_failed">Saxlanmış sözlər yüklənmədi. Yaddaşı yoxlayın və yenidən cəhd etmək üçün bu ekranı yenidən açın.</string>
     <string name="practice_update_failed">Saxlanmış sözləri yeniləmək mümkün olmadı. Yaddaşı yoxlayın və yenidən cəhd edin.</string>
     <string name="practice_example_video_title">Nümunə video · internet lazımdır</string>
-    <string name="practice_example_video_unavailable_hint">Video əlçatan deyilsə, məşqə davam etmək üçün geri qayıdın.</string>
     <string name="practice_return_to_practice">Məşqə qayıt</string>
     <string name="practice_back_to_saved_words">Saxlanmış sözlərə qayıt</string>
     <string name="practice_word_summary">%1$s · %2$s</string>

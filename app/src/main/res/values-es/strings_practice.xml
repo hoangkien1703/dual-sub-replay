@@ -6,7 +6,6 @@
     <string name="practice_load_failed">No se pudieron cargar las palabras guardadas. Revisa el almacenamiento y vuelve a abrir esta pantalla para reintentar.</string>
     <string name="practice_update_failed">No se pudieron actualizar las palabras guardadas. Revisa el almacenamiento e inténtalo de nuevo.</string>
     <string name="practice_example_video_title">Video de ejemplo · requiere internet</string>
-    <string name="practice_example_video_unavailable_hint">Si el video no está disponible, vuelve para seguir practicando.</string>
     <string name="practice_return_to_practice">Volver a Práctica</string>
     <string name="practice_back_to_saved_words">Volver a palabras guardadas</string>
     <string name="practice_word_summary">%1$s · %2$s</string>

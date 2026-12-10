@@ -6,7 +6,6 @@
     <string name="practice_load_failed">Không thể tải các từ đã lưu. Hãy kiểm tra bộ nhớ và mở lại màn hình này để thử lại.</string>
     <string name="practice_update_failed">Không thể cập nhật các từ đã lưu. Hãy kiểm tra bộ nhớ và thử lại.</string>
     <string name="practice_example_video_title">Video ví dụ · cần kết nối internet</string>
-    <string name="practice_example_video_unavailable_hint">Nếu video không khả dụng, hãy quay lại để tiếp tục luyện tập.</string>
     <string name="practice_return_to_practice">Quay lại Luyện tập</string>
     <string name="practice_back_to_saved_words">Quay lại từ đã lưu</string>
     <string name="practice_word_summary">%1$s · %2$s</string>

@@ -126,4 +126,48 @@ class SavedWordsScreenTest {
             context.deleteDatabase(name)
         }
     }
+
+    @Test fun onlineExampleShowsAFloatingReturnBarAndComesBack() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val name = "vocabulary-ui-${UUID.randomUUID()}.db"
+        val repository = VocabularyRepository(context, name)
+        val visible = androidx.compose.runtime.mutableStateOf(true)
+        val played = mutableListOf<String>()
+        val selection =
+            LearningWordSelection(
+                AnalyzedToken("due", 30, 33, PartOfSpeech.ADJECTIVE),
+                "en",
+                "vi",
+                "dQw4w9WgXcQ",
+                SubtitleSegment(1, 1000, 3000, "So just make sure you do your due diligence on", "Hãy thẩm định kỹ"),
+                false,
+            )
+        val word = savedWordFrom(selection, "quá hạn", true)
+        runBlocking { repository.save(word) }
+        try {
+            compose.setContent {
+                DualSubTheme { if (visible.value) SavedWordsScreen(repository, { played += it.id }, {}, {}) }
+            }
+            compose.waitForIdle()
+            compose.onNodeWithTag("practice_words").performClick()
+            compose.onNodeWithTag("reveal_meaning").performClick()
+            compose.onNodeWithTag("play_online_clip").performScrollTo()
+            compose.onNodeWithTag("play_online_clip").performClick()
+            compose.waitForIdle()
+            assertEquals(listOf(word.id), played)
+            compose.onNodeWithTag("online_example_bar").assertIsDisplayed()
+            compose.onNodeWithTag("return_to_words").assertIsDisplayed()
+            saveUiEvidence("online-example-return-bar")
+            compose.onNodeWithTag("return_to_words").performClick()
+            compose.mainClock.advanceTimeBy(PAGE_ENTER_MILLIS + 100L)
+            compose.waitForIdle()
+            compose.onNodeWithTag("online_example_bar").assertDoesNotExist()
+            compose.onNodeWithTag("review_meaning").assertTextEquals("quá hạn")
+        } finally {
+            compose.runOnIdle { visible.value = false }
+            compose.waitForIdle()
+            repository.close()
+            context.deleteDatabase(name)
+        }
+    }
 }

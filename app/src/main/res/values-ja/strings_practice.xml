@@ -6,7 +6,6 @@
     <string name="practice_load_failed">保存した単語を読み込めませんでした。ストレージを確認し、この画面を開き直して再試行してください。</string>
     <string name="practice_update_failed">保存した単語を更新できませんでした。ストレージを確認して、もう一度お試しください。</string>
     <string name="practice_example_video_title">例の動画 · インターネット接続が必要</string>
-    <string name="practice_example_video_unavailable_hint">動画を再生できない場合は、戻って練習を続けてください。</string>
     <string name="practice_return_to_practice">練習に戻る</string>
     <string name="practice_back_to_saved_words">保存した単語に戻る</string>
     <string name="practice_word_summary">%1$s · %2$s</string>
