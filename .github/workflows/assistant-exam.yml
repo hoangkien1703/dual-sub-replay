@@ -12,6 +12,11 @@ name: Assistant exam
 # says so. Nothing here touches the app, releases or other secrets.
 
 on:
+  # TEMPORARY (owner asked 2026-12-10 to test the new secret before merge): runs once on this PR
+  # branch; removed in the next commit.
+  push:
+    branches: [claude/project-thread-f9g5j8]
+    paths: [.github/workflows/assistant-exam.yml]
   schedule:
     - cron: "17 1 * * 1" # Mondays 01:17 UTC, 08:17 in Vietnam
   workflow_dispatch:
