@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -18,6 +20,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.res.painterResource
@@ -25,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.MailboxState
 import com.kienhoang.dualsubreplay.ui.theme.brandBackground
@@ -262,7 +266,7 @@ private fun DrawerHeader(onClose: () -> Unit) {
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text("DualSub Replay", style = MaterialTheme.typography.titleLarge)
+            MenuTitle()
             Text(
                 stringResource(R.string.navigation_tagline),
                 style = MaterialTheme.typography.bodySmall,
@@ -277,3 +281,21 @@ private fun DrawerHeader(onClose: () -> Unit) {
 }
 
 private val DRAWER_LOGO_MARK_SIZE = 26.dp
+
+/**
+ * The app's name on one line: the menu is narrower than the screen (as the AI panel), so with large
+ * text the name gets smaller instead of breaking in two (owner, 2026-12-11).
+ */
+@Composable
+private fun MenuTitle() {
+    val style = MaterialTheme.typography.titleLarge
+    BasicText(
+        "DualSub Replay",
+        modifier = Modifier.testTag("navigation_menu_title"),
+        style = style.copy(color = style.color.takeOrElse { LocalContentColor.current }),
+        maxLines = 1,
+        autoSize = TextAutoSize.StepBased(minFontSize = MENU_TITLE_MIN_SIZE, maxFontSize = style.fontSize),
+    )
+}
+
+private val MENU_TITLE_MIN_SIZE = 14.sp
