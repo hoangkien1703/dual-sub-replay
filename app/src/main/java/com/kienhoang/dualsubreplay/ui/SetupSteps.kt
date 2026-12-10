@@ -8,8 +8,8 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 
-/** The first-launch steps, in order: languages, the short guide, the daily goal. */
-internal enum class SetupStep { LANGUAGES, GUIDE, DAILY_GOAL }
+/** The first-launch steps, in order: languages, then the short guide (its last page asks for a daily goal). */
+internal enum class SetupStep { LANGUAGES, GUIDE }
 
 /** The first-launch step still to do, or null once all are done and the player shows. */
 internal fun setupStep(
@@ -19,8 +19,7 @@ internal fun setupStep(
 ): SetupStep? =
     when {
         !onboardingCompleted -> SetupStep.LANGUAGES
-        !guideCompleted -> SetupStep.GUIDE
-        !dailyGoalPromptCompleted -> SetupStep.DAILY_GOAL
+        !guideCompleted || !dailyGoalPromptCompleted -> SetupStep.GUIDE
         else -> null
     }
 
@@ -34,8 +33,8 @@ internal fun SetupFlow(
     step: SetupStep,
     onLanguages: (nativeLanguage: String, learningLanguage: String) -> Unit,
     onSkipLanguages: () -> Unit,
-    onGuideDone: () -> Unit,
-    onGoalDone: (Int?) -> Unit,
+    guideCompleted: Boolean,
+    onGuideDone: (goalMinutes: Int?) -> Unit,
 ) {
     AnimatedContent(
         targetState = step,
@@ -51,8 +50,8 @@ internal fun SetupFlow(
     ) { shown ->
         when (shown) {
             SetupStep.LANGUAGES -> LanguageSetupScreen(onComplete = onLanguages, onSkip = onSkipLanguages)
-            SetupStep.GUIDE -> GuideScreen(onFinish = onGuideDone)
-            SetupStep.DAILY_GOAL -> DailyGoalSetupScreen(onFinish = onGoalDone)
+            // Someone who finished the guide before the goal joined it sees only the goal page.
+            SetupStep.GUIDE -> GuideScreen(onFinish = onGuideDone, startOnGoal = guideCompleted)
         }
     }
 }

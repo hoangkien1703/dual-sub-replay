@@ -9,8 +9,6 @@
     <string name="onboarding_guide_replay_title">İstənilən sətri dərhal təkrarlayın</string>
     <string name="onboarding_guide_replay_body">Deyilən hər sətir tərcüməsi ilə birlikdə siyahıda göstərilir. Videonu həmin ana qaytarmaq üçün sətirdəki oynatma düyməsinə toxunun, dilləri və ya mətn ölçüsünü dəyişmək üçün dişli çarxdan istifadə edin.</string>
     <string name="onboarding_guide_replay_image">Təkrar oynatma düymələri olan altyazı sətirləri paneli</string>
-    <string name="onboarding_guide_open_video_title">İstənilən videonu açın</string>
-    <string name="onboarding_guide_open_video_body">YouTube linkini yapışdırın, videonu birbaşa YouTube tətbiqindən paylaşın və ya sadəcə DualSub Replay daxilində gəzin.</string>
     <string name="onboarding_language_welcome">DualSub Replay-ə xoş gəlmisiniz</string>
     <string name="onboarding_language_intro">Dillərinizi bir dəfə seçin. Sonra onları altyazı ayarlarında dəyişə bilərsiniz.</string>
     <string name="onboarding_language_native_title">Ana diliniz</string>
@@ -21,7 +19,8 @@
     <string name="onboarding_language_continue">Davam et</string>
     <string name="onboarding_language_skip_for_now">Hələlik keç</string>
     <string name="onboarding_goal_setup_title">Gündəlik hədəf qoyun</string>
-    <string name="onboarding_goal_setup_body">Hər gün yeni dilinizdə neçə dəqiqə izləmək istəyirsiniz? Vaxtınızı və ardıcıl günlərinizi menyudakı İrəliləyiş bölməsində izləyin və hədəfi orada istənilən vaxt dəyişin.</string>
+    <string name="onboarding_goal_setup_body">İstənilən vaxt İrəliləyiş bölməsində dəyişin.</string>
+    <string name="onboarding_goal_per_day">dəq / gün</string>
     <string name="onboarding_goal_set">Hədəf qoy</string>
     <string name="onboarding_goal_off">Söndürülüb</string>
     <string name="onboarding_goal_dialog_title">Gündəlik hədəf</string>

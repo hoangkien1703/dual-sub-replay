@@ -25,8 +25,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,6 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.data.DEFAULT_DAILY_GOAL_MINUTES
 import kotlinx.coroutines.launch
 
 private data class GuidePage(
@@ -48,12 +53,22 @@ private data class GuidePage(
     val imageCropFromTop: Boolean = false,
 )
 
+/**
+ * The first-launch guide. Its last page asks for a daily goal; [onFinish] receives the chosen minutes, or
+ * null when the goal page's Skip is pressed. Skip on an earlier page jumps to the goal page.
+ * [startOnGoal] opens on the goal page, for someone who finished the guide before the goal joined it.
+ */
 @Composable
-fun GuideScreen(onFinish: () -> Unit) {
+fun GuideScreen(
+    onFinish: (goalMinutes: Int?) -> Unit,
+    startOnGoal: Boolean = false,
+) {
     val pages = remember { guidePages() }
-    val pagerState = rememberPagerState(pageCount = { pages.size })
+    val goalPage = pages.size
+    val pagerState = rememberPagerState(initialPage = if (startOnGoal) goalPage else 0, pageCount = { pages.size + 1 })
     val scope = rememberCoroutineScope()
-    val isLastPage = pagerState.currentPage == pages.lastIndex
+    val isLastPage = pagerState.currentPage == goalPage
+    var goalMinutes by rememberSaveable { mutableIntStateOf(DEFAULT_DAILY_GOAL_MINUTES) }
 
     Surface(
         modifier = Modifier.fillMaxSize().testTag("guide_screen"),
@@ -70,8 +85,14 @@ fun GuideScreen(onFinish: () -> Unit) {
                 horizontalArrangement = Arrangement.End,
             ) {
                 TextButton(
-                    onClick = onFinish,
-                    modifier = Modifier.tvButtonFocusRing().testTag("guide_skip"),
+                    onClick = {
+                        if (isLastPage) {
+                            onFinish(null)
+                        } else {
+                            scope.launch { pagerState.animateScrollToPage(goalPage) }
+                        }
+                    },
+                    modifier = Modifier.tvButtonFocusRing().testTag(if (isLastPage) "daily_goal_skip" else "guide_skip"),
                 ) {
                     Text(stringResource(R.string.onboarding_skip), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -84,15 +105,23 @@ fun GuideScreen(onFinish: () -> Unit) {
                     .weight(1f)
                     .testTag("guide_pager"),
             ) { pageIndex ->
-                GuidePageContent(
-                    page = pages[pageIndex],
-                    modifier = Modifier.fillMaxSize().testTag("guide_page_$pageIndex"),
-                )
+                if (pageIndex == goalPage) {
+                    DailyGoalPage(
+                        minutes = goalMinutes,
+                        onSelect = { goalMinutes = it },
+                        modifier = Modifier.fillMaxSize().testTag("daily_goal_setup"),
+                    )
+                } else {
+                    GuidePageContent(
+                        page = pages[pageIndex],
+                        modifier = Modifier.fillMaxSize().testTag("guide_page_$pageIndex"),
+                    )
+                }
             }
 
             Spacer(Modifier.height(20.dp))
             GuidePageIndicator(
-                pageCount = pages.size,
+                pageCount = pages.size + 1,
                 currentPage = pagerState.currentPage,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )
@@ -100,7 +129,7 @@ fun GuideScreen(onFinish: () -> Unit) {
             Button(
                 onClick = {
                     if (isLastPage) {
-                        onFinish()
+                        onFinish(goalMinutes)
                     } else {
                         scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
                     }
@@ -204,9 +233,5 @@ private fun guidePages(): List<GuidePage> = listOf(
         imageContentDescriptionRes = R.string.onboarding_guide_replay_image,
         imageAspectRatio = 3f / 4f,
         imageCropFromTop = true,
-    ),
-    GuidePage(
-        titleRes = R.string.onboarding_guide_open_video_title,
-        bodyRes = R.string.onboarding_guide_open_video_body,
     ),
 )

@@ -9,8 +9,6 @@
     <string name="onboarding_guide_replay_title">どのセリフもすぐにリプレイ</string>
     <string name="onboarding_guide_replay_body">話されたセリフはすべて翻訳付きで一覧表示されます。セリフの再生ボタンをタップすると動画がその場面に戻り、歯車アイコンで言語や文字サイズを変更できます。</string>
     <string name="onboarding_guide_replay_image">字幕の行とリプレイボタンが並ぶ字幕パネル</string>
-    <string name="onboarding_guide_open_video_title">好きな動画を開く</string>
-    <string name="onboarding_guide_open_video_body">YouTube のリンクを貼り付けるか、YouTube アプリから動画を共有するか、DualSub Replay 内でそのまま閲覧できます。</string>
     <string name="onboarding_language_welcome">DualSub Replay へようこそ</string>
     <string name="onboarding_language_intro">言語は一度選ぶだけです。あとで字幕の設定から変更できます。</string>
     <string name="onboarding_language_native_title">あなたの母語</string>
@@ -21,7 +19,8 @@
     <string name="onboarding_language_continue">続ける</string>
     <string name="onboarding_language_skip_for_now">今はスキップ</string>
     <string name="onboarding_goal_setup_title">1日の目標を設定</string>
-    <string name="onboarding_goal_setup_body">新しい言語で毎日何分視聴しますか？視聴時間と連続日数はメニューの「進捗」で確認でき、目標もそこでいつでも変更できます。</string>
+    <string name="onboarding_goal_setup_body">進捗からいつでも変更できます。</string>
+    <string name="onboarding_goal_per_day">分 / 日</string>
     <string name="onboarding_goal_set">目標を設定</string>
     <string name="onboarding_goal_off">オフ</string>
     <string name="onboarding_goal_dialog_title">1日の目標</string>
