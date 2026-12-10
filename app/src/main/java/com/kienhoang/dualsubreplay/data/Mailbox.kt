@@ -120,7 +120,10 @@ private const val MAILBOX_READ_KEY = "read"
 private const val MAILBOX_DELETED_KEY = "deleted"
 private const val MAILBOX_SIGNED_KEY = "signed"
 
-/** What the menu shows: the messages, newest first, which are still unread, and the signed ones' text by entry id. */
+/**
+ * What the menu shows: the messages, newest first, which are still unread, and the signed ones' text by
+ * entry id. A quiet signed message counts as unread inside the inbox only ([unreadCount] leaves it out).
+ */
 internal data class Mailbox(
     val entries: List<MailboxEntry> = emptyList(),
     val unreadIds: Set<String> = emptySet(),
@@ -128,7 +131,7 @@ internal data class Mailbox(
     /** Messages from us is off: no number on the envelope and no dot on ☰. */
     val muted: Boolean = false,
 ) {
-    val unreadCount: Int get() = if (muted) 0 else entries.count { it.id in unreadIds }
+    val unreadCount: Int get() = if (muted) 0 else entries.count { it.id in unreadIds && signed[it.id]?.quiet != true }
     val unread: Boolean get() = unreadCount > 0
 }
 

@@ -149,6 +149,14 @@ class RemoteMessagesTest {
     }
 
     @Test
+    fun aQuietMessageIsMarkedAndKeepsItsMarkWhenSaved() {
+        val quiet = parseSignedPayload(payload(message { put("quiet", true) }))!!.messages.single()
+        assertTrue(quiet.quiet)
+        assertTrue(parseRemoteMessage(JSONObject(quiet.json))!!.quiet)
+        assertFalse(parseSignedPayload(payload(message()))!!.messages.single().quiet)
+    }
+
+    @Test
     fun aMessageCanBeLimitedToOneBuildAndSomeVersions() {
         val signed =
             parseSignedPayload(payload(message { put("build", "play").put("min_version_code", 50).put("max_version_code", 60) }))!!.messages
