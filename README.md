@@ -103,6 +103,7 @@ If DualSub Replay helps your learning, consider [starring the repository](https:
 - Long music mixes with chapters get their lyrics song by song, and AI writes only the songs that have no free lyrics.
 - Switch any time in the Original language list between YouTube's captions, **Song lyrics (LRCLIB)** (on songs) and **AI transcript (Gemini)**. Lyrics and AI subtitles are saved on the phone, so the video loads them at once next time.
 - Then everything works as usual: translate the lines, tap one to replay it, and tap a word to look it up.
+- Guide: [Learn a language with songs](https://hoangkien1703.github.io/dual-sub-replay/learn-with-songs/) ([Tiếng Việt](https://hoangkien1703.github.io/dual-sub-replay/vi/learn-with-songs/)).
 
 ### Replay any sentence
 

@@ -282,6 +282,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://hoangkien1703.github.io/dual-sub-replay/learn-chinese/"/>
   </url>
   <url>
+    <loc>https://hoangkien1703.github.io/dual-sub-replay/learn-with-songs/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hoangkien1703.github.io/dual-sub-replay/learn-with-songs/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://hoangkien1703.github.io/dual-sub-replay/vi/learn-with-songs/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://hoangkien1703.github.io/dual-sub-replay/learn-with-songs/"/>
+  </url>
+  <url>
+    <loc>https://hoangkien1703.github.io/dual-sub-replay/vi/learn-with-songs/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hoangkien1703.github.io/dual-sub-replay/learn-with-songs/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://hoangkien1703.github.io/dual-sub-replay/vi/learn-with-songs/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://hoangkien1703.github.io/dual-sub-replay/learn-with-songs/"/>
+  </url>
+  <url>
     <loc>https://hoangkien1703.github.io/dual-sub-replay/dual-subtitles-youtube-android/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://hoangkien1703.github.io/dual-sub-replay/dual-subtitles-youtube-android/"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://hoangkien1703.github.io/dual-sub-replay/vi/dual-subtitles-youtube-android/"/>

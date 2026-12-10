@@ -93,6 +93,7 @@ GUIDE_SLUGS = (
     "learn-german/",
     "learn-japanese/",
     "learn-chinese/",
+    "learn-with-songs/",
     "dual-subtitles-youtube-android/",
     "language-reactor-alternative/",
     "best-android-apps-learn-languages-youtube/",
