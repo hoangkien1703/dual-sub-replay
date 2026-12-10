@@ -169,7 +169,7 @@ class LineAudioWebViewTest {
                 WebView(instrumentation.targetContext).apply {
                     settings.javaScriptEnabled = true
                     // The fixture plays without a tap; in the app the learner's tap starts the video.
-                    // The rule goes back on before the recorder starts, as the app keeps it.
+                    // The rule goes back on before the recorder starts: the stricter case, as off screen.
                     settings.mediaPlaybackRequiresUserGesture = false
                     webViewClient =
                         object : WebViewClient() {

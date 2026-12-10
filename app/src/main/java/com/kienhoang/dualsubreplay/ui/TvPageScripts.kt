@@ -39,8 +39,8 @@ internal fun webTvFocusScript(enabled: Boolean): String =
         }
         return true;
       }
-      // On a video the app has the remote, so no outline lands on the player's own buttons. A video
-      // opened from TV home starts without a tap, so YouTube starts it muted: unmute it once.
+      // On a video the app has the remote, so no outline lands on the player's own buttons. If YouTube
+      // still starts a video from TV home muted, unmute it once.
       const watch = window.location.pathname === '/watch';
       page.classList.toggle('dualsub-tv-watch', watch);
       const id = watch ? new URLSearchParams(window.location.search).get('v') : null;
@@ -125,8 +125,6 @@ internal fun TvPageScripts(
         val default = WebSettings.getDefaultUserAgent(webView.context)
         val wanted = if (tvLayout) tvUserAgent(default) else default
         if (webView.settings.userAgentString != wanted) webView.settings.userAgentString = wanted
-        // A video opened from TV home has no tap behind it; phones keep needing one.
-        webView.settings.mediaPlaybackRequiresUserGesture = !tvLayout
     }
     var installed by remember(webView) { mutableStateOf(false) }
     LaunchedEffect(webView, tvLayout, active) {

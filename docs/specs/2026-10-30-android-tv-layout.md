@@ -127,7 +127,7 @@ patch; the owner picks before merge.
 - TV home: `ui/TvHome.kt` over the one WebView (never replacing it), search through
   `data/YouTubeVideoSearch.kt`; its state survives watching a video.
 - Line words: `ui/TvLineWords.kt`. Page focus, unmute and mobile user agent: `ui/TvPageScripts.kt`
-  (`mediaPlaybackRequiresUserGesture` is off only in the TV layout).
+  (`mediaPlaybackRequiresUserGesture` is off while the app is on screen, on phones too since 2026-12-10).
 - Remote fixes from the emulator walkthrough: the side menu button is hidden in the TV layout (the
   remote could open the drawer but not leave it), sliders and text fields let ▲/▼ leave
   (`tvArrowsLeave`), language pickers start on the list, stronger focus shading (`tvFocusShading`),

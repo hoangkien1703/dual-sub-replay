@@ -510,7 +510,7 @@ internal fun SingleYouTubePage(
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.applyEmbeddedSecurityPolicy()
-            settings.mediaPlaybackRequiresUserGesture = true
+            settings.mediaPlaybackRequiresUserGesture = !lifecycleStarted
             settings.setSupportMultipleWindows(false)
             settings.setSupportZoom(false)
             settings.builtInZoomControls = false
@@ -954,6 +954,11 @@ internal fun SingleYouTubePage(
         val observer = LifecycleEventObserver { _, _ ->
             lifecycleStarted = lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
             onScreen.value = lifecycleStarted
+            // On screen a video starts with sound, also one opened without a tap (a shared link, a
+            // reopened tab), so YouTube does not start it muted behind "Tap to unmute". Off screen
+            // a page that loads (a renderer restart) still needs a tap, so nothing starts out loud
+            // behind another app. The rule counts when the page makes its video.
+            webView.settings.mediaPlaybackRequiresUserGesture = !lifecycleStarted
             // Leaving the screen saves the video's time now, in case Android stops the app next.
             if (!lifecycleStarted) resumeKeeper.flush()
             when {
@@ -970,6 +975,7 @@ internal fun SingleYouTubePage(
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
+        webView.settings.mediaPlaybackRequiresUserGesture = !lifecycleStarted
         if (lifecycleStarted) webView.onResume() else webView.onPause()
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
