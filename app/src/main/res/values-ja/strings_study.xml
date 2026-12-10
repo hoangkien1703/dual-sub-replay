@@ -199,4 +199,9 @@
     <string name="study_ignore_word_toggle">この単語を無視</string>
     <string name="study_mark_learning_words_title">保存した単語を字幕で強調表示</string>
     <string name="study_mark_learning_words_description">練習に保存した単語に字幕で暖色の背景を付けます。</string>
+    <string name="study_mark_looked_up_words_title">調べた単語に印を付ける</string>
+    <string name="study_mark_looked_up_words_description">タップバーで調べた単語を字幕で黄色く表示し、バーに各単語を調べた回数を表示します。</string>
+    <plurals name="study_looked_up_count">
+        <item quantity="other">%1$d 回調べました</item>
+    </plurals>
 </resources>

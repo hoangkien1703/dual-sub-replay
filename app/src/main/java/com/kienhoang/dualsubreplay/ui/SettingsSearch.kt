@@ -348,6 +348,12 @@ internal enum class SearchableSetting(
         "mark_learning_words_switch",
         setOf(MARK_LEARNING_WORDS_PREFERENCE),
     ),
+    MARK_LOOKED_UP_WORDS(
+        R.string.study_mark_looked_up_words_title,
+        MoreSettingsSection.WORD_LEARNING,
+        "mark_looked_up_words_switch",
+        setOf(MARK_LOOKED_UP_WORDS_PREFERENCE),
+    ),
     SAVED_WORD_VIDEO_EXAMPLE(
         R.string.study_saved_word_video_example_title,
         MoreSettingsSection.FLASHCARDS,

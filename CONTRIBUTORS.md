@@ -30,7 +30,7 @@ The icons follow the [all-contributors key](https://allcontributors.org/docs/en/
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/ya-hu666"><img src="https://avatars.githubusercontent.com/u/207642661?v=4?s=80" width="80px;" alt="ya-hu666"/><br /><sub><b>ya-hu666</b></sub></a><br /><a href="#ideas-ya-hu666" title="Ideas, Planning, & Feedback">🤔</a></td>
     </tr>
     <tr>
-      <td align="center" valign="top" width="14.28%"><a href="https://github.com/jhonecard"><img src="https://avatars.githubusercontent.com/u/367032574?v=4?s=80" width="80px;" alt="jhonecard"/><br /><sub><b>jhonecard</b></sub></a><br /><a href="#ideas-jhonecard" title="Ideas, Planning, & Feedback">🤔</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/jhonecard"><img src="https://avatars.githubusercontent.com/u/367032574?v=4?s=80" width="80px;" alt="jhonecard"/><br /><sub><b>jhonecard</b></sub></a><br /><a href="#ideas-jhonecard" title="Ideas, Planning, & Feedback">🤔</a> <a href="https://github.com/hoangkien1703/dual-sub-replay/issues?q=author%3Ajhonecard" title="Bug reports">🐛</a></td>
     </tr>
   </tbody>
 </table>
