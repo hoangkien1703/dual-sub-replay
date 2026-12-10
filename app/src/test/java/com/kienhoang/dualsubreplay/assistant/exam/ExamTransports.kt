@@ -19,9 +19,14 @@ import java.util.concurrent.TimeUnit
 private const val MINUTE_MS = 60_000L
 private const val RATE_LIMIT_RETRIES = 3
 
+/** The free key's daily limit for a model ran out: waiting a minute won't help, so the exam stops that model. */
+internal class DailyLimitReached(
+    message: String,
+) : Exception(message)
+
 /**
  * Keeps a free key under its per-minute limit: at most [perMinute] requests in any minute, and a
- * rate-limited request waits a minute and tries again.
+ * rate-limited request waits a minute and tries again. A daily limit throws [DailyLimitReached] at once.
  */
 internal class PacedTransport(
     private val inner: AiChatTransport,
@@ -40,6 +45,7 @@ internal class PacedTransport(
                 return inner.complete(request)
             } catch (error: AiChatException) {
                 if (error.kind != AiErrorKind.RATE_LIMITED && error.kind != AiErrorKind.SERVER) throw error
+                if (error.isDailyLimit()) throw DailyLimitReached(error.detail.orEmpty())
                 delay(MINUTE_MS)
             }
         }
@@ -47,6 +53,9 @@ internal class PacedTransport(
         requests++
         return inner.complete(request)
     }
+
+    private fun AiChatException.isDailyLimit() =
+        kind == AiErrorKind.RATE_LIMITED && detail.orEmpty().let { "per day" in it || "PerDay" in it }
 
     private suspend fun waitForRoom() {
         while (sent.isNotEmpty() && now() - sent.first() >= MINUTE_MS) sent.removeFirst()
@@ -80,8 +89,9 @@ internal class GeminiNativeTransport(
                 .post(body.toString().toRequestBody("application/json".toMediaType()))
                 .build()
         val (code, text) = client.newCall(http).execute().use { it.code to it.body.string() }
-        if (code == 429) throw AiChatException(AiErrorKind.RATE_LIMITED, text.take(300))
-        if (code >= 500) throw AiChatException(AiErrorKind.SERVER, text.take(300))
+        val message = runCatching { JSONObject(text).getJSONObject("error").getString("message") }.getOrDefault(text)
+        if (code == 429) throw AiChatException(AiErrorKind.RATE_LIMITED, message)
+        if (code >= 500) throw AiChatException(AiErrorKind.SERVER, message.take(300))
         if (code !in 200..299) throw AiChatException(AiErrorKind.BAD_REQUEST, "HTTP $code ${text.take(500)}")
         return parseGeminiNativeReply(JSONObject(text))
     }

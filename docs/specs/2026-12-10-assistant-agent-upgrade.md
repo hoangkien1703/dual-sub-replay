@@ -59,8 +59,8 @@ real conversations. Shell, files and sub-agents do not fit this app and stay out
   returns a topic's text; every settings section is still in the guide file.
 - A dropped part of the chat appears as a digest of the user's questions and done actions only.
 - Without Full access, Reset and the other former Full-access changes are offered and wait for a tap.
-- The exam runs here on Gemini and reports a score for Flash-Lite and Flash; failures found are fixed
-  or listed below.
+- The exam runs here on Gemini and reports a Flash-Lite score (and Flash where the key allows); failures
+  found are fixed or listed below.
 - `testDebugUnitTest`, `formatCheck`, `complexityCheck`, `lintDebug` pass in CI.
 
 ## Plan
@@ -74,4 +74,17 @@ real conversations. Shell, files and sub-agents do not fit this app and stay out
 
 ## Results
 
-(filled in as validated)
+Measured 2026-12-10 in a cloud session (Gemini's own API, free key).
+
+- Exam, gemini-flash-lite-latest: old main 24 of 30 (49 requests), this change 29 of 30 (62 requests).
+  Old main failed `follow_up_reset` (the reported screenshot: "Please let me know what you would like me
+  to do"), `follow_up_bigger`, `change_model`, `memory_off`, `delete_word` and `reset_positions`.
+  The one new failure, `word_colors_off`, was fixed by describing `word_learning_mode`; a rerun of it and
+  both follow-up cases passed 3 of 3.
+- 7 of 30 asks read a guide topic, so the change costs about a quarter more requests a run (49 to 62);
+  some of that is the assistant now doing the change instead of answering with steps.
+- System prompt: about 26,500 characters before, about 12,500 after (about half).
+- Flash could not be scored: a free key gets only 20 `gemini-flash-latest` requests a day (429 "requests
+  per day ... limit: 20"), and one exam run needs about 60. The exam now stops a model whose daily limit
+  ran out and reports it unscored instead of retrying. The weekly run stays on Flash-Lite.
+

@@ -92,7 +92,8 @@ private data class ExamResult(
  * runs only when asked: the weekly `assistant-exam.yml` workflow sets `ASSISTANT_EXAM_GEMINI_KEY`;
  * `ASSISTANT_EXAM_PROXY_KEY=1` uses Gemini's own API where a proxy adds the key. Without either it
  * is skipped. `ASSISTANT_EXAM_MODELS` (comma-separated, default gemini-flash-lite-latest),
- * `ASSISTANT_EXAM_CASES` (ids) and `ASSISTANT_EXAM_MIN_SCORE` (default 0.8) tune a run.
+ * `ASSISTANT_EXAM_CASES` (ids) and `ASSISTANT_EXAM_MIN_SCORE` (default 0.8) tune a run. Free keys get only
+ * about 20 Flash requests a day, so a model whose daily limit runs out is reported, not scored.
  */
 class AssistantExamTest {
     private val guideText = File("src/main/assets/$AI_ASSISTANT_GUIDE_ASSET").readText()
@@ -124,16 +125,29 @@ class AssistantExamTest {
                 val perMinute = if ("lite" in model) FLASH_LITE_PER_MINUTE else FLASH_PER_MINUTE
                 val inner: AiChatTransport = if (proxy) GeminiNativeTransport("proxy-adds-the-key") else AiHttpTransport()
                 val transport = PacedTransport(inner, perMinute)
-                val results = cases.map { case -> runCase(case, model, if (proxy) "proxy" else key, transport) }
-                val passed = results.count { it.failure == null }
+                val results = mutableListOf<ExamResult>()
+                val stopped =
+                    try {
+                        cases.forEach { case -> results += runCase(case, model, if (proxy) "proxy" else key, transport) }
+                        false
+                    } catch (_: DailyLimitReached) {
+                        true
+                    }
                 report.append(reportFor(model, results, transport.requests))
-                passed.toDouble() / results.size
+                if (stopped) {
+                    report.append("\nStopped after ${results.size} of ${cases.size} cases: the key's free daily limit for ")
+                    report.append(model).append(" ran out. Not scored.\n")
+                }
+                val passed = results.count { it.failure == null }
+                if (stopped || results.isEmpty()) null else passed.toDouble() / results.size
             }
         val text = report.toString()
         println(text)
         File("build/assistant-exam").apply { mkdirs() }.resolve("report.md").writeText(text)
         System.getenv("GITHUB_STEP_SUMMARY")?.takeIf { it.isNotBlank() }?.let { File(it).appendText(text) }
-        scores.forEach { (model, score) -> assertTrue("$model scored ${"%.0f".format(score * 100)}%", score >= minScore) }
+        scores.forEach { (model, score) ->
+            if (score != null) assertTrue("$model scored ${"%.0f".format(score * 100)}%", score >= minScore)
+        }
     }
 
     private fun runCase(

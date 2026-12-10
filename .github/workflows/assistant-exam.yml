@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       models:
-        description: "Gemini models, comma-separated"
+        description: "Gemini models, comma-separated (a free key gets only 20 Flash requests a day: Flash-Lite fits)"
         required: false
         default: "gemini-flash-lite-latest"
       cases:
