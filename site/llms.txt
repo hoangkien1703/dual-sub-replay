@@ -24,6 +24,7 @@ Key facts:
 - [Learn German with YouTube on Android](https://hoangkien1703.github.io/dual-sub-replay/learn-german/)
 - [Learn Japanese with YouTube on Android](https://hoangkien1703.github.io/dual-sub-replay/learn-japanese/)
 - [Learn Chinese with YouTube on Android](https://hoangkien1703.github.io/dual-sub-replay/learn-chinese/)
+- [Learn a language with songs on YouTube](https://hoangkien1703.github.io/dual-sub-replay/learn-with-songs/): synced lyrics (LRCLIB) with a translation under each line, AI subtitles for music videos without captions, tips
 - Website languages:
   - [English](https://hoangkien1703.github.io/dual-sub-replay/)
   - [Tiếng Việt (Vietnamese)](https://hoangkien1703.github.io/dual-sub-replay/vi/)

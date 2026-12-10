@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learn a Language with Songs on YouTube | DualSub Replay</title>
+  <meta name="description" content="Watch music videos with the real lyrics and a translation under each line. Tap a line to replay it, tap a word to learn it. Free Android app.">
+  <link rel="canonical" href="https://hoangkien1703.github.io/dual-sub-replay/learn-with-songs/">
+  <link rel="alternate" hreflang="en" href="https://hoangkien1703.github.io/dual-sub-replay/learn-with-songs/">
+  <link rel="alternate" hreflang="vi" href="https://hoangkien1703.github.io/dual-sub-replay/vi/learn-with-songs/">
+  <link rel="alternate" hreflang="x-default" href="https://hoangkien1703.github.io/dual-sub-replay/learn-with-songs/">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <meta name="theme-color" content="#0b1c20">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DualSub Replay">
+  <meta property="og:title" content="Learn a Language with Songs on YouTube | DualSub Replay">
+  <meta property="og:description" content="Synced lyrics with a translation under each line, tap-to-replay and word lookup for YouTube music videos. Free and open source.">
+  <meta property="og:url" content="https://hoangkien1703.github.io/dual-sub-replay/learn-with-songs/">
+  <meta property="og:image" content="https://hoangkien1703.github.io/dual-sub-replay/images/dualsub-replay-social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="DualSub Replay showing original and translated YouTube subtitles on an Android phone">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="vi_VN">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MobileApplication",
+    "name": "DualSub Replay",
+    "description": "Watch music videos with the real lyrics and a translation under each line. Tap a line to replay it, tap a word to learn it. Free Android app.",
+    "url": "https://hoangkien1703.github.io/dual-sub-replay/",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Android 8.0 or newer",
+    "downloadUrl": "https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk",
+    "installUrl": "https://github.com/hoangkien1703/dual-sub-replay/releases/latest",
+    "image": "https://hoangkien1703.github.io/dual-sub-replay/images/dualsub-replay-social-preview.png",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "license": "https://github.com/hoangkien1703/dual-sub-replay/blob/main/LICENSE",
+    "codeRepository": "https://github.com/hoangkien1703/dual-sub-replay",
+    "inLanguage": "en",
+    "author": {
+      "@type": "Person",
+      "name": "Kien Hoang",
+      "url": "https://github.com/hoangkien1703"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Where do the lyrics come from?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "From LRCLIB, a free, open database of synced lyrics made by its community. The app asks it only when you tap Get real lyrics or pick Song lyrics (LRCLIB) in the Original language list, and it shows the lyrics only inside the app."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do I need an API key?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Not for lyrics. Only AI subtitles, for songs that have no captions and no lyrics on LRCLIB, need a key: a free Gemini key added in Settings → AI assistant. AI runs only when you tap it."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which languages work?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Lyrics work in any language LRCLIB has, including English, Spanish, Japanese, Korean, Chinese, French, German and Vietnamese. The translation under each line can be any of 102 languages."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is it free?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. DualSub Replay is free and open source, with no ads, subscriptions or accounts."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="wrap topbar">
+    <a class="brand" href="../"><img src="../favicon.svg" alt="" width="32" height="32">DualSub Replay</a>
+    <nav aria-label="Main">
+      <a class="optional" href="#faq">FAQ</a>
+      <!-- lang-picker:start -->
+      <details class="lang-picker">
+        <summary aria-label="Language"><svg class="lang-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 0 0 18M12 3a13 13 0 0 1 0 18"/></svg><span class="lang-name-full">English</span><span class="lang-name-short" aria-hidden="true">English</span><svg class="lang-caret" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></summary>
+        <ul class="lang-menu">
+          <li><a href="./" hreflang="en" lang="en" data-site-lang="en" aria-current="page">English</a></li>
+          <li><a href="../vi/learn-with-songs/" hreflang="vi" lang="vi" data-site-lang="vi">Tiếng Việt</a></li>
+          <li class="lang-sep" role="separator">Home page</li>
+          <li><a href="../zh-cn/" hreflang="zh-Hans" lang="zh-CN" data-site-lang="zh-cn">简体中文</a></li>
+          <li><a href="../zh-tw/" hreflang="zh-Hant" lang="zh-TW" data-site-lang="zh-tw">繁體中文</a></li>
+          <li><a href="../ja/" hreflang="ja" lang="ja" data-site-lang="ja">日本語</a></li>
+          <li><a href="../ko/" hreflang="ko" lang="ko" data-site-lang="ko">한국어</a></li>
+          <li><a href="../es/" hreflang="es" lang="es" data-site-lang="es">Español</a></li>
+          <li><a href="../pt-br/" hreflang="pt-BR" lang="pt-BR" data-site-lang="pt-br">Português (Brasil)</a></li>
+          <li><a href="../de/" hreflang="de" lang="de" data-site-lang="de">Deutsch</a></li>
+          <li><a href="../fr/" hreflang="fr" lang="fr" data-site-lang="fr">Français</a></li>
+          <li><a href="../ru/" hreflang="ru" lang="ru" data-site-lang="ru">Русский</a></li>
+          <li><a href="../id/" hreflang="id" lang="id" data-site-lang="id">Bahasa Indonesia</a></li>
+          <li><a href="../az/" hreflang="az" lang="az" data-site-lang="az">Azərbaycan dili</a></li>
+        </ul>
+      </details>
+      <!-- lang-picker:end -->
+      <a href="https://github.com/hoangkien1703/dual-sub-replay">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <div>
+        <h1>Learn a language with songs. <span>Real lyrics, translated line by line.</span></h1>
+        <p class="lead">DualSub Replay is a free Android app that shows a song&#x27;s lyrics with a translation under each line while the YouTube music video plays. Tap a line to hear it again, and tap a word to see what it means.</p>
+        <div class="cta">
+          <a class="button primary" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">Download the APK</a>
+          <a class="button" href="https://github.com/hoangkien1703/dual-sub-replay">★ Star on GitHub</a>
+        </div>
+        <p class="fineprint" data-download-backup hidden>Can&#x27;t download? <a href="https://hoangkien1703.github.io/dual-sub-replay/DualSub-Replay.apk">Try this link instead</a>.</p>
+        <p class="fineprint">Android 8.0 or newer. No account, no ads. Lyrics need no API key.</p>
+      </div>
+      <img class="phone" src="../images/tour-songs.webp" width="560" height="1238" alt="A music video with AI-made English subtitles and Chinese translations under it; the playing line&#x27;s words are colored by part of speech">
+    </div>
+
+    <section>
+      <div class="wrap">
+        <h2>Why learn with songs?</h2>
+        <p>You already listen to the same songs again and again. Each replay is free listening practice, and the words stick because they come with a melody. DualSub Replay adds what a music app doesn&#x27;t: the meaning of every line and every word.</p>
+        <div class="grid">
+          <div class="card">
+            <h3>Lyrics you can trust</h3>
+            <p>Automatic captions often get lyrics wrong. When a music video has only those, tap Get real lyrics: the app finds the song&#x27;s synced lyrics on LRCLIB, free and with no key.</p>
+          </div>
+          <div class="card">
+            <h3>No captions? AI writes them</h3>
+            <p>Many music videos have no captions at all. Tap Make subtitles with AI and Gemini listens to the song and writes the lines, with your own free Gemini key.</p>
+          </div>
+          <div class="card">
+            <h3>Your language under every line</h3>
+            <p>Each lyric line has its translation right under it, in any of 102 languages, so you sing along and understand at the same time.</p>
+          </div>
+          <div class="card">
+            <h3>Replay the line you can&#x27;t catch</h3>
+            <p>Tap a line and the video jumps back to it. Turn on the loop button to repeat one line until you&#x27;ve got it.</p>
+          </div>
+          <div class="card">
+            <h3>Tap a word, keep it</h3>
+            <p>See a word&#x27;s meaning, part of speech and pronunciation, then save it with its lyric line and review it with spaced repetition.</p>
+          </div>
+          <div class="card">
+            <h3>Whole albums and mixes</h3>
+            <p>Long music mixes with chapters get their lyrics song by song, so a one-hour playlist works too.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>How to learn a language with songs on Android</h2>
+        <ol class="steps">
+          <li>Download <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">DualSub-Replay.apk</a> and open it. If Android asks, allow your browser to install unknown apps.</li>
+          <li>Choose your own language and the language you are learning.</li>
+          <li>Search YouTube for a song you like, such as its official music video or lyric video, and open it.</li>
+          <li>If the app offers <strong>Get real lyrics</strong>, tap it. If the video has no captions at all, tap <strong>Make subtitles with AI</strong> (it uses a free Gemini key from Settings → AI assistant).</li>
+          <li>Listen with the lyrics and the translation together. Tap a line to replay it and tap words you don't know.</li>
+          <li>Want the lyrics to scroll like a karaoke screen? In Settings, set <strong>Playing line in the transcript</strong> to <strong>In the middle</strong>.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Tips for learning with music</h2>
+        <ul class="ticks">
+          <li>Start with slower songs and ballads; fast rap is hard even for native speakers.</li>
+          <li>Listen once just for fun, then a second time line by line, replaying the lines you miss.</li>
+          <li>Save only a few words per song, the ones you hear in the chorus first.</li>
+          <li>Sing the chorus out loud. Shadowing a song trains pronunciation and rhythm.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="wrap">
+        <h2>Questions about learning with songs</h2>
+        <details>
+          <summary>Where do the lyrics come from?</summary>
+          <p>From LRCLIB, a free, open database of synced lyrics made by its community. The app asks it only when you tap Get real lyrics or pick Song lyrics (LRCLIB) in the Original language list, and it shows the lyrics only inside the app.</p>
+        </details>
+        <details>
+          <summary>Do I need an API key?</summary>
+          <p>Not for lyrics. Only AI subtitles, for songs that have no captions and no lyrics on LRCLIB, need a key: a free Gemini key added in Settings → AI assistant. AI runs only when you tap it.</p>
+        </details>
+        <details>
+          <summary>Which languages work?</summary>
+          <p>Lyrics work in any language LRCLIB has, including English, Spanish, Japanese, Korean, Chinese, French, German and Vietnamese. The translation under each line can be any of 102 languages.</p>
+        </details>
+        <details>
+          <summary>Is it free?</summary>
+          <p>Yes. DualSub Replay is free and open source, with no ads, subscriptions or accounts.</p>
+        </details>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Start learning with your favorite songs</h2>
+        <p>If DualSub Replay helps you learn, a star on GitHub helps other learners find it.</p>
+        <div class="cta">
+          <a class="button primary" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">Download the APK</a>
+          <a class="button" href="https://github.com/hoangkien1703/dual-sub-replay">★ Star on GitHub</a>
+          <a class="button" href="../">More about the app</a>
+        </div>
+        <p class="fineprint" data-download-backup hidden>Can&#x27;t download? <a href="https://hoangkien1703.github.io/dual-sub-replay/DualSub-Replay.apk">Try this link instead</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Guides: <a href="../learn-english/">Learn English with YouTube</a> · <a href="../learn-spanish/">Learn Spanish with YouTube</a> · <a href="../learn-german/">Learn German with YouTube</a> · <a href="../learn-japanese/">Learn Japanese with YouTube</a> · <a href="../learn-chinese/">Learn Chinese with YouTube</a> · <a href="../learn-with-songs/">Learn with songs</a> · <a href="../best-android-apps-learn-languages-youtube/">Best Android apps for learning with YouTube</a> · <a href="../dual-subtitles-youtube-android/">Dual subtitles on Android: 6 options</a> · <a href="../language-reactor-alternative/">Language Reactor alternative</a></p>
+      <p>DualSub Replay is open source under the MIT license: <a href="https://github.com/hoangkien1703/dual-sub-replay#license-reuse-and-the-name">reuse the code freely</a>, but please give your app its own name. <a href="https://github.com/hoangkien1703/dual-sub-replay/blob/main/PRIVACY.md">Privacy</a> · <a href="https://github.com/hoangkien1703/dual-sub-replay/issues">Report a problem</a></p>
+      <p>Not affiliated with YouTube, Google, or Language Reactor. Caption retrieval uses YouTube's public web pages and may break when YouTube changes them.</p>
+    </div>
+  </footer>
+  <script src="../downloads.js" defer></script>
+  <script src="../site.js" defer></script>
+</body>
+</html>
