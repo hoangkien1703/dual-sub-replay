@@ -199,4 +199,9 @@
     <string name="study_ignore_word_toggle">Bỏ qua từ này</string>
     <string name="study_mark_learning_words_title">Đánh dấu từ đã lưu trong phụ đề</string>
     <string name="study_mark_learning_words_description">Tô nền màu ấm cho những từ đã lưu trong Luyện tập trên phụ đề.</string>
+    <string name="study_mark_looked_up_words_title">Đánh dấu từ đã tra</string>
+    <string name="study_mark_looked_up_words_description">Từ bạn tra trong thanh chạm được tô vàng trong phụ đề, và thanh hiện số lần bạn đã tra mỗi từ.</string>
+    <plurals name="study_looked_up_count">
+        <item quantity="other">Đã tra %1$d lần</item>
+    </plurals>
 </resources>

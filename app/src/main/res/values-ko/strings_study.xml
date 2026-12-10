@@ -199,4 +199,9 @@
     <string name="study_ignore_word_toggle">이 단어 무시</string>
     <string name="study_mark_learning_words_title">자막에서 저장한 단어 표시</string>
     <string name="study_mark_learning_words_description">연습에 저장한 단어에 자막에서 따뜻한 색 배경을 넣습니다.</string>
+    <string name="study_mark_looked_up_words_title">찾아본 단어 표시</string>
+    <string name="study_mark_looked_up_words_description">탭 바에서 찾아본 단어를 자막에서 노란색으로 표시하고, 바에 각 단어를 찾아본 횟수를 보여 줍니다.</string>
+    <plurals name="study_looked_up_count">
+        <item quantity="other">%1$d번 찾아봄</item>
+    </plurals>
 </resources>

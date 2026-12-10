@@ -211,4 +211,10 @@
     <string name="study_ignore_word_toggle">Ignorar esta palavra</string>
     <string name="study_mark_learning_words_title">Marcar palavras salvas nas legendas</string>
     <string name="study_mark_learning_words_description">Destaca com um fundo quente nas legendas as palavras salvas em Prática.</string>
+    <string name="study_mark_looked_up_words_title">Marcar palavras consultadas</string>
+    <string name="study_mark_looked_up_words_description">As palavras que você consulta na barra de toque ficam marcadas em amarelo nas legendas, e a barra mostra quantas vezes você consultou cada uma.</string>
+    <plurals name="study_looked_up_count">
+        <item quantity="one">Consultada %1$d vez</item>
+        <item quantity="other">Consultada %1$d vezes</item>
+    </plurals>
 </resources>

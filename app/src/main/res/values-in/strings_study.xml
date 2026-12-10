@@ -199,4 +199,9 @@
     <string name="study_ignore_word_toggle">Abaikan kata ini</string>
     <string name="study_mark_learning_words_title">Tandai kata tersimpan di subtitle</string>
     <string name="study_mark_learning_words_description">Memberi sorotan warna hangat pada subtitle untuk kata yang tersimpan di Latihan.</string>
+    <string name="study_mark_looked_up_words_title">Tandai kata yang dicari</string>
+    <string name="study_mark_looked_up_words_description">Kata yang Anda cari di bilah ketuk diberi tanda kuning di subtitel, dan bilah menampilkan berapa kali Anda mencari setiap kata.</string>
+    <plurals name="study_looked_up_count">
+        <item quantity="other">Dicari %1$d kali</item>
+    </plurals>
 </resources>
