@@ -9,8 +9,6 @@
     <string name="onboarding_guide_replay_title">Repite cualquier frase al instante</string>
     <string name="onboarding_guide_replay_body">Cada frase hablada aparece en una lista con su traducción. Toca el botón de reproducir de una frase para volver a ese momento del video y usa el engranaje para cambiar los idiomas o el tamaño del texto.</string>
     <string name="onboarding_guide_replay_image">Panel de subtítulos con la lista de frases y botones para repetir</string>
-    <string name="onboarding_guide_open_video_title">Abre cualquier video</string>
-    <string name="onboarding_guide_open_video_body">Pega un enlace de YouTube, comparte un video directamente desde la app de YouTube o simplemente navega dentro de DualSub Replay.</string>
     <string name="onboarding_language_welcome">Te damos la bienvenida a DualSub Replay</string>
     <string name="onboarding_language_intro">Elige tus idiomas una sola vez. Puedes cambiarlos después en los ajustes de subtítulos.</string>
     <string name="onboarding_language_native_title">Tu idioma nativo</string>
@@ -21,7 +19,8 @@
     <string name="onboarding_language_continue">Continuar</string>
     <string name="onboarding_language_skip_for_now">Omitir por ahora</string>
     <string name="onboarding_goal_setup_title">Fija una meta diaria</string>
-    <string name="onboarding_goal_setup_body">¿Cuántos minutos quieres ver cada día en tu nuevo idioma? Consulta tu tiempo y tu racha en Progreso, en el menú, y cambia la meta allí cuando quieras.</string>
+    <string name="onboarding_goal_setup_body">Cámbialo cuando quieras en Progreso.</string>
+    <string name="onboarding_goal_per_day">min al día</string>
     <string name="onboarding_goal_set">Fijar meta</string>
     <string name="onboarding_goal_off">Ninguna</string>
     <string name="onboarding_goal_dialog_title">Meta diaria</string>
