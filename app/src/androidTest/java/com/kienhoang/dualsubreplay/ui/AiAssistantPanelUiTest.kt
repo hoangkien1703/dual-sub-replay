@@ -39,6 +39,8 @@ import androidx.compose.ui.test.swipeRight
 import androidx.test.espresso.Espresso
 import androidx.test.platform.app.InstrumentationRegistry
 import com.kienhoang.dualsubreplay.assistant.AI_FIND_VIDEOS_TOOLS
+import com.kienhoang.dualsubreplay.assistant.AI_FIND_WORDS_TOOL
+import com.kienhoang.dualsubreplay.assistant.AI_FULL_ACCESS_TOOLS
 import com.kienhoang.dualsubreplay.assistant.AI_MEMORY_TOOLS
 import com.kienhoang.dualsubreplay.assistant.AI_NEWS_VERSION
 import com.kienhoang.dualsubreplay.assistant.AI_SAVE_MEMORY_TOOL
@@ -874,7 +876,7 @@ class AiAssistantPanelUiTest {
             ).assertIsDisplayed()
             .assertTextContains("Saved to memory: “Studies for JLPT N3, exam in December”")
         composeRule.onNodeWithTag("ai_action_undo").assertIsDisplayed()
-        assertEquals(AI_TOOLS + AI_MEMORY_TOOLS + AI_FIND_VIDEOS_TOOLS + AI_SCREEN_TOOLS, requests.first().tools)
+        assertEquals(AI_TOOLS + AI_MEMORY_TOOLS + ALLOWED_TOOLS + AI_FIND_VIDEOS_TOOLS + AI_SCREEN_TOOLS, requests.first().tools)
         saveUiEvidence("ai_panel_memory_chip")
 
         composeRule.onNodeWithTag("ai_action_manage").performClick()
@@ -939,7 +941,7 @@ class AiAssistantPanelUiTest {
         composeRule.onNodeWithTag("ai_input").performTextInput("Hi")
         composeRule.onNodeWithTag("ai_send_button").performClick()
         composeRule.onNodeWithTag("ai_chat_memory_off").assertIsDisplayed()
-        assertEquals(AI_TOOLS + AI_FIND_VIDEOS_TOOLS + AI_SCREEN_TOOLS, requests.single().tools)
+        assertEquals(AI_TOOLS + ALLOWED_TOOLS + AI_FIND_VIDEOS_TOOLS + AI_SCREEN_TOOLS, requests.single().tools)
     }
 
     @Test
@@ -959,3 +961,6 @@ class AiAssistantPanelUiTest {
         assertTrue(requests.isEmpty())
     }
 }
+
+/** Without full access the assistant still gets the tools whose changes wait for the user's tap. */
+private val ALLOWED_TOOLS = AI_FULL_ACCESS_TOOLS.filter { it.name != AI_FIND_WORDS_TOOL }

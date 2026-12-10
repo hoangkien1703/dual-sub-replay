@@ -96,6 +96,8 @@ class AiAnswerRunTest {
         app: AiAppActions? = this.app,
         offerTools: Boolean = true,
         fullAccess: Boolean = false,
+        guide: AiGuide? = null,
+        onProgress: (List<AiStep>) -> Unit = {},
     ): AiAnswerRun =
         AiAnswerRun(
             app,
@@ -104,6 +106,8 @@ class AiAnswerRunTest {
             memories,
             { "a${ids++}" },
             fullAccess,
+            guide = guide,
+            onProgress = onProgress,
         ) {
             messages,
             tools,
@@ -306,24 +310,24 @@ class AiAnswerRunTest {
     }
 
     @Test
-    fun atMostThreeActionsRunForOneQuestion() {
-        val four = (1..4).map { call(AI_PLAYBACK_TOOL, """{"action":"pause"}""") }
-        replies += AiReply("", four)
+    fun atMostSixActionsRunForOneQuestion() {
+        val seven = (1..MAX_AI_ACTIONS_PER_ANSWER + 1).map { call(AI_PLAYBACK_TOOL, """{"action":"pause"}""") }
+        replies += AiReply("", seven)
         val run = run()
-        assertEquals(3, app.performed.size)
+        assertEquals(MAX_AI_ACTIONS_PER_ANSWER, app.performed.size)
         assertTrue(
             requests[1]
                 .first
                 .last()
                 .content
-                .startsWith("Not done: at most 3"),
+                .startsWith("Not done: at most $MAX_AI_ACTIONS_PER_ANSWER"),
         )
-        assertEquals(3, run.records.size)
+        assertEquals(MAX_AI_ACTIONS_PER_ANSWER, run.records.size)
     }
 
     @Test
-    fun aModelThatKeepsAskingStopsAfterSixRequests() {
-        repeat(8) { replies += AiReply("Looking…", listOf(call(AI_LOOK_TOOL, "{}"))) }
+    fun aModelThatKeepsAskingStopsAfterTenRequests() {
+        repeat(MAX_AI_REQUESTS_PER_ANSWER + 2) { replies += AiReply("Looking…", listOf(call(AI_LOOK_TOOL, "{}"))) }
         val run = run()
         assertEquals(MAX_AI_REQUESTS_PER_ANSWER, requests.size)
         assertEquals(List(MAX_AI_REQUESTS_PER_ANSWER) { "Looking…" }.joinToString("\n\n"), run.text)
@@ -443,6 +447,124 @@ class AiAnswerRunTest {
         assertEquals(listOf<AiAction>(AiAction.Reset(AiResetTarget.ALL_SETTINGS)), run.waiting.values.toList())
         replies += AiReply("", listOf(call(AI_REMOVE_KEY_TOOL, """{"service":"gemini","ending":"fpzA"}""")))
         assertEquals(listOf<AiAction>(AiAction.RemoveApiKey(AiProvider.GEMINI, "fpzA")), run(fullAccess = true).waiting.values.toList())
+    }
+
+    private val guide =
+        parseAiGuide(
+            "Core rules.\n\n## word_learning: pronunciation and more\n- Settings, Study, Word learning: Pronounce.\n\n## beta: early features\n- Beta text.",
+        )
+
+    @Test
+    fun theModelReadsAGuideTopicOnDemand() {
+        replies += AiReply("", listOf(call(AI_READ_GUIDE_TOOL, """{"topic":"word_learning"}""")))
+        replies += AiReply("It's in Word learning.")
+        val steps = mutableListOf<List<AiStep>>()
+        val run = run(question("Where is pronunciation?"), guide = guide, onProgress = { steps += it })
+        assertEquals("It's in Word learning.", run.text)
+        assertTrue(AI_READ_GUIDE_TOOL in requests.first().second.map { it.name })
+        val result = requests[1].first.last()
+        assertEquals(AiRole.TOOL, result.role)
+        assertTrue(result.content.contains("- Settings, Study, Word learning: Pronounce."))
+        // Reading the guide is not a chip and changes nothing, but the panel shows it as a step.
+        assertTrue(run.records.isEmpty())
+        assertTrue(app.performed.isEmpty())
+        assertEquals(listOf(AiStep(guide = true)), steps.last())
+        // The topics stay out of the system prompt.
+        assertFalse(
+            requests
+                .first()
+                .first
+                .first()
+                .content
+                .contains("Beta text."),
+        )
+    }
+
+    @Test
+    fun guideReadsAreLimitedAndAnUnknownTopicNamesTheRealOnes() {
+        replies += AiReply("", listOf(call(AI_READ_GUIDE_TOOL, """{"topic":"nope"}""")))
+        repeat(MAX_AI_GUIDE_READS_PER_ANSWER + 1) { replies += AiReply("", listOf(call(AI_READ_GUIDE_TOOL, """{"topic":"beta"}"""))) }
+        run(guide = guide)
+        assertTrue(
+            requests[1]
+                .first
+                .last()
+                .content
+                .contains("The topics are word_learning, beta."),
+        )
+        assertTrue(
+            requests
+                .last()
+                .first
+                .last()
+                .content
+                .startsWith("Not done: at most $MAX_AI_GUIDE_READS_PER_ANSWER guide topics"),
+        )
+    }
+
+    @Test
+    fun aModelWithoutToolsGetsTheWholeGuide() {
+        run(offerTools = false, guide = guide)
+        val system = requests.single().first.first()
+        assertTrue(system.content.contains("Beta text."))
+        assertTrue(requests.single().second.isEmpty())
+        // A model that refuses tools is asked again with the whole guide.
+        requests.clear()
+        failures += AiChatException(AiErrorKind.UNSUPPORTED_TOOLS)
+        run(guide = guide)
+        assertFalse(
+            requests
+                .first()
+                .first
+                .first()
+                .content
+                .contains("Beta text."),
+        )
+        assertTrue(
+            requests
+                .last()
+                .first
+                .first()
+                .content
+                .contains("Beta text."),
+        )
+    }
+
+    @Test
+    fun withoutFullAccessItsChangesWaitForATapInsteadOfBeingRefused() {
+        replies +=
+            AiReply(
+                "",
+                listOf(
+                    call(AI_RESET_TOOL, """{"what":"all_settings"}"""),
+                    call(AI_CHANGE_AI_SETTING_TOOL, """{"setting":"ai_memory","value":"off"}"""),
+                    call(AI_SETTING_TOOL, """{"setting":"text_size","value":"150"}"""),
+                ),
+            )
+        val offered = AI_TOOLS + AI_FULL_ACCESS_TOOLS.filter { it.name != AI_FIND_WORDS_TOOL }
+        val run =
+            AiAnswerRun(app, question("Reset everything"), offered, memories, { "a${ids++}" }) { messages, tools ->
+                requests += messages to tools
+                replies.removeFirstOrNull() ?: AiReply("Tap Reset.")
+            }.also { runBlocking { it.run("guide") } }
+        assertEquals(listOf<AiAction>(AiAction.ChangeSetting(AiSetting.TEXT_SIZE, "150")), app.performed)
+        assertEquals(
+            listOf(AiAction.Reset(AiResetTarget.ALL_SETTINGS), AiAction.ChangeAiSetting(AiOwnSetting.MEMORY, "off")),
+            run.waiting.values.toList(),
+        )
+        assertTrue(requests[1].first.any { it.role == AiRole.TOOL && it.content.startsWith("Not done yet: the user sees") })
+    }
+
+    @Test
+    fun everyStepIsReportedAsItHappens() {
+        replies += AiReply("", listOf(call(AI_LOOK_TOOL, "{}")))
+        replies += AiReply("", listOf(call(AI_SETTING_TOOL, """{"setting":"text_size","value":"150"}""")))
+        val steps = mutableListOf<List<AiStep>>()
+        run(onProgress = { steps += it })
+        assertEquals(2, steps.size)
+        assertEquals(1, steps[0].size)
+        // The change came after reading subtitles, so it waits for a tap.
+        assertEquals(listOf(AiActionState.DONE, AiActionState.WAITING), steps[1].map { it.state })
     }
 
     @Test

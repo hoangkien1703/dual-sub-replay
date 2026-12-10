@@ -214,6 +214,8 @@ internal data class AiAssistantUiState(
     val pendingQuestion: AiPendingQuestion? = null,
     /** The last 4 characters of the saved Tavily key, or null when none is saved. */
     val tavilyKeyHint: String? = null,
+    /** What the answer on its way has done so far, shown while [sending]. */
+    val progress: List<AiStep> = emptyList(),
 ) {
     /** How web searches run now, for the chosen service and settings. */
     val webSearchRoute: AiWebSearchRoute
@@ -269,6 +271,8 @@ internal class AiAssistantController(
     private val poster: AiHttpPoster? = null,
     /** The phone's country, for YouTube's results. */
     private val country: () -> String = { Locale.getDefault().country },
+    /** The guide's topics the model reads on demand; null sends the system prompt as it is. */
+    private val guide: () -> AiGuide? = { null },
 ) : AiMemoryKeeper {
     private val _state = MutableStateFlow(AiAssistantUiState())
     val state: StateFlow<AiAssistantUiState> = _state.asStateFlow()
@@ -773,13 +777,24 @@ internal class AiAssistantController(
         val webSearch = route == AiWebSearchRoute.IN_REQUEST && setup !in noToolSetups && setup !in noWebSearchSetups
         val prompt =
             systemPrompt + aiMemoryPrompt(current.memory.instructions, memories, memoryUse) +
-                (if (settings.fullAccess) aiFullAccessPrompt(current) else "")
+                aiFullAccessPrompt(current)
         val searches = poster?.let { Searches(settings, route, it) }
         val run =
-            AiAnswerRun(appActions, history, tools, memories, newId, settings.fullAccess, searches, webSearch) { messages, offered ->
+            AiAnswerRun(
+                appActions,
+                history,
+                tools,
+                memories,
+                newId,
+                settings.fullAccess,
+                searches,
+                webSearch,
+                guide = guide(),
+                onProgress = { steps -> _state.update { it.copy(progress = steps) } },
+            ) { messages, offered ->
                 answer(settings, messages, offered, webSearch = this.webSearch)
             }
-        _state.update { it.copy(sending = true, failure = null, stopped = false) }
+        _state.update { it.copy(sending = true, failure = null, stopped = false, progress = emptyList()) }
         sendJob =
             scope.launch {
                 try {

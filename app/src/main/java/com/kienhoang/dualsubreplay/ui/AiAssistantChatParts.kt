@@ -19,6 +19,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -46,11 +48,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.assistant.AiActionState
 import com.kienhoang.dualsubreplay.assistant.AiChat
 import com.kienhoang.dualsubreplay.assistant.AiChatMessage
 import com.kienhoang.dualsubreplay.assistant.AiFailure
 import com.kienhoang.dualsubreplay.assistant.AiRole
 import com.kienhoang.dualsubreplay.assistant.AiSpanStyle
+import com.kienhoang.dualsubreplay.assistant.AiStep
 import com.kienhoang.dualsubreplay.assistant.AiWebSource
 import com.kienhoang.dualsubreplay.assistant.formatAiReply
 import java.text.DateFormat
@@ -229,11 +233,39 @@ private fun rememberAiReply(text: String): AnnotatedString {
 }
 
 @Composable
-internal fun AiThinkingRow() {
-    Row(Modifier.padding(4.dp).testTag("ai_thinking"), verticalAlignment = Alignment.CenterVertically) {
-        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-        Spacer(Modifier.width(10.dp))
-        Text(stringResource(R.string.ai_thinking), color = MaterialTheme.colorScheme.onSurfaceVariant)
+internal fun AiThinkingRow(steps: List<AiStep> = emptyList()) {
+    Column(Modifier.padding(4.dp).testTag("ai_thinking"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // Like an agent's tool log: each step the answer took so far, while it is still at work.
+        steps.forEach { step -> AiStepRow(step) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+            Spacer(Modifier.width(10.dp))
+            Text(stringResource(R.string.ai_thinking), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun AiStepRow(step: AiStep) {
+    Row(Modifier.testTag("ai_step"), verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            when (step.state) {
+                AiActionState.FAILED, AiActionState.CANCELLED -> Icons.Default.Close
+                AiActionState.WAITING -> Icons.Default.MoreHoriz
+                else -> Icons.Default.Check
+            },
+            contentDescription = null,
+            modifier = Modifier.size(16.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            if (step.guide) stringResource(R.string.ai_step_read_guide) else step.label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

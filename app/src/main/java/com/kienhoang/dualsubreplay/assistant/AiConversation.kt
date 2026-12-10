@@ -1,6 +1,10 @@
 package com.kienhoang.dualsubreplay.assistant
 
-/** Only this many recent messages, and about this many characters, go into one request. */
+/**
+ * Only this many recent messages, and about this many characters of them, go into one request. The
+ * system prompt does not count: it alone is longer than this, and counting it left only the newest
+ * question, so a follow-up such as "can you do that for me" lost what "that" was.
+ */
 internal const val MAX_AI_REQUEST_MESSAGES = 16
 internal const val MAX_AI_REQUEST_CHARS = 24_000
 private const val CHAT_TITLE_CHARS = 60
@@ -146,7 +150,8 @@ internal fun buildAiRequestMessages(
 ): List<AiWireMessage> {
     val kept = ArrayDeque<AiWireMessage>()
     var attachmentChars = 0
-    for (message in aiRequestHistory(systemPrompt, history, maxMessages, maxChars).asReversed()) {
+    val sent = aiRequestHistory(history, maxMessages, maxChars)
+    for (message in sent.asReversed()) {
         // The newest pictures go first; older ones are dropped once the request would get too big.
         val files =
             message.binaryAttachments().filter { file ->
@@ -154,18 +159,61 @@ internal fun buildAiRequestMessages(
             }
         kept.addFirst(AiWireMessage(message.role, message.wireContent(), files))
     }
+    val sentIds = sent.mapTo(HashSet()) { it.id }
+    aiChatDigest(history.filter { it.role != AiRole.SYSTEM && it.id !in sentIds })?.let { digest ->
+        kept.firstOrNull()?.let { first -> kept[0] = first.copy(content = digest + "\n\n" + first.content) }
+    }
     return listOf(AiWireMessage(AiRole.SYSTEM, systemPrompt)) + kept
 }
 
-/** The messages of [history] that [buildAiRequestMessages] sends with [systemPrompt], oldest first. */
+/** The digest of the part of a chat that no longer fits: about this many characters at most. */
+internal const val MAX_AI_DIGEST_CHARS = 2_000
+private const val DIGEST_QUESTION_CHARS = 160
+
+/**
+ * What the model keeps of the messages that no longer fit, like an agent's compaction but built on
+ * the phone, so it costs no request: the user's own questions, shortened, and the actions that were
+ * done, newest kept first. The assistant's old answers stay out, so no subtitle line, web page or
+ * file they quoted rides along. Null when nothing was left out.
+ */
+internal fun aiChatDigest(dropped: List<AiChatMessage>): String? {
+    val lines =
+        dropped.flatMap { message ->
+            when (message.role) {
+                AiRole.USER ->
+                    listOf(
+                        "- The user asked: " +
+                            message.text
+                                .replace('\n', ' ')
+                                .trim()
+                                .shortened(DIGEST_QUESTION_CHARS),
+                    )
+                AiRole.ASSISTANT -> message.actions.filter { it.state == AiActionState.DONE }.map { "- Done: " + it.label }
+                else -> emptyList()
+            }
+        }
+    if (lines.isEmpty()) return null
+    val fitting = ArrayDeque<String>()
+    var chars = 0
+    for (line in lines.asReversed()) {
+        if (chars + line.length > MAX_AI_DIGEST_CHARS) break
+        fitting.addFirst(line)
+        chars += line.length + 1
+    }
+    val header = "[Earlier in this chat, left out to save space (the user's own questions and what was done):"
+    return (listOf(header) + fitting).joinToString("\n") + "\n]"
+}
+
+private fun String.shortened(max: Int): String = if (length <= max) this else take(max).trimEnd() + "…"
+
+/** The messages of [history] that [buildAiRequestMessages] sends, oldest first. */
 internal fun aiRequestHistory(
-    systemPrompt: String,
     history: List<AiChatMessage>,
     maxMessages: Int = MAX_AI_REQUEST_MESSAGES,
     maxChars: Int = MAX_AI_REQUEST_CHARS,
 ): List<AiChatMessage> {
     val kept = ArrayDeque<AiChatMessage>()
-    var chars = systemPrompt.length
+    var chars = 0
     for (message in history.asReversed()) {
         if (message.role == AiRole.SYSTEM) continue
         val length = message.wireContent().length

@@ -320,7 +320,7 @@ private fun LazyListScope.aiMessages(
     items(aiState.messages, key = { it.id }) { message ->
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { AiMessageBubble(message, handlers) }
     }
-    if (aiState.sending) item(key = "thinking") { AiThinkingRow() }
+    if (aiState.sending) item(key = "thinking") { AiThinkingRow(aiState.progress) }
     // After actions that ran, the question has an answer, so asking it again is left to the user.
     val canRetry = aiState.ready && aiState.messages.lastOrNull()?.role == AiRole.USER
     aiState.failure?.let { failure -> item(key = "failure") { AiFailureRow(failure, onRetry.takeIf { canRetry }) } }

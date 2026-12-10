@@ -198,12 +198,19 @@ internal fun aiFullAccessActionNote(action: AiAction): String =
         else -> action.toString()
     }
 
-/** Offered with [AI_TOOLS] while full access is on. */
+private const val ALLOW_NOTE =
+    "With full access it runs at once and the user sees Undo; without, the user sees a button and nothing happens until " +
+        "they tap it."
+
+/**
+ * Offered with [AI_TOOLS]; without full access each waits for a tap ([needsAllowWithoutFullAccess]),
+ * and reading the saved words is left out.
+ */
 internal val AI_FULL_ACCESS_TOOLS: List<AiTool> by lazy {
     listOf(
         AiTool(
             AI_CHANGE_AI_SETTING_TOOL,
-            "Change one of the AI assistant's own settings the user asked for. Runs at once and the user sees Undo. A new " +
+            "Change one of the AI assistant's own settings the user asked for. $ALLOW_NOTE A new " +
                 "model is tried with one tiny request first. Values: " +
                 AiOwnSetting.entries.joinToString("; ") { "${it.key}: ${aiOwnSettingValues(it)}" } + ".",
             schema(
@@ -217,7 +224,7 @@ internal val AI_FULL_ACCESS_TOOLS: List<AiTool> by lazy {
         AiTool(
             AI_ADD_KEY_TOOL,
             "Save an API key that the user typed in their own message in this chat, so the assistant can switch to it " +
-                "when another key fails. Never invent a key. Runs at once and the user sees Undo.",
+                "when another key fails. Never invent a key. $ALLOW_NOTE",
             schema(JSONObject().put("key", stringProperty("The whole key exactly as the user typed it.")), "key"),
         ),
         AiTool(
@@ -240,13 +247,13 @@ internal val AI_FULL_ACCESS_TOOLS: List<AiTool> by lazy {
         ),
         AiTool(
             AI_DELETE_WORD_TOOL,
-            "Delete a word the user asked to delete from their saved vocabulary, with every example saved for it. Runs " +
-                "at once and the user sees Undo.",
+            "Delete a word the user asked to delete from their saved vocabulary, with every example saved for it. " +
+                ALLOW_NOTE,
             schema(JSONObject().put("word", stringProperty("The saved word exactly as saved.")), "word"),
         ),
         AiTool(
             AI_EDIT_WORD_TOOL,
-            "Change the meaning or reading of a saved word the user asked to change. Runs at once and the user sees Undo.",
+            "Change the meaning or reading of a saved word the user asked to change. $ALLOW_NOTE",
             schema(
                 JSONObject()
                     .put("word", stringProperty("The saved word exactly as saved."))
@@ -265,14 +272,19 @@ internal val AI_FULL_ACCESS_TOOLS: List<AiTool> by lazy {
 }
 
 /**
- * What the model reads about the assistant itself while full access is on: its settings and the
+ * What the model reads about the assistant itself: whether full access is on, its settings and the
  * saved keys by their endings. Keys themselves are never sent.
  */
 internal fun aiFullAccessPrompt(state: AiAssistantUiState): String =
     buildString {
         val settings = state.settings
-        append("\n\nFull access is on: you may also change the assistant's own settings, its API keys and the saved words, ")
-        append("and reset settings, when the user asks.")
+        if (settings.fullAccess) {
+            append("\n\nFull access is on: you may also change the assistant's own settings, its API keys and the saved words, ")
+            append("and reset settings, when the user asks.")
+        } else {
+            append("\n\nFull access is off: when the user asks, you may still change the assistant's own settings, its API keys ")
+            append("and saved words, and reset settings, but each shows the user a button and happens only if they tap it.")
+        }
         append("\nAI assistant settings:")
         append("\n- ai_service: ").append(settings.provider.key)
         append("\n- ai_model: ").append(settings.modelFor(settings.provider).ifEmpty { "none" })

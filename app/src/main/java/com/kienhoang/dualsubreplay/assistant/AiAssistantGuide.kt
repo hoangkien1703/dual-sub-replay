@@ -19,12 +19,18 @@ internal data class AiAppSnapshot(
     val settings: List<Pair<String, String>>,
 )
 
+/**
+ * The guide's core, the list of its topics (the model reads a topic with [AI_READ_GUIDE_TOOL]), then
+ * the app's state. A model that can't take tools gets the topics in full ([aiGuideDetails]).
+ */
 internal fun aiSystemPrompt(
     guide: String,
     snapshot: AiAppSnapshot,
 ): String =
     buildString {
-        append(guide.trim())
+        val parsed = parseAiGuide(guide)
+        append(parsed.core)
+        if (parsed.topics.isNotEmpty()) append("\n\n").append(aiGuideTopicList(parsed))
         append("\n\nReply language: ").append(snapshot.replyLanguage)
         append("\n\nThe app right now:")
         append("\n- Version: ").append(snapshot.appVersion)

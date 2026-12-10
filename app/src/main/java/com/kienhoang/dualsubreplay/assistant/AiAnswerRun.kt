@@ -23,6 +23,10 @@ internal class AiAnswerRun(
     private val fullAccess: Boolean = false,
     private val searches: AiSearches? = null,
     webSearch: Boolean = false,
+    /** The guide's topics, read with [AI_READ_GUIDE_TOOL]; null or without topics sends the prompt as it is. */
+    private val guide: AiGuide? = null,
+    /** Called with every step done so far, as it happens, so the panel can show the work. */
+    private val onProgress: (List<AiStep>) -> Unit = {},
     private val ask: suspend AiAsk.(messages: List<AiWireMessage>, tools: List<AiTool>) -> AiReply,
 ) : AiAsk {
     private val texts = mutableListOf<String>()
@@ -48,7 +52,15 @@ internal class AiAnswerRun(
     override var webSearch: Boolean = webSearch
         private set
 
-    private var tools = if (app != null) tools else emptyList()
+    private var tools =
+        when {
+            app == null || tools.isEmpty() -> emptyList()
+            guide != null && guide.topics.isNotEmpty() -> tools + aiReadGuideTool(guide)
+            else -> tools
+        }
+
+    private val steps = mutableListOf<AiStep>()
+    private var guideReads = 0
 
     /**
      * Subtitle lines, problem details, files, pictures or search results are in what the model reads:
@@ -75,7 +87,8 @@ internal class AiAnswerRun(
 
     suspend fun run(systemPrompt: String) {
         messages += buildAiRequestMessages(systemPrompt, history)
-        otherText = aiRequestHistory(systemPrompt, history).any { it.carriesOtherText() }
+        if (tools.isEmpty()) addWholeGuide()
+        otherText = aiRequestHistory(history).any { it.carriesOtherText() }
         for (round in 1..MAX_AI_REQUESTS_PER_ANSWER) {
             val reply = request(firstRound = round == 1) ?: break
             addText(reply.text, continuing)
@@ -132,6 +145,7 @@ internal class AiAnswerRun(
                         toolsRefused = true
                         tools = emptyList()
                         webSearch = false
+                        addWholeGuide()
                     }
                     error.kind == AiErrorKind.UNSUPPORTED_ATTACHMENT && dropScreenshot() -> Unit
                     error.kind == AiErrorKind.BAD_REPLY && records.isNotEmpty() -> return null
@@ -139,6 +153,33 @@ internal class AiAnswerRun(
                 }
             }
         }
+    }
+
+    /** Without tools the model can't read the guide's topics, so the system prompt carries them all. */
+    private fun addWholeGuide() {
+        val topics = guide?.takeIf { it.topics.isNotEmpty() } ?: return
+        val system = messages.firstOrNull()?.takeIf { it.role == AiRole.SYSTEM } ?: return
+        messages[0] = system.copy(content = system.content + aiGuideDetails(topics))
+    }
+
+    /** Reads one topic of the guide: the app's own text, so it changes nothing about what may run. */
+    private fun readGuide(call: AiToolCall): String {
+        val topics = guide ?: return "Not done: the guide is not available."
+        if (guideReads >= MAX_AI_GUIDE_READS_PER_ANSWER) {
+            return "Not done: at most $MAX_AI_GUIDE_READS_PER_ANSWER guide topics per answer. Answer with what you read."
+        }
+        val key = aiToolArguments(call)?.optString("topic").orEmpty()
+        val result = aiGuideTopicResult(topics, key)
+        if (!result.startsWith("Not done")) {
+            guideReads++
+            if (steps.none { it.guide }) addStep(AiStep(guide = true))
+        }
+        return result
+    }
+
+    private fun addStep(step: AiStep) {
+        steps += step
+        onProgress(steps.toList())
     }
 
     /** The model can't read the screenshot: it goes, and the model reads why. False when none was sent. */
@@ -161,6 +202,7 @@ internal class AiAnswerRun(
     /** Runs or holds one call and returns what the model reads about it. */
     private suspend fun handle(call: AiToolCall): String {
         val app = app ?: return "Not done: actions are not available here."
+        if (call.name == AI_READ_GUIDE_TOOL && tools.any { it.name == AI_READ_GUIDE_TOOL }) return readGuide(call)
         val action =
             when (val parsed = parseAiAction(call, memories)) {
                 is AiActionParse.Invalid -> return "Not done: ${parsed.reason}"
@@ -308,5 +350,16 @@ internal class AiAnswerRun(
         state: AiActionState,
         note: String = aiActionNote(action),
         undoable: Boolean = false,
-    ): AiActionRecord = AiActionRecord(newId(), action.kind, text.label, note, state, text.button, undoable).also(records::add)
+    ): AiActionRecord =
+        AiActionRecord(newId(), action.kind, text.label, note, state, text.button, undoable).also { record ->
+            records += record
+            addStep(AiStep(label = record.label, state = record.state))
+        }
 }
+
+/** One step of an answer at work, shown under "Thinking": an action with its label, or reading the guide. */
+internal data class AiStep(
+    val label: String = "",
+    val state: AiActionState = AiActionState.DONE,
+    val guide: Boolean = false,
+)

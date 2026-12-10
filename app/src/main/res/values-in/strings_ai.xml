@@ -12,6 +12,7 @@
     <string name="ai_input_hint">Tanya tentang aplikasi, kata, atau kalimat</string>
     <string name="ai_send">Kirim</string>
     <string name="ai_thinking">Sedang berpikir…</string>
+    <string name="ai_step_read_guide">Membaca panduan aplikasi</string>
     <string name="ai_retry">Coba lagi</string>
     <string name="ai_stop">Hentikan jawaban</string>
     <string name="ai_stopped">Kamu menghentikan jawaban ini.</string>

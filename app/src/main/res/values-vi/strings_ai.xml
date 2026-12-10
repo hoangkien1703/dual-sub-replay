@@ -12,6 +12,7 @@
     <string name="ai_input_hint">Hỏi về ứng dụng, một từ hoặc một câu</string>
     <string name="ai_send">Gửi</string>
     <string name="ai_thinking">Đang suy nghĩ…</string>
+    <string name="ai_step_read_guide">Đã đọc hướng dẫn ứng dụng</string>
     <string name="ai_retry">Thử lại</string>
     <string name="ai_stop">Dừng trả lời</string>
     <string name="ai_stopped">Bạn đã dừng câu trả lời này.</string>

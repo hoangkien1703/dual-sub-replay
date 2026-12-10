@@ -12,6 +12,7 @@
     <string name="ai_input_hint">Tətbiq, söz və ya cümlə barədə soruşun</string>
     <string name="ai_send">Göndər</string>
     <string name="ai_thinking">Düşünür…</string>
+    <string name="ai_step_read_guide">Tətbiq bələdçisini oxudu</string>
     <string name="ai_retry">Yenidən cəhd et</string>
     <string name="ai_stop">Cavabı dayandır</string>
     <string name="ai_stopped">Bu cavabı dayandırdınız.</string>

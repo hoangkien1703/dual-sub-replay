@@ -12,6 +12,7 @@
     <string name="ai_input_hint">앱, 단어, 문장에 대해 질문하세요</string>
     <string name="ai_send">보내기</string>
     <string name="ai_thinking">생각하는 중…</string>
+    <string name="ai_step_read_guide">앱 가이드를 읽음</string>
     <string name="ai_retry">다시 시도</string>
     <string name="ai_stop">답변 중지</string>
     <string name="ai_stopped">이 답변을 중지했습니다.</string>
