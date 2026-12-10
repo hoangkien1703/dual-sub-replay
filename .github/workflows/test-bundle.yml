@@ -1,0 +1,68 @@
+name: Test bundle of open PRs
+
+# Owner request 2026-12-11 (docs/specs/2026-12-11-test-bundle.md): when several PRs wait for a phone test,
+# put them all into one draft test PR with one preview APK, so the owner installs one build instead of
+# one per PR. The owner's agents may start this themselves when several PRs wait for an APK test.
+#
+# tools/pr_test_bundle.py picks the open PRs that are ready (own branch, not a draft, an app change, no
+# workflow change, every check finished and none failed), merges them on top of main in a separate
+# worktree, force-pushes the `test-bundle` branch and opens or updates the test PR. Pushes and PRs made
+# with this run's token start no workflow by themselves, so it then starts the Android build on that
+# branch and asks pr-preview-auto.yml to publish its preview APK, the only two events this token can
+# start. The daily run does nothing when main and every bundled PR are unchanged since the last bundle.
+#
+# Nothing from a PR runs here: main's script only fetches and merges PR heads with git. Fork PRs are
+# never bundled, because the bundle is signed with the preview key.
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Rebuild even when nothing changed since the last bundle"
+        required: false
+        type: boolean
+        default: false
+  schedule:
+    # 06:00 in Vietnam, so a fresh bundle waits in the morning.
+    - cron: "0 23 * * *"
+
+permissions: {}
+
+concurrency:
+  group: test-bundle
+  cancel-in-progress: true
+
+jobs:
+  bundle:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      # Push the test-bundle branch.
+      contents: write
+      # Open, update or close the test PR.
+      pull-requests: write
+      # Start the Android build and the preview upload.
+      actions: write
+      # Read the PRs' check results.
+      checks: read
+
+    steps:
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          filter: blob:none
+          # Kept on purpose: the script pushes the test-bundle branch with this run's token.
+          persist-credentials: true
+
+      - name: Build the test bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          set -euo pipefail
+          args=(--repo "$GH_REPO")
+          if [[ "$FORCE" == "true" ]]; then args+=(--force); fi
+          python3 -I tools/pr_test_bundle.py "${args[@]}"

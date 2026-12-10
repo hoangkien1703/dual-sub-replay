@@ -45,6 +45,9 @@ Outside contributors' agents skip this page (see
 - **One PR for work going on at the same time.** When several fixes are in progress together, ship them in
   one PR, so the owner tests one preview APK. One agent owns that PR; the others push their branch and hand
   it over (see the hand-off rules in [AGENTS.md](../../AGENTS.md#the-owners-two-agents-claude-and-antigravity)).
+  When several separate PRs wait for a phone test, run **Test bundle of open PRs** (`test-bundle.yml`):
+  the owner's agents may start it themselves (owner, 2026-12-11), and it builds one preview APK for all of
+  them ([spec](../specs/2026-12-11-test-bundle.md)).
 - **Screenshots before UI PRs.** Check UI changes in screenshots (Light theme too) before handing a PR over,
   and put them in the PR so the owner sees the change without installing it.
 - **Long runs on GitHub.** Full test suites, device tests and long builds run in PR CI: push the branch and

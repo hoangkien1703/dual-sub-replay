@@ -75,7 +75,7 @@ class PrPreviewWorkflowTests(unittest.TestCase):
         self.assertIn("environment: preview", publish)
 
     def test_concurrency_serializes_cleanup_runs(self):
-        self.assertIn("group: pr-preview-${{ github.event.workflow_run.id || 'cleanup' }}", self.header)
+        self.assertIn("group: pr-preview-${{ github.event.workflow_run.id || inputs.ci_run || 'cleanup' }}", self.header)
         self.assertIn("cancel-in-progress: false", self.header)
 
     def test_publish_rechecks_pr_open_state_before_uploading(self):
