@@ -29,9 +29,10 @@ cd browser-extension && for f in $(find . -name '*.js'); do node --check "$f"; d
 - Data: `python3 -I tools/english/build_extension_english_data.py <opennlp jar> <wordnet jar> browser-extension/data/learner-data`
   extracts the tagger model and WordNet lists; `python3 -I tools/english/build_extension_english_grammar.py . <commit>`
   regenerates the grammar catalogue. Never hand-edit generated files.
-- Icons: `browser-extension/icons/logo.svg` (48 and 128 px) and `logo-small.svg` (16 and 32 px, edges on whole pixels) are the
-  sources; regenerate the PNGs with `convert -background none -density 384 logo.svg -resize 128x128 icon128.png` (and
-  the other sizes).
+- Icons: `browser-extension/icons/logo.svg` is the app's logo (the same art as `site/favicon.svg` and the launcher icon)
+  and the source of `icon16/32/48/128.png`; regenerate them with an SVG renderer that draws gradients, for example
+  `python3 -I -c "import cairosvg; cairosvg.svg2png(url='logo.svg', write_to='icon128.png', output_width=128, output_height=128)"`
+  (and the other sizes). ImageMagick without rsvg cannot read the SVG.
 - Try it: `chrome://extensions` → Developer mode → Load unpacked → `browser-extension/`. After a change, press ↻ on the
   extension and reload the YouTube tab.
 - Branded Google Chrome ignores `--load-extension`. Automated checks load the folder with the DevTools

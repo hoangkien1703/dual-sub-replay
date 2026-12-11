@@ -3,6 +3,8 @@ header { position: sticky; top: 0; display: flex; flex-wrap: wrap; align-items: 
 h1 { margin: 0; font-size: 20px; }
 nav { display: flex; gap: 8px; }
 .tab { padding: 6px 14px; border: 1px solid var(--line); border-radius: 16px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.tab { transition: background-color 0.15s, color 0.15s; }
+.tab:not([aria-pressed='true']):hover { background: var(--card-hi); }
 .tab[aria-pressed='true'] { background: var(--text); color: var(--bg); }
 main { max-width: 760px; margin: 0 auto; padding: 16px; }
 #search { box-sizing: border-box; width: 100%; padding: 10px 14px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); color: inherit; font: inherit; }
