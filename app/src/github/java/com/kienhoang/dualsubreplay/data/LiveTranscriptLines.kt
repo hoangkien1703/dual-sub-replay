@@ -80,15 +80,21 @@ internal class LiveTranscriptAssembler(
     }
 
     /**
-     * Whatever was said and not handed out yet, as one last sentence: at the end of a turn or a session
-     * [withInterim], or after a pause without them (unfinished words may still come back finished).
+     * Whatever was said and not handed out yet, interim words included, at the end of a turn or a
+     * session: cut into sentences like [takeSentences], since a turn often comes finished all at once.
      */
-    fun takeRest(withInterim: Boolean = true): String? {
-        val said = finished.substring(handedOut.coerceAtMost(finished.length)).trim()
-        val rest = if (withInterim) joinSpoken(said, interim.trim()) else said
+    fun takeRest(): List<String> {
+        var rest = joinSpoken(finished.substring(handedOut.coerceAtMost(finished.length)).trim(), interim.trim())
         handedOut = finished.length
-        if (withInterim) interim = ""
-        return rest.takeIf(String::isNotBlank)
+        interim = ""
+        val sentences = mutableListOf<String>()
+        while (rest.isNotBlank()) {
+            val cut = sentenceEnd(rest)?.takeIf { it < rest.trimEnd().length } ?: wordLimit(rest, maxWords) ?: rest.length
+            val sentence = rest.substring(0, cut).trim()
+            if (sentence.isNotEmpty()) sentences += sentence
+            rest = rest.substring(cut)
+        }
+        return sentences
     }
 
     private fun startTurnIfDone() {
@@ -198,3 +204,55 @@ private val SCRIPT_LANGUAGES =
         Character.UnicodeScript.DEVANAGARI to "hi",
         Character.UnicodeScript.GREEK to "el",
     )
+
+/**
+ * Pairs Gemini Live Translate's two running texts, what was heard and its translation, into finished
+ * sentences (GitHub build only, owner pick 2026-12-12): both come as pieces that only grow, so a sentence
+ * is handed out once it has ended on both sides and more words follow it. The two sides are paired one
+ * sentence each, in order; what is left at the end of a turn goes out as one last pair.
+ */
+internal class LiveTranslationPairer {
+    private var heard = ""
+    private var said = ""
+
+    /** The words heard and translated since the last pair. */
+    val original: String get() = heard.trim()
+    val translation: String get() = said.trim()
+
+    fun heard(piece: String) {
+        heard = growText(heard, piece)
+    }
+
+    fun translated(piece: String) {
+        said = growText(said, piece)
+    }
+
+    /** The sentences finished on both sides, original to translation, oldest first. */
+    fun takePairs(): List<Pair<String, String>> {
+        val pairs = mutableListOf<Pair<String, String>>()
+        while (true) {
+            heard = heard.trimStart()
+            said = said.trimStart()
+            val heardEnd = sentenceEnd(heard)?.takeIf { it < heard.length } ?: break
+            val saidEnd = sentenceEnd(said)?.takeIf { it < said.length } ?: break
+            pairs += heard.substring(0, heardEnd).trim() to said.substring(0, saidEnd).trim()
+            heard = heard.substring(heardEnd)
+            said = said.substring(saidEnd)
+        }
+        return pairs
+    }
+
+    /** Everything not paired yet, as one pair; null when nothing is left. */
+    fun takeRest(): Pair<String, String>? {
+        val pair = original to translation
+        heard = ""
+        said = ""
+        return pair.takeIf { it.first.isNotEmpty() || it.second.isNotEmpty() }
+    }
+}
+
+/** [text] grown by [piece]: a piece is usually the next words (spaces kept), but may repeat all so far. */
+internal fun growText(
+    text: String,
+    piece: String,
+): String = if (text.isNotEmpty() && piece.startsWith(text)) piece else text + piece

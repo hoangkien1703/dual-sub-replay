@@ -34,6 +34,7 @@ import com.kienhoang.dualsubreplay.assistant.AiSubtitleProblem
 import com.kienhoang.dualsubreplay.assistant.KeystoreSecretCipher
 import com.kienhoang.dualsubreplay.assistant.LIVE_TRANSCRIBE_MODELS
 import com.kienhoang.dualsubreplay.assistant.LIVE_TRANSCRIBE_SESSION_MS
+import com.kienhoang.dualsubreplay.assistant.LIVE_TRANSLATE_MODELS
 import com.kienhoang.dualsubreplay.assistant.LiveTranscriptEvent
 import com.kienhoang.dualsubreplay.assistant.LiveTranscriptSession
 import com.kienhoang.dualsubreplay.assistant.SharedPreferencesSecretStorage
@@ -43,6 +44,7 @@ import com.kienhoang.dualsubreplay.data.LinePcm
 import com.kienhoang.dualsubreplay.data.LiveAudioRun
 import com.kienhoang.dualsubreplay.data.LiveAudioWindow
 import com.kienhoang.dualsubreplay.data.LiveTranscriptAssembler
+import com.kienhoang.dualsubreplay.data.LiveTranslationPairer
 import com.kienhoang.dualsubreplay.data.audiblePcm
 import com.kienhoang.dualsubreplay.data.nextLiveAudioWindow
 import com.kienhoang.dualsubreplay.data.nextStreamWindow
@@ -75,9 +77,6 @@ internal const val LIVE_AUDIO_CAPTIONS_BUILT = true
 
 /** How often the live mode sends what the page heard (the recorder hands over about 0.7 s at a time). */
 private const val STREAM_CHECK_MS = 250L
-
-/** After this long with no new words, the words said so far make a sentence and are translated. */
-private const val SENTENCE_PAUSE_MS = 1_500L
 
 /** Hearing nothing at all for this long (no sound track, a muted page), listening stops and says so. */
 private const val NO_SOUND_LIMIT_MS = 20_000L
@@ -136,6 +135,12 @@ private class LiveAudioWork(
     val captioner by lazy { AiLiveAudioCaptioner(keys, AiHttpTransport()) }
     val transcriber by lazy { AiLiveTranscriber() }
     val videoId: String get() = request.videoId
+
+    /** The Live Translate model and setup layout this key took, once one worked. */
+    @Volatile var translateSetup: Pair<String, Boolean>? = null
+
+    /** Live Translate refused every setup: this run uses the transcription and Google's translation. */
+    @Volatile var translateRefused = false
     private var heardAt = SystemClock.elapsedRealtime()
 
     /** The newest runs of sound the page holds; null after [NO_SOUND_LIMIT_MS] of none (listening stops). */
@@ -184,7 +189,7 @@ private suspend fun listenContained(work: LiveAudioWork) {
 /** Problems a live session may get over by connecting again a few seconds later. */
 private val PASSING = setOf(AiSubtitleProblem.BUSY, AiSubtitleProblem.NETWORK, AiSubtitleProblem.FAILED)
 
-// ---- Live: Gemini's live transcription, about a second behind ---------------------------------
+// ---- Live: Gemini Live Translate, or the live transcription, about a second behind ---------------------------------
 
 private suspend fun streamWhilePlaying(work: LiveAudioWork) =
     coroutineScope {
@@ -226,9 +231,17 @@ private class LanguageGuess(
     }
 }
 
+/** Setups Live Translate is tried with: each model, the transcription switches nested as Google's guide shows, then top level. */
+private val LIVE_TRANSLATE_SETUPS = LIVE_TRANSLATE_MODELS.flatMap { listOf(it to true, it to false) }
+
+/** Setup answers that mean this key or layout can't use Live Translate (not a passing problem): try the next. */
+private val TRANSLATE_REFUSALS = setOf(AiSubtitleProblem.VIDEO_UNAVAILABLE, AiSubtitleProblem.FAILED)
+
 /**
- * One live transcription session, until it is due for renewal (null) or ends with a problem. Keys take
- * turns through the shared pacer, one request a session; a model this key can't use hands over to the next.
+ * One live session, until it is due for renewal (null) or ends with a problem. Keys take turns through the
+ * shared pacer, one request a session. With a target language, Gemini Live Translate hears and translates
+ * in one session; when this key can't use it, the live transcription runs and Google translates each
+ * sentence. A model this key can't use hands over to the next.
  */
 private suspend fun oneSession(
     work: LiveAudioWork,
@@ -240,23 +253,36 @@ private suspend fun oneSession(
     val paced = AiKeyPacer.Shared.take(pacedIds) ?: return AiSubtitleProblem.LIMIT
     val key = work.keys.key(ids[pacedIds.indexOf(paced)]) ?: return AiSubtitleProblem.NO_KEY
     var problem: AiSubtitleProblem = AiSubtitleProblem.VIDEO_UNAVAILABLE
+    val target = work.request.target
+    if (target != null && !work.translateRefused) {
+        for ((model, nested) in work.translateSetup?.let { listOf(it) } ?: LIVE_TRANSLATE_SETUPS) {
+            val session = work.transcriber.open(key, model, translateTo = target, nested = nested)
+            try {
+                val refused = setUp(work, model, session)
+                if (refused == null) {
+                    AiKeyPacer.Shared.answered(paced)
+                    work.translateSetup = model to nested
+                    return translateInto(work, session, language)
+                }
+                problem = refused
+            } finally {
+                session.close()
+            }
+            if (problem == AiSubtitleProblem.NO_KEY) AiKeyPacer.Shared.rejected(paced)
+            if (problem !in TRANSLATE_REFUSALS) return problem
+        }
+        work.translateSetup = null
+        work.translateRefused = true
+    }
     for (model in LIVE_TRANSCRIBE_MODELS) {
         val session = work.transcriber.open(key, model)
         try {
-            when (val opened = withTimeoutOrNull(SETUP_WAIT_MS) { session.events.receiveCatching().getOrNull() }) {
-                LiveTranscriptEvent.Ready -> {
-                    AiKeyPacer.Shared.answered(paced)
-                    return streamInto(work, session, language)
-                }
-                is LiveTranscriptEvent.Closed -> {
-                    work.detail = opened.detail?.let { "$model: $it" }
-                    problem = opened.problem ?: AiSubtitleProblem.FAILED
-                }
-                else -> {
-                    work.detail = "$model: no answer to the setup"
-                    problem = AiSubtitleProblem.BUSY
-                }
+            val refused = setUp(work, model, session)
+            if (refused == null) {
+                AiKeyPacer.Shared.answered(paced)
+                return streamInto(work, session, language)
             }
+            problem = refused
         } finally {
             session.close()
         }
@@ -266,7 +292,84 @@ private suspend fun oneSession(
     return problem
 }
 
-/** Sends the page's new sound and shows what comes back, until the session is due for renewal or ends. */
+/** Waits for [session]'s setup: null once it is ready, else why it wasn't (said in [LiveAudioWork.detail]). */
+private suspend fun setUp(
+    work: LiveAudioWork,
+    model: String,
+    session: LiveTranscriptSession,
+): AiSubtitleProblem? =
+    when (val opened = withTimeoutOrNull(SETUP_WAIT_MS) { session.events.receiveCatching().getOrNull() }) {
+        LiveTranscriptEvent.Ready -> null
+        is LiveTranscriptEvent.Closed -> {
+            work.detail = opened.detail?.let { "$model: $it" }
+            opened.problem ?: AiSubtitleProblem.FAILED
+        }
+        else -> {
+            work.detail = "$model: no answer to the setup"
+            AiSubtitleProblem.BUSY
+        }
+    }
+
+/**
+ * Live Translate: sends the page's new sound and shows the words heard with their translation as they
+ * grow; each sentence finished on both sides goes to the panel's list with its translation (no Google
+ * call). Runs until the session is due for renewal or ends.
+ */
+private suspend fun translateInto(
+    work: LiveAudioWork,
+    session: LiveTranscriptSession,
+    language: LanguageGuess,
+): AiSubtitleProblem? =
+    coroutineScope {
+        val pairer = LiveTranslationPairer()
+        var heardAny = false
+        val sending = launch { sendWhileOpen(work, session) }
+        val renewAt = SystemClock.elapsedRealtime() + LIVE_TRANSCRIBE_SESSION_MS
+        try {
+            while (true) {
+                val left = renewAt - SystemClock.elapsedRealtime()
+                if (left <= 0) break
+                val received = withTimeoutOrNull(left) { session.events.receiveCatching() } ?: break
+                val event = received.getOrNull() ?: return@coroutineScope AiSubtitleProblem.BUSY
+                when (event) {
+                    is LiveTranscriptEvent.Heard -> {
+                        pairer.heard(event.text)
+                        heardAny = true
+                    }
+                    is LiveTranscriptEvent.Translated -> pairer.translated(event.text)
+                    LiveTranscriptEvent.TurnDone -> pairer.takeRest()?.let { handOut(work, language, it.first, it.second) }
+                    LiveTranscriptEvent.GoingAway -> break
+                    is LiveTranscriptEvent.Closed -> {
+                        work.detail = event.detail
+                        val problem = event.problem ?: AiSubtitleProblem.BUSY
+                        // Refused before a word came back: listen again with the transcription instead.
+                        if (!heardAny && problem in TRANSLATE_REFUSALS) {
+                            work.translateRefused = true
+                            return@coroutineScope null
+                        }
+                        return@coroutineScope problem
+                    }
+                    LiveTranscriptEvent.Ready, is LiveTranscriptEvent.Interim, is LiveTranscriptEvent.Final -> Unit
+                }
+                pairer.takePairs().forEach { (original, translated) -> handOut(work, language, original, translated) }
+                val original = pairer.original
+                if (original.isNotEmpty()) {
+                    val heard = WebVideoBridge.playback.value?.positionMs ?: 0L
+                    val spoken = language.value ?: scriptLanguage(original)
+                    LiveAudioCaptionBridge.show(work.videoId, original, spoken, heard, translated = pairer.translation)
+                }
+            }
+            null
+        } finally {
+            pairer.takeRest()?.let { handOut(work, language, it.first, it.second) }
+            sending.cancel()
+        }
+    }
+
+/**
+ * The live transcription (when Live Translate can't be used): shows the words as they come; each finished
+ * sentence is handed out once and Google translates it. Runs until the session is due for renewal or ends.
+ */
 private suspend fun streamInto(
     work: LiveAudioWork,
     session: LiveTranscriptSession,
@@ -277,21 +380,18 @@ private suspend fun streamInto(
         val sending = launch { sendWhileOpen(work, session) }
         val renewAt = SystemClock.elapsedRealtime() + LIVE_TRANSCRIBE_SESSION_MS
         try {
-            while (SystemClock.elapsedRealtime() < renewAt) {
-                val wait = minOf(renewAt - SystemClock.elapsedRealtime(), SENTENCE_PAUSE_MS)
-                val received = withTimeoutOrNull(wait) { session.events.receiveCatching() }
-                if (received == null) {
-                    // A pause: the finished words so far make a sentence, translated now rather than at the turn's end.
-                    handOut(work, language, assembler.takeRest(withInterim = false))
-                    continue
-                }
+            while (true) {
+                val left = renewAt - SystemClock.elapsedRealtime()
+                if (left <= 0) break
+                val received = withTimeoutOrNull(left) { session.events.receiveCatching() } ?: break
                 val event = received.getOrNull() ?: return@coroutineScope AiSubtitleProblem.BUSY
                 val line =
                     when (event) {
                         is LiveTranscriptEvent.Interim -> assembler.interim(event.text)
                         is LiveTranscriptEvent.Final -> assembler.final(event.text)
                         LiveTranscriptEvent.TurnDone -> {
-                            handOut(work, language, assembler.takeRest())
+                            // A whole turn may come at once: it is still cut into sentences.
+                            assembler.takeRest().forEach { handOut(work, language, it) }
                             assembler.turnDone()
                             null
                         }
@@ -300,7 +400,7 @@ private suspend fun streamInto(
                             work.detail = event.detail
                             return@coroutineScope event.problem ?: AiSubtitleProblem.BUSY
                         }
-                        LiveTranscriptEvent.Ready -> null
+                        LiveTranscriptEvent.Ready, is LiveTranscriptEvent.Heard, is LiveTranscriptEvent.Translated -> null
                     }
                 if (line != null) {
                     val heard = WebVideoBridge.playback.value?.positionMs ?: 0L
@@ -310,20 +410,21 @@ private suspend fun streamInto(
             }
             null
         } finally {
-            handOut(work, language, assembler.takeRest())
+            assembler.takeRest().forEach { handOut(work, language, it) }
             sending.cancel()
         }
     }
 
-/** One finished sentence for the panel's list and the translation (each is translated once). */
+/** One finished sentence for the panel's list, with Gemini's translation when it came with one (each is translated once). */
 private fun handOut(
     work: LiveAudioWork,
     language: LanguageGuess,
-    sentence: String?,
+    sentence: String,
+    translated: String? = null,
 ) {
-    if (sentence == null) return
+    if (sentence.isBlank()) return
     val heard = WebVideoBridge.playback.value?.positionMs ?: 0L
-    LiveAudioCaptionBridge.sentence(work.videoId, sentence, language.value ?: scriptLanguage(sentence), heard)
+    LiveAudioCaptionBridge.sentence(work.videoId, sentence, language.value ?: scriptLanguage(sentence), heard, translated)
 }
 
 /** Every [STREAM_CHECK_MS], sends what the page played since the last send, in 100 ms pieces. */

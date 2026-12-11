@@ -89,8 +89,8 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -459,7 +459,13 @@ class AppViewModel internal constructor(
                 LiveAudioCaptionBridge.sentences,
                 _state.map { it.activeVideoId to it.targetLanguage }.distinctUntilChanged(),
             ) { sentences, (videoId, target) -> Triple(sentences.filter { it.videoId == videoId }, videoId, target) }
-                .collectLatest { (sentences, videoId, target) -> translateLiveSentences(sentences, videoId, target) }
+                // A translation under way finishes even when the next sentence comes (it used to be dropped and stay "Translating…").
+                .conflate()
+                .collect { (sentences, videoId, target) -> translateLiveSentences(sentences, videoId, target) }
+        }
+        // Gemini Live Translate translates into the target language: a new one starts listening again.
+        viewModelScope.launch {
+            _state.map { it.targetLanguage }.distinctUntilChanged().collect { LiveAudioCaptionBridge.retarget(it) }
         }
         // A live stream is known as soon as the page player says so, so the panel can offer AI live captions at once.
         viewModelScope.launch {
@@ -634,12 +640,15 @@ class AppViewModel internal constructor(
                 _state.value.targetLanguage,
                 _state.value.hideSoundCues,
             )
-        if (!liveTranslationGate.update(key, seek)) return
+        val aiAudio = key != null && sample?.aiAudio == true
+        if (!liveTranslationGate.update(key, seek)) {
+            if (aiAudio) showGrowingTranslation(sample?.translated)
+            return
+        }
         liveTranslationJob?.cancel()
         val ticket = liveTranslationGate.generation
-        // The AI live captions' words come one by one: the translation is the newest finished sentence's.
-        val aiAudio = key != null && sample?.aiAudio == true
-        val liveTranslated = if (aiAudio) _state.value.liveSentences.lastOrNull { it.translated != null }?.translated else null
+        // The AI live captions' words come one by one: the translation is Gemini's own, or the newest finished sentence's.
+        val liveTranslated = if (aiAudio) aiLiveTranslation(sample) else null
         _playbackCursor.update { it.copy(liveOriginal = key?.text, liveTranslated = liveTranslated) }
         _state.update {
             it.copy(
@@ -783,7 +792,7 @@ class AppViewModel internal constructor(
         val picked = current.sourcePreference.takeUnless { it == "auto" || it.startsWith(TRACK_CHOICE_PREFIX) }
         ScreenTextBridge.stop()
         if (!LiveAudioCaptionBridge.replacesCaptions(videoId)) takeOverCaptions()
-        LiveAudioCaptionBridge.start(LiveAudioRequest(videoId, picked))
+        LiveAudioCaptionBridge.start(LiveAudioRequest(videoId, picked, current.targetLanguage))
     }
 
     /** The Original language list offers "AI live real-time (Gemini)" while a video is open (GitHub build only). */
@@ -808,6 +817,15 @@ class AppViewModel internal constructor(
      * Shows the AI live captions' finished [sentences] of [videoId] with their translations into [target],
      * translating each once, newest first, so the line under the video is never more than a sentence behind.
      */
+    private fun aiLiveTranslation(sample: LiveCaptionSample?): String? =
+        sample?.translated ?: _state.value.liveSentences.lastOrNull { it.translated != null }?.translated
+
+    /** Gemini Live Translate's translation grows while the words heard stay the same. */
+    private fun showGrowingTranslation(translated: String?) {
+        if (translated == null) return
+        _playbackCursor.update { if (it.liveTranslated == translated) it else it.copy(liveTranslated = translated) }
+    }
+
     private suspend fun translateLiveSentences(
         sentences: List<LiveAudioSentence>,
         videoId: String?,
@@ -817,12 +835,17 @@ class AppViewModel internal constructor(
             val lines = sentences.map { LiveSentenceLine(it.number, it.text, liveSentenceTranslations[liveSentenceKey(it.number, target)]) }
             _state.update { if (it.liveSentences == lines) it else it.copy(liveSentences = lines) }
             val newest = lines.lastOrNull { it.translated != null }?.translated ?: return
-            if (LiveAudioCaptionBridge.listening(videoId)) {
+            // Gemini Live Translate shows its own translation under the line as it comes.
+            if (LiveAudioCaptionBridge.listening(videoId) && sentences.lastOrNull()?.translated == null) {
                 _playbackCursor.update { if (it.liveTranslated == newest || it.liveOriginal == null) it else it.copy(liveTranslated = newest) }
             }
         }
         val kept = sentences.map { liveSentenceKey(it.number, target) }.toSet()
         liveSentenceTranslations.keys.retainAll(kept)
+        // Gemini Live Translate's sentences come translated: Google translates only the others.
+        sentences.forEach { sentence ->
+            sentence.translated?.let { liveSentenceTranslations[liveSentenceKey(sentence.number, target)] = it }
+        }
         publish()
         if (videoId == null) return
         for (sentence in sentences.asReversed().take(LIVE_SENTENCES_TRANSLATED)) {

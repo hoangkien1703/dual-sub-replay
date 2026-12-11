@@ -12,12 +12,13 @@ private const val LIVE_AUDIO_REVISION_BASE = 2_000_000_000_000L
 enum class LiveAudioPhase { LISTENING, PROBLEM }
 
 /**
- * Caption [videoId]'s sound with Gemini's live transcription (lines about 1–2 s behind; owner pick
- * 2026-12-12: this one mode only, for any video); [language] is the Original language picked, or null for Auto.
+ * Caption [videoId]'s sound with Gemini Live Translate into [target] (owner pick 2026-12-12), or with
+ * its live transcription when the key can't use that; [language] is the Original language picked, or null for Auto.
  */
 internal data class LiveAudioRequest(
     val videoId: String,
     val language: String? = null,
+    val target: String? = null,
 )
 
 /**
@@ -40,6 +41,8 @@ internal data class LiveAudioSentence(
     val text: String,
     val language: String?,
     val mediaTimeMs: Long,
+    /** Gemini Live Translate's translation; null when the app translates it. */
+    val translated: String? = null,
 )
 
 /** A finished sentence of the AI live captions in the panel's list, with its translation once it has one. */
@@ -55,6 +58,7 @@ internal data class LiveAudioLine(
     val language: String?,
     val revision: Long,
     val mediaTimeMs: Long,
+    val translated: String? = null,
 )
 
 /**
@@ -114,10 +118,18 @@ internal object LiveAudioCaptionBridge {
         text: String,
         language: String?,
         mediaTimeMs: Long,
+        translated: String? = null,
     ) {
         if (mutableRequest.value?.videoId != videoId) return
         revision++
-        mutableLine.value = LiveAudioLine(videoId, text, language, revision, mediaTimeMs)
+        mutableLine.value = LiveAudioLine(videoId, text, language, revision, mediaTimeMs, translated)
+    }
+
+    /** The target language changed while listening: the listener starts again with the new one. */
+    @Synchronized
+    fun retarget(target: String) {
+        val request = mutableRequest.value ?: return
+        if (request.target != null && request.target != target) mutableRequest.value = request.copy(target = target)
     }
 
     /** Adds [text], a finished sentence heard at [mediaTimeMs] of [videoId], to [sentences]. */
@@ -127,10 +139,11 @@ internal object LiveAudioCaptionBridge {
         text: String,
         language: String?,
         mediaTimeMs: Long,
+        translated: String? = null,
     ) {
         if (mutableRequest.value?.videoId != videoId || text.isBlank()) return
         sentenceNumber++
-        val sentence = LiveAudioSentence(videoId, sentenceNumber, text.trim(), language, mediaTimeMs)
+        val sentence = LiveAudioSentence(videoId, sentenceNumber, text.trim(), language, mediaTimeMs, translated?.trim()?.ifEmpty { null })
         mutableSentences.value = (mutableSentences.value.filter { it.videoId == videoId } + sentence).takeLast(LIVE_SENTENCES_KEPT)
     }
 
@@ -151,6 +164,7 @@ internal object LiveAudioCaptionBridge {
             videoId = videoId,
             languageCode = line.language,
             aiAudio = true,
+            translated = line.translated,
         )
     }
 }

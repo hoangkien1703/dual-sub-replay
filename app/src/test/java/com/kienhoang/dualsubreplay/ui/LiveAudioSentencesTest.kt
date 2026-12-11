@@ -2,6 +2,7 @@ package com.kienhoang.dualsubreplay.ui
 
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -34,5 +35,23 @@ class LiveAudioSentencesTest {
         LiveAudioCaptionBridge.sentence("abcdefghijk", "Hello.", "en", 1_000)
         LiveAudioCaptionBridge.start(LiveAudioRequest("anotherVid1"))
         assertTrue(LiveAudioCaptionBridge.sentences.value.isEmpty())
+    }
+
+    @Test fun aSentenceKeepsGeminisOwnTranslation() {
+        LiveAudioCaptionBridge.start(LiveAudioRequest("abcdefghijk", target = "vi"))
+        LiveAudioCaptionBridge.sentence("abcdefghijk", "Hello there.", "en", 1_000, translated = " Xin chào. ")
+        LiveAudioCaptionBridge.sentence("abcdefghijk", "How are you?", "en", 2_000, translated = " ")
+        val sentences = LiveAudioCaptionBridge.sentences.value
+        assertEquals("Xin chào.", sentences[0].translated)
+        assertNull(sentences[1].translated)
+    }
+
+    @Test fun aNewTargetLanguageRestartsOnlyALiveTranslateRequest() {
+        LiveAudioCaptionBridge.start(LiveAudioRequest("abcdefghijk", target = "vi"))
+        LiveAudioCaptionBridge.retarget("ja")
+        assertEquals("ja", LiveAudioCaptionBridge.request.value?.target)
+        LiveAudioCaptionBridge.start(LiveAudioRequest("abcdefghijk"))
+        LiveAudioCaptionBridge.retarget("ja")
+        assertNull(LiveAudioCaptionBridge.request.value?.target)
     }
 }

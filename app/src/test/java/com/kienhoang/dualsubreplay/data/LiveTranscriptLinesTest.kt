@@ -31,12 +31,47 @@ class LiveTranscriptLinesTest {
         val lines = LiveTranscriptAssembler()
         lines.final("It works. And then")
         assertEquals(listOf("It works."), lines.takeSentences())
-        lines.interim("we stop")
-        assertEquals("And then we stop", lines.takeRest())
-        assertNull(lines.takeRest())
+        lines.interim("we stop. Thanks")
+        assertEquals(listOf("And then we stop.", "Thanks"), lines.takeRest())
+        assertEquals(emptyList<String>(), lines.takeRest())
         lines.turnDone()
         lines.final("Next turn.")
         assertEquals(listOf("Next turn."), lines.takeSentences())
+    }
+
+    @Test
+    fun aTurnThatComesAllAtOnceIsStillCutIntoSentences() {
+        val lines = LiveTranscriptAssembler()
+        lines.interim("22% of your revenue, is that not material? Senator, we changed our disclosure. Singapore is small.")
+        assertEquals(
+            listOf("22% of your revenue, is that not material?", "Senator, we changed our disclosure.", "Singapore is small."),
+            lines.takeRest(),
+        )
+    }
+
+    @Test
+    fun liveTranslatePairsEachSentenceOnceItHasEndedOnBothSides() {
+        val pairs = LiveTranslationPairer()
+        pairs.heard("But 22% of revenue")
+        pairs.heard(" is significant. Investors")
+        pairs.translated("Nhưng 22% doanh thu")
+        assertEquals(emptyList<Pair<String, String>>(), pairs.takePairs())
+        pairs.translated(" là đáng kể.")
+        // The translation's full stop could still be followed by more of the same number ("3.5"), so it waits for the next piece.
+        assertEquals(emptyList<Pair<String, String>>(), pairs.takePairs())
+        pairs.translated(" Nhà đầu tư")
+        assertEquals(listOf("But 22% of revenue is significant." to "Nhưng 22% doanh thu là đáng kể."), pairs.takePairs())
+        assertEquals("Investors", pairs.original)
+        assertEquals("Nhà đầu tư", pairs.translation)
+        assertEquals("Investors" to "Nhà đầu tư", pairs.takeRest())
+        assertNull(pairs.takeRest())
+    }
+
+    @Test
+    fun aPieceThatRepeatsTheWholeTextReplacesIt() {
+        assertEquals("Hello world", growText("Hello", "Hello world"))
+        assertEquals("Hello world", growText("Hello", " world"))
+        assertEquals("Singapore", growText("Sing", "apore"))
     }
 
     @Test

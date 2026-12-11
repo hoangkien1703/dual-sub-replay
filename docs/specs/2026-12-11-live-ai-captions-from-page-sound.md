@@ -47,15 +47,29 @@ to Gemini instead.
   of the video's own captions (as Text on the video does), picking anything else, **Stop AI
   captions** or **Back to captions** brings the video's captions back.
 - While listening, the overlay says "Gemini is listening to the video…" until the first line, and
-  the panel has **Stop AI captions**. The original line fills in word by word as Gemini hears it and
-  is never translated word by word (re-translating every new word never caught up). Instead each
-  finished sentence is translated once (`LiveTranscriptAssembler.takeSentences`/`takeRest`): a
-  sentence ends at its full stop, after 20 words if the speaker never ends one, after 1.5 s with no
-  new words, or at the end of a turn. The translation under the line is the newest finished
-  sentence's, so it runs about one sentence behind (owner pick 2026-12-12).
+  the panel has **Stop AI captions**.
+- Gemini 4 Live Translate first (owner pick 2026-12-12, after build 1252 showed long rows, rows cut
+  mid-sentence and rows stuck on "Translating…"): one session hears the sound and translates it into
+  the target language (`gemini-4-live-translate`, then `gemini-3.5-live-translate-preview`;
+  `translationConfig.targetLanguageCode`, `echoTargetLanguage`, `inputAudioTranscription` and
+  `outputAudioTranscription`; its spoken answer is ignored). The words heard and their translation
+  both fill in as they come. `LiveTranslationPairer` pairs them one sentence each once a sentence has
+  ended on both sides, and the rest at the end of a turn; those go to the list with Gemini's own
+  translation, so Google translates nothing. The setup is tried with the transcription switches inside
+  `generationConfig` (Google's guide) and at the top level (the Python SDK), and the first that works
+  is kept. A new target language starts listening again (`LiveAudioCaptionBridge.retarget`).
+- When the key can't use Live Translate (every setup refused, or the session refused before any word
+  came back), the run falls back to the live transcription: the line fills in word by word and is
+  never translated word by word (re-translating every new word never caught up). Each finished
+  sentence is translated once (`LiveTranscriptAssembler.takeSentences`/`takeRest`): a sentence ends at
+  its full stop, or after 20 words if the speaker never ends one. A turn that comes finished all at
+  once is still cut into sentences (build 1252 showed whole turns as one row), and there is no pause
+  cut (it split sentences in the middle). Translations run one after another and are never dropped
+  when the next sentence comes (they used to stay on "Translating…"). The translation under the line
+  is the newest finished sentence's.
 - The panel lists the finished sentences under **Earlier sentences**, newest first, with their
   translations and tappable words, until the video is left or AI captions stop (100 kept, 50 shown,
-  the newest 30 translated). This adds no Gemini use: translation is the usual engine.
+  the newest 30 translated).
 - Nothing is sent while the video is paused, off screen or playing an ad.
 - Failures stop listening and say why in the panel, with Try again, Back to captions and a short
   detail line for reports (the model's close reason, or the page recorder's state): no key or a
@@ -128,6 +142,9 @@ to Gemini instead.
 
 - The live model name may change; the second name is tried, then the panel says the key can't use
   live transcription, with the model's reason in the detail line.
+- Live Translate's heard text and translation may not split into the same sentences; the pairing then
+  drifts within a turn and is set right at the turn's end. It also answers with sound (ignored), which
+  may use the free key's limits faster than the transcription did.
 - On a free key Google may use the sound; the card says so.
 - A stream without speech (music) gives no lines; 20 s with no sound at all stops listening.
 
