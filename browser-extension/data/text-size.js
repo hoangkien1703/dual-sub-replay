@@ -24,7 +24,17 @@ function overlayTextScale({ textScale, fullscreenTextScale } = {}, fullscreen = 
 // "100%", as the app's label shows it.
 const textScaleLabel = (scale) => `${Math.round(normalizeTextScale(scale) * 100)}%`;
 
+// Where the subtitles sit over the video once the learner drags them: their bottom edge as a share of the player's
+// height (0.02 to 0.9), kept in chrome.storage.sync as overlayLift. null (absent, broken) keeps the default place.
+const MIN_OVERLAY_LIFT = 0.02;
+const MAX_OVERLAY_LIFT = 0.9;
+function normalizeOverlayLift(lift) {
+  if (typeof lift !== 'number' || !Number.isFinite(lift)) return null;
+  return Math.min(MAX_OVERLAY_LIFT, Math.max(MIN_OVERLAY_LIFT, lift));
+}
+
 globalThis.DualSub = Object.assign(globalThis.DualSub || {}, {
+  normalizeOverlayLift,
   MIN_TEXT_SCALE,
   MAX_TEXT_SCALE,
   normalizeTextScale,

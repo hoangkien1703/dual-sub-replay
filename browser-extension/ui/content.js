@@ -16,7 +16,20 @@ let textSizes = {};
 chrome.storage.sync.get({ textScale: 1, fullscreenTextScale: null }, (v) => {
   textSizes = v;
   applyTextSize();
+  syncSettings();
 });
+// Learning mode (translations blurred until pointed at), the A/S/D shortcuts and where the subtitles were dragged.
+let learning = { blurTranslations: false, shortcuts: true, overlayLift: null };
+chrome.storage.sync.get(learning, (v) => {
+  learning = v;
+  applyLearning();
+  syncSettings();
+});
+function applyLearning() {
+  document.documentElement.classList.toggle('dualsub-blur', !!learning.blurTranslations);
+  const lift = DualSub.normalizeOverlayLift(learning.overlayLift);
+  if (overlay) overlay.style.bottom = lift == null ? '' : `${lift * 100}%`;
+}
 function applyTextSize() {
   overlay?.style.setProperty('--ds-text-scale', DualSub.overlayTextScale(textSizes, !!document.fullscreenElement));
 }
@@ -26,9 +39,14 @@ chrome.storage.onChanged.addListener((change, area) => {
     for (const key of ['textScale', 'fullscreenTextScale']) if (change[key]) textSizes[key] = change[key].newValue;
     applyTextSize();
   }
+  if (area === 'sync' && (change.blurTranslations || change.shortcuts || change.overlayLift)) {
+    for (const key of Object.keys(learning)) if (change[key]) learning[key] = change[key].newValue;
+    applyLearning();
+  }
+  syncSettings();
   if (!change.target && !change.translator && !change.ai) return;
   if (change.target) target = DualSub.targetCode(change.target.newValue);
-  if (change.target && panel && state.lines.length) panel.querySelector('.dualsub-title').textContent = `${DualSub.languageName(state.lang)} → ${DualSub.languageName(target)}`;
+  if (change.target && panel && state.lines.length) panel.querySelector('.dualsub-title').textContent = headerTitle();
   if (change.translator) translator = change.translator.newValue;
   translateAll();
 });
@@ -42,6 +60,35 @@ const el = (tag, cls, text) => {
   node.dir = 'auto';
   return node;
 };
+// Line icons drawn in the text color on a 24-unit grid, the same on every system (no emoji or symbol glyphs). Built
+// node by node: YouTube's page allows no innerHTML.
+const ICONS = {
+  play: [['path', { d: 'M8 5.5v13l10.5-6.5z', fill: 'currentColor', stroke: 'none' }]],
+  star: [['path', { d: 'M12 3.8l2.5 5.1 5.6.8-4 4 .9 5.6-5-2.6-5 2.6.9-5.6-4-4 5.6-.8z' }]],
+  tune: [['path', { d: 'M4 7h9M17 7h3M4 17h3M11 17h9' }], ['circle', { cx: 15, cy: 7, r: 2 }], ['circle', { cx: 9, cy: 17, r: 2 }]],
+  help: [['circle', { cx: 12, cy: 12, r: 9 }], ['path', { d: 'M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.3' }], ['circle', { cx: 12, cy: 16.9, r: 0.4, fill: 'currentColor' }]],
+  speaker: [['path', { d: 'M4 9.5h3.5L12 6v12l-4.5-3.5H4z', fill: 'currentColor' }], ['path', { d: 'M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11' }]],
+  close: [['path', { d: 'M6 6l12 12M18 6L6 18' }]],
+  locate: [['circle', { cx: 12, cy: 12, r: 3, fill: 'currentColor', stroke: 'none' }], ['circle', { cx: 12, cy: 12, r: 7.5 }], ['path', { d: 'M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22' }]],
+};
+function icon(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const attrs = { viewBox: '0 0 24 24', class: 'dualsub-svg', 'aria-hidden': 'true', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+  for (const [k, v] of Object.entries(attrs)) svg.setAttribute(k, v);
+  for (const [tag, shape] of ICONS[name]) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [k, v] of Object.entries(shape)) node.setAttribute(k, v);
+    svg.append(node);
+  }
+  return svg;
+}
+function iconButton(cls, name, title) {
+  const button = el('button', cls);
+  button.title = title;
+  button.setAttribute('aria-label', title);
+  button.append(icon(name));
+  return button;
+}
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const htmlText = (html) => {
   const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -226,6 +273,7 @@ function mount() {
     overlay.onmousedown = (e) => e.stopPropagation(); // the player's own mouse handling would stop a selection
     player.appendChild(overlay);
     applyTextSize();
+    applyLearning();
   }
   const column = document.querySelector('#secondary-inner') || document.querySelector('#secondary');
   if (column && !column.contains(panel)) {
@@ -249,6 +297,13 @@ function status(text, link) {
   }
 }
 
+// "Japanese → English", or "English captions" when the captions are already in the language picked.
+function headerTitle() {
+  if (!state.lang) return 'DualSub Replay';
+  const from = DualSub.languageName(state.lang);
+  return DualSub.targetCode(state.lang) === target ? `${from} captions` : `${from} → ${DualSub.languageName(target)}`;
+}
+
 // The panel as on Android: a header with the language pair, a status line, settings and the guide, then one card
 // per sentence with its play button.
 function renderPanel() {
@@ -256,14 +311,13 @@ function renderPanel() {
   const head = el('div', 'dualsub-head');
   const text = el('div', 'dualsub-head-text');
   text.append(
-    el('div', 'dualsub-title', state.lang ? `${DualSub.languageName(state.lang)} → ${DualSub.languageName(target)}` : 'DualSub Replay'),
+    el('div', 'dualsub-title', headerTitle()),
     el('div', 'dualsub-status', state.lines.length ? `${state.lines.length} lines` : 'Waiting for captions…'),
   );
-  const settings = el('button', 'dualsub-icon', '⚙');
-  settings.title = 'Settings';
-  settings.onclick = () => ask({ type: 'openSettings' });
-  const guide = el('button', 'dualsub-icon', '?');
-  guide.title = 'Guide: how to use DualSub Replay and AI translation';
+  const settings = iconButton('dualsub-icon dualsub-settings-button', 'tune', 'Settings');
+  settings.setAttribute('aria-expanded', String(settingsOpen));
+  settings.onclick = () => toggleSettings();
+  const guide = iconButton('dualsub-icon', 'help', 'Guide: how to use DualSub Replay and AI translation');
   guide.onclick = () => ask({ type: 'openGuide' });
   const logo = document.createElement('img');
   logo.className = 'dualsub-logo';
@@ -274,23 +328,37 @@ function renderPanel() {
   const list = el('ol', 'dualsub-list');
   state.rows = state.lines.map((line, i) => {
     const row = el('li', 'dualsub-row');
-    const play = el('button', 'dualsub-play', '▶');
-    play.title = `Play from ${clock(line.start)}`;
+    const play = iconButton('dualsub-play', 'play', `Play from ${clock(line.start)}`);
     const body = el('div', 'dualsub-text');
     body.append(original(line), el('div', 'dualsub-tr', line.tr || ''));
-    const keep = el('button', 'dualsub-keep', '☆');
-    keep.title = 'Save this sentence';
+    const keep = iconButton('dualsub-keep', 'star', 'Save this sentence');
     keep.onclick = (e) => {
       e.stopPropagation();
       openCard(keep, { text: line.text.trim(), word: true, pos: 'other', start: 0, end: line.text.length }, line);
     };
     row.append(play, body, keep);
-    row.onclick = () => getSelection().isCollapsed && replay(i);
+    row.onclick = () => {
+      if (!getSelection().isCollapsed) return;
+      follow(false); // a picked line is in view already; the list follows playback again from it
+      replay(i);
+    };
     line.row = row; // kept on the line, so a translation for a line the AI has since replaced finds no row
     list.appendChild(row);
     return row;
   });
-  panel.replaceChildren(head, list);
+  // Scrolling the list by hand stops it following playback until "Back to the playing line" or a click on a line.
+  list.addEventListener('wheel', stopFollowing, { passive: true });
+  list.addEventListener('touchmove', stopFollowing, { passive: true });
+  list.addEventListener('mousedown', (e) => e.offsetX >= list.clientWidth && stopFollowing()); // its scrollbar
+  settingsSheet ||= buildSettings();
+  backButton ||= buildBackButton();
+  // The settings sheet stays the same node across redraws, so a menu open in it keeps its focus.
+  const oldHead = panel.querySelector(':scope > .dualsub-head');
+  const oldList = panel.querySelector(':scope > .dualsub-list');
+  if (oldHead && oldList && panel.contains(settingsSheet)) {
+    oldHead.replaceWith(head);
+    oldList.replaceWith(list);
+  } else panel.replaceChildren(head, settingsSheet, list, backButton);
   if (state.status && state.lines.length) status(state.status.text, state.status.link);
 }
 
@@ -435,11 +503,9 @@ async function openCard(anchor, token, line) {
   const top = el('div', 'dualsub-card-top');
   const title = el('div', 'dualsub-card-word', word);
   title.style.setProperty('--pos', posColor);
-  const pronounce = el('button', 'dualsub-icon', '🔊');
-  pronounce.title = 'Pronounce';
+  const pronounce = iconButton('dualsub-icon', 'speaker', 'Pronounce');
   pronounce.onclick = () => speak(word);
-  const close = el('button', 'dualsub-icon', '✕');
-  close.title = 'Close (Esc)';
+  const close = iconButton('dualsub-icon', 'close', 'Close (Esc)');
   close.onclick = closeCard;
   top.append(title, pronounce, close);
   const info = el('div', 'dualsub-card-info');
@@ -643,15 +709,199 @@ function showLine(active) {
   state.active = active;
   const line = state.lines[active];
   if (line) prefetchWords(line);
-  overlay.replaceChildren(...(line ? [original(line), el('div', 'dualsub-tr', line.tr || '')] : []));
+  overlay.replaceChildren(...(line ? [grip(), original(line), el('div', 'dualsub-tr', line.tr || '')] : []));
   const row = state.rows[active];
   if (row) {
     row.classList.add('dualsub-active');
-    const list = row.parentElement;
-    // Scroll the list only, not the page, so the playing row sits a third of the way down. The list is the row's
-    // offsetParent (position: relative), so row.offsetTop is already measured from the list's top.
-    list.scrollTo({ top: row.offsetTop - list.clientHeight / 3, behavior: calm() ? 'auto' : 'smooth' });
+    if (following) scrollToRow(row);
   }
+}
+
+// Scrolls the list only, not the page, so the playing row sits a third of the way down. The list is the row's
+// offsetParent (position: relative), so row.offsetTop is already measured from the list's top.
+function scrollToRow(row, smooth = !calm()) {
+  const list = row.parentElement;
+  list.scrollTo({ top: row.offsetTop - list.clientHeight / 3, behavior: smooth ? 'smooth' : 'auto' });
+}
+
+// Whether the list scrolls along with playback; false after the learner scrolls it, until they come back.
+let following = true;
+let backButton;
+function stopFollowing() {
+  const list = panel?.querySelector('.dualsub-list');
+  if (!following || state.active < 0 || !list || list.scrollHeight <= list.clientHeight) return; // nothing to scroll
+  following = false;
+  if (backButton) backButton.hidden = false;
+}
+function follow(scroll = true) {
+  following = true;
+  if (backButton) backButton.hidden = true;
+  const row = state.rows[state.active];
+  if (scroll && row) scrollToRow(row);
+}
+function buildBackButton() {
+  const button = el('button', 'dualsub-back');
+  button.append(icon('locate'), 'Back to the playing line');
+  button.hidden = true;
+  button.onclick = () => follow();
+  return button;
+}
+
+// The handle above the subtitles on the video: drag it to move them up or down (kept for every video), double-click
+// it to put them back.
+function grip() {
+  const handle = el('div', 'dualsub-grip');
+  handle.title = 'Drag to move the subtitles · double-click to put them back';
+  handle.onclick = (e) => e.stopPropagation(); // not a replay
+  handle.ondblclick = (e) => {
+    e.stopPropagation();
+    learning.overlayLift = null;
+    applyLearning();
+    chrome.storage.sync.remove('overlayLift');
+  };
+  handle.onmousedown = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const player = overlay.parentElement.getBoundingClientRect();
+    const startBottom = player.bottom - overlay.getBoundingClientRect().bottom;
+    const startY = e.clientY;
+    overlay.classList.add('dualsub-dragging');
+    const move = (ev) => {
+      learning.overlayLift = DualSub.normalizeOverlayLift((startBottom + startY - ev.clientY) / player.height);
+      applyLearning();
+    };
+    const drop = () => {
+      document.removeEventListener('mousemove', move);
+      overlay.classList.remove('dualsub-dragging');
+      if (learning.overlayLift != null) chrome.storage.sync.set({ overlayLift: learning.overlayLift });
+    };
+    document.addEventListener('mousemove', move);
+    document.addEventListener('mouseup', drop, { once: true });
+  };
+  return handle;
+}
+
+// A (previous sentence), S (this one again) and D (next sentence), as in other language-learning players; YouTube
+// uses none of these keys. Never while typing, with a modifier, or while an input method composes.
+document.addEventListener(
+  'keydown',
+  (e) => {
+    const step = { KeyA: -1, KeyS: 0, KeyD: 1 }[e.code];
+    if (step === undefined || !learning.shortcuts || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.isComposing) return;
+    const field = e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
+    const v = video();
+    if (field || !v || !state.lines.length || !currentVideoId()) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const to = DualSub.stepLine(state.lines, v.currentTime, step);
+    follow(false);
+    replay(to);
+  },
+  true,
+);
+
+// ---- Settings sheet in the panel: the toolbar menu's everyday settings without leaving the video. The AI key stays
+// in the extension's own pages, never typed into YouTube's page.
+let settingsOpen = false;
+let settingsSheet;
+function toggleSettings(open = !settingsOpen) {
+  settingsOpen = open;
+  if (settingsSheet) settingsSheet.hidden = !open;
+  panel?.querySelector('.dualsub-settings-button')?.setAttribute('aria-expanded', String(open));
+  if (open) syncSettings();
+}
+function buildSettings() {
+  const sheet = el('div', 'dualsub-settings');
+  sheet.hidden = !settingsOpen;
+  const field = (label, control, hint) => {
+    const row = el('label', 'dualsub-field');
+    row.append(el('span', 'dualsub-field-label', label), control);
+    if (hint) row.append(hint);
+    return row;
+  };
+  const language = el('select', 'dualsub-set-target');
+  for (const [code, name] of DualSub.TRANSLATION_LANGUAGES) language.append(new Option(name, code));
+  language.onchange = () => chrome.storage.sync.set({ target: language.value });
+  const engine = el('select', 'dualsub-set-translator');
+  engine.append(new Option('Google', 'google'), new Option('AI translation (best quality)', 'ai'));
+  engine.onchange = () => chrome.storage.sync.set({ translator: engine.value });
+  const aiSetup = el('a', 'dualsub-link', 'Set up an AI key');
+  aiSetup.href = '#';
+  aiSetup.onclick = (e) => {
+    e.preventDefault();
+    ask({ type: 'openGuide' });
+  };
+  const slider = (cls) => Object.assign(el('input', cls), { type: 'range', min: DualSub.MIN_TEXT_SCALE, max: DualSub.MAX_TEXT_SCALE, step: 0.05 });
+  const size = slider('dualsub-set-size');
+  const fullSize = slider('dualsub-set-fullsize');
+  // While a slider moves, the subtitles on the video follow at once; letting go saves (storage.sync write limits).
+  size.oninput = () => {
+    textSizes = { ...textSizes, textScale: +size.value };
+    applyTextSize();
+    syncSettings();
+  };
+  fullSize.oninput = () => {
+    textSizes = { ...textSizes, fullscreenTextScale: +fullSize.value };
+    applyTextSize();
+    syncSettings();
+  };
+  size.onchange = () => chrome.storage.sync.set({ textScale: DualSub.normalizeTextScale(size.value) });
+  fullSize.onchange = () => chrome.storage.sync.set({ fullscreenTextScale: DualSub.normalizeTextScale(fullSize.value) });
+  const toggle = (cls, text, key) => {
+    const box = Object.assign(el('input', cls), { type: 'checkbox' });
+    box.onchange = () => {
+      learning[key] = box.checked;
+      applyLearning();
+      chrome.storage.sync.set({ [key]: box.checked });
+    };
+    const row = el('label', 'dualsub-check');
+    row.append(box, el('span', null, text));
+    return row;
+  };
+  const saved = el('button', 'dualsub-sheet-button', 'Saved words & practice');
+  saved.onclick = () => ask({ type: 'openSavedWords' });
+  const more = el('button', 'dualsub-sheet-button', 'All settings');
+  more.onclick = () => ask({ type: 'openSettings' });
+  const buttons = el('div', 'dualsub-sheet-buttons');
+  buttons.append(saved, more);
+  sheet.append(
+    field('Translate into', language),
+    field('Translate with', engine, aiSetup),
+    field('Subtitle size', size, el('span', 'dualsub-set-size-value')),
+    field('Fullscreen subtitle size', fullSize, el('span', 'dualsub-set-fullsize-value')),
+    toggle('dualsub-set-blur', 'Blur translations until I point at them', 'blurTranslations'),
+    toggle('dualsub-set-keys', 'Keys: A previous · S again · D next sentence', 'shortcuts'),
+    buttons,
+  );
+  // Typing and arrow keys here never reach YouTube's shortcuts (an arrow on a slider would seek the video).
+  // Keys typed in the sheet stay out of YouTube's shortcuts; Escape closes it and gives focus back to its button.
+  sheet.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key !== 'Escape') return;
+    toggleSettings(false);
+    panel?.querySelector('.dualsub-settings-button')?.focus();
+  });
+  return sheet;
+}
+// Shows the current values in the sheet (after a change here, in the toolbar menu or in another tab).
+function syncSettings() {
+  const sheet = settingsSheet;
+  if (!sheet) return;
+  const set = (cls, prop, value) => {
+    const node = sheet.querySelector(cls);
+    if (node && document.activeElement !== node) node[prop] = value;
+  };
+  set('.dualsub-set-target', 'value', target);
+  set('.dualsub-set-translator', 'value', translator);
+  const scale = DualSub.normalizeTextScale(textSizes.textScale);
+  const full = DualSub.storedFullscreenTextScale(textSizes.fullscreenTextScale) ?? scale; // follows until set
+  set('.dualsub-set-size', 'value', scale);
+  set('.dualsub-set-fullsize', 'value', full);
+  sheet.querySelector('.dualsub-set-size-value').textContent = DualSub.textScaleLabel(scale);
+  sheet.querySelector('.dualsub-set-fullsize-value').textContent = DualSub.textScaleLabel(full);
+  set('.dualsub-set-blur', 'checked', !!learning.blurTranslations);
+  set('.dualsub-set-keys', 'checked', !!learning.shortcuts);
+  sheet.querySelector('.dualsub-link').hidden = translator !== 'ai';
 }
 
 // Underlines the word being spoken in the overlay and the active row, on auto-generated captions with word timing

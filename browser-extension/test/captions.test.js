@@ -2,7 +2,7 @@
 const assert = require('node:assert');
 require('../data/captions.js');
 require('../data/words.js');
-const { parseCaptions, splitAtSentenceEnds, sentenceLines, wordTimes, activeLine, batches, tokens } = globalThis.DualSub;
+const { parseCaptions, splitAtSentenceEnds, sentenceLines, wordTimes, activeLine, stepLine, batches, tokens } = globalThis.DualSub;
 
 // An auto-generated (asr) json3 track: rolling lines overlap, append events carry only "\n".
 const asr = JSON.stringify({
@@ -70,3 +70,20 @@ assert.strictEqual(wordTimes({ text: 'no timing', start: 0, end: 1 }, tokens('no
 // Word times ignore case: an AI sentence starts with a capital the captions' word lacks.
 const capital = { start: 0, end: 2, text: 'Then I wrote.', words: [{ text: 'then', time: 0 }, { text: 'i', time: 0.5 }, { text: 'wrote.', time: 1 }] };
 assert.deepStrictEqual(wordTimes(capital, tokens(capital.text, 'en')), [0, null, 0.5, null, 1, null]);
+
+// Keyboard shortcuts: A (-1), S (0) and D (+1) from the line playing, or from the line just heard in a gap.
+{
+  const lines = [{ start: 1, end: 3 }, { start: 3, end: 5 }, { start: 8, end: 10 }];
+  assert.strictEqual(stepLine([], 2, 1), -1);
+  assert.strictEqual(stepLine(lines, 4, -1), 0);
+  assert.strictEqual(stepLine(lines, 4, 0), 1);
+  assert.strictEqual(stepLine(lines, 4, 1), 2);
+  assert.strictEqual(stepLine(lines, 6, 0), 1); // in the gap after line 1: S replays it
+  assert.strictEqual(stepLine(lines, 6, 1), 2);
+  assert.strictEqual(stepLine(lines, 6, -1), 0);
+  assert.strictEqual(stepLine(lines, 0, -1), 0); // before the first line
+  assert.strictEqual(stepLine(lines, 0, 1), 0);
+  assert.strictEqual(stepLine(lines, 2, -1), 0); // the first line stays the first
+  assert.strictEqual(stepLine(lines, 9, 1), 2); // the last line stays the last
+  assert.strictEqual(stepLine(lines, 20, 1), 2);
+}

@@ -23,6 +23,7 @@ h1 img { vertical-align: middle; margin-inline-end: 4px; }
 .primary:hover { filter: brightness(1.1); }
 .secondary:hover { background: var(--card-hi); }
 .primary:active, .secondary:active { transform: scale(0.98); }
+.primary:disabled, .secondary:disabled { opacity: 0.5; cursor: default; filter: none; transform: none; }
 button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 input:focus, select:focus, textarea:focus { border-color: var(--accent); outline: none; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

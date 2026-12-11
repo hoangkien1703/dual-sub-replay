@@ -164,4 +164,18 @@ function batches(texts, maxTexts = 50, maxChars = 4000) {
   return out;
 }
 
-globalThis.DualSub = Object.assign(globalThis.DualSub || {}, { parseCaptions, splitAtSentenceEnds, sentenceLines, wordTimes, activeLine, batches });
+// The line the keyboard shortcuts go to from [time]: the previous one (step -1, A), the one playing again (0, S) or
+// the next one (+1, D). In a gap between lines, the line just heard counts as the one playing, so A goes to the one
+// before it, S replays it and D goes to the coming one. At either end it stays on the first or last line; -1 with no lines.
+function stepLine(lines, time, step) {
+  if (!lines.length) return -1;
+  let current = activeLine(lines, time);
+  if (current < 0) {
+    current = -1;
+    for (let i = 0; i < lines.length && lines[i].start <= time; i++) current = i;
+    if (current < 0) return 0; // before the first line: every key goes to it
+  }
+  return Math.min(lines.length - 1, Math.max(0, current + Math.sign(step)));
+}
+
+globalThis.DualSub = Object.assign(globalThis.DualSub || {}, { parseCaptions, splitAtSentenceEnds, sentenceLines, wordTimes, activeLine, stepLine, batches });

@@ -194,6 +194,72 @@
 .dualsub-card-note { margin-top: 6px; color: var(--ds-muted); font-size: 12px; }
 .dualsub-card-note a { color: var(--ds-accent); }
 
+/* ---- Icons, settings sheet, back-to-line button, learning mode, movable subtitles ---- */
+.dualsub-play, .dualsub-keep, .dualsub-icon { padding: 0; }
+.dualsub-svg { display: block; width: 18px; height: 18px; margin: auto; pointer-events: none; }
+.dualsub-play .dualsub-svg { width: 14px; height: 14px; }
+.dualsub-keep .dualsub-svg { width: 17px; height: 17px; }
+.dualsub-icon[aria-expanded='true'] { background: var(--ds-card-hi); color: var(--ds-accent); }
+.dualsub-panel { position: relative; }
+
+.dualsub-settings { display: grid; gap: 10px; padding: 12px 14px 14px; border-bottom: 1px solid var(--ds-line); background: var(--ds-card); animation: dualsub-sheet-in 0.18s ease-out; }
+.dualsub-settings[hidden], .dualsub-back[hidden] { display: none; }
+.dualsub-field { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px; font-size: 13px; }
+.dualsub-field-label { grid-column: 1 / -1; color: var(--ds-muted); }
+.dualsub-field select { grid-column: 1 / -1; padding: 6px 10px; border: 1px solid var(--ds-line); border-radius: 10px; background: var(--ds-bg); color: var(--ds-text); font: 14px Roboto, Arial, sans-serif; color-scheme: dark; }
+.dualsub-field input[type='range'] { margin: 0; accent-color: var(--ds-accent); }
+.dualsub-field .dualsub-link { grid-column: 1 / -1; color: var(--ds-accent); font-size: 12px; }
+.dualsub-check { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.dualsub-check input { margin: 0; accent-color: var(--ds-accent); }
+.dualsub-sheet-buttons { display: flex; gap: 8px; }
+.dualsub-sheet-button { flex: 1; padding: 7px 10px; border: 1px solid var(--ds-line); border-radius: 16px; background: none; color: var(--ds-text); font: 13px Roboto, Arial, sans-serif; cursor: pointer; transition: background-color 0.15s; }
+.dualsub-sheet-button:hover { background: var(--ds-card-hi); }
+
+.dualsub-back {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px 7px 10px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--ds-accent);
+  color: #062226;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  font: 500 13px Roboto, Arial, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  animation: dualsub-fade 0.18s ease-out;
+}
+.dualsub-back .dualsub-svg { width: 16px; height: 16px; margin: 0; }
+
+/* Learning mode: translations stay blurred until the pointer is on their line. */
+.dualsub-blur .dualsub-tr { filter: blur(5px); transition: filter 0.2s; }
+.dualsub-blur .dualsub-overlay:hover .dualsub-tr, .dualsub-blur .dualsub-row:hover .dualsub-tr { filter: none; }
+
+/* The handle above the subtitles on the video, shown on hover. */
+.dualsub-grip {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 44px;
+  height: 14px;
+  margin-left: -22px;
+  border-radius: 7px;
+  background: var(--ds-box);
+  cursor: grab;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.dualsub-grip::after { content: ''; position: absolute; inset: 5px 12px; border-radius: 2px; background: var(--ds-muted); }
+.dualsub-overlay:hover .dualsub-grip, .dualsub-dragging .dualsub-grip { opacity: 1; }
+.dualsub-dragging, .dualsub-dragging .dualsub-grip { cursor: grabbing; user-select: none; }
+
+@keyframes dualsub-sheet-in { from { opacity: 0; transform: translateY(-6px); } }
+
 /* ---- Motion and feedback ----
    Short and quiet: hover and press states, the playing row easing in, each new line fading in over the video, the
    word card opening from the side of its word, and Save turning mint. All of it stops for people who ask their
