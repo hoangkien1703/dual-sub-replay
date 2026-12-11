@@ -77,6 +77,20 @@ private fun translationAnswer(user: String): String {
     return JSONObject().put("sentences", answers).toString()
 }
 
+/** Every sentence answered with a copy of its own rows, as a model that does not translate does. */
+private fun copyAnswer(user: String): String {
+    val sentences = JSONObject(user).getJSONArray("sentences")
+    val answers = JSONArray()
+    for (index in 0 until sentences.length()) {
+        val sentence = sentences.getJSONObject(index)
+        answers.put(JSONObject().put("id", sentence.getInt("id")).put("rows", sentence.getJSONArray("rows")))
+    }
+    return JSONObject().put("sentences", answers).toString()
+}
+
+/** A model that answers in plain text, never the JSON asked for (owner report 2026-12-11). */
+private val plainTextAnswer: (String) -> String = { "Sure, here are the translations." }
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class AiRequestBudgetTest {
     /** Refusals are remembered for the app run; each test starts from a service that refused nothing. */
@@ -95,24 +109,26 @@ class AiRequestBudgetTest {
     private class FakeChatService(
         private val clock: () -> Long,
         private val fails: (request: Int, key: String) -> AiErrorKind?,
+        private val answer: (user: String) -> String = ::translationAnswer,
     ) : AiChatTransport {
         val sent: MutableList<Sent> = Collections.synchronizedList(mutableListOf())
 
         override suspend fun complete(request: AiChatRequest): AiReply {
             sent += Sent(clock(), request.apiKey, request.model)
             fails(sent.size, request.apiKey)?.let { throw AiChatException(it) }
-            return AiReply(translationAnswer(request.messages.last().content))
+            return AiReply(answer(request.messages.last().content))
         }
     }
 
     private fun TestScope.translation(
         keyCount: Int,
+        answer: (user: String) -> String = ::translationAnswer,
         fails: (request: Int, key: String) -> AiErrorKind? = { _, _ -> null },
     ): Triple<AiSubtitleTranslator, AiTranslationModel, FakeChatService> {
         val clock = { testScheduler.currentTime }
         val store = AiKeyStore(MapStorage(), FakeCipher())
         keys.take(keyCount).forEach { store.add(AiProvider.GEMINI, it) }
-        val service = FakeChatService(clock, fails)
+        val service = FakeChatService(clock, fails, answer)
         val model = aiTranslationModel(gemini, null, store, service, AiKeyPacer(now = clock))!!
         return Triple(AiSubtitleTranslator(null, now = clock), model, service)
     }
@@ -125,14 +141,16 @@ class AiRequestBudgetTest {
         minutes: Int,
         translator: AiSubtitleTranslator,
         model: AiTranslationModel,
+        source: String = "en",
+        sentence: (Int) -> String = { "Sentence $it is spoken here." },
     ) {
         var next = 0
         val end = currentTime + minutes * MINUTE_MS
         while (currentTime < end) {
-            val texts = List(20) { "Sentence ${next + it} is spoken here." }
+            val texts = List(20) { sentence(next + it) }
             next += texts.size
             try {
-                translator.translateAll(model, "en", "vi", texts)
+                translator.translateAll(model, source, "vi", texts)
             } catch (_: IOException) {
                 // Google translates while the AI fails; the player carries on.
             }
@@ -183,6 +201,27 @@ class AiRequestBudgetTest {
         runTest {
             val (translator, model, service) = translation(keyCount = 1) { request, _ -> AiErrorKind.BAD_REQUEST.takeIf { request <= 2 } }
             skipAheadFor(minutes = 5, translator, model)
+            assertWithinBudget(service.sent)
+        }
+
+    /**
+     * A model that answers in the source language (owner report 2026-12-11) gets at most one more
+     * request per request: the app then leaves those lines to Google, within the key's budget.
+     */
+    @Test
+    fun aModelThatAnswersInTheSourceLanguageIsAskedAgainOnlyOnce() =
+        runTest {
+            val (translator, model, service) = translation(keyCount = 1, answer = ::copyAnswer)
+            skipAheadFor(minutes = 10, translator, model, source = "ja") { "これは${it}番目の文です。" }
+            assertWithinBudget(service.sent)
+        }
+
+    /** A reply that is not JSON is asked once more with a stricter prompt, never more. */
+    @Test
+    fun aModelThatAnswersInPlainTextIsAskedAgainOnlyOnce() =
+        runTest {
+            val (translator, model, service) = translation(keyCount = 1, answer = plainTextAnswer)
+            skipAheadFor(minutes = 10, translator, model)
             assertWithinBudget(service.sent)
         }
 

@@ -33,6 +33,7 @@
     <string name="translation_issue_try_google">Google-u yenidən yoxla</string>
     <string name="translation_issue_ai_title">Sİ tərcüməsi dayandırılıb</string>
     <string name="translation_issue_ai_message">Sİ tərcüməsi alınmadı, ona görə əvəzində Google Tərcümənin sətirləri göstərilir. Tətbiq 30 saniyədən sonra Sİ-yə yenidən müraciət edir. Sİ açarınızı və onun gündəlik limitini Ayarlar → Sİ köməkçisi bölməsində yoxlayın.</string>
+    <string name="translation_issue_ai_reply_message">Sİ cavab verdi, amma tətbiqin istifadə edə biləcəyi tərcümə ilə yox, ona görə həmin sətirlərdə Google Tərcümənin sətirləri göstərilir. Tətbiq növbəti sətirlər üçün Sİ-yə müraciət etməyə davam edir və Sİ açarınız işləyir.</string>
     <string name="translation_issue_try_ai">Sİ-ni yenidən yoxla</string>
     <string name="problem_detail_show_more">Daha çox göstər</string>
     <string name="problem_detail_show_less">Daha az göstər</string>

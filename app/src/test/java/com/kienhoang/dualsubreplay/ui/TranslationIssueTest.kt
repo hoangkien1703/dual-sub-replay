@@ -1,5 +1,6 @@
 package com.kienhoang.dualsubreplay.ui
 
+import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.translation.TranslationEngine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -38,6 +39,16 @@ class TranslationIssueTest {
         // With AI translation turned off, an old AI problem is not shown; a Google fallback outranks it.
         assertNull(ai.copy(aiTranslation = false).translationIssue())
         assertEquals(TranslationIssue.OnDeviceFallback(null), ai.copy(onDeviceFallback = true).translationIssue())
+    }
+
+    // Owner report 2026-12-11: "The AI reply has no JSON." told them to check three working keys.
+    @Test fun anUnusableAiAnswerDoesNotBlameTheKey() {
+        val key = google.copy(aiTranslation = true, aiTranslationProblem = "HTTP 429: quota exceeded")
+        assertEquals(R.string.translation_issue_ai_message, aiPausedMessage(key.translationIssue()!!))
+        val answer = key.copy(aiTranslationProblem = "The AI reply has no JSON.", aiTranslationAnswerProblem = true)
+        assertEquals(TranslationIssue.AiPaused("The AI reply has no JSON.", answer = true), answer.translationIssue())
+        assertEquals(R.string.translation_issue_ai_reply_message, aiPausedMessage(answer.translationIssue()!!))
+        assertFalse(withGoogleAgain(answer).aiTranslationAnswerProblem)
     }
 
     @Test fun googleTranslatesOnlyWhenChosenAndNotFallenBack() {

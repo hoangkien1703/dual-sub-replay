@@ -33,6 +33,7 @@
     <string name="translation_issue_try_google">Try Google again</string>
     <string name="translation_issue_ai_title">AI translation paused</string>
     <string name="translation_issue_ai_message">The AI translation failed, so Google Translate\'s lines show instead. The app asks the AI again after 30 seconds. Check your AI key and its daily limit in Settings → AI assistant.</string>
+    <string name="translation_issue_ai_reply_message">The AI answered, but not with a translation the app can use, so Google Translate\'s lines show for those lines. The app keeps asking the AI for the next ones, and your AI key works.</string>
     <string name="translation_issue_try_ai">Try AI again</string>
     <string name="problem_detail_show_more">Show more</string>
     <string name="problem_detail_show_less">Show less</string>

@@ -33,6 +33,7 @@
     <string name="translation_issue_try_google">再次尝试 Google</string>
     <string name="translation_issue_ai_title">AI 翻译已暂停</string>
     <string name="translation_issue_ai_message">AI 翻译失败，因此暂时显示 Google 翻译的译文。应用会在 30 秒后再次请求 AI。请在“设置 → AI 助手”中检查 AI 密钥和每日额度。</string>
+    <string name="translation_issue_ai_reply_message">AI 已回复，但不是应用可用的译文，因此这些行暂时显示 Google 翻译的译文。应用会继续请 AI 翻译后面的内容，你的 AI 密钥可以正常使用。</string>
     <string name="translation_issue_try_ai">重试 AI</string>
     <string name="problem_detail_show_more">显示更多</string>
     <string name="problem_detail_show_less">收起</string>

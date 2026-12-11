@@ -342,4 +342,30 @@ class AiTranslationAccessTest {
             assertTrue(formats[0] != null)
             assertEquals(listOf<String?>(null, null), formats.drop(1))
         }
+
+    // Owner report 2026-12-11: an unrelated 400 dropped the schema for the whole app run, and
+    // Gemini then answered in plain text ("The AI reply has no JSON.") with three working keys.
+    @Test fun aRequestRefusedWithoutTheSchemaTooKeepsTheSchema() =
+        runBlocking {
+            val store = AiKeyStore(MapStorage(), FakeCipher())
+            store.add(AiProvider.GEMINI, "AIzaOnlyKey0000000000000000000000000000")
+            val formats = mutableListOf<String?>()
+            var refuse = true
+            val transport =
+                AiChatTransport { request ->
+                    formats += request.responseFormat
+                    if (refuse) throw AiChatException(AiErrorKind.BAD_REQUEST, "Request contains an invalid argument.")
+                    AiReply("{\"sentences\":[]}")
+                }
+            val model = aiTranslationModel(gemini, null, store, transport, AiKeyPacer(intervalMs = 0))!!
+            assertTrue(runCatching { model.ask("system", "user") }.isFailure)
+            val refused = formats.size
+            refuse = false
+            model.ask("system", "user")
+            aiTranslationModel(gemini, null, store, transport, AiKeyPacer(intervalMs = 0))!!.ask("system", "user")
+            assertTrue(formats[0] != null)
+            assertNull(formats[1])
+            assertEquals(refused + 2, formats.size)
+            assertTrue(formats.drop(refused).all { it != null })
+        }
 }

@@ -72,9 +72,13 @@ internal sealed interface TranslationIssue {
         val youTube: Boolean = false,
     ) : TranslationIssue
 
-    /** The AI translator failed, so Google's lines show; the AI is asked again after a short rest. */
+    /**
+     * The AI translator failed, so Google's lines show; the AI is asked again after a short rest.
+     * [answer]: the AI answered, but not with a translation the app can use, so the key works.
+     */
     data class AiPaused(
         override val detail: String,
+        val answer: Boolean = false,
     ) : TranslationIssue
 
     /** Translation stopped; the original captions keep playing. */
@@ -83,13 +87,22 @@ internal sealed interface TranslationIssue {
     ) : TranslationIssue
 }
 
+/** The AI notice's message: an unusable answer does not send the user to check a key that works. */
+internal fun aiPausedMessage(issue: TranslationIssue): Int =
+    if ((issue as? TranslationIssue.AiPaused)?.answer == true) {
+        R.string.translation_issue_ai_reply_message
+    } else {
+        R.string.translation_issue_ai_message
+    }
+
 /** The problem to show for the current video, or null when translation works. */
 internal fun DualSubUiState.translationIssue(): TranslationIssue? =
     when {
         activeVideoId == null -> null
         translationError != null -> TranslationIssue.Unavailable(translationError)
         onDeviceFallback -> TranslationIssue.OnDeviceFallback(onlineTranslationFailureDetail, youTube = youTubeTranslationFallback)
-        aiTranslation && translatesWithGoogle() && aiTranslationProblem != null -> TranslationIssue.AiPaused(aiTranslationProblem)
+        aiTranslation && translatesWithGoogle() && aiTranslationProblem != null ->
+            TranslationIssue.AiPaused(aiTranslationProblem, aiTranslationAnswerProblem)
         else -> null
     }
 
@@ -163,7 +176,7 @@ internal fun TranslationIssueDetails(
             Text(
                 stringResource(
                     when {
-                        ai -> R.string.translation_issue_ai_message
+                        ai -> aiPausedMessage(issue)
                         youTube -> R.string.translation_issue_youtube_message
                         else -> R.string.translation_issue_on_device_message
                     },
