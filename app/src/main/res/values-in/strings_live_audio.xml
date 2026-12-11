@@ -7,7 +7,7 @@
     <string name="live_audio_listening">Gemini sedang mendengarkan siaran…</string>
     <string name="live_audio_stop">Hentikan teks AI</string>
     <string name="live_audio_no_sound">Siaran tidak bersuara, jadi teks AI berhenti. Coba lagi saat siaran diputar dengan suara.</string>
-    <string name="live_audio_refused">Gemini tidak mau menulis teks untuk siaran ini.</string>
+    <string name="live_audio_problem_refused">Gemini tidak mau menulis teks untuk siaran ini.</string>
     <string name="live_audio_realtime_unavailable">Kunci Gemini Anda tidak bisa memakai transkripsi langsung. Coba teks AI tiap 10 dtk di Bahasa asli.</string>
     <string name="live_audio_choice_realtime">Teks AI, langsung (Gemini)</string>
     <string name="live_audio_choice_chunks">Teks AI, tiap 10 dtk (Gemini)</string>

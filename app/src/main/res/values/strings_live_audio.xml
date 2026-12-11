@@ -7,7 +7,7 @@
     <string name="live_audio_listening">Gemini is listening to the stream…</string>
     <string name="live_audio_stop">Stop AI captions</string>
     <string name="live_audio_no_sound">No sound came from the stream, so AI captions stopped. Try again once it plays with sound.</string>
-    <string name="live_audio_refused">Gemini wouldn\'t write captions for this stream.</string>
+    <string name="live_audio_problem_refused">Gemini wouldn\'t write captions for this stream.</string>
     <string name="live_audio_realtime_unavailable">Your Gemini key can\'t use live transcription. Try AI captions every 10 s in Original language.</string>
     <string name="live_audio_choice_realtime">AI captions, live (Gemini)</string>
     <string name="live_audio_choice_chunks">AI captions, every 10 s (Gemini)</string>

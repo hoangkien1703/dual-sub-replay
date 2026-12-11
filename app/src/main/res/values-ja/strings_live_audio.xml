@@ -7,7 +7,7 @@
     <string name="live_audio_listening">Geminiが配信を聞いています…</string>
     <string name="live_audio_stop">AI字幕を止める</string>
     <string name="live_audio_no_sound">配信から音声が来なかったため、AI字幕を止めました。音声付きで再生されたらもう一度お試しください。</string>
-    <string name="live_audio_refused">Geminiはこの配信の字幕を書きませんでした。</string>
+    <string name="live_audio_problem_refused">Geminiはこの配信の字幕を書きませんでした。</string>
     <string name="live_audio_realtime_unavailable">お使いのGeminiキーではライブ文字起こしを使えません。元の言語で「AI字幕、10秒ごと」をお試しください。</string>
     <string name="live_audio_choice_realtime">AI字幕、ライブ (Gemini)</string>
     <string name="live_audio_choice_chunks">AI字幕、10秒ごと (Gemini)</string>
