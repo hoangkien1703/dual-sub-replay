@@ -22,7 +22,7 @@
 
 <p align="center">
   Android 8.0 or newer · No account · No ads<br>
-  Want to try changes before they are released? <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/tag/preview">Get a preview build</a> of an open pull request (may be less stable).
+  Also try: <a href="#on-a-computer-preview">Chrome extension</a> · <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/tag/preview">Preview builds</a> (less stable)
 </p>
 
 <p align="center">
