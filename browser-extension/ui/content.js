@@ -366,7 +366,9 @@ function setTranslation(line, tr) {
   line.tr = tr;
   const cell = line.row && line.row.isConnected && line.row.querySelector('.dualsub-tr');
   if (cell) cell.textContent = tr;
-  state.active = -1; // redraw the overlay with its translation
+  // Redraw the overlay only when this is the line on it: lines are translated in batches while the video plays, and
+  // redrawing for each of them made the subtitles fade in again and again.
+  if (state.lines[state.active] === line) state.active = -1;
 }
 
 // Google translates every line; with AI translation chosen the AI runs at the same time and replaces Google's
@@ -703,12 +705,17 @@ function tick() {
 // The person asked their system for less motion: no smooth scrolling (ui/content.css drops its animations too).
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+let overlayLine = ''; // which line is on the video (start and text), to tell a new line from a redraw of the same one
 function showLine(active) {
   const previous = panel && panel.querySelector('.dualsub-active');
   if (previous) previous.classList.remove('dualsub-active');
   state.active = active;
   const line = state.lines[active];
   if (line) prefetchWords(line);
+  // A new line fades in; the same line drawn again (new colors or its translation) does not, so it never blinks.
+  const shown = line ? `${line.start}|${line.text}` : '';
+  overlay.classList.toggle('dualsub-redraw', !!shown && shown === overlayLine);
+  overlayLine = shown;
   overlay.replaceChildren(...(line ? [grip(), original(line), el('div', 'dualsub-tr', line.tr || '')] : []));
   const row = state.rows[active];
   if (row) {
