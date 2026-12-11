@@ -281,6 +281,7 @@
   outline-offset: 2px;
 }
 .dualsub-overlay > * { animation: dualsub-fade 0.14s ease-out; }
+.dualsub-overlay.dualsub-redraw > * { animation: none; }
 .dualsub-card { animation: dualsub-card-in 0.16s ease-out; }
 .dualsub-card-below { transform-origin: top left; }
 .dualsub-card-above { transform-origin: bottom left; }
