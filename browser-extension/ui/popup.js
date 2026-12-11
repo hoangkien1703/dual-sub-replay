@@ -60,6 +60,19 @@ $('fullscreen-size').oninput = () => {
 $('text-size').onchange = () => chrome.storage.sync.set({ textScale: DualSub.normalizeTextScale($('text-size').value) });
 $('fullscreen-size').onchange = () => chrome.storage.sync.set({ fullscreenTextScale: DualSub.normalizeTextScale($('fullscreen-size').value) });
 
+// Learning options, also in the panel's settings sheet on YouTube.
+chrome.storage.sync.get({ blurTranslations: false, shortcuts: true, overlayLift: null }, (v) => {
+  $('blur').checked = v.blurTranslations === true;
+  $('shortcuts').checked = v.shortcuts !== false;
+  $('reset-position').disabled = DualSub.normalizeOverlayLift(v.overlayLift) == null;
+});
+$('blur').onchange = () => chrome.storage.sync.set({ blurTranslations: $('blur').checked });
+$('shortcuts').onchange = () => chrome.storage.sync.set({ shortcuts: $('shortcuts').checked });
+$('reset-position').onclick = () => {
+  chrome.storage.sync.remove('overlayLift');
+  $('reset-position').disabled = true;
+};
+
 DualSub.savedWords().then((words) => ($('count').textContent = words.length));
 $('open').onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL('ui/saved-words.html') });
 const openGuide = (e) => {

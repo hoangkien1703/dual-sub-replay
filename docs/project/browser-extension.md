@@ -183,6 +183,19 @@ until it is moved. Both live in `chrome.storage.sync` (`textScale`, `fullscreenT
 let go; the content script sets `--ds-text-scale` on the overlay and again on `fullscreenchange`
 ([spec](../specs/2026-12-11-browser-extension-subtitle-size.md)). The transcript panel keeps its size.
 
+## Listening tools and quick settings
+
+The panel's sliders button opens a settings sheet in place of the list: target language, Google or AI, both subtitle
+sizes (the overlay follows while a slider moves), and two learning options that the toolbar menu also has. Options
+live in `chrome.storage.sync`: `blurTranslations` (false by default) blurs translations on the video and in the list
+until pointed at; `shortcuts` (true by default) turns on A, S and D for the previous sentence, the same sentence and the
+next one, read from `KeyboardEvent.code` with no modifier and never inside a form field or while composing text
+(`data/captions.js` `stepLine`). Dragging the handle above the overlay saves `overlayLift`, the overlay's bottom as a
+share of the player's height (2% to 90%, `data/text-size.js` `normalizeOverlayLift`); double-clicking the handle, or
+**Reset position** in the menu, removes it. Scrolling the list stops it following the video until **Back to the
+playing line** is clicked; clicking a row follows again. Icons are inline SVG built with `createElementNS`
+([spec](../specs/2026-12-11-browser-extension-listening-tools.md)).
+
 ## Spoken word
 
 Auto-generated json3 pieces keep their chunk times (`words`). Pieces are cut at sentence ends inside them before

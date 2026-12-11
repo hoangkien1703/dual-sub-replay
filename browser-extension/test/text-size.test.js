@@ -29,3 +29,12 @@ assert.strictEqual(overlayTextScale(undefined), 1);
 assert.strictEqual(textScaleLabel(1), '100%');
 assert.strictEqual(textScaleLabel(1.35), '135%');
 assert.strictEqual(textScaleLabel(undefined), '100%');
+
+// Dragged subtitles: a share of the player's height, kept between 2% and 90%; anything else keeps the default place.
+{
+  const { normalizeOverlayLift } = globalThis.DualSub;
+  assert.strictEqual(normalizeOverlayLift(0.3), 0.3);
+  assert.strictEqual(normalizeOverlayLift(-1), 0.02);
+  assert.strictEqual(normalizeOverlayLift(5), 0.9);
+  for (const broken of [undefined, null, '0.3', NaN, Infinity, {}]) assert.strictEqual(normalizeOverlayLift(broken), null, String(broken));
+}

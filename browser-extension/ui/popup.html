@@ -15,6 +15,10 @@
   .links { display: flex; gap: 8px; margin-top: 8px; }
   .links button { flex: 1; }
   input[type="range"] { display: block; padding: 0; border: 0; background: none; accent-color: var(--accent); }
+  label.check { display: flex; align-items: center; gap: 8px; color: var(--text); }
+  label.check input { width: auto; margin: 0; accent-color: var(--accent); }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+  .row button { padding: 4px 12px; }
 </style>
 <header><img src="../icons/icon32.png" alt="" width="24" height="24"><b>DualSub Replay</b></header>
 <label for="target">Translate subtitles into</label>
@@ -37,6 +41,9 @@
 <input id="text-size" type="range" min="0.8" max="2" step="0.05" value="1">
 <label for="fullscreen-size">Fullscreen subtitle size: <span id="fullscreen-size-value">100%</span></label>
 <input id="fullscreen-size" type="range" min="0.8" max="2" step="0.05" value="1">
+<label class="check"><input id="blur" type="checkbox"> Blur translations until I point at them</label>
+<label class="check"><input id="shortcuts" type="checkbox" checked> Keys: A previous · S again · D next sentence</label>
+<div class="row">Subtitles moved by dragging <button class="secondary" id="reset-position">Reset position</button></div>
 <button class="primary" id="open">Saved words &amp; practice (<span id="count">0</span>)</button>
 <div class="links"><button class="secondary" id="guide">Guide &amp; AI setup</button></div>
 <script src="../data/languages.js"></script>
