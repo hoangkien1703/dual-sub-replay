@@ -11,7 +11,21 @@ chrome.storage.sync.get({ target: '', translator: 'google' }, (v) => {
   target = v.target ? DualSub.targetCode(v.target) : DualSub.defaultTarget(chrome.i18n.getUILanguage());
   translator = v.translator;
 });
-chrome.storage.onChanged.addListener((change) => {
+// Subtitle size on the video (data/text-size.js): the fullscreen size in fullscreen, once the user set one.
+let textSizes = {};
+chrome.storage.sync.get({ textScale: 1, fullscreenTextScale: null }, (v) => {
+  textSizes = v;
+  applyTextSize();
+});
+function applyTextSize() {
+  overlay?.style.setProperty('--ds-text-scale', DualSub.overlayTextScale(textSizes, !!document.fullscreenElement));
+}
+document.addEventListener('fullscreenchange', applyTextSize);
+chrome.storage.onChanged.addListener((change, area) => {
+  if (area === 'sync' && (change.textScale || change.fullscreenTextScale)) {
+    for (const key of ['textScale', 'fullscreenTextScale']) if (change[key]) textSizes[key] = change[key].newValue;
+    applyTextSize();
+  }
   if (!change.target && !change.translator && !change.ai) return;
   if (change.target) target = DualSub.targetCode(change.target.newValue);
   if (change.target && panel && state.lines.length) panel.querySelector('.dualsub-title').textContent = `${DualSub.languageName(state.lang)} → ${DualSub.languageName(target)}`;
@@ -211,6 +225,7 @@ function mount() {
     overlay.onclick = () => state.active >= 0 && getSelection().isCollapsed && replay(state.active);
     overlay.onmousedown = (e) => e.stopPropagation(); // the player's own mouse handling would stop a selection
     player.appendChild(overlay);
+    applyTextSize();
   }
   const column = document.querySelector('#secondary-inner') || document.querySelector('#secondary');
   if (column && !column.contains(panel)) {

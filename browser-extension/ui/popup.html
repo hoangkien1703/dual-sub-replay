@@ -14,6 +14,7 @@
   .primary { width: 100%; margin-top: 16px; }
   .links { display: flex; gap: 8px; margin-top: 8px; }
   .links button { flex: 1; }
+  input[type="range"] { display: block; padding: 0; border: 0; background: none; accent-color: var(--accent); }
 </style>
 <header><img src="../icons/icon32.png" alt="" width="24" height="24"><b>DualSub Replay</b></header>
 <label for="target">Translate subtitles into</label>
@@ -32,10 +33,15 @@
   <input id="model" spellcheck="false">
   <small id="key-note"></small>
 </div>
+<label for="text-size">Subtitle size: <span id="text-size-value">100%</span></label>
+<input id="text-size" type="range" min="0.8" max="2" step="0.05" value="1">
+<label for="fullscreen-size">Fullscreen subtitle size: <span id="fullscreen-size-value">100%</span></label>
+<input id="fullscreen-size" type="range" min="0.8" max="2" step="0.05" value="1">
 <button class="primary" id="open">Saved words &amp; practice (<span id="count">0</span>)</button>
 <div class="links"><button class="secondary" id="guide">Guide &amp; AI setup</button></div>
 <script src="../data/languages.js"></script>
 <script src="../data/language-codes.js"></script>
 <script src="../data/vocabulary.js"></script>
+<script src="../data/text-size.js"></script>
 <script src="../translation/ai.js"></script>
 <script src="popup.js"></script>

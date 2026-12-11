@@ -55,6 +55,7 @@
         "data/captions.js",
         "data/words.js",
         "data/vocabulary.js",
+        "data/text-size.js",
         "translation/ai.js",
         "data/english-grammar-match.js",
         "ui/content.js"
