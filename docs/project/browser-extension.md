@@ -93,7 +93,8 @@ These rules must never break:
 | `ui/guide.*` | Guide: watching, word help, AI setup per service, error table; opens on install | `GuideScreen`, `strings_ai.xml` (`ai_setup_step_*`) |
 | `ui/theme.css` | The extension pages' shared colors | `ui/SubtitleColors.kt` |
 | `ui/saved-words.*` | Saved words list and Practice | `ui/SavedWordsScreen.kt` |
-| `ui/popup.*` | Translation language and the way to Saved words | Settings → Captions & translation |
+| `ui/popup.*` | Translation language, subtitle size and the way to Saved words | Settings → Captions & translation, Reading (Text size, Fullscreen text size) |
+| `data/text-size.js` | Subtitle size range, stored values, the size the overlay uses | `MIN_FONT_SCALE`, `normalizeFontScale` in `ui/DualSubUiState.kt`, `ui/FullscreenTextSize.kt` |
 
 ## Captions
 
@@ -172,6 +173,14 @@ dictionary forms, CEFR-J levels, IPA, and the grammar points of the clicked word
 ([spec](../specs/2026-11-21-browser-extension-english-grammar-points.md)). The data in `data/learner-data/` is extracted by
 `tools/english/build_extension_english_data.py` from the same Maven Central jars as Android's build; the catalogue is generated
 from the Android source by `tools/english/build_extension_english_grammar.py`.
+
+## Subtitle size
+
+The menu's **Subtitle size** and **Fullscreen subtitle size** sliders are the app's Text size and Fullscreen text size:
+80% to 200% of the overlay's 24 px original and 20 px translation, 100% by default. Fullscreen follows the normal size
+until it is moved. Both live in `chrome.storage.sync` (`textScale`, `fullscreenTextScale`), saved when a slider is
+let go; the content script sets `--ds-text-scale` on the overlay and again on `fullscreenchange`
+([spec](../specs/2026-12-11-browser-extension-subtitle-size.md)). The transcript panel keeps its size.
 
 ## Spoken word
 

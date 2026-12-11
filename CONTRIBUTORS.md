@@ -31,6 +31,7 @@ The icons follow the [all-contributors key](https://allcontributors.org/docs/en/
     </tr>
     <tr>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/jhonecard"><img src="https://avatars.githubusercontent.com/u/367032574?v=4?s=80" width="80px;" alt="jhonecard"/><br /><sub><b>jhonecard</b></sub></a><br /><a href="#ideas-jhonecard" title="Ideas, Planning, & Feedback">🤔</a> <a href="https://github.com/hoangkien1703/dual-sub-replay/issues?q=author%3Ajhonecard" title="Bug reports">🐛</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/rf4fasten"><img src="https://avatars.githubusercontent.com/u/367621203?v=4?s=80" width="80px;" alt="rf4fasten"/><br /><sub><b>rf4fasten</b></sub></a><br /><a href="#ideas-rf4fasten" title="Ideas, Planning, & Feedback">🤔</a></td>
     </tr>
   </tbody>
 </table>

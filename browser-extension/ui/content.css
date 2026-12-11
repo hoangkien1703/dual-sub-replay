@@ -31,8 +31,9 @@
   font-family: Roboto, Arial, sans-serif;
 }
 .dualsub-overlay:empty { display: none; }
-.dualsub-overlay .dualsub-orig { color: var(--ds-text); font-size: 24px; line-height: 1.35; user-select: text; }
-.dualsub-overlay .dualsub-tr { margin-top: 2px; color: var(--ds-tr); font-size: 20px; line-height: 1.35; }
+/* --ds-text-scale: the Subtitle size setting (80% to 200%), set on the overlay by ui/content.js. */
+.dualsub-overlay .dualsub-orig { color: var(--ds-text); font-size: calc(24px * var(--ds-text-scale, 1)); line-height: 1.35; user-select: text; }
+.dualsub-overlay .dualsub-tr { margin-top: 2px; color: var(--ds-tr); font-size: calc(20px * var(--ds-text-scale, 1)); line-height: 1.35; }
 .dualsub-overlay .dualsub-tr:empty { display: none; }
 
 /* ---- Sentence panel beside the video ---- */

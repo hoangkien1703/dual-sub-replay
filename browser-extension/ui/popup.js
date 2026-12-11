@@ -36,6 +36,30 @@ $('service').onchange = () => {
 $('key').onchange = saveAi;
 $('model').onchange = saveAi;
 
+// Subtitle size, as the app's Text size and Fullscreen text size. Fullscreen follows the normal size until it is
+// moved. Saved when a slider is let go (storage.sync limits writes), shown while it moves.
+let fullscreenSet = false;
+for (const id of ['text-size', 'fullscreen-size']) Object.assign($(id), { min: DualSub.MIN_TEXT_SCALE, max: DualSub.MAX_TEXT_SCALE });
+function showTextSize() {
+  if (!fullscreenSet) $('fullscreen-size').value = $('text-size').value;
+  $('text-size-value').textContent = DualSub.textScaleLabel($('text-size').value);
+  $('fullscreen-size-value').textContent = DualSub.textScaleLabel($('fullscreen-size').value);
+}
+chrome.storage.sync.get({ textScale: 1, fullscreenTextScale: null }, (v) => {
+  const fullscreen = DualSub.storedFullscreenTextScale(v.fullscreenTextScale);
+  fullscreenSet = fullscreen != null;
+  $('text-size').value = DualSub.normalizeTextScale(v.textScale);
+  if (fullscreenSet) $('fullscreen-size').value = fullscreen;
+  showTextSize();
+});
+$('text-size').oninput = showTextSize;
+$('fullscreen-size').oninput = () => {
+  fullscreenSet = true;
+  showTextSize();
+};
+$('text-size').onchange = () => chrome.storage.sync.set({ textScale: DualSub.normalizeTextScale($('text-size').value) });
+$('fullscreen-size').onchange = () => chrome.storage.sync.set({ fullscreenTextScale: DualSub.normalizeTextScale($('fullscreen-size').value) });
+
 DualSub.savedWords().then((words) => ($('count').textContent = words.length));
 $('open').onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL('ui/saved-words.html') });
 const openGuide = (e) => {
