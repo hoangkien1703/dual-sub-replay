@@ -112,23 +112,34 @@ internal fun aiSentences(texts: List<String>): List<AiSentence> {
     }
 }
 
-/** The instructions sent with every request. */
+/**
+ * The instructions sent with every request. [again] is for sentences whose first answer was still in
+ * the source language ([isAnswerInSourceLanguage]): one more request says so plainly.
+ */
 internal fun aiTranslationSystemPrompt(
     source: String,
     target: String,
+    again: Boolean = false,
 ): String {
     val from = languageName(source)
     val to = TranslationLanguages.englishTargetName(target)
+    val retry =
+        if (again) {
+            "\nYour last answer for these sentences was still in $from (a copy, or the $from text cleaned up). Translate each of them into $to now; a row in $from is not used."
+        } else {
+            ""
+        }
     return """
         You translate video subtitles from $from ($source) to $to ($target) for someone learning $from who reads $to.
         The input is JSON: "context" holds earlier sentences of the same video, for meaning only; "sentences" holds the sentences to translate, in the order they are spoken, each split into the rows the screen shows.
         Captions are often made by automatic speech recognition: punctuation may be missing, so one spoken sentence can be cut across several input sentences, and some words are misheard. Read the sentences as one continuous speech. When a sentence is only a piece of a longer one, translate it as that piece so that reading the translations in order gives the whole sentence naturally. When a word makes no sense in context, translate what the speaker most likely said (a word that sounds similar), not the misheard word.
         Fill in subjects the source leaves out (common in Japanese, Korean, Chinese and Vietnamese) from context; when someone talks about their own life, it is usually "I".
         Translate naturally, as a native speaker would say it in this situation, keeping the speaker's tone, slang and jokes. Keep names, brands, code and numbers as they are.
-        Write only the translation in each row, never a copy of the source text.
+        Write every row in $to only. Never copy the source text, and never correct, clean up or rewrite it in $from: understand what was most likely said, then write it in $to.
+        Translate short fillers, answers and interjections too (such as "um", "well", "yes", "right") into what a $to speaker would say, and turn a sound tag in brackets (such as [laughter] or [music]) into the same tag in $to, in brackets.
         Split each sentence's translation into exactly as many rows as the source sentence has, in the same order. Each row holds the part of the translation that says what its source row says, as far as natural word order allows. Do not leave a row empty unless its source row is only a filler word, and do not start a row with a comma.
         Answer with JSON only, no comments and no code fences: {"sentences":[{"id":<id>,"rows":["…", …]}, …]} with every id from the input.
-        """.trimIndent()
+        """.trimIndent() + retry
 }
 
 /**
@@ -460,7 +471,7 @@ internal class AiSubtitleTranslator(
         text: String,
     ): String? {
         val (source, target) = pair(model, sourceLanguageCode, targetLanguageCode)
-        return cache.get(source, target, text)?.let { withoutSourceEcho(it, listOf(text)) }
+        return cache.get(source, target, text)?.let { usable(it, text, target) }
     }
 
     suspend fun cachedTranslation(
@@ -475,8 +486,19 @@ internal class AiSubtitleTranslator(
         val translation =
             cache.get(source, target, text)
                 ?: withContext(Dispatchers.IO) { diskCache?.get(source, target, text) }?.also { cache.put(source, target, text, it) }
-        return translation?.let { withoutSourceEcho(it, listOf(text)) }
+        return translation?.let { usable(it, text, target) }
     }
+
+    /**
+     * [translation] of [text] without a copy of it in front, or null when it is still in the source
+     * language: such a line cached by an older version is asked again (once per app run), and Google
+     * shows meanwhile, instead of the copy staying for good.
+     */
+    private fun usable(
+        translation: String,
+        text: String,
+        target: String,
+    ): String? = withoutSourceEcho(translation, listOf(text)).takeUnless { isRowInSourceLanguage(it, text, target) }
 
     /**
      * Translates the sentences of [texts] not translated yet, in as few requests as needed. The last
@@ -559,6 +581,9 @@ internal class AiSubtitleTranslator(
      * Sends one request; each sentence is cached as soon as the model has written it. A request that
      * timed out before any sentence arrived is sent again at once with its first half ([halveOnTimeout]),
      * instead of resting 30 s (lion737, Discussion #81, 2026-11-17: "InterruptedIOException: timeout").
+     * Sentences answered in the source language are not kept and are asked once more in one request
+     * ([askAgainInSourceLanguage]); still untranslated, they stay for Google. Returns whether any
+     * sentence was translated.
      */
     private suspend fun translateNow(
         model: AiTranslationModel,
@@ -566,18 +591,26 @@ internal class AiSubtitleTranslator(
         scoped: Pair<String, String>,
         batch: List<AiSentence>,
         halveOnTimeout: Boolean = true,
-    ) {
+        askAgainInSourceLanguage: Boolean = true,
+        again: Boolean = false,
+    ): Boolean {
         val (source, target) = scoped
-        val pending = batch.filter { cache.get(source, target, it.text) == null && attemptKey(source, target, it.text) !in attempted }
-        if (pending.isEmpty() || now() < restUntil) return
+        val pending = batch.filter { needsAsking(source, target, it.text) }
+        if (pending.isEmpty() || now() < restUntil) return false
         val contextKey = "$source>$target"
         val found = ConcurrentHashMap<String, String>()
         val translated = ConcurrentHashMap.newKeySet<Int>()
+        val inSourceLanguage = ConcurrentHashMap.newKeySet<Int>()
 
         fun keep(
             index: Int,
             rows: List<String>,
         ) {
+            if (index in translated) return
+            if (isAnswerInSourceLanguage(rows, pending[index].text, target)) {
+                inSourceLanguage += index
+                return
+            }
             if (!translated.add(index)) return
             val entries = aiTranslationEntries(pending[index], rows)
             entries.forEach { (text, translation) -> cache.put(source, target, text, translation) }
@@ -591,14 +624,14 @@ internal class AiSubtitleTranslator(
                     aiTranslationSystemPrompt(
                         TranslationLanguages.normalize(languages.first),
                         TranslationLanguages.targetCode(languages.second),
+                        again,
                     ),
                     aiTranslationRequest(recent[contextKey].orEmpty(), pending),
                 ) { piece -> reader.add(piece).forEach { (index, rows) -> keep(index, rows) } }
             } catch (error: IOException) {
                 if (halveOnTimeout && translated.isEmpty() && pending.size > 1 && isTimeout(error)) {
                     // The other half is asked by the rows that follow, like any sentence not yet translated.
-                    translateNow(model, languages, scoped, pending.take((pending.size + 1) / 2), halveOnTimeout = false)
-                    return
+                    return translateNow(model, languages, scoped, pending.take((pending.size + 1) / 2), halveOnTimeout = false)
                 }
                 restUntil = now() + AI_FAILURE_REST_MS
                 // Sentences that arrived before the failure stay; the others are asked again after the rest.
@@ -616,10 +649,50 @@ internal class AiSubtitleTranslator(
                 emptyList()
             }
         whole.forEachIndexed { index, rows -> if (rows != null) keep(index, rows) }
-        if (found.isEmpty()) throw AiTranslationException("The AI reply translated none of the ${pending.size} sentences.")
+        save(scoped, found)
+        val untranslated = inSourceLanguage.filterNot { it in translated }.sorted().map { pending[it] }
+        val translatedAgain = askAgainInSourceLanguage && untranslated.isNotEmpty() && askAgain(model, languages, scoped, untranslated)
+        if (found.isEmpty() && !translatedAgain) {
+            val why =
+                if (untranslated.isNotEmpty()) {
+                    "The AI answered in ${languageName(languages.first)} instead of translating."
+                } else {
+                    "The AI reply translated none of the ${pending.size} sentences."
+                }
+            throw AiTranslationException(why)
+        }
         recent[contextKey] = pending.takeLast(AI_CONTEXT_SENTENCES).map { it.text }
         failure.value = null
-        save(scoped, found)
+        return true
+    }
+
+    /** Not translated in memory yet (or only in the source language) and not answered before. */
+    private fun needsAsking(
+        source: String,
+        target: String,
+        text: String,
+    ): Boolean = cache.get(source, target, text)?.let { usable(it, text, target) } == null && attemptKey(source, target, text) !in attempted
+
+    /**
+     * One more request, with a stricter prompt, for [sentences] the model answered in the source
+     * language (owner report 2026-12-11). A failure here only leaves them to Google: the first
+     * request's translations are already kept.
+     */
+    private suspend fun askAgain(
+        model: AiTranslationModel,
+        languages: Pair<String, String>,
+        scoped: Pair<String, String>,
+        sentences: List<AiSentence>,
+    ): Boolean {
+        val (source, target) = scoped
+        sentences.forEach { attempted -= attemptKey(source, target, it.text) }
+        return try {
+            translateNow(model, languages, scoped, sentences, halveOnTimeout = false, askAgainInSourceLanguage = false, again = true)
+        } catch (_: IOException) {
+            false
+        } finally {
+            sentences.forEach { attempted += attemptKey(source, target, it.text) }
+        }
     }
 
     private suspend fun save(

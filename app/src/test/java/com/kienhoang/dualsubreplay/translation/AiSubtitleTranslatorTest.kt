@@ -7,6 +7,7 @@ import com.kienhoang.dualsubreplay.ui.withTranslation
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -31,6 +32,7 @@ class AiSubtitleTranslatorTest {
     ) : AiTranslationModel {
         override val scope = "fake/model"
         val requests = mutableListOf<String>()
+        val systems = mutableListOf<String>()
 
         /** Called after each streamed piece, with what was handed over so far. */
         var afterPiece: (Int) -> Unit = {}
@@ -41,6 +43,7 @@ class AiSubtitleTranslatorTest {
             onText: (String) -> Unit,
         ): String {
             requests += user
+            systems += system
             pieces(user).forEachIndexed { index, piece ->
                 onText(piece)
                 afterPiece(index)
@@ -419,6 +422,95 @@ class AiSubtitleTranslatorTest {
         assertTrue(prompt.contains("Japanese (ja) to English (en)"))
         assertTrue(prompt.contains("misheard"))
         assertTrue(prompt.contains("subjects"))
+    }
+
+    // Owner report 2026-12-11: Japanese auto-generated captions to Vietnamese showed some lines in Japanese.
+    private val laugh = "[笑い]はい。"
+    private val sleep = "あの、普段そのあまり寝られないからはい。"
+    private val sleepRewritten = "普段そんなに寝られないから、はい。"
+
+    @Test fun aRowStillInTheSourceLanguageIsNotATranslation() {
+        assertTrue(isRowInSourceLanguage(laugh, laugh, "vi"))
+        assertTrue(isRowInSourceLanguage("あの、", "あの、", "vi"))
+        assertTrue(isRowInSourceLanguage(sleepRewritten, sleep, "vi"))
+        assertTrue(isRowInSourceLanguage("たくさん寝られた時は、はい。", "たくさん寝た時ははい。", "vi"))
+        // Real translations, and a name kept as it is, pass.
+        assertFalse(isRowInSourceLanguage("[Cười] Vâng.", laugh, "vi"))
+        assertFalse(isRowInSourceLanguage("Tôi luôn cảm thấy hạnh phúc.", "もういつも幸せな気持ちになりますよ。", "vi"))
+        assertFalse(isRowInSourceLanguage("Anh 田中 nói vậy.", "田中さんがそう言った。", "vi"))
+        // Latin names in a Japanese translation, and Han in a Chinese one, belong there.
+        assertFalse(isRowInSourceLanguage("Netflixが大好き", "I love Netflix", "ja"))
+        assertFalse(isRowInSourceLanguage("我睡得多的时候", "たくさん寝た時ははい。", "zh"))
+        assertTrue(isRowInSourceLanguage("あの、", "あの、", "zh"))
+        // A language the app does not list is not checked.
+        assertFalse(isRowInSourceLanguage(laugh, laugh, "xx"))
+    }
+
+    @Test fun anAnswerInTheSourceLanguageIsAskedAgainOnceAndNeverCached() =
+        runBlocking {
+            val model =
+                FakeModel { user ->
+                    val count = JSONObject(user).getJSONArray("sentences").length()
+                    if (count == 3) {
+                        """{"sentences":[{"id":1,"rows":["$laugh"]},{"id":2,"rows":["$sleepRewritten"]},{"id":3,"rows":["Đúng vậy."]}]}"""
+                    } else {
+                        """{"sentences":[{"id":1,"rows":["[Cười] Vâng."]},{"id":2,"rows":["Ờ, bình thường tôi không ngủ được nhiều lắm."]}]}"""
+                    }
+                }
+            val translator = AiSubtitleTranslator(cacheDirectory = null)
+            translator.translateAll(model, "ja", "vi", listOf(laugh, sleep, "そうです。"))
+            assertEquals(2, model.requests.size)
+            // The second request holds only the two lines answered in Japanese, with the stricter prompt.
+            val again = JSONObject(model.requests[1]).getJSONArray("sentences")
+            assertEquals(laugh, again.getJSONObject(0).getJSONArray("rows").getString(0))
+            assertEquals(sleep, again.getJSONObject(1).getJSONArray("rows").getString(0))
+            assertTrue(model.systems[1].contains("Your last answer"))
+            assertFalse(model.systems[0].contains("Your last answer"))
+            assertEquals("[Cười] Vâng.", translator.cachedTranslation(model, "ja", "vi", laugh))
+            assertEquals("Ờ, bình thường tôi không ngủ được nhiều lắm.", translator.cachedTranslation(model, "ja", "vi", sleep))
+            assertEquals("Đúng vậy.", translator.cachedTranslation(model, "ja", "vi", "そうです。"))
+        }
+
+    @Test fun aLineStillInTheSourceLanguageAfterTheSecondTryStaysForGoogle() =
+        runBlocking {
+            val model = FakeModel { """{"sentences":[{"id":1,"rows":["$sleepRewritten"]}]}""" }
+            val translator = AiSubtitleTranslator(cacheDirectory = null)
+            try {
+                translator.translateAll(model, "ja", "vi", listOf(sleep))
+                fail("expected a failure")
+            } catch (error: AiTranslationException) {
+                assertTrue(error.message!!.contains("Japanese"))
+            }
+            assertEquals(2, model.requests.size)
+            assertNull(translator.cachedTranslation(model, "ja", "vi", sleep))
+            assertNull(translator.shownTranslation(model, "ja", "vi", sleep))
+            // Not asked again and again: Google keeps the line.
+            translator.translateAll(model, "ja", "vi", listOf(sleep))
+            assertEquals(2, model.requests.size)
+        }
+
+    @Test fun aLineCachedInTheSourceLanguageIsAskedAgain() =
+        runBlocking {
+            val cache = Files.createTempDirectory("ai-untranslated").toFile()
+            try {
+                val model = FakeModel { """{"sentences":[{"id":1,"rows":["Ờ, bình thường tôi không ngủ được nhiều lắm."]}]}""" }
+                val disk = TranslationDiskCache(cache, maxEntries = 20_000, maxBytes = 16L * 1024 * 1024)
+                disk.put("${model.scope}:p$AI_PROMPT_VERSION:ja", "vi", sleep, sleepRewritten)
+                val translator = AiSubtitleTranslator(cache)
+                assertNull(translator.cachedTranslation(model, "ja", "vi", sleep))
+                translator.translateAll(model, "ja", "vi", listOf(sleep))
+                assertEquals(1, model.requests.size)
+                assertEquals("Ờ, bình thường tôi không ngủ được nhiều lắm.", translator.cachedTranslation(model, "ja", "vi", sleep))
+            } finally {
+                cache.deleteRecursively()
+            }
+        }
+
+    @Test fun thePromptAsksForEveryRowInTheTargetLanguage() {
+        val prompt = aiTranslationSystemPrompt("ja", "vi")
+        assertTrue(prompt.contains("Write every row in Vietnamese only"))
+        assertTrue(prompt.contains("never correct, clean up or rewrite it in Japanese"))
+        assertTrue(prompt.contains("[laughter]"))
     }
 
     @Test fun thePromptNamesTheChineseScriptToWrite() {
