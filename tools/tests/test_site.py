@@ -205,7 +205,11 @@ class SiteTest(unittest.TestCase):
     def test_local_links_resolve_in_published_site(self):
         images = published_images()
         release_files = published_release_files()
-        checked_pages = {**PAGES, "setup/index.html": BASE_URL + "setup/"}
+        checked_pages = {
+            **PAGES,
+            "setup/index.html": BASE_URL + "setup/",
+            "chrome-extension/index.html": BASE_URL + "chrome-extension/",
+        }
         for path, url in checked_pages.items():
             with self.subTest(path=path):
                 for ref in parse(path).refs:
@@ -279,6 +283,34 @@ class SiteTest(unittest.TestCase):
         self.assertEqual("noindex", page.meta.get("robots"))
         for lang in build_site.HOME_LANGUAGES:
             self.assertIn(f'value="{lang.code}"', setup_html)
+
+    def test_chrome_extension_page_covers_all_languages(self):
+        html = (SITE / "chrome-extension/index.html").read_text(encoding="utf-8")
+        page = parse("chrome-extension/index.html")
+        self.assertEqual(BASE_URL + "chrome-extension/", next(
+            link["href"] for link in page.links if link.get("rel") == "canonical"
+        ))
+        self.assertIn(
+            "https://github.com/hoangkien1703/dual-sub-replay/releases/download/"
+            "extension-preview/DualSub-Chrome-extension.zip",
+            html,
+        )
+        script = html.split("var STRINGS = ", 1)[1].split("\n      };", 1)[0]
+        blocks = re.split(r'\n        "?([a-z-]+)"?: \{', script)[1:]
+        strings = dict(zip(blocks[0::2], blocks[1::2]))
+        keys = lambda block: set(re.findall(r"^\s+(\w+): \"", block, re.M))
+        used = set(re.findall(r'data-i18n="(\w+)"', html))
+        self.assertEqual(len(build_site.HOME_LANGUAGES), len(strings))
+        for lang in build_site.HOME_LANGUAGES:
+            with self.subTest(lang=lang.code):
+                self.assertIn(f'value="{lang.code}"', html)
+                self.assertIn(lang.code, strings)
+                self.assertEqual(keys(strings["en"]), keys(strings[lang.code]))
+                self.assertLessEqual(used, keys(strings[lang.code]))
+
+    def test_readme_links_to_chrome_extension_page(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn('href="' + BASE_URL + 'chrome-extension/">Chrome extension</a>', readme)
 
     def test_language_list_matches_app(self):
         source = LANGUAGES_SOURCE.read_text(encoding="utf-8")
