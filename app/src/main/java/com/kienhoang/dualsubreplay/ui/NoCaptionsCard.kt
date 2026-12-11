@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -251,15 +252,7 @@ internal fun geminiReady(state: AiAssistantUiState): Boolean =
 internal fun NoCaptionsSection(state: DualSubUiState) {
     val readScreenText = LocalAiSubtitleActions.current?.readScreenText
     if (state.liveStream) {
-        val host = LocalAiAssistant.current
-        LiveStreamNoCaptionsCard(readScreenText, state.screenTextUnavailable()) {
-            LiveAudioCaptionOffer(
-                assistant = host?.controller?.state,
-                listen = LocalAiSubtitleActions.current?.listenToStream,
-                openAiSettings = LocalAiSubtitleActions.current?.openAiSettings,
-                problem = state.liveAudioProblem(),
-            )
-        }
+        LiveStreamNoCaptionsCard(readScreenText, state.screenTextUnavailable()) { LiveAudioPanelOffer() }
         return
     }
     val host = LocalAiAssistant.current
@@ -296,5 +289,19 @@ internal fun BilibiliNoSubtitlesCard(
         Button(onClick = onRetry, modifier = Modifier.testTag("bilibili_try_again")) {
             Text(stringResource(R.string.bilibili_try_again))
         }
+    }
+}
+
+/**
+ * The panel's "Start AI live captions" (or "Add a free Gemini key"), with this screen's actions and the
+ * assistant's key state; after a [problem], why it stopped and Try again. Nothing in the Google Play build.
+ */
+@Composable
+internal fun LiveAudioPanelOffer(problem: AiSubtitleProblem? = null) {
+    if (!LIVE_AUDIO_CAPTIONS_BUILT) return
+    val actions = LocalAiSubtitleActions.current ?: return
+    val assistant = LocalAiAssistant.current?.controller?.state ?: return
+    Column(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LiveAudioCaptionOffer(assistant, listen = actions.listenToStream, openAiSettings = actions.openAiSettings, problem = problem)
     }
 }

@@ -96,15 +96,12 @@ internal fun screenTextChoiceLabel(): String? {
     return stringResource(R.string.screen_text_title)
 }
 
-/** A live stream's AI caption choices in the Original language list (GitHub build only), or none. */
+/** "AI live real-time (Gemini)" in the Original language list, for any open video (GitHub build only), or none. */
 @Composable
 internal fun liveAiCaptionChoices(): List<LanguageChoice> {
     val actions = LocalAiSubtitleActions.current ?: return emptyList()
     if (!LIVE_AUDIO_CAPTIONS_BUILT || !actions.liveAudioChoice()) return emptyList()
-    return listOf(
-        LanguageChoice(LIVE_AI_REALTIME_CHOICE, stringResource(R.string.live_audio_choice_realtime)),
-        LanguageChoice(LIVE_AI_CHUNKS_CHOICE, stringResource(R.string.live_audio_choice_chunks)),
-    )
+    return listOf(LanguageChoice(LIVE_AI_CHOICE, stringResource(R.string.live_audio_choice)))
 }
 
 /**

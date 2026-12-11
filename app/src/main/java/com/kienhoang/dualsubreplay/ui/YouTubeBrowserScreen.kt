@@ -1132,9 +1132,9 @@ internal data class PageProblem(
 )
 
 /**
- * The text read from the picture, or a live stream's AI captions from its sound, stand in while the
- * page shows no captions; the picture's text replaces them when it was picked over them in the
- * Original language list.
+ * The text read from the picture, or the AI captions from the video's sound, stand in while the page
+ * shows no captions; either replaces them when it was picked over them in the Original language list
+ * (or the panel's "Start AI live captions").
  */
 private fun captionOrScreenText(
     videoId: String,
@@ -1142,6 +1142,9 @@ private fun captionOrScreenText(
 ): LiveCaptionSample? =
     if (ScreenTextBridge.replacesCaptions(videoId)) {
         ScreenTextBridge.liveSample(videoId)
+    } else if (LiveAudioCaptionBridge.replacesCaptions(videoId)) {
+        // "AI live real-time (Gemini)" picked: its lines, never the page's captions, until it is left.
+        LiveAudioCaptionBridge.liveSample(videoId)
     } else {
         caption?.takeIf { it.present } ?: ScreenTextBridge.liveSample(videoId) ?: LiveAudioCaptionBridge.liveSample(videoId) ?: caption
     }

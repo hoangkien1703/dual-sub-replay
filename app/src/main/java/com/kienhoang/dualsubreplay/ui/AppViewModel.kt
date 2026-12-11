@@ -423,7 +423,7 @@ class AppViewModel internal constructor(
             pageTranscripts.lateTranscripts.collect { videoId ->
                 val current = _state.value
                 if (current.activeVideoId == videoId && current.liveFallback && !current.retryingTranscript &&
-                    !ScreenTextBridge.replacesCaptions(videoId)
+                    !ScreenTextBridge.replacesCaptions(videoId) && !LiveAudioCaptionBridge.replacesCaptions(videoId)
                 ) {
                     loadVideo(videoId, showPanel = current.subtitlePanelVisible)
                 }
@@ -526,9 +526,9 @@ class AppViewModel internal constructor(
             val wholeLine = liveCaption?.rollUp == true || liveCaption?.screenText == true || liveCaption?.aiAudio == true
             updateLiveFallbackPlayback(videoId, rollUpCaptions.transform(liveCaption, timeMs, seek), seek, wholeLine)
         } else {
-            // Captions arrived after all: they replace the text read from the picture and the AI captions.
+            // Captions arrived after all: they replace the text read from the picture. AI live captions
+            // picked for a video keep the live path (liveFallback) until they're left, so they aren't here.
             if (ScreenTextBridge.request.value != null) ScreenTextBridge.stop()
-            if (LiveAudioCaptionBridge.request.value != null) LiveAudioCaptionBridge.stop()
             updateTranscriptPlayback(current, liveCaption, timeMs)
         }
     }
@@ -673,7 +673,7 @@ class AppViewModel internal constructor(
     fun setSourcePreference(language: String) {
         // Any pick in the list ends "Text on the video" and live AI captions; picking the same captions again just brings them back.
         leaveScreenText()
-        LiveAudioCaptionBridge.stop()
+        leaveLiveAudio()
         val current = _state.value
         val track = pickedCaptionTrack(language, current.availableSourceLanguages)
         if (language.startsWith(TRACK_CHOICE_PREFIX) && track == null) return
@@ -746,25 +746,69 @@ class AppViewModel internal constructor(
     fun readScreenText() = startScreenText(replacesCaptions = false)
 
     /**
-     * The live stream card's "Make live captions with AI", or a live AI choice in the Original language
-     * list (GitHub build only, owner OK 2026-12-12, docs/specs/2026-12-11-live-ai-captions-from-page-sound.md):
-     * Gemini writes the open live stream's lines from the sound the page plays, in [mode].
+     * "AI live real-time (Gemini)" (GitHub build only, owner picks 2026-12-12, docs/specs/2026-12-11-live-ai-captions-from-page-sound.md):
+     * from the panel's "Start AI live captions" on a live stream, or from the Original language list on
+     * any video. Gemini writes the open video's lines from the sound the page plays, in place of its own
+     * captions, for this video only; [leaveLiveAudio], picking a track, Auto or another video brings them back.
      */
-    fun listenToLiveStream(mode: LiveAudioMode = LiveAudioMode.REALTIME) {
+    fun listenWithAi() {
         if (!LIVE_AUDIO_CAPTIONS_BUILT) return
         val current = _state.value
         val videoId = current.activeVideoId?.takeUnless(VideoKeys::isBilibili) ?: return
-        if (!current.liveStream) return
-        ScreenTextBridge.stop()
+        if (LiveAudioCaptionBridge.listening(videoId)) return
         val picked = current.sourcePreference.takeUnless { it == "auto" || it.startsWith(TRACK_CHOICE_PREFIX) }
-        LiveAudioCaptionBridge.start(LiveAudioRequest(videoId, mode, picked))
+        ScreenTextBridge.stop()
+        if (!LiveAudioCaptionBridge.replacesCaptions(videoId)) takeOverCaptions()
+        LiveAudioCaptionBridge.start(LiveAudioRequest(videoId, picked))
     }
 
-    /** The Original language list offers the live AI captions while a live stream is open (GitHub build only). */
-    fun canChooseLiveAudio(): Boolean = LIVE_AUDIO_CAPTIONS_BUILT && _state.value.let { it.liveStream && it.activeVideoId != null }
+    /** The Original language list offers "AI live real-time (Gemini)" while a video is open (GitHub build only). */
+    fun canChooseLiveAudio(): Boolean =
+        LIVE_AUDIO_CAPTIONS_BUILT && _state.value.activeVideoId?.let { !VideoKeys.isBilibili(it) } == true
 
-    /** The panel's "Stop AI captions": nothing more goes to Gemini. */
-    fun stopLiveAudioCaptions() = LiveAudioCaptionBridge.stop()
+    /** The panel's "Stop AI captions" or "Back to captions": nothing more goes to Gemini, and the video's captions come back. */
+    fun stopLiveAudioCaptions() {
+        leaveLiveAudio()
+    }
+
+    /** Leaves the AI live captions, loading the video's captions again; false when they weren't picked. */
+    fun leaveLiveAudio(): Boolean {
+        val videoId = _state.value.activeVideoId
+        if (!LiveAudioCaptionBridge.replacesCaptions(videoId)) return false
+        LiveAudioCaptionBridge.stop()
+        videoId?.let { loadVideo(it, showPanel = _state.value.subtitlePanelVisible) }
+        return true
+    }
+
+    /** The open video's own captions step aside: the live line path takes over, empty, for text the app writes itself. */
+    private fun takeOverCaptions() {
+        loadGeneration++
+        loadingJob?.cancel()
+        _state.value.activeVideoId?.let { if (aiSubtitles.isRunning(it)) aiSubtitles.stop() }
+        liveCaptionTracker.reset()
+        liveCaptionProgress = null
+        rejectedLiveRevision = null
+        liveTranslationGate.reset()
+        liveTranslationJob?.cancel()
+        _playbackCursor.value = PlaybackCursor()
+        _state.update {
+            it.copy(
+                liveFallback = true,
+                liveOriginal = null,
+                liveTranslated = null,
+                retryingTranscript = false,
+                fullTranscriptProblem = null,
+                noCaptions = false,
+                captionsNeedSignIn = false,
+                segments = emptyList(),
+                currentIndex = -1,
+                activeWordIndex = -1,
+                stage = LoadStage.READY,
+                statusMessage = null,
+                errorMessage = null,
+            )
+        }
+    }
 
     private fun startScreenText(replacesCaptions: Boolean) {
         if (screenTextOff()) return
@@ -798,32 +842,8 @@ class AppViewModel internal constructor(
         val current = _state.value
         val videoId = current.activeVideoId?.takeUnless(VideoKeys::isBilibili) ?: return
         if (ScreenTextBridge.replacesCaptions(videoId) || screenTextOff()) return
-        loadGeneration++
-        loadingJob?.cancel()
-        if (aiSubtitles.isRunning(videoId)) aiSubtitles.stop()
-        liveCaptionTracker.reset()
-        liveCaptionProgress = null
-        rejectedLiveRevision = null
-        liveTranslationGate.reset()
-        liveTranslationJob?.cancel()
-        _playbackCursor.value = PlaybackCursor()
-        _state.update {
-            it.copy(
-                liveFallback = true,
-                liveOriginal = null,
-                liveTranslated = null,
-                retryingTranscript = false,
-                fullTranscriptProblem = null,
-                noCaptions = false,
-                captionsNeedSignIn = false,
-                segments = emptyList(),
-                currentIndex = -1,
-                activeWordIndex = -1,
-                stage = LoadStage.READY,
-                statusMessage = null,
-                errorMessage = null,
-            )
-        }
+        LiveAudioCaptionBridge.stop()
+        takeOverCaptions()
         startScreenText(replacesCaptions = true)
     }
 
@@ -1512,8 +1532,8 @@ class AppViewModel internal constructor(
             ScreenTextBridge.stop()
             LiveAudioCaptionBridge.stop()
         }
-        // A settings change while the picture's text replaces the captions applies to its next line.
-        if (ScreenTextBridge.replacesCaptions(videoId)) {
+        // A settings change while the picture's text or the AI live captions replace the captions applies to the next line.
+        if (ScreenTextBridge.replacesCaptions(videoId) || LiveAudioCaptionBridge.replacesCaptions(videoId)) {
             rejectedLiveRevision = null
             liveTranslationGate.reset()
             liveTranslationJob?.cancel()
@@ -1635,7 +1655,7 @@ class AppViewModel internal constructor(
         val error = liveFallbackError?.takeIf { it.first == videoId }?.second ?: return
         val shown = _state.value
         if (shown.activeVideoId != videoId || !shown.liveFallback || shown.retryingTranscript || shown.noCaptions) return
-        if (ScreenTextBridge.replacesCaptions(videoId)) return
+        if (ScreenTextBridge.replacesCaptions(videoId) || LiveAudioCaptionBridge.replacesCaptions(videoId)) return
         val problem = fullTranscriptProblem(videoId, error)
         _state.update { current ->
             if (current.activeVideoId != videoId || !current.liveFallback || current.retryingTranscript) return@update current

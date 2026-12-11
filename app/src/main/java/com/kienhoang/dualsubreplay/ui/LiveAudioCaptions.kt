@@ -12,28 +12,25 @@ private const val LIVE_AUDIO_REVISION_BASE = 2_000_000_000_000L
 enum class LiveAudioPhase { LISTENING, PROBLEM }
 
 /**
- * How Gemini hears the stream (owner asks 2026-12-12 to try both, picked in Original language):
- * [REALTIME] streams the sound to Gemini's live transcription, lines about 1–2 s behind; [CHUNKS]
- * sends about 10 s at a time to Flash-Lite, lines about 15 s behind, within the free key's limits.
+ * Caption [videoId]'s sound with Gemini's live transcription (lines about 1–2 s behind; owner pick
+ * 2026-12-12: this one mode only, for any video); [language] is the Original language picked, or null for Auto.
  */
-enum class LiveAudioMode { REALTIME, CHUNKS }
-
-/** Caption [videoId]'s sound in [mode]; [language] is the Original language picked, or null for Auto. */
 internal data class LiveAudioRequest(
     val videoId: String,
-    val mode: LiveAudioMode,
     val language: String? = null,
 )
 
 /**
- * Live captions written by Gemini from a live stream's sound (GitHub build only, owner OK 2026-12-12,
- * docs/specs/2026-12-11-live-ai-captions-from-page-sound.md): listening, or why it stopped.
+ * "AI live real-time (Gemini)": captions written by Gemini from the video's sound (GitHub build only,
+ * owner OK 2026-12-12, docs/specs/2026-12-11-live-ai-captions-from-page-sound.md): listening, or why it
+ * stopped ([detail] is the service's own words, key removed, for reports). While a status stands for a
+ * video, the AI captions replace that video's own captions; leaving them loads the captions again.
  */
 data class LiveAudioCaptionStatus(
     val videoId: String,
     val phase: LiveAudioPhase,
     val problem: AiSubtitleProblem? = null,
-    val mode: LiveAudioMode = LiveAudioMode.REALTIME,
+    val detail: String? = null,
 )
 
 internal data class LiveAudioLine(
@@ -45,10 +42,10 @@ internal data class LiveAudioLine(
 )
 
 /**
- * Between the view model, which starts and stops a live stream's AI captions, and the listener in the
- * YouTube page (LiveAudioCaptionReader, src/github), which hears the stream and asks Gemini. The
- * playback ticker hands [liveSample] to the live subtitle path when the page has no captions of its
- * own. The Google Play build never starts it: its listener and button are no-op stubs.
+ * Between the view model, which starts and stops a video's AI captions, and the listener in the
+ * YouTube page (LiveAudioCaptionReader, src/github), which hears the video and asks Gemini. While they
+ * replace the captions, the playback ticker hands [liveSample] to the live subtitle path in place of
+ * the page's own captions. The Google Play build never starts it: its listener and button are no-op stubs.
  */
 internal object LiveAudioCaptionBridge {
     private val mutableRequest = MutableStateFlow<LiveAudioRequest?>(null)
@@ -56,14 +53,14 @@ internal object LiveAudioCaptionBridge {
     private val mutableLine = MutableStateFlow<LiveAudioLine?>(null)
     private var revision = 0L
 
-    /** The live stream being captioned, or null. */
+    /** The video being captioned, or null. */
     val request: StateFlow<LiveAudioRequest?> = mutableRequest.asStateFlow()
     val status: StateFlow<LiveAudioCaptionStatus?> = mutableStatus.asStateFlow()
 
     @Synchronized
     fun start(request: LiveAudioRequest) {
         mutableLine.value = null
-        mutableStatus.value = LiveAudioCaptionStatus(request.videoId, LiveAudioPhase.LISTENING, mode = request.mode)
+        mutableStatus.value = LiveAudioCaptionStatus(request.videoId, LiveAudioPhase.LISTENING)
         mutableRequest.value = request
     }
 
@@ -79,11 +76,12 @@ internal object LiveAudioCaptionBridge {
     fun problem(
         videoId: String,
         problem: AiSubtitleProblem,
+        detail: String? = null,
     ) {
-        val request = mutableRequest.value?.takeIf { it.videoId == videoId } ?: return
+        if (mutableRequest.value?.videoId != videoId) return
         mutableRequest.value = null
         mutableLine.value = null
-        mutableStatus.value = LiveAudioCaptionStatus(videoId, LiveAudioPhase.PROBLEM, problem, request.mode)
+        mutableStatus.value = LiveAudioCaptionStatus(videoId, LiveAudioPhase.PROBLEM, problem, detail?.take(DETAIL_CHARS))
     }
 
     /** Shows [text], heard at [mediaTimeMs] of [videoId], as the live line. */
@@ -102,6 +100,9 @@ internal object LiveAudioCaptionBridge {
     /** True while [videoId]'s sound is being captioned. */
     fun listening(videoId: String?): Boolean = videoId != null && mutableRequest.value?.videoId == videoId
 
+    /** True while the AI captions stand in for [videoId]'s own captions: listening, or showing why they stopped. */
+    fun replacesCaptions(videoId: String?): Boolean = videoId != null && mutableStatus.value?.videoId == videoId
+
     /** The newest line Gemini wrote for [videoId], as a live caption; null when none. */
     fun liveSample(videoId: String): LiveCaptionSample? {
         val line = mutableLine.value?.takeIf { it.videoId == videoId } ?: return null
@@ -117,16 +118,21 @@ internal object LiveAudioCaptionBridge {
     }
 }
 
-/** The open live stream's sound is being captioned by Gemini. */
+/** The open video's sound is being captioned by Gemini. */
 internal fun DualSubUiState.listensToLiveAudio(): Boolean =
     liveAudio?.let { it.videoId == activeVideoId && it.phase == LiveAudioPhase.LISTENING } == true
 
-/** Why the open live stream's AI captions stopped, or null. */
-internal fun DualSubUiState.liveAudioProblem(): AiSubtitleProblem? =
-    liveAudio?.takeIf { it.videoId == activeVideoId && it.phase == LiveAudioPhase.PROBLEM }?.problem
+/** Why the open video's AI captions stopped, or null. */
+internal fun DualSubUiState.liveAudioProblem(): AiSubtitleProblem? = liveAudioStopped()?.problem
 
-/** The live AI captions mode running for the open video, or null. */
-internal fun DualSubUiState.liveAudioMode(): LiveAudioMode? = liveAudio?.takeIf { listensToLiveAudio() }?.mode
+/** The open video's AI captions that stopped, with why, or null. */
+internal fun DualSubUiState.liveAudioStopped(): LiveAudioCaptionStatus? =
+    liveAudio?.takeIf { it.videoId == activeVideoId && it.phase == LiveAudioPhase.PROBLEM }
+
+/** The AI captions stand in for the open video's own captions (listening, or stopped with a reason). */
+internal fun DualSubUiState.picksLiveAudio(): Boolean = liveAudio?.videoId?.let { it == activeVideoId } == true
+
+private const val DETAIL_CHARS = 200
 
 /** The words under the button after live AI captions stopped. */
 internal fun liveAudioProblemText(problem: AiSubtitleProblem): Int =

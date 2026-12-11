@@ -40,7 +40,14 @@ class NoCaptionsCardUiTest {
     private var made = 0
     private var lyricsAsked = 0
     private var settingsOpened = 0
-    private val actions = AiSubtitleActions(make = { made++ }, openAiSettings = { settingsOpened++ }, findLyrics = { lyricsAsked++ })
+    private var stoppedListening = 0
+    private val actions =
+        AiSubtitleActions(
+            make = { made++ },
+            openAiSettings = { settingsOpened++ },
+            findLyrics = { lyricsAsked++ },
+            stopListening = { stoppedListening++ },
+        )
     private val videoId = "yjsAuMiLc_A"
 
     private val noCaptions =
@@ -368,10 +375,32 @@ class NoCaptionsCardUiTest {
             ),
         )
         composeRule.onNodeWithText("AI live captions").assertIsDisplayed()
-        composeRule.onNodeWithText("Gemini is listening to the stream…").assertIsDisplayed()
+        composeRule.onNodeWithText("Gemini is listening to the video…").assertIsDisplayed()
         composeRule.onNodeWithTag("live_audio_stop").assertIsDisplayed()
         composeRule.onNodeWithTag("live_no_captions_card").assertDoesNotExist()
         saveEvidence("live-ai-captions-listening")
+    }
+
+    @Test
+    fun aiLiveCaptionsThatStoppedShowWhyAndTheWayBackToCaptions() {
+        showPanel(
+            noCaptions.copy(
+                noCaptions = false,
+                liveAudio =
+                    LiveAudioCaptionStatus(
+                        videoId,
+                        LiveAudioPhase.PROBLEM,
+                        AiSubtitleProblem.NO_SPEECH,
+                        detail = "page sound: no recorder",
+                    ),
+            ),
+        )
+        composeRule.onNodeWithTag("live_audio_stopped").assertIsDisplayed()
+        composeRule.onNodeWithText("AI live captions").assertIsDisplayed()
+        composeRule.onNodeWithText("page sound: no recorder").assertIsDisplayed()
+        composeRule.onNodeWithTag("live_audio_back").assertIsDisplayed().performClick()
+        assertEquals(1, stoppedListening)
+        saveEvidence("live-ai-captions-stopped")
     }
 
     /** The live stream card with the AI live captions offer, as the panel shows it in the GitHub build. */

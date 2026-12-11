@@ -38,7 +38,6 @@ import com.kienhoang.dualsubreplay.assistant.LiveTranscriptEvent
 import com.kienhoang.dualsubreplay.assistant.LiveTranscriptSession
 import com.kienhoang.dualsubreplay.assistant.SharedPreferencesSecretStorage
 import com.kienhoang.dualsubreplay.assistant.StoredGeminiKeys
-import com.kienhoang.dualsubreplay.data.AiSubtitlePart
 import com.kienhoang.dualsubreplay.data.LIVE_AUDIO_SEND_RATE
 import com.kienhoang.dualsubreplay.data.LinePcm
 import com.kienhoang.dualsubreplay.data.LiveAudioRun
@@ -50,7 +49,6 @@ import com.kienhoang.dualsubreplay.data.nextStreamWindow
 import com.kienhoang.dualsubreplay.data.parseLinePcm
 import com.kienhoang.dualsubreplay.data.parseLiveAudioRuns
 import com.kienhoang.dualsubreplay.data.pcmBytes
-import com.kienhoang.dualsubreplay.data.quietCut
 import com.kienhoang.dualsubreplay.data.resamplePcm
 import com.kienhoang.dualsubreplay.data.scriptLanguage
 import com.kienhoang.dualsubreplay.data.wavBytes
@@ -58,7 +56,6 @@ import com.kienhoang.dualsubreplay.playback.WebVideoBridge
 import com.kienhoang.dualsubreplay.playback.isPlaying
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -79,9 +76,6 @@ internal const val LIVE_AUDIO_CAPTIONS_BUILT = true
 /** How often the live mode sends what the page heard (the recorder hands over about 0.7 s at a time). */
 private const val STREAM_CHECK_MS = 250L
 
-/** How often the every-few-seconds mode looks for a new piece. */
-private const val CHUNK_CHECK_MS = 1_000L
-
 /** Hearing nothing at all for this long (no sound track, a muted page), listening stops and says so. */
 private const val NO_SOUND_LIMIT_MS = 20_000L
 
@@ -95,21 +89,21 @@ private const val PASSING_PROBLEM_WAIT_MS = 3_000L
 /** The live mode sends sound in pieces of about this much, as the Live API asks (100 ms). */
 private const val STREAM_PIECE_SAMPLES = LIVE_AUDIO_SEND_RATE / 10
 
-/** A piece is never cut before this much of it. */
-private const val CHUNK_KEEP_MS = 6_000L
-
 /** The live mode asks Flash-Lite once for the spoken language when Latin letters don't tell it. */
 private const val LANGUAGE_SAMPLE_MS = 8_000L
 private const val LANGUAGE_TRIES = 3
 private const val LANGUAGE_RETRY_MS = 20_000L
 
+private const val RECORDER_STATE_CHARS = 120
+
 private val LIVE_PAGE_VIDEO_ID = Regex("[A-Za-z0-9_-]{11}")
 
 /**
- * Listens to the open live stream while it plays on screen and its AI captions are on (GitHub build
- * only, owner OK 2026-12-12, docs/specs/2026-12-11-live-ai-captions-from-page-sound.md). The sound
- * comes from the page's own line recorder (no permission); paused, off screen or during an ad
- * nothing is sent. Any failure ends in a message on the live stream's card, never a crash.
+ * Listens to the open video (a live stream or any other) while it plays on screen and "AI live
+ * real-time (Gemini)" is on (GitHub build only, owner OK 2026-12-12,
+ * docs/specs/2026-12-11-live-ai-captions-from-page-sound.md). The sound comes from the page's own line
+ * recorder (no permission); paused, off screen or during an ad nothing is sent. Any failure ends in a
+ * message in the subtitle panel, never a crash.
  */
 @Composable
 internal fun LiveAudioCaptionReader(
@@ -143,11 +137,16 @@ private class LiveAudioWork(
 
     /** The newest runs of sound the page holds; null after [NO_SOUND_LIMIT_MS] of none (listening stops). */
     suspend fun runs(): List<LiveAudioRun>? {
-        pageScript(webView, webLineAudioScript(on = true, videoId = videoId))
+        val recorder = pageScript(webView, webLineAudioScript(on = true, videoId = videoId))
         val runs = parseLiveAudioRuns(pageScript(webView, RUNS_SCRIPT))
         val now = SystemClock.elapsedRealtime()
         if (runs.isNotEmpty()) heardAt = now
-        return runs.takeUnless { runs.isEmpty() && now - heardAt > NO_SOUND_LIMIT_MS }
+        if (runs.isEmpty() && now - heardAt > NO_SOUND_LIMIT_MS) {
+            // For reports: the page recorder's own state (its audio context, whether it has the video's sound track).
+            detail = "page sound: ${recorder?.take(RECORDER_STATE_CHARS) ?: "no recorder"}"
+            return null
+        }
+        return runs
     }
 
     /** The page's sound for [window] (at the page's own rate), or null when the page doesn't hold all of it. */
@@ -156,19 +155,22 @@ private class LiveAudioWork(
         return withContext(Dispatchers.Default) { parseLinePcm(raw) }
     }
 
-    fun problem(problem: AiSubtitleProblem) = LiveAudioCaptionBridge.problem(videoId, problem)
+    /** The service's own words for the last session that closed, key removed; shown under a stop for reports. */
+    @Volatile var detail: String? = null
+
+    fun problem(
+        problem: AiSubtitleProblem,
+        detail: String? = this.detail,
+    ) = LiveAudioCaptionBridge.problem(videoId, problem, detail)
 }
 
 private suspend fun listenContained(work: LiveAudioWork) {
     try {
-        when (work.request.mode) {
-            LiveAudioMode.REALTIME -> streamWhilePlaying(work)
-            LiveAudioMode.CHUNKS -> chunksWhilePlaying(work)
-        }
+        streamWhilePlaying(work)
     } catch (cancel: CancellationException) {
         throw cancel
     } catch (problem: AiSubtitleException) {
-        work.problem(problem.problem)
+        work.problem(problem.problem, problem.message?.takeUnless { it == problem.problem.name })
     } catch (_: RuntimeException) {
         work.problem(AiSubtitleProblem.FAILED)
     } catch (_: LinkageError) {
@@ -176,75 +178,8 @@ private suspend fun listenContained(work: LiveAudioWork) {
     }
 }
 
-// ---- Every few seconds: Flash-Lite writes about 10 s at a time --------------------------------
-
-private suspend fun chunksWhilePlaying(work: LiveAudioWork) =
-    coroutineScope {
-        var heardUntil: Long? = null
-        var passing = 0
-        var showing: Job? = null
-        while (currentCoroutineContext().isActive) {
-            delay(CHUNK_CHECK_MS)
-            val runs =
-                work.runs() ?: run {
-                    work.problem(AiSubtitleProblem.NO_SPEECH)
-                    return@coroutineScope
-                }
-            val window = nextLiveAudioWindow(runs, heardUntil) ?: continue
-            val pcm = work.clip(window) ?: continue
-            val (samples, endMs) = cutAtPause(pcm, window)
-            heardUntil = endMs
-            if (!audiblePcm(samples)) continue
-            val wav =
-                withContext(
-                    Dispatchers.Default,
-                ) { wavBytes(resamplePcm(samples, pcm.sampleRate, LIVE_AUDIO_SEND_RATE), LIVE_AUDIO_SEND_RATE) }
-            val part =
-                try {
-                    work.captioner.caption(wav, endMs - window.startMs).also { passing = 0 }
-                } catch (problem: AiSubtitleException) {
-                    if (problem.problem in STOPPING || ++passing >= PASSING_PROBLEMS_LIMIT) throw problem
-                    delay(PASSING_PROBLEM_WAIT_MS)
-                    continue
-                }
-            showing?.cancel()
-            showing = launch { showPart(work, part, window.startMs) }
-        }
-    }
-
-/** Problems that won't pass by waiting a few seconds. */
-private val STOPPING = setOf(AiSubtitleProblem.NO_KEY, AiSubtitleProblem.LIMIT)
-
 /** Problems a live session may get over by connecting again a few seconds later. */
 private val PASSING = setOf(AiSubtitleProblem.BUSY, AiSubtitleProblem.NETWORK, AiSubtitleProblem.FAILED)
-
-/** [pcm] (heard from [window]'s start) cut at a pause near its end, and the video time it now ends at. */
-private fun cutAtPause(
-    pcm: LinePcm,
-    window: LiveAudioWindow,
-): Pair<ShortArray, Long> {
-    val keep = (pcm.sampleRate * CHUNK_KEEP_MS / 1000).toInt()
-    val cut = quietCut(pcm.samples, pcm.sampleRate, keep)
-    val samples = if (cut < pcm.samples.size) pcm.samples.copyOf(cut) else pcm.samples
-    val endMs = if (cut < pcm.samples.size) window.startMs + cut * 1000L / pcm.sampleRate else window.endMs
-    return samples to endMs
-}
-
-/** Shows [part]'s lines one after another, as far apart as they were spoken. */
-private suspend fun showPart(
-    work: LiveAudioWork,
-    part: AiSubtitlePart,
-    startMs: Long,
-) {
-    val first = part.cues.firstOrNull()?.startMs ?: return
-    val language = work.request.language ?: part.language.takeIf(String::isNotBlank)
-    val shownAt = SystemClock.elapsedRealtime()
-    part.cues.forEach { cue ->
-        val wait = shownAt + (cue.startMs - first) - SystemClock.elapsedRealtime()
-        if (wait > 0) delay(wait)
-        LiveAudioCaptionBridge.show(work.videoId, cue.text, language ?: scriptLanguage(cue.text), startMs + cue.startMs)
-    }
-}
 
 // ---- Live: Gemini's live transcription, about a second behind ---------------------------------
 
@@ -259,7 +194,7 @@ private suspend fun streamWhilePlaying(work: LiveAudioWork) =
                 passing = 0
                 continue
             }
-            if (ended !in PASSING || ++passing >= PASSING_PROBLEMS_LIMIT) throw AiSubtitleException(ended)
+            if (ended !in PASSING || ++passing >= PASSING_PROBLEMS_LIMIT) throw AiSubtitleException(ended, work.detail)
             delay(PASSING_PROBLEM_WAIT_MS)
         }
     }
@@ -310,8 +245,14 @@ private suspend fun oneSession(
                     AiKeyPacer.Shared.answered(paced)
                     return streamInto(work, session, language)
                 }
-                is LiveTranscriptEvent.Closed -> problem = opened.problem ?: AiSubtitleProblem.FAILED
-                else -> problem = AiSubtitleProblem.BUSY
+                is LiveTranscriptEvent.Closed -> {
+                    work.detail = opened.detail?.let { "$model: $it" }
+                    problem = opened.problem ?: AiSubtitleProblem.FAILED
+                }
+                else -> {
+                    work.detail = "$model: no answer to the setup"
+                    problem = AiSubtitleProblem.BUSY
+                }
             }
         } finally {
             session.close()
@@ -342,7 +283,10 @@ private suspend fun streamInto(
                         is LiveTranscriptEvent.Final -> assembler.final(event.text)
                         LiveTranscriptEvent.TurnDone -> null.also { assembler.turnDone() }
                         LiveTranscriptEvent.GoingAway -> break
-                        is LiveTranscriptEvent.Closed -> return@coroutineScope event.problem ?: AiSubtitleProblem.BUSY
+                        is LiveTranscriptEvent.Closed -> {
+                            work.detail = event.detail
+                            return@coroutineScope event.problem ?: AiSubtitleProblem.BUSY
+                        }
                         LiveTranscriptEvent.Ready -> null
                     }
                 if (line != null) {
@@ -423,11 +367,11 @@ private suspend fun pageScript(
         }
     }
 
-// ---- The live stream card's button --------------------------------------------------------------
+// ---- The panel's button ------------------------------------------------------------------------
 
 /**
- * The live stream card's "Make live captions with AI" (with a Gemini key) or "Add a free Gemini key",
- * and why the last try stopped. Both modes are in the Original language list too.
+ * The panel's "Start AI live captions" (with a Gemini key) or "Add a free Gemini key", and why the last
+ * try stopped. "AI live real-time (Gemini)" in the Original language list starts the same for any video.
  */
 @Composable
 internal fun LiveAudioCaptionOffer(

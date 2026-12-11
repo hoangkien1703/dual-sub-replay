@@ -94,6 +94,11 @@ internal fun LiveSubtitlePanel(
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)) {
         val readingScreenText = liveState.readsScreenText()
         val listening = liveState.listensToLiveAudio()
+        // "AI live real-time (Gemini)" stopped: why, with Try again and the way back to the captions.
+        liveState.liveAudioStopped()?.let { stopped ->
+            LiveAudioStoppedSection(stopped)
+            return@Column
+        }
         if (liveState.noCaptions && liveState.liveOriginal == null && !readingScreenText && !listening) {
             // No captions to wait for: say so and offer AI subtitles; the diagnostic lines stay below for reports.
             // A live stream's TV-style captions list no track, so once the player shows some, they win.
@@ -113,6 +118,8 @@ internal fun LiveSubtitlePanel(
         } else if (listening) {
             LiveAudioPanelStatus(liveState)
         } else {
+            // A live stream needn't wait for YouTube's captions: the AI live captions are offered at once (owner pick 2026-12-12).
+            if (liveState.liveStream && liveState.liveOriginal == null) LiveAudioPanelOffer()
             Text(stringResource(R.string.status_live_subtitles_title), style = MaterialTheme.typography.labelMedium)
             Text(
                 liveState.statusMessage ?: stringResource(R.string.status_current_captions_only),
@@ -168,7 +175,25 @@ private fun LiveAudioPanelStatus(state: DualSubUiState) {
     }
 }
 
-/** "Stop AI captions": nothing more of the stream goes to Gemini. */
+/** The AI live captions stopped: their heading, why, Try again (or Add a key) and Back to captions. */
+@Composable
+private fun LiveAudioStoppedSection(stopped: LiveAudioCaptionStatus) {
+    Column(Modifier.fillMaxWidth().testTag("live_audio_stopped"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.live_audio_title), style = MaterialTheme.typography.labelMedium)
+        LiveAudioPanelOffer(problem = stopped.problem)
+        val back = LocalAiSubtitleActions.current?.stopListening
+        if (back != null) {
+            TextButton(onClick = back, modifier = Modifier.testTag("live_audio_back")) {
+                Text(stringResource(R.string.live_audio_back))
+            }
+        }
+        stopped.detail?.let { detail ->
+            Text(detail, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** "Stop AI captions": nothing more of the video goes to Gemini, and its captions come back. */
 @Composable
 private fun LiveAudioStopButton() {
     val stop = LocalAiSubtitleActions.current?.stopListening ?: return

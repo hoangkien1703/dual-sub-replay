@@ -8,17 +8,16 @@ import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.Base64
-import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /*
- * A live stream's sound for Gemini (GitHub build only, owner OK 2026-12-12,
+ * A video's sound for Gemini (GitHub build only, owner OK 2026-12-12,
  * docs/specs/2026-12-11-live-ai-captions-from-page-sound.md). The page's line recorder (LineAudioScripts.kt)
  * already keeps the last 90 s the page played, stamped with the video's time; these pure helpers pick
- * the next piece to send, cut it where the speaker pauses, and write it as Gemini takes it.
+ * the next piece to send and write it as Gemini takes it.
  */
 
-/** A piece is sent once this much new sound is held: Flash-Lite answers in a few seconds, so lines show about 15 s late. */
+/** The piece Flash-Lite hears to name the spoken language is at least this long. */
 internal const val LIVE_AUDIO_MIN_CHUNK_MS = 10_000L
 
 /** At most this much goes in one piece. */
@@ -29,10 +28,6 @@ internal const val LIVE_AUDIO_MAX_BEHIND_MS = 40_000L
 
 /** The newest block may still be arriving; a piece ends this far before it. */
 internal const val LIVE_AUDIO_EDGE_MS = 50L
-
-/** A piece is cut at the quietest moment of its last few seconds, so a word isn't split between two pieces. */
-internal const val LIVE_AUDIO_QUIET_SEARCH_MS = 3_000L
-private const val LIVE_AUDIO_QUIET_WINDOW_MS = 100L
 
 /** Gemini's audio rate: 16 kHz, 16-bit, mono. */
 internal const val LIVE_AUDIO_SEND_RATE = 16_000
@@ -99,32 +94,6 @@ internal fun nextStreamWindow(
     val edge = newest.endMs - LIVE_AUDIO_EDGE_MS
     val start = sentUntilMs?.takeIf { it >= newest.startMs && it <= edge } ?: maxOf(newest.startMs, edge - restartMs)
     return LiveAudioWindow(start, edge).takeIf { edge > start }
-}
-
-/**
- * Where to end a piece of [samples] at [rate]: the middle of its quietest 100 ms in the last
- * [LIVE_AUDIO_QUIET_SEARCH_MS], never before [notBefore]; the whole piece when there's no room to look.
- */
-internal fun quietCut(
-    samples: ShortArray,
-    rate: Int,
-    notBefore: Int,
-): Int {
-    val window = (rate * LIVE_AUDIO_QUIET_WINDOW_MS / 1000).toInt().coerceAtLeast(1)
-    val from = maxOf(notBefore, samples.size - (rate * LIVE_AUDIO_QUIET_SEARCH_MS / 1000).toInt(), 0)
-    if (samples.size - from < window * 2) return samples.size
-    var sum = 0L
-    for (index in from until from + window) sum += abs(samples[index].toInt())
-    var best = sum
-    var bestStart = from
-    for (start in from + 1..samples.size - window) {
-        sum += abs(samples[start + window - 1].toInt()) - abs(samples[start - 1].toInt())
-        if (sum < best) {
-            best = sum
-            bestStart = start
-        }
-    }
-    return bestStart + window / 2
 }
 
 /** [samples] at [fromRate] as [toRate], by straight lines between samples (enough for speech). */

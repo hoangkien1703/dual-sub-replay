@@ -342,11 +342,11 @@ internal const val AI_TRANSCRIPT_CHOICE = TRACK_CHOICE_PREFIX + AI_SUBTITLE_TRAC
 internal const val SCREEN_TEXT_CHOICE = TRACK_CHOICE_PREFIX + "screen-text"
 
 /**
- * The Original language list's live AI captions for a live stream (GitHub build only, owner asks
- * 2026-12-12): Gemini's live transcription, or Flash-Lite about 10 s at a time (LiveAudioCaptions.kt).
+ * The Original language list's "AI live real-time (Gemini)" for any video (GitHub build only, owner
+ * pick 2026-12-12): Gemini's live transcription of the video's sound (LiveAudioCaptions.kt). No dash in
+ * the code: the list marks as selected every choice whose code matches up to the first dash.
  */
-internal const val LIVE_AI_REALTIME_CHOICE = TRACK_CHOICE_PREFIX + "live-ai-realtime"
-internal const val LIVE_AI_CHUNKS_CHOICE = TRACK_CHOICE_PREFIX + "live-ai-chunks"
+internal const val LIVE_AI_CHOICE = TRACK_CHOICE_PREFIX + "liveaicaptions"
 
 /** The Original language list's "Song lyrics (LRCLIB)" (owner pick 2026-11-25): the song's free synced lyrics, never AI. */
 internal const val SONG_LYRICS_CHOICE = TRACK_CHOICE_PREFIX + SONG_LYRICS_TRACK_ID
@@ -358,8 +358,7 @@ internal const val SONG_LYRICS_CHOICE = TRACK_CHOICE_PREFIX + SONG_LYRICS_TRACK_
 internal fun sourceChoiceSelection(state: DualSubUiState): String =
     when {
         state.picksScreenText() -> SCREEN_TEXT_CHOICE
-        state.liveAudioMode() == LiveAudioMode.REALTIME -> LIVE_AI_REALTIME_CHOICE
-        state.liveAudioMode() == LiveAudioMode.CHUNKS -> LIVE_AI_CHUNKS_CHOICE
+        state.picksLiveAudio() -> LIVE_AI_CHOICE
         state.loadedTrackId == AI_SUBTITLE_TRACK_ID -> AI_TRANSCRIPT_CHOICE
         state.loadedTrackId == SONG_LYRICS_TRACK_ID -> SONG_LYRICS_CHOICE
         state.sourcePreference == "auto" -> "auto"

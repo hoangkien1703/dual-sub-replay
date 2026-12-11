@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="live_audio_listen">用 AI 生成直播字幕</string>
-    <string name="live_audio_note">使用你的 Gemini 密钥。直播的声音会发送给 Google，使用免费密钥时 Google 可能用它改进产品。在“原语言”中选择实时或每 10 秒。</string>
-    <string name="live_audio_needs_key">AI 直播字幕需要“设置 → AI 助手”中的 Gemini 密钥。添加后再回到这个直播。</string>
+    <string name="live_audio_listen">开始 AI 直播字幕</string>
+    <string name="live_audio_note">使用你的 Gemini 密钥。视频的声音会发送给 Google；使用免费密钥时，Google 可能会用它来改进产品。</string>
+    <string name="live_audio_needs_key">AI 直播字幕需要在“设置 → AI 助手”中添加 Gemini 密钥。添加后再回到这个视频。</string>
     <string name="live_audio_title">AI 直播字幕</string>
-    <string name="live_audio_listening">Gemini 正在收听直播…</string>
+    <string name="live_audio_listening">Gemini 正在听这个视频…</string>
     <string name="live_audio_stop">停止 AI 字幕</string>
-    <string name="live_audio_no_sound">直播没有声音，AI 字幕已停止。等它有声音播放时再试一次。</string>
-    <string name="live_audio_problem_refused">Gemini 不愿为这个直播写字幕。</string>
-    <string name="live_audio_realtime_unavailable">你的 Gemini 密钥无法使用实时转写。请在“原语言”中试试“AI 字幕，每 10 秒”。</string>
-    <string name="live_audio_choice_realtime">AI 字幕，实时 (Gemini)</string>
-    <string name="live_audio_choice_chunks">AI 字幕，每 10 秒 (Gemini)</string>
+    <string name="live_audio_no_sound">视频没有声音，AI 字幕已停止。等视频有声音播放时再试一次。</string>
+    <string name="live_audio_problem_refused">Gemini 不愿为这个视频生成字幕。</string>
+    <string name="live_audio_realtime_unavailable">你的 Gemini 密钥目前无法使用实时转写。</string>
+    <string name="live_audio_choice">AI 实时字幕（Gemini）</string>
+    <string name="live_audio_back">返回字幕</string>
 </resources>

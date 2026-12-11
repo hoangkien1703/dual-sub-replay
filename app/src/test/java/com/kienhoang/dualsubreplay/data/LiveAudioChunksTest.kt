@@ -54,16 +54,6 @@ class LiveAudioChunksTest {
     }
 
     @Test
-    fun aPieceIsCutInItsQuietestMoment() {
-        val rate = 1_000
-        val samples = ShortArray(10_000) { 1_000 }
-        for (index in 8_000 until 8_100) samples[index] = 0
-        val cut = quietCut(samples, rate, notBefore = 6_000)
-        assertEquals(8_050, cut)
-        assertEquals(samples.size, quietCut(samples, rate, notBefore = 9_950))
-    }
-
-    @Test
     fun soundIsResampledToSixteenKilohertz() {
         val samples = ShortArray(24_000) { (it % 100).toShort() }
         val resampled = resamplePcm(samples, 24_000, 16_000)
