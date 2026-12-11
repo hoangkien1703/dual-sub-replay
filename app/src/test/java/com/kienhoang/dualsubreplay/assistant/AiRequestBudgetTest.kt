@@ -119,8 +119,8 @@ class AiRequestBudgetTest {
 
     private fun TestScope.translation(
         keyCount: Int,
-        fails: (request: Int, key: String) -> AiErrorKind? = { _, _ -> null },
         answer: (user: String) -> String = ::translationAnswer,
+        fails: (request: Int, key: String) -> AiErrorKind? = { _, _ -> null },
     ): Triple<AiSubtitleTranslator, AiTranslationModel, FakeChatService> {
         val clock = { testScheduler.currentTime }
         val store = AiKeyStore(MapStorage(), FakeCipher())
