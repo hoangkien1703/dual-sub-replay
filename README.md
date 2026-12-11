@@ -22,7 +22,7 @@
 
 <p align="center">
   Android 8.0 or newer · No account · No ads<br>
-  Also try: <a href="#on-a-computer-preview">Chrome extension</a> · <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/tag/preview">Preview builds</a> (less stable)
+  Also try: <a href="https://hoangkien1703.github.io/dual-sub-replay/chrome-extension/">Chrome extension</a> · <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/tag/preview">Preview builds</a> (less stable)
 </p>
 
 <p align="center">
@@ -243,6 +243,7 @@ computer: two subtitle lines, replay any sentence, word cards with English gramm
 key, and saved-word practice that imports and exports this app's backups. Download
 [DualSub-Chrome-extension.zip](https://github.com/hoangkien1703/dual-sub-replay/releases/download/extension-preview/DualSub-Chrome-extension.zip), unzip it, then in Chrome open
 `chrome://extensions` → Developer mode → Load unpacked → the unzipped `browser-extension` folder.
+The [install guide](https://hoangkien1703.github.io/dual-sub-replay/chrome-extension/) shows each step with pictures.
 
 ## For developers
 
