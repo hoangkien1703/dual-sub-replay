@@ -95,7 +95,7 @@ internal class AppSettingsStore(
             // Off by default (owner decision 2026-12-07): a language downloads only when it is needed.
             preloadModelsEnabled = preferences.getBoolean(PRELOAD_MODELS_ENABLED_PREFERENCE, false),
             naturalSubtitlesEnabled = storedFeatureEnabled(preferences.getBoolean(NATURAL_SUBTITLES_PREFERENCE, true)),
-            hideSoundCues = preferences.getBoolean(HIDE_SOUND_CUES_PREFERENCE, false),
+            hideSoundCues = preferences.getBoolean(HIDE_SOUND_CUES_PREFERENCE, DEFAULT_HIDE_SOUND_CUES),
             aiSentenceBreaks = preferences.getBoolean(AI_SENTENCE_BREAKS_PREFERENCE, false),
             wordLearningEnabled = storedFeatureEnabled(preferences.getBoolean(WORD_LEARNING_ENABLED_PREFERENCE, true)),
             wordLearningTarget = wordLearningTarget,
@@ -236,7 +236,7 @@ internal class AppSettingsStore(
             lockOverlayToVideo = false,
             preloadModelsEnabled = false,
             naturalSubtitlesEnabled = true,
-            hideSoundCues = false,
+            hideSoundCues = DEFAULT_HIDE_SOUND_CUES,
             aiSentenceBreaks = false,
             wordLearningEnabled = true,
             wordLearningTarget = DEFAULT_WORD_LEARNING_TARGET,

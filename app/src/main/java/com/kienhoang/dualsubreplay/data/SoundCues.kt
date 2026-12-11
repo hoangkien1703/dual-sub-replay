@@ -3,7 +3,7 @@ package com.kienhoang.dualsubreplay.data
 /**
  * Sound descriptions in captions, such as [Music], [Applause] or (laughs), and the ♪ marks around
  * song lyrics. Settings → Translation → Hide sound descriptions (on by default, owner decision
- * 2026-10-25, issue #152) removes them before lines are merged and translated: a cue left with no
+ * 2026-10-25, issue #152; off 2026-12-09, on again 2026-12-11) removes them before lines are merged and translated: a cue left with no
  * words disappears, lyrics stay without their marks.
  */
 internal object SoundCues {
