@@ -193,3 +193,36 @@
 .dualsub-card-actions button:disabled { opacity: 0.5; cursor: default; }
 .dualsub-card-note { margin-top: 6px; color: var(--ds-muted); font-size: 12px; }
 .dualsub-card-note a { color: var(--ds-accent); }
+
+/* ---- Motion and feedback ----
+   Short and quiet: hover and press states, the playing row easing in, each new line fading in over the video, the
+   word card opening from the side of its word, and Save turning mint. All of it stops for people who ask their
+   system for less motion. */
+.dualsub-row { transition: background-color 0.15s, border-color 0.25s, box-shadow 0.25s; }
+.dualsub-row.dualsub-active { box-shadow: 0 0 0 3px rgba(19, 198, 215, 0.14); }
+.dualsub-play, .dualsub-keep, .dualsub-icon, .dualsub-card-actions button, .dualsub-save {
+  transition: background-color 0.15s, color 0.15s, transform 0.1s, filter 0.15s;
+}
+.dualsub-play:hover { background: var(--ds-accent); color: var(--ds-bg); }
+.dualsub-play:active, .dualsub-keep:active, .dualsub-icon:active { transform: scale(0.9); }
+.dualsub-card-actions button:not(:disabled):hover { background: var(--ds-card-hi); }
+.dualsub-save:not(:disabled):hover { filter: brightness(1.1); }
+.dualsub-save:not(:disabled):active { transform: scale(0.98); }
+.dualsub-save.dualsub-saved { background: var(--ds-mint); opacity: 1; animation: dualsub-pop 0.25s ease-out; }
+.dualsub-word { transition: background-color 0.12s; }
+.dualsub-panel button:focus-visible, .dualsub-card button:focus-visible, .dualsub-card a:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+.dualsub-overlay > * { animation: dualsub-fade 0.14s ease-out; }
+.dualsub-card { animation: dualsub-card-in 0.16s ease-out; }
+.dualsub-card-below { transform-origin: top left; }
+.dualsub-card-above { transform-origin: bottom left; }
+
+@keyframes dualsub-fade { from { opacity: 0; } }
+@keyframes dualsub-card-in { from { opacity: 0; transform: scale(0.96); } }
+@keyframes dualsub-pop { 50% { transform: scale(1.03); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .dualsub-panel *, .dualsub-overlay *, .dualsub-card, .dualsub-card * { animation: none !important; transition: none !important; }
+}

@@ -477,12 +477,15 @@ async function openCard(anchor, token, line) {
   (document.fullscreenElement || document.body).appendChild(card);
 
   const box = anchor.getBoundingClientRect();
-  card.style.left = `${Math.max(8, Math.min(box.left, innerWidth - card.offsetWidth - 8))}px`;
+  // The page's width and height without its scrollbar (innerWidth counts it), so the card never slides under it.
+  const { clientWidth: width, clientHeight: height } = document.documentElement;
+  card.style.left = `${Math.max(8, Math.min(box.left, width - card.offsetWidth - 8))}px`;
   // Above the word when it is low on screen, below otherwise; never taller than the room there.
-  const above = box.top > innerHeight / 2;
-  if (above) card.style.bottom = `${innerHeight - box.top + 8}px`;
+  const above = box.top > height / 2;
+  card.classList.add(above ? 'dualsub-card-above' : 'dualsub-card-below');
+  if (above) card.style.bottom = `${height - box.top + 8}px`;
   else card.style.top = `${box.bottom + 8}px`;
-  card.style.maxHeight = `min(60vh, ${above ? box.top - 16 : innerHeight - box.bottom - 16}px)`;
+  card.style.maxHeight = `min(60vh, ${above ? box.top - 16 : height - box.bottom - 16}px)`;
 
   const entry = {
     word, pos: token.pos, translation: '', meanings: [], sentence: line.text, sentenceTr: line.tr || '',
@@ -565,6 +568,7 @@ async function openCard(anchor, token, line) {
     saved = true;
     save.disabled = true;
     save.textContent = 'Saved to vocabulary ✓';
+    save.classList.add('dualsub-saved'); // done, not unavailable: ui/content.css shows it in mint, not faded
     const open = el('a', 'dualsub-card-link', 'Open saved words');
     open.href = '#';
     open.onclick = (e) => {
@@ -630,6 +634,9 @@ function tick() {
   if (v) highlightSpoken(v.currentTime); // after a redraw too, so the new line's spoken word shows at once
 }
 
+// The person asked their system for less motion: no smooth scrolling (ui/content.css drops its animations too).
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 function showLine(active) {
   const previous = panel && panel.querySelector('.dualsub-active');
   if (previous) previous.classList.remove('dualsub-active');
@@ -641,7 +648,9 @@ function showLine(active) {
   if (row) {
     row.classList.add('dualsub-active');
     const list = row.parentElement;
-    list.scrollTop = row.offsetTop - list.offsetTop - list.clientHeight / 3; // scroll the list only, not the page
+    // Scroll the list only, not the page, so the playing row sits a third of the way down. The list is the row's
+    // offsetParent (position: relative), so row.offsetTop is already measured from the list's top.
+    list.scrollTo({ top: row.offsetTop - list.clientHeight / 3, behavior: calm() ? 'auto' : 'smooth' });
   }
 }
 
