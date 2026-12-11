@@ -6,6 +6,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.R
@@ -92,7 +93,8 @@ internal fun LiveSubtitlePanel(
     val liveState = state.withCursor(currentPlaybackCursor(state))
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)) {
         val readingScreenText = liveState.readsScreenText()
-        if (liveState.noCaptions && liveState.liveOriginal == null && !readingScreenText) {
+        val listening = liveState.listensToLiveAudio()
+        if (liveState.noCaptions && liveState.liveOriginal == null && !readingScreenText && !listening) {
             // No captions to wait for: say so and offer AI subtitles; the diagnostic lines stay below for reports.
             // A live stream's TV-style captions list no track, so once the player shows some, they win.
             if (VideoKeys.isBilibili(liveState.activeVideoId)) {
@@ -108,6 +110,8 @@ internal fun LiveSubtitlePanel(
         }
         if (readingScreenText) {
             ScreenTextPanelStatus(liveState)
+        } else if (listening) {
+            LiveAudioPanelStatus(liveState)
         } else {
             Text(stringResource(R.string.status_live_subtitles_title), style = MaterialTheme.typography.labelMedium)
             Text(
@@ -134,8 +138,12 @@ internal fun LiveSubtitlePanel(
                 onWordClick = { onWordClick(it.copy(segment = null)) },
             )
         }
-        // Reading the picture's text: there is no transcript to retry.
+        // Reading the picture's text or hearing the stream: there is no transcript to retry.
         if (readingScreenText) return@Column
+        if (listening) {
+            LiveAudioStopButton()
+            return@Column
+        }
         TextButton(onClick = onRetry, enabled = !liveState.retryingTranscript) {
             Text(
                 if (liveState.retryingTranscript) {
@@ -148,6 +156,24 @@ internal fun LiveSubtitlePanel(
         liveState.fullTranscriptProblem?.let { problem ->
             Text(problem, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+    }
+}
+
+/** The panel's heading while Gemini writes the stream's captions from its sound, and its status until a line shows. */
+@Composable
+private fun LiveAudioPanelStatus(state: DualSubUiState) {
+    Text(stringResource(R.string.live_audio_title), style = MaterialTheme.typography.labelMedium)
+    if (state.liveOriginal == null) {
+        Text(stringResource(R.string.live_audio_listening), style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+/** "Stop AI captions": nothing more of the stream goes to Gemini. */
+@Composable
+private fun LiveAudioStopButton() {
+    val stop = LocalAiSubtitleActions.current?.stopListening ?: return
+    TextButton(onClick = stop, modifier = Modifier.testTag("live_audio_stop")) {
+        Text(stringResource(R.string.live_audio_stop))
     }
 }
 

@@ -51,6 +51,12 @@ internal class AiSubtitleActions(
     val readScreenText: (() -> Unit)? = null,
     /** True when the Original language list can offer "Text on the video" for the open video. */
     val screenTextChoice: () -> Boolean = { false },
+    /** A live stream's "Make captions from the sound with AI" (GitHub build only, LiveAudioCaptions.kt); null when not built. */
+    val listenToStream: (() -> Unit)? = null,
+    /** "Stop AI captions" while a live stream's sound is captioned. */
+    val stopListening: () -> Unit = {},
+    /** True when the Original language list can offer the live AI captions (a live stream, GitHub build). */
+    val liveAudioChoice: () -> Boolean = { false },
 )
 
 internal val LocalAiSubtitleActions = staticCompositionLocalOf<AiSubtitleActions?> { null }
@@ -135,10 +141,12 @@ internal fun NoCaptionsCard(
 internal fun LiveStreamNoCaptionsCard(
     onReadScreenText: (() -> Unit)? = null,
     screenTextUnavailable: Boolean = false,
+    aiCaptions: @Composable () -> Unit = {},
 ) {
     Column(Modifier.fillMaxWidth().testTag("live_no_captions_card"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.live_no_captions_title), style = MaterialTheme.typography.titleSmall)
         Text(stringResource(R.string.live_no_captions_body), style = MaterialTheme.typography.bodyMedium)
+        aiCaptions()
         ReadScreenTextButton(onReadScreenText, screenTextUnavailable)
     }
 }
@@ -243,7 +251,15 @@ internal fun geminiReady(state: AiAssistantUiState): Boolean =
 internal fun NoCaptionsSection(state: DualSubUiState) {
     val readScreenText = LocalAiSubtitleActions.current?.readScreenText
     if (state.liveStream) {
-        LiveStreamNoCaptionsCard(readScreenText, state.screenTextUnavailable())
+        val host = LocalAiAssistant.current
+        LiveStreamNoCaptionsCard(readScreenText, state.screenTextUnavailable()) {
+            LiveAudioCaptionOffer(
+                assistant = host?.controller?.state,
+                listen = LocalAiSubtitleActions.current?.listenToStream,
+                openAiSettings = LocalAiSubtitleActions.current?.openAiSettings,
+                problem = state.liveAudioProblem(),
+            )
+        }
         return
     }
     val host = LocalAiAssistant.current

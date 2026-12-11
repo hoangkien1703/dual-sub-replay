@@ -183,6 +183,9 @@ fun DualSubApp(
                 videoOpen = { viewModel.state.value.activeVideoId != null },
                 readScreenText = if (screenTextOn) viewModel::readScreenText else null,
                 screenTextChoice = viewModel::canChooseScreenText,
+                listenToStream = if (LIVE_AUDIO_CAPTIONS_BUILT) ({ viewModel.listenToLiveStream() }) else null,
+                liveAudioChoice = viewModel::canChooseLiveAudio,
+                stopListening = viewModel::stopLiveAudioCaptions,
             )
         }
     val wholeTranscript =
@@ -237,6 +240,8 @@ fun DualSubApp(
                     onSourceChange = { choice ->
                         when (choice) {
                             SCREEN_TEXT_CHOICE -> viewModel.readScreenTextOverCaptions()
+                            LIVE_AI_REALTIME_CHOICE -> viewModel.listenToLiveStream(LiveAudioMode.REALTIME)
+                            LIVE_AI_CHUNKS_CHOICE -> viewModel.listenToLiveStream(LiveAudioMode.CHUNKS)
                             AI_TRANSCRIPT_CHOICE -> {
                                 viewModel.leaveScreenText()
                                 aiSubtitleActions.writeWithAi()

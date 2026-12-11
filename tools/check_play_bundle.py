@@ -44,6 +44,10 @@ FORBIDDEN_DEX_MARKERS = (
     ("api.bilibili.com", "Bilibili beta (China API)"),
     ("api.bilibili.tv", "Bilibili beta (International API)"),
     ("__dualSubBiliHide", "Bilibili beta (page overlay script)"),
+    # Live AI captions from a live stream's sound
+    ("BidiGenerateContent", "live AI captions (Gemini live transcription socket)"),
+    ("inputAudioTranscription", "live AI captions (Gemini live transcription setup)"),
+    ("a few seconds of a live stream's sound", "live AI captions (Gemini prompt)"),
 )
 
 # Fully-qualified source class names (or exact prefixes before '$') that must not appear in the
@@ -60,6 +64,12 @@ FORBIDDEN_MAPPING_CLASSES = (
     "com.kienhoang.dualsubreplay.data.GitHubReleaseUpdatesKt",
     "com.kienhoang.dualsubreplay.ui.AdSkipSettingsUiKt",
     "com.kienhoang.dualsubreplay.ui.BilibiliWebScriptsKt",
+    "com.kienhoang.dualsubreplay.assistant.AiLiveAudioCaptioner",
+    "com.kienhoang.dualsubreplay.assistant.AiLiveTranscriber",
+    "com.kienhoang.dualsubreplay.assistant.AiLiveTranscriberKt",
+    "com.kienhoang.dualsubreplay.data.LiveAudioChunksKt",
+    "com.kienhoang.dualsubreplay.data.LiveTranscriptLinesKt",
+    "com.kienhoang.dualsubreplay.data.LiveTranscriptAssembler",
 )
 
 

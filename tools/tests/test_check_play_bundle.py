@@ -87,6 +87,8 @@ class PlayBundleTests(unittest.TestCase):
             "Lcom/kienhoang/dualsubreplay/playback/WebVideoPlaybackService;",
             "https://api.bilibili.com/x/player/wbi/v2?",
             "window.__dualSubBiliHide = true;",
+            "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent",
+            "This audio is a few seconds of a live stream's sound. Write subtitles",
         ]
         for sample in samples:
             with self.subTest(sample=sample):
@@ -100,9 +102,11 @@ class PlayBundleTests(unittest.TestCase):
             "    void run() -> run\n"
             "com.kienhoang.dualsubreplay.update.AppUpdateReceiver -> x.b:\n"
             "com.kienhoang.dualsubreplay.data.BilibiliCaptionProvider -> x.c:\n"
+            "com.kienhoang.dualsubreplay.assistant.AiLiveTranscriber$open$1 -> x.d:\n"
+            "com.kienhoang.dualsubreplay.ui.LiveAudioCaptionReaderKt -> x.e:\n"
         )
         found = check_play_bundle.mapping_problems(mapping)
-        self.assertEqual(3, len(found), found)
+        self.assertEqual(4, len(found), found)
 
     def test_empty_archive_without_dex_fails(self):
         with tempfile.TemporaryDirectory() as tmp:

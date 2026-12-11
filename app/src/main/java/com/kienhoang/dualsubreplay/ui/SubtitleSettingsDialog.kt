@@ -365,8 +365,9 @@ internal class LanguagePickerState {
 /**
  * [autoLabel] names the "auto" choice; then every caption track of the video, named as YouTube
  * names it, each its own choice ([trackChoiceCode]); then [screenTextLabel]'s text read from the
- * picture, when a YouTube video is open; then [songLyricsLabel]'s free song lyrics, when a song is
- * open; last [aiTranscriptLabel]'s AI transcript, when a video is open in a build with the AI assistant.
+ * picture, when a YouTube video is open; then [liveAiChoices], a live stream's AI captions (GitHub
+ * build); then [songLyricsLabel]'s free song lyrics, when a song is open; last [aiTranscriptLabel]'s
+ * AI transcript, when a video is open in a build with the AI assistant.
  */
 internal fun sourceLanguageChoices(
     availableSourceLanguages: List<CaptionLanguage>,
@@ -374,6 +375,7 @@ internal fun sourceLanguageChoices(
     aiTranscriptLabel: String? = null,
     songLyricsLabel: String? = null,
     screenTextLabel: String? = null,
+    liveAiChoices: List<LanguageChoice> = emptyList(),
 ): List<LanguageChoice> =
     listOf(LanguageChoice("auto", autoLabel)) +
         availableSourceLanguages
@@ -381,6 +383,8 @@ internal fun sourceLanguageChoices(
             .map { LanguageChoice(trackChoiceCode(it), it.name) } +
         listOfNotNull(
             screenTextLabel?.let { LanguageChoice(SCREEN_TEXT_CHOICE, it) },
+        ) + liveAiChoices +
+        listOfNotNull(
             songLyricsLabel?.let { LanguageChoice(SONG_LYRICS_CHOICE, it) },
             aiTranscriptLabel?.let { LanguageChoice(AI_TRANSCRIPT_CHOICE, it) },
         )
@@ -624,6 +628,7 @@ internal fun QuickLanguageSettingsDialog(
             aiTranscriptChoiceLabel(),
             songLyricsChoiceLabel(),
             screenTextChoiceLabel(),
+            liveAiCaptionChoices(),
         )
     val pickerOpen =
         showLanguagePickerIfOpen(
@@ -865,6 +870,7 @@ internal fun SubtitleSettingsDialog(
             aiTranscriptChoiceLabel(),
             songLyricsChoiceLabel(),
             screenTextChoiceLabel(),
+            liveAiCaptionChoices(),
         )
     val pickerOpen =
         showLanguagePickerIfOpen(

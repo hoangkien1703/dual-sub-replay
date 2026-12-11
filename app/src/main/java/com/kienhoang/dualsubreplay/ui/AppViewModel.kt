@@ -319,6 +319,7 @@ class AppViewModel internal constructor(
         loadingJob?.cancel()
         aiSubtitles.stop()
         ScreenTextBridge.stop()
+        LiveAudioCaptionBridge.stop()
         preferences.unregisterOnSharedPreferenceChangeListener(visibilityListener)
         super.onCleared()
     }
@@ -442,6 +443,9 @@ class AppViewModel internal constructor(
                 }
             }
         }
+        viewModelScope.launch {
+            LiveAudioCaptionBridge.status.collect { status -> _state.update { it.copy(liveAudio = status) } }
+        }
         // The remote switch turns reading off at once: the captions come back.
         viewModelScope.launch {
             RemoteSwitchState.switches.collect { switches ->
@@ -519,11 +523,12 @@ class AppViewModel internal constructor(
         playbackKnown = true
         updatePlaybackRequest(seek)
         if (current.liveFallback) {
-            val wholeLine = liveCaption?.rollUp == true || liveCaption?.screenText == true
+            val wholeLine = liveCaption?.rollUp == true || liveCaption?.screenText == true || liveCaption?.aiAudio == true
             updateLiveFallbackPlayback(videoId, rollUpCaptions.transform(liveCaption, timeMs, seek), seek, wholeLine)
         } else {
-            // Captions arrived after all: they replace the text read from the picture.
+            // Captions arrived after all: they replace the text read from the picture and the AI captions.
             if (ScreenTextBridge.request.value != null) ScreenTextBridge.stop()
+            if (LiveAudioCaptionBridge.request.value != null) LiveAudioCaptionBridge.stop()
             updateTranscriptPlayback(current, liveCaption, timeMs)
         }
     }
@@ -621,6 +626,7 @@ class AppViewModel internal constructor(
                     when {
                         key != null -> text(R.string.status_translating_live_captions)
                         it.readsScreenText() -> text(R.string.screen_text_reading)
+                        it.listensToLiveAudio() -> text(R.string.live_audio_listening)
                         // A Bilibili video (beta) keeps its own card's words, never "Waiting for YouTube captions" (25kiuo, #81).
                         VideoKeys.isBilibili(videoId) -> it.statusMessage
                         else -> text(R.string.status_waiting_for_captions)
@@ -665,8 +671,9 @@ class AppViewModel internal constructor(
      * A track is kept for this video only; its language becomes the preference for later videos.
      */
     fun setSourcePreference(language: String) {
-        // Any pick in the list ends "Text on the video"; picking the same captions again just brings them back.
+        // Any pick in the list ends "Text on the video" and live AI captions; picking the same captions again just brings them back.
         leaveScreenText()
+        LiveAudioCaptionBridge.stop()
         val current = _state.value
         val track = pickedCaptionTrack(language, current.availableSourceLanguages)
         if (language.startsWith(TRACK_CHOICE_PREFIX) && track == null) return
@@ -738,10 +745,32 @@ class AppViewModel internal constructor(
      */
     fun readScreenText() = startScreenText(replacesCaptions = false)
 
+    /**
+     * The live stream card's "Make live captions with AI", or a live AI choice in the Original language
+     * list (GitHub build only, owner OK 2026-12-12, docs/specs/2026-12-11-live-ai-captions-from-page-sound.md):
+     * Gemini writes the open live stream's lines from the sound the page plays, in [mode].
+     */
+    fun listenToLiveStream(mode: LiveAudioMode = LiveAudioMode.REALTIME) {
+        if (!LIVE_AUDIO_CAPTIONS_BUILT) return
+        val current = _state.value
+        val videoId = current.activeVideoId?.takeUnless(VideoKeys::isBilibili) ?: return
+        if (!current.liveStream) return
+        ScreenTextBridge.stop()
+        val picked = current.sourcePreference.takeUnless { it == "auto" || it.startsWith(TRACK_CHOICE_PREFIX) }
+        LiveAudioCaptionBridge.start(LiveAudioRequest(videoId, mode, picked))
+    }
+
+    /** The Original language list offers the live AI captions while a live stream is open (GitHub build only). */
+    fun canChooseLiveAudio(): Boolean = LIVE_AUDIO_CAPTIONS_BUILT && _state.value.let { it.liveStream && it.activeVideoId != null }
+
+    /** The panel's "Stop AI captions": nothing more goes to Gemini. */
+    fun stopLiveAudioCaptions() = LiveAudioCaptionBridge.stop()
+
     private fun startScreenText(replacesCaptions: Boolean) {
         if (screenTextOff()) return
         val current = _state.value
         val videoId = current.activeVideoId?.takeUnless(VideoKeys::isBilibili) ?: return
+        LiveAudioCaptionBridge.stop()
         val title = videoTitle(videoId).orEmpty()
         ScreenTextBridge.start(
             ScreenTextRequest(
@@ -1413,6 +1442,7 @@ class AppViewModel internal constructor(
     private fun clearActiveVideo() {
         if (_state.value.activeVideoId == null) return
         ScreenTextBridge.stop()
+        LiveAudioCaptionBridge.stop()
         immersionTracker.reset()
         flushImmersion()
         loadGeneration += 1
@@ -1478,7 +1508,10 @@ class AppViewModel internal constructor(
         val generation = ++loadGeneration
         loadingJob?.cancel()
         leaveOtherVideo(videoId)
-        if (_state.value.activeVideoId != videoId) ScreenTextBridge.stop()
+        if (_state.value.activeVideoId != videoId) {
+            ScreenTextBridge.stop()
+            LiveAudioCaptionBridge.stop()
+        }
         // A settings change while the picture's text replaces the captions applies to its next line.
         if (ScreenTextBridge.replacesCaptions(videoId)) {
             rejectedLiveRevision = null

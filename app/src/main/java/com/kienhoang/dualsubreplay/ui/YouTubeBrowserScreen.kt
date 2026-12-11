@@ -759,6 +759,7 @@ internal fun SingleYouTubePage(
     StudyPageScripts(webView, enabled = rememberStudySettings().value.blurBox, active = pageActive)
     LineAudioPageScripts(webView, active = pageActive)
     ScreenTextReader(webView, onScreen = onScreen)
+    LiveAudioCaptionReader(webView, onScreen = onScreen)
     AdSkipPageScripts(
         webView,
         active = pageActive,
@@ -1131,8 +1132,9 @@ internal data class PageProblem(
 )
 
 /**
- * The text read from the picture stands in while the page shows no captions, and replaces them when
- * it was picked over them in the Original language list.
+ * The text read from the picture, or a live stream's AI captions from its sound, stand in while the
+ * page shows no captions; the picture's text replaces them when it was picked over them in the
+ * Original language list.
  */
 private fun captionOrScreenText(
     videoId: String,
@@ -1141,5 +1143,5 @@ private fun captionOrScreenText(
     if (ScreenTextBridge.replacesCaptions(videoId)) {
         ScreenTextBridge.liveSample(videoId)
     } else {
-        caption?.takeIf { it.present } ?: ScreenTextBridge.liveSample(videoId) ?: caption
+        caption?.takeIf { it.present } ?: ScreenTextBridge.liveSample(videoId) ?: LiveAudioCaptionBridge.liveSample(videoId) ?: caption
     }

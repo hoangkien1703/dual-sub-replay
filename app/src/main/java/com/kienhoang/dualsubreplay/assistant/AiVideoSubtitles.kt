@@ -20,7 +20,7 @@ internal val AI_SUBTITLE_MODELS = listOf("gemini-flash-lite-latest", "gemini-2.5
 /** One 5-minute part; Flash took 36 s for a whole 9-minute video. */
 internal const val AI_SUBTITLE_TIMEOUT_MS = 120_000L
 
-private const val GEMINI_MODELS_URL = "https://generativelanguage.googleapis.com/v1beta/models/"
+internal const val GEMINI_MODELS_URL = "https://generativelanguage.googleapis.com/v1beta/models/"
 
 /** Why subtitles could not be made; each has its own message under the button. */
 enum class AiSubtitleProblem {

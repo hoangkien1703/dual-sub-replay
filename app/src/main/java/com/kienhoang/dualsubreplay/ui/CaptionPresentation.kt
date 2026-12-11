@@ -147,12 +147,13 @@ private fun unfilteredLearningOverlayContent(
         // Nothing to wait for: say so, never "Live subtitles · Waiting for YouTube captions".
         return LearningOverlayContent(originalText = null, translatedText = null, statusText = noCaptionsStatus(state, strings))
     }
-    if (state.liveFallback && state.readsScreenText()) {
+    if (state.liveFallback && (state.readsScreenText() || state.listensToLiveAudio())) {
+        val waiting = if (state.readsScreenText()) screenTextStatusText(state, strings) else strings.get(R.string.live_audio_listening)
         return LearningOverlayContent(
             words = state.liveOriginal?.let(::liveCaptionWords).orEmpty(),
             originalText = state.liveOriginal,
             translatedText = state.liveTranslated ?: if (state.liveOriginal != null) strings.get(R.string.player_translating) else null,
-            statusText = if (state.liveOriginal == null) screenTextStatusText(state, strings) else null,
+            statusText = if (state.liveOriginal == null) waiting else null,
         )
     }
     if (state.liveFallback) {
@@ -188,7 +189,8 @@ private fun unfilteredLearningOverlayContent(
  * True while YouTube has no captions at all for the open video and its player shows none: the
  * subtitle panel shows the no-captions card, and the box on the video says so in one line.
  */
-internal fun DualSubUiState.showsNoCaptions(): Boolean = liveFallback && noCaptions && liveOriginal == null && !readsScreenText()
+internal fun DualSubUiState.showsNoCaptions(): Boolean =
+    liveFallback && noCaptions && liveOriginal == null && !readsScreenText() && !listensToLiveAudio()
 
 /** The text burned into the open video's picture is being read (or its reader is getting ready). */
 internal fun DualSubUiState.readsScreenText(): Boolean =
@@ -235,7 +237,7 @@ internal fun DualSubUiState.noFreeLyrics(): Boolean = openVideoAiSubtitles()?.pr
 
 /** "Retry full transcript" on the box over the video: only while live subtitles may still come, or for Bilibili's Try again. */
 internal fun showsOverlayRetry(state: DualSubUiState): Boolean =
-    state.liveFallback && !state.retryingTranscript && !state.readsScreenText() &&
+    state.liveFallback && !state.retryingTranscript && !state.readsScreenText() && !state.listensToLiveAudio() &&
         (!state.showsNoCaptions() || VideoKeys.isBilibili(state.activeVideoId))
 
 private fun noCaptionsStatus(
@@ -245,6 +247,7 @@ private fun noCaptionsStatus(
     // Bilibili's own words (sign in, or no subtitles) are already the status.
     if (VideoKeys.isBilibili(state.activeVideoId)) return state.statusMessage ?: strings.get(R.string.bilibili_no_subtitles_title)
     if (state.screenTextUnavailable()) return strings.get(R.string.screen_text_unavailable)
+    state.liveAudioProblem()?.let { return strings.get(liveAudioProblemText(it)) }
     if (state.liveStream) return strings.get(R.string.live_no_captions_title)
     val ai = state.openVideoAiSubtitles()
     if (ai?.working == true) return aiSubtitleProgressText(ai, strings)

@@ -24,6 +24,8 @@ internal data class LiveCaptionSample(
     val rollUp: Boolean = false,
     /** Read from the text burned into the picture (ScreenTextReader.kt): shown whole, so there is no word to follow. */
     val screenText: Boolean = false,
+    /** Written by Gemini from a live stream's sound (LiveAudioCaptions.kt): shown whole, like [screenText]. */
+    val aiAudio: Boolean = false,
 )
 
 internal data class KaraokePosition(
