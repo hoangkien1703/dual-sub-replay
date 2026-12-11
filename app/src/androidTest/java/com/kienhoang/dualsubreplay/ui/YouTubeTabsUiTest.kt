@@ -3,6 +3,7 @@ package com.kienhoang.dualsubreplay.ui
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Button
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -19,9 +20,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
@@ -244,8 +247,11 @@ class YouTubeTabsUiTest {
             DualSubTheme {
                 val snackbars = remember { SnackbarHostState() }
                 val pageActions = rememberPageTabActions(actions, tabs(), snackbars)
-                Box(Modifier.fillMaxSize()) {
-                    Button(onClick = { pageActions.openInNew(secondVideo) }, Modifier.testTag("open_second_video")) { Text("open") }
+                Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+                    Button(
+                        onClick = { pageActions.openInNew(secondVideo) },
+                        Modifier.align(Alignment.Center).testTag("open_second_video"),
+                    ) { Text("open") }
                     SnackbarHost(snackbars, Modifier.align(Alignment.BottomCenter))
                 }
             }
@@ -261,7 +267,8 @@ class YouTubeTabsUiTest {
         compose.onNodeWithTag("open_second_video").performClick()
         compose.mainClock.advanceTimeBy(1_000L)
         compose.onNodeWithText("Opened in a new tab").assertIsDisplayed()
-        saveUiEvidence("tabs-opened-in-new-tab-message")
+        // The composition's own picture: a device screenshot can still show the message fading in.
+        saveUiEvidence("tabs-opened-in-new-tab-message", compose.onRoot().captureToImage())
         compose.mainClock.advanceTimeBy(5_000L)
         compose.onNodeWithText("Opened in a new tab").assertDoesNotExist()
         compose.runOnIdle { assertEquals(2L, tabs.activeId) }
