@@ -174,7 +174,7 @@ data class DualSubUiState(
     val lockOverlayToVideo: Boolean = false,
     val preloadModelsEnabled: Boolean = false,
     val naturalSubtitlesEnabled: Boolean = true,
-    val hideSoundCues: Boolean = false,
+    val hideSoundCues: Boolean = DEFAULT_HIDE_SOUND_CUES,
     /** Settings → Captions & translation → Fix sentence breaks with AI (issue #355): off by default. */
     val aiSentenceBreaks: Boolean = false,
     val wordLearningEnabled: Boolean = true,
@@ -417,6 +417,12 @@ internal const val PRELOAD_MODELS_ENABLED_PREFERENCE = "preload_translation_mode
 
 internal const val NATURAL_SUBTITLES_PREFERENCE = "enhanced_natural_subtitles"
 internal const val HIDE_SOUND_CUES_PREFERENCE = "hide_sound_cues"
+
+/**
+ * Hide sound descriptions is on until the user turns it off (owner request 2026-12-11, back to the
+ * 2026-10-25 default). Only a saved choice is kept, so installs that never touched the switch follow this.
+ */
+internal const val DEFAULT_HIDE_SOUND_CUES = true
 internal const val WORD_LEARNING_ENABLED_PREFERENCE = "word_learning_mode_enabled"
 internal const val WORD_LEARNING_TARGET_PREFERENCE = "word_learning_target"
 

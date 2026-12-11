@@ -766,7 +766,7 @@ internal fun SubtitleSettingsDialog(
     onPreloadModelsChange: (Boolean) -> Unit = {},
     naturalSubtitlesEnabled: Boolean = true,
     onNaturalSubtitlesChange: (Boolean) -> Unit = {},
-    hideSoundCues: Boolean = false,
+    hideSoundCues: Boolean = DEFAULT_HIDE_SOUND_CUES,
     onHideSoundCuesChange: (Boolean) -> Unit = {},
     aiSentenceBreaks: Boolean = false,
     onAiSentenceBreaksChange: (Boolean) -> Unit = {},
