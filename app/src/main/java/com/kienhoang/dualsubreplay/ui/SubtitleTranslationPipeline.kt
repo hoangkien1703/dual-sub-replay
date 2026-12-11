@@ -44,6 +44,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -433,8 +434,11 @@ internal class SubtitleTranslationPipeline(
             }
         if (ai != null) {
             launch {
-                aiTranslator.problem.collect { problem ->
-                    state.update { if (isCurrentLoad(it, videoId, generation)) it.copy(aiTranslationProblem = problem) else it }
+                combine(aiTranslator.problem, aiTranslator.answerProblem, ::Pair).collect { (problem, answer) ->
+                    state.update { current ->
+                        val updated = current.copy(aiTranslationProblem = problem, aiTranslationAnswerProblem = answer)
+                        if (isCurrentLoad(current, videoId, generation)) updated else current
+                    }
                 }
             }
         }

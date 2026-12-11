@@ -93,7 +93,7 @@ internal fun appProblems(
                 AppProblem(
                     key = "translation_ai_paused",
                     title = stringResource(R.string.translation_issue_ai_title),
-                    message = stringResource(R.string.translation_issue_ai_message),
+                    message = stringResource(aiPausedMessage(issue)),
                     detail = issue.detail,
                     actionLabel = stringResource(R.string.translation_issue_try_ai),
                     action = onTryGoogleAgain,

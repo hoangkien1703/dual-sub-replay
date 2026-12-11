@@ -402,6 +402,11 @@ private class KeyedAiTranslationModel(
      * thinking setting, is dropped and the request is sent again on the key's next turn ([nextTurn],
      * false when the key now rests). Sent at once, those two retries put a free key over 10 requests
      * a minute (AiRequestBudgetTest, 2026-11-15).
+     *
+     * The schema counts as refused only when the request without it then works. Before, any 400 or
+     * unknown-model error dropped it for the whole app run, even one that had nothing to do with it,
+     * and Gemini then sometimes answered in plain text: "The AI reply has no JSON." with three
+     * working keys (owner report 2026-12-11).
      */
     private suspend fun completeWhenBusy(
         apiKey: String,
@@ -410,6 +415,8 @@ private class KeyedAiTranslationModel(
         nextTurn: suspend () -> Boolean,
     ): AiReply {
         val waits = AI_BUSY_RETRY_DELAYS_MS.iterator()
+        var droppedFormat: String? = null
+        var formatTried = false
         while (true) {
             val request =
                 AiChatRequest(
@@ -423,14 +430,26 @@ private class KeyedAiTranslationModel(
                     responseFormat = responseFormat,
                 )
             try {
-                return withContext(Dispatchers.IO) { send(request, text) }
+                val reply = withContext(Dispatchers.IO) { send(request, text) }
+                if (droppedFormat != null) AiRefusedSettings.formatRefused(refusalKey)
+                return reply
             } catch (error: AiChatException) {
+                // Failed without the schema too: nothing shows it was the schema, so it is kept.
+                droppedFormat?.let {
+                    responseFormat = it
+                    droppedFormat = null
+                }
                 when {
                     text.started -> throw error
-                    responseFormat != null && error.kind in FORMAT_REFUSALS -> {
+                    !formatTried && responseFormat != null && error.kind in FORMAT_REFUSALS -> {
+                        formatTried = true
+                        droppedFormat = responseFormat
                         responseFormat = null
-                        AiRefusedSettings.formatRefused(refusalKey)
-                        if (!nextTurn()) throw error
+                        if (!nextTurn()) {
+                            responseFormat = droppedFormat
+                            droppedFormat = null
+                            throw error
+                        }
                     }
                     effort != null && error.kind in setOf(AiErrorKind.UNSUPPORTED_THINKING, AiErrorKind.BAD_REQUEST) -> {
                         effort = null

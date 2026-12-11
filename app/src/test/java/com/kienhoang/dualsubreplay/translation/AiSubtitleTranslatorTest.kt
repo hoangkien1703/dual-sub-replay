@@ -289,6 +289,8 @@ class AiSubtitleTranslatorTest {
             } catch (_: IOException) {
             }
             assertEquals("HTTP 429: quota exceeded", translator.problem.value)
+            // Reaching the AI failed, so the notice still points to the key and its limit.
+            assertFalse(translator.answerProblem.value)
             // "Try AI again" ends the rest at once, so the next row asks without waiting 30 s.
             failing = false
             translator.tryAgain()
@@ -517,4 +519,58 @@ class AiSubtitleTranslatorTest {
         assertTrue(aiTranslationSystemPrompt("en", "zh-TW").contains("English (en) to Traditional Chinese (zh-TW)"))
         assertTrue(aiTranslationSystemPrompt("en", "zh").contains("English (en) to Simplified Chinese (zh)"))
     }
+
+    // Owner report 2026-12-11: "The AI reply has no JSON." with three working Gemini keys.
+    @Test fun aReplyThatIsOnlyAListOfAnswersIsRead() {
+        val two = aiSentences(listOf("One.", "Two."))
+        val withIds = parseAiTranslationReply("""[{"id":2,"rows":["Hai."]},{"id":1,"rows":["Một."]}]""", two)
+        assertEquals(listOf(listOf("Một."), listOf("Hai.")), withIds)
+        val inOrder = parseAiTranslationReply("Here you go:\n[\"Một.\", \"Hai.\"]", two)
+        assertEquals(listOf(listOf("Một."), listOf("Hai.")), inOrder)
+        val rowLists = parseAiTranslationReply("""[["Một."],["Hai."]]""", two)
+        assertEquals(listOf(listOf("Một."), listOf("Hai.")), rowLists)
+    }
+
+    @Test fun aBracketedSoundTagIsNotReadAsAList() {
+        try {
+            parseAiTranslationReply("[笑い] はい。", aiSentences(listOf("[笑い]はい。")))
+            fail("expected a failure")
+        } catch (_: AiTranslationException) {
+        }
+    }
+
+    @Test fun aReplyThatIsNotJsonIsAskedAgainOnceWithAStricterPrompt() =
+        runBlocking {
+            var asked = 0
+            val model =
+                FakeModel { _ ->
+                    if (asked++ == 0) "Sure! Một." else """{"sentences":[{"id":1,"rows":["Một."]}]}"""
+                }
+            val translator = AiSubtitleTranslator(cacheDirectory = null)
+            translator.translateAll(model, "en", "vi", listOf("One."))
+            assertEquals(2, model.requests.size)
+            assertTrue(model.systems[1].contains("not the JSON asked for"))
+            assertFalse(model.systems[0].contains("not the JSON asked for"))
+            assertEquals("Một.", translator.cachedTranslation(model, "en", "vi", "One."))
+            assertNull(translator.problem.value)
+            assertFalse(translator.answerProblem.value)
+        }
+
+    @Test fun aReplyThatIsStillNotJsonIsAProblemWithTheAnswerNotTheKey() =
+        runBlocking {
+            val model = FakeModel { "Sorry, I can't help with that." }
+            val translator = AiSubtitleTranslator(cacheDirectory = null)
+            try {
+                translator.translateAll(model, "en", "vi", listOf("One."))
+                fail("expected a failure")
+            } catch (_: AiTranslationException) {
+            }
+            // One more request with the stricter prompt, and no third.
+            assertEquals(2, model.requests.size)
+            assertNull(translator.cachedTranslation(model, "en", "vi", "One."))
+            assertEquals("The AI reply has no JSON.", translator.problem.value)
+            assertTrue(translator.answerProblem.value)
+            translator.tryAgain()
+            assertFalse(translator.answerProblem.value)
+        }
 }

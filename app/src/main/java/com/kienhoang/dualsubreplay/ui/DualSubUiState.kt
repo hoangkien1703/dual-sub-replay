@@ -210,6 +210,8 @@ data class DualSubUiState(
     val onlineTranslationFailureDetail: String? = null,
     /** Why the AI translator's last request failed while [aiTranslation] is on; Google's lines show meanwhile. */
     val aiTranslationProblem: String? = null,
+    /** Whether [aiTranslationProblem] is about the AI's answer, not about reaching it: the key works. */
+    val aiTranslationAnswerProblem: Boolean = false,
 )
 
 /** [state] translating with Google again, without the fallback and its reasons. */
@@ -220,6 +222,7 @@ internal fun withGoogleAgain(state: DualSubUiState): DualSubUiState =
         onlineTranslationFailureDetail = null,
         translationError = null,
         aiTranslationProblem = null,
+        aiTranslationAnswerProblem = false,
     )
 
 /** The engine actually translating right now: Google, unless this video fell back to on-device. */

@@ -88,6 +88,9 @@ private fun copyAnswer(user: String): String {
     return JSONObject().put("sentences", answers).toString()
 }
 
+/** A model that answers in plain text, never the JSON asked for (owner report 2026-12-11). */
+private val plainTextAnswer: (String) -> String = { "Sure, here are the translations." }
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class AiRequestBudgetTest {
     /** Refusals are remembered for the app run; each test starts from a service that refused nothing. */
@@ -210,6 +213,15 @@ class AiRequestBudgetTest {
         runTest {
             val (translator, model, service) = translation(keyCount = 1, answer = ::copyAnswer)
             skipAheadFor(minutes = 10, translator, model, source = "ja") { "これは${it}番目の文です。" }
+            assertWithinBudget(service.sent)
+        }
+
+    /** A reply that is not JSON is asked once more with a stricter prompt, never more. */
+    @Test
+    fun aModelThatAnswersInPlainTextIsAskedAgainOnlyOnce() =
+        runTest {
+            val (translator, model, service) = translation(keyCount = 1, answer = plainTextAnswer)
+            skipAheadFor(minutes = 10, translator, model)
             assertWithinBudget(service.sent)
         }
 

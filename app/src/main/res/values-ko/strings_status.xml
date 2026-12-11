@@ -33,6 +33,7 @@
     <string name="translation_issue_try_google">Google 다시 시도</string>
     <string name="translation_issue_ai_title">AI 번역 일시 중지</string>
     <string name="translation_issue_ai_message">AI 번역이 실패하여 Google 번역 결과를 대신 표시합니다. 30초 후 AI에 다시 요청합니다. 설정 → AI 도우미에서 AI 키와 일일 한도를 확인하세요.</string>
+    <string name="translation_issue_ai_reply_message">AI가 답했지만 앱에서 쓸 수 있는 번역이 아니어서 해당 줄에는 Google 번역 결과를 표시합니다. 다음 줄은 계속 AI에 요청하며, AI 키는 정상적으로 작동합니다.</string>
     <string name="translation_issue_try_ai">AI 다시 시도</string>
     <string name="problem_detail_show_more">더 보기</string>
     <string name="problem_detail_show_less">접기</string>

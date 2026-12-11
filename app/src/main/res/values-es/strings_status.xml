@@ -33,6 +33,7 @@
     <string name="translation_issue_try_google">Volver a probar Google</string>
     <string name="translation_issue_ai_title">Traducción con IA en pausa</string>
     <string name="translation_issue_ai_message">La traducción con IA falló, así que se muestran las líneas de Google Translate. La app vuelve a preguntar a la IA en 30 segundos. Revisa tu clave de IA y su límite diario en Ajustes → Asistente de IA.</string>
+    <string name="translation_issue_ai_reply_message">La IA respondió, pero no con una traducción que la app pueda usar, así que en esas líneas se muestran las de Google Translate. La app sigue preguntando a la IA por las siguientes, y tu clave de IA funciona.</string>
     <string name="translation_issue_try_ai">Reintentar IA</string>
     <string name="problem_detail_show_more">Ver más</string>
     <string name="problem_detail_show_less">Ver menos</string>
