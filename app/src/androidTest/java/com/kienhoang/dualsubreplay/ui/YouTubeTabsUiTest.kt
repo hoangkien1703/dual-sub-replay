@@ -1,14 +1,21 @@
 package com.kienhoang.dualsubreplay.ui
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Button
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
@@ -226,6 +233,65 @@ class YouTubeTabsUiTest {
         compose.runOnIdle { link = LongPressedVideoLink(video, 40f, 80f) }
         compose.onNodeWithTag("open_link_here").performClick()
         compose.runOnIdle { assertEquals(listOf(video), here) }
+    }
+
+    /** A page with the tab actions' message area and one button that opens [secondVideo] in a new tab. */
+    private fun setOpenInNewTabPage(
+        tabs: () -> BrowserTabs,
+        actions: BrowserTabActions,
+    ) {
+        compose.setContent {
+            DualSubTheme {
+                val snackbars = remember { SnackbarHostState() }
+                val pageActions = rememberPageTabActions(actions, tabs(), snackbars)
+                Box(Modifier.fillMaxSize()) {
+                    Button(onClick = { pageActions.openInNew(secondVideo) }, Modifier.testTag("open_second_video")) { Text("open") }
+                    SnackbarHost(snackbars, Modifier.align(Alignment.BottomCenter))
+                }
+            }
+        }
+    }
+
+    /** Bug 2026-12-11: "Opened in a new tab · Show" stayed on screen until dismissed. */
+    @Test fun openedInNewTabMessageClosesByItself() {
+        var tabs by mutableStateOf(twoTabs())
+        val actions = BrowserTabActions(openInNew = { url -> tabs.opened(url, activate = false)?.also { tabs = it } != null })
+        setOpenInNewTabPage({ tabs }, actions)
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithTag("open_second_video").performClick()
+        compose.mainClock.advanceTimeBy(1_000L)
+        compose.onNodeWithText("Opened in a new tab").assertIsDisplayed()
+        saveUiEvidence("tabs-opened-in-new-tab-message")
+        compose.mainClock.advanceTimeBy(5_000L)
+        compose.onNodeWithText("Opened in a new tab").assertDoesNotExist()
+        compose.runOnIdle { assertEquals(2L, tabs.activeId) }
+    }
+
+    @Test fun openedInNewTabMessageShowsTheTabOrClosesOnATabSwitch() {
+        var tabs by mutableStateOf(twoTabs())
+        val actions =
+            BrowserTabActions(
+                switchTo = { id -> tabs = tabs.switchedTo(id) },
+                openInNew = { url -> tabs.opened(url, activate = false)?.also { tabs = it } != null },
+            )
+        setOpenInNewTabPage({ tabs }, actions)
+        compose.mainClock.autoAdvance = false
+
+        // Show opens the new tab.
+        compose.onNodeWithTag("open_second_video").performClick()
+        compose.mainClock.advanceTimeBy(1_000L)
+        compose.onNodeWithText("Show").performClick()
+        compose.mainClock.advanceTimeBy(1_000L)
+        compose.runOnIdle { assertEquals(3L, tabs.activeId) }
+        compose.onNodeWithText("Opened in a new tab").assertDoesNotExist()
+
+        // Switching to another tab closes the message.
+        compose.onNodeWithTag("open_second_video").performClick()
+        compose.mainClock.advanceTimeBy(1_000L)
+        compose.onNodeWithText("Opened in a new tab").assertIsDisplayed()
+        compose.runOnIdle { tabs = tabs.switchedTo(1L) }
+        compose.mainClock.advanceTimeBy(1_000L)
+        compose.onNodeWithText("Opened in a new tab").assertDoesNotExist()
     }
 
     @Test fun holdingAndDraggingATabReordersWithoutSwitchingOrClosingDrawer() {

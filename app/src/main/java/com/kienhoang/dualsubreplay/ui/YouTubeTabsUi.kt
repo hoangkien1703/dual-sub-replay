@@ -48,6 +48,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
@@ -764,7 +765,9 @@ internal fun WebView.listenForVideoLongPress(onLink: (LongPressedVideoLink) -> U
 
 /**
  * The YouTube page's tab actions: Open in new tab says where the tab went ("Show" opens it), or
- * that [MAX_BROWSER_TABS] are already open.
+ * that [MAX_BROWSER_TABS] are already open. Both messages close by themselves after a few seconds
+ * (Material makes a message with an action stay until dismissed unless told otherwise), and on a
+ * tab switch.
  */
 @Composable
 internal fun rememberPageTabActions(
@@ -777,6 +780,8 @@ internal fun rememberPageTabActions(
     val opened = stringResource(R.string.tabs_opened_in_new_tab)
     val show = stringResource(R.string.tabs_show)
     val full = stringResource(R.string.tabs_full, MAX_BROWSER_TABS)
+    // A tab message is about the tab you were on: switching tabs closes it.
+    LaunchedEffect(tabs.activeId) { snackbars.currentSnackbarData?.dismiss() }
     return remember(actions, opened, show, full) {
         BrowserTabActions(
             switchTo = actions.switchTo,
@@ -790,7 +795,11 @@ internal fun rememberPageTabActions(
                     snackbars.currentSnackbarData?.dismiss()
                     if (!done) {
                         snackbars.showSnackbar(full)
-                    } else if (snackbars.showSnackbar(opened, actionLabel = show) == SnackbarResult.ActionPerformed) {
+                        return@launch
+                    }
+                    // Short: with an action, Material keeps the message until dismissed by default.
+                    val result = snackbars.showSnackbar(opened, actionLabel = show, duration = SnackbarDuration.Short)
+                    if (result == SnackbarResult.ActionPerformed) {
                         latestTabs.tabs.lastOrNull()?.let { actions.switchTo(it.id) }
                     }
                 }
