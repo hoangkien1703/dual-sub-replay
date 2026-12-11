@@ -38,15 +38,24 @@ to Gemini instead.
 
 ## User-visible behavior
 
-- A live stream: while the panel waits for YouTube's captions, and on the no-captions card, it shows
+- A live stream: as soon as the page player says the video is live (`PageTranscriptSource.liveVideos`),
+  the panel offers it above the "Finding captions" spinner, so nobody waits for the caption search
+  (owner ask 2026-12-12). While the panel waits for YouTube's captions, and on the no-captions card, it shows
   **Start AI live captions** (with a Gemini key) or **Add a free Gemini key**, with a line that the
   sound goes to Google and that on a free key Google may use it to improve its products.
 - Any video: Original language lists **AI live real-time (Gemini)**; picking it starts it in place
   of the video's own captions (as Text on the video does), picking anything else, **Stop AI
   captions** or **Back to captions** brings the video's captions back.
 - While listening, the overlay says "Gemini is listening to the video…" until the first line, and
-  the panel has **Stop AI captions**. Lines then go through the usual live subtitles path:
-  translation, word taps and cards work as for the page's own live captions.
+  the panel has **Stop AI captions**. The original line fills in word by word as Gemini hears it and
+  is never translated word by word (re-translating every new word never caught up). Instead each
+  finished sentence is translated once (`LiveTranscriptAssembler.takeSentences`/`takeRest`): a
+  sentence ends at its full stop, after 20 words if the speaker never ends one, after 1.5 s with no
+  new words, or at the end of a turn. The translation under the line is the newest finished
+  sentence's, so it runs about one sentence behind (owner pick 2026-12-12).
+- The panel lists the finished sentences under **Earlier sentences**, newest first, with their
+  translations and tappable words, until the video is left or AI captions stop (100 kept, 50 shown,
+  the newest 30 translated). This adds no Gemini use: translation is the usual engine.
 - Nothing is sent while the video is paused, off screen or playing an ad.
 - Failures stop listening and say why in the panel, with Try again, Back to captions and a short
   detail line for reports (the model's close reason, or the page recorder's state): no key or a
@@ -93,7 +102,9 @@ to Gemini instead.
 ## Acceptance criteria
 
 - [ ] On a live stream with a Gemini key, the panel offers Start AI live captions at once, and lines
-      show within about 2 s of speech; translation follows.
+      show within about 2 s of speech; each finished sentence's translation follows once, and the
+      panel keeps the earlier sentences with their translations.
+- [ ] On a live stream, Start AI live captions shows while the panel still says Finding captions.
 - [ ] On a recorded video, Original language → AI live real-time (Gemini) replaces its captions,
       and Stop AI captions or another pick brings them back; only that choice shows Selected.
 - [ ] Pausing, going off screen or an ad stops sending; playing again resumes.

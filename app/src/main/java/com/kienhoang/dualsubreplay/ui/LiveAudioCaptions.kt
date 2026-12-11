@@ -33,6 +33,22 @@ data class LiveAudioCaptionStatus(
     val detail: String? = null,
 )
 
+/** One finished sentence Gemini heard in [videoId], numbered in the order heard; each is translated once. */
+internal data class LiveAudioSentence(
+    val videoId: String,
+    val number: Long,
+    val text: String,
+    val language: String?,
+    val mediaTimeMs: Long,
+)
+
+/** A finished sentence of the AI live captions in the panel's list, with its translation once it has one. */
+data class LiveSentenceLine(
+    val number: Long,
+    val original: String,
+    val translated: String?,
+)
+
 internal data class LiveAudioLine(
     val videoId: String,
     val text: String,
@@ -51,15 +67,21 @@ internal object LiveAudioCaptionBridge {
     private val mutableRequest = MutableStateFlow<LiveAudioRequest?>(null)
     private val mutableStatus = MutableStateFlow<LiveAudioCaptionStatus?>(null)
     private val mutableLine = MutableStateFlow<LiveAudioLine?>(null)
+    private val mutableSentences = MutableStateFlow<List<LiveAudioSentence>>(emptyList())
     private var revision = 0L
+    private var sentenceNumber = 0L
 
     /** The video being captioned, or null. */
     val request: StateFlow<LiveAudioRequest?> = mutableRequest.asStateFlow()
     val status: StateFlow<LiveAudioCaptionStatus?> = mutableStatus.asStateFlow()
 
+    /** The finished sentences heard in the video being captioned, oldest first, the newest [LIVE_SENTENCES_KEPT]. */
+    val sentences: StateFlow<List<LiveAudioSentence>> = mutableSentences.asStateFlow()
+
     @Synchronized
     fun start(request: LiveAudioRequest) {
         mutableLine.value = null
+        if (mutableSentences.value.firstOrNull()?.videoId != request.videoId) mutableSentences.value = emptyList()
         mutableStatus.value = LiveAudioCaptionStatus(request.videoId, LiveAudioPhase.LISTENING)
         mutableRequest.value = request
     }
@@ -69,6 +91,7 @@ internal object LiveAudioCaptionBridge {
         mutableRequest.value = null
         mutableStatus.value = null
         mutableLine.value = null
+        mutableSentences.value = emptyList()
     }
 
     /** Listening stopped for [problem]; the card says why and offers Try again. */
@@ -95,6 +118,20 @@ internal object LiveAudioCaptionBridge {
         if (mutableRequest.value?.videoId != videoId) return
         revision++
         mutableLine.value = LiveAudioLine(videoId, text, language, revision, mediaTimeMs)
+    }
+
+    /** Adds [text], a finished sentence heard at [mediaTimeMs] of [videoId], to [sentences]. */
+    @Synchronized
+    fun sentence(
+        videoId: String,
+        text: String,
+        language: String?,
+        mediaTimeMs: Long,
+    ) {
+        if (mutableRequest.value?.videoId != videoId || text.isBlank()) return
+        sentenceNumber++
+        val sentence = LiveAudioSentence(videoId, sentenceNumber, text.trim(), language, mediaTimeMs)
+        mutableSentences.value = (mutableSentences.value.filter { it.videoId == videoId } + sentence).takeLast(LIVE_SENTENCES_KEPT)
     }
 
     /** True while [videoId]'s sound is being captioned. */
@@ -133,6 +170,9 @@ internal fun DualSubUiState.liveAudioStopped(): LiveAudioCaptionStatus? =
 internal fun DualSubUiState.picksLiveAudio(): Boolean = liveAudio?.videoId?.let { it == activeVideoId } == true
 
 private const val DETAIL_CHARS = 200
+
+/** The panel keeps this many finished sentences of the AI live captions, until the video is left. */
+internal const val LIVE_SENTENCES_KEPT = 100
 
 /** The words under the button after live AI captions stopped. */
 internal fun liveAudioProblemText(problem: AiSubtitleProblem): Int =

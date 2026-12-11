@@ -89,6 +89,10 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -181,6 +185,9 @@ class AppViewModel internal constructor(
     private var playbackSessionId: String? = null
     private val liveTranslationGate = LiveTranslationGate()
     private var liveTranslationJob: Job? = null
+
+    /** The AI live captions' sentence translations, by sentence number and target language. */
+    private val liveSentenceTranslations = HashMap<String, String>()
     private var rejectedLiveRevision: Long? = null
 
     private val tabStore = BrowserTabStore(preferences, preferences.getString("last_browser_url", null), CrashReports.takeSafeStart())
@@ -446,6 +453,18 @@ class AppViewModel internal constructor(
         viewModelScope.launch {
             LiveAudioCaptionBridge.status.collect { status -> _state.update { it.copy(liveAudio = status) } }
         }
+        // Each finished sentence of the AI live captions is translated once (owner pick 2026-12-12).
+        viewModelScope.launch {
+            combine(
+                LiveAudioCaptionBridge.sentences,
+                _state.map { it.activeVideoId to it.targetLanguage }.distinctUntilChanged(),
+            ) { sentences, (videoId, target) -> Triple(sentences.filter { it.videoId == videoId }, videoId, target) }
+                .collectLatest { (sentences, videoId, target) -> translateLiveSentences(sentences, videoId, target) }
+        }
+        // A live stream is known as soon as the page player says so, so the panel can offer AI live captions at once.
+        viewModelScope.launch {
+            pageTranscripts.liveVideos.collect { videoId -> _state.update { it.copy(pageLiveVideoId = videoId) } }
+        }
         // The remote switch turns reading off at once: the captions come back.
         viewModelScope.launch {
             RemoteSwitchState.switches.collect { switches ->
@@ -618,12 +637,16 @@ class AppViewModel internal constructor(
         if (!liveTranslationGate.update(key, seek)) return
         liveTranslationJob?.cancel()
         val ticket = liveTranslationGate.generation
-        _playbackCursor.update { it.copy(liveOriginal = key?.text, liveTranslated = null) }
+        // The AI live captions' words come one by one: the translation is the newest finished sentence's.
+        val aiAudio = key != null && sample?.aiAudio == true
+        val liveTranslated = if (aiAudio) _state.value.liveSentences.lastOrNull { it.translated != null }?.translated else null
+        _playbackCursor.update { it.copy(liveOriginal = key?.text, liveTranslated = liveTranslated) }
         _state.update {
             it.copy(
                 resolvedSourceLanguage = key?.language,
                 statusMessage =
                     when {
+                        aiAudio -> text(R.string.status_current_captions_only)
                         key != null -> text(R.string.status_translating_live_captions)
                         it.readsScreenText() -> text(R.string.screen_text_reading)
                         it.listensToLiveAudio() -> text(R.string.live_audio_listening)
@@ -640,6 +663,7 @@ class AppViewModel internal constructor(
             }
             return
         }
+        if (aiAudio) return
         liveTranslationJob =
             viewModelScope.launch {
                 try {
@@ -778,6 +802,48 @@ class AppViewModel internal constructor(
         LiveAudioCaptionBridge.stop()
         videoId?.let { loadVideo(it, showPanel = _state.value.subtitlePanelVisible) }
         return true
+    }
+
+    /**
+     * Shows the AI live captions' finished [sentences] of [videoId] with their translations into [target],
+     * translating each once, newest first, so the line under the video is never more than a sentence behind.
+     */
+    private suspend fun translateLiveSentences(
+        sentences: List<LiveAudioSentence>,
+        videoId: String?,
+        target: String,
+    ) {
+        fun publish() {
+            val lines = sentences.map { LiveSentenceLine(it.number, it.text, liveSentenceTranslations[liveSentenceKey(it.number, target)]) }
+            _state.update { if (it.liveSentences == lines) it else it.copy(liveSentences = lines) }
+            val newest = lines.lastOrNull { it.translated != null }?.translated ?: return
+            if (LiveAudioCaptionBridge.listening(videoId)) {
+                _playbackCursor.update { if (it.liveTranslated == newest || it.liveOriginal == null) it else it.copy(liveTranslated = newest) }
+            }
+        }
+        val kept = sentences.map { liveSentenceKey(it.number, target) }.toSet()
+        liveSentenceTranslations.keys.retainAll(kept)
+        publish()
+        if (videoId == null) return
+        for (sentence in sentences.asReversed().take(LIVE_SENTENCES_TRANSLATED)) {
+            val cacheKey = liveSentenceKey(sentence.number, target)
+            if (cacheKey in liveSentenceTranslations) continue
+            val sample =
+                LiveCaptionSample(sentence.text, sentence.number, sentence.mediaTimeMs, true, videoId, sentence.language, aiAudio = true)
+            val key = liveTranslationKey(sample, videoId, target, _state.value.hideSoundCues) ?: continue
+            if (!TranslationLanguages.isSupported(key.language)) continue
+            val translated =
+                try {
+                    translations.translateText(key.language, key.target, key.text)
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    // This sentence stays untranslated in the list; the next one tries again.
+                    continue
+                }
+            liveSentenceTranslations[cacheKey] = translated
+            publish()
+        }
     }
 
     /** The open video's own captions step aside: the live line path takes over, empty, for text the app writes itself. */
@@ -1849,3 +1915,11 @@ class AppViewModel internal constructor(
         generation: Long,
     ): Boolean = generation == loadGeneration && state.activeVideoId == videoId
 }
+
+private fun liveSentenceKey(
+    number: Long,
+    target: String,
+) = "$number|$target"
+
+/** The newest AI live caption sentences translated; older ones keep their translations or stay untranslated. */
+private const val LIVE_SENTENCES_TRANSLATED = 30

@@ -76,6 +76,9 @@ internal const val LIVE_AUDIO_CAPTIONS_BUILT = true
 /** How often the live mode sends what the page heard (the recorder hands over about 0.7 s at a time). */
 private const val STREAM_CHECK_MS = 250L
 
+/** After this long with no new words, the words said so far make a sentence and are translated. */
+private const val SENTENCE_PAUSE_MS = 1_500L
+
 /** Hearing nothing at all for this long (no sound track, a muted page), listening stops and says so. */
 private const val NO_SOUND_LIMIT_MS = 20_000L
 
@@ -275,13 +278,23 @@ private suspend fun streamInto(
         val renewAt = SystemClock.elapsedRealtime() + LIVE_TRANSCRIBE_SESSION_MS
         try {
             while (SystemClock.elapsedRealtime() < renewAt) {
-                val received = withTimeoutOrNull(renewAt - SystemClock.elapsedRealtime()) { session.events.receiveCatching() } ?: break
+                val wait = minOf(renewAt - SystemClock.elapsedRealtime(), SENTENCE_PAUSE_MS)
+                val received = withTimeoutOrNull(wait) { session.events.receiveCatching() }
+                if (received == null) {
+                    // A pause: the finished words so far make a sentence, translated now rather than at the turn's end.
+                    handOut(work, language, assembler.takeRest(withInterim = false))
+                    continue
+                }
                 val event = received.getOrNull() ?: return@coroutineScope AiSubtitleProblem.BUSY
                 val line =
                     when (event) {
                         is LiveTranscriptEvent.Interim -> assembler.interim(event.text)
                         is LiveTranscriptEvent.Final -> assembler.final(event.text)
-                        LiveTranscriptEvent.TurnDone -> null.also { assembler.turnDone() }
+                        LiveTranscriptEvent.TurnDone -> {
+                            handOut(work, language, assembler.takeRest())
+                            assembler.turnDone()
+                            null
+                        }
                         LiveTranscriptEvent.GoingAway -> break
                         is LiveTranscriptEvent.Closed -> {
                             work.detail = event.detail
@@ -293,12 +306,25 @@ private suspend fun streamInto(
                     val heard = WebVideoBridge.playback.value?.positionMs ?: 0L
                     LiveAudioCaptionBridge.show(work.videoId, line, language.value ?: scriptLanguage(line), heard)
                 }
+                if (event is LiveTranscriptEvent.Final) assembler.takeSentences().forEach { handOut(work, language, it) }
             }
             null
         } finally {
+            handOut(work, language, assembler.takeRest())
             sending.cancel()
         }
     }
+
+/** One finished sentence for the panel's list and the translation (each is translated once). */
+private fun handOut(
+    work: LiveAudioWork,
+    language: LanguageGuess,
+    sentence: String?,
+) {
+    if (sentence == null) return
+    val heard = WebVideoBridge.playback.value?.positionMs ?: 0L
+    LiveAudioCaptionBridge.sentence(work.videoId, sentence, language.value ?: scriptLanguage(sentence), heard)
+}
 
 /** Every [STREAM_CHECK_MS], sends what the page played since the last send, in 100 ms pieces. */
 private suspend fun sendWhileOpen(

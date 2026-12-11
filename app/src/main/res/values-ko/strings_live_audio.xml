@@ -11,4 +11,5 @@
     <string name="live_audio_realtime_unavailable">지금은 Gemini 키로 실시간 음성 받아쓰기를 사용할 수 없어요.</string>
     <string name="live_audio_choice">AI 라이브 실시간(Gemini)</string>
     <string name="live_audio_back">자막으로 돌아가기</string>
+    <string name="live_audio_earlier">이전 문장</string>
 </resources>

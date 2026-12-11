@@ -119,7 +119,8 @@ internal fun LiveSubtitlePanel(
             LiveAudioPanelStatus(liveState)
         } else {
             // A live stream needn't wait for YouTube's captions: the AI live captions are offered at once (owner pick 2026-12-12).
-            if (liveState.liveStream && liveState.liveOriginal == null) LiveAudioPanelOffer()
+            val pageSaysLive = liveState.activeVideoId != null && liveState.pageLiveVideoId == liveState.activeVideoId
+            if ((liveState.liveStream || pageSaysLive) && liveState.liveOriginal == null) LiveAudioPanelOffer()
             Text(stringResource(R.string.status_live_subtitles_title), style = MaterialTheme.typography.labelMedium)
             Text(
                 liveState.statusMessage ?: stringResource(R.string.status_current_captions_only),
@@ -149,6 +150,7 @@ internal fun LiveSubtitlePanel(
         if (readingScreenText) return@Column
         if (listening) {
             LiveAudioStopButton()
+            LiveSentenceHistory(liveState, onWordClick)
             return@Column
         }
         TextButton(onClick = onRetry, enabled = !liveState.retryingTranscript) {
@@ -192,6 +194,44 @@ private fun LiveAudioStoppedSection(stopped: LiveAudioCaptionStatus) {
         }
     }
 }
+
+/**
+ * The AI live captions' finished sentences, newest first, each with its translation once it has one, so
+ * words can still be tapped after the line has moved on (owner pick 2026-12-12). Kept until the video is left.
+ */
+@Composable
+private fun LiveSentenceHistory(
+    state: DualSubUiState,
+    onWordClick: (WordTap) -> Unit,
+) {
+    if (state.liveSentences.isEmpty()) return
+    Spacer(Modifier.height(8.dp))
+    Text(stringResource(R.string.live_audio_earlier), style = MaterialTheme.typography.labelMedium)
+    Spacer(Modifier.height(4.dp))
+    Column(Modifier.fillMaxWidth().testTag("live_audio_sentences"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        state.liveSentences.asReversed().take(LIVE_SENTENCES_SHOWN).forEach { line ->
+            CompactSubtitleCard(
+                segment = SubtitleSegment(0, 0, 0, line.original, line.translated, liveCaptionWords(line.original)),
+                activeWordIndex = -1,
+                showOriginal = state.showOriginal(),
+                showTranslation = state.showTranslation(),
+                translationPosition = state.translationPosition,
+                active = false,
+                fontScale = state.fontScale,
+                onReplay = {},
+                replayEnabled = false,
+                wordLearningEnabled = state.wordLearningEnabled && state.resolvedSourceLanguage != null,
+                wordLearningTarget = state.wordLearningTarget,
+                tapToLearnEnabled = state.tapToLearnEnabled && state.resolvedSourceLanguage != null,
+                resolvedSourceLanguage = state.resolvedSourceLanguage,
+                targetLanguage = state.targetLanguage,
+                onWordClick = { onWordClick(it.copy(segment = null)) },
+            )
+        }
+    }
+}
+
+private const val LIVE_SENTENCES_SHOWN = 50
 
 /** "Stop AI captions": nothing more of the video goes to Gemini, and its captions come back. */
 @Composable

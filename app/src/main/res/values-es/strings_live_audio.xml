@@ -11,4 +11,5 @@
     <string name="live_audio_realtime_unavailable">Tu clave de Gemini no puede usar la transcripción en directo ahora mismo.</string>
     <string name="live_audio_choice">IA en directo, tiempo real (Gemini)</string>
     <string name="live_audio_back">Volver a los subtítulos</string>
+    <string name="live_audio_earlier">Frases anteriores</string>
 </resources>

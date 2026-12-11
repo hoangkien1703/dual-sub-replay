@@ -1,0 +1,38 @@
+package com.kienhoang.dualsubreplay.ui
+
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class LiveAudioSentencesTest {
+    @After fun stop() = LiveAudioCaptionBridge.stop()
+
+    @Test fun sentencesAreKeptInOrderForTheVideoBeingCaptioned() {
+        LiveAudioCaptionBridge.start(LiveAudioRequest("abcdefghijk"))
+        LiveAudioCaptionBridge.sentence("abcdefghijk", " Hello there. ", "en", 1_000)
+        LiveAudioCaptionBridge.sentence("anotherVid1", "Not this one.", "en", 2_000)
+        LiveAudioCaptionBridge.sentence("abcdefghijk", "  ", "en", 3_000)
+        LiveAudioCaptionBridge.sentence("abcdefghijk", "How are you?", "en", 4_000)
+        val sentences = LiveAudioCaptionBridge.sentences.value
+        assertEquals(listOf("Hello there.", "How are you?"), sentences.map { it.text })
+        assertTrue(sentences[0].number < sentences[1].number)
+    }
+
+    @Test fun onlyTheNewestSentencesAreKeptAndStoppingClearsThem() {
+        LiveAudioCaptionBridge.start(LiveAudioRequest("abcdefghijk"))
+        repeat(LIVE_SENTENCES_KEPT + 5) { LiveAudioCaptionBridge.sentence("abcdefghijk", "Line $it.", null, it.toLong()) }
+        val sentences = LiveAudioCaptionBridge.sentences.value
+        assertEquals(LIVE_SENTENCES_KEPT, sentences.size)
+        assertEquals("Line ${LIVE_SENTENCES_KEPT + 4}.", sentences.last().text)
+        LiveAudioCaptionBridge.stop()
+        assertTrue(LiveAudioCaptionBridge.sentences.value.isEmpty())
+    }
+
+    @Test fun anotherVideoStartsWithAnEmptyList() {
+        LiveAudioCaptionBridge.start(LiveAudioRequest("abcdefghijk"))
+        LiveAudioCaptionBridge.sentence("abcdefghijk", "Hello.", "en", 1_000)
+        LiveAudioCaptionBridge.start(LiveAudioRequest("anotherVid1"))
+        assertTrue(LiveAudioCaptionBridge.sentences.value.isEmpty())
+    }
+}

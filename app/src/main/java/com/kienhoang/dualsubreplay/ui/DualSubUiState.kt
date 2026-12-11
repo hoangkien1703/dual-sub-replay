@@ -108,6 +108,10 @@ data class DualSubUiState(
     val screenText: ScreenTextStatus? = null,
     /** A live stream's captions written by Gemini from its sound (LiveAudioCaptions.kt), or why they stopped. */
     val liveAudio: LiveAudioCaptionStatus? = null,
+    /** The AI live captions' finished sentences for the open video, oldest first, each translated once. */
+    val liveSentences: List<LiveSentenceLine> = emptyList(),
+    /** The video the page player said is a live stream, known while its captions still load. */
+    val pageLiveVideoId: String? = null,
     /** The loaded AI track is a song's synced lyrics from LRCLIB rather than Gemini's transcript. */
     val loadedLyrics: Boolean = false,
     /** Videos whose "Make an AI transcript?" card the person closed; kept in memory only. */

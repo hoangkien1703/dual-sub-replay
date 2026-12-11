@@ -3,6 +3,9 @@ package com.kienhoang.dualsubreplay.data
 /** The live line shows at most about this many characters: the newest sentences of a long turn. */
 internal const val LIVE_TRANSCRIPT_LINE_CHARS = 120
 
+/** A speaker who goes on this many words without a full stop gets a sentence cut there, so it is translated in time. */
+internal const val LIVE_SENTENCE_MAX_WORDS = 20
+
 private val SENTENCE_ENDS = setOf('.', '!', '?', '。', '！', '？', '…')
 
 /**
@@ -10,13 +13,19 @@ private val SENTENCE_ENDS = setOf('.', '!', '?', '。', '！', '？', '…')
  * docs/specs/2026-12-11-live-ai-captions-from-page-sound.md). Finished text may come as the whole turn
  * so far (Smart mode) or as the next piece; interim text may or may not repeat the finished part. Both
  * are handled, so no words show twice. A finished turn's line stays until the next turn's words come.
+ * Finished text is also handed out once, a sentence at a time ([takeSentences], [takeRest]), so each
+ * sentence is translated once rather than again with every new word (owner pick 2026-12-12).
  */
 internal class LiveTranscriptAssembler(
     private val maxChars: Int = LIVE_TRANSCRIPT_LINE_CHARS,
+    private val maxWords: Int = LIVE_SENTENCE_MAX_WORDS,
 ) {
     private var finished = ""
     private var interim = ""
     private var turnDone = false
+
+    /** How much of this turn's [finished] text was already handed out as sentences. */
+    private var handedOut = 0
 
     /** The line to show now, or null before any words. */
     val line: String?
@@ -50,6 +59,36 @@ internal class LiveTranscriptAssembler(
         finished = ""
         interim = ""
         turnDone = false
+        handedOut = 0
+    }
+
+    /**
+     * The finished sentences not handed out yet: each ends with a full stop (or ?, !), or is cut after
+     * [maxWords] words. The words after the last one wait for more.
+     */
+    fun takeSentences(): List<String> {
+        val sentences = mutableListOf<String>()
+        while (true) {
+            val rest = finished.substring(handedOut.coerceAtMost(finished.length))
+            if (rest.isBlank()) break
+            val cut = sentenceEnd(rest) ?: wordLimit(rest, maxWords) ?: break
+            val sentence = rest.substring(0, cut).trim()
+            if (sentence.isNotEmpty()) sentences += sentence
+            handedOut += cut
+        }
+        return sentences
+    }
+
+    /**
+     * Whatever was said and not handed out yet, as one last sentence: at the end of a turn or a session
+     * [withInterim], or after a pause without them (unfinished words may still come back finished).
+     */
+    fun takeRest(withInterim: Boolean = true): String? {
+        val said = finished.substring(handedOut.coerceAtMost(finished.length)).trim()
+        val rest = if (withInterim) joinSpoken(said, interim.trim()) else said
+        handedOut = finished.length
+        if (withInterim) interim = ""
+        return rest.takeIf(String::isNotBlank)
     }
 
     private fun startTurnIfDone() {
@@ -57,8 +96,41 @@ internal class LiveTranscriptAssembler(
         finished = ""
         interim = ""
         turnDone = false
+        handedOut = 0
     }
 }
+
+/** Where the first sentence of [text] ends (after its full stop and any closing quote), or null when none does yet. */
+internal fun sentenceEnd(text: String): Int? {
+    for (index in text.indices) {
+        if (text[index] !in SENTENCE_ENDS) continue
+        var end = index + 1
+        while (end < text.length && text[end] in SENTENCE_CLOSERS) end++
+        val next = text.getOrNull(end)
+        if (next == null || next.isWhitespace() || noSpaces(text[index]) || noSpaces(next)) return end
+    }
+    return null
+}
+
+/** Where [text]'s first [maxWords] words end, when it has more than that; else null. */
+internal fun wordLimit(
+    text: String,
+    maxWords: Int,
+): Int? {
+    var words = 0
+    var inWord = false
+    for (index in text.indices) {
+        val space = text[index].isWhitespace()
+        if (!space && !inWord) {
+            if (words == maxWords) return index
+            words++
+        }
+        inWord = !space
+    }
+    return null
+}
+
+private val SENTENCE_CLOSERS = setOf('"', '\'', '”', '’', ')', '」', '』')
 
 /** [first] then [second], with a space between them unless either side is written without spaces (Chinese, Japanese). */
 internal fun joinSpoken(

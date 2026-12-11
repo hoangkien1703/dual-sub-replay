@@ -2,8 +2,11 @@ package com.kienhoang.dualsubreplay.data
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
@@ -181,6 +184,7 @@ class PageTranscriptSource(
 
     /** The last video the page player said is a live stream now. */
     @Volatile private var liveVideoId: String? = null
+    private val liveVideo = MutableStateFlow<String?>(null)
 
     /** A document that arrived after the provider stopped waiting, kept for the next request. */
     @Volatile private var ready: Pair<Request, PageDocument>? = null
@@ -265,6 +269,9 @@ class PageTranscriptSource(
     /** True when the page player said [videoId] is a live stream now (live streams list no caption tracks). */
     fun isLive(videoId: String): Boolean = liveVideoId == videoId
 
+    /** The last video the page player said is a live stream, as soon as it says so (before its captions load). */
+    val liveVideos: StateFlow<String?> = liveVideo.asStateFlow()
+
     /** Why the page gave no transcript for [videoId] the last time it was asked, if it gave none. */
     fun problem(videoId: String): PageTranscriptProblem? = problem?.takeIf { it.first == videoId }?.second
 
@@ -300,6 +307,7 @@ class PageTranscriptSource(
         } else if (liveVideoId == request.videoId) {
             liveVideoId = null
         }
+        liveVideo.value = liveVideoId
         request.found = pageTrackSources(root)
         val renderer = root.optJSONObject("captions")?.optJSONObject("playerCaptionsTracklistRenderer")
         val tracks = renderer?.optJSONArray("captionTracks")
