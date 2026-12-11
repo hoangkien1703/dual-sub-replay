@@ -10,6 +10,7 @@
     <string name="live_audio_problem_refused">Gemini bu video üçün altyazı yazmadı.</string>
     <string name="live_audio_realtime_unavailable">Gemini açarınız hazırda canlı transkripsiyadan istifadə edə bilmir.</string>
     <string name="live_audio_choice">AI canlı real vaxt (Gemini)</string>
+    <string name="live_audio_translate_choice">AI canlı tərcümə (Gemini 4)</string>
     <string name="live_audio_back">Altyazılara qayıt</string>
     <string name="live_audio_earlier">Əvvəlki cümlələr</string>
 </resources>

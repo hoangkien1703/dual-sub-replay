@@ -784,15 +784,17 @@ class AppViewModel internal constructor(
      * any video. Gemini writes the open video's lines from the sound the page plays, in place of its own
      * captions, for this video only; [leaveLiveAudio], picking a track, Auto or another video brings them back.
      */
-    fun listenWithAi() {
+    fun listenWithAi(way: LiveAudioWay = LiveAudioWay.LIVE_TRANSLATE_OR_TRANSCRIBE) {
         if (!LIVE_AUDIO_CAPTIONS_BUILT) return
         val current = _state.value
         val videoId = current.activeVideoId?.takeUnless(VideoKeys::isBilibili) ?: return
-        if (LiveAudioCaptionBridge.listening(videoId)) return
         val picked = current.sourcePreference.takeUnless { it == "auto" || it.startsWith(TRACK_CHOICE_PREFIX) }
+        val target = current.targetLanguage.takeUnless { way == LiveAudioWay.TRANSCRIBE }
+        val request = LiveAudioRequest(videoId, picked, target, fallback = way == LiveAudioWay.LIVE_TRANSLATE_OR_TRANSCRIBE)
+        if (LiveAudioCaptionBridge.listening(request)) return
         ScreenTextBridge.stop()
         if (!LiveAudioCaptionBridge.replacesCaptions(videoId)) takeOverCaptions()
-        LiveAudioCaptionBridge.start(LiveAudioRequest(videoId, picked, current.targetLanguage))
+        LiveAudioCaptionBridge.start(request)
     }
 
     /** The Original language list offers "AI live real-time (Gemini)" while a video is open (GitHub build only). */

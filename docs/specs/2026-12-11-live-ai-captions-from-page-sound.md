@@ -58,8 +58,12 @@ to Gemini instead.
   translation, so Google translates nothing. The setup is tried with the transcription switches inside
   `generationConfig` (Google's guide) and at the top level (the Python SDK), and the first that works
   is kept. A new target language starts listening again (`LiveAudioCaptionBridge.retarget`).
-- When the key can't use Live Translate (every setup refused, or the session refused before any word
-  came back), the run falls back to the live transcription: the line fills in word by word and is
+- Both ways can be compared (owner ask 2026-12-12): Original language lists **AI live real-time
+  (Gemini)** (the live transcription with the app's translation) and **AI live translate (Gemini 4)**
+  (`LIVE_AI_TRANSLATE_CHOICE`, Live Translate alone: a key that can't use it says so in the panel).
+  The panel's Start AI live captions uses Live Translate and falls back to the transcription.
+- When the Start button's run can't use Live Translate (every setup refused, or the session refused
+  before any word came back), it falls back to the live transcription: the line fills in word by word and is
   never translated word by word (re-translating every new word never caught up). Each finished
   sentence is translated once (`LiveTranscriptAssembler.takeSentences`/`takeRest`): a sentence ends at
   its full stop, or after 20 words if the speaker never ends one. A turn that comes finished all at

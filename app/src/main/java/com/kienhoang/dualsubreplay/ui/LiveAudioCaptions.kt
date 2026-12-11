@@ -12,13 +12,22 @@ private const val LIVE_AUDIO_REVISION_BASE = 2_000_000_000_000L
 enum class LiveAudioPhase { LISTENING, PROBLEM }
 
 /**
+ * How the AI live captions hear and translate (owner ask 2026-12-12 to compare both): Gemini's live
+ * transcription with the app's translation, Gemini 4 Live Translate alone, or (the panel's Start button)
+ * Live Translate with the transcription when the key can't use it.
+ */
+enum class LiveAudioWay { TRANSCRIBE, LIVE_TRANSLATE, LIVE_TRANSLATE_OR_TRANSCRIBE }
+
+/**
  * Caption [videoId]'s sound with Gemini Live Translate into [target] (owner pick 2026-12-12), or with
- * its live transcription when the key can't use that; [language] is the Original language picked, or null for Auto.
+ * its live transcription and the app's translation when [target] is null or, with [fallback], when the
+ * key can't use Live Translate. [language] is the Original language picked, or null for Auto.
  */
 internal data class LiveAudioRequest(
     val videoId: String,
     val language: String? = null,
     val target: String? = null,
+    val fallback: Boolean = true,
 )
 
 /**
@@ -32,6 +41,8 @@ data class LiveAudioCaptionStatus(
     val phase: LiveAudioPhase,
     val problem: AiSubtitleProblem? = null,
     val detail: String? = null,
+    /** Gemini Live Translate was asked for (Original language → AI live translate (Gemini 4)). */
+    val liveTranslate: Boolean = false,
 )
 
 /** One finished sentence Gemini heard in [videoId], numbered in the order heard; each is translated once. */
@@ -86,7 +97,7 @@ internal object LiveAudioCaptionBridge {
     fun start(request: LiveAudioRequest) {
         mutableLine.value = null
         if (mutableSentences.value.firstOrNull()?.videoId != request.videoId) mutableSentences.value = emptyList()
-        mutableStatus.value = LiveAudioCaptionStatus(request.videoId, LiveAudioPhase.LISTENING)
+        mutableStatus.value = LiveAudioCaptionStatus(request.videoId, LiveAudioPhase.LISTENING, liveTranslate = request.target != null)
         mutableRequest.value = request
     }
 
@@ -105,10 +116,17 @@ internal object LiveAudioCaptionBridge {
         problem: AiSubtitleProblem,
         detail: String? = null,
     ) {
-        if (mutableRequest.value?.videoId != videoId) return
+        val request = mutableRequest.value?.takeIf { it.videoId == videoId } ?: return
         mutableRequest.value = null
         mutableLine.value = null
-        mutableStatus.value = LiveAudioCaptionStatus(videoId, LiveAudioPhase.PROBLEM, problem, detail?.take(DETAIL_CHARS))
+        mutableStatus.value =
+            LiveAudioCaptionStatus(
+                videoId = videoId,
+                phase = LiveAudioPhase.PROBLEM,
+                problem = problem,
+                detail = detail?.take(DETAIL_CHARS),
+                liveTranslate = request.target != null,
+            )
     }
 
     /** Shows [text], heard at [mediaTimeMs] of [videoId], as the live line. */
@@ -149,6 +167,12 @@ internal object LiveAudioCaptionBridge {
 
     /** True while [videoId]'s sound is being captioned. */
     fun listening(videoId: String?): Boolean = videoId != null && mutableRequest.value?.videoId == videoId
+
+    /** True while [videoId] is captioned the way [request] asks (Live Translate or the transcription). */
+    fun listening(request: LiveAudioRequest): Boolean {
+        val current = mutableRequest.value ?: return false
+        return current.videoId == request.videoId && (current.target == null) == (request.target == null)
+    }
 
     /** True while the AI captions stand in for [videoId]'s own captions: listening, or showing why they stopped. */
     fun replacesCaptions(videoId: String?): Boolean = videoId != null && mutableStatus.value?.videoId == videoId

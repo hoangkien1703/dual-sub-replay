@@ -272,6 +272,8 @@ private suspend fun oneSession(
             if (problem !in TRANSLATE_REFUSALS) return problem
         }
         work.translateSetup = null
+        // Picked on its own (to compare it with the transcription), a refusal is said, not hidden.
+        if (!work.request.fallback) return problem
         work.translateRefused = true
     }
     for (model in LIVE_TRANSCRIBE_MODELS) {
@@ -343,7 +345,7 @@ private suspend fun translateInto(
                         work.detail = event.detail
                         val problem = event.problem ?: AiSubtitleProblem.BUSY
                         // Refused before a word came back: listen again with the transcription instead.
-                        if (!heardAny && problem in TRANSLATE_REFUSALS) {
+                        if (!heardAny && problem in TRANSLATE_REFUSALS && work.request.fallback) {
                             work.translateRefused = true
                             return@coroutineScope null
                         }

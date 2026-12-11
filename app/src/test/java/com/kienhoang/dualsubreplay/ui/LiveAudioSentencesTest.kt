@@ -1,7 +1,9 @@
 package com.kienhoang.dualsubreplay.ui
 
+import com.kienhoang.dualsubreplay.assistant.AiSubtitleProblem
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -53,5 +55,18 @@ class LiveAudioSentencesTest {
         LiveAudioCaptionBridge.start(LiveAudioRequest("abcdefghijk"))
         LiveAudioCaptionBridge.retarget("ja")
         assertNull(LiveAudioCaptionBridge.request.value?.target)
+    }
+
+    @Test fun theTwoWaysAreToldApartSoPickingTheOtherStartsAgain() {
+        val translate = LiveAudioRequest("abcdefghijk", target = "vi", fallback = false)
+        val transcribe = LiveAudioRequest("abcdefghijk")
+        LiveAudioCaptionBridge.start(translate)
+        assertTrue(LiveAudioCaptionBridge.listening(translate))
+        assertFalse(LiveAudioCaptionBridge.listening(transcribe))
+        assertTrue(LiveAudioCaptionBridge.status.value?.liveTranslate == true)
+        LiveAudioCaptionBridge.problem("abcdefghijk", AiSubtitleProblem.VIDEO_UNAVAILABLE)
+        assertTrue(LiveAudioCaptionBridge.status.value?.liveTranslate == true)
+        LiveAudioCaptionBridge.start(transcribe)
+        assertFalse(LiveAudioCaptionBridge.status.value?.liveTranslate == true)
     }
 }
