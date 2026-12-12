@@ -78,3 +78,12 @@ built in per language plus the learner's own.
 - Not verified here: a real controller turning the section on (no controller in CI), and the
   built-in sites' pages on a phone (checked by hand with curl 2026-12-12: WordReference answers
   bots with 418, browsers load it).
+
+## App theme at the root (owner phone test, 2026-12-12)
+
+The first preview showed the Dictionaries window in Material's default light purple: its host
+(`BindPhraseActions` in `DualSubApp`) is composed before `DualSubApp`'s own `DualSubTheme`, and the
+device test wrapped the window in `DualSubTheme` itself, so the screenshots looked right. `MainActivity`
+now wraps the whole app in `DualSubTheme` once, which also themes the Beta site offer window that sat
+in the same spot. `AppThemeRootTest` fails if a `setContent` starts outside the theme or code outside
+`Theme.kt` makes its own color scheme.

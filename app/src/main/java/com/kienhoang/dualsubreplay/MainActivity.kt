@@ -30,6 +30,7 @@ import com.kienhoang.dualsubreplay.ui.SetupLinkInbox
 import com.kienhoang.dualsubreplay.ui.TvRemoteKeys
 import com.kienhoang.dualsubreplay.ui.dropLeftoverFullscreenRotation
 import com.kienhoang.dualsubreplay.ui.markGameControllerSeen
+import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import com.kienhoang.dualsubreplay.update.AppUpdater
 import com.kienhoang.dualsubreplay.update.REMOTE_SWITCH_CHECK_MS
 import com.kienhoang.dualsubreplay.update.RemoteSwitchFetcher
@@ -51,7 +52,9 @@ class MainActivity : ComponentActivity() {
         allowContentInDisplayCutout()
         updateImmersiveMode(resources.configuration)
         dropLeftoverFullscreenRotation()
-        setContent { LearningPlayerRoot(viewModel) }
+        // The app theme wraps everything once, here: a dialog or overlay added anywhere below can't
+        // fall back to Material's default purple (owner screenshot, 2026-12-12). AppThemeRootTest checks it.
+        setContent { DualSubTheme { LearningPlayerRoot(viewModel) } }
         // The first controller button lists Settings → Game controller from then on.
         if (!getSharedPreferences("dual_sub_preferences", 0).getBoolean(GAME_CONTROLLER_SEEN_PREFERENCE, false)) {
             GameControllerKeys.onSeen = { markGameControllerSeen(applicationContext) }
