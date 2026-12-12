@@ -12,4 +12,5 @@
     <string name="live_audio_back">Back to captions</string>
     <string name="live_audio_paused">Paused</string>
     <string name="live_audio_earlier">Earlier sentences</string>
+    <string name="live_audio_retrying">Reconnecting to Gemini…</string>
 </resources>

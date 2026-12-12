@@ -82,6 +82,23 @@ class LiveAudioSentencesTest {
         assertEquals(6, LiveAudioCaptionBridge.liveSample("abcdefghijk")?.tentativeStart)
     }
 
+    @Test fun aBusyGeminiIsTriedAgainAfterLongerWaits() {
+        // Owner ask 2026-12-12: no error screen after three quick tries.
+        val waits = generateSequence(0) { it + 1 }.map(::liveAudioRetryWaitMs).takeWhile { it != null }.toList()
+        assertEquals(listOf(2_000L, 5_000L, 10_000L, 20_000L, 30_000L), waits.take(5))
+        assertTrue(waits.drop(5).all { it == 30_000L })
+        assertEquals(13, waits.size)
+        assertNull(liveAudioRetryWaitMs(13))
+    }
+
+    @Test fun retryingShowsOnlyWhileListening() {
+        val status = LiveAudioCaptionStatus("abcdefghijk", LiveAudioPhase.LISTENING, retrying = true)
+        val listening = DualSubUiState(activeVideoId = "abcdefghijk", liveAudio = status)
+        assertTrue(listening.liveAudioRetrying())
+        assertFalse(listening.copy(activeVideoId = "bcdefghijkl").liveAudioRetrying())
+        assertFalse(listening.copy(liveAudio = status.copy(retrying = false)).liveAudioRetrying())
+    }
+
     @Test fun theListLeavesOutSentencesAlreadyOnTheLiveLine() {
         val sentences =
             listOf(

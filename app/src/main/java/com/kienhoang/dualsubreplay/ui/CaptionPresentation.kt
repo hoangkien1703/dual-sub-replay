@@ -150,7 +150,12 @@ private fun unfilteredLearningOverlayContent(
         return LearningOverlayContent(originalText = null, translatedText = null, statusText = noCaptionsStatus(state, strings))
     }
     if (state.liveFallback && (state.readsScreenText() || state.listensToLiveAudio())) {
-        val waiting = if (state.readsScreenText()) screenTextStatusText(state, strings) else strings.get(R.string.live_audio_listening)
+        val waiting =
+            when {
+                state.readsScreenText() -> screenTextStatusText(state, strings)
+                state.liveAudioRetrying() -> strings.get(R.string.live_audio_retrying)
+                else -> strings.get(R.string.live_audio_listening)
+            }
         return LearningOverlayContent(
             words = state.liveOriginal?.let(::liveCaptionWords).orEmpty(),
             originalText = state.liveOriginal,

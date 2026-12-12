@@ -388,6 +388,30 @@ class NoCaptionsCardUiTest {
     }
 
     @Test
+    fun aiLiveCaptionsSayReconnectingWhileGeminiIsBusyAndKeepTheirSentences() {
+        showPanel(
+            noCaptions.copy(
+                noCaptions = false,
+                liveStream = true,
+                liveAudio = LiveAudioCaptionStatus(videoId, LiveAudioPhase.LISTENING, retrying = true),
+                liveOriginal = "Good morning everyone.",
+                liveTranslated = "Chào buổi sáng mọi người.",
+                resolvedSourceLanguage = "en",
+                targetLanguage = "vi",
+                liveSentences =
+                    listOf(
+                        LiveSentenceLine(1, "Welcome back to the stream.", "Chào mừng trở lại buổi phát trực tiếp.", mediaTimeMs = 12_000L),
+                    ),
+            ),
+        )
+        // Owner ask 2026-12-12: a busy Gemini is tried again quietly, no error screen.
+        composeRule.onNodeWithTag("live_audio_retrying").assertIsDisplayed()
+        composeRule.onNodeWithTag("live_audio_stopped").assertDoesNotExist()
+        composeRule.onNodeWithText("Welcome back to the stream.").assertIsDisplayed()
+        saveEvidence("live-ai-captions-reconnecting")
+    }
+
+    @Test
     fun aiLiveCaptionsSayPausedWhileTheVideoIsPausedAndKeepTheirSentences() {
         showPanel(
             noCaptions.copy(

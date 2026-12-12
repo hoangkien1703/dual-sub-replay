@@ -34,6 +34,8 @@ data class LiveAudioCaptionStatus(
     val phase: LiveAudioPhase,
     val problem: AiSubtitleProblem? = null,
     val detail: String? = null,
+    /** Gemini was busy or out of reach and listening is about to try again ([liveAudioRetryWaitMs]). */
+    val retrying: Boolean = false,
 )
 
 /** One finished sentence Gemini heard in [videoId], numbered in the order heard; each is translated once. */
@@ -102,6 +104,17 @@ internal object LiveAudioCaptionBridge {
         mutableStatus.value = null
         mutableLine.value = null
         if (clearSentences) mutableSentences.value = emptyList()
+    }
+
+    /** While listening to [videoId], Gemini was busy or out of reach and a new try is coming ([retrying]), or it answered. */
+    @Synchronized
+    fun retrying(
+        videoId: String,
+        retrying: Boolean,
+    ) {
+        val status = mutableStatus.value ?: return
+        if (status.videoId != videoId || status.phase != LiveAudioPhase.LISTENING || status.retrying == retrying) return
+        mutableStatus.value = status.copy(retrying = retrying)
     }
 
     /** Listening stopped for [problem]; the card says why and offers Try again. */
@@ -187,6 +200,22 @@ internal fun DualSubUiState.listensToLiveAudio(): Boolean =
 
 /** Why the open video's AI captions stopped, or null. */
 internal fun DualSubUiState.liveAudioProblem(): AiSubtitleProblem? = liveAudioStopped()?.problem
+
+/** The open video's AI live captions are waiting to reach Gemini again after it was busy. */
+internal fun DualSubUiState.liveAudioRetrying(): Boolean = listensToLiveAudio() && liveAudio?.retrying == true
+
+/**
+ * How long to wait before try [attempt] (0 first) after Gemini was busy or out of reach: 2, 5, 10, 20
+ * and 30 s, then every 30 s, about 5 minutes in all; null once it is time to stop and say why (owner
+ * ask 2026-12-12). Each try opens one live session, so a key is asked at most 6 times a minute.
+ */
+internal fun liveAudioRetryWaitMs(attempt: Int): Long? {
+    if (attempt < 0 || attempt >= LIVE_AUDIO_RETRIES) return null
+    return LIVE_AUDIO_RETRY_WAITS_S.getOrElse(attempt) { LIVE_AUDIO_RETRY_WAITS_S.last() } * 1_000L
+}
+
+private val LIVE_AUDIO_RETRY_WAITS_S = longArrayOf(2, 5, 10, 20, 30)
+private const val LIVE_AUDIO_RETRIES = 13
 
 /** The open video's AI captions that stopped, with why, or null. */
 internal fun DualSubUiState.liveAudioStopped(): LiveAudioCaptionStatus? =

@@ -81,10 +81,6 @@ private const val PAUSE_KEEP_OPEN_MS = 12_000L
 /** A session must be set up within this long. */
 private const val SETUP_WAIT_MS = 15_000L
 
-/** Problems in a row, of the kind that may pass (busy, network), before listening stops. */
-private const val PASSING_PROBLEMS_LIMIT = 3
-private const val PASSING_PROBLEM_WAIT_MS = 3_000L
-
 /** The live mode sends sound in 100 ms pieces, as the Live API asks. */
 private const val STREAM_PIECE_SAMPLES = LIVE_AUDIO_SEND_RATE / 10
 
@@ -150,6 +146,9 @@ private class LiveAudioWork(
     /** The service's own words for the last session that closed, key removed; shown under a stop for reports. */
     @Volatile var detail: String? = null
 
+    /** Sessions Gemini set up in this run; one going up means the earlier tries worked. */
+    @Volatile var sessionsReady = 0
+
     private var heardAt = SystemClock.elapsedRealtime()
 
     /** Resets the no-sound clock when playback resumes after a pause or buffer stall. */
@@ -199,19 +198,29 @@ private suspend fun listenContained(work: LiveAudioWork) {
 /** Problems a live session may get over by connecting again a few seconds later. */
 private val PASSING = setOf(AiSubtitleProblem.BUSY, AiSubtitleProblem.NETWORK, AiSubtitleProblem.FAILED)
 
+/**
+ * Opens live sessions while the video plays. When Gemini is busy or out of reach it tries again after
+ * [liveAudioRetryWaitMs] (2, 5, 10, 20, 30 s, then every 30 s, about 5 minutes), keeping the line and
+ * sentences and saying "Reconnecting" instead of stopping (owner ask 2026-12-12). Waits only count
+ * while the video plays: a paused video waits for play before the next try.
+ */
 private suspend fun streamWhilePlaying(work: LiveAudioWork) {
-    var passing = 0
+    var attempt = 0
     while (currentCoroutineContext().isActive) {
         // Wait until the video is actually playing on screen before opening a WebSocket.
         work.sendingActive.first { it }
         work.resetSilenceClock()
+        val readyBefore = work.sessionsReady
         val ended = oneSession(work)
+        if (work.sessionsReady != readyBefore) attempt = 0
         if (ended == null) {
-            passing = 0
+            attempt = 0
             continue
         }
-        if (ended !in PASSING || ++passing >= PASSING_PROBLEMS_LIMIT) throw AiSubtitleException(ended, work.detail)
-        delay(PASSING_PROBLEM_WAIT_MS)
+        val wait = if (ended in PASSING) liveAudioRetryWaitMs(attempt++) else null
+        if (wait == null) throw AiSubtitleException(ended, work.detail)
+        LiveAudioCaptionBridge.retrying(work.videoId, true)
+        delay(wait)
     }
 }
 
@@ -241,6 +250,8 @@ private suspend fun tryLiveTranscribe(
             val refused = setUp(work, model, session)
             if (refused == null) {
                 AiKeyPacer.Shared.answered(paced)
+                work.sessionsReady++
+                LiveAudioCaptionBridge.retrying(work.videoId, false)
                 return streamInto(work, session)
             }
             problem = refused

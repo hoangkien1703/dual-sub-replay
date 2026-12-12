@@ -233,9 +233,16 @@ private fun LiveAudioPanelStatus(state: DualSubUiState) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.testTag("live_audio_paused"),
             )
+        } else if (state.liveAudioRetrying()) {
+            Text(
+                stringResource(R.string.live_audio_retrying),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("live_audio_retrying"),
+            )
         }
     }
-    if (state.liveOriginal == null && !state.playbackPaused) {
+    if (state.liveOriginal == null && !state.playbackPaused && !state.liveAudioRetrying()) {
         Text(stringResource(R.string.live_audio_listening), style = MaterialTheme.typography.bodySmall)
     }
 }

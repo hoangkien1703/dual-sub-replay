@@ -12,4 +12,5 @@
     <string name="live_audio_back">Quay lại phụ đề</string>
     <string name="live_audio_paused">Đã tạm dừng</string>
     <string name="live_audio_earlier">Các câu trước</string>
+    <string name="live_audio_retrying">Đang kết nối lại với Gemini…</string>
 </resources>
