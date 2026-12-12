@@ -54,9 +54,15 @@ class LiveAudioSentencesTest {
     }
 
     @Test fun noLiveTranslateChoiceIsLeftInAnyInterfaceLanguage() {
-        val files = File("src/main/res").listFiles().orEmpty().map { File(it, "strings_live_audio.xml") }.filter(File::exists)
-        assertTrue(files.isNotEmpty())
-        files.forEach { assertFalse(it.path, "live_audio_translate_choice" in it.readText()) }
+        val folders = File("src/main/res").listFiles().orEmpty()
+        var checked = 0
+        for (folder in folders) {
+            val file = File(folder, "strings_live_audio.xml")
+            if (!file.exists()) continue
+            checked++
+            assertFalse(file.path, "live_audio_translate_choice" in file.readText())
+        }
+        assertTrue(checked > 0)
     }
 
     @Test fun aiLiveCaptionsDisplayImmediatelyBeforeLanguageIsDetected() {
