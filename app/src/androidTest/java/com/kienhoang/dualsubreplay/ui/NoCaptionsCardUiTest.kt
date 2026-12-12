@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -407,6 +408,7 @@ class NoCaptionsCardUiTest {
     @Test
     fun liveTranscriptShowsTentativeLiveLineEarlierSentencesCopyAndDvrSeek() {
         var soughtMs = -1L
+        var tappedWord: String? = null
         val state =
             noCaptions.copy(
                 noCaptions = false,
@@ -428,7 +430,12 @@ class NoCaptionsCardUiTest {
                 CompositionLocalProvider(LocalAiSubtitleActions provides actions) {
                     AppPanel {
                         Box(Modifier.fillMaxWidth().height(420.dp)) {
-                            LiveSubtitlePanel(state, onRetry = {}, onWordClick = {}, onSeekMs = { soughtMs = it })
+                            LiveSubtitlePanel(
+                                state,
+                                onRetry = {},
+                                onWordClick = { tappedWord = it.word },
+                                onSeekMs = { soughtMs = it },
+                            )
                         }
                     }
                 }
@@ -438,6 +445,9 @@ class NoCaptionsCardUiTest {
         composeRule.onNodeWithTag("live_transcript_copy").assertIsDisplayed().performClick()
         composeRule.onNodeWithText("Copied").assertIsDisplayed()
         composeRule.onNodeWithText("Welcome back to the stream.", useUnmergedTree = true).performClick()
+        assertEquals(true, !tappedWord.isNullOrBlank())
+        val replayButtons = composeRule.onAllNodesWithContentDescription("Replay this paragraph", useUnmergedTree = true)
+        replayButtons[1].performClick()
         assertEquals(12_000L, soughtMs)
         saveEvidence("live-ai-captions-transcript")
     }

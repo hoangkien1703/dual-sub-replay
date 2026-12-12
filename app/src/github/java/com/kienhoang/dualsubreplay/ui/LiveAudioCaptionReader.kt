@@ -104,21 +104,25 @@ internal fun LiveAudioCaptionReader(
 ) {
     val context = LocalContext.current.applicationContext
     LaunchedEffect(webView) {
-        val sendingActive = MutableStateFlow(false)
-        launch {
-            val active =
-                combine(LiveAudioCaptionBridge.request, onScreen, WebVideoBridge.playback) { request, shown, playback ->
-                    request != null && shown && playback?.videoId == request.videoId && playback.isPlaying() && !playback.ad
-                }
-            active.distinctUntilChanged().collect { sendingActive.value = it }
-        }
         LiveAudioCaptionBridge.request.collectLatest { request ->
             if (request == null) return@collectLatest
-            val work = LiveAudioWork(context, webView, request, sendingActive)
-            try {
-                listenContained(work)
-            } finally {
-                withContext(NonCancellable) { pageScript(webView, LIVE_AUDIO_STOP_SCRIPT) }
+            val sendingActive = MutableStateFlow(false)
+            coroutineScope {
+                val watcher =
+                    launch {
+                        val active =
+                            combine(onScreen, WebVideoBridge.playback) { shown, playback ->
+                                shown && playback?.videoId == request.videoId && playback.isPlaying() && !playback.ad
+                            }
+                        active.distinctUntilChanged().collect { sendingActive.value = it }
+                    }
+                val work = LiveAudioWork(context, webView, request, sendingActive)
+                try {
+                    listenContained(work)
+                } finally {
+                    watcher.cancel()
+                    withContext(NonCancellable) { pageScript(webView, LIVE_AUDIO_STOP_SCRIPT) }
+                }
             }
         }
     }
@@ -278,7 +282,7 @@ private suspend fun tryLiveTranscribe(
     key: String,
     paced: String,
 ): AiSubtitleProblem? {
-    val languages = work.request.language?.let(::listOf).orEmpty()
+    val languages = listOfNotNull(work.request.language)
     var problem: AiSubtitleProblem = AiSubtitleProblem.VIDEO_UNAVAILABLE
     for (model in LIVE_TRANSCRIBE_MODELS) {
         val session = work.transcriber.open(key, model, languages = languages)
@@ -527,7 +531,7 @@ private const val SESSION_POLL_SLICE_MS = 1_000L
  * drains all newly captured PCM blocks in one JS round-trip. Re-verifies `https:` + `*.youtube.com`.
  */
 internal fun liveAudioDrainScript(videoId: String): String {
-    val safeId = videoId.takeIf { it.matches(LIVE_PAGE_VIDEO_ID) }.orEmpty()
+    val safeId = if (videoId.matches(LIVE_PAGE_VIDEO_ID)) videoId else ""
     return """
         (function() {
           const host = window.location.hostname.toLowerCase().replace(/\.${'$'}/, '');

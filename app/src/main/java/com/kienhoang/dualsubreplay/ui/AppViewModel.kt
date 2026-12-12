@@ -712,6 +712,14 @@ class AppViewModel internal constructor(
             return
         }
         if (streamingWords) return
+        launchDebouncedLiveTranslation(videoId, key, ticket)
+    }
+
+    private fun launchDebouncedLiveTranslation(
+        videoId: String,
+        key: LiveTranslationKey,
+        ticket: Long,
+    ) {
         liveTranslationJob =
             viewModelScope.launch {
                 try {
