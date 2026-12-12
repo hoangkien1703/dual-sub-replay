@@ -71,9 +71,20 @@ to Gemini instead.
     overlay and panel while finalized words render crisp; `AppViewModel` collects `LiveAudioCaptionBridge.line`
     directly without waiting for the playback poll; `LiveSentenceHistory` uses a `LazyColumn` with a Copy
     button and DVR tap-to-seek when `mediaTimeMs > 0`.
-  - **Built-in YouTube roll-up live captions (GitHub + Play):** `RollUpCaptionAssembler` now shows
-    rolling words immediately (with tentative tail dimmed) while emitting finished sentences to the same
-    live transcript list and translation queue.
+  - Built-in YouTube roll-up live captions are unchanged (PR 391's roll-up change reached the Play
+    build too and was left out of PR 390).
+- **Fixes after testing PR 391 (owner screenshots 2026-12-12, "adapt it in your PR 390"):**
+  - The translation under the live line is the translation of the finished sentences that are on the
+    line now (`lineTranslation`), never the previous line's; until one is translated it says
+    "Translating…".
+  - Words Gemini sends again are shown once (`mergeSpoken`): "look to my to" then "to my right" is
+    "look to my right", "shareholders" twice is one.
+  - A short pause ends Gemini's turn in the middle of a sentence (the Hybrid VAD): the unfinished end
+    (no full stop, under 20 words) now begins the next turn's line and goes out with its sentence
+    (`LiveTranscriptAssembler.endTurn`), and goes out alone when listening stops.
+  - `LiveSentenceDeduper` (one per listening run) drops a row when most of its words just went out,
+    and trims words that only repeat the end of the last row, so a sentence's end never shows again
+    as its own row.
 - Nothing is sent while the video is paused, off screen or playing an ad.
 - Failures stop listening and say why in the panel, with Try again, Back to captions and a short
   detail line for reports (the model's close reason, or the page recorder's state): no key or a
@@ -95,8 +106,6 @@ to Gemini instead.
   Intellectual Property policy also rejects apps that facilitate copying copyrighted streams
   ([policy](https://support.google.com/googleplay/android-developer/answer/9888072?hl=en)). Sending a
   stream's sound to a third party is close enough to those lines that the Play build leaves it out.
-- Built-in YouTube roll-up live captions (`ui/LiveRollUpCaptions.kt`) only read rendered DOM text on the
-  page, never send audio, and work on both Play and GitHub builds.
 - The Gemini key never appears in logs or messages (`redactApiKey`); the live socket carries it in
   the URL as the Live API asks, over TLS only.
 - Keys take turns through `AiKeyPacer.Shared` (one take per live session).
@@ -105,8 +114,7 @@ to Gemini instead.
 ## Proposed approach / plan
 
 1. `ui/LiveAudioCaptions.kt` (main): `LiveAudioCaptionBridge` holds request, status, newest line
-   (with `tentativeStart` for dimmed interim words) and live sentences (shared with YouTube roll-up
-   captions); `AppViewModel` collects `line` reactively without waiting for the 100 ms playback poll.
+   (with `tentativeStart` for dimmed interim words) and live sentences; `AppViewModel` collects `line` reactively without waiting for the 100 ms playback poll.
 2. `assistant/AiLiveTranscriber.kt` (github): parse `inputTranscription.languageCode`, support
    `sendAudioStreamEnd()`, pass `languages` hint when user picked an Original language, try top-level
    `inputAudioTranscription`/`outputAudioTranscription` first for Live Translate.
@@ -117,11 +125,10 @@ to Gemini instead.
    2048-sample blocks, single `drain()` every 120 ms), client-side RMS Hybrid VAD sending
    `audioStreamEnd` on short pauses, keep WebSocket open across brief pauses/buffering (< 12 s),
    and remove the 8 s Flash-Lite WAV language-guess bottleneck.
-5. `ui/LiveSubtitleRecovery.kt`, `ui/LiveRollUpCaptions.kt`, `ui/SubtitleWordHighlight.kt`,
+5. `ui/LiveSubtitleRecovery.kt`, `ui/SubtitleWordHighlight.kt`,
    `ui/CaptionPresentation.kt`, `ui/LearningPlayerRoot.kt` (main): display `liveOriginal` even before
-   a language code is known (Google translates with `"auto"`), dim tentative tail words, upgrade
-   `RollUpCaptionAssembler` to show rolling words immediately + emit sentences to `liveSentences`,
-   and render `LiveSubtitlePanel` with a `LazyColumn` transcript, Copy button, and DVR seek.
+   a language code is known (Google translates with `"auto"`), dim tentative tail words, show under
+   the line only the translations of its own sentences (`lineTranslation`), and render `LiveSubtitlePanel` with a `LazyColumn` transcript, Copy button, and DVR seek.
 
 ## Acceptance criteria
 
@@ -135,8 +142,9 @@ to Gemini instead.
 - [ ] Pausing (< 12 s) pauses sending without dropping the session; longer pauses, off screen or an
       ad close and resume cleanly when playing again.
 - [ ] A key without live transcription shows its message, with Back to captions.
-- [ ] Built-in YouTube roll-up live captions show rolling words immediately and populate the live
-      transcript list on both Play and GitHub builds.
+- [ ] The translation under the live line belongs to the words on it; no row repeats words of the
+      row before it, and a sentence cut by a short pause shows as one row.
+- [ ] Built-in YouTube roll-up live captions work as before on both builds.
 - [ ] The Play bundle check passes and the Play build contains no live AI audio code (`__dualSubLiveAudio`,
       `BidiGenerateContent`, `inputAudioTranscription`, etc.).
 - [ ] No new permission in the merged manifest.
@@ -145,7 +153,7 @@ to Gemini instead.
 
 | Category | Command/scenario and expected result | Environment / applicability |
 | --- | --- | --- |
-| Unit tests | `./gradlew testDebugUnitTest`: live audio tap parser, Hybrid VAD, assembler interim/final/overlap/tentative, Live Translate setup & pairer, roll-up real-time words + sentences, auto-language live translation | Local + CI |
+| Unit tests | `./gradlew testDebugUnitTest`: live audio tap parser, Hybrid VAD, assembler interim/final/overlap/tentative, Live Translate setup & pairer, repeated words merged, carried sentence ends, row dedupe, line translation, auto-language live translation | Local + CI |
 | Android lint/build | `formatCheck complexityCheck lintDebug assembleDebug assembleDebugAndroidTest`, Play bundle check, `tools/tests` | Local + CI |
 | Managed-device/emulator | `NoCaptionsCardUiTest` (including live word-by-word overlay + live transcript Dark & Light screenshots) | PR CI |
 | Physical-device/manual | Owner tests a live stream and a recorded video with the preview APK | Owner's phone |
@@ -164,7 +172,7 @@ to Gemini instead.
 
 ## Release intent
 
-`release:patch`: it changes the APK (both GitHub AI live captions and Play/GitHub roll-up live captions).
+`release:patch`: it changes the APK (GitHub AI live captions; the live panel's list layout in both builds).
 
 ## Implementation result
 

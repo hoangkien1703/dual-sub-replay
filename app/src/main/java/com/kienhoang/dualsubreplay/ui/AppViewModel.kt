@@ -186,10 +186,8 @@ class AppViewModel internal constructor(
     private val liveTranslationGate = LiveTranslationGate()
     private var liveTranslationJob: Job? = null
 
-    /** Live captions' finished sentence translations (AI live and roll-up), by sentence number and target language. */
+    /** The AI live captions' sentence translations, by sentence number and target language. */
     private val liveSentenceTranslations = HashMap<String, String>()
-    private val rollUpSentences = MutableStateFlow<List<LiveAudioSentence>>(emptyList())
-    private var rollUpSentenceNumber = 0L
     private var rejectedLiveRevision: Long? = null
 
     private val tabStore = BrowserTabStore(preferences, preferences.getString("last_browser_url", null), CrashReports.takeSafeStart())
@@ -464,18 +462,14 @@ class AppViewModel internal constructor(
                 }
             }
         }
-        // Each finished sentence of AI live captions or built-in YouTube roll-up captions is translated once.
+        // Each finished sentence of the AI live captions is translated once (owner pick 2026-12-12).
         viewModelScope.launch {
             combine(
                 LiveAudioCaptionBridge.sentences,
-                rollUpSentences,
                 _state.map { it.activeVideoId to it.targetLanguage }.distinctUntilChanged(),
-            ) { aiSentences, rollSentences, (videoId, target) ->
-                val activeAi = aiSentences.filter { it.videoId == videoId }
-                val activeRoll = rollSentences.filter { it.videoId == videoId }
-                val chosen = if (LiveAudioCaptionBridge.replacesCaptions(videoId) || activeAi.isNotEmpty()) activeAi else activeRoll
-                Triple(chosen, videoId, target)
-            }.conflate()
+            ) { sentences, (videoId, target) -> Triple(sentences.filter { it.videoId == videoId }, videoId, target) }
+                // A translation under way finishes even when the next sentence comes (it used to be dropped and stay "Translating…").
+                .conflate()
                 .collect { (sentences, videoId, target) -> translateLiveSentences(sentences, videoId, target) }
         }
         // Gemini Live Translate translates into the target language: a new one starts listening again.
@@ -564,33 +558,13 @@ class AppViewModel internal constructor(
         updatePlaybackRequest(seek)
         if (current.liveFallback) {
             val wholeLine = liveCaption?.rollUp == true || liveCaption?.screenText == true || liveCaption?.aiAudio == true
-            val transformed = rollUpCaptions.transform(liveCaption, timeMs, seek)
-            if (liveCaption?.rollUp == true) {
-                val finished = rollUpCaptions.drainFinishedSentences()
-                if (finished.isNotEmpty()) {
-                    recordRollUpSentences(videoId, finished, liveCaption.languageCode, timeMs)
-                }
-            }
-            updateLiveFallbackPlayback(videoId, transformed, seek, wholeLine)
+            updateLiveFallbackPlayback(videoId, rollUpCaptions.transform(liveCaption, timeMs, seek), seek, wholeLine)
         } else {
             // Captions arrived after all: they replace the text read from the picture. AI live captions
             // picked for a video keep the live path (liveFallback) until they're left, so they aren't here.
             if (ScreenTextBridge.request.value != null) ScreenTextBridge.stop()
             updateTranscriptPlayback(current, liveCaption, timeMs)
         }
-    }
-
-    private fun recordRollUpSentences(
-        videoId: String,
-        sentences: List<String>,
-        language: String?,
-        mediaTimeMs: Long,
-    ) {
-        val added =
-            sentences.map { text ->
-                LiveAudioSentence(videoId, ++rollUpSentenceNumber, text, language, mediaTimeMs)
-            }
-        rollUpSentences.update { current -> (current.filter { it.videoId == videoId } + added).takeLast(LIVE_SENTENCES_KEPT) }
     }
 
     private fun updateLiveFallbackPlayback(
@@ -607,7 +581,7 @@ class AppViewModel internal constructor(
                     liveTranslationKey(it, videoId, current.targetLanguage, current.hideSoundCues) == liveTranslationGate.key &&
                     it.revision != rejectedLiveRevision
             }
-        // Roll-up and AI live captions show live words directly (with tentativeStart), so karaoke stays off.
+        // A roll-up sentence is shown once it is finished, so there is no word to follow.
         liveCaptionProgress = accepted?.takeUnless { rollUp }?.let { reconcileLiveCaptionProgress(liveCaptionProgress, it) }
         val nextWord = if (current.wordHighlightEnabled) liveCaptionProgress?.activeWordIndex ?: -1 else -1
         _playbackCursor.update { if (it.activeWordIndex == nextWord) it else it.copy(activeWordIndex = nextWord) }
@@ -675,7 +649,7 @@ class AppViewModel internal constructor(
                 _state.value.targetLanguage,
                 _state.value.hideSoundCues,
             )
-        val streamingWords = key != null && (sample?.aiAudio == true || sample?.rollUp == true)
+        val streamingWords = key != null && sample?.aiAudio == true
         val tentativeStart = sample?.tentativeStart?.takeIf { key != null && it < key.text.length }
         if (!liveTranslationGate.update(key, seek)) {
             if (streamingWords) showGrowingLiveState(sample?.translated, tentativeStart)
@@ -683,8 +657,8 @@ class AppViewModel internal constructor(
         }
         liveTranslationJob?.cancel()
         val ticket = liveTranslationGate.generation
-        // Live word-by-word captions show Gemini's live translation or the newest finished sentence's translation.
-        val liveTranslated = if (streamingWords) aiLiveTranslation(sample) else null
+        // Live word-by-word captions show Gemini's live translation or the translations of the finished sentences on the line.
+        val liveTranslated = if (streamingWords) aiLiveTranslation(sample, key?.text) else null
         _playbackCursor.update {
             it.copy(liveOriginal = key?.text, liveTranslated = liveTranslated, liveTentativeStart = tentativeStart)
         }
@@ -862,12 +836,11 @@ class AppViewModel internal constructor(
         return true
     }
 
-    /**
-     * Shows the live captions' finished [sentences] of [videoId] with their translations into [target],
-     * translating each once, newest first, so the line under the video is never more than a sentence behind.
-     */
-    private fun aiLiveTranslation(sample: LiveCaptionSample?): String? =
-        sample?.translated ?: _state.value.liveSentences.lastOrNull { it.translated != null }?.translated
+    /** Gemini Live Translate's own words for the line, else the translations of the finished sentences on [line]. */
+    private fun aiLiveTranslation(
+        sample: LiveCaptionSample?,
+        line: String?,
+    ): String? = sample?.translated ?: lineTranslation(line, _state.value.liveSentences)
 
     /** Updates growing translation or tentative-word boundary when the displayed live words stay unchanged. */
     private fun showGrowingLiveState(
@@ -884,6 +857,10 @@ class AppViewModel internal constructor(
         }
     }
 
+    /**
+     * Shows the live captions' finished [sentences] of [videoId] with their translations into [target],
+     * translating each once, newest first, so the line under the video is never more than a sentence behind.
+     */
     private suspend fun translateLiveSentences(
         sentences: List<LiveAudioSentence>,
         videoId: String?,
@@ -895,12 +872,12 @@ class AppViewModel internal constructor(
                     LiveSentenceLine(it.number, it.text, liveSentenceTranslations[liveSentenceKey(it.number, target)], it.mediaTimeMs)
                 }
             _state.update { if (it.liveSentences == lines) it else it.copy(liveSentences = lines) }
-            val newest = lines.lastOrNull { it.translated != null }?.translated ?: return
-            val streaming = LiveAudioCaptionBridge.listening(videoId) || rollUpSentences.value.any { it.videoId == videoId }
+            val streaming = LiveAudioCaptionBridge.listening(videoId)
             // Gemini Live Translate shows its own translation under the line as it comes.
             if (streaming && sentences.lastOrNull()?.translated == null) {
                 _playbackCursor.update {
-                    if (it.liveTranslated == newest || it.liveOriginal == null) it else it.copy(liveTranslated = newest)
+                    val onLine = it.liveOriginal?.let { line -> lineTranslation(line, lines) }
+                    if (it.liveOriginal == null || it.liveTranslated == onLine) it else it.copy(liveTranslated = onLine)
                 }
             }
         }
@@ -939,8 +916,6 @@ class AppViewModel internal constructor(
         loadingJob?.cancel()
         _state.value.activeVideoId?.let { if (aiSubtitles.isRunning(it)) aiSubtitles.stop() }
         liveCaptionTracker.reset()
-        rollUpCaptions.reset()
-        rollUpSentences.value = emptyList()
         liveCaptionProgress = null
         rejectedLiveRevision = null
         liveTranslationGate.reset()
@@ -1619,8 +1594,6 @@ class AppViewModel internal constructor(
         if (_state.value.activeVideoId == null) return
         ScreenTextBridge.stop()
         LiveAudioCaptionBridge.stop()
-        rollUpCaptions.reset()
-        rollUpSentences.value = emptyList()
         immersionTracker.reset()
         flushImmersion()
         loadGeneration += 1
@@ -1690,8 +1663,6 @@ class AppViewModel internal constructor(
         if (_state.value.activeVideoId != videoId) {
             ScreenTextBridge.stop()
             LiveAudioCaptionBridge.stop()
-            rollUpCaptions.reset()
-            rollUpSentences.value = emptyList()
         }
         // A settings change while the picture's text or the AI live captions replace the captions applies to the next line.
         if (ScreenTextBridge.replacesCaptions(videoId) || LiveAudioCaptionBridge.replacesCaptions(videoId)) {

@@ -2,6 +2,8 @@ package com.kienhoang.dualsubreplay.ui
 
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.assistant.AiSubtitleProblem
+import com.kienhoang.dualsubreplay.data.longestCommonRun
+import com.kienhoang.dualsubreplay.data.spokenTokens
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -243,3 +245,33 @@ internal fun liveAudioProblemText(problem: AiSubtitleProblem): Int =
         AiSubtitleProblem.NO_SPEECH -> R.string.live_audio_no_sound
         else -> R.string.ai_subtitles_problem_failed
     }
+
+/**
+ * The translation to show under the live AI line [line]: the translations of the finished [sentences]
+ * that are on the line now, oldest first, or null while none of them is translated. A sentence from an
+ * earlier line never shows under a new one (owner report 2026-12-12, PR 391's screenshots).
+ */
+internal fun lineTranslation(
+    line: String?,
+    sentences: List<LiveSentenceLine>,
+): String? {
+    val lineTokens = line?.let(::spokenTokens).orEmpty()
+    if (lineTokens.isEmpty()) return null
+    return sentences
+        .takeLast(LINE_SENTENCES_CHECKED)
+        .filter { sentence -> !sentence.translated.isNullOrBlank() && onLine(spokenTokens(sentence.original), lineTokens) }
+        .joinToString(" ") { it.translated.orEmpty().trim() }
+        .ifBlank { null }
+}
+
+/** True when most of [sentence] is on [line] side by side: the line can begin partway into its first sentence. */
+private fun onLine(
+    sentence: List<String>,
+    line: List<String>,
+): Boolean {
+    if (sentence.isEmpty()) return false
+    val needed = if (sentence.size <= 2) sentence.size else (sentence.size * 3 + 4) / 5
+    return longestCommonRun(sentence, line) >= needed
+}
+
+private const val LINE_SENTENCES_CHECKED = 6

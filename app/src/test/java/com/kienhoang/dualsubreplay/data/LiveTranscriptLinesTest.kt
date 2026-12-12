@@ -186,4 +186,85 @@ class LiveTranscriptLinesTest {
         assertEquals("bon nam sau bay tam", pairs.displayTranslation)
         assertEquals(listOf("one two three four five" to "mot hai ba bon nam"), pairs.takePairs())
     }
+
+    @Test
+    fun wordsGeminiSaysAgainShowOnce() {
+        // PR 391's screenshots (2026-12-12): "look to my to to my right" and "shareholders shareholders".
+        assertEquals(
+            "members that look to my right, whether it's",
+            mergeSpoken("members that look to my to", "to my right, whether it's"),
+        )
+        assertEquals("our shareholders are happy", mergeSpoken("our shareholders", "shareholders are happy"))
+        assertEquals("I went home", mergeSpoken("I went", "home"))
+        assertEquals("we need to to be clear", mergeSpoken("we need to", "to be clear"))
+        assertEquals("今日はいい天気", mergeSpoken("今日はい", "はいい天気"))
+        val lines = LiveTranscriptAssembler()
+        lines.final("members that look to my to")
+        assertEquals("members that look to my right, whether it's", lines.interim("to my right, whether it's"))
+    }
+
+    @Test
+    fun aSentenceCutByAShortPauseBecomesOneRow() {
+        val lines = LiveTranscriptAssembler()
+        val rows = mutableListOf<String>()
+        val repeats = LiveSentenceDeduper()
+
+        fun handOut(sentences: List<String>) = sentences.forEach { sentence -> repeats.accept(sentence)?.let(rows::add) }
+        lines.final("Because we have 6 minutes each, I'm going to suggest that you be as")
+        handOut(lines.takeSentences())
+        handOut(lines.endTurn())
+        assertEquals(emptyList<String>(), rows)
+        assertEquals("Because we have 6 minutes each, I'm going to suggest that you be as", lines.line)
+        assertEquals(
+            "Because we have 6 minutes each, I'm going to suggest that you be as quick on your answers as humanly possible.",
+            lines.interim("quick on your answers as humanly possible."),
+        )
+        lines.interim("quick on your answers as humanly possible. I will say")
+        handOut(lines.takeInterimSentences())
+        lines.final("quick on your answers as humanly possible. I will say this.")
+        handOut(lines.takeSentences())
+        handOut(lines.endTurn())
+        assertEquals(
+            listOf(
+                "Because we have 6 minutes each, I'm going to suggest that you be as quick on your answers as humanly possible.",
+                "I will say this.",
+            ),
+            rows,
+        )
+    }
+
+    @Test
+    fun wordsKeptForTheNextTurnGoOutWhenListeningEnds() {
+        val lines = LiveTranscriptAssembler()
+        lines.final("And then we")
+        assertEquals(emptyList<String>(), lines.endTurn())
+        assertEquals(listOf("And then we"), lines.takeRest())
+        assertEquals(emptyList<String>(), lines.takeRest())
+    }
+
+    @Test
+    fun aWholeTurnAfterKeptWordsDoesNotRepeatThem() {
+        val lines = LiveTranscriptAssembler()
+        lines.final("We changed our")
+        lines.endTurn()
+        lines.final("disclosure last year. Next")
+        assertEquals(listOf("We changed our disclosure last year."), lines.takeSentences())
+        lines.final("disclosure last year. Next question")
+        assertEquals("We changed our disclosure last year. Next question", lines.line)
+        assertEquals(listOf("Next question"), lines.takeRest())
+    }
+
+    @Test
+    fun rowsNeverRepeatWordsThatJustWentOut() {
+        val repeats = LiveSentenceDeduper()
+        val whole = "Because we have 6 minutes each, I'm going to suggest that you be as quick on your answers as humanly possible."
+        assertEquals(whole, repeats.accept(whole))
+        assertNull(repeats.accept("quick on your answers as humanly possible."))
+        assertEquals("I will say this.", repeats.accept("I will say this."))
+        assertEquals("There are a number of members", repeats.accept("say this. There are a number of members"))
+        assertEquals("Thank you.", repeats.accept("Thank you."))
+        assertNull(repeats.accept("Thank you."))
+        // Gemini Live Translate's rows keep their words, so they still match their translation.
+        assertEquals("members are here today", repeats.accept("members are here today", trimStart = false))
+    }
 }

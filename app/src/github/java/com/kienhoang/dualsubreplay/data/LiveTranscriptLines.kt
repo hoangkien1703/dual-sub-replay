@@ -26,9 +26,26 @@ internal class LiveTranscriptAssembler(
     private val maxChars: Int = LIVE_TRANSCRIPT_LINE_CHARS,
     private val maxWords: Int = LIVE_SENTENCE_MAX_WORDS,
 ) {
-    private var finished = ""
+    /** This turn's finished words. */
+    private var turnFinished = ""
     private var interim = ""
     private var turnDone = false
+
+    /**
+     * The unfinished end of the last turn, shown and handed out with this turn's first sentence: a short
+     * pause ends Gemini's turn partway through a sentence, which used to make a row of half a sentence.
+     */
+    private var carried = ""
+
+    /** What [endTurn] kept for the next turn's [carried]. */
+    private var nextCarry = ""
+
+    /** Whether [carried] already went out at the start of an early sentence from [interim]. */
+    private var carriedHandedOut = false
+
+    /** The words carried over and this turn's finished words. */
+    private val finished: String
+        get() = mergeSpoken(carried, turnFinished)
 
     /** How much of this turn's [finished] text was already handed out as sentences. */
     private var handedOut = 0
@@ -48,7 +65,7 @@ internal class LiveTranscriptAssembler(
 
     /** Current display text plus [LiveLineSnapshot.tentativeStart] where interim words start. */
     fun snapshot(): LiveLineSnapshot? {
-        val full = joinSpoken(finished, interim)
+        val full = mergeSpoken(finished, interim)
         val shown = lineTail(full, maxChars).takeIf(String::isNotBlank) ?: return null
         val pending = interim.trim()
         val tentativeStart =
@@ -65,7 +82,8 @@ internal class LiveTranscriptAssembler(
         val raw = text.trim()
         val stripped =
             when {
-                finished.isNotEmpty() && raw.startsWith(finished) -> raw.removePrefix(finished).trim()
+                turnFinished.isNotEmpty() && raw.startsWith(turnFinished) -> raw.removePrefix(turnFinished).trim()
+                carried.isNotEmpty() && turnFinished.isEmpty() && raw.startsWith(carried) -> raw.removePrefix(carried).trim()
                 finished.isEmpty() && previousTail.isNotEmpty() -> stripTailOverlap(raw, previousTail)
                 else -> raw
             }
@@ -78,12 +96,12 @@ internal class LiveTranscriptAssembler(
 
     fun final(text: String): String? {
         startTurnIfDone()
-        val words = text.trim()
-        finished =
+        val words = text.trim().let { if (carried.isNotEmpty() && it.startsWith(carried)) it.removePrefix(carried).trim() else it }
+        turnFinished =
             when {
-                finished.isEmpty() || words.startsWith(finished) || isRevisedTurn(finished, words) -> words
-                finished.endsWith(words) -> finished
-                else -> joinSpoken(finished, words)
+                turnFinished.isEmpty() || words.startsWith(turnFinished) || isRevisedTurn(turnFinished, words) -> words
+                turnFinished.endsWith(words) -> turnFinished
+                else -> mergeSpoken(turnFinished, words)
             }
         handedOut = handedOut.coerceAtMost(finished.length)
         interim = ""
@@ -96,8 +114,27 @@ internal class LiveTranscriptAssembler(
         turnDone = true
     }
 
+    /**
+     * Ends Gemini's turn: hands out its finished sentences like [takeRest], but keeps a short unfinished
+     * end (no full stop, fewer than maxWords words) to begin the next turn's line, so a sentence cut by a
+     * short pause becomes one row. [takeRest] at the end of a session hands the kept words out.
+     */
+    fun endTurn(): List<String> {
+        val sentences = takeRest().toMutableList()
+        val last = sentences.lastOrNull()
+        if (last != null && sentenceEnd(last) == null && wordCount(last) < maxWords) {
+            sentences.removeAt(sentences.lastIndex)
+            nextCarry = last
+        }
+        turnDone()
+        return sentences
+    }
+
     fun reset() {
-        finished = ""
+        turnFinished = ""
+        carried = ""
+        nextCarry = ""
+        carriedHandedOut = false
         interim = ""
         turnDone = false
         handedOut = 0
@@ -117,7 +154,7 @@ internal class LiveTranscriptAssembler(
             val rest = interim.substring(interimHandedOut.coerceAtMost(interim.length))
             if (rest.isBlank()) break
             val cut = stableInterimCut(rest, maxWords) ?: break
-            val sentence = rest.substring(0, cut).trim()
+            val sentence = withCarried(rest.substring(0, cut).trim())
             if (sentence.isNotEmpty()) {
                 val tokens = normalizedWords(sentence)
                 if (tokens.isNotEmpty() && !matchesEmitted(tokens)) {
@@ -152,8 +189,9 @@ internal class LiveTranscriptAssembler(
      * session: cut into sentences like [takeSentences], since a turn often comes finished all at once.
      */
     fun takeRest(): List<String> {
+        if (turnDone && nextCarry.isNotEmpty()) return listOf(nextCarry).also { nextCarry = "" }
         val tailInterim = interim.substring(interimHandedOut.coerceAtMost(interim.length)).trim()
-        var rest = joinSpoken(finished.substring(handedOut.coerceAtMost(finished.length)).trim(), tailInterim)
+        var rest = mergeSpoken(finished.substring(handedOut.coerceAtMost(finished.length)).trim(), tailInterim)
         handedOut = finished.length
         interim = ""
         interimHandedOut = 0
@@ -172,16 +210,30 @@ internal class LiveTranscriptAssembler(
         val tokens = normalizedWords(sentence)
         if (tokens.isEmpty()) return false
         val match = emittedInterim.indexOfFirst { tokensOverlap(it, tokens) }
-        if (match < 0) return false
+        if (match < 0) return emittedInterim.any { insideOf(tokens, it) }
         emittedInterim.removeAt(match)
         return true
     }
 
     private fun matchesEmitted(tokens: List<String>): Boolean = emittedInterim.any { tokensOverlap(it, tokens) }
 
+    /**
+     * [sentence] from [interim] with [carried] in front when it is this turn's first sentence: interim
+     * words come after the carried ones, which belong to the same sentence.
+     */
+    private fun withCarried(sentence: String): String {
+        if (carried.isEmpty() || carriedHandedOut || handedOut > 0 || turnFinished.isNotEmpty()) return sentence
+        carriedHandedOut = true
+        handedOut = carried.length
+        return mergeSpoken(carried, sentence)
+    }
+
     private fun startTurnIfDone() {
         if (!turnDone) return
-        finished = ""
+        turnFinished = ""
+        carried = nextCarry
+        nextCarry = ""
+        carriedHandedOut = false
         interim = ""
         turnDone = false
         handedOut = 0
@@ -261,6 +313,12 @@ private fun tokensOverlap(
     return common * 5 >= denom * 3
 }
 
+/** True when most of [part] (4 words or more) is inside [whole] side by side: a piece of a sentence handed out already. */
+private fun insideOf(
+    part: List<String>,
+    whole: List<String>,
+): Boolean = part.size >= DUPLICATE_MIN_WORDS && longestCommonRun(part, whole) * 5 >= part.size * 4
+
 /** Strips up to [tail].size trailing words from the previous turn if [text] echoes them at the start. */
 private fun stripTailOverlap(
     text: String,
@@ -316,6 +374,125 @@ internal fun joinSpoken(
     if (first.isEmpty()) return second
     if (second.isEmpty()) return first
     return if (noSpaces(first.last()) || noSpaces(second.first())) first + second else "$first $second"
+}
+
+/**
+ * [first] then [second] with the words they share said once: Gemini's next words often start again a word
+ * or two back ("look to my to" + "to my right" is "look to my right", "shareholders" + "shareholders are"
+ * is "shareholders are"). Up to [MERGE_REVISED_WORDS] of [first]'s last words may be a guess that [second]
+ * revises. Text written without spaces joins on the characters both share.
+ */
+internal fun mergeSpoken(
+    first: String,
+    second: String,
+): String {
+    val a = first.trim()
+    val b = second.trim()
+    if (a.isEmpty() || b.isEmpty()) return joinSpoken(a, b)
+    if (b.startsWith(a)) return b
+    if (noSpaces(a.last()) || noSpaces(b.first())) return mergeUnspaced(a, b)
+    val aWords = a.split(SPACES)
+    val bWords = b.split(SPACES)
+    val aKeys = aWords.map(::wordKey)
+    val bKeys = bWords.map(::wordKey)
+    for (revised in 0..minOf(MERGE_REVISED_WORDS, aWords.size - 1)) {
+        val shared = sharedRun(aKeys.dropLast(revised), bKeys)
+        val enough = shared >= 2 || (revised == 0 && shared == 1 && aKeys.last().length >= MERGE_ONE_WORD_CHARS)
+        if (shared > 0 && enough) {
+            return joinSpoken(aWords.dropLast(revised).joinToString(" "), bWords.drop(shared).joinToString(" "))
+        }
+    }
+    return joinSpoken(a, b)
+}
+
+/** The most words that end [first] and begin [second] alike. */
+private fun sharedRun(
+    first: List<String>,
+    second: List<String>,
+): Int {
+    for (size in minOf(first.size, second.size) downTo 1) {
+        val run = first.takeLast(size)
+        if (run.all(String::isNotEmpty) && run == second.take(size)) return size
+    }
+    return 0
+}
+
+private fun mergeUnspaced(
+    first: String,
+    second: String,
+): String {
+    for (size in minOf(first.length, second.length) downTo MERGE_UNSPACED_CHARS) {
+        if (first.endsWith(second.take(size))) return first + second.drop(size)
+    }
+    return joinSpoken(first, second)
+}
+
+private fun wordKey(word: String): String = word.lowercase().filter(Char::isLetterOrDigit)
+
+private val SPACES = Regex("\\s+")
+private const val MERGE_REVISED_WORDS = 2
+private const val MERGE_ONE_WORD_CHARS = 4
+private const val MERGE_UNSPACED_CHARS = 2
+
+/** A sentence this many words long or more is dropped as a repeat when most of it went out already. */
+private const val DUPLICATE_MIN_WORDS = 4
+
+/**
+ * Keeps one listening run's transcript rows from saying the same words twice (owner report 2026-12-12):
+ * Gemini can send a sentence's end again as its own turn after the whole sentence went out, or start a
+ * turn with the words that ended the last row. Remembers the last [keep] words handed out.
+ */
+internal class LiveSentenceDeduper(
+    private val keep: Int = DEDUPE_KEPT_WORDS,
+) {
+    private val recent = ArrayDeque<String>()
+
+    /** [sentence] to hand out, without words that just went out; null when all of it did. */
+    fun accept(
+        sentence: String,
+        trimStart: Boolean = true,
+    ): String? {
+        val text = sentence.trim()
+        val tokens = spokenTokens(text)
+        if (tokens.isEmpty()) return text.ifEmpty { null }
+        val seen = recent.toList()
+        val repeat =
+            if (tokens.size >= DUPLICATE_MIN_WORDS) {
+                longestCommonRun(tokens, seen) * 5 >= tokens.size * 4
+            } else {
+                seen.takeLast(tokens.size) == tokens
+            }
+        if (repeat) return null
+        val shared = if (trimStart && text.none(::noSpaces)) sharedRun(seen, tokens).takeIf { it >= 2 } ?: 0 else 0
+        val kept = if (shared == 0) text else dropWords(text, shared) ?: return null
+        remember(spokenTokens(kept))
+        return kept
+    }
+
+    fun reset() = recent.clear()
+
+    private fun remember(tokens: List<String>) {
+        tokens.forEach(recent::addLast)
+        while (recent.size > keep) recent.removeFirst()
+    }
+}
+
+private const val DEDUPE_KEPT_WORDS = 80
+
+/** [text] without its first [count] words that have letters or digits, or null when nothing is left. */
+private fun dropWords(
+    text: String,
+    count: Int,
+): String? {
+    var left = count
+    val words = text.split(SPACES)
+    var index = 0
+    while (index < words.size && left > 0) {
+        if (wordKey(words[index]).isNotEmpty()) left--
+        index++
+    }
+    val rest = words.drop(index).joinToString(" ")
+    return rest.trim().ifEmpty { null }
 }
 
 private fun noSpaces(char: Char): Boolean =

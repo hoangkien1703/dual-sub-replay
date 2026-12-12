@@ -40,6 +40,7 @@ import com.kienhoang.dualsubreplay.assistant.StoredGeminiKeys
 import com.kienhoang.dualsubreplay.data.HybridVadDetector
 import com.kienhoang.dualsubreplay.data.LIVE_AUDIO_SEND_RATE
 import com.kienhoang.dualsubreplay.data.LiveAudioDrain
+import com.kienhoang.dualsubreplay.data.LiveSentenceDeduper
 import com.kienhoang.dualsubreplay.data.LiveTranscriptAssembler
 import com.kienhoang.dualsubreplay.data.LiveTranslationPairer
 import com.kienhoang.dualsubreplay.data.parseLiveAudioDrain
@@ -147,6 +148,9 @@ private class LiveAudioWork(
 
     /** Live Translate refused every setup: this run uses the transcription and Google's translation. */
     @Volatile var translateRefused = false
+
+    /** Keeps the transcript rows of this run from repeating words across Gemini's turns and sessions. */
+    val deduper = LiveSentenceDeduper()
 
     /** Spoken language: picked by the user, or filled in from `inputTranscription.languageCode`. */
     @Volatile var detectedLanguage: String? = request.language
@@ -430,8 +434,8 @@ private fun handleTranscribeEvent(
                 true
             }
             LiveTranscriptEvent.TurnDone -> {
-                assembler.takeRest().forEach { handOut(work, it) }
-                assembler.turnDone()
+                // A short pause ends Gemini's turn: an unfinished sentence waits for the next turn's words.
+                assembler.endTurn().forEach { handOut(work, it) }
                 false
             }
             LiveTranscriptEvent.GoingAway -> return SESSION_RENEW
@@ -458,9 +462,9 @@ private fun handOut(
     sentence: String,
     translated: String? = null,
 ) {
-    if (sentence.isBlank()) return
+    val kept = work.deduper.accept(sentence, trimStart = translated == null) ?: return
     val heard = WebVideoBridge.playback.value?.positionMs ?: 0L
-    LiveAudioCaptionBridge.sentence(work.videoId, sentence, work.languageFor(sentence), heard, translated)
+    LiveAudioCaptionBridge.sentence(work.videoId, kept, work.languageFor(kept), heard, translated)
 }
 
 /**

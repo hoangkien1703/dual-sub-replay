@@ -97,4 +97,22 @@ class LiveAudioSentencesTest {
             )
         assertEquals("First line.\nDòng đầu.\n\nSecond line.", text)
     }
+
+    @Test fun theLiveLineShowsOnlyTheTranslationsOfItsOwnSentences() {
+        val sentences =
+            listOf(
+                LiveSentenceLine(1, "Because we have 6 minutes each, be quick.", "Vì mỗi người có 6 phút, hãy nhanh."),
+                LiveSentenceLine(2, "I will say this.", "Tôi sẽ nói điều này."),
+                LiveSentenceLine(3, "There are a number of members.", null),
+            )
+        // PR 391's screenshot (2026-12-12): a new line showed the last line's translation.
+        assertNull(lineTranslation("there are a number of members that look to my right", sentences.take(1)))
+        assertEquals("Tôi sẽ nói điều này.", lineTranslation("I will say this. There are a number", sentences))
+        assertEquals(
+            "Vì mỗi người có 6 phút, hãy nhanh. Tôi sẽ nói điều này.",
+            lineTranslation("6 minutes each, be quick. I will say this.", sentences),
+        )
+        assertNull(lineTranslation("There are a number of members. And", sentences))
+        assertNull(lineTranslation(null, sentences))
+    }
 }
