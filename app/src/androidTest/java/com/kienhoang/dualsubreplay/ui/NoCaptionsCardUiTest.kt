@@ -18,12 +18,18 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import androidx.test.platform.app.InstrumentationRegistry
+import com.kienhoang.dualsubreplay.assistant.AiAssistantUiState
+import com.kienhoang.dualsubreplay.assistant.AiProvider
+import com.kienhoang.dualsubreplay.assistant.AiSavedKey
 import com.kienhoang.dualsubreplay.assistant.AiSubtitleProblem
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -36,7 +42,14 @@ class NoCaptionsCardUiTest {
     private var made = 0
     private var lyricsAsked = 0
     private var settingsOpened = 0
-    private val actions = AiSubtitleActions(make = { made++ }, openAiSettings = { settingsOpened++ }, findLyrics = { lyricsAsked++ })
+    private var stoppedListening = 0
+    private val actions =
+        AiSubtitleActions(
+            make = { made++ },
+            openAiSettings = { settingsOpened++ },
+            findLyrics = { lyricsAsked++ },
+            stopListening = { stoppedListening++ },
+        )
     private val videoId = "yjsAuMiLc_A"
 
     private val noCaptions =
@@ -325,6 +338,208 @@ class NoCaptionsCardUiTest {
         composeRule.onNodeWithText("Read the text on the video", useUnmergedTree = true).assertIsDisplayed()
         composeRule.onNodeWithText("Add a free Gemini key", useUnmergedTree = true).assertIsDisplayed()
         saveEvidence("overlay-read-screen-text")
+    }
+
+    @Test
+    fun aLiveStreamWithoutCaptionsOffersAiLiveCaptionsWithAKey() {
+        var listened = 0
+        showLiveOffer(geminiKey = true, problem = null) { listened++ }
+        composeRule.onNodeWithTag("live_no_captions_card").assertIsDisplayed()
+        composeRule.onNodeWithTag("live_audio_listen").assertIsDisplayed().performClick()
+        composeRule.onNodeWithTag("live_audio_add_key").assertDoesNotExist()
+        assertEquals(1, listened)
+        saveEvidence("no-captions-live-ai-captions")
+    }
+
+    @Test
+    fun aLiveStreamWithoutAKeyAsksForOneBeforeAiLiveCaptions() {
+        showLiveOffer(geminiKey = false, problem = null) {}
+        composeRule.onNodeWithTag("live_audio_listen").assertDoesNotExist()
+        composeRule.onNodeWithTag("live_audio_add_key").assertIsDisplayed().performClick()
+        assertEquals(1, settingsOpened)
+        saveEvidence("no-captions-live-ai-captions-add-key")
+    }
+
+    @Test
+    fun aiLiveCaptionsThatStoppedSayWhyAndOfferATry() {
+        showLiveOffer(geminiKey = true, problem = AiSubtitleProblem.VIDEO_UNAVAILABLE) {}
+        composeRule.onNodeWithText("can't use live transcription", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithTag("live_audio_listen").assertIsDisplayed()
+        saveEvidence("no-captions-live-ai-captions-problem")
+    }
+
+    @Test
+    fun theLivePanelShowsGeminiListeningWithAStopButton() {
+        showPanel(
+            noCaptions.copy(
+                liveStream = true,
+                liveAudio = LiveAudioCaptionStatus(videoId, LiveAudioPhase.LISTENING),
+            ),
+        )
+        composeRule.onNodeWithText("AI live captions").assertIsDisplayed()
+        composeRule.onNodeWithText("Gemini is listening to the video…").assertIsDisplayed()
+        composeRule.onNodeWithTag("live_audio_stop").assertIsDisplayed()
+        composeRule.onNodeWithTag("live_no_captions_card").assertDoesNotExist()
+        saveEvidence("live-ai-captions-listening")
+    }
+
+    @Test
+    fun aiLiveCaptionsThatStoppedShowWhyAndTheWayBackToCaptions() {
+        showPanel(
+            noCaptions.copy(
+                noCaptions = false,
+                liveAudio =
+                    LiveAudioCaptionStatus(
+                        videoId,
+                        LiveAudioPhase.PROBLEM,
+                        AiSubtitleProblem.NO_SPEECH,
+                        detail = "page sound: no recorder",
+                    ),
+            ),
+        )
+        composeRule.onNodeWithTag("live_audio_stopped").assertIsDisplayed()
+        composeRule.onNodeWithText("AI live captions").assertIsDisplayed()
+        composeRule.onNodeWithText("page sound: no recorder").assertIsDisplayed()
+        composeRule.onNodeWithTag("live_audio_back").assertIsDisplayed().performClick()
+        assertEquals(1, stoppedListening)
+        saveEvidence("live-ai-captions-stopped")
+    }
+
+    @Test
+    fun liveTranscriptShowsTentativeLiveLineEarlierSentencesCopyAndDvrSeek() {
+        var soughtMs = -1L
+        val state =
+            noCaptions.copy(
+                noCaptions = false,
+                liveStream = true,
+                liveAudio = LiveAudioCaptionStatus(videoId, LiveAudioPhase.LISTENING),
+                liveOriginal = "Good morning everyone. Today we are",
+                liveTranslated = "Chào buổi sáng mọi người.",
+                liveTentativeStart = "Good morning everyone. ".length,
+                resolvedSourceLanguage = "en",
+                targetLanguage = "vi",
+                liveSentences =
+                    listOf(
+                        LiveSentenceLine(1, "Welcome back to the stream.", "Chào mừng trở lại buổi phát trực tiếp.", mediaTimeMs = 12_000L),
+                        LiveSentenceLine(2, "Good morning everyone.", "Chào buổi sáng mọi người.", mediaTimeMs = 18_000L),
+                    ),
+            )
+        composeRule.setContent {
+            DualSubTheme {
+                CompositionLocalProvider(LocalAiSubtitleActions provides actions) {
+                    AppPanel {
+                        Box(Modifier.fillMaxWidth().height(420.dp)) {
+                            LiveSubtitlePanel(state, onRetry = {}, onWordClick = {}, onSeekMs = { soughtMs = it })
+                        }
+                    }
+                }
+            }
+        }
+        composeRule.onNodeWithText("Earlier sentences").assertIsDisplayed()
+        saveEvidence("live-ai-captions-transcript")
+        composeRule.onNodeWithTag("live_transcript_copy").assertIsDisplayed().performClick()
+        composeRule.onNodeWithText("Copied").assertIsDisplayed()
+        val replayButtons = composeRule.onAllNodesWithContentDescription("Replay this paragraph", useUnmergedTree = true)
+        replayButtons[1].performClick()
+        assertEquals(12_000L, soughtMs)
+    }
+
+    @Test
+    fun liveTranscriptLooksReadableOnLightTheme() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val prefs = instrumentation.targetContext.getSharedPreferences("dual_sub_preferences", 0)
+        val previous = prefs.getString(APP_COLOR_THEME_PREFERENCE, null)
+        val editor = prefs.edit()
+        editor.putString(APP_COLOR_THEME_PREFERENCE, "light")
+        editor.commit()
+        try {
+            composeRule.setContent {
+                DualSubTheme {
+                    CompositionLocalProvider(LocalAiSubtitleActions provides actions) {
+                        AppPanel {
+                            Box(Modifier.fillMaxWidth().height(420.dp)) {
+                                LiveSubtitlePanel(
+                                    noCaptions.copy(
+                                        noCaptions = false,
+                                        liveStream = true,
+                                        liveAudio = LiveAudioCaptionStatus(videoId, LiveAudioPhase.LISTENING),
+                                        liveOriginal = "Good morning everyone. Today we are",
+                                        liveTranslated = "Chào buổi sáng mọi người.",
+                                        liveTentativeStart = "Good morning everyone. ".length,
+                                        resolvedSourceLanguage = "en",
+                                        targetLanguage = "vi",
+                                        liveSentences =
+                                            listOf(
+                                                LiveSentenceLine(
+                                                    1,
+                                                    "Welcome back to the stream.",
+                                                    "Chào mừng trở lại buổi phát trực tiếp.",
+                                                    mediaTimeMs = 12_000L,
+                                                ),
+                                                LiveSentenceLine(
+                                                    2,
+                                                    "Good morning everyone.",
+                                                    "Chào buổi sáng mọi người.",
+                                                    mediaTimeMs = 18_000L,
+                                                ),
+                                            ),
+                                    ),
+                                    onRetry = {},
+                                    onWordClick = {},
+                                    onSeekMs = {},
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            composeRule.onNodeWithText("Earlier sentences").assertIsDisplayed()
+            composeRule.onNodeWithTag("live_transcript_copy").assertIsDisplayed()
+            saveEvidence("live-ai-captions-transcript-light")
+        } finally {
+            val restore = prefs.edit()
+            if (previous == null) restore.remove(APP_COLOR_THEME_PREFERENCE) else restore.putString(APP_COLOR_THEME_PREFERENCE, previous)
+            restore.commit()
+        }
+    }
+
+    @Test
+    fun theBoxOverTheVideoShowsLiveWordByWordTentativeCaptions() {
+        showOverlay(
+            noCaptions.copy(
+                noCaptions = false,
+                liveStream = true,
+                liveAudio = LiveAudioCaptionStatus(videoId, LiveAudioPhase.LISTENING),
+                liveOriginal = "Good morning everyone. Today we are",
+                liveTranslated = "Chào buổi sáng mọi người.",
+                liveTentativeStart = "Good morning everyone. ".length,
+                resolvedSourceLanguage = "en",
+                targetLanguage = "vi",
+            ),
+            geminiReady = true,
+        )
+        composeRule.onNodeWithText("Good morning everyone. Today we are").assertIsDisplayed()
+        composeRule.onNodeWithText("Chào buổi sáng mọi người.").assertIsDisplayed()
+        saveEvidence("overlay-live-word-by-word")
+    }
+
+    /** The live stream card with the AI live captions offer, as the panel shows it in the GitHub build. */
+    private fun showLiveOffer(
+        geminiKey: Boolean,
+        problem: AiSubtitleProblem?,
+        listen: () -> Unit,
+    ) {
+        val keys = if (geminiKey) mapOf(AiProvider.GEMINI to listOf(AiSavedKey("test", "1234"))) else emptyMap()
+        val assistant = MutableStateFlow(AiAssistantUiState(keys = keys))
+        composeRule.setContent {
+            DualSubTheme {
+                AppPanel {
+                    LiveStreamNoCaptionsCard {
+                        LiveAudioCaptionOffer(assistant, listen = listen, openAiSettings = { settingsOpened++ }, problem = problem)
+                    }
+                }
+            }
+        }
     }
 
     private companion object {

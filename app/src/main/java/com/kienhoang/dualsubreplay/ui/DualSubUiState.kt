@@ -30,11 +30,14 @@ data class PlaybackCursor(
     val activeWordIndex: Int = -1,
     val liveOriginal: String? = null,
     val liveTranslated: String? = null,
+    /** Character offset in [liveOriginal] where growing tentative words begin, or null when finalized. */
+    val liveTentativeStart: Int? = null,
 )
 
 internal val LocalPlaybackCursor = staticCompositionLocalOf<StateFlow<PlaybackCursor>?> { null }
 
-internal fun DualSubUiState.playbackCursor(): PlaybackCursor = PlaybackCursor(currentIndex, activeWordIndex, liveOriginal, liveTranslated)
+internal fun DualSubUiState.playbackCursor(): PlaybackCursor =
+    PlaybackCursor(currentIndex, activeWordIndex, liveOriginal, liveTranslated, liveTentativeStart)
 
 internal fun DualSubUiState.withCursor(cursor: PlaybackCursor): DualSubUiState =
     copy(
@@ -42,6 +45,7 @@ internal fun DualSubUiState.withCursor(cursor: PlaybackCursor): DualSubUiState =
         activeWordIndex = cursor.activeWordIndex,
         liveOriginal = cursor.liveOriginal,
         liveTranslated = cursor.liveTranslated,
+        liveTentativeStart = cursor.liveTentativeStart,
     )
 
 /**
@@ -93,6 +97,8 @@ data class DualSubUiState(
     val liveOriginal: String? = null,
     /** Stays null in [AppViewModel.state]; populated only via [withCursor], [AppViewModel.currentStateSnapshot], or tests. */
     val liveTranslated: String? = null,
+    /** Stays null in [AppViewModel.state]; populated via [withCursor] when live words are still tentative. */
+    val liveTentativeStart: Int? = null,
     val retryingTranscript: Boolean = false,
     /** Why the full transcript is missing while live subtitles stand in, or null. */
     val fullTranscriptProblem: String? = null,
@@ -106,6 +112,12 @@ data class DualSubUiState(
     val aiSubtitles: AiSubtitleStatus? = null,
     /** Reading the text burned into a video's picture (ScreenTextReader.kt), or why it can't; null when not asked. */
     val screenText: ScreenTextStatus? = null,
+    /** A live stream's captions written by Gemini from its sound (LiveAudioCaptions.kt), or why they stopped. */
+    val liveAudio: LiveAudioCaptionStatus? = null,
+    /** The AI live captions' finished sentences for the open video, oldest first, each translated once. */
+    val liveSentences: List<LiveSentenceLine> = emptyList(),
+    /** The video the page player said is a live stream, known while its captions still load. */
+    val pageLiveVideoId: String? = null,
     /** The loaded AI track is a song's synced lyrics from LRCLIB rather than Gemini's transcript. */
     val loadedLyrics: Boolean = false,
     /** Videos whose "Make an AI transcript?" card the person closed; kept in memory only. */
@@ -339,6 +351,19 @@ internal const val AI_TRANSCRIPT_CHOICE = TRACK_CHOICE_PREFIX + AI_SUBTITLE_TRAC
  */
 internal const val SCREEN_TEXT_CHOICE = TRACK_CHOICE_PREFIX + "screen-text"
 
+/**
+ * The Original language list's "AI live real-time (Gemini)" for any video (GitHub build only, owner
+ * pick 2026-12-12): Gemini's live transcription of the video's sound (LiveAudioCaptions.kt). No dash in
+ * the code: the list marks as selected every choice whose code matches up to the first dash.
+ */
+internal const val LIVE_AI_CHOICE = TRACK_CHOICE_PREFIX + "liveaicaptions"
+
+/**
+ * The Original language list's "AI live translate (Gemini 4)" (GitHub build only, owner ask 2026-12-12 to
+ * compare both): Gemini 4 Live Translate hears and translates the video's sound in one session.
+ */
+internal const val LIVE_AI_TRANSLATE_CHOICE = TRACK_CHOICE_PREFIX + "liveaitranslate"
+
 /** The Original language list's "Song lyrics (LRCLIB)" (owner pick 2026-11-25): the song's free synced lyrics, never AI. */
 internal const val SONG_LYRICS_CHOICE = TRACK_CHOICE_PREFIX + SONG_LYRICS_TRACK_ID
 
@@ -349,6 +374,7 @@ internal const val SONG_LYRICS_CHOICE = TRACK_CHOICE_PREFIX + SONG_LYRICS_TRACK_
 internal fun sourceChoiceSelection(state: DualSubUiState): String =
     when {
         state.picksScreenText() -> SCREEN_TEXT_CHOICE
+        state.picksLiveAudio() -> if (state.liveAudio?.liveTranslate == true) LIVE_AI_TRANSLATE_CHOICE else LIVE_AI_CHOICE
         state.loadedTrackId == AI_SUBTITLE_TRACK_ID -> AI_TRANSCRIPT_CHOICE
         state.loadedTrackId == SONG_LYRICS_TRACK_ID -> SONG_LYRICS_CHOICE
         state.sourcePreference == "auto" -> "auto"

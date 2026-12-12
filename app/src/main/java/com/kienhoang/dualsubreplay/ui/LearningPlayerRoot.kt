@@ -1018,6 +1018,7 @@ internal fun LearningSubtitleOverlay(
                                     wordLearningEnabled = shouldHighlightPos,
                                     languageCode = originalLanguageCode,
                                     markNewWords = true,
+                                    tentativeStart = content.tentativeStart,
                                 )
                             if (tapToLearnEnabled) {
                                 SelectableSubtitleText(

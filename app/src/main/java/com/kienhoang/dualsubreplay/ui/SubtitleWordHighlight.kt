@@ -84,6 +84,8 @@ internal fun annotatedSubtitleText(
     hiddenParts: Set<PartOfSpeech> = emptySet(),
     lookedUpWordRanges: List<IntRange> = emptyList(),
     lookedUpWordColor: Color = Color.Unspecified,
+    /** Character offset in [text] where live interim/tentative words start, or null when finalized. */
+    tentativeStart: Int? = null,
 ): AnnotatedString {
     if (text.isBlank()) return AnnotatedString("")
     CaptionTimingDiagnostics.record("presentation") { "presentation word=$activeWordIndex" }
@@ -137,6 +139,11 @@ internal fun annotatedSubtitleText(
             }
         }
 
+        // Live streaming captions: soften tentative/growing words so finalized words read crisp.
+        if (tentativeStart != null && tentativeStart in 0 until text.length) {
+            addStyle(SpanStyle(color = baseColor.copy(alpha = baseColor.alpha * TENTATIVE_WORD_ALPHA)), tentativeStart, text.length)
+        }
+
         // Study tools: words that are neither known, ignored nor saved get a light background.
         addBackgroundRanges(text.length, newWordRanges, newWordColor)
 
@@ -171,6 +178,8 @@ internal fun annotatedSubtitleText(
         }
     }
 }
+
+private const val TENTATIVE_WORD_ALPHA = 0.68f
 
 private fun AnnotatedString.Builder.addBackgroundRanges(
     textLength: Int,
@@ -228,6 +237,7 @@ internal fun rememberAnnotatedSubtitleText(
     languageCode: String? = null,
     alignedOriginalTokens: List<AnalyzedToken>? = null,
     markNewWords: Boolean = false,
+    tentativeStart: Int? = null,
 ): AnnotatedString {
     val spans = remember(text, words) { subtitleWordSpans(text, words) }
     val allStudy = LocalStudyTools.current?.takeIf { markNewWords }
@@ -296,6 +306,7 @@ internal fun rememberAnnotatedSubtitleText(
         hiddenParts,
         lookedUpWordRanges,
         lookedUpColor,
+        tentativeStart,
     ) {
         annotatedSubtitleText(
             text,
@@ -315,6 +326,7 @@ internal fun rememberAnnotatedSubtitleText(
             hiddenParts,
             lookedUpWordRanges,
             lookedUpColor,
+            tentativeStart,
         )
     }
 }

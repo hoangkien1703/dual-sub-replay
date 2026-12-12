@@ -36,8 +36,10 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
@@ -183,6 +185,9 @@ fun DualSubApp(
                 videoOpen = { viewModel.state.value.activeVideoId != null },
                 readScreenText = if (screenTextOn) viewModel::readScreenText else null,
                 screenTextChoice = viewModel::canChooseScreenText,
+                listenToStream = if (LIVE_AUDIO_CAPTIONS_BUILT) ({ viewModel.listenWithAi() }) else null,
+                liveAudioChoice = viewModel::canChooseLiveAudio,
+                stopListening = viewModel::stopLiveAudioCaptions,
             )
         }
     val wholeTranscript =
@@ -237,12 +242,16 @@ fun DualSubApp(
                     onSourceChange = { choice ->
                         when (choice) {
                             SCREEN_TEXT_CHOICE -> viewModel.readScreenTextOverCaptions()
+                            LIVE_AI_CHOICE -> viewModel.listenWithAi(LiveAudioWay.TRANSCRIBE)
+                            LIVE_AI_TRANSLATE_CHOICE -> viewModel.listenWithAi(LiveAudioWay.LIVE_TRANSLATE)
                             AI_TRANSCRIPT_CHOICE -> {
                                 viewModel.leaveScreenText()
+                                viewModel.leaveLiveAudio()
                                 aiSubtitleActions.writeWithAi()
                             }
                             SONG_LYRICS_CHOICE -> {
                                 viewModel.leaveScreenText()
+                                viewModel.leaveLiveAudio()
                                 aiSubtitleActions.findLyrics()
                             }
                             else -> viewModel.setSourcePreference(choice)
@@ -915,9 +924,15 @@ private fun SubtitlePanel(
 
             Box(Modifier.fillMaxWidth().weight(1f)) {
                 when {
-                    state.liveFallback -> LiveSubtitlePanel(state, onRetry, onWordClick)
+                    state.liveFallback ->
+                        LiveSubtitlePanel(
+                            state,
+                            onRetry,
+                            onWordClick,
+                            onSeekMs = { ms -> onReplay(SubtitleSegment(0, ms, ms, "", null)) },
+                        )
                     state.errorMessage != null -> CompactErrorPanel(state.errorMessage, onRetry)
-                    state.segments.isEmpty() -> CompactLoadingPanel(state.statusMessage ?: stringResource(R.string.player_loading_captions))
+                    state.segments.isEmpty() -> CaptionsLoadingPanel(state)
                     else -> TimelineWithAiTranscriptBanner(state, onWordClick, onReplay)
                 }
             }
@@ -1116,9 +1131,15 @@ private fun SideSubtitlePanel(
             if (!LocalFlatSubtitleLines.current) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
             when {
-                state.liveFallback -> LiveSubtitlePanel(state, onRetry, onWordClick)
+                state.liveFallback ->
+                    LiveSubtitlePanel(
+                        state,
+                        onRetry,
+                        onWordClick,
+                        onSeekMs = { ms -> onReplay(SubtitleSegment(0, ms, ms, "", null)) },
+                    )
                 state.errorMessage != null -> CompactErrorPanel(state.errorMessage, onRetry)
-                state.segments.isEmpty() -> CompactLoadingPanel(state.statusMessage ?: stringResource(R.string.player_loading_captions))
+                state.segments.isEmpty() -> CaptionsLoadingPanel(state)
                 else -> TimelineWithAiTranscriptBanner(state, onWordClick, onReplay)
             }
         }
@@ -1497,6 +1518,30 @@ internal const val SUBTITLE_INSTANT_SCROLL_DISTANCE = 40
 internal fun shouldFollowPlaybackSeek(previousIndex: Int, currentIndex: Int): Boolean {
     if (previousIndex < 0 || currentIndex < 0) return false
     return currentIndex < previousIndex || currentIndex - previousIndex > 1
+}
+
+/**
+ * The captions still load. A live stream the page player already named offers AI live captions above
+ * the wait, so nobody waits for YouTube's captions to start them (owner ask 2026-12-12, GitHub build only).
+ */
+@Composable
+private fun CaptionsLoadingPanel(state: DualSubUiState) {
+    val message = state.statusMessage ?: stringResource(R.string.player_loading_captions)
+    val live = LIVE_AUDIO_CAPTIONS_BUILT && state.activeVideoId != null && state.pageLiveVideoId == state.activeVideoId
+    if (!live) {
+        CompactLoadingPanel(message)
+        return
+    }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)) {
+        Text(stringResource(R.string.live_audio_title), style = MaterialTheme.typography.labelMedium)
+        Spacer(Modifier.height(8.dp))
+        LiveAudioPanelOffer()
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+            Spacer(Modifier.width(8.dp))
+            Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
 }
 
 @Composable
