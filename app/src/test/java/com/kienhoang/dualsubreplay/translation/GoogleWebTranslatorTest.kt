@@ -605,6 +605,48 @@ class GoogleWebTranslatorTest {
         assertEquals("ja", googleSourceCode("ja", "vi"))
     }
 
+    @Test fun aLineInAnotherWritingSystemIsSentForGoogleToDetect() {
+        assertEquals("auto", googleSourceCode("en", "vi", "我很 高兴 再次 来到 中国,"))
+        assertEquals("auto", googleSourceCode("ja", "vi", "Thank you so much for watching"))
+        assertEquals("auto", googleSourceCode("en", "vi", "Привет всем"))
+        assertEquals("en", googleSourceCode("en", "vi", ">> Promoting his clothing brand in Chinese."))
+        assertEquals("en", googleSourceCode("en", "vi", "I love 中国"))
+        assertEquals("ja", googleSourceCode("ja", "vi", "中国に行きました"))
+        assertEquals("ko", googleSourceCode("ko", "vi", "大韓民国 만세"))
+        assertEquals("en", googleSourceCode("en", "vi", "[Music]"))
+        assertEquals("en", googleSourceCode("en", "vi", ">> 123"))
+    }
+
+    @Test fun chineseLinesInEnglishCaptionsGoInTheirOwnRequestAndKeepTheirPlace() =
+        runBlocking {
+            val sources = mutableListOf<String?>()
+            val requests = mutableListOf<List<String>>()
+            val translator =
+                GoogleWebTranslator(
+                    client =
+                        fakeGoogle(sources) { _, texts ->
+                            requests += texts
+                            200 to
+                                batchReply(
+                                    texts.map {
+                                        when (it) {
+                                            "Hello." -> "Xin chào."
+                                            "大家 好," -> "Xin chào tất cả mọi người,"
+                                            "Thanks." -> "Cảm ơn."
+                                            else -> it
+                                        }
+                                    },
+                                )
+                        },
+                )
+            assertEquals(
+                listOf("Xin chào.", "Xin chào tất cả mọi người,", "Cảm ơn."),
+                translator.translateAll("en", "vi", listOf("Hello.", "大家 好,", "Thanks.")),
+            )
+            assertEquals(listOf("en", "auto"), sources)
+            assertEquals(listOf(listOf("Hello.", "Thanks."), listOf("大家 好,")), requests)
+        }
+
     private fun batchReply(translations: List<String>): String = JSONArray(translations).toString()
 
     /** Answers every request locally, so tests never reach Google. */

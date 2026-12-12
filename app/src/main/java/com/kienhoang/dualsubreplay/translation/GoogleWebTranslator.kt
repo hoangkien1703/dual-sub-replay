@@ -155,6 +155,29 @@ internal fun googleSourceCode(
     target: String,
 ): String = if (TranslationLanguages.targetCode(source) == TranslationLanguages.targetCode(target)) "auto" else googleLanguageCode(source)
 
+/**
+ * The `sl` for one line. A line mostly written in letters the caption language does not use, such as
+ * Chinese speech inside an English video's captions (Kien's screenshot, 2026-12-12), is sent with
+ * "auto": told it is English, Google sends the Chinese back as it is, and the device then guessed.
+ */
+internal fun googleSourceCode(
+    source: String,
+    target: String,
+    text: String,
+): String = if (isInOtherWritingSystem(text, source)) "auto" else googleSourceCode(source, target)
+
+/** Whether most of [text]'s letters are in writing systems [language] does not use. */
+internal fun isInOtherWritingSystem(
+    text: String,
+    language: String,
+): Boolean {
+    val letters = text.codePoints().filter(Character::isLetter).toArray()
+    if (letters.isEmpty()) return false
+    val own = writingSystems(TranslationLanguages.targetCode(language))
+    val foreign = letters.count { Character.UnicodeScript.of(it) !in own }
+    return foreign * 2 > letters.size
+}
+
 /** Google answers a refused client with 403 or 429 ("automated queries"); another endpoint may still work. */
 internal fun isBlockedGoogleStatus(code: Int): Boolean = code == 403 || code == 429
 
@@ -367,7 +390,8 @@ class GoogleWebTranslator(
             if (known != null) results[text] = known else missing += text
         }
         for (batch in googleBatches(missing.toList())) {
-            val translated = requestWithRetry(googleSourceCode(source, target), googleLanguageCode(target), batch)
+            val translated =
+                bySourceCode(source, target, batch) { code, texts -> requestWithRetry(code, googleLanguageCode(target), texts) }
             batch.zip(translated).forEach { (text, translation) -> if (translation != null) results[text] = translation }
             remember(source, target, batch, translated)
         }
@@ -387,8 +411,30 @@ class GoogleWebTranslator(
         val target = TranslationLanguages.targetCode(targetLanguageCode)
         val missing = texts.distinct().filter { !it.isBlank() && cached(source, target, it) == null }
         val batch = googleBatches(missing).firstOrNull() ?: return emptyList()
-        remember(source, target, batch, request(googleSourceCode(source, target), googleLanguageCode(target), batch))
+        remember(
+            source,
+            target,
+            batch,
+            bySourceCode(source, target, batch) { code, texts -> request(code, googleLanguageCode(target), texts) },
+        )
         return batch
+    }
+
+    /**
+     * Sends [texts] in one request per `sl` they need (see [googleSourceCode]): usually one, a second
+     * only for lines in another writing system. The answers come back in [texts]' order.
+     */
+    private suspend fun bySourceCode(
+        source: String,
+        target: String,
+        texts: List<String>,
+        send: suspend (sourceCode: String, texts: List<String>) -> List<String?>,
+    ): List<String?> {
+        val answers = arrayOfNulls<String>(texts.size)
+        texts.indices.groupBy { googleSourceCode(source, target, texts[it]) }.forEach { (code, indices) ->
+            indices.zip(send(code, indices.map(texts::get))).forEach { (index, answer) -> answers[index] = answer }
+        }
+        return answers.toList()
     }
 
     /** A line the last working address left blank, sent alone to each other address until one translates it. */
@@ -401,7 +447,7 @@ class GoogleWebTranslator(
         for (index in googleClientOrder(startIndex(endpoints), endpoints.size).drop(1)) {
             val translated =
                 try {
-                    sendAll(endpoints[index], googleSourceCode(source, target), googleLanguageCode(target), listOf(text)).single()
+                    sendAll(endpoints[index], googleSourceCode(source, target, text), googleLanguageCode(target), listOf(text)).single()
                 } catch (_: GoogleTranslateException) {
                     null
                 }
@@ -435,7 +481,7 @@ class GoogleWebTranslator(
         val target = TranslationLanguages.targetCode(targetLanguageCode)
         if (text.isBlank()) return true
         return try {
-            val translated = request(googleSourceCode(source, target), googleLanguageCode(target), listOf(text))
+            val translated = request(googleSourceCode(source, target, text), googleLanguageCode(target), listOf(text))
             remember(source, target, listOf(text), translated)
             translated.single() != null
         } catch (_: GoogleTranslateException) {
