@@ -87,3 +87,11 @@ device test wrapped the window in `DualSubTheme` itself, so the screenshots look
 now wraps the whole app in `DualSubTheme` once, which also themes the Beta site offer window that sat
 in the same spot. `AppThemeRootTest` fails if a `setContent` starts outside the theme or code outside
 `Theme.kt` makes its own color scheme.
+
+## ▾ actions join the bar after 3 picks a day (owner pick 2026-12-12)
+
+Kien asked whether Dictionaries should stay in the bar once it is used a lot. Add to Anki already did
+this (3 picks from the ▾ list in one day turn its chip on, unless the learner set it); the same rule now
+covers every action that starts in the ▾ list (`TapBarButton.joinsBarAfterPicks`: Add to Anki, Open in
+Google Translate, Dictionaries). Each counts on its own (`tap_bar_<name>_picks`, never in backups; Anki
+keeps its old `tap_bar_anki_picks`). `countPickedFromList` replaces `countAnkiPickedFromList`.

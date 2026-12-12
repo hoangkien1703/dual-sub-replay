@@ -292,8 +292,8 @@ internal class PhraseActions(
     val saveToPractice: (suspend (tap: WordTap, meaning: String) -> Unit)? = null,
     /** The card Add to Anki sends for a selection with this meaning; null hides Add to Anki. */
     val ankiCard: ((tap: WordTap, meaning: String) -> SavedWord)? = null,
-    /** Counts an Add to Anki picked from the ▾ list; true when that puts its icon in the bar from now on. */
-    val ankiPickedFromList: () -> Boolean = { false },
+    /** Counts an action picked from the ▾ list; true when that puts its icon in the bar from now on. */
+    val pickedFromList: (TapBarButton) -> Boolean = { false },
     /**
      * [pronounce], [select] and [translate] for a line in a language of its own: the third subtitle
      * line (25kiuo, Discussion #81, 2026-11-21). Its words are read in [language] and translated into
@@ -528,7 +528,7 @@ internal fun BindPhraseActions(
                 buttons = readTapBarButtons(context),
                 ankiCard = ankiCard,
                 saveToPractice = saveToPractice,
-                ankiPickedFromList = { countAnkiPickedFromList(context.getSharedPreferences("dual_sub_preferences", 0)) },
+                pickedFromList = { button -> countPickedFromList(context.getSharedPreferences("dual_sub_preferences", 0), button) },
                 openGoogleTranslate = { text ->
                     when (sendToGoogleTranslate(context, text)) {
                         TranslateSendResult.SENT -> Unit
@@ -781,7 +781,7 @@ internal fun SelectableSubtitleText(
                         onWordClick(tap)
                     },
                     buttons = controller.actions.buttons,
-                    onAnkiFromList = controller.actions.ankiPickedFromList,
+                    onPickedFromList = controller.actions.pickedFromList,
                     ankiCard = barAnkiCard(controller.actions, phraseTap(text, tokens, words, segment, translated, lineLanguage)),
                     onPronounce = { spoken?.let { said -> controller.actions.pronounceLine(said, translated, lineLanguage) } },
                     outside = controller.actions.outsideLookups(text.substring(start, end), translated, lineLanguage),
@@ -1110,12 +1110,12 @@ private fun PhraseActionBar(
     onClose: () -> Unit,
     onTranslateAgain: (() -> Unit)? = null,
     buttons: Set<TapBarButton> = TapBarButton.entries.filterTo(LinkedHashSet()) { it.inBarByDefault },
-    onAnkiFromList: () -> Boolean = { false },
+    onPickedFromList: (TapBarButton) -> Boolean = { false },
     ankiCard: ((meaning: String) -> SavedWord)? = null,
     controllerWords: ControllerWords? = null,
     lookUp: LookUp? = null,
 ) {
-    // The third Add to Anki from the ▾ list in a day puts its icon in this bar too, not only the next one.
+    // The third pick of an action from the ▾ list in a day puts its icon in this bar too, not only the next one.
     var shown by remember(buttons) { mutableStateOf(buttons) }
     val density = LocalDensity.current
     val meaning = remember(phrase) { QuickMeaning(asking = meaningInSentence != null) }
@@ -1177,7 +1177,7 @@ private fun PhraseActionBar(
                         }
                     }
                     PhraseActionMenu(actions) { picked ->
-                        if (picked.tag == TapBarButton.ANKI.tag && !picked.inBar && onAnkiFromList()) shown = shown + TapBarButton.ANKI
+                        if (!picked.inBar) tapBarButtonOf(picked.tag)?.takeIf(onPickedFromList)?.let { shown = shown + it }
                     }
                     Spacer(Modifier.weight(1f))
                     LookedUpCount(lookUp)

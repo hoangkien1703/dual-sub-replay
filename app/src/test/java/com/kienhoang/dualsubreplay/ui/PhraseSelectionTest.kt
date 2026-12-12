@@ -33,11 +33,20 @@ class PhraseSelectionTest {
 
     @Test
     fun addToAnkiPicksCountOnlyWithinOneDay() {
-        assertEquals(1, ankiPicksAfterOneMore(null, today = 100))
-        assertEquals(3, ankiPicksAfterOneMore("100:2", today = 100))
-        assertEquals(1, ankiPicksAfterOneMore("99:2", today = 100))
-        assertEquals(1, ankiPicksAfterOneMore("broken", today = 100))
+        assertEquals(1, picksAfterOneMore(null, today = 100))
+        assertEquals(3, picksAfterOneMore("100:2", today = 100))
+        assertEquals(1, picksAfterOneMore("99:2", today = 100))
+        assertEquals(1, picksAfterOneMore("broken", today = 100))
         assertFalse(TapBarButton.ANKI.inBarByDefault)
+    }
+
+    @Test
+    fun theListOnlyActionsJoinTheBarAfterPicksAndKeepTheirOldKey() {
+        val joining = TapBarButton.entries.filter { it.joinsBarAfterPicks }
+        assertEquals(listOf(TapBarButton.ANKI, TapBarButton.GOOGLE_TRANSLATE, TapBarButton.DICTIONARIES), joining)
+        assertTrue(joining.none { it.inBarByDefault })
+        // Picks counted before this change keep counting.
+        assertEquals("tap_bar_anki_picks", TapBarButton.ANKI.picksPreference)
     }
 
     @Test

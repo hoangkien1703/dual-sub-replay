@@ -71,7 +71,7 @@ class PhraseSelectionUiTest {
         readingInBar: Boolean = false,
         buttons: Set<TapBarButton> = TapBarButton.entries.filterTo(LinkedHashSet()) { it.inBarByDefault },
         anki: Boolean = false,
-        ankiPickedFromList: () -> Boolean = { false },
+        pickedFromList: (TapBarButton) -> Boolean = { false },
         translateAgain: ((SubtitleSegment) -> Unit)? = null,
     ) {
         val controller = PhraseSelectionController()
@@ -97,7 +97,7 @@ class PhraseSelectionUiTest {
                 meaningInSentenceFirst = inSentenceFirst,
                 readingInBar = readingInBar,
                 buttons = buttons,
-                ankiPickedFromList = ankiPickedFromList,
+                pickedFromList = pickedFromList,
                 translateAgain = translateAgain,
                 ankiCard =
                     if (anki) {
@@ -465,6 +465,21 @@ class PhraseSelectionUiTest {
     }
 
     @Test
+    fun dictionariesJoinTheBarAfterThreePicksFromTheList() {
+        var picks = 0
+        showCard(pickedFromList = { button -> button == TapBarButton.DICTIONARIES && ++picks >= PICKS_FOR_THE_BAR })
+        tapWord(translated, "mong")
+        repeat(PICKS_FOR_THE_BAR) {
+            compose.onNodeWithTag("phrase_dictionaries").assertDoesNotExist()
+            compose.onNodeWithTag("phrase_all_actions").performClick()
+            compose.onNodeWithTag("phrase_menu_dictionaries").performClick()
+        }
+        compose.onNodeWithTag("phrase_dictionaries").assertIsDisplayed()
+        saveUiEvidence("phrase-action-bar-dictionaries-joined")
+        compose.runOnIdle { assertEquals(PICKS_FOR_THE_BAR, dictionaryLookups.size) }
+    }
+
+    @Test
     fun translatedLineSelectsItsOwnWords() {
         showCard()
         tapWord(translated, "mong")
@@ -533,7 +548,7 @@ class PhraseSelectionUiTest {
     @Test
     fun addToAnkiJoinsTheBarAfterThreePicksFromTheList() {
         var picks = 0
-        showCard(anki = true, ankiPickedFromList = { ++picks >= ANKI_PICKS_FOR_THE_BAR })
+        showCard(anki = true, pickedFromList = { button -> button == TapBarButton.ANKI && ++picks >= PICKS_FOR_THE_BAR })
         tapWord(original, "looking")
         // Off at first (owner pick 2026-11-20): only the ▾ list has Add to Anki.
         compose.onNodeWithTag("phrase_anki").assertDoesNotExist()

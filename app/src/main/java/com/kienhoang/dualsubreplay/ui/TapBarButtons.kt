@@ -38,31 +38,44 @@ import java.time.LocalDate
  * order is fixed, with Add to Anki next to Pronounce as lion737 asked. Add to Anki shows only while
  * Send to can be used, as on the word card. Its icon is off at first (owner pick 2026-11-20): the
  * third Add to Anki picked from the ▾ list in one day turns it on, unless the learner set its chip.
+ * Open in Google Translate and Dictionaries join the bar the same way (owner idea 2026-12-12).
  */
 internal enum class TapBarButton(
     val preference: String,
     @StringRes val label: Int,
     val tag: String,
     val inBarByDefault: Boolean,
+    /** Off at first; the [PICKS_FOR_THE_BAR]th pick from the ▾ list in one day turns its chip on. */
+    val joinsBarAfterPicks: Boolean = false,
 ) {
     COPY("tap_bar_copy", R.string.practice_copy, "copy", true),
     TRANSLATE("tap_bar_translate", R.string.practice_translate, "translate", true),
     PRONOUNCE("tap_bar_pronounce", R.string.practice_pronounce, "pronounce", true),
-    ANKI("tap_bar_anki", R.string.phrase_add_to_anki, "anki", false),
-    GOOGLE_TRANSLATE("tap_bar_google_translate", R.string.practice_open_google_translate, "google_translate", false),
+    ANKI("tap_bar_anki", R.string.phrase_add_to_anki, "anki", false, joinsBarAfterPicks = true),
+    GOOGLE_TRANSLATE(
+        "tap_bar_google_translate",
+        R.string.practice_open_google_translate,
+        "google_translate",
+        false,
+        joinsBarAfterPicks = true,
+    ),
 
     /** Look the word up on a dictionary website (jhonecard, Discussion #81, 2026-12-11): in the ▾ list until picked. */
-    DICTIONARIES("tap_bar_dictionaries", R.string.dictionaries_button, "dictionaries", false),
+    DICTIONARIES("tap_bar_dictionaries", R.string.dictionaries_button, "dictionaries", false, joinsBarAfterPicks = true),
+    ;
+
+    /** Today's picks from the ▾ list, as "epochDay:count", until the icon joins the bar ("tap_bar_anki_picks" for Anki). */
+    val picksPreference: String get() = "${preference}_picks"
 }
 
-/** How many Add to Anki picks from the ▾ list in one day put its icon in the bar. */
-internal const val ANKI_PICKS_FOR_THE_BAR = 3
+/** The Tap bar buttons entry of the bar action with [tag], if it has a chip. */
+internal fun tapBarButtonOf(tag: String): TapBarButton? = TapBarButton.entries.firstOrNull { it.tag == tag }
 
-/** Add to Anki picks from the ▾ list today, as "epochDay:count", until its icon joins the bar. */
-internal const val TAP_BAR_ANKI_PICKS_PREFERENCE = "tap_bar_anki_picks"
+/** How many picks of one action from the ▾ list in one day put its icon in the bar. */
+internal const val PICKS_FOR_THE_BAR = 3
 
 /** Today's picks after one more on [today], from [stored] ("epochDay:count"); a new day starts again at 1. */
-internal fun ankiPicksAfterOneMore(
+internal fun picksAfterOneMore(
     stored: String?,
     today: Long,
 ): Int {
@@ -72,24 +85,26 @@ internal fun ankiPicksAfterOneMore(
 }
 
 /**
- * Counts an Add to Anki picked from the ▾ list. The [ANKI_PICKS_FOR_THE_BAR]th in one day turns its
- * Tap bar buttons chip on and returns true. Nothing is counted once the learner set that chip either way.
+ * Counts [button] picked from the ▾ list. The [PICKS_FOR_THE_BAR]th in one day turns its Tap bar
+ * buttons chip on and returns true. Nothing is counted for a button that never joins by itself, or
+ * once the learner set its chip either way.
  */
-internal fun countAnkiPickedFromList(
+internal fun countPickedFromList(
     preferences: SharedPreferences,
+    button: TapBarButton,
     today: Long = LocalDate.now().toEpochDay(),
 ): Boolean {
-    if (preferences.contains(TapBarButton.ANKI.preference)) return false
-    val picks = ankiPicksAfterOneMore(preferences.getString(TAP_BAR_ANKI_PICKS_PREFERENCE, null), today)
-    val joins = picks >= ANKI_PICKS_FOR_THE_BAR
+    if (!button.joinsBarAfterPicks || preferences.contains(button.preference)) return false
+    val picks = picksAfterOneMore(preferences.getString(button.picksPreference, null), today)
+    val joins = picks >= PICKS_FOR_THE_BAR
     preferences
         .edit()
         .apply {
             if (joins) {
-                putBoolean(TapBarButton.ANKI.preference, true)
-                remove(TAP_BAR_ANKI_PICKS_PREFERENCE)
+                putBoolean(button.preference, true)
+                remove(button.picksPreference)
             } else {
-                putString(TAP_BAR_ANKI_PICKS_PREFERENCE, "$today:$picks")
+                putString(button.picksPreference, "$today:$picks")
             }
         }.apply()
     return joins
