@@ -232,6 +232,23 @@ internal fun lineTranslation(
         .ifBlank { null }
 }
 
+/**
+ * The panel's list under the live AI line [line]: the finished [sentences], minus the newest ones already
+ * on the line, so the newest sentence never shows twice (owner screenshot 2026-12-12).
+ */
+internal fun sentencesBelowLine(
+    line: String?,
+    sentences: List<LiveSentenceLine>,
+): List<LiveSentenceLine> {
+    val lineTokens = line?.let(::spokenTokens).orEmpty()
+    if (lineTokens.isEmpty()) return sentences
+    val onTheLine = mutableSetOf<Long>()
+    for (sentence in sentences.takeLast(LINE_SENTENCES_CHECKED)) {
+        if (onLine(spokenTokens(sentence.original), lineTokens)) onTheLine += sentence.number
+    }
+    return if (onTheLine.isEmpty()) sentences else sentences.filterNot { it.number in onTheLine }
+}
+
 /** True when most of [sentence] is on [line] side by side: the line can begin partway into its first sentence. */
 private fun onLine(
     sentence: List<String>,
