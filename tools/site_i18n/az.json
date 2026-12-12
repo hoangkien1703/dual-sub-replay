@@ -85,6 +85,16 @@
         ]
       },
       {
+        "image": "tour-livestream.webp",
+        "alt": "Altyazısız YouTube canlı yayımı: süni intellektin yazdığı ingiliscə canlı altyazılar alman dilinə tərcüməsi ilə, aşağıda isə təkrar düyməsi olan əvvəlki cümlələr",
+        "title": "DualSub real-time Livestream",
+        "body": "Altyazısız canlı yayım? Start AI live captions düyməsinə toxunun, Gemini videonun səsindən altyazıları real vaxtda yazır və hər cümləni bitən kimi tərcümə edir.",
+        "ticks": [
+          "Öz pulsuz Gemini açarınızdan istifadə edir.",
+          "Yalnız GitHub versiyasında var, Google Play versiyasında yoxdur."
+        ]
+      },
+      {
         "image": "tour-ai-help.webp",
         "alt": "Bu tətbiq nə edə bilir və Hazırkı sətri izah et kimi təklifləri göstərən süni intellekt paneli",
         "title": "Öz açarınızla isteğe bağlı AI köməkçi",

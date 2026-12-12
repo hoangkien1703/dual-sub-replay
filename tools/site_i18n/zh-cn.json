@@ -85,6 +85,16 @@
         ]
       },
       {
+        "image": "tour-livestream.webp",
+        "alt": "没有字幕的 YouTube 直播：AI 写的英文实时字幕和德语翻译，下方是带重播按钮的前几句",
+        "title": "DualSub real-time Livestream",
+        "body": "直播没有字幕？点按 Start AI live captions，Gemini 会根据视频声音实时写出字幕，每句话一结束就翻译。",
+        "ticks": [
+          "使用你自己的免费 Gemini 密钥。",
+          "仅限 GitHub 版本，Google Play 版本没有。"
+        ]
+      },
+      {
         "image": "tour-ai-help.webp",
         "alt": "AI 助手面板，展示「应用能做什么」和「解释当前句子」等快捷建议",
         "title": "可选 AI 助手，自带密钥",

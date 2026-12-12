@@ -85,6 +85,16 @@
         ]
       },
       {
+        "image": "tour-livestream.webp",
+        "alt": "A YouTube live stream with no captions: AI live captions in English with German translations, and earlier sentences below with a replay button",
+        "title": "DualSub real-time Livestream",
+        "body": "Live stream with no captions? Tap Start AI live captions and Gemini writes them in real time from the video's sound, with each sentence translated as it ends.",
+        "ticks": [
+          "Uses your own free Gemini key.",
+          "GitHub version only, not in the Google Play version."
+        ]
+      },
+      {
         "image": "tour-ai-help.webp",
         "alt": "The AI assistant panel with suggestions such as What can this app do and Explain the current line",
         "title": "Optional AI help, with your own key",
