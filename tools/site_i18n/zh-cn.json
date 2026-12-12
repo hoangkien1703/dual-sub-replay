@@ -88,7 +88,7 @@
         "image": "tour-livestream.webp",
         "alt": "没有字幕的 YouTube 直播：AI 写的英文实时字幕和德语翻译，下方是带重播按钮的前几句",
         "title": "DualSub real-time Livestream",
-        "body": "直播没有字幕？点按 Start AI live captions，Gemini 会根据视频声音实时写出字幕，每句话一结束就翻译。",
+        "body": "直播没有字幕？点按“开始 AI 直播字幕”，Gemini 会根据视频声音实时写出字幕，每句话一结束就翻译。",
         "ticks": [
           "使用你自己的免费 Gemini 密钥。",
           "仅限 GitHub 版本，Google Play 版本没有。"
