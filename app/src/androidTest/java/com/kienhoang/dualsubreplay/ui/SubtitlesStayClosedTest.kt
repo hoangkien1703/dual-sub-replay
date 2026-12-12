@@ -134,19 +134,17 @@ class SubtitlesStayClosedTest {
         }
 
     @Test
-    fun closingTheSubtitlesPausesAiLiveCaptionsAndTheBubbleBringsThemBack() =
+    fun closingTheSubtitlesKeepsAiLiveCaptionsForTheBubble() =
         onPlayer { model, _ ->
-            // Owner asks 2026-12-12: X only hides; AI live captions pause and keep their sentences.
+            // Owner asks 2026-12-12: X only hides; AI live captions keep listening and keep their sentences.
             val videoId = model.state.value.activeVideoId
             instrumentation().runOnMainSync { model.listenWithAi() }
             compose.waitUntil(5000) { model.state.value.picksLiveAudio() }
             compose.onNodeWithTag("subtitle_panel_close").performClick()
             compose.waitUntil(5000) { model.state.value.subtitlesClosedByUser }
-            assertTrue(LiveAudioCaptionBridge.hidden.value)
             assertTrue(LiveAudioCaptionBridge.replacesCaptions(videoId))
             compose.onNodeWithTag("show_subtitles").performClick()
             compose.waitUntil(5000) { model.state.value.subtitlePanelVisible }
-            assertFalse(LiveAudioCaptionBridge.hidden.value)
             assertTrue(LiveAudioCaptionBridge.replacesCaptions(videoId))
             assertTrue(model.state.value.picksLiveAudio())
         }
@@ -215,7 +213,6 @@ class SubtitlesStayClosedTest {
                 model.viewModelScope.cancel()
                 youtubeFullscreenActive.value = false
                 LiveAudioCaptionBridge.stop()
-                LiveAudioCaptionBridge.hide(false)
             }
             val editor = preferences.edit().clear()
             saved.forEach { (key, value) ->

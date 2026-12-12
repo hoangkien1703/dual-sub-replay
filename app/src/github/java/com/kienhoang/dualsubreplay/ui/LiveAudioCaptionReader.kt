@@ -110,8 +110,8 @@ internal fun LiveAudioCaptionReader(
                 val watcher =
                     launch {
                         val active =
-                            combine(onScreen, WebVideoBridge.playback, LiveAudioCaptionBridge.hidden) { shown, playback, hidden ->
-                                shown && !hidden && playback?.videoId == request.videoId && playback.isPlaying() && !playback.ad
+                            combine(onScreen, WebVideoBridge.playback) { shown, playback ->
+                                shown && playback?.videoId == request.videoId && playback.isPlaying() && !playback.ad
                             }
                         active.distinctUntilChanged().collect { sendingActive.value = it }
                     }

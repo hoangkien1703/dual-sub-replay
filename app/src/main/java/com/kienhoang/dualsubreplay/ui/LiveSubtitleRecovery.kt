@@ -220,7 +220,7 @@ private fun LiveRetrySection(
 /**
  * The panel's heading while Gemini writes the video's captions from its sound, "Paused" while the video
  * is (nothing is sent then; they go on by themselves when it plays), and the status until a line shows.
- * No Stop button (owner ask 2026-12-12): another Original language ends them; the panel's X pauses them.
+ * No Stop button (owner ask 2026-12-12): another Original language ends them; the panel's X only hides them.
  */
 @Composable
 private fun LiveAudioPanelStatus(state: DualSubUiState) {
