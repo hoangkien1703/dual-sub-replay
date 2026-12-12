@@ -358,12 +358,6 @@ internal const val SCREEN_TEXT_CHOICE = TRACK_CHOICE_PREFIX + "screen-text"
  */
 internal const val LIVE_AI_CHOICE = TRACK_CHOICE_PREFIX + "liveaicaptions"
 
-/**
- * The Original language list's "AI live translate (Gemini 4)" (GitHub build only, owner ask 2026-12-12 to
- * compare both): Gemini 4 Live Translate hears and translates the video's sound in one session.
- */
-internal const val LIVE_AI_TRANSLATE_CHOICE = TRACK_CHOICE_PREFIX + "liveaitranslate"
-
 /** The Original language list's "Song lyrics (LRCLIB)" (owner pick 2026-11-25): the song's free synced lyrics, never AI. */
 internal const val SONG_LYRICS_CHOICE = TRACK_CHOICE_PREFIX + SONG_LYRICS_TRACK_ID
 
@@ -374,7 +368,7 @@ internal const val SONG_LYRICS_CHOICE = TRACK_CHOICE_PREFIX + SONG_LYRICS_TRACK_
 internal fun sourceChoiceSelection(state: DualSubUiState): String =
     when {
         state.picksScreenText() -> SCREEN_TEXT_CHOICE
-        state.picksLiveAudio() -> if (state.liveAudio?.liveTranslate == true) LIVE_AI_TRANSLATE_CHOICE else LIVE_AI_CHOICE
+        state.picksLiveAudio() -> LIVE_AI_CHOICE
         state.loadedTrackId == AI_SUBTITLE_TRACK_ID -> AI_TRANSCRIPT_CHOICE
         state.loadedTrackId == SONG_LYRICS_TRACK_ID -> SONG_LYRICS_CHOICE
         state.sourcePreference == "auto" -> "auto"

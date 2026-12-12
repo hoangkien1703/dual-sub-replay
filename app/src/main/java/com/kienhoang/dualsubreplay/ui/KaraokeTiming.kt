@@ -26,8 +26,6 @@ internal data class LiveCaptionSample(
     val screenText: Boolean = false,
     /** Written by Gemini from a live stream's sound (LiveAudioCaptions.kt): shown whole, like [screenText]. */
     val aiAudio: Boolean = false,
-    /** Gemini Live Translate's own translation of [text], when it gave one (AI live captions only). */
-    val translated: String? = null,
     /** Character offset in [text] where tentative/growing live words start, or null when all words are finalized. */
     val tentativeStart: Int? = null,
 )

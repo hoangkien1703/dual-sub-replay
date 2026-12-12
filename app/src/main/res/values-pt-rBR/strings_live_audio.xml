@@ -10,7 +10,6 @@
     <string name="live_audio_problem_refused">O Gemini não quis escrever legendas para este vídeo.</string>
     <string name="live_audio_realtime_unavailable">Sua chave do Gemini não pode usar a transcrição ao vivo agora.</string>
     <string name="live_audio_choice">IA ao vivo em tempo real (Gemini)</string>
-    <string name="live_audio_translate_choice">Tradução por IA ao vivo (Gemini 4)</string>
     <string name="live_audio_back">Voltar às legendas</string>
     <string name="live_audio_earlier">Frases anteriores</string>
 </resources>

@@ -97,8 +97,8 @@ internal fun screenTextChoiceLabel(): String? {
 }
 
 /**
- * "AI live real-time (Gemini)" and "AI live translate (Gemini 4)" in the Original language list, for any
- * open video (GitHub build only), or none.
+ * "AI live real-time (Gemini)" in the Original language list, for any open video (GitHub build only), or
+ * none. "AI live translate (Gemini 4)" was removed (owner 2026-12-12).
  */
 @Composable
 internal fun liveAiCaptionChoices(): List<LanguageChoice> {
@@ -106,7 +106,6 @@ internal fun liveAiCaptionChoices(): List<LanguageChoice> {
     if (!LIVE_AUDIO_CAPTIONS_BUILT || !actions.liveAudioChoice()) return emptyList()
     return listOf(
         LanguageChoice(LIVE_AI_CHOICE, stringResource(R.string.live_audio_choice)),
-        LanguageChoice(LIVE_AI_TRANSLATE_CHOICE, stringResource(R.string.live_audio_translate_choice)),
     )
 }
 

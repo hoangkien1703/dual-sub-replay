@@ -2,7 +2,6 @@ package com.kienhoang.dualsubreplay.assistant
 
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -44,32 +43,10 @@ class AiLiveTranscriberTest {
     }
 
     @Test
-    fun liveTranslateAsksForBothTextsInTheTargetLanguage() {
-        val setup = JSONObject(liveTranslateSetup("gemini-4-live-translate", "vi")).getJSONObject("setup")
-        assertEquals("models/gemini-4-live-translate", setup.getString("model"))
-        val generation = setup.getJSONObject("generationConfig")
-        assertEquals("AUDIO", generation.getJSONArray("responseModalities").getString(0))
-        val translation = generation.getJSONObject("translationConfig")
-        assertEquals("vi", translation.getString("targetLanguageCode"))
-        assertTrue(translation.getBoolean("echoTargetLanguage"))
-        // Top-level matches BidiGenerateContentSetup and is tried first.
-        assertTrue(setup.has("inputAudioTranscription") && setup.has("outputAudioTranscription"))
-        assertFalse(generation.has("inputAudioTranscription"))
-        val nested = JSONObject(liveTranslateSetup("gemini-4-live-translate", "vi", nested = true)).getJSONObject("setup")
-        assertTrue(nested.getJSONObject("generationConfig").has("inputAudioTranscription"))
-        assertTrue(nested.getJSONObject("generationConfig").has("outputAudioTranscription"))
-    }
-
-    @Test
-    fun liveTranslateMessagesBecomeHeardAndTranslatedPieces() {
+    fun aHeardAndTranslatedMessageGivesOnlyTheHeardText() {
+        // Gemini 4 Live Translate was removed (owner 2026-12-12): an output transcription is ignored.
         val message =
-            """{"serverContent":{"inputTranscription":{"text":" is significant."},"outputTranscription":{"text":" là đáng kể."},""" +
-                """"modelTurn":{"parts":[{"inlineData":{"mimeType":"audio/pcm;rate=24000","data":"AAAA"}}]}}}"""
-        assertEquals(
-            listOf(LiveTranscriptEvent.Heard(" is significant."), LiveTranscriptEvent.Translated(" là đáng kể.")),
-            parseLiveTranscribeMessage(message, translating = true),
-        )
-        // Without translating, the transcription model's finished text keeps its meaning.
+            """{"serverContent":{"inputTranscription":{"text":" is significant."},"outputTranscription":{"text":" là đáng kể."}}}"""
         assertEquals(listOf(LiveTranscriptEvent.Final(" is significant.")), parseLiveTranscribeMessage(message))
     }
 

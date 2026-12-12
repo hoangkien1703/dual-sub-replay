@@ -472,10 +472,6 @@ class AppViewModel internal constructor(
                 .conflate()
                 .collect { (sentences, videoId, target) -> translateLiveSentences(sentences, videoId, target) }
         }
-        // Gemini Live Translate translates into the target language: a new one starts listening again.
-        viewModelScope.launch {
-            _state.map { it.targetLanguage }.distinctUntilChanged().collect { LiveAudioCaptionBridge.retarget(it) }
-        }
         // A live stream is known as soon as the page player says so, so the panel can offer AI live captions at once.
         viewModelScope.launch {
             pageTranscripts.liveVideos.collect { videoId -> _state.update { it.copy(pageLiveVideoId = videoId) } }
@@ -652,13 +648,13 @@ class AppViewModel internal constructor(
         val streamingWords = key != null && sample?.aiAudio == true
         val tentativeStart = sample?.tentativeStart?.takeIf { key != null && it < key.text.length }
         if (!liveTranslationGate.update(key, seek)) {
-            if (streamingWords) showGrowingLiveState(sample?.translated, tentativeStart)
+            if (streamingWords) showGrowingLiveState(tentativeStart)
             return
         }
         liveTranslationJob?.cancel()
         val ticket = liveTranslationGate.generation
-        // Live word-by-word captions show Gemini's live translation or the translations of the finished sentences on the line.
-        val liveTranslated = if (streamingWords) aiLiveTranslation(sample, key?.text) else null
+        // Live word-by-word captions show the translations of the finished sentences on the line.
+        val liveTranslated = if (streamingWords) lineTranslation(key?.text, _state.value.liveSentences) else null
         _playbackCursor.update {
             it.copy(liveOriginal = key?.text, liveTranslated = liveTranslated, liveTentativeStart = tentativeStart)
         }
@@ -802,17 +798,16 @@ class AppViewModel internal constructor(
     /**
      * "AI live real-time (Gemini)" (GitHub build only, owner picks 2026-12-12, docs/specs/2026-12-11-live-ai-captions-from-page-sound.md):
      * from the panel's "Start AI live captions" on a live stream, or from the Original language list on
-     * any video. Defaults to `gemini-transcribe-live-1` (true word-by-word, lower quota burn); Original
-     * language also offers `LIVE_TRANSLATE` (`gemini-4-live-translate`).
+     * any video. Uses `gemini-transcribe-live-1` (true word-by-word, lower quota burn) and the app's
+     * translation; Gemini 4 Live Translate was removed (owner 2026-12-12).
      */
-    fun listenWithAi(way: LiveAudioWay = LiveAudioWay.TRANSCRIBE) {
+    fun listenWithAi() {
         if (!LIVE_AUDIO_CAPTIONS_BUILT) return
         val current = _state.value
         val videoId = current.activeVideoId?.takeUnless(VideoKeys::isBilibili) ?: return
+        if (LiveAudioCaptionBridge.listening(videoId)) return
         val picked = current.sourcePreference.takeUnless { it == "auto" || it.startsWith(TRACK_CHOICE_PREFIX) }
-        val target = current.targetLanguage.takeUnless { way == LiveAudioWay.TRANSCRIBE }
-        val request = LiveAudioRequest(videoId, picked, target, fallback = way == LiveAudioWay.LIVE_TRANSLATE_OR_TRANSCRIBE)
-        if (LiveAudioCaptionBridge.listening(request)) return
+        val request = LiveAudioRequest(videoId, picked)
         ScreenTextBridge.stop()
         if (!LiveAudioCaptionBridge.replacesCaptions(videoId)) takeOverCaptions()
         LiveAudioCaptionBridge.start(request)
@@ -836,24 +831,10 @@ class AppViewModel internal constructor(
         return true
     }
 
-    /** Gemini Live Translate's own words for the line, else the translations of the finished sentences on [line]. */
-    private fun aiLiveTranslation(
-        sample: LiveCaptionSample?,
-        line: String?,
-    ): String? = sample?.translated ?: lineTranslation(line, _state.value.liveSentences)
-
-    /** Updates growing translation or tentative-word boundary when the displayed live words stay unchanged. */
-    private fun showGrowingLiveState(
-        translated: String?,
-        tentativeStart: Int?,
-    ) {
+    /** Updates the tentative-word boundary when the displayed live words stay unchanged. */
+    private fun showGrowingLiveState(tentativeStart: Int?) {
         _playbackCursor.update { current ->
-            val nextTranslated = translated ?: current.liveTranslated
-            if (current.liveTranslated == nextTranslated && current.liveTentativeStart == tentativeStart) {
-                current
-            } else {
-                current.copy(liveTranslated = nextTranslated, liveTentativeStart = tentativeStart)
-            }
+            if (current.liveTentativeStart == tentativeStart) current else current.copy(liveTentativeStart = tentativeStart)
         }
     }
 
@@ -872,9 +853,7 @@ class AppViewModel internal constructor(
                     LiveSentenceLine(it.number, it.text, liveSentenceTranslations[liveSentenceKey(it.number, target)], it.mediaTimeMs)
                 }
             _state.update { if (it.liveSentences == lines) it else it.copy(liveSentences = lines) }
-            val streaming = LiveAudioCaptionBridge.listening(videoId)
-            // Gemini Live Translate shows its own translation under the line as it comes.
-            if (streaming && sentences.lastOrNull()?.translated == null) {
+            if (LiveAudioCaptionBridge.listening(videoId)) {
                 _playbackCursor.update {
                     val onLine = it.liveOriginal?.let { line -> lineTranslation(line, lines) }
                     if (it.liveOriginal == null || it.liveTranslated == onLine) it else it.copy(liveTranslated = onLine)
@@ -883,10 +862,6 @@ class AppViewModel internal constructor(
         }
         val kept = sentences.map { liveSentenceKey(it.number, target) }.toSet()
         liveSentenceTranslations.keys.retainAll(kept)
-        // Gemini Live Translate's sentences come translated: Google translates only the others.
-        sentences.forEach { sentence ->
-            sentence.translated?.let { liveSentenceTranslations[liveSentenceKey(sentence.number, target)] = it }
-        }
         publish()
         if (videoId == null) return
         for (sentence in sentences.asReversed().take(LIVE_SENTENCES_TRANSLATED)) {

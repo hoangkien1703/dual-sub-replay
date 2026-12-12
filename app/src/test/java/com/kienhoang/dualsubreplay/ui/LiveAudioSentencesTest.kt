@@ -7,6 +7,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class LiveAudioSentencesTest {
     @After fun stop() = LiveAudioCaptionBridge.stop()
@@ -39,35 +40,29 @@ class LiveAudioSentencesTest {
         assertTrue(LiveAudioCaptionBridge.sentences.value.isEmpty())
     }
 
-    @Test fun aSentenceKeepsGeminisOwnTranslation() {
-        LiveAudioCaptionBridge.start(LiveAudioRequest("abcdefghijk", target = "vi"))
-        LiveAudioCaptionBridge.sentence("abcdefghijk", "Hello there.", "en", 1_000, translated = " Xin chào. ")
-        LiveAudioCaptionBridge.sentence("abcdefghijk", "How are you?", "en", 2_000, translated = " ")
-        val sentences = LiveAudioCaptionBridge.sentences.value
-        assertEquals("Xin chào.", sentences[0].translated)
-        assertNull(sentences[1].translated)
-    }
-
-    @Test fun aNewTargetLanguageRestartsOnlyALiveTranslateRequest() {
-        LiveAudioCaptionBridge.start(LiveAudioRequest("abcdefghijk", target = "vi"))
-        LiveAudioCaptionBridge.retarget("ja")
-        assertEquals("ja", LiveAudioCaptionBridge.request.value?.target)
+    @Test fun theOriginalLanguageListMarksTheOneAiLiveChoiceWhileListeningOrStopped() {
+        // "AI live translate (Gemini 4)" was removed (owner 2026-12-12): only "AI live real-time (Gemini)" is left.
         LiveAudioCaptionBridge.start(LiveAudioRequest("abcdefghijk"))
-        LiveAudioCaptionBridge.retarget("ja")
-        assertNull(LiveAudioCaptionBridge.request.value?.target)
+        val captions = DualSubUiState(activeVideoId = "abcdefghijk", sourcePreference = "auto")
+        assertEquals(LIVE_AI_CHOICE, sourceChoiceSelection(captions.copy(liveAudio = LiveAudioCaptionBridge.status.value)))
+        LiveAudioCaptionBridge.problem("abcdefghijk", AiSubtitleProblem.VIDEO_UNAVAILABLE)
+        assertFalse(LiveAudioCaptionBridge.listening("abcdefghijk"))
+        assertTrue(LiveAudioCaptionBridge.replacesCaptions("abcdefghijk"))
+        assertEquals(LIVE_AI_CHOICE, sourceChoiceSelection(captions.copy(liveAudio = LiveAudioCaptionBridge.status.value)))
+        LiveAudioCaptionBridge.stop()
+        assertEquals("auto", sourceChoiceSelection(captions.copy(liveAudio = LiveAudioCaptionBridge.status.value)))
     }
 
-    @Test fun theTwoWaysAreToldApartSoPickingTheOtherStartsAgain() {
-        val translate = LiveAudioRequest("abcdefghijk", target = "vi", fallback = false)
-        val transcribe = LiveAudioRequest("abcdefghijk")
-        LiveAudioCaptionBridge.start(translate)
-        assertTrue(LiveAudioCaptionBridge.listening(translate))
-        assertFalse(LiveAudioCaptionBridge.listening(transcribe))
-        assertTrue(LiveAudioCaptionBridge.status.value?.liveTranslate == true)
-        LiveAudioCaptionBridge.problem("abcdefghijk", AiSubtitleProblem.VIDEO_UNAVAILABLE)
-        assertTrue(LiveAudioCaptionBridge.status.value?.liveTranslate == true)
-        LiveAudioCaptionBridge.start(transcribe)
-        assertFalse(LiveAudioCaptionBridge.status.value?.liveTranslate == true)
+    @Test fun noLiveTranslateChoiceIsLeftInAnyInterfaceLanguage() {
+        val folders = File("src/main/res").listFiles().orEmpty()
+        var checked = 0
+        for (folder in folders) {
+            val file = File(folder, "strings_live_audio.xml")
+            if (!file.exists()) continue
+            checked++
+            assertFalse(file.path, "live_audio_translate_choice" in file.readText())
+        }
+        assertTrue(checked > 0)
     }
 
     @Test fun aiLiveCaptionsDisplayImmediatelyBeforeLanguageIsDetected() {
