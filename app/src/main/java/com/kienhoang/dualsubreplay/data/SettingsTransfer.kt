@@ -121,8 +121,14 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "tap_bar_pronounce" to share(B),
         "tap_bar_anki" to share(B),
         "tap_bar_google_translate" to share(B),
+        "tap_bar_dictionaries" to share(B),
+        // The learner's own dictionary addresses: a door to sites a friend didn't choose, so backups only.
+        OWN_DICTIONARIES_PREFERENCE to backup(S),
+        "game_controller_seen" to never(B),
         // Add to Anki picks from the ▾ list today, until its icon joins the tap bar: phone state.
         "tap_bar_anki_picks" to never(S),
+        "tap_bar_google_translate_picks" to never(S),
+        "tap_bar_dictionaries_picks" to never(S),
         "meaning_order" to share(S),
         "word_learning_mode_enabled" to share(B),
         "word_learning_target" to share(S),

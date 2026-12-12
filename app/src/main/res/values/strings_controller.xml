@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings → Game controller: the button guide, shown once a controller is used (lion737, Discussion #81, 2026-12-10). -->
+    <string name="settings_section_controller_title">Game controller</string>
+    <string name="settings_controller_summary">What each button does</string>
+    <string name="controller_action_play">Play or pause</string>
+    <string name="controller_action_replay">Replay the line</string>
+    <string name="controller_action_lines">Previous or next line</string>
+    <string name="controller_action_translation">Show or hide the translation</string>
+    <string name="controller_action_words">Previous or next word</string>
+    <string name="controller_action_save">Save the word to Practice</string>
+    <string name="controller_action_anki">Send the word to Anki</string>
+    <string name="controller_action_ignore">Ignore the word</string>
+    <string name="controller_action_known">Mark the word known</string>
+    <string name="controller_buttons_play" translatable="false">A · Start</string>
+    <string name="controller_buttons_replay" translatable="false">B · ▼</string>
+    <string name="controller_buttons_lines" translatable="false">◀ ▶</string>
+    <string name="controller_buttons_translation" translatable="false">▲ · Select</string>
+    <string name="controller_buttons_words" translatable="false">X · Y</string>
+    <string name="controller_buttons_save" translatable="false">L1</string>
+    <string name="controller_buttons_anki" translatable="false">R1</string>
+    <string name="controller_buttons_ignore" translatable="false">L2</string>
+    <string name="controller_buttons_known" translatable="false">R2</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_section_controller_title">Controle de jogo</string>
+    <string name="settings_controller_summary">O que cada botão faz</string>
+    <string name="controller_action_play">Reproduzir ou pausar</string>
+    <string name="controller_action_replay">Repetir a linha</string>
+    <string name="controller_action_lines">Linha anterior ou próxima</string>
+    <string name="controller_action_translation">Mostrar ou ocultar a tradução</string>
+    <string name="controller_action_words">Palavra anterior ou próxima</string>
+    <string name="controller_action_save">Salvar a palavra em Praticar</string>
+    <string name="controller_action_anki">Enviar a palavra ao Anki</string>
+    <string name="controller_action_ignore">Ignorar a palavra</string>
+    <string name="controller_action_known">Marcar a palavra como conhecida</string>
+</resources>

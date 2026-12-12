@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_section_controller_title">Tay cầm chơi game</string>
+    <string name="settings_controller_summary">Chức năng từng nút</string>
+    <string name="controller_action_play">Phát hoặc tạm dừng</string>
+    <string name="controller_action_replay">Phát lại câu</string>
+    <string name="controller_action_lines">Câu trước hoặc câu sau</string>
+    <string name="controller_action_translation">Hiện hoặc ẩn bản dịch</string>
+    <string name="controller_action_words">Từ trước hoặc từ sau</string>
+    <string name="controller_action_save">Lưu từ vào Luyện tập</string>
+    <string name="controller_action_anki">Gửi từ sang Anki</string>
+    <string name="controller_action_ignore">Bỏ qua từ</string>
+    <string name="controller_action_known">Đánh dấu từ đã biết</string>
+</resources>

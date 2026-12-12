@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dictionaries_button">Lüğətlər</string>
+    <string name="dictionaries_title">“%1$s” sözünü axtar</string>
+    <string name="dictionaries_add">Lüğət əlavə et</string>
+    <string name="dictionaries_add_title">Sənin %1$s lüğətin</string>
+    <string name="dictionaries_name">Ad</string>
+    <string name="dictionaries_address">Ünvan</string>
+    <string name="dictionaries_problem_name">Ona ad ver</string>
+    <string name="dictionaries_problem_address">https:// ilə başlayan veb ünvan yaz</string>
+    <string name="dictionaries_problem_word">Ünvanda sözün yerinə {word} yaz</string>
+    <string name="dictionaries_problem_room">Daha çox lüğətə yer yoxdur. Əvvəlcə birini sil.</string>
+    <string name="dictionaries_save">Saxla</string>
+    <string name="dictionaries_remove">%1$s sil</string>
+    <string name="dictionaries_cannot_open">Bu səhifəni heç bir tətbiq aça bilmədi</string>
+</resources>

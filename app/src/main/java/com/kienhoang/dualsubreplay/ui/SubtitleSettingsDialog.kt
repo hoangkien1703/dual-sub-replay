@@ -183,6 +183,9 @@ internal enum class MoreSettingsSection(
 
     /** The Sleep timer, out of the gear popup unless the learner puts it back (owner pick 2026-11-16). */
     PLAYBACK("playback", SettingsGroup.VIDEO, R.string.settings_section_playback_title, Icons.Default.Bedtime),
+
+    /** What each controller button does; listed only once a controller was used or is connected (owner pick 2026-12-12). */
+    GAME_CONTROLLER("game_controller", SettingsGroup.VIDEO, R.string.settings_section_controller_title, Icons.Default.SportsEsports),
     COLORS(
         "colors",
         SettingsGroup.APP,
@@ -236,6 +239,7 @@ internal fun MoreSettingsSection.inBuild(playStore: Boolean = IS_PLAY_BUILD): Bo
 internal fun settingsGroupsOnPage(
     withAiAssistant: Boolean,
     playStore: Boolean = IS_PLAY_BUILD,
+    withGameController: Boolean = true,
 ): List<Pair<SettingsGroup, List<MoreSettingsSection>>> =
     SettingsGroup.entries
         .map { group ->
@@ -243,6 +247,7 @@ internal fun settingsGroupsOnPage(
                 MoreSettingsSection.entries.filter { section ->
                     section.group == group &&
                         (withAiAssistant || section != MoreSettingsSection.AI_ASSISTANT) &&
+                        (withGameController || section != MoreSettingsSection.GAME_CONTROLLER) &&
                         section.inBuild(playStore)
                 }
         }.filter { it.second.isNotEmpty() }
@@ -337,7 +342,7 @@ private fun settingsSearchEntries(withAiAssistant: Boolean): List<SettingsSearch
             )
         }
     val sections =
-        settingsGroupsOnPage(withAiAssistant).flatMap { (group, groupSections) ->
+        settingsGroupsOnPage(withAiAssistant, withGameController = rememberGameControllerSectionShown()).flatMap { (group, groupSections) ->
             groupSections.map { SettingsSearchEntry(sectionTitles.getValue(it), groupTitles.getValue(group), section = it) }
         }
     return settings + sections
@@ -1282,7 +1287,10 @@ private fun SettingsHomeBody(
                 )
                 Spacer(Modifier.height(SETTINGS_PAGE_GAP))
             }
-            settingsGroupsOnPage(withAiAssistant = withAiAssistant).forEach { (group, sections) ->
+            settingsGroupsOnPage(
+                withAiAssistant = withAiAssistant,
+                withGameController = rememberGameControllerSectionShown(),
+            ).forEach { (group, sections) ->
                 SettingsGroupHeading(group)
                 sections.forEachIndexed { index, section ->
                     if (index > 0) SettingsSectionSeparator()
@@ -1425,6 +1433,7 @@ private fun ColumnScope.SectionSettings(
         MoreSettingsSection.ADS -> AdSkipSettingsSection()
         MoreSettingsSection.TABS -> YouTubeTabsSettingsSection()
         MoreSettingsSection.PLAYBACK -> PlaybackSettingsSection()
+        MoreSettingsSection.GAME_CONTROLLER -> GameControllerSettingsSection()
         MoreSettingsSection.COLORS -> page.colors(this)
         MoreSettingsSection.AI_ASSISTANT -> LocalAiAssistant.current?.let { AiAssistantSettingsSection(it, nested = false) }
         MoreSettingsSection.UPDATES -> AppUpdateSettingsSection()

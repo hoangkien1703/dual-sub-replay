@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dictionaries_button">Kamus</string>
+    <string name="dictionaries_title">Cari “%1$s”</string>
+    <string name="dictionaries_add">Tambah kamus</string>
+    <string name="dictionaries_add_title">Kamus %1$s kamu</string>
+    <string name="dictionaries_name">Nama</string>
+    <string name="dictionaries_address">Alamat</string>
+    <string name="dictionaries_problem_name">Beri nama</string>
+    <string name="dictionaries_problem_address">Gunakan alamat web yang diawali https://</string>
+    <string name="dictionaries_problem_word">Taruh {word} di tempat kata pada alamat</string>
+    <string name="dictionaries_problem_room">Tidak ada ruang untuk kamus lagi. Hapus satu dulu.</string>
+    <string name="dictionaries_save">Simpan</string>
+    <string name="dictionaries_remove">Hapus %1$s</string>
+    <string name="dictionaries_cannot_open">Tidak ada aplikasi yang bisa membuka halaman ini</string>
+</resources>

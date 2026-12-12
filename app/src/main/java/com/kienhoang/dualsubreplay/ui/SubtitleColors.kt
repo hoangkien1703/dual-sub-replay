@@ -168,6 +168,7 @@ val RESETTABLE_SETTING_KEYS =
         "tap_bar_pronounce",
         "tap_bar_anki",
         "tap_bar_google_translate",
+        "tap_bar_dictionaries",
         "font_scale",
         FULLSCREEN_FONT_SCALE_PREFERENCE,
         PORTRAIT_PANEL_OFFSET_PREFERENCE,

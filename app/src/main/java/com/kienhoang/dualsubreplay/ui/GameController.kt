@@ -154,6 +154,16 @@ internal object GameControllerKeys {
     /** Acts on a controller button and says whether it took it. */
     var handler: ((ControllerAction) -> Boolean)? = null
 
+    /** Told about the first controller button the app sees, so Settings can list Game controller. */
+    var onSeen: (() -> Unit)? = null
+
+    private fun seen() {
+        onSeen?.let { tell ->
+            onSeen = null
+            tell()
+        }
+    }
+
     private val taken = mutableSetOf<Int>()
     private var hatKey: Int? = null
     private var leftTrigger = false
@@ -176,6 +186,7 @@ internal object GameControllerKeys {
     }
 
     fun dispatch(event: KeyEvent): Boolean {
+        if (controllerAction(event.keyCode) != null && isGameControllerSource(event.device?.sources ?: event.source)) seen()
         val act = handler
         if (act == null || !isGameControllerSource(event.device?.sources ?: event.source)) return taken.remove(event.keyCode)
         return when (event.action) {
@@ -200,6 +211,7 @@ internal object GameControllerKeys {
      * axes act once per pull; the sticks are left to Android.
      */
     fun dispatchMotion(event: MotionEvent): Boolean {
+        if (event.isFromSource(InputDevice.SOURCE_JOYSTICK)) seen()
         val act = handler ?: return false
         if (!event.isFromSource(InputDevice.SOURCE_JOYSTICK) || event.actionMasked != MotionEvent.ACTION_MOVE) return false
         val triggers = dispatchTriggers(event, act)

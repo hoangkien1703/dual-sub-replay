@@ -172,7 +172,7 @@ internal fun settingsSectionSummary(
         MoreSettingsSection.UPDATES -> updatesSummary(state, playStore)
         MoreSettingsSection.BETA -> betaSummary(state)
         // Nothing to switch here, so the line says what the section does.
-        MoreSettingsSection.BACKUP -> listOf(SummaryPart.Label(R.string.backup_section_summary))
+        MoreSettingsSection.BACKUP, MoreSettingsSection.GAME_CONTROLLER -> listOf(SummaryPart.Label(fixedSummary(section)))
     }
 
 /** Updates & messages: Update automatically, or Messages from us in the Play build, whose section holds only that. */
@@ -296,3 +296,8 @@ internal fun rememberSettingsSummaryState(pageValues: SettingsSummaryState): Set
         textOnTheVideo = textOnTheVideo,
     )
 }
+
+/** The line of a section with nothing to switch: what it does. */
+@StringRes
+private fun fixedSummary(section: MoreSettingsSection): Int =
+    if (section == MoreSettingsSection.GAME_CONTROLLER) R.string.settings_controller_summary else R.string.backup_section_summary

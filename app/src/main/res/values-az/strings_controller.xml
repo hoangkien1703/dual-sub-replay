@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_section_controller_title">Oyun pultu</string>
+    <string name="settings_controller_summary">Hər düymə nə edir</string>
+    <string name="controller_action_play">Oynat və ya dayandır</string>
+    <string name="controller_action_replay">Sətri təkrarla</string>
+    <string name="controller_action_lines">Əvvəlki və ya növbəti sətir</string>
+    <string name="controller_action_translation">Tərcüməni göstər və ya gizlət</string>
+    <string name="controller_action_words">Əvvəlki və ya növbəti söz</string>
+    <string name="controller_action_save">Sözü Məşqə saxla</string>
+    <string name="controller_action_anki">Sözü Anki-yə göndər</string>
+    <string name="controller_action_ignore">Sözə məhəl qoyma</string>
+    <string name="controller_action_known">Sözü bildiyim kimi işarələ</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tap bar → Dictionaries: look a word up on a dictionary website (jhonecard, Discussion #81, 2026-12-11). -->
+    <string name="dictionaries_button">Dictionaries</string>
+    <string name="dictionaries_title">Look up “%1$s”</string>
+    <string name="dictionaries_add">Add a dictionary</string>
+    <string name="dictionaries_add_title">Your %1$s dictionary</string>
+    <string name="dictionaries_name">Name</string>
+    <string name="dictionaries_address">Address</string>
+    <string name="dictionaries_problem_name">Give it a name</string>
+    <string name="dictionaries_problem_address">Use a web address that starts with https://</string>
+    <string name="dictionaries_problem_word">Put {word} where the word goes in the address</string>
+    <string name="dictionaries_problem_room">No room for more dictionaries. Remove one first.</string>
+    <string name="dictionaries_save">Save</string>
+    <string name="dictionaries_remove">Remove %1$s</string>
+    <string name="dictionaries_cannot_open">No app could open this page</string>
+    <string name="dictionaries_address_example" translatable="false">https://www.pealim.com/search/?q={word}</string>
+</resources>
