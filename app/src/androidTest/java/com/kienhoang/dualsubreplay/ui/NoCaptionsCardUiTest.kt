@@ -22,6 +22,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import androidx.test.platform.app.InstrumentationRegistry
 import com.kienhoang.dualsubreplay.assistant.AiAssistantUiState
 import com.kienhoang.dualsubreplay.assistant.AiProvider
 import com.kienhoang.dualsubreplay.assistant.AiSavedKey
@@ -443,10 +444,12 @@ class NoCaptionsCardUiTest {
 
     @Test
     fun liveTranscriptLooksReadableOnLightTheme() {
-        val context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
-        val prefs = context.getSharedPreferences("dual_sub_preferences", 0)
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val prefs = instrumentation.targetContext.getSharedPreferences("dual_sub_preferences", 0)
         val previous = prefs.getString(APP_COLOR_THEME_PREFERENCE, null)
-        prefs.edit().putString(APP_COLOR_THEME_PREFERENCE, "light").commit()
+        val editor = prefs.edit()
+        editor.putString(APP_COLOR_THEME_PREFERENCE, "light")
+        editor.commit()
         try {
             showPanel(
                 noCaptions.copy(
@@ -474,11 +477,9 @@ class NoCaptionsCardUiTest {
             composeRule.onNodeWithTag("live_transcript_copy").assertIsDisplayed()
             saveEvidence("live-ai-captions-transcript-light")
         } finally {
-            prefs
-                .edit()
-                .apply {
-                    if (previous == null) remove(APP_COLOR_THEME_PREFERENCE) else putString(APP_COLOR_THEME_PREFERENCE, previous)
-                }.commit()
+            val restore = prefs.edit()
+            if (previous == null) restore.remove(APP_COLOR_THEME_PREFERENCE) else restore.putString(APP_COLOR_THEME_PREFERENCE, previous)
+            restore.commit()
         }
     }
 

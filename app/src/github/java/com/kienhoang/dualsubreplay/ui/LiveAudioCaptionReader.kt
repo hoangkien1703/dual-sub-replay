@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -107,9 +106,11 @@ internal fun LiveAudioCaptionReader(
     LaunchedEffect(webView) {
         val sendingActive = MutableStateFlow(false)
         launch {
-            combine(LiveAudioCaptionBridge.request, onScreen, WebVideoBridge.playback) { request, shown, playback ->
-                request != null && shown && playback?.videoId == request.videoId && playback.isPlaying() && !playback.ad
-            }.distinctUntilChanged().collect { sendingActive.value = it }
+            val active =
+                combine(LiveAudioCaptionBridge.request, onScreen, WebVideoBridge.playback) { request, shown, playback ->
+                    request != null && shown && playback?.videoId == request.videoId && playback.isPlaying() && !playback.ad
+                }
+            active.distinctUntilChanged().collect { sendingActive.value = it }
         }
         LiveAudioCaptionBridge.request.collectLatest { request ->
             if (request == null) return@collectLatest

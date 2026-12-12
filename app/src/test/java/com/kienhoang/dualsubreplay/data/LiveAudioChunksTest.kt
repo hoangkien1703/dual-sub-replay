@@ -8,6 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.Base64
 
 class LiveAudioChunksTest {
     @Test
@@ -90,7 +91,7 @@ class LiveAudioChunksTest {
 
     @Test
     fun liveAudioDrainParsesSamplesAndState() {
-        val encoded = java.util.Base64.getEncoder().encodeToString(pcmBytes(shortArrayOf(100, -200, 300)))
+        val encoded = Base64.getEncoder().encodeToString(pcmBytes(shortArrayOf(100, -200, 300)))
         val raw = "\"{\\\"state\\\":\\\"running\\\",\\\"rate\\\":16000,\\\"track\\\":true,\\\"pcm\\\":\\\"$encoded\\\"}\""
         val drained = parseLiveAudioDrain(raw)!!
         assertEquals(16_000, drained.sampleRate)

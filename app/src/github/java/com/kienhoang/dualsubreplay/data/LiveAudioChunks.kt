@@ -74,7 +74,8 @@ internal fun parseLiveAudioDrain(rawValue: String?): LiveAudioDrain? {
                     ShortArray(0)
                 } else {
                     val out = ShortArray(bytes.size / 2)
-                    ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(out)
+                    val buffer = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
+                    buffer.asShortBuffer().get(out)
                     out
                 }
             }
