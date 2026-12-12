@@ -148,8 +148,9 @@ def pr_body(repo: str, main_sha: str, bundled: list[Pr], left_out: list[LeftOut]
         "[Test bundle] Opened by: the Test bundle workflow (`.github/workflows/test-bundle.yml`)",
         "",
         "**Do not merge this PR.** It puts every open PR that is ready for a phone test on top of `main`, so "
-        "one preview APK tests them all. Each change still merges through its own PR. The next run of the "
-        "workflow replaces this branch, and closes this PR when fewer than two PRs are left to test.",
+        "one preview APK tests them all. Each change still merges through its own PR. The workflow runs "
+        "again as soon as a PR in this build is merged or closed, and once a day: it replaces this branch, "
+        "and closes this PR when fewer than two PRs are left to test.",
         "",
         "## In this build",
         "",

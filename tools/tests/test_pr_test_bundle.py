@@ -1,6 +1,10 @@
 from pathlib import Path
+import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -130,6 +134,100 @@ class WorkflowTests(unittest.TestCase):
         self.assertNotIn("github.event.workflow_run", publish.split("- name: Find the CI run", 1)[1].split("- name: Wait", 1)[1])
         self.assertIn("inputs.ci_run == ''", split_jobs(preview)["cleanup-pr-preview"])
         self.assertEqual(tb.BRANCH, "test-bundle")
+
+
+FAKE_GH = """#!/usr/bin/env bash
+# Stand-in for gh in the refresh workflow's tests: answers the open test PR's body, logs every call.
+printf '%s\\n' "$*" >> "$GH_LOG"
+if [[ "$1" == api && "$2" != -X ]]; then
+  cat "$GH_BODY"
+fi
+"""
+
+
+class RefreshWorkflowTests(unittest.TestCase):
+    """test-bundle-refresh.yml: rebuild or close the bundle as soon as a PR in it is merged or closed."""
+
+    def setUp(self):
+        self.raw = (ROOT / ".github/workflows/test-bundle-refresh.yml").read_text(encoding="utf-8")
+        self.text = strip_comments(self.raw)
+        self.header = self.text.split("\njobs:\n", 1)[0]
+        self.job = split_jobs(self.text)["refresh"]
+
+    def test_runs_only_when_a_pr_into_main_closes(self):
+        self.assertRegex(self.header, r"(?m)^  pull_request:\n    types: \[closed\]\n    branches: \[main\]$")
+        self.assertNotRegex(self.header, r"(?m)^  (pull_request_target|push|schedule|workflow_run|workflow_dispatch):")
+
+    def test_skips_the_bundle_itself_forks_and_dependabot(self):
+        for condition in ("github.event.pull_request.head.repo.full_name == github.repository",
+                          "github.event.pull_request.head.ref != 'test-bundle'",
+                          "github.actor != 'dependabot[bot]'"):
+            with self.subTest(condition):
+                self.assertIn(condition, self.job)
+        self.assertEqual(tb.BRANCH, "test-bundle")
+
+    def test_least_privilege_and_nothing_from_the_pr(self):
+        self.assertIn("permissions: {}", self.header)
+        perms = re.search(r"(?ms)^    permissions:\n(.*?)\n\n", self.job + "\n\n").group(1)
+        granted = dict(line.strip().split(": ") for line in perms.splitlines() if line.strip())
+        self.assertEqual({"actions": "write", "pull-requests": "read"}, granted)
+        for banned in ("secrets.", "environment:", "uses:", "checkout", "pull_request.title", "pull_request.body",
+                       "head.sha"):
+            with self.subTest(banned):
+                self.assertNotIn(banned, self.text)
+        blocks = extract_run_blocks(self.raw)
+        self.assertEqual(1, len(blocks))
+        self.assertNotIn("${{", blocks[0])
+
+    def run_refresh(self, number: str, body: str) -> tuple[subprocess.CompletedProcess, list[str]]:
+        bash = shutil.which("bash")
+        self.assertIsNotNone(bash)
+        script = extract_run_blocks(self.raw)[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            tmpdir = Path(tmp)
+            (tmpdir / "bin").mkdir()
+            gh = tmpdir / "bin" / "gh"
+            gh.write_text(FAKE_GH, encoding="utf-8")
+            gh.chmod(0o755)
+            (tmpdir / "body").write_text(body, encoding="utf-8")
+            env = dict(os.environ, PATH=f"{tmpdir / 'bin'}{os.pathsep}{os.environ.get('PATH', '')}",
+                       GH_LOG=str(tmpdir / "log"), GH_BODY=str(tmpdir / "body"), GH_REPO=REPO,
+                       PR_NUMBER=number, GITHUB_STEP_SUMMARY=str(tmpdir / "summary"))
+            result = subprocess.run([bash, "-c", script], env=env, text=True, capture_output=True)
+            log = (tmpdir / "log").read_text(encoding="utf-8").splitlines() if (tmpdir / "log").exists() else []
+        return result, log
+
+    def bundle_body(self, *numbers: int) -> str:
+        return tb.pr_body(REPO, "d" * 40, [pr(n, sha=f"{n:x}" * 40) for n in numbers], [], "https://x/run")
+
+    def dispatched(self, log: list[str]) -> bool:
+        return any("actions/workflows/test-bundle.yml/dispatches" in line for line in log)
+
+    def test_a_bundled_pr_closing_starts_the_bundle_on_main(self):
+        result, log = self.run_refresh("12", self.bundle_body(3, 12))
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn("head=owner:test-bundle", log[0])
+        self.assertTrue(self.dispatched(log))
+        self.assertIn("-f ref=main", log[-1])
+
+    def test_other_prs_and_no_bundle_do_nothing(self):
+        cases = {
+            "not in the bundle": ("4", self.bundle_body(3, 12)),
+            "number only a prefix of a bundled one": ("1", self.bundle_body(3, 12)),
+            "a commit sha is not a PR": ("12", "<!-- test-bundle: main@12 #3@abc -->"),
+            "no open test PR": ("12", ""),
+            "PR text outside the marker": ("12", "| #12 | x |\n" + self.bundle_body(3, 5)),
+        }
+        for name, (number, body) in cases.items():
+            with self.subTest(name):
+                result, log = self.run_refresh(number, body)
+                self.assertEqual(0, result.returncode, result.stderr)
+                self.assertFalse(self.dispatched(log))
+
+    def test_a_bad_pr_number_stops(self):
+        result, log = self.run_refresh("12; rm -rf /", self.bundle_body(3, 12))
+        self.assertNotEqual(0, result.returncode)
+        self.assertEqual([], log)
 
 
 if __name__ == "__main__":
