@@ -179,10 +179,10 @@ class LiveTranscriptLinesTest {
 
     @Test
     fun liveTranslateCapsLongUnpunctuatedDisplayLines() {
-        val pairs = LiveTranslationPairer(maxChars = 30, maxWords = 5)
+        val pairs = LiveTranslationPairer(maxChars = 20, maxWords = 5)
         pairs.heard("one two three four five six seven eight")
         pairs.translated("mot hai ba bon nam sau bay tam")
-        assertEquals("four five six seven eight", pairs.displayOriginal)
+        assertEquals("five six seven eight", pairs.displayOriginal)
         assertEquals("bon nam sau bay tam", pairs.displayTranslation)
         assertEquals(listOf("one two three four five" to "mot hai ba bon nam"), pairs.takePairs())
     }

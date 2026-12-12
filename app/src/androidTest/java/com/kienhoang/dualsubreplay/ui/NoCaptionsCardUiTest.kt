@@ -433,7 +433,7 @@ class NoCaptionsCardUiTest {
                             LiveSubtitlePanel(
                                 state,
                                 onRetry = {},
-                                onWordClick = { tappedWord = it.word },
+                                onWordClick = { tappedWord = it.token.text },
                                 onSeekMs = { soughtMs = it },
                             )
                         }

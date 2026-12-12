@@ -109,7 +109,8 @@ internal class RollUpCaptionAssembler {
                 if (typingWord != null && !SPEAKER_MARK.matches(typingWord)) add(typingWord)
             }
         if (combined.isEmpty()) return null
-        return rollUpSentenceText(combined.joinToString(" "), language).takeIf(String::isNotEmpty)
+        val windowAllCaps = mostlyCapitals(window.joinToString(" "))
+        return rollUpSentenceText(combined.joinToString(" "), language, forceSentenceCase = windowAllCaps).takeIf(String::isNotEmpty)
     }
 
     /** Adds the words of [next] that the running text does not end with already. */
@@ -156,9 +157,11 @@ internal class RollUpCaptionAssembler {
 internal fun rollUpSentenceText(
     text: String,
     language: String? = null,
+    forceSentenceCase: Boolean = false,
 ): String {
     val plain = text.replace(SPEAKER_MARK, " ").replace(Regex("\\s+"), " ").trim()
-    return if (mostlyCapitals(plain)) sentenceCase(plain, english = language?.substringBefore('-') == "en") else plain
+    val useSentenceCase = forceSentenceCase || mostlyCapitals(plain)
+    return if (useSentenceCase) sentenceCase(plain, english = language?.substringBefore('-') == "en") else plain
 }
 
 private fun mostlyCapitals(text: String): Boolean {

@@ -233,10 +233,14 @@ private fun isRevisedTurn(
     existing: String,
     candidate: String,
 ): Boolean {
+    val oldCompact = existing.lowercase().filter(Char::isLetterOrDigit)
+    val newCompact = candidate.lowercase().filter(Char::isLetterOrDigit)
+    if (oldCompact.isEmpty() || newCompact.isEmpty()) return false
+    if (newCompact.startsWith(oldCompact)) return true
     val oldTokens = normalizedWords(existing)
     val newTokens = normalizedWords(candidate)
-    if (oldTokens.isEmpty() || newTokens.size < oldTokens.size) return false
-    val check = minOf(oldTokens.size, 3)
+    if (oldTokens.isEmpty() || newTokens.size + 1 < oldTokens.size) return false
+    val check = minOf(oldTokens.size, newTokens.size, 3)
     var matched = 0
     for (i in 0 until check) {
         if (oldTokens[i] == newTokens[i]) matched++
