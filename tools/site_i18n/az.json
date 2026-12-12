@@ -85,8 +85,10 @@
         ]
       },
       {
-        "image": "tour-livestream.webp",
-        "alt": "Altyazısız YouTube canlı yayımı: süni intellektin yazdığı ingiliscə canlı altyazılar alman dilinə tərcüməsi ilə, aşağıda isə təkrar düyməsi olan əvvəlki cümlələr",
+        "image": "tour-livestream-vtuber.webp",
+        "alt": "Yapon VTuber-in canlı yayımı: süni intellektin yazdığı, yapon və ingilis dillərini qarışdıran canlı altyazılar vyetnam dilinə tərcüməsi ilə, aşağıda isə təkrar düyməsi olan əvvəlki cümlələr",
+        "second_image": "tour-livestream.webp",
+        "second_alt": "Altyazısız YouTube canlı yayımı: süni intellektin yazdığı ingiliscə canlı altyazılar alman dilinə tərcüməsi ilə, aşağıda isə təkrar düyməsi olan əvvəlki cümlələr",
         "title": "DualSub real-time Livestream",
         "body": "Altyazısız canlı yayım? AI canlı altyazılarını başlat düyməsinə toxunun, Gemini videonun səsindən altyazıları real vaxtda yazır və hər cümləni bitən kimi tərcümə edir.",
         "ticks": [

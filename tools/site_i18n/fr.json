@@ -85,8 +85,10 @@
         ]
       },
       {
-        "image": "tour-livestream.webp",
-        "alt": "Un direct YouTube sans sous-titres : sous-titres en direct en anglais écrits par l'IA avec leur traduction en allemand, et les phrases précédentes dessous avec un bouton pour les réécouter",
+        "image": "tour-livestream-vtuber.webp",
+        "alt": "Un direct d'un VTuber japonais : sous-titres en direct écrits par l'IA, mêlant japonais et anglais, avec leur traduction en vietnamien, et les phrases précédentes dessous avec un bouton pour les réécouter",
+        "second_image": "tour-livestream.webp",
+        "second_alt": "Un direct YouTube sans sous-titres : sous-titres en direct en anglais écrits par l'IA avec leur traduction en allemand, et les phrases précédentes dessous avec un bouton pour les réécouter",
         "title": "DualSub real-time Livestream",
         "body": "Un direct sans sous-titres ? Touchez Start AI live captions et Gemini les écrit en temps réel à partir du son de la vidéo, en traduisant chaque phrase dès qu'elle se termine.",
         "ticks": [

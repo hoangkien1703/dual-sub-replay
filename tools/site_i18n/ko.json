@@ -85,8 +85,10 @@
         ]
       },
       {
-        "image": "tour-livestream.webp",
-        "alt": "자막이 없는 YouTube 라이브 방송: AI가 쓴 영어 실시간 자막과 독일어 번역, 아래에는 다시 재생 버튼이 있는 이전 문장",
+        "image": "tour-livestream-vtuber.webp",
+        "alt": "일본 VTuber의 라이브 방송: 일본어와 영어가 섞인 AI 실시간 자막과 베트남어 번역, 아래에는 다시 재생 버튼이 있는 이전 문장",
+        "second_image": "tour-livestream.webp",
+        "second_alt": "자막이 없는 YouTube 라이브 방송: AI가 쓴 영어 실시간 자막과 독일어 번역, 아래에는 다시 재생 버튼이 있는 이전 문장",
         "title": "DualSub real-time Livestream",
         "body": "자막 없는 라이브 방송인가요? ‘AI 실시간 자막 시작’을 누르면 Gemini가 영상 소리로 실시간 자막을 쓰고, 문장이 끝날 때마다 번역합니다.",
         "ticks": [

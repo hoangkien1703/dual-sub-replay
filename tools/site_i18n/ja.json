@@ -85,8 +85,10 @@
         ]
       },
       {
-        "image": "tour-livestream.webp",
-        "alt": "字幕のないYouTubeライブ配信：AIが書いた英語のライブ字幕とドイツ語訳、下には再生ボタン付きの前の文",
+        "image": "tour-livestream-vtuber.webp",
+        "alt": "日本のVTuberのライブ配信：日本語と英語が混ざったAIのライブ字幕とベトナム語訳、下には再生ボタン付きの前の文",
+        "second_image": "tour-livestream.webp",
+        "second_alt": "字幕のないYouTubeライブ配信：AIが書いた英語のライブ字幕とドイツ語訳、下には再生ボタン付きの前の文",
         "title": "DualSub real-time Livestream",
         "body": "字幕のないライブ配信でも大丈夫。「AIライブ字幕を開始」をタップすると、Geminiが動画の音声からリアルタイムで字幕を書き、文が終わるごとに翻訳します。",
         "ticks": [

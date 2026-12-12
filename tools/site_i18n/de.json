@@ -85,8 +85,10 @@
         ]
       },
       {
-        "image": "tour-livestream.webp",
-        "alt": "Ein YouTube-Livestream ohne Untertitel: KI-Live-Untertitel auf Englisch mit deutscher Übersetzung, darunter frühere Sätze mit einer Wiedergabetaste",
+        "image": "tour-livestream-vtuber.webp",
+        "alt": "Ein Livestream eines japanischen VTubers: KI-Live-Untertitel, die Japanisch und Englisch mischen, mit vietnamesischer Übersetzung, darunter frühere Sätze mit einer Wiedergabetaste",
+        "second_image": "tour-livestream.webp",
+        "second_alt": "Ein YouTube-Livestream ohne Untertitel: KI-Live-Untertitel auf Englisch mit deutscher Übersetzung, darunter frühere Sätze mit einer Wiedergabetaste",
         "title": "DualSub real-time Livestream",
         "body": "Ein Livestream ohne Untertitel? Tippe auf Start AI live captions, und Gemini schreibt sie in Echtzeit aus dem Ton des Videos und übersetzt jeden Satz, sobald er endet.",
         "ticks": [

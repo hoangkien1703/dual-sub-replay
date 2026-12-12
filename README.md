@@ -105,6 +105,7 @@ If DualSub Replay helps your learning, consider [starring the repository](https:
 ### DualSub real-time Livestream
 
 <p align="center">
+  <img src="site/images/tour-livestream-vtuber.webp" alt="DualSub Replay on a Japanese VTuber live stream: AI live captions mixing Japanese and English with Vietnamese translations, and earlier sentences listed below with a replay button" width="280">
   <img src="site/images/tour-livestream.webp" alt="DualSub Replay on a YouTube live stream with no captions: AI live captions in English with German translations, and earlier sentences listed below with a replay button" width="280">
 </p>
 

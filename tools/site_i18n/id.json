@@ -85,8 +85,10 @@
         ]
       },
       {
-        "image": "tour-livestream.webp",
-        "alt": "Siaran langsung YouTube tanpa teks: teks langsung bahasa Inggris buatan AI dengan terjemahan Jerman, dan kalimat sebelumnya di bawahnya dengan tombol putar ulang",
+        "image": "tour-livestream-vtuber.webp",
+        "alt": "Siaran langsung VTuber Jepang: teks langsung buatan AI yang mencampur bahasa Jepang dan Inggris dengan terjemahan Vietnam, dan kalimat sebelumnya di bawahnya dengan tombol putar ulang",
+        "second_image": "tour-livestream.webp",
+        "second_alt": "Siaran langsung YouTube tanpa teks: teks langsung bahasa Inggris buatan AI dengan terjemahan Jerman, dan kalimat sebelumnya di bawahnya dengan tombol putar ulang",
         "title": "DualSub real-time Livestream",
         "body": "Siaran langsung tanpa teks? Ketuk Mulai teks langsung AI dan Gemini menulisnya secara real-time dari suara video, lalu menerjemahkan setiap kalimat begitu selesai.",
         "ticks": [
