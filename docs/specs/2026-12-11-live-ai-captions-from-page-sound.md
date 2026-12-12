@@ -47,7 +47,8 @@ to Gemini instead.
   of the video's own captions (as Text on the video does), picking anything else, **Stop AI
   captions** or **Back to captions** brings the video's captions back.
 - While listening, the overlay says "Gemini is listening to the video…" until the first line, and
-  the panel has **Stop AI captions**.
+  ~~the panel has **Stop AI captions**~~ (removed 2026-12-12 with Copy; the panel's X ends them, see
+  [simpler panel spec](2026-12-12-simpler-ai-live-captions-panel.md)).
 - **2026-12-12 real-time word-by-word upgrade (owner OK: "ok do all what you recommend"):**
   - **Default engine:** **Start AI live captions** now defaults to `gemini-transcribe-live-1` (true
     word-by-word `interimInputTranscription` ~0.5 s behind, 88 languages, `languageCode` in

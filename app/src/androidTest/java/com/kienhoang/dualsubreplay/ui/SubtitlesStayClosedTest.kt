@@ -133,6 +133,20 @@ class SubtitlesStayClosedTest {
             assertFalse(model.state.value.subtitlePanelVisible)
         }
 
+    @Test
+    fun closingTheSubtitlesEndsAiLiveCaptions() =
+        onPlayer { model, _ ->
+            // Owner ask 2026-12-12: the panel has no Stop AI captions button, so its X must end them.
+            val videoId = model.state.value.activeVideoId
+            instrumentation().runOnMainSync { model.listenWithAi() }
+            compose.waitUntil(5000) { model.state.value.picksLiveAudio() }
+            assertTrue(LiveAudioCaptionBridge.replacesCaptions(videoId))
+            compose.onNodeWithTag("subtitle_panel_close").performClick()
+            compose.waitUntil(5000) { model.state.value.subtitlesClosedByUser && model.state.value.liveAudio == null }
+            assertFalse(LiveAudioCaptionBridge.replacesCaptions(videoId))
+            assertFalse(LiveAudioCaptionBridge.listening(videoId))
+        }
+
     private fun instrumentation() = InstrumentationRegistry.getInstrumentation()
 
     private fun assertNotColor(
@@ -196,6 +210,7 @@ class SubtitlesStayClosedTest {
                 page.get()?.webChromeClient?.onHideCustomView()
                 model.viewModelScope.cancel()
                 youtubeFullscreenActive.value = false
+                LiveAudioCaptionBridge.stop()
             }
             val editor = preferences.edit().clear()
             saved.forEach { (key, value) ->

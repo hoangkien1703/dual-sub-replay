@@ -5,11 +5,10 @@
     <string name="live_audio_needs_key">AI 直播字幕需要在“设置 → AI 助手”中添加 Gemini 密钥。添加后再回到这个视频。</string>
     <string name="live_audio_title">AI 直播字幕</string>
     <string name="live_audio_listening">Gemini 正在听这个视频…</string>
-    <string name="live_audio_stop">停止 AI 字幕</string>
     <string name="live_audio_no_sound">视频没有声音，AI 字幕已停止。等视频有声音播放时再试一次。</string>
     <string name="live_audio_problem_refused">Gemini 不愿为这个视频生成字幕。</string>
     <string name="live_audio_realtime_unavailable">你的 Gemini 密钥目前无法使用实时转写。</string>
     <string name="live_audio_choice">AI 实时字幕（Gemini）</string>
     <string name="live_audio_back">返回字幕</string>
-    <string name="live_audio_earlier">之前的句子</string>
+    <string name="live_audio_paused">已暂停</string>
 </resources>

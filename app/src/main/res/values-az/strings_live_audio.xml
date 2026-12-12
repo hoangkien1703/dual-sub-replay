@@ -5,11 +5,10 @@
     <string name="live_audio_needs_key">AI canlı altyazıları Ayarlar → AI köməkçisi bölməsindəki Gemini açarından istifadə edir. Birini əlavə edin, sonra bu videoya qayıdın.</string>
     <string name="live_audio_title">AI canlı altyazıları</string>
     <string name="live_audio_listening">Gemini videonu dinləyir…</string>
-    <string name="live_audio_stop">AI altyazılarını dayandır</string>
     <string name="live_audio_no_sound">Videodan səs gəlmədi, ona görə AI altyazıları dayandı. Video səslə oynayanda yenidən cəhd edin.</string>
     <string name="live_audio_problem_refused">Gemini bu video üçün altyazı yazmadı.</string>
     <string name="live_audio_realtime_unavailable">Gemini açarınız hazırda canlı transkripsiyadan istifadə edə bilmir.</string>
     <string name="live_audio_choice">AI canlı real vaxt (Gemini)</string>
     <string name="live_audio_back">Altyazılara qayıt</string>
-    <string name="live_audio_earlier">Əvvəlki cümlələr</string>
+    <string name="live_audio_paused">Fasilədə</string>
 </resources>
