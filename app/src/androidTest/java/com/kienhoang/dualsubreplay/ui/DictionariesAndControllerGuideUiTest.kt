@@ -27,7 +27,11 @@ import org.junit.Test
 class DictionariesAndControllerGuideUiTest {
     @get:Rule val compose = createComposeRule()
 
-    private val preferences get() = InstrumentationRegistry.getInstrumentation().targetContext.getSharedPreferences("dual_sub_preferences", 0)
+    private val preferences get() =
+        InstrumentationRegistry.getInstrumentation().targetContext.getSharedPreferences(
+            "dual_sub_preferences",
+            0,
+        )
 
     @Before
     fun start() {

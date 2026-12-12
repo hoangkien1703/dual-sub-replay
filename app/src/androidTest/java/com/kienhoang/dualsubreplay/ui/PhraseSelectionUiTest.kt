@@ -80,7 +80,9 @@ class PhraseSelectionUiTest {
                 pause = { pauses++ },
                 pronounce = { text, isTranslated -> spoken += text to isTranslated },
                 openGoogleTranslate = { text -> googleOpened += text },
-                openDictionaries = { text, isTranslated, lineLanguage -> dictionaryLookups += Triple(text, isTranslated, lineLanguage) },
+                openDictionaries = { text, isTranslated, lineLanguage ->
+                    dictionaryLookups += Triple(text, isTranslated, lineLanguage)
+                },
                 translate = { text, isTranslated ->
                     translatedTexts += text to isTranslated
                     "nghĩa của $text"
