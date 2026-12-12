@@ -98,3 +98,39 @@ PR's `verify-build` later, its APK on the preview release.
 ## Results
 
 - 2026-12-11: unit tests 189/189 pass; actionlint clean; dry run as above. End-to-end run pending merge.
+
+## Refresh when a bundled PR closes (2026-12-12)
+
+Owner request 2026-12-12 (dualsub-replay chat): test PR #399 bundled #397 and #398 and stayed open after
+both were no longer open, waiting for the next daily run. Asked whether the workflow should rebuild or close
+the bundle as soon as one of its PRs is merged or closed, the owner said "Change the workflow".
+
+- **Refresh the test bundle when a bundled PR closes** (`.github/workflows/test-bundle-refresh.yml`) runs on
+  `pull_request` `closed` into `main`. If the open test PR's marker lists that PR (`#N@sha`), it starts
+  **Test bundle of open PRs** on `main` with `workflow_dispatch`, the one event a `GITHUB_TOKEN` may start.
+  That run rebuilds the bundle without the closed PR, or closes the test PR and deletes its branch when fewer
+  than two PRs are left. The schedule and the button stay as they were.
+- It checks out and runs nothing from the PR and puts no PR text into a `run:` block; the PR number comes in
+  through `env` and must be digits. Permissions: `actions: write` and `pull-requests: read` only.
+- No loop: the test PR itself (branch `test-bundle`) is skipped, and `test-bundle.yml` closes the test PR
+  with its own token, which starts no workflow. Fork PRs are skipped (never bundled, and their token can't
+  start a workflow), and so are PRs that Dependabot closes itself (its runs get a read-only token).
+- Several bundled PRs merged in a row each start a run; `test-bundle.yml`'s `cancel-in-progress` keeps
+  only the newest, which sees all of them closed.
+
+Limits:
+
+- A `pull_request` run uses the workflow file from the PR's merge commit. For a merged PR that is `main`
+  with the PR in it, so it always works once this file is on `main`. For a PR closed without merging,
+  GitHub uses the PR's last test merge, which may be older than this file; then nothing runs and the
+  daily run closes or rebuilds the bundle as before.
+- A fork PR from a first-time contributor may leave a run waiting for approval when it closes; the job
+  is skipped either way.
+- Merging this change does not refresh a bundle that is already open (this PR is not in it); close it
+  by hand or let the daily run do it.
+
+Validation (2026-12-12): `python3 -m unittest discover -s tools/tests -p 'test_*.py'` passes, including
+new tests that run the workflow's script against a stand-in `gh` (a bundled PR starts the run; other PRs,
+a number that is only a prefix, a sha, PR text outside the marker and no open test PR do nothing; a
+non-numeric PR number stops). `actionlint` reports nothing on both workflows. End-to-end: after merge, the
+next time a PR in an open bundle is merged or closed.

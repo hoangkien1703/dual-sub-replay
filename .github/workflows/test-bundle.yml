@@ -10,6 +10,8 @@ name: Test bundle of open PRs
 # with this run's token start no workflow by themselves, so it then starts the Android build on that
 # branch and asks pr-preview-auto.yml to publish its preview APK, the only two events this token can
 # start. The daily run does nothing when main and every bundled PR are unchanged since the last bundle.
+# When a PR in the open bundle is merged or closed, test-bundle-refresh.yml starts this at once, so the
+# bundle is rebuilt without it, or closed when fewer than two PRs are left.
 #
 # Nothing from a PR runs here: main's script only fetches and merges PR heads with git. Fork PRs are
 # never bundled, because the bundle is signed with the preview key.

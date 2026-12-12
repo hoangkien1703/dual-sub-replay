@@ -1,0 +1,68 @@
+name: Refresh the test bundle when a bundled PR closes
+
+# Owner request 2026-12-12 (docs/specs/2026-12-11-test-bundle.md, "Refresh when a bundled PR closes"):
+# the test PR from test-bundle.yml stayed open after the PRs in it were merged or closed, until the next
+# daily run. Now, when a PR closes (merged or not) and the open test PR lists it in its marker, this asks
+# test-bundle.yml to run again on main at once. That run rebuilds the bundle without the closed PR, or
+# closes the test PR and deletes its branch when fewer than two PRs are left.
+#
+# This job only reads the open test PR's body through GitHub's API and starts a workflow_dispatch, the one
+# event a GITHUB_TOKEN may start. Nothing from the PR is checked out or run, and no PR text goes into a
+# run: block; only the PR number does, through env and checked as digits.
+#
+# It cannot loop: the test PR itself (branch test-bundle) is skipped, and test-bundle.yml closes the test
+# PR with its own token, which starts no workflow. Fork PRs are skipped because they are never bundled and
+# their token cannot start a workflow; so are PRs Dependabot closes itself (read-only token). The daily
+# run of test-bundle.yml still catches anything this misses.
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: test-bundle-refresh-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: >-
+      github.repository == 'hoangkien1703/dual-sub-replay' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref != 'test-bundle' &&
+      github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      # Start test-bundle.yml on main.
+      actions: write
+      # Read the open test PR's body.
+      pull-requests: read
+
+    steps:
+      - name: Rebuild or close the test bundle if this PR was in it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$PR_NUMBER" =~ ^[0-9]{1,7}$ ]]; then
+            echo "::error::Unexpected PR number." >&2
+            exit 1
+          fi
+          owner="${GH_REPO%%/*}"
+          body="$(gh api "repos/${GH_REPO}/pulls?state=open&head=${owner}:test-bundle&per_page=10" --jq '.[0].body // ""')"
+          marker="$(grep -oE '<!-- test-bundle: [^>]* -->' <<<"$body" | head -n 1 || true)"
+          if [[ -z "$marker" ]]; then
+            echo "No open test bundle PR; nothing to do."
+            exit 0
+          fi
+          if [[ " ${marker} " != *" #${PR_NUMBER}@"* ]]; then
+            echo "PR #${PR_NUMBER} is not in the open test bundle; nothing to do."
+            exit 0
+          fi
+          gh api -X POST "repos/${GH_REPO}/actions/workflows/test-bundle.yml/dispatches" -f ref=main
+          echo "PR #${PR_NUMBER} was in the test bundle: started Test bundle of open PRs on main to rebuild or close it." \
+            | tee -a "$GITHUB_STEP_SUMMARY"
