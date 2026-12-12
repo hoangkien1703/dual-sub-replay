@@ -1,20 +1,13 @@
 package com.kienhoang.dualsubreplay.ui
 
-import android.content.ClipData
-import android.content.ClipboardManager
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -70,22 +63,6 @@ internal fun liveTranslationKey(
     return LiveTranslationKey(videoId, language, target, text)
 }
 
-/** Formats the chronological live transcript for clipboard copy. */
-internal fun formatLiveTranscriptForCopy(
-    sentences: List<LiveSentenceLine>,
-    showOriginal: Boolean = true,
-    showTranslation: Boolean = true,
-): String =
-    sentences
-        .mapNotNull { line ->
-            val parts =
-                buildList {
-                    if (showOriginal && line.original.isNotBlank()) add(line.original.trim())
-                    if (showTranslation && !line.translated.isNullOrBlank()) add(line.translated.trim())
-                }
-            parts.takeIf { it.isNotEmpty() }?.joinToString("\n")
-        }.joinToString("\n\n")
-
 /** Revision numbers may change without the displayed words changing. */
 internal class LiveTranslationGate {
     var key: LiveTranslationKey? = null
@@ -126,7 +103,9 @@ internal fun LiveSubtitlePanel(
     val listening = liveState.listensToLiveAudio()
     val stopped = liveState.liveAudioStopped()
     val emptyNoCaptions = stopped == null && liveState.noCaptions && liveState.liveOriginal == null && !readingScreenText && !listening
-    val history = remember(liveState.liveSentences) { liveState.liveSentences.asReversed() }
+    // Newest first; while listening, sentences already on the live line show only there.
+    val shownLine = liveState.liveOriginal.takeIf { stopped == null }
+    val history = remember(liveState.liveSentences, shownLine) { sentencesBelowLine(shownLine, liveState.liveSentences).asReversed() }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(12.dp),
@@ -134,10 +113,7 @@ internal fun LiveSubtitlePanel(
     ) {
         if (stopped != null) {
             item(key = "live_stopped") { LiveAudioStoppedSection(stopped) }
-            if (history.isNotEmpty()) {
-                item(key = "live_history_header") { LiveTranscriptHeader(liveState) }
-                items(history, key = { it.number }) { line -> LiveSentenceRow(liveState, line, onWordClick, onSeekMs) }
-            }
+            items(history, key = { it.number }) { line -> LiveSentenceRow(liveState, line, onWordClick, onSeekMs) }
             return@LazyColumn
         }
         if (emptyNoCaptions) {
@@ -167,11 +143,7 @@ internal fun LiveSubtitlePanel(
                 )
             }
         }
-        if (listening) {
-            item(key = "live_stop") { LiveAudioStopButton() }
-        }
-        if (!readingScreenText && history.isNotEmpty()) {
-            item(key = "live_history_header") { LiveTranscriptHeader(liveState) }
+        if (!readingScreenText) {
             items(history, key = { it.number }) { line -> LiveSentenceRow(liveState, line, onWordClick, onSeekMs) }
         }
         if (!readingScreenText && !listening) {
@@ -242,11 +214,25 @@ private fun LiveRetrySection(
     }
 }
 
-/** The panel's heading while Gemini writes the stream's captions from its sound, and its status until a line shows. */
+/**
+ * The panel's heading while Gemini writes the video's captions from its sound, "Paused" while the video
+ * is (nothing is sent then; they go on by themselves when it plays), and the status until a line shows.
+ * No Stop button: the panel's X or another Original language ends them (owner ask 2026-12-12).
+ */
 @Composable
 private fun LiveAudioPanelStatus(state: DualSubUiState) {
-    Text(stringResource(R.string.live_audio_title), style = MaterialTheme.typography.labelMedium)
-    if (state.liveOriginal == null) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.live_audio_title), style = MaterialTheme.typography.labelMedium)
+        if (state.playbackPaused) {
+            Text(
+                stringResource(R.string.live_audio_paused),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("live_audio_paused"),
+            )
+        }
+    }
+    if (state.liveOriginal == null && !state.playbackPaused) {
         Text(stringResource(R.string.live_audio_listening), style = MaterialTheme.typography.bodySmall)
     }
 }
@@ -268,40 +254,6 @@ private fun LiveAudioStoppedSection(stopped: LiveAudioCaptionStatus) {
         }
     }
 }
-
-/** Heading for the live transcript list, with a Copy button to grab the chronological transcript. */
-@Composable
-private fun LiveTranscriptHeader(state: DualSubUiState) {
-    val context = LocalContext.current
-    var copied by remember { mutableStateOf(false) }
-    LaunchedEffect(copied) {
-        if (!copied) return@LaunchedEffect
-        delay(COPIED_RESET_MS)
-        copied = false
-    }
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag("live_audio_sentences"),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(stringResource(R.string.live_audio_earlier), style = MaterialTheme.typography.labelMedium)
-        TextButton(
-            onClick = {
-                val text = formatLiveTranscriptForCopy(state.liveSentences, state.showOriginal(), state.showTranslation())
-                if (text.isNotEmpty()) {
-                    val manager = context.getSystemService(ClipboardManager::class.java)
-                    manager?.setPrimaryClip(ClipData.newPlainText("live_transcript", text))
-                    copied = true
-                }
-            },
-            modifier = Modifier.testTag("live_transcript_copy"),
-        ) {
-            Text(stringResource(if (copied) R.string.practice_copied else R.string.practice_copy))
-        }
-    }
-}
-
-private const val COPIED_RESET_MS = 2_000L
 
 @Composable
 private fun LiveSentenceRow(
@@ -328,15 +280,6 @@ private fun LiveSentenceRow(
         targetLanguage = state.targetLanguage,
         onWordClick = { onWordClick(it.copy(segment = null)) },
     )
-}
-
-/** "Stop AI captions": nothing more of the video goes to Gemini, and its captions come back. */
-@Composable
-private fun LiveAudioStopButton() {
-    val stop = LocalAiSubtitleActions.current?.stopListening ?: return
-    TextButton(onClick = stop, modifier = Modifier.testTag("live_audio_stop")) {
-        Text(stringResource(R.string.live_audio_stop))
-    }
 }
 
 /** The panel's heading while the picture's text is read, and its status until a line shows. */

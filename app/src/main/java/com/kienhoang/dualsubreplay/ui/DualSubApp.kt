@@ -909,7 +909,7 @@ private fun SubtitlePanel(
                     }
                     ComprehensionChip()
                     PanelSettingsButton(onClick = onSettings, onLongClick = onLongPressSettings, size = 48.dp, iconSize = 24.dp)
-                    IconButton(onClick = onHide) {
+                    IconButton(onClick = onHide, modifier = Modifier.testTag("subtitle_panel_close")) {
                         Icon(
                             Icons.Default.Close,
                             contentDescription = stringResource(R.string.player_hide_dual_subtitles),
@@ -1116,7 +1116,7 @@ private fun SideSubtitlePanel(
                     }
                     ComprehensionChip()
                     PanelSettingsButton(onClick = onSettings, onLongClick = onLongPressSettings, size = 36.dp, iconSize = 20.dp)
-                    IconButton(onClick = onHide, modifier = Modifier.size(36.dp)) {
+                    IconButton(onClick = onHide, modifier = Modifier.size(36.dp).testTag("subtitle_panel_close")) {
                         Icon(
                             Icons.Default.Close,
                             contentDescription = stringResource(R.string.player_hide_dual_subtitles),
