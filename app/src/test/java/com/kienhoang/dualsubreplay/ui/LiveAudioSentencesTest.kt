@@ -82,15 +82,24 @@ class LiveAudioSentencesTest {
         assertEquals(6, LiveAudioCaptionBridge.liveSample("abcdefghijk")?.tentativeStart)
     }
 
-    @Test fun liveTranscriptCopyFormatsChronologicalLines() {
-        val text =
-            formatLiveTranscriptForCopy(
-                listOf(
-                    LiveSentenceLine(1, "First line.", "Dòng đầu."),
-                    LiveSentenceLine(2, "Second line.", null),
-                ),
+    @Test fun theListLeavesOutSentencesAlreadyOnTheLiveLine() {
+        val sentences =
+            listOf(
+                LiveSentenceLine(1, "This is a bill that Lindsey had spent years on.", "Đây là dự luật."),
+                LiveSentenceLine(2, "Darlene picked up the torch and finished the work that her brother began.", "Darlene nhặt ngọn đuốc."),
             )
-        assertEquals("First line.\nDòng đầu.\n\nSecond line.", text)
+        // Owner screenshot 2026-12-12: the live line and the list's first row were the same sentence.
+        val line = "Darlene picked up the torch and finished the work that her brother began."
+        assertEquals(listOf(1L), sentencesBelowLine(line, sentences).map { it.number })
+        // A new line that has moved on keeps every sentence in the list.
+        assertEquals(listOf(1L, 2L), sentencesBelowLine("And now the next speaker", sentences).map { it.number })
+        // No live line (stopped, or none yet): the whole list.
+        assertEquals(listOf(1L, 2L), sentencesBelowLine(null, sentences).map { it.number })
+        // A line that begins with the end of a sentence and goes on still hides that sentence.
+        assertEquals(
+            listOf(1L),
+            sentencesBelowLine("torch and finished the work that her brother began. Today we", sentences).map { it.number },
+        )
     }
 
     @Test fun theLiveLineShowsOnlyTheTranslationsOfItsOwnSentences() {

@@ -5,11 +5,11 @@
     <string name="live_audio_needs_key">AI 실시간 자막은 설정 → AI 도우미의 Gemini 키를 사용합니다. 키를 추가한 뒤 이 동영상으로 돌아오세요.</string>
     <string name="live_audio_title">AI 실시간 자막</string>
     <string name="live_audio_listening">Gemini가 동영상을 듣고 있어요…</string>
-    <string name="live_audio_stop">AI 자막 중지</string>
     <string name="live_audio_no_sound">동영상에서 소리가 나지 않아 AI 자막이 멈췄어요. 소리와 함께 재생되면 다시 시도하세요.</string>
     <string name="live_audio_problem_refused">Gemini가 이 동영상의 자막을 만들지 않았어요.</string>
     <string name="live_audio_realtime_unavailable">지금은 Gemini 키로 실시간 음성 받아쓰기를 사용할 수 없어요.</string>
     <string name="live_audio_choice">AI 라이브 실시간(Gemini)</string>
     <string name="live_audio_back">자막으로 돌아가기</string>
+    <string name="live_audio_paused">일시정지됨</string>
     <string name="live_audio_earlier">이전 문장</string>
 </resources>

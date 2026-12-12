@@ -83,6 +83,36 @@ class LiveSubtitleRecoveryTest {
         assertEquals(TestUiStrings.get(R.string.player_live_subtitles_status, ""), content.statusText)
     }
 
+    @Test fun aiLiveCaptionsShowNoTranslatingUnderALineStillBeingSaid() {
+        // Owner screenshots 2026-12-12: "Translating…" sat under every unfinished line.
+        val state =
+            DualSubUiState(
+                activeVideoId = "abcdefghijk",
+                liveFallback = true,
+                liveStream = true,
+                liveAudio = LiveAudioCaptionStatus("abcdefghijk", LiveAudioPhase.LISTENING),
+                liveOriginal = "We must continue working",
+                liveTranslated = null,
+            )
+        val content = learningOverlayContent(state, TestUiStrings)!!
+        assertEquals("We must continue working", content.originalText)
+        assertNull(content.translatedText)
+        val translated = learningOverlayContent(state.copy(liveTranslated = "Chúng ta"), TestUiStrings)!!
+        assertEquals("Chúng ta", translated.translatedText)
+    }
+
+    @Test fun aLiveStreamBoxShowsOnlyTheLineWithoutRetryOrStatus() {
+        // Owner fullscreen screenshot 2026-12-12: Retry full transcript and the status line crowded the box.
+        val waiting = DualSubUiState(activeVideoId = "abcdefghijk", liveFallback = true, liveStream = true)
+        assertNotNull(learningOverlayContent(waiting, TestUiStrings)!!.statusText)
+        assertFalse(showsOverlayRetry(waiting))
+        val line = waiting.copy(liveOriginal = "Hello", liveTranslated = "Xin chào")
+        assertNull(learningOverlayContent(line, TestUiStrings)!!.statusText)
+        assertFalse(showsOverlayRetry(line))
+        // A normal video whose transcript failed keeps both.
+        assertTrue(showsOverlayRetry(line.copy(liveStream = false)))
+    }
+
     @Test fun diagnosticsNeverExposeServerTextOrSignedUrls() {
         assertEquals("HTTP 429", captionFailureCategory("HTTP 429 https://youtube.com/?secret=token"))
         assertEquals("playability", captionFailureCategory("Player returned UNPLAYABLE: secret"))

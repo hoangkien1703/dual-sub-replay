@@ -15,10 +15,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -369,7 +371,7 @@ class NoCaptionsCardUiTest {
     }
 
     @Test
-    fun theLivePanelShowsGeminiListeningWithAStopButton() {
+    fun theLivePanelShowsGeminiListeningWithoutAStopButton() {
         showPanel(
             noCaptions.copy(
                 liveStream = true,
@@ -378,9 +380,36 @@ class NoCaptionsCardUiTest {
         )
         composeRule.onNodeWithText("AI live captions").assertIsDisplayed()
         composeRule.onNodeWithText("Gemini is listening to the video…").assertIsDisplayed()
-        composeRule.onNodeWithTag("live_audio_stop").assertIsDisplayed()
+        // Owner ask 2026-12-12: no Stop button; pausing the video pauses them, the panel's X ends them.
+        composeRule.onNodeWithText("Stop AI captions").assertDoesNotExist()
+        composeRule.onNodeWithTag("live_audio_paused").assertDoesNotExist()
         composeRule.onNodeWithTag("live_no_captions_card").assertDoesNotExist()
         saveEvidence("live-ai-captions-listening")
+    }
+
+    @Test
+    fun aiLiveCaptionsSayPausedWhileTheVideoIsPausedAndKeepTheirSentences() {
+        showPanel(
+            noCaptions.copy(
+                noCaptions = false,
+                liveStream = true,
+                playbackPaused = true,
+                liveAudio = LiveAudioCaptionStatus(videoId, LiveAudioPhase.LISTENING),
+                liveOriginal = "Good morning everyone.",
+                liveTranslated = "Chào buổi sáng mọi người.",
+                resolvedSourceLanguage = "en",
+                targetLanguage = "vi",
+                liveSentences =
+                    listOf(
+                        LiveSentenceLine(1, "Welcome back to the stream.", "Chào mừng trở lại buổi phát trực tiếp.", mediaTimeMs = 12_000L),
+                        LiveSentenceLine(2, "Good morning everyone.", "Chào buổi sáng mọi người.", mediaTimeMs = 18_000L),
+                    ),
+            ),
+        )
+        composeRule.onNodeWithTag("live_audio_paused").assertIsDisplayed()
+        composeRule.onNodeWithText("Gemini is listening to the video…").assertDoesNotExist()
+        composeRule.onNodeWithText("Welcome back to the stream.").assertIsDisplayed()
+        saveEvidence("live-ai-captions-paused")
     }
 
     @Test
@@ -406,7 +435,7 @@ class NoCaptionsCardUiTest {
     }
 
     @Test
-    fun liveTranscriptShowsTentativeLiveLineEarlierSentencesCopyAndDvrSeek() {
+    fun liveTranscriptShowsTheLiveLineOnceAboveEarlierSentencesWithDvrSeek() {
         var soughtMs = -1L
         val state =
             noCaptions.copy(
@@ -435,12 +464,16 @@ class NoCaptionsCardUiTest {
                 }
             }
         }
-        composeRule.onNodeWithText("Earlier sentences").assertIsDisplayed()
         saveEvidence("live-ai-captions-transcript")
-        composeRule.onNodeWithTag("live_transcript_copy").assertIsDisplayed().performClick()
-        composeRule.onNodeWithText("Copied").assertIsDisplayed()
+        // Owner asks 2026-12-12: no Copy button; the heading stays so the list reads newest first;
+        // the sentence on the live line shows only there.
+        composeRule.onNodeWithText("Earlier sentences").assertIsDisplayed()
+        composeRule.onNodeWithText("Copy").assertDoesNotExist()
+        composeRule.onNodeWithText("Welcome back to the stream.").assertIsDisplayed()
+        composeRule.onAllNodesWithText("Good morning everyone.").assertCountEquals(0)
         val replayButtons = composeRule.onAllNodesWithContentDescription("Replay this paragraph", useUnmergedTree = true)
-        replayButtons[1].performClick()
+        replayButtons.assertCountEquals(1)
+        replayButtons[0].performClick()
         assertEquals(12_000L, soughtMs)
     }
 
@@ -493,8 +526,7 @@ class NoCaptionsCardUiTest {
                     }
                 }
             }
-            composeRule.onNodeWithText("Earlier sentences").assertIsDisplayed()
-            composeRule.onNodeWithTag("live_transcript_copy").assertIsDisplayed()
+            composeRule.onNodeWithText("Welcome back to the stream.").assertIsDisplayed()
             saveEvidence("live-ai-captions-transcript-light")
         } finally {
             val restore = prefs.edit()

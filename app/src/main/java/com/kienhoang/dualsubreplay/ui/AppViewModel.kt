@@ -817,7 +817,7 @@ class AppViewModel internal constructor(
     fun canChooseLiveAudio(): Boolean =
         LIVE_AUDIO_CAPTIONS_BUILT && _state.value.activeVideoId?.let { !VideoKeys.isBilibili(it) } == true
 
-    /** The panel's "Stop AI captions" or "Back to captions": nothing more goes to Gemini, and the video's captions come back. */
+    /** The panel's "Back to captions": nothing more goes to Gemini, and the video's captions come back. */
     fun stopLiveAudioCaptions() {
         leaveLiveAudio()
     }
@@ -1553,7 +1553,10 @@ class AppViewModel internal constructor(
 
     fun hideSubtitlePanel() = _state.update { it.copy(subtitlePanelVisible = false) }
 
-    /** The person closed the subtitles: they stay closed on later videos and across fullscreen. */
+    /**
+     * The person closed the subtitles: they stay closed on later videos and across fullscreen. AI live
+     * captions keep listening while the video plays, so the bubble brings back every sentence (owner ask 2026-12-12).
+     */
     fun closeSubtitles() = _state.update { it.copy(subtitlesClosedByUser = true, subtitlePanelVisible = false) }
 
     /** The person asked for the subtitles again (the bubble, a mode pick); [showPanel] is false while an overlay shows them. */

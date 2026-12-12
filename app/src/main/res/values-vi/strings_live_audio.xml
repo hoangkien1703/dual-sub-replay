@@ -5,11 +5,11 @@
     <string name="live_audio_needs_key">Phụ đề trực tiếp bằng AI cần khóa Gemini trong Cài đặt → Trợ lý AI. Hãy thêm khóa rồi quay lại video này.</string>
     <string name="live_audio_title">Phụ đề trực tiếp bằng AI</string>
     <string name="live_audio_listening">Gemini đang nghe video…</string>
-    <string name="live_audio_stop">Dừng phụ đề AI</string>
     <string name="live_audio_no_sound">Video không có âm thanh nên phụ đề AI đã dừng. Hãy thử lại khi video phát có tiếng.</string>
     <string name="live_audio_problem_refused">Gemini không chịu viết phụ đề cho video này.</string>
     <string name="live_audio_realtime_unavailable">Khóa Gemini của bạn hiện không dùng được tính năng chép lời trực tiếp.</string>
     <string name="live_audio_choice">AI trực tiếp thời gian thực (Gemini)</string>
     <string name="live_audio_back">Quay lại phụ đề</string>
+    <string name="live_audio_paused">Đã tạm dừng</string>
     <string name="live_audio_earlier">Các câu trước</string>
 </resources>

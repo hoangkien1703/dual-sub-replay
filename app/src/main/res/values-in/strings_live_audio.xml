@@ -5,11 +5,11 @@
     <string name="live_audio_needs_key">Teks langsung AI memakai kunci Gemini dari Setelan → Asisten AI. Tambahkan satu, lalu kembali ke video ini.</string>
     <string name="live_audio_title">Teks langsung AI</string>
     <string name="live_audio_listening">Gemini sedang mendengarkan video…</string>
-    <string name="live_audio_stop">Hentikan teks AI</string>
     <string name="live_audio_no_sound">Video tidak bersuara, jadi teks AI berhenti. Coba lagi setelah video diputar dengan suara.</string>
     <string name="live_audio_problem_refused">Gemini tidak mau menulis teks untuk video ini.</string>
     <string name="live_audio_realtime_unavailable">Kunci Gemini Anda tidak dapat memakai transkripsi langsung saat ini.</string>
     <string name="live_audio_choice">AI langsung real-time (Gemini)</string>
     <string name="live_audio_back">Kembali ke teks</string>
+    <string name="live_audio_paused">Dijeda</string>
     <string name="live_audio_earlier">Kalimat sebelumnya</string>
 </resources>

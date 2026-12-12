@@ -133,6 +133,22 @@ class SubtitlesStayClosedTest {
             assertFalse(model.state.value.subtitlePanelVisible)
         }
 
+    @Test
+    fun closingTheSubtitlesKeepsAiLiveCaptionsForTheBubble() =
+        onPlayer { model, _ ->
+            // Owner asks 2026-12-12: X only hides; AI live captions keep listening and keep their sentences.
+            val videoId = model.state.value.activeVideoId
+            instrumentation().runOnMainSync { model.listenWithAi() }
+            compose.waitUntil(5000) { model.state.value.picksLiveAudio() }
+            compose.onNodeWithTag("subtitle_panel_close").performClick()
+            compose.waitUntil(5000) { model.state.value.subtitlesClosedByUser }
+            assertTrue(LiveAudioCaptionBridge.replacesCaptions(videoId))
+            compose.onNodeWithTag("show_subtitles").performClick()
+            compose.waitUntil(5000) { model.state.value.subtitlePanelVisible }
+            assertTrue(LiveAudioCaptionBridge.replacesCaptions(videoId))
+            assertTrue(model.state.value.picksLiveAudio())
+        }
+
     private fun instrumentation() = InstrumentationRegistry.getInstrumentation()
 
     private fun assertNotColor(
@@ -196,6 +212,7 @@ class SubtitlesStayClosedTest {
                 page.get()?.webChromeClient?.onHideCustomView()
                 model.viewModelScope.cancel()
                 youtubeFullscreenActive.value = false
+                LiveAudioCaptionBridge.stop()
             }
             val editor = preferences.edit().clear()
             saved.forEach { (key, value) ->

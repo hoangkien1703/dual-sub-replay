@@ -5,11 +5,11 @@
     <string name="live_audio_needs_key">As legendas ao vivo com IA usam uma chave do Gemini em Configurações → Assistente de IA. Adicione uma e volte a este vídeo.</string>
     <string name="live_audio_title">Legendas ao vivo com IA</string>
     <string name="live_audio_listening">O Gemini está ouvindo o vídeo…</string>
-    <string name="live_audio_stop">Parar legendas de IA</string>
     <string name="live_audio_no_sound">O vídeo não tinha som, então as legendas de IA pararam. Tente de novo quando ele tocar com som.</string>
     <string name="live_audio_problem_refused">O Gemini não quis escrever legendas para este vídeo.</string>
     <string name="live_audio_realtime_unavailable">Sua chave do Gemini não pode usar a transcrição ao vivo agora.</string>
     <string name="live_audio_choice">IA ao vivo em tempo real (Gemini)</string>
     <string name="live_audio_back">Voltar às legendas</string>
+    <string name="live_audio_paused">Pausado</string>
     <string name="live_audio_earlier">Frases anteriores</string>
 </resources>
