@@ -113,6 +113,7 @@ internal fun LiveSubtitlePanel(
     ) {
         if (stopped != null) {
             item(key = "live_stopped") { LiveAudioStoppedSection(stopped) }
+            if (history.isNotEmpty()) item(key = "live_history_header") { LiveHistoryHeader() }
             items(history, key = { it.number }) { line -> LiveSentenceRow(liveState, line, onWordClick, onSeekMs) }
             return@LazyColumn
         }
@@ -143,7 +144,8 @@ internal fun LiveSubtitlePanel(
                 )
             }
         }
-        if (!readingScreenText) {
+        if (!readingScreenText && history.isNotEmpty()) {
+            item(key = "live_history_header") { LiveHistoryHeader() }
             items(history, key = { it.number }) { line -> LiveSentenceRow(liveState, line, onWordClick, onSeekMs) }
         }
         if (!readingScreenText && !listening) {
@@ -253,6 +255,17 @@ private fun LiveAudioStoppedSection(stopped: LiveAudioCaptionStatus) {
             Text(detail, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
+}
+
+/** "Earlier sentences" over the list, so it reads as newest first (owner ask 2026-12-12); no Copy button. */
+@Composable
+private fun LiveHistoryHeader() {
+    Text(
+        stringResource(R.string.live_audio_earlier),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 4.dp).testTag("live_audio_sentences"),
+    )
 }
 
 @Composable

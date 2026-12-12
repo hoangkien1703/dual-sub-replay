@@ -33,8 +33,10 @@ button only mattered for leaving AI captions for good.
 
 ## User-visible behavior
 
-- While listening, the panel shows "AI live captions" with the live line under it, then the earlier
-  sentences, newest first, each with its ▶ (tap-to-seek). No heading, no Copy, no Stop.
+- While listening, the panel shows "AI live captions" with the live line under it, then a small
+  "Earlier sentences" heading and the earlier sentences, newest first, each with its ▶ (tap-to-seek).
+  No Copy, no Stop. (The heading was dropped in the first version and put back on the owner's
+  phone test, 2026-12-12: without it the newest-first order wasn't clear.)
 - A finished sentence that is still on the live line shows only in the live line
   (`sentencesBelowLine`, the same "on the line" test as `lineTranslation`).
 - While the video is paused, the heading reads "AI live captions  Paused"; the list stays and can be
@@ -45,7 +47,7 @@ button only mattered for leaving AI captions for good.
 
 ## Acceptance criteria
 
-- [x] Listening panel has no "Stop AI captions", "Copy" or "Earlier sentences" (device test).
+- [x] Listening panel has no "Stop AI captions" or "Copy"; "Earlier sentences" sits right under the live line (device test).
 - [x] Paused shows `live_audio_paused` and keeps the sentences (device test, screenshot).
 - [x] The sentence on the live line is not repeated in the list (unit test + device test).
 - [x] `closeSubtitles` ends AI live captions (device test `closingTheSubtitlesEndsAiLiveCaptions`).

@@ -11,4 +11,5 @@
     <string name="live_audio_choice">AI live real-time (Gemini)</string>
     <string name="live_audio_back">Back to captions</string>
     <string name="live_audio_paused">Paused</string>
+    <string name="live_audio_earlier">Earlier sentences</string>
 </resources>

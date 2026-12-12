@@ -11,4 +11,5 @@
     <string name="live_audio_choice">AIライブ リアルタイム（Gemini）</string>
     <string name="live_audio_back">字幕に戻る</string>
     <string name="live_audio_paused">一時停止中</string>
+    <string name="live_audio_earlier">これまでの文</string>
 </resources>

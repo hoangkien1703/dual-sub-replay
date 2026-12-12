@@ -465,8 +465,9 @@ class NoCaptionsCardUiTest {
             }
         }
         saveEvidence("live-ai-captions-transcript")
-        // Owner ask 2026-12-12: no Copy button and no heading; the sentence on the live line shows only there.
-        composeRule.onNodeWithText("Earlier sentences").assertDoesNotExist()
+        // Owner asks 2026-12-12: no Copy button; the heading stays so the list reads newest first;
+        // the sentence on the live line shows only there.
+        composeRule.onNodeWithText("Earlier sentences").assertIsDisplayed()
         composeRule.onNodeWithText("Copy").assertDoesNotExist()
         composeRule.onNodeWithText("Welcome back to the stream.").assertIsDisplayed()
         composeRule.onAllNodesWithText("Good morning everyone.").assertCountEquals(0)
