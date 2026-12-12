@@ -85,6 +85,16 @@
         ]
       },
       {
+        "image": "tour-livestream.webp",
+        "alt": "Uma transmissão ao vivo do YouTube sem legendas: legendas ao vivo em inglês feitas por IA com tradução para alemão, e as frases anteriores abaixo com um botão para repetir",
+        "title": "DualSub real-time Livestream",
+        "body": "Transmissão ao vivo sem legendas? Toque em Iniciar legendas ao vivo com IA e o Gemini escreve as legendas em tempo real a partir do som do vídeo, traduzindo cada frase quando ela termina.",
+        "ticks": [
+          "Usa a sua própria chave gratuita do Gemini.",
+          "Só na versão do GitHub, não na do Google Play."
+        ]
+      },
+      {
         "image": "tour-ai-help.webp",
         "alt": "Painel do assistente de IA com sugestões como O que este app faz e Explicar a frase atual",
         "title": "Ajuda opcional de IA, com sua própria chave",

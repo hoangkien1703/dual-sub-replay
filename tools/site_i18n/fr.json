@@ -85,6 +85,16 @@
         ]
       },
       {
+        "image": "tour-livestream.webp",
+        "alt": "Un direct YouTube sans sous-titres : sous-titres en direct en anglais écrits par l'IA avec leur traduction en allemand, et les phrases précédentes dessous avec un bouton pour les réécouter",
+        "title": "DualSub real-time Livestream",
+        "body": "Un direct sans sous-titres ? Touchez Start AI live captions et Gemini les écrit en temps réel à partir du son de la vidéo, en traduisant chaque phrase dès qu'elle se termine.",
+        "ticks": [
+          "Utilise votre propre clé Gemini gratuite.",
+          "Uniquement dans la version GitHub, pas dans celle de Google Play."
+        ]
+      },
+      {
         "image": "tour-ai-help.webp",
         "alt": "Panneau de l'assistant IA avec des suggestions comme Que peut faire cette app et Expliquer la phrase actuelle",
         "title": "Aide IA facultative, avec votre propre clé",

@@ -91,6 +91,16 @@
         ]
       },
       {
+        "image": "tour-livestream.webp",
+        "alt": "Buổi phát trực tiếp trên YouTube không có phụ đề: phụ đề trực tiếp tiếng Anh do AI viết, kèm bản dịch tiếng Đức, và các câu trước đó bên dưới có nút phát lại",
+        "title": "DualSub real-time Livestream",
+        "body": "Buổi phát trực tiếp không có phụ đề? Chạm “Bắt đầu phụ đề trực tiếp bằng AI”, Gemini sẽ viết phụ đề theo thời gian thực từ âm thanh của video và dịch từng câu ngay khi câu kết thúc.",
+        "ticks": [
+          "Dùng khóa Gemini miễn phí của riêng bạn.",
+          "Chỉ có ở bản GitHub, không có ở bản Google Play."
+        ]
+      },
+      {
         "image": "tour-ai-help.webp",
         "alt": "Bảng trợ lý AI với các gợi ý như ứng dụng làm được gì và giải thích câu hiện tại",
         "title": "Trợ lý AI tùy chọn, dùng khóa của bạn",

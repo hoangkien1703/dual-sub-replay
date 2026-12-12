@@ -85,6 +85,16 @@
         ]
       },
       {
+        "image": "tour-livestream.webp",
+        "alt": "Siaran langsung YouTube tanpa teks: teks langsung bahasa Inggris buatan AI dengan terjemahan Jerman, dan kalimat sebelumnya di bawahnya dengan tombol putar ulang",
+        "title": "DualSub real-time Livestream",
+        "body": "Siaran langsung tanpa teks? Ketuk Mulai teks langsung AI dan Gemini menulisnya secara real-time dari suara video, lalu menerjemahkan setiap kalimat begitu selesai.",
+        "ticks": [
+          "Memakai kunci Gemini gratis milik Anda sendiri.",
+          "Hanya di versi GitHub, tidak di versi Google Play."
+        ]
+      },
+      {
         "image": "tour-ai-help.webp",
         "alt": "Panel asisten AI dengan saran seperti Apa yang bisa dilakukan aplikasi ini dan Jelaskan kalimat saat ini",
         "title": "Bantuan AI opsional dengan kunci milikmu sendiri",
