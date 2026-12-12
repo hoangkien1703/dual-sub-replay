@@ -54,7 +54,7 @@ Android may show a warning because the app comes from GitHub instead of Google P
 
 ## Why DualSub Replay?
 
-DualSub Replay is a free, open-source **dual subtitles app for YouTube on Android**. It shows bilingual captions (the original and a translation into any of 102 languages), replays a sentence with one tap, explains words and English, Spanish, German, Japanese and Chinese grammar, and saves words for spaced-repetition practice. [Website](https://hoangkien1703.github.io/dual-sub-replay/) · [Tiếng Việt](https://hoangkien1703.github.io/dual-sub-replay/vi/)
+DualSub Replay is a free, open-source **dual subtitles app for YouTube on Android**. It shows bilingual captions (the original and a translation into any of 102 languages), replays a sentence with one tap, explains words and English, Spanish, German, Japanese and Chinese grammar, and saves words for spaced-repetition practice. [Website](https://hoangkien1703.github.io/dual-sub-replay/)
 
 - **See every meaning.** The original caption and its translation stay together while you watch.
 - **Repeat without scrubbing.** Tap a subtitle line and the video jumps back to that exact moment.
@@ -100,7 +100,7 @@ If DualSub Replay helps your learning, consider [starring the repository](https:
 
 - **Get real lyrics:** songs get their synced lyrics free from [LRCLIB](https://lrclib.net), no key needed.
 - **Make subtitles with AI:** any video with no captions, using your own free Gemini key. Runs only when you tap.
-- Guide: [Learn a language with songs](https://hoangkien1703.github.io/dual-sub-replay/learn-with-songs/) ([Tiếng Việt](https://hoangkien1703.github.io/dual-sub-replay/vi/learn-with-songs/)).
+- Guide: [Learn a language with songs](https://hoangkien1703.github.io/dual-sub-replay/learn-with-songs/).
 
 ### DualSub real-time Livestream
 
