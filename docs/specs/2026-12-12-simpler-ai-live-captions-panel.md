@@ -23,7 +23,8 @@ button only mattered for leaving AI captions for good.
 - No Stop AI captions and no Copy button in the panel.
 - The earlier sentences start right under the live line, and the newest sentence shows once.
 - The person can see that captions are paused while the video is.
-- The panel's X still ends AI captions, so nothing more goes to Gemini.
+- The panel's X hides and pauses AI captions, so nothing more goes to Gemini while they are closed, and
+  they come back with their sentences.
 
 ## Non-goals
 
@@ -41,8 +42,14 @@ button only mattered for leaving AI captions for good.
   (`sentencesBelowLine`, the same "on the line" test as `lineTranslation`).
 - While the video is paused, the heading reads "AI live captions  Paused"; the list stays and can be
   scrolled, tapped and replayed. When the video plays again captions go on with no tap.
-- Closing the subtitles (the panel's X, swiping the panel down, or the box's X) ends AI live captions,
-  as Back to captions does; the bubble brings the video's own captions back.
+- Closing the subtitles (the panel's X, swiping the panel down, or the box's X) only hides them: AI live
+  captions pause (nothing is sent, `LiveAudioCaptionBridge.hidden`) and keep the line and sentences;
+  the bubble shows them again and listening goes on. (The first version ended them on X; the owner's
+  phone test, 2026-12-12, found the list gone after reopening.)
+- No "Translating…" under an AI live line that is still being said (panel card and box): its
+  translation shows when a sentence on it ends.
+- On a live stream, the box over the video (fullscreen) has no Retry full transcript, and its
+  "Live subtitles · …" line shows only until the first line (owner fullscreen screenshot 2026-12-12).
 - Picking anything in Original language still ends them, as before.
 
 ## Acceptance criteria
@@ -50,7 +57,10 @@ button only mattered for leaving AI captions for good.
 - [x] Listening panel has no "Stop AI captions" or "Copy"; "Earlier sentences" sits right under the live line (device test).
 - [x] Paused shows `live_audio_paused` and keeps the sentences (device test, screenshot).
 - [x] The sentence on the live line is not repeated in the list (unit test + device test).
-- [x] `closeSubtitles` ends AI live captions (device test `closingTheSubtitlesEndsAiLiveCaptions`).
+- [x] `closeSubtitles` pauses AI live captions and the bubble brings them back with their sentences
+      (device test `closingTheSubtitlesPausesAiLiveCaptionsAndTheBubbleBringsThemBack`).
+- [x] No "Translating…" under an unfinished AI line; a live stream's box has no Retry or status line once a
+      line shows (`LiveSubtitleRecoveryTest`).
 - [x] "Paused" in all 9 interface languages; removed strings dropped from every copy.
 
 ## Plan
@@ -58,7 +68,8 @@ button only mattered for leaving AI captions for good.
 1. `LiveAudioCaptions.kt`: `sentencesBelowLine(line, sentences)`.
 2. `LiveSubtitleRecovery.kt`: drop `LiveAudioStopButton`, `LiveTranscriptHeader` and
    `formatLiveTranscriptForCopy`; list from `sentencesBelowLine`; "Paused" in `LiveAudioPanelStatus`.
-3. `AppViewModel.closeSubtitles` calls `leaveLiveAudio`.
+3. `AppViewModel.closeSubtitles`/`reopenSubtitles` set `LiveAudioCaptionBridge.hide`; the reader sends
+   only while not hidden. `CaptionPresentation.kt`: no placeholder for AI lines, no live-stream Retry/status.
 4. Strings: add `live_audio_paused`, remove `live_audio_stop` and `live_audio_earlier`.
 
 ## Validation

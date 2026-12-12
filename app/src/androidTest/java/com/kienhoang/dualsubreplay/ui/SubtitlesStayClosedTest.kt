@@ -134,17 +134,21 @@ class SubtitlesStayClosedTest {
         }
 
     @Test
-    fun closingTheSubtitlesEndsAiLiveCaptions() =
+    fun closingTheSubtitlesPausesAiLiveCaptionsAndTheBubbleBringsThemBack() =
         onPlayer { model, _ ->
-            // Owner ask 2026-12-12: the panel has no Stop AI captions button, so its X must end them.
+            // Owner asks 2026-12-12: X only hides; AI live captions pause and keep their sentences.
             val videoId = model.state.value.activeVideoId
             instrumentation().runOnMainSync { model.listenWithAi() }
             compose.waitUntil(5000) { model.state.value.picksLiveAudio() }
-            assertTrue(LiveAudioCaptionBridge.replacesCaptions(videoId))
             compose.onNodeWithTag("subtitle_panel_close").performClick()
-            compose.waitUntil(5000) { model.state.value.subtitlesClosedByUser && model.state.value.liveAudio == null }
-            assertFalse(LiveAudioCaptionBridge.replacesCaptions(videoId))
-            assertFalse(LiveAudioCaptionBridge.listening(videoId))
+            compose.waitUntil(5000) { model.state.value.subtitlesClosedByUser }
+            assertTrue(LiveAudioCaptionBridge.hidden.value)
+            assertTrue(LiveAudioCaptionBridge.replacesCaptions(videoId))
+            compose.onNodeWithTag("show_subtitles").performClick()
+            compose.waitUntil(5000) { model.state.value.subtitlePanelVisible }
+            assertFalse(LiveAudioCaptionBridge.hidden.value)
+            assertTrue(LiveAudioCaptionBridge.replacesCaptions(videoId))
+            assertTrue(model.state.value.picksLiveAudio())
         }
 
     private fun instrumentation() = InstrumentationRegistry.getInstrumentation()
@@ -211,6 +215,7 @@ class SubtitlesStayClosedTest {
                 model.viewModelScope.cancel()
                 youtubeFullscreenActive.value = false
                 LiveAudioCaptionBridge.stop()
+                LiveAudioCaptionBridge.hide(false)
             }
             val editor = preferences.edit().clear()
             saved.forEach { (key, value) ->

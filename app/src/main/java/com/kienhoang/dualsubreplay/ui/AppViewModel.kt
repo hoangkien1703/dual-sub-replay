@@ -1555,16 +1555,18 @@ class AppViewModel internal constructor(
 
     /**
      * The person closed the subtitles: they stay closed on later videos and across fullscreen. AI live
-     * captions end too, so nothing more goes to Gemini (the panel has no Stop button, owner ask 2026-12-12).
+     * captions pause (nothing goes to Gemini) and keep their line and sentences for the bubble (owner ask 2026-12-12).
      */
     fun closeSubtitles() {
         _state.update { it.copy(subtitlesClosedByUser = true, subtitlePanelVisible = false) }
-        leaveLiveAudio()
+        LiveAudioCaptionBridge.hide(true)
     }
 
     /** The person asked for the subtitles again (the bubble, a mode pick); [showPanel] is false while an overlay shows them. */
-    fun reopenSubtitles(showPanel: Boolean = true) =
+    fun reopenSubtitles(showPanel: Boolean = true) {
         _state.update { it.copy(subtitlesClosedByUser = false, subtitlePanelVisible = showPanel) }
+        LiveAudioCaptionBridge.hide(false)
+    }
 
     private fun openVideo(videoId: String) {
         if (_state.value.activeVideoId == videoId) return

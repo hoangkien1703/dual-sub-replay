@@ -75,6 +75,7 @@ internal object LiveAudioCaptionBridge {
     private val mutableStatus = MutableStateFlow<LiveAudioCaptionStatus?>(null)
     private val mutableLine = MutableStateFlow<LiveAudioLine?>(null)
     private val mutableSentences = MutableStateFlow<List<LiveAudioSentence>>(emptyList())
+    private val mutableHidden = MutableStateFlow(false)
     private var revision = 0L
     private var sentenceNumber = 0L
 
@@ -84,6 +85,16 @@ internal object LiveAudioCaptionBridge {
 
     /** The newest live line, collected reactively by [AppViewModel] for immediate word-by-word updates. */
     val line: StateFlow<LiveAudioLine?> = mutableLine.asStateFlow()
+
+    /**
+     * True while the person has closed the subtitles (X or swipe down): nothing is sent, like a pause, and
+     * the line and sentences stay for when the bubble opens them again (owner ask 2026-12-12).
+     */
+    val hidden: StateFlow<Boolean> = mutableHidden.asStateFlow()
+
+    fun hide(hidden: Boolean) {
+        mutableHidden.value = hidden
+    }
 
     /** The finished sentences heard in the video being captioned, oldest first, the newest [LIVE_SENTENCES_KEPT]. */
     val sentences: StateFlow<List<LiveAudioSentence>> = mutableSentences.asStateFlow()

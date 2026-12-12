@@ -154,7 +154,8 @@ private fun unfilteredLearningOverlayContent(
         return LearningOverlayContent(
             words = state.liveOriginal?.let(::liveCaptionWords).orEmpty(),
             originalText = state.liveOriginal,
-            translatedText = state.liveTranslated ?: if (state.liveOriginal != null) strings.get(R.string.player_translating) else null,
+            // AI live captions translate whole sentences: nothing under a line still being said (owner 2026-12-12).
+            translatedText = state.liveTranslated ?: screenTextPending(state, strings),
             statusText = if (state.liveOriginal == null) waiting else null,
             tentativeStart = state.liveTentativeStart,
         )
@@ -165,7 +166,8 @@ private fun unfilteredLearningOverlayContent(
             words = state.liveOriginal?.let(::liveCaptionWords).orEmpty(),
             originalText = state.liveOriginal,
             translatedText = state.liveTranslated ?: if (state.liveOriginal != null) strings.get(R.string.player_translating) else null,
-            statusText = strings.get(R.string.player_live_subtitles_status, state.statusMessage.orEmpty()),
+            // On a live stream the box shows only the line once there is one (owner 2026-12-12, fullscreen).
+            statusText = liveFallbackStatus(state, strings),
             tentativeStart = state.liveTentativeStart,
         )
     }
@@ -239,9 +241,28 @@ internal fun noCaptionsOverlayAction(
 /** Free synced lyrics were looked for and none matched the open video. */
 internal fun DualSubUiState.noFreeLyrics(): Boolean = openVideoAiSubtitles()?.problem == AiSubtitleProblem.NO_FREE_LYRICS
 
+/** "Translating…" under a line read from the picture; AI live captions show nothing until a sentence ends. */
+private fun screenTextPending(
+    state: DualSubUiState,
+    strings: UiStrings,
+): String? {
+    val waits = state.liveOriginal != null && state.readsScreenText()
+    return if (waits) strings.get(R.string.player_translating) else null
+}
+
+/** The box's "Live subtitles · …" line; on a live stream only until a line shows. */
+private fun liveFallbackStatus(
+    state: DualSubUiState,
+    strings: UiStrings,
+): String? {
+    if (state.liveStream && state.liveOriginal != null) return null
+    return strings.get(R.string.player_live_subtitles_status, state.statusMessage.orEmpty())
+}
+
 /** "Retry full transcript" on the box over the video: only while live subtitles may still come, or for Bilibili's Try again. */
 internal fun showsOverlayRetry(state: DualSubUiState): Boolean =
-    state.liveFallback && !state.retryingTranscript && !state.readsScreenText() && !state.listensToLiveAudio() &&
+    // A live stream has no full transcript to retry: the box keeps only the line (owner 2026-12-12, fullscreen).
+    state.liveFallback && !state.liveStream && !state.retryingTranscript && !state.readsScreenText() && !state.listensToLiveAudio() &&
         (!state.showsNoCaptions() || VideoKeys.isBilibili(state.activeVideoId))
 
 private fun noCaptionsStatus(

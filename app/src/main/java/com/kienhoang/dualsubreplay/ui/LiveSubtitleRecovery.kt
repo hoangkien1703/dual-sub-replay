@@ -128,7 +128,8 @@ internal fun LiveSubtitlePanel(
                     segment = SubtitleSegment(0, 0, 0, original, liveState.liveTranslated, liveCaptionWords(original)),
                     activeWordIndex = if (liveState.wordHighlightEnabled) liveState.activeWordIndex else -1,
                     showOriginal = liveState.showOriginal(),
-                    showTranslation = liveState.showTranslation(),
+                    // AI live captions translate whole sentences: no "Translating…" under a line still being said.
+                    showTranslation = liveState.showTranslation() && (!listening || liveState.liveTranslated != null),
                     translationPosition = liveState.translationPosition,
                     active = true,
                     fontScale = liveState.fontScale,
@@ -219,7 +220,7 @@ private fun LiveRetrySection(
 /**
  * The panel's heading while Gemini writes the video's captions from its sound, "Paused" while the video
  * is (nothing is sent then; they go on by themselves when it plays), and the status until a line shows.
- * No Stop button: the panel's X or another Original language ends them (owner ask 2026-12-12).
+ * No Stop button (owner ask 2026-12-12): another Original language ends them; the panel's X pauses them.
  */
 @Composable
 private fun LiveAudioPanelStatus(state: DualSubUiState) {
