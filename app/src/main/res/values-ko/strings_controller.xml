@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_section_controller_title">게임 컨트롤러</string>
+    <string name="settings_controller_summary">각 버튼의 기능</string>
+    <string name="controller_action_play">재생 또는 일시정지</string>
+    <string name="controller_action_replay">이 줄 다시 재생</string>
+    <string name="controller_action_lines">이전 또는 다음 줄</string>
+    <string name="controller_action_translation">번역 보이기 또는 숨기기</string>
+    <string name="controller_action_words">이전 또는 다음 단어</string>
+    <string name="controller_action_save">단어를 연습에 저장</string>
+    <string name="controller_action_anki">단어를 Anki로 보내기</string>
+    <string name="controller_action_ignore">단어 무시</string>
+    <string name="controller_action_known">아는 단어로 표시</string>
+</resources>

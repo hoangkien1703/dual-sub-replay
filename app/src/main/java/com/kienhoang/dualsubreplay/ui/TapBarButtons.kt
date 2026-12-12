@@ -50,6 +50,9 @@ internal enum class TapBarButton(
     PRONOUNCE("tap_bar_pronounce", R.string.practice_pronounce, "pronounce", true),
     ANKI("tap_bar_anki", R.string.phrase_add_to_anki, "anki", false),
     GOOGLE_TRANSLATE("tap_bar_google_translate", R.string.practice_open_google_translate, "google_translate", false),
+
+    /** Look the word up on a dictionary website (jhonecard, Discussion #81, 2026-12-11): in the ▾ list until picked. */
+    DICTIONARIES("tap_bar_dictionaries", R.string.dictionaries_button, "dictionaries", false),
 }
 
 /** How many Add to Anki picks from the ▾ list in one day put its icon in the bar. */

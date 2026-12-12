@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_section_controller_title">ゲームコントローラー</string>
+    <string name="settings_controller_summary">各ボタンの働き</string>
+    <string name="controller_action_play">再生 / 一時停止</string>
+    <string name="controller_action_replay">この行をもう一度再生</string>
+    <string name="controller_action_lines">前の行 / 次の行</string>
+    <string name="controller_action_translation">翻訳を表示 / 非表示</string>
+    <string name="controller_action_words">前の単語 / 次の単語</string>
+    <string name="controller_action_save">単語を練習に保存</string>
+    <string name="controller_action_anki">単語を Anki に送る</string>
+    <string name="controller_action_ignore">単語を無視</string>
+    <string name="controller_action_known">単語を既知にする</string>
+</resources>

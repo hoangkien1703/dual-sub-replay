@@ -10,6 +10,7 @@ class AppIconsTest {
     fun allLocalExtendedIconsBuildValid24DpVectors() {
         val icons =
             listOf(
+                Triple("Icons.AutoMirrored.Filled.MenuBook", Icons.AutoMirrored.Filled.MenuBook, true),
                 Triple("Icons.AutoMirrored.Filled.OpenInNew", Icons.AutoMirrored.Filled.OpenInNew, true),
                 Triple("Icons.AutoMirrored.Filled.Subject", Icons.AutoMirrored.Filled.Subject, true),
                 Triple("Icons.AutoMirrored.Filled.Undo", Icons.AutoMirrored.Filled.Undo, true),
@@ -66,6 +67,7 @@ class AppIconsTest {
                 Triple("Icons.Filled.Shield", Icons.Filled.Shield, false),
                 Triple("Icons.Filled.SkipNext", Icons.Filled.SkipNext, false),
                 Triple("Icons.Filled.SkipPrevious", Icons.Filled.SkipPrevious, false),
+                Triple("Icons.Filled.SportsEsports", Icons.Filled.SportsEsports, false),
                 Triple("Icons.Filled.Stop", Icons.Filled.Stop, false),
                 Triple("Icons.Filled.Style", Icons.Filled.Style, false),
                 Triple("Icons.Filled.Subtitles", Icons.Filled.Subtitles, false),
@@ -85,7 +87,7 @@ class AppIconsTest {
                 Triple("Icons.Outlined.MarkEmailUnread", Icons.Outlined.MarkEmailUnread, false),
                 Triple("Icons.Outlined.RestoreFromTrash", Icons.Outlined.RestoreFromTrash, false),
             )
-        assertEquals(74, icons.size)
+        assertEquals(76, icons.size)
         icons.forEach { (label, vector, expectedMirror) ->
             assertEquals("$label width", 24f, vector.viewportWidth, 0.001f)
             assertEquals("$label height", 24f, vector.viewportHeight, 0.001f)

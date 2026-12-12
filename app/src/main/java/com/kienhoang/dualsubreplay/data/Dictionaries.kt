@@ -1,0 +1,168 @@
+package com.kienhoang.dualsubreplay.data
+
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
+import java.net.URLEncoder
+
+// Look up a tapped word on a dictionary website (jhonecard, Discussion #81, 2026-12-11; spec
+// 2026-12-12-controller-guide-and-dictionary-links.md). A few well-known dictionaries come built in
+// for each language, so it works without setup, and a learner can add their own for a language.
+
+/** Where a dictionary's address takes the word. */
+internal const val WORD_PLACEHOLDER = "{word}"
+
+/** Settings key of the learner's own dictionaries (a JSON list, kept in backups only). */
+internal const val OWN_DICTIONARIES_PREFERENCE = "own_dictionaries"
+
+/** A dictionary website: [address] holds [WORD_PLACEHOLDER]; [language] is null for the built-in ones. */
+internal data class Dictionary(
+    val name: String,
+    val address: String,
+    val language: String? = null,
+) {
+    /** The learner added it, so they can remove it. */
+    val own: Boolean get() = language != null
+}
+
+/** One that works for every language: English Wiktionary explains words of almost every language. */
+private val WIKTIONARY = Dictionary("Wiktionary", "https://en.wiktionary.org/w/index.php?search=$WORD_PLACEHOLDER")
+
+/** The built-in dictionaries for a language, by base language code, checked by hand 2026-12-12. */
+private val BUILT_IN_DICTIONARIES: Map<String, List<Dictionary>> =
+    mapOf(
+        "en" to
+            listOf(
+                Dictionary("Cambridge", "https://dictionary.cambridge.org/search/direct/?datasetsearch=english&q=$WORD_PLACEHOLDER"),
+            ),
+        "ja" to listOf(Dictionary("Jisho", "https://jisho.org/search/$WORD_PLACEHOLDER")),
+        "zh" to listOf(Dictionary("MDBG", "https://www.mdbg.net/chinese/dictionary?wdqb=$WORD_PLACEHOLDER")),
+        "ko" to listOf(Dictionary("Naver", "https://en.dict.naver.com/#/search?query=$WORD_PLACEHOLDER")),
+        "es" to listOf(Dictionary("SpanishDict", "https://www.spanishdict.com/translate/$WORD_PLACEHOLDER")),
+        "fr" to listOf(Dictionary("WordReference", "https://www.wordreference.com/fren/$WORD_PLACEHOLDER")),
+        "de" to listOf(Dictionary("DWDS", "https://www.dwds.de/wb/$WORD_PLACEHOLDER")),
+        "it" to listOf(Dictionary("WordReference", "https://www.wordreference.com/iten/$WORD_PLACEHOLDER")),
+        "pt" to listOf(Dictionary("Priberam", "https://dicionario.priberam.org/$WORD_PLACEHOLDER")),
+        "ru" to listOf(Dictionary("OpenRussian", "https://en.openrussian.org/ru/$WORD_PLACEHOLDER")),
+        "he" to listOf(Dictionary("Pealim", "https://www.pealim.com/search/?q=$WORD_PLACEHOLDER")),
+    )
+
+/** Old codes YouTube and Google still send for some languages. */
+private val OLD_LANGUAGE_CODES = mapOf("iw" to "he", "in" to "id", "ji" to "yi", "jw" to "jv")
+
+/** The language part of a code ("zh-Hans" → "zh", "iw" → "he"), or null for none. */
+internal fun dictionaryLanguage(code: String?): String? {
+    val base =
+        code
+            ?.substringBefore('-')
+            ?.substringBefore('_')
+            ?.trim()
+            ?.lowercase()
+            ?.takeIf { it.isNotEmpty() && it.all(Char::isLetter) } ?: return null
+    return OLD_LANGUAGE_CODES[base] ?: base
+}
+
+/** What the chooser lists for [language]: its built-in dictionaries, Wiktionary, then the learner's own. */
+internal fun dictionariesFor(
+    language: String?,
+    own: List<Dictionary>,
+): List<Dictionary> {
+    val base = dictionaryLanguage(language)
+    val builtIn = base?.let { BUILT_IN_DICTIONARIES[it] }.orEmpty() + WIKTIONARY
+    return builtIn + own.filter { base != null && it.language == base }
+}
+
+/** The page to open for [word], or null when [address] is not a web address with [WORD_PLACEHOLDER]. */
+internal fun dictionaryPage(
+    address: String,
+    word: String,
+): String? {
+    if (!isDictionaryAddress(address) || word.isBlank()) return null
+    // Spaces as %20, not +: some dictionaries put the word in the path, where + stays a plus.
+    val encoded = URLEncoder.encode(word.trim(), "UTF-8").replace("+", "%20")
+    return address.trim().replace(WORD_PLACEHOLDER, encoded)
+}
+
+/** Longest name and address a learner can save. */
+internal const val MAX_DICTIONARY_NAME = 40
+internal const val MAX_DICTIONARY_ADDRESS = 300
+
+/** At most this many characters stored, so the list always fits in a backup (its text limit is 4,000). */
+private const val MAX_STORED_DICTIONARIES = 3_900
+
+/** Only http(s) pages with one place for the word: never intent:, javascript: or file: addresses. */
+internal fun isDictionaryAddress(address: String): Boolean {
+    val trimmed = address.trim()
+    val scheme = trimmed.substringBefore("://", "").lowercase()
+    val host =
+        trimmed
+            .substringAfter("://", "")
+            .substringBefore('/')
+            .substringBefore('?')
+            .substringBefore('#')
+    return (scheme == "https" || scheme == "http") &&
+        host.isNotBlank() &&
+        WORD_PLACEHOLDER !in host &&
+        trimmed.length <= MAX_DICTIONARY_ADDRESS &&
+        trimmed.none(Char::isWhitespace) &&
+        WORD_PLACEHOLDER in trimmed
+}
+
+/** The website's name as the chooser shows it under a dictionary ("www.pealim.com"). */
+internal fun dictionarySite(address: String): String =
+    address
+        .trim()
+        .substringAfter("://")
+        .substringBefore('/')
+        .substringBefore('?')
+
+/** Why a new dictionary can't be saved, or null when it can. */
+internal enum class NewDictionaryProblem { NO_NAME, NOT_AN_ADDRESS, NO_WORD_PLACE, NO_ROOM }
+
+internal fun newDictionaryProblem(
+    name: String,
+    address: String,
+    language: String,
+    own: List<Dictionary>,
+): NewDictionaryProblem? {
+    val trimmed = address.trim()
+    return when {
+        name.isBlank() -> NewDictionaryProblem.NO_NAME
+        WORD_PLACEHOLDER !in trimmed && isDictionaryAddress("$trimmed$WORD_PLACEHOLDER") -> NewDictionaryProblem.NO_WORD_PLACE
+        !isDictionaryAddress(trimmed) -> NewDictionaryProblem.NOT_AN_ADDRESS
+        encodeOwnDictionaries(own + Dictionary(name.trim(), trimmed, language)).length > MAX_STORED_DICTIONARIES ->
+            NewDictionaryProblem.NO_ROOM
+        else -> null
+    }
+}
+
+/** The learner's own dictionaries from [stored]; anything broken or unsafe in it is left out. */
+internal fun parseOwnDictionaries(stored: String?): List<Dictionary> {
+    if (stored.isNullOrBlank()) return emptyList()
+    val list =
+        try {
+            JSONArray(stored)
+        } catch (_: JSONException) {
+            return emptyList()
+        }
+    return (0 until list.length()).mapNotNull { index ->
+        val item = list.optJSONObject(index) ?: return@mapNotNull null
+        val name = item.optString("name").trim().take(MAX_DICTIONARY_NAME)
+        val address = item.optString("address").trim()
+        val language = dictionaryLanguage(item.optString("language"))
+        if (name.isEmpty() || language == null || !isDictionaryAddress(address)) null else Dictionary(name, address, language)
+    }
+}
+
+internal fun encodeOwnDictionaries(own: List<Dictionary>): String =
+    JSONArray()
+        .apply {
+            own.forEach { dictionary ->
+                put(
+                    JSONObject()
+                        .put("name", dictionary.name.trim().take(MAX_DICTIONARY_NAME))
+                        .put("address", dictionary.address.trim())
+                        .put("language", dictionary.language),
+                )
+            }
+        }.toString()

@@ -1,6 +1,6 @@
 /*
  * Material icon vector paths extracted from androidx.compose.material:material-icons-extended:1.7.8
- * (Copyright The Android Open Source Project, Apache License 2.0). Keeping only the 74 extended
+ * (Copyright The Android Open Source Project, Apache License 2.0). Keeping only the 76 extended
  * icons this app uses avoids pulling ~11,000 unused Compose icon classes into debug builds and R8.
  */
 @file:Suppress("ktlint:standard:property-naming")
@@ -36,6 +36,7 @@ private fun appIcon(
             }
         }.build()
 
+internal val Icons.AutoMirrored.Filled.MenuBook: ImageVector get() = AppIconCache.autoMirroredMenuBook
 internal val Icons.AutoMirrored.Filled.OpenInNew: ImageVector get() = AppIconCache.autoMirroredOpenInNew
 internal val Icons.AutoMirrored.Filled.Subject: ImageVector get() = AppIconCache.autoMirroredSubject
 internal val Icons.AutoMirrored.Filled.Undo: ImageVector get() = AppIconCache.autoMirroredUndo
@@ -92,6 +93,7 @@ internal val Icons.Filled.SettingsBackupRestore: ImageVector get() = AppIconCach
 internal val Icons.Filled.Shield: ImageVector get() = AppIconCache.filledShield
 internal val Icons.Filled.SkipNext: ImageVector get() = AppIconCache.filledSkipNext
 internal val Icons.Filled.SkipPrevious: ImageVector get() = AppIconCache.filledSkipPrevious
+internal val Icons.Filled.SportsEsports: ImageVector get() = AppIconCache.filledSportsEsports
 internal val Icons.Filled.Stop: ImageVector get() = AppIconCache.filledStop
 internal val Icons.Filled.Style: ImageVector get() = AppIconCache.filledStyle
 internal val Icons.Filled.Subtitles: ImageVector get() = AppIconCache.filledSubtitles
@@ -826,6 +828,32 @@ private object AppIconCache {
             "Outlined.RestoreFromTrash",
             "M15.5,4 l-1,-1 h-5 l-1,1 H5 v2 h14 V4 Z M6,19 c0,1.1,0.9,2,2,2 h8 c1.1,0,2,-0.9,2,-2 V7 H6 v12 Z " +
                 "m2,-5 V9 h8 v10 H8 v-5 Z m2,4 h4 v-4 h2 l-4,-4 l-4,4 h2 Z",
+        )
+    }
+
+    // From @material-design-icons/svg 0.14.15 (Apache License 2.0), the same Material icon set.
+    val autoMirroredMenuBook: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        appIcon(
+            "AutoMirrored.Filled.MenuBook",
+            "M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65" +
+                "c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 " +
+                "5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5" +
+                "c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z",
+            "M17.5 10.5c.88 0 1.73.09 2.5.26V9.24c-.79-.15-1.64-.24-2.5-.24-1.7 0-3.24.29-4.5.83v1.66" +
+                "c1.13-.64 2.7-.99 4.5-.99zM13 12.49v1.66c1.13-.64 2.7-.99 4.5-.99.88 0 1.73.09 2.5.26V11.9" +
+                "c-.79-.15-1.64-.24-2.5-.24-1.7 0-3.24.3-4.5.83zm4.5 1.84c-1.7 0-3.24.29-4.5.83v1.66" +
+                "c1.13-.64 2.7-.99 4.5-.99.88 0 1.73.09 2.5.26v-1.52c-.79-.16-1.64-.24-2.5-.24z",
+            autoMirror = true,
+        )
+    }
+
+    val filledSportsEsports: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        appIcon(
+            "Filled.SportsEsports",
+            "m21.58 16.09-1.09-7.66A3.996 3.996 0 0 0 16.53 5H7.47C5.48 5 3.79 6.46 3.51 8.43l-1.09 7.66" +
+                "a2.545 2.545 0 0 0 4.32 2.16L9 16h6l2.25 2.25c.48.48 1.13.75 1.8.75 1.56 0 2.75-1.37 2.53-2.91z" +
+                "M11 11H9v2H8v-2H6v-1h2V8h1v2h2v1zm4-1c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z" +
+                "m2 3c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z",
         )
     }
 }

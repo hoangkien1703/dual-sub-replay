@@ -280,6 +280,8 @@ internal class PhraseActions(
     val meaningWithDictionary: Boolean = true,
     /** Sends the selected text to the Google Translate app. */
     val openGoogleTranslate: (text: String) -> Unit = {},
+    /** Opens the Dictionaries list for the selected text, in the language of its line (the third line has its own). */
+    val openDictionaries: (text: String, translated: Boolean, lineLanguage: String?) -> Unit = { _, _, _ -> },
     /** Settings → Word learning → Pronunciation in the tap bar (off by default): a single word's reading shows in the bar. */
     val readingInBar: Boolean = false,
     /** Settings → Word learning → Light up matching words (off by default): the other line's matching words glow. */
@@ -482,6 +484,8 @@ internal fun BindPhraseActions(
     }
     val autoPronounce = state.autoPronounce
     val context = LocalContext.current
+    var dictionaryLookup by remember { mutableStateOf<DictionaryLookup?>(null) }
+    dictionaryLookup?.let { lookup -> DictionaryChooserDialog(lookup) { dictionaryLookup = null } }
     SideEffect {
         // Read on each change of the screen, so turning the setting on or off counts from the next selection.
         val askAi = readMeaningInContext(context)
@@ -534,6 +538,9 @@ internal fun BindPhraseActions(
                             Toast.makeText(context, R.string.practice_google_translate_cannot_open, Toast.LENGTH_LONG).show()
                     }
                 },
+                openDictionaries = { text, translated, lineLanguage ->
+                    dictionaryLookup = DictionaryLookup(text, lineLanguage ?: if (translated) target else source)
+                },
             )
     }
 }
@@ -558,6 +565,26 @@ private fun translateAgainOf(
 
 private fun googleTranslateAction(onClick: () -> Unit) =
     PhraseAction(Icons.AutoMirrored.Filled.OpenInNew, R.string.practice_open_google_translate, "google_translate", onClick = onClick)
+
+private fun dictionariesAction(onClick: () -> Unit) =
+    PhraseAction(Icons.AutoMirrored.Filled.MenuBook, R.string.dictionaries_button, TapBarButton.DICTIONARIES.tag, onClick = onClick)
+
+/** Where the bar hands a selection to another app or website: Google Translate and the Dictionaries list. */
+private class OutsideLookups(
+    val googleTranslate: () -> Unit,
+    val dictionaries: () -> Unit,
+) {
+    fun actions(): Array<PhraseAction> = arrayOf(googleTranslateAction(googleTranslate), dictionariesAction(dictionaries))
+}
+
+private fun PhraseActions.outsideLookups(
+    phrase: String,
+    translated: Boolean,
+    lineLanguage: String?,
+) = OutsideLookups(
+    googleTranslate = { openGoogleTranslate(phrase) },
+    dictionaries = { openDictionaries(phrase, translated, lineLanguage) },
+)
 
 /** Translate again in the ▾ list only: it has no Tap bar buttons chip, so the bar keeps its icons. */
 private fun translateAgainAction(onClick: () -> Unit) =
@@ -757,9 +784,7 @@ internal fun SelectableSubtitleText(
                     onAnkiFromList = controller.actions.ankiPickedFromList,
                     ankiCard = barAnkiCard(controller.actions, phraseTap(text, tokens, words, segment, translated, lineLanguage)),
                     onPronounce = { spoken?.let { said -> controller.actions.pronounceLine(said, translated, lineLanguage) } },
-                    onOpenGoogleTranslate = {
-                        controller.actions.openGoogleTranslate(text.substring(start, end))
-                    },
+                    outside = controller.actions.outsideLookups(text.substring(start, end), translated, lineLanguage),
                     onTranslateAgain = translateAgainOf(controller.actions, segment, lineLanguage) { controller.clear(owner) },
                     onClose = { controller.dismiss() },
                     controllerWords =
@@ -1081,7 +1106,7 @@ private fun PhraseActionBar(
     withDictionary: Boolean,
     onTranslate: () -> Unit,
     onPronounce: () -> Unit,
-    onOpenGoogleTranslate: () -> Unit,
+    outside: OutsideLookups,
     onClose: () -> Unit,
     onTranslateAgain: (() -> Unit)? = null,
     buttons: Set<TapBarButton> = TapBarButton.entries.filterTo(LinkedHashSet()) { it.inBarByDefault },
@@ -1135,7 +1160,7 @@ private fun PhraseActionBar(
                         PhraseAction(Icons.Default.Translate, R.string.practice_translate, "translate", onClick = onTranslate),
                         PhraseAction(Icons.AutoMirrored.Filled.VolumeUp, R.string.practice_pronounce, "pronounce", onClick = onPronounce),
                         anki?.action(scope, meaning, meaningInSentenceFirst, withDictionary),
-                        googleTranslateAction(onOpenGoogleTranslate),
+                        *outside.actions(),
                         onTranslateAgain?.let(::translateAgainAction),
                     ).filterNotNull()
                         .shownIn(shown)

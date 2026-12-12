@@ -56,6 +56,7 @@ class PhraseSelectionUiTest {
     private val taps = mutableListOf<WordTap>()
     private val spoken = mutableListOf<Pair<String, Boolean>>()
     private val googleOpened = mutableListOf<String>()
+    private val dictionaryLookups = mutableListOf<Triple<String, Boolean, String?>>()
     private var pauses = 0
     private var replays = 0
     private val translatedTexts = mutableListOf<Pair<String, Boolean>>()
@@ -79,6 +80,7 @@ class PhraseSelectionUiTest {
                 pause = { pauses++ },
                 pronounce = { text, isTranslated -> spoken += text to isTranslated },
                 openGoogleTranslate = { text -> googleOpened += text },
+                openDictionaries = { text, isTranslated, lineLanguage -> dictionaryLookups += Triple(text, isTranslated, lineLanguage) },
                 translate = { text, isTranslated ->
                     translatedTexts += text to isTranslated
                     "nghĩa của $text"
@@ -445,6 +447,19 @@ class PhraseSelectionUiTest {
             assertEquals(listOf("really"), googleOpened)
             assertEquals(listOf("really" to false), spoken)
         }
+    }
+
+    /** jhonecard (#81, 2026-12-11): Dictionaries waits in the ▾ list and gets the word and its line. */
+    @Test
+    fun dictionariesInTheMenuLookUpTheSelectedWordInItsLine() {
+        showCard()
+        tapWord(translated, "mong")
+        compose.onNodeWithTag("phrase_dictionaries").assertDoesNotExist()
+        compose.onNodeWithTag("phrase_all_actions").performClick()
+        compose.onNodeWithTag("phrase_menu_dictionaries").assertIsDisplayed()
+        saveUiEvidence("phrase-action-bar-menu-dictionaries")
+        compose.onNodeWithTag("phrase_menu_dictionaries").performClick()
+        compose.runOnIdle { assertEquals(listOf(Triple("mong", true, null)), dictionaryLookups) }
     }
 
     @Test

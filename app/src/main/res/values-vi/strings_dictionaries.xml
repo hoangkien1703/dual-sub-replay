@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dictionaries_button">Từ điển</string>
+    <string name="dictionaries_title">Tra “%1$s”</string>
+    <string name="dictionaries_add">Thêm từ điển</string>
+    <string name="dictionaries_add_title">Từ điển %1$s của bạn</string>
+    <string name="dictionaries_name">Tên</string>
+    <string name="dictionaries_address">Địa chỉ</string>
+    <string name="dictionaries_problem_name">Hãy đặt tên</string>
+    <string name="dictionaries_problem_address">Dùng địa chỉ web bắt đầu bằng https://</string>
+    <string name="dictionaries_problem_word">Đặt {word} vào chỗ của từ trong địa chỉ</string>
+    <string name="dictionaries_problem_room">Không còn chỗ cho từ điển mới. Hãy xóa bớt một cái.</string>
+    <string name="dictionaries_save">Lưu</string>
+    <string name="dictionaries_remove">Xóa %1$s</string>
+    <string name="dictionaries_cannot_open">Không có ứng dụng nào mở được trang này</string>
+</resources>

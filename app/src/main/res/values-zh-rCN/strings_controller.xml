@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_section_controller_title">游戏手柄</string>
+    <string name="settings_controller_summary">每个按键的作用</string>
+    <string name="controller_action_play">播放或暂停</string>
+    <string name="controller_action_replay">重播这一句</string>
+    <string name="controller_action_lines">上一句或下一句</string>
+    <string name="controller_action_translation">显示或隐藏翻译</string>
+    <string name="controller_action_words">上一个词或下一个词</string>
+    <string name="controller_action_save">把词保存到练习</string>
+    <string name="controller_action_anki">把词发送到 Anki</string>
+    <string name="controller_action_ignore">忽略这个词</string>
+    <string name="controller_action_known">标记为已认识</string>
+</resources>

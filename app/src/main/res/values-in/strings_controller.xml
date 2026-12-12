@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_section_controller_title">Pengontrol game</string>
+    <string name="settings_controller_summary">Fungsi setiap tombol</string>
+    <string name="controller_action_play">Putar atau jeda</string>
+    <string name="controller_action_replay">Putar ulang baris</string>
+    <string name="controller_action_lines">Baris sebelumnya atau berikutnya</string>
+    <string name="controller_action_translation">Tampilkan atau sembunyikan terjemahan</string>
+    <string name="controller_action_words">Kata sebelumnya atau berikutnya</string>
+    <string name="controller_action_save">Simpan kata ke Latihan</string>
+    <string name="controller_action_anki">Kirim kata ke Anki</string>
+    <string name="controller_action_ignore">Abaikan kata</string>
+    <string name="controller_action_known">Tandai kata sebagai dikenal</string>
+</resources>

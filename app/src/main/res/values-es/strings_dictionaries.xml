@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dictionaries_button">Diccionarios</string>
+    <string name="dictionaries_title">Buscar “%1$s”</string>
+    <string name="dictionaries_add">Añadir un diccionario</string>
+    <string name="dictionaries_add_title">Tu diccionario de %1$s</string>
+    <string name="dictionaries_name">Nombre</string>
+    <string name="dictionaries_address">Dirección</string>
+    <string name="dictionaries_problem_name">Ponle un nombre</string>
+    <string name="dictionaries_problem_address">Usa una dirección web que empiece por https://</string>
+    <string name="dictionaries_problem_word">Pon {word} donde va la palabra en la dirección</string>
+    <string name="dictionaries_problem_room">No caben más diccionarios. Quita uno primero.</string>
+    <string name="dictionaries_save">Guardar</string>
+    <string name="dictionaries_remove">Quitar %1$s</string>
+    <string name="dictionaries_cannot_open">Ninguna app pudo abrir esta página</string>
+</resources>

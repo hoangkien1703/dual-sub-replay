@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dictionaries_button">词典</string>
+    <string name="dictionaries_title">查“%1$s”</string>
+    <string name="dictionaries_add">添加词典</string>
+    <string name="dictionaries_add_title">你的%1$s词典</string>
+    <string name="dictionaries_name">名称</string>
+    <string name="dictionaries_address">网址</string>
+    <string name="dictionaries_problem_name">请起个名字</string>
+    <string name="dictionaries_problem_address">请使用以 https:// 开头的网址</string>
+    <string name="dictionaries_problem_word">在网址中放词的位置写上 {word}</string>
+    <string name="dictionaries_problem_room">放不下更多词典了。请先删除一个。</string>
+    <string name="dictionaries_save">保存</string>
+    <string name="dictionaries_remove">删除 %1$s</string>
+    <string name="dictionaries_cannot_open">没有应用能打开这个页面</string>
+</resources>
