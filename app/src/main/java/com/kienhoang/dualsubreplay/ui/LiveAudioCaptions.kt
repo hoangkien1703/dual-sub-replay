@@ -56,11 +56,12 @@ internal data class LiveAudioSentence(
     val translated: String? = null,
 )
 
-/** A finished sentence of the AI live captions in the panel's list, with its translation once it has one. */
+/** A finished sentence of the live captions in the panel's transcript list, with its translation once it has one. */
 data class LiveSentenceLine(
     val number: Long,
     val original: String,
     val translated: String?,
+    val mediaTimeMs: Long = 0L,
 )
 
 internal data class LiveAudioLine(
@@ -70,13 +71,16 @@ internal data class LiveAudioLine(
     val revision: Long,
     val mediaTimeMs: Long,
     val translated: String? = null,
+    /** Character index in [text] where growing interim words begin (`text.length` when all finalized). */
+    val tentativeStart: Int = text.length,
 )
 
 /**
  * Between the view model, which starts and stops a video's AI captions, and the listener in the
  * YouTube page (LiveAudioCaptionReader, src/github), which hears the video and asks Gemini. While they
- * replace the captions, the playback ticker hands [liveSample] to the live subtitle path in place of
- * the page's own captions. The Google Play build never starts it: its listener and button are no-op stubs.
+ * replace the captions, [AppViewModel] collects [line] reactively (no polling wait) and the playback
+ * ticker hands [liveSample] to the live subtitle path in place of the page's own captions. The Google
+ * Play build never starts it: its listener and button are no-op stubs.
  */
 internal object LiveAudioCaptionBridge {
     private val mutableRequest = MutableStateFlow<LiveAudioRequest?>(null)
@@ -90,6 +94,9 @@ internal object LiveAudioCaptionBridge {
     val request: StateFlow<LiveAudioRequest?> = mutableRequest.asStateFlow()
     val status: StateFlow<LiveAudioCaptionStatus?> = mutableStatus.asStateFlow()
 
+    /** The newest live line, collected reactively by [AppViewModel] for immediate word-by-word updates. */
+    val line: StateFlow<LiveAudioLine?> = mutableLine.asStateFlow()
+
     /** The finished sentences heard in the video being captioned, oldest first, the newest [LIVE_SENTENCES_KEPT]. */
     val sentences: StateFlow<List<LiveAudioSentence>> = mutableSentences.asStateFlow()
 
@@ -102,11 +109,11 @@ internal object LiveAudioCaptionBridge {
     }
 
     @Synchronized
-    fun stop() {
+    fun stop(clearSentences: Boolean = true) {
         mutableRequest.value = null
         mutableStatus.value = null
         mutableLine.value = null
-        mutableSentences.value = emptyList()
+        if (clearSentences) mutableSentences.value = emptyList()
     }
 
     /** Listening stopped for [problem]; the card says why and offers Try again. */
@@ -137,10 +144,20 @@ internal object LiveAudioCaptionBridge {
         language: String?,
         mediaTimeMs: Long,
         translated: String? = null,
+        tentativeStart: Int = text.length,
     ) {
         if (mutableRequest.value?.videoId != videoId) return
         revision++
-        mutableLine.value = LiveAudioLine(videoId, text, language, revision, mediaTimeMs, translated)
+        mutableLine.value =
+            LiveAudioLine(
+                videoId = videoId,
+                text = text,
+                language = language,
+                revision = revision,
+                mediaTimeMs = mediaTimeMs,
+                translated = translated,
+                tentativeStart = tentativeStart.coerceIn(0, text.length),
+            )
     }
 
     /** The target language changed while listening: the listener starts again with the new one. */
@@ -189,6 +206,7 @@ internal object LiveAudioCaptionBridge {
             languageCode = line.language,
             aiAudio = true,
             translated = line.translated,
+            tentativeStart = line.tentativeStart,
         )
     }
 }

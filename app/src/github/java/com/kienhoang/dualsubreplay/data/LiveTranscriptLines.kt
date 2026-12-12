@@ -8,13 +8,19 @@ internal const val LIVE_SENTENCE_MAX_WORDS = 20
 
 private val SENTENCE_ENDS = setOf('.', '!', '?', '。', '！', '？', '…')
 
+/** What the live caption line shows: [text], plus [tentativeStart] where growing interim words begin. */
+internal data class LiveLineSnapshot(
+    val text: String,
+    val tentativeStart: Int = text.length,
+)
+
 /**
  * Turns the live transcription's interim and finished text into the line to show (GitHub build only,
  * docs/specs/2026-12-11-live-ai-captions-from-page-sound.md). Finished text may come as the whole turn
- * so far (Smart mode) or as the next piece; interim text may or may not repeat the finished part. Both
- * are handled, so no words show twice. A finished turn's line stays until the next turn's words come.
- * Finished text is also handed out once, a sentence at a time ([takeSentences], [takeRest]), so each
- * sentence is translated once rather than again with every new word (owner pick 2026-12-12).
+ * so far (Smart mode), a revised turn, or the next piece; interim text may repeat the finished part or
+ * the tail of the previous turn. Both are handled so no words show twice. Completed sentences and long
+ * stabilized clauses are also extracted during continuous speech so translations don't stall waiting for
+ * a long pause, and deduplicated when the final turn arrives.
  */
 internal class LiveTranscriptAssembler(
     private val maxChars: Int = LIVE_TRANSCRIPT_LINE_CHARS,
@@ -27,14 +33,46 @@ internal class LiveTranscriptAssembler(
     /** How much of this turn's [finished] text was already handed out as sentences. */
     private var handedOut = 0
 
+    /** How much of the current [interim] text was already handed out early during continuous speech. */
+    private var interimHandedOut = 0
+
+    /** Normalized token sets of sentences emitted early from [interim] in this turn, to skip duplicates on Final. */
+    private val emittedInterim = mutableListOf<List<String>>()
+
+    /** Trailing words from the previous finalized turn, to strip post-final overlap at the start of the next interim. */
+    private var previousTail = emptyList<String>()
+
     /** The line to show now, or null before any words. */
     val line: String?
-        get() = lineTail(joinSpoken(finished, interim), maxChars).takeIf(String::isNotBlank)
+        get() = snapshot()?.text
+
+    /** Current display text plus [LiveLineSnapshot.tentativeStart] where interim words start. */
+    fun snapshot(): LiveLineSnapshot? {
+        val full = joinSpoken(finished, interim)
+        val shown = lineTail(full, maxChars).takeIf(String::isNotBlank) ?: return null
+        val pending = interim.trim()
+        val tentativeStart =
+            when {
+                pending.isEmpty() -> shown.length
+                shown.endsWith(pending) -> (shown.length - pending.length).coerceAtLeast(0)
+                else -> 0
+            }
+        return LiveLineSnapshot(shown, tentativeStart)
+    }
 
     fun interim(text: String): String? {
         startTurnIfDone()
-        val words = text.trim()
-        interim = if (finished.isNotEmpty() && words.startsWith(finished)) words.removePrefix(finished).trim() else words
+        val raw = text.trim()
+        val stripped =
+            when {
+                finished.isNotEmpty() && raw.startsWith(finished) -> raw.removePrefix(finished).trim()
+                finished.isEmpty() && previousTail.isNotEmpty() -> stripTailOverlap(raw, previousTail)
+                else -> raw
+            }
+        if (!stripped.startsWith(interim.take(interimHandedOut.coerceAtMost(interim.length)))) {
+            interimHandedOut = 0
+        }
+        interim = stripped
         return line
     }
 
@@ -43,15 +81,18 @@ internal class LiveTranscriptAssembler(
         val words = text.trim()
         finished =
             when {
-                finished.isEmpty() || words.startsWith(finished) -> words
+                finished.isEmpty() || words.startsWith(finished) || isRevisedTurn(finished, words) -> words
                 finished.endsWith(words) -> finished
                 else -> joinSpoken(finished, words)
             }
+        handedOut = handedOut.coerceAtMost(finished.length)
         interim = ""
+        interimHandedOut = 0
         return line
     }
 
     fun turnDone() {
+        previousTail = normalizedWords(finished).takeLast(PREVIOUS_TAIL_WORDS)
         turnDone = true
     }
 
@@ -60,11 +101,38 @@ internal class LiveTranscriptAssembler(
         interim = ""
         turnDone = false
         handedOut = 0
+        interimHandedOut = 0
+        emittedInterim.clear()
+        previousTail = emptyList()
+    }
+
+    /**
+     * Completed sentences or stabilized clauses inside [interim] during continuous speech (before Final arrives):
+     * a punctuated sentence followed by at least [INTERIM_FOLLOW_WORDS] words, or a long clause exceeding
+     * `maxWords + INTERIM_EXTRA_WORDS`. Later [takeSentences]/[takeRest] skip matching sentences.
+     */
+    fun takeInterimSentences(): List<String> {
+        val sentences = mutableListOf<String>()
+        while (true) {
+            val rest = interim.substring(interimHandedOut.coerceAtMost(interim.length))
+            if (rest.isBlank()) break
+            val cut = stableInterimCut(rest, maxWords) ?: break
+            val sentence = rest.substring(0, cut).trim()
+            if (sentence.isNotEmpty()) {
+                val tokens = normalizedWords(sentence)
+                if (tokens.isNotEmpty() && !matchesEmitted(tokens)) {
+                    emittedInterim += tokens
+                    sentences += sentence
+                }
+            }
+            interimHandedOut += cut
+        }
+        return sentences
     }
 
     /**
      * The finished sentences not handed out yet: each ends with a full stop (or ?, !), or is cut after
-     * [maxWords] words. The words after the last one wait for more.
+     * [maxWords] words. Sentences already emitted early from [interim] in this turn are skipped.
      */
     fun takeSentences(): List<String> {
         val sentences = mutableListOf<String>()
@@ -73,7 +141,7 @@ internal class LiveTranscriptAssembler(
             if (rest.isBlank()) break
             val cut = sentenceEnd(rest) ?: wordLimit(rest, maxWords) ?: break
             val sentence = rest.substring(0, cut).trim()
-            if (sentence.isNotEmpty()) sentences += sentence
+            if (sentence.isNotEmpty() && !consumeEmitted(sentence)) sentences += sentence
             handedOut += cut
         }
         return sentences
@@ -84,18 +152,32 @@ internal class LiveTranscriptAssembler(
      * session: cut into sentences like [takeSentences], since a turn often comes finished all at once.
      */
     fun takeRest(): List<String> {
-        var rest = joinSpoken(finished.substring(handedOut.coerceAtMost(finished.length)).trim(), interim.trim())
+        val tailInterim = interim.substring(interimHandedOut.coerceAtMost(interim.length)).trim()
+        var rest = joinSpoken(finished.substring(handedOut.coerceAtMost(finished.length)).trim(), tailInterim)
         handedOut = finished.length
         interim = ""
+        interimHandedOut = 0
         val sentences = mutableListOf<String>()
         while (rest.isNotBlank()) {
             val cut = sentenceEnd(rest)?.takeIf { it < rest.trimEnd().length } ?: wordLimit(rest, maxWords) ?: rest.length
             val sentence = rest.substring(0, cut).trim()
-            if (sentence.isNotEmpty()) sentences += sentence
+            if (sentence.isNotEmpty() && !consumeEmitted(sentence)) sentences += sentence
             rest = rest.substring(cut)
         }
         return sentences
     }
+
+    private fun consumeEmitted(sentence: String): Boolean {
+        if (emittedInterim.isEmpty()) return false
+        val tokens = normalizedWords(sentence)
+        if (tokens.isEmpty()) return false
+        val match = emittedInterim.indexOfFirst { tokensOverlap(it, tokens) }
+        if (match < 0) return false
+        emittedInterim.removeAt(match)
+        return true
+    }
+
+    private fun matchesEmitted(tokens: List<String>): Boolean = emittedInterim.any { tokensOverlap(it, tokens) }
 
     private fun startTurnIfDone() {
         if (!turnDone) return
@@ -103,7 +185,91 @@ internal class LiveTranscriptAssembler(
         interim = ""
         turnDone = false
         handedOut = 0
+        interimHandedOut = 0
+        emittedInterim.clear()
     }
+}
+
+private const val PREVIOUS_TAIL_WORDS = 3
+private const val INTERIM_FOLLOW_WORDS = 2
+private const val INTERIM_EXTRA_WORDS = 4
+
+/** Cut point for a stabilized sentence or long clause inside [rest] while speech is still interim. */
+private fun stableInterimCut(
+    rest: String,
+    maxWords: Int,
+): Int? {
+    val punctuated = sentenceEnd(rest)
+    if (punctuated != null && punctuated < rest.length) {
+        val after = rest.substring(punctuated).trim()
+        if (wordCount(after) >= INTERIM_FOLLOW_WORDS || noSpacesText(after)) return punctuated
+    }
+    if (wordCount(rest) >= maxWords + INTERIM_EXTRA_WORDS) return wordLimit(rest, maxWords)
+    return null
+}
+
+private fun noSpacesText(text: String): Boolean = text.length >= 4 && text.none(Char::isWhitespace) && noSpaces(text.first())
+
+private fun wordCount(text: String): Int {
+    var count = 0
+    var inWord = false
+    for (ch in text) {
+        val space = ch.isWhitespace()
+        if (!space && !inWord) count++
+        inWord = !space
+    }
+    return count
+}
+
+private fun normalizedWords(text: String): List<String> =
+    text
+        .lowercase()
+        .split(Regex("\\s+"))
+        .map { it.filter(Char::isLetterOrDigit) }
+        .filter(String::isNotEmpty)
+
+/** True when [candidate] looks like a revised version of [existing] rather than new words to append. */
+private fun isRevisedTurn(
+    existing: String,
+    candidate: String,
+): Boolean {
+    val oldTokens = normalizedWords(existing)
+    val newTokens = normalizedWords(candidate)
+    if (oldTokens.isEmpty() || newTokens.size < oldTokens.size) return false
+    val check = minOf(oldTokens.size, 3)
+    var matched = 0
+    for (i in 0 until check) {
+        if (oldTokens[i] == newTokens[i]) matched++
+    }
+    return matched == check || (oldTokens.size >= 3 && tokensOverlap(oldTokens, newTokens.take(oldTokens.size)))
+}
+
+/** True when [first] and [second] share at least 60% of their words (same sentence with minor ASR edits). */
+private fun tokensOverlap(
+    first: List<String>,
+    second: List<String>,
+): Boolean {
+    if (first.isEmpty() || second.isEmpty()) return false
+    val setA = first.toSet()
+    val setB = second.toSet()
+    val common = setA.count { it in setB }
+    val denom = maxOf(setA.size, setB.size)
+    return common * 5 >= denom * 3
+}
+
+/** Strips up to [tail].size trailing words from the previous turn if [text] echoes them at the start. */
+private fun stripTailOverlap(
+    text: String,
+    tail: List<String>,
+): String {
+    val rawWords = text.split(Regex("\\s+")).filter(String::isNotEmpty)
+    if (rawWords.size <= 1) return text
+    val normWords = rawWords.map { it.lowercase().filter(Char::isLetterOrDigit) }
+    for (size in minOf(tail.size, normWords.size - 1) downTo 1) {
+        val suffix = tail.takeLast(size)
+        if (normWords.take(size) == suffix) return rawWords.drop(size).joinToString(" ")
+    }
+    return text
 }
 
 /** Where the first sentence of [text] ends (after its full stop and any closing quote), or null when none does yet. */
@@ -208,16 +374,23 @@ private val SCRIPT_LANGUAGES =
 /**
  * Pairs Gemini Live Translate's two running texts, what was heard and its translation, into finished
  * sentences (GitHub build only, owner pick 2026-12-12): both come as pieces that only grow, so a sentence
- * is handed out once it has ended on both sides and more words follow it. The two sides are paired one
- * sentence each, in order; what is left at the end of a turn goes out as one last pair.
+ * is handed out once it has ended on both sides and more words follow it (or after [maxWords] if neither
+ * side has punctuation). Display getters cap the overlay line with [lineTail].
  */
-internal class LiveTranslationPairer {
+internal class LiveTranslationPairer(
+    private val maxChars: Int = LIVE_TRANSCRIPT_LINE_CHARS,
+    private val maxWords: Int = LIVE_TRANSLATE_MAX_WORDS,
+) {
     private var heard = ""
     private var said = ""
 
-    /** The words heard and translated since the last pair. */
+    /** The words heard and translated since the last pair (full buffer). */
     val original: String get() = heard.trim()
     val translation: String get() = said.trim()
+
+    /** Capped display lines so an unpunctuated stretch never grows unboundedly over the video. */
+    val displayOriginal: String get() = lineTail(heard, maxChars)
+    val displayTranslation: String get() = lineTail(said, maxChars)
 
     fun heard(piece: String) {
         heard = growText(heard, piece)
@@ -233,8 +406,8 @@ internal class LiveTranslationPairer {
         while (true) {
             heard = heard.trimStart()
             said = said.trimStart()
-            val heardEnd = sentenceEnd(heard)?.takeIf { it < heard.length } ?: break
-            val saidEnd = sentenceEnd(said)?.takeIf { it < said.length } ?: break
+            val heardEnd = pairCut(heard, maxWords) ?: break
+            val saidEnd = pairCut(said, maxWords) ?: break
             pairs += heard.substring(0, heardEnd).trim() to said.substring(0, saidEnd).trim()
             heard = heard.substring(heardEnd)
             said = said.substring(saidEnd)
@@ -250,6 +423,13 @@ internal class LiveTranslationPairer {
         return pair.takeIf { it.first.isNotEmpty() || it.second.isNotEmpty() }
     }
 }
+
+private const val LIVE_TRANSLATE_MAX_WORDS = 28
+
+private fun pairCut(
+    text: String,
+    maxWords: Int,
+): Int? = sentenceEnd(text)?.takeIf { it < text.length } ?: wordLimit(text, maxWords)
 
 /** [text] grown by [piece]: a piece is usually the next words (spaces kept), but may repeat all so far. */
 internal fun growText(

@@ -87,4 +87,33 @@ class LiveAudioChunksTest {
         assertTrue(body.contains("AQID"))
         assertTrue(body.contains("a few seconds of a live stream's sound"))
     }
+
+    @Test
+    fun liveAudioDrainParsesSamplesAndState() {
+        val encoded = java.util.Base64.getEncoder().encodeToString(pcmBytes(shortArrayOf(100, -200, 300)))
+        val raw = "\"{\\\"state\\\":\\\"running\\\",\\\"rate\\\":16000,\\\"track\\\":true,\\\"pcm\\\":\\\"$encoded\\\"}\""
+        val drained = parseLiveAudioDrain(raw)!!
+        assertEquals(16_000, drained.sampleRate)
+        assertEquals("running", drained.state)
+        assertTrue(drained.track)
+        assertArrayEquals(shortArrayOf(100, -200, 300), drained.samples)
+        assertNull(parseLiveAudioDrain("null"))
+        assertNull(parseLiveAudioDrain("\"bad\""))
+    }
+
+    @Test
+    fun hybridVadSignalsOnceAfterSpeechAndShortPause() {
+        val vad = HybridVadDetector()
+        val speech = ShortArray(1_600) { 2_000 } // 100 ms of speech at 16 kHz
+        val silence = ShortArray(1_600) { 10 } // 100 ms of silence at 16 kHz
+        // Pure silence never triggers.
+        repeat(10) { assertFalse(vad.observe(silence, 16_000)) }
+        // 800 ms of speech does not trigger while speaking.
+        repeat(8) { assertFalse(vad.observe(speech, 16_000)) }
+        // 400 ms pause is not enough; 500 ms triggers once.
+        repeat(4) { assertFalse(vad.observe(silence, 16_000)) }
+        assertTrue(vad.observe(silence, 16_000))
+        // Continued silence does not re-trigger.
+        repeat(10) { assertFalse(vad.observe(silence, 16_000)) }
+    }
 }

@@ -69,4 +69,32 @@ class LiveAudioSentencesTest {
         LiveAudioCaptionBridge.start(transcribe)
         assertFalse(LiveAudioCaptionBridge.status.value?.liveTranslate == true)
     }
+
+    @Test fun aiLiveCaptionsDisplayImmediatelyBeforeLanguageIsDetected() {
+        val aiSample =
+            LiveCaptionSample("Hello world", 1L, 500L, present = true, videoId = "abcdefghijk", languageCode = null, aiAudio = true)
+        val key = liveTranslationKey(aiSample, "abcdefghijk", "vi")
+        assertEquals(AUTO_LIVE_LANGUAGE, key?.language)
+        assertEquals("Hello world", key?.text)
+        // Non-AI live captions without a language still wait for a language code.
+        assertNull(liveTranslationKey(aiSample.copy(aiAudio = false), "abcdefghijk", "vi"))
+    }
+
+    @Test fun bridgeCarriesTentativeStartReactively() {
+        LiveAudioCaptionBridge.start(LiveAudioRequest("abcdefghijk"))
+        LiveAudioCaptionBridge.show("abcdefghijk", "Hello world now", "en", 1_200L, tentativeStart = 6)
+        assertEquals(6, LiveAudioCaptionBridge.line.value?.tentativeStart)
+        assertEquals(6, LiveAudioCaptionBridge.liveSample("abcdefghijk")?.tentativeStart)
+    }
+
+    @Test fun liveTranscriptCopyFormatsChronologicalLines() {
+        val text =
+            formatLiveTranscriptForCopy(
+                listOf(
+                    LiveSentenceLine(1, "First line.", "Dòng đầu."),
+                    LiveSentenceLine(2, "Second line.", null),
+                ),
+            )
+        assertEquals("First line.\nDòng đầu.\n\nSecond line.", text)
+    }
 }

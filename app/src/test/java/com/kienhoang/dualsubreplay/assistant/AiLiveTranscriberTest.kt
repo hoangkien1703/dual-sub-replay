@@ -23,6 +23,12 @@ class AiLiveTranscriberTest {
     }
 
     @Test
+    fun audioStreamEndSignalsHybridVadFinalization() {
+        val signal = JSONObject(liveTranscribeAudioStreamEnd()).getJSONObject("realtimeInput")
+        assertTrue(signal.getBoolean("audioStreamEnd"))
+    }
+
+    @Test
     fun serverMessagesBecomeEvents() {
         assertEquals(listOf(LiveTranscriptEvent.Ready), parseLiveTranscribeMessage("""{"setupComplete":{}}"""))
         assertEquals(
@@ -30,8 +36,8 @@ class AiLiveTranscriberTest {
             parseLiveTranscribeMessage("""{"serverContent":{"interimInputTranscription":{"text":"hola"},"turnComplete":true}}"""),
         )
         assertEquals(
-            listOf(LiveTranscriptEvent.Final("hola a todos")),
-            parseLiveTranscribeMessage("""{"serverContent":{"inputTranscription":{"text":"hola a todos"}}}"""),
+            listOf(LiveTranscriptEvent.Final("hola a todos", "es")),
+            parseLiveTranscribeMessage("""{"serverContent":{"inputTranscription":{"text":"hola a todos","languageCode":"es"}}}"""),
         )
         assertEquals(listOf(LiveTranscriptEvent.GoingAway), parseLiveTranscribeMessage("""{"goAway":{"timeLeft":"10s"}}"""))
         assertTrue(parseLiveTranscribeMessage("not json").isEmpty())
@@ -46,10 +52,12 @@ class AiLiveTranscriberTest {
         val translation = generation.getJSONObject("translationConfig")
         assertEquals("vi", translation.getString("targetLanguageCode"))
         assertTrue(translation.getBoolean("echoTargetLanguage"))
-        assertTrue(generation.has("inputAudioTranscription") && generation.has("outputAudioTranscription"))
-        val beside = JSONObject(liveTranslateSetup("gemini-4-live-translate", "vi", nested = false)).getJSONObject("setup")
-        assertTrue(beside.has("inputAudioTranscription") && beside.has("outputAudioTranscription"))
-        assertFalse(beside.getJSONObject("generationConfig").has("inputAudioTranscription"))
+        // Top-level matches BidiGenerateContentSetup and is tried first.
+        assertTrue(setup.has("inputAudioTranscription") && setup.has("outputAudioTranscription"))
+        assertFalse(generation.has("inputAudioTranscription"))
+        val nested = JSONObject(liveTranslateSetup("gemini-4-live-translate", "vi", nested = true)).getJSONObject("setup")
+        assertTrue(nested.getJSONObject("generationConfig").has("inputAudioTranscription"))
+        assertTrue(nested.getJSONObject("generationConfig").has("outputAudioTranscription"))
     }
 
     @Test

@@ -137,4 +137,53 @@ class LiveTranscriptLinesTest {
     fun nothingShowsBeforeAnyWords() {
         assertNull(LiveTranscriptAssembler().line)
     }
+
+    @Test
+    fun snapshotMarksWhereTentativeWordsBegin() {
+        val lines = LiveTranscriptAssembler()
+        lines.final("Hello there.")
+        lines.interim("How are")
+        val snap = lines.snapshot()!!
+        assertEquals("Hello there. How are", snap.text)
+        assertEquals("Hello there. ".length, snap.tentativeStart)
+        lines.final("Hello there. How are you?")
+        val finalized = lines.snapshot()!!
+        assertEquals(finalized.text.length, finalized.tentativeStart)
+    }
+
+    @Test
+    fun continuousInterimSpeechEmitsSentencesEarlyWithoutDuplicatesOnFinal() {
+        val lines = LiveTranscriptAssembler()
+        lines.interim("First sentence is done. Now the speaker keeps talking")
+        assertEquals(listOf("First sentence is done."), lines.takeInterimSentences())
+        assertEquals(emptyList<String>(), lines.takeInterimSentences())
+        // When Final eventually arrives for the whole turn, the already-emitted sentence is skipped.
+        lines.final("First sentence is done. Now the speaker keeps talking about news.")
+        assertEquals(listOf("Now the speaker keeps talking about news."), lines.takeSentences())
+    }
+
+    @Test
+    fun revisedFinalReplacesInsteadOfDuplicating() {
+        val lines = LiveTranscriptAssembler()
+        lines.final("DAX from Open Code")
+        assertEquals("Dax from OpenCode.", lines.final("Dax from OpenCode."))
+    }
+
+    @Test
+    fun nextTurnInterimStripsTrailingOverlapFromPreviousTurn() {
+        val lines = LiveTranscriptAssembler()
+        lines.final("It will eventually eject.")
+        lines.turnDone()
+        assertEquals("Theo joked about it", lines.interim("eventually eject. Theo joked about it"))
+    }
+
+    @Test
+    fun liveTranslateCapsLongUnpunctuatedDisplayLines() {
+        val pairs = LiveTranslationPairer(maxChars = 30, maxWords = 5)
+        pairs.heard("one two three four five six seven eight")
+        pairs.translated("mot hai ba bon nam sau bay tam")
+        assertEquals("four five six seven eight", pairs.displayOriginal)
+        assertEquals("bon nam sau bay tam", pairs.displayTranslation)
+        assertEquals(listOf("one two three four five" to "mot hai ba bon nam"), pairs.takePairs())
+    }
 }

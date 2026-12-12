@@ -46,9 +46,10 @@ internal sealed interface LiveTranscriptEvent {
         val text: String,
     ) : LiveTranscriptEvent
 
-    /** Finished text (in Smart mode the whole turn so far). */
+    /** Finished text (in Smart mode the whole turn so far), with the detected BCP-47 [languageCode] when present. */
     data class Final(
         val text: String,
+        val languageCode: String? = null,
     ) : LiveTranscriptEvent
 
     /** Live Translate: the next words heard (or all so far). */
@@ -91,13 +92,13 @@ internal fun liveTranscribeSetup(
 /**
  * Live Translate's first message: speech out (the only kind it gives; the app ignores it), what was heard
  * and the translation as text, into [target]; speech already in [target] is repeated, so it still shows.
- * [nested] puts the transcription switches inside generationConfig, as Google's translation guide does;
- * otherwise they sit beside it, as in the other Live API guides.
+ * Top-level (`nested = false`) matches `BidiGenerateContentSetup` and is tried first; `nested = true` puts
+ * the switches inside `generationConfig` as a fallback.
  */
 internal fun liveTranslateSetup(
     model: String,
     target: String,
-    nested: Boolean = true,
+    nested: Boolean = false,
 ): String {
     val generation =
         JSONObject()
@@ -119,6 +120,12 @@ internal fun liveTranscribeAudio(pcm: ByteArray): String =
                 JSONObject().put("data", Base64.getEncoder().encodeToString(pcm)).put("mimeType", "audio/pcm;rate=16000"),
             ),
         ).toString()
+
+/** Hybrid VAD end-of-utterance prompt so the server finalizes the current turn right away on a short pause. */
+internal fun liveTranscribeAudioStreamEnd(): String =
+    JSONObject()
+        .put("realtimeInput", JSONObject().put("audioStreamEnd", true))
+        .toString()
 
 /**
  * The events in one server message; none for a message it doesn't know. With [translating] (Live
@@ -143,11 +150,13 @@ internal fun parseLiveTranscribeMessage(
             ?.takeIf(String::isNotBlank)
             ?.let { events += LiveTranscriptEvent.Interim(it) }
         // Live Translate's pieces keep their spaces, so they are taken as they come.
-        content
-            .optJSONObject("inputTranscription")
-            ?.optString("text")
-            ?.takeIf(String::isNotBlank)
-            ?.let { events += if (translating) LiveTranscriptEvent.Heard(it) else LiveTranscriptEvent.Final(it) }
+        content.optJSONObject("inputTranscription")?.let { input ->
+            val spoken = input.optString("text").takeIf(String::isNotBlank)
+            if (spoken != null) {
+                val language = input.optString("languageCode").takeIf(String::isNotBlank)
+                events += if (translating) LiveTranscriptEvent.Heard(spoken) else LiveTranscriptEvent.Final(spoken, language)
+            }
+        }
         if (translating) {
             content
                 .optJSONObject("outputTranscription")
@@ -193,6 +202,9 @@ internal class LiveTranscriptSession(
     /** Sends [pcm]; false when the session can't take it any more. */
     fun send(pcm: ByteArray): Boolean = socket.send(liveTranscribeAudio(pcm))
 
+    /** Signals a short speech pause (Hybrid VAD) so the server returns the finalized transcript promptly. */
+    fun endAudioStream(): Boolean = socket.send(liveTranscribeAudioStreamEnd())
+
     fun close() {
         socket.close(NORMAL_CLOSE, null)
     }
@@ -220,7 +232,7 @@ internal class AiLiveTranscriber(
         model: String,
         languages: List<String> = emptyList(),
         translateTo: String? = null,
-        nested: Boolean = true,
+        nested: Boolean = false,
     ): LiveTranscriptSession {
         val translating = translateTo != null
         val setup = translateTo?.let { liveTranslateSetup(model, it, nested) } ?: liveTranscribeSetup(model, languages)

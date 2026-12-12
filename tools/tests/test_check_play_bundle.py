@@ -88,6 +88,7 @@ class PlayBundleTests(unittest.TestCase):
             "https://api.bilibili.com/x/player/wbi/v2?",
             "window.__dualSubBiliHide = true;",
             "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent",
+            "window.__dualSubLiveAudio = tap;",
             "This audio is a few seconds of a live stream's sound. Write subtitles",
         ]
         for sample in samples:

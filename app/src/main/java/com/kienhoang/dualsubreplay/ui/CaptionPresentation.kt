@@ -28,6 +28,8 @@ internal data class LearningOverlayContent(
     val betweenLines: Boolean = false,
     /** A video with no captions: "Read the text on the video" under the AI button; null hides it. */
     val onReadScreenText: (() -> Unit)? = null,
+    /** Character offset in [originalText] where growing live words start, or null when finalized. */
+    val tentativeStart: Int? = null,
 )
 
 /** True when the box's ⏮ and ⏭ can play a line: on a line, or between two of them. */
@@ -154,6 +156,7 @@ private fun unfilteredLearningOverlayContent(
             originalText = state.liveOriginal,
             translatedText = state.liveTranslated ?: if (state.liveOriginal != null) strings.get(R.string.player_translating) else null,
             statusText = if (state.liveOriginal == null) waiting else null,
+            tentativeStart = state.liveTentativeStart,
         )
     }
     if (state.liveFallback) {
@@ -163,6 +166,7 @@ private fun unfilteredLearningOverlayContent(
             originalText = state.liveOriginal,
             translatedText = state.liveTranslated ?: if (state.liveOriginal != null) strings.get(R.string.player_translating) else null,
             statusText = strings.get(R.string.player_live_subtitles_status, state.statusMessage.orEmpty()),
+            tentativeStart = state.liveTentativeStart,
         )
     }
     val active = state.segments.getOrNull(state.currentIndex)

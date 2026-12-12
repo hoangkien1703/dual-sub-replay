@@ -924,7 +924,13 @@ private fun SubtitlePanel(
 
             Box(Modifier.fillMaxWidth().weight(1f)) {
                 when {
-                    state.liveFallback -> LiveSubtitlePanel(state, onRetry, onWordClick)
+                    state.liveFallback ->
+                        LiveSubtitlePanel(
+                            state,
+                            onRetry,
+                            onWordClick,
+                            onSeekMs = { ms -> onReplay(SubtitleSegment(0, ms, ms, "", null)) },
+                        )
                     state.errorMessage != null -> CompactErrorPanel(state.errorMessage, onRetry)
                     state.segments.isEmpty() -> CaptionsLoadingPanel(state)
                     else -> TimelineWithAiTranscriptBanner(state, onWordClick, onReplay)
@@ -1125,7 +1131,13 @@ private fun SideSubtitlePanel(
             if (!LocalFlatSubtitleLines.current) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
             when {
-                state.liveFallback -> LiveSubtitlePanel(state, onRetry, onWordClick)
+                state.liveFallback ->
+                    LiveSubtitlePanel(
+                        state,
+                        onRetry,
+                        onWordClick,
+                        onSeekMs = { ms -> onReplay(SubtitleSegment(0, ms, ms, "", null)) },
+                    )
                 state.errorMessage != null -> CompactErrorPanel(state.errorMessage, onRetry)
                 state.segments.isEmpty() -> CaptionsLoadingPanel(state)
                 else -> TimelineWithAiTranscriptBanner(state, onWordClick, onReplay)

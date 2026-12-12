@@ -19,9 +19,9 @@ private val ENGLISH_I = Regex("\\bi(?=$|\\s|'|’)")
 /**
  * Live streams with TV-style captions (ABC News Live, for example) send them inside the video, and
  * YouTube's player draws them as a roll-up window: two or three lines that scroll up word by word,
- * often in capitals, with no caption track the app could download. Translating that window on
- * every new word would flicker and send a translation request for each word. This joins the
- * windows into running text and hands on one finished sentence at a time, in sentence case.
+ * often in capitals, with no caption track the app could download. This shows the rolling words
+ * immediately (softly dimmed as tentative text) while assembling finished sentences in sentence case
+ * so each finished sentence is translated once and kept in the live transcript list.
  *
  * Samples that are not roll-up captions pass through unchanged.
  */
@@ -34,6 +34,7 @@ internal class RollUpCaptionAssembler {
     private var window: List<String> = emptyList()
     private var windowChangedAtMs = 0L
     private var shown: String? = null
+    private val completed = ArrayList<String>()
 
     fun reset() {
         videoId = null
@@ -42,11 +43,21 @@ internal class RollUpCaptionAssembler {
         window = emptyList()
         windowChangedAtMs = 0L
         shown = null
+        completed.clear()
+    }
+
+    /** Finished sentences assembled since the last call, oldest first, for translation and live transcript history. */
+    fun drainFinishedSentences(): List<String> {
+        if (completed.isEmpty()) return emptyList()
+        val drained = completed.toList()
+        completed.clear()
+        return drained
     }
 
     /**
-     * The sample to show and translate: the latest finished sentence of a roll-up caption, else
-     * [sample]. [nowMs] is the playback time now (the sample's own time only moves when its text does).
+     * The sample to show in real time: rolling words as they arrive (with `tentativeStart = 0`), or the
+     * latest finished sentence once the speaker pauses/completes it. Finished sentences are queued for
+     * [drainFinishedSentences]. Non-roll-up samples pass through unchanged.
      */
     fun transform(
         sample: LiveCaptionSample?,
@@ -72,10 +83,33 @@ internal class RollUpCaptionAssembler {
             join(next)
             handOn(words.size, sample.languageCode)
         }
-        lastSentenceEnd()?.let { handOn(it, sample.languageCode) }
+        drainCompletedBoundaries(sample.languageCode)
         if (words.size - handedOn >= ROLL_UP_MAX_SENTENCE_WORDS) handOn(words.size, sample.languageCode)
-        val text = shown ?: return sample.copy(text = "", present = false)
-        return sample.copy(text = text, present = true)
+        val pending = rollingDisplay(sample.languageCode)
+        val display = pending ?: shown ?: return sample.copy(text = "", present = false)
+        val tentativeStart = if (pending != null) 0 else null
+        return sample.copy(text = display, present = true, tentativeStart = tentativeStart)
+    }
+
+    /** Hands on every completed sentence boundary (`. ? !` or `>>`) in order so none is skipped. */
+    private fun drainCompletedBoundaries(language: String?) {
+        while (true) {
+            val end = nextSentenceEnd() ?: break
+            handOn(end, language)
+        }
+    }
+
+    /** Current in-progress rolling words (including the typing tail word) in sentence case, or null when idle. */
+    private fun rollingDisplay(language: String?): String? {
+        val committedTail = if (handedOn < words.size) words.subList(handedOn, words.size) else emptyList()
+        val typingWord = window.lastOrNull()?.takeUnless { committedTail.lastOrNull() == it || words.lastOrNull() == it }
+        val combined =
+            buildList {
+                addAll(committedTail)
+                if (typingWord != null && !SPEAKER_MARK.matches(typingWord)) add(typingWord)
+            }
+        if (combined.isEmpty()) return null
+        return rollUpSentenceText(combined.joinToString(" "), language).takeIf(String::isNotEmpty)
     }
 
     /** Adds the words of [next] that the running text does not end with already. */
@@ -93,14 +127,13 @@ internal class RollUpCaptionAssembler {
         }
     }
 
-    /** One past the last word of the running text that ends a sentence, after what was handed on. */
-    private fun lastSentenceEnd(): Int? {
-        for (index in words.indices.reversed()) {
-            if (index < handedOn) return null
+    /** One past the first word of the running text after [handedOn] that ends a sentence. */
+    private fun nextSentenceEnd(): Int? {
+        for (index in handedOn until words.size) {
             val word = words[index]
             if (SENTENCE_END.containsMatchIn(word)) return index + 1
             // A speaker mark ends the sentence before it.
-            if (SPEAKER_MARK.matches(word) && index > handedOn) return index
+            if (SPEAKER_MARK.matches(word)) return if (index > handedOn) index else index + 1
         }
         return null
     }
@@ -112,7 +145,10 @@ internal class RollUpCaptionAssembler {
         if (end <= handedOn) return
         val sentence = rollUpSentenceText(words.subList(handedOn, end).joinToString(" "), language)
         handedOn = end
-        if (sentence.isNotEmpty()) shown = sentence
+        if (sentence.isNotEmpty()) {
+            shown = sentence
+            completed += sentence
+        }
     }
 }
 

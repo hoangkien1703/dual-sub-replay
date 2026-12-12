@@ -30,11 +30,14 @@ data class PlaybackCursor(
     val activeWordIndex: Int = -1,
     val liveOriginal: String? = null,
     val liveTranslated: String? = null,
+    /** Character offset in [liveOriginal] where growing tentative words begin, or null when finalized. */
+    val liveTentativeStart: Int? = null,
 )
 
 internal val LocalPlaybackCursor = staticCompositionLocalOf<StateFlow<PlaybackCursor>?> { null }
 
-internal fun DualSubUiState.playbackCursor(): PlaybackCursor = PlaybackCursor(currentIndex, activeWordIndex, liveOriginal, liveTranslated)
+internal fun DualSubUiState.playbackCursor(): PlaybackCursor =
+    PlaybackCursor(currentIndex, activeWordIndex, liveOriginal, liveTranslated, liveTentativeStart)
 
 internal fun DualSubUiState.withCursor(cursor: PlaybackCursor): DualSubUiState =
     copy(
@@ -42,6 +45,7 @@ internal fun DualSubUiState.withCursor(cursor: PlaybackCursor): DualSubUiState =
         activeWordIndex = cursor.activeWordIndex,
         liveOriginal = cursor.liveOriginal,
         liveTranslated = cursor.liveTranslated,
+        liveTentativeStart = cursor.liveTentativeStart,
     )
 
 /**
@@ -93,6 +97,8 @@ data class DualSubUiState(
     val liveOriginal: String? = null,
     /** Stays null in [AppViewModel.state]; populated only via [withCursor], [AppViewModel.currentStateSnapshot], or tests. */
     val liveTranslated: String? = null,
+    /** Stays null in [AppViewModel.state]; populated via [withCursor] when live words are still tentative. */
+    val liveTentativeStart: Int? = null,
     val retryingTranscript: Boolean = false,
     /** Why the full transcript is missing while live subtitles stand in, or null. */
     val fullTranscriptProblem: String? = null,

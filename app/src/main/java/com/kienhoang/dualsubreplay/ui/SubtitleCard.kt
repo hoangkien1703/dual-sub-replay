@@ -93,6 +93,8 @@ internal fun CompactSubtitleCard(
     onRevealHidden: (() -> Unit)? = null,
     /** Listening practice: a line the learner showed gets a hide icon at its end, which turns it back into dots. */
     onHideLine: (() -> Unit)? = null,
+    /** Live streaming captions: character offset in original text where tentative/growing words start. */
+    tentativeStart: Int? = null,
 ) {
     if (hiddenHint == null && !showOriginal && !showTranslation) return
     val rowState = stringResource(if (active) R.string.player_active_subtitle else R.string.player_subtitle)
@@ -161,6 +163,7 @@ internal fun CompactSubtitleCard(
                                 isDownloadingTranslationModel,
                                 onWordClick,
                                 onReplay,
+                                tentativeStart,
                             )
                         }
                     }
@@ -395,6 +398,7 @@ private fun OriginalCardText(
     isDownloadingTranslationModel: Boolean,
     onWordClick: (WordTap) -> Unit,
     onReplay: () -> Unit,
+    tentativeStart: Int? = null,
 ) {
     val shouldHighlightPos =
         wordLearningEnabled && isSentenceEligibleForPos && (wordLearningTarget == "original" || wordLearningTarget == "both")
@@ -408,6 +412,7 @@ private fun OriginalCardText(
             wordLearningEnabled = shouldHighlightPos,
             languageCode = resolvedSourceLanguage,
             markNewWords = true,
+            tentativeStart = tentativeStart,
         )
     if (tapToLearnEnabled) {
         SelectableSubtitleText(

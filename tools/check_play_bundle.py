@@ -47,6 +47,7 @@ FORBIDDEN_DEX_MARKERS = (
     # Live AI captions from a live stream's sound
     ("BidiGenerateContent", "live AI captions (Gemini live transcription socket)"),
     ("inputAudioTranscription", "live AI captions (Gemini live transcription setup)"),
+    ("__dualSubLiveAudio", "live AI captions (low-latency page audio tap)"),
     ("a few seconds of a live stream's sound", "live AI captions (Gemini prompt)"),
 )
 

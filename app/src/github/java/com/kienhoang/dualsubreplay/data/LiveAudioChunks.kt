@@ -9,12 +9,12 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.Base64
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 /*
  * A video's sound for Gemini (GitHub build only, owner OK 2026-12-12,
- * docs/specs/2026-12-11-live-ai-captions-from-page-sound.md). The page's line recorder (LineAudioScripts.kt)
- * already keeps the last 90 s the page played, stamped with the video's time; these pure helpers pick
- * the next piece to send and write it as Gemini takes it.
+ * docs/specs/2026-12-11-live-ai-captions-from-page-sound.md). Low-latency streaming uses a small 16 kHz
+ * page tap (`LiveAudioDrain`), plus Hybrid VAD silence detection so continuous speech finalizes promptly.
  */
 
 /** The piece Flash-Lite hears to name the spoken language is at least this long. */
@@ -43,6 +43,107 @@ internal data class LiveAudioWindow(
     val startMs: Long,
     val endMs: Long,
 )
+
+/** One drained batch from the low-latency live page tap (`window.__dualSubLiveAudio.drain(...)`). */
+internal class LiveAudioDrain(
+    val sampleRate: Int,
+    val samples: ShortArray,
+    val state: String,
+    val track: Boolean,
+)
+
+/**
+ * Parses the raw `evaluateJavascript` answer of `window.__dualSubLiveAudio.drain(...)`:
+ * `{"state":"running","rate":16000,"track":true,"pcm":"..."}` (pcm may be empty when no new block arrived).
+ */
+internal fun parseLiveAudioDrain(rawValue: String?): LiveAudioDrain? {
+    if (rawValue.isNullOrBlank()) return null
+    return try {
+        val text = JSONTokener(rawValue).nextValue() as? String ?: return null
+        val json = JSONObject(text)
+        val rate = json.optInt("rate", 0)
+        val state = json.optString("state", "")
+        val track = json.optBoolean("track", false)
+        val encoded = json.optString("pcm", "")
+        val samples =
+            if (encoded.isEmpty()) {
+                ShortArray(0)
+            } else {
+                val bytes = Base64.getDecoder().decode(encoded)
+                if (bytes.size < 2 || bytes.size % 2 != 0) {
+                    ShortArray(0)
+                } else {
+                    val out = ShortArray(bytes.size / 2)
+                    ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(out)
+                    out
+                }
+            }
+        LiveAudioDrain(rate.coerceAtLeast(0), samples, state, track)
+    } catch (_: IllegalArgumentException) {
+        null
+    } catch (_: JSONException) {
+        null
+    }
+}
+
+/** Root-mean-square amplitude of 16-bit PCM [samples] (0..32768), used by [HybridVadDetector]. */
+internal fun pcmRms(samples: ShortArray): Double {
+    if (samples.isEmpty()) return 0.0
+    var sum = 0.0
+    for (sample in samples) {
+        val value = sample.toDouble()
+        sum += value * value
+    }
+    return sqrt(sum / samples.size)
+}
+
+/**
+ * Client-side pause detector for Google's Hybrid VAD: after at least [minSpeechMs] of speech, a short
+ * low-energy pause of [pauseMs] signals `audioStreamEnd` so `gemini-transcribe-live-1` finalizes the turn
+ * right away instead of holding continuous livestreams open for minutes.
+ */
+internal class HybridVadDetector(
+    private val speechRmsThreshold: Double = HYBRID_VAD_SPEECH_RMS,
+    private val minSpeechMs: Long = HYBRID_VAD_MIN_SPEECH_MS,
+    private val pauseMs: Long = HYBRID_VAD_PAUSE_MS,
+) {
+    private var speechMs = 0L
+    private var silenceMs = 0L
+
+    /** Feeds [samples] at [sampleRate]; returns true once when a short post-speech pause completes. */
+    fun observe(
+        samples: ShortArray,
+        sampleRate: Int,
+    ): Boolean {
+        if (samples.isEmpty() || sampleRate <= 0) return false
+        val durationMs = samples.size * 1_000L / sampleRate
+        if (pcmRms(samples) >= speechRmsThreshold) {
+            speechMs += durationMs
+            silenceMs = 0L
+            return false
+        }
+        if (speechMs < minSpeechMs) {
+            silenceMs += durationMs
+            if (silenceMs >= pauseMs) speechMs = 0L
+            return false
+        }
+        silenceMs += durationMs
+        if (silenceMs >= pauseMs) {
+            reset()
+            return true
+        }
+        return false
+    }
+
+    fun reset() {
+        speechMs = 0L
+        silenceMs = 0L
+    }
+}
+
+private const val HYBRID_VAD_SPEECH_RMS = 320.0
+private const val HYBRID_VAD_MIN_SPEECH_MS = 700L
+private const val HYBRID_VAD_PAUSE_MS = 450L
 
 /** The page recorder's `runs()` answer (the raw `evaluateJavascript` value): `[[start, end], …]` in seconds. */
 internal fun parseLiveAudioRuns(rawValue: String?): List<LiveAudioRun> {

@@ -251,10 +251,7 @@ internal fun LineAudioPageScripts(
     LaunchedEffect(webView, audio, picture, active) {
         active.whileOn {
             val onYouTube = isYouTubeWebUrl(webView.url.orEmpty())
-            // Live AI captions (LiveAudioCaptions.kt) hear the stream through the same recorder: it stays on for them.
-            if (!audio && onYouTube && LiveAudioCaptionBridge.request.value == null) {
-                webView.evaluateJavascript(webLineAudioScript(on = false, videoId = null), null)
-            }
+            if (!audio && onYouTube) webView.evaluateJavascript(webLineAudioScript(on = false, videoId = null), null)
             if (!audio && !picture) return@whileOn
             val page = PageCardMedia(context, webView, audio, picture)
             val token = if (audio) LineAudioBridge.bind(page::captureClip) else null

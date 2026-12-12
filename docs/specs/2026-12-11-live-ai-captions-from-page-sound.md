@@ -48,32 +48,32 @@ to Gemini instead.
   captions** or **Back to captions** brings the video's captions back.
 - While listening, the overlay says "Gemini is listening to the video…" until the first line, and
   the panel has **Stop AI captions**.
-- Gemini 4 Live Translate first (owner pick 2026-12-12, after build 1252 showed long rows, rows cut
-  mid-sentence and rows stuck on "Translating…"): one session hears the sound and translates it into
-  the target language (`gemini-4-live-translate`, then `gemini-3.5-live-translate-preview`;
-  `translationConfig.targetLanguageCode`, `echoTargetLanguage`, `inputAudioTranscription` and
-  `outputAudioTranscription`; its spoken answer is ignored). The words heard and their translation
-  both fill in as they come. `LiveTranslationPairer` pairs them one sentence each once a sentence has
-  ended on both sides, and the rest at the end of a turn; those go to the list with Gemini's own
-  translation, so Google translates nothing. The setup is tried with the transcription switches inside
-  `generationConfig` (Google's guide) and at the top level (the Python SDK), and the first that works
-  is kept. A new target language starts listening again (`LiveAudioCaptionBridge.retarget`).
-- Both ways can be compared (owner ask 2026-12-12): Original language lists **AI live real-time
-  (Gemini)** (the live transcription with the app's translation) and **AI live translate (Gemini 4)**
-  (`LIVE_AI_TRANSLATE_CHOICE`, Live Translate alone: a key that can't use it says so in the panel).
-  The panel's Start AI live captions uses Live Translate and falls back to the transcription.
-- When the Start button's run can't use Live Translate (every setup refused, or the session refused
-  before any word came back), it falls back to the live transcription: the line fills in word by word and is
-  never translated word by word (re-translating every new word never caught up). Each finished
-  sentence is translated once (`LiveTranscriptAssembler.takeSentences`/`takeRest`): a sentence ends at
-  its full stop, or after 20 words if the speaker never ends one. A turn that comes finished all at
-  once is still cut into sentences (build 1252 showed whole turns as one row), and there is no pause
-  cut (it split sentences in the middle). Translations run one after another and are never dropped
-  when the next sentence comes (they used to stay on "Translating…"). The translation under the line
-  is the newest finished sentence's.
-- The panel lists the finished sentences under **Earlier sentences**, newest first, with their
-  translations and tappable words, until the video is left or AI captions stop (100 kept, 50 shown,
-  the newest 30 translated).
+- **2026-12-12 real-time word-by-word upgrade (owner OK: "ok do all what you recommend"):**
+  - **Default engine:** **Start AI live captions** now defaults to `gemini-transcribe-live-1` (true
+    word-by-word `interimInputTranscription` ~0.5 s behind, 88 languages, `languageCode` in
+    `inputTranscription`, ~6× lower cost/quota burn than `gemini-4-live-translate` because it outputs
+    text only). **AI live translate (Gemini 4)** stays selectable in Original language for users who
+    want simultaneous AI translation in one session, trying top-level `inputAudioTranscription` /
+    `outputAudioTranscription` first (matching `BidiGenerateContentSetup`).
+  - **No 10–13 s Latin-script blackout:** live lines display immediately even before a language code is
+    known; `inputTranscription.languageCode` updates the detected language without an extra Flash-Lite
+    WAV call, and Google Translate accepts `"auto"` until a language is detected.
+  - **Low-latency audio tap + Hybrid VAD:** GitHub-only `window.__dualSubLiveAudio` captures 16 kHz PCM
+    in 2048-sample (~128 ms) blocks and drains in a single `evaluateJavascript` call every 120 ms
+    (leaving `LineAudioScripts.kt`'s 16384-sample buffer untouched for Anki clips). Short pauses (~450 ms
+    below speech RMS) send `{"realtimeInput":{"audioStreamEnd":true}}` (Google's Hybrid VAD) so turns
+    finalize promptly during continuous livestreams; brief pauses/buffering (< 12 s) pause sending
+    without tearing down the WebSocket.
+  - **Incremental translation & clean assembly:** `LiveTranscriptAssembler` also hands out completed
+    sentences or stabilized clauses from `interim` during long nonstop speech, deduplicates revised
+    final turns and post-final overlap, and caps Live Translate overlay lines with `lineTail`.
+  - **Word-by-word styling & live transcript:** tentative/interim tail words render softly dimmed on the
+    overlay and panel while finalized words render crisp; `AppViewModel` collects `LiveAudioCaptionBridge.line`
+    directly without waiting for the playback poll; `LiveSentenceHistory` uses a `LazyColumn` with a Copy
+    button and DVR tap-to-seek when `mediaTimeMs > 0`.
+  - **Built-in YouTube roll-up live captions (GitHub + Play):** `RollUpCaptionAssembler` now shows
+    rolling words immediately (with tentative tail dimmed) while emitting finished sentences to the same
+    live transcript list and translation queue.
 - Nothing is sent while the video is paused, off screen or playing an ad.
 - Failures stop listening and say why in the panel, with Try again, Back to captions and a short
   detail line for reports (the model's close reason, or the page recorder's state): no key or a
@@ -86,7 +86,7 @@ to Gemini instead.
   (`assistant/AiLiveTranscriber.kt`, `assistant/AiLiveAudioCaptioner.kt`, `data/LiveAudioChunks.kt`,
   `data/LiveTranscriptLines.kt`, `ui/LiveAudioCaptionReader.kt`); `app/src/play/java` has no-op stubs
   and `LIVE_AUDIO_CAPTIONS_BUILT = false`. `tools/check_play_bundle.py` fails a Play bundle that
-  holds the socket address, the setup field, the prompt or these classes.
+  holds the socket address, the setup field, `__dualSubLiveAudio`, the prompt or these classes.
 - Why GitHub only: YouTube's Terms of Service forbid accessing, reproducing or downloading Content
   except as the Service permits ([YouTube Terms](https://youtube.com/static?gl=GB&template=terms),
   Permissions and Restrictions 1), and Google Play's Device and Network Abuse policy lists "Apps
@@ -95,73 +95,81 @@ to Gemini instead.
   Intellectual Property policy also rejects apps that facilitate copying copyrighted streams
   ([policy](https://support.google.com/googleplay/android-developer/answer/9888072?hl=en)). Sending a
   stream's sound to a third party is close enough to those lines that the Play build leaves it out.
+- Built-in YouTube roll-up live captions (`ui/LiveRollUpCaptions.kt`) only read rendered DOM text on the
+  page, never send audio, and work on both Play and GitHub builds.
 - The Gemini key never appears in logs or messages (`redactApiKey`); the live socket carries it in
   the URL as the Live API asks, over TLS only.
 - Keys take turns through `AiKeyPacer.Shared` (one take per live session).
-- The recorder keeps 90 s in page memory; nothing is written to disk.
+- The live audio tap keeps at most a few seconds in page memory and tears down when stopped; nothing is written to disk.
 
 ## Proposed approach / plan
 
-1. `ui/LiveAudioCaptions.kt` (main): `LiveAudioCaptionBridge` holds the request, status and newest
-   line; `liveSample` feeds the live subtitles fallback with `aiAudio = true`.
-2. View model: `listenWithAi()` takes over the video's captions (`takeOverCaptions`, shared with
-   Text on the video); `leaveLiveAudio()` stops and reloads the captions; stop on video change and
-   on another Original language pick. Captions arriving no longer stop it (that stopped the first
-   test build every second on a stream whose player listed a captions menu).
-3. GitHub reader: every 250 ms read the recorder's runs, resample 24 kHz → 16 kHz, send 100 ms
-   frames, show interim and final text through `LiveTranscriptAssembler`; renew the session at
-   9 minutes or on `goAway`; a model this key can't use hands over to the next name
-   (`gemini-3.5-transcribe-live`).
-   - Language: the Original language picked, else Flash-Lite's language for a sample piece, else the
-     script (Korean, Japanese, Chinese, Thai, Cyrillic and others).
-4. The choice's code is `track:liveaicaptions` with no dash: the Selected mark compares codes after
-   dropping a region (`-…`), so the first build's two `track:live-ai-…` codes were both marked.
+1. `ui/LiveAudioCaptions.kt` (main): `LiveAudioCaptionBridge` holds request, status, newest line
+   (with `tentativeStart` for dimmed interim words) and live sentences (shared with YouTube roll-up
+   captions); `AppViewModel` collects `line` reactively without waiting for the 100 ms playback poll.
+2. `assistant/AiLiveTranscriber.kt` (github): parse `inputTranscription.languageCode`, support
+   `sendAudioStreamEnd()`, pass `languages` hint when user picked an Original language, try top-level
+   `inputAudioTranscription`/`outputAudioTranscription` first for Live Translate.
+3. `data/LiveTranscriptLines.kt` (github): handle incremental sentences/clauses from `interim`,
+   revised final turns without duplication, post-final overlap trimming, `tentativeStart` calculation,
+   and `lineTail` capping for `LiveTranslationPairer`.
+4. `ui/LiveAudioCaptionReader.kt` (github): low-latency `window.__dualSubLiveAudio` tap (16 kHz,
+   2048-sample blocks, single `drain()` every 120 ms), client-side RMS Hybrid VAD sending
+   `audioStreamEnd` on short pauses, keep WebSocket open across brief pauses/buffering (< 12 s),
+   and remove the 8 s Flash-Lite WAV language-guess bottleneck.
+5. `ui/LiveSubtitleRecovery.kt`, `ui/LiveRollUpCaptions.kt`, `ui/SubtitleWordHighlight.kt`,
+   `ui/CaptionPresentation.kt`, `ui/LearningPlayerRoot.kt` (main): display `liveOriginal` even before
+   a language code is known (Google translates with `"auto"`), dim tentative tail words, upgrade
+   `RollUpCaptionAssembler` to show rolling words immediately + emit sentences to `liveSentences`,
+   and render `LiveSubtitlePanel` with a `LazyColumn` transcript, Copy button, and DVR seek.
 
 ## Acceptance criteria
 
-- [ ] On a live stream with a Gemini key, the panel offers Start AI live captions at once, and lines
-      show within about 2 s of speech; each finished sentence's translation follows once, and the
-      panel keeps the earlier sentences with their translations.
+- [ ] On a live stream with a Gemini key, Start AI live captions uses `gemini-transcribe-live-1` by
+      default; Latin-script lines appear immediately without waiting for a separate language guess,
+      tentative words show dimmed, and translations + Earlier sentences update even during continuous speech.
 - [ ] On a live stream, Start AI live captions shows while the panel still says Finding captions.
-- [ ] On a recorded video, Original language → AI live real-time (Gemini) replaces its captions,
-      and Stop AI captions or another pick brings them back; only that choice shows Selected.
-- [ ] Pausing, going off screen or an ad stops sending; playing again resumes.
+- [ ] On a recorded video, Original language lists both **AI live real-time (Gemini)** and **AI live
+      translate (Gemini 4)**; picking either replaces captions, and Stop AI captions or another pick
+      brings them back.
+- [ ] Pausing (< 12 s) pauses sending without dropping the session; longer pauses, off screen or an
+      ad close and resume cleanly when playing again.
 - [ ] A key without live transcription shows its message, with Back to captions.
-- [ ] The Play bundle check passes and the Play build shows neither button nor choices.
+- [ ] Built-in YouTube roll-up live captions show rolling words immediately and populate the live
+      transcript list on both Play and GitHub builds.
+- [ ] The Play bundle check passes and the Play build contains no live AI audio code (`__dualSubLiveAudio`,
+      `BidiGenerateContent`, `inputAudioTranscription`, etc.).
 - [ ] No new permission in the merged manifest.
 
 ## Validation plan
 
 | Category | Command/scenario and expected result | Environment / applicability |
 | --- | --- | --- |
-| Unit tests | `./gradlew testDebugUnitTest`: windows, resampling, WAV, assembler, live messages, captioner key/model fallback | CI |
-| Android lint/build | `formatCheck complexityCheck`, debug and Play builds, `check_play_bundle.py` | CI |
-| Managed-device/emulator | Existing UI tests and screenshots still pass | CI |
+| Unit tests | `./gradlew testDebugUnitTest`: live audio tap parser, Hybrid VAD, assembler interim/final/overlap/tentative, Live Translate setup & pairer, roll-up real-time words + sentences, auto-language live translation | Local + CI |
+| Android lint/build | `formatCheck complexityCheck lintDebug assembleDebug assembleDebugAndroidTest`, Play bundle check, `tools/tests` | Local + CI |
+| Managed-device/emulator | `NoCaptionsCardUiTest` (including live word-by-word overlay + live transcript Dark & Light screenshots) | PR CI |
 | Physical-device/manual | Owner tests a live stream and a recorded video with the preview APK | Owner's phone |
 | Live YouTube | Same as above | Owner's phone |
-| Performance (baseline/target) | Not applicable: work happens only while listening | n/a |
-| Documentation/process | captions.md, ai.md, releases.md, AGENTS.md updated | PR |
+| Performance (baseline/target) | Low-latency tap runs only while listening; `PageCpuUseTest` stays green | PR CI |
+| Documentation/process | captions.md, ai.md, releases.md, AGENTS.md, spec updated | PR |
 
 ## Risks / edge cases
 
-- The live model name may change; the second name is tried, then the panel says the key can't use
-  live transcription, with the model's reason in the detail line.
-- Live Translate's heard text and translation may not split into the same sentences; the pairing then
-  drifts within a turn and is set right at the turn's end. It also answers with sound (ignored), which
-  may use the free key's limits faster than the transcription did.
+- The live model name may change; the second name (`gemini-3.5-transcribe-live`) is tried, then the
+  panel says the key can't use live transcription, with the model's reason in the detail line.
+- Live Translate's heard text and translation may not split into the same sentences; overlay lines are
+  capped with `lineTail`, and pairing catches up at turn end.
 - On a free key Google may use the sound; the card says so.
 - A stream without speech (music) gives no lines; 20 s with no sound at all stops listening.
 
 ## Release intent
 
-`release:patch`: it changes the GitHub APK.
+`release:patch`: it changes the APK (both GitHub AI live captions and Play/GitHub roll-up live captions).
 
 ## Implementation result
 
-As planned. Strings in all nine interface languages (`strings_live_audio.xml`). The 10-s mode was
-built first and removed on 2026-12-12.
+Pending implementation on `antigravity/realtime-live-captions` (building on PR #390).
 
 ## Validation result
 
-Local: ktlint (format ratchet) and detekt complexity passed on changed files; `tools/tests`
-passed. Unit tests and builds run in CI; see the PR. Phone test by the owner is pending.
+Pending.

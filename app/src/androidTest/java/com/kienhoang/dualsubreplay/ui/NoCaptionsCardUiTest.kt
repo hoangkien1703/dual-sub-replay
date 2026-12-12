@@ -403,6 +403,105 @@ class NoCaptionsCardUiTest {
         saveEvidence("live-ai-captions-stopped")
     }
 
+    @Test
+    fun liveTranscriptShowsTentativeLiveLineEarlierSentencesCopyAndDvrSeek() {
+        var soughtMs = -1L
+        val state =
+            noCaptions.copy(
+                noCaptions = false,
+                liveStream = true,
+                liveAudio = LiveAudioCaptionStatus(videoId, LiveAudioPhase.LISTENING),
+                liveOriginal = "Good morning everyone. Today we are",
+                liveTranslated = "Chào buổi sáng mọi người.",
+                liveTentativeStart = "Good morning everyone. ".length,
+                resolvedSourceLanguage = "en",
+                targetLanguage = "vi",
+                liveSentences =
+                    listOf(
+                        LiveSentenceLine(1, "Welcome back to the stream.", "Chào mừng trở lại buổi phát trực tiếp.", mediaTimeMs = 12_000L),
+                        LiveSentenceLine(2, "Good morning everyone.", "Chào buổi sáng mọi người.", mediaTimeMs = 18_000L),
+                    ),
+            )
+        composeRule.setContent {
+            DualSubTheme {
+                CompositionLocalProvider(LocalAiSubtitleActions provides actions) {
+                    AppPanel {
+                        Box(Modifier.fillMaxWidth().height(420.dp)) {
+                            LiveSubtitlePanel(state, onRetry = {}, onWordClick = {}, onSeekMs = { soughtMs = it })
+                        }
+                    }
+                }
+            }
+        }
+        composeRule.onNodeWithText("Earlier sentences").assertIsDisplayed()
+        composeRule.onNodeWithTag("live_transcript_copy").assertIsDisplayed().performClick()
+        composeRule.onNodeWithText("Copied").assertIsDisplayed()
+        composeRule.onNodeWithText("Welcome back to the stream.", useUnmergedTree = true).performClick()
+        assertEquals(12_000L, soughtMs)
+        saveEvidence("live-ai-captions-transcript")
+    }
+
+    @Test
+    fun liveTranscriptLooksReadableOnLightTheme() {
+        val context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+        val prefs = context.getSharedPreferences("dual_sub_preferences", 0)
+        val previous = prefs.getString(APP_COLOR_THEME_PREFERENCE, null)
+        prefs.edit().putString(APP_COLOR_THEME_PREFERENCE, "light").commit()
+        try {
+            showPanel(
+                noCaptions.copy(
+                    noCaptions = false,
+                    liveStream = true,
+                    liveAudio = LiveAudioCaptionStatus(videoId, LiveAudioPhase.LISTENING),
+                    liveOriginal = "Good morning everyone. Today we are",
+                    liveTranslated = "Chào buổi sáng mọi người.",
+                    liveTentativeStart = "Good morning everyone. ".length,
+                    resolvedSourceLanguage = "en",
+                    targetLanguage = "vi",
+                    liveSentences =
+                        listOf(
+                            LiveSentenceLine(
+                                1,
+                                "Welcome back to the stream.",
+                                "Chào mừng trở lại buổi phát trực tiếp.",
+                                mediaTimeMs = 12_000L,
+                            ),
+                            LiveSentenceLine(2, "Good morning everyone.", "Chào buổi sáng mọi người.", mediaTimeMs = 18_000L),
+                        ),
+                ),
+            )
+            composeRule.onNodeWithText("Earlier sentences").assertIsDisplayed()
+            composeRule.onNodeWithTag("live_transcript_copy").assertIsDisplayed()
+            saveEvidence("live-ai-captions-transcript-light")
+        } finally {
+            prefs
+                .edit()
+                .apply {
+                    if (previous == null) remove(APP_COLOR_THEME_PREFERENCE) else putString(APP_COLOR_THEME_PREFERENCE, previous)
+                }.commit()
+        }
+    }
+
+    @Test
+    fun theBoxOverTheVideoShowsLiveWordByWordTentativeCaptions() {
+        showOverlay(
+            noCaptions.copy(
+                noCaptions = false,
+                liveStream = true,
+                liveAudio = LiveAudioCaptionStatus(videoId, LiveAudioPhase.LISTENING),
+                liveOriginal = "Good morning everyone. Today we are",
+                liveTranslated = "Chào buổi sáng mọi người.",
+                liveTentativeStart = "Good morning everyone. ".length,
+                resolvedSourceLanguage = "en",
+                targetLanguage = "vi",
+            ),
+            geminiReady = true,
+        )
+        composeRule.onNodeWithText("Good morning everyone. Today we are").assertIsDisplayed()
+        composeRule.onNodeWithText("Chào buổi sáng mọi người.").assertIsDisplayed()
+        saveEvidence("overlay-live-word-by-word")
+    }
+
     /** The live stream card with the AI live captions offer, as the panel shows it in the GitHub build. */
     private fun showLiveOffer(
         geminiKey: Boolean,
