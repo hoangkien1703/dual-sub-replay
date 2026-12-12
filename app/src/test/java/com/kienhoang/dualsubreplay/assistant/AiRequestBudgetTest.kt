@@ -9,6 +9,7 @@ import com.kienhoang.dualsubreplay.translation.AiTranslationModel
 import com.kienhoang.dualsubreplay.ui.AiSubtitleRunner
 import com.kienhoang.dualsubreplay.ui.LineMeanings
 import com.kienhoang.dualsubreplay.ui.MeaningContext
+import com.kienhoang.dualsubreplay.ui.liveAudioRetryWaitMs
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -177,6 +178,23 @@ class AiRequestBudgetTest {
             assertWithinBudget(service.sent)
             assertEquals(keys.toSet(), service.sent.map(Sent::key).toSet())
         }
+
+    /**
+     * AI live captions try a busy Gemini again on their own (owner ask 2026-12-12): one live session per
+     * try, after 2, 5, 10, 20, 30 s and then every 30 s, then they stop and say why.
+     */
+    @Test
+    fun aiLiveCaptionsRetryingABusyGeminiStayWithinTheBudget() {
+        val sent = mutableListOf(Sent(0L, keys[0], "gemini-transcribe-live-1"))
+        var at = 0L
+        var attempt = 0
+        while (true) {
+            at += liveAudioRetryWaitMs(attempt++) ?: break
+            sent += Sent(at, keys[0], "gemini-transcribe-live-1")
+        }
+        assertWithinBudget(sent)
+        assertTrue("Retries stop after about 5 minutes, not ${at / 1_000} s", at in 240_000L..360_000L)
+    }
 
     @Test
     fun aBusyServiceIsNotAskedAgainAndAgain() =
