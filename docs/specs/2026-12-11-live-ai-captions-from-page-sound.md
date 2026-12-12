@@ -52,9 +52,8 @@ to Gemini instead.
   - **Default engine:** **Start AI live captions** now defaults to `gemini-transcribe-live-1` (true
     word-by-word `interimInputTranscription` ~0.5 s behind, 88 languages, `languageCode` in
     `inputTranscription`, ~6× lower cost/quota burn than `gemini-4-live-translate` because it outputs
-    text only). **AI live translate (Gemini 4)** stays selectable in Original language for users who
-    want simultaneous AI translation in one session, trying top-level `inputAudioTranscription` /
-    `outputAudioTranscription` first (matching `BidiGenerateContentSetup`).
+    text only). ~~**AI live translate (Gemini 4)** stays selectable in Original language~~ Removed
+    later the same day, see "Gemini 4 Live Translate removed" below.
   - **No 10–13 s Latin-script blackout:** live lines display immediately even before a language code is
     known; `inputTranscription.languageCode` updates the detected language without an extra Flash-Lite
     WAV call, and Google Translate accepts `"auto"` until a language is detected.
@@ -66,7 +65,7 @@ to Gemini instead.
     without tearing down the WebSocket.
   - **Incremental translation & clean assembly:** `LiveTranscriptAssembler` also hands out completed
     sentences or stabilized clauses from `interim` during long nonstop speech, deduplicates revised
-    final turns and post-final overlap, and caps Live Translate overlay lines with `lineTail`.
+    final turns and post-final overlap, and caps long overlay lines with `lineTail`.
   - **Word-by-word styling & live transcript:** tentative/interim tail words render softly dimmed on the
     overlay and panel while finalized words render crisp; `AppViewModel` collects `LiveAudioCaptionBridge.line`
     directly without waiting for the playback poll; `LiveSentenceHistory` uses a `LazyColumn` with a Copy
@@ -136,9 +135,9 @@ to Gemini instead.
       default; Latin-script lines appear immediately without waiting for a separate language guess,
       tentative words show dimmed, and translations + Earlier sentences update even during continuous speech.
 - [ ] On a live stream, Start AI live captions shows while the panel still says Finding captions.
-- [ ] On a recorded video, Original language lists both **AI live real-time (Gemini)** and **AI live
-      translate (Gemini 4)**; picking either replaces captions, and Stop AI captions or another pick
-      brings them back.
+- [ ] On a recorded video, Original language lists **AI live real-time (Gemini)** and no longer
+      **AI live translate (Gemini 4)**; picking it replaces captions, and Stop AI captions or another
+      pick brings them back.
 - [ ] Pausing (< 12 s) pauses sending without dropping the session; longer pauses, off screen or an
       ad close and resume cleanly when playing again.
 - [ ] A key without live transcription shows its message, with Back to captions.
@@ -153,7 +152,7 @@ to Gemini instead.
 
 | Category | Command/scenario and expected result | Environment / applicability |
 | --- | --- | --- |
-| Unit tests | `./gradlew testDebugUnitTest`: live audio tap parser, Hybrid VAD, assembler interim/final/overlap/tentative, Live Translate setup & pairer, repeated words merged, carried sentence ends, row dedupe, line translation, auto-language live translation | Local + CI |
+| Unit tests | `./gradlew testDebugUnitTest`: live audio tap parser, Hybrid VAD, assembler interim/final/overlap/tentative, repeated words merged, carried sentence ends, row dedupe, line translation, auto-language live translation | Local + CI |
 | Android lint/build | `formatCheck complexityCheck lintDebug assembleDebug assembleDebugAndroidTest`, Play bundle check, `tools/tests` | Local + CI |
 | Managed-device/emulator | `NoCaptionsCardUiTest` (including live word-by-word overlay + live transcript Dark & Light screenshots) | PR CI |
 | Physical-device/manual | Owner tests a live stream and a recorded video with the preview APK | Owner's phone |
@@ -165,14 +164,30 @@ to Gemini instead.
 
 - The live model name may change; the second name (`gemini-3.5-transcribe-live`) is tried, then the
   panel says the key can't use live transcription, with the model's reason in the detail line.
-- Live Translate's heard text and translation may not split into the same sentences; overlay lines are
-  capped with `lineTail`, and pairing catches up at turn end.
 - On a free key Google may use the sound; the card says so.
 - A stream without speech (music) gives no lines; 20 s with no sound at all stops listening.
 
 ## Release intent
 
 `release:patch`: it changes the APK (GitHub AI live captions; the live panel's list layout in both builds).
+
+## Gemini 4 Live Translate removed (2026-12-12)
+
+Owner, after testing build 1260: "also remove the "AI live translate (Gemini 4)", since we won't use
+that in latest version anymore". Original language now lists only **AI live real-time (Gemini)**
+(`gemini-transcribe-live-1` plus the app's translation), which the panel's Start AI live captions
+already used. Removed with it: `LIVE_AI_TRANSLATE_CHOICE`, `LiveAudioWay`, the request's `target` and
+`fallback`, `LiveAudioCaptionBridge.retarget`, Gemini's own translation on lines and sentences
+(`translated`), `LIVE_TRANSLATE_MODELS`, `liveTranslateSetup`, the `Heard`/`Translated` events,
+`LiveTranslationPairer`, `growText`, the reader's Live Translate session, and the
+`live_audio_translate_choice` string in all 9 interface languages. The choice was never saved
+(picking it only started listening for the open video), so no migration is needed: a user who had it
+running gets the video's captions back when the app restarts or the video changes, and can pick
+AI live real-time (Gemini) again.
+
+Tests: `LiveAudioSentencesTest` checks the list marks the one AI live choice while listening or stopped
+and that no strings file still has the choice; `AiLiveTranscriberTest` checks an output transcription
+is ignored. Not verified here: a phone test of the preview APK (owner).
 
 ## Implementation result
 

@@ -242,8 +242,7 @@ fun DualSubApp(
                     onSourceChange = { choice ->
                         when (choice) {
                             SCREEN_TEXT_CHOICE -> viewModel.readScreenTextOverCaptions()
-                            LIVE_AI_CHOICE -> viewModel.listenWithAi(LiveAudioWay.TRANSCRIBE)
-                            LIVE_AI_TRANSLATE_CHOICE -> viewModel.listenWithAi(LiveAudioWay.LIVE_TRANSLATE)
+                            LIVE_AI_CHOICE -> viewModel.listenWithAi()
                             AI_TRANSCRIPT_CHOICE -> {
                                 viewModel.leaveScreenText()
                                 viewModel.leaveLiveAudio()

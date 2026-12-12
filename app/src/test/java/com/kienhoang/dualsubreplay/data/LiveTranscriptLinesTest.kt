@@ -50,31 +50,6 @@ class LiveTranscriptLinesTest {
     }
 
     @Test
-    fun liveTranslatePairsEachSentenceOnceItHasEndedOnBothSides() {
-        val pairs = LiveTranslationPairer()
-        pairs.heard("But 22% of revenue")
-        pairs.heard(" is significant. Investors")
-        pairs.translated("Nhưng 22% doanh thu")
-        assertEquals(emptyList<Pair<String, String>>(), pairs.takePairs())
-        pairs.translated(" là đáng kể.")
-        // The translation's full stop could still be followed by more of the same number ("3.5"), so it waits for the next piece.
-        assertEquals(emptyList<Pair<String, String>>(), pairs.takePairs())
-        pairs.translated(" Nhà đầu tư")
-        assertEquals(listOf("But 22% of revenue is significant." to "Nhưng 22% doanh thu là đáng kể."), pairs.takePairs())
-        assertEquals("Investors", pairs.original)
-        assertEquals("Nhà đầu tư", pairs.translation)
-        assertEquals("Investors" to "Nhà đầu tư", pairs.takeRest())
-        assertNull(pairs.takeRest())
-    }
-
-    @Test
-    fun aPieceThatRepeatsTheWholeTextReplacesIt() {
-        assertEquals("Hello world", growText("Hello", "Hello world"))
-        assertEquals("Hello world", growText("Hello", " world"))
-        assertEquals("Singapore", growText("Sing", "apore"))
-    }
-
-    @Test
     fun sentencesEndAfterClosingQuotesAndInChineseOrJapanese() {
         assertEquals(13, sentenceEnd("He said \"go.\" Then"))
         assertEquals(3, sentenceEnd("你好。我们"))
@@ -178,16 +153,6 @@ class LiveTranscriptLinesTest {
     }
 
     @Test
-    fun liveTranslateCapsLongUnpunctuatedDisplayLines() {
-        val pairs = LiveTranslationPairer(maxChars = 20, maxWords = 5)
-        pairs.heard("one two three four five six seven eight")
-        pairs.translated("mot hai ba bon nam sau bay tam")
-        assertEquals("five six seven eight", pairs.displayOriginal)
-        assertEquals("bon nam sau bay tam", pairs.displayTranslation)
-        assertEquals(listOf("one two three four five" to "mot hai ba bon nam"), pairs.takePairs())
-    }
-
-    @Test
     fun wordsGeminiSaysAgainShowOnce() {
         // PR 391's screenshots (2026-12-12): "look to my to to my right" and "shareholders shareholders".
         assertEquals(
@@ -264,7 +229,5 @@ class LiveTranscriptLinesTest {
         assertEquals("There are a number of members", repeats.accept("say this. There are a number of members"))
         assertEquals("Thank you.", repeats.accept("Thank you."))
         assertNull(repeats.accept("Thank you."))
-        // Gemini Live Translate's rows keep their words, so they still match their translation.
-        assertEquals("members are here today", repeats.accept("members are here today", trimStart = false))
     }
 }

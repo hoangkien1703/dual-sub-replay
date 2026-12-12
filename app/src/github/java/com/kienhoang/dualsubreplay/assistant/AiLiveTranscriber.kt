@@ -24,12 +24,6 @@ import java.util.concurrent.TimeUnit
 /** Tried in turn: the name in Google's cookbook, then the one in the Live API's transcription guide. */
 internal val LIVE_TRANSCRIBE_MODELS = listOf("gemini-transcribe-live-1", "gemini-3.5-transcribe-live")
 
-/**
- * Gemini Live Translate (owner pick 2026-12-12): hears the sound and answers with what was said and its
- * translation, both as text (and translated speech, which the app doesn't play). Tried in turn, newest first.
- */
-internal val LIVE_TRANSLATE_MODELS = listOf("gemini-4-live-translate", "gemini-3.5-live-translate-preview")
-
 private const val LIVE_TRANSCRIBE_URL =
     "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent"
 
@@ -50,16 +44,6 @@ internal sealed interface LiveTranscriptEvent {
     data class Final(
         val text: String,
         val languageCode: String? = null,
-    ) : LiveTranscriptEvent
-
-    /** Live Translate: the next words heard (or all so far). */
-    data class Heard(
-        val text: String,
-    ) : LiveTranscriptEvent
-
-    /** Live Translate: the next words of the translation (or all so far). */
-    data class Translated(
-        val text: String,
     ) : LiveTranscriptEvent
 
     /** The speaker finished a turn: the next text starts a new line. */
@@ -89,27 +73,6 @@ internal fun liveTranscribeSetup(
                 .put("inputAudioTranscription", JSONObject().put("languageCodes", JSONArray(languages))),
         ).toString()
 
-/**
- * Live Translate's first message: speech out (the only kind it gives; the app ignores it), what was heard
- * and the translation as text, into [target]; speech already in [target] is repeated, so it still shows.
- * Top-level (`nested = false`) matches `BidiGenerateContentSetup` and is tried first; `nested = true` puts
- * the switches inside `generationConfig` as a fallback.
- */
-internal fun liveTranslateSetup(
-    model: String,
-    target: String,
-    nested: Boolean = false,
-): String {
-    val generation =
-        JSONObject()
-            .put("responseModalities", JSONArray(listOf("AUDIO")))
-            .put("translationConfig", JSONObject().put("targetLanguageCode", target).put("echoTargetLanguage", true))
-    val setup = JSONObject().put("model", "models/$model").put("generationConfig", generation)
-    val transcripts = if (nested) generation else setup
-    transcripts.put("inputAudioTranscription", JSONObject()).put("outputAudioTranscription", JSONObject())
-    return JSONObject().put("setup", setup).toString()
-}
-
 /** One piece of sound: little-endian 16-bit mono PCM at 16 kHz. */
 internal fun liveTranscribeAudio(pcm: ByteArray): String =
     JSONObject()
@@ -127,14 +90,8 @@ internal fun liveTranscribeAudioStreamEnd(): String =
         .put("realtimeInput", JSONObject().put("audioStreamEnd", true))
         .toString()
 
-/**
- * The events in one server message; none for a message it doesn't know. With [translating] (Live
- * Translate), heard and translated text come as [LiveTranscriptEvent.Heard] and [LiveTranscriptEvent.Translated].
- */
-internal fun parseLiveTranscribeMessage(
-    text: String,
-    translating: Boolean = false,
-): List<LiveTranscriptEvent> {
+/** The events in one server message; none for a message it doesn't know. */
+internal fun parseLiveTranscribeMessage(text: String): List<LiveTranscriptEvent> {
     val root =
         try {
             JSONObject(text)
@@ -149,20 +106,12 @@ internal fun parseLiveTranscribeMessage(
             ?.optString("text")
             ?.takeIf(String::isNotBlank)
             ?.let { events += LiveTranscriptEvent.Interim(it) }
-        // Live Translate's pieces keep their spaces, so they are taken as they come.
         content.optJSONObject("inputTranscription")?.let { input ->
             val spoken = input.optString("text").takeIf(String::isNotBlank)
             if (spoken != null) {
                 val language = input.optString("languageCode").takeIf(String::isNotBlank)
-                events += if (translating) LiveTranscriptEvent.Heard(spoken) else LiveTranscriptEvent.Final(spoken, language)
+                events += LiveTranscriptEvent.Final(spoken, language)
             }
-        }
-        if (translating) {
-            content
-                .optJSONObject("outputTranscription")
-                ?.optString("text")
-                ?.takeIf(String::isNotEmpty)
-                ?.let { events += LiveTranscriptEvent.Translated(it) }
         }
         if (content.optBoolean("turnComplete")) events += LiveTranscriptEvent.TurnDone
     }
@@ -223,19 +172,13 @@ internal class AiLiveTranscriber(
             .pingInterval(PING_SECONDS, TimeUnit.SECONDS)
             .build(),
 ) {
-    /**
-     * Opens a session of [model]: live transcription, or Live Translate into [translateTo] (with the
-     * transcription switches [nested] or not, see [liveTranslateSetup]).
-     */
+    /** Opens a live transcription session of [model], with [languages] as hints. */
     fun open(
         key: String,
         model: String,
         languages: List<String> = emptyList(),
-        translateTo: String? = null,
-        nested: Boolean = false,
     ): LiveTranscriptSession {
-        val translating = translateTo != null
-        val setup = translateTo?.let { liveTranslateSetup(model, it, nested) } ?: liveTranscribeSetup(model, languages)
+        val setup = liveTranscribeSetup(model, languages)
         val events = Channel<LiveTranscriptEvent>(Channel.UNLIMITED)
         val request = Request.Builder().url("$LIVE_TRANSCRIBE_URL?key=$key").build()
         val socket =
@@ -253,7 +196,7 @@ internal class AiLiveTranscriber(
                         webSocket: WebSocket,
                         text: String,
                     ) {
-                        parseLiveTranscribeMessage(text, translating).forEach { events.trySend(it) }
+                        parseLiveTranscribeMessage(text).forEach { events.trySend(it) }
                     }
 
                     // The Live API sends its JSON as binary frames.
@@ -261,7 +204,7 @@ internal class AiLiveTranscriber(
                         webSocket: WebSocket,
                         bytes: ByteString,
                     ) {
-                        parseLiveTranscribeMessage(bytes.utf8(), translating).forEach { events.trySend(it) }
+                        parseLiveTranscribeMessage(bytes.utf8()).forEach { events.trySend(it) }
                     }
 
                     override fun onClosing(

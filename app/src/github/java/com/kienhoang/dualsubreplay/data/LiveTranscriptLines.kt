@@ -448,10 +448,7 @@ internal class LiveSentenceDeduper(
     private val recent = ArrayDeque<String>()
 
     /** [sentence] to hand out, without words that just went out; null when all of it did. */
-    fun accept(
-        sentence: String,
-        trimStart: Boolean = true,
-    ): String? {
+    fun accept(sentence: String): String? {
         val text = sentence.trim()
         val tokens = spokenTokens(text)
         if (tokens.isEmpty()) return text.ifEmpty { null }
@@ -463,7 +460,7 @@ internal class LiveSentenceDeduper(
                 seen.takeLast(tokens.size) == tokens
             }
         if (repeat) return null
-        val shared = if (trimStart && text.none(::noSpaces)) sharedRun(seen, tokens).takeIf { it >= 2 } ?: 0 else 0
+        val shared = if (text.none(::noSpaces)) sharedRun(seen, tokens).takeIf { it >= 2 } ?: 0 else 0
         val kept = if (shared == 0) text else dropWords(text, shared) ?: return null
         remember(spokenTokens(kept))
         return kept
@@ -551,69 +548,3 @@ private val SCRIPT_LANGUAGES =
         Character.UnicodeScript.DEVANAGARI to "hi",
         Character.UnicodeScript.GREEK to "el",
     )
-
-/**
- * Pairs Gemini Live Translate's two running texts, what was heard and its translation, into finished
- * sentences (GitHub build only, owner pick 2026-12-12): both come as pieces that only grow, so a sentence
- * is handed out once it has ended on both sides and more words follow it (or after [maxWords] if neither
- * side has punctuation). Display getters cap the overlay line with [lineTail].
- */
-internal class LiveTranslationPairer(
-    private val maxChars: Int = LIVE_TRANSCRIPT_LINE_CHARS,
-    private val maxWords: Int = LIVE_TRANSLATE_MAX_WORDS,
-) {
-    private var heard = ""
-    private var said = ""
-
-    /** The words heard and translated since the last pair (full buffer). */
-    val original: String get() = heard.trim()
-    val translation: String get() = said.trim()
-
-    /** Capped display lines so an unpunctuated stretch never grows unboundedly over the video. */
-    val displayOriginal: String get() = lineTail(heard, maxChars)
-    val displayTranslation: String get() = lineTail(said, maxChars)
-
-    fun heard(piece: String) {
-        heard = growText(heard, piece)
-    }
-
-    fun translated(piece: String) {
-        said = growText(said, piece)
-    }
-
-    /** The sentences finished on both sides, original to translation, oldest first. */
-    fun takePairs(): List<Pair<String, String>> {
-        val pairs = mutableListOf<Pair<String, String>>()
-        while (true) {
-            heard = heard.trimStart()
-            said = said.trimStart()
-            val heardEnd = pairCut(heard, maxWords) ?: break
-            val saidEnd = pairCut(said, maxWords) ?: break
-            pairs += heard.substring(0, heardEnd).trim() to said.substring(0, saidEnd).trim()
-            heard = heard.substring(heardEnd)
-            said = said.substring(saidEnd)
-        }
-        return pairs
-    }
-
-    /** Everything not paired yet, as one pair; null when nothing is left. */
-    fun takeRest(): Pair<String, String>? {
-        val pair = original to translation
-        heard = ""
-        said = ""
-        return pair.takeIf { it.first.isNotEmpty() || it.second.isNotEmpty() }
-    }
-}
-
-private const val LIVE_TRANSLATE_MAX_WORDS = 28
-
-private fun pairCut(
-    text: String,
-    maxWords: Int,
-): Int? = sentenceEnd(text)?.takeIf { it < text.length } ?: wordLimit(text, maxWords)
-
-/** [text] grown by [piece]: a piece is usually the next words (spaces kept), but may repeat all so far. */
-internal fun growText(
-    text: String,
-    piece: String,
-): String = if (text.isNotEmpty() && piece.startsWith(text)) piece else text + piece
