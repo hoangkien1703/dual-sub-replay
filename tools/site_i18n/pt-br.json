@@ -85,8 +85,10 @@
         ]
       },
       {
-        "image": "tour-livestream.webp",
-        "alt": "Uma transmissão ao vivo do YouTube sem legendas: legendas ao vivo em inglês feitas por IA com tradução para alemão, e as frases anteriores abaixo com um botão para repetir",
+        "image": "tour-livestream-vtuber.webp",
+        "alt": "Uma transmissão ao vivo de um VTuber japonês: legendas ao vivo feitas por IA misturando japonês e inglês, com tradução para vietnamita, e as frases anteriores abaixo com um botão para repetir",
+        "second_image": "tour-livestream.webp",
+        "second_alt": "Uma transmissão ao vivo do YouTube sem legendas: legendas ao vivo em inglês feitas por IA com tradução para alemão, e as frases anteriores abaixo com um botão para repetir",
         "title": "DualSub real-time Livestream",
         "body": "Transmissão ao vivo sem legendas? Toque em Iniciar legendas ao vivo com IA e o Gemini escreve as legendas em tempo real a partir do som do vídeo, traduzindo cada frase quando ela termina.",
         "ticks": [

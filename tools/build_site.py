@@ -267,9 +267,25 @@ def render_home(lang, data, translation_languages):
     tour_html = []
     for row in features["tour"]:
         ticks = "\n".join(f"                <li>{esc(t)}</li>" for t in row["ticks"])
+        shot = (
+            f'<img class="tour-shot" src="{root}images/{row["image"]}" width="560" height="1238" '
+            f'loading="lazy" alt="{esc(row["alt"])}">'
+        )
+        row_class = "tour-row reveal"
+        if row.get("second_image"):
+            # Two phone shots side by side, such as the same feature on two kinds of video.
+            second = (
+                f'<img class="tour-shot" src="{root}images/{row["second_image"]}" width="560" height="1238" '
+                f'loading="lazy" alt="{esc(row["second_alt"])}">'
+            )
+            row_class = "tour-row tour-row-pair reveal"
+            shot = f"""<figure class="tour-shots">
+              {shot}
+              {second}
+            </figure>"""
         tour_html.append(
-            f"""          <article class="tour-row reveal">
-            <img class="tour-shot" src="{root}images/{row['image']}" width="560" height="1238" loading="lazy" alt="{esc(row['alt'])}">
+            f"""          <article class="{row_class}">
+            {shot}
             <div>
               <h3>{esc(row['title'])}</h3>
               <p>{esc(row['body'])}</p>

@@ -85,8 +85,10 @@
         ]
       },
       {
-        "image": "tour-livestream.webp",
-        "alt": "没有字幕的 YouTube 直播：AI 写的英文实时字幕和德语翻译，下方是带重播按钮的前几句",
+        "image": "tour-livestream-vtuber.webp",
+        "alt": "日本 VTuber 的直播：AI 写的日英混合实时字幕和越南语翻译，下方是带重播按钮的前几句",
+        "second_image": "tour-livestream.webp",
+        "second_alt": "没有字幕的 YouTube 直播：AI 写的英文实时字幕和德语翻译，下方是带重播按钮的前几句",
         "title": "DualSub real-time Livestream",
         "body": "直播没有字幕？点按“开始 AI 直播字幕”，Gemini 会根据视频声音实时写出字幕，每句话一结束就翻译。",
         "ticks": [

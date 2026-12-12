@@ -91,8 +91,10 @@
         ]
       },
       {
-        "image": "tour-livestream.webp",
-        "alt": "Buổi phát trực tiếp trên YouTube không có phụ đề: phụ đề trực tiếp tiếng Anh do AI viết, kèm bản dịch tiếng Đức, và các câu trước đó bên dưới có nút phát lại",
+        "image": "tour-livestream-vtuber.webp",
+        "alt": "Buổi phát trực tiếp của một VTuber Nhật Bản: phụ đề trực tiếp do AI viết, trộn tiếng Nhật và tiếng Anh, kèm bản dịch tiếng Việt, và các câu trước đó bên dưới có nút phát lại",
+        "second_image": "tour-livestream.webp",
+        "second_alt": "Buổi phát trực tiếp trên YouTube không có phụ đề: phụ đề trực tiếp tiếng Anh do AI viết, kèm bản dịch tiếng Đức, và các câu trước đó bên dưới có nút phát lại",
         "title": "DualSub real-time Livestream",
         "body": "Buổi phát trực tiếp không có phụ đề? Chạm “Bắt đầu phụ đề trực tiếp bằng AI”, Gemini sẽ viết phụ đề theo thời gian thực từ âm thanh của video và dịch từng câu ngay khi câu kết thúc.",
         "ticks": [

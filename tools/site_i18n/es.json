@@ -85,8 +85,10 @@
         ]
       },
       {
-        "image": "tour-livestream.webp",
-        "alt": "Una transmisión en directo de YouTube sin subtítulos: subtítulos en directo en inglés hechos por IA con traducción al alemán, y las frases anteriores debajo con un botón para repetirlas",
+        "image": "tour-livestream-vtuber.webp",
+        "alt": "Una transmisión en directo de un VTuber japonés: subtítulos en directo hechos por IA que mezclan japonés e inglés, con traducción al vietnamita, y las frases anteriores debajo con un botón para repetirlas",
+        "second_image": "tour-livestream.webp",
+        "second_alt": "Una transmisión en directo de YouTube sin subtítulos: subtítulos en directo en inglés hechos por IA con traducción al alemán, y las frases anteriores debajo con un botón para repetirlas",
         "title": "DualSub real-time Livestream",
         "body": "¿Una transmisión en directo sin subtítulos? Toca Iniciar subtítulos en directo con IA y Gemini los escribe en tiempo real a partir del sonido del video, y traduce cada frase al terminar.",
         "ticks": [
