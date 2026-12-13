@@ -119,6 +119,5 @@ class DefaultTextSizeAndNativeLanguageTest {
     private fun load(
         preferences: SharedPreferences,
         phoneLanguages: List<String> = emptyList(),
-    ): DualSubUiState =
-        AppSettingsStore(preferences) { phoneLanguages }.loadInitialState("https://m.youtube.com/", BrowserTabs())
+    ): DualSubUiState = AppSettingsStore(preferences) { phoneLanguages }.loadInitialState("https://m.youtube.com/", BrowserTabs())
 }
