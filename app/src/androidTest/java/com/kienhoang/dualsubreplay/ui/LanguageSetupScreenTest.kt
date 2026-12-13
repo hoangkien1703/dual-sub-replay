@@ -39,7 +39,9 @@ class LanguageSetupScreenTest {
         composeRule.onNodeWithTag("language_search").performTextInput("Viet")
         composeRule.onNodeWithTag("language_option_native_vi").performClick()
         composeRule.onNodeWithText("Vietnamese").assertIsDisplayed()
-        composeRule.onNodeWithTag("onboarding_continue").assertIsNotEnabled()
+        // A non-English native language picks English to learn until the user picks another.
+        composeRule.onNodeWithText("English").assertIsDisplayed()
+        composeRule.onNodeWithTag("onboarding_continue").assertIsEnabled()
 
         composeRule.onNodeWithTag("learning_language_picker").performClick()
         composeRule.onNodeWithTag("language_search").performTextInput("Japanese")
@@ -66,18 +68,21 @@ class LanguageSetupScreenTest {
         }
 
         composeRule.onNodeWithText("Vietnamese").assertIsDisplayed()
+        // English is picked to learn, so Continue works at once.
+        composeRule.onNodeWithText("English").assertIsDisplayed()
         saveUiEvidence("language-setup-phone-language", composeRule.onRoot().captureToImage())
-        // Only the learning language is still needed.
+        composeRule.onNodeWithTag("onboarding_continue").assertIsEnabled()
+
+        // An English native language has no learning pick until the user makes one.
+        composeRule.onNodeWithTag("native_language_picker").performClick()
+        composeRule.onNodeWithTag("language_search").performTextInput("Engl")
+        composeRule.onNodeWithTag("language_option_native_en").performClick()
         composeRule.onNodeWithTag("onboarding_continue").assertIsNotEnabled()
+
         composeRule.onNodeWithTag("learning_language_picker").performClick()
         composeRule.onNodeWithTag("language_search").performTextInput("Japanese")
         composeRule.onNodeWithTag("language_option_learning_ja").performClick()
         composeRule.onNodeWithTag("onboarding_continue").assertIsEnabled()
-
-        composeRule.onNodeWithTag("native_language_picker").performClick()
-        composeRule.onNodeWithTag("language_search").performTextInput("Engl")
-        composeRule.onNodeWithTag("language_option_native_en").performClick()
-        composeRule.onNodeWithText("English").assertIsDisplayed()
 
         composeRule.onNodeWithTag("onboarding_skip").performClick()
         composeRule.runOnIdle {

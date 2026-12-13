@@ -101,6 +101,13 @@ class DefaultTextSizeAndNativeLanguageTest {
         assertEquals("en", load(preferences, listOf("de-DE")).targetLanguage)
     }
 
+    @Test fun learningLanguageStartsOnEnglishForNonEnglishSpeakers() {
+        assertEquals("en", suggestedLearningLanguage("vi"))
+        assertEquals("en", suggestedLearningLanguage("zh-TW"))
+        assertNull(suggestedLearningLanguage("en"))
+        assertNull(suggestedLearningLanguage(null))
+    }
+
     @Test fun initialTargetLanguageRules() {
         assertEquals("fr", initialTargetLanguage("fr", onboardingCompleted = true) { "en" })
         assertEquals("vi", initialTargetLanguage(null, onboardingCompleted = true) { "en" })

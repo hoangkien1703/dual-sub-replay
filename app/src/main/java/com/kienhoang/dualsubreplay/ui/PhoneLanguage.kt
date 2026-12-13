@@ -56,6 +56,13 @@ internal fun initialTargetLanguage(
     stored?.takeIf(TranslationLanguages::isSupported)
         ?: if (onboardingCompleted) LEGACY_DEFAULT_TARGET_LANGUAGE else phoneDefault()
 
+/**
+ * The learning language picked in advance on the first-launch screen (owner request 2026-12-13): English when
+ * the native language is set and isn't English, since that is what most such learners study; otherwise none.
+ */
+internal fun suggestedLearningLanguage(nativeLanguage: String?): String? =
+    nativeLanguage?.takeIf { it != FALLBACK_NATIVE_LANGUAGE }?.let { FALLBACK_NATIVE_LANGUAGE }
+
 /** The phone's own languages (not the app's interface language), first first; empty if they can't be read. */
 internal fun systemLanguageTags(): List<String> =
     runCatching {

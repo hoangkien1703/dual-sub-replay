@@ -38,7 +38,8 @@ private enum class SetupPickerMode { NATIVE, LEARNING }
 
 /**
  * First-launch languages. "Your native language" starts on [initialNativeLanguage] (the phone's language,
- * owner request 2026-12-13) and can be changed; Skip reports what that field shows.
+ * owner request 2026-12-13) and can be changed; Skip reports what that field shows. The learning language
+ * starts on [suggestedLearningLanguage] until the user picks one.
  */
 @Composable
 fun LanguageSetupScreen(
@@ -49,7 +50,9 @@ fun LanguageSetupScreen(
     var nativeLanguage by remember {
         mutableStateOf(initialNativeLanguage?.let(TranslationLanguages::targetCode)?.takeIf(TranslationLanguages::isSupported))
     }
-    var learningLanguage by remember { mutableStateOf<String?>(null) }
+    // Until the user picks one, the learning language follows the native one (English for non-English speakers).
+    var pickedLearningLanguage by remember { mutableStateOf<String?>(null) }
+    val learningLanguage = pickedLearningLanguage ?: suggestedLearningLanguage(nativeLanguage)
     var pickerMode by remember { mutableStateOf<SetupPickerMode?>(null) }
     var searchQuery by remember { mutableStateOf("") }
     val interfaceLocale = currentInterfaceLocale()
@@ -75,7 +78,7 @@ fun LanguageSetupScreen(
                 if (activeMode == SetupPickerMode.NATIVE) {
                     nativeLanguage = TranslationLanguages.targetCode(choice.code)
                 } else {
-                    learningLanguage = TranslationLanguages.normalize(choice.code)
+                    pickedLearningLanguage = TranslationLanguages.normalize(choice.code)
                 }
                 pickerMode = null
                 searchQuery = ""

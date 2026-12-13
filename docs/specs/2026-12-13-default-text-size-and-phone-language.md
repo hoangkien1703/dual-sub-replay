@@ -5,6 +5,7 @@
 Implemented. Owner request 2026-12-13 (in the owner's words: "set default Text size and Fullscreen text size to
 120% (if people have changed this setting before then they can keep it)", and "Your native language" chosen from
 the phone language, "if they skip choosing, the default would be English, not Vietnamese as we currently have").
+Pre-picking the learning language was added the same day ("Add that too", owner, 2026-12-13).
 Merge and release stay with the owner.
 
 ## Context / problem
@@ -18,10 +19,12 @@ Merge and release stay with the owner.
 - Text size and Fullscreen text size start at 120% for anyone who never saved a size.
 - "Your native language" on the first-launch screen starts on the phone's language and can still be changed.
 - Skip, or a phone language the app can't translate to, gives English instead of Vietnamese.
+- "What you're learning" starts on English when the native language isn't English, so most new users can tap
+  Continue at once.
 
 ## Non-goals
 
-- Picking the learning language in advance (suggested, not approved).
+- Saving a learning language on Skip (captions stay on auto-detect, as before).
 - Changing anyone's saved Text size, Fullscreen text size or Translate to.
 - The browser extension's own defaults.
 
@@ -33,6 +36,8 @@ Merge and release stay with the owner.
 | Saved Text size (any value, 100% too) | Kept | Kept |
 | Saved only Fullscreen text size | Text size 100% | Text size 120%, Fullscreen kept |
 | First launch, Vietnamese phone | Native field empty | Native field shows Vietnamese |
+| First launch, non-English native language | Learning field empty | Learning field shows English until the user picks another |
+| First launch, English native language | Learning field empty | Learning field empty (unchanged) |
 | First launch, phone in a language the app can't translate to | Native field empty | Native field empty; Skip gives English |
 | Skip for now | Translate to Vietnamese | Translate to what the native field shows (phone language), else English |
 | Finished or skipped first launch before this change, never saved Translate to | Vietnamese | Vietnamese (kept) |
@@ -54,7 +59,9 @@ Merge and release stay with the owner.
    past first launch, else the phone's language).
 3. `LanguageSetupScreen(initialNativeLanguage = …)`; Skip reports the field's language and
    `AppSettingsStore.saveSkippedOnboarding` writes it (English when there is none).
-4. Reset all settings writes the phone's language as `target_language`, so it does not read as the legacy default.
+4. `suggestedLearningLanguage(native)`: English when the native language is set and isn't English; the learning
+   field shows it until the user picks one.
+5. Reset all settings writes the phone's language as `target_language`, so it does not read as the legacy default.
 
 ## Acceptance criteria
 
@@ -65,6 +72,8 @@ Merge and release stay with the owner.
 - [x] Skip saves the shown native language, or English.
 - [x] Existing installs without a saved Translate to keep Vietnamese.
 - [x] The first-launch screen shows the phone's language and it can be changed (`LanguageSetupScreenTest`).
+- [x] A non-English native language shows English to learn and Continue works at once; an English one leaves the
+  learning field empty (`LanguageSetupScreenTest`, `DefaultTextSizeAndNativeLanguageTest`).
 
 ## Validation plan
 
