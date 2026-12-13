@@ -120,6 +120,26 @@ class PrPreviewWorkflowTests(unittest.TestCase):
         self.assertIn('artifacts?name=DualSub-Replay-preview', publish)
         self.assertIn('if [[ "$artifact_count" == "0" ]]; then', publish)
 
+    def test_fork_prs_auto_publish_without_label_but_keep_forkpreview_isolation(self):
+        publish = self.jobs["publish-pr-preview"]
+        self.assertNotIn("publish-preview", publish)
+        self.assertIn('echo "fork=true" >> "$GITHUB_OUTPUT"', publish)
+
+        sign_step = publish.split("Check the package and sign own-branch previews", 1)[1]
+        sign_step = sign_step.split("Check out the patch tool from main", 1)[0]
+        self.assertIn("expected=com.kienhoang.dualsubreplay.forkpreview", sign_step)
+        fork_exit = sign_step.find('if [[ "$FORK" == "true" ]]; then')
+        apksigner = sign_step.find("apksigner")
+        self.assertGreater(fork_exit, -1)
+        self.assertGreater(apksigner, fork_exit)
+
+        package_step = publish.split("Package the versioned PR preview APK", 1)[1]
+        package_step = package_step.split("Upload newest PR preview to rolling preview release", 1)[0]
+        self.assertIn("FORK: ${{ steps.pr.outputs.fork }}", package_step)
+        fork_guard = package_step.find('if [[ "$FORK" == "true" ]]; then')
+        self.assertGreater(fork_guard, -1)
+        self.assertLess(fork_guard, package_step.find("apk_patch.py"))
+
     def test_all_run_scripts_pass_bash_syntax_check_without_inline_expressions(self):
         bash = shutil.which("bash")
         self.assertIsNotNone(bash)
