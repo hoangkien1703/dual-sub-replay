@@ -32,8 +32,9 @@ internal fun setupStep(
 internal fun SetupFlow(
     step: SetupStep,
     onLanguages: (nativeLanguage: String, learningLanguage: String) -> Unit,
-    onSkipLanguages: () -> Unit,
+    onSkipLanguages: (nativeLanguage: String?) -> Unit,
     guideCompleted: Boolean,
+    initialNativeLanguage: String? = null,
     onGuideDone: (goalMinutes: Int?) -> Unit,
 ) {
     AnimatedContent(
@@ -49,7 +50,12 @@ internal fun SetupFlow(
         label = "setup_step",
     ) { shown ->
         when (shown) {
-            SetupStep.LANGUAGES -> LanguageSetupScreen(onComplete = onLanguages, onSkip = onSkipLanguages)
+            SetupStep.LANGUAGES ->
+                LanguageSetupScreen(
+                    onComplete = onLanguages,
+                    onSkip = onSkipLanguages,
+                    initialNativeLanguage = initialNativeLanguage,
+                )
             // Someone who finished the guide before the goal joined it sees only the goal page.
             SetupStep.GUIDE -> GuideScreen(onFinish = onGuideDone, startOnGoal = guideCompleted)
         }

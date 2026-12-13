@@ -36,48 +36,42 @@ import com.kienhoang.dualsubreplay.translation.TranslationLanguages
 
 private enum class SetupPickerMode { NATIVE, LEARNING }
 
+/**
+ * First-launch languages. "Your native language" starts on [initialNativeLanguage] (the phone's language,
+ * owner request 2026-12-13) and can be changed; Skip reports what that field shows. The learning language
+ * starts on [suggestedLearningLanguage] until the user picks one.
+ */
 @Composable
 fun LanguageSetupScreen(
     onComplete: (nativeLanguage: String, learningLanguage: String) -> Unit,
-    onSkip: () -> Unit,
+    onSkip: (nativeLanguage: String?) -> Unit,
+    initialNativeLanguage: String? = null,
 ) {
-    var nativeLanguage by remember { mutableStateOf<String?>(null) }
-    var learningLanguage by remember { mutableStateOf<String?>(null) }
+    var nativeLanguage by remember {
+        mutableStateOf(initialNativeLanguage?.let(TranslationLanguages::targetCode)?.takeIf(TranslationLanguages::isSupported))
+    }
+    // Until the user picks one, the learning language follows the native one (English for non-English speakers).
+    var pickedLearningLanguage by remember { mutableStateOf<String?>(null) }
+    val learningLanguage = pickedLearningLanguage ?: suggestedLearningLanguage(nativeLanguage)
     var pickerMode by remember { mutableStateOf<SetupPickerMode?>(null) }
-    var searchQuery by remember { mutableStateOf("") }
     val interfaceLocale = currentInterfaceLocale()
-    // The picker shows catalog names in the interface language and searches both names.
-    val choices = TranslationLanguages.all.map { LanguageChoice(it.code, it.name) }
     val nativeTitle = stringResource(R.string.onboarding_language_native_title)
     val learningTitle = stringResource(R.string.onboarding_language_learning_title)
 
-    val activeMode = pickerMode
-    if (activeMode != null) {
-        val selected = if (activeMode == SetupPickerMode.NATIVE) nativeLanguage else learningLanguage
-        LanguagePickerDialog(
-            title = if (activeMode == SetupPickerMode.NATIVE) {
-                nativeTitle
-            } else {
-                learningTitle
-            },
-            choices = choices,
-            selectedCode = selected.orEmpty(),
-            searchQuery = searchQuery,
-            onSearchQueryChange = { searchQuery = it },
-            onChoice = { choice ->
-                if (activeMode == SetupPickerMode.NATIVE) {
-                    nativeLanguage = TranslationLanguages.targetCode(choice.code)
+    pickerMode?.let { mode ->
+        SetupLanguagePicker(
+            mode = mode,
+            title = if (mode == SetupPickerMode.NATIVE) nativeTitle else learningTitle,
+            selectedCode = if (mode == SetupPickerMode.NATIVE) nativeLanguage else learningLanguage,
+            onChoice = { code ->
+                if (mode == SetupPickerMode.NATIVE) {
+                    nativeLanguage = TranslationLanguages.targetCode(code)
                 } else {
-                    learningLanguage = TranslationLanguages.normalize(choice.code)
+                    pickedLearningLanguage = TranslationLanguages.normalize(code)
                 }
                 pickerMode = null
-                searchQuery = ""
             },
-            onDismiss = {
-                pickerMode = null
-                searchQuery = ""
-            },
-            testTagPrefix = activeMode.name.lowercase(),
+            onDismiss = { pickerMode = null },
         )
     }
 
@@ -117,10 +111,7 @@ fun LanguageSetupScreen(
                 label = nativeTitle,
                 helper = stringResource(R.string.onboarding_language_native_helper),
                 selection = nativeLanguage?.let { languageDisplayName(it, interfaceLocale) },
-                onClick = {
-                    pickerMode = SetupPickerMode.NATIVE
-                    searchQuery = ""
-                },
+                onClick = { pickerMode = SetupPickerMode.NATIVE },
                 testTag = "native_language_picker",
             )
             Spacer(Modifier.height(18.dp))
@@ -128,41 +119,76 @@ fun LanguageSetupScreen(
                 label = learningTitle,
                 helper = stringResource(R.string.onboarding_language_learning_helper),
                 selection = learningLanguage?.let { languageDisplayName(it, interfaceLocale) },
-                onClick = {
-                    pickerMode = SetupPickerMode.LEARNING
-                    searchQuery = ""
-                },
+                onClick = { pickerMode = SetupPickerMode.LEARNING },
                 testTag = "learning_language_picker",
             )
 
             Spacer(Modifier.weight(1f))
 
-            Button(
-                onClick = {
-                    val native = nativeLanguage ?: return@Button
-                    val learning = learningLanguage ?: return@Button
-                    onComplete(native, learning)
+            SetupButtons(
+                onContinue = {
+                    val native = nativeLanguage
+                    val learning = learningLanguage
+                    if (native != null && learning != null) onComplete(native, learning)
                 },
-                enabled = nativeLanguage != null && learningLanguage != null,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .tvButtonFocusRing()
-                    .testTag("onboarding_continue"),
-            ) {
-                Text(stringResource(R.string.onboarding_language_continue))
-            }
-            TextButton(
-                onClick = onSkip,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("onboarding_skip"),
-            ) {
-                Text(
-                    stringResource(R.string.onboarding_language_skip_for_now),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+                canContinue = nativeLanguage != null && learningLanguage != null,
+                onSkip = { onSkip(nativeLanguage) },
+            )
         }
+    }
+}
+
+/** The language list for one field; its search starts empty each time it opens. */
+@Composable
+private fun SetupLanguagePicker(
+    mode: SetupPickerMode,
+    title: String,
+    selectedCode: String?,
+    onChoice: (code: String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var searchQuery by remember { mutableStateOf("") }
+    // The picker shows catalog names in the interface language and searches both names.
+    val choices = remember { TranslationLanguages.all.map { LanguageChoice(it.code, it.name) } }
+    LanguagePickerDialog(
+        title = title,
+        choices = choices,
+        selectedCode = selectedCode.orEmpty(),
+        searchQuery = searchQuery,
+        onSearchQueryChange = { searchQuery = it },
+        onChoice = { choice -> onChoice(choice.code) },
+        onDismiss = onDismiss,
+        testTagPrefix = mode.name.lowercase(),
+    )
+}
+
+/** Continue (needs both languages) and Skip for now. */
+@Composable
+private fun SetupButtons(
+    onContinue: () -> Unit,
+    canContinue: Boolean,
+    onSkip: () -> Unit,
+) {
+    Button(
+        onClick = onContinue,
+        enabled = canContinue,
+        modifier = Modifier
+            .fillMaxWidth()
+            .tvButtonFocusRing()
+            .testTag("onboarding_continue"),
+    ) {
+        Text(stringResource(R.string.onboarding_language_continue))
+    }
+    TextButton(
+        onClick = onSkip,
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("onboarding_skip"),
+    ) {
+        Text(
+            stringResource(R.string.onboarding_language_skip_for_now),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

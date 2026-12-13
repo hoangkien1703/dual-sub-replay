@@ -203,6 +203,7 @@ fun DualSubApp(
                 onLanguages = viewModel::completeOnboarding,
                 onSkipLanguages = viewModel::skipOnboarding,
                 guideCompleted = state.guideCompleted,
+                initialNativeLanguage = remember(viewModel) { viewModel.defaultNativeLanguage() },
                 onGuideDone = viewModel::finishGuide,
             )
         } else {
