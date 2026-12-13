@@ -6,8 +6,10 @@ Google's Play Developer API does not report how many testers opted in to a close
 edits.testers resource returns only the Google Group address), so the owner reads the number in
 Play Console and types it into the "Update Play tester count" workflow (play-testers.yml).
 
-    update COUNT   reads the Discussion body on stdin, prints it with the count block replaced
-                   (or added at the top the first time)
+    update COUNT [DAYS_DONE]
+                   reads the Discussion body on stdin, prints it with the count block replaced
+                   (or added at the top the first time). DAYS_DONE is Play Console's "opted in for
+                   N days continuously": it moves the 14-day clock to match Play
     badge          reads the Discussion as JSON (REST `GET /repos/.../discussions/N`) on stdin,
                    prints the shields.io endpoint file that pages.yml publishes as testers.json
     status         reads the Discussion as JSON on stdin, prints "COUNT SINCE" for the inbox's live
@@ -21,6 +23,10 @@ Once the count reaches GOAL, the block also keeps the day it did (`goal-since`),
 the site every day, and site.js reads the days from the badge. The Discussion shows the end date
 and the same live badge, so nobody has to edit it daily. If the count drops below GOAL, the day
 is dropped too and the clock starts again the next time it reaches GOAL.
+
+Play Console counts the days itself, and its count can trail the day we typed GOAL (owner ask
+2026-12-13: Play said 3 days on 13 Dec while the badge counted from 9 Dec). Typing Play's days as
+DAYS_DONE sets the day to today minus those days, so every countdown matches Play again.
 """
 
 import datetime
@@ -98,8 +104,13 @@ def since_in(body):
     return None
 
 
-def update(body, count, today):
-    since = since_in(body) if count >= GOAL else None
+def update(body, count, today, days_done=None):
+    if count < GOAL:
+        since = None
+    elif days_done is not None:
+        since = today - datetime.timedelta(days=min(days_done, TEST_DAYS))
+    else:
+        since = since_in(body)
     return replace_block(body, render_block(count, today, since))
 
 
@@ -133,11 +144,15 @@ def utc_today():
 
 
 def main(argv):
-    if len(argv) == 3 and argv[1] == "update":
+    if len(argv) in (3, 4) and argv[1] == "update":
         if not re.fullmatch(r"\d{1,4}", argv[2]):
             sys.exit("COUNT must be a whole number, like 5.")
+        days_done = argv[3] if len(argv) == 4 and argv[3] != "" else None
+        if days_done is not None and not re.fullmatch(r"\d{1,2}", days_done):
+            sys.exit("DAYS_DONE must be a whole number, like 3.")
         body = sys.stdin.read().rstrip("\n")  # jq -r adds a newline; don't let the body grow each run
-        sys.stdout.write(update(body, int(argv[2]), utc_today()))
+        days = int(days_done) if days_done is not None else None
+        sys.stdout.write(update(body, int(argv[2]), utc_today(), days))
     elif len(argv) == 2 and argv[1] == "badge":
         # Never break the site: an unreadable answer gives the "wanted" badge.
         try:
@@ -161,7 +176,7 @@ def main(argv):
             since = None
         print(f"{'-' if count is None else count} {since.isoformat() if since else '-'}")
     else:
-        sys.exit("usage: play_testers.py update COUNT < body.md | play_testers.py badge|status < discussion.json")
+        sys.exit("usage: play_testers.py update COUNT [DAYS_DONE] < body.md | play_testers.py badge|status < discussion.json")
 
 
 if __name__ == "__main__":

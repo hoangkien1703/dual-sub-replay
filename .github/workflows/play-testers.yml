@@ -6,6 +6,10 @@ name: Update Play tester count
 # #259, then republishes the site so the README's "Google Play testers" badge (testers.json, read
 # back from #259 by pages.yml) shows the new number. Nothing is committed.
 #
+# Optional "days done": the number in Play Console's "opted in for N days continuously". It moves the
+# start of Google's 14 days to today minus N, so the badge, the site and the in-app message (re-signed
+# by send-messages.yml after this run) count down the same days left as Play.
+#
 # The edit goes out with the owner's DISCUSSIONS_TOKEN from the main-only `discussions`
 # environment, like discussion-post.yml; it only ever replaces the block between the
 # tester-count markers that tools/play_testers.py writes.
@@ -17,6 +21,11 @@ on:
         description: "Testers currently opted in (the number in Play Console)"
         required: true
         type: number
+      days_done:
+        description: "Optional: days done in Play Console (\"opted in for N days continuously\")"
+        required: false
+        type: string
+        default: ""
 
 permissions: {}
 
@@ -45,6 +54,7 @@ jobs:
           OWNER: ${{ github.repository_owner }}
           REPO: ${{ github.event.repository.name }}
           COUNT: ${{ inputs.count }}
+          DAYS_DONE: ${{ inputs.days_done }}
         run: |
           set -euo pipefail
           if [[ -z "$GH_TOKEN" ]]; then
@@ -52,18 +62,20 @@ jobs:
             exit 1
           fi
           [[ "$COUNT" =~ ^[0-9]{1,4}$ ]] || { echo "::error::Type a whole number, like 5." >&2; exit 1; }
+          DAYS_DONE="${DAYS_DONE//[[:space:]]/}"
+          [[ -z "$DAYS_DONE" || "$DAYS_DONE" =~ ^[0-9]{1,2}$ ]] || { echo "::error::Days done is a whole number, like 3, or empty." >&2; exit 1; }
           gh api graphql -f owner="$OWNER" -f name="$REPO" -F number="$DISCUSSION" -f query='
             query($owner: String!, $name: String!, $number: Int!) {
               repository(owner: $owner, name: $name) { discussion(number: $number) { id body } }
             }' > discussion.json
           discussion_id="$(jq -r '.data.repository.discussion.id' discussion.json)"
           jq -r '.data.repository.discussion.body' discussion.json \
-            | python3 tools/play_testers.py update "$COUNT" > body.md
+            | python3 tools/play_testers.py update "$COUNT" "$DAYS_DONE" > body.md
           url="$(gh api graphql -f id="$discussion_id" -F body=@body.md -f query='
             mutation($id: ID!, $body: String!) {
               updateDiscussion(input: {discussionId: $id, body: $body}) { discussion { url } }
             }' --jq '.data.updateDiscussion.discussion.url')"
-          echo "Updated: $url ($COUNT testers)" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Updated: $url ($COUNT testers${DAYS_DONE:+, $DAYS_DONE days done in Play})" | tee -a "$GITHUB_STEP_SUMMARY"
 
   # Separate job, so the job that can publish the site never sees the owner's token.
   refresh-badge:
