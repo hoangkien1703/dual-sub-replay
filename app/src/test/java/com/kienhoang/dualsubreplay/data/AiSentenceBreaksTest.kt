@@ -157,6 +157,20 @@ class AiSentenceBreaksTest {
     }
 
     @Test
+    fun emptyCacheHasNoPhantomRow() {
+        val cache = AiSentenceBreakCache(folder.newFolder())
+        cache.write("empty", emptyList())
+        assertEquals(emptyList<String?>(), cache.read("empty", 0))
+    }
+
+    @Test
+    fun lineSeparatorsCannotShiftCachedRows() {
+        val cache = AiSentenceBreakCache(folder.newFolder())
+        cache.write("lines", listOf("a\rb\nc", null))
+        assertEquals(listOf("a b c", null), cache.read("lines", 2))
+    }
+
+    @Test
     fun legacyEchoIsRetriedWithoutDiscardingOtherChunks() {
         val track = List(3) { i -> cue(i * 3_000L, List(250) { "word" }.joinToString(" ")) }
         val cache = AiSentenceBreakCache(folder.newFolder())

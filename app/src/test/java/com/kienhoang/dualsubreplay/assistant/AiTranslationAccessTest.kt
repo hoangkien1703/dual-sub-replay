@@ -43,6 +43,7 @@ class AiTranslationAccessTest {
 
     @Test fun thinkingIsTurnedOffWhereTheServiceAllowsIt() {
         assertNull(aiTranslationEffort(AiProvider.GEMINI, "gemini-flash-lite-latest"))
+        assertNull(aiTranslationEffort(AiProvider.GEMINI, " GEMINI-Flash-Lite-Latest "))
         assertEquals("none", aiTranslationEffort(AiProvider.GEMINI, "gemini-2.5-flash"))
         assertEquals("none", aiTranslationEffort(AiProvider.OPENAI, "gpt-6-luna"))
         assertEquals("minimal", aiTranslationEffort(AiProvider.OPENAI, "gpt-5-mini"))

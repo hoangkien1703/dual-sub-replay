@@ -17,6 +17,59 @@ class AiSentenceBreakProgressTest {
     private fun words(count: Int) = List(count) { "word" }.joinToString(" ")
 
     @Test
+    fun anAlreadyPunctuatedOutroSurvivesReloadButASparseEchoDoesNot() =
+        runBlocking {
+            val sparse = words(250) + "."
+            val outro = "Thanks for watching."
+            val cues = listOf(RawCaptionCue(0, 90_000, sparse), RawCaptionCue(90_000, 92_000, outro))
+            assertTrue(needsAiSentenceBreaks("en", true, cues))
+            val rows = mutableListOf<String?>(null, null)
+            assertEquals(1, punctuateTrack(cues, rows, "English", ask = { _, request -> request }))
+            val cache = AiSentenceBreakCache(folder.newFolder())
+            val key = cache.keyFor("en", cues)
+            cache.write(key, rows)
+            val reloaded = cache.readForTrack(key, cues)!!.toMutableList()
+            assertEquals(listOf(null, outro), reloaded)
+            cache.write(key, listOf(null, outro.removeSuffix(".")))
+            assertEquals(listOf(null, null), cache.readForTrack(key, cues))
+            var calls = 0
+            punctuateTrack(cues, reloaded, "English", ask = { _, _ ->
+                calls++
+                null
+            })
+            assertEquals(1, calls)
+        }
+
+    private fun mergeVerified(
+        lines: List<String>,
+        duration: Long,
+    ): List<SubtitleSegment> {
+        val cues = lines.mapIndexed { i, text -> RawCaptionCue(i * duration, (i + 1) * duration, text, aiPunctuated = true) }
+        return SubtitleMerger.merge(cues, enhancedNaturalFlow = true)
+    }
+
+    @Test
+    fun aDistantPeriodCannotJoinAnEntireMonologue() {
+        val lines = List(19) { words(10) } + (words(10) + ".")
+        val segments = mergeVerified(lines, 3_000L)
+        assertTrue(segments.all { it.originalText.length <= 260 })
+        assertEquals(200, segments.sumOf { it.words.size })
+    }
+
+    @Test
+    fun slowSpeechStopsAtEighteenSeconds() {
+        val segments = mergeVerified(List(6) { "one two" } + "three.", 3_000L)
+        assertEquals(listOf(18_000L, 21_000L), segments.map { it.endMs })
+    }
+
+    @Test
+    fun interiorBreaksResetTheSentenceLimitsButKeepTheSegmentBounded() {
+        val lines = List(11) { "we go now. Then we walk" } + "home."
+        val segments = mergeVerified(lines, 3_000L)
+        assertEquals(listOf(60, 7), segments.map { it.words.size })
+    }
+
+    @Test
     fun anEchoOrCommaOnlyReplyLeavesTheChunkRetryable() =
         runBlocking {
             val text = words(25)

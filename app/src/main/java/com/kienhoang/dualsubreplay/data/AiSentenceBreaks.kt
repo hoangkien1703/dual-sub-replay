@@ -170,19 +170,22 @@ internal fun punctuatedRows(
     }
 }
 
-/** A successful chunk must restore a sentence end. A case or comma edit cannot split a row. */
+/** Only sparse chunks need a new stop. Keep an already punctuated outro across reloads. */
 private fun restoredRows(
     original: List<String>,
     reply: List<String>,
 ): List<String>? {
     val fixed = punctuatedRows(original, reply) ?: return null
-    val added =
-        original.indices.any { i ->
-            val before = words(original[i])
-            val after = words(fixed[i])
+    val before = original.flatMap(::words)
+    val after = fixed.flatMap(::words)
+    val sparse = before.count(::endsSentence) * WORDS_PER_SENTENCE_END < before.size
+    val restored =
+        if (sparse) {
             before.indices.any { !endsSentence(before[it]) && endsSentence(after[it]) }
+        } else {
+            after.count(::endsSentence) * WORDS_PER_SENTENCE_END >= before.size
         }
-    return fixed.takeIf { added }
+    return fixed.takeIf { restored }
 }
 
 /**
@@ -260,7 +263,12 @@ internal class AiSentenceBreakCache(
         directory.mkdirs()
         val file = File(directory, key)
         val temporary = File(directory, "$key.tmp")
-        temporary.writeText(rows.joinToString("\n", postfix = "\n") { it?.replace('\n', ' ').orEmpty() })
+        temporary.bufferedWriter().use { writer ->
+            for (row in rows) {
+                writer.write(row.orEmpty().replace('\r', ' ').replace('\n', ' '))
+                writer.write("\n")
+            }
+        }
         if (!temporary.renameTo(file)) {
             file.delete()
             temporary.renameTo(file)

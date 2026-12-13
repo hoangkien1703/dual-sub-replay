@@ -9,6 +9,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
 /** A subtitle request waits this long for the model; a window of sentences takes a few seconds. */
@@ -117,7 +118,7 @@ internal fun aiTranslationEffort(
         thinking !in aiTranslationThinkingLevels(provider) -> null
         thinking != AiTranslationThinking.OFF -> thinking.key
         // This alias rejected "none" with INVALID_ARGUMENT even without the schema.
-        provider == AiProvider.GEMINI && model == "gemini-flash-lite-latest" -> null
+        provider == AiProvider.GEMINI && model.trim().lowercase(Locale.ROOT) == "gemini-flash-lite-latest" -> null
         provider == AiProvider.GEMINI -> "none"
         else -> openAiNoThinkingEffort(model)
     }
