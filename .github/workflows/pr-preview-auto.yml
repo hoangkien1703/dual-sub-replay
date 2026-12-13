@@ -188,19 +188,15 @@ jobs:
             echo "publish=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # Fork PRs publish too (owner request 2026-10-28), but only once the owner has read the code
-          # and added the `publish-preview` label (security review 2026-11-18): a preview on this
-          # page looks official. Their APK keeps the throwaway key of the CI run that built it and
-          # its own package (.forkpreview), so it can never install over a normal preview.
+          # Fork PRs publish too (owner request 2026-10-28, label gate removed 2026-12-13,
+          # docs/specs/2026-12-13-fork-pr-auto-preview.md): GitHub's fork-workflow approval setting
+          # already gates CI behind the owner's manual approval after review. Their APK keeps the
+          # throwaway key of the CI run that built it and its own package (.forkpreview), so it can
+          # never install over a normal preview.
           echo "PR #$PR_NUMBER comes from $head_repo."
           if [[ "$head_repo" == "$GH_REPO" ]]; then
             echo "fork=false" >> "$GITHUB_OUTPUT"
           else
-            if ! jq -e '.labels | map(.name) | index("publish-preview")' <<< "$pr_json" > /dev/null; then
-              echo "::notice::Fork PR #$PR_NUMBER has no publish-preview label; no preview. Add the label, then re-run its Android CI."
-              echo "publish=false" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
             echo "fork=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -298,6 +294,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          FORK: ${{ steps.pr.outputs.fork }}
           PR_NUMBER: ${{ steps.pr.outputs.number }}
           BUILD_NUMBER: ${{ steps.ci.outputs.run_number }}
         run: |
@@ -307,6 +304,11 @@ jobs:
           cp verified/DualSub-Replay-preview.apk "release/$asset_name"
           sha256sum "release/$asset_name"
           echo "asset_name=$asset_name" >> "$GITHUB_OUTPUT"
+
+          # Fork previews use a throwaway key per run and have no self-update channel, so patches never apply.
+          if [[ "$FORK" == "true" ]]; then
+            exit 0
+          fi
 
           # A phone with the build this one replaces downloads a small patch (owner pick 2026-11-08,
           # docs/specs/2026-11-08-smaller-app-updates.md). Best effort: without it, the whole APK.
