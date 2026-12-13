@@ -13,6 +13,27 @@ object SubtitleMerger {
             RegexOption.IGNORE_CASE,
         )
 
+    /**
+     * A verified span can cross a heuristic cut only if a real sentence end is ahead.
+     * A cache hole or a long pause ends the span. Never extend an unfinished tail indefinitely.
+     */
+    private fun aiContinuations(ordered: List<RawCaptionCue>): BooleanArray {
+        val joins = BooleanArray(ordered.size)
+        var hasEnd = false
+        for (i in ordered.lastIndex downTo 1) {
+            val cue = ordered[i]
+            val previous = ordered[i - 1]
+            if (!cue.aiPunctuated || !previous.aiPunctuated || cue.startMs - previous.endMs > MAX_GAP_MS) {
+                hasEnd = false
+                continue
+            }
+            val line = clean(cue.text)
+            hasEnd = hasEnd || sentenceEnding.containsMatchIn(line) || sentenceBreak.containsMatchIn(line)
+            joins[i] = hasEnd
+        }
+        return joins
+    }
+
     fun merge(
         cues: List<RawCaptionCue>,
         enhancedNaturalFlow: Boolean = false,
@@ -23,6 +44,7 @@ object SubtitleMerger {
                 .sortedBy { it.startMs }
         if (ordered.isEmpty()) return emptyList()
 
+        val aiJoins = if (enhancedNaturalFlow && ordered.any { it.aiPunctuated }) aiContinuations(ordered) else null
         val speechEnds = cueSpeechEnds(ordered)
         val output = mutableListOf<SubtitleSegment>()
         var start = ordered.first().startMs
@@ -66,12 +88,11 @@ object SubtitleMerger {
             val gap = cue.startMs - end
             val startsWithConjunction = clauseConjunctions.containsMatchIn(nextText)
             val isPhraseBreak = startsWithConjunction && (gap >= 350L || end - start >= 3_000L) && text.length >= 32
-            val shouldStartNew =
-                gap > MAX_GAP_MS ||
-                    end - start >= MAX_DURATION_MS ||
-                    text.length >= MAX_CHARACTERS ||
-                    sentenceEnding.containsMatchIn(text) ||
-                    (enhancedNaturalFlow && isPhraseBreak)
+            // Keep verified sentences together before translation and replay derive their rows.
+            // Bound accumulation even when many AI rows have only interior sentence ends.
+            val keepTogether = aiJoins?.get(index) == true && pendingWords.size < AI_SENTENCE_BREAK_CHUNK_WORDS
+            val heuristicCut = end - start >= MAX_DURATION_MS || text.length >= MAX_CHARACTERS || (enhancedNaturalFlow && isPhraseBreak)
+            val shouldStartNew = gap > MAX_GAP_MS || sentenceEnding.containsMatchIn(text) || (!keepTogether && heuristicCut)
 
             if (shouldStartNew) {
                 flush()

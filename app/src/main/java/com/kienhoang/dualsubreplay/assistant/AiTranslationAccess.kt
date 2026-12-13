@@ -116,6 +116,8 @@ internal fun aiTranslationEffort(
     when {
         thinking !in aiTranslationThinkingLevels(provider) -> null
         thinking != AiTranslationThinking.OFF -> thinking.key
+        // This alias rejected "none" with INVALID_ARGUMENT even without the schema.
+        provider == AiProvider.GEMINI && model == "gemini-flash-lite-latest" -> null
         provider == AiProvider.GEMINI -> "none"
         else -> openAiNoThinkingEffort(model)
     }

@@ -146,7 +146,7 @@ class AiSentenceBreaksTest {
         // A track of another length is not this one.
         assertNull(cache.read(key, 4))
         assertEquals(
-            listOf(issueCues[0].copy(text = "Drink."), issueCues[1]),
+            listOf(issueCues[0].copy(text = "Drink.", aiPunctuated = true), issueCues[1]),
             applyAiSentenceBreaks(issueCues.take(2), listOf("Drink.", null)),
         )
         assertEquals(
@@ -154,6 +154,16 @@ class AiSentenceBreaksTest {
             aiSentenceBreakContext(listOf("it.", "this moss holds a huge amount of"))!!.length,
         )
         assertNull(aiSentenceBreakContext(emptyList()))
+    }
+
+    @Test
+    fun legacyEchoIsRetriedWithoutDiscardingOtherChunks() {
+        val track = List(3) { i -> cue(i * 3_000L, List(250) { "word" }.joinToString(" ")) }
+        val cache = AiSentenceBreakCache(folder.newFolder())
+        val key = cache.keyFor("en", track)
+        val good = track.first().text + "."
+        cache.write(key, listOf(track.first().text, good, null))
+        assertEquals(listOf(null, good, null), cache.readForTrack(key, track))
     }
 
     private fun cue(

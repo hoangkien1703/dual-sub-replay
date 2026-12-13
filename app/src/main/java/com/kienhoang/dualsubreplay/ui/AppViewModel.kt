@@ -1857,7 +1857,7 @@ class AppViewModel internal constructor(
             return cues
         }
         val key = aiSentenceBreakCache.keyFor(track.languageCode, cues)
-        val rows = aiSentenceBreakCache.read(key, cues.size) ?: List(cues.size) { null }
+        val rows = aiSentenceBreakCache.readForTrack(key, cues) ?: List(cues.size) { null }
         if (rows.any { it == null } && key !in aiSentenceBreakTried) {
             pendingAiSentenceBreaks = PendingAiSentenceBreaks(videoId, key, track.languageCode, cues, rows)
         }
@@ -1881,7 +1881,10 @@ class AppViewModel internal constructor(
                 val model =
                     withContext(Dispatchers.IO) {
                         application.aiTranslationModel(_state.value.aiTranslationModel, AiTranslationThinking.OFF, aiTransport)
-                    } ?: return@launch
+                    } ?: run {
+                        aiSentenceBreakTried -= pending.key
+                        return@launch
+                    }
                 val rows = pending.rows.toMutableList()
                 val language = TranslationLanguages.englishTargetName(pending.languageCode)
                 val answered =

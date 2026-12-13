@@ -46,6 +46,8 @@ private val SENTENCE_END_MARKS = setOf('.', '?', '!', '…')
 
 private fun words(text: String): List<String> = text.trim().split(WHITESPACE).filter { it.isNotEmpty() }
 
+private fun endsSentence(word: String) = word.trimEnd('"', '\'', '’', '”', ')').lastOrNull() in SENTENCE_END_MARKS
+
 /** A word's letters and digits in lower case: what the AI may not change. */
 internal fun wordCore(word: String): String = word.filter(Char::isLetterOrDigit).lowercase(Locale.ROOT)
 
@@ -62,7 +64,7 @@ internal fun needsAiSentenceBreaks(
     if (languageCode.substringBefore('-').lowercase(Locale.ROOT) in UNSPACED_LANGUAGES) return false
     val count = cues.sumOf { words(it.text).size }
     if (count < MIN_WORDS) return false
-    val ends = cues.sumOf { cue -> words(cue.text).count { it.trimEnd('"', '\'', '’', '”', ')').lastOrNull() in SENTENCE_END_MARKS } }
+    val ends = cues.sumOf { cue -> words(cue.text).count(::endsSentence) }
     return ends * WORDS_PER_SENTENCE_END < count
 }
 
@@ -168,6 +170,21 @@ internal fun punctuatedRows(
     }
 }
 
+/** A successful chunk must restore a sentence end. A case or comma edit cannot split a row. */
+private fun restoredRows(
+    original: List<String>,
+    reply: List<String>,
+): List<String>? {
+    val fixed = punctuatedRows(original, reply) ?: return null
+    val added =
+        original.indices.any { i ->
+            val before = words(original[i])
+            val after = words(fixed[i])
+            before.indices.any { !endsSentence(before[it]) && endsSentence(after[it]) }
+        }
+    return fixed.takeIf { added }
+}
+
 /**
  * [cue] reading [text] (the same words, punctuated): its timed words take the new spelling too when
  * there is one timed word per word, so the spoken-word highlight still lines up.
@@ -220,6 +237,22 @@ internal class AiSentenceBreakCache(
         return lines.map { it.ifBlank { null } }
     }
 
+    /** Reject legacy no-op chunks without invalidating the useful parts of the same track. */
+    fun readForTrack(
+        key: String,
+        cues: List<RawCaptionCue>,
+    ): List<String?>? {
+        val rows = read(key, cues.size)?.toMutableList() ?: return null
+        for (range in aiSentenceBreakChunks(cues)) {
+            val saved = range.mapNotNull { rows[it] }
+            if (saved.isEmpty()) continue
+            val original = range.map { cues[it].text }
+            val valid = saved.size == original.size && restoredRows(original, saved) == saved
+            if (!valid) range.forEach { rows[it] = null }
+        }
+        return rows
+    }
+
     fun write(
         key: String,
         rows: List<String?>,
@@ -227,7 +260,7 @@ internal class AiSentenceBreakCache(
         directory.mkdirs()
         val file = File(directory, key)
         val temporary = File(directory, "$key.tmp")
-        temporary.writeText(rows.joinToString("\n") { it?.replace('\n', ' ').orEmpty() })
+        temporary.writeText(rows.joinToString("\n", postfix = "\n") { it?.replace('\n', ' ').orEmpty() })
         if (!temporary.renameTo(file)) {
             file.delete()
             temporary.renameTo(file)
@@ -261,7 +294,7 @@ internal suspend fun punctuateTrack(
         val original = range.map { cues[it].text }
         val before = aiSentenceBreakContext((0 until range.first).map { rows[it] ?: cues[it].text })
         val (system, user) = aiSentenceBreakRequest(languageName, before, original)
-        val fixed = punctuatedRows(original, parseAiSentenceBreakReply(ask(system, user)) ?: emptyList())
+        val fixed = restoredRows(original, parseAiSentenceBreakReply(ask(system, user)) ?: emptyList())
         if (fixed == null) {
             // The service is down or the model can't keep the words: try again on the next app run.
             if (++failures >= AI_SENTENCE_BREAK_MAX_FAILURES) break
@@ -278,4 +311,8 @@ internal suspend fun punctuateTrack(
 internal fun applyAiSentenceBreaks(
     cues: List<RawCaptionCue>,
     rows: List<String?>,
-): List<RawCaptionCue> = cues.mapIndexed { index, cue -> rows.getOrNull(index)?.let { withPunctuatedText(cue, it) } ?: cue }
+): List<RawCaptionCue> =
+    cues.mapIndexed { index, cue ->
+        val row = rows.getOrNull(index)
+        if (row.isNullOrBlank()) cue else withPunctuatedText(cue, row).copy(aiPunctuated = true)
+    }
