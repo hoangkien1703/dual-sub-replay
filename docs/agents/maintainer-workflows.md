@@ -25,7 +25,10 @@ Discussion, comment on one, or reply under a comment.
   to the closed test, so the owner (or an agent, with the number the owner gave) types
   the Play Console number into that dispatch and it rewrites only the count block at the
   top of the tester guide, Discussion #259. `pages.yml` reads that block back into
-  `testers.json` for the README's Google Play testers badge.
+  `testers.json` for the README's Google Play testers badge. Its optional *days done*
+  input takes Play Console's "opted in for N days continuously" and moves the start of
+  the 14 days to today minus N, so the badge, the site and the in-app status message all
+  show Play's days left (owner ask 2026-12-13).
 
 ## Crediting contributors
 

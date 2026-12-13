@@ -67,6 +67,35 @@ class PlayTestersTest(unittest.TestCase):
         self.assertIn("<!-- goal-since: 2026-12-09 -->", body)
         self.assertIn("runs until **23 Dec 2026**", body)
 
+    def test_plays_days_done_moves_the_clock(self):
+        # Owner ask 2026-12-13: Play said 3 days done on 13 Dec, the badge counted from 9 Dec (10 left).
+        body = play_testers.update(BODY, 12, datetime.date(2026, 12, 9))
+        today = datetime.date(2026, 12, 13)
+        body = play_testers.update(body, 12, today, days_done=3)
+        self.assertIn("<!-- goal-since: 2026-12-10 -->", body)
+        self.assertIn("runs until **24 Dec 2026**", body)
+        self.assertEqual(1, body.count(play_testers.START))
+        since = play_testers.since_in(body)
+        self.assertEqual("12 of 12 · 11 days left", play_testers.badge(12, since, today)["message"])
+        # A later run without days done keeps the corrected day.
+        later = play_testers.update(body, 13, datetime.date(2026, 12, 15))
+        self.assertEqual(datetime.date(2026, 12, 10), play_testers.since_in(later))
+
+    def test_days_done_is_ignored_below_the_goal_and_capped_at_14(self):
+        today = datetime.date(2026, 12, 13)
+        self.assertIsNone(play_testers.since_in(play_testers.update(BODY, 11, today, days_done=3)))
+        body = play_testers.update(BODY, 12, today, days_done=40)
+        self.assertEqual(today - datetime.timedelta(days=14), play_testers.since_in(body))
+
+    def test_update_command_takes_an_optional_days_done(self):
+        import subprocess
+
+        script = str(Path(__file__).resolve().parents[1] / "play_testers.py")
+        run = lambda *args: subprocess.run([sys.executable, script, "update", *args], input=BODY, capture_output=True, text=True)
+        self.assertIn("<!-- testers: 12 -->", run("12", "").stdout)
+        self.assertIn("<!-- goal-since:", run("12", "3").stdout)
+        self.assertNotEqual(0, run("12", "three").returncode)
+
     def test_badge_counts_the_days_down(self):
         self.assertEqual("12 of 12 · 14 days left", play_testers.badge(12, DAY, DAY)["message"])
         day13 = DAY + datetime.timedelta(days=13)

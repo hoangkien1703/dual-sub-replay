@@ -40,3 +40,17 @@ opted-in"). Personal Google Groups have no member API either. So a person has to
 
 - Local: unit tests; dry run of `update 1`, then `update 6`, on #259's real body (one block, rest identical).
 - After merge: one run with the current Play Console number, then check #259 and the README badge.
+
+## Addendum 2026-12-13: match Play's days
+
+Owner ask: the badge said "10 days left" while Play Console said "12 testers have currently been opted in for 3 days
+continuously" (11 left). Play counts the days itself, and its count trailed the day we typed 12 (9 Dec).
+
+- *Update Play tester count* gains an optional `days_done` input. `tools/play_testers.py update COUNT DAYS_DONE` sets
+  `goal-since` to today (UTC) minus DAYS_DONE (capped at 14; ignored below 12), so the Discussion's end date, the README
+  badge, the site meter and the live in-app status (re-signed by `send-messages.yml` after the run) all follow Play.
+  Leaving it empty keeps the old behaviour.
+- In-app read state is kept by message id, so the re-signed status doesn't show as unread again.
+- Validation: unit tests (`test_play_testers.py`); dry run on #259's real body with `update 12 3` on 13 Dec gives
+  `goal-since: 2026-12-10`, "runs until 24 Dec 2026" and the badge "12 of 12 · 11 days left", rest of the post unchanged.
+- After merge: run *Update Play tester count* with count 12 and days done 3, then check #259, the README badge and the site.
