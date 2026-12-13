@@ -3,9 +3,11 @@ package com.kienhoang.dualsubreplay.ui
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
@@ -49,6 +51,42 @@ class LanguageSetupScreenTest {
     }
 
     @Test
+    fun nativeLanguageStartsOnThePhoneLanguageAndCanChange() {
+        // Owner request 2026-12-13: the phone's language is picked in advance; Skip keeps what the field shows.
+        var skippedWith: String? = null
+        var completed: Pair<String, String>? = null
+        composeRule.setContent {
+            DualSubTheme {
+                LanguageSetupScreen(
+                    onComplete = { native, learning -> completed = native to learning },
+                    onSkip = { skippedWith = it },
+                    initialNativeLanguage = "vi",
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Vietnamese").assertIsDisplayed()
+        saveUiEvidence("language-setup-phone-language", composeRule.onRoot().captureToImage())
+        // Only the learning language is still needed.
+        composeRule.onNodeWithTag("onboarding_continue").assertIsNotEnabled()
+        composeRule.onNodeWithTag("learning_language_picker").performClick()
+        composeRule.onNodeWithTag("language_search").performTextInput("Japanese")
+        composeRule.onNodeWithTag("language_option_learning_ja").performClick()
+        composeRule.onNodeWithTag("onboarding_continue").assertIsEnabled()
+
+        composeRule.onNodeWithTag("native_language_picker").performClick()
+        composeRule.onNodeWithTag("language_search").performTextInput("Engl")
+        composeRule.onNodeWithTag("language_option_native_en").performClick()
+        composeRule.onNodeWithText("English").assertIsDisplayed()
+
+        composeRule.onNodeWithTag("onboarding_skip").performClick()
+        composeRule.runOnIdle {
+            assertEquals("en", skippedWith)
+            assertEquals(null, completed)
+        }
+    }
+
+    @Test
     fun skipFinishesWithoutSelections() {
         var skipped = false
         var completed: Pair<String, String>? = null
@@ -56,7 +94,10 @@ class LanguageSetupScreenTest {
             DualSubTheme {
                 LanguageSetupScreen(
                     onComplete = { native, learning -> completed = native to learning },
-                    onSkip = { skipped = true },
+                    onSkip = { native ->
+                        skipped = true
+                        assertEquals(null, native)
+                    },
                 )
             }
         }

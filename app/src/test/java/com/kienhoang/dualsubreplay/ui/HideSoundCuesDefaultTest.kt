@@ -30,7 +30,7 @@ class HideSoundCuesDefaultTest {
 }
 
 /** A plain in-memory [SharedPreferences] for reading settings in unit tests. */
-private class MemoryPreferences(
+internal class MemoryPreferences(
     initial: Map<String, Any?> = emptyMap(),
 ) : SharedPreferences {
     private val values = initial.toMutableMap()

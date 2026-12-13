@@ -1172,7 +1172,18 @@ class AppViewModel internal constructor(
         finishOnboarding()
     }
 
-    fun skipOnboarding() = finishOnboarding()
+    /**
+     * Skip on the language screen keeps the native language it showed (the phone's, or the one the user
+     * picked); with none, English. Learning stays on auto.
+     */
+    fun skipOnboarding(nativeLanguage: String?) {
+        settings.saveSkippedOnboarding(nativeLanguage)
+        _state.update { it.copy(targetLanguage = settings.savedTargetLanguage()) }
+        finishOnboarding()
+    }
+
+    /** "Your native language" picked in advance on the first-launch screen. */
+    fun defaultNativeLanguage(): String = settings.defaultNativeLanguage()
 
     private fun finishOnboarding() {
         settings.putBoolean("onboarding_completed", true)

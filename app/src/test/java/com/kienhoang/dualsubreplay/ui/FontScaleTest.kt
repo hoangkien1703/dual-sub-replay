@@ -19,7 +19,7 @@ class FontScaleTest {
         assertEquals(1.75f, normalizeFontScale(1.75f))
         assertEquals(MAX_FONT_SCALE, normalizeFontScale(3f))
         assertEquals(MIN_FONT_SCALE, normalizeFontScale(0.5f))
-        assertEquals(1f, normalizeFontScale(Float.NaN))
+        assertEquals(DEFAULT_FONT_SCALE, normalizeFontScale(Float.NaN))
     }
 
     @Test

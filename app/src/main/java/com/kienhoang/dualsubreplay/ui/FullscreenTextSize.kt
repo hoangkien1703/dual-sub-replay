@@ -27,7 +27,7 @@ internal const val FULLSCREEN_FONT_SCALE_PREFERENCE = "fullscreen_font_scale"
 /** The stored fullscreen size, or null while it still follows Text size. */
 internal fun storedFullscreenFontScale(preferences: SharedPreferences): Float? =
     if (preferences.contains(FULLSCREEN_FONT_SCALE_PREFERENCE)) {
-        normalizeFontScale(preferences.getFloat(FULLSCREEN_FONT_SCALE_PREFERENCE, 1f))
+        normalizeFontScale(preferences.getFloat(FULLSCREEN_FONT_SCALE_PREFERENCE, DEFAULT_FONT_SCALE))
     } else {
         null
     }

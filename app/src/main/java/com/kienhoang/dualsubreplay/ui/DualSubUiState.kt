@@ -453,8 +453,15 @@ internal const val WORD_LEARNING_ACTIVE_ONLY_PREFERENCE = "word_learning_active_
 internal const val MIN_FONT_SCALE = 0.8f
 internal const val MAX_FONT_SCALE = 2f
 
+/**
+ * Text size until the user moves the slider (owner request 2026-12-13, was 100%). Only a saved size is
+ * kept, so installs that never touched Text size get 120%; Fullscreen text size follows it until set.
+ */
+internal const val DEFAULT_FONT_SCALE = 1.2f
+
 /** Subtitle text size multiplier; the slider and stored value share these bounds (issue #88). */
-internal fun normalizeFontScale(scale: Float): Float = if (scale.isFinite()) scale.coerceIn(MIN_FONT_SCALE, MAX_FONT_SCALE) else 1f
+internal fun normalizeFontScale(scale: Float): Float =
+    if (scale.isFinite()) scale.coerceIn(MIN_FONT_SCALE, MAX_FONT_SCALE) else DEFAULT_FONT_SCALE
 
 /**
  * The "guide_completed" preference only exists after the first-launch guide has

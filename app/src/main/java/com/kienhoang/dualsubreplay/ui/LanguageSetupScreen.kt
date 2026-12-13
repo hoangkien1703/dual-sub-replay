@@ -36,12 +36,19 @@ import com.kienhoang.dualsubreplay.translation.TranslationLanguages
 
 private enum class SetupPickerMode { NATIVE, LEARNING }
 
+/**
+ * First-launch languages. "Your native language" starts on [initialNativeLanguage] (the phone's language,
+ * owner request 2026-12-13) and can be changed; Skip reports what that field shows.
+ */
 @Composable
 fun LanguageSetupScreen(
     onComplete: (nativeLanguage: String, learningLanguage: String) -> Unit,
-    onSkip: () -> Unit,
+    onSkip: (nativeLanguage: String?) -> Unit,
+    initialNativeLanguage: String? = null,
 ) {
-    var nativeLanguage by remember { mutableStateOf<String?>(null) }
+    var nativeLanguage by remember {
+        mutableStateOf(initialNativeLanguage?.let(TranslationLanguages::targetCode)?.takeIf(TranslationLanguages::isSupported))
+    }
     var learningLanguage by remember { mutableStateOf<String?>(null) }
     var pickerMode by remember { mutableStateOf<SetupPickerMode?>(null) }
     var searchQuery by remember { mutableStateOf("") }
@@ -152,7 +159,7 @@ fun LanguageSetupScreen(
                 Text(stringResource(R.string.onboarding_language_continue))
             }
             TextButton(
-                onClick = onSkip,
+                onClick = { onSkip(nativeLanguage) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("onboarding_skip"),

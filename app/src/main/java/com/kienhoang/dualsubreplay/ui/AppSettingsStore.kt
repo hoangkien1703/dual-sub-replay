@@ -30,7 +30,12 @@ internal const val LEARNING_LANGUAGE_PREFERENCE = "learning_language"
  */
 internal class AppSettingsStore(
     private val preferences: SharedPreferences,
+    /** The phone's languages, first first; read through a lambda so unit tests can pick them. */
+    private val phoneLanguageTags: () -> List<String> = ::systemLanguageTags,
 ) {
+    /** "Your native language" for someone who has not picked one: the phone's language, or English. */
+    fun defaultNativeLanguage(): String = phoneNativeLanguage(phoneLanguageTags())
+
     fun loadInitialState(
         browserUrl: String,
         browserTabs: BrowserTabs,
@@ -50,10 +55,11 @@ internal class AppSettingsStore(
             )
         val rawOffset = preferences.getFloat(PORTRAIT_PANEL_OFFSET_PREFERENCE, DEFAULT_PORTRAIT_PANEL_OFFSET_FRACTION)
         val targetLanguage =
-            preferences
-                .getString("target_language", "vi")
-                ?.takeIf(TranslationLanguages::isSupported)
-                ?: "vi"
+            initialTargetLanguage(
+                stored = preferences.getString("target_language", null),
+                onboardingCompleted = onboardingCompleted,
+                phoneDefault = ::defaultNativeLanguage,
+            )
         val wordLearningTarget =
             preferences.getString(WORD_LEARNING_TARGET_PREFERENCE, DEFAULT_WORD_LEARNING_TARGET)
                 ?: DEFAULT_WORD_LEARNING_TARGET
@@ -65,7 +71,7 @@ internal class AppSettingsStore(
             studyPlayMode = storedStudyPlayMode(preferences.getString(STUDY_PLAY_MODE_PREFERENCE, null)),
             thirdLineEnabled = preferences.getBoolean(THIRD_LINE_ENABLED_PREFERENCE, false),
             thirdLanguage = storedThirdLanguage(preferences.getString(THIRD_LANGUAGE_PREFERENCE, null)),
-            fontScale = normalizeFontScale(preferences.getFloat("font_scale", 1f)),
+            fontScale = normalizeFontScale(preferences.getFloat("font_scale", DEFAULT_FONT_SCALE)),
             fullscreenFontScale = storedFullscreenFontScale(preferences),
             portraitPanelOffsetFraction = normalizePortraitPanelOffsetFraction(rawOffset),
             sourcePreference = storedSourcePreference(preferences.getString("preferred_caption_language", "auto")),
@@ -205,20 +211,35 @@ internal class AppSettingsStore(
             .apply()
     }
 
+    /** Removes every resettable setting; "Translate to" goes back to the phone's language (see [resetStateDefaults]). */
     fun clearAllResettable() {
         val editor = preferences.edit()
         RESETTABLE_SETTING_KEYS.forEach(editor::remove)
+        // Written, not removed: an absent value after onboarding reads as the old Vietnamese default.
+        editor.putString("target_language", defaultNativeLanguage())
         editor.apply()
     }
+
+    /** Skip on the language screen: keeps the native language it showed, so translation has a language to use. */
+    fun saveSkippedOnboarding(nativeLanguage: String?) {
+        val native =
+            nativeLanguage?.let(TranslationLanguages::targetCode)?.takeIf(TranslationLanguages::isSupported)
+                ?: FALLBACK_NATIVE_LANGUAGE
+        preferences.edit().putString("target_language", native).apply()
+    }
+
+    /** The saved "Translate to", or English if none is saved. */
+    fun savedTargetLanguage(): String =
+        preferences.getString("target_language", null)?.takeIf(TranslationLanguages::isSupported) ?: FALLBACK_NATIVE_LANGUAGE
 
     fun resetStateDefaults(current: DualSubUiState): DualSubUiState =
         current.copy(
             sourcePreference = "auto",
-            targetLanguage = "vi",
+            targetLanguage = defaultNativeLanguage(),
             recentTargetLanguages = emptyList(),
             thirdLineEnabled = false,
             thirdLanguage = null,
-            fontScale = 1f,
+            fontScale = DEFAULT_FONT_SCALE,
             fullscreenFontScale = null,
             portraitPanelOffsetFraction = DEFAULT_PORTRAIT_PANEL_OFFSET_FRACTION,
             landscapeSplitEnabled = true,
