@@ -5,6 +5,8 @@ data class RawCaptionCue(
     val endMs: Long,
     val text: String,
     val words: List<SubtitleWord> = emptyList(),
+    /** Transient coverage of a validated punctuation reply, including unchanged interior cues. */
+    val aiPunctuated: Boolean = false,
 )
 
 data class SubtitleSegment(

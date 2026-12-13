@@ -4,6 +4,9 @@ object SubtitleMerger {
     private const val MAX_GAP_MS = 1_200L
     private const val MAX_DURATION_MS = 6_000L
     private const val MAX_CHARACTERS = 96
+    private const val MAX_AI_SENTENCE_CHARACTERS = 260
+    private const val MAX_AI_SENTENCE_MS = 18_000L
+    private const val MAX_AI_SEGMENT_WORDS = 60
     private const val MIN_TIMED_WORD_TEXT_COVERAGE = 0.85f
     private val sentenceEnding = Regex("[.!?。！？…][\\\"'’”)]*$")
 
@@ -12,6 +15,53 @@ object SubtitleMerger {
             "^(and|but|so|because|although|however|then|if|when|while|therefore|or)\\b",
             RegexOption.IGNORE_CASE,
         )
+
+    /**
+     * A verified span can cross a heuristic cut only if a real sentence end is ahead.
+     * A cache hole or a long pause ends the span. Never extend an unfinished tail indefinitely.
+     */
+    private fun aiContinuations(ordered: List<RawCaptionCue>): BooleanArray {
+        val joins = BooleanArray(ordered.size)
+        var hasEnd = false
+        for (i in ordered.lastIndex downTo 1) {
+            val cue = ordered[i]
+            val previous = ordered[i - 1]
+            if (!cue.aiPunctuated || !previous.aiPunctuated || cue.startMs - previous.endMs > MAX_GAP_MS) {
+                hasEnd = false
+                continue
+            }
+            val line = clean(cue.text)
+            hasEnd = hasEnd || sentenceEnding.containsMatchIn(line) || sentenceBreak.containsMatchIn(line)
+            joins[i] = hasEnd
+        }
+        return joins
+    }
+
+    // Count the incoming cue too. Only its first sentence continues the current tail,
+    // but all of its words share the same timing fallback until the segment is split.
+    private fun exceedsAiLimits(
+        text: String,
+        next: String,
+        durationMs: Long,
+    ): Boolean {
+        if (durationMs > MAX_AI_SENTENCE_MS) return true
+        if (text.count { it == ' ' } + next.count { it == ' ' } + 2 > MAX_AI_SEGMENT_WORDS) return true
+        val lastBreak = sentenceBreak.findAll(text).lastOrNull()
+        val tailStart = lastBreak?.let { it.range.last + 1 } ?: 0
+        val headLength = sentenceBreak.find(next)?.range?.first ?: next.length
+        return text.length - tailStart + 1 + headLength > MAX_AI_SENTENCE_CHARACTERS
+    }
+
+    private fun shouldCutNormally(
+        text: String,
+        next: String,
+        gapMs: Long,
+        durationMs: Long,
+        natural: Boolean,
+    ): Boolean {
+        if (durationMs >= MAX_DURATION_MS || text.length >= MAX_CHARACTERS) return true
+        return natural && text.length >= 32 && (gapMs >= 350L || durationMs >= 3_000L) && clauseConjunctions.containsMatchIn(next)
+    }
 
     fun merge(
         cues: List<RawCaptionCue>,
@@ -23,9 +73,11 @@ object SubtitleMerger {
                 .sortedBy { it.startMs }
         if (ordered.isEmpty()) return emptyList()
 
+        val aiJoins = if (enhancedNaturalFlow && ordered.any { it.aiPunctuated }) aiContinuations(ordered) else null
         val speechEnds = cueSpeechEnds(ordered)
         val output = mutableListOf<SubtitleSegment>()
         var start = ordered.first().startMs
+        var tailStartMs = start
         var end = ordered.first().endMs
         var speechEnd = speechEnds.first()
         var text = clean(ordered.first().text)
@@ -64,23 +116,25 @@ object SubtitleMerger {
             if (index == 0) return@forEachIndexed
             val nextText = clean(cue.text)
             val gap = cue.startMs - end
-            val startsWithConjunction = clauseConjunctions.containsMatchIn(nextText)
-            val isPhraseBreak = startsWithConjunction && (gap >= 350L || end - start >= 3_000L) && text.length >= 32
-            val shouldStartNew =
-                gap > MAX_GAP_MS ||
-                    end - start >= MAX_DURATION_MS ||
-                    text.length >= MAX_CHARACTERS ||
-                    sentenceEnding.containsMatchIn(text) ||
-                    (enhancedNaturalFlow && isPhraseBreak)
+            val cut =
+                if (aiJoins?.get(index) == true) {
+                    exceedsAiLimits(text, nextText, speechEnds[index] - tailStartMs)
+                } else {
+                    shouldCutNormally(text, nextText, gap, end - start, enhancedNaturalFlow)
+                }
+            val shouldStartNew = gap > MAX_GAP_MS || sentenceEnding.containsMatchIn(text) || cut
 
             if (shouldStartNew) {
                 flush()
                 start = cue.startMs
+                tailStartMs = start
                 end = cue.endMs
                 speechEnd = speechEnds[index]
                 text = nextText
                 pendingWords = preparedCueWords(cue, speechEnds[index])
             } else {
+                // The new tail starts inside this cue. Its start time is a conservative bound.
+                if (aiJoins != null && sentenceBreak.containsMatchIn(nextText)) tailStartMs = cue.startMs
                 text += separator(text.lastOrNull(), nextText.firstOrNull()) + nextText
                 end = maxOf(end, cue.endMs)
                 speechEnd = maxOf(speechEnd, speechEnds[index])
