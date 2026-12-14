@@ -10,7 +10,9 @@ import java.time.LocalDate
 /**
  * Messages from the project in the menu's mailbox, an inbox like Gmail's (owner requests 2026-12-01 and
  * 2026-12-08, [spec](docs/specs/2026-12-08-gmail-style-inbox.md)): each message is read on its own page,
- * stays bold until it is opened (or is marked unread again), and goes to Trash when deleted. Trash empties itself
+ * stays bold until it is opened (or is marked unread again), and goes to Trash when deleted. The number on the envelope
+ * and the dot on ☰ count only messages that arrived since the inbox was last opened, so a look at the list clears
+ * them (owner request 2026-12-14, [spec](docs/specs/2026-12-14-mailbox-seen-and-mark-all-read.md)). Trash empties itself
  * after [MAILBOX_TRASH_KEEP_MS], or sooner with Delete forever (owner request 2026-12-10,
  * [spec](docs/specs/2026-12-10-inbox-long-press-and-trash.md)).
  *
@@ -135,11 +137,13 @@ private const val MAILBOX_READ_KEY = "read"
 private const val MAILBOX_DELETED_KEY = "deleted"
 private const val MAILBOX_SIGNED_KEY = "signed"
 private const val MAILBOX_TRASH_KEY = "trash"
+private const val MAILBOX_SEEN_KEY = "seen"
 
 /**
  * What the menu shows: the messages, newest first, which are still unread, and the signed ones' text by
- * entry id. A quiet signed message counts as unread inside the inbox only ([unreadCount] leaves it out).
- * [entries] holds Trash too: [trashedAtMs] says which are there and since when.
+ * entry id. A quiet signed message counts as unread inside the inbox only ([newCount] leaves it out).
+ * [entries] holds Trash too: [trashedAtMs] says which are there and since when. [seenIds] are the messages that
+ * were in the list when the inbox was last open: they stay bold while unread, but add nothing to [newCount].
  */
 internal data class Mailbox(
     val entries: List<MailboxEntry> = emptyList(),
@@ -149,6 +153,8 @@ internal data class Mailbox(
     val muted: Boolean = false,
     /** Messages in Trash, by id, and when each went there. */
     val trashedAtMs: Map<String, Long> = emptyMap(),
+    /** Messages listed when the inbox was last open. */
+    val seenIds: Set<String> = emptySet(),
 ) {
     /** The inbox: every message not in Trash, newest first. */
     val inbox: List<MailboxEntry> get() = entries.filter { it.id !in trashedAtMs }
@@ -156,8 +162,15 @@ internal data class Mailbox(
     /** Trash, most recently deleted first. */
     val trash: List<MailboxEntry> get() = entries.filter { it.id in trashedAtMs }.sortedByDescending { trashedAtMs[it.id] }
 
-    val unreadCount: Int get() = if (muted) 0 else inbox.count { it.id in unreadIds && signed[it.id]?.quiet != true }
-    val unread: Boolean get() = unreadCount > 0
+    /** Unread messages in the inbox, quiet ones too: what Mark all as read would change. */
+    val unreadInInbox: List<MailboxEntry> get() = inbox.filter { it.id in unreadIds }
+
+    /** The number on the envelope: unread messages that came after the inbox was last opened. */
+    val newCount: Int
+        get() = if (muted) 0 else unreadInInbox.count { it.id !in seenIds && signed[it.id]?.quiet != true }
+
+    /** The dot on ☰. */
+    val hasNew: Boolean get() = newCount > 0
 }
 
 /**
@@ -211,9 +224,12 @@ internal object MailboxState {
             } else {
                 migratedReadIds(decodeMailbox(saved), preferences.getLong(MAILBOX_OPENED_KEY, 0))
             }.filter { id -> entries.any { it.id == id } }.toSet()
+        // Before this version nothing was marked seen: unread messages keep the dot until the inbox is opened once.
+        val seen = savedIds(preferences.getString(MAILBOX_SEEN_KEY, null)).filter { id -> entries.any { it.id == id } }.toSet()
         preferences
             .edit()
             .putString(MAILBOX_ENTRIES_KEY, encodeMailbox(entries))
+            .putString(MAILBOX_SEEN_KEY, seen.joinToString(";"))
             .putString(MAILBOX_DELETED_KEY, encodeMailbox(deleted))
             .putString(MAILBOX_READ_KEY, read.joinToString(";"))
             .putString(MAILBOX_SIGNED_KEY, JSONObject(kept.mapValues { it.value.json }).toString())
@@ -230,6 +246,7 @@ internal object MailboxState {
                     it.id to
                         it.receivedAtMs
                 },
+                seen,
             )
     }
 
@@ -262,6 +279,36 @@ internal object MailboxState {
         val saved = readIds(preferences.getString(MAILBOX_READ_KEY, null))
         preferences.edit().putString(MAILBOX_READ_KEY, (if (read) saved + id else saved - id).joinToString(";")).apply()
         mutableMailbox.value = mailbox.copy(unreadIds = if (read) mailbox.unreadIds - id else mailbox.unreadIds + id)
+    }
+
+    /**
+     * The inbox is open: every message in it now counts as seen, so the envelope's number and the dot on ☰ go,
+     * while each unread message stays bold until it is opened (owner request 2026-12-14).
+     */
+    @Synchronized
+    fun markSeen(context: Context) {
+        val mailbox = mutableMailbox.value
+        val ids = mailbox.entries.map { it.id }.toSet()
+        if (mailbox.seenIds.containsAll(ids)) return
+        preferences(context).edit().putString(MAILBOX_SEEN_KEY, ids.joinToString(";")).apply()
+        mutableMailbox.value = mailbox.copy(seenIds = ids)
+    }
+
+    /** Mark all as read: every message in the inbox (not Trash) is read, and so seen. */
+    @Synchronized
+    fun markAllRead(context: Context) {
+        val mailbox = mutableMailbox.value
+        val ids = mailbox.unreadInInbox.map { it.id }.toSet()
+        if (ids.isEmpty()) return
+        val preferences = preferences(context)
+        val read = readIds(preferences.getString(MAILBOX_READ_KEY, null)) + ids
+        val seen = mailbox.seenIds + ids
+        preferences
+            .edit()
+            .putString(MAILBOX_READ_KEY, read.joinToString(";"))
+            .putString(MAILBOX_SEEN_KEY, seen.joinToString(";"))
+            .apply()
+        mutableMailbox.value = mailbox.copy(unreadIds = mailbox.unreadIds - ids, seenIds = seen)
     }
 
     /** Moves [id] to Trash ([trashed] true, for a week) or back to the inbox. */
@@ -342,7 +389,9 @@ internal object MailboxState {
 
     private fun encodeTrash(trash: Map<String, Long>): String = encodeMailbox(trash.map { (id, ms) -> MailboxEntry(id, ms) })
 
-    private fun readIds(saved: String?): Set<String> =
+    private fun readIds(saved: String?): Set<String> = savedIds(saved)
+
+    private fun savedIds(saved: String?): Set<String> =
         saved
             .orEmpty()
             .split(';')

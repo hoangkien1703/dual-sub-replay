@@ -14,6 +14,10 @@
     <string name="mailbox_moved_to_trash">휴지통으로 이동했습니다</string>
     <string name="mailbox_mark_read">읽음으로 표시</string>
     <string name="mailbox_mark_unread">읽지 않음으로 표시</string>
+    <string name="mailbox_mark_all_read">모두 읽음으로 표시</string>
+    <string name="mailbox_mark_all_read_question">모든 메시지를 읽음으로 표시할까요?</string>
+    <string name="mailbox_mark_all_read_confirm">모두 읽음</string>
+    <string name="mailbox_cancel">취소</string>
     <string name="mailbox_restore">복원</string>
     <string name="mailbox_delete_forever">영구 삭제</string>
     <string name="mailbox_trash_emptied">휴지통을 비웠습니다</string>

@@ -43,7 +43,10 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
 - Mailbox (owner picks 2026-12-01 and 2026-12-08, [spec](../../specs/2026-12-08-gmail-style-inbox.md)): a Gmail-style
   inbox (`ui/MailboxUi.kt`, `data/Mailbox.kt`) with per-message read, swipe or trash to delete (Undo), and a number
   on the menu's envelope. Holding a message opens Mark as read/unread and Move to Trash; deleted messages wait 7 days
-  in Trash (Restore, Delete forever, Empty Trash), then go for good ([spec](../../specs/2026-12-10-inbox-long-press-and-trash.md)). Its messages are built-in ones the switches turn on, and **signed messages**
+  in Trash (Restore, Delete forever, Empty Trash), then go for good ([spec](../../specs/2026-12-10-inbox-long-press-and-trash.md)).
+  The envelope's number and the ☰ dot count only unread messages that came after the inbox was last opened (a look at
+  the list clears them; rows stay bold until opened), and the inbox's ✓✓ icon marks all read after a confirm
+  ([spec](../../specs/2026-12-14-mailbox-seen-and-mark-all-read.md)). Its messages are built-in ones the switches turn on, and **signed messages**
   (`data/RemoteMessages.kt`): `remote-config/messages.json`, signed by the hand-run `send-messages.yml` with the
   key in the main-only `messages` environment, read from the `messages` branch with the switches (and every hour
   while the app is open). The app shows only text its built-in public key signed, as plain text, with links only to

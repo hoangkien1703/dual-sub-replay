@@ -27,6 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenu
@@ -174,14 +175,15 @@ internal fun UnreadDot(
 }
 
 /**
- * The mail icon at the top of the menu: faint while nothing is new, in colour with the number of unread
- * messages otherwise (owner picks 2026-12-01 and 2026-12-08). It opens the inbox.
+ * The mail icon at the top of the menu: faint while nothing is new, in colour with the number of new messages
+ * otherwise (owner picks 2026-12-01 and 2026-12-08). It opens the inbox; once the inbox has been open, the number
+ * goes even for messages still unread (owner request 2026-12-14).
  */
 @Composable
 internal fun MailboxButton() {
     val mailbox by MailboxState.mailbox.collectAsState()
     var open by rememberSaveable { mutableStateOf(false) }
-    val count = mailbox.unreadCount
+    val count = mailbox.newCount
     val description =
         if (count > 0) {
             stringResource(R.string.mailbox_open_unread, count)
@@ -303,6 +305,8 @@ private fun MailboxPage(onDismiss: () -> Unit) {
             stringResource(R.string.mailbox_trash_emptied),
         )
     val items = inboxItems(if (showTrash) mailbox.trash else mailbox.inbox, mailbox.signed)
+    // Seeing the list is enough to clear the number and the dot, also for messages that arrive while it is open.
+    LaunchedEffect(mailbox.entries) { MailboxState.markSeen(context) }
     FullScreenPage(
         onDismiss = onDismiss,
         backClosesPage = openId == null && !showTrash,
@@ -327,6 +331,7 @@ private fun MailboxPage(onDismiss: () -> Unit) {
                             items,
                             mailbox.unreadIds,
                             actions,
+                            onMarkAllRead = { MailboxState.markAllRead(context) },
                             onOpen = { openId = it },
                             onTrash = { showTrash = true },
                             onClose = close,
@@ -343,13 +348,21 @@ private fun InboxList(
     items: List<InboxItem>,
     unreadIds: Set<String>,
     actions: MessageActions,
+    onMarkAllRead: () -> Unit,
     onOpen: (String) -> Unit,
     onTrash: () -> Unit,
     onClose: () -> Unit,
 ) {
+    var confirmMarkAll by rememberSaveable { mutableStateOf(false) }
+    val anyUnread = items.any { it.entry.id in unreadIds }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.mailbox_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            if (anyUnread) {
+                IconButton(onClick = { confirmMarkAll = true }, modifier = Modifier.testTag("mailbox_mark_all_read")) {
+                    Icon(Icons.Outlined.DoneAll, contentDescription = stringResource(R.string.mailbox_mark_all_read))
+                }
+            }
             IconButton(onClick = onTrash, modifier = Modifier.testTag("mailbox_open_trash")) {
                 Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.mailbox_trash))
             }
@@ -377,6 +390,38 @@ private fun InboxList(
             }
         }
     }
+    if (confirmMarkAll && anyUnread) {
+        MarkAllReadDialog(
+            onConfirm = {
+                confirmMarkAll = false
+                onMarkAllRead()
+            },
+            onDismiss = { confirmMarkAll = false },
+        )
+    }
+}
+
+/** Asks before Mark all as read, which can't be undone in one tap (owner request 2026-12-14). A confirmation: no X. */
+@Composable
+private fun MarkAllReadDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.mailbox_mark_all_read_question)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm, modifier = Modifier.testTag("mailbox_mark_all_read_confirm")) {
+                Text(stringResource(R.string.mailbox_mark_all_read_confirm))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("mailbox_mark_all_read_cancel")) {
+                Text(stringResource(R.string.mailbox_cancel))
+            }
+        },
+        modifier = Modifier.testTag("mailbox_mark_all_read_dialog"),
+    )
 }
 
 @Composable

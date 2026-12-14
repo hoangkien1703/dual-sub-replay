@@ -1,6 +1,6 @@
 /*
  * Material icon vector paths extracted from androidx.compose.material:material-icons-extended:1.7.8
- * (Copyright The Android Open Source Project, Apache License 2.0). Keeping only the 76 extended
+ * (Copyright The Android Open Source Project, Apache License 2.0). Keeping only the 77 extended
  * icons this app uses avoids pulling ~11,000 unused Compose icon classes into debug builds and R8.
  */
 @file:Suppress("ktlint:standard:property-naming")
@@ -109,6 +109,7 @@ internal val Icons.Filled.VisibilityOff: ImageVector get() = AppIconCache.filled
 internal val Icons.Outlined.Flag: ImageVector get() = AppIconCache.outlinedFlag
 internal val Icons.Outlined.Mail: ImageVector get() = AppIconCache.outlinedMail
 internal val Icons.Outlined.DeleteForever: ImageVector get() = AppIconCache.outlinedDeleteForever
+internal val Icons.Outlined.DoneAll: ImageVector get() = AppIconCache.outlinedDoneAll
 internal val Icons.Outlined.Drafts: ImageVector get() = AppIconCache.outlinedDrafts
 internal val Icons.Outlined.MarkEmailUnread: ImageVector get() = AppIconCache.outlinedMarkEmailUnread
 internal val Icons.Outlined.RestoreFromTrash: ImageVector get() = AppIconCache.outlinedRestoreFromTrash
@@ -801,6 +802,14 @@ private object AppIconCache {
             "M14.12,10.47 L12,12.59 l-2.13,-2.12 l-1.41,1.41 L10.59,14 l-2.12,2.12 l1.41,1.41 L12,15.41 " +
                 "l2.12,2.12 l1.41,-1.41 L13.41,14 l2.12,-2.12 Z M15.5,4 l-1,-1 h-5 l-1,1 H5 v2 h14 V4 Z " +
                 "M6,19 c0,1.1,0.9,2,2,2 h8 c1.1,0,2,-0.9,2,-2 V7 H6 v12 Z M8,9 h8 v10 H8 V9 Z",
+        )
+    }
+
+    val outlinedDoneAll: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        appIcon(
+            "Outlined.DoneAll",
+            "M18,7 l-1.41,-1.41 l-6.34,6.34 l1.41,1.41 L18,7 Z M22.24,5.59 L11.66,16.17 L7.48,12 l-1.41,1.41 " +
+                "L11.66,19 l12,-12 l-1.42,-1.41 Z M0.41,13.41 L6,19 l1.41,-1.41 L1.83,12 L0.41,13.41 Z",
         )
     }
 
