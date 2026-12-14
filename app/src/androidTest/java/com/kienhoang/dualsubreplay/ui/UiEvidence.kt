@@ -13,9 +13,42 @@ internal fun saveUiEvidence(name: String) {
     val output = InstrumentationRegistry.getArguments().getString("additionalTestOutputDir") ?: return
     val directory = File(output).apply { mkdirs() }
     StatusBarDemoMode.enterOnce()
-    val screenshot = instrumentation.uiAutomation.takeScreenshot() ?: return
+    var screenshot = instrumentation.uiAutomation.takeScreenshot() ?: return
+    // A screen whose first frame hasn't reached the display yet comes out as one plain color: wait and take it again.
+    var retries = 0
+    while (retries < BLANK_SCREEN_RETRIES && looksBlank(screenshot)) {
+        screenshot.recycle()
+        instrumentation.waitForIdleSync()
+        SystemClock.sleep(BLANK_SCREEN_WAIT_MS)
+        screenshot = instrumentation.uiAutomation.takeScreenshot() ?: return
+        retries++
+    }
     File(directory, "$name.png").outputStream().use { screenshot.compress(Bitmap.CompressFormat.PNG, 100, it) }
     screenshot.recycle()
+}
+
+private const val BLANK_SCREEN_RETRIES = 5
+private const val BLANK_SCREEN_WAIT_MS = 300L
+private const val BLANK_SCREEN_SAMPLES = 24
+
+/** The status and navigation bars fit in the top and bottom tenth of the screen. */
+private const val BLANK_SCREEN_BAR_SHARE = 10
+
+/** True when the app's part of the screen (between the status and navigation bars) is a single color. */
+private fun looksBlank(screenshot: Bitmap): Boolean = runCatching { isOneColor(screenshot) }.getOrDefault(false)
+
+private fun isOneColor(screenshot: Bitmap): Boolean {
+    val top = screenshot.height / BLANK_SCREEN_BAR_SHARE
+    val bottom = screenshot.height - screenshot.height / BLANK_SCREEN_BAR_SHARE
+    val first = screenshot.getPixel(screenshot.width / 2, top)
+    for (row in 0..BLANK_SCREEN_SAMPLES) {
+        val y = top + (bottom - top - 1) * row / BLANK_SCREEN_SAMPLES
+        for (column in 0..BLANK_SCREEN_SAMPLES) {
+            val x = (screenshot.width - 1) * column / BLANK_SCREEN_SAMPLES
+            if (screenshot.getPixel(x, y) != first) return false
+        }
+    }
+    return true
 }
 
 internal fun saveUiEvidence(
