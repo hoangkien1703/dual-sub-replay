@@ -20,7 +20,7 @@ internal enum class HolidayLook {
 }
 
 /**
- * A one-day holiday with an effect when the app opens. The first open that day (once a year) gets the big effect and
+ * A holiday with an effect when the app opens. The first open on it each year (once a year) gets the big effect and
  * the greeting banner in the top bar; later opens get the small effect only when [smallOnLaterOpens]. A day with
  * [forLunarCultures] shows only to people with a Lunar New Year culture ([lunarNewYearCultureFor]), on its own day.
  */
@@ -53,7 +53,7 @@ internal enum class HolidayDay(
     fun bigKey(year: Int): String = "$id-$year"
 }
 
-/** One effect to show now: [big] is the first open of the day, with the greeting banner. */
+/** One effect to show now: [big] is the first open on that holiday this year (once a year), with the greeting banner. */
 internal data class HolidayShow(
     val day: HolidayDay,
     val big: Boolean,

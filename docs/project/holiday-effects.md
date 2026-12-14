@@ -18,7 +18,7 @@ Code: `ui/HolidayCalendar.kt` (dates and rules), `ui/HolidayEffects.kt` (drawing
 
 ## Rules every effect follows
 
-- **Once only:** the big effect and the banner show on the first open of that day, once per holiday per year. The app
+- **Big effect once a year:** the big effect and the banner show only on the first open on that holiday each year. The app
   remembers it in its own preferences file (`holiday_effects_shown`, keys like `new-year-2027`), which "Reset all
   settings" does not clear; keys older than last year are dropped.
 - **An open** is the app coming to the front. Later opens show the simple effect only when at least 30 minutes passed
