@@ -32,6 +32,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
@@ -563,6 +564,59 @@ class SubtitleUiTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Original line 4").assertIsDisplayed()
         composeRule.onNodeWithTag("jump_back_pill").assertDoesNotExist()
+    }
+
+    @Test
+    fun aPageTurnWaitsWhileReadingBackButASeekStillWins() {
+        val segments =
+            List(90) { index ->
+                SubtitleSegment(
+                    id = index.toLong(),
+                    startMs = index * 2_000L,
+                    endMs = index * 2_000L + 1_900L,
+                    originalText = "Line $index",
+                    translatedText = "Translation $index",
+                )
+            }
+        var state by mutableStateOf(
+            DualSubUiState(segments = segments, currentIndex = 30, wordLearningEnabled = false, tapToLearnEnabled = false),
+        )
+        composeRule.setContent {
+            DualSubTheme {
+                Box(Modifier.fillMaxWidth().height(300.dp).testTag("page")) {
+                    SubtitleTimeline(state, onReplay = {})
+                }
+            }
+        }
+        val page = composeRule.onNodeWithTag("page")
+        composeRule.onNodeWithText("Line 30").assertIsDisplayed()
+        composeRule.mainClock.autoAdvance = false
+        try {
+            page.performTouchInput { swipeDown() }
+            composeRule.mainClock.advanceTimeBy(1_200)
+            composeRule.onNodeWithText("Now playing · 1:00").assertIsDisplayed()
+            state = state.copy(currentIndex = 31)
+            composeRule.mainClock.advanceTimeBy(600)
+            composeRule.onNodeWithText("Now playing · 1:02").assertIsDisplayed()
+            composeRule.onNodeWithText("Line 31").assertDoesNotExist()
+
+            // Ending the grace period alone must not pull the page away.
+            composeRule.mainClock.advanceTimeBy(JUMP_BACK_LINGER_MS + 500)
+            composeRule.onNodeWithTag("jump_back_pill").assertDoesNotExist()
+            composeRule.onNodeWithText("Line 31").assertDoesNotExist()
+            state = state.copy(currentIndex = 32)
+            composeRule.mainClock.advanceTimeBy(1_500)
+            composeRule.onNodeWithText("Line 32").assertIsDisplayed()
+
+            page.performTouchInput { swipeDown() }
+            composeRule.mainClock.advanceTimeBy(1_200)
+            composeRule.onNodeWithTag("jump_back_pill").assertIsDisplayed()
+            state = state.copy(currentIndex = 80)
+            composeRule.mainClock.advanceTimeBy(400)
+            composeRule.onNodeWithText("Line 80").assertIsDisplayed()
+        } finally {
+            composeRule.mainClock.autoAdvance = true
+        }
     }
 
     @Test
