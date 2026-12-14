@@ -134,4 +134,22 @@ class InternetConnectionTest {
         // On-device chosen in Settings: nothing to go back to.
         assertEquals(InternetBackRetry.NONE, internetBackRetry(fallback.copy(translationEngine = TranslationEngine.ON_DEVICE)))
     }
+
+    @Test
+    fun offlineRetryStaysCoveredAcrossReloadStartAndClearsWhenStoppedOrOnlineError() {
+        val offline = PageProblem("No internet connection", offline = true)
+        val onlineError = PageProblem("HTTP 500", offline = false)
+
+        // Reload from an offline screen covers the old page; onPageStarted (after pageError clears) keeps it covered.
+        val afterReload = nextRetryingOfflinePage(false, offline, OfflineRetryEvent.START_LOAD)
+        assertTrue(afterReload)
+        assertTrue(nextRetryingOfflinePage(afterReload, null, OfflineRetryEvent.START_LOAD))
+
+        // Commit, finish, error, renderer crash, or stopped navigation always clears the cover.
+        assertFalse(nextRetryingOfflinePage(afterReload, null, OfflineRetryEvent.STOPPED_OR_SETTLED))
+        assertFalse(nextRetryingOfflinePage(afterReload, offline, OfflineRetryEvent.STOPPED_OR_SETTLED))
+
+        // Starting a reload from a non-offline error never leaves an offline retry cover active.
+        assertFalse(nextRetryingOfflinePage(true, onlineError, OfflineRetryEvent.START_LOAD))
+    }
 }

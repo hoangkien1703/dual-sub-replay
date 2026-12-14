@@ -12,7 +12,7 @@
     <string name="practice_due_words_button">Vaxtı çatan sözləri məşq et</string>
     <string name="practice_search_label">Söz və ya məna axtar</string>
     <string name="practice_empty_title">Hələ söz saxlanmayıb</string>
-    <string name="practice_empty_hint">Subtitrdəki sözə toxunun, “%1$s” seçin, sonra “%2$s” düyməsinə toxunun.</string>
+    <string name="practice_empty_hint">Altyazıdakı sözə toxunun, “%1$s” seçin, sonra “%2$s” düyməsinə toxunun.</string>
     <string name="practice_next_review">Növbəti təkrar: %1$s</string>
     <string name="practice_pronounce">Tələffüz et</string>
     <string name="practice_open_google_translate">Google Tərcümədə aç</string>

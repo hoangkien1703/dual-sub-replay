@@ -474,8 +474,12 @@ internal fun SingleYouTubePage(
 
     // WebView keeps drawing the old document between reload() and the first new frame.
     fun startPageLoad() {
-        if (pageError?.offline == true) retryingOfflinePage = true
+        retryingOfflinePage = nextRetryingOfflinePage(retryingOfflinePage, pageError, OfflineRetryEvent.START_LOAD)
         pageError = null
+    }
+
+    fun finishOfflineRetry() {
+        retryingOfflinePage = nextRetryingOfflinePage(retryingOfflinePage, pageError, OfflineRetryEvent.STOPPED_OR_SETTLED)
     }
 
     var fullscreenSession by remember { mutableStateOf<WebFullscreenSession?>(null) }
@@ -597,12 +601,14 @@ internal fun SingleYouTubePage(
                     }
                     return when (destination) {
                         EmbeddedNavigationDecision.OPEN_EXTERNAL -> {
+                            finishOfflineRetry()
                             view.stopLoading()
                             openExternalHttpsUrl(context, url)
                             true
                         }
 
                         EmbeddedNavigationDecision.BLOCK -> {
+                            finishOfflineRetry()
                             view.stopLoading()
                             true
                         }
@@ -648,12 +654,12 @@ internal fun SingleYouTubePage(
                     view: WebView,
                     url: String?,
                 ) {
-                    retryingOfflinePage = false
+                    finishOfflineRetry()
                 }
 
                 override fun onPageFinished(view: WebView, url: String?) {
                     super.onPageFinished(view, url)
-                    retryingOfflinePage = false
+                    finishOfflineRetry()
                     if (url != null && handleMainFrameUrl(view, url)) return
                     rendererRecoveryUsed = false
                     webViewUnavailable = false
@@ -694,6 +700,7 @@ internal fun SingleYouTubePage(
                 ) {
                     super.onReceivedError(view, request, error)
                     if (request.isForMainFrame) {
+                        finishOfflineRetry()
                         pageError =
                             if (pageFailedOffline(error.errorCode, context.hasInternetNow())) {
                                 PageProblem(resources.getString(R.string.player_no_internet), offline = true)
@@ -710,6 +717,7 @@ internal fun SingleYouTubePage(
                 ) {
                     super.onReceivedHttpError(view, request, errorResponse)
                     if (request.isForMainFrame && errorResponse.statusCode >= 400) {
+                        finishOfflineRetry()
                         pageError = PageProblem(resources.getString(R.string.player_youtube_http_error, errorResponse.statusCode))
                     }
                 }
@@ -718,6 +726,7 @@ internal fun SingleYouTubePage(
                     view: WebView,
                     detail: RenderProcessGoneDetail,
                 ): Boolean {
+                    finishOfflineRetry()
                     val crashed = detail.didCrash()
                     val message = if (crashed) {
                         "The Android WebView renderer crashed."
@@ -1198,6 +1207,28 @@ internal data class PageProblem(
     val message: String,
     val offline: Boolean = false,
 )
+
+internal enum class OfflineRetryEvent {
+    START_LOAD,
+    STOPPED_OR_SETTLED,
+}
+
+/**
+ * Whether WebView is still replacing a failed offline document during a reload or navigation.
+ *
+ * `reloadPage()` clears [problem] before `onPageStarted` fires, so starting a load with no current
+ * [problem] keeps an in-flight offline retry covered until the new page commits, finishes, fails,
+ * or is stopped.
+ */
+internal fun nextRetryingOfflinePage(
+    retryingOfflinePage: Boolean,
+    problem: PageProblem?,
+    event: OfflineRetryEvent,
+): Boolean =
+    when (event) {
+        OfflineRetryEvent.START_LOAD -> problem?.offline ?: retryingOfflinePage
+        OfflineRetryEvent.STOPPED_OR_SETTLED -> false
+    }
 
 /**
  * The text read from the picture, or the AI captions from the video's sound, stand in while the page
