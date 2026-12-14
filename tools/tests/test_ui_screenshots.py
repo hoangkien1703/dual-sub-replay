@@ -28,6 +28,90 @@ def png(width=2, height=2, color=(0, 0, 0, 255)):
     )
 
 
+def filtered_png(rows, pixel=3, offset=0, only=None):
+    """An 8-bit RGB (pixel=3) or RGBA (pixel=4) PNG of rows (lists of byte values), each row written with
+    the PNG filters in turn (None, Sub, Up, Average, Paeth, starting at offset), or all with filter only."""
+
+    def chunk(kind, data):
+        body = kind + data
+        return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
+
+    width = len(rows[0]) // pixel
+    raw, previous = bytearray(), [0] * len(rows[0])
+    for index, row in enumerate(rows):
+        kind = only if only is not None else (index + offset) % 5
+        out = []
+        for i, value in enumerate(row):
+            left = row[i - pixel] if i >= pixel else 0
+            up = previous[i]
+            corner = previous[i - pixel] if i >= pixel else 0
+            if kind == 0:
+                predictor = 0
+            elif kind == 1:
+                predictor = left
+            elif kind == 2:
+                predictor = up
+            elif kind == 3:
+                predictor = (left + up) >> 1
+            else:
+                estimate = left + up - corner
+                pa, pb, pc = abs(estimate - left), abs(estimate - up), abs(estimate - corner)
+                predictor = left if pa <= pb and pa <= pc else (up if pb <= pc else corner)
+            out.append((value - predictor) & 255)
+        raw += bytes([kind]) + bytes(out)
+        previous = row
+    color = 2 if pixel == 3 else 6
+    return (
+        ui_screenshots.PNG_SIGNATURE
+        + chunk(b"IHDR", struct.pack(">IIBBBBB", width, len(rows), 8, color, 0, 0, 0))
+        + chunk(b"IDAT", zlib.compress(bytes(raw)))
+        + chunk(b"IEND", b"")
+    )
+
+
+def picture_rows(seed, width=6, height=11, pixel=3):
+    """Deterministic, busy pixel rows, so every filter produces non-trivial bytes."""
+    return [[(seed + x * 37 + y * 91 + (x * y) % 13) % 256 for x in range(width * pixel)] for y in range(height)]
+
+
+class LooksSameTests(unittest.TestCase):
+    def test_every_filter_decodes_to_the_same_pixels(self):
+        for pixel in (3, 4):
+            rows = picture_rows(7, pixel=pixel)
+            unfiltered = filtered_png(rows, pixel, only=0)
+            for offset in range(5):
+                with self.subTest(pixel=pixel, offset=offset):
+                    # Different bytes on every filtered row, same pixels: only a correct decoder agrees.
+                    filtered = filtered_png(rows, pixel, offset)
+                    self.assertTrue(ui_screenshots.looks_same(filtered, unfiltered, tolerance=0))
+
+    def test_a_shade_within_the_tolerance_is_the_same_picture(self):
+        rows = picture_rows(3)
+        shaded = [list(row) for row in rows]
+        shaded[2][4] = (shaded[2][4] + 2) % 256 if shaded[2][4] < 250 else shaded[2][4] - 2
+        shaded[9][0] = shaded[9][0] - 1 if shaded[9][0] > 0 else 1
+        self.assertTrue(ui_screenshots.looks_same(filtered_png(rows), filtered_png(shaded)))
+
+    def test_a_real_change_is_not_the_same_picture(self):
+        rows = picture_rows(3)
+        for row, column in ((0, 0), (4, 7), (10, 17)):
+            with self.subTest(row=row, column=column):
+                changed = [list(line) for line in rows]
+                changed[row][column] = (changed[row][column] + 40) % 256
+                self.assertFalse(ui_screenshots.looks_same(filtered_png(rows), filtered_png(changed)))
+
+    def test_different_sizes_or_unreadable_files_are_not_the_same(self):
+        narrower = filtered_png(picture_rows(1, width=5))
+        self.assertFalse(ui_screenshots.looks_same(filtered_png(picture_rows(1)), narrower))
+        self.assertFalse(ui_screenshots.looks_same(filtered_png(picture_rows(1)), b"not a png at all" * 4))
+
+    def test_a_change_under_differently_filtered_rows_is_still_found(self):
+        rows = picture_rows(5)
+        changed = [list(line) for line in rows]
+        changed[6][3] = (changed[6][3] + 90) % 256
+        self.assertFalse(ui_screenshots.looks_same(filtered_png(rows), filtered_png(changed, offset=2)))
+
+
 class UiScreenshotsTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -78,11 +162,11 @@ class UiScreenshotsTests(unittest.TestCase):
             self.save(run, "gone", png())
         self.save("main", "edited", png(color=(9, 9, 9, 255)))
         self.save("older", "edited", png(color=(9, 9, 9, 255)))
-        self.save("main", "blinking", png(color=(1, 0, 0, 255)))
-        self.save("older", "blinking", png(color=(2, 0, 0, 255)))
+        self.save("main", "blinking", png(color=(100, 0, 0, 255)))
+        self.save("older", "blinking", png(color=(200, 0, 0, 255)))
         self.save("pr", "same", png())
         self.save("pr", "edited", png(4, 2, color=(8, 8, 8, 255)))
-        self.save("pr", "blinking", png(color=(3, 0, 0, 255)))
+        self.save("pr", "blinking", png(color=(30, 0, 0, 255)))
         self.save("pr", "brand-new", png())
         result = ui_screenshots.compare(self.collect("main"), self.collect("pr"), self.collect("older"))
         self.assertEqual(
@@ -94,15 +178,15 @@ class UiScreenshotsTests(unittest.TestCase):
         self.assertEqual(1, result["unchanged"])
 
     def test_a_difference_is_a_change_without_an_older_main_run(self):
-        self.save("main", "blinking", png(color=(1, 0, 0, 255)))
-        self.save("pr", "blinking", png(color=(3, 0, 0, 255)))
+        self.save("main", "blinking", png(color=(100, 0, 0, 255)))
+        self.save("pr", "blinking", png(color=(30, 0, 0, 255)))
         result = ui_screenshots.compare(self.collect("main"), self.collect("pr"), {})
         self.assertEqual(["blinking"], [entry["name"] for entry in result["changed"]])
 
     def test_compare_command_copies_at_most_max_pictures_and_writes_result(self):
         for index in range(3):
             self.save("main", f"screen-{index}", png(color=(index, 0, 0, 255)))
-            self.save("pr", f"screen-{index}", png(color=(index, 1, 0, 255)))
+            self.save("pr", f"screen-{index}", png(color=(index, 90, 0, 255)))
         self.save("pr", "new-screen", png())
         out = self.root / "out"
         code = ui_screenshots.main(

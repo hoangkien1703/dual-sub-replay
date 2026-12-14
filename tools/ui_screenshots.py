@@ -5,8 +5,11 @@ Finds the device-test screenshots a PR changed and writes the PR comment that sh
 
 The device tests save about 250 screenshots with saveUiEvidence (CI's `pixel2-api36-test-reports`
 artifact, under `.../ui-evidence/`). The status bar is in demo mode, so a screen that did not change
-gives the same file on every run. This script compares the PR run's screenshots with main's last green
-run, file by file:
+gives nearly the same picture on every run. Nearly: the emulator can draw the status bar's clock and
+icons a shade differently from one run to the next (1 or 2 out of 255), so two pictures count as the
+same when no pixel channel differs by more than PIXEL_TOLERANCE (2026-12-14,
+docs/specs/2026-12-14-stable-ui-screenshots.md). This script compares the PR run's screenshots with
+main's last green run, picture by picture:
 
   changed   the same name, a different picture
   new       only the PR has it (a new test or a renamed picture)
@@ -26,10 +29,13 @@ the artifacts is ever run. Standard library only.
 import argparse
 import hashlib
 import json
+import operator
 import re
 import shutil
 import struct
 import sys
+import zlib
+from itertools import accumulate
 from pathlib import Path
 
 MARKER = "<!-- ui-screenshots -->"
@@ -42,6 +48,9 @@ DEFAULT_MAX_PICTURES = 24
 # GitHub refuses comments over 65,536 characters; long name lists are cut well before that.
 MAX_LISTED_NAMES = 120
 PICTURE_WIDTH = 270
+# Largest difference in one color channel (0-255) that still counts as the same picture. The status bar's
+# run-to-run shading differs by 1 or 2; a real color change in the app is far larger.
+PIXEL_TOLERANCE = 4
 
 
 def png_size(data: bytes):
@@ -86,20 +95,134 @@ def collect(root):
     return shots, notes
 
 
+def _png_scanlines(data: bytes):
+    """(width, height, bytes per pixel, decompressed filtered scanlines) of an 8-bit RGB or RGBA PNG
+    without interlacing, which is what Android's Bitmap.compress writes; None for anything else."""
+    size = png_size(data)
+    if size is None:
+        return None
+    position, idat, header = len(PNG_SIGNATURE), [], None
+    while position + 8 <= len(data):
+        (length,) = struct.unpack(">I", data[position : position + 4])
+        kind = data[position + 4 : position + 8]
+        body = data[position + 8 : position + 8 + length]
+        if kind == b"IHDR":
+            header = struct.unpack(">IIBBBBB", body)
+        elif kind == b"IDAT":
+            idat.append(body)
+        elif kind == b"IEND":
+            break
+        position += 12 + length
+    if header is None:
+        return None
+    width, height, depth, color, _, _, interlace = header
+    if depth != 8 or color not in (2, 6) or interlace != 0:
+        return None
+    pixel = 3 if color == 2 else 4
+    expected = (width * pixel + 1) * height
+    try:
+        inflater = zlib.decompressobj()
+        raw = inflater.decompress(b"".join(idat), expected)
+    except zlib.error:
+        return None
+    if len(raw) != expected:
+        return None
+    return width, height, pixel, raw
+
+
+def _byte_masks(length):
+    return int.from_bytes(b"\x7f" * length, "big"), int.from_bytes(b"\x80" * length, "big")
+
+
+def _unfilter(kind, line, previous, pixel, masks):
+    """One scanline's pixel bytes from its filtered bytes and the row above (PNG spec, section 9)."""
+    if kind == 0:
+        return line
+    if kind == 1:
+        out = bytearray(len(line))
+        for channel in range(pixel):
+            out[channel::pixel] = bytes(map((255).__and__, accumulate(line[channel::pixel], operator.add)))
+        return bytes(out)
+    if kind == 2:
+        # Byte-wise addition modulo 256 in one big-integer step: low seven bits add, top bits XOR.
+        low, high = masks
+        a, b = int.from_bytes(line, "big"), int.from_bytes(previous, "big")
+        return (((a & low) + (b & low)) ^ ((a ^ b) & high)).to_bytes(len(line), "big")
+    out = bytearray(line)
+    for i in range(len(out)):
+        left = out[i - pixel] if i >= pixel else 0
+        up = previous[i]
+        if kind == 3:
+            out[i] = (out[i] + ((left + up) >> 1)) & 255
+        elif kind == 4:
+            corner = previous[i - pixel] if i >= pixel else 0
+            estimate = left + up - corner
+            pa, pb, pc = abs(estimate - left), abs(estimate - up), abs(estimate - corner)
+            predictor = left if pa <= pb and pa <= pc else (up if pb <= pc else corner)
+            out[i] = (out[i] + predictor) & 255
+        else:
+            raise ValueError("unknown PNG filter")
+    return bytes(out)
+
+
+def looks_same(first: bytes, second: bytes, tolerance=PIXEL_TOLERANCE) -> bool:
+    """True when two PNGs have the same size and no color channel differs by more than tolerance.
+
+    Rows whose compressed-filtered bytes match are only decoded as far as a later row needs them, so a
+    picture that differs only in the status bar decodes about 50 rows, not 1,920.
+    """
+    if first == second:
+        return True
+    a, b = _png_scanlines(first), _png_scanlines(second)
+    if a is None or b is None or a[:3] != b[:3]:
+        return False
+    width, height, pixel, raw_a = a
+    raw_b = b[3]
+    stride = width * pixel + 1
+    rows = [(row * stride, (row + 1) * stride) for row in range(height)]
+    differing = [row for row, (start, end) in enumerate(rows) if raw_a[start:end] != raw_b[start:end]]
+    if not differing:
+        return True
+    masks = _byte_masks(stride - 1)
+    previous_a = previous_b = bytes(stride - 1)
+    try:
+        for row in range(differing[-1] + 1):
+            line_a = raw_a[row * stride : (row + 1) * stride]
+            line_b = raw_b[row * stride : (row + 1) * stride]
+            pixels_a = _unfilter(line_a[0], line_a[1:], previous_a, pixel, masks)
+            if line_a == line_b and previous_a == previous_b:
+                pixels_b = pixels_a
+            else:
+                pixels_b = _unfilter(line_b[0], line_b[1:], previous_b, pixel, masks)
+                if pixels_a != pixels_b and max(map(abs, map(operator.sub, pixels_a, pixels_b))) > tolerance:
+                    return False
+            previous_a, previous_b = pixels_a, pixels_b
+    except ValueError:
+        return False
+    return True
+
+
+def _same(first, second):
+    """Whether two collect() entries show the same picture: equal files, or equal within the tolerance."""
+    if first[1] == second[1]:
+        return True
+    return looks_same(Path(first[0]).read_bytes(), Path(second[0]).read_bytes())
+
+
 def compare(before, after, unstable=None):
     """Sorts the PR's screenshots against main's. Each argument is collect()'s dictionary."""
     unstable = unstable or {}
     result = {"changed": [], "new": [], "removed": [], "unstable": [], "unchanged": 0}
     for name in sorted(after):
-        _, after_hash, after_size = after[name]
+        after_size = after[name][2]
         if name not in before:
             result["new"].append({"name": name, "size": list(after_size)})
             continue
-        _, before_hash, before_size = before[name]
-        if before_hash == after_hash:
+        before_size = before[name][2]
+        if _same(before[name], after[name]):
             result["unchanged"] += 1
             continue
-        if name in unstable and unstable[name][1] != before_hash:
+        if name in unstable and not _same(unstable[name], before[name]):
             result["unstable"].append(name)
             continue
         result["changed"].append(
