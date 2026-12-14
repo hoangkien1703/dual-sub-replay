@@ -28,7 +28,9 @@ jobs:
   # (docs/specs/2026-12-08-faster-pr-checks.md, docs/specs/2026-12-09-faster-ci-pipeline.md).
   # Pushes to main and manual runs always run everything; a PR skips Gradle builds and emulators only
   # when every changed file is on the short list in tools/device_tests_needed.py (docs, site,
-  # extension, other workflows).
+  # extension, other workflows). The device tests save their screenshots (saveUiEvidence) for the UI screenshots
+  # comment only when a PR can change a screen (owner, 2026-12-14, docs/specs/2026-12-14-screenshots-only-for-ui-prs.md);
+  # main and manual runs always save them, since main's pictures are the comment's "before".
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -37,6 +39,7 @@ jobs:
       pull-requests: read
     outputs:
       device-tests: ${{ steps.decide.outputs.device-tests }}
+      ui-screenshots: ${{ steps.decide.outputs.ui-screenshots }}
 
     steps:
       - name: Check out source
@@ -55,6 +58,7 @@ jobs:
           set -euo pipefail
           if [[ "$GITHUB_EVENT_NAME" != "pull_request" ]]; then
             echo "device-tests=true" >> "$GITHUB_OUTPUT"
+            echo "ui-screenshots=true" >> "$GITHUB_OUTPUT"
             echo "Not a pull request: the full Android build and device tests run."
             exit 0
           fi
@@ -72,12 +76,21 @@ jobs:
           if [[ "$listed" -ne "$CHANGED_FILES" ]]; then
             echo "Listed $listed of $CHANGED_FILES changed files, so the full build and device tests run."
             echo "device-tests=true" >> "$GITHUB_OUTPUT"
+            echo "ui-screenshots=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          screenshots=$(python3 tools/device_tests_needed.py --ui-screenshots < changed.txt)
+          echo "ui-screenshots=$screenshots" >> "$GITHUB_OUTPUT"
           answer=$(python3 tools/device_tests_needed.py < changed.txt)
           echo "device-tests=$answer" >> "$GITHUB_OUTPUT"
           if [[ "$answer" == true ]]; then
             echo "This PR changes files the Android build or device tests depend on: they run."
+            if [[ "$screenshots" == true ]]; then
+              echo "It can change a screen, so the device tests save their screenshots for the UI screenshots comment."
+            else
+              echo "No screen code, resource or build file changed, so the device tests skip their screenshots."
+              { echo "### Device-test screenshots skipped"; echo "No changed file can change a screen (\`tools/device_tests_needed.py --ui-screenshots\`), so there is no UI screenshots comment."; } >> "$GITHUB_STEP_SUMMARY"
+            fi
           else
             echo "Only docs, site, extension or other-workflow files changed: Gradle builds and emulators are skipped."
             { echo "### Android builds and device tests skipped"; echo "Every changed file is on the skip list in \`tools/device_tests_needed.py\`:"; echo '```'; cut -f1 changed.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
@@ -415,6 +428,9 @@ jobs:
     if: needs.changes.outputs.device-tests == 'true'
     name: device-tests (${{ matrix.shard }} of ${{ strategy.job-total }})
     runs-on: ubuntu-latest
+    env:
+      # "off" makes saveUiEvidence return without a picture (UiEvidence.kt) on PRs that change no screen.
+      UI_EVIDENCE: ${{ needs.changes.outputs.ui-screenshots == 'true' && 'on' || 'off' }}
     # Room for one full retry of this shard when the emulator crashes a run.
     timeout-minutes: 45
     strategy:
@@ -478,8 +494,8 @@ jobs:
         id: device_tests
         continue-on-error: true
         run: |
-          args=()
-          if [[ -n "$SHARD_FILTER" ]]; then args=("-Pandroid.testInstrumentationRunnerArguments.$SHARD_FILTER"); fi
+          args=("-Pandroid.testInstrumentationRunnerArguments.uiEvidence=$UI_EVIDENCE")
+          if [[ -n "$SHARD_FILTER" ]]; then args+=("-Pandroid.testInstrumentationRunnerArguments.$SHARD_FILTER"); fi
           bash ./gradlew pixel2Api36DebugAndroidTest \
             -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect \
             --no-parallel --max-workers=2 --stacktrace "${args[@]}"
@@ -500,12 +516,12 @@ jobs:
             exit 1
           fi
           mv "$results" "$first_try"
-          args=()
+          args=("-Pandroid.testInstrumentationRunnerArguments.uiEvidence=$UI_EVIDENCE")
           if [[ "$plan" != all ]]; then
-            args=("-Pandroid.testInstrumentationRunnerArguments.class=$plan")
+            args+=("-Pandroid.testInstrumentationRunnerArguments.class=$plan")
           elif [[ -n "$SHARD_FILTER" ]]; then
             # The instrumentation crashed: run this shard's classes again, not every shard's.
-            args=("-Pandroid.testInstrumentationRunnerArguments.$SHARD_FILTER")
+            args+=("-Pandroid.testInstrumentationRunnerArguments.$SHARD_FILTER")
           fi
           status=0
           bash ./gradlew pixel2Api36DebugAndroidTest \

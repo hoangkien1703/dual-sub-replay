@@ -10,7 +10,7 @@ import java.io.FileInputStream
 
 internal fun saveUiEvidence(name: String) {
     val instrumentation = InstrumentationRegistry.getInstrumentation()
-    val output = InstrumentationRegistry.getArguments().getString("additionalTestOutputDir") ?: return
+    val output = uiEvidenceDirectory() ?: return
     val directory = File(output).apply { mkdirs() }
     StatusBarDemoMode.enterOnce()
     val screenshot = instrumentation.uiAutomation.takeScreenshot() ?: return
@@ -22,11 +22,22 @@ internal fun saveUiEvidence(
     name: String,
     image: ImageBitmap,
 ) {
-    val output = InstrumentationRegistry.getArguments().getString("additionalTestOutputDir") ?: return
+    val output = uiEvidenceDirectory() ?: return
     val directory = File(output).apply { mkdirs() }
     File(directory, "$name.png").outputStream().use {
         image.asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it)
     }
+}
+
+/**
+ * Where screenshots go, or null to take none. PR CI passes `uiEvidence=off` when the PR changes no screen
+ * (owner, 2026-12-14, docs/specs/2026-12-14-screenshots-only-for-ui-prs.md), so logic-only PRs skip the
+ * pictures; main, manual and local runs keep them.
+ */
+private fun uiEvidenceDirectory(): String? {
+    val arguments = InstrumentationRegistry.getArguments()
+    if (arguments.getString("uiEvidence") == "off") return null
+    return arguments.getString("additionalTestOutputDir")
 }
 
 /**

@@ -89,7 +89,10 @@ Before changing an area, read its file under `docs/project/areas/` (linked below
 - Settings sections ([groups spec](docs/specs/2026-11-11-settings-groups-and-current-values.md), [sub-pages spec](docs/specs/2026-12-06-settings-subpages.md)) belong to four groups—Subtitles, Study, Video, App—in `MoreSettingsSection` (`ui/SubtitleSettingsDialog.kt`, stable keys, no catch-all heading). Each Settings home row opens a dedicated sub-page (with `←`, Eye peek, and `X` in its top bar), and its summary line shows its current value (`settingsSectionSummary` in `ui/SettingsSummaries.kt`), not a list of what is inside. "Subtitle text" = appearance; "Screen layout" = placement. Every switch (AI assistant included) must be in `SearchableSetting` (`ui/SettingsSearch.kt`; `SettingsSearchTest` enforces it).
 - Before handoff, inspect UI changes in Compose test screenshots (`saveUiEvidence`) or on a device, matching nearby screens.
   After a PR's Android CI, `ui-screenshots.yml` posts a **UI screenshots** comment with main/this-PR pictures of every
-  device-test screenshot that changed ([spec](docs/specs/2026-12-11-ui-screenshots-on-prs.md)). Open the This PR pictures
+  device-test screenshot that changed ([spec](docs/specs/2026-12-11-ui-screenshots-on-prs.md)). PRs that change no screen
+  (no `ui` package, resource, manifest, asset or Gradle file; `tools/device_tests_needed.py --ui-screenshots`) run the
+  device tests without screenshots and get no comment ([spec](docs/specs/2026-12-14-screenshots-only-for-ui-prs.md)),
+  so check a logic change that alters a screen yourself. Open the This PR pictures
   (their raw.githubusercontent.com links), fix anything that looks wrong (Light theme too) before handing over, and name
   for the owner only what a picture can't show, like motion or touch (owner, 2026-12-11).
 

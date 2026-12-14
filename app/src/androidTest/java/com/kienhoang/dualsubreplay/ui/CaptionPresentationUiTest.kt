@@ -6,10 +6,8 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.test.platform.app.InstrumentationRegistry
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.data.SubtitleWord
 import org.junit.Rule
@@ -69,13 +67,7 @@ class CaptionPresentationUiTest {
         compose.onAllNodesWithText("Xin chào").assertCountEquals(2)
         // Capture the synchronized Compose frame, rather than a possibly older
         // compositor frame from UiAutomation immediately after state changes.
-        val screenshot = compose.onRoot().captureToImage().asAndroidBitmap()
-        InstrumentationRegistry.getArguments().getString("additionalTestOutputDir")?.let { directory ->
-            java.io.File(directory).mkdirs()
-            java.io.File(directory, "caption-pause-both-presentations.png").outputStream().use {
-                screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
-            }
-        }
+        saveUiEvidence("caption-pause-both-presentations", compose.onRoot().captureToImage())
         compose.runOnIdle { state.value = state.value.copy(playbackPaused = false) }
         compose.onAllNodesWithText("Xin chào").assertCountEquals(0)
     }

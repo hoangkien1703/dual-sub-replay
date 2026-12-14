@@ -7,8 +7,17 @@ Reads the PR's changed paths, one per line (a renamed file gives its old and new
 and prints `true` or `false`. The answer is `false` only when every path is in the short list below:
 files the app, its tests and the device-test job never read. Anything else, an empty list, or a path
 this script does not know runs the tests, so a new folder is tested until someone adds it here.
+
+With `--ui-screenshots` it says instead whether the device tests should also save their screenshots
+(`saveUiEvidence`) for the UI screenshots comment (owner, 2026-12-14: "Only for UI changes",
+docs/specs/2026-12-14-screenshots-only-for-ui-prs.md). The answer is `true` when any path can change
+what a screen looks like: the app's `ui` packages and resources, the manifest and assets, the device
+tests' own `ui` folder, the Gradle build (Compose and Material versions), and android.yml itself.
+Logic-only changes (data, translation, assistant, playback, unit tests, tools) still run the device
+tests, without the pictures.
 """
 
+import fnmatch
 import sys
 
 # Folders whose files never reach the APK, the device tests or the device-test job.
@@ -57,13 +66,48 @@ def skippable(path: str) -> bool:
     return path.startswith(".github/workflows/") and path.count("/") == 2 and path.endswith((".yml", ".yaml"))
 
 
+# Paths that can change a screenshot. `*` here matches across folders (fnmatch), so
+# `app/src/*/java/*/ui/*` covers every source set's `ui` package, the device tests' included.
+UI_PATTERNS = (
+    "app/src/*/java/*/ui/*",
+    "app/src/*/java/*/MainActivity.kt",
+    "app/src/*/res/*",
+    "app/src/*/assets/*",
+    "app/src/*/AndroidManifest.xml",
+    "app/build.gradle.kts",
+    "build.gradle.kts",
+    "settings.gradle.kts",
+    "gradle.properties",
+    "gradle/*",
+    DEVICE_WORKFLOW,
+)
+
+
+def changed_paths(lines) -> list[str]:
+    return [path.strip() for line in lines for path in line.split("\t") if path.strip()]
+
+
 def device_tests_needed(lines) -> bool:
-    paths = [path.strip() for line in lines for path in line.split("\t") if path.strip()]
+    paths = changed_paths(lines)
     return not paths or not all(skippable(path) for path in paths)
 
 
+def ui_screenshots_needed(lines) -> bool:
+    paths = changed_paths(lines)
+    if not paths:
+        return True
+    if not device_tests_needed(lines):
+        return False
+    return any(
+        path.startswith("/") or ".." in path.split("/") or any(fnmatch.fnmatchcase(path, p) for p in UI_PATTERNS)
+        for path in paths
+    )
+
+
 def main() -> int:
-    print("true" if device_tests_needed(sys.stdin.read().splitlines()) else "false")
+    lines = sys.stdin.read().splitlines()
+    needed = ui_screenshots_needed(lines) if "--ui-screenshots" in sys.argv[1:] else device_tests_needed(lines)
+    print("true" if needed else "false")
     return 0
 
 

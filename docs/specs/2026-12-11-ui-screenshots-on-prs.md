@@ -93,6 +93,11 @@ pictures not shown. When a later push makes every screen match main again, the c
 - The PR run tests the PR merged into the current main, so comparing with main's last green run is fair; a main
   run still in progress is not used.
 
+## Later changes
+
+- 2026-12-14: pictures and the comment only on PRs that can change a screen
+  ([spec](2026-12-14-screenshots-only-for-ui-prs.md)).
+
 ## Results
 
 - Python tool and workflow tests pass locally (19 tests). Device tests and the workflow's first real run are
