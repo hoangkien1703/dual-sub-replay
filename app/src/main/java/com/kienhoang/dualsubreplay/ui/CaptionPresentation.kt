@@ -277,7 +277,7 @@ private fun noCaptionsStatus(
     // Bilibili's own words (sign in, or no subtitles) are already the status.
     if (VideoKeys.isBilibili(state.activeVideoId)) return state.statusMessage ?: strings.get(R.string.bilibili_no_subtitles_title)
     if (state.screenTextUnavailable()) return strings.get(R.string.screen_text_unavailable)
-    state.liveAudioProblem()?.let { return strings.get(liveAudioProblemText(it)) }
+    state.liveAudioProblem()?.let { return strings.get(liveAudioProblemText(it, state.liveAudio?.engine ?: LiveCaptionsEngine.GEMINI)) }
     if (state.liveStream) return strings.get(R.string.live_no_captions_title)
     val ai = state.openVideoAiSubtitles()
     if (ai?.working == true) return aiSubtitleProgressText(ai, strings)

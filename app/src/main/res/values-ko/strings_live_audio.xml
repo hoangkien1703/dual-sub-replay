@@ -1,16 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="live_audio_listen">AI 실시간 자막 시작</string>
+    <string name="live_audio_listen">실시간 자막 시작</string>
     <string name="live_audio_note">Gemini 키를 사용합니다. 동영상 소리는 Google로 전송되며, 무료 키에서는 Google이 제품 개선에 사용할 수 있습니다.</string>
-    <string name="live_audio_needs_key">AI 실시간 자막은 설정 → AI 도우미의 Gemini 키를 사용합니다. 키를 추가한 뒤 이 동영상으로 돌아오세요.</string>
-    <string name="live_audio_title">AI 실시간 자막</string>
-    <string name="live_audio_listening">Gemini가 동영상을 듣고 있어요…</string>
-    <string name="live_audio_no_sound">동영상에서 소리가 나지 않아 AI 자막이 멈췄어요. 소리와 함께 재생되면 다시 시도하세요.</string>
+    <string name="live_audio_needs_key">Gemini 실시간 자막은 설정 → AI 도우미의 Gemini 키를 사용합니다. 키를 추가한 뒤 이 동영상으로 돌아오세요.</string>
+    <string name="live_audio_title">실시간 자막</string>
+    <string name="live_audio_listening">동영상을 듣는 중…</string>
+    <string name="live_audio_no_sound">동영상에서 소리가 나지 않아 실시간 자막이 멈췄습니다. 소리가 나도록 재생한 뒤 다시 시도하세요.</string>
     <string name="live_audio_problem_refused">Gemini가 이 동영상의 자막을 만들지 않았어요.</string>
     <string name="live_audio_realtime_unavailable">지금은 Gemini 키로 실시간 음성 받아쓰기를 사용할 수 없어요.</string>
-    <string name="live_audio_choice">AI 라이브 실시간(Gemini)</string>
+    <string name="live_audio_choice">실시간 자막(리얼타임)</string>
     <string name="live_audio_back">자막으로 돌아가기</string>
     <string name="live_audio_paused">일시정지됨</string>
     <string name="live_audio_earlier">이전 문장</string>
     <string name="live_audio_retrying">Gemini에 다시 연결하는 중…</string>
+    <string name="live_device_note">휴대폰 안에서 실행됩니다. 동영상 소리는 휴대폰 밖으로 나가지 않습니다.</string>
+    <string name="live_device_title">이 휴대폰에서 실시간 자막</string>
+    <string name="live_device_language">말하는 언어</string>
+    <string name="live_device_checking">이 휴대폰을 확인하는 중…</string>
+    <string name="live_device_download_note">%1$s 음성 인식을 Google에서 한 번 내려받은 뒤 휴대폰에서 실행합니다.</string>
+    <string name="live_device_downloading">내려받는 중…</string>
+    <string name="live_device_downloading_size">내려받는 중… %1$d MB / %2$d MB</string>
+    <string name="live_device_download_start">내려받고 시작</string>
+    <string name="live_device_start">시작</string>
+    <string name="live_device_unavailable">이 휴대폰은 %1$s 음성을 인식할 수 없습니다.</string>
+    <string name="live_device_use_gemini">Gemini 사용</string>
+    <string name="live_device_problem_unavailable">이 휴대폰은 지금 이 언어의 음성을 인식할 수 없습니다.</string>
+    <string name="live_device_problem_download">음성 모델을 내려받지 못했습니다. 연결과 저장 공간을 확인한 뒤 다시 시도하세요.</string>
+    <string name="live_device_problem_failed">이 휴대폰의 음성 인식이 멈췄습니다.</string>
+    <string name="live_device_needs_android_12">이 휴대폰에서 실시간 자막을 쓰려면 Android 12 이상이 필요합니다.</string>
+    <string name="live_device_settings_language">이 휴대폰이 들을 언어</string>
+    <string name="live_captions_section_title">실시간 자막</string>
+    <string name="live_captions_engine_title">자막 만들기</string>
+    <string name="live_captions_engine_description">자동은 AI 도우미에 Gemini 키가 있으면 Gemini를, 없으면 이 휴대폰을 사용합니다.</string>
+    <string name="live_captions_engine_auto">자동</string>
+    <string name="live_captions_engine_device">이 휴대폰</string>
+    <string name="live_captions_engine_gemini">Gemini</string>
 </resources>

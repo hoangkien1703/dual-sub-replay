@@ -13,8 +13,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -123,8 +121,8 @@ internal fun LiveAudioCaptionReader(
     }
 }
 
-/** What one listening run needs. */
-private class LiveAudioWork(
+/** What one listening run needs (Gemini's here, or the phone's own in OnDeviceLiveCaptions.kt). */
+internal class LiveAudioWork(
     context: Context,
     val webView: WebView,
     val request: LiveAudioRequest,
@@ -183,17 +181,26 @@ private class LiveAudioWork(
 
 private suspend fun listenContained(work: LiveAudioWork) {
     try {
-        streamWhilePlaying(work)
+        when (work.request.engine) {
+            LiveCaptionsEngine.DEVICE -> listenOnDevice(work)
+            LiveCaptionsEngine.GEMINI -> streamWhilePlaying(work)
+        }
     } catch (cancel: CancellationException) {
         throw cancel
     } catch (problem: AiSubtitleException) {
         work.problem(problem.problem, problem.message?.takeUnless { it == problem.problem.name })
+    } catch (error: java.io.IOException) {
+        work.problem(AiSubtitleProblem.FAILED, error.message?.take(DETAIL_LIMIT))
+    } catch (error: com.google.mlkit.genai.common.GenAiException) {
+        work.problem(deviceSpeechProblem(error.errorCode), "on-device ${error.errorCode}")
     } catch (_: RuntimeException) {
         work.problem(AiSubtitleProblem.FAILED)
     } catch (_: LinkageError) {
         work.problem(AiSubtitleProblem.FAILED)
     }
 }
+
+private const val DETAIL_LIMIT = 160
 
 /** Problems a live session may get over by connecting again a few seconds later. */
 private val PASSING = setOf(AiSubtitleProblem.BUSY, AiSubtitleProblem.NETWORK, AiSubtitleProblem.FAILED)
@@ -357,7 +364,7 @@ private fun handleTranscribeEvent(
 }
 
 /** One finished sentence for the panel's transcript list. */
-private fun handOut(
+internal fun handOut(
     work: LiveAudioWork,
     sentence: String,
 ) {
@@ -586,8 +593,10 @@ private suspend fun pageScript(
 // ---- The panel's button ------------------------------------------------------------------------
 
 /**
- * The panel's "Start AI live captions" (with a Gemini key) or "Add a free Gemini key", and why the last
- * try stopped. "AI live real-time (Gemini)" in the Original language list starts the same for any video.
+ * The panel's one "Start live captions" (owner pick 2026-12-14): Gemini writes them with a Gemini key,
+ * the phone's own speech recognition without one (Settings → Live captions can pick either). "Add a free
+ * Gemini key" only when neither can, and why the last try stopped. "Live captions (real-time)" in the
+ * Original language list starts the same for any video.
  */
 @Composable
 internal fun LiveAudioCaptionOffer(
@@ -595,27 +604,29 @@ internal fun LiveAudioCaptionOffer(
     listen: (() -> Unit)?,
     openAiSettings: (() -> Unit)?,
     problem: AiSubtitleProblem?,
+    problemEngine: LiveCaptionsEngine = LiveCaptionsEngine.GEMINI,
 ) {
     if (listen == null || assistant == null) return
-    val aiState by assistant.collectAsState()
+    val engine = rememberLiveCaptionsEngine(assistant)
     problem?.let {
         Text(
-            stringResource(liveAudioProblemText(it)),
+            stringResource(liveAudioProblemText(it, problemEngine)),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.error,
             modifier = Modifier.testTag("live_audio_problem"),
         )
     }
-    if (geminiReady(aiState)) {
+    if (engine != null) {
         Button(onClick = listen, modifier = Modifier.testTag("live_audio_listen")) {
-            Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(Icons.Default.ClosedCaption, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             Text(stringResource(if (problem != null) R.string.ai_subtitles_try_again else R.string.live_audio_listen))
         }
         Text(
-            stringResource(R.string.live_audio_note),
+            stringResource(if (engine == LiveCaptionsEngine.DEVICE) R.string.live_device_note else R.string.live_audio_note),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag("live_audio_note_${engine.name.lowercase()}"),
         )
     } else if (openAiSettings != null) {
         Button(onClick = openAiSettings, modifier = Modifier.testTag("live_audio_add_key")) {

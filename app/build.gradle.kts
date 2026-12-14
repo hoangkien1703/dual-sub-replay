@@ -368,6 +368,12 @@ dependencies {
     // Google Play build only (owner pick 2026-12-06): Play's in-app updates download a new version in the
     // background and ask for a restart (update/AppUpdater.kt in src/play). The GitHub build never has it.
     "playImplementation"("com.google.android.play:app-update:2.1.0")
+    // GitHub build only (owner pick 2026-12-14, docs/specs/2026-12-14-live-captions-on-this-phone.md): live
+    // captions without an AI key. Google's on-device speech recognition (ML Kit GenAI, beta) hears the page
+    // video's sound from the app's own audio tap; the speech model downloads through Google on first use.
+    listOf("debug", "release", "benchmark").forEach { buildType ->
+        "${buildType}Implementation"("com.google.mlkit:genai-speech-recognition:1.0.0-beta1")
+    }
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")

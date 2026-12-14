@@ -293,15 +293,24 @@ internal fun BilibiliNoSubtitlesCard(
 }
 
 /**
- * The panel's "Start AI live captions" (or "Add a free Gemini key"), with this screen's actions and the
+ * The panel's "Start live captions" (or "Add a free Gemini key"), with this screen's actions and the
  * assistant's key state; after a [problem], why it stopped and Try again. Nothing in the Google Play build.
  */
 @Composable
-internal fun LiveAudioPanelOffer(problem: AiSubtitleProblem? = null) {
+internal fun LiveAudioPanelOffer(
+    problem: AiSubtitleProblem? = null,
+    problemEngine: LiveCaptionsEngine = LiveCaptionsEngine.GEMINI,
+) {
     if (!LIVE_AUDIO_CAPTIONS_BUILT) return
     val actions = LocalAiSubtitleActions.current ?: return
     val assistant = LocalAiAssistant.current?.controller?.state ?: return
     Column(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        LiveAudioCaptionOffer(assistant, listen = actions.listenToStream, openAiSettings = actions.openAiSettings, problem = problem)
+        LiveAudioCaptionOffer(
+            assistant,
+            listen = actions.listenToStream,
+            openAiSettings = actions.openAiSettings,
+            problem = problem,
+            problemEngine = problemEngine,
+        )
     }
 }

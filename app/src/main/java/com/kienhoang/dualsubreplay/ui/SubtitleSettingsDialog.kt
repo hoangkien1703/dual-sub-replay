@@ -129,6 +129,17 @@ internal enum class MoreSettingsSection(
         Icons.Default.Translate,
     ),
 
+    /**
+     * "Live captions" (owner ask 2026-12-14): who writes captions from a video's sound (Gemini or this
+     * phone) and the phone's spoken language. GitHub build only, like the captions themselves.
+     */
+    LIVE_CAPTIONS(
+        "live_captions",
+        SettingsGroup.SUBTITLES,
+        R.string.live_captions_section_title,
+        Icons.Default.ClosedCaption,
+    ),
+
     /** "Subtitle text": what the words look like (size, when they show, their order and format; owner pick 2026-11-11). */
     READING(
         "reading",
@@ -221,9 +232,9 @@ internal enum class MoreSettingsSection(
 
 /**
  * The sections the Google Play build leaves out ([IS_PLAY_BUILD]): it never skips ads, so Ads & sponsors
- * would only hold switches that do nothing. Updates & messages stays for Messages from us (Play updates the app).
+ * would only hold switches that do nothing, and it has no Live captions from a video's sound. Updates & messages stays for Messages from us (Play updates the app).
  */
-private val SECTIONS_NOT_IN_PLAY_BUILD = setOf(MoreSettingsSection.ADS)
+private val SECTIONS_NOT_IN_PLAY_BUILD = setOf(MoreSettingsSection.ADS, MoreSettingsSection.LIVE_CAPTIONS)
 
 /** Whether Search settings lists the setting: only in builds with its section. */
 private fun SearchableSetting.inSearch(withAiAssistant: Boolean): Boolean =
@@ -1423,6 +1434,7 @@ private fun ColumnScope.SectionSettings(
     when (section) {
         MoreSettingsSection.LANGUAGES -> page.languages(this)
         MoreSettingsSection.TRANSLATION -> page.translation(this)
+        MoreSettingsSection.LIVE_CAPTIONS -> LiveCaptionsSettingsSection()
         MoreSettingsSection.READING -> page.reading(this)
         MoreSettingsSection.LAYOUT -> page.layout(this)
         MoreSettingsSection.WORD_LEARNING -> page.wordLearning(this)

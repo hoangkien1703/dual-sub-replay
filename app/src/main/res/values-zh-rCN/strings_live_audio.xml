@@ -1,16 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="live_audio_listen">开始 AI 直播字幕</string>
+    <string name="live_audio_listen">开始直播字幕</string>
     <string name="live_audio_note">使用你的 Gemini 密钥。视频的声音会发送给 Google；使用免费密钥时，Google 可能会用它来改进产品。</string>
-    <string name="live_audio_needs_key">AI 直播字幕需要在“设置 → AI 助手”中添加 Gemini 密钥。添加后再回到这个视频。</string>
-    <string name="live_audio_title">AI 直播字幕</string>
-    <string name="live_audio_listening">Gemini 正在听这个视频…</string>
-    <string name="live_audio_no_sound">视频没有声音，AI 字幕已停止。等视频有声音播放时再试一次。</string>
+    <string name="live_audio_needs_key">用 Gemini 生成直播字幕需要在“设置 → AI 助手”中添加 Gemini 密钥。添加后再回到这个视频。</string>
+    <string name="live_audio_title">直播字幕</string>
+    <string name="live_audio_listening">正在听视频…</string>
+    <string name="live_audio_no_sound">视频没有声音，直播字幕已停止。等视频有声音播放时再试一次。</string>
     <string name="live_audio_problem_refused">Gemini 不愿为这个视频生成字幕。</string>
     <string name="live_audio_realtime_unavailable">你的 Gemini 密钥目前无法使用实时转写。</string>
-    <string name="live_audio_choice">AI 实时字幕（Gemini）</string>
+    <string name="live_audio_choice">直播字幕（实时）</string>
     <string name="live_audio_back">返回字幕</string>
     <string name="live_audio_paused">已暂停</string>
     <string name="live_audio_earlier">之前的句子</string>
     <string name="live_audio_retrying">正在重新连接 Gemini…</string>
+    <string name="live_device_note">在手机上运行。视频的声音不会离开手机。</string>
+    <string name="live_device_title">在这部手机上生成直播字幕</string>
+    <string name="live_device_language">说话的语言</string>
+    <string name="live_device_checking">正在检查这部手机…</string>
+    <string name="live_device_download_note">%1$s语音识别会从 Google 下载一次，之后在手机上运行。</string>
+    <string name="live_device_downloading">正在下载…</string>
+    <string name="live_device_downloading_size">正在下载… %1$d MB / %2$d MB</string>
+    <string name="live_device_download_start">下载并开始</string>
+    <string name="live_device_start">开始</string>
+    <string name="live_device_unavailable">这部手机无法识别%1$s语音。</string>
+    <string name="live_device_use_gemini">改用 Gemini</string>
+    <string name="live_device_problem_unavailable">这部手机目前无法识别这种语言的语音。</string>
+    <string name="live_device_problem_download">语音模型没有下载成功。请检查网络和存储空间后再试。</string>
+    <string name="live_device_problem_failed">这部手机上的语音识别已停止。</string>
+    <string name="live_device_needs_android_12">在这部手机上生成直播字幕需要 Android 12 或更高版本。</string>
+    <string name="live_device_settings_language">这部手机听的语言</string>
+    <string name="live_captions_section_title">直播字幕</string>
+    <string name="live_captions_engine_title">字幕生成方式</string>
+    <string name="live_captions_engine_description">自动：AI 助手有 Gemini 密钥时用 Gemini，否则用这部手机。</string>
+    <string name="live_captions_engine_auto">自动</string>
+    <string name="live_captions_engine_device">这部手机</string>
+    <string name="live_captions_engine_gemini">Gemini</string>
 </resources>

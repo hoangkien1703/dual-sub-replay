@@ -78,6 +78,7 @@ internal data class SettingsSummaryState(
     val tvLayout: Boolean = false,
     val betaSites: List<BetaSite> = emptyList(),
     val textOnTheVideo: Boolean = false,
+    val liveCaptions: LiveCaptionsEngineChoice = LiveCaptionsEngineChoice.AUTOMATIC,
 )
 
 /** The Beta features that are on, or Off when none is. */
@@ -157,15 +158,11 @@ internal fun settingsSectionSummary(
             } else {
                 listOf(SummaryPart.Value(R.string.study_anki_title, onOff(false)))
             }
-        MoreSettingsSection.OVERLAY ->
-            listOf(SummaryPart.Value(R.string.settings_overlay_fullscreen_title, onOff(state.overlayInFullscreen)))
-        MoreSettingsSection.ADS ->
-            listOf(
-                SummaryPart.Value(R.string.ads_skip_ads_title, onOff(state.ads.skipAds)),
-                SummaryPart.Value(R.string.ads_skip_sponsors_title, onOff(state.ads.skipSponsors)),
-            )
-        MoreSettingsSection.TABS ->
-            listOf(SummaryPart.Value(R.string.tabs_different_accounts_title, onOff(state.differentTabAccounts)))
+        MoreSettingsSection.OVERLAY,
+        MoreSettingsSection.ADS,
+        MoreSettingsSection.LIVE_CAPTIONS,
+        MoreSettingsSection.TABS,
+        -> videoPageSummary(section, state)
         MoreSettingsSection.PLAYBACK -> playbackSummary(state)
         MoreSettingsSection.COLORS -> listOf(SummaryPart.Label(state.appColors.labelRes))
         MoreSettingsSection.AI_ASSISTANT -> aiSummary(state.ai)
@@ -173,6 +170,24 @@ internal fun settingsSectionSummary(
         MoreSettingsSection.BETA -> betaSummary(state)
         // Nothing to switch here, so the line says what the section does.
         MoreSettingsSection.BACKUP, MoreSettingsSection.GAME_CONTROLLER -> listOf(SummaryPart.Label(fixedSummary(section)))
+    }
+
+/** Sections about the video and its page: fullscreen box, ads, live captions and tabs. */
+private fun videoPageSummary(
+    section: MoreSettingsSection,
+    state: SettingsSummaryState,
+): List<SummaryPart> =
+    when (section) {
+        MoreSettingsSection.ADS ->
+            listOf(
+                SummaryPart.Value(R.string.ads_skip_ads_title, onOff(state.ads.skipAds)),
+                SummaryPart.Value(R.string.ads_skip_sponsors_title, onOff(state.ads.skipSponsors)),
+            )
+        MoreSettingsSection.LIVE_CAPTIONS ->
+            listOf(SummaryPart.Value(R.string.live_captions_engine_title, state.liveCaptions.labelRes))
+        MoreSettingsSection.TABS ->
+            listOf(SummaryPart.Value(R.string.tabs_different_accounts_title, onOff(state.differentTabAccounts)))
+        else -> listOf(SummaryPart.Value(R.string.settings_overlay_fullscreen_title, onOff(state.overlayInFullscreen)))
     }
 
 /** Updates & messages: Update automatically, or Messages from us in the Play build, whose section holds only that. */
@@ -268,6 +283,9 @@ internal fun rememberSettingsSummaryState(pageValues: SettingsSummaryState): Set
     val overlayInFullscreen by rememberStoredSetting(AUTO_OVERLAY_FULLSCREEN_PREFERENCE) {
         it.getBoolean(AUTO_OVERLAY_FULLSCREEN_PREFERENCE, true)
     }
+    val liveCaptions by rememberStoredSetting(LIVE_CAPTIONS_ENGINE_PREFERENCE) {
+        storedLiveCaptionsEngine(it.getString(LIVE_CAPTIONS_ENGINE_PREFERENCE, null))
+    }
     val autoUpdate by rememberStoredSetting(APP_AUTO_UPDATE_PREFERENCE) { it.getBoolean(APP_AUTO_UPDATE_PREFERENCE, false) }
     val messagesFromUs by rememberStoredSetting(MESSAGES_FROM_US_PREFERENCE) { it.getBoolean(MESSAGES_FROM_US_PREFERENCE, true) }
     val appColors by rememberStoredSetting(APP_COLOR_THEME_PREFERENCE) {
@@ -294,6 +312,7 @@ internal fun rememberSettingsSummaryState(pageValues: SettingsSummaryState): Set
         tvLayout = tvLayout,
         betaSites = betaSites,
         textOnTheVideo = textOnTheVideo,
+        liveCaptions = liveCaptions,
     )
 }
 
