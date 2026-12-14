@@ -206,9 +206,15 @@ internal class HolidayEffects {
     }
 }
 
+/** The phone's own language (not the app's interface language, which may be set apart from it). */
+private fun systemLanguage(): String? {
+    val locales = Resources.getSystem().configuration.locales
+    return if (locales.isEmpty()) null else locales.get(0).language
+}
+
 /**
  * The holiday effects for each app open (each time the app comes to the front). [nativeLanguage] and
- * [learningLanguage] choose whether Lunar New Year shows, and whose day it is.
+ * [learningLanguage] (then the phone's language) choose whether Lunar New Year shows, and whose day it is.
  */
 @Composable
 internal fun rememberHolidayEffects(
@@ -220,8 +226,7 @@ internal fun rememberHolidayEffects(
     val effects = remember { HolidayEffects() }
     val on = rememberHolidayEffectsOn()
     val currentOn by rememberUpdatedState(on)
-    // The phone's own language (not the app's interface language, which may be set apart from it).
-    val phoneLanguage = remember { Resources.getSystem().configuration.locales.get(0)?.language }
+    val phoneLanguage = remember { systemLanguage() }
     val culture by rememberUpdatedState(lunarNewYearCultureFor(nativeLanguage, learningLanguage, phoneLanguage))
     // Read when the app opens, so a test date picked in Settings shows on the next open, not behind Settings.
     val testDate by rememberUpdatedState(rememberHolidayTestDate())
