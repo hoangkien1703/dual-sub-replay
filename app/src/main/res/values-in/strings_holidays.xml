@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_holiday_effects_title">Efek hari raya</string>
+    <string name="settings_holiday_effects_description">Kembang api, salju, dan ucapan saat Tahun Baru, Natal, dan Tahun Baru Imlek.</string>
+    <string name="holiday_new_year_greeting">🎆 Selamat Tahun Baru %1$d! Semoga tahun ini penuh kata-kata baru 🎆</string>
+    <string name="holiday_christmas_greeting">🎄 Selamat Natal! Terima kasih sudah belajar dengan DualSub Replay 🎄</string>
+    <string name="holiday_lunar_new_year_greeting">🧧 %1$s Selamat Tahun Baru Imlek! 🧧</string>
+</resources>

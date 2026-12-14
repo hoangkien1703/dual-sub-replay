@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_holiday_effects_title">Efectos de fiestas</string>
+    <string name="settings_holiday_effects_description">Fuegos artificiales, nieve y saludos en Año Nuevo, Navidad y Año Nuevo Lunar.</string>
+    <string name="holiday_new_year_greeting">🎆 ¡Feliz Año Nuevo %1$d! Que este año aprendas muchas palabras nuevas 🎆</string>
+    <string name="holiday_christmas_greeting">🎄 ¡Feliz Navidad! Gracias por aprender con DualSub Replay 🎄</string>
+    <string name="holiday_lunar_new_year_greeting">🧧 %1$s ¡Feliz Año Nuevo Lunar! 🧧</string>
+</resources>

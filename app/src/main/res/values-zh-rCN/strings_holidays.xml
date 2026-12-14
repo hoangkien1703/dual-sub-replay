@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_holiday_effects_title">节日特效</string>
+    <string name="settings_holiday_effects_description">在新年、圣诞节和农历新年显示烟花、雪花和祝福。</string>
+    <string name="holiday_new_year_greeting">🎆 %1$d 新年快乐！愿新的一年学到更多新词 🎆</string>
+    <string name="holiday_christmas_greeting">🎄 圣诞快乐！感谢你使用 DualSub Replay 学习 🎄</string>
+    <string name="holiday_lunar_new_year_greeting">🧧 %1$s 春节快乐，万事如意！ 🧧</string>
+</resources>

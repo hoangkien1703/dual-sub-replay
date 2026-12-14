@@ -380,6 +380,8 @@ val collectUiEvidence by tasks.registering(Copy::class) {
     from(layout.buildDirectory.dir("outputs/managed_device_android_test_additional_output"))
     from(layout.buildDirectory.dir("intermediates/managed_device_android_test_additional_output"))
     include("**/*.png")
+    // Animation frames of the holiday effects test, for short videos on review (not PNG, so the PR screenshots stay few).
+    include("**/frames-*.webp")
     into(layout.buildDirectory.dir("reports/androidTests/managedDevice/ui-evidence"))
 }
 tasks.matching { it.name == "pixel2Api36DebugAndroidTest" }.configureEach {

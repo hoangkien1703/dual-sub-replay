@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_holiday_effects_title">季節のエフェクト</string>
+    <string name="settings_holiday_effects_description">お正月、クリスマス、旧正月に花火や雪、あいさつを表示します。</string>
+    <string name="holiday_new_year_greeting">🎆 あけましておめでとうございます！%1$d年も新しい言葉をたくさん覚えましょう 🎆</string>
+    <string name="holiday_christmas_greeting">🎄 メリークリスマス！DualSub Replay で学んでいただきありがとうございます 🎄</string>
+    <string name="holiday_lunar_new_year_greeting">🧧 %1$s 旧正月おめでとうございます！ 🧧</string>
+</resources>

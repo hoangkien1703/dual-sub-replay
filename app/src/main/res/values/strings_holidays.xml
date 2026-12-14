@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_holiday_effects_title">Holiday effects</string>
+    <string name="settings_holiday_effects_description">Fireworks, snow and greetings on New Year, Christmas and Lunar New Year.</string>
+    <string name="holiday_new_year_greeting">🎆 Happy New Year %1$d! Wishing you a year full of new words 🎆</string>
+    <string name="holiday_christmas_greeting">🎄 Merry Christmas! Thank you for learning with DualSub Replay 🎄</string>
+    <string name="holiday_lunar_new_year_greeting">🧧 %1$s Happy Lunar New Year! 🧧</string>
+    <!-- Each culture's own Lunar New Year wish, shown in its language whatever the interface language. -->
+    <string name="holiday_lunar_greeting_vi" translatable="false">Chúc mừng năm mới!</string>
+    <string name="holiday_lunar_greeting_zh" translatable="false">新年快乐！</string>
+    <string name="holiday_lunar_greeting_ko" translatable="false">새해 복 많이 받으세요!</string>
+</resources>

@@ -14,17 +14,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import com.kienhoang.dualsubreplay.R
 import java.time.LocalDate
-import java.time.Month
 
 /*
  * Holiday logo (owner pick 2026-12-08, option D): from Dec 15 to Jan 1, by the phone's own date, the logo in the menu
  * header and on the subtitles button wears a Santa hat and snow. It comes back every year with no update; the
- * home-screen icon never changes. Spec: docs/specs/2026-12-08-holiday-logo.md.
+ * home-screen icon never changes. Spec: docs/specs/2026-12-08-holiday-logo.md. Its dates are in the yearly holiday
+ * calendar (HolidayCalendar.kt, docs/project/holiday-effects.md), and Settings → Updates & messages → Holiday effects or the
+ * remote switch `holiday_effects: "off"` hides it.
  */
-
-/** True from Dec 15 to Jan 1, both included. */
-internal fun isHolidayLogoDay(date: LocalDate): Boolean =
-    (date.month == Month.DECEMBER && date.dayOfMonth >= 15) || (date.month == Month.JANUARY && date.dayOfMonth == 1)
 
 /** The date the holiday logo checks; tests set one to see the holiday look on any day. */
 internal val LocalHolidayLogoDate = staticCompositionLocalOf<LocalDate?> { null }
@@ -43,7 +40,7 @@ internal class HolidayLogoLayers(
 internal fun rememberHolidayLogoLayers(withSnowflakes: Boolean): HolidayLogoLayers? {
     val forced = LocalHolidayLogoDate.current
     val today = remember(forced) { forced ?: LocalDate.now() }
-    if (!isHolidayLogoDay(today)) return null
+    if (!rememberHolidayEffectsOn() || !isHolidayLogoDay(today)) return null
     val darkPlate = MaterialTheme.colorScheme.onPrimary.luminance() < 0.5f
     val flakes = if (withSnowflakes) painterResource(R.drawable.ic_holiday_snowflakes) else null
     val snow = if (darkPlate) painterResource(R.drawable.ic_holiday_snow_cap) else null

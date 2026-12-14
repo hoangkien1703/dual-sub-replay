@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_holiday_effects_title">명절 효과</string>
+    <string name="settings_holiday_effects_description">새해, 크리스마스, 설날에 불꽃놀이, 눈, 인사말을 보여 줍니다.</string>
+    <string name="holiday_new_year_greeting">🎆 새해 복 많이 받으세요! %1$d년에도 새로운 단어를 많이 배우세요 🎆</string>
+    <string name="holiday_christmas_greeting">🎄 메리 크리스마스! DualSub Replay와 함께 공부해 주셔서 감사합니다 🎄</string>
+    <string name="holiday_lunar_new_year_greeting">🧧 %1$s 즐거운 설날 보내세요! 🧧</string>
+</resources>

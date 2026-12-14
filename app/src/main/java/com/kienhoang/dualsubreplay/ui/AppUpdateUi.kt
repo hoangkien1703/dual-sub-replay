@@ -274,6 +274,7 @@ internal fun AppUpdateSettingsSection(playStore: Boolean = IS_PLAY_BUILD) {
         },
         testTag = "messages_from_us_switch",
     )
+    HolidayEffectsSetting()
 }
 
 @Composable

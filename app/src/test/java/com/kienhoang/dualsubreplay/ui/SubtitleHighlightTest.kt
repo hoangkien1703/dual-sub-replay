@@ -293,6 +293,7 @@ class SubtitleWordHighlightTest {
                 BETA_BILIBILI_TV_PREFERENCE,
                 BETA_SCREEN_TEXT_PREFERENCE,
                 MESSAGES_FROM_US_PREFERENCE,
+                HOLIDAY_EFFECTS_PREFERENCE,
             )
         assertEquals(expected, RESETTABLE_SETTING_KEYS.toSet())
         assertEquals(RESETTABLE_SETTING_KEYS.size, RESETTABLE_SETTING_KEYS.distinct().size)

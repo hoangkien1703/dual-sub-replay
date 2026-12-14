@@ -42,6 +42,8 @@ internal data class RemoteSwitches(
     val autoCaptionWordTimesOff: Boolean = false,
     /** "Read the text on the video" and "Text on the video" stop being offered, and a reading in progress ends. */
     val screenTextOff: Boolean = false,
+    /** Every seasonal look (holiday logo, fireworks, snow, banners) stays off: docs/project/holiday-effects.md. */
+    val holidayEffectsOff: Boolean = false,
     val notice: RemoteNotice? = null,
     /** Tells one notice apart from an earlier one with the same [notice], so Close is remembered per incident. */
     val noticeKey: String = "",
@@ -95,6 +97,7 @@ private fun RemoteSwitches.withRule(
     switches.offSwitch("page_token_captions")?.let { result = result.copy(pageTokenOff = it) }
     switches.offSwitch("auto_caption_word_times")?.let { result = result.copy(autoCaptionWordTimesOff = it) }
     switches.offSwitch("read_text_on_video")?.let { result = result.copy(screenTextOff = it) }
+    switches.offSwitch("holiday_effects")?.let { result = result.copy(holidayEffectsOff = it) }
     if (switches.has("notice")) {
         val notice = RemoteNotice.entries.firstOrNull { it.id == switches.optString("notice") }
         val key = switches.optString("notice_key").takeIf(NOTICE_KEY::matches).orEmpty()

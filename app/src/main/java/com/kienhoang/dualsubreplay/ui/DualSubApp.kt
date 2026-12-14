@@ -535,6 +535,7 @@ private fun DualSubExperience(
     val differentTabAccounts by rememberDifferentTabAccounts()
     val snackbars = remember { SnackbarHostState() }
     val pageTabActions = rememberPageTabActions(tabActions, state.browserTabs, snackbars)
+    val holiday = rememberHolidayEffects(state.targetLanguage, state.sourcePreference)
 
     AppNavigation(
         onPractice = onVocabulary,
@@ -550,7 +551,7 @@ private fun DualSubExperience(
                 // Top-aligned: a button moved below a corner camera hole leaves the other one where it was.
                 Row(Modifier.fillMaxWidth().statusBarsPadding(), verticalAlignment = Alignment.Top) {
                     Box(Modifier.clearOfCornerCutout(start = true, TOP_BAR_BUTTON_WIDTH, TOP_BAR_BUTTON_HEIGHT)) { menuButton() }
-                    Spacer(Modifier.weight(1f))
+                    HolidayBannerSlot(holiday, Modifier.weight(1f))
                     // Translation problems show here instead of interrupting the video: in the
                     // assistant panel when the assistant is on, otherwise in their own icon.
                     val tryGoogleAgain = LocalTranslationEngineActions.current?.tryGoogleAgain ?: {}
@@ -677,6 +678,8 @@ private fun DualSubExperience(
                 ) {
                     MovableSubtitleFab(onClick = { if (tracksVisible) onShowSubtitles() else showSettings = true })
                 }
+                // Holiday fireworks, snow or petals for a few seconds when the app opens (HolidayEffects.kt).
+                HolidayOverlay(holiday, videoOpen = state.activeVideoId != null)
             }
         }
     }

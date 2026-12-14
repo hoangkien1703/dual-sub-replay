@@ -212,6 +212,9 @@ internal enum class AiSetting(
     /** Settings → Updates & messages (2026-12-09): the menu's Messages; both builds. */
     MESSAGES_FROM_US("messages_from_us"),
 
+    /** Settings → Updates & messages (2026-12-14): New Year, Christmas and Lunar New Year looks; both builds. */
+    HOLIDAY_EFFECTS("holiday_effects"),
+
     /** Settings → Android TV (beta, 2026-10-30): changes the whole screen, so it waits for a tap; only a TV uses it. */
     TV_LAYOUT("tv_layout", asks = true),
 
@@ -1067,6 +1070,10 @@ private fun wordLearningSettingValues(setting: AiSetting): String =
                 " (Messages from us: news, calls for testers and holiday letters from the DualSub Replay team in the menu's " +
                 "Messages; on by default; off, no new message arrives, nothing shows as new, and the app stops asking " +
                 "GitHub for messages, while messages already there stay until deleted)"
+        AiSetting.HOLIDAY_EFFECTS ->
+            choiceList(setting.choices) +
+                " (Holiday effects: fireworks and a greeting in the top bar on Jan 1, snow on Dec 25, Lunar New Year for " +
+                "Vietnamese, Chinese and Korean learners, and the Santa hat on the logo from Dec 15 to Jan 1; on by default)"
         else -> choiceList(setting.choices)
     }
 

@@ -190,6 +190,7 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "app_auto_update" to backup(B),
         "update_reminders" to backup(B),
         "messages_from_us" to backup(B),
+        "holiday_effects" to backup(B),
         "tv_layout" to backup(B),
         "beta_bilibili" to share(B),
         "beta_bilibili_tv" to share(B),

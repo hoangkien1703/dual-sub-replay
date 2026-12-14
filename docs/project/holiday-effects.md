@@ -1,0 +1,56 @@
+# Yearly holiday effects
+
+Every seasonal look in the app, in one place, for people and agents. They all turn on and off by themselves each
+year by the **phone's own date** (each time zone gets its own day), so no release is needed to start or stop them.
+Code: `ui/HolidayCalendar.kt` (dates and rules), `ui/HolidayEffects.kt` (drawing, banner, setting),
+`ui/LunarNewYear.kt` (Lunar New Year days), `ui/HolidayLogo.kt` (the logo's hat). Spec:
+[2026-12-14-yearly-holiday-effects](../specs/2026-12-14-yearly-holiday-effects.md).
+
+## The effects
+
+| Holiday | Date | Who sees it | First open that day (once a year) | Later opens that day |
+| --- | --- | --- | --- | --- |
+| Christmas logo | Dec 15 to Jan 1 | Everyone | Santa hat and snow on the logo in the menu header and on the subtitles bubble ([spec](../specs/2026-12-08-holiday-logo.md)) | Same |
+| Christmas light snow | Dec 24 to 26 | Everyone | Dec 24 and 26: a light, sparse snowfall (24 flakes, about 5 s, fading out) | Same light snow |
+| Christmas Day | Dec 25 | Everyone | A fuller snowfall (70 flakes, 6 s) and the greeting "Merry Christmas!" in the top bar, instead of the light snow | Light snow |
+| New Year's Day | Jan 1 | Everyone | Big fireworks (10 bursts, about 5 s) and the greeting "Happy New Year 2027!" (the year it is) scrolling in the top bar | Simple fireworks (3 bursts, about 2.5 s) |
+| Lunar New Year | Tết / Chinese New Year / Seollal, each culture's own day | Only people whose native or learning language is Vietnamese, Chinese or Korean | Red and gold fireworks with falling blossom petals (6 s) and the greeting in that culture's language (Chúc mừng năm mới!, 新年快乐！, 새해 복 많이 받으세요!) plus the interface language | Simple red and gold fireworks |
+
+## Rules every effect follows
+
+- **Once only:** the big effect and the banner show on the first open of that day, once per holiday per year. The app
+  remembers it in its own preferences file (`holiday_effects_shown`, keys like `new-year-2027`), which "Reset all
+  settings" does not clear; keys older than last year are dropped.
+- **An open** is the app coming to the front. Later opens show the simple effect only when at least 30 minutes passed
+  since the last effect, so turning the phone or a quick app switch stays quiet.
+- **Never over playing subtitles:** effects last a few seconds, take no touches, and end the moment a video's
+  subtitles move; the banner then stops scrolling. Nothing animates while a video plays. The simple effects of later
+  opens (light snow, simple fireworks) don't show at all while a video is open, only on the home page.
+- **"Remove animations"** (Android accessibility): no effect over the app, and the greeting stays still in the top bar.
+- **Greetings** are in all 9 interface languages (`res/values*/strings_holidays.xml`).
+- **Colors** come from the theme's color roles, so every app theme works.
+
+## Turning them off
+
+- **Settings → Updates & messages → Holiday effects** (`holiday_effects`, on by default; both builds). Off hides every
+  effect above, the Christmas logo included. The AI assistant can change it too.
+- **Remote switch:** `"holiday_effects": "off"` in [`remote-config/switches.json`](../../remote-config/README.md)
+  turns them all off for everyone (saved copy applied at the next start); `"default"` gives it back to each person's
+  setting. It's a normal PR with `release:skip`; no workflow change.
+
+## Adding a new holiday
+
+1. Add an entry to `HolidayDay` in `ui/HolidayCalendar.kt` with its `id`, its `HolidayLook` (or a new look drawn in
+   `HolidayEffects.kt`) and whether later opens get the simple effect, and its date in `isOn`.
+2. Add its greeting to `holidayGreeting` and to `strings_holidays.xml` in all 9 locales.
+3. Add tests in `HolidayCalendarTest` and a screenshot in `HolidayEffectsUiTest`, and a row to the table above.
+4. Keep it short, touch-through and off the video, like the others.
+
+## Lunar New Year table
+
+The day is the first day of the first lunar month (the second new moon after the month that holds the winter
+solstice, or the third when a leap month falls between), counted in each country's time zone (Vietnam UTC+7, China
+UTC+8, Korea UTC+9), so it sometimes differs (2027: Feb 6 in Vietnam and China, Feb 7 in Korea). The
+table in `ui/LunarNewYear.kt` covers 2027 to 2060 and is generated: `python3 tools/lunar_new_year.py print` prints it,
+`python3 tools/lunar_new_year.py check` (and `tools/tests/test_lunar_new_year.py`) checks the committed copy. To
+extend it, raise `LAST_YEAR` in the script and paste the new table; never hand-edit it.

@@ -25,6 +25,9 @@ where the app and the website draw the logo themselves.
 - The Play Store feature graphic: the owner swaps it in Play Console
   (prototype: `feature-1024x500-holiday.png` in the project files).
 - No setting to turn it off: it is decoration only, a few days a year, and adds no work while a video plays.
+  (Superseded 2026-12-14: the dates moved into the yearly holiday calendar, and Settings → Updates & messages →
+  Holiday effects or the remote switch `holiday_effects` hides it; see
+  [2026-12-14-yearly-holiday-effects](2026-12-14-yearly-holiday-effects.md).)
 
 ## User-visible behavior
 
