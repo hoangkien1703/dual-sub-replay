@@ -1,6 +1,7 @@
 package com.kienhoang.dualsubreplay.ui
 
 import android.graphics.Bitmap
+import android.os.Looper
 import android.os.SystemClock
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -9,14 +10,42 @@ import java.io.File
 import java.io.FileInputStream
 
 internal fun saveUiEvidence(name: String) {
-    val instrumentation = InstrumentationRegistry.getInstrumentation()
     val output = InstrumentationRegistry.getArguments().getString("additionalTestOutputDir") ?: return
     val directory = File(output).apply { mkdirs() }
     StatusBarDemoMode.enterOnce()
-    val screenshot = instrumentation.uiAutomation.takeScreenshot() ?: return
+    val screenshot = stableScreenshot() ?: return
     File(directory, "$name.png").outputStream().use { screenshot.compress(Bitmap.CompressFormat.PNG, 100, it) }
     screenshot.recycle()
 }
+
+/**
+ * The screen once it has stopped changing. A Compose assertion passes as soon as the new state is
+ * composed, but the screen shows it a frame or two later, so a picture taken at once could still show
+ * the screen before a tap (main and a PR then differ for no reason; 2026-12-14,
+ * docs/specs/2026-12-14-stable-ui-screenshots.md). Waits for the app to go idle, then takes pictures a
+ * short moment apart until two in a row match. A screen that keeps moving (a blinking cursor, a
+ * spinner) gives its last picture after STABLE_FRAME_TRIES.
+ */
+private fun stableScreenshot(): Bitmap? {
+    val instrumentation = InstrumentationRegistry.getInstrumentation()
+    // waitForIdleSync throws on the main thread; there the caller is already between frames.
+    val canWait = Looper.myLooper() != Looper.getMainLooper()
+    if (canWait) instrumentation.waitForIdleSync()
+    var current = instrumentation.uiAutomation.takeScreenshot() ?: return null
+    repeat(STABLE_FRAME_TRIES) {
+        SystemClock.sleep(STABLE_FRAME_GAP_MS)
+        if (canWait) instrumentation.waitForIdleSync()
+        val next = instrumentation.uiAutomation.takeScreenshot() ?: return current
+        val stable = next.sameAs(current)
+        current.recycle()
+        current = next
+        if (stable) return current
+    }
+    return current
+}
+
+private const val STABLE_FRAME_TRIES = 8
+private const val STABLE_FRAME_GAP_MS = 60L
 
 internal fun saveUiEvidence(
     name: String,
