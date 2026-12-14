@@ -28,6 +28,7 @@ SKIP_FILES = {
     ".github/pull_request_template.md",
     ".github/dependabot.yml",
     ".github/secret_scanning.yml",
+    ".github/CODEOWNERS",
     "tools/build_site.py",
     "tools/build_extension_languages.py",
     "tools/download_badge.py",

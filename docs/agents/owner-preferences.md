@@ -47,7 +47,10 @@ Outside contributors' agents skip this page (see
   it over (see the hand-off rules in [AGENTS.md](../../AGENTS.md#the-owners-two-agents-claude-and-antigravity)).
   When several separate PRs wait for a phone test, run **Test bundle of open PRs** (`test-bundle.yml`):
   the owner's agents may start it themselves (owner, 2026-12-11), and it builds one preview APK for all of
-  them ([spec](../specs/2026-12-11-test-bundle.md)).
+  them ([spec](../specs/2026-12-11-test-bundle.md)). Build it **when the owner asks** for a test build, never
+  on a schedule (owner, 2026-12-14), and send it with a short checklist: what to try for each PR in it.
+- **Decisions as cards** (owner, 2026-12-14). A UI, UX, animation or core technology decision reaches the
+  owner as one short question with 2 to 4 options and the agent's pick, so answering takes a tap.
 - **Screenshots before UI PRs.** Check UI changes in screenshots (Light theme too) before handing a PR over,
   and put them in the PR so the owner sees the change without installing it. The **UI screenshots** comment
   that CI posts shows them; the agent looks at it itself and fixes what looks wrong first ("you will look
@@ -72,9 +75,26 @@ Outside contributors' agents skip this page (see
   the other's work until the owner says so. When unsure whether a PR is important, treat it as important.
   This is the owner's standing instruction for AGENTS.md's "unless explicitly instructed".
 - **Ask the owner first** for anything else: any PR that changes the APK (the owner tests it on a phone),
-  signing or secrets, and outside contributors' PRs. **Workflow and CI changes are always the owner's to
+  signing or secrets, and outside contributors' PRs other than the website, docs and extension ones below.
+  **Workflow and CI changes are always the owner's to
   merge**, even with no APK change: "workflow and CI are also an important too, so let me decide it"
   (owner, 2026-12-11).
+- **Outside contributors' website, docs and extension PRs** (owner, 2026-12-14). The owner's agents may
+  merge these on the owner's behalf, like their own no-APK PRs, when all of this holds:
+  - Every changed file is in `site/`, `docs/` (not `docs/agents/`), `browser-extension/` or a root
+    Markdown file other than `AGENTS.md`, `SECURITY.md` and `PRIVACY.md`; no file reaches the APK.
+  - The agent read every changed file; there is no `needs careful review` label and nothing in
+    workflows, `tools/`, build files, dependencies or binaries.
+  - Website: no new outside script, tracker, iframe, form or link to an unknown site; text stays true.
+    Merging publishes the website at once.
+  - Extension: no change to `manifest.json` (permissions, hosts, version), no new network address, no code
+    loaded from outside.
+  - Every check on the final head is green, review comments are answered, and the contributor is credited.
+  Anything else, a really important change (as above), or any doubt: leave it for the owner. Publishing the
+  extension to the Chrome Web Store stays the owner's.
+- **Outside app PRs reach the owner pre-screened** (owner, 2026-12-14). The owner looks at an outside PR that
+  changes the app only after the agents have reviewed it, its CI is green and it fits the roadmap and these
+  preferences; then it goes into the next test build the owner asks for.
 - **The test bundle PR is never merged** (owner, 2026-12-11). The `[Test bundle] Do not merge: …` PR from
   **Test bundle of open PRs** (`test-bundle.yml`) exists only for one phone test of several PRs. Each PR
   in it still merges on its own, under the rules above.
@@ -100,8 +120,14 @@ Outside contributors' agents skip this page (see
   owner's own signed words, such as the mission sentence, stay as written.
 - **Credit people.** When a PR ships what a specific person asked for, reported or tested, credit them:
   [maintainer-workflows.md "Crediting contributors"](maintainer-workflows.md#crediting-contributors).
+- **Agents are the moderators and area maintainers** (owner, 2026-12-14). Filter the noise on issues, PRs and
+  Discussions (labels, duplicates, `needs-info`, [saved replies](../project/saved-replies.md)) and merge our own
+  no-APK PRs (site, README, docs, browser extension), and outside ones in those areas, under the merge rules
+  above. App UI, UX, animation and core
+  technology decisions always wait for the owner's phone test and approval. Who may do what, and when human
+  moderators or maintainers would join: [governance plan](../project/governance-plan.md).
 - **Outside contributors' PRs: review only.** Leave detailed, friendly suggestions; the contributor changes
-  their own PR and the owner merges. Only when the owner says "we take care of it" for a specific PR do
+  their own PR and the owner merges (website, docs and extension PRs: see the merge rule above). Only when the owner says "we take care of it" for a specific PR do
   the owner's agents change or finish it.
 - **Approving CI on outside PRs** (owner, 2026-12-14). While reviewing an outside PR, the owner's agents
   may approve its waiting workflow runs themselves ("Approve workflows to run", or
