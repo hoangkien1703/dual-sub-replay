@@ -14,6 +14,10 @@
     <string name="mailbox_moved_to_trash">Moved to Trash</string>
     <string name="mailbox_mark_read">Mark as read</string>
     <string name="mailbox_mark_unread">Mark as unread</string>
+    <string name="mailbox_mark_all_read">Mark all as read</string>
+    <string name="mailbox_mark_all_read_question">Mark all messages as read?</string>
+    <string name="mailbox_mark_all_read_confirm">Mark all read</string>
+    <string name="mailbox_cancel">Cancel</string>
     <string name="mailbox_restore">Restore</string>
     <string name="mailbox_delete_forever">Delete forever</string>
     <string name="mailbox_trash_emptied">Trash emptied</string>

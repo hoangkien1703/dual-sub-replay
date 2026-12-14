@@ -255,6 +255,55 @@ class MailboxUiTest {
     }
 
     @Test
+    fun openingTheInboxClearsTheDotWhileMessagesStayBold() {
+        RemoteSwitchState.set(RemoteSwitches(messages = listOf(AppMessage.PLAY_TESTERS)))
+        RemoteMessageState.set(SignedMessages(1, listOf(CHRISTMAS)))
+        showMenu()
+        compose.onNodeWithTag("menu_unread_dot", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithTag("navigation_menu_button").performClick()
+        compose.onNodeWithTag("open_mailbox").performClick()
+        settle()
+        // Only the titles were seen: both stay bold, but nothing counts as new any more.
+        compose.onNodeWithTag("mailbox_unread_$CHRISTMAS_ID", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithTag("mailbox_unread_play_testers", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithTag("mailbox_close").performClick()
+        settle()
+        compose.onNodeWithTag("mailbox_unread_count", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithTag("menu_unread_dot", useUnmergedTree = true).assertDoesNotExist()
+        saveUiEvidence("mailbox-drawer-seen-not-read")
+        // Seen is saved: the next start of the app shows no dot either.
+        MailboxState.update(context, listOf("play_testers", CHRISTMAS_ID), listOf(CHRISTMAS))
+        assertEquals(0, MailboxState.mailbox.value.newCount)
+        assertEquals(setOf("play_testers", CHRISTMAS_ID), MailboxState.mailbox.value.unreadIds)
+    }
+
+    @Test
+    fun markAllAsReadAsksFirst() {
+        RemoteSwitchState.set(RemoteSwitches(messages = listOf(AppMessage.PLAY_TESTERS)))
+        RemoteMessageState.set(SignedMessages(1, listOf(CHRISTMAS)))
+        openInbox()
+        saveUiEvidence("mailbox-inbox-mark-all-button")
+        compose.onNodeWithTag("mailbox_mark_all_read").performClick()
+        settle()
+        compose.onNodeWithTag("mailbox_mark_all_read_dialog").assertIsDisplayed()
+        compose.onNodeWithText("Mark all messages as read?").assertIsDisplayed()
+        saveUiEvidence("mailbox-mark-all-read-dialog")
+        compose.onNodeWithTag("mailbox_mark_all_read_cancel").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("mailbox_unread_$CHRISTMAS_ID", useUnmergedTree = true).assertIsDisplayed()
+
+        compose.onNodeWithTag("mailbox_mark_all_read").performClick()
+        settle()
+        compose.onNodeWithTag("mailbox_mark_all_read_confirm").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("mailbox_unread_$CHRISTMAS_ID", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithTag("mailbox_unread_play_testers", useUnmergedTree = true).assertDoesNotExist()
+        // Nothing left to mark: the button goes.
+        compose.onNodeWithTag("mailbox_mark_all_read").assertDoesNotExist()
+        saveUiEvidence("mailbox-inbox-all-read")
+    }
+
+    @Test
     fun anEmptyMailboxSaysSo() {
         showMenu()
         compose.onNodeWithTag("menu_unread_dot", useUnmergedTree = true).assertDoesNotExist()

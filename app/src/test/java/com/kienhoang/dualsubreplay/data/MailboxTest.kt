@@ -21,9 +21,9 @@ class MailboxTest {
         // Off, the mailbox is updated with nothing on offer: what is there stays, nothing arrives.
         assertEquals(saved, updatedMailbox(saved, emptyList(), emptySet(), nowMs = 5 * day))
         val unread = Mailbox(saved, setOf("play_testers"))
-        assertEquals(1, unread.unreadCount)
-        assertEquals(0, unread.copy(muted = true).unreadCount)
-        assertFalse(unread.copy(muted = true).unread)
+        assertEquals(1, unread.newCount)
+        assertEquals(0, unread.copy(muted = true).newCount)
+        assertFalse(unread.copy(muted = true).hasNew)
     }
 
     @Test
@@ -33,9 +33,9 @@ class MailboxTest {
         val entries = listOf(MailboxEntry(quiet, 2 * day), MailboxEntry("play_testers", 1 * day))
         val mailbox = Mailbox(entries, setOf(quiet), mapOf(quiet to signed))
         assertTrue(quiet in mailbox.unreadIds)
-        assertEquals(0, mailbox.unreadCount)
-        assertFalse(mailbox.unread)
-        assertEquals(1, mailbox.copy(unreadIds = setOf(quiet, "play_testers")).unreadCount)
+        assertEquals(0, mailbox.newCount)
+        assertFalse(mailbox.hasNew)
+        assertEquals(1, mailbox.copy(unreadIds = setOf(quiet, "play_testers")).newCount)
     }
 
     @Test
@@ -101,20 +101,20 @@ class MailboxTest {
     }
 
     @Test
-    fun theUnreadCountOnlyCountsMessagesStillInTheMailbox() {
+    fun theNewCountOnlyCountsMessagesStillInTheMailbox() {
         val mailbox = Mailbox(listOf(MailboxEntry("play_testers", 1L), MailboxEntry(christmas, 2L)), setOf(christmas, "gone"))
-        assertEquals(1, mailbox.unreadCount)
-        assertTrue(mailbox.unread)
-        assertFalse(Mailbox(mailbox.entries, emptySet()).unread)
+        assertEquals(1, mailbox.newCount)
+        assertTrue(mailbox.hasNew)
+        assertFalse(Mailbox(mailbox.entries, emptySet()).hasNew)
     }
 
     @Test
-    fun trashIsKeptOutOfTheInboxAndTheUnreadCount() {
+    fun trashIsKeptOutOfTheInboxAndTheNewCount() {
         val entries = listOf(MailboxEntry(christmas, 2 * day), MailboxEntry("play_testers", 1 * day))
         val mailbox = Mailbox(entries, setOf(christmas, "play_testers"), trashedAtMs = mapOf(christmas to 3 * day))
         assertEquals(listOf("play_testers"), mailbox.inbox.map { it.id })
         assertEquals(listOf(christmas), mailbox.trash.map { it.id })
-        assertEquals(1, mailbox.unreadCount)
+        assertEquals(1, mailbox.newCount)
     }
 
     @Test
@@ -137,5 +137,27 @@ class MailboxTest {
     fun trashOnlyKeepsMessagesStillInTheMailbox() {
         val trash = listOf(MailboxEntry(christmas, 0L), MailboxEntry("play_testers", 0L))
         assertEquals(listOf(MailboxEntry("play_testers", 0L)), keptTrash(trash, setOf("play_testers"), nowMs = day))
+    }
+
+    @Test
+    fun onceTheInboxWasOpenUnreadMessagesStayBoldButAreNoLongerNew() {
+        val entries = listOf(MailboxEntry(christmas, 2 * day), MailboxEntry("play_testers", 1 * day))
+        val opened = Mailbox(entries, setOf(christmas, "play_testers"), seenIds = setOf(christmas, "play_testers"))
+        assertEquals(0, opened.newCount)
+        assertFalse(opened.hasNew)
+        // Still unread inside the inbox, so the rows stay bold and Mark all as read has work to do.
+        assertEquals(listOf(christmas, "play_testers"), opened.unreadInInbox.map { it.id })
+        // A message that arrives later is new until the inbox is opened again.
+        val later = MailboxEntry(REMOTE_ID_PREFIX + "new-year", 3 * day)
+        val arrived = opened.copy(entries = listOf(later) + entries, unreadIds = opened.unreadIds + later.id)
+        assertEquals(1, arrived.newCount)
+        assertTrue(arrived.hasNew)
+    }
+
+    @Test
+    fun markAllAsReadLeavesTrashAlone() {
+        val entries = listOf(MailboxEntry(christmas, 2 * day), MailboxEntry("play_testers", 1 * day))
+        val mailbox = Mailbox(entries, setOf(christmas, "play_testers"), trashedAtMs = mapOf(christmas to 3 * day))
+        assertEquals(listOf("play_testers"), mailbox.unreadInInbox.map { it.id })
     }
 }
