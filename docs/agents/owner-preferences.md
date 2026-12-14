@@ -103,6 +103,12 @@ Outside contributors' agents skip this page (see
 - **Outside contributors' PRs: review only.** Leave detailed, friendly suggestions; the contributor changes
   their own PR and the owner merges. Only when the owner says "we take care of it" for a specific PR do
   the owner's agents change or finish it.
+- **Approving CI on outside PRs** (owner, 2026-12-14). While reviewing an outside PR, the owner's agents
+  may approve its waiting workflow runs themselves ("Approve workflows to run", or
+  `POST repos/{owner}/{repo}/actions/runs/{run_id}/approve`) once they have read every changed file,
+  tests and build files included, and are confident it is safe to run. Leave it for the owner if the PR
+  touches workflows, Gradle or other build scripts, dependencies, signing, secrets or binary files, or
+  if anything looks off. Approving CI is not approving the PR: the owner still merges.
 
 ## Talking to the owner
 
