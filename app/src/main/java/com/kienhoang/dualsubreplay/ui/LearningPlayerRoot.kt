@@ -267,28 +267,38 @@ internal fun shouldUseAutomaticLandscapeOverlay(
         autoLandscape &&
         orientation == Configuration.ORIENTATION_LANDSCAPE
 
+private const val PORTRAIT_TOP_DP = 84f
+private const val LOCKED_BOTTOM_DP = 320f
+
+/** One normalized unit in dp. A wide tablet can reach the locked padding cap before position 1. */
+internal data class OverlayDragRange(
+    val travelDp: Float,
+    val lastPosition: Float = 1f,
+)
+
+internal fun portraitOverlayRange(
+    screenWidthDp: Int,
+    screenHeightDp: Int,
+    lockToVideo: Boolean,
+): OverlayDragRange {
+    if (!lockToVideo && screenHeightDp > 0) {
+        return OverlayDragRange((screenHeightDp - 120f - PORTRAIT_TOP_DP).coerceAtLeast(0f))
+    }
+    val estimatedVideoBottom = 56f + screenWidthDp.coerceAtLeast(0) * 9f / 16f
+    val travel = (estimatedVideoBottom - 80f - PORTRAIT_TOP_DP).coerceAtLeast(0f)
+    val limit = LOCKED_BOTTOM_DP - PORTRAIT_TOP_DP
+    return OverlayDragRange(travel, if (travel > limit) limit / travel else 1f)
+}
+
 internal fun portraitLearningOverlayTopPaddingDp(
     screenWidthDp: Int,
     position: Float = DEFAULT_OVERLAY_VERTICAL_POSITION,
     screenHeightDp: Int = 0,
     lockToVideo: Boolean = false,
 ): Int {
-    val width = screenWidthDp.coerceAtLeast(0).toFloat()
-    val estimatedVideoBottom = 56f + width * 9f / 16f
-    val minimumTop = 84f
-    val normalized = normalizeOverlayVerticalPosition(position)
-    return if (lockToVideo || screenHeightDp <= 0) {
-        val maximumTop = (estimatedVideoBottom - 80f).coerceAtLeast(minimumTop)
-        (minimumTop + (maximumTop - minimumTop) * normalized)
-            .roundToInt()
-            .coerceIn(minimumTop.toInt(), 320)
-    } else {
-        // Free movement anywhere across the screen in portrait (YouTube Shorts & full-screen vertical drag)
-        val maximumTop = (screenHeightDp - 120f).coerceAtLeast(minimumTop)
-        (minimumTop + (maximumTop - minimumTop) * normalized)
-            .roundToInt()
-            .coerceIn(minimumTop.toInt(), (screenHeightDp - 60).coerceAtLeast(minimumTop.toInt()))
-    }
+    val range = portraitOverlayRange(screenWidthDp, screenHeightDp, lockToVideo)
+    val normalized = normalizeOverlayVerticalPosition(position).coerceAtMost(range.lastPosition)
+    return (PORTRAIT_TOP_DP + range.travelDp * normalized).roundToInt()
 }
 
 /** Keeps one persistent YouTube WebView while changing only the learning presentation layer. */
@@ -895,16 +905,15 @@ internal fun LearningSubtitleOverlay(
     var overlayActionsVisible by remember { mutableStateOf(false) }
     val configuration = LocalConfiguration.current
     val density = LocalDensity.current
-    val dragTravelPx =
-        with(density) {
-            if (isFullscreen) {
-                fullscreenOverlayDragTravelDp(configuration.screenHeightDp, fontScale).dp.toPx()
-            } else if (lockToVideo) {
-                (configuration.screenHeightDp.dp * 0.45f).toPx()
-            } else {
-                (configuration.screenHeightDp.dp * 0.80f).toPx()
-            }
-        }.coerceAtLeast(1f)
+    val range =
+        when {
+            isFullscreen -> OverlayDragRange(fullscreenOverlayDragTravelDp(configuration.screenHeightDp, fontScale).toFloat())
+            orientation == Configuration.ORIENTATION_LANDSCAPE ->
+                OverlayDragRange((overlayBottomPaddingDp(0f) - overlayBottomPaddingDp(1f)).toFloat())
+            else -> portraitOverlayRange(configuration.screenWidthDp, configuration.screenHeightDp, lockToVideo)
+        }
+    val dragTravelPx = with(density) { range.travelDp.dp.toPx() }
+    val lastPosition by rememberUpdatedState(range.lastPosition)
     val currentPosition by rememberUpdatedState(position)
     val currentOnPositionChange by rememberUpdatedState(onPositionChange)
     val currentOnHorizontalPositionChange by rememberUpdatedState(onHorizontalPositionChange)
@@ -945,22 +954,25 @@ internal fun LearningSubtitleOverlay(
                 // One gesture moves both ways at once, so the box follows the finger diagonally.
                 .pointerInput(movableEnabled) {
                     if (!movableEnabled) return@pointerInput
+                    // Several moves can arrive before the parent recomposes with the new position.
+                    var x = 0f
+                    var y = 0f
                     detectDragGestures(
+                        onDragStart = {
+                            x = currentHorizontalPosition
+                            y = currentPosition.coerceAtMost(lastPosition)
+                        },
                         onDragEnd = { currentOnPositionChangeFinished() },
                         onDragCancel = { currentOnPositionChangeFinished() },
                     ) { change, dragAmount ->
                         change.consume()
-                        if (dragAmount.y != 0f) {
-                            currentOnPositionChange(
-                                overlayPositionAfterDrag(currentPosition, dragAmount.y, currentDragTravelPx),
-                            )
+                        if (dragAmount.y != 0f && currentDragTravelPx > 0f) {
+                            y = overlayPositionAfterDrag(y, dragAmount.y, currentDragTravelPx).coerceAtMost(lastPosition)
+                            currentOnPositionChange(y)
                         }
                         if (dragAmount.x != 0f) {
-                            currentOnHorizontalPositionChange(
-                                normalizeOverlayHorizontalPosition(
-                                    currentHorizontalPosition + dragAmount.x / currentHorizontalDragTravelPx,
-                                ),
-                            )
+                            x = normalizeOverlayHorizontalPosition(x + dragAmount.x / currentHorizontalDragTravelPx)
+                            currentOnHorizontalPositionChange(x)
                         }
                     }
                 }.clickable { overlayActionsVisible = !overlayActionsVisible },

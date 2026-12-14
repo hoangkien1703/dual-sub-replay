@@ -1,11 +1,15 @@
 package com.kienhoang.dualsubreplay.ui
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
@@ -342,5 +346,73 @@ class LearningPlayerUiTest {
             assertTrue("moved down: ${vertical.floatValue}", vertical.floatValue > 0.5f)
             assertTrue("moved left: ${horizontal.floatValue}", horizontal.floatValue < 0.5f)
         }
+    }
+
+    @Test
+    fun dragUsesAllMovesEvenBeforeTheParentEchoesItsPosition() {
+        var x = 0.5f
+        var y = 0.5f
+        var finished = 0
+        val orientation = mutableStateOf(Configuration.ORIENTATION_PORTRAIT)
+        val movable = mutableStateOf(true)
+        var travelY = 0f
+        composeRule.setContent {
+            DualSubTheme {
+                Box(Modifier.fillMaxSize()) {
+                    val config = LocalConfiguration.current
+                    // Shift by a quarter of the available portrait span, or 40 of the 160 dp in landscape.
+                    val travel =
+                        if (orientation.value == Configuration.ORIENTATION_LANDSCAPE) {
+                            160f
+                        } else {
+                            portraitOverlayRange(config.screenWidthDp, config.screenHeightDp, true).travelDp
+                        }
+                    travelY = with(LocalDensity.current) { travel.dp.toPx() }
+                    LearningSubtitleOverlay(
+                        content = LearningOverlayContent("Wait.", null, null),
+                        fontScale = 1f,
+                        position = 0.5f,
+                        horizontalPosition = 0.5f,
+                        lockToVideo = true,
+                        orientation = orientation.value,
+                        movableEnabled = movable.value,
+                        modifier = Modifier.align(Alignment.Center),
+                        onPositionChange = { y = it },
+                        onHorizontalPositionChange = { x = it },
+                        onPositionChangeFinished = { finished++ },
+                        onSettings = {},
+                        onClose = {},
+                    )
+                }
+            }
+        }
+        val box = composeRule.onNodeWithTag("learning_subtitle_overlay")
+
+        fun reverseAtEdge() {
+            box.performTouchInput {
+                down(center)
+                // Reach both bounds, then reverse without waiting for recomposition.
+                moveBy(Offset(2_000f, -2_000f))
+                repeat(8) { moveBy(Offset(-10f, travelY / 32f)) }
+                up()
+            }
+        }
+
+        reverseAtEdge()
+        composeRule.runOnIdle {
+            assertEquals(0.25f, y, 0.01f)
+            assertTrue("all horizontal samples counted: $x", x < 0.98f)
+            assertEquals(1, finished)
+            orientation.value = Configuration.ORIENTATION_LANDSCAPE
+            y = 0.5f
+        }
+        reverseAtEdge()
+        composeRule.runOnIdle {
+            assertEquals(0.25f, y, 0.01f)
+            assertEquals(2, finished)
+            movable.value = false
+        }
+        reverseAtEdge()
+        composeRule.runOnIdle { assertEquals(2, finished) }
     }
 }

@@ -324,5 +324,18 @@ class LearningPlayerRootTest {
         assertEquals(84, unlockedTop)
         assertTrue("Unlocked bottom padding should reach lower screen area, was $unlockedBottom", unlockedBottom > 600)
     }
-}
 
+    @Test
+    fun portraitTravelMatchesPlacementAndReversesAtTheTabletCap() {
+        for (locked in listOf(true, false)) {
+            val range = portraitOverlayRange(393, 786, locked)
+            val moved = overlayPositionAfterDrag(0.5f, -40f, range.travelDp)
+            val start = portraitLearningOverlayTopPaddingDp(393, 0.5f, 786, locked)
+            assertEquals(start - 40, portraitLearningOverlayTopPaddingDp(393, moved, 786, locked))
+        }
+        val tablet = portraitOverlayRange(1_000, 1_400, true)
+        val up = overlayPositionAfterDrag(tablet.lastPosition, -20f, tablet.travelDp)
+        assertEquals(300, portraitLearningOverlayTopPaddingDp(1_000, up, 1_400, true))
+        assertEquals(0f, portraitOverlayRange(150, 300, true).travelDp, 0f)
+    }
+}
