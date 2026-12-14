@@ -28,8 +28,9 @@ a learning app on the day (owner OK 2026-12-14). It still shows only once a year
   since the last effect, so turning the phone or a quick app switch stays quiet and the simple effect shows at most
   twice an hour (owner, 2026-12-14). The time is saved (`last_shown_at`), so it holds when Android closes the app.
 - **Short (owner rule 2026-12-14):** every simple effect (light snow, simple fireworks, simple Lunar New Year) ends
-  within 3 s, fade included. Only the once-a-year big effects run longer, 5 to 6 s, and a tap anywhere skips them
-  (the tap still reaches the app). Keep any new effect within these limits (`SIMPLE_EFFECT_MAX_MS`).
+  within 3 s, fade included, and a tap anywhere skips them. Only the once-a-year big effects run longer, 5 to 6 s,
+  and a tap doesn't end them, so a stray tap can't lose them (owner ask 2026-12-14); opening a video still ends them
+  once it plays. Taps always reach the app. Keep any new effect within these limits (`SIMPLE_EFFECT_MAX_MS`).
 - **Never over playing subtitles:** effects last a few seconds, take no touches, and end the moment a video's
   subtitles move; the banner then stops scrolling. Nothing animates while a video plays. The simple effects of later
   opens (light snow, simple fireworks) don't show at all while a video is open, only on the home page.

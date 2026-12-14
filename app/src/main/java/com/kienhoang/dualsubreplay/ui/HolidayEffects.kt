@@ -59,6 +59,7 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.RemoteSwitchState
+import com.kienhoang.dualsubreplay.data.VideoKeys
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
@@ -72,7 +73,7 @@ import kotlin.math.sin
  * once a year on the first open within those days. Dates and rules:
  * HolidayCalendar.kt and docs/project/holiday-effects.md.
  *
- * - Short and touch-through: simple effects end within 3 s, big ones within 6 s and a tap skips them (the tap still
+ * - Short and touch-through: simple effects end within 3 s and a tap skips them, big ones within 6 s (the tap still
  *   reaches the app); an effect ends as soon as a video's subtitles move, and simple ones don't show while a video is
  *   open.
  * - Android's "Remove animations": no fireworks or snow, the banner stays still.
@@ -238,6 +239,12 @@ internal class HolidayEffects {
     }
 }
 
+/** True on a video page: a video is open, or the open tab's page is a video that reopens a moment after the app opens. */
+internal fun DualSubUiState.onVideoPage(): Boolean {
+    val openTabUrl = browserTabs.active?.url
+    return activeVideoId != null || openTabUrl?.let(VideoKeys::fromUrl) != null
+}
+
 /** The phone's own language (not the app's interface language, which may be set apart from it). */
 private fun systemLanguage(): String? {
     val locales = Resources.getSystem().configuration.locales
@@ -325,15 +332,16 @@ internal fun HolidayOverlay(
 }
 
 /**
- * Goes on the page under the effect: a tap anywhere ends the effect at once. It only watches the touch, so the tap
- * still reaches the page as usual.
+ * Goes on the page under the effect: a tap anywhere ends a simple effect at once. A big one keeps playing, so a
+ * stray tap can't lose the once-a-year effect (owner ask, 2026-12-14); it still ends when a video starts playing. It
+ * only watches the touch, so the tap still reaches the page as usual.
  */
 internal fun Modifier.holidayTapToSkip(effects: HolidayEffects): Modifier =
     pointerInput(effects) {
         awaitPointerEventScope {
             while (true) {
                 val event = awaitPointerEvent(PointerEventPass.Initial)
-                if (event.type == PointerEventType.Press && effects.overlayOn) effects.overlayDone()
+                if (event.type == PointerEventType.Press && effects.overlayOn && effects.show?.big == false) effects.overlayDone()
             }
         }
     }

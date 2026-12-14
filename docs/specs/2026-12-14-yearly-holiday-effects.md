@@ -20,7 +20,7 @@ with no update, and a way to turn it all off from GitHub.
   year), so people who don't open the app on the day still see them; still once a year (owner OK 2026-12-14).
 - Jan 1 to 3: first open gets big fireworks and a scrolling greeting in the top bar, once a year; later opens get
   simple fireworks.
-- Simple effects end within 3 s, fade included; only the once-a-year big effects run 5 to 6 s, and a tap skips them
+- Simple effects end within 3 s, fade included; only the once-a-year big effects run 5 to 6 s, and a tap skips only simple ones
   (owner rule 2026-12-14).
 - Dec 24 to 26: a light, sparse snowfall for 3 s on each open (owner request 2026-12-14, "as long as it won't
   confuse or cover the video"), never while a video is open. The first open on Dec 25 or 26 gets a fuller snowfall and the
@@ -38,7 +38,7 @@ with no update, and a way to turn it all off from GitHub.
 ## User-visible behavior
 
 See the table in [docs/project/holiday-effects.md](../project/holiday-effects.md#the-effects). The effect is drawn over
-the page below the top bar (simple effects up to 3 s, big ones 5 to 6 s, a tap skips them), lets touches through, and ends as soon as a video's subtitles move. The banner
+the page below the top bar (simple effects up to 3 s, big ones 5 to 6 s, a tap skips only the simple ones), lets touches through, and ends as soon as a video's subtitles move. The banner
 replaces the empty space between the top bar's two buttons for 15 s. With "Remove animations" on, only a still
 banner shows.
 
@@ -72,6 +72,8 @@ banner shows.
 - Owner report (2026-12-14): opening the app on a video page showed the big effect on the home page, then the video
   reopened half a second later and ended it, so the once-a-year effect was missed. Now the app counts the open tab's
   video page as open from the start and keeps the big effect until the person leaves the video page.
+- Owner ask (2026-12-14, "can someone accidentally misclick in the big effect and it gone for good?"): a tap no longer
+  ends a big effect; it still ends when a video starts playing. Simple effects keep tap-to-skip.
 
 ## Acceptance criteria
 

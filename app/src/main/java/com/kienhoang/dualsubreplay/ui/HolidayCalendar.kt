@@ -133,7 +133,7 @@ internal const val SNOW_DURATION_MS = 6_000L
 
 /**
  * Simple effects (later opens, light snow) end within this, fade included (owner rule 2026-12-14); only the once-a-year
- * big effects run longer, up to [SNOW_DURATION_MS], and a tap skips them.
+ * big effects run longer, up to [SNOW_DURATION_MS] (a tap skips only the simple ones).
  */
 internal const val SIMPLE_EFFECT_MAX_MS = 3_000L
 
