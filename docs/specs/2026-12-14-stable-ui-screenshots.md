@@ -18,6 +18,8 @@ Two causes, read from PR #410's pictures:
 - **Picture taken a frame early.** `settings` (SubtitleUiTest) showed the Settings home on one run and the
   Languages page on the other. The test's Compose assertions pass once the new state is composed, but
   `uiAutomation.takeScreenshot()` can catch the screen before it is drawn.
+- **Wi-Fi icon.** On this PR's first run, 8 pictures still differed, all in the Wi-Fi icon (x 930–969,
+  y 14–47): one run showed the demo Wi-Fi icon with a "no internet" mark, the other showed no Wi-Fi icon.
 
 ## Goals
 
@@ -32,6 +34,7 @@ Two causes, read from PR #410's pictures:
    0.05 s a picture). The same check decides "unstable" against main's older run.
 2. `saveUiEvidence` waits for the app to go idle, then takes pictures 60 ms apart until two in a row match
    (at most 8 tries), so the saved picture is the settled screen.
+3. Status-bar demo mode hides the Wi-Fi icon, so it can no longer appear or disappear between runs.
 
 ## Acceptance criteria
 

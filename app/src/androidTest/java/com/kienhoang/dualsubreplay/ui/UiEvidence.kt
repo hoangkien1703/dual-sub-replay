@@ -77,7 +77,8 @@ private object StatusBarDemoMode {
                 demo("-e command enter")
                 demo("-e command clock -e hhmm 1200")
                 demo("-e command battery -e level 100 -e plugged false -e powersave false")
-                demo("-e command network -e wifi show -e level 4 -e mobile hide -e airplane hide")
+                // Wi-Fi hidden: the demo icon flickered between a "no internet" mark and no icon at all.
+                demo("-e command network -e wifi hide -e mobile hide -e airplane hide")
                 demo("-e command notifications -e visible false")
                 // The status bar redraws after the last command; give it a moment before the first picture.
                 SystemClock.sleep(DEMO_MODE_SETTLE_MS)
