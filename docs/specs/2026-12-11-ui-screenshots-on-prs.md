@@ -93,6 +93,11 @@ pictures not shown. When a later push makes every screen match main again, the c
 - The PR run tests the PR merged into the current main, so comparing with main's last green run is fair; a main
   run still in progress is not used.
 
+## Later changes
+
+- 2026-12-14: pictures that differ by a few color levels count as the same, and `saveUiEvidence`
+  waits for the screen to settle ([spec](2026-12-14-stable-ui-screenshots.md)).
+
 ## Results
 
 - Python tool and workflow tests pass locally (19 tests). Device tests and the workflow's first real run are
