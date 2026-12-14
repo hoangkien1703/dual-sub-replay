@@ -2,6 +2,7 @@ package com.kienhoang.dualsubreplay.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,6 +27,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.kienhoang.dualsubreplay.data.CaptionLanguage
+import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -294,6 +296,55 @@ class LearningPlayerUiTest {
         composeRule.onNodeWithTag("learning_subtitle_overlay").performClick()
         composeRule.onNodeWithContentDescription("Dual-subtitle settings").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Hide dual subtitles").assertIsDisplayed()
+    }
+
+    @Test
+    fun showingOverlayToolsKeepsCaptionsAndLineButtonsStill() {
+        val line = "We still have time to catch the last train."
+        val translation = "我们现在出发还来得及赶上最后一班火车。"
+        val calls = mutableListOf<String>()
+        composeRule.setContent {
+            DualSubTheme {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    LearningSubtitleOverlay(
+                        content =
+                            LearningOverlayContent(
+                                line,
+                                translation,
+                                statusText = null,
+                                segment = SubtitleSegment(id = 1, startMs = 0, endMs = 3000, originalText = line),
+                            ),
+                        modifier = Modifier.width(320.dp),
+                        fontScale = 1.2f,
+                        tapToLearnEnabled = false,
+                        lineButtons = OverlayLineButtons({ calls.add("previous") }, { calls.add("next") }),
+                        onSettings = { calls.add("settings") },
+                        onClose = { calls.add("hide") },
+                    )
+                }
+            }
+        }
+        val overlay = composeRule.onNodeWithTag("learning_subtitle_overlay")
+        val next = composeRule.onNodeWithTag("overlay_next_line")
+        val original = composeRule.onNodeWithText(line, useUnmergedTree = true)
+        val translated = composeRule.onNodeWithText(translation, useUnmergedTree = true)
+
+        fun bounds() = listOf(original, translated, next).map { it.getBoundsInRoot() }
+
+        val before = bounds()
+        overlay.performClick()
+        val settings = composeRule.onNodeWithContentDescription("Dual-subtitle settings")
+        settings.assertIsDisplayed()
+        assertEquals(before, bounds())
+        with(next.getBoundsInRoot()) { assertTrue(right - left >= 43.dp) }
+        saveUiEvidence("overlay-tools")
+        next.performClick()
+        settings.performClick()
+        composeRule.onNodeWithContentDescription("Hide dual subtitles").performClick()
+        composeRule.runOnIdle { assertEquals(listOf("next", "settings", "hide"), calls) }
+        composeRule.mainClock.advanceTimeBy(3_000)
+        settings.assertDoesNotExist()
+        assertEquals(before, bounds())
     }
 
     @Test

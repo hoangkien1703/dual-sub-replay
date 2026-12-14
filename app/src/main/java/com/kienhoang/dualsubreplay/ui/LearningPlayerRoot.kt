@@ -23,8 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -117,19 +115,17 @@ internal const val FULLSCREEN_OVERLAY_MAX_WIDTH_FRACTION = 0.80f
 internal const val OVERLAY_MAX_WIDTH_FRACTION = 0.90f
 private const val OVERLAY_LINE_BUTTON_DP = 44
 internal const val OVERLAY_MAX_WIDTH_DP = 720
-private const val OVERLAY_ACTION_BUTTON_DP = 48
 
 /** Widest the fullscreen box's lines may be, leaving room for its padding and any shown buttons. */
 internal fun fullscreenOverlayTextMaxWidthDp(
     screenWidthDp: Int,
-    actionsVisible: Boolean,
     lineButtonsVisible: Boolean = false,
     widthFraction: Float = FULLSCREEN_OVERLAY_MAX_WIDTH_FRACTION,
 ): Int {
-    val box = (screenWidthDp * widthFraction).roundToInt().coerceAtMost(OVERLAY_MAX_WIDTH_DP)
-    val actions = if (actionsVisible) 2 * OVERLAY_ACTION_BUTTON_DP - 12 else 0
+    // Round the maximum down. The two horizontal paddings can each round up to a whole pixel.
+    val box = (screenWidthDp * widthFraction).toInt().coerceAtMost(OVERLAY_MAX_WIDTH_DP)
     val lineButtons = if (lineButtonsVisible) 2 * OVERLAY_LINE_BUTTON_DP else 0
-    return (box - 28 - actions - lineButtons).coerceAtLeast(80)
+    return (box - 28 - lineButtons).coerceAtLeast(80)
 }
 
 /** A YouTube Shorts page (youtube.com/shorts/ID), where the tall video fills the screen. */
@@ -987,7 +983,7 @@ internal fun LearningSubtitleOverlay(
                 Modifier
                     .padding(
                         start = 14.dp,
-                        end = if (overlayActionsVisible) 2.dp else 14.dp,
+                        end = 14.dp,
                         top = 8.dp,
                         bottom = 8.dp,
                     ),
@@ -1004,11 +1000,10 @@ internal fun LearningSubtitleOverlay(
             // Fullscreen or not, the box is as wide as its line and the words sit in the middle, like YouTube's captions.
             Column(
                 modifier =
-                    Modifier.widthIn(
+                    Modifier.weight(1f, fill = false).widthIn(
                         max =
                             fullscreenOverlayTextMaxWidthDp(
                                 screenWidthDp = configuration.screenWidthDp,
-                                actionsVisible = overlayActionsVisible,
                                 lineButtonsVisible = lineButtons != null && content.hasLineButtons(),
                                 widthFraction = if (isFullscreen) FULLSCREEN_OVERLAY_MAX_WIDTH_FRACTION else OVERLAY_MAX_WIDTH_FRACTION,
                             ).dp,
@@ -1146,15 +1141,8 @@ internal fun LearningSubtitleOverlay(
                     lineButtons.onNext,
                 )
             }
-            if (overlayActionsVisible) {
-                IconButton(onClick = onSettings) {
-                    Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.player_dual_subtitle_settings))
-                }
-                IconButton(onClick = onClose) {
-                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.player_hide_dual_subtitles))
-                }
-            }
         }
+        OverlayTools(overlayActionsVisible, onSettings, onClose)
     }
 }
 
