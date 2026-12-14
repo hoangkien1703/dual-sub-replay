@@ -3,6 +3,8 @@ package com.kienhoang.dualsubreplay.ui
 import com.google.mlkit.genai.common.GenAiException
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.assistant.AiSubtitleProblem
+import com.kienhoang.dualsubreplay.data.ProblemArea
+import com.kienhoang.dualsubreplay.data.ProblemLog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -99,5 +101,16 @@ class LiveCaptionsEngineTest {
             assertTrue("$key is in SETTING_SPECS", spec != null)
             assertEquals(com.kienhoang.dualsubreplay.data.SettingScope.BACKUP, spec?.scope)
         }
+    }
+
+    @Test
+    fun aSpeechFailureGoesToTheProblemLog() {
+        // A checked exception from inside Google's library (a gRPC status) crashed the app on a phone.
+        ProblemLog.clear()
+        deviceSpeechFailed("status", java.io.FileNotFoundException("UNAVAILABLE: speech service"))
+        val entry = ProblemLog.entries.value.last()
+        assertEquals(ProblemArea.CAPTIONS, entry.area)
+        assertEquals("on-device status: UNAVAILABLE: speech service", entry.code)
+        ProblemLog.clear()
     }
 }

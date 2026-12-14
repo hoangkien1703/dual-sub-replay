@@ -48,6 +48,7 @@ import com.google.mlkit.genai.common.FeatureStatus
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.assistant.AiAssistantUiState
 import com.kienhoang.dualsubreplay.data.scriptLanguage
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -222,9 +223,13 @@ private suspend fun downloadSpeechModel(
                 }
             }
         }
-    } catch (_: com.google.mlkit.genai.common.GenAiException) {
+    } catch (cancel: CancellationException) {
+        throw cancel
+    } catch (error: Exception) {
+        deviceSpeechFailed("download", error)
         result = DeviceSpeechPhase.DownloadFailed
-    } catch (_: RuntimeException) {
+    } catch (error: LinkageError) {
+        deviceSpeechFailed("download", error)
         result = DeviceSpeechPhase.DownloadFailed
     }
     return result

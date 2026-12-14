@@ -192,10 +192,14 @@ private suspend fun listenContained(work: LiveAudioWork) {
     } catch (error: java.io.IOException) {
         work.problem(AiSubtitleProblem.FAILED, error.message?.take(DETAIL_LIMIT))
     } catch (error: com.google.mlkit.genai.common.GenAiException) {
+        deviceSpeechFailed("listen", error)
         work.problem(deviceSpeechProblem(error.errorCode), "on-device ${error.errorCode}")
-    } catch (_: RuntimeException) {
-        work.problem(AiSubtitleProblem.FAILED)
-    } catch (_: LinkageError) {
+    } catch (error: Exception) {
+        // Google's speech recognition can also end with a checked exception it doesn't declare.
+        if (work.request.engine == LiveCaptionsEngine.DEVICE) deviceSpeechFailed("listen", error)
+        work.problem(AiSubtitleProblem.FAILED, error.message?.take(DETAIL_LIMIT))
+    } catch (error: LinkageError) {
+        if (work.request.engine == LiveCaptionsEngine.DEVICE) deviceSpeechFailed("listen", error)
         work.problem(AiSubtitleProblem.FAILED)
     }
 }

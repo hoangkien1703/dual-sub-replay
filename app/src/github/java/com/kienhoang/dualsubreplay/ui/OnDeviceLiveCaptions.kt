@@ -17,10 +17,13 @@ import com.kienhoang.dualsubreplay.assistant.AiSubtitleException
 import com.kienhoang.dualsubreplay.assistant.AiSubtitleProblem
 import com.kienhoang.dualsubreplay.data.LIVE_AUDIO_SEND_RATE
 import com.kienhoang.dualsubreplay.data.LiveTranscriptAssembler
+import com.kienhoang.dualsubreplay.data.ProblemArea
+import com.kienhoang.dualsubreplay.data.ProblemLog
 import com.kienhoang.dualsubreplay.data.pcmBytes
 import com.kienhoang.dualsubreplay.data.resamplePcm
 import com.kienhoang.dualsubreplay.data.sentenceEnd
 import com.kienhoang.dualsubreplay.playback.WebVideoBridge
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
@@ -69,11 +72,28 @@ internal suspend fun deviceSpeechStatus(tag: String): Int {
     if (!deviceSpeechBuilt()) return FeatureStatus.UNAVAILABLE
     return try {
         deviceSpeechRecognizer(tag).use { it.checkStatus() }
-    } catch (_: GenAiException) {
+    } catch (cancel: CancellationException) {
+        throw cancel
+    } catch (error: Exception) {
+        deviceSpeechFailed("status", error)
         FeatureStatus.UNAVAILABLE
-    } catch (_: RuntimeException) {
+    } catch (error: LinkageError) {
+        deviceSpeechFailed("status", error)
         FeatureStatus.UNAVAILABLE
     }
+}
+
+/**
+ * Notes in Report a problem's log why Google's speech recognition failed. Its calls can end with any
+ * exception, also a checked one it doesn't declare (a gRPC status from the phone's speech service crashed
+ * the app on a OnePlus Ace 5, 2026-12-14), so callers catch every Exception and say "can't" instead.
+ */
+internal fun deviceSpeechFailed(
+    step: String,
+    error: Throwable,
+) {
+    val code = (error as? GenAiException)?.errorCode?.let { " $it" }.orEmpty()
+    ProblemLog.record(ProblemArea.CAPTIONS, "on-device $step$code: ${error.message ?: error.javaClass.simpleName}")
 }
 
 /** Downloads [tag]'s speech model; the flow ends after [DownloadStatus.DownloadCompleted] or a failure. */
