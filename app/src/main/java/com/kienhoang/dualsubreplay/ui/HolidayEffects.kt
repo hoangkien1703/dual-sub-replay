@@ -313,9 +313,10 @@ internal fun HolidayBanner(
             modifier
                 .testTag("holiday_banner")
                 .then(if (scrolling) Modifier.basicMarquee(iterations = BANNER_SCROLLS, initialDelayMillis = 400) else Modifier),
-        maxLines = 1,
+        // A still banner (Remove animations, or a video playing) can't scroll, so it wraps to two smaller lines.
+        maxLines = if (scrolling) 1 else 2,
         overflow = if (scrolling) TextOverflow.Clip else TextOverflow.Ellipsis,
-        style = MaterialTheme.typography.titleSmall,
+        style = if (scrolling) MaterialTheme.typography.titleSmall else MaterialTheme.typography.labelMedium,
         color = if (show.day == HolidayDay.LUNAR_NEW_YEAR) colors.error else colors.primary,
     )
 }
