@@ -44,7 +44,7 @@ banner shows.
 
 ## Technical constraints / invariants
 
-- Only Compose APIs (`withFrameMillis`, `basicMarquee`); nothing animates while a video plays.
+- Only Compose APIs (`withFrameMillis`, `Animatable`); nothing animates while a video plays.
 - Colors from `MaterialTheme.colorScheme` roles; strings in `strings_holidays.xml` in all 9 locales.
 - The setting is in `SETTING_SPECS` (backup), `SearchableSetting`, `RESETTABLE_SETTING_KEYS` and the assistant's
   settings; the "big effect shown" record is in its own preferences file so a settings reset never replays it.
@@ -52,7 +52,8 @@ banner shows.
 
 ## Proposed approach / plan
 
-1. `ui/HolidayCalendar.kt`: `HolidayDay`, `holidayShowOnOpen`, durations, fireworks and snow layouts (pure, unit tested).
+1. `ui/HolidayCalendar.kt`: `HolidayDay`, `holidayShowOnOpen`, durations, snow layouts (pure, unit tested);
+   `ui/HolidayFireworks.kt`: the fireworks show (rockets that climb and bloom in four shapes) and its drawing.
 2. `ui/LunarNewYear.kt` + `tools/lunar_new_year.py`: cultures and the 2027–2060 table.
 3. `ui/HolidayEffects.kt`: setting, remote switch, open tracking, banner, overlay; wired into `DualSubExperience`'s
    top bar and content.
@@ -62,6 +63,9 @@ banner shows.
 - Owner ask (2026-12-14, "how can you show me the effects if now is not holiday time"): preview and debug builds
   get a Holiday test date row to try each effect on a phone; see docs/project/holiday-effects.md, "Trying the
   effects". Release and Play builds leave it out (`BuildConfig.HOLIDAY_TEST_DATES`).
+- Owner ask (2026-12-14, "the fireworks look bad... fire that fireworks to sky and bloom"; the banner should run
+  "from right to left ... so people can see all text" past the camera hole): rockets with streaks that climb and
+  bloom in four shapes (`ui/HolidayFireworks.kt`), and a banner that runs from beyond the right edge to past the left.
 
 ## Acceptance criteria
 

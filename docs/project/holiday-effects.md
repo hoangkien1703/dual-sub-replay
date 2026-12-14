@@ -2,7 +2,8 @@
 
 Every seasonal look in the app, in one place, for people and agents. They all turn on and off by themselves each
 year by the **phone's own date** (each time zone gets its own day), so no release is needed to start or stop them.
-Code: `ui/HolidayCalendar.kt` (dates and rules), `ui/HolidayEffects.kt` (drawing, banner, setting),
+Code: `ui/HolidayCalendar.kt` (dates and rules), `ui/HolidayEffects.kt` (overlay, banner, setting),
+`ui/HolidayFireworks.kt` (fireworks),
 `ui/LunarNewYear.kt` (Lunar New Year days), `ui/HolidayLogo.kt` (the logo's hat). Spec:
 [2026-12-14-yearly-holiday-effects](../specs/2026-12-14-yearly-holiday-effects.md).
 
@@ -12,7 +13,7 @@ Code: `ui/HolidayCalendar.kt` (dates and rules), `ui/HolidayEffects.kt` (drawing
 | --- | --- | --- | --- | --- |
 | Christmas logo | Dec 15 to Jan 1 | Everyone | Santa hat and snow on the logo in the menu header and on the subtitles bubble ([spec](../specs/2026-12-08-holiday-logo.md)) | Same |
 | Christmas | Dec 24 to 26; big effect on Dec 25 or 26 | Everyone | A fuller snowfall (70 flakes, 6 s) and the greeting "Merry Christmas!" in the top bar | Light, sparse snow (24 flakes, 3 s, fading out); Dec 24 always gets only this |
-| New Year | Jan 1 to 3 | Everyone | Big fireworks (10 bursts, about 5 s) and the greeting "Happy New Year 2027!" (the year it is) scrolling in the top bar | Simple fireworks (3 bursts, about 2.5 s) |
+| New Year | Jan 1 to 3 | Everyone | Big fireworks (12 rockets, about 5.7 s, ending with three at once) and the greeting "Happy New Year 2027!" (the year it is) scrolling across the top bar | Simple fireworks (3 rockets, about 2.5 s) |
 | Lunar New Year | The first 3 days of the lunar new year, each culture's own days | Only people whose native or learning language is Vietnamese, Chinese or Korean | Red and gold fireworks with falling blossom petals (6 s) and the greeting in that culture's language (Chúc mừng năm mới!, 新年快乐！, 새해 복 많이 받으세요!) plus the interface language | Simple red and gold fireworks |
 
 The big effect waits for the first open within its days, not only the holiday itself, because many people don't open
@@ -32,6 +33,12 @@ a learning app on the day (owner OK 2026-12-14). It still shows only once a year
   subtitles move; the banner then stops scrolling. Nothing animates while a video plays. The simple effects of later
   opens (light snow, simple fireworks) don't show at all while a video is open, only on the home page.
 - **"Remove animations"** (Android accessibility): no effect over the app, and the greeting stays still in the top bar.
+- **Fireworks** (owner ask 2026-12-14, "launch to the sky and bloom"): each one is a rocket that climbs from the
+  bottom with a glowing streak and flickering sparks, slows down, flashes and blooms. Four shapes: peony (a full ball
+  in two colors), chrysanthemum (long streaks that glitter at the end), ring, and gold willow (drooping streaks; the
+  big show ends with one in the middle and two peonies beside it). The same show plays every time (fixed seeds).
+- **Banner** (owner ask 2026-12-14): it comes in from beyond the right edge and runs all the way out past the left
+  edge, twice at an even speed, so every word passes the camera hole in the middle of the top of the screen.
 - **Greetings** are in all 9 interface languages (`res/values*/strings_holidays.xml`).
 - **Colors** come from the theme's color roles, so every app theme works.
 

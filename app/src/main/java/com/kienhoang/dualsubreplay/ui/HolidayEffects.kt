@@ -4,10 +4,13 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.SystemClock
 import android.provider.Settings
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ColorScheme
@@ -26,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -35,10 +39,13 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -48,9 +55,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import java.time.LocalDate
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.min
 import kotlin.math.sin
 
 /*
@@ -299,7 +303,10 @@ internal fun holidayGreeting(show: HolidayShow): String =
         }
     }
 
-/** The greeting in the top bar: it scrolls across a few times, or stays still with [scrolling] off. */
+/**
+ * The greeting in the top bar. It comes in from beyond the right edge and runs all the way out past the left one, twice,
+ * so every word passes the phone's camera hole in the middle of the top. With [scrolling] off it stays still.
+ */
 @Composable
 internal fun HolidayBanner(
     show: HolidayShow,
@@ -307,21 +314,56 @@ internal fun HolidayBanner(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    Text(
-        text = holidayGreeting(show),
-        modifier =
-            modifier
-                .testTag("holiday_banner")
-                .then(if (scrolling) Modifier.basicMarquee(iterations = BANNER_SCROLLS, initialDelayMillis = 400) else Modifier),
+    val color = if (show.day == HolidayDay.LUNAR_NEW_YEAR) colors.error else colors.primary
+    val text = holidayGreeting(show)
+    if (scrolling) {
+        RightToLeftText(text, MaterialTheme.typography.titleSmall, color, modifier.testTag("holiday_banner"))
+    } else {
         // A still banner (Remove animations, or a video playing) can't scroll, so it wraps to two smaller lines.
-        maxLines = if (scrolling) 1 else 2,
-        overflow = if (scrolling) TextOverflow.Clip else TextOverflow.Ellipsis,
-        style = if (scrolling) MaterialTheme.typography.titleSmall else MaterialTheme.typography.labelMedium,
-        color = if (show.day == HolidayDay.LUNAR_NEW_YEAR) colors.error else colors.primary,
-    )
+        Text(
+            text = text,
+            modifier = modifier.testTag("holiday_banner"),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.labelMedium,
+            color = color,
+        )
+    }
 }
 
-private const val BANNER_SCROLLS = 3
+/** [text] on one line, running from just past the right edge to just past the left one at an even speed. */
+@Composable
+private fun RightToLeftText(
+    text: String,
+    style: TextStyle,
+    color: Color,
+    modifier: Modifier = Modifier,
+) {
+    // 0: the text's start is just past the right edge; 1: its end is just past the left edge.
+    val shift = remember(text) { Animatable(0f) }
+    LaunchedEffect(text) {
+        repeat(BANNER_PASSES) {
+            delay(BANNER_PAUSE_MS)
+            shift.snapTo(0f)
+            shift.animateTo(1f, tween(BANNER_PASS_MS, easing = LinearEasing))
+        }
+    }
+    Layout(
+        content = { Text(text, maxLines = 1, softWrap = false, style = style, color = color) },
+        modifier = modifier.fillMaxWidth().clipToBounds(),
+    ) { measurables, constraints ->
+        val line = measurables.first().measure(constraints.copy(minWidth = 0, maxWidth = Constraints.Infinity))
+        val width = constraints.maxWidth
+        layout(width, line.height) {
+            line.placeWithLayer(0, 0) { translationX = width - shift.value * (width + line.width) }
+        }
+    }
+}
+
+/** Two passes, each with a short pause before it, fill the banner's [HOLIDAY_BANNER_MS]. */
+private const val BANNER_PASSES = 2
+private const val BANNER_PAUSE_MS = 300L
+private const val BANNER_PASS_MS = 7_000
 
 /**
  * Draws [show]'s effect over the app for its few seconds, then calls [onDone]. It takes no touches. Tests pass
@@ -335,7 +377,7 @@ internal fun HolidayEffectOverlay(
     frozenAtMs: Long? = null,
 ) {
     val palette = holidayPalette(MaterialTheme.colorScheme, show.day.look)
-    val bursts = remember(show.big) { fireworkBursts(show.big) }
+    val fireworks = remember(show.big) { fireworkShow(show.big) }
     val flakes =
         remember(show) {
             when {
@@ -360,20 +402,21 @@ internal fun HolidayEffectOverlay(
     Canvas(modifier.fillMaxSize().testTag("holiday_effect")) {
         val time = elapsed.longValue
         when (show.day.look) {
-            HolidayLook.FIREWORKS -> drawFireworks(bursts, time, palette.sparks)
+            HolidayLook.FIREWORKS -> drawFireworks(fireworks, time, palette.sparks, palette.flash)
             HolidayLook.SNOW -> drawFlakes(flakes, time, duration, palette.flakes, petals = false)
             HolidayLook.LUNAR -> {
                 drawFlakes(flakes, time, duration, palette.flakes, petals = true)
-                drawFireworks(bursts, time, palette.sparks)
+                drawFireworks(fireworks, time, palette.sparks, palette.flash)
             }
         }
     }
 }
 
-/** Effect colors, from the theme's roles so they suit every app theme. */
+/** Effect colors, from the theme's roles so they suit every app theme. [flash] is the bright core of a rocket or burst. */
 internal class HolidayPalette(
     val sparks: List<Color>,
     val flakes: List<Color>,
+    val flash: Color,
 )
 
 internal fun holidayPalette(
@@ -381,78 +424,24 @@ internal fun holidayPalette(
     look: HolidayLook,
 ): HolidayPalette {
     val dark = colors.surface.luminance() < HALF
+    val flash = if (dark) colors.onSurface else colors.tertiary
     return when (look) {
-        HolidayLook.LUNAR -> HolidayPalette(listOf(colors.error, colors.tertiary), listOf(colors.error, colors.tertiary))
+        HolidayLook.LUNAR ->
+            HolidayPalette(fireworkColors(colors.tertiary, listOf(colors.error)), listOf(colors.error, colors.tertiary), flash)
         else ->
             HolidayPalette(
-                sparks = listOf(colors.primary, colors.tertiary, colors.error, colors.inversePrimary, colors.onSurface),
+                sparks =
+                    fireworkColors(
+                        gold = colors.tertiary,
+                        others = listOf(colors.primary, colors.error, colors.secondary, colors.onSurface),
+                    ),
                 flakes = listOf(if (dark) colors.onSurface else colors.primary),
+                flash = flash,
             )
     }
 }
 
 private const val HALF = 0.5f
-
-private fun DrawScope.drawFireworks(
-    bursts: List<FireworkBurst>,
-    time: Long,
-    colors: List<Color>,
-) {
-    val side = min(size.width, size.height)
-    val dot = 2.5.dp.toPx()
-    bursts.forEach { burst ->
-        val local = time - burst.atMs
-        if (local < 0) return@forEach
-        val color = colors[burst.colorIndex % colors.size]
-        val center = Offset(burst.x * size.width, burst.y * size.height)
-        if (local < FIREWORK_RISE_MS) {
-            drawRise(center, local.toFloat() / FIREWORK_RISE_MS, color, dot)
-        } else {
-            val progress = (local - FIREWORK_RISE_MS).toFloat() / FIREWORK_LIFE_MS
-            if (progress < 1f) drawBurst(burst, center, progress, color, dot, side)
-        }
-    }
-}
-
-private fun DrawScope.drawRise(
-    target: Offset,
-    progress: Float,
-    color: Color,
-    dot: Float,
-) {
-    val eased = 1f - (1f - progress) * (1f - progress)
-    val y = size.height + (target.y - size.height) * eased
-    val tail = 28.dp.toPx() * (1f - progress)
-    drawLine(color.copy(alpha = 0.5f), Offset(target.x, y), Offset(target.x, y + tail), strokeWidth = dot * 0.7f)
-    drawCircle(color, dot, Offset(target.x, y))
-}
-
-private fun DrawScope.drawBurst(
-    burst: FireworkBurst,
-    center: Offset,
-    progress: Float,
-    color: Color,
-    dot: Float,
-    side: Float,
-) {
-    val reach = burst.radius * side * (1f - (1f - progress) * (1f - progress) * (1f - progress))
-    val drop = side * GRAVITY * progress * progress
-    val alpha = 1f - progress
-    if (progress < FLASH) drawCircle(color.copy(alpha = (FLASH - progress) / FLASH * 0.5f), side * 0.035f, center)
-    repeat(burst.sparks) { index ->
-        val angle = 2 * PI * index / burst.sparks
-        val dx = cos(angle).toFloat()
-        val dy = sin(angle).toFloat()
-        val head = Offset(center.x + dx * reach, center.y + dy * reach + drop)
-        val tail = Offset(center.x + dx * reach * TRAIL, center.y + dy * reach * TRAIL + drop)
-        drawLine(color.copy(alpha = alpha * 0.45f), tail, head, strokeWidth = dot * 0.6f)
-        drawCircle(color.copy(alpha = alpha), dot * (1f - 0.4f * progress), head)
-    }
-}
-
-private const val GRAVITY = 0.07f
-private const val FLASH = 0.15f
-private const val TRAIL = 0.8f
 
 private fun DrawScope.drawFlakes(
     flakes: List<SnowFlake>,

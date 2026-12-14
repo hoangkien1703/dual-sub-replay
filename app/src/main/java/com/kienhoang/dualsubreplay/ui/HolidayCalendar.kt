@@ -109,7 +109,7 @@ internal fun isHolidayLogoDay(date: LocalDate): Boolean =
 
 /** How long the effect over the app runs. */
 internal fun holidayEffectDurationMs(show: HolidayShow): Long {
-    val fireworks = fireworkBursts(show.big).maxOf { it.atMs } + FIREWORK_RISE_MS + FIREWORK_LIFE_MS
+    val fireworks = fireworkShow(show.big).maxOf { it.endMs }
     return when (show.day.look) {
         HolidayLook.FIREWORKS -> fireworks
         HolidayLook.SNOW -> if (show.big) SNOW_DURATION_MS else LIGHT_SNOW_DURATION_MS
@@ -120,8 +120,6 @@ internal fun holidayEffectDurationMs(show: HolidayShow): Long {
 /** How long the greeting banner stays in the top bar after a big effect. */
 internal const val HOLIDAY_BANNER_MS = 15_000L
 
-internal const val FIREWORK_RISE_MS = 350L
-internal const val FIREWORK_LIFE_MS = 1_300L
 internal const val SNOW_DURATION_MS = 6_000L
 
 /**
@@ -134,39 +132,6 @@ internal const val SIMPLE_EFFECT_MAX_MS = 3_000L
 internal const val LIGHT_SNOW_DURATION_MS = SIMPLE_EFFECT_MAX_MS
 internal const val LIGHT_SNOW_FLAKES = 24
 internal const val LIGHT_SNOW_MAX_DELAY_MS = 800L
-
-/** One firework: it rises from the bottom from [atMs], bursts at ([x], [y]) (fractions of the area) and fades. */
-internal data class FireworkBurst(
-    val atMs: Long,
-    val x: Float,
-    val y: Float,
-    val colorIndex: Int,
-    val sparks: Int,
-    /** Burst radius, as a fraction of the area's shorter side. */
-    val radius: Float,
-)
-
-private val BIG_BURST_TIMES = listOf(0L, 300L, 650L, 1_000L, 1_400L, 1_750L, 2_150L, 2_550L, 2_900L, 3_300L)
-private val SMALL_BURST_TIMES = listOf(0L, 450L, 900L)
-
-/** The same fireworks every time: big ones are more, larger and fuller than the small show of later opens. */
-internal fun fireworkBursts(big: Boolean): List<FireworkBurst> {
-    val times = if (big) BIG_BURST_TIMES else SMALL_BURST_TIMES
-    val random = kotlin.random.Random(if (big) BIG_SEED else SMALL_SEED)
-    return times.mapIndexed { index, atMs ->
-        FireworkBurst(
-            atMs = atMs,
-            x = 0.15f + random.nextFloat() * 0.7f,
-            y = 0.12f + random.nextFloat() * 0.33f,
-            colorIndex = index,
-            sparks = if (big) 32 else 22,
-            radius = if (big) 0.18f + random.nextFloat() * 0.1f else 0.12f + random.nextFloat() * 0.06f,
-        )
-    }
-}
-
-private const val BIG_SEED = 2027
-private const val SMALL_SEED = 101
 
 /** One snowflake of the Christmas Day snowfall (or a Tết petal), in fractions of the area. */
 internal data class SnowFlake(

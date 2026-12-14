@@ -103,12 +103,17 @@ class HolidayCalendarTest {
     }
 
     @Test fun fireworksStayOnScreenAndAreTheSameEachTime() {
-        assertEquals(fireworkBursts(big = true), fireworkBursts(big = true))
-        assertTrue(fireworkBursts(big = true).size > fireworkBursts(big = false).size)
-        (fireworkBursts(big = true) + fireworkBursts(big = false)).forEach { burst ->
-            assertTrue(burst.x in 0f..1f && burst.y in 0f..0.5f)
-            assertTrue(burst.radius in 0.1f..0.3f)
+        assertEquals(fireworkShow(big = true), fireworkShow(big = true))
+        assertTrue(fireworkShow(big = true).size > fireworkShow(big = false).size)
+        (fireworkShow(big = true) + fireworkShow(big = false)).forEach { firework ->
+            assertTrue(firework.x in 0f..1f && firework.y in 0f..0.5f && firework.startX in 0f..1f)
+            assertTrue(firework.radius in 0.1f..0.3f)
+            assertTrue("rockets climb before they burst", firework.riseMs > 0 && firework.burstMs < firework.endMs)
+            assertTrue(firework.sparks.size >= 30)
         }
+        val willows = fireworkShow(big = true).filter { it.shape == FireworkShape.WILLOW }
+        assertTrue("the big show has gold willows", willows.isNotEmpty() && willows.all { it.colorIndex == GOLD })
+        assertTrue("simple fireworks end within 3 s", fireworkShow(big = false).maxOf { it.endMs } <= SIMPLE_EFFECT_MAX_MS)
         assertEquals(70, fallingFlakes().size)
         assertEquals(LIGHT_SNOW_FLAKES, fallingFlakes(count = LIGHT_SNOW_FLAKES).size)
         assertFalse(fallingFlakes() == fallingFlakes(PETAL_SEED))
