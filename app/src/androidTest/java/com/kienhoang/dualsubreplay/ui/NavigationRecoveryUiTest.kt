@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.width
 import androidx.test.espresso.Espresso
+import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -114,6 +115,23 @@ class NavigationRecoveryUiTest {
         assertTrue("menu right edge ${closing.right} after 100 ms", closing.right > open.width * 0.25f)
         compose.mainClock.autoAdvance = true
         compose.waitForIdle()
+        compose.onNodeWithText("Practice").assertIsNotDisplayed()
+    }
+
+    /** Clips of the menu sliding in and out, for the UI screenshots comment on PRs. */
+    @Test fun menuSlideClips() {
+        compose.setContent {
+            DualSubTheme {
+                AppNavigation(onPractice = {}, onSettings = {}) { menu -> menu() }
+            }
+        }
+        saveUiMotion("menu-open", compose) {
+            compose.onNodeWithContentDescription("Open navigation menu").performClick()
+        }
+        compose.onNodeWithText("Practice").assertIsDisplayed()
+        saveUiMotion("menu-close", compose) {
+            compose.onNodeWithTag("close_navigation_menu").performClick()
+        }
         compose.onNodeWithText("Practice").assertIsNotDisplayed()
     }
 

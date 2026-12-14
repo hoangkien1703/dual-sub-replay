@@ -17,8 +17,17 @@ main's last green run, picture by picture:
   unstable  differs, but also differs between main's last two green runs: an animation or a clock
             the test catches at a different moment, not this PR
 
+Animation clips (docs/specs/2026-12-14-motion-clips-on-prs.md) are frame series saved by saveUiMotion and
+the holiday effect tests as `frames-<name>[.<N>ms]-<NNN>.webp` in the same folder (100 ms frames when the
+name has no `.<N>ms`). A clip counts as unchanged when every frame file is identical, as changed, new,
+removed or unstable like a screenshot otherwise. Changed and new clips are copied frame by frame to
+DIR/motion/before/<name>/ and DIR/motion/after/<name>/ (frame-000.webp ...); the workflow turns each
+folder into <name>.gif.
+
   compare --before MAIN_DIR --after PR_DIR [--unstable OLDER_MAIN_DIR] --out DIR [--max-pictures N]
-        copies the changed and new pictures to DIR/before and DIR/after and writes DIR/result.json
+          [--max-clips N]
+        copies the changed and new pictures to DIR/before and DIR/after, the clips to DIR/motion, and
+        writes DIR/result.json
   comment DIR/result.json --base-url URL --run-url URL --commit SHA [--tests-failed]
         prints the comment's Markdown
 
@@ -51,6 +60,13 @@ PICTURE_WIDTH = 270
 # Largest difference in one color channel (0-255) that still counts as the same picture. The status bar's
 # run-to-run shading differs by 1 or 2; a real color change in the app is far larger.
 PIXEL_TOLERANCE = 4
+
+MOTION_FRAME = re.compile(r"^frames-([A-Za-z0-9][A-Za-z0-9_-]{0,79})(?:\.([1-9][0-9]{1,3})ms)?-([0-9]{3})\.webp$")
+DEFAULT_FRAME_MS = 100
+MAX_CLIP_FRAMES = 200
+MAX_FRAME_BYTES = 2 * 1024 * 1024
+DEFAULT_MAX_CLIPS = 6
+GIF_WIDTH = 270
 
 
 def png_size(data: bytes):
@@ -93,6 +109,105 @@ def collect(root):
             continue
         shots[name] = (path, hashlib.sha256(data).hexdigest(), size)
     return shots, notes
+
+
+def is_webp(data: bytes) -> bool:
+    """True for a RIFF WebP file whose RIFF size matches its length (what Bitmap.compress writes)."""
+    if len(data) < 16 or data[:4] != b"RIFF" or data[8:12] != b"WEBP":
+        return False
+    (riff_size,) = struct.unpack("<I", data[4:8])
+    return riff_size + 8 == len(data) and data[12:15] == b"VP8"
+
+
+def collect_clips(root):
+    """{name: {"frame_ms": N, "frames": [(path, sha256), ...]}} for every animation clip under `ui-evidence`.
+
+    A clip is left out, with a note, when a frame is not a WebP, is too large, its frames don't number
+    0, 1, 2 ... without gaps, it has more than MAX_CLIP_FRAMES frames, or two frame rates share a name.
+    """
+    clips, notes, broken = {}, [], set()
+    if root is None or not Path(root).is_dir():
+        return clips, notes
+    found = {}
+    for path in sorted(Path(root).rglob("frames-*.webp")):
+        if EVIDENCE_FOLDER not in path.parts[:-1] or path.is_symlink() or not path.is_file():
+            continue
+        match = MOTION_FRAME.match(path.name)
+        if not match:
+            notes.append(f"skipped an animation frame with an unusual name in {path.parent.name}")
+            continue
+        name, frame_ms, number = match.group(1), int(match.group(2) or DEFAULT_FRAME_MS), int(match.group(3))
+        clip = found.setdefault(name, {"frame_ms": frame_ms, "frames": {}})
+        if clip["frame_ms"] != frame_ms:
+            notes.append(f"skipped clip {name}: frames with two different frame rates")
+            broken.add(name)
+            continue
+        if number in clip["frames"]:
+            continue
+        if path.stat().st_size > MAX_FRAME_BYTES:
+            notes.append(f"skipped clip {name}: a frame is larger than {MAX_FRAME_BYTES // (1024 * 1024)} MB")
+            broken.add(name)
+            continue
+        data = path.read_bytes()
+        if not is_webp(data):
+            notes.append(f"skipped clip {name}: a frame is not a readable WebP")
+            broken.add(name)
+            continue
+        clip["frames"][number] = (path, hashlib.sha256(data).hexdigest())
+    for name, clip in sorted(found.items()):
+        if name in broken:
+            continue
+        numbers = sorted(clip["frames"])
+        if len(numbers) > MAX_CLIP_FRAMES:
+            notes.append(f"skipped clip {name}: more than {MAX_CLIP_FRAMES} frames")
+            continue
+        if numbers != list(range(len(numbers))):
+            notes.append(f"skipped clip {name}: frames are missing")
+            continue
+        clips[name] = {"frame_ms": clip["frame_ms"], "frames": [clip["frames"][n] for n in numbers]}
+    return clips, notes
+
+
+def _same_clip(first, second):
+    return first["frame_ms"] == second["frame_ms"] and [f[1] for f in first["frames"]] == [
+        f[1] for f in second["frames"]
+    ]
+
+
+def compare_clips(before, after, unstable=None):
+    """Sorts the PR's clips against main's, like compare() does for screenshots."""
+    unstable = unstable or {}
+    result = {"changed": [], "new": [], "removed": [], "unstable": [], "unchanged": 0}
+    for name in sorted(after):
+        entry = {"name": name, "frame_ms": after[name]["frame_ms"], "frames": len(after[name]["frames"])}
+        if name not in before:
+            result["new"].append(entry)
+        elif _same_clip(before[name], after[name]):
+            result["unchanged"] += 1
+        elif name in unstable and not _same_clip(unstable[name], before[name]):
+            result["unstable"].append(name)
+        else:
+            entry["before_frame_ms"] = before[name]["frame_ms"]
+            result["changed"].append(entry)
+    result["removed"] = sorted(set(before) - set(after))
+    return result
+
+
+def copy_clips(result, before, after, out, max_clips):
+    """Copies the frames of the first max_clips changed (then new) clips; marks each entry `pictured`."""
+    budget = max_clips
+    for kind in ("changed", "new"):
+        for entry in result[kind]:
+            entry["pictured"] = budget > 0
+            if not entry["pictured"]:
+                continue
+            sides = [("after", after)] + ([("before", before)] if kind == "changed" else [])
+            for side, clips in sides:
+                folder = Path(out) / "motion" / side / entry["name"]
+                folder.mkdir(parents=True, exist_ok=True)
+                for number, (path, _) in enumerate(clips[entry["name"]]["frames"]):
+                    shutil.copyfile(path, folder / f"frame-{number:03d}.webp")
+            budget -= 1
 
 
 def _png_scanlines(data: bytes):
@@ -261,12 +376,52 @@ def _picture(base_url, side, name):
     return f'<img src="{base_url}/{side}/{name}.png" width="{PICTURE_WIDTH}" alt="{name} ({side})">'
 
 
+def _clip(base_url, side, name):
+    return f'<img src="{base_url}/motion/{side}/{name}.gif" width="{GIF_WIDTH}" alt="{name} ({side}, animation)">'
+
+
+def _clip_lines(motion, base_url, tests_failed):
+    """The Animations part of the comment: changed clips beside main's, then new ones, then the lists."""
+    lines = []
+    changed = [entry for entry in motion["changed"] if entry.get("pictured")]
+    if changed:
+        lines += ["", "| Animation | Main | This PR |", "| --- | --- | --- |"]
+        for entry in changed:
+            label = f"`{entry['name']}`<br>{entry['frames']} frames, {entry['frame_ms']} ms each"
+            lines.append(
+                f"| {label} | {_clip(base_url, 'before', entry['name'])} | {_clip(base_url, 'after', entry['name'])} |"
+            )
+    new = [entry for entry in motion["new"] if entry.get("pictured")]
+    if new:
+        lines += ["", "| New animation | This PR |", "| --- | --- |"]
+        for entry in new:
+            label = f"`{entry['name']}`<br>{entry['frames']} frames, {entry['frame_ms']} ms each"
+            lines.append(f"| {label} | {_clip(base_url, 'after', entry['name'])} |")
+    left_out = [entry["name"] for entry in motion["changed"] + motion["new"] if not entry.get("pictured")]
+    if left_out:
+        lines += ["", f"Animations also different, without clips here (see the run's artifact): {_names(left_out)}."]
+    if motion["removed"] and not tests_failed:
+        lines += ["", f"Animations no longer saved by this PR's tests: {_names(motion['removed'])}."]
+    if motion["unstable"]:
+        lines += [
+            "",
+            f"Animations that also differ between main's last two runs (not shown): {_names(motion['unstable'])}.",
+        ]
+    return lines
+
+
 def comment(result, base_url, run_url, commit, tests_failed=False):
     """The PR comment. It starts with MARKER so the workflow can find and update its own comment."""
     base_url = base_url.rstrip("/")
     changed, new = result["changed"], result["new"]
+    motion = result.get("motion") or {"changed": [], "new": [], "removed": [], "unstable": [], "unchanged": 0}
     lines = [MARKER, "### UI screenshots", ""]
-    if not changed and not new:
+    if not changed and not new and (motion["changed"] or motion["new"]):
+        lines.append(
+            f"No still screen looks different from main in [this run's device tests]({run_url}) "
+            f"(commit `{commit[:7]}`, {result['unchanged']} screenshots compared), but some animations do."
+        )
+    elif not changed and not new:
         lines.append(
             f"No screen looks different from main in [this run's device tests]({run_url}) "
             f"(commit `{commit[:7]}`, {result['unchanged']} screenshots compared)."
@@ -315,6 +470,9 @@ def comment(result, base_url, run_url, commit, tests_failed=False):
             _names(result["unstable"]) + ".",
             "</details>",
         ]
+    if motion["changed"] or motion["new"] or motion["removed"] or motion["unstable"]:
+        lines += ["", "#### Animations"]
+        lines += _clip_lines(motion, base_url, tests_failed)
     lines += ["", "_Posted by the UI screenshots workflow. Agents check these pictures before handing a PR over._"]
     return "\n".join(lines) + "\n"
 
@@ -328,6 +486,7 @@ def main(argv=None):
     run.add_argument("--unstable")
     run.add_argument("--out", required=True)
     run.add_argument("--max-pictures", type=int, default=DEFAULT_MAX_PICTURES)
+    run.add_argument("--max-clips", type=int, default=DEFAULT_MAX_CLIPS)
     write = commands.add_parser("comment")
     write.add_argument("result")
     write.add_argument("--base-url", required=True)
@@ -344,13 +503,24 @@ def main(argv=None):
             print("The PR run saved no screenshots; nothing to compare.", file=sys.stderr)
         result = compare(before, after, unstable)
         copy_pictures(result, before, after, args.out, args.max_pictures)
-        result["notes"] = sorted(set(before_notes + after_notes))
+        clips_before, clip_notes_before = collect_clips(args.before)
+        clips_after, clip_notes_after = collect_clips(args.after)
+        clips_unstable, _ = collect_clips(args.unstable)
+        result["motion"] = compare_clips(clips_before, clips_after, clips_unstable)
+        copy_clips(result["motion"], clips_before, clips_after, args.out, args.max_clips)
+        result["notes"] = sorted(set(before_notes + after_notes + clip_notes_before + clip_notes_after))
         result["compared"] = bool(before and after)
         Path(args.out, "result.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
         print(
             f"{len(after)} PR screenshots, {len(before)} on main: {len(result['changed'])} changed, "
             f"{len(result['new'])} new, {len(result['removed'])} removed, "
             f"{len(result['unstable'])} unstable, {result['unchanged']} unchanged."
+        )
+        motion = result["motion"]
+        print(
+            f"{len(clips_after)} PR clips, {len(clips_before)} on main: {len(motion['changed'])} changed, "
+            f"{len(motion['new'])} new, {len(motion['removed'])} removed, "
+            f"{len(motion['unstable'])} unstable, {motion['unchanged']} unchanged."
         )
         for note in result["notes"]:
             print(f"Note: {note}")

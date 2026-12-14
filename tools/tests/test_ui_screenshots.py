@@ -269,5 +269,132 @@ class UiScreenshotsTests(unittest.TestCase):
         self.assertLess(len(text), 65536)
 
 
+def webp(payload=b"frame"):
+    """A minimal RIFF WebP container (enough for is_webp; ffmpeg is not run in these tests)."""
+    body = b"WEBP" + b"VP8 " + struct.pack("<I", len(payload)) + payload
+    return b"RIFF" + struct.pack("<I", len(body)) + body
+
+
+class UiClipsTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+
+    def save(self, run, filename, data):
+        folder = self.root / run / "device-test-shard-2/reports/androidTests/managedDevice/ui-evidence/debug/pixel2Api36"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / filename).write_bytes(data)
+
+    def clip(self, run, name, payloads, rate=".40ms"):
+        for index, payload in enumerate(payloads):
+            self.save(run, f"frames-{name}{rate}-{index:03d}.webp", webp(payload))
+
+    def collect(self, run):
+        return ui_screenshots.collect_clips(self.root / run)
+
+    def test_is_webp_checks_the_riff_header_and_length(self):
+        self.assertTrue(ui_screenshots.is_webp(webp()))
+        self.assertFalse(ui_screenshots.is_webp(webp() + b"x"))
+        self.assertFalse(ui_screenshots.is_webp(b"RIFF\x04\x00\x00\x00WAVE"))
+        self.assertFalse(ui_screenshots.is_webp(png()))
+
+    def test_collect_reads_frame_rate_and_orders_frames(self):
+        self.clip("pr", "menu-open", [b"a", b"b", b"c"])
+        self.clip("pr", "holiday-christmas-big", [b"x", b"y"], rate="")
+        clips, notes = self.collect("pr")
+        self.assertEqual([], notes)
+        self.assertEqual(40, clips["menu-open"]["frame_ms"])
+        self.assertEqual(3, len(clips["menu-open"]["frames"]))
+        self.assertEqual("frames-menu-open.40ms-002.webp", clips["menu-open"]["frames"][2][0].name)
+        self.assertEqual(ui_screenshots.DEFAULT_FRAME_MS, clips["holiday-christmas-big"]["frame_ms"])
+
+    def test_collect_skips_broken_clips_with_a_note(self):
+        self.clip("pr", "gap", [b"a", b"b"])
+        (next((self.root / "pr").rglob("frames-gap.40ms-000.webp"))).unlink()
+        self.clip("pr", "not-webp", [b"a"])
+        next((self.root / "pr").rglob("frames-not-webp.40ms-000.webp")).write_bytes(png())
+        self.clip("pr", "two-rates", [b"a"])
+        self.save("pr", "frames-two-rates.50ms-001.webp", webp())
+        self.save("pr", "frames-bad name-000.webp", webp())
+        self.clip("pr", "good", [b"a"])
+        clips, notes = self.collect("pr")
+        self.assertEqual(["good"], sorted(clips))
+        self.assertIn("skipped clip gap: frames are missing", notes)
+        self.assertIn("skipped clip not-webp: a frame is not a readable WebP", notes)
+        self.assertIn("skipped clip two-rates: frames with two different frame rates", notes)
+        self.assertTrue(any("unusual name" in note for note in notes))
+
+    def test_collect_skips_clips_with_too_many_frames(self):
+        self.clip("pr", "long", [bytes([i % 256]) for i in range(ui_screenshots.MAX_CLIP_FRAMES + 1)])
+        clips, notes = self.collect("pr")
+        self.assertEqual({}, clips)
+        self.assertIn(f"skipped clip long: more than {ui_screenshots.MAX_CLIP_FRAMES} frames", notes)
+
+    def test_compare_clips_sorts_changed_new_removed_unstable_and_unchanged(self):
+        self.clip("main", "same", [b"a", b"b"])
+        self.clip("pr", "same", [b"a", b"b"])
+        self.clip("main", "slower", [b"a", b"b"])
+        self.clip("pr", "slower", [b"a", b"b", b"c"])
+        self.clip("main", "flicker", [b"a"])
+        self.clip("older", "flicker", [b"z"])
+        self.clip("pr", "flicker", [b"q"])
+        self.clip("pr", "fresh", [b"a"])
+        self.clip("main", "gone", [b"a"])
+        result = ui_screenshots.compare_clips(self.collect("main")[0], self.collect("pr")[0], self.collect("older")[0])
+        self.assertEqual(["slower"], [entry["name"] for entry in result["changed"]])
+        self.assertEqual(3, result["changed"][0]["frames"])
+        self.assertEqual(["fresh"], [entry["name"] for entry in result["new"]])
+        self.assertEqual(["gone"], result["removed"])
+        self.assertEqual(["flicker"], result["unstable"])
+        self.assertEqual(1, result["unchanged"])
+
+    def test_compare_command_copies_clip_frames_within_the_limit(self):
+        for index in range(3):
+            self.clip("main", f"clip-{index}", [b"a", b"b"])
+            self.clip("pr", f"clip-{index}", [b"a", bytes([index])])
+        self.clip("pr", "new-clip", [b"a"])
+        out = self.root / "out"
+        ui_screenshots.main(
+            ["compare", "--before", str(self.root / "main"), "--after", str(self.root / "pr"),
+             "--out", str(out), "--max-clips", "2"]
+        )
+        motion = json.loads((out / "result.json").read_text())["motion"]
+        self.assertEqual([True, True, False], [entry["pictured"] for entry in motion["changed"]])
+        self.assertFalse(motion["new"][0]["pictured"])
+        self.assertEqual(["clip-0", "clip-1"], sorted(p.name for p in (out / "motion/after").iterdir()))
+        self.assertEqual(["clip-0", "clip-1"], sorted(p.name for p in (out / "motion/before").iterdir()))
+        self.assertEqual(
+            ["frame-000.webp", "frame-001.webp"], sorted(p.name for p in (out / "motion/after/clip-0").iterdir())
+        )
+
+    def test_comment_shows_clips_as_gifs_beside_main(self):
+        result = {
+            "changed": [], "new": [], "removed": [], "unstable": [], "unchanged": 4,
+            "motion": {
+                "changed": [{"name": "menu-open", "frame_ms": 40, "frames": 17, "pictured": True}],
+                "new": [{"name": "page-rise", "frame_ms": 40, "frames": 9, "pictured": True},
+                        {"name": "extra", "frame_ms": 40, "frames": 9, "pictured": False}],
+                "removed": [], "unstable": ["snow"], "unchanged": 1,
+            },
+        }
+        text = ui_screenshots.comment(result, "https://raw.example/pr-5/77", "https://run", "abcdef1234")
+        self.assertIn("No still screen looks different", text)
+        self.assertIn("#### Animations", text)
+        self.assertIn('src="https://raw.example/pr-5/77/motion/before/menu-open.gif"', text)
+        self.assertIn('src="https://raw.example/pr-5/77/motion/after/menu-open.gif"', text)
+        self.assertIn("17 frames, 40 ms each", text)
+        self.assertIn("/motion/after/page-rise.gif", text)
+        self.assertNotIn("extra.gif", text)
+        self.assertIn("without clips here (see the run's artifact): `extra`", text)
+        self.assertIn("differ between main's last two runs (not shown): `snow`", text)
+
+    def test_comment_without_clips_has_no_animations_part(self):
+        text = ui_screenshots.comment(
+            {"changed": [], "new": [], "removed": [], "unstable": [], "unchanged": 2}, "https://x", "https://run", "abc"
+        )
+        self.assertNotIn("Animations", text)
+
+
 if __name__ == "__main__":
     unittest.main()
