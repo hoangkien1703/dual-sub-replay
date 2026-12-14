@@ -100,6 +100,11 @@ Outside contributors' agents skip this page (see
   owner's own signed words, such as the mission sentence, stay as written.
 - **Credit people.** When a PR ships what a specific person asked for, reported or tested, credit them:
   [maintainer-workflows.md "Crediting contributors"](maintainer-workflows.md#crediting-contributors).
+- **Agents are the moderators and area maintainers** (owner, 2026-12-14). Filter the noise on issues, PRs and
+  Discussions (labels, duplicates, `needs-info`, [saved replies](../project/saved-replies.md)) and merge our own
+  no-APK PRs (site, README, docs, browser extension) under the merge rules above. App UI, UX, animation and core
+  technology decisions always wait for the owner's phone test and approval. Who may do what, and when human
+  moderators or maintainers would join: [governance plan](../project/governance-plan.md).
 - **Outside contributors' PRs: review only.** Leave detailed, friendly suggestions; the contributor changes
   their own PR and the owner merges. Only when the owner says "we take care of it" for a specific PR do
   the owner's agents change or finish it.

@@ -1,0 +1,41 @@
+# Who reviews what. Plan and rules: docs/project/governance-plan.md
+#
+# GitHub reads this file from main. For each file the LAST matching line wins, so the
+# order is: catch-all, then areas that may get an area maintainer, then the paths that
+# always stay owner-only (they come last so an area line can never cover them).
+#
+# Today the owner owns every file. When an area maintainer joins, add their login
+# next to the owner on that area's line only (for example
+# `/site/ @hoangkien1703 @their-login`): then either of them can approve a PR there.
+
+# Everything not listed below
+*                       @hoangkien1703
+
+# Areas that can get an area maintainer later (add a login next to the owner)
+/site/                  @hoangkien1703
+/browser-extension/     @hoangkien1703
+/docs/                  @hoangkien1703
+
+# App core: owner only, always
+/app/                   @hoangkien1703
+/benchmark/             @hoangkien1703
+/gradle/                @hoangkien1703
+/config/                @hoangkien1703
+/remote-config/         @hoangkien1703
+/*.gradle.kts           @hoangkien1703
+/gradle.properties      @hoangkien1703
+/gradlew                @hoangkien1703
+/gradlew.bat            @hoangkien1703
+
+# CI, release, money and repo rules: owner only, always
+/.github/               @hoangkien1703
+/tools/                 @hoangkien1703
+/AGENTS.md              @hoangkien1703
+/docs/agents/           @hoangkien1703
+/docs/releasing.md      @hoangkien1703
+/docs/project/governance-plan.md  @hoangkien1703
+/browser-extension/manifest.json  @hoangkien1703
+/SECURITY.md            @hoangkien1703
+/PRIVACY.md             @hoangkien1703
+/LICENSE                @hoangkien1703
+/funding.json           @hoangkien1703

@@ -11,7 +11,7 @@ class DeviceTestsNeededTests(unittest.TestCase):
         self.assertFalse(device_tests_needed([
             "README.md", "docs/specs/2026-12-08-faster-pr-checks.md", "site/vi/index.html",
             "browser-extension/src/content.js", ".github/workflows/pages.yml", ".github/ISSUE_TEMPLATE/bug_report.yml",
-            "tools/site_i18n/vi.json", "tools/build_site.py", "CONTRIBUTORS.md\t", ".all-contributorsrc",
+            "tools/site_i18n/vi.json", "tools/build_site.py", "CONTRIBUTORS.md\t", ".all-contributorsrc", ".github/CODEOWNERS",
         ]))
 
     def test_app_test_build_and_device_job_files_run_them(self):
