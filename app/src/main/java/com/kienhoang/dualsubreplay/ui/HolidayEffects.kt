@@ -181,17 +181,28 @@ internal class HolidayEffects {
     }
 
     fun clear() {
+        held = null
         overlayOn = false
         bannerOn = false
         show = null
     }
 
+    /** A big effect kept back at this open because a video page was open, and the year it counts for. */
+    private var held: Pair<HolidayShow, Int>? = null
+
+    /**
+     * The app came to the front. On a video page (also one that is still reopening as the app opens), the playing
+     * video would end the effect at once: a big effect waits until the person leaves that page ([onLeftVideoPage]), and
+     * a simple one is skipped. Neither counts as shown until it shows (owner report, 2026-12-14).
+     */
     fun onOpen(
         context: Context,
         date: LocalDate,
         lunarCulture: String?,
+        onVideoPage: Boolean,
         skipGap: Boolean = false,
     ) {
+        held = null
         val store = holidayShownStore(context)
         val shown = store.getStringSet(BIG_SHOWN_KEY, null).orEmpty()
         // Saved, not kept in memory, so the gap (at most two small effects an hour) holds when Android closes the app.
@@ -199,8 +210,29 @@ internal class HolidayEffects {
         val last = store.getLong(LAST_SHOWN_KEY, 0L).takeIf { it in 1..now }
         val sinceLast = if (skipGap) null else last?.let { now - it }
         val next = holidayShowOnOpen(date, shown, sinceLast, lunarCulture) ?: return
-        val editor = store.edit().putLong(LAST_SHOWN_KEY, now)
-        if (next.big) editor.putStringSet(BIG_SHOWN_KEY, keptHolidayKeys(shown, date.year) + next.day.bigKey(next.year))
+        if (onVideoPage) {
+            if (next.big) held = next to date.year
+            return
+        }
+        showAndRemember(context, next, date.year)
+    }
+
+    /** The person left the video page: a big effect kept back when the app opened shows now. */
+    fun onLeftVideoPage(context: Context) {
+        val (next, year) = held ?: return
+        held = null
+        showAndRemember(context, next, year)
+    }
+
+    private fun showAndRemember(
+        context: Context,
+        next: HolidayShow,
+        year: Int,
+    ) {
+        val store = holidayShownStore(context)
+        val shown = store.getStringSet(BIG_SHOWN_KEY, null).orEmpty()
+        val editor = store.edit().putLong(LAST_SHOWN_KEY, System.currentTimeMillis())
+        if (next.big) editor.putStringSet(BIG_SHOWN_KEY, keptHolidayKeys(shown, year) + next.day.bigKey(next.year))
         editor.apply()
         start(next, systemAnimationsOff(context))
     }
@@ -215,17 +247,20 @@ private fun systemLanguage(): String? {
 /**
  * The holiday effects for each app open (each time the app comes to the front). [nativeLanguage] and
  * [learningLanguage] (then the phone's language) choose whether Lunar New Year shows, and whose day it is.
+ * [onVideoPage] is true while a video is open or the open tab's page is a video (it reopens as the app opens).
  */
 @Composable
 internal fun rememberHolidayEffects(
     nativeLanguage: String?,
     learningLanguage: String?,
+    onVideoPage: Boolean,
 ): HolidayEffects {
     val context = LocalContext.current
     val forced = LocalHolidayLogoDate.current
     val effects = remember { HolidayEffects() }
     val on = rememberHolidayEffectsOn()
     val currentOn by rememberUpdatedState(on)
+    val currentOnVideoPage by rememberUpdatedState(onVideoPage)
     val phoneLanguage = remember { systemLanguage() }
     val culture by rememberUpdatedState(lunarNewYearCultureFor(nativeLanguage, learningLanguage, phoneLanguage))
     // Read when the app opens, so a test date picked in Settings shows on the next open, not behind Settings.
@@ -235,10 +270,11 @@ internal fun rememberHolidayEffects(
         val test = if (forced == null) testDate else null
         if (currentOn) {
             val testCulture = if (test != null) culture ?: HOLIDAY_TEST_LUNAR_CULTURE else culture
-            effects.onOpen(context, forced ?: test ?: LocalDate.now(), testCulture, skipGap = test != null)
+            effects.onOpen(context, forced ?: test ?: LocalDate.now(), testCulture, currentOnVideoPage, skipGap = test != null)
         }
         onStopOrDispose { effects.clear() }
     }
+    LaunchedEffect(effects, onVideoPage) { if (!onVideoPage) effects.onLeftVideoPage(context) }
     // A still banner shows for HOLIDAY_BANNER_MS; a scrolling one ends after its passes (this is only a backstop).
     LaunchedEffect(effects.show, effects.bannerOn, effects.bannerScrolls) {
         if (effects.bannerOn) {

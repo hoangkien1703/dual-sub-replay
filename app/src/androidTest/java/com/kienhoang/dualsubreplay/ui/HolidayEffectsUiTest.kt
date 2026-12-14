@@ -42,6 +42,9 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.kienhoang.dualsubreplay.ui.theme.BRAND_SAPPHIRE
 import com.kienhoang.dualsubreplay.ui.theme.LocalBrandCorner
 import com.kienhoang.dualsubreplay.ui.theme.dualSubColorScheme
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
@@ -130,6 +133,27 @@ class HolidayEffectsUiTest {
         compose.onNodeWithTag("holiday_effects_switch").assertIsOn()
         compose.waitForIdle()
         saveUiEvidence("holiday-effects-setting", compose.onRoot().captureToImage())
+    }
+
+    /** A video tab reopening as the app opens kept the big effect for one blink (owner report, 2026-12-14). */
+    @Test fun bigEffectWaitsUntilTheVideoPageIsLeft() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        holidayShownStore(context).edit().clear().commit()
+        try {
+            val christmasDay = LocalDate.of(2026, 12, 25)
+            val effects = HolidayEffects()
+            effects.onOpen(context, christmasDay, lunarCulture = null, onVideoPage = true)
+            assertNull(effects.show)
+            effects.onLeftVideoPage(context)
+            assertEquals(christmas, effects.show)
+            effects.clear()
+            // It counts as shown now: a later open that day never brings the big effect back.
+            effects.onOpen(context, christmasDay, lunarCulture = null, onVideoPage = true, skipGap = true)
+            effects.onLeftVideoPage(context)
+            assertTrue(effects.show?.big != true)
+        } finally {
+            holidayShownStore(context).edit().clear().commit()
+        }
     }
 
     @Test fun framesNewYearBig() = frames(newYearBig, "new-year-big")

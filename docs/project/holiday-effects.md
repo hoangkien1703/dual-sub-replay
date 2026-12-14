@@ -33,6 +33,10 @@ a learning app on the day (owner OK 2026-12-14). It still shows only once a year
 - **Never over playing subtitles:** effects last a few seconds, take no touches, and end the moment a video's
   subtitles move; the banner then stops scrolling. Nothing animates while a video plays. The simple effects of later
   opens (light snow, simple fireworks) don't show at all while a video is open, only on the home page.
+- **Big effect waits for the video page to be left:** if the app opens on a video page (a video open, or the open tab's
+  page is a video, which reopens a moment after the app opens), the big effect is kept back and shows when the person
+  leaves that page during this open; it counts as shown only then. A simple effect on a video page is skipped and
+  doesn't count toward the twice-an-hour limit (owner report 2026-12-14: the reopening video ended the effect at once).
 - **"Remove animations"** (Android accessibility): no effect over the app, and the greeting stays still in the top bar.
 - **Fireworks** (owner ask 2026-12-14, "launch to the sky and bloom"): each one is a rocket that climbs from the
   bottom with a glowing streak and flickering sparks, slows down, flashes and blooms. Four shapes: peony (a full ball

@@ -69,6 +69,9 @@ banner shows.
 - Owner ask (2026-12-14, "instead run in only 1 line ... the text should run slow enough for people to read it", and
   "in Vietnamese, Lunar new year should be changed into happy Tet"): the banner stays on one line, runs under both
   buttons at 50 dp/s, and each culture's greeting names its own day (Tết, Spring Festival, Seollal).
+- Owner report (2026-12-14): opening the app on a video page showed the big effect on the home page, then the video
+  reopened half a second later and ended it, so the once-a-year effect was missed. Now the app counts the open tab's
+  video page as open from the start and keeps the big effect until the person leaves the video page.
 
 ## Acceptance criteria
 

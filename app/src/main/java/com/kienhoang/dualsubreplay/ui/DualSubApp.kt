@@ -535,7 +535,10 @@ private fun DualSubExperience(
     val differentTabAccounts by rememberDifferentTabAccounts()
     val snackbars = remember { SnackbarHostState() }
     val pageTabActions = rememberPageTabActions(tabActions, state.browserTabs, snackbars)
-    val holiday = rememberHolidayEffects(state.targetLanguage, state.sourcePreference)
+    // A video tab reopens its video a moment after the app opens: count it as a video page from the start.
+    val openTabUrl = state.browserTabs.active?.url
+    val onVideoPage = state.activeVideoId != null || openTabUrl?.let(VideoKeys::fromUrl) != null
+    val holiday = rememberHolidayEffects(state.targetLanguage, state.sourcePreference, onVideoPage)
 
     AppNavigation(
         onPractice = onVocabulary,
