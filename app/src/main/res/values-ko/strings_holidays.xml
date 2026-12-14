@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_holiday_effects_title">명절 효과</string>
-    <string name="settings_holiday_effects_description">새해, 크리스마스, 설날에 불꽃놀이, 눈, 인사말을 보여 줍니다.</string>
+    <string name="settings_holiday_effects_description">특별한 날의 작은 깜짝 선물.</string>
     <!-- Preview and debug builds only (Settings → Updates & messages). -->
     <string name="settings_holiday_test_date_title">명절 테스트 날짜 (미리보기 빌드)</string>
     <string name="settings_holiday_test_date_description">오늘을 이 날짜 중 하나로 가정해 효과를 시험해 보세요. 날짜를 고르고 앱을 나갔다가 다시 열면 처음에는 큰 효과, 그다음부터는 간단한 효과가 나옵니다.</string>

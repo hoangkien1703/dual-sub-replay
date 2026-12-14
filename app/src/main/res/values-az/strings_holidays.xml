@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_holiday_effects_title">Bayram effektləri</string>
-    <string name="settings_holiday_effects_description">Yeni il, Milad və Ay təqvimi ilə Yeni il günlərində fişəng, qar və təbriklər.</string>
+    <string name="settings_holiday_effects_description">Xüsusi günlərdə kiçik sürprizlər.</string>
     <!-- Preview and debug builds only (Settings → Updates & messages). -->
     <string name="settings_holiday_test_date_title">Bayram test tarixi (önbaxış versiyası)</string>
     <string name="settings_holiday_test_date_description">Effektləri sınamaq üçün bu günü bu tarixlərdən biri kimi qəbul edin. Tarix seçin, tətbiqdən çıxıb yenidən açın: ilk açılışda böyük effekt, sonrakılarda sadə effekt göstərilir.</string>

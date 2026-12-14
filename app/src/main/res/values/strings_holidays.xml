@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_holiday_effects_title">Holiday effects</string>
-    <string name="settings_holiday_effects_description">Fireworks, snow and greetings on New Year, Christmas and Lunar New Year.</string>
+    <string name="settings_holiday_effects_description">Small surprises on special days.</string>
     <!-- Preview and debug builds only (Settings → Updates & messages). -->
     <string name="settings_holiday_test_date_title">Holiday test date (preview build)</string>
     <string name="settings_holiday_test_date_description">Pretend today is one of these days to try the effects. Pick a date, leave the app and open it again: the first open shows the big effect, later opens the simple one.</string>

@@ -42,6 +42,9 @@ a learning app on the day (owner OK 2026-12-14). It still shows only once a year
   second so it can be read, then goes away. Every word passes the camera hole in the middle of the top. A still
   banner (Remove animations, or a video playing) sits between the buttons, gets smaller to fit one line and shows
   for 15 s.
+- **Keep them a surprise (owner, 2026-12-14):** nothing people see says what the effects are or when they come. The
+  switch's description is only "Small surprises on special days.", the in-app assistant's guide doesn't describe them,
+  and release notes, PR titles, README, website and Messages don't either. This file and the specs can keep the details.
 - **Greetings** are in all 9 interface languages (`res/values*/strings_holidays.xml`).
 - **Colors** come from the theme's color roles, so every app theme works.
 

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_holiday_effects_title">节日特效</string>
-    <string name="settings_holiday_effects_description">在新年、圣诞节和农历新年显示烟花、雪花和祝福。</string>
+    <string name="settings_holiday_effects_description">特别的日子里的小惊喜。</string>
     <!-- Preview and debug builds only (Settings → Updates & messages). -->
     <string name="settings_holiday_test_date_title">节日测试日期（预览版）</string>
     <string name="settings_holiday_test_date_description">把今天当作这些日子之一来试看效果。选择日期，退出应用再打开：第一次打开显示大效果，之后显示简单效果。</string>

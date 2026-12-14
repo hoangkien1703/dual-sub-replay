@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_holiday_effects_title">季節のエフェクト</string>
-    <string name="settings_holiday_effects_description">お正月、クリスマス、旧正月に花火や雪、あいさつを表示します。</string>
+    <string name="settings_holiday_effects_description">特別な日に、ちょっとしたサプライズ。</string>
     <!-- Preview and debug builds only (Settings → Updates & messages). -->
     <string name="settings_holiday_test_date_title">祝日テスト日付（プレビュー版）</string>
     <string name="settings_holiday_test_date_description">今日をこの日のどれかとみなして効果を試せます。日付を選んでアプリを閉じ、もう一度開くと、最初は大きな効果、その後はシンプルな効果が出ます。</string>

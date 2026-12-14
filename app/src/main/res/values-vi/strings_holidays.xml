@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_holiday_effects_title">Hiệu ứng ngày lễ</string>
-    <string name="settings_holiday_effects_description">Pháo hoa, tuyết và lời chúc vào Năm mới, Giáng sinh và Tết Nguyên đán.</string>
+    <string name="settings_holiday_effects_description">Những bất ngờ nhỏ vào những ngày đặc biệt.</string>
     <!-- Preview and debug builds only (Settings → Updates & messages). -->
     <string name="settings_holiday_test_date_title">Ngày thử hiệu ứng lễ (bản xem trước)</string>
     <string name="settings_holiday_test_date_description">Giả vờ hôm nay là một trong các ngày này để thử hiệu ứng. Chọn ngày, thoát ứng dụng rồi mở lại: lần mở đầu tiên hiện hiệu ứng lớn, các lần sau hiện hiệu ứng đơn giản.</string>

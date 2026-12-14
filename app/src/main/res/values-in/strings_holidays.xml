@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_holiday_effects_title">Efek hari raya</string>
-    <string name="settings_holiday_effects_description">Kembang api, salju, dan ucapan saat Tahun Baru, Natal, dan Tahun Baru Imlek.</string>
+    <string name="settings_holiday_effects_description">Kejutan kecil di hari-hari istimewa.</string>
     <!-- Preview and debug builds only (Settings → Updates & messages). -->
     <string name="settings_holiday_test_date_title">Tanggal uji hari raya (versi pratinjau)</string>
     <string name="settings_holiday_test_date_description">Anggap hari ini salah satu tanggal ini untuk mencoba efeknya. Pilih tanggal, keluar dari aplikasi lalu buka lagi: pembukaan pertama menampilkan efek besar, berikutnya efek sederhana.</string>

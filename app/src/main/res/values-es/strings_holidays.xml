@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_holiday_effects_title">Efectos de fiestas</string>
-    <string name="settings_holiday_effects_description">Fuegos artificiales, nieve y saludos en Año Nuevo, Navidad y Año Nuevo Lunar.</string>
+    <string name="settings_holiday_effects_description">Pequeñas sorpresas en días especiales.</string>
     <!-- Preview and debug builds only (Settings → Updates & messages). -->
     <string name="settings_holiday_test_date_title">Fecha de prueba de fiestas (versión preliminar)</string>
     <string name="settings_holiday_test_date_description">Simula que hoy es uno de estos días para probar los efectos. Elige una fecha, sal de la app y vuelve a abrirla: la primera apertura muestra el efecto grande y las siguientes, el sencillo.</string>
