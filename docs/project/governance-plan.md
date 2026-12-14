@@ -4,8 +4,7 @@
 
 Accepted by the owner on 2026-12-14 ("do all what you recommend"; the agents are today's moderators and area
 maintainers, same day). Parts 1 to 3 are done in the PR that added
-this page; part 4 (the ruleset) waits for the owner's OK, and parts 5 and 6 start only when their triggers below
-are reached. Update this page whenever a role is added or a trigger is reached, so it stays the one place that
+this page; part 4 (the ruleset) and parts 5 and 6 start only when their triggers below are reached. Update this page whenever a role is added or a trigger is reached, so it stays the one place that
 says who may do what.
 
 ## Why
@@ -73,10 +72,10 @@ forever**, whoever else joins.
 3. **Labels and saved replies**: `needs-info` (added) and `duplicate` (existing), with ready answers for the common
    cases in [saved-replies.md](saved-replies.md).
 
-## 4. Ruleset change: code-owner review (waiting for the owner's OK)
+## 4. Ruleset change: code-owner review (added with the first human maintainer)
 
-Today it changes nothing in practice (only the owner can merge), so the recommendation is to add it **together with
-the first area maintainer**, but it is safe to add earlier.
+Owner decision 2026-12-14: add it together with the first human area maintainer, not before. Today it would change
+nothing in practice, because only the owner can merge.
 
 Add a **second** ruleset instead of editing *Protect main with verified PR CI*, so the required checks
 (`verify-build`, `managed-device-tests`) and their no-bypass setup stay exactly as they are:
