@@ -1362,7 +1362,9 @@ private fun FollowPlayingRow(
                     listState.animateScrollToItem(target)
                 }
             }
-            shouldPromoteActiveSubtitle(target, visibleItemIndices) -> {
+            // Give a manual look back the same grace period as the Now playing pill. A seek
+            // still wins above. Let the next line turn the page, never the timer itself.
+            !browsing.value && shouldPromoteActiveSubtitle(target, visibleItemIndices) -> {
                 listState.animateScrollToItem(target)
             }
         }
