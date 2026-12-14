@@ -219,6 +219,7 @@ internal fun SavedWordsScreen(
                                 onDelete = { deletingDeck = currentDeck.name },
                             )
                         }
+                        if (words.isEmpty()) return@Column
                         Text(
                             stringResource(
                                 R.string.practice_word_summary,
@@ -231,8 +232,7 @@ internal fun SavedWordsScreen(
                         }) { Text(stringResource(R.string.practice_due_words_button)) }
                         OutlinedTextField(search, { search = it }, label = { Text(searchLabel) }, modifier = Modifier.fillMaxWidth())
                         if (videos.isNotEmpty()) VideoFilterChip(videos, shownVideo) { videoFilter = it }
-                        if (words.isEmpty()) Text(stringResource(R.string.practice_empty_hint))
-                        else if (due.isEmpty()) shown.minOfOrNull { it.dueAt }?.let {
+                        if (due.isEmpty()) shown.minOfOrNull { it.dueAt }?.let {
                             val next = DateFormat.getDateTimeInstance(DateFormat.DEFAULT, DateFormat.DEFAULT, locale).format(Date(it))
                             Text(stringResource(R.string.practice_next_review, next), style = MaterialTheme.typography.bodySmall)
                         }

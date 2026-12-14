@@ -11,7 +11,8 @@
     <string name="practice_word_summary">%1$s · %2$s</string>
     <string name="practice_due_words_button">Practice due words</string>
     <string name="practice_search_label">Search words or meanings</string>
-    <string name="practice_empty_hint">Tap subtitle words, choose Translate, then Save to vocabulary to start your collection.</string>
+    <string name="practice_empty_title">No saved words yet</string>
+    <string name="practice_empty_hint">Tap a word in the subtitles, choose “%1$s”, then tap “%2$s”.</string>
     <string name="practice_next_review">Next review: %1$s</string>
     <string name="practice_pronounce">Pronounce</string>
     <string name="practice_open_google_translate">Open in Google Translate</string>

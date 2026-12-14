@@ -11,7 +11,8 @@
     <string name="practice_word_summary">%1$s · %2$s</string>
     <string name="practice_due_words_button">Praticar palavras pendentes</string>
     <string name="practice_search_label">Pesquisar palavras ou significados</string>
-    <string name="practice_empty_hint">Toque em palavras das legendas, escolha Traduzir e depois Salvar no vocabulário para começar sua coleção.</string>
+    <string name="practice_empty_title">Nenhuma palavra salva ainda</string>
+    <string name="practice_empty_hint">Toque em uma palavra nas legendas, escolha “%1$s” e toque em “%2$s”.</string>
     <string name="practice_next_review">Próxima revisão: %1$s</string>
     <string name="practice_pronounce">Pronunciar</string>
     <string name="practice_open_google_translate">Abrir no Google Tradutor</string>

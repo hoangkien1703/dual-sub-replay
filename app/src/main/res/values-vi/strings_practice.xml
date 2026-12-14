@@ -11,7 +11,8 @@
     <string name="practice_word_summary">%1$s · %2$s</string>
     <string name="practice_due_words_button">Luyện các từ đến hạn</string>
     <string name="practice_search_label">Tìm từ hoặc nghĩa</string>
-    <string name="practice_empty_hint">Chạm vào từ trong phụ đề, chọn Dịch, rồi chọn Lưu vào từ vựng để bắt đầu bộ sưu tập của bạn.</string>
+    <string name="practice_empty_title">Chưa có từ nào được lưu</string>
+    <string name="practice_empty_hint">Chạm vào một từ trong phụ đề, chọn “%1$s”, rồi chạm vào “%2$s”.</string>
     <string name="practice_next_review">Lần ôn tiếp theo: %1$s</string>
     <string name="practice_pronounce">Phát âm</string>
     <string name="practice_open_google_translate">Mở trong Google Dịch</string>

@@ -11,7 +11,8 @@
     <string name="practice_word_summary">%1$s · %2$s</string>
     <string name="practice_due_words_button">期限の単語を練習</string>
     <string name="practice_search_label">単語や意味を検索</string>
-    <string name="practice_empty_hint">字幕の単語をタップして「翻訳」を選び、「単語帳に保存」を押すとコレクションを始められます。</string>
+    <string name="practice_empty_title">保存した単語はまだありません</string>
+    <string name="practice_empty_hint">字幕の単語をタップして「%1$s」を選び、「%2$s」をタップします。</string>
     <string name="practice_next_review">次の復習: %1$s</string>
     <string name="practice_pronounce">発音</string>
     <string name="practice_open_google_translate">Google 翻訳で開く</string>
