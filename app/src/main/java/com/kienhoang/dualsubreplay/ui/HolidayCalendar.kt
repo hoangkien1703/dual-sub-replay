@@ -67,7 +67,10 @@ internal data class HolidayShow(
     val culture: String? = null,
 )
 
-/** Later opens closer together than this show nothing, so turning the phone or a quick app switch stays quiet. */
+/**
+ * Later opens closer together than this show nothing, so turning the phone or a quick app switch stays quiet and the
+ * small effect shows at most twice an hour (owner, 2026-12-14).
+ */
 internal const val HOLIDAY_OPEN_GAP_MS = 30L * 60 * 1000
 
 /** The holiday day on [date] for someone with [lunarCulture] (null: no Lunar New Year), or null. */
@@ -119,6 +122,9 @@ internal fun holidayEffectDurationMs(show: HolidayShow): Long {
 
 /** How long a still greeting banner stays in the top bar after a big effect (a scrolling one ends after two passes). */
 internal const val HOLIDAY_BANNER_MS = 15_000L
+
+/** A scrolling banner starts this long after the big effect does, so the effect is seen first. */
+internal const val HOLIDAY_BANNER_DELAY_MS = 3_000L
 
 /** Backstop for a scrolling banner that never finishes its passes. */
 internal const val HOLIDAY_BANNER_MAX_MS = 60_000L

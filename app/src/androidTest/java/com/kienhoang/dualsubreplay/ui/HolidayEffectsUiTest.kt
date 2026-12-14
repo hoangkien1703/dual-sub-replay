@@ -244,7 +244,7 @@ class HolidayEffectsUiTest {
 
         /** overlayAtMs meaning "play it on the clock" rather than one frozen moment. */
         const val PLAY = -1L
-        const val SCROLL_SHOT_MS = 7_000L
+        const val SCROLL_SHOT_MS = 10_000L
         const val FRAME_MS = 100L
         const val TAIL_MS = 600L
     }

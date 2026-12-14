@@ -25,7 +25,8 @@ a learning app on the day (owner OK 2026-12-14). It still shows only once a year
   remembers it in its own preferences file (`holiday_effects_shown`, keys like `new-year-2027`), which "Reset all
   settings" does not clear; keys older than last year are dropped.
 - **An open** is the app coming to the front. Later opens show the simple effect only when at least 30 minutes passed
-  since the last effect, so turning the phone or a quick app switch stays quiet.
+  since the last effect, so turning the phone or a quick app switch stays quiet and the simple effect shows at most
+  twice an hour (owner, 2026-12-14). The time is saved (`last_shown_at`), so it holds when Android closes the app.
 - **Short (owner rule 2026-12-14):** every simple effect (light snow, simple fireworks, simple Lunar New Year) ends
   within 3 s, fade included. Only the once-a-year big effects run longer, 5 to 6 s, and a tap anywhere skips them
   (the tap still reaches the app). Keep any new effect within these limits (`SIMPLE_EFFECT_MAX_MS`).
@@ -39,7 +40,8 @@ a learning app on the day (owner OK 2026-12-14). It still shows only once a year
   big show ends with one in the middle and two peonies beside it). The same show plays every time (fixed seeds).
 - **Banner** (owner asks 2026-12-14): always one line. It runs across the whole top bar, under the two buttons: it
   comes out from behind the right button and goes in behind the left one (fading next to each), twice, at 50 dp a
-  second so it can be read, then goes away. Every word passes the camera hole in the middle of the top. A still
+  second so it can be read, then goes away. It starts 3 s after the big effect, so the effect is seen first
+  (owner, 2026-12-14). Every word passes the camera hole in the middle of the top. A still
   banner (Remove animations, or a video playing) sits between the buttons, gets smaller to fit one line and shows
   for 15 s.
 - **Keep them a surprise (owner, 2026-12-14):** nothing people see says what the effects are or when they come. The

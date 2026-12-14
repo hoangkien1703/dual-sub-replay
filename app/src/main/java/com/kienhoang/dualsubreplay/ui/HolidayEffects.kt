@@ -2,7 +2,6 @@ package com.kienhoang.dualsubreplay.ui
 
 import android.content.Context
 import android.content.SharedPreferences
-import android.os.SystemClock
 import android.provider.Settings
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
@@ -85,6 +84,7 @@ internal const val HOLIDAY_EFFECTS_PREFERENCE = "holiday_effects"
 /** Its own file, so Reset all settings never shows this year's big effect again. */
 private const val HOLIDAY_SHOWN_PREFERENCES = "holiday_effects_shown"
 private const val BIG_SHOWN_KEY = "big_shown"
+private const val LAST_SHOWN_KEY = "last_shown_at"
 
 internal fun holidayShownStore(context: Context): SharedPreferences = context.getSharedPreferences(HOLIDAY_SHOWN_PREFERENCES, 0)
 
@@ -140,11 +140,6 @@ internal fun HolidayEffectsSetting() {
 internal fun systemAnimationsOff(context: Context): Boolean =
     Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
 
-/** When this app last showed a holiday effect, for the gap between later opens. */
-private object HolidayOpenClock {
-    var lastShownAt: Long? = null
-}
-
 /** What the holiday effects show right now; the top bar draws [bannerOn], the page draws [overlayOn]. */
 @Stable
 internal class HolidayEffects {
@@ -198,13 +193,14 @@ internal class HolidayEffects {
     ) {
         val store = holidayShownStore(context)
         val shown = store.getStringSet(BIG_SHOWN_KEY, null).orEmpty()
-        val now = SystemClock.elapsedRealtime()
-        val sinceLast = if (skipGap) null else HolidayOpenClock.lastShownAt?.let { now - it }
+        // Saved, not kept in memory, so the gap (at most two small effects an hour) holds when Android closes the app.
+        val now = System.currentTimeMillis()
+        val last = store.getLong(LAST_SHOWN_KEY, 0L).takeIf { it in 1..now }
+        val sinceLast = if (skipGap) null else last?.let { now - it }
         val next = holidayShowOnOpen(date, shown, sinceLast, lunarCulture) ?: return
-        HolidayOpenClock.lastShownAt = now
-        if (next.big) {
-            store.edit().putStringSet(BIG_SHOWN_KEY, keptHolidayKeys(shown, date.year) + next.day.bigKey(next.year)).apply()
-        }
+        val editor = store.edit().putLong(LAST_SHOWN_KEY, now)
+        if (next.big) editor.putStringSet(BIG_SHOWN_KEY, keptHolidayKeys(shown, date.year) + next.day.bigKey(next.year))
+        editor.apply()
         start(next, systemAnimationsOff(context))
     }
 }
@@ -362,9 +358,10 @@ private fun RightToLeftText(
     val travelled = remember(text) { mutableFloatStateOf(0f) }
     val currentOnDone by rememberUpdatedState(onDone)
     LaunchedEffect(text, speed) {
-        repeat(BANNER_PASSES) {
+        repeat(BANNER_PASSES) { pass ->
             travelled.floatValue = 0f
-            delay(BANNER_PAUSE_MS)
+            // The first pass waits for the big effect to be enjoyed first (owner, 2026-12-14).
+            delay(if (pass == 0) HOLIDAY_BANNER_DELAY_MS else BANNER_PAUSE_MS)
             val start = withFrameMillis { it }
             do {
                 travelled.floatValue = (withFrameMillis { it } - start) / 1_000f * speed
