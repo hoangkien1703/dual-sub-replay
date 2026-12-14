@@ -23,23 +23,42 @@ work, so no human gets these roles yet.
 - **Moderation (agents):** read new issues, PRs and Discussion comments, filter the noise, label them, link and close
   duplicates, ask for missing details with `needs-info`, answer questions and reply on every handled comment
   ([saved replies](saved-replies.md), rules in [maintainer-workflows.md](../agents/maintainer-workflows.md)).
-- **Area maintenance (agents):** review outside PRs, approve their CI when safe, and merge our own PRs that change no
-  APK (website, README, docs, the browser extension, tool tests) once every check is green, under
+- **Area maintenance (agents):** review outside PRs, approve their CI when safe, and merge PRs that change no APK
+  (website, README, docs, the browser extension, tool tests) once every check is green: our own, and outside
+  contributors' website, docs and extension PRs under the stricter checklist in
   [owner preferences](../agents/owner-preferences.md#releases-and-merging). Changes to the merge or release rules
   themselves, security, privacy or user data still wait for the other agent's review.
 - **The owner decides and tests:** anything that changes the app (UI, UX, animation, behavior), core technology and
-  architecture decisions, workflows and CI, signing and secrets, releases, Google Play and money. Outside
-  contributors' PRs are always merged by the owner.
+  architecture decisions, workflows and CI, signing and secrets, releases, Google Play and money. Outside PRs that
+  change the app are always merged by the owner.
+
+### Keeping the owner's part light
+
+Owner picks, 2026-12-14:
+
+1. **Test builds on request.** When the owner asks for a test build, the agents build one combined preview APK of
+   every PR waiting for a phone test (*Test bundle of open PRs*), with a short checklist of what to try. Never on a
+   schedule.
+2. **Screen recordings for UI and animation PRs.** CI records the change on the emulator, so the owner can reject an
+   obvious miss from a video before installing anything (planned as its own workflow PR, which the owner merges).
+3. **Decisions as cards.** UI, UX, animation and core technology questions come as one short question with options
+   and the agents' pick.
+4. **Pre-screened outside app PRs.** The owner sees an outside PR that changes the app only after the agents have
+   reviewed it, its CI is green and it fits the roadmap.
 
 ## Roles
 
 | Role | GitHub access | Who | May | May not |
 | --- | --- | --- | --- | --- |
 | **Owner** | Admin (repository owner) | The project owner | Everything: merge app changes, releases, Google Play, secrets, settings, money, adding people | |
-| **Owner's agents** (today's moderators and area maintainers) | Act through the owner's account | Claude, Antigravity | What [AGENTS.md](../../AGENTS.md) and [owner preferences](../agents/owner-preferences.md) allow, as above | Anything those pages reserve for the owner |
+| **Owner's agents** (today's moderators and area maintainers) | Act through the owner's account | Claude, Antigravity | Triage; review; merge no-APK PRs, including outside website, docs and extension PRs, as [owner preferences](../agents/owner-preferences.md) allow | Merge app changes, workflows or CI; anything else those pages reserve for the owner |
 | **Triage moderator** (later, optional) | Triage (needs an organization, see below) | 1 or 2 trusted regulars | Label, close, reopen and assign issues and PRs, mark duplicates, use the [saved replies](saved-replies.md), lock heated threads, moderate Discussions | Push, merge, approve PRs, run workflows, change releases, labels `release:*` / `security:critical` |
 | **Area maintainer** (later, optional) | Write, limited by [CODEOWNERS](../../.github/CODEOWNERS) and rulesets | A steady contributor for one area | Review and approve PRs in their area (for example `site/`, `browser-extension/`, `docs/`), merge them when CI is green | Approve anything in the app core, build files, workflows, `tools/`, signing, releases, Google Play or money; publish releases |
 | **Outside contributor** | None (fork + pull request) | Anyone | Open issues, Discussions and PRs; follow [CONTRIBUTING.md](../../CONTRIBUTING.md) | Merge, label, approve CI |
+
+Because the agents act through the owner's account, GitHub counts their merges as the owner's. The rules on who may
+merge what live in [owner preferences](../agents/owner-preferences.md#releases-and-merging); this page only
+summarises them.
 
 The app core (everything that changes the APK), CI, release, signing, Google Play and money stay **owner-approved
 forever**, whoever else joins.

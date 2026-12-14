@@ -24,8 +24,8 @@ mergeable and nobody is surprised by review.
     with a reason is welcome.
   - The first CI run on a fork waits until the owner approves it, and the owner reviews
     when they have time, which can be a few days.
-  - Fixing the PR is the contributor's job (with you); the owner reviews and merges, and
-    does not usually rewrite it.
+  - Fixing the PR is the contributor's job (with you); the owner reviews and merges (the
+    owner's agents may merge website, docs and extension PRs), and does not usually rewrite it.
 - **Check these yourself before opening the PR.** Reviews ask for them almost every time:
   - The PR template is filled in: what changed and why, how it was tested (not run is
     not passed), and screenshots or a recording for anything visible. An empty template

@@ -53,7 +53,7 @@ The maintainer's job is to review: check the code, security and privacy, try the
    If your pull request changes files that can run code (workflows, Gradle files, scripts), the app's permissions, or adds binary files, a bot labels it `needs careful review` and lists those files. That is routine, not an accusation: it tells the maintainer what to read before approving CI.
 2. **The maintainer reviews and suggests.** Expect comments that explain what to change and why, sometimes with a suggested change you can apply in one click. The maintainer does not usually rewrite your pull request or open a competing one.
 3. **You update your pull request.** Push new commits to the same branch (please avoid force-pushing once review has started, so the reviewer can see what changed). Answer every comment, either with a fix or with a reply explaining why not; disagreement is welcome when you give a reason. Let the reviewer resolve their own comments.
-4. **Repeat until everything is good.** When review is done, CI is green on the latest commit and the app works on a phone, the owner merges. Merging is always the owner's decision; nobody else merges, enables auto-merge or publishes releases.
+4. **Repeat until everything is good.** When review is done, CI is green on the latest commit and the app works on a phone, the owner merges. A pull request that only changes the website, the docs or the browser extension may be merged by the owner's agents on the owner's behalf once it passes the same review. Nobody outside the project merges, enables auto-merge or publishes releases.
 
 The maintainer may push to your branch only for small mechanical things (merging `main`, resolving a conflict, a typo), and will say so in a comment.
 
