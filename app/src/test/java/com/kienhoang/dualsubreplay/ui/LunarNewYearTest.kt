@@ -27,13 +27,23 @@ class LunarNewYearTest {
     }
 
     @Test fun eachCultureGetsItsOwnDay() {
+        assertEquals(LocalDate.of(2027, 2, 6), lunarNewYearDay(2027, "vi"))
+        assertEquals(LocalDate.of(2027, 2, 6), lunarNewYearDay(2027, "zh"))
+        assertEquals(LocalDate.of(2027, 2, 7), lunarNewYearDay(2027, "ko"))
+        assertEquals(LocalDate.of(2028, 1, 26), lunarNewYearDay(2028, "vi"))
+        assertEquals(LocalDate.of(2030, 2, 2), lunarNewYearDay(2030, "vi"))
+        assertEquals(LocalDate.of(2030, 2, 3), lunarNewYearDay(2030, "zh"))
+        assertNull(lunarNewYearDay(2027, null))
+    }
+
+    @Test fun theHolidayIsTheFirstThreeDays() {
+        assertFalse(isLunarNewYear(LocalDate.of(2027, 2, 5), "vi"))
         assertTrue(isLunarNewYear(LocalDate.of(2027, 2, 6), "vi"))
-        assertTrue(isLunarNewYear(LocalDate.of(2027, 2, 6), "zh"))
-        assertTrue(isLunarNewYear(LocalDate.of(2027, 2, 7), "ko"))
+        assertTrue(isLunarNewYear(LocalDate.of(2027, 2, 8), "vi"))
+        assertFalse(isLunarNewYear(LocalDate.of(2027, 2, 9), "vi"))
+        // Korea's days start a day later in 2027.
         assertFalse(isLunarNewYear(LocalDate.of(2027, 2, 6), "ko"))
-        assertTrue(isLunarNewYear(LocalDate.of(2028, 1, 26), "vi"))
-        assertTrue(isLunarNewYear(LocalDate.of(2030, 2, 2), "vi"))
-        assertTrue(isLunarNewYear(LocalDate.of(2030, 2, 3), "zh"))
+        assertTrue(isLunarNewYear(LocalDate.of(2027, 2, 9), "ko"))
         assertFalse(isLunarNewYear(LocalDate.of(2027, 2, 6), null))
     }
 

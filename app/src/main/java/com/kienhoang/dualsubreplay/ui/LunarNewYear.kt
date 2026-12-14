@@ -27,13 +27,25 @@ internal fun lunarNewYearCultureFor(
     learningLanguage: String?,
 ): String? = lunarNewYearCulture(nativeLanguage) ?: lunarNewYearCulture(learningLanguage)
 
-/** True when [date] is Lunar New Year's Day for [culture] (`vi`, `zh` or `ko`); false past the table's last year. */
+/** Lunar New Year's Day for [culture] (`vi`, `zh` or `ko`) in [year], or null past the table's last year. */
+internal fun lunarNewYearDay(
+    year: Int,
+    culture: String?,
+): LocalDate? {
+    val day = LUNAR_NEW_YEAR_DAYS[year]?.get(culture ?: return null) ?: return null
+    return MonthDay.parse("--$day").atYear(year)
+}
+
+/** How many days of the lunar new year count as the holiday (Tết's first three days). */
+internal const val LUNAR_NEW_YEAR_HOLIDAY_DAYS = 3L
+
+/** True on the first three days of the lunar new year for [culture]; false past the table's last year. */
 internal fun isLunarNewYear(
     date: LocalDate,
     culture: String?,
 ): Boolean {
-    val day = LUNAR_NEW_YEAR_DAYS[date.year]?.get(culture ?: return false) ?: return false
-    return MonthDay.parse("--$day") == MonthDay.from(date)
+    val first = lunarNewYearDay(date.year, culture) ?: return false
+    return !date.isBefore(first) && date.isBefore(first.plusDays(LUNAR_NEW_YEAR_HOLIDAY_DAYS))
 }
 
 /** The last year the table covers. */

@@ -29,6 +29,12 @@ class HolidayCalendarTest {
         assertNull(holidayShowOnOpen(newYear2027, shown, HOLIDAY_OPEN_GAP_MS - 1))
     }
 
+    @Test fun theBigEffectWaitsForTheFirstOpenWithinJanuaryFirstToThird() {
+        assertEquals(true, holidayShowOnOpen(LocalDate.of(2027, 1, 3), emptySet(), null)?.big)
+        assertEquals(false, holidayShowOnOpen(LocalDate.of(2027, 1, 2), setOf(HolidayDay.NEW_YEAR.bigKey(2027)), null)?.big)
+        assertNull(holidayShowOnOpen(LocalDate.of(2027, 1, 4), emptySet(), null))
+    }
+
     @Test fun theBigEffectComesBackEachYear() {
         val shown = setOf(HolidayDay.NEW_YEAR.bigKey(2027))
         assertEquals(true, holidayShowOnOpen(LocalDate.of(2028, 1, 1), shown, null)?.big)
@@ -41,15 +47,17 @@ class HolidayCalendarTest {
         assertNull(holidayShowOnOpen(christmas2026, shown, 5_000L))
     }
 
-    @Test fun christmasEveAndBoxingDayGetOnlyLightSnow() {
+    @Test fun christmasEveGetsOnlyLightSnowAndBoxingDayStillGetsTheBigOne() {
         assertEquals(false, holidayShowOnOpen(LocalDate.of(2026, 12, 24), emptySet(), null)?.big)
-        assertEquals(false, holidayShowOnOpen(LocalDate.of(2026, 12, 26), emptySet(), anHourAgo)?.big)
+        assertEquals(true, holidayShowOnOpen(LocalDate.of(2026, 12, 26), emptySet(), null)?.big)
+        val shown = setOf(HolidayDay.CHRISTMAS.bigKey(2026))
+        assertEquals(false, holidayShowOnOpen(LocalDate.of(2026, 12, 26), shown, anHourAgo)?.big)
         assertNull(holidayShowOnOpen(LocalDate.of(2026, 12, 23), emptySet(), null))
         assertNull(holidayShowOnOpen(LocalDate.of(2026, 12, 27), emptySet(), null))
     }
 
     @Test fun ordinaryDaysShowNothing() {
-        assertNull(holidayShowOnOpen(LocalDate.of(2027, 1, 2), emptySet(), null))
+        assertNull(holidayShowOnOpen(LocalDate.of(2027, 1, 4), emptySet(), null))
         assertNull(holidayShowOnOpen(LocalDate.of(2027, 7, 4), emptySet(), null, lunarCulture = "vi"))
     }
 
@@ -65,6 +73,9 @@ class HolidayCalendarTest {
         // Korea's new moon falls a day later in 2027.
         assertNull(holidayShowOnOpen(tet2027, emptySet(), null, lunarCulture = "ko"))
         assertEquals(true, holidayShowOnOpen(LocalDate.of(2027, 2, 7), emptySet(), null, lunarCulture = "ko")?.big)
+        // The first open within the first three days gets the big effect.
+        assertEquals(true, holidayShowOnOpen(LocalDate.of(2027, 2, 8), emptySet(), null, lunarCulture = "vi")?.big)
+        assertNull(holidayShowOnOpen(LocalDate.of(2027, 2, 9), emptySet(), null, lunarCulture = "vi"))
     }
 
     @Test fun onlyThisYearsAndLastYearsKeysAreKept() {

@@ -54,9 +54,10 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /*
- * Holiday effects when the app opens (owner requests 2026-12-14): fireworks on Jan 1, light snow on Dec 24 to 26 (a
- * fuller snowfall on Dec 25's first open) and red-and-gold fireworks with petals at Lunar New Year, drawn for a few
- * seconds over the app, plus a greeting banner in the top bar on the big first open. Dates and rules:
+ * Holiday effects when the app opens (owner requests 2026-12-14): fireworks on Jan 1 to 3, light snow on Dec 24 to 26
+ * (a fuller snowfall on the first open on Dec 25 or 26) and red-and-gold fireworks with petals in the first three days
+ * of Lunar New Year, drawn for a few seconds over the app, plus a greeting banner in the top bar with the big effect,
+ * once a year on the first open within those days. Dates and rules:
  * HolidayCalendar.kt and docs/project/holiday-effects.md.
  *
  * - Short and touch-through: simple effects end within 3 s, big ones within 6 s and a tap skips them (the tap still

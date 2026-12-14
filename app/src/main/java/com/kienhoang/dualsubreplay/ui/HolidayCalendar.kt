@@ -20,8 +20,9 @@ internal enum class HolidayLook {
 }
 
 /**
- * A holiday with an effect when the app opens. The first open on it each year (once a year) gets the big effect and
- * the greeting banner in the top bar; later opens get the small effect only when [smallOnLaterOpens]. A day with
+ * A holiday with an effect when the app opens. The first open within its big-effect days each year (once a year) gets
+ * the big effect and the greeting banner in the top bar, so people who open the app a day or two late still see it;
+ * later opens get the small effect only when [smallOnLaterOpens]. A day with
  * [forLunarCultures] shows only to people with a Lunar New Year culture ([lunarNewYearCultureFor]), on its own day.
  */
 internal enum class HolidayDay(
@@ -30,9 +31,12 @@ internal enum class HolidayDay(
     val smallOnLaterOpens: Boolean,
     val forLunarCultures: Boolean = false,
 ) {
-    /** Dec 24 to 26: light snow on each open; Dec 25's first open gets the big snowfall and greeting instead. */
+    /** Dec 24 to 26: light snow on each open; the first open on Dec 25 or 26 gets the big snowfall and greeting. */
     CHRISTMAS("christmas", HolidayLook.SNOW, smallOnLaterOpens = true),
+    /** Jan 1 to 3: the first open gets the big fireworks and greeting, later opens simple fireworks. */
     NEW_YEAR("new-year", HolidayLook.FIREWORKS, smallOnLaterOpens = true),
+
+    /** The first three days of the lunar new year, like Jan 1 to 3. */
     LUNAR_NEW_YEAR("lunar-new-year", HolidayLook.LUNAR, smallOnLaterOpens = true, forLunarCultures = true),
     ;
 
@@ -42,12 +46,12 @@ internal enum class HolidayDay(
     ): Boolean =
         when (this) {
             CHRISTMAS -> date.month == Month.DECEMBER && date.dayOfMonth in 24..26
-            NEW_YEAR -> date.month == Month.JANUARY && date.dayOfMonth == 1
+            NEW_YEAR -> date.month == Month.JANUARY && date.dayOfMonth in 1..3
             LUNAR_NEW_YEAR -> isLunarNewYear(date, lunarCulture)
         }
 
-    /** True on the day of this holiday that has the big effect (Christmas: Dec 25 only; others: every day they're on). */
-    fun hasBigOn(date: LocalDate): Boolean = this != CHRISTMAS || date.dayOfMonth == 25
+    /** True on the days the big effect may show (Christmas: Dec 25 and 26; the others: every day they're on). */
+    fun hasBigOn(date: LocalDate): Boolean = this != CHRISTMAS || date.dayOfMonth >= 25
 
     /** Remembers that this year's big effect was shown, e.g. `new-year-2027`. */
     fun bigKey(year: Int): String = "$id-$year"

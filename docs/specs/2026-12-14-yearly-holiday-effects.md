@@ -16,12 +16,14 @@ with no update, and a way to turn it all off from GitHub.
 ## Goals
 
 - One yearly holiday calendar, by the phone's own date, holding every seasonal look (the logo's dates moved into it).
-- Jan 1: first open that day gets big fireworks and a scrolling greeting in the top bar, once a year; later opens get
+- Big effects wait for the first open within a few days (Jan 1–3, Dec 25–26, the first 3 days of the lunar new
+  year), so people who don't open the app on the day still see them; still once a year (owner OK 2026-12-14).
+- Jan 1 to 3: first open gets big fireworks and a scrolling greeting in the top bar, once a year; later opens get
   simple fireworks.
 - Simple effects end within 3 s, fade included; only the once-a-year big effects run 5 to 6 s, and a tap skips them
   (owner rule 2026-12-14).
 - Dec 24 to 26: a light, sparse snowfall for 3 s on each open (owner request 2026-12-14, "as long as it won't
-  confuse or cover the video"), never while a video is open. Dec 25's first open gets a fuller snowfall and the
+  confuse or cover the video"), never while a video is open. The first open on Dec 25 or 26 gets a fuller snowfall and the
   greeting instead, once a year.
 - Lunar New Year: same pattern as Jan 1 in red and gold with petals, only for people whose native or learning
   language is Vietnamese, Chinese or Korean, on their culture's own day, greeting in that culture's language.
