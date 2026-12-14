@@ -44,7 +44,7 @@ banner shows.
 
 ## Technical constraints / invariants
 
-- Only Compose APIs (`withFrameMillis`, `Animatable`); nothing animates while a video plays.
+- Only Compose APIs (`withFrameMillis` and a custom `Layout` for the scrolling banner); nothing animates while a video plays.
 - Colors from `MaterialTheme.colorScheme` roles; strings in `strings_holidays.xml` in all 9 locales.
 - The setting is in `SETTING_SPECS` (backup), `SearchableSetting`, `RESETTABLE_SETTING_KEYS` and the assistant's
   settings; the "big effect shown" record is in its own preferences file so a settings reset never replays it.
