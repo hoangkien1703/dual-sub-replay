@@ -33,8 +33,9 @@ class OverlayDragUiTest {
         val orientation = mutableStateOf(Configuration.ORIENTATION_PORTRAIT)
         val movable = mutableStateOf(true)
         var travelY = 0f
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
         val phone =
-            Configuration(InstrumentationRegistry.getInstrumentation().targetContext.resources.configuration).apply {
+            Configuration(context.resources.configuration).apply {
                 screenWidthDp = 400
                 screenHeightDp = 800
             }
