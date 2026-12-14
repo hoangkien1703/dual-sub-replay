@@ -74,8 +74,7 @@ internal const val HOLIDAY_EFFECTS_PREFERENCE = "holiday_effects"
 private const val HOLIDAY_SHOWN_PREFERENCES = "holiday_effects_shown"
 private const val BIG_SHOWN_KEY = "big_shown"
 
-internal fun holidayShownStore(context: Context): SharedPreferences =
-    context.getSharedPreferences(HOLIDAY_SHOWN_PREFERENCES, 0)
+internal fun holidayShownStore(context: Context): SharedPreferences = context.getSharedPreferences(HOLIDAY_SHOWN_PREFERENCES, 0)
 
 /** Forgets which big effects were shown, so the next open shows the big one again (the test date uses this). */
 internal fun forgetBigHolidayEffects(editor: SharedPreferences.Editor) {
