@@ -65,6 +65,9 @@ What the app does:
 ## captions_translation: what translates (Google, AI, on device), natural flow, sound cues, page token, model downloads
 - Settings, Subtitles, Captions & translation: Translate subtitles with (Google Translate, AI translation, AI only, or On this device only), Natural subtitle flow & punctuation, Hide sound cues, Load captions with a page token (beta: Automatic by default, On or Off), Preload translation models, Languages on this device.
 
+## live_captions: live stream captions, Start live captions, on this phone or Gemini, listening language
+- Settings, Subtitles, Live captions: in the GitHub version only (not the Google Play version). On a live stream with no captions, "Start live captions" writes captions while it plays, from the video's own sound (no microphone permission). Write captions with: Automatic (the default: Gemini when a Gemini key is added, otherwise this phone), This phone, or Gemini (needs a Gemini key). This phone uses Google's speech recognition on the phone, needs Android 12 or newer, and hears one language at a time: the first start asks which language to listen for (15 languages) and downloads Google's speech model if it isn't on the phone yet; the listening language can also be changed here. Live sentences are translated like other subtitles.
+
 ## subtitle_text: text size, when lines show, translation above or below, highlight spoken words, caption format, third line
 - Settings, Subtitles, Subtitle text: what the words look like. Text size (80% to 200%, 120% by default), when original and translated captions show (Always, Only when paused, Never), Translation position (Below original or Above original), Highlight spoken words, caption format (Short paired phrases or Whole sentence), and Third subtitle line.
 

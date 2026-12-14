@@ -294,7 +294,7 @@ class SubtitleWordHighlightTest {
                 BETA_SCREEN_TEXT_PREFERENCE,
                 MESSAGES_FROM_US_PREFERENCE,
                 HOLIDAY_EFFECTS_PREFERENCE,
-            )
+            ) + LIVE_CAPTIONS_SETTING_KEYS
         assertEquals(expected, RESETTABLE_SETTING_KEYS.toSet())
         assertEquals(RESETTABLE_SETTING_KEYS.size, RESETTABLE_SETTING_KEYS.distinct().size)
     }
