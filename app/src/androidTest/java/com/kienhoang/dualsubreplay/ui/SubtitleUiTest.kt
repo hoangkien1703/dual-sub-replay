@@ -1,5 +1,6 @@
 package com.kienhoang.dualsubreplay.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,6 +12,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -340,7 +343,8 @@ class SubtitleUiTest {
         var reloaded = false
         composeRule.setContent {
             DualSubTheme {
-                Box(Modifier.fillMaxSize()) {
+                // A failed WebView paints its own error document behind the app notice.
+                Box(Modifier.fillMaxSize().background(Color.Magenta)) {
                     WebPageErrorCard(
                         problem = PageProblem("No internet connection", offline = true),
                         onReload = { reloaded = true },
@@ -353,7 +357,10 @@ class SubtitleUiTest {
         composeRule.onNodeWithTag("page_offline_card").assertIsDisplayed()
         composeRule.onNodeWithText("No internet connection").assertIsDisplayed()
         composeRule.onAllNodesWithText("YouTube unavailable").assertCountEquals(0)
-        saveUiEvidence("page-offline-card", composeRule.onRoot().captureToImage())
+        val screen = composeRule.onRoot().captureToImage()
+        saveUiEvidence("page-offline-card", screen)
+        val pixels = screen.toPixelMap()
+        assertTrue("WebView still visible beside the notice", pixels[4, screen.height / 2] != Color.Magenta)
         composeRule.onNodeWithText("Reload").performClick()
         composeRule.runOnIdle { assertTrue(reloaded) }
     }

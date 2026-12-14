@@ -20,13 +20,21 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -49,6 +57,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
@@ -461,6 +470,14 @@ internal fun SingleYouTubePage(
     var rendererRecoveryUsed by remember { mutableStateOf(false) }
     var webViewUnavailable by remember { mutableStateOf(false) }
     var pageError by remember { mutableStateOf<PageProblem?>(null) }
+    var retryingOfflinePage by remember { mutableStateOf(false) }
+
+    // WebView keeps drawing the old document between reload() and the first new frame.
+    fun startPageLoad() {
+        if (pageError?.offline == true) retryingOfflinePage = true
+        pageError = null
+    }
+
     var fullscreenSession by remember { mutableStateOf<WebFullscreenSession?>(null) }
     var googleSignInInProgress by remember { mutableStateOf(false) }
     var signInStartedWithCookies by remember { mutableStateOf(false) }
@@ -622,13 +639,21 @@ internal fun SingleYouTubePage(
                 override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
                     super.onPageStarted(view, url, favicon)
                     youtubeNativeDialogVisible.value = false
-                    pageError = null
+                    startPageLoad()
                     if (url != null && handleMainFrameUrl(view, url)) return
                     reportNavigation(view, url)
                 }
 
+                override fun onPageCommitVisible(
+                    view: WebView,
+                    url: String?,
+                ) {
+                    retryingOfflinePage = false
+                }
+
                 override fun onPageFinished(view: WebView, url: String?) {
                     super.onPageFinished(view, url)
+                    retryingOfflinePage = false
                     if (url != null && handleMainFrameUrl(view, url)) return
                     rendererRecoveryUsed = false
                     webViewUnavailable = false
@@ -1013,7 +1038,7 @@ internal fun SingleYouTubePage(
             modifier = Modifier.fillMaxSize(),
         )
         val reloadPage = {
-            pageError = null
+            startPageLoad()
             rendererRecoveryUsed = false
             if (webViewUnavailable) {
                 webViewUnavailable = false
@@ -1026,6 +1051,19 @@ internal fun SingleYouTubePage(
         // Offline: the page reloads by itself once the phone is back online (Reload still works meanwhile).
         LaunchedEffect(shownProblem) {
             if (shownProblem?.offline == true) context.internetOnline().whileOnline { reloadPage() }
+        }
+        val waiting = retryingOfflinePage && shownProblem == null
+        if (shownProblem?.offline == true || waiting) {
+            DisposableEffect(webView) {
+                val previous = webView.importantForAccessibility
+                webView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+                onDispose { webView.importantForAccessibility = previous }
+            }
+        }
+        if (waiting) {
+            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                Box(contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            }
         }
         shownProblem?.let { problem ->
             WebPageErrorCard(
@@ -1104,21 +1142,51 @@ internal fun WebPageErrorCard(
     onReload: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    if (problem.offline) {
+        OfflinePage(problem.message, onReload, modifier)
+        return
+    }
     Surface(
-        modifier = modifier.padding(24.dp).widthIn(max = 420.dp).testTag(if (problem.offline) "page_offline_card" else "page_error_card"),
+        modifier = modifier.padding(24.dp).widthIn(max = 420.dp).testTag("page_error_card"),
         shape = MaterialTheme.shapes.large,
         tonalElevation = 8.dp,
         shadowElevation = 8.dp,
     ) {
         Column(Modifier.padding(20.dp)) {
-            if (problem.offline) {
-                // The title says it all; WebView's own words (net::ERR_…) only confuse.
-                Text(problem.message, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 16.dp))
-            } else {
-                Text(stringResource(R.string.player_youtube_unavailable), style = MaterialTheme.typography.titleMedium)
-                Text(problem.message, modifier = Modifier.padding(top = 8.dp, bottom = 16.dp))
-            }
+            Text(stringResource(R.string.player_youtube_unavailable), style = MaterialTheme.typography.titleMedium)
+            Text(problem.message, modifier = Modifier.padding(top = 8.dp, bottom = 16.dp))
             Button(onClick = onReload, modifier = Modifier.align(Alignment.End)) {
+                Text(stringResource(R.string.player_reload))
+            }
+        }
+    }
+}
+
+/** Cover the entire native error document, including its technical text and touch targets. */
+@Composable
+private fun OfflinePage(
+    message: String,
+    onReload: () -> Unit,
+    modifier: Modifier,
+) {
+    Surface(
+        modifier = modifier.fillMaxSize().testTag("page_offline_card"),
+        color = MaterialTheme.colorScheme.background,
+        contentColor = MaterialTheme.colorScheme.onBackground,
+    ) {
+        Column(
+            modifier = Modifier.verticalScroll(rememberScrollState()).padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
+        ) {
+            Icon(
+                Icons.Default.CloudOff,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape).padding(20.dp).size(36.dp),
+            )
+            Text(message, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+            Button(onClick = onReload, modifier = Modifier.widthIn(min = 144.dp)) {
                 Text(stringResource(R.string.player_reload))
             }
         }
