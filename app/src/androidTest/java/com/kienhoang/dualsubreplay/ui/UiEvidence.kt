@@ -60,18 +60,21 @@ internal fun saveUiEvidence(
 
 /**
  * Puts the emulator's status bar in Android's demo mode before the first full-screen screenshot: a fixed
- * 12:00 clock, full battery and Wi-Fi, and no notification icons. A screen that did not change then gives
+ * 12:00 clock, full battery, no Wi-Fi icon and no notification icons. A screen that did not change then gives
  * the same picture on every run, so the UI screenshots comment on PRs (tools/ui_screenshots.py,
  * docs/specs/2026-12-11-ui-screenshots-on-prs.md) lists only screens that really changed.
  * Best effort: on a system image without demo mode the status bar stays live and the test still passes.
  */
 private object StatusBarDemoMode {
-    @Volatile private var entered = false
+    // The System UI process that demo mode was entered in. If System UI restarts (it can stop responding
+    // on a busy CI emulator), demo mode is gone and the live clock and icons come back, so enter it again.
+    @Volatile private var enteredIn: String? = null
 
     fun enterOnce() {
-        if (entered) return
+        val systemUi = systemUiPid()
+        if (enteredIn != null && enteredIn == systemUi) return
         synchronized(this) {
-            if (entered) return
+            if (enteredIn != null && enteredIn == systemUi) return
             runCatching {
                 shell("settings put global sysui_demo_allowed 1")
                 demo("-e command enter")
@@ -83,18 +86,20 @@ private object StatusBarDemoMode {
                 // The status bar redraws after the last command; give it a moment before the first picture.
                 SystemClock.sleep(DEMO_MODE_SETTLE_MS)
             }
-            entered = true
+            // An empty pid (System UI not found) still counts, so a missing process doesn't re-enter every time.
+            enteredIn = systemUi
         }
     }
+
+    private fun systemUiPid(): String = runCatching { shell("pidof com.android.systemui").trim() }.getOrDefault("")
 
     private fun demo(args: String) = shell("am broadcast -a com.android.systemui.demo $args")
 
-    private fun shell(command: String) {
-        // Reading the output to the end waits until the command has finished.
+    // Reading the output to the end waits until the command has finished.
+    private fun shell(command: String): String =
         InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command).use { fd ->
-            FileInputStream(fd.fileDescriptor).use { it.readBytes() }
+            FileInputStream(fd.fileDescriptor).use { String(it.readBytes()) }
         }
-    }
 
     private const val DEMO_MODE_SETTLE_MS = 500L
 }

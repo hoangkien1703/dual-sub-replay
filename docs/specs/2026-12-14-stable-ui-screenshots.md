@@ -35,6 +35,9 @@ Two causes, read from PR #410's pictures:
 2. `saveUiEvidence` waits for the app to go idle, then takes pictures 60 ms apart until two in a row match
    (at most 8 tries), so the saved picture is the settled screen.
 3. Status-bar demo mode hides the Wi-Fi icon, so it can no longer appear or disappear between runs.
+4. Demo mode is entered again when System UI has restarted since it was last entered (its pid changed).
+   On this PR's third run System UI stopped responding on one emulator; after it restarted, the later
+   pictures on that emulator showed the live clock, signal and notification icons.
 
 ## Acceptance criteria
 
@@ -49,4 +52,6 @@ Two causes, read from PR #410's pictures:
 ## Risks / edge cases
 
 - A color change of 4 or less in one channel is not shown. App theme colors differ far more than that.
+- A "System UI isn't responding" dialog that is on screen when a picture is taken still shows as a change.
+  It comes from the emulator, not the app, and a rerun clears it.
 - A screen that never stops moving (a blinking cursor) still gives whichever frame the last try caught.
