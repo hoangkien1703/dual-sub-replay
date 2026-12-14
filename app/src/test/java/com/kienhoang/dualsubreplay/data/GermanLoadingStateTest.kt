@@ -24,6 +24,10 @@ class GermanLoadingStateTest {
         release.countDown()
         assertTrue(loaded.awaitReady(10_000))
         assertEquals("ready", loaded.get())
+        // The loader thread sets the value first and bumps the revision right after, so awaitReady can
+        // return in between (failed once in CI, 2026-12-14); give the bump a moment.
+        val deadline = System.currentTimeMillis() + 2_000
+        while (loaded.revision.value == 0 && System.currentTimeMillis() < deadline) Thread.sleep(5)
         assertEquals(1, loaded.revision.value)
     }
 
