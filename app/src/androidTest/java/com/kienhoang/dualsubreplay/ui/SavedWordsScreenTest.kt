@@ -1,8 +1,10 @@
 package com.kienhoang.dualsubreplay.ui
 
+import android.content.Context
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
+import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.*
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import java.util.UUID
@@ -13,6 +15,54 @@ import org.junit.Test
 
 class SavedWordsScreenTest {
     @get:Rule val compose = createComposeRule()
+
+    @Test
+    fun firstWordReplacesTheEmptyGuideWithReviewControls() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val name = "first-word-${UUID.randomUUID()}.db"
+        val repository = VocabularyRepository(context, name)
+        val preferences = context.getSharedPreferences("dual_sub_preferences", Context.MODE_PRIVATE)
+        val oldTheme = preferences.getString(APP_COLOR_THEME_PREFERENCE, null)
+        val visible = androidx.compose.runtime.mutableStateOf(true)
+        try {
+            compose.setContent { DualSubTheme { if (visible.value) SavedWordsScreen(repository, {}, {}, {}) } }
+            val search = context.getString(R.string.practice_search_label)
+            val export = context.getString(R.string.practice_transfer_export)
+            val save = context.getString(R.string.word_card_save_to_practice)
+            compose.onNodeWithText(context.getString(R.string.practice_transfer_import)).assertIsDisplayed()
+            saveUiEvidence("practice-first-word")
+            compose.onNodeWithText(save, substring = true).assertIsDisplayed()
+            compose.onNodeWithText(context.getString(R.string.practice_translate), substring = true).assertIsDisplayed()
+            compose.onNodeWithText(search).assertDoesNotExist()
+            compose.onNodeWithText(export).assertDoesNotExist()
+            compose.onNodeWithTag("practice_words").assertDoesNotExist()
+            compose.runOnIdle { preferences.edit().putString(APP_COLOR_THEME_PREFERENCE, AppColorThemeOption.LIGHT.key).commit() }
+            compose.waitForIdle()
+            saveUiEvidence("practice-first-word-light")
+
+            val selection =
+                LearningWordSelection(
+                    AnalyzedToken("learn", 0, 5, PartOfSpeech.VERB),
+                    "en",
+                    "vi",
+                    "abcdefghijk",
+                    SubtitleSegment(1, 1000, 3000, "Learn a word", "Học một từ"),
+                    false,
+                )
+            runBlocking { repository.save(savedWordFrom(selection, "học", false)) }
+            compose.waitUntil(5_000) { compose.onAllNodesWithTag("practice_words").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText(search).assertIsDisplayed()
+            compose.onNodeWithText(export).assertIsDisplayed()
+            compose.onNodeWithTag("practice_words").assertIsEnabled()
+            compose.onNodeWithText(save, substring = true).assertDoesNotExist()
+        } finally {
+            compose.runOnIdle { visible.value = false }
+            compose.waitForIdle()
+            preferences.edit().putString(APP_COLOR_THEME_PREFERENCE, oldTheme).commit()
+            repository.close()
+            context.deleteDatabase(name)
+        }
+    }
 
     @Test fun practiceRevealsMeaningAndPersistsRatingWithoutAnyClips() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
