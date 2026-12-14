@@ -74,6 +74,14 @@ internal const val HOLIDAY_EFFECTS_PREFERENCE = "holiday_effects"
 private const val HOLIDAY_SHOWN_PREFERENCES = "holiday_effects_shown"
 private const val BIG_SHOWN_KEY = "big_shown"
 
+internal fun holidayShownStore(context: Context): SharedPreferences =
+    context.getSharedPreferences(HOLIDAY_SHOWN_PREFERENCES, 0)
+
+/** Forgets which big effects were shown, so the next open shows the big one again (the test date uses this). */
+internal fun forgetBigHolidayEffects(editor: SharedPreferences.Editor) {
+    editor.remove(BIG_SHOWN_KEY)
+}
+
 internal fun readHolidayEffectsSetting(context: Context): Boolean =
     context.getSharedPreferences("dual_sub_preferences", 0).getBoolean(HOLIDAY_EFFECTS_PREFERENCE, true)
 
@@ -114,6 +122,7 @@ internal fun HolidayEffectsSetting() {
         onCheckedChange = { preferences.edit().putBoolean(HOLIDAY_EFFECTS_PREFERENCE, it).apply() },
         testTag = "holiday_effects_switch",
     )
+    HolidayTestDateSetting()
 }
 
 /** True when the phone's "Remove animations" is on. */
@@ -174,11 +183,13 @@ internal class HolidayEffects {
         context: Context,
         date: LocalDate,
         lunarCulture: String?,
+        skipGap: Boolean = false,
     ) {
-        val store = context.getSharedPreferences(HOLIDAY_SHOWN_PREFERENCES, 0)
+        val store = holidayShownStore(context)
         val shown = store.getStringSet(BIG_SHOWN_KEY, null).orEmpty()
         val now = SystemClock.elapsedRealtime()
-        val next = holidayShowOnOpen(date, shown, HolidayOpenClock.lastShownAt?.let { now - it }, lunarCulture) ?: return
+        val sinceLast = if (skipGap) null else HolidayOpenClock.lastShownAt?.let { now - it }
+        val next = holidayShowOnOpen(date, shown, sinceLast, lunarCulture) ?: return
         HolidayOpenClock.lastShownAt = now
         if (next.big) {
             store.edit().putStringSet(BIG_SHOWN_KEY, keptHolidayKeys(shown, date.year) + next.day.bigKey(next.year)).apply()
@@ -202,9 +213,15 @@ internal fun rememberHolidayEffects(
     val on = rememberHolidayEffectsOn()
     val currentOn by rememberUpdatedState(on)
     val culture by rememberUpdatedState(lunarNewYearCultureFor(nativeLanguage, learningLanguage))
+    // Read when the app opens, so a test date picked in Settings shows on the next open, not behind Settings.
+    val testDate by rememberUpdatedState(rememberHolidayTestDate())
     LaunchedEffect(on) { if (!on) effects.clear() }
     LifecycleStartEffect(effects, forced) {
-        if (currentOn) effects.onOpen(context, forced ?: LocalDate.now(), culture)
+        val test = if (forced == null) testDate else null
+        if (currentOn) {
+            val testCulture = if (test != null) culture ?: HOLIDAY_TEST_LUNAR_CULTURE else culture
+            effects.onOpen(context, forced ?: test ?: LocalDate.now(), testCulture, skipGap = test != null)
+        }
         onStopOrDispose { effects.clear() }
     }
     LaunchedEffect(effects.show, effects.bannerOn) {

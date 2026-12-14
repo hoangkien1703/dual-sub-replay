@@ -39,7 +39,8 @@ internal class HolidayLogoLayers(
 @Composable
 internal fun rememberHolidayLogoLayers(withSnowflakes: Boolean): HolidayLogoLayers? {
     val forced = LocalHolidayLogoDate.current
-    val today = remember(forced) { forced ?: LocalDate.now() }
+    val test = rememberHolidayTestDate()
+    val today = remember(forced, test) { forced ?: test ?: LocalDate.now() }
     if (!rememberHolidayEffectsOn() || !isHolidayLogoDay(today)) return null
     val darkPlate = MaterialTheme.colorScheme.onPrimary.luminance() < 0.5f
     val flakes = if (withSnowflakes) painterResource(R.drawable.ic_holiday_snowflakes) else null

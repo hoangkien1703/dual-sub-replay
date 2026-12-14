@@ -2,6 +2,10 @@
 <resources>
     <string name="settings_holiday_effects_title">Hiệu ứng ngày lễ</string>
     <string name="settings_holiday_effects_description">Pháo hoa, tuyết và lời chúc vào Năm mới, Giáng sinh và Tết Nguyên đán.</string>
+    <!-- Preview and debug builds only (Settings → Updates & messages). -->
+    <string name="settings_holiday_test_date_title">Ngày thử hiệu ứng lễ (bản xem trước)</string>
+    <string name="settings_holiday_test_date_description">Giả vờ hôm nay là một trong các ngày này để thử hiệu ứng. Chọn ngày, thoát ứng dụng rồi mở lại: lần mở đầu tiên hiện hiệu ứng lớn, các lần sau hiện hiệu ứng đơn giản.</string>
+    <string name="settings_holiday_test_date_off">Tắt</string>
     <string name="holiday_new_year_greeting">🎆 Chúc mừng năm mới %1$d! Chúc bạn một năm học thêm thật nhiều từ mới 🎆</string>
     <string name="holiday_christmas_greeting">🎄 Giáng sinh vui vẻ! Cảm ơn bạn đã học cùng DualSub Replay 🎄</string>
     <string name="holiday_lunar_new_year_greeting">🧧 %1$s Chúc bạn an khang thịnh vượng và học thật nhiều từ mới! 🧧</string>

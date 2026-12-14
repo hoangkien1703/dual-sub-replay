@@ -59,6 +59,10 @@ banner shows.
 4. `data/RemoteSwitches.kt`: `holiday_effects`.
 5. Docs: this spec, `docs/project/holiday-effects.md` (linked from AGENTS.md), remote-config README.
 
+- Owner ask (2026-12-14, "how can you show me the effects if now is not holiday time"): preview and debug builds
+  get a Holiday test date row to try each effect on a phone; see docs/project/holiday-effects.md, "Trying the
+  effects". Release and Play builds leave it out (`BuildConfig.HOLIDAY_TEST_DATES`).
+
 ## Acceptance criteria
 
 - [x] `HolidayCalendarTest`, `LunarNewYearTest`, `RemoteSwitchesTest`, `test_lunar_new_year` cover the rules.

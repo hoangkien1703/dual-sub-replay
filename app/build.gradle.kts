@@ -195,6 +195,9 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // The Google Play build (`play` below) turns this on; see data/PlayBuild.kt.
         buildConfigField("boolean", "PLAY_STORE", "false")
+        // Holiday test dates (docs/project/holiday-effects.md): only debug builds and PR preview APKs
+        // (version name ends -pr<number>-build<run>), never a release or the Play build.
+        buildConfigField("boolean", "HOLIDAY_TEST_DATES", previewVersionNameSuffix.startsWith("-pr").toString())
     }
 
     buildFeatures {
@@ -220,6 +223,7 @@ android {
 
     buildTypes {
         debug {
+            buildConfigField("boolean", "HOLIDAY_TEST_DATES", "true")
             if (previewApplicationIdSuffix.isNotBlank()) {
                 applicationIdSuffix = previewApplicationIdSuffix
             }
@@ -258,6 +262,7 @@ android {
             // Its own package (owner pick 2026-12-01), so the Play and GitHub versions install side by side.
             applicationIdSuffix = ".play"
             buildConfigField("boolean", "PLAY_STORE", "true")
+            buildConfigField("boolean", "HOLIDAY_TEST_DATES", "false")
             matchingFallbacks += "release"
         }
         create("benchmark") {

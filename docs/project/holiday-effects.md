@@ -35,6 +35,16 @@ a learning app on the day (owner OK 2026-12-14). It still shows only once a year
 - **Greetings** are in all 9 interface languages (`res/values*/strings_holidays.xml`).
 - **Colors** come from the theme's color roles, so every app theme works.
 
+## Trying the effects
+
+Debug builds and PR preview APKs (version name `-pr<number>-build<run>`) add **Holiday test date** under
+Settings → Updates & messages → Holiday effects (`BuildConfig.HOLIDAY_TEST_DATES`, code in `ui/HolidayTestDate.kt`).
+Release APKs and the Play build never have it. It offers Dec 24, Dec 25, Jan 1, Jan 2 and the coming Lunar New Year
+(the person's culture, or Vietnamese when their languages pick none). Picking a date makes the app treat it as today,
+forgets which big effects were shown and drops the 30-minute gap between opens. Leave the app and open it again:
+the first open shows the big effect (Dec 24 has none, so it shows light snow), and each later open the simple one.
+Off goes back to the real date. The Christmas logo follows the test date too.
+
 ## Turning them off
 
 - **Settings → Updates & messages → Holiday effects** (`holiday_effects`, on by default; both builds). Off hides every

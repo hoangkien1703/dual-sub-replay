@@ -113,4 +113,21 @@ class HolidayCalendarTest {
         assertEquals(LIGHT_SNOW_FLAKES, fallingFlakes(count = LIGHT_SNOW_FLAKES).size)
         assertFalse(fallingFlakes() == fallingFlakes(PETAL_SEED))
     }
+
+    @Test fun testDatesCoverEachHolidayOfTheComingSeason() {
+        val dates = holidayTestDates(LocalDate.of(2026, 12, 14), null)
+        assertEquals(
+            listOf(
+                LocalDate.of(2026, 12, 24),
+                LocalDate.of(2026, 12, 25),
+                LocalDate.of(2027, 1, 1),
+                LocalDate.of(2027, 1, 2),
+                LocalDate.of(2027, 2, 6),
+            ),
+            dates,
+        )
+        assertEquals(dates, holidayTestDates(LocalDate.of(2027, 1, 20), null))
+        assertEquals(LocalDate.of(2027, 2, 7), holidayTestDates(LocalDate.of(2026, 12, 14), "ko").last())
+        dates.forEach { date -> assertTrue("$date", holidayDayOn(date, HOLIDAY_TEST_LUNAR_CULTURE) != null) }
+    }
 }
