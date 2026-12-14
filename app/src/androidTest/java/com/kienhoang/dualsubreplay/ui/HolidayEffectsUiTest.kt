@@ -105,11 +105,9 @@ class HolidayEffectsUiTest {
     }
 
     @Test fun holidayEffectsSwitchIsOnInUpdatesAndMessages() {
-        InstrumentationRegistry.getInstrumentation().targetContext
-            .getSharedPreferences("dual_sub_preferences", 0)
-            .edit()
-            .remove(HOLIDAY_EFFECTS_PREFERENCE)
-            .commit()
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val preferences = context.getSharedPreferences("dual_sub_preferences", 0)
+        preferences.edit().remove(HOLIDAY_EFFECTS_PREFERENCE).commit()
         compose.setContent {
             Themed(DARK) {
                 Surface {

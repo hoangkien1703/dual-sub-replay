@@ -33,6 +33,7 @@ internal enum class HolidayDay(
 ) {
     /** Dec 24 to 26: light snow on each open; the first open on Dec 25 or 26 gets the big snowfall and greeting. */
     CHRISTMAS("christmas", HolidayLook.SNOW, smallOnLaterOpens = true),
+
     /** Jan 1 to 3: the first open gets the big fireworks and greeting, later opens simple fireworks. */
     NEW_YEAR("new-year", HolidayLook.FIREWORKS, smallOnLaterOpens = true),
 
