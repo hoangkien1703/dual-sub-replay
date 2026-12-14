@@ -379,20 +379,9 @@ class NoCaptionsCardUiTest {
 
     @Test
     fun liveCaptionsOnThisPhoneThatStoppedSaySo() {
-        showPanel(
-            noCaptions.copy(
-                noCaptions = false,
-                liveAudio =
-                    LiveAudioCaptionStatus(
-                        videoId,
-                        LiveAudioPhase.PROBLEM,
-                        AiSubtitleProblem.FAILED,
-                        detail = "on-device 0: stopped",
-                        engine = LiveCaptionsEngine.DEVICE,
-                    ),
-            ),
-        )
+        showLiveOffer(geminiKey = false, problem = AiSubtitleProblem.FAILED, problemEngine = LiveCaptionsEngine.DEVICE) {}
         composeRule.onNodeWithText("Speech recognition on this phone stopped.").assertIsDisplayed()
+        composeRule.onNodeWithTag("live_audio_listen").assertIsDisplayed()
         saveEvidence("live-captions-on-this-phone-stopped")
     }
 
@@ -617,6 +606,7 @@ class NoCaptionsCardUiTest {
     private fun showLiveOffer(
         geminiKey: Boolean,
         problem: AiSubtitleProblem?,
+        problemEngine: LiveCaptionsEngine = LiveCaptionsEngine.GEMINI,
         listen: () -> Unit,
     ) {
         val keys = if (geminiKey) mapOf(AiProvider.GEMINI to listOf(AiSavedKey("test", "1234"))) else emptyMap()
@@ -625,7 +615,13 @@ class NoCaptionsCardUiTest {
             DualSubTheme {
                 AppPanel {
                     LiveStreamNoCaptionsCard {
-                        LiveAudioCaptionOffer(assistant, listen = listen, openAiSettings = { settingsOpened++ }, problem = problem)
+                        LiveAudioCaptionOffer(
+                            assistant,
+                            listen = listen,
+                            openAiSettings = { settingsOpened++ },
+                            problem = problem,
+                            problemEngine = problemEngine,
+                        )
                     }
                 }
             }
