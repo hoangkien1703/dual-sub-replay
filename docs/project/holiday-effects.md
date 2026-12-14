@@ -11,7 +11,7 @@ Code: `ui/HolidayCalendar.kt` (dates and rules), `ui/HolidayEffects.kt` (drawing
 | Holiday | Date | Who sees it | First open that day (once a year) | Later opens that day |
 | --- | --- | --- | --- | --- |
 | Christmas logo | Dec 15 to Jan 1 | Everyone | Santa hat and snow on the logo in the menu header and on the subtitles bubble ([spec](../specs/2026-12-08-holiday-logo.md)) | Same |
-| Christmas light snow | Dec 24 to 26 | Everyone | Dec 24 and 26: a light, sparse snowfall (24 flakes, about 5 s, fading out) | Same light snow |
+| Christmas light snow | Dec 24 to 26 | Everyone | Dec 24 and 26: a light, sparse snowfall (24 flakes, 3 s, fading out) | Same light snow |
 | Christmas Day | Dec 25 | Everyone | A fuller snowfall (70 flakes, 6 s) and the greeting "Merry Christmas!" in the top bar, instead of the light snow | Light snow |
 | New Year's Day | Jan 1 | Everyone | Big fireworks (10 bursts, about 5 s) and the greeting "Happy New Year 2027!" (the year it is) scrolling in the top bar | Simple fireworks (3 bursts, about 2.5 s) |
 | Lunar New Year | Tết / Chinese New Year / Seollal, each culture's own day | Only people whose native or learning language is Vietnamese, Chinese or Korean | Red and gold fireworks with falling blossom petals (6 s) and the greeting in that culture's language (Chúc mừng năm mới!, 新年快乐！, 새해 복 많이 받으세요!) plus the interface language | Simple red and gold fireworks |
@@ -23,6 +23,9 @@ Code: `ui/HolidayCalendar.kt` (dates and rules), `ui/HolidayEffects.kt` (drawing
   settings" does not clear; keys older than last year are dropped.
 - **An open** is the app coming to the front. Later opens show the simple effect only when at least 30 minutes passed
   since the last effect, so turning the phone or a quick app switch stays quiet.
+- **Short (owner rule 2026-12-14):** every simple effect (light snow, simple fireworks, simple Lunar New Year) ends
+  within 3 s, fade included. Only the once-a-year big effects run longer, 5 to 6 s, and a tap anywhere skips them
+  (the tap still reaches the app). Keep any new effect within these limits (`SIMPLE_EFFECT_MAX_MS`).
 - **Never over playing subtitles:** effects last a few seconds, take no touches, and end the moment a video's
   subtitles move; the banner then stops scrolling. Nothing animates while a video plays. The simple effects of later
   opens (light snow, simple fireworks) don't show at all while a video is open, only on the home page.

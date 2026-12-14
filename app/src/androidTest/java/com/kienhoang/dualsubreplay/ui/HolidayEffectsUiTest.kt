@@ -70,7 +70,7 @@ class HolidayEffectsUiTest {
 
     @Test fun christmasBigEffectOnLightTheme() = moment(christmas, 3_000L, LIGHT, "holiday-christmas-big-light")
 
-    @Test fun christmasLightSnowOnLaterOpens() = moment(lightSnow, 2_500L, DARK, "holiday-christmas-light-snow-dark", banner = false)
+    @Test fun christmasLightSnowOnLaterOpens() = moment(lightSnow, 1_400L, DARK, "holiday-christmas-light-snow-dark", banner = false)
 
     @Test fun lunarNewYearBigEffect() = moment(tet, 2_000L, DARK, "holiday-lunar-new-year-big-dark")
 

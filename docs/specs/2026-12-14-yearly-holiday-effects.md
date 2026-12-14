@@ -18,7 +18,9 @@ with no update, and a way to turn it all off from GitHub.
 - One yearly holiday calendar, by the phone's own date, holding every seasonal look (the logo's dates moved into it).
 - Jan 1: first open that day gets big fireworks and a scrolling greeting in the top bar, once a year; later opens get
   simple fireworks.
-- Dec 24 to 26: a light, sparse snowfall for about 5 s on each open (owner request 2026-12-14, "as long as it won't
+- Simple effects end within 3 s, fade included; only the once-a-year big effects run 5 to 6 s, and a tap skips them
+  (owner rule 2026-12-14).
+- Dec 24 to 26: a light, sparse snowfall for 3 s on each open (owner request 2026-12-14, "as long as it won't
   confuse or cover the video"), never while a video is open. Dec 25's first open gets a fuller snowfall and the
   greeting instead, once a year.
 - Lunar New Year: same pattern as Jan 1 in red and gold with petals, only for people whose native or learning
@@ -34,7 +36,7 @@ with no update, and a way to turn it all off from GitHub.
 ## User-visible behavior
 
 See the table in [docs/project/holiday-effects.md](../project/holiday-effects.md#the-effects). The effect is drawn over
-the page below the top bar for 2.5 to 6 s, takes no touches, and ends as soon as a video's subtitles move. The banner
+the page below the top bar (simple effects up to 3 s, big ones 5 to 6 s, a tap skips them), lets touches through, and ends as soon as a video's subtitles move. The banner
 replaces the empty space between the top bar's two buttons for 15 s. With "Remove animations" on, only a still
 banner shows.
 

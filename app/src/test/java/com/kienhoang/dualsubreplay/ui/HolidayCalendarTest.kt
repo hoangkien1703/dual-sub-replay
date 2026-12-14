@@ -72,6 +72,15 @@ class HolidayCalendarTest {
         assertEquals(setOf("christmas-2026", "new-year-2027", "lunar-new-year-2027"), keptHolidayKeys(keys, 2027))
     }
 
+    @Test fun simpleEffectsEndWithinThreeSecondsAndBigOnesWithinSix() {
+        listOf(HolidayDay.NEW_YEAR, HolidayDay.CHRISTMAS, HolidayDay.LUNAR_NEW_YEAR).forEach { day ->
+            assertTrue(day.id, holidayEffectDurationMs(HolidayShow(day, big = false, year = 2027)) <= SIMPLE_EFFECT_MAX_MS)
+            assertTrue(day.id, holidayEffectDurationMs(HolidayShow(day, big = true, year = 2027)) <= 6_000L)
+        }
+        // Every light snowflake has started well before the fade at the end.
+        assertTrue(fallingFlakes(count = LIGHT_SNOW_FLAKES, maxDelayMs = LIGHT_SNOW_MAX_DELAY_MS).all { it.delayMs < 1_000L })
+    }
+
     @Test fun effectsAreShortAndTheBigOneIsLonger() {
         val big = holidayEffectDurationMs(HolidayShow(HolidayDay.NEW_YEAR, big = true, year = 2027))
         val small = holidayEffectDurationMs(HolidayShow(HolidayDay.NEW_YEAR, big = false, year = 2027))

@@ -119,9 +119,16 @@ internal const val FIREWORK_RISE_MS = 350L
 internal const val FIREWORK_LIFE_MS = 1_300L
 internal const val SNOW_DURATION_MS = 6_000L
 
-/** The light snow of Dec 24 to 26: about 5 s, a few flakes, fading out at the end. */
-internal const val LIGHT_SNOW_DURATION_MS = 5_000L
+/**
+ * Simple effects (later opens, light snow) end within this, fade included (owner rule 2026-12-14); only the once-a-year
+ * big effects run longer, up to [SNOW_DURATION_MS], and a tap skips them.
+ */
+internal const val SIMPLE_EFFECT_MAX_MS = 3_000L
+
+/** The light snow of Dec 24 to 26: a few flakes for 3 s, fading out at the end. */
+internal const val LIGHT_SNOW_DURATION_MS = SIMPLE_EFFECT_MAX_MS
 internal const val LIGHT_SNOW_FLAKES = 24
+internal const val LIGHT_SNOW_MAX_DELAY_MS = 800L
 
 /** One firework: it rises from the bottom from [atMs], bursts at ([x], [y]) (fractions of the area) and fades. */
 internal data class FireworkBurst(
@@ -169,12 +176,13 @@ internal data class SnowFlake(
 internal fun fallingFlakes(
     seed: Int = SNOW_SEED,
     count: Int = SNOW_FLAKES,
+    maxDelayMs: Long = SNOW_MAX_DELAY_MS,
 ): List<SnowFlake> {
     val random = kotlin.random.Random(seed)
     return List(count) {
         SnowFlake(
             x = random.nextFloat(),
-            delayMs = (random.nextFloat() * 2_500).toLong(),
+            delayMs = (random.nextFloat() * maxDelayMs).toLong(),
             speed = 0.22f + random.nextFloat() * 0.18f,
             sizeDp = 2.5f + random.nextFloat() * 3.5f,
             swayPhase = random.nextFloat() * 6.28f,
@@ -185,3 +193,4 @@ internal fun fallingFlakes(
 private const val SNOW_SEED = 1225
 internal const val PETAL_SEED = 2027
 private const val SNOW_FLAKES = 70
+private const val SNOW_MAX_DELAY_MS = 2_500L

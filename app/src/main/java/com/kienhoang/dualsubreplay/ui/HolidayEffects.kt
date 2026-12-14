@@ -32,6 +32,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -56,8 +59,9 @@ import kotlin.math.sin
  * seconds over the app, plus a greeting banner in the top bar on the big first open. Dates and rules:
  * HolidayCalendar.kt and docs/project/holiday-effects.md.
  *
- * - Short and touch-through: nothing waits for it, it ends as soon as a video's subtitles move, and the simple
- *   effects of later opens don't show while a video is open.
+ * - Short and touch-through: simple effects end within 3 s, big ones within 6 s and a tap skips them (the tap still
+ *   reaches the app); an effect ends as soon as a video's subtitles move, and simple ones don't show while a video is
+ *   open.
  * - Android's "Remove animations": no fireworks or snow, the banner stays still.
  * - Off with Settings → Updates & messages → Holiday effects, or the remote switch `holiday_effects: "off"`.
  */
@@ -247,6 +251,20 @@ internal fun HolidayOverlay(
     if (effects.overlayOn) HolidayEffectOverlay(show, effects::overlayDone)
 }
 
+/**
+ * Goes on the page under the effect: a tap anywhere ends the effect at once. It only watches the touch, so the tap
+ * still reaches the page as usual.
+ */
+internal fun Modifier.holidayTapToSkip(effects: HolidayEffects): Modifier =
+    pointerInput(effects) {
+        awaitPointerEventScope {
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                if (event.type == PointerEventType.Press && effects.overlayOn) effects.overlayDone()
+            }
+        }
+    }
+
 /** The greeting for [show]'s banner, in the interface language (Lunar New Year adds the culture's own wish). */
 @Composable
 internal fun holidayGreeting(show: HolidayShow): String =
@@ -304,7 +322,7 @@ internal fun HolidayEffectOverlay(
         remember(show) {
             when {
                 show.day.look == HolidayLook.SNOW && show.big -> fallingFlakes()
-                show.day.look == HolidayLook.SNOW -> fallingFlakes(count = LIGHT_SNOW_FLAKES)
+                show.day.look == HolidayLook.SNOW -> fallingFlakes(count = LIGHT_SNOW_FLAKES, maxDelayMs = LIGHT_SNOW_MAX_DELAY_MS)
                 show.day.look == HolidayLook.LUNAR && show.big -> fallingFlakes(PETAL_SEED)
                 else -> emptyList()
             }
