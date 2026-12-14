@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_holiday_effects_title">Efectos de fiestas</string>
+    <string name="settings_holiday_effects_description">Pequeñas sorpresas en días especiales.</string>
+    <!-- Preview and debug builds only (Settings → Updates & messages). -->
+    <string name="settings_holiday_test_date_title">Fecha de prueba de fiestas (versión preliminar)</string>
+    <string name="settings_holiday_test_date_description">Simula que hoy es uno de estos días para probar los efectos. Elige una fecha, sal de la app y vuelve a abrirla: la primera apertura muestra el efecto grande y las siguientes, el sencillo.</string>
+    <string name="settings_holiday_test_date_off">Desactivado</string>
+    <string name="holiday_new_year_greeting">🎆 ¡Feliz Año Nuevo %1$d! Que este año aprendas muchas palabras nuevas 🎆</string>
+    <string name="holiday_christmas_greeting">🎄 ¡Feliz Navidad! Gracias por aprender con DualSub Replay 🎄</string>
+    <string name="holiday_tet_greeting">🧧 %1$s ¡Feliz Tết! 🧧</string>
+    <string name="holiday_spring_festival_greeting">🧧 %1$s ¡Feliz Fiesta de la Primavera! 🧧</string>
+    <string name="holiday_seollal_greeting">🧧 %1$s ¡Feliz Seollal! 🧧</string>
+</resources>

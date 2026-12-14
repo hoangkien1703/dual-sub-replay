@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_holiday_effects_title">Bayram effektləri</string>
+    <string name="settings_holiday_effects_description">Xüsusi günlərdə kiçik sürprizlər.</string>
+    <!-- Preview and debug builds only (Settings → Updates & messages). -->
+    <string name="settings_holiday_test_date_title">Bayram test tarixi (önbaxış versiyası)</string>
+    <string name="settings_holiday_test_date_description">Effektləri sınamaq üçün bu günü bu tarixlərdən biri kimi qəbul edin. Tarix seçin, tətbiqdən çıxıb yenidən açın: ilk açılışda böyük effekt, sonrakılarda sadə effekt göstərilir.</string>
+    <string name="settings_holiday_test_date_off">Söndür</string>
+    <string name="holiday_new_year_greeting">🎆 Yeni iliniz mübarək, %1$d! Qoy bu il çoxlu yeni sözlər gətirsin 🎆</string>
+    <string name="holiday_christmas_greeting">🎄 Milad bayramınız mübarək! DualSub Replay ilə öyrəndiyiniz üçün təşəkkür edirik 🎄</string>
+    <string name="holiday_tet_greeting">🧧 %1$s Tết bayramınız mübarək! 🧧</string>
+    <string name="holiday_spring_festival_greeting">🧧 %1$s Çin Bahar Bayramınız mübarək! 🧧</string>
+    <string name="holiday_seollal_greeting">🧧 %1$s Seollal bayramınız mübarək! 🧧</string>
+</resources>

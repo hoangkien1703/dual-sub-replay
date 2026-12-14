@@ -164,6 +164,7 @@ internal data class AiStoredSettings(
     val updateReminders: Boolean = true,
     val autoUpdate: Boolean = false,
     val messagesFromUs: Boolean = true,
+    val holidayEffects: Boolean = true,
     val adSkip: AdSkipSettings = AdSkipSettings(),
     val differentTabAccounts: Boolean = false,
     val sleepTimerInQuickSettings: Boolean = false,
@@ -180,6 +181,7 @@ private val STORED_SWITCHES =
         AiSetting.UPDATE_REMINDERS to UPDATE_REMINDERS_PREFERENCE,
         AiSetting.APP_AUTO_UPDATE to APP_AUTO_UPDATE_PREFERENCE,
         AiSetting.MESSAGES_FROM_US to MESSAGES_FROM_US_PREFERENCE,
+        AiSetting.HOLIDAY_EFFECTS to HOLIDAY_EFFECTS_PREFERENCE,
         AiSetting.SKIP_ADS to SKIP_ADS_PREFERENCE,
         AiSetting.SKIP_SPONSORS to SKIP_SPONSORS_PREFERENCE,
         AiSetting.ALWAYS_SKIP_SPONSORS to ALWAYS_SKIP_SPONSORS_PREFERENCE,
@@ -219,6 +221,7 @@ internal fun readAiStoredSettings(context: Context): AiStoredSettings {
         updateReminders = preferences.getBoolean(UPDATE_REMINDERS_PREFERENCE, true),
         autoUpdate = preferences.getBoolean(APP_AUTO_UPDATE_PREFERENCE, false),
         messagesFromUs = preferences.getBoolean(MESSAGES_FROM_US_PREFERENCE, true),
+        holidayEffects = preferences.getBoolean(HOLIDAY_EFFECTS_PREFERENCE, true),
         adSkip = readAdSkipSettings(preferences),
         differentTabAccounts = preferences.getBoolean(DIFFERENT_TAB_ACCOUNTS_PREFERENCE, false),
         sleepTimerInQuickSettings = preferences.getBoolean(SLEEP_TIMER_QUICK_PREFERENCE, false),
@@ -261,6 +264,7 @@ private fun aiStoredSettingValue(
         AiSetting.UPDATE_REMINDERS -> onOff(stored.updateReminders)
         AiSetting.APP_AUTO_UPDATE -> onOff(stored.autoUpdate)
         AiSetting.MESSAGES_FROM_US -> onOff(stored.messagesFromUs)
+        AiSetting.HOLIDAY_EFFECTS -> onOff(stored.holidayEffects)
         AiSetting.SKIP_ADS -> onOff(stored.adSkip.skipAds)
         AiSetting.SKIP_SPONSORS -> onOff(stored.adSkip.skipSponsors)
         AiSetting.ALWAYS_SKIP_SPONSORS -> onOff(stored.adSkip.alwaysSkipSponsors)
@@ -1049,6 +1053,7 @@ internal class AppAiActions(
     ): String =
         when (setting) {
             AiSetting.STUDY_REPEAT_PAUSE -> named(R.string.study_repeat_pause_title, string(storedRepeatPause(value).labelRes))
+            AiSetting.HOLIDAY_EFFECTS -> switch(R.string.settings_holiday_effects_title, value)
             AiSetting.LISTEN_HIDDEN_PLAYS, AiSetting.LISTEN_SHOWN_PLAYS -> {
                 val count = value.toIntOrNull() ?: DEFAULT_LISTEN_PLAYS
                 named(

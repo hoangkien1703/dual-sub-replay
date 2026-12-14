@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_holiday_effects_title">명절 효과</string>
+    <string name="settings_holiday_effects_description">특별한 날의 작은 깜짝 선물.</string>
+    <!-- Preview and debug builds only (Settings → Updates & messages). -->
+    <string name="settings_holiday_test_date_title">명절 테스트 날짜 (미리보기 빌드)</string>
+    <string name="settings_holiday_test_date_description">오늘을 이 날짜 중 하나로 가정해 효과를 시험해 보세요. 날짜를 고르고 앱을 나갔다가 다시 열면 처음에는 큰 효과, 그다음부터는 간단한 효과가 나옵니다.</string>
+    <string name="settings_holiday_test_date_off">끄기</string>
+    <string name="holiday_new_year_greeting">🎆 새해 복 많이 받으세요! %1$d년에도 새로운 단어를 많이 배우세요 🎆</string>
+    <string name="holiday_christmas_greeting">🎄 메리 크리스마스! DualSub Replay와 함께 공부해 주셔서 감사합니다 🎄</string>
+    <string name="holiday_tet_greeting">🧧 %1$s 즐거운 뗏 명절 보내세요! 🧧</string>
+    <string name="holiday_spring_festival_greeting">🧧 %1$s 즐거운 춘절 보내세요! 🧧</string>
+    <string name="holiday_seollal_greeting">🧧 %1$s 즐거운 설날 보내세요! 🧧</string>
+</resources>

@@ -535,6 +535,7 @@ private fun DualSubExperience(
     val differentTabAccounts by rememberDifferentTabAccounts()
     val snackbars = remember { SnackbarHostState() }
     val pageTabActions = rememberPageTabActions(tabActions, state.browserTabs, snackbars)
+    val holiday = rememberHolidayEffects(state.targetLanguage, state.sourcePreference, state.onVideoPage())
 
     AppNavigation(
         onPractice = onVocabulary,
@@ -547,6 +548,8 @@ private fun DualSubExperience(
     ) { menuButton ->
         Scaffold(contentWindowInsets = contentInsets, snackbarHost = { SnackbarHost(snackbars) }, topBar = {
             Surface {
+                // The holiday greeting runs across the whole bar, under the two buttons drawn after it.
+                Box(Modifier.fillMaxWidth().statusBarsPadding()) { HolidayBannerSlot(holiday) }
                 // Top-aligned: a button moved below a corner camera hole leaves the other one where it was.
                 Row(Modifier.fillMaxWidth().statusBarsPadding(), verticalAlignment = Alignment.Top) {
                     Box(Modifier.clearOfCornerCutout(start = true, TOP_BAR_BUTTON_WIDTH, TOP_BAR_BUTTON_HEIGHT)) { menuButton() }
@@ -564,7 +567,8 @@ private fun DualSubExperience(
                 Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
-                    .consumeWindowInsets(innerPadding),
+                    .consumeWindowInsets(innerPadding)
+                    .holidayTapToSkip(holiday),
             ) {
                 // Single call site on purpose: branching around SingleYouTubePage would
                 // leave composition and destroy the persistent WebView on every rotation.
@@ -677,6 +681,8 @@ private fun DualSubExperience(
                 ) {
                     MovableSubtitleFab(onClick = { if (tracksVisible) onShowSubtitles() else showSettings = true })
                 }
+                // Holiday fireworks, snow or petals for a few seconds when the app opens (HolidayEffects.kt).
+                HolidayOverlay(holiday, videoOpen = state.activeVideoId != null)
             }
         }
     }

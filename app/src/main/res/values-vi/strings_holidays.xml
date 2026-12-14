@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_holiday_effects_title">Hiệu ứng ngày lễ</string>
+    <string name="settings_holiday_effects_description">Những bất ngờ nhỏ vào những ngày đặc biệt.</string>
+    <!-- Preview and debug builds only (Settings → Updates & messages). -->
+    <string name="settings_holiday_test_date_title">Ngày thử hiệu ứng lễ (bản xem trước)</string>
+    <string name="settings_holiday_test_date_description">Giả vờ hôm nay là một trong các ngày này để thử hiệu ứng. Chọn ngày, thoát ứng dụng rồi mở lại: lần mở đầu tiên hiện hiệu ứng lớn, các lần sau hiện hiệu ứng đơn giản.</string>
+    <string name="settings_holiday_test_date_off">Tắt</string>
+    <string name="holiday_new_year_greeting">🎆 Chúc mừng năm mới %1$d! Chúc bạn một năm học thêm thật nhiều từ mới 🎆</string>
+    <string name="holiday_christmas_greeting">🎄 Giáng sinh vui vẻ! Cảm ơn bạn đã học cùng DualSub Replay 🎄</string>
+    <string name="holiday_tet_greeting">🧧 %1$s Chúc bạn một cái Tết an khang và học thật nhiều từ mới! 🧧</string>
+    <string name="holiday_spring_festival_greeting">🧧 %1$s Chúc mừng Tết Nguyên Đán! 🧧</string>
+    <string name="holiday_seollal_greeting">🧧 %1$s Chúc mừng Tết Seollal! 🧧</string>
+</resources>

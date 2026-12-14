@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_holiday_effects_title">Efek hari raya</string>
+    <string name="settings_holiday_effects_description">Kejutan kecil di hari-hari istimewa.</string>
+    <!-- Preview and debug builds only (Settings → Updates & messages). -->
+    <string name="settings_holiday_test_date_title">Tanggal uji hari raya (versi pratinjau)</string>
+    <string name="settings_holiday_test_date_description">Anggap hari ini salah satu tanggal ini untuk mencoba efeknya. Pilih tanggal, keluar dari aplikasi lalu buka lagi: pembukaan pertama menampilkan efek besar, berikutnya efek sederhana.</string>
+    <string name="settings_holiday_test_date_off">Mati</string>
+    <string name="holiday_new_year_greeting">🎆 Selamat Tahun Baru %1$d! Semoga tahun ini penuh kata-kata baru 🎆</string>
+    <string name="holiday_christmas_greeting">🎄 Selamat Natal! Terima kasih sudah belajar dengan DualSub Replay 🎄</string>
+    <string name="holiday_tet_greeting">🧧 %1$s Selamat Tết! 🧧</string>
+    <string name="holiday_spring_festival_greeting">🧧 %1$s Selamat Tahun Baru Imlek! 🧧</string>
+    <string name="holiday_seollal_greeting">🧧 %1$s Selamat Seollal! 🧧</string>
+</resources>

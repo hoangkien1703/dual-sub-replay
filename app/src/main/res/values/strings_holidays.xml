@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_holiday_effects_title">Holiday effects</string>
+    <string name="settings_holiday_effects_description">Small surprises on special days.</string>
+    <!-- Preview and debug builds only (Settings → Updates & messages). -->
+    <string name="settings_holiday_test_date_title">Holiday test date (preview build)</string>
+    <string name="settings_holiday_test_date_description">Pretend today is one of these days to try the effects. Pick a date, leave the app and open it again: the first open shows the big effect, later opens the simple one.</string>
+    <string name="settings_holiday_test_date_off">Off</string>
+    <string name="holiday_new_year_greeting">🎆 Happy New Year %1$d! Wishing you a year full of new words 🎆</string>
+    <string name="holiday_christmas_greeting">🎄 Merry Christmas! Thank you for learning with DualSub Replay 🎄</string>
+    <string name="holiday_tet_greeting">🧧 %1$s Happy Tết! 🧧</string>
+    <string name="holiday_spring_festival_greeting">🧧 %1$s Happy Spring Festival! 🧧</string>
+    <string name="holiday_seollal_greeting">🧧 %1$s Happy Seollal! 🧧</string>
+    <!-- Each culture's own Lunar New Year wish, shown in its language whatever the interface language. -->
+    <string name="holiday_lunar_greeting_vi" translatable="false">Chúc mừng năm mới!</string>
+    <string name="holiday_lunar_greeting_zh" translatable="false">新年快乐！</string>
+    <string name="holiday_lunar_greeting_ko" translatable="false">새해 복 많이 받으세요!</string>
+</resources>

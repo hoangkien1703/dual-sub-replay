@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_holiday_effects_title">节日特效</string>
+    <string name="settings_holiday_effects_description">特别的日子里的小惊喜。</string>
+    <!-- Preview and debug builds only (Settings → Updates & messages). -->
+    <string name="settings_holiday_test_date_title">节日测试日期（预览版）</string>
+    <string name="settings_holiday_test_date_description">把今天当作这些日子之一来试看效果。选择日期，退出应用再打开：第一次打开显示大效果，之后显示简单效果。</string>
+    <string name="settings_holiday_test_date_off">关闭</string>
+    <string name="holiday_new_year_greeting">🎆 %1$d 新年快乐！愿新的一年学到更多新词 🎆</string>
+    <string name="holiday_christmas_greeting">🎄 圣诞快乐！感谢你使用 DualSub Replay 学习 🎄</string>
+    <string name="holiday_tet_greeting">🧧 %1$s 越南新年（Tết）快乐！ 🧧</string>
+    <string name="holiday_spring_festival_greeting">🧧 %1$s 春节快乐，万事如意！ 🧧</string>
+    <string name="holiday_seollal_greeting">🧧 %1$s 韩国新年快乐！ 🧧</string>
+</resources>

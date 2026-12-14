@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_holiday_effects_title">季節のエフェクト</string>
+    <string name="settings_holiday_effects_description">特別な日に、ちょっとしたサプライズ。</string>
+    <!-- Preview and debug builds only (Settings → Updates & messages). -->
+    <string name="settings_holiday_test_date_title">祝日テスト日付（プレビュー版）</string>
+    <string name="settings_holiday_test_date_description">今日をこの日のどれかとみなして効果を試せます。日付を選んでアプリを閉じ、もう一度開くと、最初は大きな効果、その後はシンプルな効果が出ます。</string>
+    <string name="settings_holiday_test_date_off">オフ</string>
+    <string name="holiday_new_year_greeting">🎆 あけましておめでとうございます！%1$d年も新しい言葉をたくさん覚えましょう 🎆</string>
+    <string name="holiday_christmas_greeting">🎄 メリークリスマス！DualSub Replay で学んでいただきありがとうございます 🎄</string>
+    <string name="holiday_tet_greeting">🧧 %1$s テトおめでとうございます！ 🧧</string>
+    <string name="holiday_spring_festival_greeting">🧧 %1$s 春節おめでとうございます！ 🧧</string>
+    <string name="holiday_seollal_greeting">🧧 %1$s ソルラルおめでとうございます！ 🧧</string>
+</resources>

@@ -547,6 +547,12 @@ internal enum class SearchableSetting(
         "messages_from_us_switch",
         setOf(MESSAGES_FROM_US_PREFERENCE),
     ),
+    HOLIDAY_EFFECTS(
+        R.string.settings_holiday_effects_title,
+        MoreSettingsSection.UPDATES,
+        "holiday_effects_switch",
+        setOf(HOLIDAY_EFFECTS_PREFERENCE),
+    ),
     BILIBILI(R.string.beta_bilibili_title, MoreSettingsSection.BETA, "beta_bilibili_switch", setOf(BETA_BILIBILI_PREFERENCE)),
     BILIBILI_TV(R.string.beta_bilibili_tv_title, MoreSettingsSection.BETA, "beta_bilibili_tv_switch", setOf(BETA_BILIBILI_TV_PREFERENCE)),
     TEXT_ON_THE_VIDEO(R.string.screen_text_title, MoreSettingsSection.BETA, "beta_screen_text_switch", setOf(BETA_SCREEN_TEXT_PREFERENCE)),
