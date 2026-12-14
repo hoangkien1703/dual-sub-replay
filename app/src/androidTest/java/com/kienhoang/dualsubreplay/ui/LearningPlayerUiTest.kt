@@ -3,6 +3,7 @@ package com.kienhoang.dualsubreplay.ui
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
@@ -356,33 +357,34 @@ class LearningPlayerUiTest {
         val orientation = mutableStateOf(Configuration.ORIENTATION_PORTRAIT)
         val movable = mutableStateOf(true)
         var travelY = 0f
+        val phone =
+            Configuration(InstrumentationRegistry.getInstrumentation().targetContext.resources.configuration).apply {
+                screenWidthDp = 400
+                screenHeightDp = 800
+            }
         composeRule.setContent {
-            DualSubTheme {
-                Box(Modifier.fillMaxSize()) {
-                    val config = LocalConfiguration.current
-                    // Shift by a quarter of the available portrait span, or 40 of the 160 dp in landscape.
-                    val travel =
-                        if (orientation.value == Configuration.ORIENTATION_LANDSCAPE) {
-                            160f
-                        } else {
-                            portraitOverlayRange(config.screenWidthDp, config.screenHeightDp, true).travelDp
-                        }
-                    travelY = with(LocalDensity.current) { travel.dp.toPx() }
-                    LearningSubtitleOverlay(
-                        content = LearningOverlayContent("Wait.", null, null),
-                        fontScale = 1f,
-                        position = 0.5f,
-                        horizontalPosition = 0.5f,
-                        lockToVideo = true,
-                        orientation = orientation.value,
-                        movableEnabled = movable.value,
-                        modifier = Modifier.align(Alignment.Center),
-                        onPositionChange = { y = it },
-                        onHorizontalPositionChange = { x = it },
-                        onPositionChangeFinished = { finished++ },
-                        onSettings = {},
-                        onClose = {},
-                    )
+            CompositionLocalProvider(LocalConfiguration provides phone) {
+                DualSubTheme {
+                    Box(Modifier.fillMaxSize()) {
+                        // 400 dp wide video at 16:9 gives 56 + 225 - 80 - 84 = 117 dp of locked travel.
+                        val travel = if (orientation.value == Configuration.ORIENTATION_LANDSCAPE) 160.dp else 117.dp
+                        travelY = with(LocalDensity.current) { travel.toPx() }
+                        LearningSubtitleOverlay(
+                            content = LearningOverlayContent("Wait.", null, null),
+                            fontScale = 1f,
+                            position = 0.5f,
+                            horizontalPosition = 0.5f,
+                            lockToVideo = true,
+                            orientation = orientation.value,
+                            movableEnabled = movable.value,
+                            modifier = Modifier.align(Alignment.Center),
+                            onPositionChange = { y = it },
+                            onHorizontalPositionChange = { x = it },
+                            onPositionChangeFinished = { finished++ },
+                            onSettings = {},
+                            onClose = {},
+                        )
+                    }
                 }
             }
         }
