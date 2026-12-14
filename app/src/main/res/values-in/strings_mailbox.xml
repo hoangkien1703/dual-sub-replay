@@ -14,6 +14,10 @@
     <string name="mailbox_moved_to_trash">Dipindahkan ke Sampah</string>
     <string name="mailbox_mark_read">Tandai sudah dibaca</string>
     <string name="mailbox_mark_unread">Tandai belum dibaca</string>
+    <string name="mailbox_mark_all_read">Tandai semua sudah dibaca</string>
+    <string name="mailbox_mark_all_read_question">Tandai semua pesan sudah dibaca?</string>
+    <string name="mailbox_mark_all_read_confirm">Tandai semua</string>
+    <string name="mailbox_cancel">Batal</string>
     <string name="mailbox_restore">Pulihkan</string>
     <string name="mailbox_delete_forever">Hapus selamanya</string>
     <string name="mailbox_trash_emptied">Sampah dikosongkan</string>

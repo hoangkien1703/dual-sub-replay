@@ -14,6 +14,10 @@
     <string name="mailbox_moved_to_trash">已移到回收站</string>
     <string name="mailbox_mark_read">标为已读</string>
     <string name="mailbox_mark_unread">标为未读</string>
+    <string name="mailbox_mark_all_read">全部标为已读</string>
+    <string name="mailbox_mark_all_read_question">将所有消息标为已读？</string>
+    <string name="mailbox_mark_all_read_confirm">全部已读</string>
+    <string name="mailbox_cancel">取消</string>
     <string name="mailbox_restore">恢复</string>
     <string name="mailbox_delete_forever">永久删除</string>
     <string name="mailbox_trash_emptied">已清空回收站</string>

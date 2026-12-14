@@ -14,6 +14,10 @@
     <string name="mailbox_moved_to_trash">Movida para a lixeira</string>
     <string name="mailbox_mark_read">Marcar como lida</string>
     <string name="mailbox_mark_unread">Marcar como não lida</string>
+    <string name="mailbox_mark_all_read">Marcar todas como lidas</string>
+    <string name="mailbox_mark_all_read_question">Marcar todas as mensagens como lidas?</string>
+    <string name="mailbox_mark_all_read_confirm">Marcar todas</string>
+    <string name="mailbox_cancel">Cancelar</string>
     <string name="mailbox_restore">Restaurar</string>
     <string name="mailbox_delete_forever">Excluir para sempre</string>
     <string name="mailbox_trash_emptied">Lixeira esvaziada</string>

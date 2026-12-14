@@ -14,6 +14,10 @@
     <string name="mailbox_moved_to_trash">Đã chuyển vào thùng rác</string>
     <string name="mailbox_mark_read">Đánh dấu đã đọc</string>
     <string name="mailbox_mark_unread">Đánh dấu chưa đọc</string>
+    <string name="mailbox_mark_all_read">Đánh dấu tất cả là đã đọc</string>
+    <string name="mailbox_mark_all_read_question">Đánh dấu tất cả tin nhắn là đã đọc?</string>
+    <string name="mailbox_mark_all_read_confirm">Đánh dấu tất cả</string>
+    <string name="mailbox_cancel">Hủy</string>
     <string name="mailbox_restore">Khôi phục</string>
     <string name="mailbox_delete_forever">Xóa vĩnh viễn</string>
     <string name="mailbox_trash_emptied">Đã dọn sạch thùng rác</string>

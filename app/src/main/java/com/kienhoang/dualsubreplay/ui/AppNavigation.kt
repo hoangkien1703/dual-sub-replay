@@ -211,7 +211,7 @@ private object MenuMotionScheme : MotionScheme by MotionScheme.standard() {
 /** The menu's widest share of the screen, as for the AI assistant panel; never wider than Material's 360 dp. */
 private const val MENU_WIDTH_FRACTION = 0.88f
 
-/** The ☰ button, with a dot while a message in the mailbox is unread. */
+/** The ☰ button, with a dot while a message came after the inbox was last opened and is still unread. */
 @Composable
 private fun NavigationMenuButton(onClick: () -> Unit) {
     val mailbox by MailboxState.mailbox.collectAsState()
@@ -225,14 +225,14 @@ private fun NavigationMenuButton(onClick: () -> Unit) {
             Icon(
                 Icons.Default.Menu,
                 contentDescription =
-                    if (mailbox.unread) {
+                    if (mailbox.hasNew) {
                         stringResource(R.string.navigation_open_menu_unread)
                     } else {
                         stringResource(R.string.navigation_open_menu)
                     },
                 modifier = Modifier.size(24.dp),
             )
-            if (mailbox.unread) UnreadDot(Modifier.align(Alignment.TopEnd).offset(x = 2.dp, y = (-1).dp), "menu_unread_dot")
+            if (mailbox.hasNew) UnreadDot(Modifier.align(Alignment.TopEnd).offset(x = 2.dp, y = (-1).dp), "menu_unread_dot")
         }
     }
 }
