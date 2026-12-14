@@ -12,8 +12,7 @@ import com.kienhoang.dualsubreplay.BuildConfig
  * - playing a video with the screen off or the app in the background, with its media notification,
  * - checking for, downloading and installing its own updates (Play updates the app),
  * - the Bilibili beta sites,
- * - live captions from a video's sound, by Gemini or on this phone (docs/specs/2026-12-11-live-ai-captions-from-page-sound.md,
- *   docs/specs/2026-12-14-live-captions-on-this-phone.md).
+ * - live AI captions from a live stream's sound (docs/specs/2026-12-11-live-ai-captions-from-page-sound.md).
  *
  * Each part of the app asks the small function next to its own code, with this value as the default,
  * so unit tests can check both builds. GitHub-only implementations live in `src/github/java` (compiled

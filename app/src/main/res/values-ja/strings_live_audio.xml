@@ -1,38 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="live_audio_listen">ライブ字幕を開始</string>
+    <string name="live_audio_listen">AIライブ字幕を開始</string>
     <string name="live_audio_note">Geminiキーを使います。動画の音声はGoogleに送られ、無料キーではGoogleが製品の改善に使う場合があります。</string>
-    <string name="live_audio_needs_key">Geminiでのライブ字幕には、設定 → AIアシスタントのGeminiキーが必要です。追加してからこの動画に戻ってください。</string>
-    <string name="live_audio_title">ライブ字幕</string>
-    <string name="live_audio_listening">動画を聞いています…</string>
-    <string name="live_audio_no_sound">動画から音が出ていないため、ライブ字幕を停止しました。音が出る状態で再生してから、もう一度お試しください。</string>
+    <string name="live_audio_needs_key">AIライブ字幕には、設定 → AIアシスタントのGeminiキーが必要です。追加してからこの動画に戻ってください。</string>
+    <string name="live_audio_title">AIライブ字幕</string>
+    <string name="live_audio_listening">Geminiが動画を聞いています…</string>
+    <string name="live_audio_no_sound">動画から音声が出なかったため、AI字幕を止めました。音声付きで再生されたらもう一度お試しください。</string>
     <string name="live_audio_problem_refused">Geminiはこの動画の字幕を作成しませんでした。</string>
     <string name="live_audio_realtime_unavailable">お使いのGeminiキーでは現在ライブ文字起こしを使えません。</string>
-    <string name="live_audio_choice">ライブ字幕（リアルタイム）</string>
+    <string name="live_audio_choice">AIライブ リアルタイム（Gemini）</string>
     <string name="live_audio_back">字幕に戻る</string>
     <string name="live_audio_paused">一時停止中</string>
     <string name="live_audio_earlier">これまでの文</string>
     <string name="live_audio_retrying">Gemini に再接続中…</string>
-    <string name="live_device_note">スマホの中で動きます。動画の音声は外に送られません。</string>
-    <string name="live_device_title">このスマホでライブ字幕</string>
-    <string name="live_device_language">話されている言語</string>
-    <string name="live_device_checking">このスマホを確認しています…</string>
-    <string name="live_device_download_note">%1$sの音声認識をGoogleから一度だけダウンロードし、その後はスマホの中で動きます。</string>
-    <string name="live_device_downloading">ダウンロード中…</string>
-    <string name="live_device_downloading_size">ダウンロード中… %1$d MB / %2$d MB</string>
-    <string name="live_device_download_start">ダウンロードして開始</string>
-    <string name="live_device_start">開始</string>
-    <string name="live_device_unavailable">このスマホは%1$sの音声を認識できません。</string>
-    <string name="live_device_use_gemini">Geminiを使う</string>
-    <string name="live_device_problem_unavailable">このスマホは今、この言語の音声を認識できません。</string>
-    <string name="live_device_problem_download">音声モデルをダウンロードできませんでした。接続と空き容量を確認して、もう一度お試しください。</string>
-    <string name="live_device_problem_failed">このスマホの音声認識が停止しました。</string>
-    <string name="live_device_needs_android_12">このスマホでのライブ字幕にはAndroid 12以降が必要です。</string>
-    <string name="live_device_settings_language">このスマホで聞き取る言語</string>
-    <string name="live_captions_section_title">ライブ字幕</string>
-    <string name="live_captions_engine_title">字幕を作る方法</string>
-    <string name="live_captions_engine_description">自動：AIアシスタントにGeminiキーがあればGemini、なければこのスマホを使います。</string>
-    <string name="live_captions_engine_auto">自動</string>
-    <string name="live_captions_engine_device">このスマホ</string>
-    <string name="live_captions_engine_gemini">Gemini</string>
 </resources>

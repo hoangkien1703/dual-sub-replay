@@ -480,11 +480,6 @@ class AppViewModel internal constructor(
         viewModelScope.launch {
             RemoteSwitchState.switches.collect { switches ->
                 if (switches.screenTextOff && ScreenTextBridge.request.value != null && !leaveScreenText()) ScreenTextBridge.stop()
-                // Same for live captions on this phone: they stop and say they can't run here.
-                val live = LiveAudioCaptionBridge.request.value
-                if (switches.liveCaptionsDeviceOff && live?.engine == LiveCaptionsEngine.DEVICE) {
-                    LiveAudioCaptionBridge.problem(live.videoId, AiSubtitleProblem.VIDEO_UNAVAILABLE, "switched off")
-                }
             }
         }
     }
@@ -812,26 +807,7 @@ class AppViewModel internal constructor(
         val videoId = current.activeVideoId?.takeUnless(VideoKeys::isBilibili) ?: return
         if (LiveAudioCaptionBridge.listening(videoId)) return
         val picked = current.sourcePreference.takeUnless { it == "auto" || it.startsWith(TRACK_CHOICE_PREFIX) }
-        val title = WebVideoBridge.playback.value?.takeIf { it.videoId == videoId }?.title
-        // The setup (GitHub build, LiveCaptionsSetup.kt) picks Gemini or this phone, then calls startLiveCaptions.
-        LiveAudioCaptionBridge.ask(LiveCaptionsAsk(videoId, picked, title))
-    }
-
-    /**
-     * Starts live captions for [videoId], written by [engine] (owner pick 2026-12-14): the phone's own speech
-     * recognition hears [deviceLocale]. Called by the setup once it knows who writes them.
-     */
-    fun startLiveCaptions(
-        videoId: String,
-        engine: LiveCaptionsEngine,
-        deviceLocale: String? = null,
-    ) {
-        if (!LIVE_AUDIO_CAPTIONS_BUILT) return
-        val current = _state.value
-        if (current.activeVideoId != videoId || LiveAudioCaptionBridge.listening(videoId)) return
-        val picked = current.sourcePreference.takeUnless { it == "auto" || it.startsWith(TRACK_CHOICE_PREFIX) }
-        val language = if (engine == LiveCaptionsEngine.DEVICE) DEVICE_SPEECH_LANGUAGES.firstOrNull { it.tag == deviceLocale }?.code ?: picked else picked
-        val request = LiveAudioRequest(videoId, language, engine, deviceLocale)
+        val request = LiveAudioRequest(videoId, picked)
         ScreenTextBridge.stop()
         if (!LiveAudioCaptionBridge.replacesCaptions(videoId)) takeOverCaptions()
         LiveAudioCaptionBridge.start(request)

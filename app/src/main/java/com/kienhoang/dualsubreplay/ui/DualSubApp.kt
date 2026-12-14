@@ -216,8 +216,6 @@ fun DualSubApp(
                 LocalAiSubtitleActions provides aiSubtitleActions,
                 LocalWholeTranscript provides wholeTranscript,
             ) {
-                // Start live captions: Gemini or this phone, and the phone's language box (GitHub build only).
-                LiveCaptionsSetupHost(LocalAiAssistant.current?.controller?.state, viewModel::startLiveCaptions)
                 DualSubExperience(
                     state = state,
                     webController = webController,

@@ -32,7 +32,6 @@ import com.kienhoang.dualsubreplay.assistant.AiSavedKey
 import com.kienhoang.dualsubreplay.assistant.AiSubtitleProblem
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import kotlinx.coroutines.flow.MutableStateFlow
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -355,34 +354,12 @@ class NoCaptionsCardUiTest {
     }
 
     @Test
-    fun aLiveStreamWithoutAKeyOffersLiveCaptionsOnThisPhone() {
-        // Owner pick 2026-12-14: one Start live captions; with no Gemini key the phone writes them.
-        var listened = 0
-        showLiveOffer(geminiKey = false, problem = null) { listened++ }
-        composeRule.onNodeWithTag("live_audio_add_key").assertDoesNotExist()
-        composeRule.onNodeWithTag("live_audio_note_device").assertIsDisplayed()
-        composeRule.onNodeWithText("Start live captions").assertIsDisplayed()
-        composeRule.onNodeWithTag("live_audio_listen").performClick()
-        assertEquals(1, listened)
-        saveEvidence("no-captions-live-captions-on-this-phone")
-    }
-
-    @Test
-    fun geminiPickedInSettingsWithoutAKeyAsksForOne() {
-        useLiveCaptionsEngine(LiveCaptionsEngineChoice.GEMINI)
+    fun aLiveStreamWithoutAKeyAsksForOneBeforeAiLiveCaptions() {
         showLiveOffer(geminiKey = false, problem = null) {}
         composeRule.onNodeWithTag("live_audio_listen").assertDoesNotExist()
         composeRule.onNodeWithTag("live_audio_add_key").assertIsDisplayed().performClick()
         assertEquals(1, settingsOpened)
         saveEvidence("no-captions-live-ai-captions-add-key")
-    }
-
-    @Test
-    fun liveCaptionsOnThisPhoneThatStoppedSaySo() {
-        showLiveOffer(geminiKey = false, problem = AiSubtitleProblem.FAILED, problemEngine = LiveCaptionsEngine.DEVICE) {}
-        composeRule.onNodeWithText("Speech recognition on this phone stopped.").assertIsDisplayed()
-        composeRule.onNodeWithTag("live_audio_listen").assertIsDisplayed()
-        saveEvidence("live-captions-on-this-phone-stopped")
     }
 
     @Test
@@ -401,8 +378,8 @@ class NoCaptionsCardUiTest {
                 liveAudio = LiveAudioCaptionStatus(videoId, LiveAudioPhase.LISTENING),
             ),
         )
-        composeRule.onNodeWithText("Live captions").assertIsDisplayed()
-        composeRule.onNodeWithText("Listening to the video…").assertIsDisplayed()
+        composeRule.onNodeWithText("AI live captions").assertIsDisplayed()
+        composeRule.onNodeWithText("Gemini is listening to the video…").assertIsDisplayed()
         // Owner ask 2026-12-12: no Stop button; pausing the video pauses them, the panel's X ends them.
         composeRule.onNodeWithText("Stop AI captions").assertDoesNotExist()
         composeRule.onNodeWithTag("live_audio_paused").assertDoesNotExist()
@@ -454,7 +431,7 @@ class NoCaptionsCardUiTest {
             ),
         )
         composeRule.onNodeWithTag("live_audio_paused").assertIsDisplayed()
-        composeRule.onNodeWithText("Listening to the video…").assertDoesNotExist()
+        composeRule.onNodeWithText("Gemini is listening to the video…").assertDoesNotExist()
         composeRule.onNodeWithText("Welcome back to the stream.").assertIsDisplayed()
         saveEvidence("live-ai-captions-paused")
     }
@@ -474,7 +451,7 @@ class NoCaptionsCardUiTest {
             ),
         )
         composeRule.onNodeWithTag("live_audio_stopped").assertIsDisplayed()
-        composeRule.onNodeWithText("Live captions").assertIsDisplayed()
+        composeRule.onNodeWithText("AI live captions").assertIsDisplayed()
         composeRule.onNodeWithText("page sound: no recorder").assertIsDisplayed()
         composeRule.onNodeWithTag("live_audio_back").assertIsDisplayed().performClick()
         assertEquals(1, stoppedListening)
@@ -606,7 +583,6 @@ class NoCaptionsCardUiTest {
     private fun showLiveOffer(
         geminiKey: Boolean,
         problem: AiSubtitleProblem?,
-        problemEngine: LiveCaptionsEngine = LiveCaptionsEngine.GEMINI,
         listen: () -> Unit,
     ) {
         val keys = if (geminiKey) mapOf(AiProvider.GEMINI to listOf(AiSavedKey("test", "1234"))) else emptyMap()
@@ -615,32 +591,11 @@ class NoCaptionsCardUiTest {
             DualSubTheme {
                 AppPanel {
                     LiveStreamNoCaptionsCard {
-                        LiveAudioCaptionOffer(
-                            assistant,
-                            listen = listen,
-                            openAiSettings = { settingsOpened++ },
-                            problem = problem,
-                            problemEngine = problemEngine,
-                        )
+                        LiveAudioCaptionOffer(assistant, listen = listen, openAiSettings = { settingsOpened++ }, problem = problem)
                     }
                 }
             }
         }
-    }
-
-    private fun useLiveCaptionsEngine(choice: LiveCaptionsEngineChoice) {
-        studyPreferences(InstrumentationRegistry.getInstrumentation().targetContext)
-            .edit()
-            .putString(LIVE_CAPTIONS_ENGINE_PREFERENCE, choice.key)
-            .commit()
-    }
-
-    @After
-    fun resetLiveCaptionsEngine() {
-        studyPreferences(InstrumentationRegistry.getInstrumentation().targetContext)
-            .edit()
-            .remove(LIVE_CAPTIONS_ENGINE_PREFERENCE)
-            .commit()
     }
 
     private companion object {

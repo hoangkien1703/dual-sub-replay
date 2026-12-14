@@ -21,21 +21,6 @@ enum class LiveAudioPhase { LISTENING, PROBLEM }
 internal data class LiveAudioRequest(
     val videoId: String,
     val language: String? = null,
-    /** Who writes them: Gemini, or the phone's own speech recognition (owner pick 2026-12-14). */
-    val engine: LiveCaptionsEngine = LiveCaptionsEngine.GEMINI,
-    /** The phone recognizer's locale ([DeviceSpeechLanguage.tag]); only for [LiveCaptionsEngine.DEVICE]. */
-    val deviceLocale: String? = null,
-)
-
-/**
- * A tap on Start live captions, or the Original language choice, for [videoId]: the GitHub build's setup
- * (LiveCaptionsSetup.kt) decides who writes them and, for this phone, which language it hears, then starts
- * them. [language] is the Original language picked, or null for Auto; [title] helps guess the language.
- */
-internal data class LiveCaptionsAsk(
-    val videoId: String,
-    val language: String?,
-    val title: String?,
 )
 
 /**
@@ -51,8 +36,6 @@ data class LiveAudioCaptionStatus(
     val detail: String? = null,
     /** Gemini was busy or out of reach and listening is about to try again ([liveAudioRetryWaitMs]). */
     val retrying: Boolean = false,
-    /** Who writes them: the problem texts differ for the phone's own recognition. */
-    val engine: LiveCaptionsEngine = LiveCaptionsEngine.GEMINI,
 )
 
 /** One finished sentence Gemini heard in [videoId], numbered in the order heard; each is translated once. */
@@ -91,7 +74,6 @@ internal data class LiveAudioLine(
  */
 internal object LiveAudioCaptionBridge {
     private val mutableRequest = MutableStateFlow<LiveAudioRequest?>(null)
-    private val mutableAsk = MutableStateFlow<LiveCaptionsAsk?>(null)
     private val mutableStatus = MutableStateFlow<LiveAudioCaptionStatus?>(null)
     private val mutableLine = MutableStateFlow<LiveAudioLine?>(null)
     private val mutableSentences = MutableStateFlow<List<LiveAudioSentence>>(emptyList())
@@ -100,18 +82,6 @@ internal object LiveAudioCaptionBridge {
 
     /** The video being captioned, or null. */
     val request: StateFlow<LiveAudioRequest?> = mutableRequest.asStateFlow()
-
-    /** A Start live captions tap waiting for the setup to choose who writes them, or null. */
-    val ask: StateFlow<LiveCaptionsAsk?> = mutableAsk.asStateFlow()
-
-    fun ask(ask: LiveCaptionsAsk) {
-        mutableAsk.value = ask
-    }
-
-    fun clearAsk() {
-        mutableAsk.value = null
-    }
-
     val status: StateFlow<LiveAudioCaptionStatus?> = mutableStatus.asStateFlow()
 
     /** The newest live line, collected reactively by [AppViewModel] for immediate word-by-word updates. */
@@ -124,7 +94,7 @@ internal object LiveAudioCaptionBridge {
     fun start(request: LiveAudioRequest) {
         mutableLine.value = null
         if (mutableSentences.value.firstOrNull()?.videoId != request.videoId) mutableSentences.value = emptyList()
-        mutableStatus.value = LiveAudioCaptionStatus(request.videoId, LiveAudioPhase.LISTENING, engine = request.engine)
+        mutableStatus.value = LiveAudioCaptionStatus(request.videoId, LiveAudioPhase.LISTENING)
         mutableRequest.value = request
     }
 
@@ -154,7 +124,7 @@ internal object LiveAudioCaptionBridge {
         problem: AiSubtitleProblem,
         detail: String? = null,
     ) {
-        val request = mutableRequest.value?.takeIf { it.videoId == videoId } ?: return
+        if (mutableRequest.value?.videoId != videoId) return
         mutableRequest.value = null
         mutableLine.value = null
         mutableStatus.value =
@@ -163,7 +133,6 @@ internal object LiveAudioCaptionBridge {
                 phase = LiveAudioPhase.PROBLEM,
                 problem = problem,
                 detail = detail?.take(DETAIL_CHARS),
-                engine = request.engine,
             )
     }
 
@@ -260,22 +229,8 @@ private const val DETAIL_CHARS = 200
 /** The panel keeps this many finished sentences of the AI live captions, until the video is left. */
 internal const val LIVE_SENTENCES_KEPT = 100
 
-/**
- * The words under the button after live captions stopped. The phone's own recognition ([engine]) says
- * when it can't hear the language or stopped by itself; the rest is Gemini's.
- */
-internal fun liveAudioProblemText(
-    problem: AiSubtitleProblem,
-    engine: LiveCaptionsEngine = LiveCaptionsEngine.GEMINI,
-): Int =
-    when {
-        engine == LiveCaptionsEngine.DEVICE && problem == AiSubtitleProblem.VIDEO_UNAVAILABLE -> R.string.live_device_problem_unavailable
-        engine == LiveCaptionsEngine.DEVICE && problem == AiSubtitleProblem.NETWORK -> R.string.live_device_problem_download
-        engine == LiveCaptionsEngine.DEVICE && problem != AiSubtitleProblem.NO_SPEECH -> R.string.live_device_problem_failed
-        else -> geminiLiveProblemText(problem)
-    }
-
-private fun geminiLiveProblemText(problem: AiSubtitleProblem): Int =
+/** The words under the button after live AI captions stopped. */
+internal fun liveAudioProblemText(problem: AiSubtitleProblem): Int =
     when (problem) {
         // Gemini's live transcription isn't open to this key (or not offered any more).
         AiSubtitleProblem.VIDEO_UNAVAILABLE -> R.string.live_audio_realtime_unavailable

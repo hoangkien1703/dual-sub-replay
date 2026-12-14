@@ -71,10 +71,6 @@ FORBIDDEN_MAPPING_CLASSES = (
     "com.kienhoang.dualsubreplay.data.LiveAudioChunksKt",
     "com.kienhoang.dualsubreplay.data.LiveTranscriptLinesKt",
     "com.kienhoang.dualsubreplay.data.LiveTranscriptAssembler",
-    # Live captions on this phone (docs/specs/2026-12-14-live-captions-on-this-phone.md)
-    "com.kienhoang.dualsubreplay.ui.OnDeviceLiveCaptionsKt",
-    "com.kienhoang.dualsubreplay.ui.LiveCaptionsSetupKt",
-    "com.google.mlkit.genai.speechrecognition.SpeechRecognition",
 )
 
 

@@ -7,9 +7,8 @@ import com.kienhoang.dualsubreplay.assistant.AiSubtitleProblem
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * The Google Play build has no live captions from a video's sound: it never sends a live stream's sound
- * to Gemini and has no on-device recognition of it either (docs/specs/2026-12-11-live-ai-captions-from-page-sound.md,
- * docs/specs/2026-12-14-live-captions-on-this-phone.md).
+ * The Google Play build has no live AI captions: it never sends a live stream's sound to Gemini
+ * (docs/specs/2026-12-11-live-ai-captions-from-page-sound.md).
  */
 internal const val LIVE_AUDIO_CAPTIONS_BUILT = false
 
@@ -25,14 +24,4 @@ internal fun LiveAudioCaptionOffer(
     listen: (() -> Unit)?,
     openAiSettings: (() -> Unit)?,
     problem: AiSubtitleProblem?,
-    problemEngine: LiveCaptionsEngine = LiveCaptionsEngine.GEMINI,
 ) = Unit
-
-@Composable
-internal fun LiveCaptionsSetupHost(
-    assistant: StateFlow<AiAssistantUiState>?,
-    start: (videoId: String, engine: LiveCaptionsEngine, deviceLocale: String?) -> Unit,
-) = Unit
-
-@Composable
-internal fun LiveCaptionsSettingsSection() = Unit

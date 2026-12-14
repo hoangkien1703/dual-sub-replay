@@ -178,9 +178,6 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "send_saved_words" to backup(B),
         "saved_word_video_example" to share(B),
         "ankiconnect_deck" to backup(S),
-        // Live captions (GitHub build): Gemini can use an API key, so backup only, never SHARE.
-        "live_captions_engine" to backup(S),
-        "live_captions_device_language" to backup(S),
         // Ads and sponsors.
         "skip_ads" to share(B),
         "sleep_timer_in_quick_settings" to share(B),

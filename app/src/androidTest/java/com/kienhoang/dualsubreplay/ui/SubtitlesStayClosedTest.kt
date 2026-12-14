@@ -138,8 +138,7 @@ class SubtitlesStayClosedTest {
         onPlayer { model, _ ->
             // Owner asks 2026-12-12: X only hides; AI live captions keep listening and keep their sentences.
             val videoId = model.state.value.activeVideoId
-            // Start them directly: a tap on Start live captions first asks the setup who writes them.
-            instrumentation().runOnMainSync { model.startLiveCaptions(checkNotNull(videoId), LiveCaptionsEngine.GEMINI) }
+            instrumentation().runOnMainSync { model.listenWithAi() }
             compose.waitUntil(5000) { model.state.value.picksLiveAudio() }
             compose.onNodeWithTag("subtitle_panel_close").performClick()
             compose.waitUntil(5000) { model.state.value.subtitlesClosedByUser }

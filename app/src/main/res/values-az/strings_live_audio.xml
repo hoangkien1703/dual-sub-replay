@@ -1,38 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="live_audio_listen">Canlı altyazıları başlat</string>
+    <string name="live_audio_listen">AI canlı altyazılarını başlat</string>
     <string name="live_audio_note">Gemini açarınızdan istifadə edir. Videonun səsi Google-a gedir və pulsuz açarda Google onu məhsullarını yaxşılaşdırmaq üçün istifadə edə bilər.</string>
-    <string name="live_audio_needs_key">Gemini ilə canlı altyazılar Ayarlar → AI köməkçisi bölməsindəki Gemini açarından istifadə edir. Birini əlavə edin, sonra bu videoya qayıdın.</string>
-    <string name="live_audio_title">Canlı altyazılar</string>
-    <string name="live_audio_listening">Video dinlənilir…</string>
-    <string name="live_audio_no_sound">Videodan səs gəlmədi, ona görə canlı altyazılar dayandı. Video səslə oynayanda yenidən cəhd edin.</string>
+    <string name="live_audio_needs_key">AI canlı altyazıları Ayarlar → AI köməkçisi bölməsindəki Gemini açarından istifadə edir. Birini əlavə edin, sonra bu videoya qayıdın.</string>
+    <string name="live_audio_title">AI canlı altyazıları</string>
+    <string name="live_audio_listening">Gemini videonu dinləyir…</string>
+    <string name="live_audio_no_sound">Videodan səs gəlmədi, ona görə AI altyazıları dayandı. Video səslə oynayanda yenidən cəhd edin.</string>
     <string name="live_audio_problem_refused">Gemini bu video üçün altyazı yazmadı.</string>
     <string name="live_audio_realtime_unavailable">Gemini açarınız hazırda canlı transkripsiyadan istifadə edə bilmir.</string>
-    <string name="live_audio_choice">Canlı altyazılar (real vaxt)</string>
+    <string name="live_audio_choice">AI canlı real vaxt (Gemini)</string>
     <string name="live_audio_back">Altyazılara qayıt</string>
     <string name="live_audio_paused">Fasilədə</string>
     <string name="live_audio_earlier">Əvvəlki cümlələr</string>
     <string name="live_audio_retrying">Gemini-yə yenidən qoşulur…</string>
-    <string name="live_device_note">Telefonunuzda işləyir. Videonun səsi telefondan çıxmır.</string>
-    <string name="live_device_title">Bu telefonda canlı altyazılar</string>
-    <string name="live_device_language">Danışılan dil</string>
-    <string name="live_device_checking">Bu telefon yoxlanılır…</string>
-    <string name="live_device_download_note">%1$s nitq tanıma Google-dan bir dəfə endirilir, sonra telefonunuzda işləyir.</string>
-    <string name="live_device_downloading">Endirilir…</string>
-    <string name="live_device_downloading_size">Endirilir… %1$d MB / %2$d MB</string>
-    <string name="live_device_download_start">Endir və başlat</string>
-    <string name="live_device_start">Başlat</string>
-    <string name="live_device_unavailable">Bu telefon %1$s nitqini tanıya bilmir.</string>
-    <string name="live_device_use_gemini">Gemini istifadə et</string>
-    <string name="live_device_problem_unavailable">Bu telefon hazırda bu dildə nitqi tanıya bilmir.</string>
-    <string name="live_device_problem_download">Nitq modeli endirilmədi. Bağlantını və boş yeri yoxlayın, sonra yenidən cəhd edin.</string>
-    <string name="live_device_problem_failed">Bu telefonda nitq tanıma dayandı.</string>
-    <string name="live_device_needs_android_12">Bu telefonda canlı altyazılar üçün Android 12 və ya daha yenisi lazımdır.</string>
-    <string name="live_device_settings_language">Bu telefonda danışılan dil</string>
-    <string name="live_captions_section_title">Canlı altyazılar</string>
-    <string name="live_captions_engine_title">Altyazıları yaradan</string>
-    <string name="live_captions_engine_description">Avtomatik: AI köməkçisində Gemini açarı varsa Gemini, yoxdursa bu telefon.</string>
-    <string name="live_captions_engine_auto">Avtomatik</string>
-    <string name="live_captions_engine_device">Bu telefon</string>
-    <string name="live_captions_engine_gemini">Gemini</string>
 </resources>

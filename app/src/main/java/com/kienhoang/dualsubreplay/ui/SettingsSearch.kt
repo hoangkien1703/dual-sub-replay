@@ -526,19 +526,6 @@ internal enum class SearchableSetting(
         "whole_transcript_switch",
         setOf(WHOLE_TRANSCRIPT_PREFERENCE),
     ),
-    LIVE_CAPTIONS_ENGINE(
-        R.string.live_captions_engine_title,
-        MoreSettingsSection.LIVE_CAPTIONS,
-        LIVE_CAPTIONS_ENGINE_PREFERENCE,
-        setOf(LIVE_CAPTIONS_ENGINE_PREFERENCE),
-        alsoFinds = listOf(R.string.live_captions_engine_device, R.string.live_captions_engine_gemini, R.string.live_audio_choice),
-    ),
-    LIVE_CAPTIONS_LANGUAGE(
-        R.string.live_device_settings_language,
-        MoreSettingsSection.LIVE_CAPTIONS,
-        LIVE_CAPTIONS_DEVICE_LANGUAGE_PREFERENCE,
-        setOf(LIVE_CAPTIONS_DEVICE_LANGUAGE_PREFERENCE),
-    ),
     SKIP_ADS(R.string.ads_skip_ads_title, MoreSettingsSection.ADS, "skip_ads_switch", setOf(SKIP_ADS_PREFERENCE)),
     SKIP_SPONSORS(R.string.ads_skip_sponsors_title, MoreSettingsSection.ADS, "skip_sponsors_switch", setOf(SKIP_SPONSORS_PREFERENCE)),
     ALWAYS_SKIP_SPONSORS(

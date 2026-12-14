@@ -62,8 +62,6 @@ class PlayBuildTest {
     fun thePlayBuildsSettingsPageHasNoAdsSection() {
         val play = settingsGroupsOnPage(withAiAssistant = true, playStore = true).flatMap { it.second }
         assertFalse(MoreSettingsSection.ADS in play)
-        // No live captions from a video's sound in the Play build, so no Live captions section.
-        assertFalse(MoreSettingsSection.LIVE_CAPTIONS in play)
         // Updates & messages stays for Messages from us; its update switches don't (Play updates the app).
         assertTrue(MoreSettingsSection.UPDATES in play)
         // The TV layout is still a Beta setting.

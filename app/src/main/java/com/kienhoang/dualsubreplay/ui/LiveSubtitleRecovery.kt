@@ -252,7 +252,7 @@ private fun LiveAudioPanelStatus(state: DualSubUiState) {
 private fun LiveAudioStoppedSection(stopped: LiveAudioCaptionStatus) {
     Column(Modifier.fillMaxWidth().testTag("live_audio_stopped"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.live_audio_title), style = MaterialTheme.typography.labelMedium)
-        LiveAudioPanelOffer(problem = stopped.problem, problemEngine = stopped.engine)
+        LiveAudioPanelOffer(problem = stopped.problem)
         val back = LocalAiSubtitleActions.current?.stopListening
         if (back != null) {
             TextButton(onClick = back, modifier = Modifier.testTag("live_audio_back")) {

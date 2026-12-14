@@ -1,38 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="live_audio_listen">Start live captions</string>
+    <string name="live_audio_listen">Start AI live captions</string>
     <string name="live_audio_note">Uses your Gemini key. The video\'s sound goes to Google, and on a free key Google may use it to improve its products.</string>
-    <string name="live_audio_needs_key">Live captions with Gemini use a Gemini key from Settings → AI assistant. Add one, then come back to this video.</string>
-    <string name="live_audio_title">Live captions</string>
-    <string name="live_audio_listening">Listening to the video…</string>
-    <string name="live_audio_no_sound">No sound came from the video, so live captions stopped. Try again once it plays with sound.</string>
+    <string name="live_audio_needs_key">AI live captions use a Gemini key from Settings → AI assistant. Add one, then come back to this video.</string>
+    <string name="live_audio_title">AI live captions</string>
+    <string name="live_audio_listening">Gemini is listening to the video…</string>
+    <string name="live_audio_no_sound">No sound came from the video, so AI captions stopped. Try again once it plays with sound.</string>
     <string name="live_audio_problem_refused">Gemini wouldn\'t write captions for this video.</string>
     <string name="live_audio_realtime_unavailable">Your Gemini key can\'t use live transcription right now.</string>
-    <string name="live_audio_choice">Live captions (real-time)</string>
+    <string name="live_audio_choice">AI live real-time (Gemini)</string>
     <string name="live_audio_back">Back to captions</string>
     <string name="live_audio_paused">Paused</string>
     <string name="live_audio_earlier">Earlier sentences</string>
     <string name="live_audio_retrying">Reconnecting to Gemini…</string>
-    <string name="live_device_note">Runs on your phone. The video\'s sound never leaves it.</string>
-    <string name="live_device_title">Live captions on this phone</string>
-    <string name="live_device_language">Spoken language</string>
-    <string name="live_device_checking">Checking this phone…</string>
-    <string name="live_device_download_note">%1$s speech recognition downloads once from Google, then works on your phone.</string>
-    <string name="live_device_downloading">Downloading…</string>
-    <string name="live_device_downloading_size">Downloading… %1$d MB of %2$d MB</string>
-    <string name="live_device_download_start">Download and start</string>
-    <string name="live_device_start">Start</string>
-    <string name="live_device_unavailable">This phone can\'t recognize %1$s speech.</string>
-    <string name="live_device_use_gemini">Use Gemini instead</string>
-    <string name="live_device_problem_unavailable">This phone can\'t recognize speech in this language right now.</string>
-    <string name="live_device_problem_download">The speech model didn\'t download. Check your connection and storage, then try again.</string>
-    <string name="live_device_problem_failed">Speech recognition on this phone stopped.</string>
-    <string name="live_device_needs_android_12">Live captions on this phone need Android 12 or newer.</string>
-    <string name="live_device_settings_language">Spoken language on this phone</string>
-    <string name="live_captions_section_title">Live captions</string>
-    <string name="live_captions_engine_title">Write captions with</string>
-    <string name="live_captions_engine_description">Automatic uses Gemini when the AI assistant has a Gemini key, otherwise this phone.</string>
-    <string name="live_captions_engine_auto">Automatic</string>
-    <string name="live_captions_engine_device">This phone</string>
-    <string name="live_captions_engine_gemini">Gemini</string>
 </resources>
