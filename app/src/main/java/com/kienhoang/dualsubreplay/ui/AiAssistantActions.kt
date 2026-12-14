@@ -1036,7 +1036,6 @@ internal class AppAiActions(
             AiSetting.UPDATE_REMINDERS -> switch(R.string.updates_reminders_title, value)
             AiSetting.APP_AUTO_UPDATE -> switch(R.string.updates_auto_title, value)
             AiSetting.MESSAGES_FROM_US -> switch(R.string.messages_from_us_title, value)
-            AiSetting.HOLIDAY_EFFECTS -> switch(R.string.settings_holiday_effects_title, value)
             AiSetting.SKIP_ADS -> switch(R.string.ads_skip_ads_title, value)
             AiSetting.SKIP_SPONSORS -> switch(R.string.ads_skip_sponsors_title, value)
             AiSetting.ALWAYS_SKIP_SPONSORS -> switch(R.string.ads_always_skip_sponsors_title, value)
@@ -1054,6 +1053,7 @@ internal class AppAiActions(
     ): String =
         when (setting) {
             AiSetting.STUDY_REPEAT_PAUSE -> named(R.string.study_repeat_pause_title, string(storedRepeatPause(value).labelRes))
+            AiSetting.HOLIDAY_EFFECTS -> switch(R.string.settings_holiday_effects_title, value)
             AiSetting.LISTEN_HIDDEN_PLAYS, AiSetting.LISTEN_SHOWN_PLAYS -> {
                 val count = value.toIntOrNull() ?: DEFAULT_LISTEN_PLAYS
                 named(
