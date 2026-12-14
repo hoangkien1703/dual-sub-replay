@@ -2,6 +2,7 @@ package com.kienhoang.dualsubreplay.ui
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.res.Resources
 import android.provider.Settings
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
@@ -219,7 +220,9 @@ internal fun rememberHolidayEffects(
     val effects = remember { HolidayEffects() }
     val on = rememberHolidayEffectsOn()
     val currentOn by rememberUpdatedState(on)
-    val culture by rememberUpdatedState(lunarNewYearCultureFor(nativeLanguage, learningLanguage))
+    // The phone's own language (not the app's interface language, which may be set apart from it).
+    val phoneLanguage = remember { Resources.getSystem().configuration.locales.get(0)?.language }
+    val culture by rememberUpdatedState(lunarNewYearCultureFor(nativeLanguage, learningLanguage, phoneLanguage))
     // Read when the app opens, so a test date picked in Settings shows on the next open, not behind Settings.
     val testDate by rememberUpdatedState(rememberHolidayTestDate())
     LaunchedEffect(on) { if (!on) effects.clear() }

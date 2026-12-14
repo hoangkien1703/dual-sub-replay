@@ -24,6 +24,9 @@ class LunarNewYearTest {
         assertEquals("vi", lunarNewYearCultureFor("vi", "ko"))
         assertEquals("ko", lunarNewYearCultureFor("en", "ko"))
         assertNull(lunarNewYearCultureFor("en", "auto"))
+        assertEquals("vi", lunarNewYearCultureFor("en", "ja", phoneLanguage = "vi"))
+        assertEquals("ko", lunarNewYearCultureFor("en", "ko", phoneLanguage = "vi"))
+        assertNull(lunarNewYearCultureFor("en", "ja", phoneLanguage = "fr"))
     }
 
     @Test fun eachCultureGetsItsOwnDay() {
