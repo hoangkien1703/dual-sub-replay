@@ -480,6 +480,11 @@ class AppViewModel internal constructor(
         viewModelScope.launch {
             RemoteSwitchState.switches.collect { switches ->
                 if (switches.screenTextOff && ScreenTextBridge.request.value != null && !leaveScreenText()) ScreenTextBridge.stop()
+                // Same for live captions on this phone: they stop and say they can't run here.
+                val live = LiveAudioCaptionBridge.request.value
+                if (switches.liveCaptionsDeviceOff && live?.engine == LiveCaptionsEngine.DEVICE) {
+                    LiveAudioCaptionBridge.problem(live.videoId, AiSubtitleProblem.VIDEO_UNAVAILABLE, "switched off")
+                }
             }
         }
     }

@@ -101,6 +101,12 @@ Options compared (2026-12-14, sources in the thread):
 - Untested: that `fromPfd` streaming really needs no mic permission on every phone, and accuracy on music
   or overlapping voices. If it fails on the owner's phone, sherpa-onnx is the fallback.
 - The model language must match the speech; a wrong pick gives wrong text (the box and Settings let the person fix it).
+- Crash safety (owner phone test, build1354 crashed on Start live captions): the speech library's status check
+  ended with an undeclared checked exception (a gRPC status from the phone's speech service). Every call into
+  the library now catches every `Exception` and `LinkageError`, shows "can't" or "stopped", and notes the reason
+  in Report a problem's log (`on-device <step>: …`). Remote switch `live_captions_on_device: off` turns the
+  phone's recognition off for everyone without a release (Gemini with a key, else "add a key"), as the crash
+  safety spec (2026-12-08) asks of every new optional feature.
 
 ## Release intent
 

@@ -47,6 +47,7 @@ import com.google.mlkit.genai.common.DownloadStatus
 import com.google.mlkit.genai.common.FeatureStatus
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.assistant.AiAssistantUiState
+import com.kienhoang.dualsubreplay.data.RemoteSwitchState
 import com.kienhoang.dualsubreplay.data.scriptLanguage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -91,7 +92,12 @@ internal fun rememberLiveCaptionsEngine(assistant: StateFlow<AiAssistantUiState>
         storedLiveCaptionsEngine(it.getString(LIVE_CAPTIONS_ENGINE_PREFERENCE, null))
     }
     val aiState = assistant?.collectAsState()?.value
-    return resolveLiveCaptionsEngine(choice, aiState?.let(::geminiReady) == true, deviceSpeechBuilt())
+    // The remote switch live_captions_on_device can turn the phone's recognition off without a release.
+    val switchedOff =
+        RemoteSwitchState.switches
+            .collectAsState()
+            .value.liveCaptionsDeviceOff
+    return resolveLiveCaptionsEngine(choice, aiState?.let(::geminiReady) == true, deviceSpeechBuilt() && !switchedOff)
 }
 
 /**
