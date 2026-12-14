@@ -4,23 +4,22 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.SystemClock
 import android.provider.Settings
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,23 +29,32 @@ import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kienhoang.dualsubreplay.R
@@ -227,24 +235,28 @@ internal fun rememberHolidayEffects(
         }
         onStopOrDispose { effects.clear() }
     }
-    LaunchedEffect(effects.show, effects.bannerOn) {
+    // A still banner shows for HOLIDAY_BANNER_MS; a scrolling one ends after its passes (this is only a backstop).
+    LaunchedEffect(effects.show, effects.bannerOn, effects.bannerScrolls) {
         if (effects.bannerOn) {
-            delay(HOLIDAY_BANNER_MS)
+            delay(if (effects.bannerScrolls) HOLIDAY_BANNER_MAX_MS else HOLIDAY_BANNER_MS)
             effects.bannerDone()
         }
     }
     return effects
 }
 
-/** The middle of the top bar: the greeting while it shows, else empty space between the two buttons. */
+/**
+ * The greeting across the whole top bar, behind its two buttons (draw the buttons after it). It shows only between
+ * them: it slides out from behind the right button and goes in behind the left one.
+ */
 @Composable
 internal fun HolidayBannerSlot(
     effects: HolidayEffects,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier.height(TOP_BAR_BUTTON_HEIGHT).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
+    Box(modifier.fillMaxWidth().height(TOP_BAR_BUTTON_HEIGHT), contentAlignment = Alignment.Center) {
         val show = effects.show
-        if (show != null && effects.bannerOn) HolidayBanner(show, effects.bannerScrolls)
+        if (show != null && effects.bannerOn) HolidayBanner(show, effects.bannerScrolls, onDone = effects::bannerDone)
     }
 }
 
@@ -292,78 +304,107 @@ internal fun holidayGreeting(show: HolidayShow): String =
     when (show.day) {
         HolidayDay.NEW_YEAR -> stringResource(R.string.holiday_new_year_greeting, show.year)
         HolidayDay.CHRISTMAS -> stringResource(R.string.holiday_christmas_greeting)
-        HolidayDay.LUNAR_NEW_YEAR -> {
-            val wish =
-                when (show.culture) {
-                    "zh" -> R.string.holiday_lunar_greeting_zh
-                    "ko" -> R.string.holiday_lunar_greeting_ko
-                    else -> R.string.holiday_lunar_greeting_vi
-                }
-            stringResource(R.string.holiday_lunar_new_year_greeting, stringResource(wish))
-        }
+        // Each culture's own name for the day: Tết, Spring Festival, Seollal (owner, 2026-12-14), after its own wish.
+        HolidayDay.LUNAR_NEW_YEAR ->
+            when (show.culture) {
+                "zh" -> stringResource(R.string.holiday_spring_festival_greeting, stringResource(R.string.holiday_lunar_greeting_zh))
+                "ko" -> stringResource(R.string.holiday_seollal_greeting, stringResource(R.string.holiday_lunar_greeting_ko))
+                else -> stringResource(R.string.holiday_tet_greeting, stringResource(R.string.holiday_lunar_greeting_vi))
+            }
     }
 
 /**
- * The greeting in the top bar. It comes in from beyond the right edge and runs all the way out past the left one, twice,
- * so every word passes the phone's camera hole in the middle of the top. With [scrolling] off it stays still.
+ * The greeting, always on one line (owner, 2026-12-14). Scrolling, it runs from behind the right button ([buttonWidth]
+ * at each side) to behind the left one, slowly enough to read, twice, then calls [onDone]. Still (Remove animations,
+ * or a video playing), it sits between the buttons and gets smaller to fit.
  */
 @Composable
 internal fun HolidayBanner(
     show: HolidayShow,
     scrolling: Boolean,
     modifier: Modifier = Modifier,
+    buttonWidth: Dp = TOP_BAR_BUTTON_WIDTH,
+    onDone: () -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
     val color = if (show.day == HolidayDay.LUNAR_NEW_YEAR) colors.error else colors.primary
+    val style = MaterialTheme.typography.titleSmall.copy(color = color)
     val text = holidayGreeting(show)
     if (scrolling) {
-        RightToLeftText(text, MaterialTheme.typography.titleSmall, color, modifier.testTag("holiday_banner"))
+        RightToLeftText(text, style, buttonWidth, onDone, modifier.testTag("holiday_banner"))
     } else {
-        // A still banner (Remove animations, or a video playing) can't scroll, so it wraps to two smaller lines.
-        Text(
+        BasicText(
             text = text,
-            modifier = modifier.testTag("holiday_banner"),
-            maxLines = 2,
+            modifier = modifier.padding(horizontal = buttonWidth).testTag("holiday_banner"),
+            style = style.copy(textAlign = TextAlign.Center),
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.labelMedium,
-            color = color,
+            autoSize = TextAutoSize.StepBased(minFontSize = BANNER_MIN_SIZE, maxFontSize = style.fontSize),
         )
     }
 }
 
-/** [text] on one line, running from just past the right edge to just past the left one at an even speed. */
+/**
+ * [text] on one line, moving from right to left at [BANNER_SPEED] per second across the full width. It is hidden under
+ * [edge] at each side (where the top bar's buttons are) and fades in and out next to them.
+ */
 @Composable
 private fun RightToLeftText(
     text: String,
     style: TextStyle,
-    color: Color,
+    edge: Dp,
+    onDone: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // 0: the text's start is just past the right edge; 1: its end is just past the left edge.
-    val shift = remember(text) { Animatable(0f) }
-    LaunchedEffect(text) {
+    val speed = with(LocalDensity.current) { BANNER_SPEED.toPx() }
+    // Sizes from the last layout (width, text width); not state, so measuring doesn't restart anything.
+    val sizes = remember { IntArray(2) }
+    val travelled = remember(text) { mutableFloatStateOf(0f) }
+    val currentOnDone by rememberUpdatedState(onDone)
+    LaunchedEffect(text, speed) {
         repeat(BANNER_PASSES) {
+            travelled.floatValue = 0f
             delay(BANNER_PAUSE_MS)
-            shift.snapTo(0f)
-            shift.animateTo(1f, tween(BANNER_PASS_MS, easing = LinearEasing))
+            val start = withFrameMillis { it }
+            do {
+                travelled.floatValue = (withFrameMillis { it } - start) / 1_000f * speed
+            } while (sizes[0] == 0 || travelled.floatValue < sizes[0] + sizes[1])
         }
+        currentOnDone()
     }
+    val mask = MaterialTheme.colorScheme.onSurface
     Layout(
-        content = { Text(text, maxLines = 1, softWrap = false, style = style, color = color) },
-        modifier = modifier.fillMaxWidth().clipToBounds(),
+        content = { BasicText(text, style = style, maxLines = 1, softWrap = false) },
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .clipToBounds()
+                .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+                .drawWithContent {
+                    drawContent()
+                    val hidden = ((edge - BANNER_FADE / 2).toPx() / size.width).coerceIn(0f, 0.4f)
+                    val shown = ((edge + BANNER_FADE / 2).toPx() / size.width).coerceIn(hidden, 0.45f)
+                    val clear = mask.copy(alpha = 0f)
+                    val stops = arrayOf(0f to clear, hidden to clear, shown to mask, 1f - shown to mask, 1f - hidden to clear, 1f to clear)
+                    drawRect(Brush.horizontalGradient(*stops), blendMode = BlendMode.DstIn)
+                },
     ) { measurables, constraints ->
         val line = measurables.first().measure(constraints.copy(minWidth = 0, maxWidth = Constraints.Infinity))
         val width = constraints.maxWidth
+        sizes[0] = width
+        sizes[1] = line.width
         layout(width, line.height) {
-            line.placeWithLayer(0, 0) { translationX = width - shift.value * (width + line.width) }
+            line.placeWithLayer(0, 0) { translationX = width - travelled.floatValue }
         }
     }
 }
 
-/** Two passes, each with a short pause before it, fill the banner's [HOLIDAY_BANNER_MS]. */
+/** Slow enough to read (owner, 2026-12-14): a long greeting takes about 15 s to cross a phone. */
+private val BANNER_SPEED = 50.dp
+private val BANNER_FADE = 24.dp
+private val BANNER_MIN_SIZE = 10.sp
 private const val BANNER_PASSES = 2
-private const val BANNER_PAUSE_MS = 300L
-private const val BANNER_PASS_MS = 7_000
+private const val BANNER_PAUSE_MS = 400L
 
 /**
  * Draws [show]'s effect over the app for its few seconds, then calls [onDone]. It takes no touches. Tests pass

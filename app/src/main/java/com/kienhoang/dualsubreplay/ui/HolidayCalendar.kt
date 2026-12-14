@@ -117,8 +117,11 @@ internal fun holidayEffectDurationMs(show: HolidayShow): Long {
     }
 }
 
-/** How long the greeting banner stays in the top bar after a big effect. */
+/** How long a still greeting banner stays in the top bar after a big effect (a scrolling one ends after two passes). */
 internal const val HOLIDAY_BANNER_MS = 15_000L
+
+/** Backstop for a scrolling banner that never finishes its passes. */
+internal const val HOLIDAY_BANNER_MAX_MS = 60_000L
 
 internal const val SNOW_DURATION_MS = 6_000L
 

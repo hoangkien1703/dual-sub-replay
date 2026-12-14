@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -85,17 +86,28 @@ class HolidayEffectsUiTest {
         saveUiEvidence("holiday-banner-still-dark", compose.onRoot().captureToImage())
     }
 
+    /** The greeting halfway across: one line, coming out from under the right button and going in under the left one. */
+    @Test fun scrollingBannerRunsUnderTheButtons() {
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            Themed(DARK) { StandInScreen(tet, overlayAtMs = null, bannerScrolls = true) }
+        }
+        compose.mainClock.advanceTimeBy(SCROLL_SHOT_MS)
+        compose.onNodeWithTag("holiday_banner").assertIsDisplayed()
+        saveUiEvidence("holiday-banner-scrolling-dark", compose.onRoot().captureToImage())
+    }
+
     @Test fun lunarNewYearGreetingsInEachLanguage() {
         compose.setContent {
             Themed(DARK) {
                 Column(Modifier.width(360.dp).background(MaterialTheme.colorScheme.surface).padding(8.dp)) {
                     listOf("vi", "zh", "ko").forEach { culture ->
                         Box(Modifier.fillMaxWidth().height(40.dp), contentAlignment = Alignment.Center) {
-                            HolidayBanner(tet.copy(culture = culture), scrolling = false)
+                            HolidayBanner(tet.copy(culture = culture), scrolling = false, buttonWidth = 0.dp)
                         }
                     }
                     Box(Modifier.fillMaxWidth().height(40.dp), contentAlignment = Alignment.Center) {
-                        HolidayBanner(christmas, scrolling = false)
+                        HolidayBanner(christmas, scrolling = false, buttonWidth = 0.dp)
                     }
                 }
             }
@@ -180,11 +192,13 @@ class HolidayEffectsUiTest {
         var overlayOn by remember { mutableStateOf(overlayAtMs != null) }
         Column(Modifier.size(width = 360.dp, height = 640.dp).background(MaterialTheme.colorScheme.background)) {
             Surface {
+                // As in the app: the greeting runs across the whole bar, under the two buttons.
+                Box(Modifier.fillMaxWidth().height(TOP_BAR_BUTTON_HEIGHT), contentAlignment = Alignment.Center) {
+                    if (banner) HolidayBanner(show, bannerScrolls, buttonWidth = 48.dp)
+                }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { Icon(Icons.Filled.Menu, null) }
-                    Box(Modifier.weight(1f).height(TOP_BAR_BUTTON_HEIGHT), contentAlignment = Alignment.Center) {
-                        if (banner) HolidayBanner(show, bannerScrolls)
-                    }
+                    Spacer(Modifier.weight(1f))
                     Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { Icon(Icons.Filled.Info, null) }
                 }
             }
@@ -230,6 +244,7 @@ class HolidayEffectsUiTest {
 
         /** overlayAtMs meaning "play it on the clock" rather than one frozen moment. */
         const val PLAY = -1L
+        const val SCROLL_SHOT_MS = 7_000L
         const val FRAME_MS = 100L
         const val TAIL_MS = 600L
     }

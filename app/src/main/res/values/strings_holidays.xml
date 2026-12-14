@@ -8,7 +8,9 @@
     <string name="settings_holiday_test_date_off">Off</string>
     <string name="holiday_new_year_greeting">🎆 Happy New Year %1$d! Wishing you a year full of new words 🎆</string>
     <string name="holiday_christmas_greeting">🎄 Merry Christmas! Thank you for learning with DualSub Replay 🎄</string>
-    <string name="holiday_lunar_new_year_greeting">🧧 %1$s Happy Lunar New Year! 🧧</string>
+    <string name="holiday_tet_greeting">🧧 %1$s Happy Tết! 🧧</string>
+    <string name="holiday_spring_festival_greeting">🧧 %1$s Happy Spring Festival! 🧧</string>
+    <string name="holiday_seollal_greeting">🧧 %1$s Happy Seollal! 🧧</string>
     <!-- Each culture's own Lunar New Year wish, shown in its language whatever the interface language. -->
     <string name="holiday_lunar_greeting_vi" translatable="false">Chúc mừng năm mới!</string>
     <string name="holiday_lunar_greeting_zh" translatable="false">新年快乐！</string>

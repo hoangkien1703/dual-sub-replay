@@ -14,7 +14,7 @@ Code: `ui/HolidayCalendar.kt` (dates and rules), `ui/HolidayEffects.kt` (overlay
 | Christmas logo | Dec 15 to Jan 1 | Everyone | Santa hat and snow on the logo in the menu header and on the subtitles bubble ([spec](../specs/2026-12-08-holiday-logo.md)) | Same |
 | Christmas | Dec 24 to 26; big effect on Dec 25 or 26 | Everyone | A fuller snowfall (70 flakes, 6 s) and the greeting "Merry Christmas!" in the top bar | Light, sparse snow (24 flakes, 3 s, fading out); Dec 24 always gets only this |
 | New Year | Jan 1 to 3 | Everyone | Big fireworks (12 rockets, about 5.7 s, ending with three at once) and the greeting "Happy New Year 2027!" (the year it is) scrolling across the top bar | Simple fireworks (3 rockets, about 2.5 s) |
-| Lunar New Year | The first 3 days of the lunar new year, each culture's own days | Only people whose native or learning language is Vietnamese, Chinese or Korean | Red and gold fireworks with falling blossom petals (6 s) and the greeting in that culture's language (Chúc mừng năm mới!, 新年快乐！, 새해 복 많이 받으세요!) plus the interface language | Simple red and gold fireworks |
+| Lunar New Year | The first 3 days of the lunar new year, each culture's own days | Only people whose native or learning language is Vietnamese, Chinese or Korean | Red and gold fireworks with falling blossom petals (6 s) and the greeting in that culture's language (Chúc mừng năm mới!, 新年快乐！, 새해 복 많이 받으세요!) plus a wish in the interface language that names the day as that culture does: Tết, Spring Festival or Seollal, never "Lunar New Year" (owner, 2026-12-14) | Simple red and gold fireworks |
 
 The big effect waits for the first open within its days, not only the holiday itself, because many people don't open
 a learning app on the day (owner OK 2026-12-14). It still shows only once a year per holiday.
@@ -37,8 +37,11 @@ a learning app on the day (owner OK 2026-12-14). It still shows only once a year
   bottom with a glowing streak and flickering sparks, slows down, flashes and blooms. Four shapes: peony (a full ball
   in two colors), chrysanthemum (long streaks that glitter at the end), ring, and gold willow (drooping streaks; the
   big show ends with one in the middle and two peonies beside it). The same show plays every time (fixed seeds).
-- **Banner** (owner ask 2026-12-14): it comes in from beyond the right edge and runs all the way out past the left
-  edge, twice at an even speed, so every word passes the camera hole in the middle of the top of the screen.
+- **Banner** (owner asks 2026-12-14): always one line. It runs across the whole top bar, under the two buttons: it
+  comes out from behind the right button and goes in behind the left one (fading next to each), twice, at 50 dp a
+  second so it can be read, then goes away. Every word passes the camera hole in the middle of the top. A still
+  banner (Remove animations, or a video playing) sits between the buttons, gets smaller to fit one line and shows
+  for 15 s.
 - **Greetings** are in all 9 interface languages (`res/values*/strings_holidays.xml`).
 - **Colors** come from the theme's color roles, so every app theme works.
 

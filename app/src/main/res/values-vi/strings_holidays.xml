@@ -8,5 +8,7 @@
     <string name="settings_holiday_test_date_off">Tắt</string>
     <string name="holiday_new_year_greeting">🎆 Chúc mừng năm mới %1$d! Chúc bạn một năm học thêm thật nhiều từ mới 🎆</string>
     <string name="holiday_christmas_greeting">🎄 Giáng sinh vui vẻ! Cảm ơn bạn đã học cùng DualSub Replay 🎄</string>
-    <string name="holiday_lunar_new_year_greeting">🧧 %1$s Chúc bạn an khang thịnh vượng và học thật nhiều từ mới! 🧧</string>
+    <string name="holiday_tet_greeting">🧧 %1$s Chúc bạn một cái Tết an khang và học thật nhiều từ mới! 🧧</string>
+    <string name="holiday_spring_festival_greeting">🧧 %1$s Chúc mừng Tết Nguyên Đán! 🧧</string>
+    <string name="holiday_seollal_greeting">🧧 %1$s Chúc mừng Tết Seollal! 🧧</string>
 </resources>

@@ -8,5 +8,7 @@
     <string name="settings_holiday_test_date_off">끄기</string>
     <string name="holiday_new_year_greeting">🎆 새해 복 많이 받으세요! %1$d년에도 새로운 단어를 많이 배우세요 🎆</string>
     <string name="holiday_christmas_greeting">🎄 메리 크리스마스! DualSub Replay와 함께 공부해 주셔서 감사합니다 🎄</string>
-    <string name="holiday_lunar_new_year_greeting">🧧 %1$s 즐거운 설날 보내세요! 🧧</string>
+    <string name="holiday_tet_greeting">🧧 %1$s 즐거운 뗏 명절 보내세요! 🧧</string>
+    <string name="holiday_spring_festival_greeting">🧧 %1$s 즐거운 춘절 보내세요! 🧧</string>
+    <string name="holiday_seollal_greeting">🧧 %1$s 즐거운 설날 보내세요! 🧧</string>
 </resources>

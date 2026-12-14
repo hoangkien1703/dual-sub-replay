@@ -66,6 +66,9 @@ banner shows.
 - Owner ask (2026-12-14, "the fireworks look bad... fire that fireworks to sky and bloom"; the banner should run
   "from right to left ... so people can see all text" past the camera hole): rockets with streaks that climb and
   bloom in four shapes (`ui/HolidayFireworks.kt`), and a banner that runs from beyond the right edge to past the left.
+- Owner ask (2026-12-14, "instead run in only 1 line ... the text should run slow enough for people to read it", and
+  "in Vietnamese, Lunar new year should be changed into happy Tet"): the banner stays on one line, runs under both
+  buttons at 50 dp/s, and each culture's greeting names its own day (Tết, Spring Festival, Seollal).
 
 ## Acceptance criteria
 

@@ -548,10 +548,12 @@ private fun DualSubExperience(
     ) { menuButton ->
         Scaffold(contentWindowInsets = contentInsets, snackbarHost = { SnackbarHost(snackbars) }, topBar = {
             Surface {
+                // The holiday greeting runs across the whole bar, under the two buttons drawn after it.
+                Box(Modifier.fillMaxWidth().statusBarsPadding()) { HolidayBannerSlot(holiday) }
                 // Top-aligned: a button moved below a corner camera hole leaves the other one where it was.
                 Row(Modifier.fillMaxWidth().statusBarsPadding(), verticalAlignment = Alignment.Top) {
                     Box(Modifier.clearOfCornerCutout(start = true, TOP_BAR_BUTTON_WIDTH, TOP_BAR_BUTTON_HEIGHT)) { menuButton() }
-                    HolidayBannerSlot(holiday, Modifier.weight(1f))
+                    Spacer(Modifier.weight(1f))
                     // Translation problems show here instead of interrupting the video: in the
                     // assistant panel when the assistant is on, otherwise in their own icon.
                     val tryGoogleAgain = LocalTranslationEngineActions.current?.tryGoogleAgain ?: {}
