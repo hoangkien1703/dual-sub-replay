@@ -93,6 +93,8 @@ Before changing an area, read its file under `docs/project/areas/` (linked below
   device-test screenshot that changed ([spec](docs/specs/2026-12-11-ui-screenshots-on-prs.md)). Open the This PR pictures
   (their raw.githubusercontent.com links), fix anything that looks wrong (Light theme too) before handing over, and name
   for the owner only what a picture can't show, like motion or touch (owner, 2026-12-11).
+  For a motion change (a slide, a fade, a page rising in), also save a clip with `saveUiMotion(name, compose) { start it }`
+  (`UiMotion.kt`): the comment shows changed clips as GIFs beside main's ([spec](docs/specs/2026-12-14-motion-clips-on-prs.md)).
 
 ## Testing conventions
 

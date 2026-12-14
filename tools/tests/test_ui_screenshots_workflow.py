@@ -55,6 +55,14 @@ class UiScreenshotsWorkflowTests(unittest.TestCase):
         self.assertIn('startswith("<!-- ui-screenshots -->")', job)
         self.assertIn("-X PATCH", job)
 
+    def test_gifs_are_made_only_from_the_checked_copies(self):
+        job = self.jobs["post-ui-screenshots"]
+        self.assertIn("select(.pictured)", job)
+        self.assertIn('-i "$dir/frame-%03d.webp"', job)
+        self.assertIn('dir="$RUNNER_TEMP/shots/motion/$side/$name"', job)
+        self.assertIn("ffmpeg -nostdin", job)
+        self.assertNotRegex(job, r'ffmpeg[^\n]*\$RUNNER_TEMP/(pr|main-)')
+
     def test_all_run_scripts_pass_bash_syntax_check_without_inline_expressions(self):
         bash = shutil.which("bash")
         self.assertIsNotNone(bash)

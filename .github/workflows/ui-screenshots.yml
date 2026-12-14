@@ -9,6 +9,8 @@ name: UI screenshots on PRs
 # workflow_run always runs main's copy of this file. It reads the CI run's artifact as data only:
 # tools/ui_screenshots.py checks every file is a plain PNG with a plain name, and nothing from the
 # artifact runs. Fork PRs are left out, because their pictures come from code nobody has read yet.
+# Animation clips (frame series from saveUiMotion, docs/specs/2026-12-14-motion-clips-on-prs.md) are
+# checked the same way and turned into GIFs with ffmpeg, which only decodes the copied WebP frames.
 
 on:
   workflow_run:
@@ -121,9 +123,37 @@ jobs:
             --after "$RUNNER_TEMP/pr" \
             --unstable "$RUNNER_TEMP/main-1" \
             --out "$RUNNER_TEMP/shots"
-          read -r compared pictures < <(jq -r '[.compared, ([.changed[], .new[]] | length)] | @tsv' "$RUNNER_TEMP/shots/result.json")
+          read -r compared pictures < <(jq -r '[.compared, ([.changed[], .new[], .motion.changed[], .motion.new[]] | length)] | @tsv' "$RUNNER_TEMP/shots/result.json")
           echo "compared=$compared" >> "$GITHUB_OUTPUT"
           echo "pictures=$pictures" >> "$GITHUB_OUTPUT"
+
+      - name: Turn the animation clips into GIFs
+        if: steps.compare.outputs.compared == 'true' && steps.compare.outputs.pictures != '0'
+        run: |
+          set -euo pipefail
+          # Names and frame times were checked by tools/ui_screenshots.py (plain names, whole milliseconds).
+          mapfile -t clips < <(jq -r '.motion | (.changed[], .new[]) | select(.pictured) | "\(.name)\t\(.frame_ms)"' "$RUNNER_TEMP/shots/result.json")
+          if [[ ${#clips[@]} -eq 0 ]]; then
+            echo "No animation clips changed."
+            exit 0
+          fi
+          if ! command -v ffmpeg > /dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq --no-install-recommends ffmpeg > /dev/null
+          fi
+          for clip in "${clips[@]}"; do
+            IFS=$'\t' read -r name ms <<< "$clip"
+            for side in before after; do
+              dir="$RUNNER_TEMP/shots/motion/$side/$name"
+              [[ -d "$dir" ]] || continue
+              # 270 px wide like the screenshots; the last frame holds for a second before the clip loops.
+              ffmpeg -nostdin -loglevel error -framerate "1000/$ms" -i "$dir/frame-%03d.webp" \
+                -vf "scale=270:-2:flags=lanczos,tpad=stop_mode=clone:stop_duration=1,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4" \
+                -loop 0 "$dir.gif"
+              rm -rf -- "$dir"
+              echo "Made $side/$name.gif"
+            done
+          done
 
       - name: Publish the pictures on the ui-screenshots branch
         if: steps.compare.outputs.compared == 'true' && steps.compare.outputs.pictures != '0'
@@ -157,6 +187,7 @@ jobs:
             done
             mkdir -p "$work/pr-$PR_NUMBER/$FOLDER"
             cp -r "$RUNNER_TEMP/shots/before" "$RUNNER_TEMP/shots/after" "$work/pr-$PR_NUMBER/$FOLDER/"
+            if [[ -d "$RUNNER_TEMP/shots/motion" ]]; then cp -r "$RUNNER_TEMP/shots/motion" "$work/pr-$PR_NUMBER/$FOLDER/"; fi
             printf 'Screenshots for the UI screenshots comment on open PRs (.github/workflows/ui-screenshots.yml).\nThis branch is rewritten on every run.\n' > "$work/README.md"
             cd "$work"
             git config user.name "github-actions[bot]"
