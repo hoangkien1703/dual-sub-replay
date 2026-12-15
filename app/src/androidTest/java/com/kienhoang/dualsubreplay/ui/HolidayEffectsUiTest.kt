@@ -156,6 +156,33 @@ class HolidayEffectsUiTest {
         }
     }
 
+    /**
+     * Picking a test date shows the big effect on the next open, but later opens keep the 30-minute gap, so the small
+     * effect shows at most twice an hour (owner report, 2026-12-15: it replayed on every return to the app).
+     */
+    @Test fun testDateKeepsTheGapBetweenSmallEffects() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        holidayShownStore(context).edit().clear().commit()
+        try {
+            val christmasDay = LocalDate.of(2026, 12, 25)
+            val effects = HolidayEffects()
+            effects.onOpen(context, christmasDay, lunarCulture = null, onVideoPage = false)
+            assertEquals(christmas, effects.show)
+            effects.clear()
+            effects.onOpen(context, christmasDay, lunarCulture = null, onVideoPage = false)
+            assertNull(effects.show)
+            // Picking a date again forgets what was shown: the big effect comes back once, then the gap holds again.
+            holidayShownStore(context).edit().also(::forgetShownHolidayEffects).commit()
+            effects.onOpen(context, christmasDay, lunarCulture = null, onVideoPage = false)
+            assertEquals(christmas, effects.show)
+            effects.clear()
+            effects.onOpen(context, christmasDay, lunarCulture = null, onVideoPage = false)
+            assertNull(effects.show)
+        } finally {
+            holidayShownStore(context).edit().clear().commit()
+        }
+    }
+
     @Test fun framesNewYearBig() = frames(newYearBig, "new-year-big")
 
     @Test fun framesNewYearSimple() = frames(newYearSmall, "new-year-simple", banner = false)

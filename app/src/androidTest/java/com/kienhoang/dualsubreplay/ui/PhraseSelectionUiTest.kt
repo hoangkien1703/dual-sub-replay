@@ -34,6 +34,7 @@ import com.kienhoang.dualsubreplay.data.AnkiConnectNotes
 import com.kienhoang.dualsubreplay.data.AnkiDroidNotes
 import com.kienhoang.dualsubreplay.data.EnglishIpa
 import com.kienhoang.dualsubreplay.data.KnownWordsRepository
+import com.kienhoang.dualsubreplay.data.LearnerData
 import com.kienhoang.dualsubreplay.data.SavedWord
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.data.WordTap
@@ -226,10 +227,19 @@ class PhraseSelectionUiTest {
         saveUiEvidence("phrase-action-bar-dictionary-first")
     }
 
+    /**
+     * Attaches the app's assets first: without them the IPA table can't load, so these tests passed only after another
+     * test in the same run had attached them, and failed when run alone (PR 431's device test retry, 2026-12-15).
+     */
+    private fun englishIpaReady(): Boolean {
+        LearnerData.useAssets(InstrumentationRegistry.getInstrumentation().targetContext.assets)
+        return EnglishIpa.awaitReady()
+    }
+
     /** 25kiuo (Discussion #81, 2026-11-17): the word's IPA in the bar, while Pronunciation in the tap bar is on. */
     @Test
     fun theBarShowsTheWordsIpaOnlyWhenTheSettingIsOn() {
-        assertTrue("English IPA did not load", EnglishIpa.awaitReady())
+        assertTrue("English IPA did not load", englishIpaReady())
         showCard(readingInBar = true)
         tapWord(original, "looking")
         compose.onNodeWithTag("phrase_reading").assertIsDisplayed()
@@ -242,7 +252,7 @@ class PhraseSelectionUiTest {
 
     @Test
     fun theBarShowsNoReadingWhileTheSettingIsOff() {
-        assertTrue("English IPA did not load", EnglishIpa.awaitReady())
+        assertTrue("English IPA did not load", englishIpaReady())
         showCard()
         tapWord(original, "looking")
         compose.onNodeWithTag("phrase_quick_translation").assertIsDisplayed()
