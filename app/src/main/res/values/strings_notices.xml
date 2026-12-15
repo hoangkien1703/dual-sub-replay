@@ -39,4 +39,6 @@
     <string name="progress_milestones">Milestones</string>
     <string name="progress_milestone_reached">%1$s reached</string>
     <string name="progress_milestone_next">Next: %1$s</string>
+    <string name="ocean_offer_text">There\'s a new Ocean theme</string>
+    <string name="ocean_offer_try">Try it</string>
 </resources>

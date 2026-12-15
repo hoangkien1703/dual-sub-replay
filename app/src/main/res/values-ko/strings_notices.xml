@@ -39,4 +39,6 @@
     <string name="progress_milestones">마일스톤</string>
     <string name="progress_milestone_reached">%1$s 달성</string>
     <string name="progress_milestone_next">다음 목표: %1$s</string>
+    <string name="ocean_offer_text">새 테마 \'오션\'이 나왔어요</string>
+    <string name="ocean_offer_try">사용해 보기</string>
 </resources>

@@ -85,7 +85,11 @@ internal fun AppThemeSettings() {
     // The theme before the last tap and the one tapped, while Undo shows.
     var undoChange by remember { mutableStateOf<Pair<AppColorThemeOption, AppColorThemeOption>?>(null) }
 
-    fun saveTheme(key: String) = preferences.edit().putString(APP_COLOR_THEME_PREFERENCE, key).apply()
+    fun saveTheme(key: String) {
+        preferences.edit().putString(APP_COLOR_THEME_PREFERENCE, key).apply()
+        // A theme picked here answers the Ocean card too (OceanThemeOffer.kt).
+        answerOceanOffer(preferences)
+    }
 
     Column(Modifier.fillMaxWidth().settingAnchor("app_colors")) {
         Text(stringResource(R.string.settings_app_theme_title), style = MaterialTheme.typography.titleSmall)

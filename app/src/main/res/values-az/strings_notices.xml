@@ -39,4 +39,6 @@
     <string name="progress_milestones">Mərhələlər</string>
     <string name="progress_milestone_reached">%1$s çatıldı</string>
     <string name="progress_milestone_next">Növbəti: %1$s</string>
+    <string name="ocean_offer_text">Yeni mövzu var: Okean</string>
+    <string name="ocean_offer_try">Sına</string>
 </resources>
