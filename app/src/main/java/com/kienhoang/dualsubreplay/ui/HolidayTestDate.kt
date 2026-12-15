@@ -27,8 +27,8 @@ import java.time.format.FormatStyle
 /*
  * Holiday test date (2026-12-14): preview and debug builds only (BuildConfig.HOLIDAY_TEST_DATES, off in every
  * release and Play build). Under Settings → Updates & messages → Holiday effects, a row of dates lets the owner
- * pretend today is a holiday and try each effect on a phone. Picking a date forgets which big effects were shown,
- * so the next app open shows the big one and later opens show the simple one, with no wait between opens.
+ * pretend today is a holiday and try each effect on a phone. Picking a date forgets which effects were shown, so the
+ * next app open shows the big one; later opens keep the 30-minute gap, as on a real holiday (owner report 2026-12-15).
  * docs/project/holiday-effects.md, "Trying the effects".
  */
 
@@ -79,7 +79,7 @@ internal object HolidayTestDate {
         } else {
             store.putString(HOLIDAY_TEST_DATE_KEY, picked.toString())
         }
-        forgetBigHolidayEffects(store)
+        forgetShownHolidayEffects(store)
         store.apply()
     }
 }

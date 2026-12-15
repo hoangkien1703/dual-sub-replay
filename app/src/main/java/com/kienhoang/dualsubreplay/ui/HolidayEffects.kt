@@ -91,9 +91,12 @@ private const val LAST_SHOWN_KEY = "last_shown_at"
 
 internal fun holidayShownStore(context: Context): SharedPreferences = context.getSharedPreferences(HOLIDAY_SHOWN_PREFERENCES, 0)
 
-/** Forgets which big effects were shown, so the next open shows the big one again (the test date uses this). */
-internal fun forgetBigHolidayEffects(editor: SharedPreferences.Editor) {
-    editor.remove(BIG_SHOWN_KEY)
+/**
+ * Forgets which effects were shown and when, so the next open shows the big one again (the test date uses this). Later
+ * opens then keep the usual gap, as on a real holiday.
+ */
+internal fun forgetShownHolidayEffects(editor: SharedPreferences.Editor) {
+    editor.remove(BIG_SHOWN_KEY).remove(LAST_SHOWN_KEY)
 }
 
 internal fun readHolidayEffectsSetting(context: Context): Boolean =
@@ -279,7 +282,7 @@ internal fun rememberHolidayEffects(
         val test = if (forced == null) testDate else null
         if (currentOn) {
             val testCulture = if (test != null) culture ?: HOLIDAY_TEST_LUNAR_CULTURE else culture
-            effects.onOpen(context, forced ?: test ?: LocalDate.now(), testCulture, currentOnVideoPage, skipGap = test != null)
+            effects.onOpen(context, forced ?: test ?: LocalDate.now(), testCulture, currentOnVideoPage)
         }
         onStopOrDispose { effects.clear() }
     }

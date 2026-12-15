@@ -65,8 +65,9 @@ Debug builds and PR preview APKs (version name `-pr<number>-build<run>`) add **H
 Settings → Updates & messages → Holiday effects (`BuildConfig.HOLIDAY_TEST_DATES`, code in `ui/HolidayTestDate.kt`).
 Release APKs and the Play build never have it. It offers Dec 24, Dec 25, Jan 1, Jan 2 and the coming Lunar New Year
 (the person's culture, or Vietnamese when their languages pick none). Picking a date makes the app treat it as today,
-forgets which big effects were shown and drops the 30-minute gap between opens. Leave the app and open it again:
-the first open shows the big effect (Dec 24 has none, so it shows light snow), and each later open the simple one.
+forgets which effects were shown and when. Leave the app and open it again: the first open shows the big effect
+(Dec 24 has none, so it shows light snow). Later opens keep the 30-minute gap, as on a real holiday, so the simple
+effect shows at most twice an hour (owner report 2026-12-15: it used to replay on every return to the app).
 Off goes back to the real date. The logo looks follow the test date too.
 
 ## Website
