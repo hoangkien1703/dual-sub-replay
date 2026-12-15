@@ -33,9 +33,7 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -44,7 +42,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -82,6 +79,9 @@ import com.kienhoang.dualsubreplay.data.availableRemoteMessages
 import com.kienhoang.dualsubreplay.data.builtInMessage
 import com.kienhoang.dualsubreplay.data.forLocale
 import com.kienhoang.dualsubreplay.data.messagesForBuild
+import com.kienhoang.dualsubreplay.ui.theme.IconButton
+import com.kienhoang.dualsubreplay.ui.theme.OutlinedButton
+import com.kienhoang.dualsubreplay.ui.theme.TextButton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

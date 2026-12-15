@@ -26,7 +26,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
@@ -58,6 +57,7 @@ import com.kienhoang.dualsubreplay.data.PROBLEM_REPORT_EMAIL
 import com.kienhoang.dualsubreplay.data.aiAnswerReportBody
 import com.kienhoang.dualsubreplay.data.aiAnswerReportEmailUri
 import com.kienhoang.dualsubreplay.data.aiAnswerReportSubject
+import com.kienhoang.dualsubreplay.ui.theme.TextButton
 import kotlinx.coroutines.launch
 
 /**

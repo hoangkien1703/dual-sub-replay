@@ -25,6 +25,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.*
+import com.kienhoang.dualsubreplay.ui.theme.OutlinedButton
+import com.kienhoang.dualsubreplay.ui.theme.TextButton
 import kotlinx.coroutines.*
 
 @Stable

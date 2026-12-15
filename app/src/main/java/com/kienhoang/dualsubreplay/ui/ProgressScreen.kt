@@ -18,12 +18,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -60,6 +58,8 @@ import com.kienhoang.dualsubreplay.data.immersionTotals
 import com.kienhoang.dualsubreplay.data.languageBreakdown
 import com.kienhoang.dualsubreplay.data.periodBars
 import com.kienhoang.dualsubreplay.translation.TranslationLanguages
+import com.kienhoang.dualsubreplay.ui.theme.FilterChip
+import com.kienhoang.dualsubreplay.ui.theme.TextButton
 import kotlinx.coroutines.CancellationException
 import java.time.DayOfWeek
 import java.time.LocalDate

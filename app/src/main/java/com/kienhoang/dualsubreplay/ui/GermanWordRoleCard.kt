@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,6 +37,7 @@ import com.kienhoang.dualsubreplay.data.GermanSyntaxRole
 import com.kienhoang.dualsubreplay.data.GermanTableTense
 import com.kienhoang.dualsubreplay.data.GermanVerbKind
 import com.kienhoang.dualsubreplay.data.GermanWordRole
+import com.kienhoang.dualsubreplay.ui.theme.FilterChip
 
 /**
  * "Grammar in this sentence": what the tapped word is and why it has this form here, read from its line. It does not depend on a

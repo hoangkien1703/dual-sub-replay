@@ -2,6 +2,8 @@
 <resources>
     <style name="Theme.DualSubReplay" parent="android:style/Theme.Material.NoActionBar">
         <item name="android:fontFamily">sans</item>
+        <!-- The splash and first-frame color, matched by the app-open animation (ui/AppOpenMotion.kt). -->
+        <item name="android:windowBackground">@color/splash_background</item>
         <item name="android:windowFullscreen">true</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:navigationBarColor">#061416</item>

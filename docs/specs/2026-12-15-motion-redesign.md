@@ -1,0 +1,69 @@
+# Motion redesign: logo intro, app open, loading light and springy buttons
+
+## Status
+
+Implemented (owner picks 2026-12-15; the PR's test APK is for the owner to try before merging).
+
+## Context / problem
+
+Owner request 2026-12-15: make DualSub Replay feel like a top 1 UI/UX and animation app, with a logo intro on the
+welcome page, a smooth app-open animation with the logo, a slow light or gradient while the subtitle panel loads (only
+a few times, so it doesn't distract) and animation on buttons wherever possible. Research and rules:
+[UI and motion guide](../project/ui-and-motion.md). Prototype videos with three options each were made, and the owner
+picked: **1C, 2C on the first open of each week (not the first open after install) and 2A otherwise, 3A, 4B.**
+
+## Goals
+
+- Welcome page (1C "Two subtitle lines"): the logo pops in, then "Hello, nice to meet you" writes itself as two
+  subtitle lines (language being learned on top, own language below), then the welcome title rises in.
+- App open: 2C "Reveal from the logo" on the first open of each week (Monday to Sunday), 2A "Play pop, zoom through"
+  on every other cold start. The very first open after install never gets 2C.
+- Caption loading (3A "Light over placeholder rows"): grey rows shaped like subtitle lines, with a soft light crossing
+  them twice, then still. Replaces the endless spinner.
+- Buttons (4B "Springy + haptics"): buttons, icon buttons and filter chips squash while pressed and spring back; filled
+  buttons give a light haptic click and chips a toggle tick.
+
+## Non-goals
+
+- No new libraries (no Lottie, Rive or core-splashscreen): everything is Compose.
+- The live-stream loading row (GitHub build) keeps its small spinner beside the live-captions offer.
+- No motion on subtitle rows during playback.
+
+## User-visible behavior
+
+- **App open** (`ui/AppOpenMotion.kt`): the window background is the splash color (#061416), so Android 12+'s system
+  splash and the first app frame match; the app then draws the same icon in the same place (160 dp circle) and plays:
+  - 2A: the play triangle pops (140 ms up, spring back) while the icon zooms up and fades and the background fades
+    (420 ms), about 0.56 s.
+  - 2C: the same pop, then a round hole grows from the logo with a fading cyan edge until the app shows (800 ms),
+    about 0.94 s.
+  - The app is composed under it from the first frame and the overlay takes no touches. Not after a rotation.
+    The week of each cold start is kept in `app_open_week` (never backed up).
+- **Welcome** (`ui/WelcomeLogoIntro.kt`): waits for the app-open animation, then about 1.3 s; plays once per visit to
+  the page. The language fields and buttons work from the first frame. Greetings for 17 languages, English otherwise;
+  scripts without spaces write character by character. One line only when both greetings are the same.
+- **Loading** (`ui/CaptionsLoadingSweep.kt`): "Loading captions…" (or the current status) above the rows; two passes
+  of 1.9 s with 0.35 s between; a new video starts them again.
+- **Buttons** (`ui/theme/MotionButtons.kt`): `Button`, `FilledTonalButton`, `OutlinedButton`, `TextButton`,
+  `IconButton` and `FilterChip` with Material's own parameters; the app imports these instead of Material's. Scale
+  0.95 with the `Press` spring, read in `graphicsLayer`. Haptics only on filled buttons and chips; they follow the
+  phone's touch-feedback setting.
+- "Remove animations" on: no app-open overlay, the welcome page shows in its final state, the rows stay still,
+  presses don't scale (Compose's own scale), haptics stay.
+
+## Technical constraints / invariants
+
+- `AppThemeRootTest`: the one `setContent` still starts with `DualSubTheme {`.
+- `SettingsTransferTest`: `app_open_week` is listed as never leaving the phone.
+- Battery rule (AGENTS.md "UI conventions"): the sweep is bounded (2 passes) and read in the draw phase only.
+- The icon in `ui/BrandIcon.kt` copies the paths of `ic_launcher_background.xml` and `ic_launcher_foreground.xml`;
+  change them together.
+
+## Acceptance criteria
+
+- [x] `BrandMotionRulesTest`: weeks run Monday to Sunday; 2C only on the first cold start of a week after setup; a
+      fresh install gets 2A; greetings fall back to English.
+- [x] `BrandMotionTest` saves clips (welcome-logo-intro, app-open-zoom-through, app-open-logo-reveal,
+      captions-loading-sweep, button-press, button-release) and checks each final frame shows everything.
+- [ ] Owner checks the test APK on the phone: app open (both styles), welcome page after a fresh install, a video
+      loading, and buttons.

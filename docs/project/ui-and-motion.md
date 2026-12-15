@@ -35,7 +35,7 @@ Researched 2026-12-15. "Size" is what it adds to the APK.
 | --- | --- | --- |
 | Compose animation APIs (`animate*AsState`, `Animatable`, `updateTransition`, `AnimatedContent`, `AnimatedVisibility`, `Modifier.animateItem`, `SharedTransitionLayout`) | **Use: the default for everything** | Already in the app, follow the system animation scale, cost nothing in size, and run on the same frame clock as the rest of the UI. |
 | Springs (`spring(dampingRatio, stiffness)`) | **Use for touch and position** | They keep velocity when interrupted, so a quick second tap never jumps. Use tweens only for fades and timed brand moments. |
-| [`androidx.core:core-splashscreen`](https://developer.android.com/develop/ui/views/launch/splash-screen) | **Use for the app-open animation** | Google's splash API: an animated vector icon (up to about 1000 ms) and an exit animation, back-ported to old Android. Tiny. The system shows a splash anyway since Android 12; this lets us own how it looks and leaves. |
+| [`androidx.core:core-splashscreen`](https://developer.android.com/develop/ui/views/launch/splash-screen) | **Not needed for now** | Google's splash API (animated icon, exit animation). The app-open animation is done in Compose instead (`ui/AppOpenMotion.kt`): the window background matches the system splash, and the app draws the same icon in the same place and animates it, on every Android version with no new library. |
 | Animated vector drawables (AVD) and `rememberAnimatedVectorPainter` | **Use for icon morphs** (play/pause, bookmark fill) and the splash icon | Built into Android, drawn by the render thread, made from our own vector paths. |
 | `LocalHapticFeedback` (`Confirm`, `Reject`, `SegmentTick`, `ToggleOn/Off`, `LongPress`) | **Use for meaningful actions** | Already used in Practice and Save to Practice. Not on every tap: haptics on everything feel cheap. |
 | AGSL `RuntimeShader` (Android 13+) | **Maybe, with a fallback** | Good for a soft moving light or grain on brand moments. Needs a plain gradient fallback below Android 13. Only if a brush gradient can't get the look. |
@@ -50,7 +50,7 @@ Adding any library needs a line in the PR saying what it adds in size and why Co
 ## Motion tokens
 
 Use these instead of picking numbers per screen, so the whole app moves the same way. They live in
-`ui/theme/Motion.kt` (added with the first motion PR; until then copy the values).
+`ui/theme/Motion.kt`.
 
 | Token | Value | For |
 | --- | --- | --- |
@@ -67,7 +67,11 @@ Exits are faster than enters. Things leaving get out of the way.
 ## Patterns
 
 - **Press feedback:** pressable things scale to 0.95 on press with the `Press` spring and come back on release. Read the
-  scale in `graphicsLayer { }` so the content doesn't recompose each frame. Ripple stays.
+  scale in `graphicsLayer { }` so the content doesn't recompose each frame. Ripple stays. Import `Button`,
+  `FilledTonalButton`, `OutlinedButton`, `TextButton`, `IconButton` and `FilterChip` from `ui/theme/MotionButtons.kt`
+  (same parameters as Material's), never from `androidx.compose.material3`; for anything else pressable use
+  `rememberPressScale` and `Modifier.pressScaled` from `ui/theme/Motion.kt`. Filled buttons click and chips tick
+  (haptics); text and icon buttons stay quiet.
 - **Toggles and switches:** the thumb moves with `Move`; a `ToggleOn`/`ToggleOff` haptic only on settings that change
   what the person sees.
 - **Saving and success:** the icon pops (`Pop`) and morphs (outline to filled) with one `Confirm` haptic.
@@ -83,14 +87,16 @@ Exits are faster than enters. Things leaving get out of the way.
 
 ## Brand moments
 
-Each has a cap so it stays special and cheap. Chosen looks are recorded here once the owner picks
-(prototype videos: `/mnt/project-files/ui-motion/` in the project's shared files).
+Each has a cap so it stays special and cheap. Owner picks 2026-12-15 (prototype videos with all options:
+`/mnt/project-files/ui-motion/` in the project's shared files; details:
+[motion redesign spec](../specs/2026-12-15-motion-redesign.md)).
 
 | Moment | Where | Cap |
 | --- | --- | --- |
-| Logo intro | Top of the first welcome page (languages), replacing the plain captions icon | Plays once when the page opens, about 1.2 s; the page is usable at once |
-| App open | System splash (core-splashscreen) and its exit into the app | Icon animation 1000 ms at most; never holds the app longer than its first frame needs, except while the saved state loads |
-| Loading sweep | Subtitle panel while captions load (`CaptionsLoadingPanel` in `DualSubApp.kt`) | At most 2 slow passes per load, then still. Replaces the endless spinner, so it costs less battery than today |
+| Logo intro, "Two subtitle lines" (1C) | Top of the first welcome page (`ui/WelcomeLogoIntro.kt`): the logo pops in, a greeting writes itself as two subtitle lines, the title rises in | Once per visit to the page, about 1.3 s, after the app-open animation; the page is usable at once |
+| App open (2C weekly, 2A otherwise) | Over the first frames of a cold start (`ui/AppOpenMotion.kt`), taking over from the system splash with the same icon | "Reveal from the logo" (2C) on the first open of each week, Monday to Sunday, never the first open after install; "Play pop, zoom through" (2A) otherwise. Under 1 s; the app is composed underneath and the overlay takes no touches |
+| Loading sweep, "Light over placeholder rows" (3A) | Subtitle panel while captions load (`ui/CaptionsLoadingSweep.kt`) | 2 slow passes per load, then still. Replaced the endless spinner, so it costs less battery than before |
+| Springy buttons with haptics (4B) | Every button, icon button and filter chip (`ui/theme/MotionButtons.kt`) | Only while pressed |
 | Holiday effects | See [holiday-effects.md](holiday-effects.md) | Its own rules |
 
 The sweep is the one moving effect allowed while a video may be playing. It is allowed because it is bounded (two passes,

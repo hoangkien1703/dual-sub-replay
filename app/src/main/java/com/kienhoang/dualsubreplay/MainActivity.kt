@@ -22,6 +22,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.kienhoang.dualsubreplay.data.CrashReports
 import com.kienhoang.dualsubreplay.data.ProblemLog
 import com.kienhoang.dualsubreplay.ui.AppLanguageSettings
+import com.kienhoang.dualsubreplay.ui.AppOpenHost
 import com.kienhoang.dualsubreplay.ui.AppViewModel
 import com.kienhoang.dualsubreplay.ui.GAME_CONTROLLER_SEEN_PREFERENCE
 import com.kienhoang.dualsubreplay.ui.GameControllerKeys
@@ -30,6 +31,7 @@ import com.kienhoang.dualsubreplay.ui.SetupLinkInbox
 import com.kienhoang.dualsubreplay.ui.TvRemoteKeys
 import com.kienhoang.dualsubreplay.ui.dropLeftoverFullscreenRotation
 import com.kienhoang.dualsubreplay.ui.markGameControllerSeen
+import com.kienhoang.dualsubreplay.ui.startAppOpen
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import com.kienhoang.dualsubreplay.update.AppUpdater
 import com.kienhoang.dualsubreplay.update.REMOTE_SWITCH_CHECK_MS
@@ -52,9 +54,11 @@ class MainActivity : ComponentActivity() {
         allowContentInDisplayCutout()
         updateImmersiveMode(resources.configuration)
         dropLeftoverFullscreenRotation()
+        // A cold start (not a rotation) gets the app-open animation over the first frames (AppOpenMotion.kt).
+        val openStyle = if (savedInstanceState == null) startAppOpen(this) else null
         // The app theme wraps everything once, here: a dialog or overlay added anywhere below can't
         // fall back to Material's default purple (owner screenshot, 2026-12-12). AppThemeRootTest checks it.
-        setContent { DualSubTheme { LearningPlayerRoot(viewModel) } }
+        setContent { DualSubTheme { AppOpenHost(openStyle) { LearningPlayerRoot(viewModel) } } }
         // The first controller button lists Settings → Game controller from then on.
         if (!getSharedPreferences("dual_sub_preferences", 0).getBoolean(GAME_CONTROLLER_SEEN_PREFERENCE, false)) {
             GameControllerKeys.onSeen = { markGameControllerSeen(applicationContext) }

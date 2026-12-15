@@ -17,6 +17,7 @@ import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.data.VideoKeys
 import com.kienhoang.dualsubreplay.data.WordTap
 import com.kienhoang.dualsubreplay.translation.TranslationLanguages
+import com.kienhoang.dualsubreplay.ui.theme.TextButton
 import kotlinx.coroutines.delay
 
 internal const val LIVE_TRANSLATION_DEBOUNCE_MS = 300L

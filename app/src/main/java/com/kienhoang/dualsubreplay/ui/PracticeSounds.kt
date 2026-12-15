@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,6 +35,7 @@ import com.kienhoang.dualsubreplay.data.SavedWord
 import com.kienhoang.dualsubreplay.data.audioLineOf
 import com.kienhoang.dualsubreplay.data.pictureLineOf
 import com.kienhoang.dualsubreplay.data.readAloudTexts
+import com.kienhoang.dualsubreplay.ui.theme.IconButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 

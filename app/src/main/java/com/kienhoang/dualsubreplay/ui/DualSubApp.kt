@@ -47,7 +47,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.kienhoang.dualsubreplay.ui.theme.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.kienhoang.dualsubreplay.data.VideoKeys
 import com.kienhoang.dualsubreplay.data.WordTap
@@ -59,7 +59,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.kienhoang.dualsubreplay.ui.theme.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.CompositionLocalProvider
@@ -1537,7 +1537,7 @@ private fun CaptionsLoadingPanel(state: DualSubUiState) {
     val message = state.statusMessage ?: stringResource(R.string.player_loading_captions)
     val live = LIVE_AUDIO_CAPTIONS_BUILT && state.activeVideoId != null && state.pageLiveVideoId == state.activeVideoId
     if (!live) {
-        CompactLoadingPanel(message)
+        CaptionsLoadingPlaceholder(message, state.activeVideoId)
         return
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)) {
@@ -1548,17 +1548,6 @@ private fun CaptionsLoadingPanel(state: DualSubUiState) {
             CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
             Spacer(Modifier.width(8.dp))
             Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
-
-@Composable
-private fun CompactLoadingPanel(message: String) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator(Modifier.size(34.dp), strokeWidth = 3.dp)
-            Spacer(Modifier.height(10.dp))
-            Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
