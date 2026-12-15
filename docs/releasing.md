@@ -3,7 +3,7 @@
 This page holds the CI and release details that used to live in the README. The
 actual behavior is defined by [release-on-main.yml](../.github/workflows/release-on-main.yml)
 and [automatic_release.py](../tools/automatic_release.py); contributors and agents also
-follow [Preparing PRs for owner merge](../AGENTS.md#preparing-prs-for-owner-merge).
+follow [Preparing PRs for owner merge](agents/pr-and-testing-guide.md#preparing-prs-for-owner-merge).
 
 ## Continuous integration
 

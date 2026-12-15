@@ -26,7 +26,7 @@ matching area file in the same PR when a change moves a boundary or invariant.
 
 ## Architecture invariants
 
-Tests enforce most of these. [AGENTS.md](../../AGENTS.md#architecture-rules) keeps one
+Tests enforce most of these. [AGENTS.md](../../AGENTS.md#architecture-invariants) keeps one
 line per area with the rules that must never break; each area file below holds its
 component boundaries and current invariants. Specs in [docs/specs](../specs/README.md)
 are dated records of each change, so an older spec can be superseded by a later one:
@@ -110,4 +110,4 @@ commit; [next-release-notes.yml](../../.github/workflows/next-release-notes.yml)
 what is waiting. Production signature/package/version checks, APK/checksum publication, serialized
 reservations and retries are existing safeguards. See
 [release operation and recovery](../releasing.md#official-releases-only-when-we-decide)
-and [PR preparation](../../AGENTS.md#preparing-prs-for-owner-merge); specs do not control automation.
+and [PR preparation](../agents/pr-and-testing-guide.md#preparing-prs-for-owner-merge); specs do not control automation.

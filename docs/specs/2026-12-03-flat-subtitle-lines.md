@@ -31,7 +31,7 @@ owner likes the boxes, so they stay the default, and B becomes a choice for peop
 
 ## Technical constraints / invariants
 
-- Settings rules ([AGENTS.md](../../AGENTS.md#architecture-rules)): the key `flat_subtitle_lines` is in
+- Settings rules ([AGENTS.md](../../AGENTS.md#architecture-invariants)): the key `flat_subtitle_lines` is in
   `SETTING_SPECS` (shared boolean), `SearchableSetting` (`FLAT_SUBTITLE_LINES`, Colors & theme) and
   `RESETTABLE_SETTING_KEYS`.
 - Theme rules: colors come from `MaterialTheme.colorScheme` roles; checked on Light too.

@@ -489,6 +489,8 @@ jobs:
 
       - name: Run failed device tests once more
         if: steps.device_tests.outcome == 'failure'
+        env:
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           # The hosted emulator sometimes fails a test that passes on the same code (main, 2026-11-15:
           # three tries, three different tests). Failed tests run once more; failing twice fails the job,
@@ -510,6 +512,8 @@ jobs:
             # The instrumentation crashed: run this shard's classes again, not every shard's.
             args=("-Pandroid.testInstrumentationRunnerArguments.$SHARD_FILTER")
           fi
+          # A retry keeps the first try's CPU windows: full length on main, short on PRs.
+          if [[ "$EVENT_NAME" != "pull_request" ]]; then args+=("-Pandroid.testInstrumentationRunnerArguments.fullCpuBudget=true"); fi
           status=0
           bash ./gradlew pixel2Api36DebugAndroidTest \
             -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect \
