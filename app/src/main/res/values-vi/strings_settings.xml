@@ -31,6 +31,7 @@
     <string name="settings_color_amber">Hổ phách</string>
     <string name="settings_color_rose">Hồng</string>
     <string name="settings_color_lavender">Oải hương</string>
+    <string name="settings_color_ocean">Xanh đại dương</string>
     <string name="settings_color_deep_teal">Xanh mòng két đậm</string>
     <string name="settings_color_black">Đen</string>
     <string name="settings_color_light">Sáng</string>
@@ -49,6 +50,12 @@
     <string name="settings_accent_color_hint">Đổi màu công tắc, thanh trượt, nút, viền đang chọn và các điểm nhấn khác của ứng dụng.</string>
     <string name="settings_flat_subtitle_lines_title">Dòng phụ đề phẳng</string>
     <string name="settings_flat_subtitle_lines_description">Hiện các dòng trong bảng phụ đề không có khung. Chỉ dòng đang phát có nền nhạt.</string>
+    <string name="settings_theme_default_tag">Mặc định</string>
+    <string name="settings_reset_colors_title">Đặt lại màu về mặc định</string>
+    <string name="settings_reset_colors_hint">Màu phụ đề, nền hộp phụ đề, giao diện và màu nhấn của ứng dụng trở về như ban đầu.</string>
+    <string name="settings_theme_changed">Đã đổi giao diện sang %1$s</string>
+    <string name="settings_colors_reset_done">Màu đã trở về mặc định</string>
+    <string name="settings_colors_undo">Hoàn tác</string>
     <string name="settings_app_colors_title">Màu ứng dụng</string>
     <string name="settings_app_colors_hint">Đổi màu nền, thẻ, menu và chữ của toàn bộ ứng dụng. Lớp phụ đề trên video vẫn giữ màu nền riêng.</string>
     <string name="settings_section_layout_title">Bố cục màn hình</string>

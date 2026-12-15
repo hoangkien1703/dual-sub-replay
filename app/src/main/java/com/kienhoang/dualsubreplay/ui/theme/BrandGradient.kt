@@ -76,6 +76,49 @@ internal fun brandReach(
     maxReachInHeights: Float,
 ): Float = minOf(maxOf(size.width, size.height) * reachFraction, size.height * maxReachInHeights).coerceAtLeast(1f)
 
+/** Sapphire lifted so small text stays readable on the dark theme (owner pick 2026-12-15). */
+internal val BRAND_SAPPHIRE_TEXT = Color(0xFF8FB4F2)
+
+/** How strongly the sapphire tints a selected row's fill from its bottom-left corner. */
+private const val SELECTED_ROW_SAPPHIRE = 0.55f
+
+/** How strongly it tints a filled button; softer than the logo, so the button's dark label stays at 4.5:1 or more. */
+internal const val BUTTON_SAPPHIRE = 0.6f
+
+/** [fill] with the sapphire fading in from the bottom-left, mixed in at [strength] at the corner itself. */
+internal fun sapphireCornerBrush(
+    fill: Color,
+    strength: Float,
+    maxReachInHeights: Float = Float.MAX_VALUE,
+): Brush = BrandBrush(fill, lerp(fill, BRAND_SAPPHIRE, strength), BRAND_DEFAULT_REACH, maxReachInHeights)
+
+/**
+ * True in the logo-matched theme (Ocean) with the default accent: selected rows get the logo's
+ * sapphire corner and small labels turn sapphire. Every other theme keeps flat fills.
+ */
+internal val LocalLogoTouches = staticCompositionLocalOf { false }
+
+/** A selected row's fill: [fill] with the sapphire fading in from the bottom-left in the logo theme, else flat. */
+@Composable
+internal fun selectedRowBrush(fill: Color): Brush =
+    if (LocalLogoTouches.current) {
+        sapphireCornerBrush(fill, SELECTED_ROW_SAPPHIRE)
+    } else {
+        SolidColor(fill)
+    }
+
+/**
+ * The colour of a small accent label: sapphire in the logo theme, else the accent. On a selected row
+ * the sapphire would be too faint against the row's own blue, so there it takes the row's text colour.
+ */
+@Composable
+internal fun accentLabelColor(onSelectedRow: Boolean = false): Color =
+    when {
+        !LocalLogoTouches.current -> MaterialTheme.colorScheme.primary
+        onSelectedRow -> MaterialTheme.colorScheme.onSecondaryContainer
+        else -> BRAND_SAPPHIRE_TEXT
+    }
+
 /** The brand colours of the theme in use. */
 @Composable
 internal fun brandColors(): BrandColors = BrandColors(MaterialTheme.colorScheme.primary, LocalBrandCorner.current)

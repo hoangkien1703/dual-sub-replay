@@ -14,17 +14,12 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +40,11 @@ import com.kienhoang.dualsubreplay.assistant.MAX_AI_INSTRUCTIONS_CHARS
 import com.kienhoang.dualsubreplay.assistant.MAX_AI_MEMORIES
 import com.kienhoang.dualsubreplay.assistant.MAX_AI_MEMORY_CHARS
 import com.kienhoang.dualsubreplay.assistant.aiMemoryText
+import com.kienhoang.dualsubreplay.ui.theme.Button
+import com.kienhoang.dualsubreplay.ui.theme.FilterChip
+import com.kienhoang.dualsubreplay.ui.theme.IconButton
+import com.kienhoang.dualsubreplay.ui.theme.OutlinedButton
+import com.kienhoang.dualsubreplay.ui.theme.TextButton
 
 /** The panel's Memory page, which Manage on a memory chip and the what's-new card open. */
 @Composable

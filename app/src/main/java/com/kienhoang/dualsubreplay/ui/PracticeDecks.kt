@@ -19,12 +19,10 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +41,8 @@ import com.kienhoang.dualsubreplay.data.MAX_DECK_NAME_LENGTH
 import com.kienhoang.dualsubreplay.data.PracticeDeck
 import com.kienhoang.dualsubreplay.data.cleanDeckName
 import com.kienhoang.dualsubreplay.data.resolveDeckName
+import com.kienhoang.dualsubreplay.ui.theme.IconButton
+import com.kienhoang.dualsubreplay.ui.theme.TextButton
 
 private const val DECK_PREFERENCES = "practice_decks"
 

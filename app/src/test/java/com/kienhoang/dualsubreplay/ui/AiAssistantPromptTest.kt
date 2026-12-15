@@ -92,7 +92,7 @@ class AiAssistantPromptTest {
         assertTrue("- Translation: Google Translate (online)" in prompt)
         assertTrue("- text_size: 125" in prompt)
         assertTrue("- default_view: transcript_panel" in prompt)
-        assertTrue("- app_colors: deep_teal" in prompt)
+        assertTrue("- app_colors: ocean" in prompt)
         assertTrue("- google_translate (change_translation): on" in prompt)
         // The assistant reads every setting it may change; speed only with a video open.
         AiSetting.entries.filter { it != AiSetting.PLAYBACK_SPEED }.forEach { assertTrue(it.key, "\n- ${it.key}: " in prompt) }

@@ -12,6 +12,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -38,7 +40,12 @@ class TranslationPositionAndThemeUiTest {
 
     @After
     fun forgetTheTheme() {
-        preferences.edit().remove(APP_COLOR_THEME_PREFERENCE).commit()
+        preferences
+            .edit()
+            .remove(APP_COLOR_THEME_PREFERENCE)
+            .remove(APP_THEME_ACCENT_PREFERENCE)
+            .remove(SUBTITLE_BOX_BACKGROUND_PREFERENCE)
+            .commit()
     }
 
     // Unmerged: a subtitle card is one clickable node that holds both of its lines.
@@ -123,6 +130,67 @@ class TranslationPositionAndThemeUiTest {
         composeRule.waitUntil(5_000) { background < 0.1f }
         composeRule.waitForIdle()
         saveUiEvidence("settings-navy-theme")
+
+        // The look before Ocean stays one tap away.
+        composeRule.onNodeWithTag("color_option_app_colors_deep_teal").performScrollTo().performClick()
+        composeRule.waitUntil(5_000) { preferences.getString(APP_COLOR_THEME_PREFERENCE, null) == "deep_teal" }
+        composeRule.waitForIdle()
+        saveUiEvidence("settings-deep-teal-theme")
+    }
+
+    @Test
+    fun themeCardsTagTheDefaultUndoAWrongTapAndResetPutsTheColorsBack() {
+        forgetTheTheme()
+        var original by mutableStateOf("amber")
+        composeRule.setContent {
+            DualSubTheme {
+                SubtitleSettingsDialog(
+                    sourcePreference = "auto",
+                    targetLanguage = "vi",
+                    availableSourceLanguages = emptyList(),
+                    fontScale = 1f,
+                    landscapeSplitEnabled = true,
+                    originalColorKey = original,
+                    onOriginalColorChange = { original = it },
+                    onSourceChange = {},
+                    onTargetChange = {},
+                    onFontScaleChange = {},
+                    onLandscapeSplitChange = {},
+                    onDismiss = {},
+                )
+            }
+        }
+
+        fun stored() = preferences.getString(APP_COLOR_THEME_PREFERENCE, null)
+
+        composeRule.onNodeWithTag("settings_section_colors").performScrollTo().performClick()
+        // The theme is first in the section, and Ocean says it is the default.
+        composeRule.onNodeWithTag("color_option_app_colors_ocean").assertIsSelected()
+        composeRule.onNodeWithTag("app_theme_default_tag", useUnmergedTree = true).assertIsDisplayed()
+        saveUiEvidence("settings-theme-cards")
+
+        // A wrong tap is one Undo away.
+        composeRule.onNodeWithTag("color_option_app_colors_plum").performScrollTo().performClick()
+        composeRule.waitUntil(5_000) { stored() == "plum" }
+        composeRule.onNodeWithTag("app_theme_undo").assertIsDisplayed()
+        saveUiEvidence("settings-theme-undo")
+        composeRule.onNodeWithTag("app_theme_undo_button", useUnmergedTree = true).performClick()
+        composeRule.waitUntil(5_000) { stored() == "ocean" }
+
+        // Reset puts every color back, and its Undo brings them all back again.
+        preferences
+            .edit()
+            .putString(APP_COLOR_THEME_PREFERENCE, "navy")
+            .putString(APP_THEME_ACCENT_PREFERENCE, "rose")
+            .commit()
+        composeRule.onNodeWithTag("reset_colors").performScrollTo().performClick()
+        composeRule.waitUntil(5_000) { stored() == null && original == DEFAULT_ORIGINAL_COLOR_KEY }
+        assertEquals(null, preferences.getString(APP_THEME_ACCENT_PREFERENCE, null))
+        composeRule.onNodeWithTag("reset_colors_undo").performScrollTo().assertIsDisplayed()
+        saveUiEvidence("settings-reset-colors")
+        composeRule.onNodeWithTag("reset_colors_undo_button", useUnmergedTree = true).performClick()
+        composeRule.waitUntil(5_000) { stored() == "navy" && original == "amber" }
+        assertEquals("rose", preferences.getString(APP_THEME_ACCENT_PREFERENCE, null))
     }
 
     @Test

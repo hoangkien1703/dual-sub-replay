@@ -37,6 +37,8 @@ import java.util.Date
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.kienhoang.dualsubreplay.ui.theme.Button
+import com.kienhoang.dualsubreplay.ui.theme.TextButton
 
 @Composable
 internal fun intervalLabel(interval: Long): String {

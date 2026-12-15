@@ -225,6 +225,7 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "app_language" to never(S),
         "guide_completed" to never(B),
         "onboarding_completed" to never(B),
+        "app_open_week" to never(S),
         "last_browser_url" to never(S),
         "browser_tabs" to never(S),
         "different_tab_accounts" to never(B),

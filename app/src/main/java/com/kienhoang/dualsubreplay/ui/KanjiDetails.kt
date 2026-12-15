@@ -22,11 +22,9 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -73,6 +71,8 @@ import com.kienhoang.dualsubreplay.data.MyKanjiStories
 import com.kienhoang.dualsubreplay.data.kanjiIn
 import com.kienhoang.dualsubreplay.data.kanjiPartMeaning
 import com.kienhoang.dualsubreplay.data.kanjiStoryLanguage
+import com.kienhoang.dualsubreplay.ui.theme.OutlinedButton
+import com.kienhoang.dualsubreplay.ui.theme.TextButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

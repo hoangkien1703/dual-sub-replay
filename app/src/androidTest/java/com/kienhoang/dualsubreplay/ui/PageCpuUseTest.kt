@@ -18,6 +18,7 @@ import com.kienhoang.dualsubreplay.data.CaptionProvider
 import com.kienhoang.dualsubreplay.data.CaptionTrackResult
 import com.kienhoang.dualsubreplay.data.RawCaptionCue
 import com.kienhoang.dualsubreplay.data.SubtitleWord
+import com.kienhoang.dualsubreplay.playback.WebVideoBridge
 import kotlinx.coroutines.cancel
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -98,6 +99,10 @@ class PageCpuUseTest {
             val playing = measure("playing", PLAYING_MS)
             logMemory("playing", application)
             javascript(page.get(), "window.setPaused(true); true")
+            // The app learns of the pause from its next look at the page, as on a phone a moment later. Its look
+            // waits on the test's clock, which moves only while the test waits on Compose, so wait here: otherwise
+            // the app still thinks the video plays when it leaves the screen and keeps the page going (PR 430).
+            compose.waitUntil(10_000) { WebVideoBridge.playback.value?.paused == true }
             Thread.sleep(SETTLE_MS)
             val paused = quietest("paused")
             // Off screen (another app on top, or the screen off) with the video paused, nothing of ours
@@ -116,7 +121,8 @@ class PageCpuUseTest {
             assertTrue("Paused used ${paused.total} ms of CPU a second", paused.total <= IDLE_BUDGET_MS_PER_SECOND)
             assertTrue("A page without a video used ${noVideo.total} ms of CPU a second", noVideo.total <= IDLE_BUDGET_MS_PER_SECOND)
             assertTrue(
-                "Off screen with the video paused used ${offScreen.total} ms of CPU a second",
+                "Off screen with the video paused used ${offScreen.total} ms of CPU a second " +
+                    "(app process ${offScreen.app}, page processes ${offScreen.page})",
                 offScreen.total <= OFF_SCREEN_BUDGET_MS_PER_SECOND,
             )
         } finally {

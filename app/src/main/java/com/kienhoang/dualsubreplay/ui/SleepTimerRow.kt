@@ -10,7 +10,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -34,6 +33,7 @@ import com.kienhoang.dualsubreplay.playback.SLEEP_TIMER_MINUTES
 import com.kienhoang.dualsubreplay.playback.SleepTimer
 import com.kienhoang.dualsubreplay.playback.SleepTimerChoice
 import com.kienhoang.dualsubreplay.playback.SleepTimerRun
+import com.kienhoang.dualsubreplay.ui.theme.FilterChip
 import kotlinx.coroutines.delay
 
 /** Settings → Playback → Show in quick settings: the Sleep timer also sits in the gear popup. Off by default. */

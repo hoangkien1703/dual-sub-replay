@@ -10,8 +10,12 @@ const val APP_COLOR_THEME_PREFERENCE = "app_color_theme"
 
 /**
  * The colors of the whole app: backgrounds, cards, dialogs and text. [hue] and [saturation] recolor
- * the dark teal palette ([saturation] scales it); teal keeps it as it is, and light has its own.
- * The overlay on the video keeps its own background ([SubtitleBoxBackgroundOption]).
+ * the dark teal palette ([saturation] scales it), and [lift] brightens its dark backgrounds; teal keeps
+ * it as it is, and light has its own. The overlay on the video keeps its own background
+ * ([SubtitleBoxBackgroundOption]).
+ *
+ * Ocean is the default (owner pick 2026-12-15, "E, bright ocean"): a brighter blue that matches the
+ * logo, with the logo's own cyan and sapphire touches ([logoColors]). Deep teal is the look before it.
  */
 internal enum class AppColorThemeOption(
     override val key: String,
@@ -19,7 +23,10 @@ internal enum class AppColorThemeOption(
     override val argb: Long,
     val hue: Float? = null,
     val saturation: Float = 1f,
+    val lift: Float = 1f,
+    val logoColors: Boolean = false,
 ) : ColorSettingOption {
+    OCEAN("ocean", R.string.settings_color_ocean, 0xFF11293A, hue = 205f, saturation = 1.1f, lift = 1.6f, logoColors = true),
     DEEP_TEAL("deep_teal", R.string.settings_color_deep_teal, 0xFF0C2023),
     BLACK("black", R.string.settings_color_black, 0xFF000000, saturation = 0f),
     NAVY("navy", R.string.settings_color_navy, 0xFF0E1A30, hue = 220f),
@@ -32,10 +39,10 @@ internal enum class AppColorThemeOption(
     val isLight: Boolean get() = this == LIGHT
 }
 
-internal val DEFAULT_APP_COLOR_THEME_KEY = AppColorThemeOption.DEEP_TEAL.key
+internal val DEFAULT_APP_COLOR_THEME_KEY = AppColorThemeOption.OCEAN.key
 
 internal fun storedAppColorTheme(raw: String?): AppColorThemeOption =
-    AppColorThemeOption.entries.firstOrNull { it.key == raw } ?: AppColorThemeOption.DEEP_TEAL
+    AppColorThemeOption.entries.firstOrNull { it.key == raw } ?: AppColorThemeOption.OCEAN
 
 /** True while the app shows the light theme, so subtitle text on app surfaces uses its dark shades. */
 @Composable

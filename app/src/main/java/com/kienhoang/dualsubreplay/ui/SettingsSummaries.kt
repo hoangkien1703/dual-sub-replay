@@ -70,7 +70,7 @@ internal data class SettingsSummaryState(
     val sleepTimerMinutesLeft: Int = 0,
     val sleepTimerInQuickSettings: Boolean = false,
     val wholeTranscript: Boolean = false,
-    val appColors: AppColorThemeOption = AppColorThemeOption.DEEP_TEAL,
+    val appColors: AppColorThemeOption = AppColorThemeOption.OCEAN,
     /** Null in builds without the assistant, which have no AI section. */
     val ai: AiSummaryState? = null,
     val autoUpdate: Boolean = false,

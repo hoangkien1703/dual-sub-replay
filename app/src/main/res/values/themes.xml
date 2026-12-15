@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.DualSubReplay" parent="android:style/Theme.Material.NoActionBar">
         <item name="android:fontFamily">sans</item>
+        <!-- The first-frame color behind the app. -->
+        <item name="android:windowBackground">@color/splash_background</item>
+        <!-- Android 12+ splash: the brand cyan, slid away by the app-open animation (ui/AppOpenMotion.kt). -->
+        <item name="android:windowSplashScreenBackground" tools:targetApi="s">@color/launcher_background</item>
         <item name="android:windowFullscreen">true</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:navigationBarColor">#061416</item>

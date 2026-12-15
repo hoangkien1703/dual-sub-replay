@@ -17,13 +17,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,6 +49,9 @@ import com.kienhoang.dualsubreplay.data.dictionarySite
 import com.kienhoang.dualsubreplay.data.encodeOwnDictionaries
 import com.kienhoang.dualsubreplay.data.newDictionaryProblem
 import com.kienhoang.dualsubreplay.data.parseOwnDictionaries
+import com.kienhoang.dualsubreplay.ui.theme.Button
+import com.kienhoang.dualsubreplay.ui.theme.IconButton
+import com.kienhoang.dualsubreplay.ui.theme.TextButton
 
 /** A word to look up from the tap bar, in the language of its line. */
 internal data class DictionaryLookup(

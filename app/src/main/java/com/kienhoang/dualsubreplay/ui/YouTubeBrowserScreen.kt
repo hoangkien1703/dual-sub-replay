@@ -32,7 +32,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material3.Button
+import com.kienhoang.dualsubreplay.ui.theme.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -655,11 +655,14 @@ internal fun SingleYouTubePage(
                     url: String?,
                 ) {
                     finishOfflineRetry()
+                    // The first page has something on screen: the app-open logo can move (AppOpenMotion.kt).
+                    AppOpenMotion.markPageReady()
                 }
 
                 override fun onPageFinished(view: WebView, url: String?) {
                     super.onPageFinished(view, url)
                     finishOfflineRetry()
+                    AppOpenMotion.markPageReady()
                     if (url != null && handleMainFrameUrl(view, url)) return
                     rendererRecoveryUsed = false
                     webViewUnavailable = false

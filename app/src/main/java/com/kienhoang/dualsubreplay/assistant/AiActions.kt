@@ -42,7 +42,7 @@ internal val AI_SUBTITLE_COLORS = listOf("ice_white", "sky_blue", "mint", "amber
 internal val AI_OVERLAY_BACKGROUNDS = listOf("deep_teal", "black", "navy", "slate", "plum", "forest")
 
 /** The keys of `AppColorThemeOption`; a test keeps them equal. */
-internal val AI_APP_COLORS = listOf("deep_teal", "black", "navy", "slate", "plum", "forest", "light")
+internal val AI_APP_COLORS = listOf("ocean", "deep_teal", "black", "navy", "slate", "plum", "forest", "light")
 
 /** The keys of `AppThemeAccentOption`; a test keeps them equal. */
 internal val AI_ACCENT_COLORS = listOf("cyan", "blue", "mint", "amber", "rose", "lavender")

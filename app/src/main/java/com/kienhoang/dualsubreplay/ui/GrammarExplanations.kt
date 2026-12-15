@@ -12,7 +12,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,6 +43,7 @@ import com.kienhoang.dualsubreplay.data.grammarForSelection
 import com.kienhoang.dualsubreplay.data.grammarLanguage
 import com.kienhoang.dualsubreplay.data.grammarMatches
 import com.kienhoang.dualsubreplay.translation.TranslationLanguages
+import com.kienhoang.dualsubreplay.ui.theme.TextButton
 
 /**
  * How each grammar meaning reads to the learner: the Japanese rule points here, the Japanese

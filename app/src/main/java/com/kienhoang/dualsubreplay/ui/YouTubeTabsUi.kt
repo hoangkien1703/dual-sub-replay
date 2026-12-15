@@ -40,14 +40,11 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationDrawerItem
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -71,6 +68,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -97,6 +95,11 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.ui.theme.Button
+import com.kienhoang.dualsubreplay.ui.theme.IconButton
+import com.kienhoang.dualsubreplay.ui.theme.OutlinedButton
+import com.kienhoang.dualsubreplay.ui.theme.accentLabelColor
+import com.kienhoang.dualsubreplay.ui.theme.selectedRowBrush
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -473,11 +476,11 @@ private fun BrowserTabRow(
     val dragScale by animateFloatAsState(if (isDragged) DRAG_ROW_SCALE else 1f, label = "tab_drag_scale")
     val targetElevationPx = with(LocalDensity.current) { if (isDragged) DRAG_ROW_ELEVATION.toPx() else 0f }
     val dragElevationPx by animateFloatAsState(targetElevationPx, label = "tab_drag_elevation")
-    val containerColor =
+    val containerBrush =
         when {
-            active -> MaterialTheme.colorScheme.secondaryContainer
-            isDragged -> MaterialTheme.colorScheme.surfaceContainerHighest
-            else -> Color.Transparent
+            active -> selectedRowBrush(MaterialTheme.colorScheme.secondaryContainer)
+            isDragged -> SolidColor(MaterialTheme.colorScheme.surfaceContainerHighest)
+            else -> SolidColor(Color.Transparent)
         }
     Row(
         Modifier
@@ -493,7 +496,7 @@ private fun BrowserTabRow(
                 shape = rowShape
                 clip = false
             }.clip(rowShape)
-            .background(containerColor)
+            .background(containerBrush)
             .clickable(enabled = !isAnyDragging, role = Role.Tab, onClick = onOpen)
             .semantics {
                 selected = active
@@ -535,7 +538,7 @@ private fun BrowserTabRow(
                 Text(
                     tabAccountName(tab.account),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = accentLabelColor(onSelectedRow = active),
                     modifier = Modifier.testTag("browser_tab_account_${tab.id}"),
                 )
             }
