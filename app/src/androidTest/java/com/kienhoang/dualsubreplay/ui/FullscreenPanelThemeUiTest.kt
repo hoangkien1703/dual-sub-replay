@@ -76,6 +76,9 @@ class FullscreenPanelThemeUiTest {
             assertTrue("${theme.name} box is $boxPixel, not $expected", boxPixel.looksLike(expected))
 
             composeRule.onNodeWithTag("learning_subtitle_overlay").performClick()
+            // Past the pill's 160 ms fade-in, so it is checked at full strength.
+            composeRule.mainClock.advanceTimeBy(PILL_FADE_IN_MS)
+            composeRule.waitForIdle()
             val pill = composeRule.onNodeWithTag(OVERLAY_TOOLS_TAG).captureToImage()
             val pillPixel = pill.pixelAtX(pill.width / 2f, 4f)
             assertTrue("${theme.name} pill is $pillPixel, not $expected", pillPixel.looksLike(overlayToolsColor(expected)))
@@ -113,5 +116,6 @@ class FullscreenPanelThemeUiTest {
 
     private companion object {
         const val TOLERANCE = 0.035f
+        const val PILL_FADE_IN_MS = 400L
     }
 }
