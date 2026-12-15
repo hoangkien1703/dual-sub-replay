@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import com.kienhoang.dualsubreplay.ui.APP_COLOR_THEME_PREFERENCE
 import com.kienhoang.dualsubreplay.ui.AppColorThemeOption
+import com.kienhoang.dualsubreplay.ui.DEFAULT_APP_COLOR_THEME_KEY
 import com.kienhoang.dualsubreplay.ui.DEFAULT_APP_THEME_ACCENT_KEY
 import com.kienhoang.dualsubreplay.ui.RESETTABLE_SETTING_KEYS
 import com.kienhoang.dualsubreplay.ui.storedAppColorTheme
@@ -17,14 +18,29 @@ class AppColorThemeTest {
     private fun scheme(theme: AppColorThemeOption) = dualSubColorScheme(DEFAULT_APP_THEME_ACCENT_KEY, theme.key)
 
     @Test
-    fun theDefaultThemeKeepsTodaysTeal() {
+    fun deepTealKeepsTheOldLookExactly() {
         val teal = scheme(AppColorThemeOption.DEEP_TEAL)
         assertEquals(Color(0xFF061416).toArgb(), teal.background.toArgb())
         assertEquals(Color(0xFF0E2427).toArgb(), teal.surfaceContainer.toArgb())
-        assertEquals(dualSubColorScheme(DEFAULT_APP_THEME_ACCENT_KEY).surface, teal.surface)
-        assertEquals(AppColorThemeOption.DEEP_TEAL, storedAppColorTheme(null))
-        assertEquals(AppColorThemeOption.DEEP_TEAL, storedAppColorTheme("rainbow"))
+        assertEquals(Color(0xFF13C6D7).toArgb(), teal.primary.toArgb())
         assertTrue(APP_COLOR_THEME_PREFERENCE in RESETTABLE_SETTING_KEYS)
+    }
+
+    @Test
+    fun oceanIsTheDefaultAndUsesTheLogosColours() {
+        assertEquals(AppColorThemeOption.OCEAN, storedAppColorTheme(null))
+        assertEquals(AppColorThemeOption.OCEAN, storedAppColorTheme("rainbow"))
+        assertEquals(AppColorThemeOption.OCEAN.key, DEFAULT_APP_COLOR_THEME_KEY)
+        val ocean = scheme(AppColorThemeOption.OCEAN)
+        assertEquals(dualSubColorScheme(DEFAULT_APP_THEME_ACCENT_KEY).surface, ocean.surface)
+        // The logo's cyan with the default accent; a colour picked in Settings stays that colour.
+        assertEquals(LOGO_CYAN, ocean.primary)
+        assertEquals(Color(0xFFFF7A8A), dualSubColorScheme("rose", AppColorThemeOption.OCEAN.key).primary)
+        // Blue, and brighter than the teal it was made from.
+        val surface = ocean.surface
+        assertTrue(surface.blue > surface.green && surface.green > surface.red)
+        assertTrue(lightness(surface) > lightness(scheme(AppColorThemeOption.DEEP_TEAL).surface) * 1.4f)
+        assertTrue(contrast(BRAND_SAPPHIRE_TEXT, ocean.surface) >= 4.5f)
     }
 
     @Test
@@ -57,6 +73,15 @@ class AppColorThemeTest {
         val navy = retint(teal, 220f, 1f)
         assertTrue(navy.blue > navy.green && navy.green > navy.red)
         assertEquals(lightness(teal), lightness(navy), 0.01f)
+    }
+
+    @Test
+    fun liftBrightensDarkColoursButNotText() {
+        val dark = Color(0xFF0C2023)
+        assertEquals(lightness(dark) * 1.6f, lightness(retint(dark, null, 1f, lift = 1.6f)), 0.01f)
+        assertEquals(0.5f, lightness(retint(Color(0xFF2A4649), null, 1f, lift = 5f)), 0.01f)
+        val text = Color(0xFFE4F5F6)
+        assertEquals(lightness(text), lightness(retint(text, null, 1f, lift = 1.6f)), 0.01f)
     }
 
     private fun lightness(color: Color) = (maxOf(color.red, color.green, color.blue) + minOf(color.red, color.green, color.blue)) / 2f

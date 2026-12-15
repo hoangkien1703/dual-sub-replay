@@ -166,7 +166,7 @@ class AiActionsTest {
                 "show an Apply button" in
                 description,
         )
-        assertTrue("app_colors: deep_teal, black, navy, slate, plum, forest or light" in description)
+        assertTrue("app_colors: ocean, deep_teal, black, navy, slate, plum, forest or light" in description)
     }
 
     @Test

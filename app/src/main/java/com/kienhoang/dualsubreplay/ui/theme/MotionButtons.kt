@@ -1,6 +1,7 @@
 package com.kienhoang.dualsubreplay.ui.theme
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
@@ -10,11 +11,13 @@ import androidx.compose.material3.ButtonElevation
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SelectableChipColors
 import androidx.compose.material3.SelectableChipElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -35,6 +38,9 @@ import androidx.compose.material3.TextButton as MaterialTextButton
  * conventions" says to use them for new buttons.
  */
 
+/** How far the sapphire reaches into a filled button, in button heights, so a wide button stays mostly cyan. */
+private const val BUTTON_SAPPHIRE_REACH = 2.2f
+
 @Composable
 fun Button(
     onClick: () -> Unit,
@@ -50,15 +56,29 @@ fun Button(
 ) {
     val source = interactionSource ?: remember { MutableInteractionSource() }
     val haptics = LocalHapticFeedback.current
+    // In the logo theme a filled accent button gets the logo's sapphire corner, like the logo itself.
+    val sapphire = LocalLogoTouches.current && enabled && colors.containerColor == MaterialTheme.colorScheme.primary
     MaterialButton(
         onClick = {
             haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
             onClick()
         },
-        modifier = modifier.pressScaled(rememberPressScale(source, enabled)),
+        modifier =
+            modifier
+                .pressScaled(rememberPressScale(source, enabled))
+                .then(
+                    if (sapphire) {
+                        Modifier.background(
+                            sapphireCornerBrush(colors.containerColor, BUTTON_SAPPHIRE, BUTTON_SAPPHIRE_REACH),
+                            shape,
+                        )
+                    } else {
+                        Modifier
+                    },
+                ),
         enabled = enabled,
         shape = shape,
-        colors = colors,
+        colors = if (sapphire) colors.copy(containerColor = Color.Transparent) else colors,
         elevation = elevation,
         border = border,
         contentPadding = contentPadding,

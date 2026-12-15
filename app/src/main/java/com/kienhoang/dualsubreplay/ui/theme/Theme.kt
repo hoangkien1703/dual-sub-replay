@@ -37,6 +37,10 @@ private const val LIGHT_ACCENT_DARKENING = 0.35f
 private const val LIGHT_CONTAINER_TINT = 0.82f
 private const val HUE_SEXTANT = 60f
 private const val FULL_CIRCLE = 360f
+private const val HALF_LIGHTNESS = 0.5f
+
+/** The logo's own cyan, which the logo-matched theme uses in place of the default accent. */
+internal val LOGO_CYAN = Color(0xFF00C5E5)
 
 internal fun dualSubColorScheme(
     accentKey: String,
@@ -46,17 +50,24 @@ internal fun dualSubColorScheme(
     return if (theme.isLight) lightDualSubColorScheme(appThemeAccentColor(accentKey)) else darkDualSubColorScheme(accentKey, theme)
 }
 
-/** The dark teal palette, recolored by [theme]'s hue and saturation. */
+/** The accent for [theme]: the logo's cyan when the theme matches the logo and the accent is the default. */
+internal fun themeAccentColor(
+    accentKey: String,
+    theme: AppColorThemeOption,
+): Color = if (theme.logoColors && accentKey == DEFAULT_APP_THEME_ACCENT_KEY) LOGO_CYAN else appThemeAccentColor(accentKey)
+
+/** The dark teal palette, recolored by [theme]'s hue and saturation, its dark backgrounds lifted by its lift. */
 private fun darkDualSubColorScheme(
     accentKey: String,
     theme: AppColorThemeOption,
 ): ColorScheme {
-    fun tint(argb: Long): Color = retint(Color(argb), theme.hue, theme.saturation)
+    fun tint(argb: Long): Color = retint(Color(argb), theme.hue, theme.saturation, theme.lift)
     val black = theme == AppColorThemeOption.BLACK
+    val accent = themeAccentColor(accentKey, theme)
     return darkColorScheme(
-        primary = appThemeAccentColor(accentKey),
+        primary = accent,
         onPrimary = tint(0xFF001F23),
-        secondary = appThemeAccentColor(accentKey),
+        secondary = accent,
         tertiary = Color(0xFFFFC95C),
         background = if (black) Color.Black else tint(0xFF061416),
         onBackground = tint(0xFFE4F5F6),
@@ -123,13 +134,18 @@ private fun lightDualSubColorScheme(accent: Color): ColorScheme {
     )
 }
 
-/** [color] with its hue replaced by [hue] (when given) and its saturation scaled; lightness stays. */
+/**
+ * [color] with its hue replaced by [hue] (when given) and its saturation scaled. Lightness stays,
+ * except that a dark color's lightness is multiplied by [lift], up to half: backgrounds get brighter
+ * while text, already light, keeps its contrast.
+ */
 internal fun retint(
     color: Color,
     hue: Float?,
     saturationScale: Float,
+    lift: Float = 1f,
 ): Color {
-    if (hue == null && saturationScale == 1f) return color
+    if (hue == null && saturationScale == 1f && lift == 1f) return color
     val max = maxOf(color.red, color.green, color.blue)
     val min = minOf(color.red, color.green, color.blue)
     val lightness = (max + min) / 2f
@@ -145,7 +161,7 @@ internal fun retint(
     return Color.hsl(
         (hue ?: ownHue).mod(FULL_CIRCLE),
         (saturation * saturationScale).coerceIn(0f, 1f),
-        lightness.coerceIn(0f, 1f),
+        (if (lightness < HALF_LIGHTNESS) minOf(lightness * lift, HALF_LIGHTNESS) else lightness).coerceIn(0f, 1f),
         color.alpha,
     )
 }
@@ -203,7 +219,13 @@ fun DualSubTheme(content: @Composable () -> Unit) {
     }
     // The logo's sapphire corner joins only the default accent; any other accent stays flat.
     val brandCorner = if (accentKey == DEFAULT_APP_THEME_ACCENT_KEY) BRAND_SAPPHIRE else null
-    CompositionLocalProvider(LocalBrandCorner provides brandCorner, LocalFlatSubtitleLines provides rememberFlatSubtitleLines()) {
+    // The logo-matched theme also puts sapphire on selected rows and small labels.
+    val logoTouches = brandCorner != null && storedAppColorTheme(themeKey).logoColors
+    CompositionLocalProvider(
+        LocalBrandCorner provides brandCorner,
+        LocalLogoTouches provides logoTouches,
+        LocalFlatSubtitleLines provides rememberFlatSubtitleLines(),
+    ) {
         MaterialTheme(colorScheme = colors, typography = contentDirectionTypography, content = content)
     }
 }

@@ -123,6 +123,12 @@ class TranslationPositionAndThemeUiTest {
         composeRule.waitUntil(5_000) { background < 0.1f }
         composeRule.waitForIdle()
         saveUiEvidence("settings-navy-theme")
+
+        // The look before Ocean stays one tap away.
+        composeRule.onNodeWithTag("color_option_app_colors_deep_teal").performScrollTo().performClick()
+        composeRule.waitUntil(5_000) { preferences.getString(APP_COLOR_THEME_PREFERENCE, null) == "deep_teal" }
+        composeRule.waitForIdle()
+        saveUiEvidence("settings-deep-teal-theme")
     }
 
     @Test

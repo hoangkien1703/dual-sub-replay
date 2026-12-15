@@ -119,9 +119,22 @@ then nothing draws) and because it replaces a spinner that drew every frame for 
 - Anything that can run during playback is checked with `PageCpuUseTest` against main.
 - Brand moments draw from vector paths or brushes: no bitmaps, videos or GIFs in the APK.
 
+## Colour themes
+
+- **Ocean is the default** (owner pick 2026-12-15, "E, bright ocean"). It is the dark teal palette moved to hue 205,
+  saturation x1.1, with dark backgrounds brightened x1.6 (`lift` in `AppColorThemeOption`), so it reads as a lighter
+  blue that matches the logo rather than navy or purple.
+- In Ocean with the default accent the app uses the logo's own colours: the accent is the logo cyan `#00C5E5`
+  (`LOGO_CYAN`), filled buttons and selected rows get the sapphire corner from the bottom-left, and small accent
+  labels are lifted sapphire `#8FB4F2` (`LocalLogoTouches`, `selectedRowBrush`, `accentLabelColor` in
+  `ui/theme/BrandGradient.kt`). Other themes keep flat fills.
+- **Deep teal** is the look before Ocean and stays exactly as it was (accent `#13C6D7`) in Settings > Colors.
+- New selected states and small accent labels use `selectedRowBrush` and `accentLabelColor`, so Ocean stays
+  consistent. Small text stays at least 4.5:1 against what it sits on.
+
 ## Checklist for a UI or motion PR
 
-- Dark and Light themes, and one custom accent color (the brand gradient only shows on the default cyan).
+- Ocean (the default), Deep teal, Light, and one custom accent color (the brand gradient only shows on the default cyan).
 - "Remove animations" on: still correct and complete.
 - A `saveUiMotion` clip for each new motion so the PR comment shows it as a GIF.
 - Haptics only where the patterns above say.

@@ -152,3 +152,10 @@ The owner asked whether the open could use the logo's two corner colours (cyan t
   before; the Android 12+ system splash still starts plain cyan, because Android draws one flat colour first.
 - `AppOpenCoverPainter` draws it for both the system splash and the older-phone overlay. Tests:
   `theSapphireGrowsFromTheBottomLeftUntilItFillsTheScreen`; the saved clips are 500 ms longer.
+
+### Colour theme: Ocean (owner pick 2026-12-15)
+
+The owner asked whether the app's teal matched the logo, liked a navy and sapphire version but found it too dark and
+purple, and picked "E, bright ocean" from five lighter blues. Ocean is the new default; Deep teal stays in Settings as
+the old look. See [UI and motion, Colour themes](../project/ui-and-motion.md#colour-themes). The owner asked what to
+call it; it is "Ocean" so it sits with the other plain colour names.
