@@ -72,6 +72,7 @@ internal fun ComponentActivity.playAppOpenOnSplash(style: AppOpenStyle) {
 }
 
 /** "Hold, then lift": the logo grows a little while the splash fades and the app settles to full size. */
+@RequiresApi(Build.VERSION_CODES.S)
 private suspend fun liftSplash(splash: SplashScreenView) {
     val icon = splash.iconView
     AppOpenMotion.contentScale = LIFT_CONTENT_START_SCALE
@@ -84,6 +85,7 @@ private suspend fun liftSplash(splash: SplashScreenView) {
 }
 
 /** "Light sweep, then reveal": one light over the logo, then the app opens out from the logo's shape. */
+@RequiresApi(Build.VERSION_CODES.S)
 private suspend fun sweepAndRevealSplash(splash: SplashScreenView) {
     val icon = splash.iconView
     val logo = icon?.let { visibleLogoBounds(splash, it) }
@@ -93,7 +95,7 @@ private suspend fun sweepAndRevealSplash(splash: SplashScreenView) {
     }
     val sweep = SweepView(splash.context, logo)
     splash.addView(sweep, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-    animateFraction(SWEEP_MS, SweepInterpolator) { p -> sweep.progress = p }
+    animateFraction(LOGO_SWEEP_MS, SweepInterpolator) { p -> sweep.progress = p }
     splash.removeView(sweep)
     val background = HoleBackground(SplashBackground.toArgb(), logo)
     splash.background = background

@@ -64,7 +64,7 @@ internal const val APP_OPEN_MAX_WAIT_MS = 2_500L
 internal const val LIFT_MS = 340L
 internal const val LIFT_GROWTH = 0.12f
 internal const val LIFT_CONTENT_START_SCALE = 0.95f
-internal const val SWEEP_MS = 700L
+internal const val LOGO_SWEEP_MS = 700L
 internal const val REVEAL_MS = 480L
 internal const val REVEAL_CONTENT_START_SCALE = 1.04f
 
@@ -85,7 +85,7 @@ private val FALLBACK_LOGO_SIZE = 112.dp
 internal val SplashBackground = Color(0xFF061416)
 
 /** A slow in-out for the light sweep. */
-internal val SweepEasing = CubicBezierEasing(0.45f, 0f, 0.55f, 1f)
+internal val LogoSweepEasing = CubicBezierEasing(0.45f, 0f, 0.55f, 1f)
 
 /** App-open state the activity, the first page and the welcome intro share. */
 internal object AppOpenMotion {
@@ -206,7 +206,7 @@ private fun AppOpenOverlay(style: AppOpenStyle) {
         try {
             awaitAppReady()
             if (style == AppOpenStyle.SWEEP_REVEAL) {
-                sweep.animateTo(1f, tween(SWEEP_MS.toInt(), easing = SweepEasing))
+                sweep.animateTo(1f, tween(LOGO_SWEEP_MS.toInt(), easing = LogoSweepEasing))
                 AppOpenMotion.contentScale = REVEAL_CONTENT_START_SCALE
                 exit.animateTo(1f, tween(REVEAL_MS.toInt(), easing = Motion.BrandEasing)) {
                     AppOpenMotion.contentScale = revealContentScale(value)
@@ -238,7 +238,7 @@ private fun AppOpenOverlay(style: AppOpenStyle) {
             val tile = RoundRect(Rect(center, shown / 2f), CornerRadius(shown * LOGO_CORNER_SHARE))
             clipPath(Path().apply { addRoundRect(tile) }) {
                 drawBrandIcon(center, shown)
-                if (sweep.value > 0f && sweep.value < 1f) drawSweep(Rect(center, shown / 2f), sweep.value)
+                if (sweep.value > 0f && sweep.value < 1f) drawLogoSweep(Rect(center, shown / 2f), sweep.value)
                 if (iconAlpha < 1f) drawRect(SplashBackground, alpha = 1f - iconAlpha)
             }
         }
@@ -303,7 +303,7 @@ internal fun sweepBandCenter(
 }
 
 /** One band of light crossing [area] from its top-left to its bottom-right as [progress] goes 0 to 1. */
-private fun DrawScope.drawSweep(
+private fun DrawScope.drawLogoSweep(
     area: Rect,
     progress: Float,
 ) {
