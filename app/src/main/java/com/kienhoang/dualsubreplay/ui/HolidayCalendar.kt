@@ -129,6 +129,9 @@ internal const val HOLIDAY_BANNER_DELAY_MS = 3_000L
 /** Backstop for a scrolling banner that never finishes its passes. */
 internal const val HOLIDAY_BANNER_MAX_MS = 60_000L
 
+/** After a cold start, the effect and the banner start this long after the app-open animation has finished. */
+internal const val HOLIDAY_AFTER_APP_OPEN_MS = 500L
+
 internal const val SNOW_DURATION_MS = 6_000L
 
 /**

@@ -38,6 +38,10 @@ a learning app on the day (owner OK 2026-12-14). It still shows only once a year
   page is a video, which reopens a moment after the app opens), the big effect is kept back and shows when the person
   leaves that page during this open; it counts as shown only then. A simple effect on a video page is skipped and
   doesn't count toward the twice-an-hour limit (owner report 2026-12-14: the reopening video ended the effect at once).
+- **After the app-open animation (owner ask 2026-12-15):** on a cold start the effect and the greeting wait until the
+  app-open animation has finished, then 0.5 s more (`HOLIDAY_AFTER_APP_OPEN_MS`, `HolidayEffects.afterAppOpen`), so they
+  never play under the opening cover. When the app only comes back to the front they start at once. A tap during the
+  wait doesn't skip a simple effect.
 - **"Remove animations"** (Android accessibility): no effect over the app, and the greeting stays still in the top bar.
 - **Fireworks** (owner ask 2026-12-14, "launch to the sky and bloom"): each one is a rocket that climbs from the
   bottom with a glowing streak and flickering sparks, slows down, flashes and blooms. Four shapes: peony (a full ball

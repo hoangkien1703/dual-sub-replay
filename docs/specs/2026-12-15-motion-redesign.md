@@ -172,3 +172,21 @@ test paused the video the app still thought it played, and off screen it kept th
 play. The app looks on a timer that, in a Compose test, moves only while the test waits on Compose, and the
 motion changes shifted when that happened. The test now waits until the app has seen the pause (as a phone does
 a moment later); off screen then measures 0.4, like main. The budget is unchanged.
+
+### Holiday effects after the open, and a faster first YouTube page (owner test 2026-12-15)
+
+The owner tested build 1383, said to merge, and asked for two more things:
+
+- "The special effect should happen after 0.5s of animation open app": on a cold start the holiday effect and its
+  greeting now wait until the app-open animation has finished, then 0.5 s more. Before, they started with the app and
+  played under the opening cover. See [holiday-effects.md](../project/holiday-effects.md) and
+  [One moment at a time](../project/ui-and-motion.md#one-moment-at-a-time). Test: `HolidayAfterAppOpenTest`.
+- "The first time user open the app after fresh install and done the welcome pages, YouTube page load a bit longer":
+  the setup pages show no web page, so the web engine, the connection to YouTube and YouTube's files all started cold
+  when setup ended. `YouTubeWarmUp.kt` now starts the web engine 2.5 s after the app open while the setup pages show,
+  and on Wi-Fi opens YouTube's home page once in a hidden web view (same settings as the real page, never shown,
+  closed once loaded plus 2 s, after 20 s at most, or when setup ends). Not on mobile data, where it would download the
+  page twice. Not measured on a phone yet: the owner checks it on the next fresh install.
+
+The owner also asked for everything learned about UI, UX and motion to be written down for later:
+[UI and motion guide, Lessons from the 2026-12-15 redesign](../project/ui-and-motion.md#lessons-from-the-2026-12-15-redesign).

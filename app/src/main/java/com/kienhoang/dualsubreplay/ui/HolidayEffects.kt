@@ -25,6 +25,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -154,6 +155,14 @@ internal class HolidayEffects {
     var bannerScrolls by mutableStateOf(true)
         private set
 
+    /**
+     * False from a cold start until [HOLIDAY_AFTER_APP_OPEN_MS] after the app-open animation has finished, so the
+     * effect and the banner wait and never play under or over it (owner ask, 2026-12-15). Always true when the app
+     * comes back to the front without that animation.
+     */
+    var afterAppOpen by mutableStateOf(AppOpenMotion.finished)
+        internal set
+
     fun start(
         show: HolidayShow,
         animationsOff: Boolean,
@@ -273,6 +282,12 @@ internal fun rememberHolidayEffects(
     // Read when the app opens, so a test date picked in Settings shows on the next open, not behind Settings.
     val testDate by rememberUpdatedState(rememberHolidayTestDate())
     LaunchedEffect(on) { if (!on) effects.clear() }
+    LaunchedEffect(effects) {
+        if (effects.afterAppOpen) return@LaunchedEffect
+        snapshotFlow { AppOpenMotion.finished }.first { it }
+        delay(HOLIDAY_AFTER_APP_OPEN_MS)
+        effects.afterAppOpen = true
+    }
     LifecycleStartEffect(effects, forced) {
         val test = if (forced == null) testDate else null
         if (currentOn) {
@@ -283,8 +298,8 @@ internal fun rememberHolidayEffects(
     }
     LaunchedEffect(effects, onVideoPage) { if (!onVideoPage) effects.onLeftVideoPage(context) }
     // A still banner shows for HOLIDAY_BANNER_MS; a scrolling one ends after its passes (this is only a backstop).
-    LaunchedEffect(effects.show, effects.bannerOn, effects.bannerScrolls) {
-        if (effects.bannerOn) {
+    LaunchedEffect(effects.show, effects.bannerOn, effects.bannerScrolls, effects.afterAppOpen) {
+        if (effects.bannerOn && effects.afterAppOpen) {
             delay(if (effects.bannerScrolls) HOLIDAY_BANNER_MAX_MS else HOLIDAY_BANNER_MS)
             effects.bannerDone()
         }
@@ -303,7 +318,9 @@ internal fun HolidayBannerSlot(
 ) {
     Box(modifier.fillMaxWidth().height(TOP_BAR_BUTTON_HEIGHT), contentAlignment = Alignment.Center) {
         val show = effects.show
-        if (show != null && effects.bannerOn) HolidayBanner(show, effects.bannerScrolls, onDone = effects::bannerDone)
+        if (show != null && effects.bannerOn && effects.afterAppOpen) {
+            HolidayBanner(show, effects.bannerScrolls, onDone = effects::bannerDone)
+        }
     }
 }
 
@@ -328,7 +345,7 @@ internal fun HolidayOverlay(
             effects.videoPlaying()
         }
     }
-    if (effects.overlayOn) HolidayEffectOverlay(show, effects::overlayDone)
+    if (effects.overlayOn && effects.afterAppOpen) HolidayEffectOverlay(show, effects::overlayDone)
 }
 
 /**
@@ -341,7 +358,8 @@ internal fun Modifier.holidayTapToSkip(effects: HolidayEffects): Modifier =
         awaitPointerEventScope {
             while (true) {
                 val event = awaitPointerEvent(PointerEventPass.Initial)
-                if (event.type == PointerEventType.Press && effects.overlayOn && effects.show?.big == false) effects.overlayDone()
+                val skippable = effects.afterAppOpen && effects.overlayOn && effects.show?.big == false
+                if (event.type == PointerEventType.Press && skippable) effects.overlayDone()
             }
         }
     }

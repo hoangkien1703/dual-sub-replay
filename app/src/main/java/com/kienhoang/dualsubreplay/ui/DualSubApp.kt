@@ -206,6 +206,8 @@ fun DualSubApp(
                 initialNativeLanguage = remember(viewModel) { viewModel.defaultNativeLanguage() },
                 onGuideDone = viewModel::finishGuide,
             )
+            // The YouTube page opens as soon as setup ends: get it ready meanwhile (YouTubeWarmUp.kt).
+            WarmUpYouTubeDuringSetup()
         } else {
             CompositionLocalProvider(
                 LocalPlaybackCursor provides viewModel.playbackCursor,
