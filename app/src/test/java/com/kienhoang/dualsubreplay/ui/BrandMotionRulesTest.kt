@@ -1,7 +1,5 @@
 package com.kienhoang.dualsubreplay.ui
 
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -21,17 +19,17 @@ class BrandMotionRulesTest {
     }
 
     @Test
-    fun theSweepAndRevealIsForTheFirstOpenOfEachWeekOnly() {
-        assertEquals(AppOpenStyle.SWEEP_REVEAL, appOpenStyle(lastWeek = "2026-W50", thisWeek = "2026-W51", setupDone = true))
-        assertEquals(AppOpenStyle.LIFT, appOpenStyle(lastWeek = "2026-W51", thisWeek = "2026-W51", setupDone = true))
+    fun theHopIsForTheFirstOpenOfEachWeekOnly() {
+        assertEquals(AppOpenStyle.HOP_AND_SLIDE_DOWN, appOpenStyle(lastWeek = "2026-W50", thisWeek = "2026-W51", setupDone = true))
+        assertEquals(AppOpenStyle.SLIDE_DOWN, appOpenStyle(lastWeek = "2026-W51", thisWeek = "2026-W51", setupDone = true))
         // Someone updating from a version without the animation gets the reveal on their next open.
-        assertEquals(AppOpenStyle.SWEEP_REVEAL, appOpenStyle(lastWeek = null, thisWeek = "2026-W51", setupDone = true))
+        assertEquals(AppOpenStyle.HOP_AND_SLIDE_DOWN, appOpenStyle(lastWeek = null, thisWeek = "2026-W51", setupDone = true))
     }
 
     @Test
-    fun everyOtherOpenAndAFreshInstallGetTheLift() {
-        assertEquals(AppOpenStyle.LIFT, appOpenStyle(lastWeek = null, thisWeek = "2026-W51", setupDone = false))
-        assertEquals(AppOpenStyle.LIFT, appOpenStyle(lastWeek = "2026-W50", thisWeek = "2026-W51", setupDone = false))
+    fun everyOtherOpenAndAFreshInstallGetThePlainSlide() {
+        assertEquals(AppOpenStyle.SLIDE_DOWN, appOpenStyle(lastWeek = null, thisWeek = "2026-W51", setupDone = false))
+        assertEquals(AppOpenStyle.SLIDE_DOWN, appOpenStyle(lastWeek = "2026-W50", thisWeek = "2026-W51", setupDone = false))
     }
 
     @Test
@@ -42,25 +40,39 @@ class BrandMotionRulesTest {
     }
 
     @Test
-    fun theAppSettlesToFullSizeUnderTheLogo() {
-        assertEquals(0.95f, liftContentScale(0f), 0.0001f)
-        assertEquals(1f, liftContentScale(1f), 0.0001f)
-        assertEquals(1.04f, revealContentScale(0f), 0.0001f)
-        assertEquals(1f, revealContentScale(1f), 0.0001f)
-        assertEquals(1f, revealIconAlpha(0f), 0.0001f)
-        assertEquals(0f, revealIconAlpha(0.5f), 0.0001f)
+    fun theCoverStartsAboveTheScreenAndEndsBelowIt() {
+        val width = 1080f
+        val height = 2400f
+        val feather = height * SLIDE_FEATHER_SHARE
+        // At the start even the top corners are past the soft edge: the whole screen is cyan.
+        val start = slideCoverEdge(height, 0f)
+        assertTrue(slideCoverBoundary(0f, width, height, start) + feather / 2f <= 0f)
+        // At the end even the lowest part of the soft edge, at the sides, is below the screen.
+        val end = slideCoverEdge(height, 1f)
+        assertTrue(slideCoverBoundary(0f, width, height, end) - feather / 2f >= height)
+        assertTrue(slideCoverBoundary(width, width, height, end) - feather / 2f >= height)
+        // The middle is the lowest point, so the app comes down in a curve.
+        val mid = slideCoverEdge(height, 0.5f)
+        assertTrue(slideCoverBoundary(width / 2f, width, height, mid) > slideCoverBoundary(0f, width, height, mid))
     }
 
     @Test
-    fun theRevealStartsAsTheLogoAndEndsPastEveryCorner() {
-        val screen = Size(1080f, 2400f)
-        val center = Offset(540f, 1200f)
-        val start = revealHole(screen, center, logoSize = 300f, progress = 0f)
-        assertEquals(300f, start.width, 0.01f)
-        assertEquals(300f * LOGO_CORNER_SHARE, start.topLeftCornerRadius.x, 0.01f)
-        val end = revealHole(screen, center, logoSize = 300f, progress = 1f)
-        assertTrue(end.left < 0f && end.top < 0f && end.right > 1080f && end.bottom > 2400f)
-        assertEquals(0f, end.topLeftCornerRadius.x, 0.01f)
+    fun theAppComesDownIntoPlaceAsTheLogoFades() {
+        assertEquals(1f, slideContentDrop(0f), 0.0001f)
+        assertEquals(0f, slideContentDrop(1f), 0.0001f)
+        assertEquals(1f, slideLogoAlpha(0f), 0.0001f)
+        assertEquals(0f, slideLogoAlpha(SLIDE_LOGO_OUT_SHARE), 0.0001f)
+        assertEquals(1f - SLIDE_LOGO_SHRINK, slideLogoScale(1f), 0.0001f)
+        // Owner test 2026-12-15: slower and smoother than the first build.
+        assertTrue(SLIDE_MS >= 600L)
+    }
+
+    @Test
+    fun theWeeklyHopGoesUpAndComesBackBeforeTheLightIsDone() {
+        assertEquals(1f, hopScale(0f), 0.0001f)
+        assertEquals(1f + HOP_GROWTH, hopScale(0.5f), 0.0001f)
+        assertEquals(1f, hopScale(1f), 0.0001f)
+        assertEquals(1f, hopShare(HOP_MS.toFloat() / LOGO_SWEEP_MS), 0.0001f)
     }
 
     @Test

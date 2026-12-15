@@ -55,12 +55,12 @@ class BrandMotionTest {
         compose.onNodeWithText("Welcome to DualSub Replay").assertIsDisplayed()
     }
 
-    @Test fun appOpenLiftsTheLogoAndLeavesTheAppUsable() {
-        appOpenClip(AppOpenStyle.LIFT, "app-open-lift", durationMs = 700)
+    @Test fun appOpenSlidesTheAppDownOverTheCyanAndLeavesItUsable() {
+        appOpenClip(AppOpenStyle.SLIDE_DOWN, "app-open-slide-down", durationMs = 900)
     }
 
-    @Test fun firstOpenOfTheWeekSweepsTheLogoThenRevealsTheApp() {
-        appOpenClip(AppOpenStyle.SWEEP_REVEAL, "app-open-sweep-reveal", durationMs = 1500)
+    @Test fun firstOpenOfTheWeekHopsTheLogoThenSlidesDown() {
+        appOpenClip(AppOpenStyle.HOP_AND_SLIDE_DOWN, "app-open-hop-and-slide-down", durationMs = 1600)
     }
 
     private fun appOpenClip(

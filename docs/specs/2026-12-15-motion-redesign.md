@@ -117,3 +117,23 @@ greeting it sits under. Owner ask: "slower smoother a bit, and all the elements 
   its final state.
 - Tests: `BrandMotionRulesTest.theWelcomePageComesInTopToBottomAndSlowly` checks the order, the pace and the 3 s
   limit; the `welcome-logo-intro` clip is now 3 s long.
+
+## App open, third round: Duolingo-style (owner pick 2026-12-15)
+
+The owner sent a Duolingo launch as reference (a full-screen brand colour with the mascot, then the dark page comes
+down over it from the top behind a soft curved edge) and asked for prototypes. From
+`ui-motion/6-app-open-colour.mp4` the owner picked **"D, with F weekly"**:
+
+- Android 12+ splash background is the brand cyan `@color/launcher_background` (#00C5E5), set as
+  `windowSplashScreenBackground`. Android draws it before the app runs, so it is the same on every open; the window
+  background stays dark so nothing else in the app turns cyan.
+- **D "Slide down"** (every cold start): once the first page has drawn (2.5 s at most), the splash's cyan is swapped
+  for a drawn cover of the same colour whose top edge is curved (middle lowest, 15 % of the screen height) and soft
+  (9 %, drawn as 6 see-through bands). It slides from above the screen to below it in 620 ms on a soft ease-out
+  (0.3, 0, 0.1, 1), while the logo fades and shrinks 10 % over the first 45 % and the app comes down 36 dp into place.
+- **F "Hop, then slide down"** (first open of each week, never the first open after install): before the slide the
+  logo grows 8 % and back over 550 ms while one light passes over it (700 ms).
+- Older phones draw the same cover and the logo tile in a Compose overlay; "Remove animations" skips it.
+- Replaces 5A and 5B (the dark hold-then-lift and sweep-then-reveal). Tests: `BrandMotionRulesTest` covers the cover's
+  start and end, the app's drop, the logo fade and the hop; `BrandMotionTest` saves `app-open-slide-down` and
+  `app-open-hop-and-slide-down` clips.
