@@ -6,7 +6,7 @@ Implemented (owner request 2026-12-06: implement PR 1 to strip Play-forbidden co
 
 ## Context / problem
 
-The Google Play build ([spec](2026-11-21-google-play-build.md)) currently disables ad/sponsor skipping, screen-off YouTube playback, self-updating, and the Bilibili beta via `IS_PLAY_BUILD` (`BuildConfig.PLAY_STORE`) and removes their permissions and components in `app/src/play/AndroidManifest.xml`, checked by `tools/check_play_manifest.py`.
+The Google Play build ([spec](archive/2026-11-21-google-play-build.md)) currently disables ad/sponsor skipping, screen-off YouTube playback, self-updating, and the Bilibili beta via `IS_PLAY_BUILD` (`BuildConfig.PLAY_STORE`) and removes their permissions and components in `app/src/play/AndroidManifest.xml`, checked by `tools/check_play_manifest.py`.
 
 However, `PlayBuild.kt` notes that the left-out code remains compiled into the Play bundle. Scanning the baseline Play AAB's R8-minified `classes.dex` and `app/build/outputs/mapping/play/mapping.txt` on 2026-12-06 confirmed that Play-forbidden code and strings still ship in `app-play.aab`:
 
@@ -39,7 +39,7 @@ Google Play's automated static analysis can flag unused `PackageInstaller` / APK
 ## User-visible behavior
 
 - **GitHub build (`debug`, `release`, `benchmark`):** No UI or behavior change.
-- **Google Play build (`play`):** No UI change. Behavior matches [2026-11-21-google-play-build.md](2026-11-21-google-play-build.md), with the side benefit that `AdSkipPageScripts` is now a compile-time no-op instead of launching an idle polling coroutine. `Check for updates` still opens the Play Store listing, and `RemoteSwitchFetcher` still fetches `remote-config/switches.json` once a day.
+- **Google Play build (`play`):** No UI change. Behavior matches [2026-11-21-google-play-build.md](archive/2026-11-21-google-play-build.md), with the side benefit that `AdSkipPageScripts` is now a compile-time no-op instead of launching an idle polling coroutine. `Check for updates` still opens the Play Store listing, and `RemoteSwitchFetcher` still fetches `remote-config/switches.json` once a day.
 
 ## Technical constraints / invariants
 

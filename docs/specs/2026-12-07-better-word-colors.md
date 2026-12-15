@@ -10,7 +10,7 @@ decision card. Merge and release stay with the owner.
 ## Context / problem
 
 Word learning mode colors each word by its part of speech (issue #42, the
-[2026-10-07 spec](2026-10-07-pos-original-default-and-tappable-words.md)). On the original line it works
+[2026-10-07 spec](archive/2026-10-07-pos-original-default-and-tappable-words.md)). On the original line it works
 well for the five languages with a real tagger (English, Spanish, German, Japanese, Chinese). The
 translation line is mostly guessed:
 

@@ -408,8 +408,8 @@ jobs:
           echo "Every build, lint and unit-test job passed."
 
   # The offline device tests, split between emulators that run at the same time (owner OK 2026-12-08,
-  # widened to 6 shards 2026-12-09). tools/device_test_shards.py balances classes by measured time.
-  # `managed-device-tests` below is the required check that gathers them.
+  # widened to 6 shards 2026-12-09 and 8 shards 2026-12-15). tools/device_test_shards.py balances
+  # classes by measured time. `managed-device-tests` below is the required check that gathers them.
   device-tests:
     needs: changes
     if: needs.changes.outputs.device-tests == 'true'
@@ -420,7 +420,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
 
     steps:
       - name: Check out source
@@ -477,15 +477,20 @@ jobs:
       - name: Run offline WebView fixture tests on API 36
         id: device_tests
         continue-on-error: true
+        env:
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           args=()
-          if [[ -n "$SHARD_FILTER" ]]; then args=("-Pandroid.testInstrumentationRunnerArguments.$SHARD_FILTER"); fi
+          if [[ -n "$SHARD_FILTER" ]]; then args+=("-Pandroid.testInstrumentationRunnerArguments.$SHARD_FILTER"); fi
+          if [[ "$EVENT_NAME" != "pull_request" ]]; then args+=("-Pandroid.testInstrumentationRunnerArguments.fullCpuBudget=true"); fi
           bash ./gradlew pixel2Api36DebugAndroidTest \
             -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect \
             --no-parallel --max-workers=2 --stacktrace "${args[@]}"
 
       - name: Run failed device tests once more
         if: steps.device_tests.outcome == 'failure'
+        env:
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           # The hosted emulator sometimes fails a test that passes on the same code (main, 2026-11-15:
           # three tries, three different tests). Failed tests run once more; failing twice fails the job,
@@ -507,6 +512,8 @@ jobs:
             # The instrumentation crashed: run this shard's classes again, not every shard's.
             args=("-Pandroid.testInstrumentationRunnerArguments.$SHARD_FILTER")
           fi
+          # A retry keeps the first try's CPU windows: full length on main, short on PRs.
+          if [[ "$EVENT_NAME" != "pull_request" ]]; then args+=("-Pandroid.testInstrumentationRunnerArguments.fullCpuBudget=true"); fi
           status=0
           bash ./gradlew pixel2Api36DebugAndroidTest \
             -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect \

@@ -106,7 +106,7 @@ proof-of-origin token, which YouTube now demands. The player only downloads capt
 `ui/content.js` presses CC once per video if it is off, and hides YouTube's own caption window while DualSub's
 overlay shows. Only json3, the format the desktop player asks for, is parsed.
 
-Found testing in a real Chrome (2026-11-23 to 25, [spec](../specs/2026-11-23-browser-extension-review-changes.md)):
+Found testing in a real Chrome (2026-11-23 to 25, [spec](../specs/archive/2026-11-23-browser-extension-review-changes.md)):
 
 - With YouTube's auto-translate on, the player downloads only the translated track (`tlang`). The hook then asks once
   for the same address without `tlang`, from the page, and gets the original.
@@ -123,9 +123,9 @@ Found testing in a real Chrome (2026-11-23 to 25, [spec](../specs/2026-11-23-bro
 
 - Google's batches and the AI's requests start with the part being played (or the address's `t=` time before the
   player jumps), so a video opened from a saved word is translated there first
-  ([spec](../specs/2026-11-21-browser-extension-android-look-guide-and-playing-first.md)).
+  ([spec](../specs/archive/2026-11-21-browser-extension-android-look-guide-and-playing-first.md)).
 - Caption pieces are joined into sentences before anything else (`sentenceLines`, Android's `sentenceCaptionUnits`;
-  [spec](../specs/2026-11-21-browser-extension-whole-sentence-translation.md)). Rows, replay and translation all use sentences, like
+  [spec](../specs/archive/2026-11-21-browser-extension-whole-sentence-translation.md)). Rows, replay and translation all use sentences, like
   Android's Whole sentence format. Translating pieces alone gave broken Persian.
 - Lines are translated in batches of at most 50 texts and 4,000 characters. The first endpoint that answers wins.
 - Google's dictionary endpoint (`translate_a/single`) answered 429 or was refused on the contributor's network
@@ -137,11 +137,11 @@ Found testing in a real Chrome (2026-11-23 to 25, [spec](../specs/2026-11-23-bro
 
 ## AI translation
 
-Toolbar menu → Translate subtitles with → AI translation ([spec](../specs/2026-11-21-browser-extension-ai-subtitle-translation.md)).
+Toolbar menu → Translate subtitles with → AI translation ([spec](../specs/archive/2026-11-21-browser-extension-ai-subtitle-translation.md)).
 Google translates every line, while at the same time `translation/ai.js` batches the sentences into requests of 60
 sentences or 6,000 characters, each with the 4 sentences before it as context. The batch at the playing time goes
 first. The prompt is Android's, except that a piece of a longer sentence is translated on its own and never moves
-meaning into another line's translation (version 3, [follow-up](../specs/2026-11-21-browser-extension-ai-subtitle-translation.md)). Each answered line replaces Google's, Google keeps what the AI leaves
+meaning into another line's translation (version 3, [follow-up](../specs/archive/2026-11-21-browser-extension-ai-subtitle-translation.md)). Each answered line replaces Google's, Google keeps what the AI leaves
 out. A busy service is asked again after 1 s and 3 s, then after a 30 s rest while Google's lines show, as Android
 does; other failures stop the AI for that load. The service, key and model live in `chrome.storage.local.ai`
 (never synced), and the key is sent only to that service's API host. Answers are kept per sentence under `aic:` keys
@@ -171,7 +171,7 @@ selected. The card's meaning is a `textarea` (YouTube's shortcuts skip form fiel
 has a note; they go into the saved word's existing `translation` and `notes`
 ([spec](../specs/2026-12-05-browser-extension-phrases-edited-meanings-and-notes.md)). English lines are tagged by the service worker with Android's OpenNLP model and analyzed as on Android: WordNet
 dictionary forms, CEFR-J levels, IPA, and the grammar points of the clicked word in its sentence
-([spec](../specs/2026-11-21-browser-extension-english-grammar-points.md)). The data in `data/learner-data/` is extracted by
+([spec](../specs/archive/2026-11-21-browser-extension-english-grammar-points.md)). The data in `data/learner-data/` is extracted by
 `tools/english/build_extension_english_data.py` from the same Maven Central jars as Android's build; the catalogue is generated
 from the Android source by `tools/english/build_extension_english_grammar.py`.
 
@@ -199,7 +199,7 @@ playing line** is clicked; clicking a row follows again. Icons are inline SVG bu
 ## Spoken word
 
 Auto-generated json3 pieces keep their chunk times (`words`). Pieces are cut at sentence ends inside them before
-joining ([spec](../specs/2026-11-21-browser-extension-spoken-word-and-sentence-splits.md)). The content script underlines the latest
+joining ([spec](../specs/archive/2026-11-21-browser-extension-spoken-word-and-sentence-splits.md)). The content script underlines the latest
 word whose time has come, every 150 ms.
 
 ## AI sentence splitting
@@ -207,7 +207,7 @@ word whose time has come, every 150 ms.
 With AI translation on, a track without punctuation and with word timing is split into sentences by the AI, in the
 same requests that translate it (`aiSegment`, chunks of up to 300 words cut at long pauses, cached under `ais:` keys).
 Each chunk's lines replace the ones in its time range. A line keeps the AI's punctuated text only when it has the
-same words ([spec](../specs/2026-11-21-browser-extension-ai-sentence-splitting.md)). Rows live on their line objects, so translations
+same words ([spec](../specs/archive/2026-11-21-browser-extension-ai-sentence-splitting.md)). Rows live on their line objects, so translations
 for replaced lines go nowhere.
 
 ## Part of speech
@@ -225,5 +225,5 @@ word from the same line updates it; an imported word keeps its Android id), `wor
 `sentence`, `sentenceTr`, `lang`, `target`, `videoId`, `title`, `time`, `end`, `added`, `dueAt`, `intervalMs`, and
 the optional `notes`, `base`, `ipa`, `level`, and FSRS-5 fields (`fsrsStability`, `fsrsDifficulty`, `fsrsReps`,
 `fsrsLapses`, `fsrsLastReviewAt`). Export and import use Android's JSON backup v1 and Anki TSV
-([spec](../specs/2026-11-21-browser-extension-word-card-and-practice-parity.md)), so words move between the phone and the browser. Practice shows due words, oldest first, and
+([spec](../specs/archive/2026-11-21-browser-extension-word-card-and-practice-parity.md)), so words move between the phone and the browser. Practice shows due words, oldest first, and
 uses Android's FSRS-5 scheduler (`FsrsScheduler.kt`): Again 10 min; Hard, Good and Easy start at 1, 3 and 16 days for a new word and adapt to stability, difficulty, elapsed time and lapses on later reviews (capped at 10 years). Legacy cards without FSRS fields seed stability from `intervalMs`.

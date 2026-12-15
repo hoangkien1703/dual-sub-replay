@@ -1,6 +1,6 @@
 # Whole-sentence translation and highlight QA
 
-Spec: [2026-09-24-sentence-translation-and-highlight-sync](../specs/2026-09-24-sentence-translation-and-highlight-sync.md).
+Spec: [2026-09-24-sentence-translation-and-highlight-sync](../specs/archive/2026-09-24-sentence-translation-and-highlight-sync.md).
 
 Offline unit tests cover segmentation, slicing, parsing and resolver rules. They cannot
 establish translation quality or audio sync on a phone. Record results here.

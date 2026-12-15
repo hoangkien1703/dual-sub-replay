@@ -2,7 +2,7 @@
 
 The app reads [`switches.json`](switches.json) from `main` when it opens, at most once an hour (owner
 decision 2026-12-08; once a day before), while Settings → App updates → Tell me about new versions is
-on (owner decision 2026-10-30, [spec](../docs/specs/2026-10-30-scale-readiness.md)). It can only choose among behaviour already in
+on (owner decision 2026-10-30, [spec](../docs/specs/archive/2026-10-30-scale-readiness.md)). It can only choose among behaviour already in
 the app, so a fix for a YouTube or Google change reaches phones without a new APK. It never carries
 code, scripts, selectors or new addresses; at worst it turns something off. A file the app cannot
 read, or one with another `schema`, changes nothing, and a phone forgets the switches 30 days after

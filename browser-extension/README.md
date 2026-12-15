@@ -31,5 +31,5 @@ Gemini key or another service.
 
 ## For contributors
 
-Read the [Browser extension section of AGENTS.md](../AGENTS.md#browser-extension) and the
+Read [AGENTS.md](../AGENTS.md) and the
 [technical context](../docs/project/browser-extension.md).

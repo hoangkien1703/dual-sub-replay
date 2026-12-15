@@ -43,124 +43,160 @@ internal const val VIDEO_SITE_HOST_CHECK =
 /** How long the snapshot reuses its style and layout reads when nothing touched or moved the page. */
 internal const val PAGE_LAYOUT_READ_MS = 300
 
-internal val WEB_PLAYBACK_SNAPSHOT_SCRIPT: String =
+internal const val PLAYBACK_SNAPSHOT_FN_KEY = "__dualSubSnapshotV1"
+internal const val PLAYBACK_SNAPSHOT_REINSTALL = "__REINSTALL__"
+
+/**
+ * Installs the playback snapshot reader once per YouTube/Bilibili page so the 100 ms poll only
+ * invokes [WEB_PLAYBACK_SNAPSHOT_CALL_SCRIPT] instead of re-parsing the full script every tick.
+ */
+internal val WEB_PLAYBACK_SNAPSHOT_INSTALL_SCRIPT: String =
     """
     (function() {
       const host = window.location.hostname.toLowerCase().replace(/\.$/, '');
       if (window.location.protocol !== 'https:' ||
           !$VIDEO_SITE_HOST_CHECK) return null;
-      const videos = Array.from(document.querySelectorAll('video'));
-      const video = videos.find(function(item) { return !item.paused && !item.ended; })
-        || videos.find(function(item) { return item.readyState > 0; })
-        || videos[0];
-      let clock = window.__dualSubPlaybackClock;
-      if (!clock) clock = window.__dualSubPlaybackClock = { next: 0, video: null, state: null };
-      if (video && (clock.video !== video || clock.state.source !== video.currentSrc)) {
-        clock.video = video;
-        const state = { id: String(performance.timeOrigin) + ':' + (++clock.next), source: video.currentSrc, waiting: false };
-        clock.state = state;
-        // Listeners belong to this element; retired elements cannot mutate the active state.
-        if (!video.__dualSubClockEvents) {
-          video.__dualSubClockEvents = true;
-          ['waiting', 'stalled', 'playing', 'seeked', 'seeking', 'emptied'].forEach(function(event) {
-            video.addEventListener(event, function() {
-              if (clock.video !== video) return;
-              if (event === 'seeking' || event === 'emptied') clock.state.id = String(performance.timeOrigin) + ':' + (++clock.next);
-              clock.state.waiting = event === 'waiting' || event === 'emptied';
+      if (typeof window['$PLAYBACK_SNAPSHOT_FN_KEY'] === 'function') return true;
+      window['$PLAYBACK_SNAPSHOT_FN_KEY'] = function() {
+        const host = window.location.hostname.toLowerCase().replace(/\.$/, '');
+        if (window.location.protocol !== 'https:' ||
+            !$VIDEO_SITE_HOST_CHECK) return null;
+        const videos = Array.from(document.querySelectorAll('video'));
+        const video = videos.find(function(item) { return !item.paused && !item.ended; })
+          || videos.find(function(item) { return item.readyState > 0; })
+          || videos[0];
+        let clock = window.__dualSubPlaybackClock;
+        if (!clock) clock = window.__dualSubPlaybackClock = { next: 0, video: null, state: null };
+        if (video && (clock.video !== video || clock.state.source !== video.currentSrc)) {
+          clock.video = video;
+          const state = { id: String(performance.timeOrigin) + ':' + (++clock.next), source: video.currentSrc, waiting: false };
+          clock.state = state;
+          const autoUnmute = window.__dualSubAutoUnmute;
+          if (autoUnmute && typeof autoUnmute.kick === 'function') {
+            try { autoUnmute.kick(); } catch (_) {}
+          }
+          // Listeners belong to this element; retired elements cannot mutate the active state.
+          if (!video.__dualSubClockEvents) {
+            video.__dualSubClockEvents = true;
+            ['waiting', 'stalled', 'playing', 'seeked', 'seeking', 'emptied'].forEach(function(event) {
+              video.addEventListener(event, function() {
+                if (clock.video !== video) return;
+                if (event === 'seeking' || event === 'emptied') clock.state.id = String(performance.timeOrigin) + ':' + (++clock.next);
+                clock.state.waiting = event === 'waiting' || event === 'emptied';
+              });
             });
+          }
+        }
+        const sampledAtEpochMs = Date.now();
+        const second = video && Number.isFinite(video.currentTime) ? video.currentTime : null;
+        const trackSync = window['$CAPTION_TRACK_SYNC_STATE_KEY'];
+        if (trackSync && typeof trackSync.run === 'function') {
+          try { trackSync.run(); } catch (_) {}
+        }
+        const liveState = window['$LIVE_CAPTION_CAPTURE_STATE_KEY'];
+        if (liveState && liveState.enabled) {
+          try {
+            liveState.ensureCaptions();
+            liveState.recordCaption();
+          } catch (_) {}
+        }
+        const player = document.querySelector('.html5-video-player');
+        const isVisible = function(element) {
+          if (!element) return false;
+          const style = window.getComputedStyle(element);
+          const opacity = Number.parseFloat(style.opacity || '1');
+          const rect = element.getBoundingClientRect();
+          return style.display !== 'none' && style.visibility !== 'hidden' &&
+            opacity > 0.05 && rect.width > 0 && rect.height > 0;
+        };
+        // Style and layout reads are the costly part of this 100 ms poll on the real page, so
+        // controls, modal dialogs and the player's place are read again only after 300 ms, or at
+        // once after a touch, scroll, resize or full-screen change (docs/specs/archive/2026-11-30-battery-use.md).
+        let layout = window.__dualSubPageLayout;
+        if (!layout) {
+          layout = window.__dualSubPageLayout = { at: -1, stale: true, controls: false, dialog: false, frame: null };
+          ['touchstart', 'pointerdown', 'click', 'keydown', 'scroll', 'resize', 'fullscreenchange'].forEach(function(event) {
+            window.addEventListener(event, function() { layout.stale = true; }, { capture: true, passive: true });
           });
         }
-      }
-      const sampledAtEpochMs = Date.now();
-      const second = video && Number.isFinite(video.currentTime) ? video.currentTime : null;
-      const trackSync = window['$CAPTION_TRACK_SYNC_STATE_KEY'];
-      if (trackSync && typeof trackSync.run === 'function') {
-        try { trackSync.run(); } catch (_) {}
-      }
-      const liveState = window['$LIVE_CAPTION_CAPTURE_STATE_KEY'];
-      if (liveState && liveState.enabled) {
-        try {
-          liveState.ensureCaptions();
-          liveState.recordCaption();
-        } catch (_) {}
-      }
-      const player = document.querySelector('.html5-video-player');
-      const chromeBottom = document.querySelector('.ytp-chrome-bottom');
-      const progressBar = document.querySelector('.ytp-progress-bar-container, .ytp-progress-bar');
-      const isVisible = function(element) {
-        if (!element) return false;
-        const style = window.getComputedStyle(element);
-        const opacity = Number.parseFloat(style.opacity || '1');
-        const rect = element.getBoundingClientRect();
-        return style.display !== 'none' && style.visibility !== 'hidden' &&
-          opacity > 0.05 && rect.width > 0 && rect.height > 0;
+        const layoutNow = performance.now();
+        const readLayout = layout.stale || layoutNow - layout.at >= $PAGE_LAYOUT_READ_MS;
+        if (readLayout) {
+          layout.stale = false;
+          layout.at = layoutNow;
+          const chromeBottom = document.querySelector('.ytp-chrome-bottom');
+          const progressBar = document.querySelector('.ytp-progress-bar-container, .ytp-progress-bar');
+          layout.controls = isVisible(chromeBottom) || isVisible(progressBar);
+          // Where the watch page player ends, so the portrait panel can start right under it.
+          const watchPlayer = document.getElementById('movie_player') || player;
+          const viewportHeight = window.innerHeight;
+          const viewportWidth = window.innerWidth;
+          const playerRect = watchPlayer && !document.fullscreenElement ? watchPlayer.getBoundingClientRect() : null;
+          layout.frame = playerRect && viewportHeight > 0 && viewportWidth > 0 &&
+              playerRect.width > 0 && playerRect.height > 0 &&
+              playerRect.bottom > 0 && playerRect.top < viewportHeight ? {
+            bottom: Math.min(playerRect.bottom, viewportHeight) / viewportHeight,
+            aspect: viewportWidth / viewportHeight
+          } : null;
+        }
+        // YouTube's mobile dialog wrapper can have zero bounds; its fixed scrim/layout is visible.
+        // Recheck while a dialog is already open so programmatic or Back-key dismissal takes effect at once.
+        if (readLayout || layout.dialog) {
+          layout.dialog = Array.from(document.querySelectorAll('[role="dialog"][aria-modal="true"]'))
+            .some(function(dialog) {
+              return isVisible(dialog) || Array.from(dialog.querySelectorAll('ytw-scrim, .ytSpecBottomSheetLayoutHost'))
+                .some(isVisible);
+            });
+        }
+        const controlsVisible = !!player && (
+          player.classList.contains('ytp-paused') ||
+          player.classList.contains('ytp-scrubbing') ||
+          !player.classList.contains('ytp-autohide') ||
+          layout.controls
+        );
+        const nativeDialogVisible = layout.dialog;
+        const playerFrame = layout.frame;
+        return JSON.stringify({
+          url: window.location.href,
+          currentSecond: second,
+          sampledAtEpochMs: sampledAtEpochMs,
+          playbackRate: video ? video.playbackRate : 1,
+          seeking: !!video && video.seeking,
+          buffering: !video || video.readyState < 3 || !!(clock.state && clock.state.waiting),
+          sessionId: video && clock.state ? clock.state.id : '',
+          paused: !!video && video.paused === true,
+          adShowing: !!player && (player.classList.contains('ad-showing') || player.classList.contains('ad-interrupting')),
+          controlsVisible: controlsVisible,
+          nativeDialogVisible: nativeDialogVisible,
+          playerFrame: playerFrame,
+          liveCaption: liveState ? {
+            text: liveState.text || '',
+            revision: liveState.revision,
+            mediaSecond: liveState.captionMediaSecond,
+            videoId: liveState.videoId || null,
+            languageCode: liveState.languageCode || null,
+            rollUp: !!liveState.rollUp,
+            present: !!liveState.text
+          } : null
+        });
       };
-      // Style and layout reads are the costly part of this 100 ms poll on the real page, so the
-      // controls' look and the player's place are read again only after 300 ms, or at once after
-      // a touch, scroll, resize or full-screen change (docs/specs/2026-11-30-battery-use.md).
-      let layout = window.__dualSubPageLayout;
-      if (!layout) {
-        layout = window.__dualSubPageLayout = { at: -1, stale: true, controls: false, frame: null };
-        ['touchstart', 'pointerdown', 'click', 'keydown', 'scroll', 'resize', 'fullscreenchange'].forEach(function(event) {
-          window.addEventListener(event, function() { layout.stale = true; }, { capture: true, passive: true });
-        });
-      }
-      const layoutNow = performance.now();
-      const readLayout = layout.stale || layoutNow - layout.at >= $PAGE_LAYOUT_READ_MS;
-      if (readLayout) {
-        layout.stale = false;
-        layout.at = layoutNow;
-        layout.controls = isVisible(chromeBottom) || isVisible(progressBar);
-      }
-      const controlsVisible = !!player && (
-        player.classList.contains('ytp-paused') ||
-        player.classList.contains('ytp-scrubbing') ||
-        !player.classList.contains('ytp-autohide') ||
-        layout.controls
-      );
-      // YouTube's mobile dialog wrapper can have zero bounds; its fixed scrim/layout is visible.
-      const nativeDialogVisible = Array.from(document.querySelectorAll('[role="dialog"][aria-modal="true"]'))
-        .some(function(dialog) {
-          return isVisible(dialog) || Array.from(dialog.querySelectorAll('ytw-scrim, .ytSpecBottomSheetLayoutHost'))
-            .some(isVisible);
-        });
-      // Where the watch page player ends, so the portrait panel can start right under it.
-      const watchPlayer = document.getElementById('movie_player') || player;
-      const viewportHeight = window.innerHeight;
-      const viewportWidth = window.innerWidth;
-      if (readLayout) {
-        const playerRect = watchPlayer && !document.fullscreenElement ? watchPlayer.getBoundingClientRect() : null;
-        layout.frame = playerRect && viewportHeight > 0 && viewportWidth > 0 &&
-            playerRect.width > 0 && playerRect.height > 0 &&
-            playerRect.bottom > 0 && playerRect.top < viewportHeight ? {
-          bottom: Math.min(playerRect.bottom, viewportHeight) / viewportHeight,
-          aspect: viewportWidth / viewportHeight
-        } : null;
-      }
-      const playerFrame = layout.frame;
-      return JSON.stringify({
-        url: window.location.href,
-        currentSecond: second,
-        sampledAtEpochMs: sampledAtEpochMs,
-        playbackRate: video ? video.playbackRate : 1,
-        seeking: !!video && video.seeking,
-        buffering: !video || video.readyState < 3 || !!(clock.state && clock.state.waiting),
-        sessionId: video && clock.state ? clock.state.id : '',
-        paused: !!video && video.paused === true,
-        adShowing: !!player && (player.classList.contains('ad-showing') || player.classList.contains('ad-interrupting')),
-        controlsVisible: controlsVisible,
-        nativeDialogVisible: nativeDialogVisible,
-        playerFrame: playerFrame,
-        liveCaption: liveState ? {
-          text: liveState.text || '',
-          revision: liveState.revision,
-          mediaSecond: liveState.captionMediaSecond,
-          videoId: liveState.videoId || null,
-          languageCode: liveState.languageCode || null,
-          rollUp: !!liveState.rollUp,
-          present: !!liveState.text
-        } : null
-      });
+      return true;
+    })();
+    """.trimIndent()
+
+internal val WEB_PLAYBACK_SNAPSHOT_SCRIPT: String =
+    WEB_PLAYBACK_SNAPSHOT_INSTALL_SCRIPT +
+        "\n(function(){const s=window['$PLAYBACK_SNAPSHOT_FN_KEY'];return typeof s==='function'?s():null;})();"
+
+/** Lightweight 100 ms poll script calling the cached reader, or asking the app to reinstall it once. */
+internal val WEB_PLAYBACK_SNAPSHOT_CALL_SCRIPT: String =
+    """
+    (function() {
+      const host = window.location.hostname.toLowerCase().replace(/\.$/, '');
+      if (window.location.protocol !== 'https:' ||
+          !$VIDEO_SITE_HOST_CHECK) return null;
+      const snap = window['$PLAYBACK_SNAPSHOT_FN_KEY'];
+      return typeof snap === 'function' ? snap() : '$PLAYBACK_SNAPSHOT_REINSTALL';
     })();
     """.trimIndent()
 

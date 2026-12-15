@@ -32,7 +32,7 @@ Discussion, comment on one, or reply under a comment.
 
 ## Crediting contributors
 
-Owner decision 2026-11-21 ([spec](../specs/2026-11-21-contributor-credits.md)): people
+Owner decision 2026-11-21 ([spec](../specs/archive/2026-11-21-contributor-credits.md)): people
 who help through Discussions and Issues get credit even without code. When a PR ships
 what a specific person clearly asked for, reported or tested (check their comment and
 login on GitHub first; never credit a guess, a vote or a "+1"):

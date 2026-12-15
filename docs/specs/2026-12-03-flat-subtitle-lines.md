@@ -11,7 +11,7 @@ offline checks pass locally; device screenshots come from PR CI. Phone check by 
 A Reddit commenter on the Google Play closed-test post (r/vibecoding, 2026-12-03) said the second Play screenshot
 ("Translate into 100+ languages") looks AI-made because every subtitle line sits in an outlined box. The boxes are the
 real app: `CompactSubtitleCard` (`ui/SubtitleCard.kt`) draws every line as a card with a 1 dp `outlineVariant` border,
-and the playing line with the 2 dp logo-gradient outline ([gradient logo spec](2026-11-21-gradient-logo.md)).
+and the playing line with the 2 dp logo-gradient outline ([gradient logo spec](archive/2026-11-21-gradient-logo.md)).
 Prototypes A (soft cards), B (flat list) and C (lyrics style) are in the project files (`play-store/redesign/`). The
 owner likes the boxes, so they stay the default, and B becomes a choice for people who prefer it.
 
@@ -31,7 +31,7 @@ owner likes the boxes, so they stay the default, and B becomes a choice for peop
 
 ## Technical constraints / invariants
 
-- Settings rules ([AGENTS.md](../../AGENTS.md#architecture-rules)): the key `flat_subtitle_lines` is in
+- Settings rules ([AGENTS.md](../../AGENTS.md#architecture-invariants)): the key `flat_subtitle_lines` is in
   `SETTING_SPECS` (shared boolean), `SearchableSetting` (`FLAT_SUBTITLE_LINES`, Colors & theme) and
   `RESETTABLE_SETTING_KEYS`.
 - Theme rules: colors come from `MaterialTheme.colorScheme` roles; checked on Light too.

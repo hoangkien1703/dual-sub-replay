@@ -231,6 +231,23 @@ class PlaybackArchitectureTest {
     }
 
     @Test
+    fun playbackSnapshotCachesHelperAndThrottlesDialogLayoutReads() {
+        assertTrue(WEB_PLAYBACK_SNAPSHOT_CALL_SCRIPT.contains("window.location.protocol !== 'https:'"))
+        assertTrue(WEB_PLAYBACK_SNAPSHOT_CALL_SCRIPT.contains("host.endsWith('.youtube.com')"))
+        assertTrue(WEB_PLAYBACK_SNAPSHOT_CALL_SCRIPT.contains(PLAYBACK_SNAPSHOT_FN_KEY))
+        assertTrue(WEB_PLAYBACK_SNAPSHOT_CALL_SCRIPT.contains(PLAYBACK_SNAPSHOT_REINSTALL))
+        assertTrue(
+            "Poll call script should be much smaller than the full installer",
+            WEB_PLAYBACK_SNAPSHOT_CALL_SCRIPT.length < WEB_PLAYBACK_SNAPSHOT_INSTALL_SCRIPT.length / 5,
+        )
+        val dialogGateIndex = WEB_PLAYBACK_SNAPSHOT_INSTALL_SCRIPT.indexOf("if (readLayout || layout.dialog) {")
+        val dialogQueryIndex = WEB_PLAYBACK_SNAPSHOT_INSTALL_SCRIPT.indexOf("layout.dialog = Array.from(")
+        val controlsAfterBlock = WEB_PLAYBACK_SNAPSHOT_INSTALL_SCRIPT.indexOf("const controlsVisible = ")
+        assertTrue(dialogGateIndex in 0 until dialogQueryIndex)
+        assertTrue(dialogQueryIndex < controlsAfterBlock)
+    }
+
+    @Test
     fun captionTrackSyncFollowsTheLoadedTranscriptOnTrustedPagesOnly() {
         val script = webCaptionTrackSyncScript(CaptionTrackTarget("abcdefghijk", "ja", generated = false))
 

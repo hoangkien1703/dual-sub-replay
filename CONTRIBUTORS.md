@@ -41,4 +41,4 @@ The icons follow the [all-contributors key](https://allcontributors.org/docs/en/
 
 <!-- ALL-CONTRIBUTORS-LIST:END -->
 
-This list is generated from [`.all-contributorsrc`](.all-contributorsrc). To add someone, add their entry there and run `npx all-contributors-cli@6.26.1 generate` (see [AGENTS.md](AGENTS.md#crediting-contributors)).
+This list is generated from [`.all-contributorsrc`](.all-contributorsrc). To add someone, add their entry there and run `npx all-contributors-cli@6.26.1 generate` (see [Crediting contributors](docs/agents/maintainer-workflows.md#crediting-contributors)).

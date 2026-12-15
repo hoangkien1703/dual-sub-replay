@@ -14,7 +14,7 @@ by itself. Merging waits for the owner's phone test; this authorizes no release.
 ## Context / problem
 
 A YouTube live stream often has no captions at all. AI subtitles
-([spec](2026-11-08-ai-subtitles-for-videos-without-captions.md)) can't help: Gemini can't open a
+([spec](archive/2026-11-08-ai-subtitles-for-videos-without-captions.md)) can't help: Gemini can't open a
 live stream from its address. The app already records the page's own sound for sentence clips
 (`ui/LineAudioScripts.kt`, Web Audio inside the page, no Android permission), so that sound can go
 to Gemini instead.

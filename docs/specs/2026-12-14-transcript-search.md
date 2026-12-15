@@ -2,7 +2,7 @@
 
 ## Status
 
-Implemented, contributor improvement to [Whole transcript](2026-11-17-tapped-word-first-and-custom-repeat.md).
+Implemented, contributor improvement to [Whole transcript](archive/2026-11-17-tapped-word-first-and-custom-repeat.md).
 
 ## Problem and plan
 

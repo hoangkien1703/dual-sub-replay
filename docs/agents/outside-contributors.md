@@ -31,13 +31,13 @@ mergeable and nobody is surprised by review.
     not passed), and screenshots or a recording for anything visible. An empty template
     is the most common first request.
   - The branch has `main` merged in and has no conflicts.
-  - New settings follow [Default settings](../../AGENTS.md#default-settings): the stable
+  - New settings follow [Default settings](../../AGENTS.md#hard-guardrails-never-break): the stable
     choice by default, anything that spends an AI key off by default.
   - Language lists come from the app's own (`translation/TranslationLanguages.kt`), not a
     short hand-picked list, and defaults follow the user's language rather than the
     author's.
   - Automatic AI requests are paced like the app's (`AiKeyPacer`; see the AI request
-    budget rule in [AGENTS.md](../../AGENTS.md#testing-conventions)), never sent back to
+    budget rule in [AGENTS.md](../../AGENTS.md#architecture-invariants)), never sent back to
     back for a whole video.
   - Comments, specs and commit messages say "contributor request" for your person's ideas;
     "owner request" and "owner decision" are only for what the owner asked for.
@@ -55,7 +55,7 @@ mergeable and nobody is surprised by review.
 For the owner's agents reviewing an outside contributor's PR:
 
 - **Risky files in outside PRs** (owner request 2026-11-15,
-  [spec](../specs/2026-11-15-flag-risky-outside-prs.md)): `outside-pr-flags.yml` labels
+  [spec](../specs/archive/2026-11-15-flag-risky-outside-prs.md)): `outside-pr-flags.yml` labels
   fork PRs `needs careful review` and comments the list of files that can run code
   (`.github/**`, Gradle files and wrapper, scripts, `tools/**`, editor tasks), agent
   instruction files (`AGENTS.md`, `docs/agents/*`, etc.), binaries or files without a

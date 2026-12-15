@@ -1,7 +1,7 @@
 # UI and motion guide
 
 How DualSub Replay should look, move and feel, for people and agents. Read this before any UI change, together with
-[AGENTS.md "UI conventions"](../../AGENTS.md#ui-conventions) (the hard rules: theme, colors, strings, dialogs,
+[UI conventions](../agents/pr-and-testing-guide.md#ui-conventions) (the hard rules: theme, colors, strings, dialogs,
 screenshots). This page is the *taste* layer on top of those rules: what good motion is here, which tools to use, and
 which to leave out.
 

@@ -5,7 +5,7 @@
 Owner decision 2026-12-13, after PR #405 built a preview APK artifact but did not upload it to
 the `preview` release because the `publish-preview` label was missing. Supersedes the
 `publish-preview` label requirement from
-[2026-11-18 security review fixes](2026-11-18-security-review-fixes.md) while keeping package and
+[2026-11-18 security review fixes](archive/2026-11-18-security-review-fixes.md) while keeping package and
 signing-key isolation intact.
 
 ## Context / problem

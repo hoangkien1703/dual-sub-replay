@@ -96,7 +96,12 @@ class PageCpuUseTest {
             // Let the page, the first translation pass and the word splitting settle first.
             Thread.sleep(SETTLE_MS)
 
-            val playing = measure("playing", PLAYING_MS)
+            val full = InstrumentationRegistry.getArguments().getString("fullCpuBudget") == "true"
+            val playingMs = if (full) FULL_PLAYING_MS else PR_PLAYING_MS
+            val idleMs = if (full) FULL_IDLE_MS else PR_IDLE_MS
+            val offScreenSettleMs = if (full) FULL_OFF_SCREEN_SETTLE_MS else PR_OFF_SCREEN_SETTLE_MS
+
+            val playing = measure("playing", playingMs)
             logMemory("playing", application)
             javascript(page.get(), "window.setPaused(true); true")
             // The app learns of the pause from its next look at the page, as on a phone a moment later. Its look
@@ -104,18 +109,18 @@ class PageCpuUseTest {
             // the app still thinks the video plays when it leaves the screen and keeps the page going (PR 430).
             compose.waitUntil(10_000) { WebVideoBridge.playback.value?.paused == true }
             Thread.sleep(SETTLE_MS)
-            val paused = quietest("paused")
+            val paused = quietest("paused", IDLE_BUDGET_MS_PER_SECOND, idleMs)
             // Off screen (another app on top, or the screen off) with the video paused, nothing of ours
             // should keep working: the page helpers stop once their grace time for ads has passed.
             compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
-            Thread.sleep(OFF_SCREEN_SETTLE_MS)
-            val offScreen = quietest("off_screen_paused")
+            Thread.sleep(offScreenSettleMs)
+            val offScreen = quietest("off_screen_paused", OFF_SCREEN_BUDGET_MS_PER_SECOND, idleMs)
             compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
             compose.waitForIdle()
             javascript(page.get(), "window.location.href = 'https://m.youtube.com/'; true")
             compose.waitUntil(10_000) { javascript(page.get(), "window.location.pathname") == "\"/\"" }
             Thread.sleep(SETTLE_MS)
-            val noVideo = quietest("no_video")
+            val noVideo = quietest("no_video", IDLE_BUDGET_MS_PER_SECOND, idleMs)
 
             assertTrue("Playing used ${playing.total} ms of CPU a second", playing.total <= PLAYING_BUDGET_MS_PER_SECOND)
             assertTrue("Paused used ${paused.total} ms of CPU a second", paused.total <= IDLE_BUDGET_MS_PER_SECOND)
@@ -142,15 +147,24 @@ class PageCpuUseTest {
     }
 
     /**
-     * The lowest of [IDLE_RUNS] short measurements. An idle app uses about 1 ms a second, so one busy
-     * moment on the shared CI emulator (another process, a GC) can push a single window over the
-     * 5 ms budget; a real regression keeps every window over it.
+     * Up to [IDLE_RUNS] short measurements, stopping as soon as one passes [budget]. An idle app uses
+     * about 1 ms a second, so one busy moment on the shared CI emulator (another process, a GC) can
+     * push a single window over budget; a real regression keeps every window over it.
      */
-    private fun quietest(scenario: String): CpuUse {
-        val runs = (1..IDLE_RUNS).map { run -> measure("${scenario}_$run", IDLE_MS) }
-        val lowest = runs.minBy { it.total }
-        Log.i(CPU_LOG_TAG, "scenario=$scenario lowest_total_ms_per_s=${lowest.total.oneDecimal()}")
-        return lowest
+    private fun quietest(
+        scenario: String,
+        budget: Double,
+        windowMs: Long,
+    ): CpuUse {
+        var lowest: CpuUse? = null
+        for (run in 1..IDLE_RUNS) {
+            val sample = measure("${scenario}_$run", windowMs)
+            if (lowest == null || sample.total < lowest.total) lowest = sample
+            if (sample.total <= budget) break
+        }
+        val best = requireNotNull(lowest)
+        Log.i(CPU_LOG_TAG, "scenario=$scenario lowest_total_ms_per_s=${best.total.oneDecimal()}")
+        return best
     }
 
     /** CPU milliseconds a second, for the app's process and WebView's page processes. */
@@ -287,8 +301,10 @@ class PageCpuUseTest {
 
     companion object {
         private const val SETTLE_MS = 5_000L
-        private const val PLAYING_MS = 30_000L
-        private const val IDLE_MS = 15_000L
+        private const val FULL_PLAYING_MS = 30_000L
+        private const val PR_PLAYING_MS = 15_000L
+        private const val FULL_IDLE_MS = 15_000L
+        private const val PR_IDLE_MS = 10_000L
         private const val IDLE_RUNS = 3
 
         /** `dumpsys meminfo <pid>`: "TOTAL PSS: 51234" on new Android versions, a "TOTAL 51234 …" row on older ones. */
@@ -300,8 +316,9 @@ class PageCpuUseTest {
         private const val PLAYING_BUDGET_MS_PER_SECOND = 40.0
         private const val IDLE_BUDGET_MS_PER_SECOND = 5.0
 
-        /** Longer than PAGE_WORK_STOP_DELAY_MS, after which the page helpers stop off screen. */
-        private const val OFF_SCREEN_SETTLE_MS = 40_000L
+        /** Longer than PAGE_WORK_STOP_DELAY_MS (30 s), after which the page helpers stop off screen. */
+        private const val FULL_OFF_SCREEN_SETTLE_MS = 40_000L
+        private const val PR_OFF_SCREEN_SETTLE_MS = 33_000L
 
         // Off screen with the video paused, which is most of an app's time in the background
         // (docs/specs/2026-11-30-battery-use.md). CI measured 0.3 to 0.5 (lowest window); any page

@@ -19,7 +19,7 @@ Outside contributors' agents skip this page (see
   FLOSS/fund. Keep its numbers (downloads, daily phones) roughly current when you update
   [user-estimates.md](../project/user-estimates.md) (owner, 2026-12-10).
 - **Stable defaults, AI off.** A new user must be able to use the app without changing a setting or adding
-  an AI key. Every AI setting is off by default. Details: [AGENTS.md "Default settings"](../../AGENTS.md#default-settings).
+  an AI key. Every AI setting is off by default. Details: [AGENTS.md "Hard guardrails"](../../AGENTS.md#hard-guardrails-never-break).
 - **No explanatory hint text in the UI.** Don't add notes like "Both off: lines hide while the video plays.
   Tap a line to show it." Users can just try it, and such notes look unprofessional. Status lines appear
   only while something is happening (owner, 2026-11-27). A setting keeps its usual one-line description.
@@ -44,7 +44,7 @@ Outside contributors' agents skip this page (see
   wait for a pick before opening a PR.
 - **One PR for work going on at the same time.** When several fixes are in progress together, ship them in
   one PR, so the owner tests one preview APK. One agent owns that PR; the others push their branch and hand
-  it over (see the hand-off rules in [AGENTS.md](../../AGENTS.md#the-owners-two-agents-claude-and-antigravity)).
+  it over (see the hand-off rules in [AGENTS.md](../../AGENTS.md#owners-two-agents-claude--antigravity)).
   When several separate PRs wait for a phone test, run **Test bundle of open PRs** (`test-bundle.yml`):
   the owner's agents may start it themselves (owner, 2026-12-11), and it builds one preview APK for all of
   them ([spec](../specs/2026-12-11-test-bundle.md)). Build it **when the owner asks** for a test build, never
@@ -63,7 +63,7 @@ Outside contributors' agents skip this page (see
 - **Release only when we decide** (owner, 2026-12-08). Merging publishes nothing; every PR with app changes—including fork PRs once the owner approves their CI run—publishes a preview APK to the rolling `preview` release for phone tests (no `publish-preview` label needed; fork PRs keep `.forkpreview` and their CI throwaway key, owner, 2026-12-13, [spec](../specs/2026-12-13-fork-pr-auto-preview.md)). Release when the owner says so, or suggest it (about weekly when app changes are waiting, or when something worth shipping lands) and wait for a yes. A crash or security fix can go out at once as a hotfix with the owner's OK. See [releasing.md](../releasing.md#official-releases-only-when-we-decide).
 - **Patch releases only.** Start a release as `patch`, never minor or major, unless the owner
   explicitly asks (owner, 2026-11-13). The one exception so far: 2.0.0 (`major`) for the public
-  Google Play launch. Docs-only PRs get `release:skip` without asking ([AGENTS.md](../../AGENTS.md#preparing-prs-for-owner-merge)).
+  Google Play launch. Docs-only PRs get `release:skip` without asking ([PR guide](pr-and-testing-guide.md#preparing-prs-for-owner-merge)).
 - **What an agent may merge without asking** (owner, 2026-11-27, widened 2026-12-11): a PR from the
   owner's agents that the owner can't test because it changes no APK, such as README, site, docs or tool
   tests, once every check on the final head is green and the agent is confident in it. In the owner's
@@ -104,7 +104,7 @@ Outside contributors' agents skip this page (see
   `main` runs the full checks again.
 - **Dependabot:** each month, combine the batch into one PR and merge it when CI is green.
 - **No Obtainium.** Distribute through GitHub Releases (with the app's built-in updater) and Google Play only; do not add Obtainium badges, links, or instructions (owner, 2026-12-07).
-- **PRs open ready for review**, never as drafts ([AGENTS.md](../../AGENTS.md#development-workflow)).
+- **PRs open ready for review**, never as drafts ([AGENTS.md](../../AGENTS.md#token-efficient-reading--workflow)).
 
 ## Users and contributors
 

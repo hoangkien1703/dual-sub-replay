@@ -6,7 +6,7 @@ Implemented (owner pick 2026-12-06: "yes" to option 1, Google Play In-App Update
 
 ## Context / problem
 
-The Google Play build ([spec](2026-11-21-google-play-build.md)) has no updater: Check for updates only opens the Play Store page, and the self-updater is compiled out ([spec](2026-12-06-play-strip-forbidden-code.md)). Play's own auto-update keeps most people current, but people who turned it off (or whose phone waits for Wi-Fi and charging) keep an old version with no hint inside the app.
+The Google Play build ([spec](archive/2026-11-21-google-play-build.md)) has no updater: Check for updates only opens the Play Store page, and the self-updater is compiled out ([spec](2026-12-06-play-strip-forbidden-code.md)). Play's own auto-update keeps most people current, but people who turned it off (or whose phone waits for Wi-Fi and charging) keep an old version with no hint inside the app.
 
 Google Play's [in-app updates](https://developer.android.com/guide/playcore/in-app-updates/kotlin-java) let an app ask Play for a newer version. In Flexible mode Play shows its own offer, downloads in the background while the app keeps working, and the app then asks for a quick restart (`completeUpdate()`); Play installs it. This is allowed on Play, unlike the GitHub build's own APK installer.
 

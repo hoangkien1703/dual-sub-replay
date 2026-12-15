@@ -7,7 +7,7 @@ screenshot of Settings → Captions & translation): "I want "Hide sound descript
 
 ## Context / problem
 
-The switch started on by default ([2026-10-25 spec](2026-10-25-persian-rtl-and-sound-cues.md), issue #152)
+The switch started on by default ([2026-10-25 spec](archive/2026-10-25-persian-rtl-and-sound-cues.md), issue #152)
 and was turned off by default on 2026-12-09 ([spec](2026-12-09-controller-word-buttons-and-ai-sentence-breaks.md)).
 The owner now wants it on by default again. It uses no AI key, so the "AI off by default" rule does not apply.
 

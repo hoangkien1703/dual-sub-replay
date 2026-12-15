@@ -22,4 +22,12 @@ class AutoUnmuteScriptTest {
         assertFalse(WEB_AUTO_UNMUTE_SCRIPT.contains("muted = false"))
         assertFalse(WEB_AUTO_UNMUTE_SCRIPT.contains("volume"))
     }
+
+    @Test
+    fun stopsPollingWhenIdleAndRestartsOnNavigationOrVisibility() {
+        assertTrue(WEB_AUTO_UNMUTE_SCRIPT.contains("window.clearInterval(state.timer)"))
+        assertTrue(WEB_AUTO_UNMUTE_SCRIPT.contains("state.kick = start;"))
+        assertTrue(WEB_AUTO_UNMUTE_SCRIPT.contains("yt-navigate-finish"))
+        assertTrue(WEB_AUTO_UNMUTE_SCRIPT.contains("visibilitychange"))
+    }
 }
