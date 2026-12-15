@@ -1,6 +1,7 @@
 package com.kienhoang.dualsubreplay.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import com.kienhoang.dualsubreplay.R
@@ -48,12 +49,20 @@ internal enum class SubtitleColorOption(
     LAVENDER("lavender", R.string.settings_color_lavender, 0xFFC5A3FF, 0xFF6440B0),
 }
 
-/** Semi-opaque backgrounds keep subtitles readable while preserving video context. */
+/**
+ * Semi-opaque backgrounds keep subtitles readable while preserving video context.
+ *
+ * [APP_THEME] is the default (owner question 2026-12-15, "did the panel in Fullscreen mode follow the
+ * theme?"): the box takes the app theme's own shade ([themeSubtitleBoxColor]), so a theme change
+ * recolors the box over the video and its settings pill too. Its [argb] is Ocean's shade, the default
+ * theme's. The other options pin one color whatever the theme.
+ */
 internal enum class SubtitleBoxBackgroundOption(
     override val key: String,
     @StringRes override val labelRes: Int,
     override val argb: Long,
 ) : ColorSettingOption {
+    APP_THEME("app_theme", R.string.settings_color_match_theme, OCEAN_SUBTITLE_BOX_ARGB),
     DEEP_TEAL("deep_teal", R.string.settings_color_deep_teal, 0xD7061719),
     BLACK("black", R.string.settings_color_black, 0xE6000000),
     NAVY("navy", R.string.settings_color_navy, 0xE6121B2D),
@@ -79,7 +88,7 @@ internal enum class AppThemeAccentOption(
 internal val DEFAULT_ORIGINAL_COLOR_KEY = SubtitleColorOption.ICE_WHITE.key
 internal val DEFAULT_TRANSLATED_COLOR_KEY = SubtitleColorOption.SKY_BLUE.key
 internal val DEFAULT_HIGHLIGHT_COLOR_KEY = SubtitleColorOption.MINT.key
-internal val DEFAULT_SUBTITLE_BOX_BACKGROUND_KEY = SubtitleBoxBackgroundOption.DEEP_TEAL.key
+internal val DEFAULT_SUBTITLE_BOX_BACKGROUND_KEY = SubtitleBoxBackgroundOption.APP_THEME.key
 internal val DEFAULT_APP_THEME_ACCENT_KEY = AppThemeAccentOption.CYAN.key
 
 internal fun storedSubtitleColorKey(
@@ -114,11 +123,40 @@ internal fun storedSubtitleBoxBackgroundKey(raw: String?): String =
     SubtitleBoxBackgroundOption.entries.firstOrNull { it.key == raw }?.key
         ?: DEFAULT_SUBTITLE_BOX_BACKGROUND_KEY
 
-internal fun subtitleBoxBackgroundColor(key: String): Color =
-    SubtitleBoxBackgroundOption.entries
-        .firstOrNull { it.key == key }
-        ?.let { Color(it.argb) }
-        ?: Color(SubtitleBoxBackgroundOption.DEEP_TEAL.argb)
+/**
+ * The subtitle box color for the stored [key] under the app [theme]: "app_theme" (the default, and
+ * any unknown key) follows the theme, the rest are fixed colors.
+ */
+internal fun subtitleBoxBackgroundColor(
+    key: String,
+    theme: AppColorThemeOption,
+): Color {
+    val option = SubtitleBoxBackgroundOption.entries.firstOrNull { it.key == key } ?: SubtitleBoxBackgroundOption.APP_THEME
+    return if (option == SubtitleBoxBackgroundOption.APP_THEME) themeSubtitleBoxColor(theme) else Color(option.argb)
+}
+
+/** [subtitleBoxBackgroundColor] under the app theme in use ([LocalAppColorTheme]). */
+@Composable
+internal fun subtitleBoxBackgroundColor(key: String): Color = subtitleBoxBackgroundColor(key, LocalAppColorTheme.current)
+
+/**
+ * The box shade of each app theme: a darker, see-through take on the theme's own background, so white
+ * subtitles stay readable over any video. A theme that has a box option of the same name uses it; Light
+ * keeps the deep teal box, because light text needs a dark box over a bright video.
+ */
+internal fun themeSubtitleBoxColor(theme: AppColorThemeOption): Color =
+    when (theme) {
+        AppColorThemeOption.OCEAN -> Color(OCEAN_SUBTITLE_BOX_ARGB)
+        AppColorThemeOption.LIGHT -> Color(SubtitleBoxBackgroundOption.DEEP_TEAL.argb)
+        else ->
+            SubtitleBoxBackgroundOption.entries
+                .firstOrNull { it != SubtitleBoxBackgroundOption.APP_THEME && it.key == theme.key }
+                ?.let { Color(it.argb) }
+                ?: Color(SubtitleBoxBackgroundOption.DEEP_TEAL.argb)
+    }
+
+/** Ocean's box: the theme's blue (hue about 205), darkened and see-through like the other boxes. */
+private const val OCEAN_SUBTITLE_BOX_ARGB = 0xE00A2133
 
 internal fun storedAppThemeAccentKey(raw: String?): String =
     AppThemeAccentOption.entries.firstOrNull { it.key == raw }?.key

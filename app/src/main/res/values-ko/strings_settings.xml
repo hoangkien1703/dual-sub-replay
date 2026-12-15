@@ -32,6 +32,7 @@
     <string name="settings_color_rose">로즈</string>
     <string name="settings_color_lavender">라벤더</string>
     <string name="settings_color_ocean">오션</string>
+    <string name="settings_color_match_theme">앱 테마에 맞춤</string>
     <string name="settings_color_deep_teal">딥 틸</string>
     <string name="settings_color_black">검정</string>
     <string name="settings_color_light">밝게</string>

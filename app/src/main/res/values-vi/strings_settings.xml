@@ -32,6 +32,7 @@
     <string name="settings_color_rose">Hồng</string>
     <string name="settings_color_lavender">Oải hương</string>
     <string name="settings_color_ocean">Xanh đại dương</string>
+    <string name="settings_color_match_theme">Theo giao diện ứng dụng</string>
     <string name="settings_color_deep_teal">Xanh mòng két đậm</string>
     <string name="settings_color_black">Đen</string>
     <string name="settings_color_light">Sáng</string>

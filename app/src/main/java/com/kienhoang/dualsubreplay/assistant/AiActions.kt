@@ -39,7 +39,7 @@ private object AiChoices {
 internal val AI_SUBTITLE_COLORS = listOf("ice_white", "sky_blue", "mint", "amber", "rose", "lavender")
 
 /** The keys of `SubtitleBoxBackgroundOption`; a test keeps them equal. */
-internal val AI_OVERLAY_BACKGROUNDS = listOf("deep_teal", "black", "navy", "slate", "plum", "forest")
+internal val AI_OVERLAY_BACKGROUNDS = listOf("app_theme", "deep_teal", "black", "navy", "slate", "plum", "forest")
 
 /** The keys of `AppColorThemeOption`; a test keeps them equal. */
 internal val AI_APP_COLORS = listOf("ocean", "deep_teal", "black", "navy", "slate", "plum", "forest", "light")
@@ -703,7 +703,16 @@ private val CHOICE_ALIASES =
 private val SETTING_CHOICE_ALIASES by lazy {
     mapOf(
         AiSetting.APP_COLORS to mapOf("white" to "light", "green" to "forest", "purple" to "plum", "blue" to "navy", "dark" to "deep_teal"),
-        AiSetting.OVERLAY_BACKGROUND to mapOf("green" to "forest", "purple" to "plum", "blue" to "navy"),
+        AiSetting.OVERLAY_BACKGROUND to
+            mapOf(
+                "green" to "forest",
+                "purple" to "plum",
+                "blue" to "navy",
+                "theme" to "app_theme",
+                "match_theme" to "app_theme",
+                "match_app_theme" to "app_theme",
+                "default" to "app_theme",
+            ),
         AiSetting.ACCENT_COLOR to
             mapOf("teal" to "cyan", "green" to "mint", "yellow" to "amber", "red" to "rose", "pink" to "rose", "purple" to "lavender"),
         AiSetting.STUDY_PLAY_MODE to

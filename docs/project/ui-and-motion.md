@@ -204,10 +204,22 @@ What the owner's tests on a real phone taught us. Follow these before proposing 
   filled button) with each theme's name and a "Default" tag on Ocean, two per row; the accent dots show the colour
   the theme really uses. A theme change shows Undo for 6 s. "Reset colors to default" is last: subtitle colours,
   subtitle box, theme and accent go back (switches stay), with its own Undo. `ui/AppearanceCustomizationSettings.kt`.
+- **The subtitle box over the video follows the theme** (owner question 2026-12-15, "did the panel in Fullscreen
+  mode follow the theme?"). The box background's default is "Match app theme" (`app_theme`): each theme has its own
+  see-through box shade (`themeSubtitleBoxColor` in `ui/SubtitleColors.kt`; Ocean `#E00A2133`, Light keeps the dark
+  deep teal box for white text). Picking another box dot pins that colour in every theme. The settings/close pill
+  above the box takes the box's own shade, nearly solid (`overlayToolsColor` in `ui/OverlayTools.kt`). Anything that
+  colours itself from the theme outside Material's colour scheme reads `LocalAppColorTheme`.
+- **No fixed surface colours in screen code.** A `Surface` colour, a `containerColor` or a `.background(...)` takes
+  its colour from `MaterialTheme.colorScheme`, `LocalAppColorTheme` or a colour setting, never a `Color(0x...)`
+  literal. `ThemedPanelColorsTest.noScreenHardCodesASurfaceColor` fails the build on one; only the palette files
+  and brand art (logo, holiday effects, app-open animation) may hold fixed colours. `FullscreenPanelThemeUiTest`
+  checks the fullscreen box and pill in every theme and saves a screenshot of each for the PR comment.
 
 ## Checklist for a UI or motion PR
 
 - Ocean (the default), Deep teal, Light, and one custom accent color (the brand gradient only shows on the default cyan).
+- Anything shown over the video (subtitle box, its pill, bubbles) in Ocean, a coloured theme and Light: it follows the theme.
 - "Remove animations" on: still correct and complete.
 - A `saveUiMotion` clip for each new motion so the PR comment shows it as a GIF.
 - Haptics only where the patterns above say.

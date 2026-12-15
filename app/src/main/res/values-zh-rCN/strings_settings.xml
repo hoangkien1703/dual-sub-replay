@@ -32,6 +32,7 @@
     <string name="settings_color_rose">玫瑰色</string>
     <string name="settings_color_lavender">薰衣草紫</string>
     <string name="settings_color_ocean">海洋蓝</string>
+    <string name="settings_color_match_theme">跟随应用主题</string>
     <string name="settings_color_deep_teal">深青色</string>
     <string name="settings_color_black">黑色</string>
     <string name="settings_color_light">浅色</string>

@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
@@ -37,12 +38,17 @@ import androidx.compose.ui.window.PopupProperties
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.ui.theme.IconButton
 
-/** Separate from the caption row so showing the tools never rewraps a line or moves Next. */
+/**
+ * Separate from the caption row so showing the tools never rewraps a line or moves Next. [color] is the
+ * subtitle box's own color made a little more solid ([overlayToolsColor]), so the pill follows the app
+ * theme with the box instead of keeping a fixed dark gray.
+ */
 @Composable
 internal fun OverlayTools(
     visible: Boolean,
     onSettings: () -> Unit,
     onClose: () -> Unit,
+    color: Color,
 ) {
     val transition = updateTransition(visible, label = "overlay tools")
     val reveal = transition.animateFloat({ tween(if (targetState) 160 else 110) }) { if (it) 1f else 0f }
@@ -65,11 +71,11 @@ internal fun OverlayTools(
     ) {
         Surface(
             shape = CircleShape,
-            color = Color(0xED10181D),
+            color = color,
             contentColor = Color.White,
             border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
             modifier =
-                Modifier.graphicsLayer {
+                Modifier.testTag(OVERLAY_TOOLS_TAG).graphicsLayer {
                     alpha = reveal.value
                     scaleX = 0.94f + 0.06f * alpha
                     scaleY = scaleX
@@ -87,6 +93,12 @@ internal fun OverlayTools(
         }
     }
 }
+
+/** The settings pill's color for a subtitle box of [box]: the same shade, nearly solid so its icons stay clear over video. */
+internal fun overlayToolsColor(box: Color): Color = box.copy(alpha = maxOf(box.alpha, OVERLAY_TOOLS_ALPHA))
+
+internal const val OVERLAY_TOOLS_TAG = "overlay_tools"
+private const val OVERLAY_TOOLS_ALPHA = 0.93f
 
 /** Center on the actual dragged box, using the other side near the bottom of the video. */
 internal class OverlayToolsPosition(

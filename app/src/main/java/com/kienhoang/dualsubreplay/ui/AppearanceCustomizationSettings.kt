@@ -143,6 +143,7 @@ internal fun AppThemeSettings() {
 internal fun SubtitleBoxSettings() {
     val context = LocalContext.current
     val preferences = remember(context) { studyPreferences(context) }
+    val theme = LocalAppColorTheme.current
     val backgroundKey by rememberStoredSetting(SUBTITLE_BOX_BACKGROUND_PREFERENCE) {
         storedSubtitleBoxBackgroundKey(it.getString(SUBTITLE_BOX_BACKGROUND_PREFERENCE, DEFAULT_SUBTITLE_BOX_BACKGROUND_KEY))
     }
@@ -152,6 +153,8 @@ internal fun SubtitleBoxSettings() {
         selectedKey = backgroundKey,
         options = SubtitleBoxBackgroundOption.entries,
         testTagPrefix = "box_background",
+        // The first dot, "Match app theme", shows the current theme's own box color.
+        colorOf = { subtitleBoxBackgroundColor(it.key, theme) },
     ) {
         preferences.edit().putString(SUBTITLE_BOX_BACKGROUND_PREFERENCE, it).apply()
     }
