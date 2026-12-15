@@ -596,7 +596,7 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
             controlsLiftDp = controlsLiftDp,
             fontScale = state.fullscreenTextScale(),
         ).dp
-    val subtitleBoxBackgroundColor = subtitleBoxBackgroundColor(subtitleBoxBackgroundKey)
+    val subtitleBoxBackgroundColor = subtitleBoxBackgroundColor(subtitleBoxBackgroundKey, LocalAppColorTheme.current)
 
     val fullscreenLearningOverlay: @Composable BoxScope.() -> Unit = {
         HideFullscreenSystemBars()
@@ -876,7 +876,7 @@ internal fun LearningSubtitleOverlay(
     originalColor: Color = Color.White,
     translatedColor: Color = Color(0xFF75E7C1),
     highlightColor: Color = Color(0xFF75E7C1),
-    backgroundColor: Color = subtitleBoxBackgroundColor(DEFAULT_SUBTITLE_BOX_BACKGROUND_KEY),
+    backgroundColor: Color = subtitleBoxBackgroundColor(DEFAULT_SUBTITLE_BOX_BACKGROUND_KEY, LocalAppColorTheme.current),
     wordLearningEnabled: Boolean = false,
     wordLearningTarget: String = "original",
     tapToLearnEnabled: Boolean = true,
@@ -1142,7 +1142,7 @@ internal fun LearningSubtitleOverlay(
                 )
             }
         }
-        OverlayTools(overlayActionsVisible, onSettings, onClose)
+        OverlayTools(overlayActionsVisible, onSettings, onClose, color = overlayToolsColor(backgroundColor))
     }
 }
 

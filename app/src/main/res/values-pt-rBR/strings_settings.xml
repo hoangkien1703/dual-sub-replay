@@ -32,6 +32,7 @@
     <string name="settings_color_rose">Rosa</string>
     <string name="settings_color_lavender">Lavanda</string>
     <string name="settings_color_ocean">Oceano</string>
+    <string name="settings_color_match_theme">Igual ao tema do app</string>
     <string name="settings_color_deep_teal">Azul-petróleo escuro</string>
     <string name="settings_color_black">Preto</string>
     <string name="settings_color_light">Claro</string>

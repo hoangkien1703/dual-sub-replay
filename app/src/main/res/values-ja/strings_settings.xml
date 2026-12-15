@@ -32,6 +32,7 @@
     <string name="settings_color_rose">ローズ</string>
     <string name="settings_color_lavender">ラベンダー</string>
     <string name="settings_color_ocean">オーシャン</string>
+    <string name="settings_color_match_theme">アプリのテーマに合わせる</string>
     <string name="settings_color_deep_teal">ディープティール</string>
     <string name="settings_color_black">ブラック</string>
     <string name="settings_color_light">ライト</string>

@@ -32,6 +32,7 @@
     <string name="settings_color_rose">Rosa</string>
     <string name="settings_color_lavender">Lavanda</string>
     <string name="settings_color_ocean">Océano</string>
+    <string name="settings_color_match_theme">Igual que el tema</string>
     <string name="settings_color_deep_teal">Verde azulado oscuro</string>
     <string name="settings_color_black">Negro</string>
     <string name="settings_color_light">Claro</string>

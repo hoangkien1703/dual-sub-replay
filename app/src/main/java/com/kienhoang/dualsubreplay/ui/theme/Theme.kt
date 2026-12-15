@@ -24,6 +24,7 @@ import com.kienhoang.dualsubreplay.ui.APP_THEME_ACCENT_PREFERENCE
 import com.kienhoang.dualsubreplay.ui.AppColorThemeOption
 import com.kienhoang.dualsubreplay.ui.DEFAULT_APP_COLOR_THEME_KEY
 import com.kienhoang.dualsubreplay.ui.DEFAULT_APP_THEME_ACCENT_KEY
+import com.kienhoang.dualsubreplay.ui.LocalAppColorTheme
 import com.kienhoang.dualsubreplay.ui.LocalFlatSubtitleLines
 import com.kienhoang.dualsubreplay.ui.appThemeAccentColor
 import com.kienhoang.dualsubreplay.ui.findActivity
@@ -225,6 +226,7 @@ fun DualSubTheme(content: @Composable () -> Unit) {
         LocalBrandCorner provides brandCorner,
         LocalLogoTouches provides logoTouches,
         LocalFlatSubtitleLines provides rememberFlatSubtitleLines(),
+        LocalAppColorTheme provides storedAppColorTheme(themeKey),
     ) {
         MaterialTheme(colorScheme = colors, typography = contentDirectionTypography, content = content)
     }

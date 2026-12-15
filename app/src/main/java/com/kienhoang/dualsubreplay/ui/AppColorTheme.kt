@@ -3,6 +3,7 @@ package com.kienhoang.dualsubreplay.ui
 import androidx.annotation.StringRes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.luminance
 import com.kienhoang.dualsubreplay.R
 
@@ -11,8 +12,8 @@ const val APP_COLOR_THEME_PREFERENCE = "app_color_theme"
 /**
  * The colors of the whole app: backgrounds, cards, dialogs and text. [hue] and [saturation] recolor
  * the dark teal palette ([saturation] scales it), and [lift] brightens its dark backgrounds; teal keeps
- * it as it is, and light has its own. The overlay on the video keeps its own background
- * ([SubtitleBoxBackgroundOption]).
+ * it as it is, and light has its own. The subtitle box over the video and its settings pill follow the
+ * theme too, unless a fixed box color is picked ([SubtitleBoxBackgroundOption], [themeSubtitleBoxColor]).
  *
  * Ocean is the default (owner pick 2026-12-15, "E, bright ocean"): a brighter blue that matches the
  * logo, with the logo's own cyan and sapphire touches ([logoColors]). Deep teal is the look before it.
@@ -43,6 +44,12 @@ internal val DEFAULT_APP_COLOR_THEME_KEY = AppColorThemeOption.OCEAN.key
 
 internal fun storedAppColorTheme(raw: String?): AppColorThemeOption =
     AppColorThemeOption.entries.firstOrNull { it.key == raw } ?: AppColorThemeOption.OCEAN
+
+/**
+ * The app theme in use, provided by `DualSubTheme`. Parts that color themselves from the theme but not
+ * from Material's color scheme, like the subtitle box over the video, read it here.
+ */
+internal val LocalAppColorTheme = staticCompositionLocalOf { AppColorThemeOption.OCEAN }
 
 /** True while the app shows the light theme, so subtitle text on app surfaces uses its dark shades. */
 @Composable
