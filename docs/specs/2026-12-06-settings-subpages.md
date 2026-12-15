@@ -8,7 +8,7 @@ Implemented on branch `antigravity/settings-subpages` (owner approved 2026-12-06
 
 With 16 sections and 70+ individual settings, opening a section in place via `SettingsExpandableCard` on one scrolling page leaves all surrounding sections above and below, requires heavy scrolling, and forces `AiAssistantSettingsSection` to render 6 nested expandable cards inside an outer expandable card.
 
-This updates the presentation decision in [the 2026-11-11 settings groups spec](2026-11-11-settings-groups-and-current-values.md) ("No page per category") now that the settings surface has grown further.
+This updates the presentation decision in [the 2026-11-11 settings groups spec](archive/2026-11-11-settings-groups-and-current-values.md) ("No page per category") now that the settings surface has grown further.
 
 ## Goals
 

@@ -66,7 +66,7 @@ YouTube-like page and measures CPU milliseconds a second of the app's process an
 page (`sandboxed_process`) processes: 30 s playing, 30 s paused, 30 s on a page without a video.
 The "Report page CPU use" step prints the numbers in the job summary; the test fails over its
 budget. Emulator numbers include software rendering and are noisy, so compare runs of the same
-workflow, not absolute values. See the [spec](specs/2026-10-22-lighter-cpu-use.md) for the
+workflow, not absolute values. See the [spec](specs/archive/2026-10-22-lighter-cpu-use.md) for the
 pacing rules (100 ms page reads only while a video plays) and the measured before/after.
 
 On a phone, compare the released app and a preview build under the same conditions (same

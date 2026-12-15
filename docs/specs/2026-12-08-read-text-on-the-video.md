@@ -10,12 +10,12 @@ owner's OK.
 
 Many videos learners watch have no caption track but show their subtitles painted into the picture: Chinese and
 Korean dramas and variety shows, many Shorts, fan uploads. A Reddit user hit this with a Chinese video on 2026-11-24
-([no-captions spec](2026-11-24-no-captions-on-the-video.md)). Today the app can only offer AI subtitles, which need a
+([no-captions spec](archive/2026-11-24-no-captions-on-the-video.md)). Today the app can only offer AI subtitles, which need a
 Gemini key and listen to the speech, not the text on screen. Desktop learners use OCR tools (YomiNinja) for this; no
 phone learning app reads burned-in subtitles.
 
 The app already draws the page video into a canvas for Anki card pictures
-([spec](2026-11-10-anki-card-picture-and-front.md), `webLinePictureScript`), so the frame is readable without a
+([spec](archive/2026-11-10-anki-card-picture-and-front.md), `webLinePictureScript`), so the frame is readable without a
 permission.
 
 ## Goals

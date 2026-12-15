@@ -12,7 +12,8 @@ short; put the implementation plan in the same file and link existing explanatio
 | [docs/project/mission.md](../project/mission.md) | Stable product intent |
 | [docs/project/tech-stack.md](../project/tech-stack.md) | Technical context and architecture boundaries |
 | [ROADMAP.md](../../ROADMAP.md) | Single directional roadmap |
-| `docs/specs/YYYY-MM-DD-short-change-name.md` | One change's behavior, plan, release intent, criteria and results |
+| `docs/specs/YYYY-MM-DD-short-change-name.md` | Active or recent change's behavior, plan, release intent, criteria and results |
+| `docs/specs/archive/` | Older shipped specs kept for historical record (skip during normal agent reads unless tracing past rationale) |
 
 ## When to write one
 

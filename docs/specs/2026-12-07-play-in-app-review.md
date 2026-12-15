@@ -6,7 +6,7 @@ Draft (planned follow-up from the 2026-12-07 growth plan). Implement in a dedica
 
 ## Context / problem
 
-The one-time star prompt ([StarPrompt.kt](../../app/src/main/java/com/kienhoang/dualsubreplay/ui/StarPrompt.kt), [spec](2026-11-29-star-prompt.md)) asks learners after 2 watched hours (1 more hour for existing users) to tap **Star on GitHub**, which opens the GitHub repository in a browser.
+The one-time star prompt ([StarPrompt.kt](../../app/src/main/java/com/kienhoang/dualsubreplay/ui/StarPrompt.kt), [spec](archive/2026-11-29-star-prompt.md)) asks learners after 2 watched hours (1 more hour for existing users) to tap **Star on GitHub**, which opens the GitHub repository in a browser.
 
 Once `v2.0.0` launches publicly on Google Play, most Play Store learners will not have a GitHub account. Sending them to GitHub loses feedback and produces zero Google Play ratings, which are a major ranking signal in Play Store search.
 

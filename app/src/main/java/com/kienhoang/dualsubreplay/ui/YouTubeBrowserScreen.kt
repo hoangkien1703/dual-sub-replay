@@ -577,6 +577,7 @@ internal fun SingleYouTubePage(
                 WebViewCompat.addDocumentStartJavaScript(this, WEB_CAPTION_CAPTURE_SCRIPT, VIDEO_SITE_DOCUMENT_START_ORIGINS)
                 WebViewCompat.addDocumentStartJavaScript(this, WEB_HIDE_OPEN_APP_SCRIPT, VIDEO_SITE_DOCUMENT_START_ORIGINS)
                 WebViewCompat.addDocumentStartJavaScript(this, WEB_AUTO_UNMUTE_SCRIPT, VIDEO_SITE_DOCUMENT_START_ORIGINS)
+                WebViewCompat.addDocumentStartJavaScript(this, WEB_PLAYBACK_SNAPSHOT_INSTALL_SCRIPT, VIDEO_SITE_DOCUMENT_START_ORIGINS)
             }
 
             webViewClient = object : WebViewClient() {
@@ -861,10 +862,10 @@ internal fun SingleYouTubePage(
                     val ticket = gate.request()
                     val requestedAt = now
                     lastRequest = now
-                    webView.evaluateJavascript(WEB_PLAYBACK_SNAPSHOT_SCRIPT) { rawValue ->
+                    fun acceptSnapshot(rawValue: String?) {
                         if (lastRequest == requestedAt) pending = false
-                        val snapshot = parseWebPlaybackSnapshot(rawValue) ?: return@evaluateJavascript
-                        if (!gate.accept(ticket, requestedUrl, webView.url, snapshot.url)) return@evaluateJavascript
+                        val snapshot = parseWebPlaybackSnapshot(rawValue) ?: return
+                        if (!gate.accept(ticket, requestedUrl, webView.url, snapshot.url)) return
                         latest = snapshot
                         controller.observePage(snapshot.url)
                         youtubePlayerControlsVisible.value = snapshot.controlsVisible
@@ -879,6 +880,13 @@ internal fun SingleYouTubePage(
                                 "captionMs=${snapshot.liveCaption?.mediaTimeMs} " +
                                 "accepted=$accepted paused=${snapshot.paused} buffering=${snapshot.buffering} " +
                                 "fullscreen=${fullscreenSession != null} orientation=${webView.resources.configuration.orientation}"
+                        }
+                    }
+                    webView.evaluateJavascript(WEB_PLAYBACK_SNAPSHOT_CALL_SCRIPT) { rawValue ->
+                        if (decodeScriptString(rawValue) == PLAYBACK_SNAPSHOT_REINSTALL) {
+                            webView.evaluateJavascript(WEB_PLAYBACK_SNAPSHOT_SCRIPT, ::acceptSnapshot)
+                        } else {
+                            acceptSnapshot(rawValue)
                         }
                     }
                 }

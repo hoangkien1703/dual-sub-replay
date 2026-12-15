@@ -6,7 +6,7 @@ Implemented (owner request 2026-12-06; owner confirmed recommended hold-and-drag
 
 ## Context / problem
 
-YouTube tabs live under **Tabs (N)** in the side menu ([2026-10-27 spec](2026-10-27-youtube-tabs.md)). New tabs are always appended to the end, and there is no way to rearrange open tabs (for example, keeping favorite courses or active study videos grouped at the top).
+YouTube tabs live under **Tabs (N)** in the side menu ([2026-10-27 spec](archive/2026-10-27-youtube-tabs.md)). New tabs are always appended to the end, and there is no way to rearrange open tabs (for example, keeping favorite courses or active study videos grouped at the top).
 
 ## Goals
 

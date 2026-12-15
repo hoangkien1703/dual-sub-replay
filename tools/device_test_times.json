@@ -44,7 +44,7 @@
   "com.kienhoang.dualsubreplay.ui.NoCaptionsCardUiTest": 42,
   "com.kienhoang.dualsubreplay.ui.OffScreenPlaybackFrameTest": 0,
   "com.kienhoang.dualsubreplay.ui.OnlineTranslationUiTest": 39,
-  "com.kienhoang.dualsubreplay.ui.PageCpuUseTest": 228,
+  "com.kienhoang.dualsubreplay.ui.PageCpuUseTest": 95,
   "com.kienhoang.dualsubreplay.ui.PageTranscriptWebViewTest": 34,
   "com.kienhoang.dualsubreplay.ui.PhraseSelectionUiTest": 68,
   "com.kienhoang.dualsubreplay.ui.PlaybackClockWebViewTest": 1,

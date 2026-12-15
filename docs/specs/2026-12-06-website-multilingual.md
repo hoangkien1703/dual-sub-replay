@@ -9,8 +9,8 @@ switcher and browser-language detection (English default), approved all 13 langu
 and during PR #321 review approved replacing the initial auto-redirect with a compact
 dismissible suggestion bar on `/` per Google's multilingual guidelines.
 
-Builds on [discoverability landing site](2026-09-26-discoverability-landing-site.md) and
-[website guide pages](2026-10-17-website-guide-pages.md).
+Builds on [discoverability landing site](archive/2026-09-26-discoverability-landing-site.md) and
+[website guide pages](archive/2026-10-17-website-guide-pages.md).
 
 ## Context / problem
 

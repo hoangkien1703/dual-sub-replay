@@ -23,7 +23,7 @@ internal val WEB_AUTO_UNMUTE_SCRIPT: String =
       if (window.location.protocol !== 'https:' ||
           !(host === 'youtube.com' || host.endsWith('.youtube.com'))) return false;
       if (window.__dualSubAutoUnmute) return true;
-      const state = { id: null, since: 0, started: null };
+      const state = { id: null, since: 0, started: null, timer: 0 };
       window.__dualSubAutoUnmute = state;
       const videoId = function() {
         try {
@@ -39,11 +39,19 @@ internal val WEB_AUTO_UNMUTE_SCRIPT: String =
         const look = window.getComputedStyle(element);
         return look.visibility !== 'hidden' && look.display !== 'none';
       };
+      const stop = function() {
+        if (state.timer) {
+          window.clearInterval(state.timer);
+          state.timer = 0;
+        }
+      };
       const check = function() {
         const id = videoId();
         if (id !== state.id) { state.id = id; state.since = 0; }
+        if (!id || document.visibilityState !== 'visible') stop();
         if (!id || document.visibilityState !== 'visible') return;
         if (!state.since) state.since = Date.now();
+        if (Date.now() - state.since > $AUTO_UNMUTE_WINDOW_MS) stop();
         if (Date.now() - state.since > $AUTO_UNMUTE_WINDOW_MS) return;
         const root = document.getElementById('movie_player') || document.querySelector('.html5-video-player');
         if (root && (root.classList.contains('ad-showing') || root.classList.contains('ad-interrupting'))) return;
@@ -55,7 +63,21 @@ internal val WEB_AUTO_UNMUTE_SCRIPT: String =
           root.playVideo();
         }
       };
-      window.setInterval(check, 500);
+      const start = function() {
+        const id = videoId();
+        if (id !== state.id) { state.id = id; state.since = 0; }
+        if (!id || document.visibilityState !== 'visible') { stop(); return; }
+        if (state.since && Date.now() - state.since > $AUTO_UNMUTE_WINDOW_MS) { stop(); return; }
+        if (state.timer) return;
+        state.timer = window.setInterval(check, 500);
+        check();
+      };
+      state.kick = start;
+      window.addEventListener('yt-navigate-finish', start);
+      window.addEventListener('state-navigateend', start);
+      window.addEventListener('popstate', start);
+      document.addEventListener('visibilitychange', start);
+      start();
       return true;
     })();
     """.trimIndent()

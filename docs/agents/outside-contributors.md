@@ -55,7 +55,7 @@ mergeable and nobody is surprised by review.
 For the owner's agents reviewing an outside contributor's PR:
 
 - **Risky files in outside PRs** (owner request 2026-11-15,
-  [spec](../specs/2026-11-15-flag-risky-outside-prs.md)): `outside-pr-flags.yml` labels
+  [spec](../specs/archive/2026-11-15-flag-risky-outside-prs.md)): `outside-pr-flags.yml` labels
   fork PRs `needs careful review` and comments the list of files that can run code
   (`.github/**`, Gradle files and wrapper, scripts, `tools/**`, editor tasks), agent
   instruction files (`AGENTS.md`, `docs/agents/*`, etc.), binaries or files without a
