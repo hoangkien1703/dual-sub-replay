@@ -127,12 +127,6 @@ internal val WEB_PLAYBACK_SNAPSHOT_INSTALL_SCRIPT: String =
           const chromeBottom = document.querySelector('.ytp-chrome-bottom');
           const progressBar = document.querySelector('.ytp-progress-bar-container, .ytp-progress-bar');
           layout.controls = isVisible(chromeBottom) || isVisible(progressBar);
-          // YouTube's mobile dialog wrapper can have zero bounds; its fixed scrim/layout is visible.
-          layout.dialog = Array.from(document.querySelectorAll('[role="dialog"][aria-modal="true"]'))
-            .some(function(dialog) {
-              return isVisible(dialog) || Array.from(dialog.querySelectorAll('ytw-scrim, .ytSpecBottomSheetLayoutHost'))
-                .some(isVisible);
-            });
           // Where the watch page player ends, so the portrait panel can start right under it.
           const watchPlayer = document.getElementById('movie_player') || player;
           const viewportHeight = window.innerHeight;
@@ -144,6 +138,15 @@ internal val WEB_PLAYBACK_SNAPSHOT_INSTALL_SCRIPT: String =
             bottom: Math.min(playerRect.bottom, viewportHeight) / viewportHeight,
             aspect: viewportWidth / viewportHeight
           } : null;
+        }
+        // YouTube's mobile dialog wrapper can have zero bounds; its fixed scrim/layout is visible.
+        // Recheck while a dialog is already open so programmatic or Back-key dismissal takes effect at once.
+        if (readLayout || layout.dialog) {
+          layout.dialog = Array.from(document.querySelectorAll('[role="dialog"][aria-modal="true"]'))
+            .some(function(dialog) {
+              return isVisible(dialog) || Array.from(dialog.querySelectorAll('ytw-scrim, .ytSpecBottomSheetLayoutHost'))
+                .some(isVisible);
+            });
         }
         const controlsVisible = !!player && (
           player.classList.contains('ytp-paused') ||

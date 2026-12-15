@@ -240,10 +240,10 @@ class PlaybackArchitectureTest {
             "Poll call script should be much smaller than the full installer",
             WEB_PLAYBACK_SNAPSHOT_CALL_SCRIPT.length < WEB_PLAYBACK_SNAPSHOT_INSTALL_SCRIPT.length / 5,
         )
-        val readLayoutIndex = WEB_PLAYBACK_SNAPSHOT_INSTALL_SCRIPT.indexOf("if (readLayout) {")
+        val dialogGateIndex = WEB_PLAYBACK_SNAPSHOT_INSTALL_SCRIPT.indexOf("if (readLayout || layout.dialog) {")
         val dialogQueryIndex = WEB_PLAYBACK_SNAPSHOT_INSTALL_SCRIPT.indexOf("layout.dialog = Array.from(")
         val controlsAfterBlock = WEB_PLAYBACK_SNAPSHOT_INSTALL_SCRIPT.indexOf("const controlsVisible = ")
-        assertTrue(readLayoutIndex in 0 until dialogQueryIndex)
+        assertTrue(dialogGateIndex in 0 until dialogQueryIndex)
         assertTrue(dialogQueryIndex < controlsAfterBlock)
     }
 
