@@ -100,6 +100,10 @@ class PageCpuUseTest {
             val playing = measure("playing", PLAYING_MS)
             logMemory("playing", application)
             javascript(page.get(), "window.setPaused(true); true")
+            // The app learns of the pause from its next look at the page, as on a phone a moment later. Its look
+            // waits on the test's clock, which moves only while the test waits on Compose, so wait here: otherwise
+            // the app still thinks the video plays when it leaves the screen and keeps the page going (PR 430).
+            compose.waitUntil(10_000) { WebVideoBridge.playback.value?.paused == true }
             Thread.sleep(SETTLE_MS)
             val paused = quietest("paused")
             val playsOnScreen = javascript(page.get(), "String(window.__plays) + '_' + String(window.__paused)").trim('"')
