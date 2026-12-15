@@ -1057,8 +1057,7 @@ private fun otherSettingValues(setting: AiSetting): String =
         AiSetting.FLAT_SUBTITLE_LINES ->
             choiceList(setting.choices) +
                 " (Flat subtitle lines: transcript lines sit flat on the panel without boxes and only the playing line has " +
-                "a soft background; on by default for new installs, while installs from before 1.11 keep boxes; off, each " +
-                "line is an outlined box)"
+                "a soft background; off by default, then each line is an outlined box)"
         else -> wordLearningSettingValues(setting)
     }
 

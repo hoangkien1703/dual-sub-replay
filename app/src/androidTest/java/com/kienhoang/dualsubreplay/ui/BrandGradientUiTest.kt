@@ -25,7 +25,6 @@ import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import org.junit.After
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import kotlin.math.abs
@@ -39,19 +38,9 @@ class BrandGradientUiTest {
     private val preferences = context.getSharedPreferences("dual_sub_preferences", Context.MODE_PRIVATE)
     private val density = context.resources.displayMetrics.density
 
-    /** The glowing outline belongs to boxed lines; flat lines (the default for new installs) have only a soft fill. */
-    @Before
-    fun boxTheLines() {
-        preferences.edit().putBoolean(FLAT_SUBTITLE_LINES_PREFERENCE, false).commit()
-    }
-
     @After
     fun forgetTheAccent() {
-        preferences
-            .edit()
-            .remove(APP_THEME_ACCENT_PREFERENCE)
-            .remove(FLAT_SUBTITLE_LINES_PREFERENCE)
-            .commit()
+        preferences.edit().remove(APP_THEME_ACCENT_PREFERENCE).commit()
     }
 
     private fun showPlayingLine() {

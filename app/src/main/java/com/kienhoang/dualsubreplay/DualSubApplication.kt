@@ -7,7 +7,6 @@ import androidx.webkit.WebViewOutcomeReceiver
 import androidx.webkit.WebViewStartUpConfig
 import androidx.webkit.WebViewStartUpResult
 import androidx.webkit.WebViewStartupException
-import com.kienhoang.dualsubreplay.ui.keepBoxedLinesForEarlierInstall
 import com.kienhoang.dualsubreplay.ui.keepColorsForEarlierInstall
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -22,11 +21,8 @@ private const val STARTUP_LOG_TAG = "DualSubStartup"
 class DualSubApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        // Before any screen reads the colors: an install set up before Ocean keeps the colors it had,
-        // and one set up before flat subtitle lines keeps its boxed lines.
-        val preferences = getSharedPreferences("dual_sub_preferences", MODE_PRIVATE)
-        keepColorsForEarlierInstall(preferences)
-        keepBoxedLinesForEarlierInstall(preferences)
+        // Before any screen reads the colors: an install set up before Ocean keeps the colors it had.
+        keepColorsForEarlierInstall(getSharedPreferences("dual_sub_preferences", MODE_PRIVATE))
         warmUpWebViewAsync(this)
     }
 

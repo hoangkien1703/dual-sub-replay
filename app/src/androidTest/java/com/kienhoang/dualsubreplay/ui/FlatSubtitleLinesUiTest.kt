@@ -30,10 +30,7 @@ import org.junit.Rule
 import org.junit.Test
 import kotlin.math.abs
 
-/**
- * Settings → Colors & theme → Flat subtitle lines (owner pick 2026-12-03): flat lines with a soft fill on the playing
- * line, on by default for new installs (owner pick 2026-12-15); boxed lines when it is off.
- */
+/** Settings → Colors & theme → Flat subtitle lines (owner pick 2026-12-03): boxed lines unless it is on. */
 class FlatSubtitleLinesUiTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -98,28 +95,23 @@ class FlatSubtitleLinesUiTest {
     }
 
     @Test
-    fun linesAreFlatByDefault() {
-        preferences.edit().remove(FLAT_SUBTITLE_LINES_PREFERENCE).commit()
-        showTranscript()
-        assertFalse(hasOutline(composeRule.onNodeWithTag("quiet_line").captureToImage()))
-        saveUiEvidence("subtitle-lines-flat-dark", composeRule.onRoot().captureToImage())
-    }
-
-    @Test
-    fun turningTheSettingOffBoxesTheLines() {
-        preferences.edit().putBoolean(FLAT_SUBTITLE_LINES_PREFERENCE, false).commit()
+    fun linesAreBoxedByDefault() {
         showTranscript()
         assertTrue(hasOutline(composeRule.onNodeWithTag("quiet_line").captureToImage()))
         saveUiEvidence("subtitle-lines-boxed-dark", composeRule.onRoot().captureToImage())
     }
 
     @Test
+    fun theSettingMakesTheLinesFlat() {
+        preferences.edit().putBoolean(FLAT_SUBTITLE_LINES_PREFERENCE, true).commit()
+        showTranscript()
+        assertFalse(hasOutline(composeRule.onNodeWithTag("quiet_line").captureToImage()))
+        saveUiEvidence("subtitle-lines-flat-dark", composeRule.onRoot().captureToImage())
+    }
+
+    @Test
     fun theLightThemeShowsBothStyles() {
-        preferences
-            .edit()
-            .putString(APP_COLOR_THEME_PREFERENCE, AppColorThemeOption.LIGHT.key)
-            .putBoolean(FLAT_SUBTITLE_LINES_PREFERENCE, false)
-            .commit()
+        preferences.edit().putString(APP_COLOR_THEME_PREFERENCE, AppColorThemeOption.LIGHT.key).commit()
         showTranscript()
         assertTrue(hasOutline(composeRule.onNodeWithTag("quiet_line").captureToImage()))
         saveUiEvidence("subtitle-lines-boxed-light", composeRule.onRoot().captureToImage())
@@ -132,7 +124,6 @@ class FlatSubtitleLinesUiTest {
 
     @Test
     fun theColorsSectionMakesTheLinesFlat() {
-        preferences.edit().putBoolean(FLAT_SUBTITLE_LINES_PREFERENCE, false).commit()
         composeRule.setContent {
             DualSubTheme {
                 SubtitleSettingsDialog(

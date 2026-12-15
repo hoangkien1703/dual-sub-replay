@@ -2,6 +2,7 @@ package com.kienhoang.dualsubreplay.ui
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -14,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.ui.theme.brandColors
@@ -24,8 +26,10 @@ import com.kienhoang.dualsubreplay.ui.theme.brandColors
  *
  * Boxed lines (the default) have a soft fill and a thin outline; the playing line a brighter fill and the logo's
  * gradient outline (owner pick 2026-11-21). Flat lines (Settings → Colors & theme) draw only the playing
- * line's fill. The fade is read only while drawing, so the row's text never recomposes for it, and it runs on
- * Compose's animation clock, so "Remove animations" makes it instant.
+ * line's fill. On a dark theme the playing line's fill sits [PLAYING_FILL_SHARE] of the way from the panel's
+ * background to `surfaceContainerHigh` (owner pick 2026-12-15, "the soft background behind the playing line is
+ * less brighter"); the Light theme keeps `surfaceContainerHigh`. The fade is read only while drawing, so the
+ * row's text never recomposes for it, and it runs on Compose's animation clock, so "Remove animations" makes it instant.
  */
 @Composable
 internal fun Modifier.subtitleLineSurface(
@@ -36,7 +40,7 @@ internal fun Modifier.subtitleLineSurface(
     val playing = animateFloatAsState(if (active) 1f else 0f, tween(SUBTITLE_LINE_FADE_MILLIS), label = "playing_line")
     val colors = MaterialTheme.colorScheme
     val rest = if (boxed) colors.surfaceContainerLow else Color.Transparent
-    val playingFill = colors.surfaceContainerHigh
+    val playingFill = playingLineFill(colors, appThemeIsLight())
     val restOutline = SolidColor(colors.outlineVariant)
     val playingOutline =
         brandColors().brush(
@@ -54,6 +58,12 @@ internal fun Modifier.subtitleLineSurface(
         }
     }
 }
+
+/** The playing line's fill: a step dimmer than `surfaceContainerHigh` on dark themes, unchanged on Light. */
+internal fun playingLineFill(
+    colors: ColorScheme,
+    light: Boolean,
+): Color = if (light) colors.surfaceContainerHigh else lerp(colors.background, colors.surfaceContainerHigh, PLAYING_FILL_SHARE)
 
 /** A stroke drawn just inside the row's edge, as Material's card border is. */
 private fun DrawScope.outline(
@@ -73,6 +83,9 @@ internal val SUBTITLE_LINE_CORNER = 10.dp
 internal const val SUBTITLE_LINE_FADE_MILLIS = 200
 private val REST_OUTLINE_WIDTH = 1.dp
 private val PLAYING_OUTLINE_WIDTH = 2.dp
+
+/** How far the playing line's fill goes from the panel's background toward `surfaceContainerHigh` on dark themes. */
+internal const val PLAYING_FILL_SHARE = 0.55f
 
 /** How far along the playing row's outline the sapphire reaches, as a share of the row's width. */
 private const val ACTIVE_LINE_SAPPHIRE_WIDTH_SHARE = 0.45f
