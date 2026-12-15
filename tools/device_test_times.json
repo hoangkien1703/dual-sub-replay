@@ -29,7 +29,7 @@
   "com.kienhoang.dualsubreplay.ui.GoogleTranslateLaunchTest": 0,
   "com.kienhoang.dualsubreplay.ui.GrammarExplanationsUiTest": 11,
   "com.kienhoang.dualsubreplay.ui.GuideScreenTest": 9,
-  "com.kienhoang.dualsubreplay.ui.HolidayLogoUiTest": 10,
+  "com.kienhoang.dualsubreplay.ui.HolidayLogoUiTest": 30,
   "com.kienhoang.dualsubreplay.ui.LandscapeLiveCaptureTest": 10,
   "com.kienhoang.dualsubreplay.ui.LanguageDownloadsDialogTest": 7,
   "com.kienhoang.dualsubreplay.ui.LanguageSetupScreenTest": 19,

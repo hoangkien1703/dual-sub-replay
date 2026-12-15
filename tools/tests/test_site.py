@@ -322,6 +322,20 @@ class SiteTest(unittest.TestCase):
             (SITE / "index.html").read_text(encoding="utf-8"),
         )
 
+    def test_holiday_tet_days_match_app(self):
+        kotlin = (ROOT / "app/src/main/java/com/kienhoang/dualsubreplay/ui/LunarNewYear.kt").read_text(encoding="utf-8")
+        script = (SITE / "site.js").read_text(encoding="utf-8")
+        pattern = r'(\d{4}) to mapOf\("vi" to "([\d-]+)", "zh" to "([\d-]+)", "ko" to "([\d-]+)"\)'
+        app_days = re.findall(pattern, kotlin)
+        site_days = re.findall(r"(\d{4}): \{ vi: '([\d-]+)', zh: '([\d-]+)', ko: '([\d-]+)' \}", script)
+        self.assertTrue(app_days)
+        self.assertEqual(app_days, site_days)
+
+    def test_holiday_logos_exist(self):
+        script = (SITE / "site.js").read_text(encoding="utf-8")
+        for name in re.findall(r"'([a-z-]+-logo\.svg)'", script):
+            self.assertTrue((SITE / name).is_file(), name)
+
 
 if __name__ == "__main__":
     unittest.main()

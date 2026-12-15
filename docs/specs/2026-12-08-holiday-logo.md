@@ -2,6 +2,9 @@
 
 ## Status
 
+Dates and the website effect superseded by [2026-12-15-new-year-and-tet-logos](2026-12-15-new-year-and-tet-logos.md):
+the hat now ends Dec 31, `isHolidayLogoDay` became `holidayLogoLookOn`, and the website snow is short and once a day.
+
 Implemented. The owner picked option D (Santa hat + snow) from four prototypes on 2026-12-08 and the dates
 Dec 15 to Jan 1. Merge and release stay with the owner.
 

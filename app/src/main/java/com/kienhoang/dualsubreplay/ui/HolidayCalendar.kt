@@ -106,9 +106,29 @@ internal fun keptHolidayKeys(
         key.substringAfterLast('-').toIntOrNull()?.let { it >= year - 1 } == true
     }
 
-/** The Christmas logo season (hat and snow on the app's own logo): Dec 15 to Jan 1, both included. */
-internal fun isHolidayLogoDay(date: LocalDate): Boolean =
-    (date.month == Month.DECEMBER && date.dayOfMonth >= 15) || (date.month == Month.JANUARY && date.dayOfMonth == 1)
+/** What the app's own logo wears on a holiday day (owner picks: hat 2026-12-08, fireworks and blossoms 2026-12-15). */
+internal enum class HolidayLogoLook {
+    /** Santa hat and snow, Dec 15 to 31. */
+    CHRISTMAS,
+
+    /** Fireworks bursts and sparkles, Jan 1 to 3 (the New Year effect's days). */
+    NEW_YEAR,
+
+    /** Apricot and peach blossoms, on the Lunar New Year effect's days, only for people with that culture. */
+    LUNAR_NEW_YEAR,
+}
+
+/** The logo's look on [date] for someone with [lunarCulture] (null: no Lunar New Year), or null on other days. */
+internal fun holidayLogoLookOn(
+    date: LocalDate,
+    lunarCulture: String? = null,
+): HolidayLogoLook? =
+    when {
+        isLunarNewYear(date, lunarCulture) -> HolidayLogoLook.LUNAR_NEW_YEAR
+        date.month == Month.JANUARY && date.dayOfMonth in 1..3 -> HolidayLogoLook.NEW_YEAR
+        date.month == Month.DECEMBER && date.dayOfMonth >= 15 -> HolidayLogoLook.CHRISTMAS
+        else -> null
+    }
 
 /** How long the effect over the app runs. */
 internal fun holidayEffectDurationMs(show: HolidayShow): Long {

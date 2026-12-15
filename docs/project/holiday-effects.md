@@ -4,14 +4,18 @@ Every seasonal look in the app, in one place, for people and agents. They all tu
 year by the **phone's own date** (each time zone gets its own day), so no release is needed to start or stop them.
 Code: `ui/HolidayCalendar.kt` (dates and rules), `ui/HolidayEffects.kt` (overlay, banner, setting),
 `ui/HolidayFireworks.kt` (fireworks),
-`ui/LunarNewYear.kt` (Lunar New Year days), `ui/HolidayLogo.kt` (the logo's hat). Spec:
-[2026-12-14-yearly-holiday-effects](../specs/2026-12-14-yearly-holiday-effects.md).
+`ui/LunarNewYear.kt` (Lunar New Year days), `ui/HolidayLogo.kt` (the logo looks; art from
+`tools/holiday_logo_art.py`), `site/site.js` (website). Specs:
+[2026-12-14-yearly-holiday-effects](../specs/2026-12-14-yearly-holiday-effects.md),
+[2026-12-15-new-year-and-tet-logos](../specs/2026-12-15-new-year-and-tet-logos.md).
 
 ## The effects
 
 | Holiday | Days | Who sees it | First open within the big-effect days (once a year) | Every other open on those days |
 | --- | --- | --- | --- | --- |
-| Christmas logo | Dec 15 to Jan 1 | Everyone | Santa hat and snow on the logo in the menu header and on the subtitles bubble ([spec](../specs/2026-12-08-holiday-logo.md)) | Same |
+| Christmas logo | Dec 15 to 31 | Everyone | Santa hat and snow on the logo in the menu header and on the subtitles bubble ([spec](../specs/2026-12-08-holiday-logo.md)) | Same |
+| New Year logo | Jan 1 to 3 | Everyone | Fireworks over the logo's top corners and sparkles on its square (bubble: fireworks only) ([spec](../specs/2026-12-15-new-year-and-tet-logos.md)) | Same |
+| Lunar New Year logo | The 3 Lunar New Year days | Same people as Lunar New Year below | Apricot and peach blossoms over the logo's corner and petals on its square (bubble: blossoms only); wins over the New Year logo | Same |
 | Christmas | Dec 24 to 26; big effect on Dec 25 or 26 | Everyone | A fuller snowfall (70 flakes, 6 s) and the greeting "Merry Christmas!" in the top bar | Light, sparse snow (24 flakes, 3 s, fading out); Dec 24 always gets only this |
 | New Year | Jan 1 to 3 | Everyone | Big fireworks (12 rockets, about 5.7 s, ending with three at once) and the greeting "Happy New Year 2027!" (the year it is) scrolling across the top bar | Simple fireworks (3 rockets, about 2.5 s) |
 | Lunar New Year | The first 3 days of the lunar new year, each culture's own days | Only people whose native or learning language, or else the phone's language, is Vietnamese, Chinese or Korean (in that order) | Red and gold fireworks with falling blossom petals (6 s) and the greeting in that culture's language (Chúc mừng năm mới!, 新年快乐！, 새해 복 많이 받으세요!) plus a wish in the interface language that names the day as that culture does: Tết, Spring Festival or Seollal, never "Lunar New Year" (owner, 2026-12-14) | Simple red and gold fireworks |
@@ -63,12 +67,22 @@ Release APKs and the Play build never have it. It offers Dec 24, Dec 25, Jan 1, 
 (the person's culture, or Vietnamese when their languages pick none). Picking a date makes the app treat it as today,
 forgets which big effects were shown and drops the 30-minute gap between opens. Leave the app and open it again:
 the first open shows the big effect (Dec 24 has none, so it shows light snow), and each later open the simple one.
-Off goes back to the real date. The Christmas logo follows the test date too.
+Off goes back to the real date. The logo looks follow the test date too.
+
+## Website
+
+`site/site.js` gives the website header logo the same looks by the visitor's date: Christmas Dec 15 to 31, New Year
+Jan 1 to 3, and Tết only on the Vietnamese, Chinese and Korean pages (the page's `lang`) on that culture's days. Gentle
+(owner, 2026-12-15): snow falls behind the page for about 8 s and fades; New Year and Tết get three small rockets that
+climb and bloom in about 3 s (red and gold for Tết). Each plays at most once a day per visitor (`localStorage`
+`dualsub-holiday-shown`), never with reduced motion, and the canvas is removed when it ends. Try it with
+`?holiday=christmas`, `?holiday=new-year` or `?holiday=tet` (always plays). Its Tết table is a copy of
+`ui/LunarNewYear.kt`; `tools/tests/test_site.py` checks they match.
 
 ## Turning them off
 
 - **Settings → Updates & messages → Holiday effects** (`holiday_effects`, on by default; both builds). Off hides every
-  effect above, the Christmas logo included. The AI assistant can change it too.
+  effect above, the logo looks included. The AI assistant can change it too.
 - **Remote switch:** `"holiday_effects": "off"` in [`remote-config/switches.json`](../../remote-config/README.md)
   turns them all off for everyone (saved copy applied at the next start); `"default"` gives it back to each person's
   setting. It's a normal PR with `release:skip`; no workflow change.
@@ -88,4 +102,5 @@ solstice, or the third when a leap month falls between), counted in each country
 UTC+8, Korea UTC+9), so it sometimes differs (2027: Feb 6 in Vietnam and China, Feb 7 in Korea). The
 table in `ui/LunarNewYear.kt` covers 2027 to 2060 and is generated: `python3 tools/lunar_new_year.py print` prints it,
 `python3 tools/lunar_new_year.py check` (and `tools/tests/test_lunar_new_year.py`) checks the committed copy. To
-extend it, raise `LAST_YEAR` in the script and paste the new table; never hand-edit it.
+extend it, raise `LAST_YEAR` in the script and paste the new table; never hand-edit it. Copy the new years into
+`site/site.js` too.

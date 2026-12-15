@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -270,6 +271,7 @@ internal fun rememberHolidayEffects(
     val currentOnVideoPage by rememberUpdatedState(onVideoPage)
     val phoneLanguage = remember { systemLanguage() }
     val culture by rememberUpdatedState(lunarNewYearCultureFor(nativeLanguage, learningLanguage, phoneLanguage))
+    SideEffect { HolidayLogoCulture.culture = culture }
     // Read when the app opens, so a test date picked in Settings shows on the next open, not behind Settings.
     val testDate by rememberUpdatedState(rememberHolidayTestDate())
     LaunchedEffect(on) { if (!on) effects.clear() }
