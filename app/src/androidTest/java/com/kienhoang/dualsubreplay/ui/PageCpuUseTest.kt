@@ -19,7 +19,6 @@ import com.kienhoang.dualsubreplay.data.CaptionTrackResult
 import com.kienhoang.dualsubreplay.data.RawCaptionCue
 import com.kienhoang.dualsubreplay.data.SubtitleWord
 import com.kienhoang.dualsubreplay.playback.WebVideoBridge
-import com.kienhoang.dualsubreplay.playback.isPlaying
 import kotlinx.coroutines.cancel
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -106,20 +105,13 @@ class PageCpuUseTest {
             compose.waitUntil(10_000) { WebVideoBridge.playback.value?.paused == true }
             Thread.sleep(SETTLE_MS)
             val paused = quietest("paused")
-            val playsOnScreen = javascript(page.get(), "String(window.__plays) + '_' + String(window.__paused)").trim('"')
-            Log.i(CPU_LOG_TAG, "scenario=paused_page_plays_$playsOnScreen app_ms_per_s=0.0 page_ms_per_s=0.0 total_ms_per_s=0.0")
             // Off screen (another app on top, or the screen off) with the video paused, nothing of ours
             // should keep working: the page helpers stop once their grace time for ads has passed.
             compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
             Thread.sleep(OFF_SCREEN_SETTLE_MS)
-            val threadsBefore = threadTicks()
-            val threadsStarted = System.nanoTime()
             val offScreen = quietest("off_screen_paused")
-            val threadReport =
-                busiestThreads("off_screen_paused", threadsBefore, threadTicks(), (System.nanoTime() - threadsStarted) / 1e9)
             compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
             compose.waitForIdle()
-            val offScreenThreads = threadReport + ", " + pagePlays(page.get())
             javascript(page.get(), "window.location.href = 'https://m.youtube.com/'; true")
             compose.waitUntil(10_000) { javascript(page.get(), "window.location.pathname") == "\"/\"" }
             Thread.sleep(SETTLE_MS)
@@ -130,7 +122,7 @@ class PageCpuUseTest {
             assertTrue("A page without a video used ${noVideo.total} ms of CPU a second", noVideo.total <= IDLE_BUDGET_MS_PER_SECOND)
             assertTrue(
                 "Off screen with the video paused used ${offScreen.total} ms of CPU a second " +
-                    "(app process ${offScreen.app}, page processes ${offScreen.page}; $offScreenThreads)",
+                    "(app process ${offScreen.app}, page processes ${offScreen.page})",
                 offScreen.total <= OFF_SCREEN_BUDGET_MS_PER_SECOND,
             )
         } finally {
@@ -240,78 +232,6 @@ class PageCpuUseTest {
         return ticks * 1000 / ticksPerSecond
     }
 
-    /**
-     * CPU ticks of each thread of the app and of the page processes, keyed "app/name" or "page/name". Report only:
-     * when a budget fails, the job log shows which threads kept working (PR 430, 2026-12-15).
-     */
-    private fun threadTicks(): Map<String, Long> {
-        val ticks = mutableMapOf<String, Long>()
-
-        fun add(
-            prefix: String,
-            stat: String,
-        ) {
-            if (!stat.contains(')')) return
-            val name = stat.substringAfter('(').substringBeforeLast(')')
-            val fields = stat.substringAfterLast(')').trim().split(' ')
-            val used = (fields.getOrNull(11)?.toLongOrNull() ?: return) + (fields.getOrNull(12)?.toLongOrNull() ?: return)
-            ticks.merge("$prefix/$name", used, Long::plus)
-        }
-        File("/proc/self/task").listFiles().orEmpty().forEach { task ->
-            runCatching { add("app", File(task, "stat").readText()) }
-        }
-        for (pid in pageProcessIds()) {
-            shell("ls /proc/$pid/task").split(Regex("\\s+")).filter { it.isNotBlank() }.forEach { tid ->
-                add("page", shell("cat /proc/$pid/task/$tid/stat"))
-            }
-        }
-        return ticks
-    }
-
-    /** The threads that used CPU between [before] and [after], busiest first; also logged. */
-    private fun busiestThreads(
-        scenario: String,
-        before: Map<String, Long>,
-        after: Map<String, Long>,
-        seconds: Double,
-    ): String {
-        val busiest =
-            after
-                .map { (thread, used) -> thread to used - (before[thread] ?: 0L) }
-                .filter { it.second > 0 }
-                .sortedByDescending { it.second }
-                .take(BUSIEST_THREADS)
-        val report =
-            "busiest threads (ticks): ${busiest.joinToString { "${it.first}=${it.second}" }}, " +
-                "playback ${WebVideoBridge.playback.value}"
-        Log.i(CPU_LOG_TAG, "scenario=$scenario $report")
-        // Also in the summary's line format, which the job log keeps (PR 430 diagnosis, 2026-12-15).
-        val msPerTick = 1000.0 / (Os.sysconf(OsConstants._SC_CLK_TCK).takeIf { it > 0 } ?: 100L)
-        busiest.forEach { (thread, ticks) ->
-            val name = thread.lowercase(Locale.ROOT).replace(Regex("[^a-z0-9]+"), "_")
-            val ms = (ticks * msPerTick / seconds).oneDecimal()
-            Log.i(CPU_LOG_TAG, "scenario=${scenario}_thread_$name app_ms_per_s=$ms page_ms_per_s=0.0 total_ms_per_s=$ms")
-        }
-        val playing = WebVideoBridge.playback.value?.isPlaying() == true
-        Log.i(
-            CPU_LOG_TAG,
-            "scenario=${scenario}_video_${if (playing) "playing" else "not_playing"} app_ms_per_s=0.0 page_ms_per_s=0.0 total_ms_per_s=0.0",
-        )
-        return report
-    }
-
-    /** How often the test page's video was started, by whom, and how often the page loaded; report only. */
-    private fun pagePlays(page: WebView): String {
-        val plays = javascript(page, "String(window.__plays)").trim('"').toIntOrNull() ?: -1
-        val loads = javascript(page, "String(sessionStorage.loads)").trim('"').toIntOrNull() ?: -1
-        val paused = javascript(page, "String(window.__paused)").trim('"')
-        val callers = javascript(page, "JSON.stringify(window.__playCallers.slice(-3))")
-        Log.i(CPU_LOG_TAG, "scenario=off_screen_paused_page_plays_$plays app_ms_per_s=0.0 page_ms_per_s=0.0 total_ms_per_s=0.0")
-        Log.i(CPU_LOG_TAG, "scenario=off_screen_paused_page_loads_$loads app_ms_per_s=0.0 page_ms_per_s=0.0 total_ms_per_s=0.0")
-        Log.i(CPU_LOG_TAG, "scenario=off_screen_paused_page_paused_$paused app_ms_per_s=0.0 page_ms_per_s=0.0 total_ms_per_s=0.0")
-        return "page video plays $plays, loads $loads, paused $paused, last callers $callers"
-    }
-
     private fun Double.oneDecimal(): String = String.format(Locale.ROOT, "%.1f", this)
 
     private fun shell(command: String): String =
@@ -370,7 +290,6 @@ class PageCpuUseTest {
         private const val PLAYING_MS = 30_000L
         private const val IDLE_MS = 15_000L
         private const val IDLE_RUNS = 3
-        private const val BUSIEST_THREADS = 8
 
         /** `dumpsys meminfo <pid>`: "TOTAL PSS: 51234" on new Android versions, a "TOTAL 51234 …" row on older ones. */
         private val PSS_TOTAL = Regex("TOTAL PSS:\\s*(\\d+)")
@@ -432,16 +351,7 @@ class PageCpuUseTest {
               readyState: {get: () => 4}, paused: {get: () => window.__paused}, ended: {get: () => false},
               seeking: {get: () => false}, duration: {get: () => 600}
             });
-            // Who starts the video, and whether the page reloaded (PR 430 diagnosis, 2026-12-15).
-            sessionStorage.loads = String(Number(sessionStorage.loads || 0) + 1);
-            window.__plays = 0;
-            window.__playCallers = [];
-            video.play = function() {
-              window.__plays++;
-              window.__playCallers.push(String(new Error().stack || '').split('\n').slice(1, 4).join(' < '));
-              window.setPaused(false);
-              return Promise.resolve();
-            };
+            video.play = function() { window.setPaused(false); return Promise.resolve(); };
             video.pause = function() { window.setPaused(true); };
             window.setPaused = function(paused) {
               if (paused) base = video.currentTime; else since = performance.now();

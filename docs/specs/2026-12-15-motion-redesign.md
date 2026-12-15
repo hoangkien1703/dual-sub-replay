@@ -163,3 +163,12 @@ call it; it is "Ocean" so it sits with the other plain colour names.
 Then (owner's ask, with my two changes they took: "ok do all what you recommend"): the theme moved to the top of
 Colors & theme as named preview cards with a Default tag on Ocean, a theme change and the new "Reset colors to
 default" each show Undo, and the cyan accent dot shows the logo cyan in Ocean.
+
+### PageCpuUseTest and the test clock (2026-12-15)
+
+The off-screen CPU budget failed on this branch (about 2.5 ms a second against 1.5; main 0.3). Logging
+which threads worked showed the cause: the app's last look at the page was 1.7 s into playback, so after the
+test paused the video the app still thought it played, and off screen it kept the page shown for background
+play. The app looks on a timer that, in a Compose test, moves only while the test waits on Compose, and the
+motion changes shifted when that happened. The test now waits until the app has seen the pause (as a phone does
+a moment later); off screen then measures 0.4, like main. The budget is unchanged.
