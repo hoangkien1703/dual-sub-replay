@@ -107,7 +107,7 @@ class PageCpuUseTest {
             Thread.sleep(OFF_SCREEN_SETTLE_MS)
             val threadsBefore = threadTicks()
             val offScreen = quietest("off_screen_paused")
-            logBusiestThreads("off_screen_paused", threadsBefore, threadTicks())
+            val offScreenThreads = busiestThreads("off_screen_paused", threadsBefore, threadTicks())
             compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
             compose.waitForIdle()
             javascript(page.get(), "window.location.href = 'https://m.youtube.com/'; true")
@@ -120,7 +120,7 @@ class PageCpuUseTest {
             assertTrue("A page without a video used ${noVideo.total} ms of CPU a second", noVideo.total <= IDLE_BUDGET_MS_PER_SECOND)
             assertTrue(
                 "Off screen with the video paused used ${offScreen.total} ms of CPU a second " +
-                    "(app process ${offScreen.app}, page processes ${offScreen.page})",
+                    "(app process ${offScreen.app}, page processes ${offScreen.page}; $offScreenThreads)",
                 offScreen.total <= OFF_SCREEN_BUDGET_MS_PER_SECOND,
             )
         } finally {
@@ -258,22 +258,23 @@ class PageCpuUseTest {
         return ticks
     }
 
-    private fun logBusiestThreads(
+    /** The threads that used CPU between [before] and [after], busiest first; also logged. */
+    private fun busiestThreads(
         scenario: String,
         before: Map<String, Long>,
         after: Map<String, Long>,
-    ) {
+    ): String {
         val busiest =
             after
                 .map { (thread, used) -> thread to used - (before[thread] ?: 0L) }
                 .filter { it.second > 0 }
                 .sortedByDescending { it.second }
                 .take(BUSIEST_THREADS)
-        Log.i(
-            CPU_LOG_TAG,
-            "scenario=$scenario busiest_threads_ticks=${busiest.joinToString { "${it.first}=${it.second}" }} " +
-                "playback=${WebVideoBridge.playback.value}",
-        )
+        val report =
+            "busiest threads (ticks): ${busiest.joinToString { "${it.first}=${it.second}" }}, " +
+                "playback ${WebVideoBridge.playback.value}"
+        Log.i(CPU_LOG_TAG, "scenario=$scenario $report")
+        return report
     }
 
     private fun Double.oneDecimal(): String = String.format(Locale.ROOT, "%.1f", this)
