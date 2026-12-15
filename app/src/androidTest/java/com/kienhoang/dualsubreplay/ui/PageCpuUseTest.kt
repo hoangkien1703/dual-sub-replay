@@ -102,6 +102,8 @@ class PageCpuUseTest {
             javascript(page.get(), "window.setPaused(true); true")
             Thread.sleep(SETTLE_MS)
             val paused = quietest("paused")
+            val playsOnScreen = javascript(page.get(), "String(window.__plays) + '_' + String(window.__paused)").trim('"')
+            Log.i(CPU_LOG_TAG, "scenario=paused_page_plays_$playsOnScreen app_ms_per_s=0.0 page_ms_per_s=0.0 total_ms_per_s=0.0")
             // Off screen (another app on top, or the screen off) with the video paused, nothing of ours
             // should keep working: the page helpers stop once their grace time for ads has passed.
             compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
@@ -109,10 +111,11 @@ class PageCpuUseTest {
             val threadsBefore = threadTicks()
             val threadsStarted = System.nanoTime()
             val offScreen = quietest("off_screen_paused")
-            val offScreenThreads =
+            val threadReport =
                 busiestThreads("off_screen_paused", threadsBefore, threadTicks(), (System.nanoTime() - threadsStarted) / 1e9)
             compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
             compose.waitForIdle()
+            val offScreenThreads = threadReport + ", " + pagePlays(page.get())
             javascript(page.get(), "window.location.href = 'https://m.youtube.com/'; true")
             compose.waitUntil(10_000) { javascript(page.get(), "window.location.pathname") == "\"/\"" }
             Thread.sleep(SETTLE_MS)
@@ -293,6 +296,18 @@ class PageCpuUseTest {
         return report
     }
 
+    /** How often the test page's video was started, by whom, and how often the page loaded; report only. */
+    private fun pagePlays(page: WebView): String {
+        val plays = javascript(page, "String(window.__plays)").trim('"').toIntOrNull() ?: -1
+        val loads = javascript(page, "String(sessionStorage.loads)").trim('"').toIntOrNull() ?: -1
+        val paused = javascript(page, "String(window.__paused)").trim('"')
+        val callers = javascript(page, "JSON.stringify(window.__playCallers.slice(-3))")
+        Log.i(CPU_LOG_TAG, "scenario=off_screen_paused_page_plays_$plays app_ms_per_s=0.0 page_ms_per_s=0.0 total_ms_per_s=0.0")
+        Log.i(CPU_LOG_TAG, "scenario=off_screen_paused_page_loads_$loads app_ms_per_s=0.0 page_ms_per_s=0.0 total_ms_per_s=0.0")
+        Log.i(CPU_LOG_TAG, "scenario=off_screen_paused_page_paused_$paused app_ms_per_s=0.0 page_ms_per_s=0.0 total_ms_per_s=0.0")
+        return "page video plays $plays, loads $loads, paused $paused, last callers $callers"
+    }
+
     private fun Double.oneDecimal(): String = String.format(Locale.ROOT, "%.1f", this)
 
     private fun shell(command: String): String =
@@ -413,7 +428,16 @@ class PageCpuUseTest {
               readyState: {get: () => 4}, paused: {get: () => window.__paused}, ended: {get: () => false},
               seeking: {get: () => false}, duration: {get: () => 600}
             });
-            video.play = function() { window.setPaused(false); return Promise.resolve(); };
+            // Who starts the video, and whether the page reloaded (PR 430 diagnosis, 2026-12-15).
+            sessionStorage.loads = String(Number(sessionStorage.loads || 0) + 1);
+            window.__plays = 0;
+            window.__playCallers = [];
+            video.play = function() {
+              window.__plays++;
+              window.__playCallers.push(String(new Error().stack || '').split('\n').slice(1, 4).join(' < '));
+              window.setPaused(false);
+              return Promise.resolve();
+            };
             video.pause = function() { window.setPaused(true); };
             window.setPaused = function(paused) {
               if (paused) base = video.currentTime; else since = performance.now();
