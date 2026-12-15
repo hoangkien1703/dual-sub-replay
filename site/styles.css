@@ -914,15 +914,15 @@ table.compare tr:last-child > * {
   }
 }
 
-/* Holiday logo (Dec 15 to Jan 1, set by site.js): the hat sticks out of the logo's top-left corner,
-   so the picture is 1.25 times the logo and its extra space hangs outside the box. */
+/* Holiday logos (Christmas, New Year, Tết; set by site.js): the decorations stick out of the logo's corners, so the
+   picture is 1.25 times the logo and its extra space hangs outside the box. */
 .brand img.holiday-logo {
   width: 40px;
   height: 40px;
   margin: -6.2px -1.8px -1.8px -6.2px;
 }
 
-.holiday-snow {
+.holiday-sky {
   position: fixed;
   inset: 0;
   width: 100%;

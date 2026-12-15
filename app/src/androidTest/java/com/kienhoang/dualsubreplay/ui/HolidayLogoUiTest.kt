@@ -23,7 +23,7 @@ import org.junit.Rule
 import org.junit.Test
 import java.time.LocalDate
 
-/** Screenshots of the holiday logo (Dec 15 to Jan 1) on the dark and light themes, for review. */
+/** Screenshots of the holiday logos (Christmas, New Year, Tết) on the dark and light themes, for review. */
 class HolidayLogoUiTest {
     @get:Rule val compose = createComposeRule()
 
@@ -31,9 +31,32 @@ class HolidayLogoUiTest {
 
     @Test fun menuLogoWearsTheHolidayHatOnLightTheme() = menuEvidence(AppColorThemeOption.LIGHT.key, "holiday-logo-menu-light")
 
-    @Test fun subtitlesBubbleWearsTheHolidayHat() {
+    @Test fun subtitlesBubbleWearsTheHolidayHat() = bubbleEvidence(CHRISTMAS_EVE, "holiday-logo-subtitles-button")
+
+    @Test fun menuLogoWearsFireworksOnNewYear() =
+        menuEvidence(
+            AppColorThemeOption.DEEP_TEAL.key,
+            "holiday-logo-new-year-menu-dark",
+            NEW_YEAR,
+        )
+
+    @Test fun menuLogoWearsFireworksOnNewYearOnLightTheme() =
+        menuEvidence(AppColorThemeOption.LIGHT.key, "holiday-logo-new-year-menu-light", NEW_YEAR)
+
+    @Test fun subtitlesBubbleWearsFireworksOnNewYear() = bubbleEvidence(NEW_YEAR, "holiday-logo-new-year-subtitles-button")
+
+    @Test fun menuLogoWearsBlossomsOnTet() = menuEvidence(AppColorThemeOption.DEEP_TEAL.key, "holiday-logo-tet-menu-dark", TET)
+
+    @Test fun menuLogoWearsBlossomsOnTetOnLightTheme() = menuEvidence(AppColorThemeOption.LIGHT.key, "holiday-logo-tet-menu-light", TET)
+
+    @Test fun subtitlesBubbleWearsBlossomsOnTet() = bubbleEvidence(TET, "holiday-logo-tet-subtitles-button")
+
+    private fun bubbleEvidence(
+        date: LocalDate,
+        name: String,
+    ) {
         compose.setContent {
-            HolidayTheme(AppColorThemeOption.DEEP_TEAL.key) {
+            HolidayTheme(AppColorThemeOption.DEEP_TEAL.key, date) {
                 Box(Modifier.size(160.dp).background(MaterialTheme.colorScheme.surface)) {
                     MovableSubtitleFab(onClick = {})
                 }
@@ -41,15 +64,16 @@ class HolidayLogoUiTest {
         }
         compose.onNodeWithTag("show_subtitles").assertIsDisplayed()
         compose.waitForIdle()
-        saveUiEvidence("holiday-logo-subtitles-button", compose.onRoot().captureToImage())
+        saveUiEvidence(name, compose.onRoot().captureToImage())
     }
 
     private fun menuEvidence(
         themeKey: String,
         name: String,
+        date: LocalDate = CHRISTMAS_EVE,
     ) {
         compose.setContent {
-            HolidayTheme(themeKey) {
+            HolidayTheme(themeKey, date) {
                 AppNavigation(onPractice = {}, onSettings = {}) { menu -> menu() }
             }
         }
@@ -62,13 +86,23 @@ class HolidayLogoUiTest {
     @Composable
     private fun HolidayTheme(
         themeKey: String,
+        date: LocalDate,
         content: @Composable () -> Unit,
     ) {
         CompositionLocalProvider(
-            LocalHolidayLogoDate provides LocalDate.of(2026, 12, 24),
+            LocalHolidayLogoDate provides date,
+            LocalHolidayLogoCulture provides "vi",
             LocalBrandCorner provides BRAND_SAPPHIRE,
         ) {
             MaterialTheme(colorScheme = dualSubColorScheme(DEFAULT_APP_THEME_ACCENT_KEY, themeKey), content = content)
         }
+    }
+
+    private companion object {
+        val CHRISTMAS_EVE: LocalDate = LocalDate.of(2026, 12, 24)
+        val NEW_YEAR: LocalDate = LocalDate.of(2027, 1, 1)
+
+        /** Tết 2027 in Vietnam. */
+        val TET: LocalDate = LocalDate.of(2027, 2, 6)
     }
 }
