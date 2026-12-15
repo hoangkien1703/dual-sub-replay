@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
 import androidx.test.platform.app.InstrumentationRegistry
 import com.kienhoang.dualsubreplay.data.AppMessage
 import com.kienhoang.dualsubreplay.data.MailboxState
@@ -144,6 +145,24 @@ class MailboxUiTest {
         compose.onNodeWithTag("mailbox_message_$CHRISTMAS_ID").assertDoesNotExist()
         compose.onNodeWithText("No messages yet.").assertIsDisplayed()
         compose.onNodeWithTag("mailbox_open_trash").performClick()
+        compose.onNodeWithTag("mailbox_message_$CHRISTMAS_ID").assertIsDisplayed()
+    }
+
+    @Test
+    fun swipingTheBoxRightToLeftClosesIt() {
+        RemoteMessageState.set(SignedMessages(1, listOf(CHRISTMAS)))
+        openInbox()
+        // Left to right does nothing; right to left on the box (not on a message) closes it.
+        compose.onNodeWithTag("mailbox_page").performTouchInput { swipeRight() }
+        settle()
+        compose.onNodeWithTag("mailbox_page").assertIsDisplayed()
+        compose.onNodeWithTag("mailbox_message_$CHRISTMAS_ID").assertIsDisplayed()
+        compose.onNodeWithTag("mailbox_page").performTouchInput { swipeLeft() }
+        settle()
+        compose.onNodeWithTag("mailbox_page").assertDoesNotExist()
+        // The message is still there: the swipe closed the box, it didn't delete anything.
+        compose.onNodeWithTag("open_mailbox").performClick()
+        settle()
         compose.onNodeWithTag("mailbox_message_$CHRISTMAS_ID").assertIsDisplayed()
     }
 

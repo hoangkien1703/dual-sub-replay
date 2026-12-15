@@ -311,6 +311,7 @@ private fun MailboxPage(onDismiss: () -> Unit) {
         onDismiss = onDismiss,
         backClosesPage = openId == null && !showTrash,
         onBackStep = { if (openId != null) openId = null else showTrash = false },
+        swipeToClose = true,
     ) { close ->
         Surface(
             Modifier.fillMaxSize().testTag("mailbox_page"),

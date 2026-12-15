@@ -67,3 +67,13 @@ picked: **1C, 2C on the first open of each week (not the first open after instal
       captions-loading-sweep, button-press, button-release) and checks each final frame shows everything.
 - [ ] Owner checks the test APK on the phone: app open (both styles), welcome page after a fresh install, a video
       loading, and buttons.
+
+## Swipe to close the Messages box (owner request 2026-12-15)
+
+- `FullScreenPage(swipeToClose = true)`: a right-to-left swipe on the page drags it with the finger (it fades a
+  little as it goes) and closes it when let go past 35 % of the width or flicked left; otherwise it springs back
+  with `Motion.move()`. Left-to-right does nothing.
+- Only while Back would close the whole page, so the message reader and Trash keep their own Back step.
+- A message row's own swipe to delete wins: the row takes the drag first, so the page doesn't move. Android's
+  edge back gesture already closes the box with its predictive back.
+- Used by the Messages box only for now. Tests: `SwipeToCloseTest`, `MailboxUiTest.swipingTheBoxRightToLeftClosesIt`.
