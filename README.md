@@ -232,6 +232,8 @@ Ideas and questions are welcome in [Discussions](https://github.com/hoangkien170
 
 **Contact:** if you don't use GitHub, email [dualsubreplay.help@gmail.com](mailto:dualsubreplay.help@gmail.com). Issues are still the best place for bug reports, because everyone can follow them there.
 
+**Support the project:** DualSub Replay is free, with no ads and no tracking, and every feature stays free. If it helps you learn, you can [sponsor us on GitHub](https://github.com/sponsors/hoangkien1703), monthly or once. Sponsorships help pay for running costs such as AI and servers.
+
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
 [![All contributors: 16](https://img.shields.io/badge/all_contributors-16-orange.svg)](CONTRIBUTORS.md)
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
