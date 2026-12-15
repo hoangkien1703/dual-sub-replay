@@ -18,6 +18,7 @@ import com.kienhoang.dualsubreplay.data.CaptionProvider
 import com.kienhoang.dualsubreplay.data.CaptionTrackResult
 import com.kienhoang.dualsubreplay.data.RawCaptionCue
 import com.kienhoang.dualsubreplay.data.SubtitleWord
+import com.kienhoang.dualsubreplay.playback.WebVideoBridge
 import kotlinx.coroutines.cancel
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -104,7 +105,9 @@ class PageCpuUseTest {
             // should keep working: the page helpers stop once their grace time for ads has passed.
             compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
             Thread.sleep(OFF_SCREEN_SETTLE_MS)
+            val threadsBefore = threadTicks()
             val offScreen = quietest("off_screen_paused")
+            logBusiestThreads("off_screen_paused", threadsBefore, threadTicks())
             compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
             compose.waitForIdle()
             javascript(page.get(), "window.location.href = 'https://m.youtube.com/'; true")
@@ -227,6 +230,52 @@ class PageCpuUseTest {
         return ticks * 1000 / ticksPerSecond
     }
 
+    /**
+     * CPU ticks of each thread of the app and of the page processes, keyed "app/name" or "page/name". Report only:
+     * when a budget fails, the job log shows which threads kept working (PR 430, 2026-12-15).
+     */
+    private fun threadTicks(): Map<String, Long> {
+        val ticks = mutableMapOf<String, Long>()
+
+        fun add(
+            prefix: String,
+            stat: String,
+        ) {
+            if (!stat.contains(')')) return
+            val name = stat.substringAfter('(').substringBeforeLast(')')
+            val fields = stat.substringAfterLast(')').trim().split(' ')
+            val used = (fields.getOrNull(11)?.toLongOrNull() ?: return) + (fields.getOrNull(12)?.toLongOrNull() ?: return)
+            ticks.merge("$prefix/$name", used, Long::plus)
+        }
+        File("/proc/self/task").listFiles().orEmpty().forEach { task ->
+            runCatching { add("app", File(task, "stat").readText()) }
+        }
+        for (pid in pageProcessIds()) {
+            shell("ls /proc/$pid/task").split(Regex("\\s+")).filter { it.isNotBlank() }.forEach { tid ->
+                add("page", shell("cat /proc/$pid/task/$tid/stat"))
+            }
+        }
+        return ticks
+    }
+
+    private fun logBusiestThreads(
+        scenario: String,
+        before: Map<String, Long>,
+        after: Map<String, Long>,
+    ) {
+        val busiest =
+            after
+                .map { (thread, used) -> thread to used - (before[thread] ?: 0L) }
+                .filter { it.second > 0 }
+                .sortedByDescending { it.second }
+                .take(BUSIEST_THREADS)
+        Log.i(
+            CPU_LOG_TAG,
+            "scenario=$scenario busiest_threads_ticks=${busiest.joinToString { "${it.first}=${it.second}" }} " +
+                "playback=${WebVideoBridge.playback.value}",
+        )
+    }
+
     private fun Double.oneDecimal(): String = String.format(Locale.ROOT, "%.1f", this)
 
     private fun shell(command: String): String =
@@ -285,6 +334,7 @@ class PageCpuUseTest {
         private const val PLAYING_MS = 30_000L
         private const val IDLE_MS = 15_000L
         private const val IDLE_RUNS = 3
+        private const val BUSIEST_THREADS = 8
 
         /** `dumpsys meminfo <pid>`: "TOTAL PSS: 51234" on new Android versions, a "TOTAL 51234 …" row on older ones. */
         private val PSS_TOTAL = Regex("TOTAL PSS:\\s*(\\d+)")
