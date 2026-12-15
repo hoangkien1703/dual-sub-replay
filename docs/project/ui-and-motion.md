@@ -1,0 +1,123 @@
+# UI and motion guide
+
+How DualSub Replay should look, move and feel, for people and agents. Read this before any UI change, together with
+[AGENTS.md "UI conventions"](../../AGENTS.md#ui-conventions) (the hard rules: theme, colors, strings, dialogs,
+screenshots). This page is the *taste* layer on top of those rules: what good motion is here, which tools to use, and
+which to leave out.
+
+Owner request 2026-12-15: make the app feel like a top 1 UI/UX and animation app, with motion on buttons and common
+interactions, a logo intro on the welcome page, a smooth app-open animation and a slow light sweep while the subtitle
+panel loads. Earlier record: [motion and Practice polish spec](../specs/2026-12-07-motion-and-practice-polish.md).
+
+## What "top 1" means for this app
+
+People open DualSub Replay to watch a video and read two lines of subtitles. The best apps in this space feel fast and
+calm, not busy. So:
+
+1. **Motion explains, it doesn't decorate.** Every animation answers a question: where did this come from, what did my
+   tap do, is something still working? If it answers none, cut it.
+2. **Fast.** Most UI motion is 150 to 300 ms. Brand moments (logo intro, app open) stay under about 1 s and never make
+   anyone wait: the app is usable the moment its content is ready.
+3. **Touch feels physical.** Things you press respond at once (a small squash and a spring back), and meaningful
+   actions give a light haptic tick.
+4. **The video is the star.** While a video plays, nothing on screen moves unless the person did something or a
+   subtitle line changed. No endless animation over or beside a playing video (battery and attention).
+5. **Brand moments are rare.** The logo intro plays on the welcome page only; the app-open animation once per cold
+   start; the loading sweep only a few passes per load. Rare is what keeps them special.
+6. **Everyone can turn it off.** Android's "Remove animations" makes every motion instant (see
+   [Reduced motion](#reduced-motion)).
+
+## Tools: what to use, what to leave out
+
+Researched 2026-12-15. "Size" is what it adds to the APK.
+
+| Tool | Verdict | Why |
+| --- | --- | --- |
+| Compose animation APIs (`animate*AsState`, `Animatable`, `updateTransition`, `AnimatedContent`, `AnimatedVisibility`, `Modifier.animateItem`, `SharedTransitionLayout`) | **Use: the default for everything** | Already in the app, follow the system animation scale, cost nothing in size, and run on the same frame clock as the rest of the UI. |
+| Springs (`spring(dampingRatio, stiffness)`) | **Use for touch and position** | They keep velocity when interrupted, so a quick second tap never jumps. Use tweens only for fades and timed brand moments. |
+| [`androidx.core:core-splashscreen`](https://developer.android.com/develop/ui/views/launch/splash-screen) | **Use for the app-open animation** | Google's splash API: an animated vector icon (up to about 1000 ms) and an exit animation, back-ported to old Android. Tiny. The system shows a splash anyway since Android 12; this lets us own how it looks and leaves. |
+| Animated vector drawables (AVD) and `rememberAnimatedVectorPainter` | **Use for icon morphs** (play/pause, bookmark fill) and the splash icon | Built into Android, drawn by the render thread, made from our own vector paths. |
+| `LocalHapticFeedback` (`Confirm`, `Reject`, `SegmentTick`, `ToggleOn/Off`, `LongPress`) | **Use for meaningful actions** | Already used in Practice and Save to Practice. Not on every tap: haptics on everything feel cheap. |
+| AGSL `RuntimeShader` (Android 13+) | **Maybe, with a fallback** | Good for a soft moving light or grain on brand moments. Needs a plain gradient fallback below Android 13. Only if a brush gradient can't get the look. |
+| [airbnb/lottie-android](https://github.com/airbnb/lottie-android) (`lottie-compose`) | **Not now** | Great when a designer hands over After Effects animations. We have no designer files, our logo is simple vector paths that Compose can animate directly, and Lottie adds a few hundred KB plus its own JSON parsing and render loop. Revisit only for a designer-made illustration (for example a mascot) that can't be built from vectors. |
+| [Rive](https://rive.app/docs/runtimes/runtime-sizes) | **Avoid** | About 2.4 MB download per CPU type of native code for effects Compose already does. |
+| [compose-shimmer](https://github.com/valentinilk/compose-shimmer) | **Avoid** | A gradient that moves across a shape is about 30 lines of our own code, and we need a pass limit the library doesn't give us. |
+| [Haze](https://chrisbanes.github.io/haze/) (frosted-glass blur) | **Later, carefully** | Lovely for sheets and the drawer over Compose content, but it can't blur the YouTube WebView under it, so a glass panel over the video would look wrong. Try it only on surfaces that sit over our own Compose UI, and check older phones. |
+| Konfetti and other effect libraries | **Avoid** | We already draw confetti, snow and fireworks ourselves (`HolidayEffects.kt`, `HolidayFireworks.kt`). |
+
+Adding any library needs a line in the PR saying what it adds in size and why Compose can't do it.
+
+## Motion tokens
+
+Use these instead of picking numbers per screen, so the whole app moves the same way. They live in
+`ui/theme/Motion.kt` (added with the first motion PR; until then copy the values).
+
+| Token | Value | For |
+| --- | --- | --- |
+| `Press` | spring, damping 0.6, stiffness 800; pressed scale 0.95 | Buttons, chips, list rows, icons you tap |
+| `Pop` | spring, damping 0.5, stiffness 400 | Something that just appeared or got saved (bookmark, check, badge) |
+| `Move` | spring, damping 0.85, stiffness 380 (Material "medium low" feel) | Panels, sheets, items moving to a new place |
+| `FadeQuick` | 120 ms | Exits, small content swaps |
+| `Fade` | 220 ms | Content changes inside a screen (`AnimatedContent`) |
+| `PageIn` / `PageOut` | 260 ms / 160 ms | Full-screen pages (`FullScreenPage`) |
+| `Brand` | 600 to 1000 ms, emphasized ease (`CubicBezierEasing(0.2f, 0f, 0f, 1f)`) | Logo intro, app open |
+
+Exits are faster than enters. Things leaving get out of the way.
+
+## Patterns
+
+- **Press feedback:** pressable things scale to 0.95 on press with the `Press` spring and come back on release. Read the
+  scale in `graphicsLayer { }` so the content doesn't recompose each frame. Ripple stays.
+- **Toggles and switches:** the thumb moves with `Move`; a `ToggleOn`/`ToggleOff` haptic only on settings that change
+  what the person sees.
+- **Saving and success:** the icon pops (`Pop`) and morphs (outline to filled) with one `Confirm` haptic.
+- **Errors:** a short horizontal shake (3 swings, 250 ms) and a `Reject` haptic. Never a dialog for a recoverable error.
+- **Content changes:** `AnimatedContent` with fade plus a small slide (a quarter of the width or 16 dp) in the direction
+  the person moved. Numbers that count up change digit by digit.
+- **Lists:** `Modifier.animateItem()` for insert, remove and reorder. Never animate every row on first show.
+- **Panels and sheets:** rise in with `Move` from the edge they belong to; leave faster with `FadeQuick`.
+- **Loading:** show what's coming (placeholder rows in the shape of the real content) instead of a bare spinner. A light
+  sweep may cross them a few times, then they stay still (see [Brand moments](#brand-moments)).
+- **Subtitle lines:** the playing row's highlight eases over 200 ms and is read in `drawBehind` only
+  (`SubtitleLineSurface.kt`). Don't add more motion to subtitle rows: people are reading them.
+
+## Brand moments
+
+Each has a cap so it stays special and cheap. Chosen looks are recorded here once the owner picks
+(prototype videos: `/mnt/project-files/ui-motion/` in the project's shared files).
+
+| Moment | Where | Cap |
+| --- | --- | --- |
+| Logo intro | Top of the first welcome page (languages), replacing the plain captions icon | Plays once when the page opens, about 1.2 s; the page is usable at once |
+| App open | System splash (core-splashscreen) and its exit into the app | Icon animation 1000 ms at most; never holds the app longer than its first frame needs, except while the saved state loads |
+| Loading sweep | Subtitle panel while captions load (`CaptionsLoadingPanel` in `DualSubApp.kt`) | At most 2 slow passes per load, then still. Replaces the endless spinner, so it costs less battery than today |
+| Holiday effects | See [holiday-effects.md](holiday-effects.md) | Its own rules |
+
+The sweep is the one moving effect allowed while a video may be playing. It is allowed because it is bounded (two passes,
+then nothing draws) and because it replaces a spinner that drew every frame for the whole wait.
+
+## Reduced motion
+
+- Compose animations follow Android's animator duration scale, so "Remove animations" makes them instant. Don't build
+  motion on raw `withFrameNanos` loops or `ValueAnimator` without checking the scale.
+- With animations off: the logo shows in its final state, the splash leaves at once, the sweep doesn't run (the
+  placeholder stays still), presses still change color through the ripple, haptics stay.
+- Never hide information inside an animation: the final frame must say everything.
+
+## Battery and performance
+
+- No endless (`infiniteRepeatable`) animation anywhere a video can be playing. A bounded repeat with a pass count is
+  fine.
+- Read animated values in `graphicsLayer`, `drawBehind` or `drawWithContent` lambdas, not in composition, so a moving
+  value redraws without recomposing.
+- Anything that can run during playback is checked with `PageCpuUseTest` against main.
+- Brand moments draw from vector paths or brushes: no bitmaps, videos or GIFs in the APK.
+
+## Checklist for a UI or motion PR
+
+- Dark and Light themes, and one custom accent color (the brand gradient only shows on the default cyan).
+- "Remove animations" on: still correct and complete.
+- A `saveUiMotion` clip for each new motion so the PR comment shows it as a GIF.
+- Haptics only where the patterns above say.
+- Strings in `strings_<area>.xml` with every translation; no new hint text (owner rule).
+- `PageCpuUseTest` for anything that can draw while a video plays.
