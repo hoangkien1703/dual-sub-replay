@@ -2,7 +2,7 @@
 
 DualSub Replay helps Android users learn languages through YouTube: read original
 and translated subtitles together, tap a sentence to replay it, and save words and
-context for later practice. See the [product guide](../../README.md) for features.
+context for later practice. See the [features guide](../guide/features.md).
 
 ## Product principles
 

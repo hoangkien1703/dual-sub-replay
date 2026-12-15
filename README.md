@@ -1,7 +1,7 @@
 [![Latest release](https://img.shields.io/github/v/release/hoangkien1703/dual-sub-replay?label=latest)](https://github.com/hoangkien1703/dual-sub-replay/releases/latest)
 [![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fhoangkien1703.github.io%2Fdual-sub-replay%2Fdownloads.json)](https://github.com/hoangkien1703/dual-sub-replay/releases)
 [![Android 8+](https://img.shields.io/badge/Android-8.0%2B-3ddc84?logo=android&logoColor=white)](https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk)
-[![Android developer: verified](https://img.shields.io/badge/Android_developer-verified-brightgreen)](#is-it-safe)
+[![Android developer: verified](https://img.shields.io/badge/Android_developer-verified-brightgreen)](docs/guide/safety.md)
 [![CI](https://github.com/hoangkien1703/dual-sub-replay/actions/workflows/android.yml/badge.svg)](https://github.com/hoangkien1703/dual-sub-replay/actions/workflows/android.yml)
 [![Source: MIT](https://img.shields.io/badge/Source-MIT-26c6da.svg)](LICENSE)
 [![App distribution: GPL-3.0](https://img.shields.io/badge/App-GPL--3.0-blue.svg)](THIRD_PARTY_NOTICES.md)
@@ -14,6 +14,15 @@
 
 <p align="center">
   <b>Learn a language with YouTube.</b> Watch videos with subtitles in two languages, tap a sentence to hear it again, and tap a word to see what it means. Free for Android phones.
+</p>
+
+<p align="center">
+  <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">Download</a> ·
+  <a href="https://hoangkien1703.github.io/dual-sub-replay/">Website</a> ·
+  <a href="docs/guide/features.md">Features</a> ·
+  <a href="docs/README.md">Docs</a> ·
+  <a href="https://github.com/hoangkien1703/dual-sub-replay/discussions">Discussions</a> ·
+  <a href="https://github.com/sponsors/hoangkien1703">Sponsor</a>
 </p>
 
 <p align="center">
@@ -30,8 +39,6 @@
   <b>DualSub Replay is coming to Google Play.</b> <a href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259">Become a tester</a>: it takes 2 minutes, and Google needs 12 of us to keep the test app for 14 days before it can go public.
 </p>
 
-## See it in action
-
 <p align="center">
   <a href="docs/media/dualsub-replay-promo.mp4">
     <img src="docs/images/dualsub-replay-demo.gif" alt="DualSub Replay showing dual subtitles on a YouTube video, then tapping a Japanese word to see its meaning, grammar and Save to vocabulary" width="400">
@@ -40,21 +47,9 @@
 
 <p align="center"><a href="docs/media/dualsub-replay-promo.mp4"><strong>▶ Watch the full video (50 seconds)</strong></a></p>
 
-### How to install
-
-1. Tap the green **Download for Android** button above (or download [`DualSub-Replay.apk`](https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk)) on your phone.
-2. When the download finishes, open the file `DualSub-Replay.apk`.
-3. If your phone asks, allow your browser or file manager to **install unknown apps**, then tap **Install**.
-
-Android may show a warning because the app comes from GitHub instead of Google Play. This is normal for apps installed this way. Official versions update the installed app in place. Wondering whether it is safe? See [Is it safe?](#is-it-safe).
-
-**Updating:** open the menu at the top left and tap **Check for updates**. To get new versions without asking, turn on **Settings → Updates & messages → Update automatically**.
-
-> **About preview builds:** they install as a separate app called **DualSub Replay Preview**, so you can keep both. Your saved words do not move between them automatically; use **Saved words → Export** and **Import** to copy them.
-
 ## Why DualSub Replay?
 
-DualSub Replay is a free, open-source **dual subtitles app for YouTube on Android**. It shows bilingual captions (the original and a translation into any of 102 languages), replays a sentence with one tap, explains words and English, Spanish, German, Japanese and Chinese grammar, and saves words for spaced-repetition practice. [Website](https://hoangkien1703.github.io/dual-sub-replay/)
+DualSub Replay is a free, open-source **dual subtitles app for YouTube on Android**. It shows bilingual captions (the original and a translation into any of 102 languages), replays a sentence with one tap, explains words and English, Spanish, German, Japanese and Chinese grammar, and saves words for spaced-repetition practice.
 
 - **See every meaning.** The original caption and its translation stay together while you watch.
 - **Repeat without scrubbing.** Tap a subtitle line and the video jumps back to that exact moment.
@@ -67,172 +62,44 @@ I built DualSub Replay because I wanted a really good app for learning languages
 
 If DualSub Replay helps your learning, consider [starring the repository](https://github.com/hoangkien1703/dual-sub-replay). It helps other language learners discover the project.
 
-<p align="center">
-  <img src="docs/images/dualsub-replay-japanese-english.webp" alt="DualSub Replay with a Japanese YouTube video, Japanese subtitles and English translations, the playing line's words colored by part of speech" width="280">
-  &nbsp;
-  <img src="docs/images/dualsub-replay-english-vietnamese.webp" alt="DualSub Replay with an English YouTube video, English subtitles and Vietnamese translations, the playing line's words colored by part of speech" width="280">
-</p>
+## Install
 
-<p align="center">
-  <img src="docs/images/dualsub-replay-full-hd.jpg" alt="DualSub Replay showing bilingual English and Vietnamese subtitles over a landscape interview video" width="900">
-</p>
+1. Tap the green **Download for Android** button above on your phone.
+2. Open `DualSub-Replay.apk` when the download finishes.
+3. If your phone asks, allow your browser or file manager to **install unknown apps**, then tap **Install**.
 
-<p align="center">
-  <img src="docs/images/dualsub-replay-landscape.png" alt="DualSub Replay in landscape with the YouTube video on the left and replayable Japanese and English subtitles on the right" width="900">
-</p>
+Android may warn you because the app comes from GitHub instead of Google Play; this is normal. To update, open the menu and tap **Check for updates**. More in [Install and update](docs/guide/install.md), including Android TV and the Chrome extension.
 
-## Features
+## Documentation
 
-### Watch with dual subtitles
+- [Install and update](docs/guide/install.md)
+- [Features](docs/guide/features.md)
+- [FAQ and how it compares](docs/guide/faq.md)
+- [Is it safe? Safety and privacy](docs/guide/safety.md)
+- [Practice import and export](docs/practice-transfer.md)
+- [For developers](docs/development.md)
+- [All docs](docs/README.md)
 
-- Browse and search the real mobile YouTube site inside the app, or share a YouTube link (watch, Shorts, live, embed, or `youtu.be`) to DualSub Replay.
-- Captions load automatically, manual or auto-generated, in any language the video offers.
-- No captions, but subtitles burned into the picture? Tap **Read the text on the video** and the phone reads them as the video plays, so you can translate them and tap their words like normal captions. On videos whose automatic captions are worse, pick **Text on the video** in the Original language list. It runs on the device with Google ML Kit (needs Google Play services).
-- Translations go into any of 102 languages. The 59 that Google ML Kit supports can also translate offline: download their models ahead of time in **Settings → Translation → Languages on this device**. The rest, such as Azerbaijani, Kazakh, Uzbek, Armenian and Burmese, translate online with Google Translate or AI.
-- Short caption fragments are merged into readable sentences, and the current one is highlighted. On eligible auto-generated captions, the spoken word is highlighted too.
-- Want a third language? Turn on **Settings → Subtitle text → Third subtitle line** (off by default) to add one more translation under each subtitle.
-
-### Songs and videos without captions
-
-<p align="center">
-  <img src="site/images/tour-songs.webp" alt="DualSub Replay on a music video with no captions: English subtitles made by AI with Chinese translations, the playing line's words colored by part of speech" width="280">
-</p>
-
-- **Get real lyrics:** songs get their synced lyrics free from [LRCLIB](https://lrclib.net), no key needed.
-- **Make subtitles with AI:** any video with no captions, using your own free Gemini key. Runs only when you tap.
-- Guide: [Learn a language with songs](https://hoangkien1703.github.io/dual-sub-replay/learn-with-songs/).
-
-### DualSub real-time Livestream
-
-<p align="center">
-  <img src="site/images/tour-livestream-vtuber.webp" alt="DualSub Replay on a Japanese VTuber live stream: AI live captions mixing Japanese and English with Vietnamese translations, and earlier sentences listed below with a replay button" width="280">
-  <img src="site/images/tour-livestream.webp" alt="DualSub Replay on a YouTube live stream with no captions: AI live captions in English with German translations, and earlier sentences listed below with a replay button" width="280">
-</p>
-
-- Live stream with no captions? Tap **Start AI live captions**: Gemini writes them in real time from the video's sound, and each sentence is translated as it ends. Uses your own free Gemini key.
-- GitHub version only (not in the Google Play version).
-
-### Replay any sentence
-
-- Tap a subtitle line to jump back to its start and hear it again.
-- Swipe the subtitle panel away to see the whole YouTube page (likes, comments, recommendations) and bring it back anytime.
-- Rotate to landscape for an edge-to-edge split view: the video on the left and subtitles on the right. Drag the divider to resize it; the app remembers your choice.
-
-### Look up words and grammar
-
-- Tap a word in either subtitle line; tap another word in the same line to select the whole phrase. A small bar shows the translation right away, with **Copy**, **Translate** and **Pronounce**.
-- **Translate** opens a card with the meaning, each word's part of speech, and **Save to vocabulary**.
-- For Japanese, the card also explains the grammar of the selection and the particle right after it (for example に or 〜てくれました), with its JLPT level.
-- For English, each word is colored by its part of speech in that sentence, the card shows its dictionary form (went → go) and CEFR word level (A1–B2), and it explains grammar points such as be going to, the present perfect or phrasal verbs with their CEFR level. The data is in the app, so it works offline.
-- For Spanish, each word is colored by its part of speech in that sentence, the card shows its dictionary form (fuimos → ir, canciones → canción), the verb's tense and person (Preterite · nosotros) and pronouns joined to it (dámelo), and it explains grammar points such as ser and estar, the preterite and imperfect, the subjunctive after quiero que or ojalá, or se, with their CEFR level. The data is in the app, so it works offline.
-- For German, each word is colored by its part of speech in that sentence, the card shows its dictionary form (ging → gehen, Häuser → Haus), verb conjugation (tense, mood, person, auxiliary and separable prefix), noun gender, plural, case and sentence role, and it explains grammar points such as Perfekt, separable verbs, passive voice, prepositions with case, adjective endings, Konjunktiv I/II and subordinate clauses (weil, dass) with their CEFR level. The data is in the app, so it works offline.
-- For Chinese, lines are split into words colored by their part of speech, the card shows each word's pinyin (银行 yínháng), and it explains grammar points such as 了, 把 or 虽然…但是 with their HSK 3.0 level. Traditional characters work too. The data is in the app, so it works offline from the first video.
-- **Pronounce** uses the voices installed on your phone, preferring offline voices.
-- A translation that looks wrong? Turn on **Settings → Word learning → Translate again with AI** (off by default), select a word in that line and pick **Translate again** from the bar's ▾ list: the AI from your own key translates the sentence again with the lines around it, and the line keeps the new translation.
-
-### Practice saved words
-
-- Open **Saved words** to search, edit, or practice your cards. Each card keeps its original sentence and can replay it in the video.
-- Each card remembers which video it came from, so **Video: All videos** shows and practices the words of one video. Add your own **Notes** to any card; search finds them too.
-- Reviews use adaptive **FSRS** spaced repetition (**Again**, **Hard**, **Good**, **Easy**), adjusting each word's stability and difficulty from your review history.
-- Export a full backup or Anki text, and import it on another phone. See [Practice transfer](docs/practice-transfer.md).
-- Already studying in AnkiDroid? With **Known words** on, **Settings → Word learning → Add words from Anki** marks the words of a deck's cards as known, so known words show from your first video. Nothing in Anki changes.
-
-### Ask the AI assistant
-
-- The ✨ button at the top right opens an assistant from the right side. Ask where a setting is, what a word or sentence means, or tap **Explain the current line**.
-- Problems such as Google Translate failing or subtitles not loading show at the top of the panel, with **Ask AI about this**.
-- It uses your own free or paid API key from Google Gemini, OpenRouter, OpenAI, Claude, OpenCode, or another OpenAI-compatible service. Pick a service in the panel, and **Get a key** opens the page that gives you one. The key is checked before the first question.
-- Under the chat box, **+** adds photos and files (pictures, PDFs, subtitle and text files), and you can switch the model and how long it thinks, as in other chat apps.
-- Your key is encrypted on the phone and never backed up. Chats stay on the phone for 7 days by default. Turn the assistant off completely in **Settings → AI assistant**.
-
-### Track your progress
-
-- **Progress** in the menu shows today's watch time against a daily goal, your streak, totals for the week, month, year and all time, and the time spent in each language.
-- Time counts only while a captioned video plays, and it is stored only on your device.
-
-### Watch on Android TV (beta)
-
-- The same APK installs on Android TV and Google TV and shows on the TV home screen. On a TV it opens on **TV home**: search YouTube with the remote, continue a tab, or open the YouTube page.
-- On a video, OK plays or pauses, ◀ ▶ jump to the previous or next line, ▲ replays the line, and ▼ moves to the subtitles. OK on a subtitle line shows its words as big buttons; pick one for its word card.
-- **Settings → Android TV (beta)** turns the TV layout off. Phones and tablets never use it.
-
-<p align="center">
-  <img src="docs/images/dualsub-replay-android-tv.webp" alt="DualSub Replay on Android TV: a Japanese YouTube video with the subtitle panel beside it, Japanese lines colored by part of speech with English translations" width="900">
-</p>
-
-### Use the app in your language
-
-The interface is available in English, Tiếng Việt, Español, Português (Brasil), 日本語, 한국어, 简体中文, Bahasa Indonesia and Azərbaycan dili. It follows your phone's language; the globe button at the bottom of the menu picks another.
-
-## Quick start
-
-1. Open DualSub Replay, choose your native language and the language you are learning, and skim the short guide.
-2. Search YouTube and pick a video with captions.
-3. Read the original and translated subtitles below the video, or beside it in landscape.
-4. Tap a subtitle line to replay it, or tap a word to learn it.
-5. Press Back to keep browsing YouTube as usual.
-
-## How it compares
-
-- **DualSub Replay**: free, open source, no ads. An Android app with YouTube inside: tap-to-replay, word lookup, grammar help and saved-word practice, with translations into 102 languages.
-- **Trancy**: an app and a browser extension, with a free plan and Premium from about $3.49 a month. Bilingual subtitles; its AI tools need Premium, and the free plan saves up to 100 words.
-- **LingoTube**: an app on Google Play, free with ads. Dual captions with A-B repeat.
-- **Language Reactor**: free with a paid Pro plan, but only in desktop Chrome, with no Android app. Good for YouTube and Netflix on a computer.
-- **Fushi**: free and open source, for Android and computers. A deep Japanese-first immersion suite (Yomitan dictionaries, one-tap Anki cards, books and manga) that does not translate subtitles.
-
-Facts checked in October and November 2026. See the [full comparison](https://hoangkien1703.github.io/dual-sub-replay/dual-subtitles-youtube-android/) for Migaku, Dualsub and more.
-
-## FAQ
-
-**How do I watch YouTube with two subtitles at once on Android?** Install DualSub Replay, open a captioned video, and pick your language. The original caption and its translation appear together under the video, or beside it in landscape.
-
-**Which languages can I learn?** The original can be any caption language a video offers, including auto-generated captions. Translations go into 102 languages, such as English, Spanish, Japanese, Korean, Chinese, French, German, Vietnamese and Azerbaijani. For the 59 that Google ML Kit supports, **Settings → Translation → Languages on this device** shows which are downloaded and lets you download or remove each one so translation works offline.
-
-**Is there a Language Reactor-style tool for Android?** Browser extensions such as Language Reactor run in desktop Chrome, not in the Android YouTube app. DualSub Replay is a separate, unaffiliated Android app with a similar two-language view, plus tap-to-replay, word lookup, and saved-word practice.
-
-**Can I sign in to YouTube?** Experimentally. The Google sign-in flow stays inside the app and returns to your video afterwards, but Google does not officially support signing in from embedded WebViews and may reject it with a "browser or app may not be secure" message. The app never pretends to be another browser or copies cookies. (On Android TV it only adds "Mobile" to the WebView's own user agent when it is missing, so YouTube sends its phone site.)
-
-**Does it work on Android TV?** Yes, in beta. Sideload the same APK (for example with the Downloader app) and the app shows on the TV home screen with a remote-friendly layout. See [Watch on Android TV](#watch-on-android-tv-beta).
-
-**Is it on Google Play?** Soon. It is in a closed test now; [become a tester](https://github.com/hoangkien1703/dual-sub-replay/discussions/259) to help it go public. Until then, install the official APK from [GitHub releases](https://github.com/hoangkien1703/dual-sub-replay/releases/latest).
-
-## Is it safe?
-
-- **Verified developer.** The developer, Kien Hoang, is verified through Google's [Android developer verification](https://developer.android.com/developer-verification): Google checked the developer's identity, and the app's package name (`com.kienhoang.dualsubreplay`) and signing key are registered to that account. This checks who publishes the app; it is not a review of the app itself.
-- **One signing key for every release.** Every official APK is built by [GitHub Actions](.github/workflows/release-on-main.yml) from the public code in this repository and signed with the same key. The release job refuses to publish an APK signed with any other key, and Android refuses to install an update signed with a different key over the app you already have. Each release also includes a `DualSub-Replay.apk.sha256` checksum.
-- **Open source, no ads, no tracking.** The source code is public here under the [MIT license](LICENSE). There is no account, and no ads, analytics or tracking SDKs. See [Privacy](#privacy) for what the app sends and where.
-
-To check that an APK is the official one, compare its signing certificate with this SHA-256 fingerprint:
-
-```text
-F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C
-```
-
-On a computer with the Android SDK, run `apksigner verify --print-certs DualSub-Replay.apk` and look at the `certificate SHA-256 digest` line (the same value, in lowercase without colons). On a phone, an app such as [AppVerifier](https://github.com/soupslurpr/AppVerifier) shows the fingerprint of an installed app.
-
-Some phone makers' installers show their own "unverified app" warning for any app from outside their app store. That check is separate from Google's developer verification.
-
-## Privacy
-
-No account or API key is required, and the app has no analytics or advertising SDKs. The optional AI assistant sends nothing until you add your own key and ask it something; questions then go to the AI service you chose. YouTube receives the same page, player and caption requests as a normal visit. By default the app sends subtitle text to Google Translate (online) for better translations. Turn off Settings → Translation → Google Translate (online) to translate on the device instead: ML Kit downloads only the language models you use, then translates on the device. Settings, saved words, and progress stay in local app storage. See [PRIVACY.md](PRIVACY.md) for details.
-
-## Limitations
-
-- YouTube's official Data API does not let ordinary viewers download captions from arbitrary public videos, so DualSub Replay reads them through YouTube's undocumented internal interfaces. They can change without notice, and their use may be restricted by YouTube's terms. That code is isolated in `YouTubeCaptionProvider` so it can be replaced.
-- Videos play in YouTube's own mobile webpage player; the app does not download video. Spoken-word highlighting depends on YouTube's page and may be unavailable or less precise on some videos and phones, in which case it falls back to sentence timing.
-
-## Community
+## Community and support
 
 > "Thank you for creating and sharing DualSub Replay. It's a great open-source app!"
 >
 > — [mrAlishah](https://github.com/hoangkien1703/dual-sub-replay/discussions/81#discussioncomment-19228373), who built [Triple Sub Replay](https://github.com/mrAlishah/triple-sub-replay), a fork that adds a third subtitle line for learning German with English and Persian, and became this project's first code contributor. The third line, video titles and notes on saved words came from Triple Sub Replay
 
-Ideas and questions are welcome in [Discussions](https://github.com/hoangkien1703/dual-sub-replay/discussions). Bug reports and feature requests go to [Issues](https://github.com/hoangkien1703/dual-sub-replay/issues).
-
-**Contact:** if you don't use GitHub, email [dualsubreplay.help@gmail.com](mailto:dualsubreplay.help@gmail.com). Issues are still the best place for bug reports, because everyone can follow them there.
+- **Ideas and questions:** [Discussions](https://github.com/hoangkien1703/dual-sub-replay/discussions)
+- **Bug reports and feature requests:** [Issues](https://github.com/hoangkien1703/dual-sub-replay/issues)
+- **Contact:** if you don't use GitHub, email [dualsubreplay.help@gmail.com](mailto:dualsubreplay.help@gmail.com). Issues are still the best place for bug reports, because everyone can follow them there.
 
 **Support the project:** DualSub Replay is free, with no ads and no tracking, and every feature stays free. If it helps you learn, you can [sponsor us on GitHub](https://github.com/sponsors/hoangkien1703), monthly or once. Sponsorships help pay for running costs such as AI and servers.
+
+## Contributing
+
+Contributions are welcome. Many features started as someone's idea, bug report or test in Discussions and Issues.
+
+- Read [CONTRIBUTING.md](CONTRIBUTING.md), the [Code of Conduct](CODE_OF_CONDUCT.md) and the [roadmap](ROADMAP.md) before opening a pull request.
+- Build and architecture notes are in [For developers](docs/development.md).
+- Humans and coding agents share the [project context](docs/project/mission.md), [technical context](docs/project/tech-stack.md) and [lightweight spec workflow](docs/specs/README.md); [AGENTS.md](AGENTS.md) gives operational instructions.
+- Everyone who helped, with or without code, is thanked in [CONTRIBUTORS.md](CONTRIBUTORS.md) and in the notes of the release their idea shipped in.
 
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
 [![All contributors: 16](https://img.shields.io/badge/all_contributors-16-orange.svg)](CONTRIBUTORS.md)
@@ -246,49 +113,6 @@ Many features started as someone's idea, bug report or test in Discussions and I
     <img src="https://api.star-history.com/svg?repos=hoangkien1703/dual-sub-replay&type=Date" alt="Star history of DualSub Replay on GitHub" width="600">
   </picture>
 </a>
-
-## On a computer (preview)
-
-A Chrome extension in [`browser-extension/`](browser-extension/README.md) brings the same learning to YouTube on a
-computer: two subtitle lines, replay any sentence, word cards with English grammar help, AI translation with your own
-key, and saved-word practice that imports and exports this app's backups. Download
-[DualSub-Chrome-extension.zip](https://github.com/hoangkien1703/dual-sub-replay/releases/download/extension-preview/DualSub-Chrome-extension.zip), unzip it, then in Chrome open
-`chrome://extensions` → Developer mode → Load unpacked → the unzipped `browser-extension` folder.
-The [install guide](https://hoangkien1703.github.io/dual-sub-replay/chrome-extension/) shows each step with pictures.
-
-## For developers
-
-### Build
-
-Requirements: Android Studio compatible with Android Gradle Plugin 9.3, JDK 17, Android SDK 36, and an API 36 AOSP x86_64 system image for managed-device tests. The Gradle 9.5 wrapper is committed, so a separate Gradle installation is not required.
-
-```bash
-bash ./gradlew testDebugUnitTest lintDebug assembleDebug assembleDebugAndroidTest
-bash ./gradlew pixel2Api36DebugAndroidTest
-```
-
-On Windows, use `.\gradlew.bat` instead. The managed-device suite runs on a Pixel 2 profile with offline WebView fixtures, so it never calls the live YouTube site; on headless hosts also pass `-Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect`.
-
-The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Release builds need the four `ANDROID_RELEASE_*` signing variables and `-PrequireReleaseSigning=true`; never commit signing material.
-
-### Architecture
-
-- `SingleYouTubePage` owns the app's only WebView and keeps normal YouTube navigation and playback intact. A small JavaScript polling bridge reads the page video's time and seeks that same video for replay.
-- `YouTubeUrlParser` normalizes shared links; `YouTubeCaptionProvider` discovers and downloads timed captions; `SubtitleMerger` turns short cues into replayable sentences.
-- `OnDeviceTranslator` translates with Google ML Kit when Google Translate (online) is off or fails.
-- `AppViewModel` tracks the active video, caption loading, translation, and the current line; `DualSubApp` places the subtitle panel below the video in portrait or beside it in landscape.
-
-See the [technical context](docs/project/tech-stack.md) for the invariants that tests enforce.
-
-### CI, releases, and the website
-
-Pull requests run formatting, complexity, unit, lint, build, and managed-device checks, and publish a numbered test APK to the rolling preview release. Merged changes wait on `main` until the owner decides to publish an official release, which ships everything merged since the last one. See [Continuous integration and releases](docs/releasing.md) for versioning, release labels, and recovery.
-
-The landing page in `site/` (English and Vietnamese) deploys to GitHub Pages when `site/` or `docs/images/` changes on `main`. The demo video, README GIF, poster and social card are rendered from code in [tools/promo-video](tools/promo-video/README.md).
-
-## Contributing and roadmap
-
-Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md), the [Code of Conduct](CODE_OF_CONDUCT.md), and the compact [roadmap](ROADMAP.md) before opening a pull request. Humans and coding agents share the [project context](docs/project/mission.md), [technical context](docs/project/tech-stack.md), and [lightweight spec workflow](docs/specs/README.md); [AGENTS.md](AGENTS.md) gives operational instructions.
 
 ## License, reuse and the name
 
