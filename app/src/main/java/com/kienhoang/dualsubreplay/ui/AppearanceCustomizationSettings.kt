@@ -1,6 +1,6 @@
 package com.kienhoang.dualsubreplay.ui
 
-import android.content.SharedPreferences
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,106 +13,116 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.ui.theme.BUTTON_SAPPHIRE
+import com.kienhoang.dualsubreplay.ui.theme.OutlinedButton
+import com.kienhoang.dualsubreplay.ui.theme.TextButton
+import com.kienhoang.dualsubreplay.ui.theme.dualSubColorScheme
+import com.kienhoang.dualsubreplay.ui.theme.sapphireCornerBrush
+import com.kienhoang.dualsubreplay.ui.theme.themeAccentColor
+import kotlinx.coroutines.delay
 
-/** Overlay box, app and accent colors, shown in the "Colors & theme" settings section. */
+/*
+ * The "Colors & theme" section (owner picks 2026-12-15): the app theme comes first, as preview cards with their
+ * names and a "Default" tag on Ocean, since it changes the whole app; then the accent, the subtitle colors and the
+ * subtitle box; and last "Reset colors to default". A theme change or a reset shows Undo for a few seconds, so a
+ * wrong tap is one touch to fix.
+ */
+
+/** How long Undo stays after a theme change or a reset. */
+private const val UNDO_MILLIS = 6_000L
+
+/** Theme cards per row. */
+private const val THEME_CARDS_PER_ROW = 2
+
+/** How wide the preview's card is, as a share of the preview. */
+private const val PREVIEW_CARD_WIDTH = 0.72f
+
+/** How long the preview's second text line is, as a share of the first. */
+private const val PREVIEW_SHORT_LINE = 0.6f
+
+/** The app theme as preview cards, and the accent color under it. Shown at the top of "Colors & theme". */
 @Composable
-internal fun AdvancedAppearanceSettings() {
+internal fun AppThemeSettings() {
     val context = LocalContext.current
-    val preferences = remember(context) {
-        context.getSharedPreferences("dual_sub_preferences", 0)
+    val preferences = remember(context) { studyPreferences(context) }
+    val themeKey by rememberStoredSetting(APP_COLOR_THEME_PREFERENCE) {
+        storedAppColorTheme(it.getString(APP_COLOR_THEME_PREFERENCE, null)).key
     }
-    var backgroundKey by remember {
-        mutableStateOf(
-            storedSubtitleBoxBackgroundKey(
-                preferences.getString(
-                    SUBTITLE_BOX_BACKGROUND_PREFERENCE,
-                    DEFAULT_SUBTITLE_BOX_BACKGROUND_KEY,
-                ),
-            ),
-        )
+    val accentKey by rememberStoredSetting(APP_THEME_ACCENT_PREFERENCE) {
+        storedAppThemeAccentKey(it.getString(APP_THEME_ACCENT_PREFERENCE, DEFAULT_APP_THEME_ACCENT_KEY))
     }
-    var themeKey by remember {
-        mutableStateOf(storedAppColorTheme(preferences.getString(APP_COLOR_THEME_PREFERENCE, null)).key)
-    }
-    var accentKey by remember {
-        mutableStateOf(
-            storedAppThemeAccentKey(
-                preferences.getString(APP_THEME_ACCENT_PREFERENCE, DEFAULT_APP_THEME_ACCENT_KEY),
-            ),
-        )
-    }
+    // The theme before the last tap and the one tapped, while Undo shows.
+    var undoChange by remember { mutableStateOf<Pair<AppColorThemeOption, AppColorThemeOption>?>(null) }
 
-    DisposableEffect(preferences) {
-        val listener = SharedPreferences.OnSharedPreferenceChangeListener { sharedPreferences, key ->
-            when (key) {
-                SUBTITLE_BOX_BACKGROUND_PREFERENCE -> {
-                    backgroundKey = storedSubtitleBoxBackgroundKey(
-                        sharedPreferences.getString(key, DEFAULT_SUBTITLE_BOX_BACKGROUND_KEY),
-                    )
+    fun saveTheme(key: String) = preferences.edit().putString(APP_COLOR_THEME_PREFERENCE, key).apply()
+
+    Column(Modifier.fillMaxWidth().settingAnchor("app_colors")) {
+        Text(stringResource(R.string.settings_app_theme_title), style = MaterialTheme.typography.titleSmall)
+        Text(
+            stringResource(R.string.settings_app_colors_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(10.dp))
+        val theme = storedAppColorTheme(themeKey)
+        AppColorThemeOption.entries.chunked(THEME_CARDS_PER_ROW).forEach { row ->
+            Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                row.forEach { option ->
+                    ThemeCard(
+                        option = option,
+                        accentKey = accentKey,
+                        selected = option == theme,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        if (option != theme) {
+                            undoChange = theme to option
+                            saveTheme(option.key)
+                        }
+                    }
                 }
-                APP_COLOR_THEME_PREFERENCE -> themeKey = storedAppColorTheme(sharedPreferences.getString(key, null)).key
-                APP_THEME_ACCENT_PREFERENCE -> {
-                    accentKey = storedAppThemeAccentKey(
-                        sharedPreferences.getString(key, DEFAULT_APP_THEME_ACCENT_KEY),
-                    )
-                }
+                repeat(THEME_CARDS_PER_ROW - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
-        preferences.registerOnSharedPreferenceChangeListener(listener)
-        onDispose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
-    }
-
-    fun save(
-        key: String,
-        selected: String,
-    ) = preferences.edit().putString(key, selected).apply()
-
-    ColorChoiceSetting(
-        title = stringResource(R.string.settings_box_background_title),
-        hint = stringResource(R.string.settings_box_background_hint),
-        selectedKey = backgroundKey,
-        options = SubtitleBoxBackgroundOption.entries,
-        testTagPrefix = "box_background",
-    ) {
-        backgroundKey = it
-        save(SUBTITLE_BOX_BACKGROUND_PREFERENCE, it)
-    }
-
-    Spacer(Modifier.height(14.dp))
-    HorizontalDivider()
-    Spacer(Modifier.height(14.dp))
-    Text(stringResource(R.string.settings_app_theme_title), style = MaterialTheme.typography.titleSmall)
-    Spacer(Modifier.height(6.dp))
-    ColorChoiceSetting(
-        title = stringResource(R.string.settings_app_colors_title),
-        hint = stringResource(R.string.settings_app_colors_hint),
-        selectedKey = themeKey,
-        options = AppColorThemeOption.entries,
-        testTagPrefix = "app_colors",
-    ) {
-        themeKey = it
-        save(APP_COLOR_THEME_PREFERENCE, it)
+        UndoStrip(
+            message = undoChange?.let { stringResource(R.string.settings_theme_changed, stringResource(it.second.labelRes)) },
+            testTag = "app_theme_undo",
+            onUndo = {
+                undoChange?.let { saveTheme(it.first.key) }
+                undoChange = null
+            },
+            onTimeout = { undoChange = null },
+        )
     }
     Spacer(Modifier.height(10.dp))
     ColorChoiceSetting(
@@ -121,12 +131,261 @@ internal fun AdvancedAppearanceSettings() {
         selectedKey = accentKey,
         options = AppThemeAccentOption.entries,
         testTagPrefix = "theme_accent",
+        // In Ocean the default accent is the logo's own cyan, so its dot shows that.
+        colorOf = { themeAccentColor(it.key, storedAppColorTheme(themeKey)) },
     ) {
-        accentKey = it
-        save(APP_THEME_ACCENT_PREFERENCE, it)
+        preferences.edit().putString(APP_THEME_ACCENT_PREFERENCE, it).apply()
+    }
+}
+
+/** The subtitle box background and flat subtitle lines, under the subtitle colors. */
+@Composable
+internal fun SubtitleBoxSettings() {
+    val context = LocalContext.current
+    val preferences = remember(context) { studyPreferences(context) }
+    val backgroundKey by rememberStoredSetting(SUBTITLE_BOX_BACKGROUND_PREFERENCE) {
+        storedSubtitleBoxBackgroundKey(it.getString(SUBTITLE_BOX_BACKGROUND_PREFERENCE, DEFAULT_SUBTITLE_BOX_BACKGROUND_KEY))
+    }
+    ColorChoiceSetting(
+        title = stringResource(R.string.settings_box_background_title),
+        hint = stringResource(R.string.settings_box_background_hint),
+        selectedKey = backgroundKey,
+        options = SubtitleBoxBackgroundOption.entries,
+        testTagPrefix = "box_background",
+    ) {
+        preferences.edit().putString(SUBTITLE_BOX_BACKGROUND_PREFERENCE, it).apply()
     }
     Spacer(Modifier.height(4.dp))
     FlatSubtitleLinesSetting()
+}
+
+/** The three subtitle colors, which the player holds rather than the preferences. */
+internal data class SubtitleColorKeys(
+    val original: String,
+    val translated: String,
+    val highlight: String,
+)
+
+internal val DEFAULT_SUBTITLE_COLOR_KEYS =
+    SubtitleColorKeys(DEFAULT_ORIGINAL_COLOR_KEY, DEFAULT_TRANSLATED_COLOR_KEY, DEFAULT_HIGHLIGHT_COLOR_KEY)
+
+/** The stored color settings that "Reset colors to default" puts back; switches stay as they are. */
+internal val RESETTABLE_COLOR_PREFERENCES =
+    listOf(APP_COLOR_THEME_PREFERENCE, APP_THEME_ACCENT_PREFERENCE, SUBTITLE_BOX_BACKGROUND_PREFERENCE)
+
+/** "Reset colors to default" at the end of "Colors & theme", with Undo. */
+@Composable
+internal fun ResetColorsSetting(
+    subtitleColors: SubtitleColorKeys,
+    onSubtitleColorsChange: (SubtitleColorKeys) -> Unit,
+) {
+    val context = LocalContext.current
+    val preferences = remember(context) { studyPreferences(context) }
+    // What the reset replaced, while its Undo shows.
+    var before by remember { mutableStateOf<Pair<SubtitleColorKeys, Map<String, String?>>?>(null) }
+    Column(Modifier.fillMaxWidth().settingAnchor("reset_colors")) {
+        Text(stringResource(R.string.settings_reset_colors_title))
+        Text(
+            stringResource(R.string.settings_reset_colors_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(8.dp))
+        OutlinedButton(
+            onClick = {
+                before = subtitleColors to RESETTABLE_COLOR_PREFERENCES.associateWith { preferences.getString(it, null) }
+                preferences.edit().apply { RESETTABLE_COLOR_PREFERENCES.forEach { remove(it) } }.apply()
+                onSubtitleColorsChange(DEFAULT_SUBTITLE_COLOR_KEYS)
+            },
+            modifier = Modifier.testTag("reset_colors"),
+        ) {
+            Icon(Icons.Filled.SettingsBackupRestore, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.settings_reset_colors_title))
+        }
+        UndoStrip(
+            message = before?.let { stringResource(R.string.settings_colors_reset_done) },
+            testTag = "reset_colors_undo",
+            onUndo = {
+                before?.let { (colors, stored) ->
+                    preferences
+                        .edit()
+                        .apply { stored.forEach { (key, value) -> if (value == null) remove(key) else putString(key, value) } }
+                        .apply()
+                    onSubtitleColorsChange(colors)
+                }
+                before = null
+            },
+            onTimeout = { before = null },
+        )
+    }
+}
+
+/** A theme's preview: its background, a card and a filled button in its own colors, with its name under it. */
+@Composable
+private fun ThemeCard(
+    option: AppColorThemeOption,
+    accentKey: String,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val colors = remember(option, accentKey) { dualSubColorScheme(accentKey, option.key) }
+    val logoButton = option.logoColors && accentKey == DEFAULT_APP_THEME_ACCENT_KEY
+    val label = stringResource(option.labelRes)
+    val isDefault = option.key == DEFAULT_APP_COLOR_THEME_KEY
+    val defaultTag = stringResource(R.string.settings_theme_default_tag)
+    val selectedText = stringResource(R.string.settings_color_selected)
+    val notSelectedText = stringResource(R.string.settings_color_not_selected)
+    val shape = RoundedCornerShape(14.dp)
+    Column(
+        modifier
+            .clip(shape)
+            .border(
+                width = if (selected) 2.dp else 1.dp,
+                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                shape = shape,
+            ).clickable(role = Role.RadioButton, onClick = onClick)
+            .semantics {
+                contentDescription = if (isDefault) "$label, $defaultTag" else label
+                stateDescription = if (selected) selectedText else notSelectedText
+                this.selected = selected
+            }.testTag("color_option_app_colors_${option.key}")
+            .padding(8.dp),
+    ) {
+        ThemePreview(colors, logoButton, selected)
+        Spacer(Modifier.height(6.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                label,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            if (isDefault) {
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    defaultTag,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    maxLines = 1,
+                    modifier =
+                        Modifier
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.secondaryContainer)
+                            .padding(horizontal = 6.dp, vertical = 1.dp)
+                            .testTag("app_theme_default_tag"),
+                )
+            }
+        }
+    }
+}
+
+/** A small picture of a theme: its background, a card with two lines of text, and a filled button. */
+@Composable
+private fun ThemePreview(
+    colors: ColorScheme,
+    logoButton: Boolean,
+    selected: Boolean,
+) {
+    val previewShape = RoundedCornerShape(10.dp)
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(64.dp)
+            .clip(previewShape)
+            .background(colors.background)
+            .border(1.dp, colors.outlineVariant, previewShape),
+    ) {
+        Column(
+            Modifier
+                .align(Alignment.TopStart)
+                .padding(8.dp)
+                .fillMaxWidth(PREVIEW_CARD_WIDTH)
+                .clip(RoundedCornerShape(6.dp))
+                .background(colors.surfaceContainerHigh)
+                .padding(6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(4.dp)
+                    .clip(CircleShape)
+                    .background(colors.onSurface),
+            )
+            Box(
+                Modifier
+                    .fillMaxWidth(PREVIEW_SHORT_LINE)
+                    .height(4.dp)
+                    .clip(CircleShape)
+                    .background(colors.onSurfaceVariant),
+            )
+        }
+        Box(
+            Modifier
+                .align(Alignment.BottomEnd)
+                .padding(8.dp)
+                .size(width = 34.dp, height = 14.dp)
+                .clip(CircleShape)
+                .background(if (logoButton) sapphireCornerBrush(colors.primary, BUTTON_SAPPHIRE) else SolidColor(colors.primary)),
+        )
+        if (selected) {
+            Box(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(6.dp)
+                    .size(20.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Default.Check,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(14.dp),
+                )
+            }
+        }
+    }
+}
+
+/** "[message] · Undo" for a few seconds after a change; [onTimeout] once it has gone. */
+@Composable
+private fun UndoStrip(
+    message: String?,
+    testTag: String,
+    onUndo: () -> Unit,
+    onTimeout: () -> Unit,
+) {
+    // Keep the last words while the strip slides away.
+    var shown by remember { mutableStateOf("") }
+    if (message != null) shown = message
+    LaunchedEffect(message) {
+        if (message != null) {
+            delay(UNDO_MILLIS)
+            onTimeout()
+        }
+    }
+    AnimatedVisibility(visible = message != null) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                .padding(start = 14.dp)
+                .testTag(testTag),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(shown, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            TextButton(onClick = onUndo, modifier = Modifier.testTag("${testTag}_button")) {
+                Text(stringResource(R.string.settings_colors_undo))
+            }
+        }
+    }
 }
 
 /** A titled row of color swatches with a short hint. */
@@ -137,6 +396,7 @@ private fun ColorChoiceSetting(
     selectedKey: String,
     options: List<ColorSettingOption>,
     testTagPrefix: String,
+    colorOf: (ColorSettingOption) -> Color = { Color(it.argb) },
     onColorChange: (String) -> Unit,
 ) {
     Column(Modifier.fillMaxWidth().settingAnchor(testTagPrefix)) {
@@ -146,7 +406,7 @@ private fun ColorChoiceSetting(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        SettingsColorSwatchRow(selectedKey, options, onColorChange, testTagPrefix)
+        SettingsColorSwatchRow(selectedKey, options, onColorChange, testTagPrefix, colorOf)
     }
 }
 
@@ -156,6 +416,7 @@ private fun SettingsColorSwatchRow(
     options: List<ColorSettingOption>,
     onColorChange: (String) -> Unit,
     testTagPrefix: String,
+    colorOf: (ColorSettingOption) -> Color,
 ) {
     val selectedText = stringResource(R.string.settings_color_selected)
     val notSelectedText = stringResource(R.string.settings_color_not_selected)
@@ -167,32 +428,31 @@ private fun SettingsColorSwatchRow(
             val selected = option.key == selectedKey
             val label = stringResource(option.labelRes)
             Box(
-                modifier = Modifier
-                    .size(30.dp)
-                    .clip(CircleShape)
-                    .background(Color(option.argb))
-                    .then(
-                        if (selected) {
-                            Modifier.border(
-                                width = 2.dp,
-                                color = MaterialTheme.colorScheme.primary,
-                                shape = CircleShape,
-                            )
-                        } else {
-                            Modifier.border(
-                                width = 1.dp,
-                                color = MaterialTheme.colorScheme.outline,
-                                shape = CircleShape,
-                            )
-                        },
-                    )
-                    .clip(CircleShape)
-                    .clickable { onColorChange(option.key) }
-                    .semantics {
-                        contentDescription = label
-                        stateDescription = if (selected) selectedText else notSelectedText
-                    }
-                    .testTag("color_option_${testTagPrefix}_${option.key}"),
+                modifier =
+                    Modifier
+                        .size(30.dp)
+                        .clip(CircleShape)
+                        .background(colorOf(option))
+                        .then(
+                            if (selected) {
+                                Modifier.border(
+                                    width = 2.dp,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    shape = CircleShape,
+                                )
+                            } else {
+                                Modifier.border(
+                                    width = 1.dp,
+                                    color = MaterialTheme.colorScheme.outline,
+                                    shape = CircleShape,
+                                )
+                            },
+                        ).clip(CircleShape)
+                        .clickable { onColorChange(option.key) }
+                        .semantics {
+                            contentDescription = label
+                            stateDescription = if (selected) selectedText else notSelectedText
+                        }.testTag("color_option_${testTagPrefix}_${option.key}"),
             )
         }
     }

@@ -499,7 +499,13 @@ internal enum class SearchableSetting(
         "box_background",
         setOf(SUBTITLE_BOX_BACKGROUND_PREFERENCE),
     ),
-    APP_COLORS(R.string.settings_app_colors_title, MoreSettingsSection.COLORS, "app_colors", setOf(APP_COLOR_THEME_PREFERENCE)),
+    APP_COLORS(
+        R.string.settings_app_theme_title,
+        MoreSettingsSection.COLORS,
+        "app_colors",
+        setOf(APP_COLOR_THEME_PREFERENCE),
+        alsoFinds = listOf(R.string.settings_app_colors_title) + AppColorThemeOption.entries.map { it.labelRes },
+    ),
     ACCENT_COLOR(R.string.settings_accent_color_title, MoreSettingsSection.COLORS, "theme_accent", setOf(APP_THEME_ACCENT_PREFERENCE)),
     FLAT_SUBTITLE_LINES(
         R.string.settings_flat_subtitle_lines_title,
@@ -507,6 +513,7 @@ internal enum class SearchableSetting(
         "flat_subtitle_lines_switch",
         setOf(FLAT_SUBTITLE_LINES_PREFERENCE),
     ),
+    RESET_COLORS(R.string.settings_reset_colors_title, MoreSettingsSection.COLORS, "reset_colors", emptySet()),
     DIFFERENT_TAB_ACCOUNTS(
         R.string.tabs_different_accounts_title,
         MoreSettingsSection.TABS,

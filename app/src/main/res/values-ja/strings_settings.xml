@@ -50,6 +50,12 @@
     <string name="settings_accent_color_hint">スイッチ、スライダー、ボタン、選択中の枠線など、アプリのアクセントを変更します。</string>
     <string name="settings_flat_subtitle_lines_title">字幕の行を枠なしで表示</string>
     <string name="settings_flat_subtitle_lines_description">字幕パネルの各行を枠なしで表示します。再生中の行だけに淡い背景が付きます。</string>
+    <string name="settings_theme_default_tag">標準</string>
+    <string name="settings_reset_colors_title">色を標準に戻す</string>
+    <string name="settings_reset_colors_hint">字幕の色、ボックスの背景、アプリのテーマとアクセントカラーを最初の状態に戻します。</string>
+    <string name="settings_theme_changed">テーマを%1$sに変更しました</string>
+    <string name="settings_colors_reset_done">色を標準に戻しました</string>
+    <string name="settings_colors_undo">元に戻す</string>
     <string name="settings_app_colors_title">アプリの色</string>
     <string name="settings_app_colors_hint">アプリ全体の背景、カード、メニュー、文字の色を変えます。動画上のオーバーレイは独自の背景色のままです。</string>
     <string name="settings_section_layout_title">画面レイアウト</string>

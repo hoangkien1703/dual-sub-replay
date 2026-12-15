@@ -50,6 +50,12 @@
     <string name="settings_accent_color_hint">Açarları, sürüşdürücüləri, düymələri, aktiv çərçivələri və tətbiqin digər vurğularını dəyişir.</string>
     <string name="settings_flat_subtitle_lines_title">Çərçivəsiz altyazı sətirləri</string>
     <string name="settings_flat_subtitle_lines_description">Altyazı panelindəki sətirləri qutusuz göstərir. Yalnız oxunan sətrin yumşaq fonu olur.</string>
+    <string name="settings_theme_default_tag">Standart</string>
+    <string name="settings_reset_colors_title">Rəngləri standarta qaytar</string>
+    <string name="settings_reset_colors_hint">Altyazı rəngləri, altyazı qutusunun fonu, tətbiq mövzusu və vurğu rəngi ilkin vəziyyətə qayıdır.</string>
+    <string name="settings_theme_changed">Mövzu dəyişdi: %1$s</string>
+    <string name="settings_colors_reset_done">Rənglər standarta qaytarıldı</string>
+    <string name="settings_colors_undo">Geri al</string>
     <string name="settings_app_colors_title">Tətbiq rəngləri</string>
     <string name="settings_app_colors_hint">Bütün tətbiqin fonlarını, kartlarını, menyularını və mətnini dəyişir. Videonun üzərindəki qat öz fonunu saxlayır.</string>
     <string name="settings_section_layout_title">Ekran düzülüşü</string>

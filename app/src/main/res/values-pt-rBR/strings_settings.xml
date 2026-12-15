@@ -50,6 +50,12 @@
     <string name="settings_accent_color_hint">Muda as chaves, controles deslizantes, botões, bordas ativas e outros destaques do app.</string>
     <string name="settings_flat_subtitle_lines_title">Linhas de legenda sem caixas</string>
     <string name="settings_flat_subtitle_lines_description">Mostra as linhas do painel de legendas sem caixas. Só a linha em reprodução tem um fundo suave.</string>
+    <string name="settings_theme_default_tag">Padrão</string>
+    <string name="settings_reset_colors_title">Redefinir cores</string>
+    <string name="settings_reset_colors_hint">As cores das legendas, o fundo da caixa, o tema e a cor de destaque voltam ao padrão do app.</string>
+    <string name="settings_theme_changed">Tema alterado para %1$s</string>
+    <string name="settings_colors_reset_done">As cores voltaram ao padrão</string>
+    <string name="settings_colors_undo">Desfazer</string>
     <string name="settings_app_colors_title">Cores do app</string>
     <string name="settings_app_colors_hint">Muda os fundos, cartões, menus e textos de todo o app. A sobreposição no vídeo mantém o próprio fundo.</string>
     <string name="settings_section_layout_title">Layout da tela</string>

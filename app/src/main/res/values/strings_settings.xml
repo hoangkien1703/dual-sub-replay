@@ -50,6 +50,12 @@
     <string name="settings_accent_color_hint">Changes switches, sliders, buttons, active borders, and other app accents.</string>
     <string name="settings_flat_subtitle_lines_title">Flat subtitle lines</string>
     <string name="settings_flat_subtitle_lines_description">Shows lines in the subtitle panel without boxes. Only the playing line gets a soft background.</string>
+    <string name="settings_theme_default_tag">Default</string>
+    <string name="settings_reset_colors_title">Reset colors to default</string>
+    <string name="settings_reset_colors_hint">Subtitle colors, the subtitle box background, the app theme and the accent go back to how the app came.</string>
+    <string name="settings_theme_changed">Theme changed to %1$s</string>
+    <string name="settings_colors_reset_done">Colors are back to default</string>
+    <string name="settings_colors_undo">Undo</string>
     <string name="settings_app_colors_title">App colors</string>
     <string name="settings_app_colors_hint">Changes the backgrounds, cards, menus and text of the whole app. The overlay on the video keeps its own background.</string>
     <string name="settings_section_layout_title">Screen layout</string>

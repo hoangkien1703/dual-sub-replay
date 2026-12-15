@@ -159,3 +159,7 @@ The owner asked whether the app's teal matched the logo, liked a navy and sapphi
 purple, and picked "E, bright ocean" from five lighter blues. Ocean is the new default; Deep teal stays in Settings as
 the old look. See [UI and motion, Colour themes](../project/ui-and-motion.md#colour-themes). The owner asked what to
 call it; it is "Ocean" so it sits with the other plain colour names.
+
+Then (owner's ask, with my two changes they took: "ok do all what you recommend"): the theme moved to the top of
+Colors & theme as named preview cards with a Default tag on Ocean, a theme change and the new "Reset colors to
+default" each show Undo, and the cyan accent dot shows the logo cyan in Ocean.

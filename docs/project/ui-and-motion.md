@@ -131,6 +131,10 @@ then nothing draws) and because it replaces a spinner that drew every frame for 
 - **Deep teal** is the look before Ocean and stays exactly as it was (accent `#13C6D7`) in Settings > Colors.
 - New selected states and small accent labels use `selectedRowBrush` and `accentLabelColor`, so Ocean stays
   consistent. Small text stays at least 4.5:1 against what it sits on.
+- Settings > Colors & theme (owner picks 2026-12-15): the app theme is first, as preview cards (background, card,
+  filled button) with each theme's name and a "Default" tag on Ocean, two per row; the accent dots show the colour
+  the theme really uses. A theme change shows Undo for 6 s. "Reset colors to default" is last: subtitle colours,
+  subtitle box, theme and accent go back (switches stay), with its own Undo. `ui/AppearanceCustomizationSettings.kt`.
 
 ## Checklist for a UI or motion PR
 

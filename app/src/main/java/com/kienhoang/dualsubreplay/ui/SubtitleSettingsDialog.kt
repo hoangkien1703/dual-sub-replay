@@ -1074,6 +1074,9 @@ internal fun SubtitleSettingsDialog(
                 OverlaySettings(lockOverlayToVideo, onLockOverlayToVideoChange)
             },
             colors = {
+                // The app theme comes first: it changes the whole app (owner pick 2026-12-15).
+                AppThemeSettings()
+                SettingsSectionDivider()
                 SettingsSwitchRow(
                     title = stringResource(R.string.settings_custom_colors_title),
                     description = stringResource(R.string.settings_custom_colors_description),
@@ -1105,7 +1108,16 @@ internal fun SubtitleSettingsDialog(
                     )
                 }
                 SettingsSectionDivider()
-                AdvancedAppearanceSettings()
+                SubtitleBoxSettings()
+                SettingsSectionDivider()
+                ResetColorsSetting(
+                    subtitleColors = SubtitleColorKeys(originalColorKey, translatedColorKey, highlightColorKey),
+                    onSubtitleColorsChange = {
+                        onOriginalColorChange(it.original)
+                        onTranslatedColorChange(it.translated)
+                        onHighlightColorChange(it.highlight)
+                    },
+                )
             },
         )
 
