@@ -15,13 +15,38 @@ import com.kienhoang.dualsubreplay.R
 
 /**
  * Settings → Colors & theme → Flat subtitle lines (owner pick 2026-12-03, after Reddit feedback on the Play
- * screenshots). Off by default: every line in the transcript is an outlined box. On, the lines sit flat on the
- * panel and only the playing line has a soft background.
+ * screenshots). On, the lines sit flat on the panel and only the playing line has a soft background. Off, every
+ * line in the transcript is an outlined box and the playing line has the glowing outline.
+ *
+ * On by default for new installs (owner pick 2026-12-15, "our app could be too bright", "just soft fill"). An
+ * install set up before that keeps its boxes ([keepBoxedLinesForEarlierInstall]).
  */
 internal const val FLAT_SUBTITLE_LINES_PREFERENCE = "flat_subtitle_lines"
 
+/** New installs get flat lines. */
+internal const val FLAT_SUBTITLE_LINES_DEFAULT = true
+
+/** Set once the install has been checked by [keepBoxedLinesForEarlierInstall]. */
+internal const val FLAT_LINES_DEFAULT_CHECKED_PREFERENCE = "flat_lines_default_checked"
+
+internal fun readFlatSubtitleLines(preferences: SharedPreferences): Boolean =
+    preferences.getBoolean(FLAT_SUBTITLE_LINES_PREFERENCE, FLAT_SUBTITLE_LINES_DEFAULT)
+
 internal fun readFlatSubtitleLines(context: Context): Boolean =
-    context.getSharedPreferences("dual_sub_preferences", 0).getBoolean(FLAT_SUBTITLE_LINES_PREFERENCE, false)
+    readFlatSubtitleLines(context.getSharedPreferences("dual_sub_preferences", 0))
+
+/**
+ * Runs once per install, before any screen: an install set up before flat lines became the default keeps the
+ * boxed lines it had, unless the person already picked. New installs store nothing and get the new default.
+ */
+internal fun keepBoxedLinesForEarlierInstall(preferences: SharedPreferences) {
+    if (preferences.getBoolean(FLAT_LINES_DEFAULT_CHECKED_PREFERENCE, false)) return
+    val editor = preferences.edit().putBoolean(FLAT_LINES_DEFAULT_CHECKED_PREFERENCE, true)
+    if (preferences.getBoolean("onboarding_completed", false) && !preferences.contains(FLAT_SUBTITLE_LINES_PREFERENCE)) {
+        editor.putBoolean(FLAT_SUBTITLE_LINES_PREFERENCE, false)
+    }
+    editor.commit()
+}
 
 /** Whether the transcript's lines sit flat, without boxes; `DualSubTheme` provides it from the setting. */
 internal val LocalFlatSubtitleLines = compositionLocalOf { false }

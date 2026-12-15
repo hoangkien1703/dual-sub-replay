@@ -6,6 +6,13 @@ Implemented. Owner picks 2026-12-03: first prototype "B Flat list" as the defaul
 trying the preview, the owner kept the boxes as the default and made the flat look the option. Unit tests and
 offline checks pass locally; device screenshots come from PR CI. Phone check by the owner still open.
 
+Update 2026-12-15: the owner said the app looks too bright and picked "just soft fill" (prototype A without its
+accent bar, `prototypes/calmer-transcript-panel/` in the project files). Flat lines are now the default for new
+installs. An install that finished setup before this keeps its boxes (`keepBoxedLinesForEarlierInstall`, run once in
+`DualSubApplication`), following the "new defaults are for new installs" rule in
+[ui-and-motion.md](../project/ui-and-motion.md). Reset colors goes to flat lines. Tests: `FlatLinesDefaultTest`,
+`FlatSubtitleLinesUiTest.linesAreFlatByDefault`.
+
 ## Context / problem
 
 A Reddit commenter on the Google Play closed-test post (r/vibecoding, 2026-12-03) said the second Play screenshot

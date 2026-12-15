@@ -246,6 +246,7 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "milestone_seen_hours" to never(I),
         "crash_exits_checked_at" to never(I),
         "color_defaults_checked" to never(B),
+        "flat_lines_default_checked" to never(B),
         "ocean_theme_offer" to never(S),
         "ocean_theme_kept_box" to never(B),
     )

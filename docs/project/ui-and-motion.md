@@ -211,6 +211,11 @@ What the owner's tests on a real phone taught us. Follow these before proposing 
   Try it; Try it switches to Ocean (and the matching box, unless they picked one) and shows Undo for 6 s. The card
   never shows again once answered, or once a theme is picked in settings. A future default change follows the same
   pattern: keep the old value for earlier installs, offer the new one once, always with Undo.
+- **Calm transcript panel** (owner pick 2026-12-15, "our app could be too bright", "just soft fill"). New installs
+  get flat subtitle lines: no box around each line, only a soft `surfaceContainerHigh` fill on the playing line, no
+  glowing outline. Rainbow words stay. Earlier installs keep their boxes (`keepBoxedLinesForEarlierInstall` in
+  `ui/FlatSubtitleLines.kt`); Settings > Colors & theme > Flat subtitle lines switches either way. Don't add new
+  glows, borders or bright fills to the transcript; the playing line is marked by its fill and play circle only.
 - **The subtitle box over the video follows the theme** (owner question 2026-12-15, "did the panel in Fullscreen
   mode follow the theme?"). The box background's default is "Match app theme" (`app_theme`): each theme has its own
   see-through box shade (`themeSubtitleBoxColor` in `ui/SubtitleColors.kt`; Ocean `#E00A2133`, Light keeps the dark
