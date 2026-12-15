@@ -11,18 +11,28 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.width
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.test.espresso.Espresso
+import androidx.test.platform.app.InstrumentationRegistry
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
+import org.junit.After
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 
 class NavigationRecoveryUiTest {
     @get:Rule val compose = createComposeRule()
+
+    /** The fixture page made below; destroyed after the test so it can't keep working under later tests. */
+    private var fixturePage: WebView? = null
+
+    @After fun destroyFixturePage() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { fixturePage?.destroy() }
+        fixturePage = null
+    }
 
     @Test fun drawerNavigatesDismissesAndKeepsWebViewAlive() {
         var created = 0
@@ -37,16 +47,26 @@ class NavigationRecoveryUiTest {
                         menu()
                         AndroidView(factory = { context ->
                             created++
-                            WebView(context).apply { loadData("<html>Offline video fixture</html>", "text/html", "UTF-8") }
+                            WebView(context).apply {
+                                loadData("<html>Offline video fixture</html>", "text/html", "UTF-8")
+                                fixturePage = this
+                            }
                         }, modifier = Modifier.weight(1f))
                         DisposableEffect(Unit) { onDispose { disposed++ } }
                     }
                 }
             }
         }
-        compose.onNodeWithTag("navigation_menu_button")
-            .assertWidthIsEqualTo(72.dp).assertHeightIsEqualTo(48.dp)
-            .performTouchInput { click(androidx.compose.ui.geometry.Offset(width - 4f, height / 2f)) }
+        compose
+            .onNodeWithTag("navigation_menu_button")
+            .assertWidthIsEqualTo(72.dp)
+            .assertHeightIsEqualTo(48.dp)
+            .performTouchInput {
+                click(
+                    androidx.compose.ui.geometry
+                        .Offset(width - 4f, height / 2f),
+                )
+            }
         compose.onNodeWithText("Practice").assertIsDisplayed()
         compose.onNodeWithText("Open-source licenses").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("check_for_updates").assertIsDisplayed()
@@ -63,11 +83,19 @@ class NavigationRecoveryUiTest {
         compose.onNodeWithContentDescription("Open navigation menu").performClick()
         compose.onNodeWithText("Practice").performScrollTo().performClick()
         compose.waitForIdle()
-        compose.runOnIdle { assertEquals(1, practice); assertEquals(1, created); assertEquals(0, disposed) }
+        compose.runOnIdle {
+            assertEquals(1, practice)
+            assertEquals(1, created)
+            assertEquals(0, disposed)
+        }
         compose.onNodeWithContentDescription("Open navigation menu").performClick()
         compose.onNodeWithText("Settings").performClick()
         compose.waitForIdle()
-        compose.runOnIdle { assertEquals(1, settings); assertEquals(1, created); assertEquals(0, disposed) }
+        compose.runOnIdle {
+            assertEquals(1, settings)
+            assertEquals(1, created)
+            assertEquals(0, disposed)
+        }
         compose.onNodeWithContentDescription("Open navigation menu").performClick()
         compose.onNodeWithTag("open_progress").performClick()
         compose.waitForIdle()
@@ -77,7 +105,12 @@ class NavigationRecoveryUiTest {
             assertEquals(0, disposed)
         }
         compose.onNodeWithContentDescription("Open navigation menu").performClick()
-        compose.onRoot().performTouchInput { click(androidx.compose.ui.geometry.Offset(width - 2f, height / 2f)) }
+        compose.onRoot().performTouchInput {
+            click(
+                androidx.compose.ui.geometry
+                    .Offset(width - 2f, height / 2f),
+            )
+        }
         compose.waitForIdle()
         compose.onNodeWithText("Practice").assertIsNotDisplayed()
     }
@@ -160,10 +193,18 @@ class NavigationRecoveryUiTest {
         var retries = 0
         compose.setContent {
             MaterialTheme {
-                LiveSubtitlePanel(DualSubUiState(liveFallback = true, liveOriginal = "Hello world",
-                    liveTranslated = "Xin chào thế giới", resolvedSourceLanguage = "en",
-                    wordHighlightEnabled = false,
-                    wordLearningEnabled = false), onRetry = { retries++ }, onWordClick = {})
+                LiveSubtitlePanel(
+                    DualSubUiState(
+                        liveFallback = true,
+                        liveOriginal = "Hello world",
+                        liveTranslated = "Xin chào thế giới",
+                        resolvedSourceLanguage = "en",
+                        wordHighlightEnabled = false,
+                        wordLearningEnabled = false,
+                    ),
+                    onRetry = { retries++ },
+                    onWordClick = {},
+                )
             }
         }
         compose.onNodeWithText("Live subtitles").assertIsDisplayed()

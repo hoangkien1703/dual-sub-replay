@@ -116,7 +116,8 @@ class PageCpuUseTest {
             assertTrue("Paused used ${paused.total} ms of CPU a second", paused.total <= IDLE_BUDGET_MS_PER_SECOND)
             assertTrue("A page without a video used ${noVideo.total} ms of CPU a second", noVideo.total <= IDLE_BUDGET_MS_PER_SECOND)
             assertTrue(
-                "Off screen with the video paused used ${offScreen.total} ms of CPU a second",
+                "Off screen with the video paused used ${offScreen.total} ms of CPU a second " +
+                    "(app process ${offScreen.app}, page processes ${offScreen.page})",
                 offScreen.total <= OFF_SCREEN_BUDGET_MS_PER_SECOND,
             )
         } finally {
