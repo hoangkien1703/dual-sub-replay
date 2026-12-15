@@ -190,9 +190,14 @@ What the owner's tests on a real phone taught us. Follow these before proposing 
 
 ## Colour themes
 
-- **Ocean is the default** (owner pick 2026-12-15, "E, bright ocean"). It is the dark teal palette moved to hue 205,
-  saturation x1.1, with dark backgrounds brightened x1.6 (`lift` in `AppColorThemeOption`), so it reads as a lighter
-  blue that matches the logo rather than navy or purple.
+- **Ocean is the default** (owner pick 2026-12-15, "E, bright ocean", then "A Deep Ocean" the same day). It is the
+  dark teal palette moved to hue 205, saturation x1.1, with dark backgrounds brightened only x1.1 (`lift` in
+  `AppColorThemeOption`), so it reads as a deep blue that matches the logo rather than navy or purple. The first
+  x1.6 version looked too bright to the owner; don't brighten it again without asking.
+- **Ocean's top bar is the darkest part of the screen** (owner request 2026-12-15, "the top bar should have the
+  darkest gradient"). `topBarBrush` in `ui/AppColorTheme.kt` runs from halfway between black and
+  `surfaceContainerLowest` at the top down to the page `background`, so the bar melts into the panel below. Other
+  themes keep a flat `surface` bar. Keep the gradient vertical and quiet: no bright edge or glow on the bar.
 - In Ocean with the default accent the app uses the logo's own colours: the accent is the logo cyan `#00C5E5`
   (`LOGO_CYAN`), filled buttons and selected rows get the sapphire corner from the bottom-left, and small accent
   labels are lifted sapphire `#8FB4F2` (`LocalLogoTouches`, `selectedRowBrush`, `accentLabelColor` in

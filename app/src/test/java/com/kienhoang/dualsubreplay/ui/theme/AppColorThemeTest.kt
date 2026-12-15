@@ -36,10 +36,16 @@ class AppColorThemeTest {
         // The logo's cyan with the default accent; a colour picked in Settings stays that colour.
         assertEquals(LOGO_CYAN, ocean.primary)
         assertEquals(Color(0xFFFF7A8A), dualSubColorScheme("rose", AppColorThemeOption.OCEAN.key).primary)
-        // Blue, and brighter than the teal it was made from.
+        // Blue, and only a little brighter than the teal it was made from ("A Deep Ocean", owner pick 2026-12-15).
         val surface = ocean.surface
         assertTrue(surface.blue > surface.green && surface.green > surface.red)
-        assertTrue(lightness(surface) > lightness(scheme(AppColorThemeOption.DEEP_TEAL).surface) * 1.4f)
+        val teal = lightness(scheme(AppColorThemeOption.DEEP_TEAL).surface)
+        assertTrue(lightness(surface) > teal * 1.05f && lightness(surface) < teal * 1.2f)
+        // The settings preview swatch shows the theme's real surface.
+        val swatch = Color(AppColorThemeOption.OCEAN.argb)
+        assertEquals(ocean.surface.red, swatch.red, 0.02f)
+        assertEquals(ocean.surface.green, swatch.green, 0.02f)
+        assertEquals(ocean.surface.blue, swatch.blue, 0.02f)
         assertTrue(contrast(BRAND_SAPPHIRE_TEXT, ocean.surface) >= 4.5f)
     }
 
