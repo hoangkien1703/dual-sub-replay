@@ -19,6 +19,7 @@ import com.kienhoang.dualsubreplay.data.CaptionTrackResult
 import com.kienhoang.dualsubreplay.data.RawCaptionCue
 import com.kienhoang.dualsubreplay.data.SubtitleWord
 import com.kienhoang.dualsubreplay.playback.WebVideoBridge
+import com.kienhoang.dualsubreplay.playback.isPlaying
 import kotlinx.coroutines.cancel
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -106,8 +107,10 @@ class PageCpuUseTest {
             compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
             Thread.sleep(OFF_SCREEN_SETTLE_MS)
             val threadsBefore = threadTicks()
+            val threadsStarted = System.nanoTime()
             val offScreen = quietest("off_screen_paused")
-            val offScreenThreads = busiestThreads("off_screen_paused", threadsBefore, threadTicks())
+            val offScreenThreads =
+                busiestThreads("off_screen_paused", threadsBefore, threadTicks(), (System.nanoTime() - threadsStarted) / 1e9)
             compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
             compose.waitForIdle()
             javascript(page.get(), "window.location.href = 'https://m.youtube.com/'; true")
@@ -263,6 +266,7 @@ class PageCpuUseTest {
         scenario: String,
         before: Map<String, Long>,
         after: Map<String, Long>,
+        seconds: Double,
     ): String {
         val busiest =
             after
@@ -274,6 +278,18 @@ class PageCpuUseTest {
             "busiest threads (ticks): ${busiest.joinToString { "${it.first}=${it.second}" }}, " +
                 "playback ${WebVideoBridge.playback.value}"
         Log.i(CPU_LOG_TAG, "scenario=$scenario $report")
+        // Also in the summary's line format, which the job log keeps (PR 430 diagnosis, 2026-12-15).
+        val msPerTick = 1000.0 / (Os.sysconf(OsConstants._SC_CLK_TCK).takeIf { it > 0 } ?: 100L)
+        busiest.forEach { (thread, ticks) ->
+            val name = thread.lowercase(Locale.ROOT).replace(Regex("[^a-z0-9]+"), "_")
+            val ms = (ticks * msPerTick / seconds).oneDecimal()
+            Log.i(CPU_LOG_TAG, "scenario=${scenario}_thread_$name app_ms_per_s=$ms page_ms_per_s=0.0 total_ms_per_s=$ms")
+        }
+        val playing = WebVideoBridge.playback.value?.isPlaying() == true
+        Log.i(
+            CPU_LOG_TAG,
+            "scenario=${scenario}_video_${if (playing) "playing" else "not_playing"} app_ms_per_s=0.0 page_ms_per_s=0.0 total_ms_per_s=0.0",
+        )
         return report
     }
 
