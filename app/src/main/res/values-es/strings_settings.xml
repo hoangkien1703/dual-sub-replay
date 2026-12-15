@@ -51,6 +51,8 @@
     <string name="settings_accent_color_hint">Cambia los interruptores, controles deslizantes, botones, bordes activos y otros acentos de la app.</string>
     <string name="settings_flat_subtitle_lines_title">Líneas de subtítulos planas</string>
     <string name="settings_flat_subtitle_lines_description">Muestra las líneas del panel de subtítulos sin recuadros. Solo la línea en reproducción tiene un fondo suave.</string>
+    <string name="settings_bright_playing_line_title">Línea en reproducción más clara</string>
+    <string name="settings_bright_playing_line_description">Da a la línea en reproducción del panel de subtítulos un fondo más claro, como en versiones anteriores.</string>
     <string name="settings_theme_default_tag">Predeterminado</string>
     <string name="settings_reset_colors_title">Restablecer colores</string>
     <string name="settings_reset_colors_hint">Los colores de los subtítulos, el fondo del cuadro, el tema y el color de acento vuelven a como venía la app.</string>

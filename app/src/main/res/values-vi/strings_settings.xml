@@ -51,6 +51,8 @@
     <string name="settings_accent_color_hint">Đổi màu công tắc, thanh trượt, nút, viền đang chọn và các điểm nhấn khác của ứng dụng.</string>
     <string name="settings_flat_subtitle_lines_title">Dòng phụ đề phẳng</string>
     <string name="settings_flat_subtitle_lines_description">Hiện các dòng trong bảng phụ đề không có khung. Chỉ dòng đang phát có nền nhạt.</string>
+    <string name="settings_bright_playing_line_title">Dòng đang phát sáng hơn</string>
+    <string name="settings_bright_playing_line_description">Cho dòng đang phát trong bảng phụ đề nền sáng hơn, như ở các phiên bản trước.</string>
     <string name="settings_theme_default_tag">Mặc định</string>
     <string name="settings_reset_colors_title">Đặt lại màu về mặc định</string>
     <string name="settings_reset_colors_hint">Màu phụ đề, nền hộp phụ đề, giao diện và màu nhấn của ứng dụng trở về như ban đầu.</string>

@@ -28,7 +28,7 @@ import com.kienhoang.dualsubreplay.ui.theme.brandColors
  * gradient outline (owner pick 2026-11-21). Flat lines (Settings → Colors & theme) draw only the playing
  * line's fill. On a dark theme the playing line's fill sits [PLAYING_FILL_SHARE] of the way from the panel's
  * background to `surfaceContainerHigh` (owner pick 2026-12-15, "the soft background behind the playing line is
- * less brighter"); the Light theme keeps `surfaceContainerHigh`. The fade is read only while drawing, so the
+ * less brighter"); the Light theme keeps `surfaceContainerHigh`, and so does "Brighter playing line" in settings. The fade is read only while drawing, so the
  * row's text never recomposes for it, and it runs on Compose's animation clock, so "Remove animations" makes it instant.
  */
 @Composable
@@ -40,7 +40,7 @@ internal fun Modifier.subtitleLineSurface(
     val playing = animateFloatAsState(if (active) 1f else 0f, tween(SUBTITLE_LINE_FADE_MILLIS), label = "playing_line")
     val colors = MaterialTheme.colorScheme
     val rest = if (boxed) colors.surfaceContainerLow else Color.Transparent
-    val playingFill = playingLineFill(colors, appThemeIsLight())
+    val playingFill = playingLineFill(colors, appThemeIsLight(), LocalBrightPlayingLine.current)
     val restOutline = SolidColor(colors.outlineVariant)
     val playingOutline =
         brandColors().brush(
@@ -59,11 +59,20 @@ internal fun Modifier.subtitleLineSurface(
     }
 }
 
-/** The playing line's fill: a step dimmer than `surfaceContainerHigh` on dark themes, unchanged on Light. */
+/**
+ * The playing line's fill: a step dimmer than `surfaceContainerHigh` on dark themes, unchanged on Light and when
+ * "Brighter playing line" ([BRIGHT_PLAYING_LINE_PREFERENCE]) is on.
+ */
 internal fun playingLineFill(
     colors: ColorScheme,
     light: Boolean,
-): Color = if (light) colors.surfaceContainerHigh else lerp(colors.background, colors.surfaceContainerHigh, PLAYING_FILL_SHARE)
+    bright: Boolean = false,
+): Color =
+    if (light || bright) {
+        colors.surfaceContainerHigh
+    } else {
+        lerp(colors.background, colors.surfaceContainerHigh, PLAYING_FILL_SHARE)
+    }
 
 /** A stroke drawn just inside the row's edge, as Material's card border is. */
 private fun DrawScope.outline(

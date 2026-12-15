@@ -219,7 +219,9 @@ What the owner's tests on a real phone taught us. Follow these before proposing 
 - **The playing line's soft background is dim** (owner pick 2026-12-15, "the soft background behind the playing line
   is less brighter, everything else still keep"). On dark themes it is `playingLineFill` in `ui/SubtitleLineSurface.kt`,
   55% of the way from the panel background to `surfaceContainerHigh`; Light keeps `surfaceContainerHigh`. Keep it a
-  quiet step above the panel, never a bright block.
+  quiet step above the panel, never a bright block. Settings > Colors & theme > "Brighter playing line" (owner request
+  2026-12-15, `ui/BrightPlayingLine.kt`, pref `bright_playing_line`, off by default) brings back the old
+  `surfaceContainerHigh` fill for anyone who prefers it.
 - **The subtitle box over the video follows the theme** (owner question 2026-12-15, "did the panel in Fullscreen
   mode follow the theme?"). The box background's default is "Match app theme" (`app_theme`): each theme has its own
   see-through box shade (`themeSubtitleBoxColor` in `ui/SubtitleColors.kt`; Ocean `#E00A2133`, Light keeps the dark

@@ -24,4 +24,11 @@ class PlayingLineFillTest {
         val light = lightColorScheme(surfaceContainerHigh = Color(0xFFE9EFF0))
         assertEquals(light.surfaceContainerHigh, playingLineFill(light, light = true))
     }
+
+    @Test
+    fun brighterPlayingLineBringsBackTheOldFill() {
+        assertEquals(dark.surfaceContainerHigh, playingLineFill(dark, light = false, bright = true))
+        // Off by default, so new and existing users get the dim fill.
+        assertEquals(playingLineFill(dark, light = false), playingLineFill(dark, light = false, bright = false))
+    }
 }

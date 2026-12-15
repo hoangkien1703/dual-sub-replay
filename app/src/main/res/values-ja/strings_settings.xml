@@ -51,6 +51,8 @@
     <string name="settings_accent_color_hint">スイッチ、スライダー、ボタン、選択中の枠線など、アプリのアクセントを変更します。</string>
     <string name="settings_flat_subtitle_lines_title">字幕の行を枠なしで表示</string>
     <string name="settings_flat_subtitle_lines_description">字幕パネルの各行を枠なしで表示します。再生中の行だけに淡い背景が付きます。</string>
+    <string name="settings_bright_playing_line_title">再生中の行を明るく</string>
+    <string name="settings_bright_playing_line_description">字幕パネルで再生中の行の背景を、以前のバージョンのように明るくします。</string>
     <string name="settings_theme_default_tag">標準</string>
     <string name="settings_reset_colors_title">色を標準に戻す</string>
     <string name="settings_reset_colors_hint">字幕の色、ボックスの背景、アプリのテーマとアクセントカラーを最初の状態に戻します。</string>
