@@ -93,7 +93,7 @@ Each has a cap so it stays special and cheap. Owner picks 2026-12-15 (prototype 
 
 | Moment | Where | Cap |
 | --- | --- | --- |
-| Logo intro, "Two subtitle lines" (1C) | Top of the first welcome page (`ui/WelcomeLogoIntro.kt`): the logo pops in, a greeting writes itself as two subtitle lines, the title rises in | Once per visit to the page, about 1.3 s, after the app-open animation; the page is usable at once |
+| Logo intro, "Two subtitle lines" (1C) | Top of the first welcome page (`ui/WelcomeLogoIntro.kt`): the logo drops in, a greeting writes itself as two subtitle lines, then the title, its line, each language field and the buttons come down into place one by one, top to bottom | Once per visit to the page, about 2.9 s, after the app-open animation; nothing shows before the pieces above it, but the fields can be tapped at once |
 | App open (5B weekly, 5A otherwise; replaced 2C/2A on 2026-12-15) | Android 12+: the system splash view itself (`ui/AppOpenSplash.kt`); older phones: a Compose overlay (`ui/AppOpenMotion.kt`) | The logo holds still, in the phone's own shape, until the first page has drawn (2.5 s at most), then: "Hold, then lift" (5A) on every cold start, or "Light sweep, then reveal" (5B) on the first open of each week, never the first open after install. Never animate while the app is still starting: that's what made 2A stutter on the owner's phone |
 | Loading sweep, "Light over placeholder rows" (3A) | Subtitle panel while captions load (`ui/CaptionsLoadingSweep.kt`) | 2 slow passes per load, then still. Replaced the endless spinner, so it costs less battery than before |
 | Springy buttons with haptics (4B) | Every button, icon button and filter chip (`ui/theme/MotionButtons.kt`) | Only while pressed |

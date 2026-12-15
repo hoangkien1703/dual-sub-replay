@@ -54,6 +54,8 @@ fun LanguageSetupScreen(
     val interfaceLocale = currentInterfaceLocale()
     val nativeTitle = stringResource(R.string.onboarding_language_native_title)
     val learningTitle = stringResource(R.string.onboarding_language_learning_title)
+    // Everything on the page comes in top to bottom after the greeting (owner test 2026-12-15).
+    val cascade = rememberWelcomeCascade()
 
     pickerMode?.let { mode ->
         SetupLanguagePicker(
@@ -78,10 +80,11 @@ fun LanguageSetupScreen(
         contentColor = MaterialTheme.colorScheme.onBackground,
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 32.dp),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp, vertical = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             WelcomeLogoIntro(
@@ -89,6 +92,7 @@ fun LanguageSetupScreen(
                 nativeLanguage = nativeLanguage,
                 title = stringResource(R.string.onboarding_language_welcome),
                 intro = stringResource(R.string.onboarding_language_intro),
+                cascade = cascade,
             )
             Spacer(Modifier.height(28.dp))
 
@@ -98,6 +102,7 @@ fun LanguageSetupScreen(
                 selection = nativeLanguage?.let { languageDisplayName(it, interfaceLocale) },
                 onClick = { pickerMode = SetupPickerMode.NATIVE },
                 testTag = "native_language_picker",
+                modifier = Modifier.welcomeDropIn(cascade, WelcomeStep.NATIVE_FIELD),
             )
             Spacer(Modifier.height(18.dp))
             SetupLanguageField(
@@ -106,11 +111,13 @@ fun LanguageSetupScreen(
                 selection = learningLanguage?.let { languageDisplayName(it, interfaceLocale) },
                 onClick = { pickerMode = SetupPickerMode.LEARNING },
                 testTag = "learning_language_picker",
+                modifier = Modifier.welcomeDropIn(cascade, WelcomeStep.LEARNING_FIELD),
             )
 
             Spacer(Modifier.weight(1f))
 
             SetupButtons(
+                modifier = Modifier.welcomeDropIn(cascade, WelcomeStep.BUTTONS),
                 onContinue = {
                     val native = nativeLanguage
                     val learning = learningLanguage
@@ -153,27 +160,32 @@ private fun SetupButtons(
     onContinue: () -> Unit,
     canContinue: Boolean,
     onSkip: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Button(
-        onClick = onContinue,
-        enabled = canContinue,
-        modifier = Modifier
-            .fillMaxWidth()
-            .tvButtonFocusRing()
-            .testTag("onboarding_continue"),
-    ) {
-        Text(stringResource(R.string.onboarding_language_continue))
-    }
-    TextButton(
-        onClick = onSkip,
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("onboarding_skip"),
-    ) {
-        Text(
-            stringResource(R.string.onboarding_language_skip_for_now),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    Column(modifier) {
+        Button(
+            onClick = onContinue,
+            enabled = canContinue,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .tvButtonFocusRing()
+                    .testTag("onboarding_continue"),
+        ) {
+            Text(stringResource(R.string.onboarding_language_continue))
+        }
+        TextButton(
+            onClick = onSkip,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .testTag("onboarding_skip"),
+        ) {
+            Text(
+                stringResource(R.string.onboarding_language_skip_for_now),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -184,8 +196,9 @@ private fun SetupLanguageField(
     selection: String?,
     onClick: () -> Unit,
     testTag: String,
+    modifier: Modifier = Modifier,
 ) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onBackground)
         OutlinedButton(
             onClick = onClick,

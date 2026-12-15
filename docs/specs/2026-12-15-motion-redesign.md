@@ -101,3 +101,19 @@ Owner picked **5A on every cold start, 5B on the first open of each week** (same
 - Tests: `BrandMotionRulesTest` (wait cap, content scale, hole, light band), `BrandMotionTest` clips
   `app-open-lift` and `app-open-sweep-reveal` (the Compose path; the system splash only shows from the launcher, so
   the owner checks that on the phone).
+
+## Welcome page, second round (owner test 2026-12-15)
+
+Owner test of build 1366: the welcome intro felt quick, and "Your native language" showed before the logo and the
+greeting it sits under. Owner ask: "slower smoother a bit, and all the elements come gradually from top down".
+
+- Every piece of the first welcome page now comes in top to bottom, each fading in while it comes down 18 dp, in this
+  order (`WelcomeStep` in `ui/WelcomeLogoIntro.kt`): logo, the two greeting lines (written word by word), welcome
+  title, its line, native language field, learning language field, Continue and Skip.
+- Slower and softer: each piece takes 0.65 s (the logo 0.7 s, each greeting line 1 s) on a long, soft ease-out, and
+  the next piece starts 0.2 s after the one above it; the whole page is in after about 2.9 s.
+- Nothing on the page shows before the app-open animation hands over, so no field is visible while the logo is still
+  on screen. The fields and buttons can still be tapped at once, and with "Remove animations" on the page shows in
+  its final state.
+- Tests: `BrandMotionRulesTest.theWelcomePageComesInTopToBottomAndSlowly` checks the order, the pace and the 3 s
+  limit; the `welcome-logo-intro` clip is now 3 s long.

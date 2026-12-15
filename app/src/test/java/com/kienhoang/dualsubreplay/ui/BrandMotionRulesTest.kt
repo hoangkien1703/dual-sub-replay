@@ -100,4 +100,19 @@ class BrandMotionRulesTest {
                 .toList()
         assertEquals("Import these from ui/theme/MotionButtons.kt instead", emptyList<String>(), plain)
     }
+
+    @Test
+    fun theWelcomePageComesInTopToBottomAndSlowly() {
+        val steps = WelcomeStep.entries
+        // Owner test 2026-12-15: nothing may show before the pieces above it.
+        assertEquals(
+            listOf("LOGO", "FIRST_LINE", "SECOND_LINE", "TITLE", "INTRO", "NATIVE_FIELD", "LEARNING_FIELD", "BUTTONS"),
+            steps.map { it.name },
+        )
+        steps.zipWithNext().forEach { (above, below) -> assertTrue("$below before $above", below.startMs > above.startMs) }
+        // Slow enough to read as gliding: no piece takes less than 0.6 s.
+        steps.forEach { assertTrue("$it too quick", it.durationMs >= 600) }
+        // And the whole page is in within 3 s.
+        assertTrue(steps.maxOf { it.startMs + it.durationMs } <= 3_000)
+    }
 }

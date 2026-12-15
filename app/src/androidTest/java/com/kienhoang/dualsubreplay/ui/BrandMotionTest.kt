@@ -31,7 +31,7 @@ import org.junit.Test
 class BrandMotionTest {
     @get:Rule val compose = createComposeRule()
 
-    @Test fun welcomeLogoIntroWritesTheGreetingThenShowsTheTitle() {
+    @Test fun welcomeLogoIntroWritesTheGreetingThenBringsTheTitleDown() {
         var shown by mutableStateOf(false)
         compose.setContent {
             DualSubTheme {
@@ -49,7 +49,7 @@ class BrandMotionTest {
                 }
             }
         }
-        saveUiMotion("welcome-logo-intro", compose, durationMs = 1600) { shown = true }
+        saveUiMotion("welcome-logo-intro", compose, durationMs = 3000) { shown = true }
         compose.onNodeWithText("Hello, nice to meet you").assertIsDisplayed()
         compose.onNodeWithText("Xin chào, rất vui được gặp bạn").assertIsDisplayed()
         compose.onNodeWithText("Welcome to DualSub Replay").assertIsDisplayed()

@@ -1,6 +1,7 @@
 package com.kienhoang.dualsubreplay.ui
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Column
@@ -22,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -31,27 +31,91 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import com.kienhoang.dualsubreplay.ui.theme.Motion
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /*
  * Welcome logo intro (owner pick 2026-12-15, prototype 1C "Two subtitle lines"; docs/specs/2026-12-15-motion-redesign.md).
- * At the top of the first welcome page the app logo pops in, then a greeting writes itself word by word as two
+ * At the top of the first welcome page the app logo drops in, then a greeting writes itself word by word as two
  * subtitle lines, the language being learned on top and the person's own language under it, like the app shows
- * every video. Then the welcome title rises in. It plays once per visit to the page (not again after a rotation),
- * about 1.3 s, after the app-open animation; the language fields and buttons below work from the first frame.
+ * every video. Then everything under it comes down into place one piece at a time, top to bottom: the welcome
+ * title, its line, each language field and the buttons (owner test 2026-12-15: slower, smoother, and nothing
+ * showing before the pieces above it). It plays once per visit to the page (not again after a rotation), about
+ * 2.7 s, after the app-open animation; the fields and buttons can be tapped from the first frame.
  */
 
-private const val LOGO_FADE_MS = 200
-private const val LINE_MS = 550
-private const val FIRST_LINE_AT_MS = 250L
-private const val SECOND_LINE_AFTER_MS = 300L
-private const val TITLE_AFTER_MS = 400L
-private const val TITLE_MS = 300
-private const val LOGO_START_SCALE = 0.6f
-private const val TITLE_RISE_DP = 12
+/** The pieces of the welcome page in the order they come in, top to bottom. */
+internal enum class WelcomeStep(
+    val startMs: Int,
+    val durationMs: Int,
+) {
+    LOGO(0, 700),
+    FIRST_LINE(400, 1000),
+    SECOND_LINE(850, 1000),
+    TITLE(1450, 650),
+    INTRO(1650, 650),
+    NATIVE_FIELD(1850, 650),
+    LEARNING_FIELD(2050, 650),
+    BUTTONS(2250, 650),
+}
+
+/** How far (dp) each piece comes down from as it fades in. */
+private const val DROP_DP = 18
+private const val LOGO_START_SCALE = 0.85f
+
+/** How far through the whole page intro the pieces are; one per [WelcomeStep], 1 when shown. */
+internal class WelcomeCascade(
+    shown: Boolean,
+) {
+    private val steps = WelcomeStep.entries.associateWith { Animatable(if (shown) 1f else 0f) }
+
+    fun progress(step: WelcomeStep): Float = steps.getValue(step).value
+
+    /** Plays every step on its own clock; the greeting lines write at a steady pace, the rest ease to a stop. */
+    suspend fun play() {
+        coroutineScope {
+            WelcomeStep.entries.forEach { step ->
+                launch {
+                    delay(step.startMs.toLong())
+                    val typing = step == WelcomeStep.FIRST_LINE || step == WelcomeStep.SECOND_LINE
+                    val easing = if (typing) LinearEasing else WelcomeEasing
+                    steps.getValue(step).animateTo(1f, tween(step.durationMs, easing = easing))
+                }
+            }
+        }
+    }
+}
+
+/** A long, soft stop, so each piece glides in rather than snapping. */
+private val WelcomeEasing = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
+
+/** The welcome page's intro, started once the app-open animation is over and remembered across rotation. */
+@Composable
+internal fun rememberWelcomeCascade(): WelcomeCascade {
+    val animate = !systemAnimationsOff(LocalContext.current)
+    var played by rememberSaveable { mutableStateOf(!animate) }
+    val cascade = remember { WelcomeCascade(shown = played) }
+    LaunchedEffect(Unit) {
+        if (played) return@LaunchedEffect
+        snapshotFlow { AppOpenMotion.finished }.first { it }
+        cascade.play()
+        played = true
+    }
+    return cascade
+}
+
+/** Fades this piece in while it comes down [DROP_DP] into place, when its [step] comes. */
+internal fun Modifier.welcomeDropIn(
+    cascade: WelcomeCascade,
+    step: WelcomeStep,
+): Modifier =
+    graphicsLayer {
+        val shown = cascade.progress(step)
+        alpha = shown
+        translationY = -DROP_DP.dp.toPx() * (1f - shown)
+    }
 
 /** "Hello, nice to meet you" in the languages people most often learn or speak here; others use English. */
 private val GREETINGS =
@@ -108,48 +172,29 @@ internal fun WelcomeLogoIntro(
     nativeLanguage: String?,
     title: String,
     intro: String,
+    cascade: WelcomeCascade = rememberWelcomeCascade(),
 ) {
-    val animate = !systemAnimationsOff(LocalContext.current)
-    var played by rememberSaveable { mutableStateOf(!animate) }
-    val start = if (played) 1f else 0f
-    val logo = remember { Animatable(if (played) 1f else LOGO_START_SCALE) }
-    val logoAlpha = remember { Animatable(start) }
-    val firstLine = remember { Animatable(start) }
-    val secondLine = remember { Animatable(start) }
-    val titleIn = remember { Animatable(start) }
-    LaunchedEffect(Unit) {
-        if (played) return@LaunchedEffect
-        snapshotFlow { AppOpenMotion.finished }.first { it }
-        launch { logo.animateTo(1f, Motion.pop()) }
-        launch { logoAlpha.animateTo(1f, tween(LOGO_FADE_MS)) }
-        delay(FIRST_LINE_AT_MS)
-        launch { firstLine.animateTo(1f, tween(LINE_MS, easing = LinearEasing)) }
-        delay(SECOND_LINE_AFTER_MS)
-        launch { secondLine.animateTo(1f, tween(LINE_MS, easing = LinearEasing)) }
-        delay(TITLE_AFTER_MS)
-        titleIn.animateTo(1f, tween(TITLE_MS, easing = Motion.BrandEasing))
-        played = true
-    }
-
     val learningLine = welcomeGreeting(learningLanguage)
     val nativeLine = welcomeGreeting(nativeLanguage).takeIf { it != learningLine }
     val onBackground = MaterialTheme.colorScheme.onBackground
     val primary = MaterialTheme.colorScheme.primary
-    val rise = with(LocalDensity.current) { TITLE_RISE_DP.dp.toPx() }
     Column(
         modifier = Modifier.testTag("welcome_logo_intro"),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         BrandLogoTile(
-            Modifier.size(64.dp).graphicsLayer {
-                scaleX = logo.value
-                scaleY = logo.value
-                alpha = logoAlpha.value
-            },
+            Modifier
+                .size(64.dp)
+                .welcomeDropIn(cascade, WelcomeStep.LOGO)
+                .graphicsLayer {
+                    val scale = LOGO_START_SCALE + (1f - LOGO_START_SCALE) * cascade.progress(WelcomeStep.LOGO)
+                    scaleX = scale
+                    scaleY = scale
+                },
         )
         Spacer(Modifier.height(16.dp))
         Text(
-            text = revealed(learningLine, firstLine.value, onBackground),
+            text = revealed(learningLine, cascade.progress(WelcomeStep.FIRST_LINE), onBackground),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center,
@@ -157,33 +202,26 @@ internal fun WelcomeLogoIntro(
         if (nativeLine != null) {
             Spacer(Modifier.height(2.dp))
             Text(
-                text = revealed(nativeLine, secondLine.value, primary),
+                text = revealed(nativeLine, cascade.progress(WelcomeStep.SECOND_LINE), primary),
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
             )
         }
         Spacer(Modifier.height(20.dp))
-        Column(
-            modifier =
-                Modifier.graphicsLayer {
-                    alpha = titleIn.value
-                    translationY = rise * (1f - titleIn.value)
-                },
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.headlineSmall,
-                color = onBackground,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = intro,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-        }
+        Text(
+            text = title,
+            style = MaterialTheme.typography.headlineSmall,
+            color = onBackground,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.welcomeDropIn(cascade, WelcomeStep.TITLE),
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = intro,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.welcomeDropIn(cascade, WelcomeStep.INTRO),
+        )
     }
 }
