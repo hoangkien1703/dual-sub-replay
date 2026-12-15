@@ -876,7 +876,7 @@ internal fun LearningSubtitleOverlay(
     originalColor: Color = Color.White,
     translatedColor: Color = Color(0xFF75E7C1),
     highlightColor: Color = Color(0xFF75E7C1),
-    backgroundColor: Color = subtitleBoxBackgroundColor(DEFAULT_SUBTITLE_BOX_BACKGROUND_KEY, LocalAppColorTheme.current),
+    backgroundColor: Color = subtitleBoxBackgroundColor(DEFAULT_SUBTITLE_BOX_BACKGROUND_KEY),
     wordLearningEnabled: Boolean = false,
     wordLearningTarget: String = "original",
     tapToLearnEnabled: Boolean = true,

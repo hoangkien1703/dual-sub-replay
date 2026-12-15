@@ -1,6 +1,7 @@
 package com.kienhoang.dualsubreplay.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import com.kienhoang.dualsubreplay.R
@@ -133,6 +134,10 @@ internal fun subtitleBoxBackgroundColor(
     val option = SubtitleBoxBackgroundOption.entries.firstOrNull { it.key == key } ?: SubtitleBoxBackgroundOption.APP_THEME
     return if (option == SubtitleBoxBackgroundOption.APP_THEME) themeSubtitleBoxColor(theme) else Color(option.argb)
 }
+
+/** [subtitleBoxBackgroundColor] under the app theme in use ([LocalAppColorTheme]). */
+@Composable
+internal fun subtitleBoxBackgroundColor(key: String): Color = subtitleBoxBackgroundColor(key, LocalAppColorTheme.current)
 
 /**
  * The box shade of each app theme: a darker, see-through take on the theme's own background, so white
