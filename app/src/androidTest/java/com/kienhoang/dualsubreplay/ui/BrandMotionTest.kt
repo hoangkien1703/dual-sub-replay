@@ -55,18 +55,21 @@ class BrandMotionTest {
         compose.onNodeWithText("Welcome to DualSub Replay").assertIsDisplayed()
     }
 
-    @Test fun appOpenZoomsThroughAndLeavesTheAppUsable() {
-        appOpenClip(AppOpenStyle.ZOOM_THROUGH, "app-open-zoom-through")
+    @Test fun appOpenLiftsTheLogoAndLeavesTheAppUsable() {
+        appOpenClip(AppOpenStyle.LIFT, "app-open-lift", durationMs = 700)
     }
 
-    @Test fun firstOpenOfTheWeekRevealsTheAppFromTheLogo() {
-        appOpenClip(AppOpenStyle.LOGO_REVEAL, "app-open-logo-reveal")
+    @Test fun firstOpenOfTheWeekSweepsTheLogoThenRevealsTheApp() {
+        appOpenClip(AppOpenStyle.SWEEP_REVEAL, "app-open-sweep-reveal", durationMs = 1500)
     }
 
     private fun appOpenClip(
         style: AppOpenStyle,
         name: String,
+        durationMs: Long,
     ) {
+        // The page behind is ready at once here, so the clip shows the whole move (no wait for a page).
+        AppOpenMotion.markPageReady()
         var open by mutableStateOf<AppOpenStyle?>(null)
         compose.setContent {
             DualSubTheme {
@@ -77,7 +80,7 @@ class BrandMotionTest {
                 }
             }
         }
-        saveUiMotion(name, compose, durationMs = 1100) { open = style }
+        saveUiMotion(name, compose, durationMs = durationMs) { open = style }
         compose.onNodeWithTag("app_open_animation").assertDoesNotExist()
         compose.onNodeWithText("Video and subtitles").assertIsDisplayed()
     }

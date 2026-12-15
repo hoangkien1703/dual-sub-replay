@@ -25,7 +25,7 @@ picked: **1C, 2C on the first open of each week (not the first open after instal
 
 ## Non-goals
 
-- No new libraries (no Lottie, Rive or core-splashscreen): everything is Compose.
+- No new libraries (no Lottie, Rive or core-splashscreen): Compose, plus Android 12's own splash API for app open.
 - The live-stream loading row (GitHub build) keeps its small spinner beside the live-captions offer.
 - No motion on subtitle rows during playback.
 
@@ -77,3 +77,27 @@ picked: **1C, 2C on the first open of each week (not the first open after instal
 - A message row's own swipe to delete wins: the row takes the drag first, so the page doesn't move. Android's
   edge back gesture already closes the box with its predictive back.
 - Used by the Messages box only for now. Tests: `SwipeToCloseTest`, `MailboxUiTest.swipingTheBoxRightToLeftClosesIt`.
+
+## App open, second round (owner test 2026-12-15)
+
+The owner tested build 1366 and found the app-open animation not good. Stills from their screen recording showed:
+
+- **Shape jump:** their phone's splash shows the logo as a rounded square; the overlay swapped it for a 160 dp circle.
+- **Stutter:** the overlay animated while the app was starting the YouTube page: 2 frames in about 0.7 s.
+- **Blank gap:** the overlay left before the page was ready: black, a grey placeholder flash, then YouTube.
+
+New prototypes (`ui-motion/5-app-open-v2.mp4`): 5A "Hold, then lift", 5B "Light sweep, then reveal", 5C "Simple fade".
+Owner picked **5A on every cold start, 5B on the first open of each week** (same week rule as before).
+
+- The logo holds still until the first page draws (`onPageCommitVisible` or `onPageFinished` in the YouTube page calls
+  `AppOpenMotion.markPageReady()`), 2.5 s at most. Before setup the welcome page is ready at once.
+- Android 12+: `playAppOpenOnSplash` keeps the system's own `SplashScreenView` on top (its exit listener hands it over
+  at the app's first frame) and animates that view, so the logo keeps the phone's shape and size. If the system never
+  hands one over, the welcome intro still starts after the longest wait.
+- Older phones: the Compose overlay draws the logo as a 112 dp rounded tile over the splash color.
+- 5A: the logo grows 12 % while the splash fades (340 ms, brand ease); the app settles from 95 % to full size.
+- 5B: one light band crosses the logo (700 ms, slow in-out), then the app shows through a hole that grows from the
+  logo's rounded square past every corner (480 ms); the logo is gone in the first 40 %; the app settles from 104 %.
+- Tests: `BrandMotionRulesTest` (wait cap, content scale, hole, light band), `BrandMotionTest` clips
+  `app-open-lift` and `app-open-sweep-reveal` (the Compose path; the system splash only shows from the launcher, so
+  the owner checks that on the phone).

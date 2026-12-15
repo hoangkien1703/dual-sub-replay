@@ -1,6 +1,9 @@
 package com.kienhoang.dualsubreplay.ui
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 import java.time.LocalDate
@@ -18,17 +21,54 @@ class BrandMotionRulesTest {
     }
 
     @Test
-    fun theLogoRevealIsForTheFirstOpenOfEachWeekOnly() {
-        assertEquals(AppOpenStyle.LOGO_REVEAL, appOpenStyle(lastWeek = "2026-W50", thisWeek = "2026-W51", setupDone = true))
-        assertEquals(AppOpenStyle.ZOOM_THROUGH, appOpenStyle(lastWeek = "2026-W51", thisWeek = "2026-W51", setupDone = true))
+    fun theSweepAndRevealIsForTheFirstOpenOfEachWeekOnly() {
+        assertEquals(AppOpenStyle.SWEEP_REVEAL, appOpenStyle(lastWeek = "2026-W50", thisWeek = "2026-W51", setupDone = true))
+        assertEquals(AppOpenStyle.LIFT, appOpenStyle(lastWeek = "2026-W51", thisWeek = "2026-W51", setupDone = true))
         // Someone updating from a version without the animation gets the reveal on their next open.
-        assertEquals(AppOpenStyle.LOGO_REVEAL, appOpenStyle(lastWeek = null, thisWeek = "2026-W51", setupDone = true))
+        assertEquals(AppOpenStyle.SWEEP_REVEAL, appOpenStyle(lastWeek = null, thisWeek = "2026-W51", setupDone = true))
     }
 
     @Test
-    fun aFreshInstallGetsTheQuickAnimation() {
-        assertEquals(AppOpenStyle.ZOOM_THROUGH, appOpenStyle(lastWeek = null, thisWeek = "2026-W51", setupDone = false))
-        assertEquals(AppOpenStyle.ZOOM_THROUGH, appOpenStyle(lastWeek = "2026-W50", thisWeek = "2026-W51", setupDone = false))
+    fun everyOtherOpenAndAFreshInstallGetTheLift() {
+        assertEquals(AppOpenStyle.LIFT, appOpenStyle(lastWeek = null, thisWeek = "2026-W51", setupDone = false))
+        assertEquals(AppOpenStyle.LIFT, appOpenStyle(lastWeek = "2026-W50", thisWeek = "2026-W51", setupDone = false))
+    }
+
+    @Test
+    fun theLogoWaitsForTheFirstPageForTwoAndAHalfSecondsAtMost() {
+        assertEquals(2_500L, appOpenWaitLeft(startedAt = 1_000L, now = 1_000L))
+        assertEquals(1_000L, appOpenWaitLeft(startedAt = 1_000L, now = 2_500L))
+        assertEquals(0L, appOpenWaitLeft(startedAt = 1_000L, now = 9_000L))
+    }
+
+    @Test
+    fun theAppSettlesToFullSizeUnderTheLogo() {
+        assertEquals(0.95f, liftContentScale(0f), 0.0001f)
+        assertEquals(1f, liftContentScale(1f), 0.0001f)
+        assertEquals(1.04f, revealContentScale(0f), 0.0001f)
+        assertEquals(1f, revealContentScale(1f), 0.0001f)
+        assertEquals(1f, revealIconAlpha(0f), 0.0001f)
+        assertEquals(0f, revealIconAlpha(0.5f), 0.0001f)
+    }
+
+    @Test
+    fun theRevealStartsAsTheLogoAndEndsPastEveryCorner() {
+        val screen = Size(1080f, 2400f)
+        val center = Offset(540f, 1200f)
+        val start = revealHole(screen, center, logoSize = 300f, progress = 0f)
+        assertEquals(300f, start.width, 0.01f)
+        assertEquals(300f * LOGO_CORNER_SHARE, start.topLeftCornerRadius.x, 0.01f)
+        val end = revealHole(screen, center, logoSize = 300f, progress = 1f)
+        assertTrue(end.left < 0f && end.top < 0f && end.right > 1080f && end.bottom > 2400f)
+        assertEquals(0f, end.topLeftCornerRadius.x, 0.01f)
+    }
+
+    @Test
+    fun theLightStartsAndEndsOutsideTheLogo() {
+        val diagonal = 400f
+        assertTrue(sweepBandCenter(diagonal, 0f) < -diagonal / 2f)
+        assertTrue(sweepBandCenter(diagonal, 1f) > diagonal / 2f)
+        assertEquals(0f, sweepBandCenter(diagonal, 0.5f), 0.01f)
     }
 
     @Test

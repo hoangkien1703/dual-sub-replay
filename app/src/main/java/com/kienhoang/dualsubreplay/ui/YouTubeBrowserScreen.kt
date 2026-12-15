@@ -655,11 +655,14 @@ internal fun SingleYouTubePage(
                     url: String?,
                 ) {
                     finishOfflineRetry()
+                    // The first page has something on screen: the app-open logo can move (AppOpenMotion.kt).
+                    AppOpenMotion.markPageReady()
                 }
 
                 override fun onPageFinished(view: WebView, url: String?) {
                     super.onPageFinished(view, url)
                     finishOfflineRetry()
+                    AppOpenMotion.markPageReady()
                     if (url != null && handleMainFrameUrl(view, url)) return
                     rendererRecoveryUsed = false
                     webViewUnavailable = false
