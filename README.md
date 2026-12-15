@@ -62,6 +62,36 @@ I built DualSub Replay because I wanted a really good app for learning languages
 
 If DualSub Replay helps your learning, consider [starring the repository](https://github.com/hoangkien1703/dual-sub-replay). It helps other language learners discover the project.
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/images/dualsub-replay-japanese-english.webp" alt="DualSub Replay with a Japanese YouTube video, Japanese subtitles and English translations, the playing line's words colored by part of speech" width="280">
+  &nbsp;
+  <img src="docs/images/dualsub-replay-english-vietnamese.webp" alt="DualSub Replay with an English YouTube video, English subtitles and Vietnamese translations, the playing line's words colored by part of speech" width="280">
+</p>
+
+<p align="center">
+  <img src="docs/images/dualsub-replay-full-hd.jpg" alt="DualSub Replay showing bilingual English and Vietnamese subtitles over a landscape interview video" width="900">
+</p>
+
+<p align="center">
+  <img src="docs/images/dualsub-replay-landscape.png" alt="DualSub Replay in landscape with the YouTube video on the left and replayable Japanese and English subtitles on the right" width="900">
+</p>
+
+<p align="center">
+  <img src="site/images/tour-songs.webp" alt="DualSub Replay on a music video with no captions: English subtitles made by AI with Chinese translations, the playing line's words colored by part of speech" width="280">
+  <img src="site/images/tour-livestream-vtuber.webp" alt="DualSub Replay on a Japanese VTuber live stream: AI live captions mixing Japanese and English with Vietnamese translations, and earlier sentences listed below with a replay button" width="280">
+  <img src="site/images/tour-livestream.webp" alt="DualSub Replay on a YouTube live stream with no captions: AI live captions in English with German translations, and earlier sentences listed below with a replay button" width="280">
+</p>
+
+<p align="center">Songs, videos with no captions and live streams: see <a href="docs/guide/features.md#songs-and-videos-without-captions">songs</a> and <a href="docs/guide/features.md#dualsub-real-time-livestream">live captions</a>.</p>
+
+<p align="center">
+  <img src="docs/images/dualsub-replay-android-tv.webp" alt="DualSub Replay on Android TV: a Japanese YouTube video with the subtitle panel beside it, Japanese lines colored by part of speech with English translations" width="900">
+</p>
+
+<p align="center">Android TV (beta): see <a href="docs/guide/features.md#watch-on-android-tv-beta">Watch on Android TV</a>.</p>
+
 ## Install
 
 1. Tap the green **Download for Android** button above on your phone.
