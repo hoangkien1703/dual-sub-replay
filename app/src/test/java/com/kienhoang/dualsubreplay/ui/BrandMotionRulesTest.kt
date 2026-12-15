@@ -57,6 +57,17 @@ class BrandMotionRulesTest {
     }
 
     @Test
+    fun theSapphireGrowsFromTheBottomLeftUntilItFillsTheScreen() {
+        val diagonal = 2633f
+        assertEquals(0f, bloomRadius(diagonal, 0f), 0.0001f)
+        // At its end even the solid part reaches past the top-right corner, so the whole screen has the logo's ramp.
+        assertTrue(bloomSolidRadius(diagonal, 1f) > diagonal)
+        assertTrue(bloomRadius(diagonal, 0.5f) > bloomSolidRadius(diagonal, 0.5f))
+        // It runs while the first page loads, and stays short so a fast open is not held up for long.
+        assertTrue(BLOOM_MS in 400L..600L)
+    }
+
+    @Test
     fun theAppComesDownIntoPlaceAsTheLogoFades() {
         assertEquals(1f, slideContentDrop(0f), 0.0001f)
         assertEquals(0f, slideContentDrop(1f), 0.0001f)

@@ -8,9 +8,11 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.ColorFilter
 import android.graphics.LinearGradient
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PixelFormat
+import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
@@ -22,19 +24,25 @@ import android.view.animation.PathInterpolator
 import android.window.SplashScreenView
 import androidx.activity.ComponentActivity
 import androidx.annotation.RequiresApi
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.lifecycleScope
+import com.kienhoang.dualsubreplay.ui.theme.BRAND_SAPPHIRE
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
+import kotlin.math.hypot
 import kotlin.math.sqrt
 
 /*
  * Android 12+: the app-open animation moves the system's own splash view (AppOpenMotion.kt). The system hands it over
  * when the app's first frame is drawn; it then stays on top, still, while the first page loads underneath, so the
  * logo is never redrawn in another shape or size and never animates while the app is busy starting. The cyan behind
- * it is then swapped for a drawn cover of the same colour that slides down off the screen.
+ * it is swapped for a drawn cover of the same colour, where the logo's sapphire grows out of the bottom-left corner
+ * while the first page loads; the cover then slides down off the screen.
  */
 
 /** The system splash icon view's visible middle: 2/3 of it (a 240 dp icon masked to 160 dp). */
@@ -44,9 +52,10 @@ private const val SPLASH_ICON_VISIBLE_SHARE = 2f / 3f
 private const val NO_SPLASH_GRACE_MS = 1_500L
 
 private val SlideInterpolator = PathInterpolator(0.3f, 0f, 0.1f, 1f)
+private val BloomInterpolator = PathInterpolator(0.4f, 0f, 0.2f, 1f)
 private val SweepInterpolator = PathInterpolator(0.45f, 0f, 0.55f, 1f)
 
-/** The cover's soft edge is drawn as this many see-through bands, and its curve from this many straight pieces. */
+/** The cover's soft edges are drawn as this many see-through bands, and its curve from this many straight pieces. */
 private const val COVER_FEATHER_BANDS = 6
 private const val COVER_CURVE_PIECES = 24
 
@@ -58,9 +67,16 @@ internal fun ComponentActivity.playAppOpenOnSplash(style: AppOpenStyle) {
         handedOver = true
         lifecycleScope.launch {
             try {
-                awaitAppReady()
+                val cover = AppOpenCover(SplashColor.toArgb())
+                splash.background = cover
+                // The sapphire grows while the first page loads, so it seldom adds to the wait.
+                coroutineScope {
+                    val bloom = async { animateFraction(BLOOM_MS, BloomInterpolator) { cover.bloom = it } }
+                    awaitAppReady()
+                    bloom.await()
+                }
                 if (style == AppOpenStyle.HOP_AND_SLIDE_DOWN) hopSplashLogo(splash)
-                slideSplashDown(splash)
+                slideSplashDown(splash, cover)
             } finally {
                 splash.remove()
                 AppOpenMotion.end()
@@ -73,12 +89,13 @@ internal fun ComponentActivity.playAppOpenOnSplash(style: AppOpenStyle) {
     }
 }
 
-/** "Slide down": the app comes down over the cyan from the top, the logo fading as the cover goes. */
+/** "Slide down": the app comes down over the logo's colours from the top, the logo fading as the cover goes. */
 @RequiresApi(Build.VERSION_CODES.S)
-private suspend fun slideSplashDown(splash: SplashScreenView) {
+private suspend fun slideSplashDown(
+    splash: SplashScreenView,
+    cover: AppOpenCover,
+) {
     val icon = splash.iconView
-    val cover = SlideCover(SplashColor.toArgb())
-    splash.background = cover
     AppOpenMotion.contentDrop = 1f
     animateFraction(SLIDE_MS, SlideInterpolator) { p ->
         cover.progress = p
@@ -194,36 +211,130 @@ private class SweepView(
     }
 }
 
-/** The splash's cyan as a cover whose curved, soft top edge slides from above the screen to below it. */
-private class SlideCover(
-    color: Int,
+/** The splash's colours as a drawable: see [AppOpenCoverPainter]. */
+private class AppOpenCover(
+    cyan: Int,
 ) : Drawable() {
+    var bloom = 0f
+        set(value) {
+            field = value
+            invalidateSelf()
+        }
+
     var progress = 0f
         set(value) {
             field = value
             invalidateSelf()
         }
 
-    private val paint = Paint().apply { this.color = color }
-    private val path = Path()
+    private val painter = AppOpenCoverPainter(cyan)
 
     override fun draw(canvas: Canvas) {
         canvas.save()
         canvas.translate(bounds.left.toFloat(), bounds.top.toFloat())
-        drawSlideCover(canvas, bounds.width().toFloat(), bounds.height().toFloat(), progress, paint, path)
+        painter.draw(canvas, bounds.width().toFloat(), bounds.height().toFloat(), bloom, progress)
         canvas.restore()
     }
 
-    override fun setAlpha(alpha: Int) {
-        paint.alpha = alpha
-    }
+    override fun setAlpha(alpha: Int) = painter.setAlpha(alpha)
 
-    override fun setColorFilter(colorFilter: ColorFilter?) {
-        paint.colorFilter = colorFilter
-    }
+    override fun setColorFilter(colorFilter: ColorFilter?) = painter.setColorFilter(colorFilter)
 
     @Deprecated("Deprecated in Java")
     override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
+}
+
+/**
+ * Draws the app-open cover: the splash's [cyan] with the logo's sapphire growing out of the bottom-left corner as
+ * [bloom][draw] goes 0 to 1 (the logo's own two corners, stretched over the screen), then the whole cover sliding down
+ * off the screen as its progress goes 0 to 1. Used by the system splash (Android 12+) and by the app's own overlay on
+ * older phones.
+ */
+internal class AppOpenCoverPainter(
+    cyan: Int,
+) {
+    private val flat = Paint().apply { color = cyan }
+    private val ramp = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val path = Path()
+    private val matrix = Matrix()
+    private val rampColors =
+        intArrayOf(
+            BRAND_SAPPHIRE.toArgb(),
+            lerp(BRAND_SAPPHIRE, SplashColor, COVER_RAMP_MID_MIX).toArgb(),
+            cyan,
+        )
+    private var rampWidth = -1f
+    private var rampHeight = -1f
+
+    fun setAlpha(alpha: Int) {
+        flat.alpha = alpha
+        ramp.alpha = alpha
+    }
+
+    fun setColorFilter(colorFilter: ColorFilter?) {
+        flat.colorFilter = colorFilter
+        ramp.colorFilter = colorFilter
+    }
+
+    fun draw(
+        canvas: Canvas,
+        width: Float,
+        height: Float,
+        bloom: Float,
+        progress: Float,
+    ) {
+        if (width <= 0f || height <= 0f) return
+        sizeRamp(width, height)
+        if (bloom >= 1f) {
+            drawSlideCover(canvas, width, height, progress, ramp, path)
+            return
+        }
+        drawSlideCover(canvas, width, height, progress, flat, path)
+        if (bloom > 0f) drawBloom(canvas, width, height, bloom)
+    }
+
+    /** The logo's ramp over the screen: sapphire at the bottom-left corner, cyan towards the top right. */
+    private fun sizeRamp(
+        width: Float,
+        height: Float,
+    ) {
+        if (width == rampWidth && height == rampHeight) return
+        rampWidth = width
+        rampHeight = height
+        val shader =
+            RadialGradient(0f, 0f, COVER_RAMP_REACH, rampColors, floatArrayOf(0f, COVER_RAMP_MID, 1f), Shader.TileMode.CLAMP)
+        matrix.setScale(width, height)
+        matrix.postTranslate(0f, height)
+        shader.setLocalMatrix(matrix)
+        ramp.shader = shader
+    }
+
+    /** The ramp inside a circle around the bottom-left corner, solid to its soft edge, which fades in a few bands. */
+    private fun drawBloom(
+        canvas: Canvas,
+        width: Float,
+        height: Float,
+        bloom: Float,
+    ) {
+        val diagonal = hypot(width, height)
+        val outer = bloomRadius(diagonal, bloom)
+        val inner = bloomSolidRadius(diagonal, bloom)
+        val alpha = ramp.alpha
+        if (inner > 0f) canvas.drawCircle(0f, height, inner, ramp)
+        val band = (outer - inner) / COVER_FEATHER_BANDS
+        for (k in 0 until COVER_FEATHER_BANDS) {
+            val from = inner + k * band
+            if (from + band <= 0f) continue
+            path.reset()
+            path.fillType = Path.FillType.EVEN_ODD
+            path.addCircle(0f, height, from + band, Path.Direction.CW)
+            if (from > 0f) path.addCircle(0f, height, from, Path.Direction.CW)
+            ramp.alpha = (alpha * (1f - (k + 0.5f) / COVER_FEATHER_BANDS)).toInt()
+            canvas.drawPath(path, ramp)
+        }
+        ramp.alpha = alpha
+        path.fillType = Path.FillType.WINDING
+    }
 }
 
 /**

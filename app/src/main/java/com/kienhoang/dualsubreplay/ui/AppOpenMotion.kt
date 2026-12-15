@@ -1,7 +1,6 @@
 package com.kienhoang.dualsubreplay.ui
 
 import android.content.Context
-import android.graphics.Paint
 import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -36,6 +35,8 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import java.time.LocalDate
@@ -47,8 +48,10 @@ import kotlin.math.sqrt
 
 /*
  * App-open animation (owner pick 2026-12-15, third round "D, with F weekly"; docs/specs/2026-12-15-motion-redesign.md).
- * Like Duolingo: the phone's splash is the brand cyan with the logo in the middle. The logo stays still until the
- * first page has drawn (or 2.5 s at most), so it never runs while the app is busy starting, and then:
+ * Like Duolingo: the phone's splash is the brand cyan with the logo in the middle. As soon as the app has drawn its
+ * first frame, the logo's sapphire grows out of the bottom-left corner over the cyan (owner pick "use both colours":
+ * the logo's two corners, big), while the first page loads underneath. The logo stays still until that page has drawn
+ * (or 2.5 s at most) and the sapphire has filled in, and then:
  * - "Slide down" (prototype D) on every cold start: the app comes down over the cyan from the top behind a soft,
  *   curved edge, the logo fading and shrinking a little as it goes, the app settling down into place;
  * - "Hop, then slide down" (prototype F) on the first open of each week, Monday to Sunday, but never on the very
@@ -67,6 +70,21 @@ private const val APP_PREFERENCES = "dual_sub_preferences"
 
 /** The longest the logo waits for the first page before it moves anyway (slow or no internet). */
 internal const val APP_OPEN_MAX_WAIT_MS = 2_500L
+
+/** The sapphire's growth from the bottom-left corner; it runs while the first page loads. */
+internal const val BLOOM_MS = 500L
+
+/** At its end the sapphire's circle reaches this many screen diagonals, with a soft edge of [BLOOM_SOFT_SHARE] of one. */
+internal const val BLOOM_REACH = 1.25f
+internal const val BLOOM_SOFT_SHARE = 0.18f
+
+/**
+ * The cover's ramp, like the logo's: sapphire at the bottom-left corner, [COVER_RAMP_MID_MIX] of the way to cyan at
+ * [COVER_RAMP_MID] of its reach, cyan at [COVER_RAMP_REACH] screen widths and heights from the corner.
+ */
+internal const val COVER_RAMP_REACH = 1.2f
+internal const val COVER_RAMP_MID = 0.45f
+internal const val COVER_RAMP_MID_MIX = 0.55f
 
 /** The slide: how long it takes, and how far (dp) the app comes down into place during it. */
 internal const val SLIDE_MS = 620L
@@ -100,6 +118,9 @@ internal val SplashColor = Color(0xFF00C5E5)
 
 /** A long, soft stop for the slide. */
 internal val SlideEasing = CubicBezierEasing(0.3f, 0f, 0.1f, 1f)
+
+/** A soft start and a long stop for the sapphire's growth. */
+internal val BloomEasing = CubicBezierEasing(0.4f, 0f, 0.2f, 1f)
 
 /** A slow in-out for the light sweep. */
 internal val LogoSweepEasing = CubicBezierEasing(0.45f, 0f, 0.55f, 1f)
@@ -216,11 +237,17 @@ internal fun AppOpenHost(
 @Composable
 private fun AppOpenOverlay(style: AppOpenStyle) {
     var done by remember { mutableStateOf(false) }
+    val bloom = remember { Animatable(0f) }
     val hop = remember { Animatable(0f) }
     val slide = remember { Animatable(0f) }
     LaunchedEffect(style) {
         try {
-            awaitAppReady()
+            // The sapphire grows while the first page loads, so it seldom adds to the wait.
+            coroutineScope {
+                val growing = async { bloom.animateTo(1f, tween(BLOOM_MS.toInt(), easing = BloomEasing)) }
+                awaitAppReady()
+                growing.await()
+            }
             if (style == AppOpenStyle.HOP_AND_SLIDE_DOWN) hop.animateTo(1f, tween(LOGO_SWEEP_MS.toInt(), easing = LinearEasing))
             AppOpenMotion.contentDrop = 1f
             slide.animateTo(1f, tween(SLIDE_MS.toInt(), easing = SlideEasing)) {
@@ -232,11 +259,10 @@ private fun AppOpenOverlay(style: AppOpenStyle) {
         }
     }
     if (done) return
-    val paint = remember { Paint().apply { color = SplashColor.toArgb() } }
-    val path = remember { android.graphics.Path() }
+    val cover = remember { AppOpenCoverPainter(SplashColor.toArgb()) }
     Box(Modifier.fillMaxSize().testTag("app_open_animation"), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
-            drawIntoCanvas { drawSlideCover(it.nativeCanvas, size.width, size.height, slide.value, paint, path) }
+            drawIntoCanvas { cover.draw(it.nativeCanvas, size.width, size.height, bloom.value, slide.value) }
         }
         Canvas(
             Modifier.size(FALLBACK_LOGO_SIZE).graphicsLayer {
@@ -255,6 +281,18 @@ private fun AppOpenOverlay(style: AppOpenStyle) {
         }
     }
 }
+
+/** The outer edge of the sapphire's circle around the bottom-left corner, in px, for [bloom] 0 to 1. */
+internal fun bloomRadius(
+    diagonal: Float,
+    bloom: Float,
+): Float = diagonal * BLOOM_REACH * bloom.coerceIn(0f, 1f)
+
+/** Inside this radius the sapphire's circle is solid; between it and [bloomRadius] it fades out. */
+internal fun bloomSolidRadius(
+    diagonal: Float,
+    bloom: Float,
+): Float = bloomRadius(diagonal, bloom) - diagonal * BLOOM_SOFT_SHARE
 
 /** Where the cover's curved top edge is at its middle, in px, for [progress] 0 to 1: above the screen, then below it. */
 internal fun slideCoverEdge(

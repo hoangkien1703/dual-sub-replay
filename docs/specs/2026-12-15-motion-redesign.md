@@ -137,3 +137,18 @@ down over it from the top behind a soft curved edge) and asked for prototypes. F
 - Replaces 5A and 5B (the dark hold-then-lift and sweep-then-reveal). Tests: `BrandMotionRulesTest` covers the cover's
   start and end, the app's drop, the logo fade and the hop; `BrandMotionTest` saves `app-open-slide-down` and
   `app-open-hop-and-slide-down` clips.
+
+### Both logo colours (owner pick 2026-12-15)
+
+The owner asked whether the open could use the logo's two corner colours (cyan top right, sapphire bottom left). From
+`ui-motion/8-app-open-two-colours.mp4` the owner picked **"Use both colours"** (G), and asked whether it slows the open:
+
+- As soon as the app hands over its first frame, the logo's sapphire grows out of the bottom-left corner over the cyan
+  in 500 ms (ease 0.4, 0, 0.2, 1): a circle around that corner, solid to a soft edge of 18 % of the screen diagonal,
+  reaching 1.25 diagonals, so at its end the whole screen shows the logo's ramp (sapphire at the bottom left, 55 % of
+  the way to cyan at 45 % of its reach, cyan from 1.2 screen widths and heights out, towards the top right).
+- It runs **while the first page loads**, not after it, so it only adds to an open that is ready in under half a
+  second (the welcome page after install, or a fast phone). The hop (F) and the slide (D) then run over the ramp as
+  before; the Android 12+ system splash still starts plain cyan, because Android draws one flat colour first.
+- `AppOpenCoverPainter` draws it for both the system splash and the older-phone overlay. Tests:
+  `theSapphireGrowsFromTheBottomLeftUntilItFillsTheScreen`; the saved clips are 500 ms longer.
