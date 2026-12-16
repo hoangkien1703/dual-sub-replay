@@ -307,6 +307,8 @@ internal class PhraseActions(
      * Translate again with AI is on (off by default, owner pick 2026-11-26); null hides it.
      */
     val translateAgain: ((SubtitleSegment) -> Unit)? = null,
+    /** Told true when a selection opens and false when it closes; the play modes wait meanwhile. */
+    val holdPlayModes: (Boolean) -> Unit = {},
 )
 
 /** Holds the one selection shared by every subtitle line on screen. */
@@ -389,6 +391,7 @@ internal class PhraseSelectionController {
         }
         selection = PhraseSelection(owner, words)
         linked = null
+        actions.holdPlayModes(true)
         return true
     }
 
@@ -400,6 +403,7 @@ internal class PhraseSelectionController {
         glowBounds = null
         pausedPlayback = false
         actions.stopSpeech()
+        actions.holdPlayModes(false)
     }
 
     /** Drops any selection, for example when the video starts playing again. */
@@ -482,6 +486,8 @@ internal fun BindPhraseActions(
     LaunchedEffect(controller, state.playbackPaused) {
         if (!state.playbackPaused) controller.clearAll()
     }
+    // Without this screen no selection can close, so the play modes must not stay held.
+    DisposableEffect(webController) { onDispose { webController.playModesHeld = false } }
     val autoPronounce = state.autoPronounce
     val context = LocalContext.current
     var dictionaryLookup by remember { mutableStateOf<DictionaryLookup?>(null) }
@@ -494,6 +500,7 @@ internal fun BindPhraseActions(
                 pause = webController::pause,
                 play = webController::play,
                 isPlaying = { !state.playbackPaused },
+                holdPlayModes = { held -> webController.playModesHeld = held },
                 pronounce = { text, translated ->
                     webController.pause()
                     pronouncer.speak(text, if (translated) target else source)
