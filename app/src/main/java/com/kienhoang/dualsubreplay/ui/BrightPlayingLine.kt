@@ -15,16 +15,20 @@ import com.kienhoang.dualsubreplay.R
 
 /**
  * Settings → Colors & theme → Brighter playing line (owner request 2026-12-15, "can we create setting for it with
- * the old one"). Off by default: on dark themes the playing line has the dim fill from [playingLineFill]. On, it
- * goes back to the brighter `surfaceContainerHigh` fill it had before.
+ * the old one"). On by default (owner pick 2026-12-16, "i want "Brighter playing line" turn on by default, since now
+ * this new theme don't make the Brighter playing line annoy"): the playing line has the `surfaceContainerHigh` fill
+ * it always had. Off, dark themes use the dim fill from [playingLineFill].
  */
 internal const val BRIGHT_PLAYING_LINE_PREFERENCE = "bright_playing_line"
 
+/** "Brighter playing line" is on unless the user turned it off. */
+internal const val BRIGHT_PLAYING_LINE_DEFAULT = true
+
 internal fun readBrightPlayingLine(context: Context): Boolean =
-    context.getSharedPreferences("dual_sub_preferences", 0).getBoolean(BRIGHT_PLAYING_LINE_PREFERENCE, false)
+    context.getSharedPreferences("dual_sub_preferences", 0).getBoolean(BRIGHT_PLAYING_LINE_PREFERENCE, BRIGHT_PLAYING_LINE_DEFAULT)
 
 /** Whether the playing line keeps its earlier, brighter fill; `DualSubTheme` provides it from the setting. */
-internal val LocalBrightPlayingLine = compositionLocalOf { false }
+internal val LocalBrightPlayingLine = compositionLocalOf { BRIGHT_PLAYING_LINE_DEFAULT }
 
 /** The setting's current value, following changes from the settings page and "Reset all settings". */
 @Composable

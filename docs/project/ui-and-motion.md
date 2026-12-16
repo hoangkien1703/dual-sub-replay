@@ -216,12 +216,13 @@ What the owner's tests on a real phone taught us. Follow these before proposing 
   Try it; Try it switches to Ocean (and the matching box, unless they picked one) and shows Undo for 6 s. The card
   never shows again once answered, or once a theme is picked in settings. A future default change follows the same
   pattern: keep the old value for earlier installs, offer the new one once, always with Undo.
-- **The playing line's soft background is dim** (owner pick 2026-12-15, "the soft background behind the playing line
+- **The playing line's background can be dim** (owner pick 2026-12-15, "the soft background behind the playing line
   is less brighter, everything else still keep"). On dark themes it is `playingLineFill` in `ui/SubtitleLineSurface.kt`,
   55% of the way from the panel background to `surfaceContainerHigh`; Light keeps `surfaceContainerHigh`. Keep it a
   quiet step above the panel, never a bright block. Settings > Colors & theme > "Brighter playing line" (owner request
-  2026-12-15, `ui/BrightPlayingLine.kt`, pref `bright_playing_line`, off by default) brings back the old
-  `surfaceContainerHigh` fill for anyone who prefers it.
+  2026-12-15, `ui/BrightPlayingLine.kt`, pref `bright_playing_line`) switches between the two. It is **on by default**
+  (owner pick 2026-12-16, after Deep Ocean made the brighter line comfortable), so everyone gets the
+  `surfaceContainerHigh` fill unless they turn it off for the dim one.
 - **The subtitle box over the video follows the theme** (owner question 2026-12-15, "did the panel in Fullscreen
   mode follow the theme?"). The box background's default is "Match app theme" (`app_theme`): each theme has its own
   see-through box shade (`themeSubtitleBoxColor` in `ui/SubtitleColors.kt`; Ocean `#E00A2133`, Light keeps the dark
