@@ -207,8 +207,14 @@ internal fun cleanContextMeaning(
     reply: String?,
     phrase: Boolean = false,
 ): String? {
+    val text =
+        if (reply != null && looksLikeSubtitleJson(reply)) {
+            subtitleJsonRow(reply) ?: return null
+        } else {
+            reply
+        }
     val line =
-        (reply?.let(::subtitleJsonRow) ?: reply)
+        text
             ?.lineSequence()
             ?.map { it.trim() }
             ?.firstOrNull { it.isNotEmpty() }
@@ -224,14 +230,12 @@ internal fun cleanContextMeaning(
 
 /**
  * The first row of a reply in the subtitle translations' JSON shape, `{"sentences":[{"id":1,"rows":["…"]}]}`,
- * or null for any other reply. A service that holds every answer to that shape sent a tapped word's
+ * or null when it has no row. A service that holds every answer to that shape sent a tapped word's
  * meaning that way, and the bar showed the JSON itself (lion737, #81, 2026-12-13).
  */
-private fun subtitleJsonRow(reply: String): String? {
-    val text = reply.trim()
-    if (!text.startsWith("{") || "\"sentences\"" !in text) return null
-    return try {
-        JSONObject(text)
+private fun subtitleJsonRow(reply: String): String? =
+    try {
+        JSONObject(reply.trim())
             .optJSONArray("sentences")
             ?.optJSONObject(0)
             ?.optJSONArray("rows")
@@ -240,7 +244,10 @@ private fun subtitleJsonRow(reply: String): String? {
     } catch (_: JSONException) {
         null
     }
-}
+
+/** True for a reply that looks like the subtitle translations' JSON, which is never shown as it is. */
+private fun looksLikeSubtitleJson(reply: String): Boolean =
+    reply.trim().let { it.startsWith("{") && "\"sentences\"" in it }
 
 /** True when the meaning in context says something the dictionary meaning does not. */
 internal fun differsFromDictionary(
