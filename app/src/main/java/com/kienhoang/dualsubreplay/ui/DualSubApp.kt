@@ -7,6 +7,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
@@ -62,6 +63,7 @@ import androidx.compose.material3.Text
 import com.kienhoang.dualsubreplay.ui.theme.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -549,7 +551,12 @@ private fun DualSubExperience(
         tabActions = tabActions,
     ) { menuButton ->
         Scaffold(contentWindowInsets = contentInsets, snackbarHost = { SnackbarHost(snackbars) }, topBar = {
-            Surface {
+            // Ocean shades the top bar from its darkest colour down into the panel; other themes keep a flat bar.
+            Surface(
+                modifier = Modifier.background(topBarBrush()).testTag("main_top_bar"),
+                color = Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ) {
                 // The holiday greeting runs across the whole bar, under the two buttons drawn after it.
                 Box(Modifier.fillMaxWidth().statusBarsPadding()) { HolidayBannerSlot(holiday) }
                 // Top-aligned: a button moved below a corner camera hole leaves the other one where it was.

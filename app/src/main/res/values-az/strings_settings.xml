@@ -51,6 +51,8 @@
     <string name="settings_accent_color_hint">Açarları, sürüşdürücüləri, düymələri, aktiv çərçivələri və tətbiqin digər vurğularını dəyişir.</string>
     <string name="settings_flat_subtitle_lines_title">Çərçivəsiz altyazı sətirləri</string>
     <string name="settings_flat_subtitle_lines_description">Altyazı panelindəki sətirləri qutusuz göstərir. Yalnız oxunan sətrin yumşaq fonu olur.</string>
+    <string name="settings_bright_playing_line_title">Oxunan sətir daha parlaq</string>
+    <string name="settings_bright_playing_line_description">Altyazı panelində oxunan sətrə əvvəlki versiyalardakı kimi daha parlaq fon verir.</string>
     <string name="settings_theme_default_tag">Standart</string>
     <string name="settings_reset_colors_title">Rəngləri standarta qaytar</string>
     <string name="settings_reset_colors_hint">Altyazı rəngləri, altyazı qutusunun fonu, tətbiq mövzusu və vurğu rəngi ilkin vəziyyətə qayıdır.</string>

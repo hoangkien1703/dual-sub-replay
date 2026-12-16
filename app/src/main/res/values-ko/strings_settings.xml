@@ -51,6 +51,8 @@
     <string name="settings_accent_color_hint">스위치, 슬라이더, 버튼, 활성 테두리 등 앱의 강조 색상을 바꿔요.</string>
     <string name="settings_flat_subtitle_lines_title">테두리 없는 자막 줄</string>
     <string name="settings_flat_subtitle_lines_description">자막 패널의 줄을 상자 없이 표시합니다. 재생 중인 줄에만 옅은 배경이 표시됩니다.</string>
+    <string name="settings_bright_playing_line_title">재생 중인 줄 더 밝게</string>
+    <string name="settings_bright_playing_line_description">자막 패널에서 재생 중인 줄의 배경을 이전 버전처럼 더 밝게 표시합니다.</string>
     <string name="settings_theme_default_tag">기본값</string>
     <string name="settings_reset_colors_title">색상을 기본값으로 재설정</string>
     <string name="settings_reset_colors_hint">자막 색상, 자막 상자 배경, 앱 테마와 강조 색상이 처음 상태로 돌아갑니다.</string>

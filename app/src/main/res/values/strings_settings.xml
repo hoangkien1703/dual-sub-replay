@@ -51,6 +51,8 @@
     <string name="settings_accent_color_hint">Changes switches, sliders, buttons, active borders, and other app accents.</string>
     <string name="settings_flat_subtitle_lines_title">Flat subtitle lines</string>
     <string name="settings_flat_subtitle_lines_description">Shows lines in the subtitle panel without boxes. Only the playing line gets a soft background.</string>
+    <string name="settings_bright_playing_line_title">Brighter playing line</string>
+    <string name="settings_bright_playing_line_description">Gives the playing line in the subtitle panel a brighter background, as in earlier versions.</string>
     <string name="settings_theme_default_tag">Default</string>
     <string name="settings_reset_colors_title">Reset colors to default</string>
     <string name="settings_reset_colors_hint">Subtitle colors, the subtitle box background, the app theme and the accent go back to how the app came.</string>

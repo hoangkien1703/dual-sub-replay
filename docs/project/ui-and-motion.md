@@ -190,9 +190,14 @@ What the owner's tests on a real phone taught us. Follow these before proposing 
 
 ## Colour themes
 
-- **Ocean is the default** (owner pick 2026-12-15, "E, bright ocean"). It is the dark teal palette moved to hue 205,
-  saturation x1.1, with dark backgrounds brightened x1.6 (`lift` in `AppColorThemeOption`), so it reads as a lighter
-  blue that matches the logo rather than navy or purple.
+- **Ocean is the default** (owner pick 2026-12-15, "E, bright ocean", then "A Deep Ocean" the same day). It is the
+  dark teal palette moved to hue 205, saturation x1.1, with dark backgrounds brightened only x1.1 (`lift` in
+  `AppColorThemeOption`), so it reads as a deep blue that matches the logo rather than navy or purple. The first
+  x1.6 version looked too bright to the owner; don't brighten it again without asking.
+- **Ocean's top bar is the darkest part of the screen** (owner request 2026-12-15, "the top bar should have the
+  darkest gradient"). `topBarBrush` in `ui/AppColorTheme.kt` runs from halfway between black and
+  `surfaceContainerLowest` at the top down to the page `background`, so the bar melts into the panel below. Other
+  themes keep a flat `surface` bar. Keep the gradient vertical and quiet: no bright edge or glow on the bar.
 - In Ocean with the default accent the app uses the logo's own colours: the accent is the logo cyan `#00C5E5`
   (`LOGO_CYAN`), filled buttons and selected rows get the sapphire corner from the bottom-left, and small accent
   labels are lifted sapphire `#8FB4F2` (`LocalLogoTouches`, `selectedRowBrush`, `accentLabelColor` in
@@ -211,6 +216,13 @@ What the owner's tests on a real phone taught us. Follow these before proposing 
   Try it; Try it switches to Ocean (and the matching box, unless they picked one) and shows Undo for 6 s. The card
   never shows again once answered, or once a theme is picked in settings. A future default change follows the same
   pattern: keep the old value for earlier installs, offer the new one once, always with Undo.
+- **The playing line's background can be dim** (owner pick 2026-12-15, "the soft background behind the playing line
+  is less brighter, everything else still keep"). On dark themes it is `playingLineFill` in `ui/SubtitleLineSurface.kt`,
+  55% of the way from the panel background to `surfaceContainerHigh`; Light keeps `surfaceContainerHigh`. Keep it a
+  quiet step above the panel, never a bright block. Settings > Colors & theme > "Brighter playing line" (owner request
+  2026-12-15, `ui/BrightPlayingLine.kt`, pref `bright_playing_line`) switches between the two. It is **on by default**
+  (owner pick 2026-12-16, after Deep Ocean made the brighter line comfortable), so everyone gets the
+  `surfaceContainerHigh` fill unless they turn it off for the dim one.
 - **The subtitle box over the video follows the theme** (owner question 2026-12-15, "did the panel in Fullscreen
   mode follow the theme?"). The box background's default is "Match app theme" (`app_theme`): each theme has its own
   see-through box shade (`themeSubtitleBoxColor` in `ui/SubtitleColors.kt`; Ocean `#E00A2133`, Light keeps the dark

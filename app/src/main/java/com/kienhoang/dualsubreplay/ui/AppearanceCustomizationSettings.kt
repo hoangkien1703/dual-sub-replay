@@ -164,6 +164,7 @@ internal fun SubtitleBoxSettings() {
     }
     Spacer(Modifier.height(4.dp))
     FlatSubtitleLinesSetting()
+    BrightPlayingLineSetting()
 }
 
 /** The three subtitle colors, which the player holds rather than the preferences. */

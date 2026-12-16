@@ -513,6 +513,12 @@ internal enum class SearchableSetting(
         "flat_subtitle_lines_switch",
         setOf(FLAT_SUBTITLE_LINES_PREFERENCE),
     ),
+    BRIGHT_PLAYING_LINE(
+        R.string.settings_bright_playing_line_title,
+        MoreSettingsSection.COLORS,
+        "bright_playing_line_switch",
+        setOf(BRIGHT_PLAYING_LINE_PREFERENCE),
+    ),
     RESET_COLORS(R.string.settings_reset_colors_title, MoreSettingsSection.COLORS, "reset_colors", emptySet()),
     DIFFERENT_TAB_ACCOUNTS(
         R.string.tabs_different_accounts_title,

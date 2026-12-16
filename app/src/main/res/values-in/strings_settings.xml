@@ -51,6 +51,8 @@
     <string name="settings_accent_color_hint">Mengubah sakelar, penggeser, tombol, bingkai aktif, dan aksen aplikasi lainnya.</string>
     <string name="settings_flat_subtitle_lines_title">Baris subtitel datar</string>
     <string name="settings_flat_subtitle_lines_description">Menampilkan baris di panel subtitel tanpa kotak. Hanya baris yang sedang diputar yang diberi latar lembut.</string>
+    <string name="settings_bright_playing_line_title">Baris yang diputar lebih terang</string>
+    <string name="settings_bright_playing_line_description">Memberi baris yang sedang diputar di panel subtitel latar yang lebih terang, seperti di versi sebelumnya.</string>
     <string name="settings_theme_default_tag">Default</string>
     <string name="settings_reset_colors_title">Setel ulang warna ke default</string>
     <string name="settings_reset_colors_hint">Warna subtitel, latar kotak subtitel, tema aplikasi, dan warna aksen kembali seperti semula.</string>
