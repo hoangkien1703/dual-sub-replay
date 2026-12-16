@@ -33,6 +33,9 @@ internal fun licenseAssets(playBuild: Boolean = IS_PLAY_BUILD): List<String> =
 
 internal const val PROJECT_REPOSITORY_URL = "https://github.com/hoangkien1703/dual-sub-replay"
 
+/** The DualSub Replay (DR) Discord server: an invite that never expires and has no use limit (owner, 2026-12-16). */
+internal const val DISCORD_INVITE_URL = "https://discord.gg/qgcYvwvEw6"
+
 /** Google Play asks for the privacy policy inside the app too; the Play build has its own page, without the GitHub build's extras. */
 internal fun privacyPolicyUrl(playBuild: Boolean = IS_PLAY_BUILD): String =
     if (playBuild) {
@@ -46,7 +49,7 @@ private fun FooterLinkText(text: String) {
     Text(text, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
-/** The bottom of the drawer: Check for updates, Report a problem, Privacy policy, then the open-source licences and the GitHub link in small text. */
+/** The bottom of the drawer: Check for updates, Report a problem, Join our Discord, Privacy policy, then the open-source licences and the GitHub link in small text. */
 @Composable
 internal fun DrawerFooter(beforeOpen: suspend () -> Unit = {}) {
     val context = LocalContext.current
@@ -68,6 +71,17 @@ internal fun DrawerFooter(beforeOpen: suspend () -> Unit = {}) {
         FooterLinkText(stringResource(R.string.report_problem_title))
     }
     if (showReport) ReportProblemDialog(onDismiss = { showReport = false })
+    TextButton(
+        onClick = {
+            scope.launch {
+                beforeOpen()
+                uriHandler.openUri(DISCORD_INVITE_URL)
+            }
+        },
+        modifier = Modifier.padding(start = 4.dp).testTag("discord_link"),
+    ) {
+        FooterLinkText(stringResource(R.string.navigation_discord))
+    }
     TextButton(
         onClick = {
             scope.launch {

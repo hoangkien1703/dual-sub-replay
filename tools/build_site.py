@@ -31,6 +31,7 @@ BACKUP_APK_URL = f"{BASE_URL}DualSub-Replay.apk"
 RELEASES_URL = f"{REPO_URL}/releases/latest"
 TESTERS_URL = f"{REPO_URL}/discussions/259"
 HELP_EMAIL = "dualsubreplay.help@gmail.com"
+DISCORD_URL = "https://discord.gg/qgcYvwvEw6"  # never expires, no use limit (owner, 2026-12-16)
 
 KIEN_NOTE = (
     "the last thing AI could replace is the connection between human with human. "
@@ -397,6 +398,7 @@ def render_home(lang, data, translation_languages):
       <a class="optional" href="#{faq_id}">{esc(data['nav_faq'])}</a>
 {picker_html}
       <a href="{REPO_URL}">GitHub</a>
+      <a class="optional" href="{DISCORD_URL}">Discord</a>
     </nav>
   </header>
 
@@ -490,7 +492,7 @@ def render_home(lang, data, translation_languages):
   <footer>
     <div class="wrap">
       <p>{esc(footer['guides_label'])}{guides_links}</p>
-      <p>{esc(footer['license_before'])}<a href="{REPO_URL}#license-reuse-and-the-name">{esc(footer['license_link'])}</a>{esc(footer['license_after'])}<a href="{REPO_URL}/blob/main/PRIVACY.md">{esc(footer['privacy_label'])}</a> · <a href="{REPO_URL}/issues">{esc(footer['report_label'])}</a> · <a href="mailto:{HELP_EMAIL}">{HELP_EMAIL}</a></p>
+      <p>{esc(footer['license_before'])}<a href="{REPO_URL}#license-reuse-and-the-name">{esc(footer['license_link'])}</a>{esc(footer['license_after'])}<a href="{REPO_URL}/blob/main/PRIVACY.md">{esc(footer['privacy_label'])}</a> · <a href="{REPO_URL}/issues">{esc(footer['report_label'])}</a> · <a href="{DISCORD_URL}">Discord</a> · <a href="mailto:{HELP_EMAIL}">{HELP_EMAIL}</a></p>
       <p>{esc(footer['disclaimer'])}</p>
       <p class="kien-note"{kien_lang_attr}>{KIEN_NOTE}</p>
     </div>
