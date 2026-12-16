@@ -84,6 +84,16 @@ video, brightness, Wi-Fi, about the same battery level and temperature):
   paused and on the home feed. Android Studio's profiler (CPU, system trace) shows where the time
   goes when a number looks wrong.
 
+## Memory in the background
+
+Google Play's memory rule (from Feb 15, 2027) compares an app's anonymous RSS, swap and bitmap memory with other
+apps'. Big data the app keeps in memory and can rebuild (word analyzers, tables, picture caches) implements
+`Releasable` and registers with `BackgroundMemory` (`data/BackgroundMemory.kt`). When Android puts the app in its
+background list (`TRIM_MEMORY_BACKGROUND`), `DualSubApplication.onTrimMemory` frees all of it, and each holder loads
+again on next use. `BackgroundLoaded` registers itself, so a new analyzer built on it needs nothing more. A new cache
+or loaded data outside `BackgroundLoaded` must register too. The real numbers are in Play Console's Android vitals.
+See the [spec](specs/2026-12-16-free-memory-in-background.md).
+
 ## Translation evaluation
 
 The explicit benchmark-only `journey=translation` evaluates six fixed pairs

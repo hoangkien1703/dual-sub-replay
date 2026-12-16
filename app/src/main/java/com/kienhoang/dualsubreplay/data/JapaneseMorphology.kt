@@ -37,7 +37,7 @@ internal enum class JapaneseDictionaryStatus { IDLE, DOWNLOADING, READY, UNAVAIL
  * returns null and callers use their heuristic; [revision] changes when the analyzer becomes
  * ready so UI can tokenize again.
  */
-internal object JapaneseMorphology {
+internal object JapaneseMorphology : Releasable {
     private val loaded = MutableStateFlow(0)
     val revision: StateFlow<Int> = loaded
     private val dictionaryStatus = MutableStateFlow(JapaneseDictionaryStatus.IDLE)
@@ -52,6 +52,15 @@ internal object JapaneseMorphology {
     @Volatile
     private var retryAt = 0L
     private val loading = AtomicBoolean(false)
+
+    init {
+        BackgroundMemory.register(this)
+    }
+
+    /** Frees the loaded analyzer (~50 MB) in the background; the next [analyze] loads it again from the downloaded file. */
+    override fun releaseMemory() {
+        tokenizer = null
+    }
 
     /** Where the app keeps the downloaded dictionary. Without one, a dictionary on the classpath (unit tests) is used. */
     fun useStore(dictionary: JapaneseDictionaryStore) {
