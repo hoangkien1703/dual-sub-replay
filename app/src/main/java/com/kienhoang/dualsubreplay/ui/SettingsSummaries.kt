@@ -78,6 +78,8 @@ internal data class SettingsSummaryState(
     val tvLayout: Boolean = false,
     val betaSites: List<BetaSite> = emptyList(),
     val textOnTheVideo: Boolean = false,
+    /** The interface language the learner chose, null while the app follows the device. */
+    val appLanguage: AppLanguageOption? = null,
 )
 
 /** The Beta features that are on, or Off when none is. */
@@ -116,26 +118,8 @@ internal fun settingsSectionSummary(
     when (section) {
         MoreSettingsSection.LANGUAGES -> listOf(SummaryPart.Plain(state.languages))
         MoreSettingsSection.TRANSLATION -> listOf(SummaryPart.Label(state.translator.titleRes))
-        MoreSettingsSection.READING ->
-            listOf(
-                SummaryPart.Label(R.string.settings_text_size, (state.fontScale * 100).toInt()),
-                SummaryPart.Label(
-                    when (state.translationPosition) {
-                        TranslationPosition.BELOW -> R.string.settings_summary_translation_below
-                        TranslationPosition.ABOVE -> R.string.settings_summary_translation_above
-                    },
-                ),
-            )
-        MoreSettingsSection.LAYOUT ->
-            listOf(
-                SummaryPart.Value(
-                    R.string.settings_group_default_view,
-                    when (state.playerMode) {
-                        PlayerExperienceMode.TRANSCRIPT_PANEL -> R.string.settings_transcript_panel_title
-                        PlayerExperienceMode.SCROLL_FRIENDLY_OVERLAY -> R.string.settings_scroll_overlay_title
-                    },
-                ),
-            )
+        MoreSettingsSection.READING -> readingSummary(state)
+        MoreSettingsSection.LAYOUT -> layoutSummary(state)
         MoreSettingsSection.WORD_LEARNING ->
             listOf(
                 SummaryPart.Value(R.string.settings_tap_definition_title, onOff(state.tapForDefinition)),
@@ -171,9 +155,39 @@ internal fun settingsSectionSummary(
         MoreSettingsSection.AI_ASSISTANT -> aiSummary(state.ai)
         MoreSettingsSection.UPDATES -> updatesSummary(state, playStore)
         MoreSettingsSection.BETA -> betaSummary(state)
+        MoreSettingsSection.APP_LANGUAGE -> appLanguageSummary(state)
         // Nothing to switch here, so the line says what the section does.
-        MoreSettingsSection.BACKUP, MoreSettingsSection.GAME_CONTROLLER -> listOf(SummaryPart.Label(fixedSummary(section)))
+        MoreSettingsSection.BACKUP, MoreSettingsSection.GAME_CONTROLLER, MoreSettingsSection.ABOUT ->
+            listOf(SummaryPart.Label(fixedSummary(section)))
     }
+
+/** Text size, then where the translation sits. */
+private fun readingSummary(state: SettingsSummaryState): List<SummaryPart> =
+    listOf(
+        SummaryPart.Label(R.string.settings_text_size, (state.fontScale * 100).toInt()),
+        SummaryPart.Label(
+            when (state.translationPosition) {
+                TranslationPosition.BELOW -> R.string.settings_summary_translation_below
+                TranslationPosition.ABOVE -> R.string.settings_summary_translation_above
+            },
+        ),
+    )
+
+/** Default view: Transcript panel or Scroll-friendly overlay. */
+private fun layoutSummary(state: SettingsSummaryState): List<SummaryPart> =
+    listOf(
+        SummaryPart.Value(
+            R.string.settings_group_default_view,
+            when (state.playerMode) {
+                PlayerExperienceMode.TRANSCRIPT_PANEL -> R.string.settings_transcript_panel_title
+                PlayerExperienceMode.SCROLL_FRIENDLY_OVERLAY -> R.string.settings_scroll_overlay_title
+            },
+        ),
+    )
+
+/** The language in use: its own name, or Device language while the app follows the phone. */
+private fun appLanguageSummary(state: SettingsSummaryState): List<SummaryPart> =
+    listOf(state.appLanguage?.let { SummaryPart.Plain(it.nativeName) } ?: SummaryPart.Label(R.string.navigation_device_language))
 
 /** Updates & messages: Update automatically, or Messages from us in the Play build, whose section holds only that. */
 private fun updatesSummary(
@@ -273,6 +287,9 @@ internal fun rememberSettingsSummaryState(pageValues: SettingsSummaryState): Set
     val appColors by rememberStoredSetting(APP_COLOR_THEME_PREFERENCE) {
         storedAppColorTheme(it.getString(APP_COLOR_THEME_PREFERENCE, null))
     }
+    val context = LocalContext.current
+    // Choosing a language recreates the activity, so reading it once per page is enough.
+    val appLanguage = remember(context) { AppLanguageSettings.selected(context) }
     val ai =
         LocalAiAssistant.current?.controller?.let { controller ->
             val aiState by controller.state.collectAsStateWithLifecycle()
@@ -294,10 +311,15 @@ internal fun rememberSettingsSummaryState(pageValues: SettingsSummaryState): Set
         tvLayout = tvLayout,
         betaSites = betaSites,
         textOnTheVideo = textOnTheVideo,
+        appLanguage = appLanguage,
     )
 }
 
 /** The line of a section with nothing to switch: what it does. */
 @StringRes
 private fun fixedSummary(section: MoreSettingsSection): Int =
-    if (section == MoreSettingsSection.GAME_CONTROLLER) R.string.settings_controller_summary else R.string.backup_section_summary
+    when (section) {
+        MoreSettingsSection.GAME_CONTROLLER -> R.string.settings_controller_summary
+        MoreSettingsSection.ABOUT -> R.string.settings_about_summary
+        else -> R.string.backup_section_summary
+    }

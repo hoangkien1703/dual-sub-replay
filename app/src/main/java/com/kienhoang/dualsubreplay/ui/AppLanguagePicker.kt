@@ -8,15 +8,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -24,7 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,80 +26,46 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.R
-import com.kienhoang.dualsubreplay.ui.theme.TextButton
 
-/** The drawer's language row: shows the interface language and opens the picker. */
+/**
+ * Settings > App > App language: Device language, then every interface language. Moved out of the side
+ * menu, which keeps only Check for updates (owner pick 2026-12-16, spec 2026-12-16-discord-links).
+ */
 @Composable
-internal fun AppLanguageButton(onSelect: ((AppLanguageOption?) -> Unit)? = null) {
+internal fun AppLanguageSettingsSection(onSelect: ((AppLanguageOption?) -> Unit)? = null) {
     val context = LocalContext.current
-    val selected = remember { AppLanguageSettings.selected(context) }
-    var choosing by rememberSaveable { mutableStateOf(false) }
-    TextButton(
-        onClick = { choosing = true },
-        modifier = Modifier.testTag("app_language_button"),
-    ) {
-        Icon(
-            Icons.Default.Language,
-            contentDescription = stringResource(R.string.navigation_app_language),
-            modifier = Modifier.size(20.dp),
-        )
-        Text(
-            selected?.nativeName ?: stringResource(R.string.navigation_device_language),
-            modifier = Modifier.padding(start = 8.dp),
-        )
-    }
-    if (choosing) {
-        AppLanguageDialog(
-            selected = selected,
-            onDismiss = { choosing = false },
-            onSelect = { option ->
-                choosing = false
-                if (option != selected) {
-                    if (onSelect != null) {
-                        onSelect(option)
-                    } else {
-                        context.findActivity()?.let { AppLanguageSettings.select(it, option) }
-                    }
-                }
-            },
-        )
-    }
-}
-
-@Composable
-private fun AppLanguageDialog(
-    selected: AppLanguageOption?,
-    onDismiss: () -> Unit,
-    onSelect: (AppLanguageOption?) -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { DialogTitle(stringResource(R.string.navigation_app_language), onClose = onDismiss) },
-        text = {
-            Column(
-                Modifier
-                    .selectableGroup()
-                    .heightIn(max = 520.dp)
-                    .verticalScroll(rememberScrollState()),
-            ) {
-                AppLanguageRow(
-                    label = stringResource(R.string.navigation_device_language),
-                    selected = selected == null,
-                    testTag = "app_language_option_device",
-                    onClick = { onSelect(null) },
-                )
-                APP_LANGUAGES.forEach { option ->
-                    AppLanguageRow(
-                        label = option.nativeName,
-                        selected = selected == option,
-                        testTag = "app_language_option_${option.tag}",
-                        onClick = { onSelect(option) },
-                    )
-                }
+    var selected by remember { mutableStateOf(AppLanguageSettings.selected(context)) }
+    val choose: (AppLanguageOption?) -> Unit = { option ->
+        if (option != selected) {
+            selected = option
+            if (onSelect != null) {
+                onSelect(option)
+            } else {
+                context.findActivity()?.let { AppLanguageSettings.select(it, option) }
             }
-        },
-        confirmButton = {},
-    )
+        }
+    }
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .selectableGroup()
+            .settingAnchor("app_language_list"),
+    ) {
+        AppLanguageRow(
+            label = stringResource(R.string.navigation_device_language),
+            selected = selected == null,
+            testTag = "app_language_option_device",
+            onClick = { choose(null) },
+        )
+        APP_LANGUAGES.forEach { option ->
+            AppLanguageRow(
+                label = option.nativeName,
+                selected = selected == option,
+                testTag = "app_language_option_${option.tag}",
+                onClick = { choose(option) },
+            )
+        }
+    }
 }
 
 @Composable

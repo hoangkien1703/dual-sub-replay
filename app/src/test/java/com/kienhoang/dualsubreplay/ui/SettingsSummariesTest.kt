@@ -150,6 +150,16 @@ class SettingsSummariesTest {
     }
 
     @Test
+    fun appLanguageShowsTheLanguageInUse() {
+        assertEquals(listOf(SummaryPart.Label(R.string.navigation_device_language)), summary(MoreSettingsSection.APP_LANGUAGE))
+        val vietnamese = APP_LANGUAGES.first { it.tag == "vi" }
+        assertEquals(
+            listOf(SummaryPart.Plain("Tiếng Việt")),
+            summary(MoreSettingsSection.APP_LANGUAGE, defaults.copy(appLanguage = vietnamese)),
+        )
+    }
+
+    @Test
     fun theAssistantSaysOffThenNoKeyThenItsService() {
         fun ai(
             enabled: Boolean,

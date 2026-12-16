@@ -2,6 +2,7 @@
 [![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fhoangkien1703.github.io%2Fdual-sub-replay%2Fdownloads.json)](https://github.com/hoangkien1703/dual-sub-replay/releases)
 [![Android 8+](https://img.shields.io/badge/Android-8.0%2B-3ddc84?logo=android&logoColor=white)](https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk)
 [![Android developer: verified](https://img.shields.io/badge/Android_developer-verified-brightgreen)](#is-it-safe)
+[![Discord](https://img.shields.io/discord/1582566285294702592?label=Discord&logo=discord&logoColor=white&color=5865F2)](https://discord.gg/qgcYvwvEw6)
 [![CI](https://github.com/hoangkien1703/dual-sub-replay/actions/workflows/android.yml/badge.svg)](https://github.com/hoangkien1703/dual-sub-replay/actions/workflows/android.yml)
 [![Source: MIT](https://img.shields.io/badge/Source-MIT-26c6da.svg)](LICENSE)
 [![App distribution: GPL-3.0](https://img.shields.io/badge/App-GPL--3.0-blue.svg)](THIRD_PARTY_NOTICES.md)
@@ -22,7 +23,8 @@
 
 <p align="center">
   Android 8.0 or newer · No account · No ads<br>
-  Also try: <a href="https://hoangkien1703.github.io/dual-sub-replay/chrome-extension/">Chrome extension</a> · <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/tag/preview">Preview builds</a> (less stable)
+  Also try: <a href="https://hoangkien1703.github.io/dual-sub-replay/chrome-extension/">Chrome extension</a> · <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/tag/preview">Preview builds</a> (less stable)<br>
+  Questions, ideas or bugs? <a href="https://discord.gg/qgcYvwvEw6">Join our Discord</a>
 </p>
 
 <p align="center">

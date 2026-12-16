@@ -57,6 +57,23 @@ class SettingsSectionsTest {
     }
 
     @Test
+    fun appLanguageThenAboutSitJustAboveBackupAtTheEndOfApp() {
+        val (group, sections) = settingsGroupsOnPage(withAiAssistant = true).last()
+        assertEquals(SettingsGroup.APP, group)
+        assertEquals(
+            listOf(MoreSettingsSection.APP_LANGUAGE, MoreSettingsSection.ABOUT, MoreSettingsSection.BACKUP),
+            sections.takeLast(3),
+        )
+        val play = settingsGroupsOnPage(withAiAssistant = false, playStore = true).flatMap { it.second }
+        assertTrue(MoreSettingsSection.ABOUT in play)
+        assertTrue(MoreSettingsSection.APP_LANGUAGE in play)
+        val about = SearchableSetting.entries.filter { it.section == MoreSettingsSection.ABOUT }.map { it.anchor }
+        assertEquals(listOf("privacy_policy_link", "open_source_licenses"), about)
+        val language = SearchableSetting.entries.filter { it.section == MoreSettingsSection.APP_LANGUAGE }.map { it.anchor }
+        assertEquals(listOf("app_language_list"), language)
+    }
+
+    @Test
     fun theAiAssistantSectionShowsOnlyInBuildsWithTheAssistant() {
         val without = settingsGroupsOnPage(withAiAssistant = false).flatMap { it.second }
         assertEquals(MoreSettingsSection.entries - MoreSettingsSection.AI_ASSISTANT, without)
