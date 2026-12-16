@@ -3,6 +3,7 @@ package com.kienhoang.dualsubreplay.ui
 import android.app.Application
 import android.util.LruCache
 import com.kienhoang.dualsubreplay.assistant.AiHttpTransport
+import com.kienhoang.dualsubreplay.assistant.AiReplyShape
 import com.kienhoang.dualsubreplay.assistant.AiTranslationThinking
 import com.kienhoang.dualsubreplay.assistant.aiTranslationModel
 import com.kienhoang.dualsubreplay.data.LanguageAwareTokenizer
@@ -81,7 +82,13 @@ internal class WordLearningController(
             ask = { system, user, urgent, onText ->
                 val model =
                     withContext(Dispatchers.IO) {
-                        application.aiTranslationModel(state.value.aiTranslationModel, AiTranslationThinking.OFF, aiTransport(), urgent)
+                        application.aiTranslationModel(
+                            state.value.aiTranslationModel,
+                            AiTranslationThinking.OFF,
+                            aiTransport(),
+                            urgent,
+                            AiReplyShape.PLAIN_TEXT,
+                        )
                     }
                 try {
                     model?.let { withTimeoutOrNull(LINE_MEANINGS_TIMEOUT_MS) { it.ask(system, user, onText) }.orEmpty() }
@@ -213,7 +220,13 @@ internal class WordLearningController(
         val model =
             withContext(Dispatchers.IO) {
                 // The learner is waiting: it goes ahead of background requests.
-                application.aiTranslationModel(current.aiTranslationModel, AiTranslationThinking.OFF, aiTransport(), urgent = true)
+                application.aiTranslationModel(
+                    current.aiTranslationModel,
+                    AiTranslationThinking.OFF,
+                    aiTransport(),
+                    urgent = true,
+                    shape = AiReplyShape.PLAIN_TEXT,
+                )
             } ?: return TranslateAgainResult.NO_KEY
         val source = learningSourceLanguage(current.resolvedSourceLanguage, current.sourcePreference)
         val (system, user) = translateAgainRequest(context, source, current.targetLanguage)
@@ -294,7 +307,13 @@ internal class WordLearningController(
         val model =
             withContext(Dispatchers.IO) {
                 // The learner is waiting for this word: it goes ahead of background requests.
-                application.aiTranslationModel(state.value.aiTranslationModel, AiTranslationThinking.OFF, aiTransport(), urgent = true)
+                application.aiTranslationModel(
+                    state.value.aiTranslationModel,
+                    AiTranslationThinking.OFF,
+                    aiTransport(),
+                    urgent = true,
+                    shape = AiReplyShape.PLAIN_TEXT,
+                )
             } ?: return ContextMeaning.NoKey
         val word = selection.token.text.trim()
         val (system, user) = contextMeaningRequest(word, context, selection.wordLanguage, selection.meaningLanguage, selection.isPhrase)

@@ -370,4 +370,23 @@ class AiTranslationAccessTest {
             assertEquals(refused + 2, formats.size)
             assertTrue(formats.drop(refused).all { it != null })
         }
+
+    // lion737, #81, 2026-12-13: a tapped word's meaning was held to the subtitle JSON schema, and
+    // Gemini answered {"sentences": [{"id": 1, "rows": ["təxminən"]}]}, which the bar showed as is.
+    @Test fun aPlainTextRequestCarriesNoJsonSchema() =
+        runBlocking {
+            val store = AiKeyStore(MapStorage(), FakeCipher())
+            store.add(AiProvider.GEMINI, "AIzaOnlyKey0000000000000000000000000000")
+            val formats = mutableListOf<String?>()
+            val transport =
+                AiChatTransport { request ->
+                    formats += request.responseFormat
+                    AiReply("təxminən")
+                }
+            val pacer = AiKeyPacer(intervalMs = 0)
+            aiTranslationModel(gemini, null, store, transport, pacer, shape = AiReplyShape.PLAIN_TEXT)!!.ask("system", "user")
+            aiTranslationModel(gemini, null, store, transport, pacer)!!.ask("system", "user")
+            assertNull(formats[0])
+            assertTrue(formats[1] != null)
+        }
 }

@@ -26,6 +26,8 @@ import com.kienhoang.dualsubreplay.data.LearningWordSelection
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.translation.TranslationLanguages
 import com.kienhoang.dualsubreplay.ui.theme.FilterChip
+import org.json.JSONException
+import org.json.JSONObject
 import java.util.Locale
 
 /**
@@ -205,8 +207,14 @@ internal fun cleanContextMeaning(
     reply: String?,
     phrase: Boolean = false,
 ): String? {
+    val text =
+        if (reply != null && looksLikeSubtitleJson(reply)) {
+            subtitleJsonRow(reply) ?: return null
+        } else {
+            reply
+        }
     val line =
-        reply
+        text
             ?.lineSequence()
             ?.map { it.trim() }
             ?.firstOrNull { it.isNotEmpty() }
@@ -219,6 +227,26 @@ internal fun cleanContextMeaning(
     val limit = if (phrase) MAX_PHRASE_MEANING_CHARS else MAX_CONTEXT_MEANING_CHARS
     return clean.takeIf { it.isNotEmpty() && it.length <= limit }
 }
+
+/**
+ * The first row of a reply in the subtitle translations' JSON shape, `{"sentences":[{"id":1,"rows":["…"]}]}`,
+ * or null when it has no row. A service that holds every answer to that shape sent a tapped word's
+ * meaning that way, and the bar showed the JSON itself (lion737, #81, 2026-12-13).
+ */
+private fun subtitleJsonRow(reply: String): String? =
+    try {
+        JSONObject(reply.trim())
+            .optJSONArray("sentences")
+            ?.optJSONObject(0)
+            ?.optJSONArray("rows")
+            ?.optString(0)
+            ?.takeIf(String::isNotBlank)
+    } catch (_: JSONException) {
+        null
+    }
+
+/** True for a reply that looks like the subtitle translations' JSON, which is never shown as it is. */
+private fun looksLikeSubtitleJson(reply: String): Boolean = reply.trim().let { it.startsWith("{") && "\"sentences\"" in it }
 
 /** True when the meaning in context says something the dictionary meaning does not. */
 internal fun differsFromDictionary(
