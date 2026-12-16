@@ -1,0 +1,87 @@
+name: Post release to Discord
+
+# After the Release app workflow publishes an official release, post it to #announcements in the
+# DualSub Replay (DR) Discord server (owner ask 2026-12-16). tools/discord_release.py writes the post
+# from the release notes' "App changes" list, with mentions switched off.
+#
+# The webhook address is a secret (anyone who has it can post in the channel). It lives only in the
+# `discord` environment as DISCORD_RELEASES_WEBHOOK, and that environment accepts jobs from `main`
+# alone, like `discussions`. Without the secret the job says so and posts nothing.
+#
+# A re-run of an old Release app run posts nothing: only a release published after that run
+# started counts. To post a release again by hand (the owner's call, since it posts publicly), run
+# this workflow with its tag.
+
+on:
+  workflow_run:
+    workflows: ["Release app"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "The release tag to post, such as v1.11.0"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: discord-release
+  cancel-in-progress: false
+
+jobs:
+  post:
+    if: >-
+      github.repository == 'hoangkien1703/dual-sub-replay' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: discord
+    steps:
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Find the release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+          RUN_STARTED: ${{ github.event.workflow_run.run_started_at }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$TAG" ]]; then
+            [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Give a tag like v1.11.0"; exit 1; }
+            gh api "repos/${GH_REPO}/releases/tags/${TAG}" > release.json
+          else
+            gh api "repos/${GH_REPO}/releases/latest" > release.json
+            published="$(jq -r '.published_at' release.json)"
+            if [[ "$published" < "$RUN_STARTED" ]]; then
+              echo "The latest release was published before this Release app run started; nothing new to post."
+              echo "post=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          jq -e '.draft == false and .prerelease == false' release.json > /dev/null ||
+            { echo "::error::Only official releases are posted."; exit 1; }
+          echo "post=true" >> "$GITHUB_OUTPUT"
+
+      - name: Post to #announcements
+        if: steps.release.outputs.post == 'true'
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$WEBHOOK" ]]; then
+            echo "::warning::DISCORD_RELEASES_WEBHOOK is not set in the discord environment, so nothing was posted."
+            exit 0
+          fi
+          python3 tools/discord_release.py payload < release.json > payload.json
+          curl --fail-with-body --silent --show-error --max-time 30 \
+            --header "Content-Type: application/json" \
+            --data @payload.json "${WEBHOOK}?wait=true" > /dev/null
+          echo "Posted $(jq -r '.tag_name' release.json) to #announcements."
