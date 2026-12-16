@@ -387,6 +387,13 @@ internal class YouTubeWebController {
     /** True while YouTube plays an ad (the page's last playback snapshot); the play modes leave it alone. */
     var adShowing = false
 
+    /**
+     * True while the tap bar shows a selected word or phrase: the play modes start no playback, so a
+     * word looked up during a pause between repeats or a Shadowing turn keeps its card. Their wait
+     * goes on once the card closes (25kiuo, #81, 2026-12-15).
+     */
+    @Volatile var playModesHeld = false
+
     /** True while a saved word's clip is about to play or plays; the play modes leave it alone. */
     val clipPlaying: Boolean get() = pendingClip != null || playingClipVideo != null
 

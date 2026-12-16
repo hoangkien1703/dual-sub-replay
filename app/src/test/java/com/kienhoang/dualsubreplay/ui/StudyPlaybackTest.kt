@@ -435,6 +435,46 @@ class StudyPlaybackTest {
         )
     }
 
+    // 25kiuo, #81, 2026-12-15: a word tapped during a Shadowing turn showed its card, then the turn's
+    // wait ran out, the video played on and the card closed. The wait now goes on once the card closes.
+    @Test
+    fun aWordCardHoldsShadowingsTurnUntilItCloses() {
+        val scripts = mutableListOf<String>()
+        val controller = YouTubeWebController().apply { bindScripts { scripts += it } }
+        val waits = ArrayDeque<Pair<Long, () -> Unit>>()
+        val runner = StudyPlaybackRunner(controller, schedule = { ms, step -> waits += ms to step })
+        runner.state = DualSubUiState(activeVideoId = "abcdefghijk", segments = lines)
+        runner.settings = StudySettings(playMode = StudyPlayMode.SHADOWING)
+        var time = 900L
+        while (!runner.shadowing.waiting && time < 4_000) {
+            runner.onSecond("abcdefghijk", time / 1000f, "s1")
+            time += 33
+        }
+        assertTrue(runner.shadowing.waiting)
+        runner.afterPaused { _, _ -> }("abcdefghijk", true)
+
+        controller.playModesHeld = true
+        scripts.clear()
+        waits.removeFirst().second()
+        assertFalse(webPlayScript() in scripts)
+        assertTrue(runner.shadowing.waiting)
+
+        controller.playModesHeld = false
+        waits.removeFirst().second()
+        assertTrue(webPlayScript() in scripts)
+        assertFalse(runner.shadowing.waiting)
+    }
+
+    @Test
+    fun aSelectionHoldsThePlayModesUntilItCloses() {
+        val held = mutableListOf<Boolean>()
+        val selection = PhraseSelectionController().apply { actions = PhraseActions(holdPlayModes = { held += it }) }
+        val owner = Any()
+        selection.select(owner, 2..2)
+        selection.clear(owner)
+        assertEquals(listOf(true, false), held)
+    }
+
     @Test
     fun shadowingGivesTheLearnerATurnAfterEachLineWithTheLinesLength() {
         val asked = play(StudyPlaybackDriver(), StudySettings(playMode = StudyPlayMode.SHADOWING), 900, 11_000)

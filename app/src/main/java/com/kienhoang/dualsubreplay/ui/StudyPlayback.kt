@@ -694,6 +694,8 @@ internal class StudyPlaybackRunner(
     private val controller: YouTubeWebController,
     /** Shadowing's turn after each line, shown under the transcript. */
     val shadowing: ShadowingTurn = ShadowingTurn(),
+    /** Runs a step after a delay in ms; the main thread's handler, or a test's clock. */
+    private val schedule: ((Long, () -> Unit) -> Unit)? = null,
 ) {
     private val driver = StudyPlaybackDriver()
     private var paused = false
@@ -701,6 +703,13 @@ internal class StudyPlaybackRunner(
     /** Raised to call off a [StudyAction.PlayFromAfter] that is waiting: the learner sought or played. */
     private var resumeToken = 0L
     private val handler by lazy { android.os.Handler(android.os.Looper.getMainLooper()) }
+
+    private fun later(
+        delayMs: Long,
+        step: () -> Unit,
+    ) {
+        schedule?.invoke(delayMs, step) ?: handler.postDelayed(step, delayMs)
+    }
 
     /** The loop button's line, shared with the transcript panel. */
     val lineLoop = LineLoop()
@@ -774,7 +783,27 @@ internal class StudyPlaybackRunner(
             val current = liveState?.invoke() ?: state
             if (token == resumeToken && current?.activeVideoId == videoId) controller.play()
         }
-        handler.postDelayed({ if (token == resumeToken) shadowing.finish() }, shadowingWaitMs(lineMs))
+        later(shadowingWaitMs(lineMs)) {
+            whenPlayModesFree(token) { shadowing.finish() }
+        }
+    }
+
+    /**
+     * Runs [step] while [token] still holds, once no word card holds the play modes: at once, or as
+     * soon as the card closes. A word looked up during a pause between repeats or a Shadowing turn
+     * kept its card only until the wait ran out, then the video played on and closed it (25kiuo, #81,
+     * 2026-12-15: three or four taps in ten).
+     */
+    private fun whenPlayModesFree(
+        token: Long,
+        step: () -> Unit,
+    ) {
+        if (token != resumeToken) return
+        if (controller.playModesHeld) {
+            later(PLAY_MODES_HELD_RECHECK_MS) { whenPlayModesFree(token, step) }
+        } else {
+            step()
+        }
     }
 
     /** Plays from [ms] after [waitMs], unless [resumeToken] changed meanwhile or the video plays already. */
@@ -785,12 +814,12 @@ internal class StudyPlaybackRunner(
     ) {
         val token = ++resumeToken
         controller.seekPaused(ms / MS_PER_SECOND)
-        handler.postDelayed({
-            val current = liveState?.invoke() ?: state
-            if (token == resumeToken && paused && current?.activeVideoId == videoId) {
-                controller.replayFrom(ms / MS_PER_SECOND, byPlayMode = true)
+        later(waitMs) {
+            whenPlayModesFree(token) {
+                val current = liveState?.invoke() ?: state
+                if (paused && current?.activeVideoId == videoId) controller.replayFrom(ms / MS_PER_SECOND, byPlayMode = true)
             }
-        }, waitMs)
+        }
     }
 
     /** The page's paused tick for [next] (the view model), then for the play modes. */
@@ -840,7 +869,8 @@ internal class StudyPlaybackRunner(
         }
         when (action) {
             StudyAction.Pause -> controller.pause()
-            is StudyAction.PlayFrom -> controller.replayFrom(action.ms / MS_PER_SECOND, byPlayMode = true)
+            // A tick that came before the word card's pause took hold does not play the video on under it.
+            is StudyAction.PlayFrom -> if (!controller.playModesHeld) controller.replayFrom(action.ms / MS_PER_SECOND, byPlayMode = true)
             is StudyAction.PauseAt -> controller.seekPaused(action.ms / MS_PER_SECOND)
             is StudyAction.PlayFromAfter -> playFromAfter(videoId, action.ms, action.waitMs)
             is StudyAction.GapSpeed -> controller.setGapSpeed(action.rate, action.safetyMs)
@@ -852,6 +882,9 @@ internal class StudyPlaybackRunner(
 }
 
 private const val MS_PER_SECOND = 1_000f
+
+/** How often a play mode's wait looks again whether the word card that holds it has closed. */
+private const val PLAY_MODES_HELD_RECHECK_MS = 300L
 
 /** The play modes and skip silence for the page video, kept current with [state] and the settings. */
 @Composable
