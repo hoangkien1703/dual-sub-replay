@@ -19,7 +19,12 @@ Implemented
   three 40 dp round icons in 48 dp tap areas, named for TalkBack and in a long-press tooltip ("Join our Discord",
   "See the GitHub repo", "Report a problem"). A hairline shows above the bar only while menu items scroll under it.
   The slim Pro button planned for after the Play Store launch goes in this bar later.
-- Device language and Check for updates stay in the scrolling part, right above the bar when the menu is short.
+- Check for updates stays in the scrolling part, right above the bar when the menu is short.
+- Device language leaves the menu (owner ask 2026-12-16: rarely used, but must be easy to find). It becomes Settings >
+  App > App language, after Beta and before About and Backup ("near the last in App", not the first row). Its line
+  shows the language in use (Device language or the language's own name); the section lists Device language and the
+  9 languages as radio rows. Android's per-app language setting still works (`AppLanguageSettings`), Search settings
+  finds it, and the AI guide has an `app_language` topic.
 - Privacy policy and Open-source licenses move to a new Settings > App > About section (both builds), which Search
   settings finds, and the AI guide has an `about` topic.
 - No tracking, no new script or iframe on the site; the badge is a plain image.
@@ -28,9 +33,11 @@ Implemented
 
 1. Add `DISCORD_INVITE_URL` and the pinned link bar (`ui/DrawerFooter.kt` `DrawerLinkBar`, `ui/AppNavigation.kt`),
    with the Discord and GitHub marks (Simple Icons, CC0) and Material's feedback icon as vector drawables.
-2. Add `MoreSettingsSection.ABOUT` (`ui/AboutSettings.kt`) with Privacy policy and the licences dialog.
-3. Add the README badge and line, and the website header and footer links.
-4. Record the pinned-bar rule in `docs/agents/ui-rules.md`.
+2. Add `MoreSettingsSection.APP_LANGUAGE` (`AppLanguageSettingsSection` in `ui/AppLanguagePicker.kt`) and
+   remove the drawer's language button.
+3. Add `MoreSettingsSection.ABOUT` (`ui/AboutSettings.kt`) with Privacy policy and the licences dialog.
+4. Add the README badge and line, and the website header and footer links.
+5. Record the pinned-bar rule in `docs/agents/ui-rules.md`.
 
 ## Acceptance criteria
 
@@ -38,6 +45,8 @@ Implemented
   opens the invite.
 - [x] With ten tabs unfolded on a 360 x 560 dp screen the bar stays in view (`DrawerLinkBarUiTest`).
 - [x] Settings > About opens the privacy policy and the licences.
+- [x] The menu has no language button; Settings > App > App language shows the language in use and changes it
+  (`AppLanguagePickerUiTest`, `SettingsSectionsTest`, `SettingsSummariesTest`).
 - [x] Every site page with a footer links the invite; home pages also link it in the header.
 - [x] README badge uses server ID `1582566285294702592` and links the invite.
 
@@ -47,7 +56,7 @@ Implemented
 | --- | --- | --- |
 | Unit / tool tests | `DrawerFooterLinksTest`, `SettingsSectionsTest`, `AiAssistantPromptTest`; `python3 -m unittest discover -s tools/tests` | CI |
 | CI / device tests | `DrawerLinkBarUiTest`, `NavigationRecoveryUiTest`; UI screenshots of the drawer, ten tabs and the long-press name | CI |
-| Manual | Open ten tabs, open the menu: the three icons stay at the bottom; tap Discord, Discord opens the invite; Settings > About opens both links | Owner's phone |
+| Manual | Open ten tabs, open the menu: the three icons stay at the bottom; tap Discord, Discord opens the invite; Settings > About opens both links; Settings > App language > Tiếng Việt switches the app | Owner's phone |
 
 ## Release intent
 

@@ -57,13 +57,20 @@ class SettingsSectionsTest {
     }
 
     @Test
-    fun aboutHoldsThePrivacyPolicyAndLicencesJustAboveBackup() {
+    fun appLanguageThenAboutSitJustAboveBackupAtTheEndOfApp() {
         val (group, sections) = settingsGroupsOnPage(withAiAssistant = true).last()
         assertEquals(SettingsGroup.APP, group)
-        assertEquals(MoreSettingsSection.ABOUT, sections[sections.size - 2])
-        assertTrue(MoreSettingsSection.ABOUT in settingsGroupsOnPage(withAiAssistant = false, playStore = true).flatMap { it.second })
+        assertEquals(
+            listOf(MoreSettingsSection.APP_LANGUAGE, MoreSettingsSection.ABOUT, MoreSettingsSection.BACKUP),
+            sections.takeLast(3),
+        )
+        val play = settingsGroupsOnPage(withAiAssistant = false, playStore = true).flatMap { it.second }
+        assertTrue(MoreSettingsSection.ABOUT in play)
+        assertTrue(MoreSettingsSection.APP_LANGUAGE in play)
         val about = SearchableSetting.entries.filter { it.section == MoreSettingsSection.ABOUT }.map { it.anchor }
         assertEquals(listOf("privacy_policy_link", "open_source_licenses"), about)
+        val language = SearchableSetting.entries.filter { it.section == MoreSettingsSection.APP_LANGUAGE }.map { it.anchor }
+        assertEquals(listOf("app_language_list"), language)
     }
 
     @Test

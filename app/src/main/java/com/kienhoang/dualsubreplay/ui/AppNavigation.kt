@@ -187,7 +187,6 @@ private fun MenuSheet(
                         }
                         Column(Modifier.padding(horizontal = 4.dp)) {
                             HorizontalDivider(Modifier.padding(vertical = 16.dp))
-                            AppLanguageButton()
                             DrawerFooter(beforeOpen = { closeMenu() })
                         }
                     }

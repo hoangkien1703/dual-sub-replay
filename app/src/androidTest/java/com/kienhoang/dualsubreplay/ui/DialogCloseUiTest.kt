@@ -1,6 +1,7 @@
 package com.kienhoang.dualsubreplay.ui
 
 import android.content.Context
+import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -35,23 +36,21 @@ class DialogCloseUiTest {
     }
 
     @Test
-    fun theXClosesTheAppLanguageDialogWithoutChoosing() {
-        var chosen = false
-        compose.setContent { DualSubTheme { AppLanguageButton(onSelect = { chosen = true }) } }
-        compose.onNodeWithTag("app_language_button").performClick()
+    fun theXClosesTheLicensesDialog() {
+        compose.setContent { DualSubTheme { Column { AboutSettingsSection() } } }
+        compose.onNodeWithTag("open_source_licenses").performClick()
         compose.onNodeWithTag(DIALOG_CLOSE_TAG).assertIsDisplayed()
         Thread.sleep(FADE_IN_MS)
-        saveUiEvidence("dialog-close-app-language")
+        saveUiEvidence("dialog-close-licenses")
         compose.onNodeWithTag(DIALOG_CLOSE_TAG).performClick()
-        compose.onNodeWithTag("app_language_option_device").assertDoesNotExist()
-        compose.runOnIdle { assertFalse(chosen) }
+        compose.onNodeWithTag(DIALOG_CLOSE_TAG).assertDoesNotExist()
     }
 
     @Test
     fun theXLooksRightOnTheLightTheme() {
         preferences.edit().putString(APP_COLOR_THEME_PREFERENCE, "light").commit()
-        compose.setContent { DualSubTheme { AppLanguageButton(onSelect = {}) } }
-        compose.onNodeWithTag("app_language_button").performClick()
+        compose.setContent { DualSubTheme { Column { AboutSettingsSection() } } }
+        compose.onNodeWithTag("open_source_licenses").performClick()
         compose.onNodeWithTag(DIALOG_CLOSE_TAG).assertIsDisplayed()
         Thread.sleep(FADE_IN_MS)
         saveUiEvidence("dialog-close-light")

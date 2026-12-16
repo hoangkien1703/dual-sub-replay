@@ -29,8 +29,9 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 - **The menu's bottom bar is pinned** outside the scrolling part, so it stays in view however many tabs are open
   (owner pick 2026-12-16). It holds Discord, GitHub and Report a problem as small round icons (owner pick "A, icon
   row"), each named for TalkBack and in a long-press tooltip. The planned slim Pro button goes in this bar. Keep the
-  bar short: Device language and Check for updates scroll with the menu, and Privacy policy and Open-source licenses
-  live in Settings > About. Code: `DrawerLinkBar` in `ui/DrawerFooter.kt`; test `DrawerLinkBarUiTest`.
+  bar short: only Check for updates scrolls with the menu. App language lives in Settings > App, near the end, with
+  the language in use on its line (owner pick 2026-12-16: rarely changed, but easy to find there, not the first row),
+  and Privacy policy and Open-source licenses live in Settings > About. Code: `DrawerLinkBar` in `ui/DrawerFooter.kt`; test `DrawerLinkBarUiTest`.
 
 ## Holiday effects are a surprise
 

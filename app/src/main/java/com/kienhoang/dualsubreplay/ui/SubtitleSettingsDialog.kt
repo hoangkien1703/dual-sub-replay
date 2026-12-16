@@ -211,6 +211,12 @@ internal enum class MoreSettingsSection(
     /** Bilibili, Bilibili International and the TV layout (owner picks 2026-11-17): off until turned on. */
     BETA("beta", SettingsGroup.APP, R.string.settings_section_beta_title, Icons.Default.Science),
 
+    /**
+     * The interface language, out of the side menu: rarely changed but easy to find here, near the end of App
+     * (owner pick 2026-12-16). Its line shows the language in use.
+     */
+    APP_LANGUAGE("app_language", SettingsGroup.APP, R.string.navigation_app_language, Icons.Default.Public),
+
     /** Privacy policy and open-source licences, out of the side menu (owner pick 2026-12-16). */
     ABOUT("about", SettingsGroup.APP, R.string.settings_section_about_title, Icons.Default.Info),
 
@@ -1454,6 +1460,7 @@ private fun ColumnScope.SectionSettings(
         MoreSettingsSection.AI_ASSISTANT -> LocalAiAssistant.current?.let { AiAssistantSettingsSection(it, nested = false) }
         MoreSettingsSection.UPDATES -> AppUpdateSettingsSection()
         MoreSettingsSection.BETA -> BetaSettingsSection()
+        MoreSettingsSection.APP_LANGUAGE -> AppLanguageSettingsSection()
         MoreSettingsSection.ABOUT -> AboutSettingsSection()
         MoreSettingsSection.BACKUP -> BackupSharingSettingsSection()
     }
