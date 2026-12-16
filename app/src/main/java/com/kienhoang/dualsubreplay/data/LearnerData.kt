@@ -60,7 +60,7 @@ internal class BackgroundLoaded<T : Any>(
     private val threadName: String,
     private val generation: () -> Int,
     private val load: () -> T,
-) {
+) : Releasable {
     constructor(
         threadName: String,
         load: () -> T,
@@ -78,6 +78,10 @@ internal class BackgroundLoaded<T : Any>(
     @Volatile
     private var failedOom = false
     private val loading = AtomicBoolean(false)
+
+    init {
+        BackgroundMemory.register(this)
+    }
 
     private fun isFailed(): Boolean = failedOom || failedAtGeneration == generation()
 
@@ -105,6 +109,11 @@ internal class BackgroundLoaded<T : Any>(
                 loading.set(false)
             }
         }
+    }
+
+    /** Drops the loaded value; the next [get] loads it again (callers use their heuristic meanwhile). */
+    override fun releaseMemory() {
+        value = null
     }
 
     /** Loads and waits, for tests. Returns whether the value is ready. */

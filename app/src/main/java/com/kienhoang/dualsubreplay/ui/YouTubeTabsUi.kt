@@ -95,6 +95,8 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.data.BackgroundMemory
+import com.kienhoang.dualsubreplay.data.Releasable
 import com.kienhoang.dualsubreplay.ui.theme.Button
 import com.kienhoang.dualsubreplay.ui.theme.IconButton
 import com.kienhoang.dualsubreplay.ui.theme.OutlinedButton
@@ -605,8 +607,18 @@ private fun TabPicture(url: String) {
 }
 
 /** YouTube's small video pictures for the Tabs list, kept in memory only. */
-internal object TabThumbnails {
+internal object TabThumbnails : Releasable {
     private val cache = LruCache<String, ImageBitmap>(THUMBNAIL_CACHE_SIZE)
+
+    init {
+        BackgroundMemory.register(this)
+    }
+
+    /** Pictures load again from YouTube when the Tabs list shows them. */
+    override fun releaseMemory() {
+        cache.evictAll()
+    }
+
     private val client by lazy {
         OkHttpClient
             .Builder()
