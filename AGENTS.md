@@ -14,7 +14,7 @@ python3 -m unittest discover -s tools/tests -p 'test_*.py' -v   # workflow/relea
 ## Token-efficient reading & workflow
 
 1. Read only what you need: [mission](docs/project/mission.md), [ROADMAP.md](ROADMAP.md), [file-map.md](docs/project/file-map.md), [tech-stack.md](docs/project/tech-stack.md), and **only the touched area file(s)** under `docs/project/areas/`. Skip `docs/specs/archive/` unless tracing historical rationale.
-2. Read [docs/agents/pr-and-testing-guide.md](docs/agents/pr-and-testing-guide.md) when opening/updating PRs, changing UI/motion, or editing tests/CI.
+2. Read [docs/agents/pr-and-testing-guide.md](docs/agents/pr-and-testing-guide.md) when opening/updating PRs, changing UI/motion, or editing tests/CI. Before changing anything users see, read [docs/agents/ui-rules.md](docs/agents/ui-rules.md), and add each new UI rule the owner agrees there in the same PR (owner request 2026-12-16).
 3. Write/update a short [feature spec](docs/specs/README.md) with acceptance criteria, plan, release intent, and validation **before coding** (skip only for trivial edits). Existing owner authorization covers agreed work—do not add redundant approval rounds.
 4. Implement the smallest coherent solution, back claims with checks actually run (offline tests never prove live-YouTube or physical-device behavior), and update permanent docs in the same PR when architecture/conventions change.
 5. Open a focused PR against `main`, **ready for review (never draft)**. Never merge, auto-merge, or publish releases unless explicitly authorized (standing owner rules in [owner-preferences.md](docs/agents/owner-preferences.md)).

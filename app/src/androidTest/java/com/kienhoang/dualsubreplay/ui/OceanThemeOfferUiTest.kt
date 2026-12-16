@@ -49,10 +49,12 @@ class OceanThemeOfferUiTest {
             .putBoolean("onboarding_completed", true)
             .commit()
         keepColorsForEarlierInstall(preferences)
+        YouTubeHomePage.set(true)
     }
 
     @After
     fun forget() {
+        YouTubeHomePage.set(false)
         preferences
             .edit()
             .apply { keys.forEach { remove(it) } }

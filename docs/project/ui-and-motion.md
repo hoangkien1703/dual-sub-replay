@@ -2,7 +2,8 @@
 
 How DualSub Replay should look, move and feel, for people and agents. Read this before any UI change, together with
 [UI conventions](../agents/pr-and-testing-guide.md#ui-conventions) (the hard rules: theme, colors, strings, dialogs,
-screenshots). This page is the *taste* layer on top of those rules: what good motion is here, which tools to use, and
+screenshots) and the owner's standing [UI rules](../agents/ui-rules.md) (where cards and effects show, themes). This
+page is the *taste* layer on top of those rules: what good motion is here, which tools to use, and
 which to leave out.
 
 Owner request 2026-12-15: make the app feel like a top 1 UI/UX and animation app, with motion on buttons and common
@@ -111,6 +112,9 @@ Brand moments never play over each other; each waits for the one before it:
    effect and its banner (`HOLIDAY_AFTER_APP_OPEN_MS`, owner ask 2026-12-15). When the app only comes back to the
    front, with no app-open animation, they start at once.
 3. The loading sweep belongs to the subtitle panel and can follow any of them.
+
+Celebrations, effects, banners and notifications also wait for the YouTube home page, then stay until tapped or for
+10 s (owner rule 2026-12-16, [ui-rules.md](../agents/ui-rules.md#where-things-show)).
 
 Anything new that wants to play when the app opens waits for `AppOpenMotion.finished` the same way.
 

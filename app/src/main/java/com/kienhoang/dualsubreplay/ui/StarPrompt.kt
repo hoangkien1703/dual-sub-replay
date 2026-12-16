@@ -55,18 +55,14 @@ import com.kienhoang.dualsubreplay.data.StarPromptMemory
 import com.kienhoang.dualsubreplay.data.dueMilestone
 import com.kienhoang.dualsubreplay.data.firstMilestoneSeen
 import com.kienhoang.dualsubreplay.data.firstStarPromptDue
-import com.kienhoang.dualsubreplay.data.starPromptCalm
 import com.kienhoang.dualsubreplay.data.starPromptDue
 import com.kienhoang.dualsubreplay.data.starPromptLater
 import com.kienhoang.dualsubreplay.data.starPromptLearningSince
-import com.kienhoang.dualsubreplay.playback.WebVideoBridge
 import com.kienhoang.dualsubreplay.ui.theme.Button
 import com.kienhoang.dualsubreplay.ui.theme.OutlinedButton
 import com.kienhoang.dualsubreplay.ui.theme.TextButton
 import com.kienhoang.dualsubreplay.ui.theme.brandBackground
 import com.kienhoang.dualsubreplay.ui.theme.brandColors
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import java.text.SimpleDateFormat
 import java.time.YearMonth
 import java.time.ZoneId
@@ -141,8 +137,8 @@ internal sealed interface LearningCelebration {
 }
 
 /**
- * The star card or a milestone card when one is due and the moment is calm (no video page, or the video
- * ended), else null; the star card goes first. Star on GitHub and Share with a friend finish the star card
+ * The star card or a milestone card when one is due, else null; the star card goes first. It shows only on the
+ * YouTube home page (see [rememberHomeCardShows]). Star on GitHub and Share with a friend finish the star card
  * for good; Maybe later asks once more 5 watched hours later. A milestone shows once.
  */
 @Composable
@@ -158,8 +154,6 @@ internal fun rememberLearningCelebration(enabled: Boolean): LearningCelebration?
         controller.start(repository.days.value.sumOf { it.ms }, updatedFromOlderVersion(context))
         loaded = true
     }
-    // Until the first value arrives the moment is not calm, so a card can never flash over a video.
-    val calm by remember { WebVideoBridge.playback.map(::starPromptCalm).distinctUntilChanged() }.collectAsState(initial = false)
     val totalMs = remember(days) { days.sumOf { it.ms } }
     val locale = LocalConfiguration.current.locales[0]
     val longEnough = totalMs >= LEARNING_SINCE_MIN_MS
@@ -168,7 +162,7 @@ internal fun rememberLearningCelebration(enabled: Boolean): LearningCelebration?
             starPromptLearningSince(firstInstallTime(context), System.currentTimeMillis(), ZoneId.systemDefault(), totalMs)
                 ?.let { learningSinceText(it, locale) }
         }
-    if (!enabled || !loaded || !calm) return null
+    if (!enabled || !loaded) return null
     if (starPromptDue(controller.memory, totalMs)) {
         return LearningCelebration.Star(
             totalMs = totalMs,

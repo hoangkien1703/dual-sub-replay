@@ -1,6 +1,5 @@
 package com.kienhoang.dualsubreplay.data
 
-import com.kienhoang.dualsubreplay.playback.WebVideoPlayback
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -12,12 +11,6 @@ import java.time.ZonedDateTime
 
 class StarPromptTest {
     private val hour = 60L * 60 * 1000
-
-    private fun video(
-        paused: Boolean,
-        positionMs: Long,
-        durationMs: Long? = 600_000,
-    ) = WebVideoPlayback("abc", "Title", paused, positionMs, durationMs, 1f)
 
     @Test
     fun aNewInstallIsAskedAfterTwoWatchedHours() {
@@ -52,17 +45,6 @@ class StarPromptTest {
         val second = starPromptLater(first, totalMs = 7 * hour + 60_000)
         assertTrue(second.done)
         assertFalse(starPromptDue(second, 1_000 * hour))
-    }
-
-    @Test
-    fun onlyNoVideoOrAnEndedVideoIsACalmMoment() {
-        assertTrue(starPromptCalm(null))
-        assertFalse(starPromptCalm(video(paused = false, positionMs = 599_500)))
-        // People pause to read a line or look up a word: a plain pause is not calm.
-        assertFalse(starPromptCalm(video(paused = true, positionMs = 120_000)))
-        assertTrue(starPromptCalm(video(paused = true, positionMs = 599_000)))
-        assertFalse(starPromptCalm(video(paused = true, positionMs = 599_000, durationMs = null)))
-        assertFalse(starPromptCalm(video(paused = true, positionMs = 0, durationMs = 0)))
     }
 
     @Test

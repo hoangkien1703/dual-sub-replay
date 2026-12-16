@@ -20,6 +20,8 @@ Outside contributors' agents skip this page (see
   [user-estimates.md](../project/user-estimates.md) (owner, 2026-12-10).
 - **Stable defaults, AI off.** A new user must be able to use the app without changing a setting or adding
   an AI key. Every AI setting is off by default. Details: [AGENTS.md "Hard guardrails"](../../AGENTS.md#hard-guardrails-never-break).
+- **UI rules live in [ui-rules.md](ui-rules.md).** Every rule the owner agrees about how the app looks or behaves goes
+  there in the same PR as the work (owner request 2026-12-16).
 - **No explanatory hint text in the UI.** Don't add notes like "Both off: lines hide while the video plays.
   Tap a line to show it." Users can just try it, and such notes look unprofessional. Status lines appear
   only while something is happening (owner, 2026-11-27). A setting keeps its usual one-line description.
