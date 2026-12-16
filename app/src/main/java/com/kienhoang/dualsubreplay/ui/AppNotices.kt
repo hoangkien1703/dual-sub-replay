@@ -105,8 +105,9 @@ private val RemoteNotice.textRes: Int
 /**
  * The update reminder, the security update dialog and a remote notice (owner request 2026-10-30), the
  * Google Play build's restart card for a downloaded update (owner pick 2026-12-06), and the card after a
- * crash (owner pick 2026-12-08). They sit over the main screen at the bottom and never over a playing
- * video: one found while a video plays waits until it is paused.
+ * crash (owner pick 2026-12-08), and the one-time Ocean theme card (owner request 2026-12-15). They sit
+ * over the main screen at the bottom and never over a playing video: one found while a video plays
+ * waits until it is paused.
  */
 @Composable
 internal fun AppNoticesHost() {
@@ -134,10 +135,9 @@ internal fun AppNoticesHost() {
     val showRestart = playUpdateRestartVisible(playing)
     val crashNotice = rememberCrashNotice(visible = !playing && !showSecurity)
     val showOther = showNotice || showBanner || showRestart || crashNotice != null
-    // The star and milestone cards (owner requests 2026-11-29) wait until nothing else is shown, and never shows on a TV.
-    val celebration = rememberLearningCelebration(enabled = !LocalTvLayout.current)
-    val showStar = celebration != null && !showOther && !showSecurity
-    if (!showOther && !showStar) return
+    // The Ocean card, then the star and milestone cards, wait until nothing else is shown.
+    val lastCard = rememberLastNoticeCard(playing = playing, othersShown = showOther || showSecurity)
+    if (!showOther && lastCard == null) return
     Box(
         Modifier.fillMaxSize().navigationBarsPadding().padding(16.dp),
         contentAlignment = Alignment.BottomCenter,
@@ -152,7 +152,7 @@ internal fun AppNoticesHost() {
             }
             if (showBanner && update != null) UpdateBannerCard(update)
             if (showRestart) PlayUpdateRestartCard()
-            if (showStar && celebration != null) LearningCelebrationCard(celebration)
+            lastCard?.invoke()
         }
     }
 }
@@ -242,7 +242,7 @@ private fun PlayUpdateRestartCard() {
 }
 
 @Composable
-private fun NoticeCard(
+internal fun NoticeCard(
     icon: ImageVector,
     text: String,
     tag: String,

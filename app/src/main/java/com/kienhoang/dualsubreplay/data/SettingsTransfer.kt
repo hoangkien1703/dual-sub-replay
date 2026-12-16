@@ -245,6 +245,9 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "star_prompt_done" to never(B),
         "milestone_seen_hours" to never(I),
         "crash_exits_checked_at" to never(I),
+        "color_defaults_checked" to never(B),
+        "ocean_theme_offer" to never(S),
+        "ocean_theme_kept_box" to never(B),
     )
 
 /** The AI model picked for each service (`ai_model_gemini`, …), kept in backups. */

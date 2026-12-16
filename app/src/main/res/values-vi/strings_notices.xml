@@ -39,4 +39,6 @@
     <string name="progress_milestones">Cột mốc</string>
     <string name="progress_milestone_reached">Đã đạt %1$s</string>
     <string name="progress_milestone_next">Tiếp theo: %1$s</string>
+    <string name="ocean_offer_text">Có giao diện mới: Xanh đại dương</string>
+    <string name="ocean_offer_try">Thử ngay</string>
 </resources>

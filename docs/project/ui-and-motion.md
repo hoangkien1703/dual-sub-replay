@@ -204,6 +204,13 @@ What the owner's tests on a real phone taught us. Follow these before proposing 
   filled button) with each theme's name and a "Default" tag on Ocean, two per row; the accent dots show the colour
   the theme really uses. A theme change shows Undo for 6 s. "Reset colors to default" is last: subtitle colours,
   subtitle box, theme and accent go back (switches stay), with its own Undo. `ui/AppearanceCustomizationSettings.kt`.
+- **New defaults are for new installs** (owner request 2026-12-15). Changing a default colour never changes what an
+  existing user sees. `keepColorsForEarlierInstall` (`ui/OceanThemeOffer.kt`, run once in `DualSubApplication`)
+  stores deep teal for the theme and the subtitle box on an install that finished setup before Ocean, wherever
+  nothing was picked. Those users get one card over the main screen, "There's a new Ocean theme", with Not now and
+  Try it; Try it switches to Ocean (and the matching box, unless they picked one) and shows Undo for 6 s. The card
+  never shows again once answered, or once a theme is picked in settings. A future default change follows the same
+  pattern: keep the old value for earlier installs, offer the new one once, always with Undo.
 - **The subtitle box over the video follows the theme** (owner question 2026-12-15, "did the panel in Fullscreen
   mode follow the theme?"). The box background's default is "Match app theme" (`app_theme`): each theme has its own
   see-through box shade (`themeSubtitleBoxColor` in `ui/SubtitleColors.kt`; Ocean `#E00A2133`, Light keeps the dark

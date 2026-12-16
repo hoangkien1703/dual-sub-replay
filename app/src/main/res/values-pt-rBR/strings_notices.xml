@@ -39,4 +39,6 @@
     <string name="progress_milestones">Marcos</string>
     <string name="progress_milestone_reached">%1$s alcançadas</string>
     <string name="progress_milestone_next">Próximo: %1$s</string>
+    <string name="ocean_offer_text">Tem um tema novo: Oceano</string>
+    <string name="ocean_offer_try">Experimentar</string>
 </resources>
