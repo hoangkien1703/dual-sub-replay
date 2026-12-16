@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><img src="https://img.shields.io/badge/Download_for_Android-Free-3ddc84?style=for-the-badge&logo=android&logoColor=white" alt="Download DualSub Replay for Android, free" height="56"></a>
+  <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><img src="docs/images/download-for-android.svg" alt="Download DualSub Replay for Android, free" width="300" height="72"></a>
 </p>
 
 <p align="center">
