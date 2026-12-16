@@ -6,6 +6,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// Test build of main before v1.11.1. This PR is closed without merging.
 val appVersionCode = 35
 val appVersionName = "1.0.4"
 val releaseStoreFile = providers.environmentVariable("ANDROID_RELEASE_STORE_FILE").orNull
