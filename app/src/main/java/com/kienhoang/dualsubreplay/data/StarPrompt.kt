@@ -1,6 +1,5 @@
 package com.kienhoang.dualsubreplay.data
 
-import com.kienhoang.dualsubreplay.playback.WebVideoPlayback
 import java.time.Instant
 import java.time.YearMonth
 import java.time.ZoneId
@@ -19,9 +18,6 @@ internal const val STAR_PROMPT_LATER_MS = 5L * 60 * 60 * 1000
 
 /** Maybe later twice, and the card never comes back. */
 internal const val STAR_PROMPT_MAX_ASKS = 2
-
-/** A paused video this close to its end has ended. */
-internal const val STAR_PROMPT_END_SLACK_MS = 2_000L
 
 internal const val STAR_PROMPT_DUE_PREFERENCE = "star_prompt_due_ms"
 internal const val STAR_PROMPT_ASKS_PREFERENCE = "star_prompt_asks"
@@ -67,17 +63,6 @@ internal fun starPromptLater(
     } else {
         memory.copy(asks = asks, dueMs = totalMs.coerceAtLeast(0) + STAR_PROMPT_LATER_MS)
     }
-}
-
-/**
- * A calm moment for the card: no video page open, or a video that has ended. A paused video does not
- * count, because people pause to read a line or look up a word.
- */
-internal fun starPromptCalm(playback: WebVideoPlayback?): Boolean {
-    if (playback == null) return true
-    if (!playback.paused) return false
-    val duration = playback.durationMs ?: return false
-    return duration > 0 && playback.positionMs >= duration - STAR_PROMPT_END_SLACK_MS
 }
 
 /** The "Learning with us since …" line needs at least this much watched time (owner pick 2026-11-29). */

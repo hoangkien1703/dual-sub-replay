@@ -106,8 +106,9 @@ private val RemoteNotice.textRes: Int
  * The update reminder, the security update dialog and a remote notice (owner request 2026-10-30), the
  * Google Play build's restart card for a downloaded update (owner pick 2026-12-06), and the card after a
  * crash (owner pick 2026-12-08), and the one-time Ocean theme card (owner request 2026-12-15). They sit
- * over the main screen at the bottom and never over a playing video: one found while a video plays
- * waits until it is paused.
+ * over the main screen at the bottom. The security dialog, a remote notice and the crash card show where they
+ * happen, never over a playing video; the update banner, the restart card, the Ocean card and the celebrations
+ * show only on the YouTube home page and stay until tapped or for [HOME_CARD_SHOW_MS] (owner rule 2026-12-16).
  */
 @Composable
 internal fun AppNoticesHost() {
@@ -121,22 +122,26 @@ internal fun AppNoticesHost() {
     val switches by RemoteSwitchState.switches.collectAsState()
     val preferences = remember(context) { context.getSharedPreferences("dual_sub_preferences", 0) }
     var closedNotice by remember { mutableStateOf(preferences.getString(REMOTE_NOTICE_CLOSED_PREFERENCE, null)) }
+    val onHome by YouTubeHomePage.onHome.collectAsState()
     val update = (state as? UpdateState.Available)?.update
-    val showReminder = update != null && reminderVisible(reminder, playing)
+    // Important notices show where they happen (never over a playing video); the rest only on the YouTube home page.
+    val showSecurity = update != null && reminder == UpdateReminder.SECURITY && reminderVisible(reminder, playing)
+    val showBanner =
+        rememberHomeCardShows(ready = update != null && reminder == UpdateReminder.BANNER, onHome = onHome, key = update?.versionName)
+    val showReminder = showSecurity || showBanner
     LaunchedEffect(showReminder, update?.versionName) {
         if (showReminder) AppUpdater.onReminderShown(context)
     }
-    val showSecurity = showReminder && reminder == UpdateReminder.SECURITY
     if (showSecurity && update != null) SecurityUpdateDialog(update)
     val notice = switches.notice
     val noticeId = remoteNoticeId(switches)
     val showNotice = notice != null && !playing && noticeId != closedNotice
-    val showBanner = showReminder && reminder == UpdateReminder.BANNER
-    val showRestart = playUpdateRestartVisible(playing)
+    val restartReady by PlayUpdateRestart.ready.collectAsState()
+    val showRestart = rememberHomeCardShows(ready = restartReady, onHome = onHome)
     val crashNotice = rememberCrashNotice(visible = !playing && !showSecurity)
     val showOther = showNotice || showBanner || showRestart || crashNotice != null
     // The Ocean card, then the star and milestone cards, wait until nothing else is shown.
-    val lastCard = rememberLastNoticeCard(playing = playing, othersShown = showOther || showSecurity)
+    val lastCard = rememberLastNoticeCard(onHome = onHome, othersShown = showOther || showSecurity)
     if (!showOther && lastCard == null) return
     Box(
         Modifier.fillMaxSize().navigationBarsPadding().padding(16.dp),
@@ -219,13 +224,6 @@ private fun UpdateBannerCard(update: AppUpdate) {
             Text(stringResource(R.string.updates_update))
         }
     }
-}
-
-/** The Google Play build's downloaded update (owner pick 2026-12-06), never over a playing video. */
-@Composable
-private fun playUpdateRestartVisible(playing: Boolean): Boolean {
-    val ready by PlayUpdateRestart.ready.collectAsState()
-    return ready && !playing
 }
 
 /** The Google Play build's downloaded update: Restart lets Play install it and open the app again. */

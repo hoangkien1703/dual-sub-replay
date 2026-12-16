@@ -36,12 +36,11 @@ a learning app on the day (owner OK 2026-12-14). It still shows only once a year
   and a tap doesn't end them, so a stray tap can't lose them (owner ask 2026-12-14); opening a video still ends them
   once it plays. Taps always reach the app. Keep any new effect within these limits (`SIMPLE_EFFECT_MAX_MS`).
 - **Never over playing subtitles:** effects last a few seconds, take no touches, and end the moment a video's
-  subtitles move; the banner then stops scrolling. Nothing animates while a video plays. The simple effects of later
-  opens (light snow, simple fireworks) don't show at all while a video is open, only on the home page.
-- **Big effect waits for the video page to be left:** if the app opens on a video page (a video open, or the open tab's
-  page is a video, which reopens a moment after the app opens), the big effect is kept back and shows when the person
-  leaves that page during this open; it counts as shown only then. A simple effect on a video page is skipped and
-  doesn't count toward the twice-an-hour limit (owner report 2026-12-14: the reopening video ended the effect at once).
+  subtitles move; the banner then stops scrolling. Nothing animates while a video plays.
+- **Effects wait for the YouTube home page:** effects show only on the YouTube home page (owner rule 2026-12-16, see
+  [ui-rules.md](../agents/ui-rules.md)). If the app opens anywhere else (a video, a search, a channel, or a tab that
+  reopens on a video), the effect that is due, big or simple, is kept back and shows when the person reaches the home
+  page during this open; it counts as shown, and toward the twice-an-hour limit, only then.
 - **After the app-open animation (owner ask 2026-12-15):** on a cold start the effect and the greeting wait until the
   app-open animation has finished, then 0.5 s more (`HOLIDAY_AFTER_APP_OPEN_MS`, `HolidayEffects.afterAppOpen`), so they
   never play under the opening cover. When the app only comes back to the front they start at once. A tap during the

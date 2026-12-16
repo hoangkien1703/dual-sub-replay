@@ -539,7 +539,9 @@ private fun DualSubExperience(
     val differentTabAccounts by rememberDifferentTabAccounts()
     val snackbars = remember { SnackbarHostState() }
     val pageTabActions = rememberPageTabActions(tabActions, state.browserTabs, snackbars)
-    val holiday = rememberHolidayEffects(state.targetLanguage, state.sourcePreference, state.onVideoPage())
+    // Celebrations, effects and banners show only on the YouTube home page (docs/agents/ui-rules.md).
+    val onHomePage = rememberHomePageShown(state, tvLayout, tvHomeShown)
+    val holiday = rememberHolidayEffects(state.targetLanguage, state.sourcePreference, onHomePage)
 
     AppNavigation(
         onPractice = onVocabulary,

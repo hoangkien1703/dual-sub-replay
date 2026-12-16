@@ -22,8 +22,9 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
   playing video (`data/UpdateReminders.kt`, `ui/AppNotices.kt`).
   The same host shows the one-time star card and the watched-hours milestone cards (5 h to 10,000 h)
   ([spec](../../specs/archive/2026-11-29-star-prompt.md)): star after 2 watched hours (1 more for people who updated),
-  only with no video page or an ended video, never on TV (`data/StarPrompt.kt`, `ui/StarPrompt.kt`,
-  `ui/LearningMilestones.kt`).
+  never on TV (`data/StarPrompt.kt`, `ui/StarPrompt.kt`, `ui/LearningMilestones.kt`). The star and milestone cards,
+  the Ocean card, the update banner and the restart card show only on the YouTube home page and stay until tapped
+  or for 10 s (owner rule 2026-12-16, `ui/HomePageMoments.kt`, [ui-rules.md](../../agents/ui-rules.md)).
   Since 2026-11-08 ([spec](../../specs/archive/2026-11-08-smaller-app-updates.md)) an update from one of the
   last 15 releases (or the previous preview build) downloads a ~3 MB patch and rebuilds the APK
   from the installed one (`tools/apk_patch.py`, `data/UpdatePatches.kt`), falling back to the
@@ -32,7 +33,8 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
   `src/play/.../update/AppUpdater.kt` asks Google Play's in-app updates (`com.google.android.play:app-update`,
   Play build only) in Flexible mode: Play's own offer when Play has had the update 3+ days, at most weekly and
   never over a playing video (`update/PlayUpdatePrompt.kt`), or at once from Check for updates; Play downloads
-  it, and the "A new version is ready." card's Restart calls `completeUpdate()` so Play installs it.
+  it, and the "A new version is ready." card's Restart calls `completeUpdate()` so Play installs it (the card waits
+  for the YouTube home page).
 - Remote switches (owner decision 2026-10-30, switches only): `update/RemoteSwitchFetcher.kt` reads
   `remote-config/switches.json` from `raw.githubusercontent.com` when the app opens, at most hourly since 2026-12-08
   (owner OK: a crashing feature must turn off fast; still only while Tell me about new versions is on; 64 KiB cap,

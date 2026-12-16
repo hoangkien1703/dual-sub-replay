@@ -43,6 +43,7 @@ import com.kienhoang.dualsubreplay.ui.theme.BRAND_SAPPHIRE
 import com.kienhoang.dualsubreplay.ui.theme.LocalBrandCorner
 import com.kienhoang.dualsubreplay.ui.theme.dualSubColorScheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -135,21 +136,26 @@ class HolidayEffectsUiTest {
         saveUiEvidence("holiday-effects-setting", compose.onRoot().captureToImage())
     }
 
-    /** A video tab reopening as the app opens kept the big effect for one blink (owner report, 2026-12-14). */
-    @Test fun bigEffectWaitsUntilTheVideoPageIsLeft() {
+    /**
+     * Effects show only on the YouTube home page (owner rule 2026-12-16): one due while another page shows, big or
+     * simple, waits for the home page and does not count as shown until then.
+     */
+    @Test fun effectsWaitUntilTheHomePage() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         holidayShownStore(context).edit().clear().commit()
         try {
             val christmasDay = LocalDate.of(2026, 12, 25)
             val effects = HolidayEffects()
-            effects.onOpen(context, christmasDay, lunarCulture = null, onVideoPage = true)
+            effects.onOpen(context, christmasDay, lunarCulture = null, onHomePage = false)
             assertNull(effects.show)
-            effects.onLeftVideoPage(context)
+            effects.onReachedHomePage(context)
             assertEquals(christmas, effects.show)
             effects.clear()
-            // It counts as shown now: a later open that day never brings the big effect back.
-            effects.onOpen(context, christmasDay, lunarCulture = null, onVideoPage = true, skipGap = true)
-            effects.onLeftVideoPage(context)
+            // It counts as shown now: a later open that day brings the simple effect, which waits for the home page too.
+            effects.onOpen(context, christmasDay, lunarCulture = null, onHomePage = false, skipGap = true)
+            assertNull(effects.show)
+            effects.onReachedHomePage(context)
+            assertNotNull(effects.show)
             assertTrue(effects.show?.big != true)
         } finally {
             holidayShownStore(context).edit().clear().commit()
@@ -166,17 +172,17 @@ class HolidayEffectsUiTest {
         try {
             val christmasDay = LocalDate.of(2026, 12, 25)
             val effects = HolidayEffects()
-            effects.onOpen(context, christmasDay, lunarCulture = null, onVideoPage = false)
+            effects.onOpen(context, christmasDay, lunarCulture = null, onHomePage = true)
             assertEquals(christmas, effects.show)
             effects.clear()
-            effects.onOpen(context, christmasDay, lunarCulture = null, onVideoPage = false)
+            effects.onOpen(context, christmasDay, lunarCulture = null, onHomePage = true)
             assertNull(effects.show)
             // Picking a date again forgets what was shown: the big effect comes back once, then the gap holds again.
             holidayShownStore(context).edit().also(::forgetShownHolidayEffects).commit()
-            effects.onOpen(context, christmasDay, lunarCulture = null, onVideoPage = false)
+            effects.onOpen(context, christmasDay, lunarCulture = null, onHomePage = true)
             assertEquals(christmas, effects.show)
             effects.clear()
-            effects.onOpen(context, christmasDay, lunarCulture = null, onVideoPage = false)
+            effects.onOpen(context, christmasDay, lunarCulture = null, onHomePage = true)
             assertNull(effects.show)
         } finally {
             holidayShownStore(context).edit().clear().commit()

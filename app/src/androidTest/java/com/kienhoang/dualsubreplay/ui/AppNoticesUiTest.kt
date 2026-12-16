@@ -29,6 +29,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
@@ -54,8 +55,14 @@ class AppNoticesUiTest {
             critical = critical,
         )
 
+    @Before
+    fun onTheHomePage() {
+        YouTubeHomePage.set(true)
+    }
+
     @After
     fun forget() {
+        YouTubeHomePage.set(false)
         preferences
             .edit()
             .remove(UPDATE_REMINDERS_PREFERENCE)
@@ -89,6 +96,25 @@ class AppNoticesUiTest {
         composeRule.onNodeWithTag("update_banner_skip").performClick()
         composeRule.waitUntil(5_000) { composeRule.onAllNodes(hasTestTag("update_banner")).fetchSemanticsNodes().isEmpty() }
         composeRule.runOnIdle { assertEquals("1.9.0", preferences.getString("update_reminder_skipped", null)) }
+    }
+
+    @Test
+    fun theBannerWaitsForTheHomePageThenStaysUntilItsTimeIsUp() {
+        // The app opened straight into a video: the banner waits for the home page (owner rule 2026-12-16).
+        YouTubeHomePage.set(false)
+        AppUpdater.showReminderForTest(update(), UpdateReminder.BANNER)
+        composeRule.setContent { DualSubTheme { AppNoticesHost() } }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("update_banner").assertDoesNotExist()
+        composeRule.runOnIdle { YouTubeHomePage.set(true) }
+        composeRule.waitUntil(5_000) { composeRule.onAllNodes(hasTestTag("update_banner")).fetchSemanticsNodes().isNotEmpty() }
+        // Another page opening does not take it away.
+        composeRule.runOnIdle { YouTubeHomePage.set(false) }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("update_banner").assertIsDisplayed()
+        // Left alone, it goes after its time.
+        composeRule.mainClock.advanceTimeBy(HOME_CARD_SHOW_MS + 1_000)
+        composeRule.waitUntil(5_000) { composeRule.onAllNodes(hasTestTag("update_banner")).fetchSemanticsNodes().isEmpty() }
     }
 
     @Test

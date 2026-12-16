@@ -55,6 +55,7 @@ class StarPromptUiTest {
             .remove(APP_COLOR_THEME_PREFERENCE)
             .commit()
         WebVideoBridge.publish(null)
+        YouTubeHomePage.set(false)
     }
 
     @Test
@@ -103,37 +104,53 @@ class StarPromptUiTest {
         }
     }
 
-    @Test
-    fun aDueCardWaitsWhileAVideoPlaysAndMaybeLaterAsksAgainLater() {
+    private fun starCardDue() {
         preferences
             .edit()
             .putLong(STAR_PROMPT_DUE_PREFERENCE, 0)
             .putInt(STAR_PROMPT_ASKS_PREFERENCE, 0)
             .commit()
-        WebVideoBridge.publish(
-            WebVideoPlayback("abc", "Title", paused = false, positionMs = 60_000, durationMs = 600_000, playbackRate = 1f),
-        )
+    }
+
+    private fun starCardShown() = composeRule.onAllNodes(hasTestTag("star_prompt")).fetchSemanticsNodes().isNotEmpty()
+
+    @Test
+    fun aDueCardWaitsForTheHomePageStaysWhenAVideoOpensAndMaybeLaterAsksAgainLater() {
+        starCardDue()
+        // The app opened straight into a video: the card waits (owner rule 2026-12-16).
+        YouTubeHomePage.set(false)
         composeRule.setContent { DualSubTheme { AppNoticesHost() } }
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("star_prompt").assertDoesNotExist()
-        // A plain pause is not a calm moment: people pause to read a line.
+        composeRule.runOnIdle { YouTubeHomePage.set(true) }
+        composeRule.waitUntil(5_000) { starCardShown() }
+        // Opening a video from the home page does not take it away.
         composeRule.runOnIdle {
+            YouTubeHomePage.set(false)
             WebVideoBridge.publish(
-                WebVideoPlayback("abc", "Title", paused = true, positionMs = 60_000, durationMs = 600_000, playbackRate = 1f),
+                WebVideoPlayback("abc", "Title", paused = false, positionMs = 60_000, durationMs = 600_000, playbackRate = 1f),
             )
         }
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("star_prompt").assertDoesNotExist()
-        // The video ended.
-        composeRule.runOnIdle {
-            WebVideoBridge.publish(
-                WebVideoPlayback("abc", "Title", paused = true, positionMs = 599_500, durationMs = 600_000, playbackRate = 1f),
-            )
-        }
-        composeRule.waitUntil(5_000) { composeRule.onAllNodes(hasTestTag("star_prompt")).fetchSemanticsNodes().isNotEmpty() }
+        composeRule.onNodeWithTag("star_prompt").assertIsDisplayed()
         composeRule.onNodeWithTag("star_prompt_later").performClick()
-        composeRule.waitUntil(5_000) { composeRule.onAllNodes(hasTestTag("star_prompt")).fetchSemanticsNodes().isEmpty() }
+        composeRule.waitUntil(5_000) { !starCardShown() }
         composeRule.runOnIdle {
+            assertEquals(1, preferences.getInt(STAR_PROMPT_ASKS_PREFERENCE, 0))
+            assertFalse(preferences.getBoolean(STAR_PROMPT_DONE_PREFERENCE, false))
+        }
+    }
+
+    @Test
+    fun aCardLeftAloneGoesAfterItsTimeAndAsksAgainLater() {
+        starCardDue()
+        YouTubeHomePage.set(true)
+        composeRule.setContent { DualSubTheme { AppNoticesHost() } }
+        composeRule.waitUntil(5_000) { starCardShown() }
+        composeRule.mainClock.advanceTimeBy(HOME_CARD_SHOW_MS + 1_000)
+        composeRule.waitUntil(5_000) { !starCardShown() }
+        composeRule.runOnIdle {
+            // Left alone counts as Maybe later, so the card asks once more later.
             assertEquals(1, preferences.getInt(STAR_PROMPT_ASKS_PREFERENCE, 0))
             assertFalse(preferences.getBoolean(STAR_PROMPT_DONE_PREFERENCE, false))
         }

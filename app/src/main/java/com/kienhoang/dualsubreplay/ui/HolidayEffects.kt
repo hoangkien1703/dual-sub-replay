@@ -61,7 +61,6 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.RemoteSwitchState
-import com.kienhoang.dualsubreplay.data.VideoKeys
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
@@ -201,19 +200,19 @@ internal class HolidayEffects {
         show = null
     }
 
-    /** A big effect kept back at this open because a video page was open, and the year it counts for. */
+    /** An effect kept back at this open because the YouTube home page was not showing, and the year it counts for. */
     private var held: Pair<HolidayShow, Int>? = null
 
     /**
-     * The app came to the front. On a video page (also one that is still reopening as the app opens), the playing
-     * video would end the effect at once: a big effect waits until the person leaves that page ([onLeftVideoPage]), and
-     * a simple one is skipped. Neither counts as shown until it shows (owner report, 2026-12-14).
+     * The app came to the front. Effects show only on the YouTube home page (owner rule, 2026-12-16): anywhere else,
+     * big or simple, the effect waits until the person reaches the home page ([onReachedHomePage]). It does not count
+     * as shown until it shows.
      */
     fun onOpen(
         context: Context,
         date: LocalDate,
         lunarCulture: String?,
-        onVideoPage: Boolean,
+        onHomePage: Boolean,
         skipGap: Boolean = false,
     ) {
         held = null
@@ -224,15 +223,15 @@ internal class HolidayEffects {
         val last = store.getLong(LAST_SHOWN_KEY, 0L).takeIf { it in 1..now }
         val sinceLast = if (skipGap) null else last?.let { now - it }
         val next = holidayShowOnOpen(date, shown, sinceLast, lunarCulture) ?: return
-        if (onVideoPage) {
-            if (next.big) held = next to date.year
+        if (!onHomePage) {
+            held = next to date.year
             return
         }
         showAndRemember(context, next, date.year)
     }
 
-    /** The person left the video page: a big effect kept back when the app opened shows now. */
-    fun onLeftVideoPage(context: Context) {
+    /** The person reached the YouTube home page: an effect kept back when the app opened shows now. */
+    fun onReachedHomePage(context: Context) {
         val (next, year) = held ?: return
         held = null
         showAndRemember(context, next, year)
@@ -252,12 +251,6 @@ internal class HolidayEffects {
     }
 }
 
-/** True on a video page: a video is open, or the open tab's page is a video that reopens a moment after the app opens. */
-internal fun DualSubUiState.onVideoPage(): Boolean {
-    val openTabUrl = browserTabs.active?.url
-    return activeVideoId != null || openTabUrl?.let(VideoKeys::fromUrl) != null
-}
-
 /** The phone's own language (not the app's interface language, which may be set apart from it). */
 private fun systemLanguage(): String? {
     val locales = Resources.getSystem().configuration.locales
@@ -267,20 +260,20 @@ private fun systemLanguage(): String? {
 /**
  * The holiday effects for each app open (each time the app comes to the front). [nativeLanguage] and
  * [learningLanguage] (then the phone's language) choose whether Lunar New Year shows, and whose day it is.
- * [onVideoPage] is true while a video is open or the open tab's page is a video (it reopens as the app opens).
+ * [onHomePage] is true while the YouTube home page shows (on TV, the app's own TV home); effects wait for it.
  */
 @Composable
 internal fun rememberHolidayEffects(
     nativeLanguage: String?,
     learningLanguage: String?,
-    onVideoPage: Boolean,
+    onHomePage: Boolean,
 ): HolidayEffects {
     val context = LocalContext.current
     val forced = LocalHolidayLogoDate.current
     val effects = remember { HolidayEffects() }
     val on = rememberHolidayEffectsOn()
     val currentOn by rememberUpdatedState(on)
-    val currentOnVideoPage by rememberUpdatedState(onVideoPage)
+    val currentOnHomePage by rememberUpdatedState(onHomePage)
     val phoneLanguage = remember { systemLanguage() }
     val culture by rememberUpdatedState(lunarNewYearCultureFor(nativeLanguage, learningLanguage, phoneLanguage))
     SideEffect { HolidayLogoCulture.culture = culture }
@@ -297,11 +290,11 @@ internal fun rememberHolidayEffects(
         val test = if (forced == null) testDate else null
         if (currentOn) {
             val testCulture = if (test != null) culture ?: HOLIDAY_TEST_LUNAR_CULTURE else culture
-            effects.onOpen(context, forced ?: test ?: LocalDate.now(), testCulture, currentOnVideoPage)
+            effects.onOpen(context, forced ?: test ?: LocalDate.now(), testCulture, currentOnHomePage)
         }
         onStopOrDispose { effects.clear() }
     }
-    LaunchedEffect(effects, onVideoPage) { if (!onVideoPage) effects.onLeftVideoPage(context) }
+    LaunchedEffect(effects, onHomePage) { if (onHomePage) effects.onReachedHomePage(context) }
     // A still banner shows for HOLIDAY_BANNER_MS; a scrolling one ends after its passes (this is only a backstop).
     LaunchedEffect(effects.show, effects.bannerOn, effects.bannerScrolls, effects.afterAppOpen) {
         if (effects.bannerOn && effects.afterAppOpen) {

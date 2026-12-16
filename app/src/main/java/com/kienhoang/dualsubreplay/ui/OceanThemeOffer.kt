@@ -8,6 +8,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -133,14 +134,19 @@ internal class OceanOffer(
 )
 
 /**
- * The Ocean card's state. It waits while [visible] is false (a video plays, or another card shows);
- * Undo after Try it stays for a few seconds whatever else happens.
+ * The Ocean card's state. It waits while [othersShown] and shows only on the YouTube home page ([onHome]), then
+ * stays until answered or for [HOME_CARD_SHOW_MS] (unanswered, it comes back after the app opens again). Undo
+ * after Try it stays for a few seconds whatever else happens.
  */
 @Composable
-internal fun rememberOceanOffer(visible: Boolean): OceanOffer? {
+internal fun rememberOceanOffer(
+    othersShown: Boolean,
+    onHome: Boolean,
+): OceanOffer? {
     val context = LocalContext.current
     val preferences = remember(context) { studyPreferences(context) }
     val pending by rememberStoredSetting(OCEAN_OFFER_PREFERENCE, APP_COLOR_THEME_PREFERENCE) { oceanOfferPending(it) }
+    val visible = rememberHomeCardShows(ready = pending && !othersShown, onHome = onHome)
     var before by remember { mutableStateOf<ColorsBeforeOcean?>(null) }
     LaunchedEffect(before) {
         if (before != null) {
@@ -183,23 +189,45 @@ internal fun OceanOfferCard(offer: OceanOffer) {
 }
 
 /**
- * The card that waits until nothing else is shown: the one-time Ocean card (owner request 2026-12-15),
- * never over a video, else the star or a milestone card (owner requests 2026-11-29), never on a TV.
+ * The card that waits until nothing else is shown: the one-time Ocean card (owner request 2026-12-15), else the
+ * star or a milestone card (owner requests 2026-11-29), never on a TV. Both show only on the YouTube home page and
+ * stay until tapped or for [HOME_CARD_SHOW_MS] (owner rule 2026-12-16): a star card left alone asks again later
+ * (as Maybe later does), a milestone card left alone counts as seen.
  */
 @Composable
 internal fun rememberLastNoticeCard(
-    playing: Boolean,
+    onHome: Boolean,
     othersShown: Boolean,
 ): (@Composable () -> Unit)? {
-    val ocean = rememberOceanOffer(visible = !playing && !othersShown)
+    val ocean = rememberOceanOffer(othersShown = othersShown, onHome = onHome)
     val celebration = rememberLearningCelebration(enabled = !LocalTvLayout.current)
+    val currentCelebration by rememberUpdatedState(celebration)
+    val celebrationShows =
+        rememberHomeCardShows(
+            ready = celebration != null && ocean == null && !othersShown,
+            onHome = onHome,
+            key = celebration?.let(::celebrationKey),
+        ) {
+            when (val shown = currentCelebration) {
+                is LearningCelebration.Star -> shown.onLater()
+                is LearningCelebration.Milestone -> shown.onClose()
+                null -> Unit
+            }
+        }
     return when {
         ocean != null -> {
             { OceanOfferCard(ocean) }
         }
-        celebration != null && !othersShown -> {
+        celebration != null && celebrationShows -> {
             { LearningCelebrationCard(celebration) }
         }
         else -> null
     }
 }
+
+/** Tells one celebration from the next; the star card's watched time changes while it shows, so it is left out. */
+private fun celebrationKey(celebration: LearningCelebration): String =
+    when (celebration) {
+        is LearningCelebration.Star -> "star"
+        is LearningCelebration.Milestone -> "milestone:${celebration.hours}"
+    }
