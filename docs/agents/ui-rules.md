@@ -50,6 +50,12 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 - **"Brighter playing line" is on by default** (owner pick 2026-12-16); the dimmer soft fill stays as the switch's
   off setting.
 
+## README
+
+- **The download button is the Deep Ocean badge with a green Android robot** (owner pick "B1", 2026-12-16):
+  `docs/images/download-for-android.svg`, shown at 300×72, two lines "FREE DOWNLOAD FOR / Android". Keep "Free" on
+  it and keep its link to `releases/latest/download/DualSub-Replay.apk`.
+
 ## Text
 
 - **No explanatory hint text in the UI** (owner, 2026-11-27; details in [owner-preferences.md](owner-preferences.md)).
