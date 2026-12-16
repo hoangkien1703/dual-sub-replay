@@ -174,7 +174,7 @@ If DualSub Replay helps your learning, consider [starring the repository](https:
 
 ### Use the app in your language
 
-The interface is available in English, Tiếng Việt, Español, Português (Brasil), 日本語, 한국어, 简体中文, Bahasa Indonesia and Azərbaycan dili. It follows your phone's language; the globe button at the bottom of the menu picks another.
+The interface is available in English, Tiếng Việt, Español, Português (Brasil), 日本語, 한국어, 简体中文, Bahasa Indonesia and Azərbaycan dili. It follows your phone's language; **Settings → App → App language** picks another.
 
 ## Quick start
 
