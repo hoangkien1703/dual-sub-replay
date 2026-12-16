@@ -570,6 +570,8 @@ internal enum class SearchableSetting(
     BILIBILI_TV(R.string.beta_bilibili_tv_title, MoreSettingsSection.BETA, "beta_bilibili_tv_switch", setOf(BETA_BILIBILI_TV_PREFERENCE)),
     TEXT_ON_THE_VIDEO(R.string.screen_text_title, MoreSettingsSection.BETA, "beta_screen_text_switch", setOf(BETA_SCREEN_TEXT_PREFERENCE)),
     TV_LAYOUT(R.string.tv_layout_title, MoreSettingsSection.BETA, "tv_layout_switch", setOf(TV_LAYOUT_PREFERENCE)),
+    PRIVACY_POLICY(R.string.navigation_privacy_policy, MoreSettingsSection.ABOUT, "privacy_policy_link", emptySet()),
+    OPEN_SOURCE_LICENSES(R.string.navigation_licenses, MoreSettingsSection.ABOUT, "open_source_licenses", emptySet()),
 
     // The assistant's own settings (owner pick 2026-11-11: Search found none of them). They live in the
     // assistant's preferences, which Often changed does not follow, so they have no keys.

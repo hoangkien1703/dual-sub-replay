@@ -16,4 +16,6 @@
     <string name="navigation_privacy_policy">Kebijakan privasi</string>
     <string name="navigation_loading_license">Memuat lisensi…</string>
     <string name="navigation_license_summary">DualSub Replay © 2026 Hoang Trung Kien. Aplikasi ini adalah perangkat lunak bebas di bawah Lisensi MIT dan disediakan tanpa jaminan. Lisensi pustaka yang disertakan tercantum di bawah; daftar lengkapnya ada di THIRD_PARTY_NOTICES.md di repositori GitHub.</string>
+    <string name="settings_section_about_title">Tentang</string>
+    <string name="settings_about_summary">Kebijakan privasi dan lisensi sumber terbuka</string>
 </resources>

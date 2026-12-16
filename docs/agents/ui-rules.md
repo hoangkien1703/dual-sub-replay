@@ -24,6 +24,14 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
     `AppNoticesUiTest`, `StarPromptUiTest`, `OceanThemeOfferUiTest` and `HolidayEffectsUiTest`.
 - **Holiday effects wait 0.5 s after the app-open animation** on a cold start (owner ask 2026-12-15).
 
+## Side menu
+
+- **The menu's bottom bar is pinned** outside the scrolling part, so it stays in view however many tabs are open
+  (owner pick 2026-12-16). It holds Discord, GitHub and Report a problem as small round icons (owner pick "A, icon
+  row"), each named for TalkBack and in a long-press tooltip. The planned slim Pro button goes in this bar. Keep the
+  bar short: Device language and Check for updates scroll with the menu, and Privacy policy and Open-source licenses
+  live in Settings > About. Code: `DrawerLinkBar` in `ui/DrawerFooter.kt`; test `DrawerLinkBarUiTest`.
+
 ## Holiday effects are a surprise
 
 - Never describe them in settings text, release notes, README or the website (owner rule 2026-12-14). Internal docs

@@ -57,6 +57,16 @@ class SettingsSectionsTest {
     }
 
     @Test
+    fun aboutHoldsThePrivacyPolicyAndLicencesJustAboveBackup() {
+        val (group, sections) = settingsGroupsOnPage(withAiAssistant = true).last()
+        assertEquals(SettingsGroup.APP, group)
+        assertEquals(MoreSettingsSection.ABOUT, sections[sections.size - 2])
+        assertTrue(MoreSettingsSection.ABOUT in settingsGroupsOnPage(withAiAssistant = false, playStore = true).flatMap { it.second })
+        val about = SearchableSetting.entries.filter { it.section == MoreSettingsSection.ABOUT }.map { it.anchor }
+        assertEquals(listOf("privacy_policy_link", "open_source_licenses"), about)
+    }
+
+    @Test
     fun theAiAssistantSectionShowsOnlyInBuildsWithTheAssistant() {
         val without = settingsGroupsOnPage(withAiAssistant = false).flatMap { it.second }
         assertEquals(MoreSettingsSection.entries - MoreSettingsSection.AI_ASSISTANT, without)

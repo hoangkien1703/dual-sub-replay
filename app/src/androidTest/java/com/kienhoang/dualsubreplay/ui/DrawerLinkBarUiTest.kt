@@ -1,0 +1,83 @@
+package com.kienhoang.dualsubreplay.ui
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
+import androidx.test.platform.app.InstrumentationRegistry
+import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
+import org.junit.After
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+
+/**
+ * The menu's link bar (Discord, GitHub, Report a problem) stays pinned at the bottom, so it is in view on
+ * a short phone with ten tabs open and the tab list unfolded (owner pick 2026-12-16).
+ */
+class DrawerLinkBarUiTest {
+    @get:Rule val compose = createComposeRule()
+
+    @Before fun unfoldTheTabList() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        studyPreferences(context).edit().putBoolean(DRAWER_TABS_OPEN_PREFERENCE, true).commit()
+    }
+
+    @After fun foldTheTabList() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        studyPreferences(context).edit().remove(DRAWER_TABS_OPEN_PREFERENCE).commit()
+    }
+
+    private fun tenTabs(): BrowserTabs =
+        (1..MAX_BROWSER_TABS).fold(BrowserTabs()) { tabs, i ->
+            tabs.opened("https://m.youtube.com/watch?v=video$i")!!.withActive { it.copy(title = "Listening practice, part $i") }
+        }
+
+    @Test fun theLinkBarStaysInViewWithTenTabsOnAShortScreen() {
+        compose.setContent {
+            DualSubTheme {
+                // A short phone: 360 x 560 dp.
+                Box(Modifier.size(360.dp, 560.dp)) {
+                    AppNavigation(onPractice = {}, onSettings = {}, tabs = tenTabs()) { menu -> menu() }
+                }
+            }
+        }
+        compose.onNodeWithTag("navigation_menu_button").performClick()
+        compose.waitForIdle()
+        // Check for updates is below the ten tabs, out of view, while the three links are still on screen.
+        compose.onNodeWithTag("check_for_updates").assertIsNotDisplayed()
+        compose.onNodeWithContentDescription("Join our Discord").assertIsDisplayed()
+        compose.onNodeWithContentDescription("See the GitHub repo").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Report a problem").assertIsDisplayed()
+        val sheet = compose.onNodeWithTag("navigation_menu_sheet").fetchSemanticsNode().boundsInRoot
+        val bar = compose.onNodeWithTag("drawer_link_bar").fetchSemanticsNode().boundsInRoot
+        assertTrue("link bar $bar inside the menu $sheet", bar.bottom <= sheet.bottom + 1f && bar.top >= sheet.top)
+        saveUiEvidence("navigation-drawer-ten-tabs")
+        // Scrolling to the end brings Check for updates up, and the bar is still there.
+        compose.onNodeWithTag("check_for_updates").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription("Join our Discord").assertIsDisplayed()
+    }
+
+    @Test fun aLongPressNamesTheIcon() {
+        compose.setContent {
+            DualSubTheme {
+                AppNavigation(onPractice = {}, onSettings = {}) { menu -> menu() }
+            }
+        }
+        compose.onNodeWithTag("navigation_menu_button").performClick()
+        compose.onNodeWithTag("discord_link").performTouchInput { longClick() }
+        compose.onNodeWithText("Join our Discord").assertIsDisplayed()
+        saveUiEvidence("navigation-drawer-link-name")
+    }
+}

@@ -125,66 +125,74 @@ private fun MenuSheet(
         ModalDrawerSheet(
             Modifier.widthIn(max = maxWidth * MENU_WIDTH_FRACTION).testTag("navigation_menu_sheet"),
         ) {
-            BoxWithConstraints(
-                Modifier.fillMaxHeight().onGloballyPositioned { coords ->
-                    val top = coords.positionInRoot().y
-                    viewportTop = top
-                    viewportBottom = top + coords.size.height
-                },
-            ) {
-                Column(
-                    Modifier.verticalScroll(drawerScrollState).heightIn(min = maxHeight).padding(12.dp),
-                    verticalArrangement = Arrangement.SpaceBetween,
+            // The menu scrolls above the link bar, which stays pinned at the bottom so Discord, GitHub and
+            // Report a problem are in view however many tabs are open (owner pick 2026-12-16).
+            Column(Modifier.fillMaxHeight()) {
+                BoxWithConstraints(
+                    Modifier.weight(1f).onGloballyPositioned { coords ->
+                        val top = coords.positionInRoot().y
+                        viewportTop = top
+                        viewportBottom = top + coords.size.height
+                    },
                 ) {
-                    Column {
-                        DrawerHeader(onClose = closeMenu)
-                        Spacer(Modifier.height(8.dp))
-                        if (tabs != null) {
-                            DrawerTabsSection(
-                                tabs = tabs,
-                                differentAccounts = differentTabAccounts,
-                                actions = tabActions,
-                                closeDrawer = closeMenu,
-                                drawerScrollState = drawerScrollState,
-                                drawerViewportTop = viewportTop,
-                                drawerViewportBottom = viewportBottom,
-                                onDraggingChange = onDraggingTabChange,
+                    Column(
+                        Modifier
+                            .verticalScroll(drawerScrollState)
+                            .heightIn(min = maxHeight)
+                            .padding(start = 12.dp, end = 12.dp, top = 12.dp),
+                        verticalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Column {
+                            DrawerHeader(onClose = closeMenu)
+                            Spacer(Modifier.height(8.dp))
+                            if (tabs != null) {
+                                DrawerTabsSection(
+                                    tabs = tabs,
+                                    differentAccounts = differentTabAccounts,
+                                    actions = tabActions,
+                                    closeDrawer = closeMenu,
+                                    drawerScrollState = drawerScrollState,
+                                    drawerViewportTop = viewportTop,
+                                    drawerViewportBottom = viewportBottom,
+                                    onDraggingChange = onDraggingTabChange,
+                                )
+                            }
+                            NavigationDrawerItem(
+                                icon = { Icon(Icons.Default.School, contentDescription = null) },
+                                label = { Text(stringResource(R.string.navigation_practice)) }, selected = false,
+                                modifier = Modifier.testTag("open_saved_words"),
+                                onClick = {
+                                    closeMenu()
+                                    onPractice()
+                                },
+                            )
+                            NavigationDrawerItem(
+                                icon = { Icon(Icons.Default.Insights, contentDescription = null) },
+                                label = { Text(stringResource(R.string.navigation_progress)) },
+                                selected = false,
+                                modifier = Modifier.testTag("open_progress"),
+                                onClick = {
+                                    closeMenu()
+                                    onProgress()
+                                },
+                            )
+                            NavigationDrawerItem(
+                                icon = { Icon(Icons.Default.Settings, contentDescription = null) },
+                                label = { Text(stringResource(R.string.navigation_settings)) }, selected = false,
+                                onClick = {
+                                    closeMenu()
+                                    onSettings()
+                                },
                             )
                         }
-                        NavigationDrawerItem(
-                            icon = { Icon(Icons.Default.School, contentDescription = null) },
-                            label = { Text(stringResource(R.string.navigation_practice)) }, selected = false,
-                            modifier = Modifier.testTag("open_saved_words"),
-                            onClick = {
-                                closeMenu()
-                                onPractice()
-                            },
-                        )
-                        NavigationDrawerItem(
-                            icon = { Icon(Icons.Default.Insights, contentDescription = null) },
-                            label = { Text(stringResource(R.string.navigation_progress)) },
-                            selected = false,
-                            modifier = Modifier.testTag("open_progress"),
-                            onClick = {
-                                closeMenu()
-                                onProgress()
-                            },
-                        )
-                        NavigationDrawerItem(
-                            icon = { Icon(Icons.Default.Settings, contentDescription = null) },
-                            label = { Text(stringResource(R.string.navigation_settings)) }, selected = false,
-                            onClick = {
-                                closeMenu()
-                                onSettings()
-                            },
-                        )
-                    }
-                    Column(Modifier.padding(horizontal = 4.dp)) {
-                        HorizontalDivider(Modifier.padding(vertical = 16.dp))
-                        AppLanguageButton()
-                        DrawerFooter(beforeOpen = { closeMenu() })
+                        Column(Modifier.padding(horizontal = 4.dp)) {
+                            HorizontalDivider(Modifier.padding(vertical = 16.dp))
+                            AppLanguageButton()
+                            DrawerFooter(beforeOpen = { closeMenu() })
+                        }
                     }
                 }
+                DrawerLinkBar(showDivider = drawerScrollState.canScrollForward, beforeOpen = { closeMenu() })
             }
         }
     }

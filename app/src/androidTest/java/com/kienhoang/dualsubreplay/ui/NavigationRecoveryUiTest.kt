@@ -68,11 +68,15 @@ class NavigationRecoveryUiTest {
                 )
             }
         compose.onNodeWithText("Practice").assertIsDisplayed()
-        compose.onNodeWithText("Open-source licenses").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithTag("check_for_updates").assertIsDisplayed()
+        compose.onNodeWithTag("check_for_updates").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Check for updates").assertIsDisplayed()
+        // The menu's links are three named icons; Privacy policy and the licences live in Settings > About.
+        compose.onNodeWithContentDescription("Join our Discord").assertIsDisplayed()
+        compose.onNodeWithContentDescription("See the GitHub repo").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Report a problem").assertIsDisplayed()
+        compose.onAllNodesWithText("Open-source licenses").assertCountEquals(0)
         saveUiEvidence("navigation-drawer")
-        compose.onNodeWithText("Open-source licenses").performClick()
+        compose.onNodeWithTag("report_problem").performClick()
         compose.onNodeWithTag(DIALOG_CLOSE_TAG).assertIsDisplayed().performClick()
         compose.onNodeWithText("Practice").assertIsNotDisplayed()
         compose.onNodeWithContentDescription("Open navigation menu").performClick()
