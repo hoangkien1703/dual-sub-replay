@@ -1,11 +1,7 @@
 [![Latest release](https://img.shields.io/github/v/release/hoangkien1703/dual-sub-replay?label=latest)](https://github.com/hoangkien1703/dual-sub-replay/releases/latest)
 [![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fhoangkien1703.github.io%2Fdual-sub-replay%2Fdownloads.json)](https://github.com/hoangkien1703/dual-sub-replay/releases)
-[![Android 8+](https://img.shields.io/badge/Android-8.0%2B-3ddc84?logo=android&logoColor=white)](https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk)
 [![Android developer: verified](https://img.shields.io/badge/Android_developer-verified-brightgreen)](#is-it-safe)
 [![Discord](https://img.shields.io/discord/1582566285294702592?label=Discord&logo=discord&logoColor=white&color=5865F2)](https://discord.gg/qgcYvwvEw6)
-[![CI](https://github.com/hoangkien1703/dual-sub-replay/actions/workflows/android.yml/badge.svg)](https://github.com/hoangkien1703/dual-sub-replay/actions/workflows/android.yml)
-[![Source: MIT](https://img.shields.io/badge/Source-MIT-26c6da.svg)](LICENSE)
-[![App distribution: GPL-3.0](https://img.shields.io/badge/App-GPL--3.0-blue.svg)](THIRD_PARTY_NOTICES.md)
 
 <h1 align="center">DualSub Replay</h1>
 
@@ -23,8 +19,7 @@
 
 <p align="center">
   Android 8.0 or newer · No account · No ads<br>
-  Also try: <a href="https://hoangkien1703.github.io/dual-sub-replay/chrome-extension/">Chrome extension</a> · <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/tag/preview">Preview builds</a> (less stable)<br>
-  Questions, ideas or bugs? <a href="https://discord.gg/qgcYvwvEw6">Join our Discord</a>
+  Also try: <a href="https://hoangkien1703.github.io/dual-sub-replay/chrome-extension/">Chrome extension</a> · <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/tag/preview">Preview builds</a> (less stable)
 </p>
 
 <p align="center">
@@ -53,6 +48,20 @@ Android may show a warning because the app comes from GitHub instead of Google P
 **Updating:** open the menu at the top left and tap **Check for updates**. To get new versions without asking, turn on **Settings → Updates & messages → Update automatically**.
 
 > **About preview builds:** they install as a separate app called **DualSub Replay Preview**, so you can keep both. Your saved words do not move between them automatically; use **Saved words → Export** and **Import** to copy them.
+
+## Join the community
+
+<p align="center">
+  <a href="https://discord.gg/qgcYvwvEw6"><img src="https://img.shields.io/badge/Join_our_Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the DualSub Replay Discord" height="48"></a>
+</p>
+
+Chat with other learners and the developer:
+
+- **#general:** say hi, share what you're learning and ask questions.
+- **#new-ideas:** suggest features you would like to see.
+- **#bug-reports:** tell us what went wrong, with your phone model and app version.
+
+Prefer GitHub? Use [Discussions](https://github.com/hoangkien1703/dual-sub-replay/discussions) for ideas and [Issues](https://github.com/hoangkien1703/dual-sub-replay/issues) for bugs. No Discord or GitHub? Email [dualsubreplay.help@gmail.com](mailto:dualsubreplay.help@gmail.com).
 
 ## Why DualSub Replay?
 
@@ -224,15 +233,13 @@ No account or API key is required, and the app has no analytics or advertising S
 - YouTube's official Data API does not let ordinary viewers download captions from arbitrary public videos, so DualSub Replay reads them through YouTube's undocumented internal interfaces. They can change without notice, and their use may be restricted by YouTube's terms. That code is isolated in `YouTubeCaptionProvider` so it can be replaced.
 - Videos play in YouTube's own mobile webpage player; the app does not download video. Spoken-word highlighting depends on YouTube's page and may be unavailable or less precise on some videos and phones, in which case it falls back to sentence timing.
 
-## Community
+## Thanks and support
 
 > "Thank you for creating and sharing DualSub Replay. It's a great open-source app!"
 >
 > — [mrAlishah](https://github.com/hoangkien1703/dual-sub-replay/discussions/81#discussioncomment-19228373), who built [Triple Sub Replay](https://github.com/mrAlishah/triple-sub-replay), a fork that adds a third subtitle line for learning German with English and Persian, and became this project's first code contributor. The third line, video titles and notes on saved words came from Triple Sub Replay
 
-Ideas and questions are welcome in [Discussions](https://github.com/hoangkien1703/dual-sub-replay/discussions). Bug reports and feature requests go to [Issues](https://github.com/hoangkien1703/dual-sub-replay/issues).
-
-**Contact:** if you don't use GitHub, email [dualsubreplay.help@gmail.com](mailto:dualsubreplay.help@gmail.com). Issues are still the best place for bug reports, because everyone can follow them there.
+Questions or ideas? See [Join the community](#join-the-community).
 
 **Support the project:** DualSub Replay is free, with no ads and no tracking, and every feature stays free. If it helps you learn, you can [sponsor us on GitHub](https://github.com/sponsors/hoangkien1703), monthly or once. Sponsorships help pay for running costs such as AI and servers.
 
@@ -295,6 +302,8 @@ Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md), the [Code of
 ## License, reuse and the name
 
 The code is released under the [MIT license](LICENSE). You may copy it, change it and use it for anything, including building your own app and selling it. Please keep the copyright and license notice, and follow the terms of the few data files listed in [third-party notices and build/source information](THIRD_PARTY_NOTICES.md) (for example, the kanji data is CC BY-SA).
+
+The app you download (the APK) is distributed under GPL-3.0, because it includes GPL-3.0 libraries such as youtubedl-android. The source stays MIT.
 
 The MIT license covers the code, not the name. Please don't call your app "DualSub Replay", use its logo, or present your app as made, approved or supported by this project without written permission. A fork should use its own name, icon and Android package name (not `com.kienhoang.dualsubreplay`). Saying "based on DualSub Replay" with a link here is welcome.
 
