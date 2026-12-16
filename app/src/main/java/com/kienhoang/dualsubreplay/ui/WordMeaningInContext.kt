@@ -246,8 +246,7 @@ private fun subtitleJsonRow(reply: String): String? =
     }
 
 /** True for a reply that looks like the subtitle translations' JSON, which is never shown as it is. */
-private fun looksLikeSubtitleJson(reply: String): Boolean =
-    reply.trim().let { it.startsWith("{") && "\"sentences\"" in it }
+private fun looksLikeSubtitleJson(reply: String): Boolean = reply.trim().let { it.startsWith("{") && "\"sentences\"" in it }
 
 /** True when the meaning in context says something the dictionary meaning does not. */
 internal fun differsFromDictionary(
