@@ -161,12 +161,23 @@ internal fun aiTranslationModel(
     pacer: AiKeyPacer = AiKeyPacer.Shared,
     thinking: AiTranslationThinking = AiTranslationThinking.OFF,
     urgent: Boolean = false,
+    /** [AiReplyShape.PLAIN_TEXT] for a request answered in plain text, such as a word's meaning. */
+    shape: AiReplyShape = AiReplyShape.SUBTITLE_JSON,
 ): AiTranslationModel? {
     val provider = settings.provider
     val model = aiTranslationModelName(settings, chosenModel)
     if (keyStore.keys(provider).isEmpty() || model.isBlank()) return null
-    return KeyedAiTranslationModel(provider, model, thinking, settings.baseUrlFor(provider), keyStore, transport, pacer, urgent)
+    return KeyedAiTranslationModel(provider, model, thinking, settings.baseUrlFor(provider), keyStore, transport, pacer, urgent, shape)
 }
+
+/**
+ * What a request's answer looks like. Subtitle translations and sentence breaks are the
+ * `{"sentences":[{"id":…,"rows":[…]}]}` JSON, which Gemini and OpenAI are held to with a JSON schema.
+ * A word's meaning in its sentence, a line's word meanings and Translate again are plain text: held
+ * to that schema, Gemini answered a tapped word with `{"sentences": [{"id": 1, "rows": ["təxminən"]}]}`
+ * and the bar showed it as the meaning (lion737, #81, 2026-12-13).
+ */
+internal enum class AiReplyShape { SUBTITLE_JSON, PLAIN_TEXT }
 
 /**
  * Reads the AI assistant's settings and keys from the app's own storage. An [urgent] model's
@@ -177,6 +188,7 @@ internal fun Context.aiTranslationModel(
     thinking: AiTranslationThinking,
     transport: AiChatTransport,
     urgent: Boolean = false,
+    shape: AiReplyShape = AiReplyShape.SUBTITLE_JSON,
 ): AiTranslationModel? =
     aiTranslationModel(
         readAiAssistantSettings(getSharedPreferences(AI_SETTINGS_PREFERENCES, 0)),
@@ -185,6 +197,7 @@ internal fun Context.aiTranslationModel(
         transport,
         thinking = thinking,
         urgent = urgent,
+        shape = shape,
     )
 
 /** The thinking levels the AI assistant's current service offers for translation. */
@@ -346,6 +359,7 @@ private class KeyedAiTranslationModel(
     private val transport: AiChatTransport,
     private val pacer: AiKeyPacer,
     private val urgent: Boolean,
+    shape: AiReplyShape,
 ) : AiTranslationModel {
     override val scope: String = aiTranslationScope(provider, model, thinking)
 
@@ -362,7 +376,10 @@ private class KeyedAiTranslationModel(
     @Volatile private var effort = wantedEffort.takeUnless { AiRefusedSettings.refusedThinking(effortKey) }
 
     /** Cleared once the model refuses the JSON schema, so later requests do not fail first. */
-    @Volatile private var responseFormat = aiTranslationResponseFormat(provider).takeUnless { AiRefusedSettings.refusedFormat(refusalKey) }
+    @Volatile private var responseFormat =
+        aiTranslationResponseFormat(provider)
+            .takeIf { shape == AiReplyShape.SUBTITLE_JSON }
+            ?.takeUnless { AiRefusedSettings.refusedFormat(refusalKey) }
 
     override suspend fun ask(
         system: String,

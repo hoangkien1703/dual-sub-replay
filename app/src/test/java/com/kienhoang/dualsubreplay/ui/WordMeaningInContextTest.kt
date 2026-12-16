@@ -99,6 +99,15 @@ class WordMeaningInContextTest {
         assertNull(cleanContextMeaning("x".repeat(241), phrase = true))
     }
 
+    // lion737, #81, 2026-12-13: the bar showed {"sentences": [{"id": 1, "rows": ["təxminən"]}]} as the meaning.
+    @Test
+    fun aReplyInTheSubtitleJsonShapeGivesItsRow() {
+        assertEquals("təxminən", cleanContextMeaning("{\"sentences\": [{\"id\": 1, \"rows\": [\"təxminən\"]}]}"))
+        assertEquals("təxminən edilir", cleanContextMeaning("{\"sentences\":[{\"id\":1,\"rows\":[\"təxminən edilir\"]}]}", phrase = true))
+        assertNull(cleanContextMeaning("{\"sentences\": []}"))
+        assertEquals("{curly}", cleanContextMeaning("{curly}"))
+    }
+
     @Test
     fun repliesAreCutToTheMeaning() {
         assertEquals("gedirəm", cleanContextMeaning("\"gedirəm\"\n"))
