@@ -24,6 +24,7 @@ class PlaybackClockWebViewTest {
                 "document.dispatchEvent(new Event('fullscreenchange')); video._time = 3;",
                 "document.dispatchEvent(new Event('fullscreenchange')); video._time = 4;",
                 "video.remove(); video = makeVideo(); video._time = 20;",
+                "video.__dualSubSeekTarget = 2; video._time = 2; video.dispatchEvent(new Event('seeking'));",
             )
         try {
             instrumentation.runOnMainSync {
@@ -82,10 +83,13 @@ class PlaybackClockWebViewTest {
             assertTrue(result[3].seeking)
             assertNotEquals(result[2].sessionId, result[3].sessionId)
             assertFalse(result[4].seeking)
+            assertTrue(isPageScrub(result[4].sessionId))
+            assertFalse(isPageScrub(result[7].sessionId))
             assertEquals(result[4].sessionId, result[6].sessionId)
             assertEquals(4f, result[6].currentSecond!!, 0.01f)
             assertNotEquals(result[6].sessionId, result[7].sessionId)
             assertEquals(20f, result[7].currentSecond!!, 0.01f)
+            assertFalse(isPageScrub(result[8].sessionId))
             assertTrue(result.all { it.sampledAtEpochMs > 0 })
         } finally {
             instrumentation.runOnMainSync { web?.destroy() }

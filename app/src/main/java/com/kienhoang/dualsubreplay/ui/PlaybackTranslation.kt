@@ -5,12 +5,14 @@ import com.kienhoang.dualsubreplay.data.SubtitleStore
 import com.kienhoang.dualsubreplay.translation.GOOGLE_RECHECK_INTERVAL_MS
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -136,11 +138,7 @@ internal suspend fun translatePlaybackWindow(
         }
         val nextIndices = store.windowIndices(request.timeMs)
         if (nextIndices != indices) {
-            val previous = rows.associateBy { it.id }
-            rows =
-                withContext(Dispatchers.IO) { store.read(nextIndices) }.map { row ->
-                    row.copy(translatedText = previous[row.id]?.translatedText ?: known?.invoke(row.id))
-                }
+            rows = store.windowRows(nextIndices, rows, known)
             indices = nextIndices
             upgradedAt = null
         }
@@ -162,11 +160,24 @@ internal suspend fun translatePlaybackWindow(
         }
         rows =
             try {
-                prefetch?.invoke(upcomingTranslationTexts(rows, next))
-                translateRow(rows, next, translate)
+                coroutineScope {
+                    // A model can take seconds. Keep the sole request in flight for the cache,
+                    // but allow a seek to show its own originals and cached translations now.
+                    val watching =
+                        launch {
+                            showSeeksWhileTranslating(store, requests, request, rows, known, upgrades, onWindow)
+                        }
+                    try {
+                        prefetch?.invoke(upcomingTranslationTexts(rows, next))
+                        translateRow(rows, next, translate)
+                    } finally {
+                        watching.cancel()
+                    }
+                }
             } catch (error: Exception) {
                 // Cancelling this loop still ends it; a translator error only stops translating.
                 currentCoroutineContext().ensureActive()
+                if (request.seekGeneration != requests.value.seekGeneration) continue
                 onTranslationFailure(error)
                 if (retryAfterFailureMs == null) {
                     failedAttempt = request.translationAttempt
@@ -180,6 +191,42 @@ internal suspend fun translatePlaybackWindow(
         if (requests.value.enabled && requests.value.seekGeneration == request.seekGeneration) {
             onWindow(rows, nextWindowTranslation(rows, requests.value) != null)
         }
+    }
+}
+
+private suspend fun SubtitleStore.windowRows(
+    indices: IntRange,
+    previous: List<SubtitleSegment>,
+    known: ((Long) -> String?)?,
+): List<SubtitleSegment> {
+    val byId = previous.associateBy { it.id }
+    return withContext(Dispatchers.IO) { read(indices) }.map { row ->
+        val previousRow = byId[row.id]
+        row.copy(
+            translatedText = previousRow?.translatedText ?: known?.invoke(row.id),
+        )
+    }
+}
+
+/** Display only. Never start another translation, mutate the queue, or revive a superseded seek. */
+private suspend fun showSeeksWhileTranslating(
+    store: SubtitleStore,
+    requests: StateFlow<CaptionPlaybackRequest>,
+    initial: CaptionPlaybackRequest,
+    rows: List<SubtitleSegment>,
+    known: ((Long) -> String?)?,
+    upgrades: TranslationUpgrades?,
+    onWindow: (List<SubtitleSegment>, Boolean) -> Unit,
+) {
+    var generation = initial.seekGeneration
+    while (true) {
+        val target = requests.first { it.enabled && it.seekGeneration != generation }
+        generation = target.seekGeneration
+        val window = store.windowRows(store.windowIndices(target.timeMs), rows, known)
+        val latest = requests.value
+        if (!latest.enabled || latest.seekGeneration != generation) continue
+        val visible = if (upgrades == null) window else withUpgrades(window, upgrades.lookup)
+        onWindow(visible, nextWindowTranslation(visible, latest) != null)
     }
 }
 

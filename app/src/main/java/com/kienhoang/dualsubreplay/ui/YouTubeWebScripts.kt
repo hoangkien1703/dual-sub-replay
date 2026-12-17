@@ -81,7 +81,12 @@ internal val WEB_PLAYBACK_SNAPSHOT_INSTALL_SCRIPT: String =
             ['waiting', 'stalled', 'playing', 'seeked', 'seeking', 'emptied'].forEach(function(event) {
               video.addEventListener(event, function() {
                 if (clock.video !== video) return;
-                if (event === 'seeking' || event === 'emptied') clock.state.id = String(performance.timeOrigin) + ':' + (++clock.next);
+                if (event === 'seeking' || event === 'emptied') {
+                  const internal = Math.abs(video.currentTime - video.__dualSubSeekTarget) < 0.35;
+                  delete video.__dualSubSeekTarget;
+                  const scrub = event === 'seeking' && !internal && clock.state.source === video.currentSrc;
+                  clock.state.id = String(performance.timeOrigin) + ':' + (++clock.next) + (scrub ? ':scrub' : '');
+                }
                 clock.state.waiting = event === 'waiting' || event === 'emptied';
               });
             });
@@ -416,6 +421,7 @@ internal fun webReplayScript(second: Float): String {
             || videos.find(function(item) { return item.readyState > 0; })
             || videos[0];
           if (!video) return false;
+          video.__dualSubSeekTarget = $safeSecond;
           video.currentTime = $safeSecond;
           const playRequest = video.play();
           if (playRequest && playRequest.catch) playRequest.catch(function() {});
@@ -867,6 +873,7 @@ internal fun webClipReplayScript(
                 video.muted = true;
                 window.__dualSubClipUnmute = function() { window.__dualSubClipUnmute = null; video.muted = wasMuted; };
               }
+              video.__dualSubSeekTarget = ${startMs / 1000.0};
               video.currentTime = ${startMs / 1000.0};
               const promise = video.play();
               if (promise && promise.catch) promise.catch(stop);
