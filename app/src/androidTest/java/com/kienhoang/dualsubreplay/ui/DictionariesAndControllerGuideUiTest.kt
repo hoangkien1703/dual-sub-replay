@@ -2,6 +2,7 @@ package com.kienhoang.dualsubreplay.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -9,8 +10,12 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.platform.app.InstrumentationRegistry
+import com.kienhoang.dualsubreplay.data.HIDDEN_DICTIONARIES_PREFERENCE
+import com.kienhoang.dualsubreplay.data.HiddenDictionary
 import com.kienhoang.dualsubreplay.data.OWN_DICTIONARIES_PREFERENCE
+import com.kienhoang.dualsubreplay.data.parseHiddenDictionaries
 import com.kienhoang.dualsubreplay.data.parseOwnDictionaries
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import org.junit.After
@@ -21,8 +26,10 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * The tap bar's Dictionaries list (jhonecard, Discussion #81, 2026-12-11) and Settings → Game
- * controller (lion737, #81, 2026-12-10); spec 2026-12-12-controller-guide-and-dictionary-links.md.
+ * The tap bar's Dictionaries list (jhonecard, Discussion #81, 2026-12-11 & 2026-12-14) and
+ * Settings → Game controller (lion737, #81, 2026-12-10); specs
+ * 2026-12-12-controller-guide-and-dictionary-links.md and
+ * 2026-12-17-dictionaries-remove-and-english-base-form.md.
  */
 class DictionariesAndControllerGuideUiTest {
     @get:Rule val compose = createComposeRule()
@@ -44,6 +51,7 @@ class DictionariesAndControllerGuideUiTest {
         preferences
             .edit()
             .remove(OWN_DICTIONARIES_PREFERENCE)
+            .remove(HIDDEN_DICTIONARIES_PREFERENCE)
             .remove(GAME_CONTROLLER_SEEN_PREFERENCE)
             .remove(APP_COLOR_THEME_PREFERENCE)
             .commit()
@@ -54,6 +62,9 @@ class DictionariesAndControllerGuideUiTest {
         compose.setContent { DualSubTheme { DictionaryChooserDialog(DictionaryLookup("בית", "iw")) {} } }
         compose.onNodeWithTag("dictionary_Pealim").assertIsDisplayed()
         compose.onNodeWithTag("dictionary_Wiktionary").assertIsDisplayed()
+        // Delete buttons stay hidden until long-press for a cleaner card.
+        assertTrue(compose.onAllNodesWithTag("dictionary_remove_Pealim").fetchSemanticsNodes().isEmpty())
+        assertTrue(compose.onAllNodesWithTag("dictionary_restore").fetchSemanticsNodes().isEmpty())
         saveUiEvidence("dictionaries-hebrew")
 
         compose.onNodeWithTag("dictionary_add").performClick()
@@ -66,16 +77,36 @@ class DictionariesAndControllerGuideUiTest {
         compose.onNodeWithTag("dictionary_address").performTextReplacement("https://milog.co.il/search?q={word}")
         compose.onNodeWithTag("dictionary_save").performClick()
         compose.onNodeWithTag("dictionary_Milog").assertIsDisplayed()
-        compose.onNodeWithTag("dictionary_remove_Milog").assertIsDisplayed()
+        assertTrue(compose.onAllNodesWithTag("dictionary_remove_Milog").fetchSemanticsNodes().isEmpty())
         compose.runOnIdle {
             val own = parseOwnDictionaries(preferences.getString(OWN_DICTIONARIES_PREFERENCE, null))
             assertEquals(listOf("he"), own.map { it.language })
         }
         saveUiEvidence("dictionaries-hebrew-with-own")
 
+        // Long-pressing reveals the trash icon; tapping it removes the learner's own dictionary.
+        compose.onNodeWithTag("dictionary_Milog").performTouchInput { longClick() }
+        compose.onNodeWithTag("dictionary_remove_Milog").assertIsDisplayed()
+        saveUiEvidence("dictionaries-hebrew-long-press-remove")
         compose.onNodeWithTag("dictionary_remove_Milog").performClick()
         compose.waitForIdle()
         assertTrue(compose.onAllNodesWithTag("dictionary_Milog").fetchSemanticsNodes().isEmpty())
+
+        // Built-in dictionaries can also be removed after long-press and restored for that language.
+        compose.onNodeWithTag("dictionary_Pealim").performTouchInput { longClick() }
+        compose.onNodeWithTag("dictionary_remove_Pealim").assertIsDisplayed().performClick()
+        compose.waitForIdle()
+        assertTrue(compose.onAllNodesWithTag("dictionary_Pealim").fetchSemanticsNodes().isEmpty())
+        compose.onNodeWithTag("dictionary_restore").assertIsDisplayed()
+        compose.runOnIdle {
+            val hidden = parseHiddenDictionaries(preferences.getString(HIDDEN_DICTIONARIES_PREFERENCE, null))
+            assertEquals(setOf(HiddenDictionary("he", "Pealim")), hidden)
+        }
+        saveUiEvidence("dictionaries-hebrew-builtin-removed")
+
+        compose.onNodeWithTag("dictionary_restore").performClick()
+        compose.onNodeWithTag("dictionary_Pealim").assertIsDisplayed()
+        assertTrue(compose.onAllNodesWithTag("dictionary_restore").fetchSemanticsNodes().isEmpty())
     }
 
     @Test
@@ -83,11 +114,15 @@ class DictionariesAndControllerGuideUiTest {
         preferences
             .edit()
             .putString(OWN_DICTIONARIES_PREFERENCE, """[{"name":"Milog","address":"https://milog.co.il/?q={word}","language":"he"}]""")
+            .putString(HIDDEN_DICTIONARIES_PREFERENCE, """[{"language":"he","name":"Wiktionary"}]""")
             .putString(APP_COLOR_THEME_PREFERENCE, AppColorThemeOption.LIGHT.key)
             .commit()
         compose.setContent { DualSubTheme { DictionaryChooserDialog(DictionaryLookup("猫", "ja")) {} } }
         compose.onNodeWithTag("dictionary_Jisho").assertIsDisplayed()
+        compose.onNodeWithTag("dictionary_Wiktionary").assertIsDisplayed()
         assertTrue(compose.onAllNodesWithTag("dictionary_Milog").fetchSemanticsNodes().isEmpty())
+        compose.onNodeWithTag("dictionary_Jisho").performTouchInput { longClick() }
+        compose.onNodeWithTag("dictionary_remove_Jisho").assertIsDisplayed()
         saveUiEvidence("dictionaries-japanese-light")
     }
 

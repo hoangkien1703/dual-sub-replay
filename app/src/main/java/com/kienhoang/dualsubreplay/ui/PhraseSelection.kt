@@ -763,47 +763,95 @@ internal fun SelectableSubtitleText(
             SelectionHandles(textLayout, start, end, words, drag, ::dragTo)
             // Hidden while a finger drags, as Android hides its text toolbar, so it never covers the words.
             if (!drag.active) {
-                PhraseActionBar(
-                    selection = textLayout.getPathForRange(start, end).getBounds(),
-                    phrase = text.substring(start, end),
-                    avoid = controller.glowBounds?.second,
-                    copyText = copiedPhrase(text, tokens, words),
-                    reading = rememberBarReading(tokens, words, languageCode, controller.actions.readingInBar),
-                    speechMessage = controller.actions.speechMessage(),
-                    dictionaryNote =
-                        japaneseDictionaryNote(dictionaryStatus).takeIf { LanguageAwareTokenizer.isJapanese(text, languageCode) },
-                    quickTranslate =
-                        controller.actions.quickTranslateOf(text.substring(start, end), translated, lineLanguage) { answer ->
-                            controller.answered(owner, text.substring(start, end), answer)
-                        },
-                    meaningInSentence =
-                        controller.actions.meaningInSentenceOf({ phraseTap(text, tokens, words, segment, translated, lineLanguage) }) {
-                            controller.answered(owner, text.substring(start, end), it)
-                        },
-                    meaningInSentenceFirst = controller.actions.meaningInSentenceFirst,
-                    withDictionary = controller.actions.meaningWithDictionary,
-                    onTranslate = {
-                        val tap = phraseTap(text, tokens, words, segment, translated, lineLanguage)
-                        controller.clear(owner)
-                        onWordClick(tap)
-                    },
-                    buttons = controller.actions.buttons,
-                    onPickedFromList = controller.actions.pickedFromList,
-                    ankiCard = barAnkiCard(controller.actions, phraseTap(text, tokens, words, segment, translated, lineLanguage)),
-                    onPronounce = { spoken?.let { said -> controller.actions.pronounceLine(said, translated, lineLanguage) } },
-                    outside = controller.actions.outsideLookups(text.substring(start, end), translated, lineLanguage),
-                    onTranslateAgain = translateAgainOf(controller.actions, segment, lineLanguage) { controller.clear(owner) },
-                    onClose = { controller.dismiss() },
-                    controllerWords =
-                        controllerWordsOf(controller, controllerWords, tokens, words, languageCode, translated, lineLanguage) { meaning ->
-                            phraseTap(text, tokens, words, segment, translated, lineLanguage) to meaning
-                        },
-                    lookUp = lookUpOf(tokens, words, translated, lineLanguage, languageCode),
+                SubtitlePhraseBar(
+                    controller = controller,
+                    owner = owner,
+                    textLayout = textLayout,
+                    text = text,
+                    tokens = tokens,
+                    words = words,
+                    start = start,
+                    end = end,
+                    segment = segment,
+                    translated = translated,
+                    languageCode = languageCode,
+                    lineLanguage = lineLanguage,
+                    dictionaryStatus = dictionaryStatus,
+                    spoken = spoken,
+                    controllerWords = controllerWords,
+                    onWordClick = onWordClick,
                 )
             }
         }
     }
 }
+
+@Composable
+private fun SubtitlePhraseBar(
+    controller: PhraseSelectionController,
+    owner: Any,
+    textLayout: TextLayoutResult,
+    text: String,
+    tokens: List<AnalyzedToken>,
+    words: IntRange,
+    start: Int,
+    end: Int,
+    segment: SubtitleSegment?,
+    translated: Boolean,
+    languageCode: String?,
+    lineLanguage: String?,
+    dictionaryStatus: JapaneseDictionaryStatus,
+    spoken: String?,
+    controllerWords: Boolean,
+    onWordClick: (WordTap) -> Unit,
+) {
+    val phrase = text.substring(start, end)
+    val quickQuery = quickTranslationQuery(tokens, words, phrase)
+    PhraseActionBar(
+        selection = textLayout.getPathForRange(start, end).getBounds(),
+        phrase = phrase,
+        quickQuery = quickQuery,
+        avoid = controller.glowBounds?.second,
+        copyText = copiedPhrase(text, tokens, words),
+        reading = rememberBarReading(tokens, words, languageCode, controller.actions.readingInBar),
+        baseFormNote = rememberTapBarBaseForm(text, tokens, words, lineLanguage ?: languageCode),
+        speechMessage = controller.actions.speechMessage(),
+        dictionaryNote = japaneseDictionaryNote(dictionaryStatus).takeIf { LanguageAwareTokenizer.isJapanese(text, languageCode) },
+        quickTranslate =
+            controller.actions.quickTranslateOf(quickQuery, translated, lineLanguage) { answer ->
+                controller.answered(owner, phrase, answer)
+            },
+        meaningInSentence =
+            controller.actions.meaningInSentenceOf({ phraseTap(text, tokens, words, segment, translated, lineLanguage) }) {
+                controller.answered(owner, phrase, it)
+            },
+        meaningInSentenceFirst = controller.actions.meaningInSentenceFirst,
+        withDictionary = controller.actions.meaningWithDictionary,
+        onTranslate = {
+            val tap = phraseTap(text, tokens, words, segment, translated, lineLanguage)
+            controller.clear(owner)
+            onWordClick(tap)
+        },
+        buttons = controller.actions.buttons,
+        onPickedFromList = controller.actions.pickedFromList,
+        ankiCard = barAnkiCard(controller.actions, phraseTap(text, tokens, words, segment, translated, lineLanguage)),
+        onPronounce = { spoken?.let { said -> controller.actions.pronounceLine(said, translated, lineLanguage) } },
+        outside = controller.actions.outsideLookups(phrase, translated, lineLanguage),
+        onTranslateAgain = translateAgainOf(controller.actions, segment, lineLanguage) { controller.clear(owner) },
+        onClose = { controller.dismiss() },
+        controllerWords =
+            controllerWordsOf(controller, controllerWords, tokens, words, languageCode, translated, lineLanguage) { meaning ->
+                phraseTap(text, tokens, words, segment, translated, lineLanguage) to meaning
+            },
+        lookUp = lookUpOf(tokens, words, translated, lineLanguage, languageCode),
+    )
+}
+
+private fun quickTranslationQuery(
+    tokens: List<AnalyzedToken>,
+    words: IntRange,
+    phrase: String,
+): String = tokens[words.first].meaningQuery?.takeIf { words.first == words.last } ?: phrase
 
 /** Lets a game controller's word buttons pick [owner]'s words, one word at a time. */
 @Composable
@@ -1121,6 +1169,8 @@ private fun PhraseActionBar(
     ankiCard: ((meaning: String) -> SavedWord)? = null,
     controllerWords: ControllerWords? = null,
     lookUp: LookUp? = null,
+    quickQuery: String = phrase,
+    baseFormNote: String? = null,
 ) {
     // The third pick of an action from the ▾ list in a day puts its icon in this bar too, not only the next one.
     var shown by remember(buttons) { mutableStateOf(buttons) }
@@ -1173,55 +1223,89 @@ private fun PhraseActionBar(
                         .shownIn(shown)
                 val ankiAction = actions.firstOrNull { it.tag == TapBarButton.ANKI.tag }
                 controllerWords?.let { BindControllerWordActions(it, phrase, meaning, ankiAction, meaningInSentenceFirst, withDictionary) }
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    actions.filter { it.inBar }.forEach { action ->
-                        IconButton(
-                            onClick = action.onClick,
-                            enabled = action.enabled,
-                            modifier = Modifier.testTag("phrase_${action.tag}"),
-                        ) {
-                            Icon(action.icon, contentDescription = stringResource(action.label), tint = MaterialTheme.colorScheme.primary)
-                        }
-                    }
-                    PhraseActionMenu(actions) { picked ->
+                PhraseActionBarIcons(
+                    actions = actions,
+                    lookUp = lookUp,
+                    onPicked = { picked ->
                         if (!picked.inBar) tapBarButtonOf(picked.tag)?.takeIf(onPickedFromList)?.let { shown = shown + it }
-                    }
-                    Spacer(Modifier.weight(1f))
-                    LookedUpCount(lookUp)
-                    IconButton(onClick = onClose, modifier = Modifier.testTag("phrase_close")) {
-                        Icon(
-                            Icons.Default.Close,
-                            contentDescription = stringResource(R.string.practice_clear_selection),
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
+                    },
+                    onClose = onClose,
+                )
+                PhraseBarReading(reading)
+                quickTranslate?.let {
+                    QuickTranslation(phrase, meaning, it, meaningInSentence, meaningInSentenceFirst, withDictionary, quickQuery)
                 }
-                reading?.let {
-                    Text(
-                        it,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 2.dp).testTag("phrase_reading"),
-                    )
-                }
-                quickTranslate?.let { QuickTranslation(phrase, meaning, it, meaningInSentence, meaningInSentenceFirst, withDictionary) }
+                PhraseBaseFormNote(baseFormNote)
                 // After Add to Anki: what stopped a send, when the card's sound comes, Send again.
                 anki?.word?.let { WordCardStatusInBar(anki.send, it) }
                 controllerWords?.let { ControllerWordNote(it, phrase) }
-                val note =
-                    speechMessage
-                        ?: dictionaryNote?.let { stringResource(it) }
-                note?.let {
-                    Text(
-                        it,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 6.dp),
-                    )
-                }
+                PhraseBarNote(speechMessage ?: dictionaryNote?.let { stringResource(it) })
             }
         }
     }
+}
+
+@Composable
+private fun PhraseActionBarIcons(
+    actions: List<PhraseAction>,
+    lookUp: LookUp?,
+    onPicked: (PhraseAction) -> Unit,
+    onClose: () -> Unit,
+) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        actions.filter { it.inBar }.forEach { action ->
+            IconButton(
+                onClick = action.onClick,
+                enabled = action.enabled,
+                modifier = Modifier.testTag("phrase_${action.tag}"),
+            ) {
+                Icon(action.icon, contentDescription = stringResource(action.label), tint = MaterialTheme.colorScheme.primary)
+            }
+        }
+        PhraseActionMenu(actions, onPicked = onPicked)
+        Spacer(Modifier.weight(1f))
+        LookedUpCount(lookUp)
+        IconButton(onClick = onClose, modifier = Modifier.testTag("phrase_close")) {
+            Icon(
+                Icons.Default.Close,
+                contentDescription = stringResource(R.string.practice_clear_selection),
+                modifier = Modifier.size(18.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun PhraseBarReading(reading: String?) {
+    reading ?: return
+    Text(
+        reading,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 2.dp).testTag("phrase_reading"),
+    )
+}
+
+@Composable
+private fun PhraseBaseFormNote(note: String?) {
+    note ?: return
+    Text(
+        note,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 6.dp).testTag("phrase_base_form"),
+    )
+}
+
+@Composable
+private fun PhraseBarNote(note: String?) {
+    note ?: return
+    Text(
+        note,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 6.dp),
+    )
 }
 
 /**
@@ -1493,9 +1577,10 @@ private fun QuickTranslation(
     meaningInSentence: (suspend () -> ContextMeaning)?,
     contextFirst: Boolean,
     withDictionary: Boolean = true,
+    query: String = word,
 ) {
     val unavailable = stringResource(R.string.practice_translation_unavailable)
-    LaunchedEffect(word) {
+    LaunchedEffect(word, query) {
         state.dictionary =
             try {
                 translate().ifBlank { null } ?: unavailable

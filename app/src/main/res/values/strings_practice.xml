@@ -82,6 +82,15 @@
     <string name="practice_saving">Saving…</string>
     <string name="practice_word_by_word">Word by word</string>
     <string name="practice_dictionary_form">Dictionary form: %1$s</string>
+    <string name="english_word_form">Form: %1$s</string>
+    <string name="tap_bar_word_form" translatable="false">%1$s · %2$s</string>
+    <string name="english_form_past">Past tense</string>
+    <string name="english_form_past_participle">Past participle</string>
+    <string name="english_form_present_participle">-ing form</string>
+    <string name="english_form_third_person">3rd person singular</string>
+    <string name="english_form_plural">Plural</string>
+    <string name="english_form_comparative">Comparative</string>
+    <string name="english_form_superlative">Superlative</string>
     <string name="practice_word_level_description">Word level: CEFR %1$s</string>
     <string name="practice_pos_noun">Noun</string>
     <string name="practice_pos_verb">Verb</string>

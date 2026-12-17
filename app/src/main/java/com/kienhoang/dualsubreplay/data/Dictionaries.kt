@@ -15,15 +15,24 @@ internal const val WORD_PLACEHOLDER = "{word}"
 /** Settings key of the learner's own dictionaries (a JSON list, kept in backups only). */
 internal const val OWN_DICTIONARIES_PREFERENCE = "own_dictionaries"
 
+/** Settings key of built-in dictionaries the learner removed (JSON list of {language, name}, backups only). */
+internal const val HIDDEN_DICTIONARIES_PREFERENCE = "hidden_dictionaries"
+
 /** A dictionary website: [address] holds [WORD_PLACEHOLDER]; [language] is null for the built-in ones. */
 internal data class Dictionary(
     val name: String,
     val address: String,
     val language: String? = null,
 ) {
-    /** The learner added it, so they can remove it. */
+    /** The learner added it rather than coming built in. */
     val own: Boolean get() = language != null
 }
+
+/** A built-in dictionary the learner removed for one [language], identified by its [name]. */
+internal data class HiddenDictionary(
+    val language: String,
+    val name: String,
+)
 
 /** One that works for every language: English Wiktionary explains words of almost every language. */
 private val WIKTIONARY = Dictionary("Wiktionary", "https://en.wiktionary.org/w/index.php?search=$WORD_PLACEHOLDER")
@@ -62,15 +71,28 @@ internal fun dictionaryLanguage(code: String?): String? {
     return OLD_LANGUAGE_CODES[base] ?: base
 }
 
-/** What the chooser lists for [language]: its built-in dictionaries, Wiktionary, then the learner's own. */
+/** What the chooser lists for [language]: its non-hidden built-in dictionaries, Wiktionary, then the learner's own. */
 internal fun dictionariesFor(
     language: String?,
     own: List<Dictionary>,
+    hidden: Set<HiddenDictionary> = emptySet(),
 ): List<Dictionary> {
     val base = dictionaryLanguage(language)
-    val builtIn = base?.let { BUILT_IN_DICTIONARIES[it] }.orEmpty() + WIKTIONARY
+    val builtIn =
+        builtInDictionariesFor(base).filter { base == null || HiddenDictionary(base, it.name) !in hidden }
     return builtIn + own.filter { base != null && it.language == base }
 }
+
+/** Whether the learner has removed at least one built-in dictionary for [language]. */
+internal fun hasHiddenBuiltIns(
+    language: String?,
+    hidden: Set<HiddenDictionary>,
+): Boolean {
+    val base = dictionaryLanguage(language) ?: return false
+    return builtInDictionariesFor(base).any { HiddenDictionary(base, it.name) in hidden }
+}
+
+private fun builtInDictionariesFor(base: String?): List<Dictionary> = base?.let { BUILT_IN_DICTIONARIES[it] }.orEmpty() + WIKTIONARY
 
 /** The page to open for [word], or null when [address] is not a web address with [WORD_PLACEHOLDER]. */
 internal fun dictionaryPage(
@@ -165,4 +187,36 @@ internal fun encodeOwnDictionaries(own: List<Dictionary>): String =
                         .put("language", dictionary.language),
                 )
             }
+        }.toString()
+
+/** The built-in dictionaries the learner hid from [stored]; anything broken in it is left out. */
+internal fun parseHiddenDictionaries(stored: String?): Set<HiddenDictionary> {
+    if (stored.isNullOrBlank()) return emptySet()
+    val list =
+        try {
+            JSONArray(stored)
+        } catch (_: JSONException) {
+            return emptySet()
+        }
+    return (0 until list.length())
+        .mapNotNull { index ->
+            val item = list.optJSONObject(index) ?: return@mapNotNull null
+            val language = dictionaryLanguage(item.optString("language"))
+            val name = item.optString("name").trim().take(MAX_DICTIONARY_NAME)
+            if (language == null || name.isEmpty()) null else HiddenDictionary(language, name)
+        }.toCollection(LinkedHashSet())
+}
+
+internal fun encodeHiddenDictionaries(hidden: Set<HiddenDictionary>): String =
+    JSONArray()
+        .apply {
+            hidden
+                .sortedWith(compareBy<HiddenDictionary> { it.language }.thenBy { it.name })
+                .forEach { entry ->
+                    put(
+                        JSONObject()
+                            .put("language", entry.language)
+                            .put("name", entry.name.trim().take(MAX_DICTIONARY_NAME)),
+                    )
+                }
         }.toString()

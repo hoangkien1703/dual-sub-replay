@@ -91,4 +91,45 @@ class EnglishMorphologyTest {
         assertEquals(PartOfSpeech.PARTICLE, englishPartOfSpeech("DET", "the"))
         assertEquals(PartOfSpeech.PREPOSITION, englishPartOfSpeech("ADP", "under"))
     }
+
+    @Test
+    fun ambiguousVerbFormsTranslateTheirBaseFormWhileLiteralNounsStay() {
+        val feltVerb = word("I felt so happy.", "felt")
+        assertEquals("feel", feltVerb.baseForm)
+        assertEquals("feel", feltVerb.meaningQuery)
+        assertEquals("leave", word("She left early.", "left").meaningQuery)
+        assertEquals("see", word("I saw him yesterday.", "saw").meaningQuery)
+        assertEquals("rise", word("The sun rose slowly.", "rose").meaningQuery)
+        assertEquals("leave", word("She leaves at five.", "leaves").meaningQuery)
+        assertEquals("live", word("She lives nearby.", "lives").meaningQuery)
+        // Literal noun/adjective uses keep their own word for translation.
+        assertEquals(null, word("It is made of felt.", "felt").meaningQuery)
+        assertEquals(null, word("The exit is on the left.", "left").meaningQuery)
+        assertEquals(null, word("She held a red rose.", "rose").meaningQuery)
+        assertEquals(null, word("The green leaves fell.", "leaves").meaningQuery)
+        // Regular -ing verbs keep their surface form in quick translation.
+        assertEquals(null, word("I am looking forward to it.", "looking").meaningQuery)
+    }
+
+    @Test
+    fun wordDetailsDistinguishesEnglishInflectionsInContext() {
+        fun details(
+            line: String,
+            target: String,
+        ): EnglishWordDetails? {
+            val token = word(line, target)
+            return englishWordDetails(analyzer, line, token.startIndex, token.endIndex)
+        }
+
+        assertEquals(EnglishWordDetails("feel", EnglishInflection.PAST), details("I felt so happy.", "felt"))
+        assertEquals(EnglishWordDetails("feel", EnglishInflection.PAST_PARTICIPLE), details("I have felt that way before.", "felt"))
+        assertEquals(EnglishWordDetails("look", EnglishInflection.PRESENT_PARTICIPLE), details("I am looking forward to it.", "looking"))
+        assertEquals(EnglishWordDetails("leave", EnglishInflection.THIRD_PERSON), details("She leaves at five.", "leaves"))
+        assertEquals(EnglishWordDetails("child", EnglishInflection.PLURAL), details("The children laughed.", "children"))
+        assertEquals(EnglishWordDetails("big", EnglishInflection.COMPARATIVE), details("This house is bigger.", "bigger"))
+        assertEquals(EnglishWordDetails("happy", EnglishInflection.SUPERLATIVE), details("She is the happiest person.", "happiest"))
+        // Base forms and contractions have no inflection note.
+        assertEquals(null, details("I feel great.", "feel"))
+        assertEquals(null, details("It's late.", "It's"))
+    }
 }

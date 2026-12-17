@@ -12,5 +12,6 @@
     <string name="dictionaries_problem_room">これ以上辞書を追加できません。先に1つ削除してください。</string>
     <string name="dictionaries_save">保存</string>
     <string name="dictionaries_remove">%1$s を削除</string>
+    <string name="dictionaries_restore">標準の辞書を戻す</string>
     <string name="dictionaries_cannot_open">このページを開けるアプリがありません</string>
 </resources>

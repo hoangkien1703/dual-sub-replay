@@ -82,6 +82,14 @@
     <string name="practice_saving">Salvando…</string>
     <string name="practice_word_by_word">Palavra por palavra</string>
     <string name="practice_dictionary_form">Forma de dicionário: %1$s</string>
+    <string name="english_word_form">Forma: %1$s</string>
+    <string name="english_form_past">Passado</string>
+    <string name="english_form_past_participle">Particípio passado</string>
+    <string name="english_form_present_participle">Forma -ing</string>
+    <string name="english_form_third_person">3ª pessoa do singular</string>
+    <string name="english_form_plural">Plural</string>
+    <string name="english_form_comparative">Comparativo</string>
+    <string name="english_form_superlative">Superlativo</string>
     <string name="practice_word_level_description">Nível da palavra: QECR %1$s</string>
     <string name="practice_pos_noun">Substantivo</string>
     <string name="practice_pos_verb">Verbo</string>

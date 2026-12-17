@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isEnabled
@@ -33,6 +34,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.kienhoang.dualsubreplay.data.AnkiConnectNotes
 import com.kienhoang.dualsubreplay.data.AnkiDroidNotes
 import com.kienhoang.dualsubreplay.data.EnglishIpa
+import com.kienhoang.dualsubreplay.data.EnglishMorphology
 import com.kienhoang.dualsubreplay.data.KnownWordsRepository
 import com.kienhoang.dualsubreplay.data.LearnerData
 import com.kienhoang.dualsubreplay.data.SavedWord
@@ -74,6 +76,7 @@ class PhraseSelectionUiTest {
         anki: Boolean = false,
         pickedFromList: (TapBarButton) -> Boolean = { false },
         translateAgain: ((SubtitleSegment) -> Unit)? = null,
+        originalLine: String = original,
     ) {
         val controller = PhraseSelectionController()
         controller.actions =
@@ -111,7 +114,7 @@ class PhraseSelectionUiTest {
                                 "en",
                                 "vi",
                                 meaning,
-                                original,
+                                originalLine,
                                 translated,
                                 null,
                                 1_000,
@@ -138,7 +141,7 @@ class PhraseSelectionUiTest {
             DualSubTheme {
                 CompositionLocalProvider(LocalPhraseSelection provides controller, LocalStudyTools provides tools.takeIf { anki }) {
                     CompactSubtitleCard(
-                        segment = SubtitleSegment(1, 1_000, 3_000, original, translated),
+                        segment = SubtitleSegment(1, 1_000, 3_000, originalLine, translated),
                         active = true,
                         fontScale = 1.4f,
                         onReplay = { replays++ },
@@ -613,5 +616,22 @@ class PhraseSelectionUiTest {
         compose.onNodeWithTag("phrase_anki").assertDoesNotExist()
         compose.onNodeWithTag("phrase_all_actions").performClick()
         compose.onNodeWithTag("phrase_menu_anki").assertDoesNotExist()
+    }
+
+    /** 25kiuo (#81, 2026-12-16): tapping "felt" as a verb translates "feel" and shows "feel · Past tense" in the tap bar. */
+    @Test
+    fun theBarTranslatesAmbiguousEnglishVerbUsingItsBaseFormAndShowsInflection() {
+        LearnerData.useAssets(context.assets)
+        assertTrue("English morphology did not load", EnglishMorphology.awaitReady())
+        val line = "I felt so happy today."
+        showCard(originalLine = line)
+        tapWord(line, "felt")
+        compose.onNodeWithTag("phrase_quick_translation").assertTextEquals("nghĩa của feel")
+        compose.onNodeWithTag("phrase_base_form").assertIsDisplayed().assertTextEquals("feel · Past tense")
+        compose.runOnIdle { assertEquals(listOf("feel" to false), translatedTexts) }
+        saveUiEvidence("phrase-action-bar-english-felt")
+        // Selecting a phrase hides the single-word base-form note.
+        dragEndHandle(line, from = "felt", to = "so ")
+        compose.onNodeWithTag("phrase_base_form").assertDoesNotExist()
     }
 }

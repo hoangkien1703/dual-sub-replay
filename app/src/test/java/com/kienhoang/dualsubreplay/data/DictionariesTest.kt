@@ -107,4 +107,34 @@ class DictionariesTest {
         assertEquals("www.pealim.com", dictionarySite("https://www.pealim.com/search/?q={word}"))
         assertEquals("en.dict.naver.com", dictionarySite("https://en.dict.naver.com/#/search?query={word}"))
     }
+
+    @Test
+    fun builtInDictionariesCanBeHiddenPerLanguageAndRestored() {
+        val hidden = setOf(HiddenDictionary("he", "Pealim"), HiddenDictionary("he", "Wiktionary"))
+        assertEquals(emptyList<String>(), dictionariesFor("he", emptyList(), hidden).map { it.name })
+        assertTrue(hasHiddenBuiltIns("he", hidden))
+        // Hiding Wiktionary in Hebrew keeps it in other languages and when no language is known.
+        assertEquals(listOf("Cambridge", "Wiktionary"), dictionariesFor("en", emptyList(), hidden).map { it.name })
+        assertFalse(hasHiddenBuiltIns("en", hidden))
+        assertEquals(listOf("Wiktionary"), dictionariesFor(null, emptyList(), hidden).map { it.name })
+        assertFalse(hasHiddenBuiltIns(null, hidden))
+        // Replacing a removed built-in with a learner-added one shows only the learner's version.
+        val customPealim = Dictionary("Pealim", "https://www.pealim.com/search/?q={word}&lang=pt", "he")
+        val shown = dictionariesFor("iw", listOf(customPealim), hidden)
+        assertEquals(listOf(customPealim), shown)
+    }
+
+    @Test
+    fun hiddenDictionariesSurviveAStoreAndReadAndDropBrokenEntries() {
+        val hidden = setOf(HiddenDictionary("he", "Pealim"), HiddenDictionary("en", "Wiktionary"))
+        assertEquals(hidden, parseHiddenDictionaries(encodeHiddenDictionaries(hidden)))
+        assertEquals(emptySet<HiddenDictionary>(), parseHiddenDictionaries(null))
+        assertEquals(emptySet<HiddenDictionary>(), parseHiddenDictionaries("not json"))
+        val stored =
+            """[{"language":"iw","name":"Pealim"},
+               {"language":"","name":"Wiktionary"},
+               {"language":"en","name":""},
+               42]"""
+        assertEquals(setOf(HiddenDictionary("he", "Pealim")), parseHiddenDictionaries(stored))
+    }
 }

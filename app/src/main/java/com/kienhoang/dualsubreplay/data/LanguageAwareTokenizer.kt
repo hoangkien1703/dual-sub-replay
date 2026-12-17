@@ -260,7 +260,7 @@ object LanguageAwareTokenizer {
             else -> null
         } ?: tokenizeJapanese(text)
 
-    private fun isEnglishCode(languageCode: String?): Boolean =
+    internal fun isEnglishCode(languageCode: String?): Boolean =
         languageCode?.lowercase(Locale.ROOT)?.let { it == "en" || it.startsWith("en-") || it.startsWith("en_") } == true
 
     internal fun isSpanishCode(languageCode: String?): Boolean =

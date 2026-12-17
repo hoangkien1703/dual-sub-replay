@@ -12,5 +12,6 @@
     <string name="dictionaries_problem_room">Tidak ada ruang untuk kamus lagi. Hapus satu dulu.</string>
     <string name="dictionaries_save">Simpan</string>
     <string name="dictionaries_remove">Hapus %1$s</string>
+    <string name="dictionaries_restore">Pulihkan bawaan</string>
     <string name="dictionaries_cannot_open">Tidak ada aplikasi yang bisa membuka halaman ini</string>
 </resources>
