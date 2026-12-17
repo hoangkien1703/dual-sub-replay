@@ -56,6 +56,8 @@
       {
         "image": "tour-translate.webp",
         "alt": "英文字幕搭配中文翻譯，播放中的單字依詞性著色",
+        "second_image": "tour-translate-portuguese.webp",
+        "second_alt": "購物影片下方的中文字幕與葡萄牙文翻譯，正在播放的句子依詞性上色",
         "title": "支援翻譯為 102 種語言",
         "body": "預設使用線上 Google 翻譯，品質最自然。想留在手機上處理？可改用 Google ML Kit，離線翻譯 59 種語言。",
         "ticks": [
@@ -75,7 +77,7 @@
       },
       {
         "image": "tour-songs.webp",
-        "alt": "一支音樂影片，下方是 AI 產生的英文字幕與中文翻譯，正在播放的句子依詞性上色",
+        "alt": "一支音樂影片，下方是英文歌詞與中文翻譯，正在播放的句子依詞性上色",
         "title": "歌曲也有字幕，沒有字幕的影片也可以",
         "body": "音樂影片常常沒有字幕，或只有聽錯歌詞的自動字幕。DualSub Replay 會免費找到這首歌真正的同步歌詞；找不到時，AI 會聆聽影片並產生字幕。",
         "ticks": [
@@ -85,10 +87,10 @@
         ]
       },
       {
-        "image": "tour-livestream-vtuber.webp",
-        "alt": "日本 VTuber 的直播：AI 寫的日英混合即時字幕和越南文翻譯，下方是附重播按鈕的前幾句",
-        "second_image": "tour-livestream.webp",
-        "second_alt": "沒有字幕的 YouTube 直播：AI 寫的英文即時字幕和德文翻譯，下方是附重播按鈕的前幾句",
+        "image": "tour-live-captions.webp",
+        "alt": "新聞直播：AI 寫的英文即時字幕和日文翻譯，正在播放的詞依詞性上色，下方是附重播按鈕的前幾句",
+        "second_image": "tour-live-captions-earlier.webp",
+        "second_alt": "沒有字幕的 YouTube 直播：AI 寫的英文即時字幕和日文翻譯，下方是附重播按鈕的前幾句",
         "title": "DualSub real-time Livestream",
         "body": "直播沒有字幕？點按 Start AI live captions，Gemini 會根據影片聲音即時寫出字幕，每句話一結束就翻譯。",
         "ticks": [
@@ -144,7 +146,7 @@
       "點選有字幕的影片，原文字幕與翻譯會顯示在影片下方（橫向時顯示在右側）。",
       "輕點任何字幕段落即可重播該句；滑開字幕面板即可看留言與其他影片。"
     ],
-    "shot_alt": "橫向模式下左側為 YouTube 影片，右側為可點句重播的日語與英語字幕"
+    "shot_alt": "橫向模式下左側為 YouTube 影片，右側為可點句重播的英語與義大利語字幕"
   },
   "android_tv": {
     "title": "支援 Android TV 雙語字幕（測試版）",
@@ -221,5 +223,17 @@
     "privacy_label": "隱私權政策",
     "report_label": "回報問題",
     "disclaimer": "與 YouTube、Google 或 Language Reactor 無關。字幕讀取使用 YouTube 公開網頁，當 YouTube 變更頁面時可能會中斷。"
+  },
+  "demo": {
+    "hint": "點按一行即可重播，點按單字即可查看釋義。",
+    "toast": "正在重播這句話",
+    "hear": "朗讀",
+    "pos": {
+      "n": "名詞",
+      "v": "動詞",
+      "a": "形容詞",
+      "r": "副詞",
+      "p": "代名詞"
+    }
   }
 }

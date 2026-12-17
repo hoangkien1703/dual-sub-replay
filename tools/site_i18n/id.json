@@ -56,6 +56,8 @@
       {
         "image": "tour-translate.webp",
         "alt": "Subtitle Inggris dengan terjemahan Mandarin; kata-kata di baris yang diputar diwarnai menurut kelas kata",
+        "second_image": "tour-translate-portuguese.webp",
+        "second_alt": "Subtitle bahasa Mandarin dengan terjemahan Portugis di bawah video belanja; kata-kata di baris yang sedang diputar diwarnai menurut jenis kata",
         "title": "Terjemahkan ke 102 bahasa",
         "body": "Google Terjemahan online memberikan kualitas terbaik secara bawaan. Lebih suka diproses di ponsel? Beralih ke Google ML Kit yang menerjemahkan 59 bahasa secara offline.",
         "ticks": [
@@ -75,7 +77,7 @@
       },
       {
         "image": "tour-songs.webp",
-        "alt": "Video musik dengan subtitle bahasa Inggris buatan AI dan terjemahan bahasa Mandarin di bawahnya; kata-kata di baris yang sedang diputar diwarnai menurut jenis kata",
+        "alt": "Video musik dengan lirik bahasa Inggris dan terjemahan bahasa Mandarin di bawahnya; kata-kata di baris yang sedang diputar diwarnai menurut jenis kata",
         "title": "Subtitle untuk lagu, bahkan tanpa subtitle",
         "body": "Video musik sering tidak punya subtitle, atau hanya subtitle otomatis yang salah menangkap lirik. DualSub Replay mencarikan lirik asli yang tersinkron secara gratis. Kalau tidak ada, AI mendengarkan video dan menuliskan subtitlenya.",
         "ticks": [
@@ -85,10 +87,10 @@
         ]
       },
       {
-        "image": "tour-livestream-vtuber.webp",
-        "alt": "Siaran langsung VTuber Jepang: teks langsung buatan AI yang mencampur bahasa Jepang dan Inggris dengan terjemahan Vietnam, dan kalimat sebelumnya di bawahnya dengan tombol putar ulang",
-        "second_image": "tour-livestream.webp",
-        "second_alt": "Siaran langsung YouTube tanpa teks: teks langsung bahasa Inggris buatan AI dengan terjemahan Jerman, dan kalimat sebelumnya di bawahnya dengan tombol putar ulang",
+        "image": "tour-live-captions.webp",
+        "alt": "Siaran langsung berita: teks langsung bahasa Inggris buatan AI dengan terjemahan Jepang, kata yang sedang diputar diwarnai menurut jenis kata, dan kalimat sebelumnya di bawahnya dengan tombol putar ulang",
+        "second_image": "tour-live-captions-earlier.webp",
+        "second_alt": "Siaran langsung YouTube tanpa teks: teks langsung bahasa Inggris buatan AI dengan terjemahan Jepang, dan kalimat sebelumnya di bawahnya dengan tombol putar ulang",
         "title": "DualSub real-time Livestream",
         "body": "Siaran langsung tanpa teks? Ketuk Mulai teks langsung AI dan Gemini menulisnya secara real-time dari suara video, lalu menerjemahkan setiap kalimat begitu selesai.",
         "ticks": [
@@ -144,7 +146,7 @@
       "Pilih video yang memiliki subtitle. Subtitle asli dan terjemahan muncul di bawah video, atau di samping saat lanskap.",
       "Ketuk paragraf subtitle mana saja untuk mengulang kalimat itu. Geser panel untuk melihat komentar dan video lain."
     ],
-    "shot_alt": "Mode lanskap dengan video YouTube di kiri dan subtitle Jepang serta Inggris yang bisa diketuk di kanan"
+    "shot_alt": "Mode lanskap dengan video YouTube di kiri dan subtitle Inggris serta Italia yang bisa diketuk di kanan"
   },
   "android_tv": {
     "title": "Subtitle ganda di Android TV (beta)",
@@ -221,5 +223,17 @@
     "privacy_label": "Privasi",
     "report_label": "Laporkan masalah",
     "disclaimer": "Tidak berafiliasi dengan YouTube, Google, atau Language Reactor. Pengambilan subtitle memakai halaman web publik YouTube dan dapat terhenti bila YouTube mengubahnya."
+  },
+  "demo": {
+    "hint": "Ketuk satu baris untuk memutar ulang. Ketuk kata untuk melihat artinya.",
+    "toast": "Memutar ulang kalimat ini",
+    "hear": "Dengar",
+    "pos": {
+      "n": "kata benda",
+      "v": "kata kerja",
+      "a": "kata sifat",
+      "r": "kata keterangan",
+      "p": "kata ganti"
+    }
   }
 }

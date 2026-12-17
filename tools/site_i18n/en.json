@@ -56,6 +56,8 @@
       {
         "image": "tour-translate.webp",
         "alt": "English subtitles with Chinese translations; the playing line's words are colored by part of speech",
+        "second_image": "tour-translate-portuguese.webp",
+        "second_alt": "Chinese subtitles with Portuguese translations under a shopping video; the playing line's words are colored by part of speech",
         "title": "Translate into 102 languages",
         "body": "Google Translate online gives the best quality by default. Prefer your phone to do it? Switch to Google ML Kit, which translates 59 languages on the device.",
         "ticks": [
@@ -75,7 +77,7 @@
       },
       {
         "image": "tour-songs.webp",
-        "alt": "A music video with AI-made English subtitles and Chinese translations under it; the playing line's words are colored by part of speech",
+        "alt": "A music video with English song lyrics and Chinese translations under it; the playing line's words are colored by part of speech",
         "title": "Subtitles for songs, even with no captions",
         "body": "Music videos often have no captions, or automatic ones that get the lyrics wrong. DualSub Replay finds the song's real synced lyrics for free. If there are none, AI listens to the video and writes the subtitles.",
         "ticks": [
@@ -85,10 +87,10 @@
         ]
       },
       {
-        "image": "tour-livestream-vtuber.webp",
-        "alt": "A Japanese VTuber live stream: AI live captions mixing Japanese and English with Vietnamese translations, and earlier sentences below with a replay button",
-        "second_image": "tour-livestream.webp",
-        "second_alt": "A YouTube live stream with no captions: AI live captions in English with German translations, and earlier sentences below with a replay button",
+        "image": "tour-live-captions.webp",
+        "alt": "A news live stream: AI live captions in English with Japanese translations, the playing words colored by part of speech, and earlier sentences below with a replay button",
+        "second_image": "tour-live-captions-earlier.webp",
+        "second_alt": "A YouTube live stream with no captions: AI live captions in English with Japanese translations, and earlier sentences below with a replay button",
         "title": "DualSub real-time Livestream",
         "body": "Live stream with no captions? Tap Start AI live captions and Gemini writes them in real time from the video's sound, with each sentence translated as it ends.",
         "ticks": [
@@ -144,7 +146,7 @@
       "Choose a video with captions. The original and translated subtitles appear under the video, or beside it in landscape.",
       "Tap any subtitle paragraph to replay that sentence. Swipe the panel away to see comments and other videos."
     ],
-    "shot_alt": "Landscape mode with the YouTube video on the left and replayable Japanese and English subtitles on the right"
+    "shot_alt": "Landscape mode with the YouTube video on the left and replayable English and Italian subtitles on the right"
   },
   "android_tv": {
     "title": "Dual subtitles on Android TV (beta)",
@@ -226,5 +228,17 @@
     "privacy_label": "Privacy",
     "report_label": "Report a problem",
     "disclaimer": "Not affiliated with YouTube, Google, or Language Reactor. Caption retrieval uses YouTube's public web pages and may break when YouTube changes them."
+  },
+  "demo": {
+    "hint": "Tap a line to replay it. Tap a word to see its meaning.",
+    "toast": "Replaying this sentence",
+    "hear": "Hear",
+    "pos": {
+      "n": "noun",
+      "v": "verb",
+      "a": "adjective",
+      "r": "adverb",
+      "p": "pronoun"
+    }
   }
 }

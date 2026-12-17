@@ -56,6 +56,8 @@
       {
         "image": "tour-translate.webp",
         "alt": "Sous-titres anglais avec traduction chinoise ; les mots de la ligne active sont colorés par classe grammaticale",
+        "second_image": "tour-translate-portuguese.webp",
+        "second_alt": "Sous-titres chinois avec leur traduction en portugais sous une vidéo de shopping ; les mots de la ligne en cours sont colorés selon leur nature",
         "title": "Traduisez vers 102 langues",
         "body": "Google Traduction en ligne offre la meilleure qualité par défaut. Vous préférez tout garder sur le téléphone ? Passez à Google ML Kit, qui traduit 59 langues hors ligne.",
         "ticks": [
@@ -75,7 +77,7 @@
       },
       {
         "image": "tour-songs.webp",
-        "alt": "Un clip avec des sous-titres anglais créés par l'IA et leur traduction chinoise en dessous ; les mots de la ligne en cours sont colorés selon leur nature",
+        "alt": "Un clip avec les paroles en anglais et leur traduction chinoise en dessous ; les mots de la ligne en cours sont colorés selon leur nature",
         "title": "Des sous-titres pour les chansons, même sans sous-titres",
         "body": "Les clips n'ont souvent pas de sous-titres, ou seulement des sous-titres automatiques qui se trompent de paroles. DualSub Replay trouve gratuitement les vraies paroles synchronisées de la chanson. S'il n'y en a pas, l'IA écoute la vidéo et écrit les sous-titres.",
         "ticks": [
@@ -85,10 +87,10 @@
         ]
       },
       {
-        "image": "tour-livestream-vtuber.webp",
-        "alt": "Un direct d'un VTuber japonais : sous-titres en direct écrits par l'IA, mêlant japonais et anglais, avec leur traduction en vietnamien, et les phrases précédentes dessous avec un bouton pour les réécouter",
-        "second_image": "tour-livestream.webp",
-        "second_alt": "Un direct YouTube sans sous-titres : sous-titres en direct en anglais écrits par l'IA avec leur traduction en allemand, et les phrases précédentes dessous avec un bouton pour les réécouter",
+        "image": "tour-live-captions.webp",
+        "alt": "Un direct d'information : sous-titres en direct en anglais écrits par l'IA avec leur traduction en japonais, les mots en cours colorés selon leur nature, et les phrases précédentes dessous avec un bouton pour les réécouter",
+        "second_image": "tour-live-captions-earlier.webp",
+        "second_alt": "Un direct YouTube sans sous-titres : sous-titres en direct en anglais écrits par l'IA avec leur traduction en japonais, et les phrases précédentes dessous avec un bouton pour les réécouter",
         "title": "DualSub real-time Livestream",
         "body": "Un direct sans sous-titres ? Touchez Start AI live captions et Gemini les écrit en temps réel à partir du son de la vidéo, en traduisant chaque phrase dès qu'elle se termine.",
         "ticks": [
@@ -144,7 +146,7 @@
       "Lancez une vidéo sous-titrée. Les sous-titres originaux et traduits apparaissent sous la vidéo, ou à côté en mode paysage.",
       "Touchez n'importe quel bloc de sous-titres pour rejouer la phrase. Balayez le panneau pour voir les commentaires et les autres vidéos."
     ],
-    "shot_alt": "Mode paysage avec la vidéo YouTube à gauche et des sous-titres japonais et anglais rejouables à droite"
+    "shot_alt": "Mode paysage avec la vidéo YouTube à gauche et des sous-titres anglais et italiens rejouables à droite"
   },
   "android_tv": {
     "title": "Doubles sous-titres sur Android TV (bêta)",
@@ -221,5 +223,17 @@
     "privacy_label": "Confidentialité",
     "report_label": "Signaler un problème",
     "disclaimer": "Non affilié à YouTube, Google ou Language Reactor. La récupération des sous-titres utilise les pages publiques de YouTube et peut cesser de fonctionner si YouTube les modifie."
+  },
+  "demo": {
+    "hint": "Touchez une ligne pour la réécouter, ou un mot pour voir son sens.",
+    "toast": "Réécoute de cette phrase",
+    "hear": "Écouter",
+    "pos": {
+      "n": "nom",
+      "v": "verbe",
+      "a": "adjectif",
+      "r": "adverbe",
+      "p": "pronom"
+    }
   }
 }

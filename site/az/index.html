@@ -21,9 +21,11 @@
   <link rel="alternate" hreflang="az" href="https://hoangkien1703.github.io/dual-sub-replay/az/">
   <link rel="alternate" hreflang="x-default" href="https://hoangkien1703.github.io/dual-sub-replay/">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../home.css">
   <script>document.documentElement.classList.add('js')</script>
-  <meta name="theme-color" content="#0b1c20">
+  <meta name="theme-color" content="#030a11">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="DualSub Replay">
   <meta property="og:title" content="DualSub Replay: Android üçün YouTube İkili Altyazılar">
@@ -169,55 +171,74 @@
   }
   </script>
 </head>
-<body>
-  <header class="wrap topbar">
+<body class="home">
+  <canvas id="ocean" class="ocean-bg" aria-hidden="true"></canvas>
+  <div class="read-progress" aria-hidden="true"></div>
+  <header class="nav2 topbar" id="nav">
     <a class="brand" href="./"><img src="../favicon.svg" alt="" width="32" height="32">DualSub Replay</a>
     <nav aria-label="Əsas menyu">
       <a class="optional" href="#features">İmkanlar</a>
       <a class="optional" href="#faq">Suallar</a>
-      <details class="lang-picker">
-        <summary aria-label="Dil"><svg class="lang-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 0 0 18M12 3a13 13 0 0 1 0 18"/></svg><span class="lang-name-full">Azərbaycan dili</span><span class="lang-name-short" aria-hidden="true">Azərbaycan</span><svg class="lang-caret" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></summary>
-        <ul class="lang-menu">
-          <li><a href="../" hreflang="en" lang="en" data-site-lang="en">English</a></li>
-          <li><a href="../vi/" hreflang="vi" lang="vi" data-site-lang="vi">Tiếng Việt</a></li>
-          <li><a href="../zh-cn/" hreflang="zh-Hans" lang="zh-CN" data-site-lang="zh-cn">简体中文</a></li>
-          <li><a href="../zh-tw/" hreflang="zh-Hant" lang="zh-TW" data-site-lang="zh-tw">繁體中文</a></li>
-          <li><a href="../ja/" hreflang="ja" lang="ja" data-site-lang="ja">日本語</a></li>
-          <li><a href="../ko/" hreflang="ko" lang="ko" data-site-lang="ko">한국어</a></li>
-          <li><a href="../es/" hreflang="es" lang="es" data-site-lang="es">Español</a></li>
-          <li><a href="../pt-br/" hreflang="pt-BR" lang="pt-BR" data-site-lang="pt-br">Português (Brasil)</a></li>
-          <li><a href="../de/" hreflang="de" lang="de" data-site-lang="de">Deutsch</a></li>
-          <li><a href="../fr/" hreflang="fr" lang="fr" data-site-lang="fr">Français</a></li>
-          <li><a href="../ru/" hreflang="ru" lang="ru" data-site-lang="ru">Русский</a></li>
-          <li><a href="../id/" hreflang="id" lang="id" data-site-lang="id">Bahasa Indonesia</a></li>
-          <li><a href="./" hreflang="az" lang="az" data-site-lang="az" aria-current="page">Azərbaycan dili</a></li>
-        </ul>
-      </details>
-      <a href="https://github.com/hoangkien1703/dual-sub-replay">GitHub</a>
+        <details class="lang-picker">
+          <summary aria-label="Dil"><svg class="lang-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 0 0 18M12 3a13 13 0 0 1 0 18"/></svg><span class="lang-name-full">Azərbaycan dili</span><span class="lang-name-short" aria-hidden="true">Azərbaycan</span><svg class="lang-caret" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></summary>
+          <ul class="lang-menu">
+            <li><a href="../" hreflang="en" lang="en" data-site-lang="en">English</a></li>
+            <li><a href="../vi/" hreflang="vi" lang="vi" data-site-lang="vi">Tiếng Việt</a></li>
+            <li><a href="../zh-cn/" hreflang="zh-Hans" lang="zh-CN" data-site-lang="zh-cn">简体中文</a></li>
+            <li><a href="../zh-tw/" hreflang="zh-Hant" lang="zh-TW" data-site-lang="zh-tw">繁體中文</a></li>
+            <li><a href="../ja/" hreflang="ja" lang="ja" data-site-lang="ja">日本語</a></li>
+            <li><a href="../ko/" hreflang="ko" lang="ko" data-site-lang="ko">한국어</a></li>
+            <li><a href="../es/" hreflang="es" lang="es" data-site-lang="es">Español</a></li>
+            <li><a href="../pt-br/" hreflang="pt-BR" lang="pt-BR" data-site-lang="pt-br">Português (Brasil)</a></li>
+            <li><a href="../de/" hreflang="de" lang="de" data-site-lang="de">Deutsch</a></li>
+            <li><a href="../fr/" hreflang="fr" lang="fr" data-site-lang="fr">Français</a></li>
+            <li><a href="../ru/" hreflang="ru" lang="ru" data-site-lang="ru">Русский</a></li>
+            <li><a href="../id/" hreflang="id" lang="id" data-site-lang="id">Bahasa Indonesia</a></li>
+            <li><a href="./" hreflang="az" lang="az" data-site-lang="az" aria-current="page">Azərbaycan dili</a></li>
+          </ul>
+        </details>
       <a class="optional" href="https://discord.gg/qgcYvwvEw6">Discord</a>
+      <a class="gh" href="https://github.com/hoangkien1703/dual-sub-replay" aria-label="GitHub"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.38-5.27 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg><span data-stars hidden></span></a>
     </nav>
   </header>
 
   <main>
-    <div class="wrap hero">
-      <div class="hero-text">
-        <a class="pill" href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259"><span class="pill-dot" aria-hidden="true"></span>Tezliklə Google Play-də: test iştirakçısı olun</a>
-        <h1>YouTube üçün ikili altyazı. <span>İstənilən cümləni təkrar dinləyin.</span></h1>
+    <div class="wrap2 hero2">
+      <div class="hero-copy">
+        <a class="eyebrow" href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259"><span class="dot" aria-hidden="true"></span>Tezliklə Google Play-də: test iştirakçısı olun</a>
+        <h1>YouTube üçün ikili altyazı. <span class="grad">İstənilən cümləni təkrar dinləyin.</span></h1>
         <p class="lead">DualSub Replay YouTube ilə dil öyrənmək üçün <mark class="hl">pulsuz, açıq mənbəli</mark> Android tətbiqidir. Orijinal altyazı və tərcüməni birlikdə görün, yenidən dinləmək üçün istənilən sətrə toxunun.</p>
-        <div class="cta">
-          <a class="button primary" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">APK yüklə</a>
-          <a class="button" href="https://github.com/hoangkien1703/dual-sub-replay">★ GitHub-da ulduz ver</a>
+        <div class="cta2">
+          <a class="btn magnet" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><span>APK yüklə</span></a>
+          <a class="btn line magnet" href="https://github.com/hoangkien1703/dual-sub-replay"><span>★ GitHub-da ulduz ver</span></a>
         </div>
         <p class="fineprint" data-download-backup hidden>Yüklənmir? <a href="https://hoangkien1703.github.io/dual-sub-replay/DualSub-Replay.apk">Bu keçidi yoxlayın</a>.</p>
-        <p class="fineprint"><strong data-download-count data-suffix=" yükləmə. " hidden></strong>Android 8.0 və ya daha yeni. Hesabsız, reklamsız, API açarı tələb etmir.</p>
+        <p class="fineprint stats"><strong data-download-count data-suffix=" yükləmə. " hidden></strong>Android 8.0 və ya daha yeni. Hesabsız, reklamsız, API açarı tələb etmir.</p>
       </div>
-      <div class="phones">
-        <img class="phone" src="../images/dualsub-replay-japanese-english.webp" width="560" height="1196" alt="Android telefonda DualSub Replay: Yapon dilində YouTube videosu, altında yaponca altyazı və ingiliscə tərcümə, sözlər nitq hissələrinə görə rənglənib">
-        <img class="phone" src="../images/dualsub-replay-english-vietnamese.webp" width="560" height="1196" alt="Android telefonda DualSub Replay: İngilis dilində YouTube videosu, altında ingiliscə altyazı və vyetnamca tərcümə, sözlər nitq hissələrinə görə rənglənib">
+      <div class="demo" id="demo" data-default="az" data-pos-n="isim" data-pos-v="feil" data-pos-a="sifət" data-pos-r="zərf" data-pos-p="əvəzlik">
+        <div class="phone2" id="phone">
+          <div class="screen2">
+            <img class="video" src="../images/demo-video.webp" width="640" height="521" alt="">
+            <div class="vbar" aria-hidden="true"><i id="vprog"></i></div>
+            <div class="panel2">
+              <div class="ph"><span class="cc">CC</span><span id="pair">English</span></div>
+              <ol class="lines2" id="lines" aria-live="off"></ol>
+              <div class="toast2" id="toast" role="status">Bu cümlə təkrar səslənir</div>
+            </div>
+            <img class="nojs-shot" src="../images/tour-translate.webp" width="560" height="1238" alt="İngiliscə altyazı və çincə tərcümə; hazırkı sətrin sözləri nitq hissələrinə görə rənglənib">
+          </div>
+        </div>
+        <div class="wcard" id="wcard" role="dialog" aria-labelledby="wword" hidden>
+          <div class="wtop"><b id="wword"></b><button class="hear" type="button">Dinlə</button></div>
+          <p class="pos" id="wpos"></p>
+          <p class="mean" id="wmean"></p>
+        </div>
+        <div class="demo-langs" id="demo-langs"></div>
+        <p class="hint">Təkrar dinləmək üçün sətrə, mənası üçün sözə toxunun.</p>
       </div>
     </div>
 
-    <div class="wrap">
+    <div class="wrap2 tester-wrap">
       <aside class="tester reveal" aria-labelledby="tester-title">
         <div>
           <h2 id="tester-title">DualSub Replay tezliklə Google Play-də olacaq</h2>
@@ -232,138 +253,151 @@
     </div>
 
     <section id="features">
-      <div class="wrap">
-        <h2 class="reveal">Real YouTube videoları ilə cümlə-cümlə dil öyrənin</h2>
-        <p class="reveal">Altyazılı istənilən videonu seçin, dilinizi təyin edin və onu dərslik dialoqu kimi araşdırıb təkrarlayın.</p>
-
-        <div class="tour">
-          <article class="tour-row reveal">
-            <img class="tour-shot" src="../images/tour-two-lines.webp" width="560" height="1238" loading="lazy" alt="YouTube videosunun altında yaponca altyazı və ingiliscə tərcümə; hazırda oxunan sətir seçilib">
-            <div>
-              <h3>Eyni anda iki altyazı sətri</h3>
-              <p>Orijinal altyazı və tərcümə videonun altında yanaşı görünür, beləliklə dinləyərkən mənanı itirmirsiniz.</p>
-              <ul class="ticks">
-                <li>Sətrə toxunun və video həmin cümlənin əvvəlinə qayıtsın. Zaman xəttini sürüşdürməyə ehtiyac yoxdur.</li>
-                <li>Avtomatik altyazılarda səslənən söz eşidildikcə işıqlanır.</li>
-                <li>Üfüqi rejimdə video və altyazılar yan-yana açılır.</li>
-              </ul>
-            </div>
+      <div class="wrap2">
+        <h2 class="sec reveal">Real YouTube videoları ilə cümlə-cümlə dil öyrənin</h2>
+        <p class="sec-sub reveal">Altyazılı istənilən videonu seçin, dilinizi təyin edin və onu dərslik dialoqu kimi araşdırıb təkrarlayın.</p>
+        <div class="story">
+          <div class="story-text">
+          <article class="story-step" data-step="0">
+            <p class="num">01</p>
+            <h3>Eyni anda iki altyazı sətri</h3>
+            <p>Orijinal altyazı və tərcümə videonun altında yanaşı görünür, beləliklə dinləyərkən mənanı itirmirsiniz.</p>
+            <ul class="ticks">
+              <li>Sətrə toxunun və video həmin cümlənin əvvəlinə qayıtsın. Zaman xəttini sürüşdürməyə ehtiyac yoxdur.</li>
+              <li>Avtomatik altyazılarda səslənən söz eşidildikcə işıqlanır.</li>
+              <li>Üfüqi rejimdə video və altyazılar yan-yana açılır.</li>
+            </ul>
+            <div class="step-shots"><img src="../images/tour-two-lines.webp" width="560" height="1238" loading="lazy" alt="YouTube videosunun altında yaponca altyazı və ingiliscə tərcümə; hazırda oxunan sətir seçilib"></div>
           </article>
-          <article class="tour-row reveal">
-            <img class="tour-shot" src="../images/tour-translate.webp" width="560" height="1238" loading="lazy" alt="İngiliscə altyazı və çincə tərcümə; hazırkı sətrin sözləri nitq hissələrinə görə rənglənib">
-            <div>
-              <h3>102 dilə tərcümə</h3>
-              <p>Varsayılan olaraq ən yaxşı keyfiyyət üçün onlayn Google Tərcümə işləyir. Tərcümənin telefonda qalmasını istəyirsiniz? 59 dili oflayn tərcümə edən Google ML Kit-ə keçin.</p>
-              <ul class="ticks">
-                <li>Oxunan cümlədəki sözlər nitq hissələrinə görə rənglənir.</li>
-                <li>İstədiyiniz vaxt üçüncü sətrə daha bir dil əlavə edə bilərsiniz.</li>
-              </ul>
-            </div>
+          <article class="story-step" data-step="1">
+            <p class="num">02</p>
+            <h3>102 dilə tərcümə</h3>
+            <p>Varsayılan olaraq ən yaxşı keyfiyyət üçün onlayn Google Tərcümə işləyir. Tərcümənin telefonda qalmasını istəyirsiniz? 59 dili oflayn tərcümə edən Google ML Kit-ə keçin.</p>
+            <ul class="ticks">
+              <li>Oxunan cümlədəki sözlər nitq hissələrinə görə rənglənir.</li>
+              <li>İstədiyiniz vaxt üçüncü sətrə daha bir dil əlavə edə bilərsiniz.</li>
+            </ul>
+            <div class="step-shots"><img src="../images/tour-translate.webp" width="560" height="1238" loading="lazy" alt="İngiliscə altyazı və çincə tərcümə; hazırkı sətrin sözləri nitq hissələrinə görə rənglənib"><img src="../images/tour-translate-portuguese.webp" width="560" height="1238" loading="lazy" alt="Alış-veriş videosunun altında Çin dilində altyazılar və Portuqal dilinə tərcüməsi; oxunan sətrin sözləri nitq hissələrinə görə rənglənib"></div>
           </article>
-          <article class="tour-row reveal">
-            <img class="tour-shot" src="../images/tour-word-card.webp" width="560" height="1238" loading="lazy" alt="Çincə 所以 sözünün kartı: mənası, bağlayıcı, pinyin suǒyǐ, hər heroqlifin izahı və HSK səviyyəsi ilə 因为…所以 qrammatikası">
-            <div>
-              <h3>Məna və qrammatika üçün sözə toxunun</h3>
-              <p>Tələffüzü dinləyin, nitq hissəsini və ətrafdakı qrammatikanı görün. İngilis, ispan, alman, yapon və çin dillərində CEFR, JLPT və ya HSK səviyyəli oflayn qrammatika qeydləri mövcuddur.</p>
-              <ul class="ticks">
-                <li>Sözü cümləsi ilə birlikdə yadda saxlayın və aralıqlı təkrarla məşq edin.</li>
-                <li>Anki-yə göndərin və ya Anki dəstənizdən artıq bildiyiniz sözləri işarələyin.</li>
-              </ul>
-            </div>
+          <article class="story-step" data-step="2">
+            <p class="num">03</p>
+            <h3>Məna və qrammatika üçün sözə toxunun</h3>
+            <p>Tələffüzü dinləyin, nitq hissəsini və ətrafdakı qrammatikanı görün. İngilis, ispan, alman, yapon və çin dillərində CEFR, JLPT və ya HSK səviyyəli oflayn qrammatika qeydləri mövcuddur.</p>
+            <ul class="ticks">
+              <li>Sözü cümləsi ilə birlikdə yadda saxlayın və aralıqlı təkrarla məşq edin.</li>
+              <li>Anki-yə göndərin və ya Anki dəstənizdən artıq bildiyiniz sözləri işarələyin.</li>
+            </ul>
+            <div class="step-shots"><img src="../images/tour-word-card.webp" width="560" height="1238" loading="lazy" alt="Çincə 所以 sözünün kartı: mənası, bağlayıcı, pinyin suǒyǐ, hər heroqlifin izahı və HSK səviyyəsi ilə 因为…所以 qrammatikası"></div>
           </article>
-          <article class="tour-row reveal">
-            <img class="tour-shot" src="../images/tour-songs.webp" width="560" height="1238" loading="lazy" alt="AI-ın yaratdığı ingilis altyazıları və altında Çin dilinə tərcüməsi olan musiqi klipi; oxunan sətrin sözləri nitq hissələrinə görə rənglənib">
-            <div>
-              <h3>Mahnılar üçün altyazı, hətta altyazısız videolarda da</h3>
-              <p>Musiqi kliplərində çox vaxt altyazı olmur və ya yalnız sözləri səhv eşidən avtomatik altyazılar olur. DualSub Replay mahnının əsl sinxron sözlərini pulsuz tapır. Tapılmasa, AI videonu dinləyib altyazı yazır.</p>
-              <ul class="ticks">
-                <li>Sinxron mahnı sözləri LRCLIB-dən pulsuz gəlir, açar lazım deyil.</li>
-                <li>Heç bir altyazı yoxdur? Pulsuz Gemini açarı ilə AI altyazıları istənilən videoda işləyir.</li>
-                <li>Fəsilləri olan uzun mahnı toplularında sözlər hər mahnı üçün ayrıca gəlir.</li>
-              </ul>
-            </div>
+          <article class="story-step" data-step="3">
+            <p class="num">04</p>
+            <h3>Mahnılar üçün altyazı, hətta altyazısız videolarda da</h3>
+            <p>Musiqi kliplərində çox vaxt altyazı olmur və ya yalnız sözləri səhv eşidən avtomatik altyazılar olur. DualSub Replay mahnının əsl sinxron sözlərini pulsuz tapır. Tapılmasa, AI videonu dinləyib altyazı yazır.</p>
+            <ul class="ticks">
+              <li>Sinxron mahnı sözləri LRCLIB-dən pulsuz gəlir, açar lazım deyil.</li>
+              <li>Heç bir altyazı yoxdur? Pulsuz Gemini açarı ilə AI altyazıları istənilən videoda işləyir.</li>
+              <li>Fəsilləri olan uzun mahnı toplularında sözlər hər mahnı üçün ayrıca gəlir.</li>
+            </ul>
+            <div class="step-shots"><img src="../images/tour-songs.webp" width="560" height="1238" loading="lazy" alt="İngiliscə mahnı sözləri və altında Çin dilinə tərcüməsi olan musiqi klipi; oxunan sətrin sözləri nitq hissələrinə görə rənglənib"></div>
           </article>
-          <article class="tour-row tour-row-pair reveal">
-            <figure class="tour-shots">
-              <img class="tour-shot" src="../images/tour-livestream-vtuber.webp" width="560" height="1238" loading="lazy" alt="Yapon VTuber-in canlı yayımı: süni intellektin yazdığı, yapon və ingilis dillərini qarışdıran canlı altyazılar vyetnam dilinə tərcüməsi ilə, aşağıda isə təkrar düyməsi olan əvvəlki cümlələr">
-              <img class="tour-shot" src="../images/tour-livestream.webp" width="560" height="1238" loading="lazy" alt="Altyazısız YouTube canlı yayımı: süni intellektin yazdığı ingiliscə canlı altyazılar alman dilinə tərcüməsi ilə, aşağıda isə təkrar düyməsi olan əvvəlki cümlələr">
-            </figure>
-            <div>
-              <h3>DualSub real-time Livestream</h3>
-              <p>Altyazısız canlı yayım? AI canlı altyazılarını başlat düyməsinə toxunun, Gemini videonun səsindən altyazıları real vaxtda yazır və hər cümləni bitən kimi tərcümə edir.</p>
-              <ul class="ticks">
-                <li>Öz pulsuz Gemini açarınızdan istifadə edir.</li>
-                <li>Yalnız GitHub versiyasında var, Google Play versiyasında yoxdur.</li>
-              </ul>
-            </div>
+          <article class="story-step" data-step="4">
+            <p class="num">05</p>
+            <h3>DualSub real-time Livestream</h3>
+            <p>Altyazısız canlı yayım? AI canlı altyazılarını başlat düyməsinə toxunun, Gemini videonun səsindən altyazıları real vaxtda yazır və hər cümləni bitən kimi tərcümə edir.</p>
+            <ul class="ticks">
+              <li>Öz pulsuz Gemini açarınızdan istifadə edir.</li>
+              <li>Yalnız GitHub versiyasında var, Google Play versiyasında yoxdur.</li>
+            </ul>
+            <div class="step-shots"><img src="../images/tour-live-captions.webp" width="560" height="1238" loading="lazy" alt="Xəbər canlı yayımı: süni intellektin yazdığı ingiliscə canlı altyazılar yapon dilinə tərcüməsi ilə, oxunan sözlər nitq hissələrinə görə rənglənib, aşağıda isə təkrar düyməsi olan əvvəlki cümlələr"><img src="../images/tour-live-captions-earlier.webp" width="560" height="1238" loading="lazy" alt="Altyazısız YouTube canlı yayımı: süni intellektin yazdığı ingiliscə canlı altyazılar yapon dilinə tərcüməsi ilə, aşağıda isə təkrar düyməsi olan əvvəlki cümlələr"></div>
           </article>
-          <article class="tour-row reveal">
-            <img class="tour-shot" src="../images/tour-ai-help.webp" width="560" height="1238" loading="lazy" alt="Bu tətbiq nə edə bilir və Hazırkı sətri izah et kimi təklifləri göstərən süni intellekt paneli">
-            <div>
-              <h3>Öz açarınızla isteğe bağlı AI köməkçi</h3>
-              <p>Bir cümlənin mənasını, niyə belə deyildiyini və ya bir ayarın yerini soruşun. Gemini, OpenAI, Claude və ya OpenRouter-dən pulsuz və ya ödənişli açar əlavə edin; əlavə etməyincə tamamilə sönülü qalır.</p>
-              <ul class="ticks">
-                <li>Tərcümə qəribə görünür? Həmin sətri AI ilə yenidən tərcümə edin.</li>
-              </ul>
-            </div>
+          <article class="story-step" data-step="5">
+            <p class="num">06</p>
+            <h3>Öz açarınızla isteğe bağlı AI köməkçi</h3>
+            <p>Bir cümlənin mənasını, niyə belə deyildiyini və ya bir ayarın yerini soruşun. Gemini, OpenAI, Claude və ya OpenRouter-dən pulsuz və ya ödənişli açar əlavə edin; əlavə etməyincə tamamilə sönülü qalır.</p>
+            <ul class="ticks">
+              <li>Tərcümə qəribə görünür? Həmin sətri AI ilə yenidən tərcümə edin.</li>
+            </ul>
+            <div class="step-shots"><img src="../images/tour-ai-help.webp" width="560" height="1238" loading="lazy" alt="Bu tətbiq nə edə bilir və Hazırkı sətri izah et kimi təklifləri göstərən süni intellekt paneli"></div>
           </article>
+          </div>
+          <div class="story-sticky" aria-hidden="true">
+            <div class="phone2 small">
+              <div class="screen2 story-shots">
+              <img class="on" data-step="0" src="../images/tour-two-lines.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              <img data-step="1" src="../images/tour-translate.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              <img data-step="1" src="../images/tour-translate-portuguese.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              <img data-step="2" src="../images/tour-word-card.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              <img data-step="3" src="../images/tour-songs.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              <img data-step="4" src="../images/tour-live-captions.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              <img data-step="4" src="../images/tour-live-captions-earlier.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              <img data-step="5" src="../images/tour-ai-help.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              </div>
+            </div>
+            <div class="story-dots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
         </div>
 
-        <h3 class="more-title reveal">Və daha çoxu</h3>
-        <div class="grid">
-          <div class="card reveal">
+        <h2 class="sec more-title reveal">Və daha çoxu</h2>
+        <div class="bento">
+          <div class="card2 glow reveal wide">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h13"/></svg></span>
             <h3>Yadda qalan məşqlər</h3>
             <p>Yadda saxlanmış sözləri aralıqlı təkrar, cümləni səsləndirən kartlar, dinləmə məşqi və imla ilə təkrarlayın.</p>
           </div>
-          <div class="card reveal">
+          <div class="card2 glow reveal">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
             <h3>Tam transkript</h3>
             <p>Videonun bütün sətirlərini oxuyun, axtarın və ixrac edin, yaxud öyrənmək üçün müəyyən cümlələri seçin.</p>
           </div>
-          <div class="card reveal">
+          <div class="card2 glow tv reveal" id="android-tv">
+            <img src="../images/dualsub-replay-android-tv.webp" width="1193" height="663" loading="lazy" alt="Android TV-də DualSub Replay: yanında nitq hissələrinə görə rənglənmiş yaponca altyazı və ingiliscə tərcümə paneli olan video">
+            <div>
+              <h3>Android TV-də ikili altyazılar (beta)</h3>
+              <p>Eyni APK Android TV və Google TV-də də işləyir. Pultla YouTube axtarın, sətirlər arası keçid üçün ◀ ▶, təkrar üçün ▲, söz seçib mənasını görmək üçün isə sətir üzərində OK düyməsini basın.</p>
+            </div>
+          </div>
+          <div class="card2 glow reveal">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.4 6.8 19.2l1-5.9L3.5 9.2l5.9-.8z"/></svg></span>
             <h3>Ekran sönülü ikən də oxuyur</h3>
             <p>Telefonu kilidləyib dinləməyə davam edin. Qulaqlıqdan, kilid ekranından və ya bildirişdən idarə edin.</p>
           </div>
-          <div class="card reveal">
+          <div class="card2 glow reveal">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>
             <h3>Tanıdığınız YouTube</h3>
             <p>Axtarış, Shorts, şərhlər və tövsiyələr olduğu kimi qalır. İstənilən YouTube keçidini tətbiqə paylaşaraq açın.</p>
           </div>
-          <div class="card reveal">
+          <div class="card2 glow reveal">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M10 17h4"/></svg></span>
             <h3>Bilibili də var (beta)</h3>
             <p>bilibili.com və bilibili.tv videolarını ikili altyazı ilə izləmək üçün Ayarlarda Bilibili-ni aktiv edin.</p>
           </div>
-          <div class="card reveal">
+          <div class="card2 glow reveal wide">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></span>
             <h3>Varsayılan olaraq məxfi</h3>
             <p>Hesab yoxdur, izləmə yoxdur, reklam yoxdur. İzlədiyiniz heç nə layihə serverinə göndərilmir.</p>
           </div>
         </div>
-        <img class="shot reveal" src="../images/dualsub-replay-full-hd.jpg" width="1920" height="1080" loading="lazy" alt="Üfüqi müsahibə videosu, altında ingiliscə altyazı və vyetnamca tərcümə">
+        <img class="shot2 reveal" src="../images/dualsub-replay-full-hd.jpg" width="1920" height="1080" loading="lazy" alt="Üfüqi müsahibə videosu, altında ingiliscə altyazı və vyetnamca tərcümə">
       </div>
     </section>
 
-    <section id="how">
-      <div class="wrap">
-        <h2>Android-də YouTube-u ikili altyazı ilə necə izləmək olar</h2>
-        <ol class="steps">
-          <li><a href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">DualSub-Replay.apk</a> faylını yükləyib açın. Android soruşsa, brauzerinizə naməlum tətbiqləri quraşdırmağa icazə verin.</li>
-          <li>DualSub Replay tətbiqini açın, dilinizi seçin və YouTube-da həmişəki kimi axtarış edin.</li>
-          <li>Altyazılı video seçin. Orijinal və tərcümə altyazıları videonun altında, üfüqi rejimdə isə yanında görünəcək.</li>
-          <li>Həmin cümləni təkrar dinləmək üçün istənilən altyazı blokuna toxunun. Şərhləri görmək üçün paneli sürüşdürün.</li>
+    <section id="how" class="howto">
+      <div class="wrap2">
+        <h2 class="sec reveal">Android-də YouTube-u ikili altyazı ilə necə izləmək olar</h2>
+        <svg class="path" viewBox="0 0 1200 110" preserveAspectRatio="none" aria-hidden="true"><path id="pathline" d="M40 70 C 300 -10, 450 110, 600 55 S 900 -10, 1160 60"/></svg>
+        <ol class="three">
+          <li class="reveal"><a href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">DualSub-Replay.apk</a> faylını yükləyib açın. Android soruşsa, brauzerinizə naməlum tətbiqləri quraşdırmağa icazə verin.</li>
+          <li class="reveal">DualSub Replay tətbiqini açın, dilinizi seçin və YouTube-da həmişəki kimi axtarış edin.</li>
+          <li class="reveal">Altyazılı video seçin. Orijinal və tərcümə altyazıları videonun altında, üfüqi rejimdə isə yanında görünəcək.</li>
+          <li class="reveal">Həmin cümləni təkrar dinləmək üçün istənilən altyazı blokuna toxunun. Şərhləri görmək üçün paneli sürüşdürün.</li>
         </ol>
-        <img class="shot reveal" src="../images/dualsub-replay-landscape.webp" width="1054" height="502" loading="lazy" alt="Üfüqi rejimdə solda YouTube videosu, sağda toxunaraq təkrarlanan yaponca və ingiliscə altyazılar">
-      </div>
-    </section>
-
-    <section id="android-tv">
-      <div class="wrap">
-        <h2>Android TV-də ikili altyazılar (beta)</h2>
-        <p>Eyni APK Android TV və Google TV-də də işləyir. Pultla YouTube axtarın, sətirlər arası keçid üçün ◀ ▶, təkrar üçün ▲, söz seçib mənasını görmək üçün isə sətir üzərində OK düyməsini basın.</p>
-        <img class="shot reveal" src="../images/dualsub-replay-android-tv.webp" width="1193" height="663" loading="lazy" alt="Android TV-də DualSub Replay: yanında nitq hissələrinə görə rənglənmiş yaponca altyazı və ingiliscə tərcümə paneli olan video">
+        <img class="shot2 reveal" src="../images/dualsub-replay-landscape.webp" width="1600" height="727" loading="lazy" alt="Üfüqi rejimdə solda YouTube videosu, sağda toxunaraq təkrarlanan ingiliscə və italyanca altyazılar">
       </div>
     </section>
 
     <section id="faq">
-      <div class="wrap">
-        <h2>Tez-tez verilən suallar</h2>
+      <div class="wrap2 faq2">
+        <h2 class="sec">Tez-tez verilən suallar</h2>
         <details>
           <summary>DualSub Replay pulsuzdur?</summary>
           <p>Bəli. DualSub Replay pulsuz və açıq mənbəlidir. Reklam, abunəlik və hesab yoxdur, API açarı da tələb olunmur.</p>
@@ -407,14 +441,14 @@
       </div>
     </section>
 
-    <section id="download">
-      <div class="wrap">
+    <section id="download" class="final">
+      <div class="wrap2">
         <h2>Bu gün YouTube ilə öyrənməyə başlayın</h2>
         <p>DualSub Replay sizə kömək edirsə, GitHub-da bir ulduz digər öyrənənlərin də onu tapmasına kömək edər.</p>
-        <div class="cta">
-          <a class="button primary" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">APK yüklə</a>
-          <a class="button" href="https://github.com/hoangkien1703/dual-sub-replay">★ GitHub-da ulduz ver</a>
-          <a class="button" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest">Buraxılış qeydləri</a>
+        <div class="cta2">
+          <a class="btn magnet" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><span>APK yüklə</span></a>
+          <a class="btn line magnet" href="https://github.com/hoangkien1703/dual-sub-replay"><span>★ GitHub-da ulduz ver</span></a>
+          <a class="btn line" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest"><span>Buraxılış qeydləri</span></a>
         </div>
         <p class="fineprint" data-download-backup hidden>Yüklənmir? <a href="https://hoangkien1703.github.io/dual-sub-replay/DualSub-Replay.apk">Bu keçidi yoxlayın</a>.</p>
       </div>
@@ -431,5 +465,11 @@
   </footer>
   <script src="../downloads.js" defer></script>
   <script src="../site.js" defer></script>
+  <script src="../demo-data.js" defer></script>
+  <script src="../vendor/gsap.min.js" defer></script>
+  <script src="../vendor/ScrollTrigger.min.js" defer></script>
+  <script src="../vendor/SplitText.min.js" defer></script>
+  <script src="../vendor/lenis.min.js" defer></script>
+  <script src="../motion.js" defer></script>
 </body>
 </html>

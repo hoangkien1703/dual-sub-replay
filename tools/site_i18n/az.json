@@ -56,6 +56,8 @@
       {
         "image": "tour-translate.webp",
         "alt": "İngiliscə altyazı və çincə tərcümə; hazırkı sətrin sözləri nitq hissələrinə görə rənglənib",
+        "second_image": "tour-translate-portuguese.webp",
+        "second_alt": "Alış-veriş videosunun altında Çin dilində altyazılar və Portuqal dilinə tərcüməsi; oxunan sətrin sözləri nitq hissələrinə görə rənglənib",
         "title": "102 dilə tərcümə",
         "body": "Varsayılan olaraq ən yaxşı keyfiyyət üçün onlayn Google Tərcümə işləyir. Tərcümənin telefonda qalmasını istəyirsiniz? 59 dili oflayn tərcümə edən Google ML Kit-ə keçin.",
         "ticks": [
@@ -75,7 +77,7 @@
       },
       {
         "image": "tour-songs.webp",
-        "alt": "AI-ın yaratdığı ingilis altyazıları və altında Çin dilinə tərcüməsi olan musiqi klipi; oxunan sətrin sözləri nitq hissələrinə görə rənglənib",
+        "alt": "İngiliscə mahnı sözləri və altında Çin dilinə tərcüməsi olan musiqi klipi; oxunan sətrin sözləri nitq hissələrinə görə rənglənib",
         "title": "Mahnılar üçün altyazı, hətta altyazısız videolarda da",
         "body": "Musiqi kliplərində çox vaxt altyazı olmur və ya yalnız sözləri səhv eşidən avtomatik altyazılar olur. DualSub Replay mahnının əsl sinxron sözlərini pulsuz tapır. Tapılmasa, AI videonu dinləyib altyazı yazır.",
         "ticks": [
@@ -85,10 +87,10 @@
         ]
       },
       {
-        "image": "tour-livestream-vtuber.webp",
-        "alt": "Yapon VTuber-in canlı yayımı: süni intellektin yazdığı, yapon və ingilis dillərini qarışdıran canlı altyazılar vyetnam dilinə tərcüməsi ilə, aşağıda isə təkrar düyməsi olan əvvəlki cümlələr",
-        "second_image": "tour-livestream.webp",
-        "second_alt": "Altyazısız YouTube canlı yayımı: süni intellektin yazdığı ingiliscə canlı altyazılar alman dilinə tərcüməsi ilə, aşağıda isə təkrar düyməsi olan əvvəlki cümlələr",
+        "image": "tour-live-captions.webp",
+        "alt": "Xəbər canlı yayımı: süni intellektin yazdığı ingiliscə canlı altyazılar yapon dilinə tərcüməsi ilə, oxunan sözlər nitq hissələrinə görə rənglənib, aşağıda isə təkrar düyməsi olan əvvəlki cümlələr",
+        "second_image": "tour-live-captions-earlier.webp",
+        "second_alt": "Altyazısız YouTube canlı yayımı: süni intellektin yazdığı ingiliscə canlı altyazılar yapon dilinə tərcüməsi ilə, aşağıda isə təkrar düyməsi olan əvvəlki cümlələr",
         "title": "DualSub real-time Livestream",
         "body": "Altyazısız canlı yayım? AI canlı altyazılarını başlat düyməsinə toxunun, Gemini videonun səsindən altyazıları real vaxtda yazır və hər cümləni bitən kimi tərcümə edir.",
         "ticks": [
@@ -144,7 +146,7 @@
       "Altyazılı video seçin. Orijinal və tərcümə altyazıları videonun altında, üfüqi rejimdə isə yanında görünəcək.",
       "Həmin cümləni təkrar dinləmək üçün istənilən altyazı blokuna toxunun. Şərhləri görmək üçün paneli sürüşdürün."
     ],
-    "shot_alt": "Üfüqi rejimdə solda YouTube videosu, sağda toxunaraq təkrarlanan yaponca və ingiliscə altyazılar"
+    "shot_alt": "Üfüqi rejimdə solda YouTube videosu, sağda toxunaraq təkrarlanan ingiliscə və italyanca altyazılar"
   },
   "android_tv": {
     "title": "Android TV-də ikili altyazılar (beta)",
@@ -221,5 +223,17 @@
     "privacy_label": "Məxfilik",
     "report_label": "Problem bildir",
     "disclaimer": "YouTube, Google və ya Language Reactor ilə əlaqəsi yoxdur. Altyazıların alınması YouTube-un açıq veb səhifələrindən istifadə edir və YouTube onları dəyişdikdə dayana bilər."
+  },
+  "demo": {
+    "hint": "Təkrar dinləmək üçün sətrə, mənası üçün sözə toxunun.",
+    "toast": "Bu cümlə təkrar səslənir",
+    "hear": "Dinlə",
+    "pos": {
+      "n": "isim",
+      "v": "feil",
+      "a": "sifət",
+      "r": "zərf",
+      "p": "əvəzlik"
+    }
   }
 }

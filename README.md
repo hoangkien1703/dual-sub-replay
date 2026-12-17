@@ -78,9 +78,9 @@ I built DualSub Replay because I wanted a really good app for learning languages
 If DualSub Replay helps your learning, consider [starring the repository](https://github.com/hoangkien1703/dual-sub-replay). It helps other language learners discover the project.
 
 <p align="center">
-  <img src="docs/images/dualsub-replay-japanese-english.webp" alt="DualSub Replay with a Japanese YouTube video, Japanese subtitles and English translations, the playing line's words colored by part of speech" width="280">
+  <img src="docs/images/dualsub-replay-japanese-english.webp" alt="DualSub Replay with Japanese subtitles and English translations under a YouTube video, the playing line's words colored by part of speech" width="280">
   &nbsp;
-  <img src="docs/images/dualsub-replay-english-vietnamese.webp" alt="DualSub Replay with an English YouTube video, English subtitles and Vietnamese translations, the playing line's words colored by part of speech" width="280">
+  <img src="site/images/tour-translate.webp" alt="DualSub Replay with English subtitles and Chinese translations under a YouTube talk, the playing line's words colored by part of speech" width="280">
 </p>
 
 <p align="center">
@@ -88,7 +88,7 @@ If DualSub Replay helps your learning, consider [starring the repository](https:
 </p>
 
 <p align="center">
-  <img src="docs/images/dualsub-replay-landscape.png" alt="DualSub Replay in landscape with the YouTube video on the left and replayable Japanese and English subtitles on the right" width="900">
+  <img src="site/images/dualsub-replay-landscape.webp" alt="DualSub Replay in landscape with the YouTube video on the left and replayable English subtitles with Italian translations on the right" width="900">
 </p>
 
 ## Features
@@ -105,7 +105,7 @@ If DualSub Replay helps your learning, consider [starring the repository](https:
 ### Songs and videos without captions
 
 <p align="center">
-  <img src="site/images/tour-songs.webp" alt="DualSub Replay on a music video with no captions: English subtitles made by AI with Chinese translations, the playing line's words colored by part of speech" width="280">
+  <img src="site/images/tour-songs.webp" alt="DualSub Replay on a music video: English song lyrics with Chinese translations, the playing line's words colored by part of speech" width="280">
 </p>
 
 - **Get real lyrics:** songs get their synced lyrics free from [LRCLIB](https://lrclib.net), no key needed.
@@ -115,8 +115,8 @@ If DualSub Replay helps your learning, consider [starring the repository](https:
 ### DualSub real-time Livestream
 
 <p align="center">
-  <img src="site/images/tour-livestream-vtuber.webp" alt="DualSub Replay on a Japanese VTuber live stream: AI live captions mixing Japanese and English with Vietnamese translations, and earlier sentences listed below with a replay button" width="280">
-  <img src="site/images/tour-livestream.webp" alt="DualSub Replay on a YouTube live stream with no captions: AI live captions in English with German translations, and earlier sentences listed below with a replay button" width="280">
+  <img src="site/images/tour-live-captions.webp" alt="DualSub Replay on a news live stream: AI live captions in English with Japanese translations, the playing words colored by part of speech, and earlier sentences listed below with a replay button" width="280">
+  <img src="site/images/tour-live-captions-earlier.webp" alt="DualSub Replay on a YouTube live stream with no captions: AI live captions in English with Japanese translations, and earlier sentences listed below with a replay button" width="280">
 </p>
 
 - Live stream with no captions? Tap **Start AI live captions**: Gemini writes them in real time from the video's sound, and each sentence is translated as it ends. Uses your own free Gemini key.
