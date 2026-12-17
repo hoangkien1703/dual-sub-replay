@@ -1917,6 +1917,14 @@ class AppViewModel internal constructor(
             }
     }
 
+    /** Loads the open video's captions again with the AI's punctuation; another video or no video leaves it be. */
+    private fun reloadForAiSentenceBreaks(videoId: String) {
+        val current = _state.value
+        if (current.activeVideoId != videoId || current.liveFallback) return
+        if (replayRefresh.defer(videoId, loadGeneration)) return
+        loadVideo(videoId = videoId, showPanel = current.subtitlePanelVisible)
+    }
+
     private val replayRefresh = ReplayRefresh()
 
     internal fun onReplayBoundary(holding: Boolean): Boolean {
@@ -1925,14 +1933,6 @@ class AppViewModel internal constructor(
         if (!replayRefresh.update(holding, video, loadGeneration) || current.liveFallback) return false
         loadVideo(video, current.subtitlePanelVisible)
         return true
-    }
-
-    /** Loads the open video's captions again with the AI's punctuation; another video or no video leaves it be. */
-    private fun reloadForAiSentenceBreaks(videoId: String) {
-        val current = _state.value
-        if (current.activeVideoId != videoId || current.liveFallback) return
-        if (replayRefresh.defer(videoId, loadGeneration)) return
-        loadVideo(videoId = videoId, showPanel = current.subtitlePanelVisible)
     }
 
     private fun translationStartingMessage(targetLanguage: String): String =
