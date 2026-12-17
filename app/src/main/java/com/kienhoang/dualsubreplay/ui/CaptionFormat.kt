@@ -30,11 +30,13 @@ internal fun captionDisplaySegments(
     source: List<SubtitleSegment>,
     format: CaptionFormat,
     natural: Boolean,
+    english: Boolean = false,
 ): List<SubtitleSegment> {
     val pieces = sentencePieces(source, natural)
     return captionDisplaySegments(
         source = pieces,
-        units = sentenceCaptionUnits(pieces, pieces, natural),
+        units = sentenceCaptionUnits(pieces, pieces, natural, english),
+        english = english && natural,
         format = format,
     )
 }
@@ -49,6 +51,7 @@ private fun captionDisplaySegments(
     source: List<SubtitleSegment>,
     units: List<CaptionTranslationUnit>,
     format: CaptionFormat,
+    english: Boolean,
 ): List<SubtitleSegment> {
     val sentences =
         units.mapIndexed { index, unit ->
@@ -60,10 +63,15 @@ private fun captionDisplaySegments(
                 words = unit.indices.flatMap { source[it].words },
             )
         }
-    if (format != CaptionFormat.SHORT_PHRASES) return sentences
+    if (!english && format == CaptionFormat.WHOLE_SENTENCE) return sentences
     return sentences
         .flatMap { sentence ->
-            val rows = SubtitleMerger.splitLongSegments(listOf(sentence))
+            val rows =
+                if (english) {
+                    englishReadingRows(sentence, format)
+                } else {
+                    SubtitleMerger.splitLongSegments(listOf(sentence))
+                }
             if (rows.size <= 1) rows else withSentenceSlices(sentence.originalText, rows)
         }.mapIndexed { index, row -> row.copy(id = index.toLong()) }
 }
@@ -98,6 +106,7 @@ internal suspend fun prepareCaptionDisplayStore(
     format: CaptionFormat,
     natural: Boolean,
     batchSize: Int = CAPTION_PREPARATION_BATCH_SIZE,
+    english: Boolean = false,
 ): SubtitleStore {
     require(batchSize > 0) { "Caption preparation batch size must be positive." }
     return SubtitleStore.create(directory) { append ->
@@ -108,7 +117,7 @@ internal suspend fun prepareCaptionDisplayStore(
             val end = minOf(cursor + batchSize, source.size)
             val buffered = carry + sentencePieces(source.read(cursor until end), natural)
             val finalBatch = end == source.size
-            val units = sentenceCaptionUnits(buffered, buffered, natural)
+            val units = sentenceCaptionUnits(buffered, buffered, natural, english)
             val readyUnits =
                 if (natural && !finalBatch && units.isNotEmpty()) {
                     units.dropLast(1)
@@ -116,7 +125,7 @@ internal suspend fun prepareCaptionDisplayStore(
                     units
                 }
             val ready =
-                captionDisplaySegments(buffered, readyUnits, format).map { segment ->
+                captionDisplaySegments(buffered, readyUnits, format, english && natural).map { segment ->
                     segment.copy(id = nextId++)
                 }
             append(ready)

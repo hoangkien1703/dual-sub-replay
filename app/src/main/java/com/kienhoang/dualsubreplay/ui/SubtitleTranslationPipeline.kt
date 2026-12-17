@@ -304,6 +304,7 @@ internal class SubtitleTranslationPipeline(
                         directory = subtitleDirectory,
                         format = format,
                         natural = natural,
+                        english = sourceLanguage.substringBefore('-').equals("en", ignoreCase = true),
                     )
             }
             val store = checkNotNull(displayStore)
