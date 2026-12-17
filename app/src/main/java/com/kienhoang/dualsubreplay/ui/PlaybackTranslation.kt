@@ -55,25 +55,23 @@ internal class TranslationUpgrades(
 )
 
 /**
- * [rows] with every sentence (or lone row) that [lookup] has a translation for showing it, cut into
+ * [rows] with every sentence (or lone row) that [upgrades] has a translation for showing it, cut into
  * its rows as [translateRow] does: by the row prefixes' translations when all are there. A sentence
  * already showing that translation keeps its rows as they are.
  */
 internal fun withUpgrades(
     rows: List<SubtitleSegment>,
-    aligned: ((SentenceSlice, String) -> List<String>?)? = null,
-    allowReference: Boolean = true,
-    corrected: (String) -> Boolean = { false },
-    lookup: (String) -> String?,
+    upgrades: TranslationUpgrades,
 ): List<SubtitleSegment> {
+    val lookup = upgrades.lookup
     val sentences = HashSet<List<String>>()
     return rows.indices.fold(rows) { current, index ->
         val row = current[index]
         val texts = rowTranslationTexts(row)
         if (row.sentence != null && !sentences.add(texts)) return@fold current
         val translated = lookup(texts.first())?.trim() ?: return@fold current
-        val manual = row.sentence?.semantic == true && corrected(texts.first())
-        val verified = row.sentence?.takeIf { it.semantic && !manual }?.let { aligned?.invoke(it, translated) }
+        val manual = row.sentence?.semantic == true && upgrades.corrected(texts.first())
+        val verified = row.sentence?.takeIf { it.semantic && !manual }?.let { upgrades.aligned?.invoke(it, translated) }
         if (verified != null) return@fold withTranslation(current, index, translated, verifiedRows = verified)
         val prefixes =
             row.sentence?.takeUnless { it.semantic && translated.hasHan() }?.let {
@@ -84,7 +82,7 @@ internal fun withUpgrades(
                     ?.filterNotNull()
             }
         if (!manual && prefixes == null && alreadyShows(current, row, translated)) return@fold current
-        withTranslation(current, index, translated, prefixes, allowReference = allowReference, manual = manual)
+        withTranslation(current, index, translated, prefixes, allowReference = upgrades.allowReference, manual = manual)
     }
 }
 
@@ -162,7 +160,7 @@ internal suspend fun translatePlaybackWindow(
         if (requests.value != request) continue
         if (upgrades != null && upgrades.version.value != upgradedAt) {
             upgradedAt = upgrades.version.value
-            rows = withUpgrades(rows, upgrades.aligned, upgrades.allowReference, upgrades.corrected, upgrades.lookup)
+            rows = withUpgrades(rows, upgrades)
         }
         val next = nextWindowTranslation(rows, request).takeIf { failedAttempt != request.translationAttempt }
         onWindow(rows, next != null)

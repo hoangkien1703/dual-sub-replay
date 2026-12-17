@@ -2,9 +2,15 @@ package com.kienhoang.dualsubreplay.ui
 
 import com.kienhoang.dualsubreplay.data.SentenceSlice
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Test
+
+internal fun withUpgrades(
+    rows: List<SubtitleSegment>,
+    lookup: (String) -> String?,
+): List<SubtitleSegment> = withUpgrades(rows, TranslationUpgrades(MutableStateFlow(0L), lookup = lookup))
 
 /** Translate with AI shows Google's lines first; each sentence takes the AI's when it arrives (owner request 2026-10-28). */
 class TranslationUpgradesTest {

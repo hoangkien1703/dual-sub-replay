@@ -59,4 +59,12 @@ the exact packaged dictionary and all three data hashes matched. The new
 device scenarios were compiled only. The real provider, timing and visual
 checks still need preview testing on the submitted version.
 
-Local verification passed on JDK 21. Gradle ran formatCheck, complexityCheck and testDebugUnitTest (2106 tests, one skipped).
+## Follow-up checks
+
+Keep a whole-sentence reference out of row-level word-link requests, even for
+a target without a word tagger. Resolve window updates with one complete
+TranslationUpgrades object, including correction priority and the reference
+policy. Check the same resolver during a seek while a translation is pending
+in the combined playback branch. Retain both mixed-script prefix regressions.
+
+Local verification passed on JDK 21. Gradle ran formatCheck, complexityCheck and testDebugUnitTest (2108 tests, one skipped).

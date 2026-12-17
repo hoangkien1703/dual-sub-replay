@@ -25,6 +25,32 @@ class SentenceReferenceTest {
         )
 
     @Test
+    fun correctedSlicesReplaceAProportionalSplitEvenWhenTheJoinedTranslationIsUnchanged() {
+        val rows =
+            withSentenceSlices(
+                "Walk home before dark.",
+                listOf(
+                    SubtitleSegment(0, 0, 1000, "Walk home", "走回"),
+                    SubtitleSegment(1, 1000, 2000, "before dark.", "家，天黑前。"),
+                ),
+            )
+        val corrected = withUpgrades(rows) { if (it == "Walk home before dark.") "走回家，天黑前。" else "走回家，" }
+        assertEquals(listOf("走回家，", "天黑前。"), corrected.map { it.translatedText })
+    }
+
+    @Test
+    fun senseGroupsProtectChineseWordsAndTheNextConjunction() {
+        val rows =
+            withSentenceSlices(
+                "We walked all the way and rested near the river.",
+                listOf(SubtitleSegment(0, 0, 1500, "We walked all the way"), SubtitleSegment(1, 1500, 4000, "and rested near the river.")),
+                semantic = true,
+            )
+        val result = withTranslation(rows, 0, "我们走完全程并在河边休息。", listOf("我们走完全程并"))
+        assertEquals(listOf("我们走完全程", "并在河边休息。"), result.map { it.translatedText })
+    }
+
+    @Test
     fun keepsPlayableRowsAndOneCompletedReferenceEvenOnMiddleEntry() {
         val shown = withTranslation(rows, 1, full)
         assertTrue(shown.all { it.sentenceReference && it.translatedText == full })
@@ -43,7 +69,8 @@ class SentenceReferenceTest {
     fun validatedGroupsReplaceTheReferenceTogetherAndLeaveTimeAlone() {
         val shown = withTranslation(rows, 0, full)
         val pieces = listOf("我们打开了门，", "用的是黄铜钥匙。")
-        val corrected = withUpgrades(shown, aligned = { _, _ -> pieces }) { if (it == text) full else null }
+        val upgrades = TranslationUpgrades(MutableStateFlow(0L), aligned = { _, _ -> pieces }) { if (it == text) full else null }
+        val corrected = withUpgrades(shown, upgrades)
         assertEquals(pieces, corrected.map { it.translatedText })
         assertEquals(rows, corrected.map { it.copy(translatedText = null) })
     }

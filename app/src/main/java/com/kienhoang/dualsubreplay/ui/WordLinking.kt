@@ -35,6 +35,7 @@ internal fun needsWordLinks(
     originalTokens: List<AnalyzedToken>,
     targetLanguage: String,
 ): Boolean {
+    if (segment.sentenceReference) return false
     val translation = segment.translatedText?.trim().orEmpty()
     return translation.isNotEmpty() &&
         !LanguageAwareTokenizer.hasWordTagger(translation, targetLanguage) &&

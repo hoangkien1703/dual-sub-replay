@@ -93,6 +93,8 @@ class WordLinkingTest {
 
         assertEquals(false, needsWordLinks(segment, english, "de"))
         assertEquals(true, needsWordLinks(segment.copy(translatedText = "Con mèo ăn cá"), english, "vi"))
+        val reference = segment.copy(translatedText = "Con mèo ăn cá", sentenceReference = true)
+        assertEquals(false, needsWordLinks(reference, english, "vi"))
         val french = LanguageAwareTokenizer.tokenize("Le chat mange du poisson", "fr")
         assertEquals(
             false,
