@@ -189,6 +189,7 @@ data class DualSubUiState(
     val hideSoundCues: Boolean = DEFAULT_HIDE_SOUND_CUES,
     /** Settings → Captions & translation → Fix sentence breaks with AI (issue #355): off by default. */
     val aiSentenceBreaks: Boolean = false,
+    val breakProgress: com.kienhoang.dualsubreplay.data.BreakProgress? = null,
     val wordLearningEnabled: Boolean = true,
     val wordLearningTarget: String = DEFAULT_WORD_LEARNING_TARGET,
     val wordLearningActiveOnly: Boolean = true,
