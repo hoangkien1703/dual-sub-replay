@@ -37,6 +37,29 @@ class CaptionPlaybackClockTest {
         assertEquals(2040L, clock.position(240))
     }
 
+    @Test fun pausedScrubShowsAStableTargetWhileVideoBuffersButRejectsMovingAndInternalSeeks() {
+        val clock = CaptionPlaybackClock()
+
+        fun at(
+            t: Long,
+            sec: Float,
+            session: String = "a:scrub",
+        ): Long? {
+            val data = sample(sec, t, session).copy(paused = true, buffering = true, seeking = true)
+            assertTrue(clock.accept(data, t, t, t))
+            return clock.position(t)
+        }
+        assertNull(at(1000, 40f))
+        assertNull(at(1300, 42f))
+        assertNull(at(1400, 42f))
+        assertEquals(42000L, at(1500, 42f))
+        assertEquals(42000L, at(1600, 42f))
+        assertNull(at(1700, 16f, "b:scrub"))
+        assertEquals(16000L, at(2000, 16f, "b:scrub"))
+        assertNull(at(2300, 12f, "internal"))
+        assertNull(at(2600, 12f, "internal"))
+    }
+
     @Test fun seeksReanchorWithoutSmoothingAcrossDiscontinuity() {
         val clock = CaptionPlaybackClock()
         assertTrue(clock.accept(sample(), 100, 100, 1000))

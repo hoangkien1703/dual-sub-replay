@@ -337,7 +337,7 @@ class AppViewModel internal constructor(
     ) {
         if (_state.value.activeVideoId != videoId) return
         if (paused && !_state.value.playbackPaused) flushImmersion()
-        _state.update { it.copy(playbackPaused = paused) }
+        _state.update { it.copy(playbackPaused = paused, pausedSeek = it.pausedSeek.takeIf { paused }) }
         updatePlaybackRequest()
     }
 
@@ -539,6 +539,10 @@ class AppViewModel internal constructor(
             normalizedSessionId != null &&
                 playbackSessionId?.let { it != normalizedSessionId } == true
         if (normalizedSessionId != null) playbackSessionId = normalizedSessionId
+        if (sessionChanged) {
+            val scrub = current.playbackPaused && !current.liveFallback && isPageScrub(sessionId)
+            _state.update { it.copy(pausedSeek = if (scrub) PausedSeek(sessionId, timeMs) else null) }
+        }
         val seek =
             sessionChanged ||
                 timeMs + LIVE_CAPTION_BACKWARD_SEEK_RESET_MS < latestPlaybackSecondMs ||
@@ -1683,6 +1687,7 @@ class AppViewModel internal constructor(
                 captionsNeedSignIn = preserveLive && it.captionsNeedSignIn,
                 activeVideoId = videoId,
                 playbackPaused = if (playbackKnown) it.playbackPaused else true,
+                pausedSeek = it.pausedSeek.takeIf { _ -> playbackKnown },
                 subtitlePanelVisible = showPanel && !it.subtitlesClosedByUser,
                 availableSourceLanguages = emptyList(),
                 pickedTrack = if (it.activeVideoId == videoId) it.pickedTrack else null,

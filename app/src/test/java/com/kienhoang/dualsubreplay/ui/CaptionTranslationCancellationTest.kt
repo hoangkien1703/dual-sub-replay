@@ -52,6 +52,63 @@ class CaptionTranslationCancellationTest {
         }
 
     @Test
+    fun pausedSeeksCanReadBothDirectionsWhileThePreviousPrefetchIsStillPending() =
+        runBlocking {
+            withStore { store ->
+                val requests = MutableStateFlow(CaptionPlaybackRequest(0, enabled = true))
+                val started = CompletableDeferred<Unit>()
+                val release = CompletableDeferred<Unit>()
+                val forward = CompletableDeferred<Unit>()
+                val back = CompletableDeferred<Unit>()
+                val ready = CompletableDeferred<Unit>()
+                var calls = 0
+                val job =
+                    launch {
+                        translatePlaybackWindow(
+                            store,
+                            requests,
+                            { it },
+                            prefetch = {
+                                calls++
+                                if (calls == 1) {
+                                    started.complete(Unit)
+                                    release.await()
+                                    error("superseded request")
+                                }
+                            },
+                            onTranslationFailure = { error("old failure reached the new position") },
+                            upgrades = TranslationUpgrades(MutableStateFlow(0L)) { if (it == "Caption 100") "cached" else null },
+                        ) { window, busy ->
+                            val current = requests.value
+                            val row = window.single { current.timeMs in it.startMs until it.endMs }
+                            if (current.seekGeneration == 1L) {
+                                check(row.translatedText == "cached")
+                                forward.complete(Unit)
+                            }
+                            if (current.seekGeneration == 2L) {
+                                if (!busy) ready.complete(Unit)
+                                back.complete(Unit)
+                            }
+                        }
+                    }
+                try {
+                    withTimeout(3000) {
+                        started.await()
+                        requests.value = requests.value.copy(timeMs = 340_100L, seekGeneration = 1)
+                        forward.await()
+                        requests.value = requests.value.copy(timeMs = 3500L, seekGeneration = 2)
+                        back.await()
+                        check(calls == 1)
+                        release.complete(Unit)
+                        ready.await()
+                    }
+                } finally {
+                    job.cancelAndJoin()
+                }
+            }
+        }
+
+    @Test
     fun seekDropsTheOldQueueAndNeverPublishesItsLateResult() =
         runBlocking {
             withStore { store ->
