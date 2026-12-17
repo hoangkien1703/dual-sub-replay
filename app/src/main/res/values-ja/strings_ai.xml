@@ -25,7 +25,7 @@
     <string name="ai_intro_settings">設定の変更や行のリピートをその場で行います（元に戻せます）</string>
     <string name="ai_intro_problems">翻訳や字幕が動かないときに助けます</string>
     <string name="ai_intro_files">追加した写真やファイルを読みます</string>
-    <string name="ai_intro_privacy">選んだサービスのあなた自身の API キーを使います。Google Gemini と OpenRouter には無料のキーがあります。質問するまで何も送信されません。AI は間違えることがあるので、大事な答えは確かめてください。</string>
+    <string name="ai_intro_privacy">ChatGPT プランまたはご自身の API キーを使用できます。Google Gemini と OpenRouter には無料のキーがあります。重要な回答はご確認ください。</string>
     <string name="ai_intro_start">はじめる</string>
     <string name="ai_intro_decline">AI を使わない</string>
     <string name="ai_intro_decline_note">あとで %1$s → %2$s からオンにできます。</string>
@@ -83,7 +83,7 @@
     <string name="ai_settings_model">モデル</string>
     <string name="ai_settings_openrouter_note">名前が :free で終わるモデルは無料です。</string>
     <string name="ai_back">戻る</string>
-    <string name="ai_setup_intro">アシスタントは AI サービスとあなた自身の AI キー (API キー) で動きます。サービスを選んでください:</string>
+    <string name="ai_setup_intro">AI サービスを選択し、ChatGPT にログインするか、ご自身の API キーを使用してください。</string>
     <string name="ai_provider_gemini_note">Google アカウントで無料。字幕のない動画の字幕も作れます。</string>
     <string name="ai_provider_recommended">おすすめ</string>
     <string name="ai_setup_gemini_limits_tip">無料キーには 1 日の上限があります。既定のモデル Flash-Lite が最も多く無料で使えます。</string>
@@ -260,4 +260,15 @@
     <string name="ai_report_wrong">誤りまたは誤解を招く</string>
     <string name="ai_report_other">その他</string>
     <string name="ai_report_no_email">このスマートフォンにはメールアプリが設定されていません。%1$s 宛てにご連絡ください。</string>
+    <string name="ai_plan_note">API キーなしで ChatGPT プランを使用</string>
+    <string name="ai_plan_login">ChatGPT で続行</string>
+    <string name="ai_plan_enable">ChatGPT を有効にする</string>
+    <string name="ai_plan_consent">続行すると、有効な AI 機能が字幕、文脈、リクエストをバックグラウンドでも OpenAI に送信できるようになります。ChatGPT プランの利用枠を消費し、アカウント設定によってはクレジットも消費します。</string>
+    <string name="ai_plan_return">認証を受け取りました。このタブを閉じ、DualSub Replay に戻って接続を完了してください。</string>
+    <string name="ai_plan_usage">使用状況</string>
+    <string name="ai_plan_logout">ログアウト</string>
+    <string name="ai_plan_limit">ChatGPT の利用上限に達しました。使用状況を確認してから再試行してください。未翻訳の字幕は Google で補えます。</string>
+    <string name="ai_plan_unavailable">このアカウント、ワークスペース、または地域では ChatGPT プランを利用できません。アクセス権を確認してから再試行してください。</string>
+    <string name="ai_plan_auth">再度ログインして ChatGPT プランの使用を許可してください。</string>
+    <string name="ai_plan_revoke">端末からログアウトしました。アクセスを取り消すには ChatGPT の設定でアプリの接続を解除してください。</string>
 </resources>

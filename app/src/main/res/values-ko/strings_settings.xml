@@ -216,7 +216,7 @@
     <string name="settings_ai_translation_thinking_title">번역할 때 AI 사고</string>
     <string name="settings_ai_translation_thinking_description">끄기가 가장 빠릅니다. 낮음과 보통은 속어, 농담, 앞 줄에 따라 뜻이 달라지는 줄에 도움이 될 수 있지만 응답이 느려지고 무료 한도를 더 씁니다. 수준을 바꾸면 동영상을 다시 번역합니다.</string>
     <string name="settings_ai_translation_thinking_off">끄기</string>
-    <string name="settings_ai_translation_service_description">AI 옵션은 AI 도우미 설정의 서비스와 키를 쓰며 자막 텍스트를 그곳으로 보냅니다. 무료 Google Gemini 키가 가장 잘 맞습니다.</string>
+    <string name="settings_ai_translation_service_description">AI 번역은 AI 어시스턴트 설정에서 연결한 서비스로 자막을 보냅니다. ChatGPT 요금제 또는 API 키를 사용하세요. Google Gemini 무료 키를 권장합니다.</string>
     <string name="settings_ai_translation_service_open">AI 도우미 설정 열기</string>
     <string name="settings_google_wait_description">YouTube 또는 기기 번역을 표시하기 전에 각 줄이 Google을 기다리는 시간입니다. 자동: 모바일 데이터 2초, Wi-Fi 4초.</string>
     <string name="settings_google_translate_title">Google 번역(온라인)</string>

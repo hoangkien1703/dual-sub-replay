@@ -21,7 +21,7 @@ internal class ChatGptCallback : Closeable {
         timeoutMillis: Long = 300_000L,
     ): ChatGptAuth.Grant {
         val until = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMillis)
-        while (!listener.isClosed) {
+        while (!listener.isClosed && !Thread.currentThread().isInterrupted) {
             val remaining = TimeUnit.NANOSECONDS.toMillis(until - System.nanoTime())
             if (remaining <= 0) throw SocketTimeoutException()
             listener.soTimeout = remaining.coerceAtMost(2_000L).toInt()
@@ -78,11 +78,16 @@ internal class ChatGptCallback : Closeable {
         status: String,
         message: String,
     ) {
+        val escaped = message.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        val body =
+            "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>" +
+                "<title>DualSub Replay</title><h2>DualSub Replay</h2><p>$escaped</p>"
         val header =
-            "HTTP/1.1 $status\r\nContent-Type: text/plain; charset=utf-8\r\n" +
+            "HTTP/1.1 $status\r\nContent-Type: text/html; charset=utf-8\r\n" +
+                "Content-Security-Policy: default-src 'none'; frame-ancestors 'none'; base-uri 'none'\r\n" +
                 "Cache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n\r\n"
         try {
-            socket.getOutputStream().write((header + message).toByteArray())
+            socket.getOutputStream().write((header + body).toByteArray())
         } catch (_: IOException) {
             // Closing the browser after redirect must not lose a valid authorization.
         }

@@ -3,6 +3,16 @@
 Part of the [technical context](../tech-stack.md). Paths are relative to
 [`app/src/main/java/com/kienhoang/dualsubreplay`](../../../app/src/main/java/com/kienhoang/dualsubreplay).
 
+## ChatGPT plan
+
+`ChatGptAccount` owns one Keystore-encrypted, backup-excluded session.
+`ChatGptAuth`, `ChatGptCallback` and `ChatGptIdentity` handle browser login,
+PKCE, loopback and identity checks. `ChatGptPlan` only contacts fixed OpenAI
+endpoints. `ChatGptResponses` maps existing messages, attachments, sources and
+permitted tools to streamed Responses. A limit pauses requests across restarts
+until the user retries. Logout invalidates existing transports before revocation.
+See the [spec](../../specs/2026-12-17-chatgpt-subscription.md).
+
 ## Component boundaries
 
 - `assistant/` is the AI assistant.

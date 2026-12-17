@@ -22,6 +22,7 @@ internal class ChatGptAuth(
     port: Int,
     hostId: String,
     private val registeredClient: String? = null,
+    requestConsent: Boolean = false,
 ) {
     val redirect = "http://127.0.0.1:$port/auth/callback"
     val nonce = randomParameter()
@@ -35,6 +36,7 @@ internal class ChatGptAuth(
             .addQueryParameter("client_id", registeredClient ?: REGISTRATION)
             .apply { if (registeredClient == null) addQueryParameter("agent_name_hint", "DualSub Replay") }
             .addQueryParameter("ext_agent_host_id", hostId)
+            .apply { if (requestConsent) addQueryParameter("prompt", "consent") }
             .addQueryParameter("response_type", "code")
             .addQueryParameter("redirect_uri", redirect)
             .addQueryParameter("scope", SCOPES)

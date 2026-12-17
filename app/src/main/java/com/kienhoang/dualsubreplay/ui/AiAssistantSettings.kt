@@ -95,7 +95,10 @@ internal fun AiConnectCard(
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (aiState.hasKey && aiState.addressValid) {
+            if (aiState.usingPlan) {
+                AiServiceMenu(aiState, includeCustom = false, onSelect = controller::selectProvider)
+                ChatGptConnection(aiState, controller)
+            } else if (aiState.hasKey && aiState.addressValid) {
                 AiKeyCheck(aiState, controller)
             } else {
                 Text(stringResource(R.string.ai_setup_title), style = MaterialTheme.typography.titleMedium)
@@ -328,6 +331,7 @@ internal fun AiAssistantSettingsSection(
         AiServiceMenu(aiState, onSelect = controller::selectProvider)
     }
     if (aiState.settings.provider == AiProvider.CUSTOM) AiCustomAddressField(aiState, controller)
+    if (aiState.usingPlan) ChatGptConnection(aiState, controller)
     Spacer(Modifier.height(12.dp))
     // Without a key, the keys section starts open: adding one is the next step.
     var open by rememberSaveable { mutableStateOf(if (aiState.hasKey) null else AiSettingsSection.KEYS.key) }
@@ -343,6 +347,7 @@ internal fun AiAssistantSettingsSection(
     val color = if (nested) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceContainerHigh
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         AiSettingsSection.entries.forEach { section ->
+            if (aiState.usingPlan && section == AiSettingsSection.KEYS) return@forEach
             Box(Modifier.fillMaxWidth().settingAnchor(section.anchor)) {
                 SettingsExpandableCard(
                     title = stringResource(section.titleRes),
@@ -681,14 +686,18 @@ private fun AiModelSettings(
 ) {
     val settings = aiState.settings
     val provider = settings.provider
-    OutlinedTextField(
-        value = settings.models[provider].orEmpty(),
-        onValueChange = { controller.setModel(provider, it) },
-        modifier = Modifier.fillMaxWidth().testTag("ai_model"),
-        label = { Text(stringResource(R.string.ai_settings_model)) },
-        placeholder = { Text(provider.defaultModel) },
-        singleLine = true,
-    )
+    if (aiState.usingPlan) {
+        PlanModelPicker(aiState, controller)
+    } else {
+        OutlinedTextField(
+            value = settings.models[provider].orEmpty(),
+            onValueChange = { controller.setModel(provider, it) },
+            modifier = Modifier.fillMaxWidth().testTag("ai_model"),
+            label = { Text(stringResource(R.string.ai_settings_model)) },
+            placeholder = { Text(provider.defaultModel) },
+            singleLine = true,
+        )
+    }
     if (provider == AiProvider.OPENROUTER) SettingsHint(stringResource(R.string.ai_settings_openrouter_note))
     SettingsSubheading(stringResource(R.string.ai_settings_thinking_title))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

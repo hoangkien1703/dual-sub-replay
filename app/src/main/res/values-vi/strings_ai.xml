@@ -25,7 +25,7 @@
     <string name="ai_intro_settings">Đổi cài đặt và phát lại câu giúp bạn, có thể hoàn tác</string>
     <string name="ai_intro_problems">Giúp khi bản dịch hoặc phụ đề không hoạt động</string>
     <string name="ai_intro_files">Đọc ảnh và tệp bạn thêm vào</string>
-    <string name="ai_intro_privacy">Trợ lý dùng API key của chính bạn, từ dịch vụ bạn chọn. Google Gemini và OpenRouter có key miễn phí. Không có gì được gửi đi cho đến khi bạn đặt câu hỏi. AI có thể sai, nên hãy kiểm tra lại những câu trả lời quan trọng.</string>
+    <string name="ai_intro_privacy">Dùng gói ChatGPT hoặc khóa API của bạn. Google Gemini và OpenRouter có khóa miễn phí. Hãy kiểm tra các câu trả lời quan trọng.</string>
     <string name="ai_intro_start">Bắt đầu nào</string>
     <string name="ai_intro_decline">Không dùng AI</string>
     <string name="ai_intro_decline_note">Bạn có thể bật lại trong %1$s → %2$s.</string>
@@ -83,7 +83,7 @@
     <string name="ai_settings_model">Mô hình</string>
     <string name="ai_settings_openrouter_note">Các mô hình có đuôi :free thì miễn phí.</string>
     <string name="ai_back">Quay lại</string>
-    <string name="ai_setup_intro">Trợ lý hoạt động với một dịch vụ AI và khóa AI (API key) của riêng bạn. Chọn một dịch vụ:</string>
+    <string name="ai_setup_intro">Chọn dịch vụ AI. Kết nối với ChatGPT hoặc dùng khóa API của bạn.</string>
     <string name="ai_provider_gemini_note">Miễn phí với tài khoản Google. Còn tạo được phụ đề cho video không có phụ đề.</string>
     <string name="ai_provider_recommended">Nên dùng</string>
     <string name="ai_setup_gemini_limits_tip">Khóa miễn phí có giới hạn mỗi ngày. Flash-Lite, mô hình mặc định, được nhiều lượt miễn phí nhất.</string>
@@ -260,4 +260,15 @@
     <string name="ai_report_wrong">Sai hoặc gây hiểu lầm</string>
     <string name="ai_report_other">Lý do khác</string>
     <string name="ai_report_no_email">Điện thoại chưa có ứng dụng email. Bạn có thể viết thư tới %1$s.</string>
+    <string name="ai_plan_note">Dùng gói ChatGPT của bạn mà không cần khóa API</string>
+    <string name="ai_plan_login">Tiếp tục với ChatGPT</string>
+    <string name="ai_plan_enable">Bật ChatGPT</string>
+    <string name="ai_plan_consent">Khi tiếp tục, bạn cho phép các tính năng AI đã bật gửi phụ đề, ngữ cảnh và yêu cầu tới OpenAI, kể cả khi chạy nền. Việc này dùng hạn mức ChatGPT và có thể tiêu tín dụng nếu tài khoản cho phép.</string>
+    <string name="ai_plan_return">Đã nhận quyền truy cập. Đóng thẻ này và quay lại DualSub Replay để hoàn tất kết nối.</string>
+    <string name="ai_plan_usage">Mức dùng ChatGPT</string>
+    <string name="ai_plan_logout">Đăng xuất</string>
+    <string name="ai_plan_limit">Đã đạt giới hạn sử dụng ChatGPT. Hãy xem mức dùng trước khi thử lại. Google có thể dịch các dòng còn thiếu.</string>
+    <string name="ai_plan_unavailable">Không thể dùng gói ChatGPT cho tài khoản, không gian làm việc hoặc khu vực này. Hãy kiểm tra quyền truy cập trước khi thử lại.</string>
+    <string name="ai_plan_auth">Đăng nhập lại và cho phép dùng gói ChatGPT của bạn.</string>
+    <string name="ai_plan_revoke">Đã đăng xuất trên thiết bị. Ngắt kết nối ứng dụng trong cài đặt ChatGPT để thu hồi quyền.</string>
 </resources>

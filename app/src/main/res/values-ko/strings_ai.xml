@@ -25,7 +25,7 @@
     <string name="ai_intro_settings">설정을 바꾸고 문장을 다시 재생해 줍니다. 실행 취소할 수 있어요</string>
     <string name="ai_intro_problems">번역이나 자막이 작동하지 않을 때 도와줍니다</string>
     <string name="ai_intro_files">추가한 사진과 파일을 읽습니다</string>
-    <string name="ai_intro_privacy">선택한 서비스의 내 API 키를 사용합니다. Google Gemini와 OpenRouter는 무료 키를 제공합니다. 질문하기 전에는 아무것도 전송되지 않습니다. AI는 실수할 수 있으니 중요한 답은 꼭 확인하세요.</string>
+    <string name="ai_intro_privacy">ChatGPT 요금제 또는 본인의 API 키를 사용할 수 있습니다. Google Gemini와 OpenRouter는 무료 키를 제공합니다. 중요한 답변은 확인하세요.</string>
     <string name="ai_intro_start">시작하기</string>
     <string name="ai_intro_decline">AI 사용 안 함</string>
     <string name="ai_intro_decline_note">나중에 %1$s → %2$s에서 다시 켤 수 있습니다.</string>
@@ -83,7 +83,7 @@
     <string name="ai_settings_model">모델</string>
     <string name="ai_settings_openrouter_note">이름이 :free로 끝나는 모델은 무료입니다.</string>
     <string name="ai_back">뒤로</string>
-    <string name="ai_setup_intro">도우미는 AI 서비스와 내 AI 키(API 키)로 작동합니다. 서비스를 선택하세요:</string>
+    <string name="ai_setup_intro">AI 서비스를 선택하세요. ChatGPT에 로그인하거나 본인의 API 키를 사용하세요.</string>
     <string name="ai_provider_gemini_note">Google 계정으로 무료. 자막이 없는 동영상의 자막도 만들 수 있어요.</string>
     <string name="ai_provider_recommended">추천</string>
     <string name="ai_setup_gemini_limits_tip">무료 키에는 하루 한도가 있어요. 기본 모델인 Flash-Lite가 무료 요청을 가장 많이 받아요.</string>
@@ -260,4 +260,15 @@
     <string name="ai_report_wrong">틀리거나 오해의 소지가 있음</string>
     <string name="ai_report_other">기타</string>
     <string name="ai_report_no_email">이 휴대전화에 설정된 이메일 앱이 없습니다. %1$s(으)로 직접 보내 주세요.</string>
+    <string name="ai_plan_note">API 키 없이 ChatGPT 요금제 사용</string>
+    <string name="ai_plan_login">ChatGPT로 계속하기</string>
+    <string name="ai_plan_enable">ChatGPT 사용</string>
+    <string name="ai_plan_consent">계속하면 활성화된 AI 기능이 백그라운드에서도 자막, 문맥 및 요청을 OpenAI에 전송하도록 허용합니다. ChatGPT 요금제의 사용량이 차감되며 계정 설정에 따라 크레딧도 사용될 수 있습니다.</string>
+    <string name="ai_plan_return">인증을 받았습니다. 이 탭을 닫고 DualSub Replay로 돌아가 연결을 완료하세요.</string>
+    <string name="ai_plan_usage">사용량 보기</string>
+    <string name="ai_plan_logout">로그아웃</string>
+    <string name="ai_plan_limit">ChatGPT 사용 한도에 도달했습니다. 사용량을 확인하고 다시 시도하세요. 누락된 자막은 Google에서 번역할 수 있습니다.</string>
+    <string name="ai_plan_unavailable">이 계정, 워크스페이스 또는 지역에서 ChatGPT 요금제를 사용할 수 없습니다. 액세스 권한을 확인한 후 다시 시도하세요.</string>
+    <string name="ai_plan_auth">다시 로그인하고 ChatGPT 요금제 사용을 허용하세요.</string>
+    <string name="ai_plan_revoke">이 기기에서 로그아웃했습니다. 권한을 취소하려면 ChatGPT 설정에서 앱 연결을 해제하세요.</string>
 </resources>

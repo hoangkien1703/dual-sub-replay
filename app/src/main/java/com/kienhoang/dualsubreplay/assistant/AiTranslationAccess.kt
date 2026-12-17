@@ -101,7 +101,7 @@ internal fun storedAiTranslationThinking(raw: String?): AiTranslationThinking =
  */
 internal fun aiTranslationThinkingLevels(provider: AiProvider): List<AiTranslationThinking> =
     when (provider) {
-        AiProvider.GEMINI, AiProvider.OPENAI -> AiTranslationThinking.entries
+        AiProvider.GEMINI, AiProvider.OPENAI, AiProvider.CHATGPT -> AiTranslationThinking.entries
         else -> emptyList()
     }
 
@@ -130,7 +130,7 @@ internal fun aiTranslationEffort(
  */
 internal fun aiTranslationResponseFormat(provider: AiProvider): String? =
     when (provider) {
-        AiProvider.GEMINI, AiProvider.OPENAI -> aiTranslationJsonSchema()
+        AiProvider.GEMINI, AiProvider.OPENAI, AiProvider.CHATGPT -> aiTranslationJsonSchema()
         else -> null
     }
 
@@ -163,7 +163,15 @@ internal fun aiTranslationModel(
     urgent: Boolean = false,
     /** [AiReplyShape.PLAIN_TEXT] for a request answered in plain text, such as a word's meaning. */
     shape: AiReplyShape = AiReplyShape.SUBTITLE_JSON,
+    planTransport: AiChatTransport? = null,
+    planModels: List<String> = emptyList(),
 ): AiTranslationModel? {
+    if (settings.provider == AiProvider.CHATGPT) {
+        val endpoint = planTransport ?: return null
+        val name = chosenModel?.takeIf { it in planModels } ?: aiTranslationDefaultModel(settings)
+        if (name !in planModels) return null
+        return PlanTranslationModel(name, thinking, endpoint, pacer, urgent, shape)
+    }
     val provider = settings.provider
     val model = aiTranslationModelName(settings, chosenModel)
     if (keyStore.keys(provider).isEmpty() || model.isBlank()) return null
@@ -183,22 +191,34 @@ internal enum class AiReplyShape { SUBTITLE_JSON, PLAIN_TEXT }
  * Reads the AI assistant's settings and keys from the app's own storage. An [urgent] model's
  * requests go ahead of background ones (see [AiKeyPacer]): only for what the learner just tapped.
  */
-internal fun Context.aiTranslationModel(
+internal suspend fun Context.aiTranslationModel(
     chosenModel: String?,
     thinking: AiTranslationThinking,
     transport: AiChatTransport,
     urgent: Boolean = false,
     shape: AiReplyShape = AiReplyShape.SUBTITLE_JSON,
-): AiTranslationModel? =
-    aiTranslationModel(
-        readAiAssistantSettings(getSharedPreferences(AI_SETTINGS_PREFERENCES, 0)),
+): AiTranslationModel? {
+    val settings = readAiAssistantSettings(getSharedPreferences(AI_SETTINGS_PREFERENCES, 0))
+    val account = if (settings.provider == AiProvider.CHATGPT) ChatGptAccount.get(this) else null
+    account?.restore()
+    return aiTranslationModel(
+        settings,
         chosenModel,
         AiKeyStore(SharedPreferencesSecretStorage(getSharedPreferences(AI_KEYS_PREFERENCES, 0)), KeystoreSecretCipher()),
         transport,
         thinking = thinking,
         urgent = urgent,
         shape = shape,
+        planTransport = account?.transport(),
+        planModels =
+            account
+                ?.state
+                ?.value
+                ?.models
+                .orEmpty()
+                .map { it.id },
     )
+}
 
 /** The thinking levels the AI assistant's current service offers for translation. */
 internal fun Context.aiTranslationThinkingLevels(): List<AiTranslationThinking> =
@@ -208,7 +228,16 @@ internal fun Context.aiTranslationThinkingLevels(): List<AiTranslationThinking> 
 internal fun Context.aiTranslationModelChoices(): Pair<String, List<String>> {
     val settings = readAiAssistantSettings(getSharedPreferences(AI_SETTINGS_PREFERENCES, 0))
     val assistant = aiTranslationDefaultModel(settings)
-    return assistant to aiTranslationModelChoices(settings).filter { it != assistant }
+    val choices =
+        if (settings.provider == AiProvider.CHATGPT) {
+            ChatGptAccount
+                .get(this)
+                .state.value.models
+                .map { it.id }
+        } else {
+            aiTranslationModelChoices(settings)
+        }
+    return assistant to choices.filter { it != assistant }
 }
 
 /**

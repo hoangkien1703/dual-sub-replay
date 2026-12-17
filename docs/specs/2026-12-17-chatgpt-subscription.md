@@ -30,10 +30,12 @@ translation fallback. Never switch to paid keys on a plan limit.
 
 ## Acceptance criteria
 
-- [ ] Real plan translation works without an API key, cache hit or Google result.
-- [ ] Account switching and logout isolate requests and prevent stale writes.
-- [ ] An application limit stops AI requests and keeps subtitle fallback working.
-- [ ] Existing providers, defaults, pacing and sensitive action checks still pass.
+- [x] Real plan translation works without an API key, cache hit or Google result.
+- [x] Logout invalidates old transports and clears the session even if revocation fails.
+- [ ] Verify account switching with two live accounts.
+- [x] A simulated plan limit blocks new requests across restarts until retry.
+- [ ] Exercise a real plan limit during playback.
+- [x] Existing providers, defaults, pacing and sensitive action checks still pass.
 
 ## Validation plan
 
@@ -49,11 +51,19 @@ translation fallback. Never switch to paid keys on a plan limit.
 
 ## Results
 
-- The first checkpoint adds the loopback authorization flow, ID token validation,
-  plan scope checks and model discovery. The UI used to exercise these on Android
-  is local to the test build. No provider is enabled in the normal build yet.
-- Eleven JVM tests cover the authorization, callback, identity and catalog paths.
-  The exchange test uses a local signing fixture and an intercepted HTTP client.
-- Android 15 opened the external browser. An on-device fixture passed the
-  short timeout and loopback callback checks. Real account consent, model access,
-  translation, plan usage and end-to-end playback are still unverified.
+- Android 15 emulator, external Chrome tab, interactive account approval. The
+  first callback reached the app but exchange timed out while backgrounded.
+  The app now tells the user to close the tab and waits for the foreground
+  before exchange. A local test activity exercised the real exchange, issuer
+  signature, scopes, model catalog and Responses endpoint. The normal app
+  reused that session after explicit consent and answered a sample question.
+- A test-only activity used the production translation factory and GPT-6 Luna.
+  Two invented English sentences produced Chinese rows in an empty in-memory
+  translator. Sentence punctuation, a word meaning and a two-turn read-only
+  function call succeeded. No test activity ships with the change.
+- JVM tests cover malformed callbacks, identity, state, scopes, token rotation,
+  missing consent, limit and retry, local logout on revocation failure,
+  structured output, streamed text, incomplete replies and tool validation.
+- No physical phone, live YouTube playback, real quota exhaustion, account
+  billing measurements, live attachments or live web search. Translation-only
+  fallback follows the selected mode. Gemini video input remains separate.

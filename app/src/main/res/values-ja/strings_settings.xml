@@ -216,7 +216,7 @@
     <string name="settings_ai_translation_thinking_title">翻訳時の AI の思考</string>
     <string name="settings_ai_translation_thinking_description">オフが最も速いです。低・中にすると、スラングやジョーク、前の行に左右される行の訳が良くなることがありますが、応答が遅くなり、無料枠も多く使います。レベルを変えると動画を翻訳し直します。</string>
     <string name="settings_ai_translation_thinking_off">オフ</string>
-    <string name="settings_ai_translation_service_description">AI の選択肢では AI アシスタント設定のサービスとキーを使い、字幕のテキストをそこへ送信します。無料の Google Gemini キーが最適です。</string>
+    <string name="settings_ai_translation_service_description">AI 翻訳は、AI アシスタントの設定で接続したサービスに字幕を送信します。ChatGPT プランまたは API キーを使えます。Google Gemini の無料キーがおすすめです。</string>
     <string name="settings_ai_translation_service_open">AI アシスタントの設定を開く</string>
     <string name="settings_google_wait_description">YouTube または端末の翻訳を表示する前に、各行が Google を待つ時間です。自動：モバイルデータで 2 秒、Wi-Fi で 4 秒。</string>
     <string name="settings_google_translate_title">Google 翻訳（オンライン）</string>

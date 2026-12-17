@@ -25,7 +25,7 @@
     <string name="ai_intro_settings">帮你修改设置、重播句子，并且可以撤销</string>
     <string name="ai_intro_problems">翻译或字幕出问题时帮你解决</string>
     <string name="ai_intro_files">读取你添加的照片和文件</string>
-    <string name="ai_intro_privacy">它使用你自己在所选服务申请的 API 密钥。Google Gemini 和 OpenRouter 提供免费密钥。在你提问之前，不会发送任何内容。AI 可能会出错，重要的回答请自行核对。</string>
+    <string name="ai_intro_privacy">可使用 ChatGPT 订阅额度或自己的 API 密钥。Google Gemini 和 OpenRouter 提供免费密钥。重要答案请核实。</string>
     <string name="ai_intro_start">开始吧</string>
     <string name="ai_intro_decline">不使用 AI</string>
     <string name="ai_intro_decline_note">之后可以在 %1$s → %2$s 中重新开启。</string>
@@ -83,7 +83,7 @@
     <string name="ai_settings_model">模型</string>
     <string name="ai_settings_openrouter_note">名称以 :free 结尾的模型免费。</string>
     <string name="ai_back">返回</string>
-    <string name="ai_setup_intro">助手通过 AI 服务和你自己的 AI 密钥（API key）工作。请选择一个服务：</string>
+    <string name="ai_setup_intro">选择 AI 服务。你可以登录 ChatGPT 或使用自己的 API 密钥。</string>
     <string name="ai_provider_gemini_note">用 Google 帐号免费使用。还能为没有字幕的视频生成字幕。</string>
     <string name="ai_provider_recommended">推荐</string>
     <string name="ai_setup_gemini_limits_tip">免费密钥每天有上限。默认模型 Flash-Lite 的免费请求次数最多。</string>
@@ -260,4 +260,15 @@
     <string name="ai_report_wrong">错误或误导</string>
     <string name="ai_report_other">其他原因</string>
     <string name="ai_report_no_email">此手机未设置邮件应用。你可以发送邮件至 %1$s。</string>
+    <string name="ai_plan_note">使用 ChatGPT 订阅额度，无需 API 密钥</string>
+    <string name="ai_plan_login">使用 ChatGPT 继续</string>
+    <string name="ai_plan_enable">启用 ChatGPT</string>
+    <string name="ai_plan_consent">继续即表示你同意已开启的 AI 功能向 OpenAI 发送字幕、上下文和请求，包括在后台运行时。这会使用 ChatGPT 订阅额度，如果账号设置允许，还可能消耗额外点数。</string>
+    <string name="ai_plan_return">已收到授权。请点左上角 × 关闭此页面，返回 DualSub Replay 完成连接。</string>
+    <string name="ai_plan_usage">查看用量</string>
+    <string name="ai_plan_logout">退出登录</string>
+    <string name="ai_plan_limit">已达到 ChatGPT 用量限制。请查看用量后重试。缺失的字幕译文可由 Google 补齐。</string>
+    <string name="ai_plan_unavailable">当前账号、工作区或地区无法使用 ChatGPT 套餐。请确认访问权限后再试。</string>
+    <string name="ai_plan_auth">请重新登录并允许使用 ChatGPT 订阅额度。</string>
+    <string name="ai_plan_revoke">已在本机退出。请在 ChatGPT 设置中断开此应用的连接以撤销授权。</string>
 </resources>

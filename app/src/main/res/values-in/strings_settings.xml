@@ -216,7 +216,7 @@
     <string name="settings_ai_translation_thinking_title">Penalaran AI saat menerjemahkan</string>
     <string name="settings_ai_translation_thinking_description">Mati adalah yang tercepat. Rendah dan Sedang bisa membantu untuk slang, lelucon, dan kalimat yang bergantung pada kalimat sebelumnya, tetapi setiap jawaban datang lebih lambat dan memakai lebih banyak batas gratis. Level baru menerjemahkan ulang video.</string>
     <string name="settings_ai_translation_thinking_off">Mati</string>
-    <string name="settings_ai_translation_service_description">Opsi AI memakai layanan dan kunci dari setelan Asisten AI dan mengirim teks subtitle ke sana. Kunci Google Gemini gratis paling cocok.</string>
+    <string name="settings_ai_translation_service_description">Terjemahan AI mengirim teks subtitel ke layanan yang terhubung di setelan asisten AI. Gunakan paket ChatGPT atau kunci API. Kunci gratis Google Gemini paling cocok.</string>
     <string name="settings_ai_translation_service_open">Buka setelan Asisten AI</string>
     <string name="settings_google_wait_description">Berapa lama baris menunggu Google sebelum menampilkan terjemahan dari YouTube atau perangkat Anda. Otomatis: 2 dtk di data seluler, 4 dtk di Wi-Fi.</string>
     <string name="settings_google_translate_title">Google Terjemahan (online)</string>

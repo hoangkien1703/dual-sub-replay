@@ -25,7 +25,7 @@
     <string name="ai_intro_settings">Mengubah setelan dan memutar ulang kalimat untuk Anda, bisa diurungkan</string>
     <string name="ai_intro_problems">Membantu saat terjemahan atau subtitel tidak berfungsi</string>
     <string name="ai_intro_files">Membaca foto dan file yang kamu tambahkan</string>
-    <string name="ai_intro_privacy">Asisten memakai kunci API milikmu dari layanan yang kamu pilih. Google Gemini dan OpenRouter punya kunci gratis. Tidak ada yang dikirim sampai kamu mengajukan pertanyaan. AI bisa keliru, jadi periksa jawaban yang penting.</string>
+    <string name="ai_intro_privacy">Gunakan paket ChatGPT atau kunci API Anda. Google Gemini dan OpenRouter menawarkan kunci gratis. Periksa jawaban penting.</string>
     <string name="ai_intro_start">Ayo mulai</string>
     <string name="ai_intro_decline">Jangan pakai AI</string>
     <string name="ai_intro_decline_note">Kamu bisa menyalakannya lagi di %1$s → %2$s.</string>
@@ -83,7 +83,7 @@
     <string name="ai_settings_model">Model</string>
     <string name="ai_settings_openrouter_note">Model yang berakhiran :free gratis.</string>
     <string name="ai_back">Kembali</string>
-    <string name="ai_setup_intro">Asisten bekerja dengan layanan AI dan kunci AI (API key) milik Anda sendiri. Pilih layanan:</string>
+    <string name="ai_setup_intro">Pilih layanan AI. Hubungkan ChatGPT atau gunakan kunci API Anda sendiri.</string>
     <string name="ai_provider_gemini_note">Gratis dengan akun Google. Juga bisa membuat subtitel untuk video yang tidak punya.</string>
     <string name="ai_provider_recommended">Disarankan</string>
     <string name="ai_setup_gemini_limits_tip">Kunci gratis punya batas harian. Flash-Lite, model bawaan, mendapat permintaan gratis paling banyak.</string>
@@ -260,4 +260,15 @@
     <string name="ai_report_wrong">Salah atau menyesatkan</string>
     <string name="ai_report_other">Alasan lain</string>
     <string name="ai_report_no_email">Belum ada aplikasi email di ponsel ini. Anda bisa menulis ke %1$s.</string>
+    <string name="ai_plan_note">Gunakan paket ChatGPT tanpa kunci API</string>
+    <string name="ai_plan_login">Lanjutkan dengan ChatGPT</string>
+    <string name="ai_plan_enable">Aktifkan ChatGPT</string>
+    <string name="ai_plan_consent">Dengan melanjutkan, Anda mengizinkan fitur AI yang aktif mengirim subtitel, konteks, dan permintaan ke OpenAI, termasuk di latar belakang. Ini memakai kuota ChatGPT dan dapat memakai kredit jika diizinkan oleh akun Anda.</string>
+    <string name="ai_plan_return">Otorisasi diterima. Tutup tab ini dan kembali ke DualSub Replay untuk menyelesaikan koneksi.</string>
+    <string name="ai_plan_usage">Kuota ChatGPT</string>
+    <string name="ai_plan_logout">Keluar</string>
+    <string name="ai_plan_limit">Batas penggunaan ChatGPT tercapai. Periksa kuota sebelum mencoba lagi. Google dapat melengkapi terjemahan yang belum tersedia.</string>
+    <string name="ai_plan_unavailable">Paket ChatGPT tidak tersedia untuk akun, ruang kerja, atau wilayah ini. Periksa akses sebelum mencoba lagi.</string>
+    <string name="ai_plan_auth">Masuk lagi dan izinkan penggunaan paket ChatGPT Anda.</string>
+    <string name="ai_plan_revoke">Anda telah keluar di perangkat ini. Putuskan koneksi aplikasi di setelan ChatGPT untuk mencabut akses.</string>
 </resources>

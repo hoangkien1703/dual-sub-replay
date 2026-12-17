@@ -45,6 +45,13 @@ class AiSettingsTest {
     @Test
     fun everyBuiltInServiceHasAnHttpsChatAddress() {
         AiProvider.entries.filter { it != AiProvider.CUSTOM }.forEach { provider ->
+            if (provider == AiProvider.CHATGPT) {
+                assertEquals(AiWireFormat.CHATGPT_RESPONSES, provider.format)
+                assertEquals("https://api.openai.com/v1", provider.baseUrl)
+                assertEquals("gpt-6-luna", provider.defaultModel)
+                assertNull(provider.keyPageUrl)
+                return@forEach
+            }
             val anthropic = provider.format == AiWireFormat.ANTHROPIC_MESSAGES
             val url = if (anthropic) anthropicMessagesUrl(provider.baseUrl) else chatCompletionsUrl(provider.baseUrl)
             assertEquals(provider.name, "https", url?.scheme)

@@ -159,7 +159,8 @@ If DualSub Replay helps your learning, consider [starring the repository](https:
 
 - The ✨ button at the top right opens an assistant from the right side. Ask where a setting is, what a word or sentence means, or tap **Explain the current line**.
 - Problems such as Google Translate failing or subtitles not loading show at the top of the panel, with **Ask AI about this**.
-- It uses your own free or paid API key from Google Gemini, OpenRouter, OpenAI, Claude, OpenCode, or another OpenAI-compatible service. Pick a service in the panel, and **Get a key** opens the page that gives you one. The key is checked before the first question.
+- Choose **ChatGPT** and sign in through your browser to use an eligible ChatGPT plan. Review the background usage notice before connecting. Choose a model available to your account. Enabled AI translation can use plan allowance and any credits you permit. Check **ChatGPT usage** in AI settings. If you reach a plan limit, check your usage and retry when ready. The app never switches to a paid API key automatically.
+- You can also use your own free or paid API key from Google Gemini, OpenRouter, OpenAI, Claude, OpenCode, or another OpenAI-compatible service. Pick a service in the panel, and **Get a key** opens the page that gives you one. The key is checked before the first question.
 - Under the chat box, **+** adds photos and files (pictures, PDFs, subtitle and text files), and you can switch the model and how long it thinks, as in other chat apps.
 - Your key is encrypted on the phone and never backed up. Chats stay on the phone for 7 days by default. Turn the assistant off completely in **Settings → AI assistant**.
 
@@ -232,7 +233,7 @@ Some phone makers' installers show their own "unverified app" warning for any ap
 
 ## Privacy
 
-No account or API key is required, and the app has no analytics or advertising SDKs. The optional AI assistant sends nothing until you add your own key and ask it something; questions then go to the AI service you chose. YouTube receives the same page, player and caption requests as a normal visit. By default the app sends subtitle text to Google Translate (online) for better translations. Turn off Settings → Translation → Google Translate (online) to translate on the device instead: ML Kit downloads only the language models you use, then translates on the device. Settings, saved words, and progress stay in local app storage. See [PRIVACY.md](PRIVACY.md) for details.
+No account or API key is required, and the app has no analytics or advertising SDKs. The optional AI features use the service you connect. When enabled, AI translation can send subtitle text and context in the background. YouTube receives the same page, player and caption requests as a normal visit. By default the app sends subtitle text to Google Translate (online) for better translations. Turn off Settings → Translation → Google Translate (online) to translate on the device instead: ML Kit downloads only the language models you use, then translates on the device. Settings, saved words, and progress stay in local app storage. See [PRIVACY.md](PRIVACY.md) for details.
 
 ## Limitations
 

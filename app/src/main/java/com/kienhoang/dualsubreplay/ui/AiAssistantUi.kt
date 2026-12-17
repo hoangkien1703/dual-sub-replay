@@ -192,6 +192,9 @@ internal fun AiErrorKind.messageRes(): Int =
         AiErrorKind.BAD_ADDRESS -> R.string.ai_error_bad_address
         AiErrorKind.INVALID_KEY -> R.string.ai_error_invalid_key
         AiErrorKind.NO_CREDIT -> R.string.ai_error_no_credit
+        AiErrorKind.PLAN_LIMIT -> R.string.ai_plan_limit
+        AiErrorKind.PLAN_AUTH -> R.string.ai_plan_auth
+        AiErrorKind.PLAN_UNAVAILABLE -> R.string.ai_plan_unavailable
         AiErrorKind.UNKNOWN_MODEL -> R.string.ai_error_unknown_model
         AiErrorKind.RATE_LIMITED -> R.string.ai_error_rate_limited
         AiErrorKind.BAD_REQUEST, AiErrorKind.UNSUPPORTED_TOOLS, AiErrorKind.UNSUPPORTED_WEB_SEARCH -> R.string.ai_error_bad_request

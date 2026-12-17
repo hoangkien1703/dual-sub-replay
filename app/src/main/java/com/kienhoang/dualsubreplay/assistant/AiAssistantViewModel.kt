@@ -30,6 +30,7 @@ class AiAssistantViewModel(
     internal val controller =
         AiAssistantController(
             scope = viewModelScope,
+            plan = ChatGptAccount.get(application),
             transport = transport,
             keyStore = AiKeyStore(secrets, KeystoreSecretCipher()),
             settingsStorage =

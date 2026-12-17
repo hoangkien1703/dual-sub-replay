@@ -29,11 +29,11 @@ internal fun storedAiWebSearchMode(raw: String?): AiWebSearchMode =
 
 /** The services whose own web search the app can use. */
 internal val AiProvider.searchesWeb: Boolean
-    get() = this == AiProvider.CLAUDE || this == AiProvider.OPENROUTER || this == AiProvider.OPENAI
+    get() = this == AiProvider.CLAUDE || this == AiProvider.CHATGPT || this == AiProvider.OPENROUTER || this == AiProvider.OPENAI
 
 /** The service searches inside the chat request itself; OpenAI needs a second request to its search model. */
 internal val AiProvider.searchesInRequest: Boolean
-    get() = this == AiProvider.CLAUDE || this == AiProvider.OPENROUTER
+    get() = this == AiProvider.CLAUDE || this == AiProvider.CHATGPT || this == AiProvider.OPENROUTER
 
 /** A web page a search or citation named; only `https` and `http` addresses are kept. */
 internal data class AiWebSource(

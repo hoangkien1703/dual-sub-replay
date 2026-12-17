@@ -25,7 +25,7 @@
     <string name="ai_intro_settings">Changes settings and replays lines for you, with Undo</string>
     <string name="ai_intro_problems">Helps when translation or subtitles stop working</string>
     <string name="ai_intro_files">Reads photos and files you add</string>
-    <string name="ai_intro_privacy">It uses your own API key from a service you choose. Google Gemini and OpenRouter have free keys. Nothing is sent until you ask a question. AI can make mistakes, so check answers that matter.</string>
+    <string name="ai_intro_privacy">Use your ChatGPT plan or your own API key. Google Gemini and OpenRouter offer free keys. Check important answers.</string>
     <string name="ai_intro_start">Let\'s start</string>
     <string name="ai_intro_decline">Don\'t use AI</string>
     <string name="ai_intro_decline_note">You can turn it on again in %1$s → %2$s.</string>
@@ -88,7 +88,7 @@
     <string name="ai_provider_opencode_zen" translatable="false">OpenCode Zen</string>
     <string name="ai_provider_opencode_go" translatable="false">OpenCode Go</string>
     <string name="ai_back">Back</string>
-    <string name="ai_setup_intro">The assistant works with an AI service and your own AI key (API key). Choose a service:</string>
+    <string name="ai_setup_intro">Choose an AI service. Connect with ChatGPT or use your own API key.</string>
     <string name="ai_provider_gemini_note">Free with a Google account. Also makes subtitles for videos that have none.</string>
     <string name="ai_provider_recommended">Recommended</string>
     <string name="ai_setup_gemini_limits_tip">Free keys have a daily limit. Flash-Lite, the default model, gets the most free requests.</string>
@@ -267,4 +267,16 @@
     <string name="ai_report_wrong">Wrong or misleading</string>
     <string name="ai_report_other">Something else</string>
     <string name="ai_report_no_email">No email app is set up on this phone. You can write to %1$s instead.</string>
+    <string name="ai_provider_chatgpt" translatable="false">ChatGPT</string>
+    <string name="ai_plan_note">Use your ChatGPT plan without an API key</string>
+    <string name="ai_plan_login">Continue with ChatGPT</string>
+    <string name="ai_plan_enable">Enable ChatGPT</string>
+    <string name="ai_plan_consent">By continuing, you allow enabled AI features to send subtitles, context and requests to OpenAI, including in the background. This uses your ChatGPT plan and may use credits if allowed in your account settings.</string>
+    <string name="ai_plan_return">Authorization received. Close this tab to return to DualSub Replay and finish connecting.</string>
+    <string name="ai_plan_usage">ChatGPT usage</string>
+    <string name="ai_plan_logout">Sign out</string>
+    <string name="ai_plan_limit">ChatGPT reached a usage limit. Check usage before retrying. Google can fill in missing translations.</string>
+    <string name="ai_plan_unavailable">ChatGPT plan access is unavailable for this account, workspace or region. Check access before retrying.</string>
+    <string name="ai_plan_auth">Sign in again and allow access to your ChatGPT plan.</string>
+    <string name="ai_plan_revoke">Signed out locally. Disconnect the app in ChatGPT settings to revoke access.</string>
 </resources>

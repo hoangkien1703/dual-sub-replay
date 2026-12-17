@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.assistant.AiErrorKind
 import com.kienhoang.dualsubreplay.assistant.AiTranslationThinking
 import com.kienhoang.dualsubreplay.translation.GoogleWait
 import com.kienhoang.dualsubreplay.translation.SubtitleTranslator
@@ -89,10 +90,12 @@ internal sealed interface TranslationIssue {
 
 /** The AI notice's message: an unusable answer does not send the user to check a key that works. */
 internal fun aiPausedMessage(issue: TranslationIssue): Int =
-    if ((issue as? TranslationIssue.AiPaused)?.answer == true) {
-        R.string.translation_issue_ai_reply_message
-    } else {
-        R.string.translation_issue_ai_message
+    when {
+        issue.detail == AiErrorKind.PLAN_LIMIT.name -> R.string.ai_plan_limit
+        issue.detail == AiErrorKind.PLAN_AUTH.name -> R.string.ai_plan_auth
+        issue.detail == AiErrorKind.PLAN_UNAVAILABLE.name -> R.string.ai_plan_unavailable
+        (issue as? TranslationIssue.AiPaused)?.answer == true -> R.string.translation_issue_ai_reply_message
+        else -> R.string.translation_issue_ai_message
     }
 
 /** The problem to show for the current video, or null when translation works. */

@@ -215,6 +215,7 @@ internal data class AiAssistantUiState(
     val tavilyKeyHint: String? = null,
     /** What the answer on its way has done so far, shown while [sending]. */
     val progress: List<AiStep> = emptyList(),
+    val planState: PlanState = PlanState(),
 ) {
     /** How web searches run now, for the chosen service and settings. */
     val webSearchRoute: AiWebSearchRoute
@@ -222,13 +223,19 @@ internal data class AiAssistantUiState(
 
     /** The chosen service's keys. */
     val currentKeys: List<AiSavedKey> get() = keys[settings.provider].orEmpty()
-    val hasKey: Boolean get() = currentKeys.isNotEmpty()
+    val usingPlan: Boolean get() = settings.provider == AiProvider.CHATGPT
+    val hasKey: Boolean get() = if (usingPlan) planState.ready else currentKeys.isNotEmpty()
     val messages: List<AiChatMessage> get() = chat?.messages.orEmpty()
     val addressValid: Boolean get() = chatCompletionsUrl(settings.baseUrlFor(settings.provider)) != null
 
     /** A saved key answered through the current service, address and model. */
     val keyChecked: Boolean
-        get() = aiCheckedSetup(settings, settings.provider).let { setup -> currentKeys.any { it.checkedSetup == setup } }
+        get() =
+            if (usingPlan) {
+                planState.ready && planState.models.any { it.id == settings.modelFor(settings.provider) }
+            } else {
+                aiCheckedSetup(settings, settings.provider).let { setup -> currentKeys.any { it.checkedSetup == setup } }
+            }
 
     /** The key [provider]'s questions try first: the one tapped or that answered last, else the first checked one, else the first. */
     fun keyInUse(provider: AiProvider): String? {
@@ -272,6 +279,7 @@ internal class AiAssistantController(
     private val country: () -> String = { Locale.getDefault().country },
     /** The guide's topics the model reads on demand; null sends the system prompt as it is. */
     private val guide: () -> AiGuide? = { null },
+    val plan: ChatGptAccount? = null,
 ) : AiMemoryKeeper {
     private val _state = MutableStateFlow(AiAssistantUiState())
     val state: StateFlow<AiAssistantUiState> = _state.asStateFlow()
@@ -300,6 +308,14 @@ internal class AiAssistantController(
     private val memoryWrites = Mutex()
 
     init {
+        plan?.let { account ->
+            scope.launch {
+                account.restore()
+                account.state.collect { status ->
+                    _state.update { it.copy(planState = status) }
+                }
+            }
+        }
         scope.launch {
             val loaded =
                 withContext(io) {
@@ -411,8 +427,18 @@ internal class AiAssistantController(
         return change
     }
 
+    fun disconnectPlan(onResult: (Boolean) -> Unit) {
+        val account = plan ?: return
+        stop()
+        modelJob?.cancel()
+        listJob?.cancel()
+        _state.update { it.copy(modelList = AiModelList.Idle, failure = null, modelCheck = null) }
+        scope.launch { onResult(account.logout()) }
+    }
+
     fun selectProvider(provider: AiProvider) {
         if (provider == _state.value.settings.provider) return
+        if (_state.value.usingPlan) stop()
         stopTests()
         modelJob?.cancel()
         updateSettings { it.copy(provider = provider) }
@@ -512,6 +538,10 @@ internal class AiAssistantController(
         val settings = _state.value.settings
         val provider = settings.provider
         listJob?.cancel()
+        if (provider == AiProvider.CHATGPT) {
+            _state.update { it.copy(modelList = AiModelList.Loaded(provider, it.planState.models)) }
+            return
+        }
         _state.update { it.copy(modelList = AiModelList.Loading) }
         listJob =
             scope.launch {
@@ -557,6 +587,7 @@ internal class AiAssistantController(
     private fun prepareKeySave(text: String): AiProvider? {
         if (!looksLikeAiKey(text)) return null
         val provider = aiProviderForKey(text.trim(), _state.value.settings.provider)
+        if (provider == AiProvider.CHATGPT) return null
         keyGeneration++
         selectProvider(provider)
         stopTests()
@@ -932,6 +963,22 @@ internal class AiAssistantController(
         val provider = settings.provider
         val baseUrl = settings.baseUrlFor(provider)
         if (chatCompletionsUrl(baseUrl) == null) throw AiChatException(AiErrorKind.BAD_ADDRESS)
+        if (provider == AiProvider.CHATGPT) {
+            val endpoint = plan?.transport() ?: throw AiChatException(AiErrorKind.PLAN_AUTH)
+            val request =
+                AiChatRequest(
+                    baseUrl,
+                    settings.modelFor(provider),
+                    "",
+                    messages,
+                    timeoutMs,
+                    reasoningEffort,
+                    tools,
+                    provider.format,
+                    webSearch,
+                )
+            return complete(request, endpoint = endpoint)
+        }
         val setup = aiCheckedSetup(settings, provider).takeIf { markChecked }
         return withEachKey(provider, setup) { key, last ->
             complete(
@@ -1074,12 +1121,13 @@ internal class AiAssistantController(
     private suspend fun complete(
         request: AiChatRequest,
         waitWhenRateLimited: Boolean = true,
+        endpoint: AiChatTransport = transport,
     ): AiReply {
         val busyWaits = busyRetryDelaysMs.iterator()
         var wrongModelAnswers = 0
         while (true) {
             try {
-                return withContext(io) { aiCall { transport.complete(request) } }
+                return withContext(io) { aiCall { endpoint.complete(request) } }
             } catch (error: AiChatException) {
                 val waits = error.kind in BUSY_PROBLEMS && (error.kind != AiErrorKind.RATE_LIMITED || waitWhenRateLimited)
                 when {

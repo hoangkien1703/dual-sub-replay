@@ -46,6 +46,9 @@ internal enum class AiErrorKind {
     BAD_ADDRESS,
     INVALID_KEY,
     NO_CREDIT,
+    PLAN_LIMIT,
+    PLAN_AUTH,
+    PLAN_UNAVAILABLE,
     UNKNOWN_MODEL,
     RATE_LIMITED,
     BAD_REQUEST,
@@ -137,6 +140,7 @@ internal data class AiModelInfo(
     val id: String,
     val free: Boolean = false,
     val pictures: Boolean = false,
+    val displayName: String = id,
 )
 
 /** Reads the service's model list, or throws [AiChatException]. */
@@ -661,6 +665,7 @@ internal class AiHttpTransport(
             Request
                 .Builder()
                 .apply {
+                    require(format != AiWireFormat.CHATGPT_RESPONSES)
                     if (format == AiWireFormat.ANTHROPIC_MESSAGES) {
                         header("x-api-key", apiKey)
                         header("anthropic-version", ANTHROPIC_API_VERSION)
@@ -698,7 +703,7 @@ internal class AiHttpTransport(
     ): Pair<Int, String> = call(request, timeoutMs) { readReply(it, maxBytes) }
 
     /** Sends [request] and reads its response with [read] on OkHttp's thread; cancelling the caller cancels the call. */
-    private suspend fun <T> call(
+    internal suspend fun <T> call(
         request: Request,
         timeoutMs: Long,
         read: (Response) -> T,

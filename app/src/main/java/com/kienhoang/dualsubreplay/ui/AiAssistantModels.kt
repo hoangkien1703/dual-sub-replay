@@ -90,7 +90,7 @@ private fun AiModelMenu(
     Box(modifier) {
         TextButton(onClick = { open = true }, modifier = Modifier.testTag("ai_model_button")) {
             Text(
-                current,
+                aiState.planLabel(current),
                 style = MaterialTheme.typography.labelLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -99,9 +99,10 @@ private fun AiModelMenu(
             Icon(Icons.Default.ArrowDropDown, contentDescription = null)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            (listOf(current) + provider.suggestedModels).distinct().forEach { model ->
+            val choices = if (aiState.usingPlan) aiState.planState.models.map { it.id } else listOf(current) + provider.suggestedModels
+            choices.distinct().forEach { model ->
                 DropdownMenuItem(
-                    text = { Text(model) },
+                    text = { Text(aiState.planLabel(model)) },
                     onClick = {
                         open = false
                         controller.chooseModel(model)
@@ -248,10 +249,20 @@ internal fun AiModelsPage(
             shape = RoundedCornerShape(20.dp),
         )
         val needle = query.trim()
-        val models = loaded?.models.orEmpty()
-        val shown = if (needle.isEmpty()) models else models.filter { it.id.contains(needle, ignoreCase = true) }
+        val models = if (aiState.usingPlan) aiState.planState.models else loaded?.models.orEmpty()
+        val shown =
+            if (needle.isEmpty()) {
+                models
+            } else {
+                models.filter {
+                    it.id.contains(
+                        needle,
+                        true,
+                    ) || it.displayName.contains(needle, true)
+                }
+            }
         LazyColumn(Modifier.weight(1f).testTag("ai_models_list"), contentPadding = PaddingValues(vertical = 4.dp)) {
-            if (needle.isNotEmpty() && models.none { it.id == needle }) {
+            if (!aiState.usingPlan && needle.isNotEmpty() && models.none { it.id == needle }) {
                 item(key = "typed") { AiModelRow(AiModelInfo(needle), selected = false, typed = true) { choose(needle) } }
             }
             when {
@@ -282,7 +293,7 @@ private fun AiModelRow(
         SelectedMark(selected)
         Spacer(Modifier.width(8.dp))
         Text(
-            if (typed) stringResource(R.string.ai_models_use, model.id) else model.id,
+            if (typed) stringResource(R.string.ai_models_use, model.id) else model.displayName,
             modifier = Modifier.weight(1f),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,

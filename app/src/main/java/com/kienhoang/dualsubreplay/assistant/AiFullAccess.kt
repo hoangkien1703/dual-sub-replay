@@ -58,7 +58,7 @@ private val SERVICE_ALIASES =
         "google" to AiProvider.GEMINI,
         "google_gemini" to AiProvider.GEMINI,
         "anthropic" to AiProvider.CLAUDE,
-        "chatgpt" to AiProvider.OPENAI,
+        "chatgpt_subscription" to AiProvider.CHATGPT,
         "zen" to AiProvider.OPENCODE_ZEN,
         "go" to AiProvider.OPENCODE_GO,
         "other" to AiProvider.CUSTOM,

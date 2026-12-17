@@ -10,6 +10,9 @@ internal enum class AiWireFormat {
 
     /** Anthropic's own Messages API (`messages`), with an `x-api-key` key. */
     ANTHROPIC_MESSAGES,
+
+    /** Authenticated independently of API keys. */
+    CHATGPT_RESPONSES,
 }
 
 /**
@@ -90,6 +93,20 @@ internal enum class AiProvider(
         // Checked 2026-11-28: then GPT-6.1 Terra ($1 / $5) and GPT-6.2 Sol ($2 / $10). The Astra models
         // ($8 / $40 and up) are on the full model page only.
         suggestedModels = listOf("gpt-6-luna", "gpt-6.1-terra", "gpt-6.2-sol"),
+    ),
+
+    CHATGPT(
+        key = "chatgpt",
+        labelRes = R.string.ai_provider_chatgpt,
+        noteRes = R.string.ai_plan_note,
+        baseUrl = CHATGPT_RESOURCE,
+        defaultModel = "gpt-6-luna",
+        keyPageUrl = null,
+        freeKeys = false,
+        getKeyStepRes = R.string.ai_plan_login,
+        createKeyStepRes = R.string.ai_plan_login,
+        suggestedModels = listOf("gpt-6-luna"),
+        format = AiWireFormat.CHATGPT_RESPONSES,
     ),
 
     /** Anthropic's Claude, through its own Messages API. Keys start with `sk-ant-`. */

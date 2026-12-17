@@ -25,7 +25,7 @@
     <string name="ai_intro_settings">Ayarları dəyişir və sətirləri sizin üçün təkrar oynadır, Geri al imkanı ilə</string>
     <string name="ai_intro_problems">Tərcümə və ya altyazılar işləməyəndə kömək edir</string>
     <string name="ai_intro_files">Əlavə etdiyiniz şəkilləri və faylları oxuyur</string>
-    <string name="ai_intro_privacy">Seçdiyiniz xidmətin öz API açarınızdan istifadə edir. Google Gemini və OpenRouter-in pulsuz açarları var. Siz sual verməyənə qədər heç nə göndərilmir. Sİ səhv edə bilər, ona görə vacib cavabları yoxlayın.</string>
+    <string name="ai_intro_privacy">ChatGPT planınızdan və ya öz API açarınızdan istifadə edin. Google Gemini və OpenRouter pulsuz açarlar təklif edir. Vacib cavabları yoxlayın.</string>
     <string name="ai_intro_start">Başlayaq</string>
     <string name="ai_intro_decline">Sİ-dən istifadə etmə</string>
     <string name="ai_intro_decline_note">Onu yenidən %1$s → %2$s bölməsində yandıra bilərsiniz.</string>
@@ -83,7 +83,7 @@
     <string name="ai_settings_model">Model</string>
     <string name="ai_settings_openrouter_note">:free ilə bitən modellər pulsuzdur.</string>
     <string name="ai_back">Geri</string>
-    <string name="ai_setup_intro">Köməkçi Sİ xidməti və öz Sİ açarınızla (API açarı) işləyir. Xidmət seçin:</string>
+    <string name="ai_setup_intro">AI xidməti seçin. ChatGPT ilə daxil olun və ya öz API açarınızdan istifadə edin.</string>
     <string name="ai_provider_gemini_note">Google hesabı ilə pulsuz. Altyazısı olmayan videolar üçün altyazı da yaradır.</string>
     <string name="ai_provider_recommended">Tövsiyə olunur</string>
     <string name="ai_setup_gemini_limits_tip">Pulsuz açarların gündəlik limiti var. Defolt model olan Flash-Lite ən çox pulsuz sorğu alır.</string>
@@ -259,4 +259,15 @@
     <string name="ai_report_wrong">Yanlış və ya çaşdırıcı</string>
     <string name="ai_report_other">Başqa səbəb</string>
     <string name="ai_report_no_email">Bu telefonda e-poçt tətbiqi qurulmayıb. %1$s ünvanına yaza bilərsiniz.</string>
+    <string name="ai_plan_note">ChatGPT planınızdan API açarı olmadan istifadə edin</string>
+    <string name="ai_plan_login">ChatGPT ilə davam edin</string>
+    <string name="ai_plan_enable">ChatGPT-ni aktiv et</string>
+    <string name="ai_plan_consent">Davam etməklə aktiv AI funksiyalarına subtitrləri, konteksti və sorğuları hətta arxa planda OpenAI-yə göndərməyə icazə verirsiniz. Bu, ChatGPT limitinizdən və hesab ayarları icazə verərsə, kreditlərinizdən istifadə edir.</string>
+    <string name="ai_plan_return">İcazə alındı. Bu vərəqi bağlayın və bağlantını tamamlamaq üçün DualSub Replay tətbiqinə qayıdın.</string>
+    <string name="ai_plan_usage">İstifadə</string>
+    <string name="ai_plan_logout">Çıxış</string>
+    <string name="ai_plan_limit">ChatGPT istifadə limitinə çatdınız. Yenidən cəhd etməzdən əvvəl istifadəni yoxlayın. Çatışmayan tərcümələri Google tamamlaya bilər.</string>
+    <string name="ai_plan_unavailable">Bu hesab, iş sahəsi və ya region üçün ChatGPT planı əlçatan deyil. Yenidən cəhd etməzdən əvvəl girişi yoxlayın.</string>
+    <string name="ai_plan_auth">Yenidən daxil olun və ChatGPT planınızın istifadəsinə icazə verin.</string>
+    <string name="ai_plan_revoke">Bu cihazda çıxış etdiniz. İcazəni ləğv etmək üçün ChatGPT ayarlarında tətbiqin bağlantısını kəsin.</string>
 </resources>

@@ -216,7 +216,7 @@
     <string name="settings_ai_translation_thinking_title">Mức suy nghĩ của AI khi dịch</string>
     <string name="settings_ai_translation_thinking_description">Tắt là nhanh nhất. Thấp và Vừa có thể giúp dịch tốt hơn tiếng lóng, câu đùa và câu phụ thuộc vào câu trước, nhưng mỗi lần trả lời chậm hơn và tốn nhiều hạn mức miễn phí hơn. Đổi mức sẽ dịch lại video.</string>
     <string name="settings_ai_translation_thinking_off">Tắt</string>
-    <string name="settings_ai_translation_service_description">Các lựa chọn AI dùng dịch vụ và khóa trong cài đặt Trợ lý AI và gửi nội dung phụ đề tới đó. Khóa Google Gemini miễn phí là phù hợp nhất.</string>
+    <string name="settings_ai_translation_service_description">Bản dịch AI gửi văn bản phụ đề đến dịch vụ đã kết nối trong phần cài đặt trợ lý AI. Hãy dùng gói ChatGPT hoặc khóa API. Khóa Google Gemini miễn phí hoạt động tốt nhất.</string>
     <string name="settings_ai_translation_service_open">Mở cài đặt Trợ lý AI</string>
     <string name="settings_google_wait_description">Thời gian mỗi dòng chờ Google trước khi hiện bản dịch từ YouTube hoặc thiết bị. Tự động: 2 giây với dữ liệu di động, 4 giây với Wi-Fi.</string>
     <string name="settings_google_translate_title">Google Dịch (trực tuyến)</string>
