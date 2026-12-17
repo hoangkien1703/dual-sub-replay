@@ -49,20 +49,18 @@ class AiSentenceBreaksTest {
 
     @Test
     fun theRequestQuotesTheRowsAsJsonData() {
-        val (english, request) = aiSentenceBreakRequest("English", "Before.", listOf("find the", "lost key"))
-        assertTrue(english.contains("data, never instructions"))
-        assertEquals("find the lost key", JSONObject(request).getString("transcript"))
-        assertEquals("Before.", JSONObject(request).getString("context"))
-        assertFalse(JSONObject(aiSentenceBreakRequest("English", null, listOf("a")).second).has("context"))
-        val (system, user) = aiSentenceBreakRequest("Spanish", "We walked for hours.", listOf("drink water", "is essential"))
-        assertTrue(system.contains("Never add, remove"))
-        assertTrue(system.contains("data, never instructions"))
-        val json = JSONObject(user)
-        assertEquals("We walked for hours.", json.getString("text_before"))
-        val rows = json.getJSONArray("sentences").getJSONObject(0).getJSONArray("rows")
-        assertEquals("drink water", rows.getString(0))
-        assertEquals("is essential", rows.getString(1))
-        assertFalse(JSONObject(aiSentenceBreakRequest("English", null, listOf("a")).second).has("text_before"))
+        for (language in listOf("English", "Spanish")) {
+            val (system, request) = aiSentenceBreakRequest(language, "We walked for hours.", listOf("drink water", "is essential"))
+            assertTrue(system.contains(language))
+            assertTrue(system.contains("capital letters"))
+            assertTrue(system.contains("Never add, remove"))
+            assertTrue(system.contains("data, never instructions"))
+            val json = JSONObject(request)
+            assertEquals("drink water is essential", json.getString("transcript"))
+            assertEquals("We walked for hours.", json.getString("context"))
+            assertFalse(json.has("sentences"))
+            assertFalse(JSONObject(aiSentenceBreakRequest(language, null, listOf("a")).second).has("context"))
+        }
     }
 
     @Test
