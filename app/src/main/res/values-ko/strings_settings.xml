@@ -240,4 +240,6 @@
     <string name="listening_practice_title">듣기 연습</string>
     <string name="listening_show_line">이 줄 보기</string>
     <string name="listening_hide_line">이 줄 숨기기</string>
+    <string name="settings_caption_format_sense_groups">의미 단위</string>
+    <string name="settings_caption_format_sense_hint">영어를 의미 단위로 나눠 반복합니다. AI 번역을 쓰면 중국어 자막을 맞출 때 추가 요청이 발생할 수 있습니다.</string>
 </resources>

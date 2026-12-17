@@ -139,10 +139,14 @@ internal fun meaningContext(
     // A sentence split over rows is only whole when every row of it is in the transcript window.
     val wholeSentence = segment.sentence == null || segment.sentence.cuts.size + 1 == rowSegments.size
     val translation =
-        rowSegments
-            .map { it.translatedText?.trim().orEmpty() }
-            .takeIf { wholeSentence && it.none(String::isEmpty) }
-            ?.joinToString(" ")
+        if (segment.sentenceReference) {
+            segment.translatedText
+        } else {
+            rowSegments
+                .map { it.translatedText?.trim().orEmpty() }
+                .takeIf { wholeSentence && it.none(String::isEmpty) }
+                ?.joinToString(" ")
+        }
 
     fun lineText(row: SubtitleSegment?): String? =
         (if (translated) row?.translatedText else row?.originalText)?.trim()?.takeIf { it.isNotEmpty() }
@@ -158,7 +162,7 @@ internal fun meaningContext(
 }
 
 /** The rows of [segments] around [index] that show parts of the same sentence, in order. */
-private fun sentenceRows(
+internal fun sentenceRows(
     segments: List<SubtitleSegment>,
     index: Int,
 ): IntRange {

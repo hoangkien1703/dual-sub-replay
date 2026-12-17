@@ -246,7 +246,11 @@ internal class LineCorrections(
                 combine(version, upgrades.version) { own, other -> own * VERSION_SPREAD + other }
                     .stateIn(scope, SharingStarted.Eagerly, version.value * VERSION_SPREAD + upgrades.version.value)
             }
-        return TranslationUpgrades(joined) { text -> lookup(target, text) ?: upgrades?.lookup?.invoke(text) }
+        return TranslationUpgrades(joined, { sentence, full ->
+            if (lookup(target, sentence.text) != null) null else upgrades?.aligned?.invoke(sentence, full)
+        }, corrected = { lookup(target, it) != null }, allowReference = target.startsWith("zh")) { text ->
+            lookup(target, text) ?: upgrades?.lookup?.invoke(text)
+        }
     }
 
     private fun trim() {

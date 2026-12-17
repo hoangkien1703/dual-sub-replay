@@ -61,6 +61,12 @@ internal const val AI_CONTEXT_SENTENCES = 4
 internal interface AiTranslationModel {
     val scope: String
 
+    /** No transport retries, alternate keys, or schema fallbacks for optional alignment. */
+    suspend fun askOnce(
+        system: String,
+        user: String,
+    ): String = ask(system, user)
+
     /**
      * Sends one request and returns the reply text, or throws an [IOException]. [onText] receives the
      * reply piece by piece while the service writes it (all at once where it cannot stream).
@@ -512,6 +518,42 @@ internal class AiSubtitleTranslator(
         answerFailure.value = false
     }
 
+    /** Only reuse row boundaries from this exact sentence, cut plan and model response. */
+    suspend fun cachedRows(
+        model: AiTranslationModel,
+        languages: Pair<String, String>,
+        text: String,
+        prefixes: List<String>,
+        full: String,
+    ): List<String>? {
+        val (source, target) = pair(model, languages.first, languages.second)
+        val key = groupedKey(text, prefixes, full)
+        val saved =
+            cache.get(source, target, key)
+                ?: withContext(Dispatchers.IO) { diskCache?.get(source, target, key) }?.also { cache.put(source, target, key, it) }
+        return saved?.split('\n')?.takeIf { it.size == prefixes.size + 1 && joinRows(it) == full }
+    }
+
+    private fun keepGroups(
+        scoped: Pair<String, String>,
+        sentence: AiSentence,
+        rows: List<String>,
+        full: String,
+        found: MutableMap<String, String>,
+    ) {
+        if (rows.size <= 1 || rows.size != sentence.rows.size || rows.any { it.isBlank() || '\n' in it }) return
+        val key = groupedKey(sentence.text, sentence.prefixes, full)
+        val value = rows.joinToString("\n")
+        cache.put(scoped.first, scoped.second, key, value)
+        found[key] = value
+    }
+
+    private fun groupedKey(
+        text: String,
+        prefixes: List<String>,
+        full: String,
+    ) = "\u0000rows1:${text.length}:$text:${prefixes.map { it.length }}:$full"
+
     /** What the AI has translated [text] to in this app run, without reading the disk; null when nothing yet. */
     fun shownTranslation(
         model: AiTranslationModel,
@@ -661,7 +703,11 @@ internal class AiSubtitleTranslator(
                 return
             }
             if (!translated.add(index)) return
-            val entries = aiTranslationEntries(pending[index], rows)
+            val sentence = pending[index]
+            val entries = aiTranslationEntries(sentence, rows)
+            if (languages.first.startsWith("en") && target.startsWith("zh")) {
+                keepGroups(scoped, sentence, rows, entries.getValue(sentence.text), found)
+            }
             entries.forEach { (text, translation) -> cache.put(source, target, text, translation) }
             found += entries
             arrivals.update { it + 1 }

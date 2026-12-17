@@ -1066,6 +1066,9 @@ internal fun LearningSubtitleOverlay(
                 val translationLine: (@Composable () -> Unit)? =
                     content.translatedText?.let { translated ->
                         {
+                            if (content.segment?.sentenceReference == true) {
+                                SentenceReferenceLabel(content.segment, translatedColor, fontScale)
+                            }
                             val shouldHighlightPos =
                                 wordLearningEnabled && (wordLearningTarget == "translation" || wordLearningTarget == "both")
                             val revision = tokenizerRevision()

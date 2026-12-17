@@ -240,4 +240,6 @@
     <string name="listening_practice_title">Listening practice</string>
     <string name="listening_show_line">Show this line</string>
     <string name="listening_hide_line">Hide this line</string>
+    <string name="settings_caption_format_sense_groups">Sense groups</string>
+    <string name="settings_caption_format_sense_hint">Keep related English words together for replay. With AI translation, Chinese alignment may use an extra request.</string>
 </resources>

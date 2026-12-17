@@ -22,6 +22,23 @@ import org.junit.Test
 class CaptionFormatDeviceTest {
     @get:Rule val compose = createComposeRule()
 
+    @Test fun selectSenseGroupsAndReturnToTheOriginalOptions() {
+        val selected = mutableStateOf(CaptionFormat.SHORT_PHRASES)
+        compose.setContent {
+            MaterialTheme {
+                Column(Modifier.systemBarsPadding()) {
+                    CaptionFormatSettings(selected.value) { selected.value = it }
+                }
+            }
+        }
+        listOf(CaptionFormat.SENSE_GROUPS, CaptionFormat.WHOLE_SENTENCE, CaptionFormat.SHORT_PHRASES).forEach { pick ->
+            val chip = compose.onNodeWithTag("caption_format_${pick.storageValue}")
+            chip.performClick()
+            chip.assertIsSelected()
+            if (pick == CaptionFormat.SENSE_GROUPS) saveUiEvidence("sense-groups-selection")
+        }
+    }
+
     @Test fun captionFormatSurvivesRecreation() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val application = instrumentation.targetContext.applicationContext as Application

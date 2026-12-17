@@ -114,7 +114,7 @@ internal enum class AiSetting(
     HIGHLIGHT_SPOKEN_WORDS("highlight_spoken_words"),
     DEFAULT_VIEW("default_view", listOf("transcript_panel", "overlay")),
     PORTRAIT_PANEL_POSITION("portrait_panel_position", emptyList(), -20f..20f),
-    CAPTION_FORMAT("caption_format", listOf("short_phrases", "whole_sentence")),
+    CAPTION_FORMAT("caption_format", listOf("short_phrases", "whole_sentence", "sense_groups")),
     LANDSCAPE_SPLIT_VIEW("landscape_split_view"),
     CUSTOM_SUBTITLE_COLORS("custom_subtitle_colors"),
     ORIGINAL_COLOR("original_subtitle_color", AI_SUBTITLE_COLORS),

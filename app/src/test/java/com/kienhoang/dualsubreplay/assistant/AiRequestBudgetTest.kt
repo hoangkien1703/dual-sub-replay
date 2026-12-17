@@ -160,6 +160,20 @@ class AiRequestBudgetTest {
     }
 
     @Test
+    fun alignmentSharesThePacerAndNeverRetriesOrSwitchesKeys() =
+        runTest {
+            val (_, busy, service) = translation(2) { _, _ -> AiErrorKind.RATE_LIMITED }
+            runCatching { busy.askOnce("Align.", "{}") }
+            assertEquals(1, service.sent.size)
+            val (_, model, online) = translation(1, answer = { "{}" })
+            repeat(13) { i ->
+                if (i % 2 == 0) model.askOnce("Align.", "{}") else model.ask("Translate.", "{}")
+            }
+            assertEquals(13, online.sent.size)
+            assertWithinBudget(online.sent)
+        }
+
+    @Test
     fun oneFreeKeyIsAskedAtMostTenTimesAMinute() =
         runTest {
             val (translator, model, service) = translation(keyCount = 1)

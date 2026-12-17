@@ -381,10 +381,22 @@ private class KeyedAiTranslationModel(
             .takeIf { shape == AiReplyShape.SUBTITLE_JSON }
             ?.takeUnless { AiRefusedSettings.refusedFormat(refusalKey) }
 
+    override suspend fun askOnce(
+        system: String,
+        user: String,
+    ): String = requestTranslation(system, user, {}, singleAttempt = true)
+
     override suspend fun ask(
         system: String,
         user: String,
         onText: (String) -> Unit,
+    ): String = requestTranslation(system, user, onText, singleAttempt = false)
+
+    private suspend fun requestTranslation(
+        system: String,
+        user: String,
+        onText: (String) -> Unit,
+        singleAttempt: Boolean,
     ): String {
         val messages = listOf(AiWireMessage(AiRole.SYSTEM, system), AiWireMessage(AiRole.USER, user))
         val text = StreamedText(onText)
@@ -394,13 +406,13 @@ private class KeyedAiTranslationModel(
         val keyIds = withContext(Dispatchers.IO) { keyStore.keys(provider).map { it.id } }
         if (keyIds.isEmpty()) throw AiChatException(AiErrorKind.NO_KEY)
         val pacedIds = keyIds.map { "${provider.key}/$it" }
-        repeat(keyIds.size) {
+        repeat(if (singleAttempt) 1 else keyIds.size) {
             val paced = pacer.take(pacedIds, urgent) ?: throw failure
             val id = keyIds[pacedIds.indexOf(paced)]
             try {
                 val key = withContext(Dispatchers.IO) { keyStore.load(provider, id) }
                 if (key !is StoredAiKey.Found) throw AiChatException(AiErrorKind.KEY_UNREADABLE)
-                val reply = completeWhenBusy(key.key, messages, text) { pacer.take(listOf(paced), urgent) != null }
+                val reply = completeWhenBusy(key.key, messages, text, singleAttempt) { pacer.take(listOf(paced), urgent) != null }
                 pacer.answered(paced)
                 return reply.text
             } catch (error: AiChatException) {
@@ -432,6 +444,7 @@ private class KeyedAiTranslationModel(
         apiKey: String,
         messages: List<AiWireMessage>,
         text: StreamedText,
+        singleAttempt: Boolean,
         nextTurn: suspend () -> Boolean,
     ): AiReply {
         val waits = AI_BUSY_RETRY_DELAYS_MS.iterator()
@@ -454,6 +467,7 @@ private class KeyedAiTranslationModel(
                 if (droppedFormat != null) AiRefusedSettings.formatRefused(refusalKey)
                 return reply
             } catch (error: AiChatException) {
+                if (singleAttempt) throw error
                 // Failed without the schema too: nothing shows it was the schema, so it is kept.
                 droppedFormat?.let {
                     responseFormat = it

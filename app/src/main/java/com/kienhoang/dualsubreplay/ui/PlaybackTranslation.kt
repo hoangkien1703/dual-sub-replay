@@ -1,5 +1,6 @@
 package com.kienhoang.dualsubreplay.ui
 
+import com.kienhoang.dualsubreplay.data.SentenceSlice
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.data.SubtitleStore
 import com.kienhoang.dualsubreplay.translation.GOOGLE_RECHECK_INTERVAL_MS
@@ -47,6 +48,9 @@ internal fun onlyTranslationFailed(state: DualSubUiState): Boolean =
  */
 internal class TranslationUpgrades(
     val version: StateFlow<Long>,
+    val aligned: ((SentenceSlice, String) -> List<String>?)? = null,
+    val corrected: (String) -> Boolean = { false },
+    val allowReference: Boolean = false,
     val lookup: (String) -> String?,
 )
 
@@ -57,6 +61,9 @@ internal class TranslationUpgrades(
  */
 internal fun withUpgrades(
     rows: List<SubtitleSegment>,
+    aligned: ((SentenceSlice, String) -> List<String>?)? = null,
+    allowReference: Boolean = true,
+    corrected: (String) -> Boolean = { false },
     lookup: (String) -> String?,
 ): List<SubtitleSegment> {
     val sentences = HashSet<List<String>>()
@@ -65,16 +72,19 @@ internal fun withUpgrades(
         val texts = rowTranslationTexts(row)
         if (row.sentence != null && !sentences.add(texts)) return@fold current
         val translated = lookup(texts.first())?.trim() ?: return@fold current
-        if (alreadyShows(current, row, translated)) return@fold current
+        val manual = row.sentence?.semantic == true && corrected(texts.first())
+        val verified = row.sentence?.takeIf { it.semantic && !manual }?.let { aligned?.invoke(it, translated) }
+        if (verified != null) return@fold withTranslation(current, index, translated, verifiedRows = verified)
         val prefixes =
-            row.sentence?.let {
+            row.sentence?.takeUnless { it.semantic && translated.hasHan() }?.let {
                 texts
                     .drop(1)
                     .map(lookup)
                     .takeIf { found -> found.all { it != null } }
                     ?.filterNotNull()
             }
-        withTranslation(current, index, translated, prefixes)
+        if (!manual && prefixes == null && alreadyShows(current, row, translated)) return@fold current
+        withTranslation(current, index, translated, prefixes, allowReference = allowReference, manual = manual)
     }
 }
 
@@ -92,6 +102,7 @@ private fun alreadyShows(
             rows.filter { other -> other.sentence.let { it != null && it.text == sentence.text && it.cuts == sentence.cuts } }
         }
     if (parts.any { it.translatedText == null }) return false
+    if (parts.any { it.sentenceReference }) return parts.all { it.sentenceReference && it.translatedText == translated }
     val shown = parts.joinToString("") { it.translatedText.orEmpty() }.filterNot(Char::isWhitespace)
     return shown.isNotEmpty() && shown in translated.filterNot(Char::isWhitespace)
 }
@@ -139,7 +150,10 @@ internal suspend fun translatePlaybackWindow(
             val previous = rows.associateBy { it.id }
             rows =
                 withContext(Dispatchers.IO) { store.read(nextIndices) }.map { row ->
-                    row.copy(translatedText = previous[row.id]?.translatedText ?: known?.invoke(row.id))
+                    row.copy(
+                        translatedText = previous[row.id]?.translatedText ?: known?.invoke(row.id),
+                        sentenceReference = previous[row.id]?.sentenceReference == true,
+                    )
                 }
             indices = nextIndices
             upgradedAt = null
@@ -148,7 +162,7 @@ internal suspend fun translatePlaybackWindow(
         if (requests.value != request) continue
         if (upgrades != null && upgrades.version.value != upgradedAt) {
             upgradedAt = upgrades.version.value
-            rows = withUpgrades(rows, upgrades.lookup)
+            rows = withUpgrades(rows, upgrades.aligned, upgrades.allowReference, upgrades.corrected, upgrades.lookup)
         }
         val next = nextWindowTranslation(rows, request).takeIf { failedAttempt != request.translationAttempt }
         onWindow(rows, next != null)
@@ -163,7 +177,7 @@ internal suspend fun translatePlaybackWindow(
         rows =
             try {
                 prefetch?.invoke(upcomingTranslationTexts(rows, next))
-                translateRow(rows, next, translate)
+                translateRow(rows, next, translate, upgrades)
             } catch (error: Exception) {
                 // Cancelling this loop still ends it; a translator error only stops translating.
                 currentCoroutineContext().ensureActive()
@@ -201,10 +215,24 @@ private suspend fun translateRow(
     rows: List<SubtitleSegment>,
     index: Int,
     translate: suspend (String) -> String,
+    upgrades: TranslationUpgrades?,
 ): List<SubtitleSegment> {
     val sentence = rows[index].sentence
     val texts = rowTranslationTexts(rows[index])
-    val translated = translate(texts.first()).trim()
+    val initial = upgrades?.lookup?.invoke(texts.first()) ?: translate(texts.first()).trim()
+    // The user may have completed a translation while the base engine was suspended.
+    val translated = if (upgrades?.corrected?.invoke(texts.first()) == true) upgrades.lookup(texts.first()) ?: initial else initial
+    if (sentence?.semantic == true && translated.hasHan()) {
+        val verified = upgrades?.aligned?.invoke(sentence, translated)
+        return withTranslation(
+            rows,
+            index,
+            translated,
+            verifiedRows = verified,
+            allowReference = upgrades?.allowReference == true,
+            manual = upgrades?.corrected?.invoke(sentence.text) == true,
+        )
+    }
     // Translating each row's sentence prefix locates where that row ends in the full translation.
     val prefixes =
         try {
@@ -337,14 +365,30 @@ internal fun withTranslation(
     index: Int,
     translated: String,
     prefixTranslations: List<String>? = null,
+    verifiedRows: List<String>? = null,
+    allowReference: Boolean = true,
+    manual: Boolean = false,
 ): List<SubtitleSegment> {
     val sentence = rows[index].sentence
     if (sentence == null) return rows.toMutableList().also { it[index] = it[index].copy(translatedText = translated) }
-    val slices = translationSlices(translated, sentence.text.length, sentence.cuts, prefixTranslations)
+    val chinese = sentence.semantic && translated.hasHan()
+    val location = if (allowReference && chinese && !manual) locationRows(sentence, translated) else null
+    val slices =
+        verifiedRows ?: location ?: if (chinese) {
+            senseSlices(sentence, translated, prefixTranslations)
+        } else {
+            translationSlices(translated, sentence.text.length, sentence.cuts, prefixTranslations)
+        }
+    val reference =
+        allowReference && chinese && verifiedRows == null && location == null &&
+            (manual || !reliableLocalSlices(sentence, slices))
     return rows.map { row ->
         val other = row.sentence
         if (other != null && other.text == sentence.text && other.cuts == sentence.cuts) {
-            row.copy(translatedText = slices.getOrElse(other.index) { "" })
+            row.copy(
+                translatedText = if (reference) translated else slices.getOrElse(other.index) { "" },
+                sentenceReference = reference,
+            )
         } else {
             row
         }

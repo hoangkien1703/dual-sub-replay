@@ -240,4 +240,6 @@
     <string name="listening_practice_title">リスニング練習</string>
     <string name="listening_show_line">この行を表示</string>
     <string name="listening_hide_line">この行を隠す</string>
+    <string name="settings_caption_format_sense_groups">意味のまとまり</string>
+    <string name="settings_caption_format_sense_hint">英語を意味ごとに区切って繰り返せます。AI 翻訳では中国語との対応を調整するため、追加のリクエストが発生する場合があります。</string>
 </resources>

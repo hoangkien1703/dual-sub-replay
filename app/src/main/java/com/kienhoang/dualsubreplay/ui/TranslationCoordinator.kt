@@ -35,6 +35,8 @@ internal fun sentenceCaptionUnits(
     display: List<SubtitleSegment>,
     source: List<SubtitleSegment>,
     natural: Boolean,
+    english: Boolean = false,
+    senseGroups: Boolean = false,
 ): List<CaptionTranslationUnit> {
     if (!natural) return display.mapIndexed { index, segment -> CaptionTranslationUnit(segment.originalText, listOf(index)) }
     val ordered =
@@ -46,9 +48,13 @@ internal fun sentenceCaptionUnits(
     val coherent = mutableListOf<CaptionTranslationUnit>()
     val sentenceEnd = Regex("[.!?。！？…][\\\"'’”)]*$")
     val marksEnds = marksCjkSentenceEnds(display)
+    val planEnglish = english && senseGroups
     ordered.forEach { next ->
         val previous = coherent.lastOrNull()
-        val pauseLimit = if (marksEnds && isCjk(previous?.text?.trim()?.lastOrNull())) MAX_UNFINISHED_PAUSE_MS else MAX_JOIN_PAUSE_MS
+        // A single unstressed object can follow a deliberate pause ("to find … shelter.").
+        val finalWord = planEnglish && next.text.none(Char::isWhitespace) && isSentenceTail(next.text, sentenceEnd)
+        val unfinished = marksEnds && isCjk(previous?.text?.trim()?.lastOrNull())
+        val pauseLimit = if (finalWord || unfinished) MAX_UNFINISHED_PAUSE_MS else MAX_JOIN_PAUSE_MS
         // Auto-caption lines overlap in time (a negative gap), which means continuous speech.
         val continues =
             previous != null && !sentenceEnd.containsMatchIn(previous.text.trim()) &&
@@ -58,7 +64,10 @@ internal fun sentenceCaptionUnits(
             previous != null &&
                 display[next.indices.last()].endMs - display[previous.indices.first()].startMs <= MAX_UNIT_DURATION_MS &&
                 previous.text.length + next.text.length <= MAX_UNIT_CHARACTERS
-        val join = continues && (fits || isSentenceTail(next.text, sentenceEnd))
+        val extend =
+            continues && !fits && planEnglish &&
+                canExtendSenseUnit(display, checkNotNull(previous), next)
+        val join = continues && (fits || extend || isSentenceTail(next.text, sentenceEnd))
         if (join) {
             val left = checkNotNull(previous).text
             val separator = if (isCjk(left.lastOrNull()) && isCjk(next.text.firstOrNull())) "" else " "

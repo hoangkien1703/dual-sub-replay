@@ -142,13 +142,8 @@ private fun DataOutput.writeSegment(segment: SubtitleSegment) {
     writeLong(segment.startMs)
     writeLong(segment.endMs)
     writeText(segment.originalText)
-    require(segment.words.size <= 16_384) { "A caption contains too many timed words." }
-    writeInt(segment.words.size)
-    segment.words.forEach { word ->
-        writeText(word.text)
-        writeLong(word.startMs)
-        writeLong(word.endMs)
-    }
+    writeWords(segment.words)
+    writeWords(segment.sourceAnchors)
     val sentence = segment.sentence
     writeBoolean(sentence != null)
     if (sentence != null) {
@@ -157,7 +152,24 @@ private fun DataOutput.writeSegment(segment: SubtitleSegment) {
         writeInt(sentence.cuts.size)
         sentence.cuts.forEach(::writeInt)
         writeInt(sentence.index)
+        writeBoolean(sentence.semantic)
     }
+}
+
+private fun DataOutput.writeWords(words: List<SubtitleWord>) {
+    require(words.size <= 16_384) { "A caption contains too many timed words." }
+    writeInt(words.size)
+    words.forEach { word ->
+        writeText(word.text)
+        writeLong(word.startMs)
+        writeLong(word.endMs)
+    }
+}
+
+private fun DataInput.readWords(): List<SubtitleWord> {
+    val count = readInt()
+    require(count in 0..16_384) { "Stored caption word count is invalid." }
+    return if (count == 0) emptyList() else List(count) { SubtitleWord(readText(), readLong(), readLong()) }
 }
 
 private fun DataInput.readSegment(): SubtitleSegment {
@@ -165,18 +177,17 @@ private fun DataInput.readSegment(): SubtitleSegment {
     val start = readLong()
     val end = readLong()
     val text = readText()
-    val count = readInt()
-    require(count in 0..16_384) { "Stored caption word count is invalid." }
-    val words = List(count) { SubtitleWord(readText(), readLong(), readLong()) }
+    val words = readWords()
+    val anchors = readWords()
     val sentence = if (readBoolean()) readSentence() else null
-    return SubtitleSegment(id, start, end, text, words = words, sentence = sentence)
+    return SubtitleSegment(id, start, end, text, words = words, sentence = sentence, sourceAnchors = anchors)
 }
 
 private fun DataInput.readSentence(): SentenceSlice {
     val text = readText()
     val count = readInt()
     require(count in 0..16_384) { "Stored caption sentence is invalid." }
-    return SentenceSlice(text, List(count) { readInt() }, readInt())
+    return SentenceSlice(text, List(count) { readInt() }, readInt(), readBoolean())
 }
 
 private fun DataOutput.writeText(text: String) {

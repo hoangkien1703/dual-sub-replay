@@ -240,4 +240,6 @@
     <string name="listening_practice_title">Latihan mendengar</string>
     <string name="listening_show_line">Tampilkan baris ini</string>
     <string name="listening_hide_line">Sembunyikan baris ini</string>
+    <string name="settings_caption_format_sense_groups">Kelompok makna</string>
+    <string name="settings_caption_format_sense_hint">Kelompokkan kata bahasa Inggris untuk diputar ulang. Penerjemahan AI mungkin perlu satu permintaan tambahan untuk menyelaraskan teks bahasa Mandarin.</string>
 </resources>

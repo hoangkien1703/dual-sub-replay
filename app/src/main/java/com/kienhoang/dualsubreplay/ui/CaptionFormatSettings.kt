@@ -23,6 +23,10 @@ internal fun CaptionFormatSettings(
             modifier = Modifier.testTag("caption_format_${option.storageValue}"),
         )
     }
+    if (format == CaptionFormat.SENSE_GROUPS) {
+        Text(stringResource(R.string.settings_caption_format_sense_hint), style = MaterialTheme.typography.bodySmall)
+        return
+    }
     Text(
         stringResource(R.string.settings_caption_format_hint),
         style = MaterialTheme.typography.bodySmall,

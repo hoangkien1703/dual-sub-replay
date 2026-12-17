@@ -93,20 +93,15 @@ object SubtitleMerger {
                     } else {
                         text.trim()
                     }
+                val timing = timedOrEstimatedWords(formattedText, text.trim(), start, end, speechEnd, pendingWords)
                 output +=
                     SubtitleSegment(
                         id = output.size.toLong(),
                         startMs = start,
                         endMs = end,
                         originalText = formattedText,
-                        words =
-                            timedOrEstimatedWords(
-                                segmentText = formattedText,
-                                startMs = start,
-                                endMs = end,
-                                speechEndMs = speechEnd,
-                                collectedWords = pendingWords,
-                            ),
+                        words = timing.words,
+                        sourceAnchors = timing.sourceAnchors,
                     )
             }
             pendingWords = emptyList()
@@ -221,13 +216,19 @@ object SubtitleMerger {
      * after merging. A final whole-line estimate is only a safety fallback for
      * malformed overlapping data that cannot be aligned to the visible text.
      */
+    private data class MergedTiming(
+        val words: List<SubtitleWord>,
+        val sourceAnchors: List<SubtitleWord> = emptyList(),
+    )
+
     private fun timedOrEstimatedWords(
         segmentText: String,
+        originalText: String,
         startMs: Long,
         endMs: Long,
         speechEndMs: Long,
         collectedWords: List<SubtitleWord>,
-    ): List<SubtitleWord> {
+    ): MergedTiming {
         val sorted = collectedWords.sortedBy(SubtitleWord::startMs)
         val hasValidTimedWords =
             sorted.isNotEmpty() &&
@@ -236,12 +237,12 @@ object SubtitleMerger {
                         word.startMs < endMs &&
                         word.endMs > word.startMs &&
                         word.endMs <= endMs
-                } && wordsAlignWithText(segmentText, sorted)
-        return if (hasValidTimedWords) {
-            sorted
-        } else {
-            estimateWordTimings(segmentText, startMs, speechEndMs)
-        }
+                }
+        if (hasValidTimedWords && wordsAlignWithText(segmentText, sorted)) return MergedTiming(sorted)
+        // The exact search may skip a capitalized first word and match its next repetition.
+        // Keep verified source anchors for sense groups alongside the two older formats' timing.
+        val recoverable = hasValidTimedWords && originalText != segmentText && wordsAlignWithText(originalText, sorted)
+        return MergedTiming(estimateWordTimings(segmentText, startMs, speechEndMs), if (recoverable) sorted else emptyList())
     }
 
     /**
@@ -481,7 +482,7 @@ object SubtitleMerger {
     }
 
     /** Split on text identity so uneven speech retains its source timestamps. */
-    private fun buildSplitSegments(
+    internal fun buildSplitSegments(
         segment: SubtitleSegment,
         chunks: List<String>,
     ): List<SubtitleSegment> {

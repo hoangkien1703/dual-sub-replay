@@ -240,4 +240,6 @@
     <string name="listening_practice_title">Luyện nghe</string>
     <string name="listening_show_line">Hiện dòng này</string>
     <string name="listening_hide_line">Ẩn dòng này</string>
+    <string name="settings_caption_format_sense_groups">Cụm theo nghĩa</string>
+    <string name="settings_caption_format_sense_hint">Chia câu tiếng Anh theo nghĩa để nghe lại từng cụm. Khi dịch bằng AI, việc căn khớp tiếng Trung có thể cần thêm một yêu cầu.</string>
 </resources>

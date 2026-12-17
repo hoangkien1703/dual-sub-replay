@@ -240,4 +240,6 @@
     <string name="listening_practice_title">Dinləmə məşqi</string>
     <string name="listening_show_line">Bu sətri göstər</string>
     <string name="listening_hide_line">Bu sətri gizlət</string>
+    <string name="settings_caption_format_sense_groups">Məna qrupları</string>
+    <string name="settings_caption_format_sense_hint">Təkrar üçün əlaqəli ingilis sözlərini birləşdirir. Sİ tərcüməsində çincə uyğunlaşdırma əlavə sorğu işlədə bilər.</string>
 </resources>

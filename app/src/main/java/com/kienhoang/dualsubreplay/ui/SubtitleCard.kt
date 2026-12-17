@@ -337,7 +337,7 @@ private fun TappableThirdLineText(
                 color = color.copy(alpha = color.alpha * THIRD_LINE_ALPHA),
             ),
         languageCode = language,
-        segment = segment.copy(translatedText = text),
+        segment = segment.copy(translatedText = text, sentenceReference = false),
         translated = true,
         highlightColor = highlightColor,
         onWordClick = onWordClick,
@@ -468,6 +468,9 @@ private fun TranslatedCardText(
     val shouldHighlightTrans =
         wordLearningEnabled && isSentenceEligibleForPos && (wordLearningTarget == "translation" || wordLearningTarget == "both")
     val translatedText = segment.translatedText
+    if (segment.sentenceReference) {
+        SentenceReferenceLabel(segment, translatedColor, fontScale)
+    }
     // Tokens only feed word colors and tap-to-learn, so skip tokenizing when neither is on.
     val needsOriginalTokens = shouldHighlightTrans || tapToLearnEnabled
     val originalTokens: List<AnalyzedToken> =
@@ -534,3 +537,29 @@ internal fun pendingTranslationTextRes(
         downloadingModel -> R.string.player_downloading_translation_model
         else -> R.string.player_translating
     }
+
+/** Keep one reference per occurrence. A direct seek into its middle moves it to the active row. */
+internal fun showsRowTranslation(
+    segments: List<SubtitleSegment>,
+    index: Int,
+    active: Int,
+): Boolean {
+    if (!segments[index].sentenceReference) return true
+    val range = sentenceRows(segments, index)
+    return index == if (active in range) active else range.first
+}
+
+@Composable
+internal fun SentenceReferenceLabel(
+    segment: SubtitleSegment,
+    color: Color,
+    scale: Float,
+) {
+    val part = segment.sentence ?: return
+    Text(
+        text = stringResource(R.string.player_sentence_reference, part.index + 1, part.cuts.size + 1),
+        fontSize = (11 * scale).sp,
+        lineHeight = (14 * scale).sp,
+        color = color.copy(alpha = 0.85f),
+    )
+}

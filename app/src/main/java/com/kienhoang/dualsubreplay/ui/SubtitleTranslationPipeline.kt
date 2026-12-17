@@ -7,6 +7,7 @@ import com.kienhoang.dualsubreplay.assistant.AiKeyPacer
 import com.kienhoang.dualsubreplay.assistant.aiTranslationModel
 import com.kienhoang.dualsubreplay.data.CaptionTrackResult
 import com.kienhoang.dualsubreplay.data.CaptionUnavailableException
+import com.kienhoang.dualsubreplay.data.ChineseMorphology
 import com.kienhoang.dualsubreplay.data.PageTranslationSource
 import com.kienhoang.dualsubreplay.data.RawCaptionCue
 import com.kienhoang.dualsubreplay.data.RemoteSwitchState
@@ -42,11 +43,14 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
@@ -86,6 +90,7 @@ internal class SubtitleTranslationPipeline(
             cacheDirectory = File(application.cacheDir, "google-translations"),
             addressMemory = application.googleAddressMemory(GOOGLE_TRANSLATE_ADDRESS_KEY),
         )
+    private val alignment = SenseAlignment(File(application.cacheDir, "sense-alignment"))
     val aiTranslator = AiSubtitleTranslator(File(application.cacheDir, "ai-translations"))
     val lineCorrections = LineCorrections(File(application.filesDir, "line-corrections.tsv"))
 
@@ -269,6 +274,7 @@ internal class SubtitleTranslationPipeline(
         keepRows: Boolean,
     ) {
         val sourceLanguage = source.first
+        if (format == CaptionFormat.SENSE_GROUPS && targetLanguage.startsWith("zh")) ChineseMorphology.warmUp()
         var displayStore: SubtitleStore? = null
         onWindowShift(null)
         showPreparingSubtitles(keepRows)
@@ -298,15 +304,24 @@ internal class SubtitleTranslationPipeline(
         }
         try {
             withContext(Dispatchers.IO) {
+                if (natural && format == CaptionFormat.SENSE_GROUPS && targetLanguage.startsWith("zh") &&
+                    sourceLanguage.substringBefore('-').equals("en", ignoreCase = true)
+                ) {
+                    warmSenseDictionary()
+                }
                 displayStore =
                     prepareCaptionDisplayStore(
                         source = rawStore,
                         directory = subtitleDirectory,
                         format = format,
                         natural = natural,
+                        english = sourceLanguage.substringBefore('-').equals("en", ignoreCase = true),
                     )
             }
             val store = checkNotNull(displayStore)
+            if (natural && format == CaptionFormat.SENSE_GROUPS && targetLanguage.startsWith("zh")) {
+                withContext(Dispatchers.IO) { ChineseMorphology.awaitReady(600) }
+            }
             coroutineScope {
                 // The third line runs beside the second; it never delays or stops it.
                 val thirdLine = launch { thirdLineTranslation.follow(store, videoId, generation, sourceLanguage, googleRequests) }
@@ -455,7 +470,7 @@ internal class SubtitleTranslationPipeline(
         val waitMs = currentGoogleWaitMs()
         val upgrades =
             ai?.let { model ->
-                TranslationUpgrades(aiTranslator.updates) { line -> aiTranslator.shownTranslation(model, source, target, line) }
+                senseUpgrades(model, languages, store, videoId, generation)
             }
         val aiWindow = ai?.let { model -> AiWindowTranslation(this, aiTranslator, model, languages) { aiFillTexts(store) } }
         val aiOnly = aiWindow != null && state.value.aiTranslationOnly
@@ -489,6 +504,62 @@ internal class SubtitleTranslationPipeline(
                 }
                 ?: translateOnDevice(videoId, generation, source, target, line)
         }
+    }
+
+    @OptIn(kotlinx.coroutines.FlowPreview::class)
+    private fun CoroutineScope.senseUpgrades(
+        model: AiTranslationModel,
+        languages: Pair<String, String>,
+        store: SubtitleStore,
+        videoId: String,
+        generation: Long,
+    ): TranslationUpgrades {
+        val (source, target) = languages
+        val lookup = { line: String -> aiTranslator.shownTranslation(model, source, target, line) }
+        if (state.value.captionFormat != CaptionFormat.SENSE_GROUPS || !source.startsWith("en") || !target.startsWith("zh")) {
+            return TranslationUpgrades(aiTranslator.updates, lookup = lookup)
+        }
+        val scope = "v1:${model.scope}:$source:$target"
+        val changes =
+            combine(aiTranslator.updates, alignment.changes) { a, b -> a + b }
+                .stateIn(this, SharingStarted.Eagerly, aiTranslator.updates.value + alignment.changes.value)
+        launch(Dispatchers.IO) {
+            lineCorrections.load()
+            playbackRequests
+                .map { if (it.enabled) it.timeMs / ALIGN_BATCH_MS else null }
+                .distinctUntilChanged()
+                .collectLatest { minute ->
+                    if (minute == null) return@collectLatest
+                    val start = minute * ALIGN_BATCH_MS
+                    val track = store.read(store.indicesBetween(start - 1, start + ALIGN_BATCH_MS - 1, 128))
+                    val sentences = track.mapNotNull { row -> row.sentence?.takeIf { it.semantic }?.copy(index = 0) }.distinct()
+                    if (sentences.isEmpty()) return@collectLatest
+                    // Wait for a quiet point in the main stream, without delaying playback.
+                    aiTranslator.updates.debounce(700L).collect {
+                        val pairs =
+                            sentences.mapNotNull { s ->
+                                if (lineCorrections.lookup(target, s.text) != null) return@mapNotNull null
+                                val full = aiTranslator.cachedTranslation(model, source, target, s.text) ?: return@mapNotNull null
+                                val pair = SensePair(s, full)
+                                val texts = s.cuts.map { cut -> s.text.substring(0, cut).trim() }
+                                val direct = aiTranslator.cachedRows(model, languages, s.text, texts, full)
+                                if (!alignment.reuseGroups(scope, pair, direct)) {
+                                    val prefixes = texts.map { aiTranslator.cachedTranslation(model, source, target, it) }
+                                    alignment.reuse(scope, pair, prefixes)
+                                }
+                                pair
+                            }
+                        alignment.repair(scope, "$videoId:$minute", pairs, model) {
+                            val now = state.value
+                            val request = playbackRequests.value
+                            request.enabled && request.timeMs / ALIGN_BATCH_MS == minute &&
+                                isCurrentLoad(now, videoId, generation) && now.aiTranslation &&
+                                now.captionFormat == CaptionFormat.SENSE_GROUPS
+                        }
+                    }
+                }
+        }
+        return TranslationUpgrades(changes, { s, full -> alignment.shown(scope, s, full) }, allowReference = true, lookup = lookup)
     }
 
     /** The sentences of minutes 2 to 5 ahead, which fill the playing window's AI request. */

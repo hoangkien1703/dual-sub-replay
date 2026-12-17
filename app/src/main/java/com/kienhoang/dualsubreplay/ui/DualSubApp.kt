@@ -1231,7 +1231,7 @@ internal fun SubtitleTimeline(
                     onHideLine = hiding.hideAction(segment.id).takeIf { !tvLayout },
                     segment = segment,
                     showOriginal = showOriginal,
-                    showTranslation = showTranslation,
+                    showTranslation = showTranslation && showsRowTranslation(state.segments, index, currentIndex),
                     translationPosition = state.translationPosition,
                     active = active,
                     fontScale = fontScale,

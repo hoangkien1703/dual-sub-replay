@@ -240,4 +240,6 @@
     <string name="listening_practice_title">听力练习</string>
     <string name="listening_show_line">显示这一行</string>
     <string name="listening_hide_line">隐藏这一行</string>
+    <string name="settings_caption_format_sense_groups">语义分段</string>
+    <string name="settings_caption_format_sense_hint">按意思划分英语长句，每段可单独复读。开启 AI 翻译时，中文对齐可能会额外请求一次。</string>
 </resources>

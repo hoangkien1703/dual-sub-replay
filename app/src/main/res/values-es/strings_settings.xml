@@ -240,4 +240,6 @@
     <string name="listening_practice_title">Práctica de escucha</string>
     <string name="listening_show_line">Mostrar esta línea</string>
     <string name="listening_hide_line">Ocultar esta línea</string>
+    <string name="settings_caption_format_sense_groups">Grupos de sentido</string>
+    <string name="settings_caption_format_sense_hint">Agrupa palabras en inglés para repetirlas. Con la traducción por IA, ajustar el chino puede requerir una consulta extra.</string>
 </resources>

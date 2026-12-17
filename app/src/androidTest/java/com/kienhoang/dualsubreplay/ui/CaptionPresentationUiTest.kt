@@ -18,6 +18,42 @@ import org.junit.Test
 class CaptionPresentationUiTest {
     @get:Rule val compose = createComposeRule()
 
+    @Test
+    fun referenceMovesToTheActiveRowWithoutDuplicatingTheTranslation() {
+        val full = "我们用钥匙开了门。"
+        val rows =
+            withSentenceSlices(
+                "We opened the door with a key",
+                listOf(SubtitleSegment(0, 0, 2000, "We opened the door"), SubtitleSegment(1, 2000, 4000, "with a key")),
+                semantic = true,
+            )
+        val shown = withTranslation(rows, 0, full)
+        check(shown.all { it.sentenceReference && it.translatedText == full }) { shown.toString() }
+        val index = mutableStateOf(0)
+        compose.setContent {
+            MaterialTheme {
+                Column {
+                    shown.forEachIndexed { i, row ->
+                        CompactSubtitleCard(
+                            row,
+                            index.value == i,
+                            1.2f,
+                            {},
+                            targetLanguage = "zh",
+                            showTranslation = showsRowTranslation(shown, i, index.value),
+                        )
+                    }
+                }
+            }
+        }
+        compose.onAllNodesWithText(full, useUnmergedTree = true).assertCountEquals(1)
+        compose.onNodeWithText("1/2", useUnmergedTree = true, substring = true).assertExists()
+        compose.runOnIdle { index.value = 1 }
+        compose.onAllNodesWithText(full, useUnmergedTree = true).assertCountEquals(1)
+        compose.onNodeWithText("2/2", useUnmergedTree = true, substring = true).assertExists()
+        compose.onNodeWithText("with a key").assertExists()
+    }
+
     @Test fun pauseVisibilityUpdatesBothPresentationsWithoutReopening() {
         val state =
             mutableStateOf(

@@ -17,6 +17,10 @@ data class SubtitleSegment(
     val translatedText: String? = null,
     val words: List<SubtitleWord> = emptyList(),
     val sentence: SentenceSlice? = null,
+    /** Display-only. The translation belongs to the parent, even when only a middle row is loaded. */
+    val sentenceReference: Boolean = false,
+    /** On the raw track only, valid anchors hidden by the legacy capitalization fallback. */
+    val sourceAnchors: List<SubtitleWord> = emptyList(),
 )
 
 /**
@@ -28,6 +32,7 @@ data class SentenceSlice(
     val text: String,
     val cuts: List<Int>,
     val index: Int,
+    val semantic: Boolean = false,
 )
 
 /** A single spoken word/chunk with its absolute timing inside the video. */

@@ -16,6 +16,30 @@ import java.io.IOException
 import java.nio.file.Files
 
 class AiSubtitleTranslatorTest {
+    @Test
+    fun primaryGroupsSurviveRestartAndNeverLeakAcrossCutsOrLanguages() =
+        runBlocking {
+            val folder = Files.createTempDirectory("grouped").toFile()
+            try {
+                val prefix = "We opened the door"
+                val text = "$prefix with the spare key."
+                val answer = """{"sentences":[{"id":1,"rows":["我们打开了门，","用的是备用钥匙。"]}]}"""
+                val model = FakeModel(answer = { answer })
+                val translator = AiSubtitleTranslator(folder)
+                translator.translateAll(model, "en", "zh", listOf(text, prefix))
+                val read = AiSubtitleTranslator(folder)
+                val full = read.cachedTranslation(model, "en", "zh", text)!!
+                val result = read.cachedRows(model, "en" to "zh", text, listOf(prefix), full)
+                assertEquals(listOf("我们打开了门，", "用的是备用钥匙。"), result)
+                assertNull(read.cachedRows(model, "en" to "zh", text, listOf("We opened"), full))
+                assertNull(read.cachedRows(model, "en" to "zh-TW", text, listOf(prefix), full))
+                assertNull(read.cachedRows(model, "en" to "zh", text, listOf(prefix), "$full!"))
+                assertEquals(1, model.requests.size)
+            } finally {
+                folder.deleteRecursively()
+            }
+        }
+
     private val sentence = "The reality is that two different things are happening at once right now."
     private val cut = sentence.indexOf("happening")
 

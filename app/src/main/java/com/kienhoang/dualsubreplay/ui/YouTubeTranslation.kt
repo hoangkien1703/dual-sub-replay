@@ -29,7 +29,7 @@ internal fun youTubeRowTranslations(
         // The rows of one sentence follow each other; a lone row is a sentence of its own.
         var end = index + 1
         if (sentence != null) {
-            while (end < rows.size && rows[end].sentence?.let { it.text == sentence.text && it.cuts == sentence.cuts } == true) end++
+            end = sentenceRows(rows, index).last + 1
         }
         val parts = (index until end).map { pieces[it] }
         if (parts.any { it.isNotEmpty() }) {
@@ -38,8 +38,10 @@ internal fun youTubeRowTranslations(
                 translations.putIfAbsent(rows[index].originalText, join(1))
             } else {
                 translations.putIfAbsent(sentence.text, join(parts.size))
-                sentence.cuts.forEachIndexed { cut, offset ->
-                    translations.putIfAbsent(sentence.text.substring(0, offset).trim(), join(cut + 1))
+                if (sentence.index == 0) {
+                    sentence.cuts.forEachIndexed { cut, offset ->
+                        translations.putIfAbsent(sentence.text.substring(0, offset).trim(), join(cut + 1))
+                    }
                 }
             }
         }
