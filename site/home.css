@@ -13,7 +13,7 @@
   overflow-x: clip;
   background:
     radial-gradient(1100px 700px at 78% -5%, #0b3a6a 0, transparent 60%),
-    radial-gradient(900px 600px at 0% 100%, #06324a 0, transparent 60%),
+    radial-gradient(900px 600px at 0% 100%, #062a52 0, transparent 60%),
     var(--bg);
   background-attachment: fixed;
 }
@@ -141,7 +141,7 @@
   border: 0;
   border-radius: 999px;
   background: linear-gradient(110deg, var(--accent), var(--sapphire));
-  box-shadow: 0 10px 40px -8px rgb(19 198 215 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.3);
+  box-shadow: 0 10px 40px -8px rgb(46 168 245 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.3);
   color: #fff;
   font-weight: 700;
   font-size: 17px;
@@ -165,7 +165,7 @@
 }
 
 .btn:hover {
-  box-shadow: 0 14px 60px -6px rgb(19 198 215 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.35);
+  box-shadow: 0 14px 60px -6px rgb(46 168 245 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.35);
 }
 
 .btn span {
@@ -206,17 +206,17 @@
   gap: 10px;
   margin-bottom: 22px;
   padding: 8px 16px;
-  border: 1px solid rgb(19 198 215 / 0.3);
+  border: 1px solid rgb(46 168 245 / 0.3);
   border-radius: 999px;
   background: rgb(9 30 42 / 0.6);
-  color: #b9e6ee;
+  color: #c2e0f7;
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
 }
 
 .eyebrow:hover {
-  border-color: rgb(19 198 215 / 0.6);
+  border-color: rgb(46 168 245 / 0.6);
 }
 
 .eyebrow .dot {
@@ -228,8 +228,8 @@
 }
 
 @keyframes dot-pulse {
-  0% { box-shadow: 0 0 0 0 rgb(19 198 215 / 0.7); }
-  70%, 100% { box-shadow: 0 0 0 10px rgb(19 198 215 / 0); }
+  0% { box-shadow: 0 0 0 0 rgb(46 168 245 / 0.7); }
+  70%, 100% { box-shadow: 0 0 0 10px rgb(46 168 245 / 0); }
 }
 
 .hero2 h1 {
@@ -278,7 +278,7 @@
   padding: 11px;
   border-radius: 48px;
   background: linear-gradient(145deg, #26394a, #0b141c 40%, #1a2b39);
-  box-shadow: 0 0 0 1px #3a5568 inset, 0 50px 120px -30px rgb(15 82 186 / 0.7), 0 0 90px -20px rgb(19 198 215 / 0.45);
+  box-shadow: 0 0 0 1px #3a5568 inset, 0 50px 120px -30px rgb(15 82 186 / 0.7), 0 0 90px -20px rgb(46 168 245 / 0.45);
   transform-style: preserve-3d;
 }
 
@@ -501,7 +501,7 @@ html:not(.js) .nojs-shot {
 .ripple {
   position: absolute;
   border-radius: 50%;
-  background: rgb(19 198 215 / 0.35);
+  background: rgb(46 168 245 / 0.35);
   transform: scale(0);
   pointer-events: none;
 }
@@ -511,10 +511,10 @@ html:not(.js) .nojs-shot {
   left: 50%;
   bottom: 22px;
   padding: 9px 16px;
-  border: 1px solid rgb(19 198 215 / 0.4);
+  border: 1px solid rgb(46 168 245 / 0.4);
   border-radius: 999px;
   background: rgb(5 16 25 / 0.85);
-  color: #c9f4fa;
+  color: #cde6fb;
   font-size: 13.5px;
   white-space: nowrap;
   opacity: 0;
@@ -561,10 +561,10 @@ html:not(.js) .nojs-shot {
 .hear {
   min-height: 36px;
   padding: 6px 12px;
-  border: 1px solid rgb(19 198 215 / 0.5);
+  border: 1px solid rgb(46 168 245 / 0.5);
   border-radius: 999px;
-  background: rgb(19 198 215 / 0.12);
-  color: #bdf3f9;
+  background: rgb(46 168 245 / 0.12);
+  color: #c6e2fa;
   font: inherit;
   font-size: 13px;
   cursor: pointer;
@@ -603,7 +603,7 @@ html:not(.js) .nojs-shot {
 
 .demo-langs button[aria-pressed="true"] {
   border-color: transparent;
-  background: linear-gradient(110deg, rgb(19 198 215 / 0.35), rgb(15 82 186 / 0.6));
+  background: linear-gradient(110deg, rgb(46 168 245 / 0.35), rgb(15 82 186 / 0.6));
   color: #fff;
 }
 
@@ -644,7 +644,7 @@ html:not(.js) .nojs-shot {
 .home .tester {
   border-color: var(--glass-line);
   background:
-    linear-gradient(120deg, rgb(19 198 215 / 0.14), rgb(15 82 186 / 0.14) 60%, transparent),
+    linear-gradient(120deg, rgb(46 168 245 / 0.14), rgb(15 82 186 / 0.14) 60%, transparent),
     var(--glass);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
@@ -890,7 +890,7 @@ html:not(.js) .step-shots img,
 
 .card2::before {
   z-index: -1;
-  background: radial-gradient(420px circle at var(--mx) var(--my), rgb(19 198 215 / 0.16), transparent 45%);
+  background: radial-gradient(420px circle at var(--mx) var(--my), rgb(46 168 245 / 0.16), transparent 45%);
 }
 
 .card2::after {
@@ -923,8 +923,8 @@ html:not(.js) .step-shots img,
   height: 44px;
   margin-bottom: 18px;
   border-radius: 14px;
-  background: linear-gradient(135deg, rgb(19 198 215 / 0.22), rgb(15 82 186 / 0.35));
-  color: #bdf3f9;
+  background: linear-gradient(135deg, rgb(46 168 245 / 0.22), rgb(15 82 186 / 0.35));
+  color: #c6e2fa;
 }
 
 .card2.wide {
@@ -1087,7 +1087,7 @@ html:not(.js) .step-shots img,
   width: min(900px, 120vw);
   aspect-ratio: 2;
   transform: translate(-50%, -50%);
-  background: radial-gradient(closest-side, rgb(15 82 186 / 0.55), rgb(19 198 215 / 0.18) 55%, transparent);
+  background: radial-gradient(closest-side, rgb(15 82 186 / 0.55), rgb(46 168 245 / 0.18) 55%, transparent);
   filter: blur(30px);
 }
 
