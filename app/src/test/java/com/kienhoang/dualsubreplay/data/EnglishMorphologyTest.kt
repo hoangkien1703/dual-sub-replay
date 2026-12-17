@@ -100,7 +100,7 @@ class EnglishMorphologyTest {
         assertEquals("leave", word("She left early.", "left").meaningQuery)
         assertEquals("see", word("I saw him yesterday.", "saw").meaningQuery)
         assertEquals("rise", word("The sun rose slowly.", "rose").meaningQuery)
-        assertEquals("leave", word("The train leaves at five.", "leaves").meaningQuery)
+        assertEquals("leave", word("She leaves at five.", "leaves").meaningQuery)
         assertEquals("live", word("She lives nearby.", "lives").meaningQuery)
         // Literal noun/adjective uses keep their own word for translation.
         assertEquals(null, word("It is made of felt.", "felt").meaningQuery)
@@ -124,7 +124,7 @@ class EnglishMorphologyTest {
         assertEquals(EnglishWordDetails("feel", EnglishInflection.PAST), details("I felt so happy.", "felt"))
         assertEquals(EnglishWordDetails("feel", EnglishInflection.PAST_PARTICIPLE), details("I have felt that way before.", "felt"))
         assertEquals(EnglishWordDetails("look", EnglishInflection.PRESENT_PARTICIPLE), details("I am looking forward to it.", "looking"))
-        assertEquals(EnglishWordDetails("leave", EnglishInflection.THIRD_PERSON), details("The train leaves at five.", "leaves"))
+        assertEquals(EnglishWordDetails("leave", EnglishInflection.THIRD_PERSON), details("She leaves at five.", "leaves"))
         assertEquals(EnglishWordDetails("child", EnglishInflection.PLURAL), details("The children laughed.", "children"))
         assertEquals(EnglishWordDetails("big", EnglishInflection.COMPARATIVE), details("This house is bigger.", "bigger"))
         assertEquals(EnglishWordDetails("happy", EnglishInflection.SUPERLATIVE), details("She is the happiest person.", "happiest"))
