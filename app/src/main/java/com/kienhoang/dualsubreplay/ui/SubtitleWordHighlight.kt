@@ -43,13 +43,8 @@ internal fun subtitleWordSpans(
     words.forEachIndexed { index, word ->
         val token = word.text.replace(WHITESPACE_RUN, " ").trim()
         if (token.isEmpty()) return@forEachIndexed
-        val exactStart = text.indexOf(token, searchFrom)
-        val start =
-            if (exactStart >= 0) {
-                exactStart
-            } else {
-                text.indexOf(token, searchFrom, ignoreCase = true)
-            }
+        // A capitalized first occurrence may precede an exact lower-case repeat.
+        val start = text.indexOf(token, searchFrom, ignoreCase = true)
         if (start < 0) return@forEachIndexed
         spans += SubtitleWordSpan(index, start, start + token.length)
         searchFrom = start + token.length
