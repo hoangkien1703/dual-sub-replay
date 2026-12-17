@@ -474,7 +474,7 @@ def render_home(lang, data, translation_languages):
               <ol class="lines2" id="lines" aria-live="off"></ol>
               <div class="toast2" id="toast" role="status">{esc(demo['toast'])}</div>
             </div>
-            <img class="nojs-shot" src="{root}images/dualsub-replay-english-vietnamese.webp" width="560" height="1196" alt="{esc(hero['phone_alts'][1])}">
+            <img class="nojs-shot" src="{root}images/tour-translate.webp" width="560" height="1238" alt="{esc(features['tour'][1]['alt'])}">
           </div>
         </div>
         <div class="wcard" id="wcard" role="dialog" aria-labelledby="wword" hidden>

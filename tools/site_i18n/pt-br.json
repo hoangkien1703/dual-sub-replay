@@ -56,6 +56,8 @@
       {
         "image": "tour-translate.webp",
         "alt": "Legendas em inglês com tradução em chinês; as palavras da linha atual estão coloridas por classe gramatical",
+        "second_image": "tour-translate-portuguese.webp",
+        "second_alt": "Legendas em chinês com tradução para português abaixo de um vídeo de compras; as palavras da frase tocando estão coloridas por classe gramatical",
         "title": "Traduza para 102 idiomas",
         "body": "O Google Tradutor online entrega a melhor qualidade por padrão. Prefere traduzir no celular? Troque para o Google ML Kit, que traduz 59 idiomas offline.",
         "ticks": [
@@ -75,7 +77,7 @@
       },
       {
         "image": "tour-songs.webp",
-        "alt": "Um clipe musical com legendas em inglês feitas por IA e a tradução em chinês embaixo; as palavras da frase tocando estão coloridas por classe gramatical",
+        "alt": "Um clipe musical com a letra em inglês e a tradução em chinês embaixo; as palavras da frase tocando estão coloridas por classe gramatical",
         "title": "Legendas para músicas, mesmo sem legenda",
         "body": "Clipes musicais muitas vezes não têm legendas, ou só legendas automáticas que erram a letra. O DualSub Replay encontra de graça a letra sincronizada de verdade da música. Se não houver, a IA ouve o vídeo e escreve as legendas.",
         "ticks": [
@@ -85,10 +87,10 @@
         ]
       },
       {
-        "image": "tour-livestream-vtuber.webp",
-        "alt": "Uma transmissão ao vivo de um VTuber japonês: legendas ao vivo feitas por IA misturando japonês e inglês, com tradução para vietnamita, e as frases anteriores abaixo com um botão para repetir",
-        "second_image": "tour-livestream.webp",
-        "second_alt": "Uma transmissão ao vivo do YouTube sem legendas: legendas ao vivo em inglês feitas por IA com tradução para alemão, e as frases anteriores abaixo com um botão para repetir",
+        "image": "tour-live-captions.webp",
+        "alt": "Uma transmissão de notícias ao vivo: legendas ao vivo em inglês feitas por IA com tradução para japonês, as palavras tocando coloridas por classe gramatical, e as frases anteriores abaixo com um botão para repetir",
+        "second_image": "tour-live-captions-earlier.webp",
+        "second_alt": "Uma transmissão ao vivo do YouTube sem legendas: legendas ao vivo em inglês feitas por IA com tradução para japonês, e as frases anteriores abaixo com um botão para repetir",
         "title": "DualSub real-time Livestream",
         "body": "Transmissão ao vivo sem legendas? Toque em Iniciar legendas ao vivo com IA e o Gemini escreve as legendas em tempo real a partir do som do vídeo, traduzindo cada frase quando ela termina.",
         "ticks": [

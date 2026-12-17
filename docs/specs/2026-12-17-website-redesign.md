@@ -65,7 +65,11 @@ Implemented
 ## Results (fill after implementation)
 
 - Implementation & deviations: GitHub stars are read live in the visitor's browser (cached for an hour) instead of at
-  build time, so the Pages workflow stays as it is. The feature story still uses the current screenshots until the
-  owner sends Deep Ocean ones.
+  build time, so the Pages workflow stays as it is. The owner's Deep Ocean screenshots (Dec 17) replace the two-lines,
+  translate, songs and live-captions pictures, the README Japanese → English shot and the full-HD shot; a Chinese →
+  Portuguese shot is added to the translate step. Other people's videos in them (faces, channel and YouTube branding)
+  are blurred so the app panel is the focus. File names stay the same where `pages.yml` copies them from
+  `docs/images/`; the live-stream pictures are renamed `tour-live-captions*.webp`. The word card, AI help, landscape,
+  Android TV, social preview, poster and README GIF still use the earlier pictures.
 - Validation (passed / failed / not run): tool tests and generator check passed; jsdom demo checks passed; visual check
   see the PR.

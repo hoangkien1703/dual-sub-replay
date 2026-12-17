@@ -62,6 +62,8 @@
       {
         "image": "tour-translate.webp",
         "alt": "Phụ đề tiếng Anh kèm bản dịch tiếng Trung; các từ trong câu đang phát được tô màu theo từ loại",
+        "second_image": "tour-translate-portuguese.webp",
+        "second_alt": "Phụ đề tiếng Trung kèm bản dịch tiếng Bồ Đào Nha dưới một video đi mua sắm; các từ của câu đang phát được tô màu theo từ loại",
         "title": "Dịch sang 102 ngôn ngữ",
         "body": "Mặc định dùng Google Dịch trực tuyến cho chất lượng tốt nhất. Muốn dịch ngay trên điện thoại? Chuyển sang Google ML Kit, dịch được 59 ngôn ngữ không cần gửi đi đâu.",
         "ticks": [
@@ -81,7 +83,7 @@
       },
       {
         "image": "tour-songs.webp",
-        "alt": "Video ca nhạc với phụ đề tiếng Anh do AI tạo và bản dịch tiếng Trung bên dưới; các từ của câu đang phát được tô màu theo từ loại",
+        "alt": "Video ca nhạc với lời bài hát tiếng Anh và bản dịch tiếng Trung bên dưới; các từ của câu đang phát được tô màu theo từ loại",
         "title": "Phụ đề cho bài hát, kể cả khi video không có phụ đề",
         "body": "Video ca nhạc thường không có phụ đề, hoặc chỉ có phụ đề tự động hay nghe sai lời. DualSub Replay tìm lời bài hát thật, khớp theo thời gian, hoàn toàn miễn phí. Nếu không có, AI sẽ nghe video và viết phụ đề.",
         "ticks": [
@@ -91,10 +93,10 @@
         ]
       },
       {
-        "image": "tour-livestream-vtuber.webp",
-        "alt": "Buổi phát trực tiếp của một VTuber Nhật Bản: phụ đề trực tiếp do AI viết, trộn tiếng Nhật và tiếng Anh, kèm bản dịch tiếng Việt, và các câu trước đó bên dưới có nút phát lại",
-        "second_image": "tour-livestream.webp",
-        "second_alt": "Buổi phát trực tiếp trên YouTube không có phụ đề: phụ đề trực tiếp tiếng Anh do AI viết, kèm bản dịch tiếng Đức, và các câu trước đó bên dưới có nút phát lại",
+        "image": "tour-live-captions.webp",
+        "alt": "Một buổi phát trực tiếp tin tức: phụ đề trực tiếp tiếng Anh do AI viết, kèm bản dịch tiếng Nhật, các từ đang phát được tô màu theo từ loại, và các câu trước đó bên dưới có nút phát lại",
+        "second_image": "tour-live-captions-earlier.webp",
+        "second_alt": "Buổi phát trực tiếp trên YouTube không có phụ đề: phụ đề trực tiếp tiếng Anh do AI viết, kèm bản dịch tiếng Nhật, và các câu trước đó bên dưới có nút phát lại",
         "title": "DualSub real-time Livestream",
         "body": "Buổi phát trực tiếp không có phụ đề? Chạm “Bắt đầu phụ đề trực tiếp bằng AI”, Gemini sẽ viết phụ đề theo thời gian thực từ âm thanh của video và dịch từng câu ngay khi câu kết thúc.",
         "ticks": [
