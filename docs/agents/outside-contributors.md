@@ -75,6 +75,13 @@ For the owner's agents reviewing an outside contributor's PR:
     use it, [spec](../specs/2026-12-05-off-pull-request-target.md)), so it must never
     check out or run a PR's code or put PR text into a shell command (tests enforce it).
   - The dependency review is `dependency-review.yml`, on `pull_request`.
+- **Approving CI automatically when safe** (owner, 2026-12-14; reiterated 2026-12-17): while
+  reviewing an outside PR, the owner's agents may approve waiting workflow runs themselves without
+  asking first (`POST repos/{owner}/{repo}/actions/runs/{run_id}/approve`) once they have read
+  every changed file (including tests and flagged files) and confirmed it is safe. Leave CI
+  approval for the owner if the PR touches workflows, Gradle or build scripts, dependencies,
+  signing, secrets, or binary files, or if anything looks off. Details:
+  [owner-preferences.md](owner-preferences.md#users-and-contributors).
 - **How to review** (owner decision 2026-10-28): review the code, security and privacy,
   and leave specific comments or suggested changes; the contributor changes their own PR.
   Do not rewrite their branch or open a competing PR unless the owner asks. Use **Allow
