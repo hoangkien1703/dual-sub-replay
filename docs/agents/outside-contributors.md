@@ -82,6 +82,12 @@ For the owner's agents reviewing an outside contributor's PR:
   approval for the owner if the PR touches workflows, Gradle or build scripts, dependencies,
   signing, secrets, or binary files, or if anything looks off. Details:
   [owner-preferences.md](owner-preferences.md#users-and-contributors).
+- **High merge bar ("default to no")** (owner decision 2026-12-17): before accepting a feature or
+  large outside PR, consider whether a simpler, smaller, or more general alternative solves the
+  problem without extra settings, UI clutter, binary bloat, or narrow single-language-pair
+  maintenance cost. Default to a polite, clear decline when a PR does not clear the bar, while
+  continuing to welcome focused, well-scoped PRs that follow [CONTRIBUTING.md](../../CONTRIBUTING.md)
+  and the project's product principles.
 - **How to review** (owner decision 2026-10-28): review the code, security and privacy,
   and leave specific comments or suggested changes; the contributor changes their own PR.
   Do not rewrite their branch or open a competing PR unless the owner asks. Use **Allow
