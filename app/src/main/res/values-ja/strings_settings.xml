@@ -46,6 +46,9 @@
     <string name="settings_color_not_selected">未選択</string>
     <string name="settings_box_background_title">2言語字幕ボックスの背景</string>
     <string name="settings_box_background_hint">動画の上に表示されるコンパクトな2言語字幕ボックスの背景色を選びます。</string>
+    <string name="overlay_opacity">背景の不透明度 · %1$d%%</string>
+    <string name="overlay_shadow">文字の影</string>
+    <string name="overlay_shadow_hint">明るい映像でも字幕を読みやすくします。</string>
     <string name="settings_app_theme_title">アプリのテーマ</string>
     <string name="settings_accent_color_title">アクセントカラー</string>
     <string name="settings_accent_color_hint">スイッチ、スライダー、ボタン、選択中の枠線など、アプリのアクセントを変更します。</string>

@@ -46,6 +46,9 @@
     <string name="settings_color_not_selected">Chưa chọn</string>
     <string name="settings_box_background_title">Nền khung phụ đề kép</string>
     <string name="settings_box_background_hint">Chọn màu nền cho khung phụ đề kép thu gọn hiển thị trên video.</string>
+    <string name="overlay_opacity">Độ đục của nền · %1$d%%</string>
+    <string name="overlay_shadow">Bóng chữ</string>
+    <string name="overlay_shadow_hint">Giúp đọc phụ đề trên nền sáng.</string>
     <string name="settings_app_theme_title">Giao diện ứng dụng</string>
     <string name="settings_accent_color_title">Màu nhấn</string>
     <string name="settings_accent_color_hint">Đổi màu công tắc, thanh trượt, nút, viền đang chọn và các điểm nhấn khác của ứng dụng.</string>
