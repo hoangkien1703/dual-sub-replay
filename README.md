@@ -116,7 +116,6 @@ If DualSub Replay helps your learning, consider [starring the repository](https:
 
 <p align="center">
   <img src="site/images/tour-live-captions.webp" alt="DualSub Replay on a news live stream: AI live captions in English with Japanese translations, the playing words colored by part of speech, and earlier sentences listed below with a replay button" width="280">
-  <img src="site/images/tour-live-captions-earlier.webp" alt="DualSub Replay on a YouTube live stream with no captions: AI live captions in English with Japanese translations, and earlier sentences listed below with a replay button" width="280">
 </p>
 
 - Live stream with no captions? Tap **Start AI live captions**: Gemini writes them in real time from the video's sound, and each sentence is translated as it ends. Uses your own free Gemini key.
