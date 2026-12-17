@@ -284,6 +284,15 @@ class SiteTest(unittest.TestCase):
         for lang in build_site.HOME_LANGUAGES:
             self.assertIn(f'value="{lang.code}"', setup_html)
 
+    def test_discord_redirect_page_stays_noindex_and_forwards_to_invite(self):
+        discord_html = (SITE / "discord/index.html").read_text(encoding="utf-8")
+        page = parse("discord/index.html")
+        self.assertEqual("noindex", page.meta.get("robots"))
+        self.assertIn(f'content="0; url={build_site.DISCORD_URL}"', discord_html)
+        self.assertIn(build_site.DISCORD_URL, page.refs)
+        self.assertNotIn("<script", discord_html.lower())
+        self.assertNotIn(BASE_URL + "discord/", (SITE / "sitemap.xml").read_text(encoding="utf-8"))
+
     def test_chrome_extension_page_covers_all_languages(self):
         html = (SITE / "chrome-extension/index.html").read_text(encoding="utf-8")
         page = parse("chrome-extension/index.html")
