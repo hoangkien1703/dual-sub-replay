@@ -137,6 +137,14 @@ internal fun aiTranslationSystemPrompt(
 ): String {
     val from = languageName(source)
     val to = TranslationLanguages.englishTargetName(target)
+    val rowGuidance =
+        if (source.substringBefore('-') == "en" && target.startsWith("zh")) {
+            " For multi-row sentences, first understand the complete sentence. Rephrase Chinese in the spoken order. " +
+                "Keep the action, object, negation, quantity, degree, comparison and condition with the row that expresses them. " +
+                "Use natural links or pronouns across rows. Never borrow facts from a later row, repeat a fact, or invent an ending."
+        } else {
+            ""
+        }
     val retry =
         when (again) {
             AiAskAgain.NO -> ""
@@ -153,7 +161,7 @@ internal fun aiTranslationSystemPrompt(
         Translate naturally, as a native speaker would say it in this situation, keeping the speaker's tone, slang and jokes. Keep names, brands, code and numbers as they are.
         Write every row in $to only. Never copy the source text, and never correct, clean up or rewrite it in $from: understand what was most likely said, then write it in $to.
         Translate short fillers, answers and interjections too (such as "um", "well", "yes", "right") into what a $to speaker would say, and turn a sound tag in brackets (such as [laughter] or [music]) into the same tag in $to, in brackets.
-        Split each sentence's translation into exactly as many rows as the source sentence has, in the same order. Each row holds the part of the translation that says what its source row says, as far as natural word order allows. Do not leave a row empty unless its source row is only a filler word, and do not start a row with a comma.
+        Split each sentence's translation into exactly as many rows as the source sentence has, in the same order. Each row holds the part of the translation that says what its source row says, as far as natural word order allows. Do not leave a row empty unless its source row is only a filler word, and do not start a row with a comma.$rowGuidance
         Answer with JSON only, no comments and no code fences: {"sentences":[{"id":<id>,"rows":["…", …]}, …]} with every id from the input.
         """.trimIndent() + retry
 }
@@ -448,7 +456,7 @@ private fun joinRows(rows: List<String>): String {
     }
 }
 
-private fun writtenWithoutSpaces(char: Char?): Boolean =
+internal fun writtenWithoutSpaces(char: Char?): Boolean =
     char != null &&
         when (Character.UnicodeScript.of(char.code)) {
             Character.UnicodeScript.HAN,
