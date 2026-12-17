@@ -6,48 +6,6 @@ import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.data.wordCore
 
 private val token = Regex("\\S+")
-private val openWords =
-    setOf(
-        "a",
-        "an",
-        "the",
-        "this",
-        "my",
-        "his",
-        "her",
-        "our",
-        "your",
-        "their",
-        "its",
-        "to",
-        "of",
-        "at",
-        "on",
-        "by",
-        "for",
-        "with",
-        "in",
-        "from",
-        "into",
-        "alongside",
-        "through",
-        "without",
-        "is",
-        "was",
-        "are",
-        "were",
-        "has",
-        "have",
-        "will",
-        "can",
-        "would",
-        "i",
-        "im",
-        "we",
-        "they",
-    )
-private val connectors = setOf("and", "but", "or", "so", "because", "although", "while", "when", "if", "which", "then")
-private val phrases = setOf("with", "from", "into", "before", "after", "without", "through", "until", "alongside")
 
 /** Plan every cut together so that saving a word on the first row can rescue a stranded last row. */
 internal fun englishReadingRows(
