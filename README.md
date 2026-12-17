@@ -55,13 +55,12 @@ Android may show a warning because the app comes from GitHub instead of Google P
   <a href="https://discord.gg/qgcYvwvEw6"><img src="https://img.shields.io/badge/Join_our_Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the DualSub Replay Discord" height="48"></a>
 </p>
 
-Chat with other learners and the developer:
+Share your experience using DualSub Replay, talk about language learning, and connect with other learners:
 
-- **#general:** say hi, share what you're learning and ask questions.
+- **#general:** say hi, share what you're learning, swap tips and videos, and ask questions.
 - **#new-ideas:** suggest features you would like to see.
-- **#bug-reports:** tell us what went wrong, with your phone model and app version.
 
-Prefer GitHub? Use [Discussions](https://github.com/hoangkien1703/dual-sub-replay/discussions) for ideas and [Issues](https://github.com/hoangkien1703/dual-sub-replay/issues) for bugs. No Discord or GitHub? Email [dualsubreplay.help@gmail.com](mailto:dualsubreplay.help@gmail.com).
+**Found a bug?** Please report it on [GitHub Issues](https://github.com/hoangkien1703/dual-sub-replay/issues) (or via **Menu → Report a problem** in the app) so we can track and fix it. You can also use [GitHub Discussions](https://github.com/hoangkien1703/dual-sub-replay/discussions) for ideas, or email [dualsubreplay.help@gmail.com](mailto:dualsubreplay.help@gmail.com) if you don't use Discord or GitHub.
 
 ## Why DualSub Replay?
 
