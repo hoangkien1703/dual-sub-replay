@@ -52,8 +52,7 @@ internal class PageFirstCaptionProvider(
     private suspend fun pageOnly(
         videoId: String,
         choice: CaptionLanguageChoice,
-    ): CaptionTrackResult =
-        page.transcript(videoId, choice, pageTimeoutMs) ?: throw pageOnlyFailure(page.problem(videoId))
+    ): CaptionTrackResult = page.transcript(videoId, choice, pageTimeoutMs) ?: throw pageOnlyFailure(page.problem(videoId))
 
     /** The download's result or its error, without swallowing cancellation. */
     private suspend fun attempt(block: suspend () -> CaptionTrackResult): Result<CaptionTrackResult> =

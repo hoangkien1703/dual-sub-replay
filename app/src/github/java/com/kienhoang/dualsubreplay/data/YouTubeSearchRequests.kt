@@ -29,6 +29,7 @@ internal fun youTubeSearchRequest(
 ): Pair<HttpUrl, String>? = YOUTUBE_SEARCH_URL to youTubeSearchRequestBody(query, subtitlesOnly, country)
 
 private const val WEB_CLIENT_VERSION = "2.20250101.00.00"
+
 /** YouTube's search filters: videos only, or videos with subtitles. */
 private const val VIDEOS_ONLY_FILTER = "EgIQAQ=="
 private const val VIDEOS_WITH_SUBTITLES_FILTER = YOUTUBE_SUBTITLES_FILTER

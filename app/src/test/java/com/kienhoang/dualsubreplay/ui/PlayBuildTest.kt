@@ -120,7 +120,10 @@ class PlayBuildTest {
 
     @Test
     fun thePlayBuildsTvSearchOpensYouTubesOwnResultsPage() {
-        assertEquals("https://m.youtube.com/results?search_query=%E7%8C%AB+%E6%97%A5%E6%9C%AC%E8%AA%9E", youTubeResultsPageUrl(" 猫 日本語 ", false))
+        assertEquals(
+            "https://m.youtube.com/results?search_query=%E7%8C%AB+%E6%97%A5%E6%9C%AC%E8%AA%9E",
+            youTubeResultsPageUrl(" 猫 日本語 ", false),
+        )
         assertEquals("https://m.youtube.com/results?search_query=cats&sp=EgQQASgB", youTubeResultsPageUrl("cats", subtitlesOnly = true))
     }
 
