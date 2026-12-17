@@ -156,10 +156,12 @@ fun DualSubApp(
     val studyRunner = rememberStudyPlaybackRunner(webController, state)
     DisposableEffect(studyRunner, viewModel) {
         studyRunner.liveState = { viewModel.currentStateSnapshot() }
+        studyRunner.onReplayBoundary = viewModel::onReplayBoundary
         studyRunner.onSteeringChanged = viewModel::setStudySteering
         studyRunner.onReplayShowsLines = viewModel::setStudyReplayShowsLines
         onDispose {
             studyRunner.liveState = null
+            studyRunner.onReplayBoundary = null
             studyRunner.onSteeringChanged = null
             studyRunner.onReplayShowsLines = null
             StudyOffScreen.steering = false
