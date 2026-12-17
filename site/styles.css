@@ -16,16 +16,16 @@
 
 :root {
   --bg: #030a11;
-  --bg-raised: #08161f;
-  --panel: #051019;
+  --bg-raised: #081625;
+  --panel: #05101d;
   --line: #1a3040;
   --text: #eaf3f8;
   --muted: #93abbd;
-  --accent: #13c6d7;
-  --accent-ink: #021016;
+  --accent: #2ea8f5;
+  --accent-ink: #020c18;
   --sapphire: #0f52ba;
   --sky: #6ec8ff;
-  --translation: #7fe0c4;
+  --translation: #a3d4f7;
   --radius: 14px;
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
   --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
