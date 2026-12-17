@@ -6,7 +6,6 @@
     <string name="status_translation_needs_online">%1$s não tem tradução no dispositivo. Em Configurações, defina “Traduzir legendas com” como Google ou IA.</string>
     <string name="status_current_captions_only">Somente legendas atuais; não é possível repetir por parágrafo.</string>
     <string name="status_live_translation_unavailable">Tradução ao vivo indisponível. Verifique a conexão para baixar o modelo de idioma.</string>
-    <string name="status_preparing_nearby_translations">Preparando traduções próximas…</string>
     <string name="status_finding_caption_track">Procurando a melhor faixa de legendas…</string>
     <string name="status_preparing_subtitles">Preparando legendas perto da reprodução…</string>
     <string name="status_downloading_translation_model">Baixando modelo de tradução…</string>

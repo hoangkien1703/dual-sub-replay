@@ -1,5 +1,7 @@
 package com.kienhoang.dualsubreplay.translation
 
+import com.kienhoang.dualsubreplay.data.ProblemArea
+import com.kienhoang.dualsubreplay.data.ProblemLog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -60,6 +62,9 @@ internal const val AI_CONTEXT_SENTENCES = 4
 /** A model the user set up for the AI assistant. [scope] (service and model) keeps their translations apart. */
 internal interface AiTranslationModel {
     val scope: String
+
+    /** Short privacy-safe metadata about the last reply (format mode, finish reason); never reply text. */
+    val lastDiagnostic: String? get() = null
 
     /**
      * Sends one request and returns the reply text, or throws an [IOException]. [onText] receives the
@@ -179,6 +184,9 @@ internal fun aiTranslationJsonSchema(): String {
         .toString()
 }
 
+/** Simpler JSON mode (`{"type":"json_object"}`) used when a model rejects the stricter [aiTranslationJsonSchema]. */
+internal fun aiTranslationJsonObjectFormat(): String = JSONObject().put("type", "json_object").toString()
+
 /** The user message: the context sentences and the numbered sentences to translate. */
 internal fun aiTranslationRequest(
     context: List<String>,
@@ -217,6 +225,27 @@ internal fun parseAiTranslationReply(
         }
     }
     return sentences.mapIndexed { index, sentence -> byId[index + 1]?.let { aiRows(it, sentence) } }
+}
+
+/**
+ * Short privacy-safe description of why an AI translation reply could not be parsed as JSON:
+ * only reply shape/counts and protocol metadata (never subtitle or reply text).
+ */
+internal fun aiReplyProblemDiagnostic(
+    reply: String,
+    retry: AiAskAgain,
+    modelDetail: String? = null,
+): String {
+    val open = reply.indexOf('{')
+    val close = reply.lastIndexOf('}')
+    val kind =
+        when {
+            open < 0 -> "no-json"
+            close <= open -> "truncated-json"
+            else -> "bad-json"
+        }
+    val detail = modelDetail?.takeIf(String::isNotBlank)?.let { " ($it)" }.orEmpty()
+    return "$kind len=${reply.length} open=${open >= 0} close=${close > open} retry=${retry.name}$detail"
 }
 
 /** The `"sentences"` list of a `{"sentences":[…]}` reply. */
@@ -696,10 +725,13 @@ internal class AiSubtitleTranslator(
             } catch (error: AiTranslationException) {
                 if (found.isNotEmpty() || inSourceLanguage.isNotEmpty()) {
                     emptyList()
-                } else if (again == AiAskAgain.NO && askAgain(model, languages, scoped, pending, AiAskAgain.NOT_JSON)) {
-                    return true
                 } else {
-                    throw error
+                    ProblemLog.record(ProblemArea.AI_TRANSLATION, aiReplyProblemDiagnostic(reply, again, model.lastDiagnostic))
+                    if (again == AiAskAgain.NO && askAgain(model, languages, scoped, pending, AiAskAgain.NOT_JSON)) {
+                        return true
+                    } else {
+                        throw error
+                    }
                 }
             }
         whole.forEachIndexed { index, rows -> if (rows != null) keep(index, rows) }

@@ -6,7 +6,6 @@
     <string name="status_translation_needs_online">%1$s 无法在设备上翻译。请在设置中将“字幕翻译方式”改为 Google 或 AI。</string>
     <string name="status_current_captions_only">仅显示当前字幕；无法按段落重播。</string>
     <string name="status_live_translation_unavailable">实时翻译不可用。请检查网络连接以下载语言模型。</string>
-    <string name="status_preparing_nearby_translations">正在准备附近的翻译…</string>
     <string name="status_finding_caption_track">正在查找最佳字幕轨道…</string>
     <string name="status_preparing_subtitles">正在准备播放位置附近的字幕…</string>
     <string name="status_downloading_translation_model">正在下载翻译模型…</string>

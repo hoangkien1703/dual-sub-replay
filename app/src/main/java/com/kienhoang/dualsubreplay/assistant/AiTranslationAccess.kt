@@ -1,7 +1,10 @@
 package com.kienhoang.dualsubreplay.assistant
 
 import android.content.Context
+import com.kienhoang.dualsubreplay.data.ProblemArea
+import com.kienhoang.dualsubreplay.data.ProblemLog
 import com.kienhoang.dualsubreplay.translation.AiTranslationModel
+import com.kienhoang.dualsubreplay.translation.aiTranslationJsonObjectFormat
 import com.kienhoang.dualsubreplay.translation.aiTranslationJsonSchema
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -323,30 +326,61 @@ internal class AiKeyPacer(
 }
 
 /**
- * The thinking settings and JSON schemas a service's model refused, for the whole app run. Each
- * tapped word gets a new model, and each used to send the refused setting first, fail, then wait for
- * the key's next turn before asking again (lion737, Discussion #81, 2026-11-20).
+ * How strictly a translation request asks the service for JSON. Gemini and OpenAI start on the full
+ * [SCHEMA] and step down to [JSON_OBJECT] before dropping `response_format` ([NONE]) completely
+ * (owner report 2026-12-17).
+ */
+internal enum class AiResponseFormatLevel(
+    val label: String,
+) {
+    SCHEMA("json_schema"),
+    JSON_OBJECT("json_object"),
+    NONE("none"),
+    ;
+
+    fun wire(): String? =
+        when (this) {
+            SCHEMA -> aiTranslationJsonSchema()
+            JSON_OBJECT -> aiTranslationJsonObjectFormat()
+            NONE -> null
+        }
+
+    fun nextFallback(): AiResponseFormatLevel? =
+        when (this) {
+            SCHEMA -> JSON_OBJECT
+            JSON_OBJECT -> NONE
+            NONE -> null
+        }
+}
+
+/**
+ * The thinking settings and JSON format fallbacks a service's model needed, for the whole app run.
+ * Each tapped word gets a new model, and each used to send the refused setting first, fail, then
+ * wait for the key's next turn before asking again (lion737, Discussion #81, 2026-11-20).
  */
 internal object AiRefusedSettings {
     private val thinking: MutableSet<String> = ConcurrentHashMap.newKeySet()
-    private val format: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    private val formatLevels = ConcurrentHashMap<String, AiResponseFormatLevel>()
 
     fun refusedThinking(key: String): Boolean = key in thinking
 
-    fun refusedFormat(key: String): Boolean = key in format
+    fun formatLevel(key: String): AiResponseFormatLevel = formatLevels[key] ?: AiResponseFormatLevel.SCHEMA
 
     fun thinkingRefused(key: String) {
         thinking += key
     }
 
-    fun formatRefused(key: String) {
-        format += key
+    fun formatDowngraded(
+        key: String,
+        level: AiResponseFormatLevel,
+    ) {
+        formatLevels[key] = level
     }
 
     /** For tests: forget every refusal. */
     fun clear() {
         thinking.clear()
-        format.clear()
+        formatLevels.clear()
     }
 }
 
@@ -363,6 +397,9 @@ private class KeyedAiTranslationModel(
 ) : AiTranslationModel {
     override val scope: String = aiTranslationScope(provider, model, thinking)
 
+    @Volatile override var lastDiagnostic: String? = null
+        private set
+
     /** Where [AiRefusedSettings] remembers what this service's model refused. */
     private val refusalKey = "${provider.key} $baseUrl $model"
 
@@ -375,11 +412,13 @@ private class KeyedAiTranslationModel(
      */
     @Volatile private var effort = wantedEffort.takeUnless { AiRefusedSettings.refusedThinking(effortKey) }
 
-    /** Cleared once the model refuses the JSON schema, so later requests do not fail first. */
-    @Volatile private var responseFormat =
-        aiTranslationResponseFormat(provider)
-            .takeIf { shape == AiReplyShape.SUBTITLE_JSON }
-            ?.takeUnless { AiRefusedSettings.refusedFormat(refusalKey) }
+    /** Steps down from `json_schema` to `json_object` to `none` only when a lower level actually works. */
+    @Volatile private var formatLevel =
+        if (shape == AiReplyShape.SUBTITLE_JSON && aiTranslationResponseFormat(provider) != null) {
+            AiRefusedSettings.formatLevel(refusalKey)
+        } else {
+            AiResponseFormatLevel.NONE
+        }
 
     override suspend fun ask(
         system: String,
@@ -418,15 +457,14 @@ private class KeyedAiTranslationModel(
     }
 
     /**
-     * A busy model is asked again after the assistant's waits; a refused JSON schema, then a refused
-     * thinking setting, is dropped and the request is sent again on the key's next turn ([nextTurn],
-     * false when the key now rests). Sent at once, those two retries put a free key over 10 requests
-     * a minute (AiRequestBudgetTest, 2026-11-15).
+     * A busy model is asked again after the assistant's waits; a refused JSON schema steps down to
+     * `json_object`, then `none`, and a refused thinking setting is dropped, each sent on the key's
+     * next turn ([nextTurn], false when the key now rests) so a free key stays within 10 requests a
+     * minute (AiRequestBudgetTest, 2026-11-15).
      *
-     * The schema counts as refused only when the request without it then works. Before, any 400 or
-     * unknown-model error dropped it for the whole app run, even one that had nothing to do with it,
-     * and Gemini then sometimes answered in plain text: "The AI reply has no JSON." with three
-     * working keys (owner report 2026-12-11).
+     * A format downgrade is remembered only when the stepped-down request succeeds. If every level
+     * fails (an unrelated 400), the starting format level is put back (owner reports 2026-12-11 and
+     * 2026-12-17).
      */
     private suspend fun completeWhenBusy(
         apiKey: String,
@@ -435,9 +473,9 @@ private class KeyedAiTranslationModel(
         nextTurn: suspend () -> Boolean,
     ): AiReply {
         val waits = AI_BUSY_RETRY_DELAYS_MS.iterator()
-        var droppedFormat: String? = null
-        var formatTried = false
+        val startingFormat = formatLevel
         while (true) {
+            val usedFormat = formatLevel
             val request =
                 AiChatRequest(
                     baseUrl,
@@ -447,40 +485,53 @@ private class KeyedAiTranslationModel(
                     AI_TRANSLATION_TIMEOUT_MS,
                     effort,
                     format = provider.format,
-                    responseFormat = responseFormat,
+                    responseFormat = usedFormat.wire(),
                 )
             try {
                 val reply = withContext(Dispatchers.IO) { send(request, text) }
-                if (droppedFormat != null) AiRefusedSettings.formatRefused(refusalKey)
+                recordFormatSuccess(startingFormat, usedFormat, reply)
                 return reply
             } catch (error: AiChatException) {
-                // Failed without the schema too: nothing shows it was the schema, so it is kept.
-                droppedFormat?.let {
-                    responseFormat = it
-                    droppedFormat = null
-                }
+                val nextFormat = usedFormat.nextFallback()
                 when {
-                    text.started -> throw error
-                    !formatTried && responseFormat != null && error.kind in FORMAT_REFUSALS -> {
-                        formatTried = true
-                        droppedFormat = responseFormat
-                        responseFormat = null
+                    text.started -> {
+                        formatLevel = startingFormat
+                        throw error
+                    }
+                    nextFormat != null && error.kind in FORMAT_REFUSALS -> {
+                        formatLevel = nextFormat
                         if (!nextTurn()) {
-                            responseFormat = droppedFormat
-                            droppedFormat = null
+                            formatLevel = startingFormat
                             throw error
                         }
                     }
                     effort != null && error.kind in setOf(AiErrorKind.UNSUPPORTED_THINKING, AiErrorKind.BAD_REQUEST) -> {
+                        formatLevel = startingFormat
                         effort = null
                         AiRefusedSettings.thinkingRefused(effortKey)
                         if (!nextTurn()) throw error
                     }
                     error.kind == AiErrorKind.SERVER && waits.hasNext() -> delay(waits.next())
-                    else -> throw error
+                    else -> {
+                        formatLevel = startingFormat
+                        throw error
+                    }
                 }
             }
         }
+    }
+
+    private fun recordFormatSuccess(
+        startingFormat: AiResponseFormatLevel,
+        usedFormat: AiResponseFormatLevel,
+        reply: AiReply,
+    ) {
+        if (usedFormat != startingFormat) {
+            AiRefusedSettings.formatDowngraded(refusalKey, usedFormat)
+            ProblemLog.record(ProblemArea.AI_TRANSLATION, "$model format ${startingFormat.label}->${usedFormat.label}")
+        }
+        val finish = reply.finishReason.ifEmpty { "none" }
+        lastDiagnostic = "format=${usedFormat.label}, finish=$finish"
     }
 
     private suspend fun send(

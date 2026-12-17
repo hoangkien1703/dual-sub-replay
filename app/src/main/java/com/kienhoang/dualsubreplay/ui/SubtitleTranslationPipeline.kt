@@ -624,7 +624,7 @@ internal class SubtitleTranslationPipeline(
     ) {
         val status =
             when {
-                !downloading -> text(R.string.status_preparing_nearby_translations, emptyArray())
+                !downloading -> null
                 languages.isEmpty() -> text(R.string.status_downloading_translation_model, emptyArray())
                 else ->
                     text(
@@ -765,13 +765,14 @@ internal class SubtitleTranslationPipeline(
             current.copy(
                 segments = rows,
                 stage = if (preparing) LoadStage.TRANSLATING else LoadStage.READY,
-                // Nothing to say once the lines are ready (owner, 2026-11-27): no "Subtitles ready" note.
+                // Keep the header quiet while nearby rows translate in the background (owner, 2026-12-17).
                 statusMessage =
-                    when {
-                        current.translationError != null -> text(R.string.status_original_captions_only, emptyArray())
-                        preparing -> text(R.string.status_preparing_nearby_translations, emptyArray())
-                        else -> null
-                    },
+                    windowStatusMessage(
+                        translationError = current.translationError,
+                        downloadingModel = current.isDownloadingTranslationModel,
+                        currentStatus = current.statusMessage,
+                        originalCaptionsOnly = text(R.string.status_original_captions_only, emptyArray()),
+                    ),
             )
         }
     }
@@ -821,3 +822,19 @@ internal class SubtitleTranslationPipeline(
         return IllegalArgumentException(text(R.string.status_translation_needs_online, arrayOf(languageName(missing))))
     }
 }
+
+/**
+ * Subtitle panel header status once a playback window is on screen: show translation errors or an
+ * active on-device model download, never a blinking "Preparing nearby translations…" note.
+ */
+internal fun windowStatusMessage(
+    translationError: String?,
+    downloadingModel: Boolean,
+    currentStatus: String?,
+    originalCaptionsOnly: String,
+): String? =
+    when {
+        translationError != null -> originalCaptionsOnly
+        downloadingModel -> currentStatus
+        else -> null
+    }

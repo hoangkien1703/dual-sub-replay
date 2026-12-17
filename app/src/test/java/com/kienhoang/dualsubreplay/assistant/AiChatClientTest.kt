@@ -260,4 +260,14 @@ class AiChatClientTest {
         assertEquals(200, aiReplyStatus(200, "not json"))
         assertEquals(404, aiReplyStatus(404, """{"error":{"code":429}}"""))
     }
+
+    @Test
+    fun parseAiReplyAndStreamReadFinishReason() {
+        val body = """{"choices":[{"message":{"content":"Hi"},"finish_reason":"length"}],"model":"gemini-flash-lite-latest"}"""
+        val reply = parseAiReply(body)
+        assertEquals("length", reply.finishReason)
+        assertEquals("stop", streamedFinishReason(JSONObject("""{"choices":[{"delta":{},"finish_reason":"stop"}]}""")))
+        assertEquals("", streamedFinishReason(JSONObject("""{"choices":[{"delta":{"content":"a"},"finish_reason":null}]}""")))
+        assertEquals("end_turn", streamedFinishReason(JSONObject("""{"delta":{"stop_reason":"end_turn"}}""")))
+    }
 }

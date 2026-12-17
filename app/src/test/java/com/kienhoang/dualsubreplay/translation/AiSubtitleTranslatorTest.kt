@@ -573,4 +573,23 @@ class AiSubtitleTranslatorTest {
             translator.tryAgain()
             assertFalse(translator.answerProblem.value)
         }
+
+    @Test fun replyDiagnosticDescribesShapeWithoutLeakingSubtitleText() {
+        val secret = "SecretCaptionWord123"
+        val plain = aiReplyProblemDiagnostic("Sorry, $secret", AiAskAgain.NO, "format=none, finish=stop")
+        assertTrue(plain.startsWith("no-json len="))
+        assertTrue(plain.contains("open=false close=false retry=NO (format=none, finish=stop)"))
+        assertFalse(plain.contains(secret))
+
+        val partial = "{\"sentences\":[{\"id\":1,\"rows\":[\"$secret"
+        val truncated = aiReplyProblemDiagnostic(partial, AiAskAgain.NOT_JSON, "format=json_schema, finish=length")
+        assertTrue(truncated.startsWith("truncated-json len="))
+        assertTrue(truncated.contains("open=true close=false retry=NOT_JSON (format=json_schema, finish=length)"))
+        assertFalse(truncated.contains(secret))
+
+        val broken = aiReplyProblemDiagnostic("{\"other\":\"$secret\"}", AiAskAgain.NO)
+        assertTrue(broken.startsWith("bad-json len="))
+        assertTrue(broken.contains("open=true close=true retry=NO"))
+        assertFalse(broken.contains(secret))
+    }
 }

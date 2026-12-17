@@ -6,7 +6,6 @@
     <string name="status_translation_needs_online">%1$s has no on-device translation. In Settings, set “Translate subtitles with” to Google or AI.</string>
     <string name="status_current_captions_only">Current captions only; paragraph replay is unavailable.</string>
     <string name="status_live_translation_unavailable">Live translation unavailable. Check the connection for the language model download.</string>
-    <string name="status_preparing_nearby_translations">Preparing nearby translations…</string>
     <string name="status_finding_caption_track">Finding the best caption track…</string>
     <string name="status_preparing_subtitles">Preparing subtitles near playback…</string>
     <string name="status_downloading_translation_model">Downloading translation model…</string>

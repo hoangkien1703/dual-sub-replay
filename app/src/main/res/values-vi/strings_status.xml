@@ -6,7 +6,6 @@
     <string name="status_translation_needs_online">%1$s không dịch được trên máy. Trong Cài đặt, đặt “Dịch phụ đề bằng” thành Google hoặc AI.</string>
     <string name="status_current_captions_only">Chỉ có phụ đề hiện tại; không thể phát lại theo đoạn.</string>
     <string name="status_live_translation_unavailable">Không thể dịch trực tiếp. Hãy kiểm tra kết nối để tải mô hình ngôn ngữ.</string>
-    <string name="status_preparing_nearby_translations">Đang chuẩn bị bản dịch gần vị trí phát…</string>
     <string name="status_finding_caption_track">Đang tìm bản phụ đề phù hợp nhất…</string>
     <string name="status_preparing_subtitles">Đang chuẩn bị phụ đề gần vị trí phát…</string>
     <string name="status_downloading_translation_model">Đang tải mô hình dịch…</string>

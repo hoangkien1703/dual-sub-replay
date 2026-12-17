@@ -319,6 +319,37 @@ class TranslationFailureTest {
             }
         }
 
+    @Test
+    fun windowStatusStaysQuietWhileNearbyTranslationsPrepare() {
+        assertEquals(
+            null,
+            windowStatusMessage(
+                translationError = null,
+                downloadingModel = false,
+                currentStatus = "Preparing nearby translations…",
+                originalCaptionsOnly = "Showing original captions only.",
+            ),
+        )
+        assertEquals(
+            "Downloading Spanish…",
+            windowStatusMessage(
+                translationError = null,
+                downloadingModel = true,
+                currentStatus = "Downloading Spanish…",
+                originalCaptionsOnly = "Showing original captions only.",
+            ),
+        )
+        assertEquals(
+            "Showing original captions only.",
+            windowStatusMessage(
+                translationError = "offline",
+                downloadingModel = false,
+                currentStatus = null,
+                originalCaptionsOnly = "Showing original captions only.",
+            ),
+        )
+    }
+
     private suspend fun withStore(
         segments: List<SubtitleSegment> = rows,
         block: suspend (SubtitleStore) -> Unit,

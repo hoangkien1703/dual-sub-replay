@@ -290,7 +290,8 @@ internal fun parseAiReply(body: String): AiReply {
         } catch (error: JSONException) {
             throw AiChatException(AiErrorKind.BAD_REPLY, "The reply was not JSON.", error)
         }
-    val message = root.optJSONArray("choices")?.optJSONObject(0)?.optJSONObject("message")
+    val choice = root.optJSONArray("choices")?.optJSONObject(0)
+    val message = choice?.optJSONObject("message")
     val text =
         when (val content = message?.opt("content")) {
             is String -> content
@@ -306,7 +307,9 @@ internal fun parseAiReply(body: String): AiReply {
     if (aiSafetyCheckerAnswered(model, text)) {
         throw AiChatException(AiErrorKind.NOT_A_CHAT_MODEL, "A safety checker answered instead of a chat model.")
     }
-    return AiReply(text, calls, model, sources = urlCitations(message))
+    val finish = choice?.optString("finish_reason").orEmpty()
+    val finishReason = if (finish == "null") "" else finish
+    return AiReply(text, calls, model, sources = urlCitations(message), finishReason = finishReason)
 }
 
 /**
@@ -324,6 +327,15 @@ internal fun streamedTextPiece(event: JSONObject): String {
         is JSONArray -> (0 until content.length()).joinToString("") { content.optJSONObject(it)?.optString("text").orEmpty() }
         else -> ""
     }
+}
+
+/** Why the streamed reply ended (`choices[0].finish_reason` or Claude's `delta.stop_reason`), or empty. */
+internal fun streamedFinishReason(event: JSONObject): String {
+    val choice = event.optJSONArray("choices")?.optJSONObject(0)
+    val openAi = choice?.optString("finish_reason").orEmpty()
+    if (openAi.isNotEmpty() && openAi != "null") return openAi
+    val claude = event.optJSONObject("delta")?.optString("stop_reason").orEmpty()
+    return if (claude.isNotEmpty() && claude != "null") claude else ""
 }
 
 /** A safety checker's whole answer, for example "User Safety: safe" and "Response Safety: unsafe". */
@@ -581,6 +593,7 @@ internal class AiHttpTransport(
         val source = checkNotNull(response.body).source()
         val text = StringBuilder()
         var model = ""
+        var finishReason = ""
         while (true) {
             val line = source.readUtf8Line() ?: break
             if (!line.startsWith("data:")) continue
@@ -598,6 +611,8 @@ internal class AiHttpTransport(
                 throw statusFailure(status.takeIf { it !in 200..299 } ?: 502, data, apiKey, sentThinking = false, sentAttachments = false)
             }
             model = event.optString("model").ifEmpty { event.optJSONObject("message")?.optString("model").orEmpty() }.ifEmpty { model }
+            val reason = streamedFinishReason(event)
+            if (reason.isNotEmpty()) finishReason = reason
             val piece = streamedTextPiece(event)
             if (piece.isEmpty()) continue
             text.append(piece)
@@ -611,7 +626,7 @@ internal class AiHttpTransport(
         if (aiSafetyCheckerAnswered(model, reply)) {
             throw AiChatException(AiErrorKind.NOT_A_CHAT_MODEL, "A safety checker answered instead of a chat model.")
         }
-        return AiReply(reply, model = model)
+        return AiReply(reply, model = model, finishReason = finishReason)
     }
 
     /** A search request (YouTube, Tavily, OpenAI's search model): the status and body, whatever the status. */
