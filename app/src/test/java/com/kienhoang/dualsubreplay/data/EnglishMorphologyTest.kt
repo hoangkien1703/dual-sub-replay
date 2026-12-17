@@ -104,7 +104,7 @@ class EnglishMorphologyTest {
         assertEquals("live", word("She lives nearby.", "lives").meaningQuery)
         // Literal noun/adjective uses keep their own word for translation.
         assertEquals(null, word("It is made of felt.", "felt").meaningQuery)
-        assertEquals(null, word("Turn left at the corner.", "left").meaningQuery)
+        assertEquals(null, word("The exit is on the left.", "left").meaningQuery)
         assertEquals(null, word("She held a red rose.", "rose").meaningQuery)
         assertEquals(null, word("The green leaves fell.", "leaves").meaningQuery)
         // Regular -ing verbs keep their surface form in quick translation.
