@@ -790,7 +790,9 @@ internal fun SubtitleSettingsDialog(
     hideSoundCues: Boolean = DEFAULT_HIDE_SOUND_CUES,
     onHideSoundCuesChange: (Boolean) -> Unit = {},
     aiSentenceBreaks: Boolean = false,
+    breakProgress: com.kienhoang.dualsubreplay.data.BreakProgress? = null,
     onAiSentenceBreaksChange: (Boolean) -> Unit = {},
+    onReprocessBreaks: () -> Unit = {},
     onlineTranslation: OnlineTranslationSettings = OnlineTranslationSettings(),
     wordLearningEnabled: Boolean = true,
     onWordLearningChange: (Boolean) -> Unit = {},
@@ -949,6 +951,7 @@ internal fun SubtitleSettingsDialog(
                     onCheckedChange = onAiSentenceBreaksChange,
                     testTag = "ai_sentence_breaks_switch",
                 )
+                SentenceBreakStatus(breakProgress, onReprocessBreaks, aiSentenceBreaks)
                 SettingsSwitchRow(
                     title = stringResource(R.string.settings_hide_sound_cues_title),
                     description = stringResource(R.string.settings_hide_sound_cues_description),

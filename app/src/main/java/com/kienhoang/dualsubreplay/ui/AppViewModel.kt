@@ -12,6 +12,7 @@ import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.assistant.AI_KEYS_PREFERENCES
 import com.kienhoang.dualsubreplay.assistant.AI_TRANSLATION_MODEL_PREFERENCE
 import com.kienhoang.dualsubreplay.assistant.AI_TRANSLATION_THINKING_PREFERENCE
+import com.kienhoang.dualsubreplay.assistant.AiChatException
 import com.kienhoang.dualsubreplay.assistant.AiHttpTransport
 import com.kienhoang.dualsubreplay.assistant.AiKeyStore
 import com.kienhoang.dualsubreplay.assistant.AiSubtitleProblem
@@ -22,13 +23,15 @@ import com.kienhoang.dualsubreplay.assistant.SharedPreferencesSecretStorage
 import com.kienhoang.dualsubreplay.assistant.StoredGeminiKeys
 import com.kienhoang.dualsubreplay.assistant.aiTranslationModel
 import com.kienhoang.dualsubreplay.data.AI_SENTENCE_BREAKS_PREFERENCE
-import com.kienhoang.dualsubreplay.data.AI_SENTENCE_BREAK_FIRST_RELOAD
 import com.kienhoang.dualsubreplay.data.AI_SENTENCE_BREAK_TIMEOUT_MS
 import com.kienhoang.dualsubreplay.data.AI_SUBTITLE_TRACK_ID
 import com.kienhoang.dualsubreplay.data.AiSentenceBreakCache
 import com.kienhoang.dualsubreplay.data.AiSubtitleStore
 import com.kienhoang.dualsubreplay.data.AiSubtitleTrack
 import com.kienhoang.dualsubreplay.data.AutoCaptionWordTimes
+import com.kienhoang.dualsubreplay.data.BreakFailure
+import com.kienhoang.dualsubreplay.data.BreakProgress
+import com.kienhoang.dualsubreplay.data.BreakStage
 import com.kienhoang.dualsubreplay.data.CaptionLanguage
 import com.kienhoang.dualsubreplay.data.CaptionProvider
 import com.kienhoang.dualsubreplay.data.CaptionTrackResult
@@ -60,17 +63,19 @@ import com.kienhoang.dualsubreplay.data.VideoKeys
 import com.kienhoang.dualsubreplay.data.VocabularyRepository
 import com.kienhoang.dualsubreplay.data.WordTap
 import com.kienhoang.dualsubreplay.data.YouTubeUrlParser
+import com.kienhoang.dualsubreplay.data.aiSentenceBreakChunks
 import com.kienhoang.dualsubreplay.data.applyAiSentenceBreaks
 import com.kienhoang.dualsubreplay.data.createSiteCaptionProvider
 import com.kienhoang.dualsubreplay.data.immersionLanguage
 import com.kienhoang.dualsubreplay.data.lyricsLanguage
 import com.kienhoang.dualsubreplay.data.meansBilibiliSignInNeeded
 import com.kienhoang.dualsubreplay.data.meansNoCaptionsAtAll
-import com.kienhoang.dualsubreplay.data.needsAiSentenceBreaks
+import com.kienhoang.dualsubreplay.data.preserveVerifiedBreaks
 import com.kienhoang.dualsubreplay.data.punctuateTrack
 import com.kienhoang.dualsubreplay.data.retireLegacyDownloadJobs
 import com.kienhoang.dualsubreplay.data.screenTextFallbackLanguage
 import com.kienhoang.dualsubreplay.data.screenTextScriptFor
+import com.kienhoang.dualsubreplay.data.sentenceBreakSkip
 import com.kienhoang.dualsubreplay.data.storedDailyGoalMinutes
 import com.kienhoang.dualsubreplay.data.youTubeCaptionDownload
 import com.kienhoang.dualsubreplay.playback.VideoPositionStore
@@ -1320,6 +1325,7 @@ class AppViewModel internal constructor(
     fun setAiSentenceBreaks(enabled: Boolean) {
         settings.putBoolean(AI_SENTENCE_BREAKS_PREFERENCE, enabled)
         _state.update { it.copy(aiSentenceBreaks = enabled) }
+        stopSentenceBreaks()
         aiSentenceBreakTried.clear()
         reloadActiveVideo()
     }
@@ -1493,6 +1499,7 @@ class AppViewModel internal constructor(
      * The browser URL is deliberately kept so the session is not disturbed.
      */
     fun resetAllSettings() {
+        stopSentenceBreaks()
         settings.clearAllResettable()
         latestPlaybackSecondMs = 0L
         liveCaptionTracker.reset()
@@ -1587,6 +1594,7 @@ class AppViewModel internal constructor(
         if (_state.value.activeVideoId == null) return
         ScreenTextBridge.stop()
         LiveAudioCaptionBridge.stop()
+        stopSentenceBreaks()
         immersionTracker.reset()
         flushImmersion()
         loadGeneration += 1
@@ -1635,7 +1643,7 @@ class AppViewModel internal constructor(
         _state.update { it.copy(loadedTrackId = "", loadedLyrics = false) }
         if (aiSubtitles.videoId != null && aiSubtitles.videoId != videoId) aiSubtitles.stop()
         // Fix sentence breaks with AI stops asking for a video that is no longer open.
-        if (_state.value.activeVideoId != videoId) aiSentenceBreakJob?.cancel()
+        if (_state.value.activeVideoId != videoId) stopSentenceBreaks()
         // Reloading the same video (language change, retry) keeps tracking the
         // current position so subtitles resume exactly where playback is.
         if (shouldResetPlaybackClock(_state.value.activeVideoId, videoId)) {
@@ -1709,13 +1717,23 @@ class AppViewModel internal constructor(
                 var rawStore: SubtitleStore? = null
                 try {
                     val natural = _state.value.naturalSubtitlesEnabled
+                    val repair = _state.value.aiSentenceBreaks
+                    var plan: PendingAiSentenceBreaks? = null
+                    var skip: BreakStage? = null
                     val track =
                         withContext(Dispatchers.IO) {
-                            translations.persistCaptionTrack(fetchCaptionTrack(videoId), natural, ::withAiSentenceBreaks) { rawStore = it }
+                            val fetched = fetchCaptionTrack(videoId)
+                            translations.persistCaptionTrack(fetched, natural, { source, cues ->
+                                if (repair) {
+                                    skip = sentenceBreakSkip(source.languageCode, source.isGenerated, cues)
+                                    if (skip == null) plan = prepareSentenceBreaks(videoId, source.languageCode, cues)
+                                }
+                                plan?.let { applyAiSentenceBreaks(cues, it.rows) } ?: cues
+                            }) { rawStore = it }
                         }
                     if (!isCurrentLoad(_state.value, videoId, generation)) return@launch
                     applyLoadedTrack(videoId, generation, track)
-                    pendingAiSentenceBreaks?.takeIf { it.videoId == videoId }?.let(::startAiSentenceBreaks)
+                    if (repair) acceptSentenceBreakPlan(plan, skip)
                     translations.followStoredTranslation(
                         checkNotNull(rawStore),
                         videoId,
@@ -1726,6 +1744,7 @@ class AppViewModel internal constructor(
                     )
                 } catch (error: Exception) {
                     if (error is CancellationException) throw error
+                    cancelBreakRetry(videoId, generation)
                     showLiveFallback(videoId, generation, error)
                 } finally {
                     withContext(NonCancellable + Dispatchers.IO) { rawStore?.close() }
@@ -1852,74 +1871,144 @@ class AppViewModel internal constructor(
     )
 
     private val aiSentenceBreakCache by lazy { AiSentenceBreakCache(File(getApplication<Application>().filesDir, "ai-sentence-breaks")) }
-    private var pendingAiSentenceBreaks: PendingAiSentenceBreaks? = null
     private var aiSentenceBreakJob: Job? = null
     private var aiSentenceBreakKey: String? = null
-
-    /** Tracks the AI was asked about in this app run, so a reload after its answer never asks again. */
+    private var retryBreakKey: String? = null
     private val aiSentenceBreakTried: MutableSet<String> = Collections.synchronizedSet(mutableSetOf())
 
-    /**
-     * [cues] with the punctuation the AI already wrote for them, while Fix sentence breaks with AI is
-     * on and the track is auto-generated and unpunctuated. Rows still missing are left for
-     * [startAiSentenceBreaks].
-     */
-    private fun withAiSentenceBreaks(
-        track: CaptionTrackResult,
-        cues: List<RawCaptionCue>,
-    ): List<RawCaptionCue> {
-        pendingAiSentenceBreaks = null
-        val videoId = _state.value.activeVideoId
-        if (!_state.value.aiSentenceBreaks || videoId == null || !needsAiSentenceBreaks(track.languageCode, track.isGenerated, cues)) {
-            return cues
-        }
-        val key = aiSentenceBreakCache.keyFor(track.languageCode, cues)
-        val rows = aiSentenceBreakCache.readForTrack(key, cues) ?: List(cues.size) { null }
-        if (rows.any { it == null } && key !in aiSentenceBreakTried) {
-            pendingAiSentenceBreaks = PendingAiSentenceBreaks(videoId, key, track.languageCode, cues, rows)
-        }
-        return applyAiSentenceBreaks(cues, rows)
+    private fun cancelBreakRetry(
+        videoId: String,
+        generation: Long,
+    ) {
+        if (isCurrentLoad(_state.value, videoId, generation) && retryBreakKey != null) stopSentenceBreaks()
     }
 
-    /**
-     * Asks the AI translation's service to punctuate the track's unfinished parts, one request per
-     * AI sentence break chunk through [AiKeyPacer] as background requests, saving each
-     * answer. The open video loads its captions again once the first parts are in, and once more at
-     * the end, so the new sentence breaks show without waiting for a long video to finish.
-     */
-    private fun startAiSentenceBreaks(pending: PendingAiSentenceBreaks) {
-        if (aiSentenceBreakKey == pending.key && aiSentenceBreakJob?.isActive == true) return
+    private fun stopSentenceBreaks() {
+        aiSentenceBreakJob?.cancel()
+        aiSentenceBreakKey = null
+        retryBreakKey = null
+        _state.update { it.copy(breakProgress = null) }
+    }
+
+    fun reprocessSentenceBreaks() {
+        val state = _state.value
+        if (!state.aiSentenceBreaks || state.activeVideoId == null || state.liveFallback || aiSentenceBreakJob?.isActive == true) return
+        retryBreakKey = aiSentenceBreakKey ?: return
+        showBreakProgress(BreakProgress(BreakStage.RELOADING))
+        reloadActiveVideo()
+    }
+
+    private fun showBreakProgress(progress: BreakProgress) {
+        _state.update { it.copy(breakProgress = progress) }
+        ProblemLog.record(
+            ProblemArea.CAPTIONS,
+            "Breaks " + progress.stage.name + " part=" + progress.part + "/" + progress.total +
+                " cached=" + progress.cached + " valid=" + progress.accepted + " failed=" + progress.failed +
+                " last=" + (progress.failure?.name ?: "none"),
+        )
+    }
+
+    private fun prepareSentenceBreaks(
+        videoId: String,
+        language: String,
+        cues: List<RawCaptionCue>,
+    ): PendingAiSentenceBreaks {
+        val key = aiSentenceBreakCache.keyFor(language, cues)
+        val rows = aiSentenceBreakCache.readForTrack(key, cues) ?: List(cues.size) { null }
+        return PendingAiSentenceBreaks(videoId, key, language, cues, rows)
+    }
+
+    private fun acceptSentenceBreakPlan(
+        pending: PendingAiSentenceBreaks?,
+        skip: BreakStage?,
+    ) {
+        if (pending == null) {
+            stopSentenceBreaks()
+            if (skip != null) showBreakProgress(BreakProgress(skip))
+            return
+        }
+        val force = retryBreakKey == pending.key
+        retryBreakKey = null
+        val same = aiSentenceBreakKey == pending.key
+        if (same && !force && (aiSentenceBreakJob?.isActive == true || pending.key in aiSentenceBreakTried)) return
         aiSentenceBreakJob?.cancel()
         aiSentenceBreakKey = pending.key
+        val chunks = aiSentenceBreakChunks(pending.cues)
+        val cached = chunks.count { range -> range.all { pending.rows[it] != null } }
+        if (!force && (cached == chunks.size || pending.key in aiSentenceBreakTried)) {
+            showBreakProgress(BreakProgress(BreakStage.CACHED, total = chunks.size, cached = cached))
+            return
+        }
         aiSentenceBreakTried += pending.key
-        val application = getApplication<Application>()
+        showBreakProgress(BreakProgress(BreakStage.RUNNING, total = chunks.size, cached = if (force) 0 else cached))
         aiSentenceBreakJob =
             viewModelScope.launch {
-                val model =
-                    withContext(Dispatchers.IO) {
-                        application.aiTranslationModel(_state.value.aiTranslationModel, AiTranslationThinking.OFF, aiTransport)
-                    } ?: run {
-                        aiSentenceBreakTried -= pending.key
-                        return@launch
-                    }
-                val rows = pending.rows.toMutableList()
-                val language = TranslationLanguages.englishTargetName(pending.languageCode)
-                val answered =
-                    punctuateTrack(pending.cues, rows, language, ask = { system, user ->
-                        try {
-                            withTimeoutOrNull(AI_SENTENCE_BREAK_TIMEOUT_MS) { model.ask(system, user) }
-                        } catch (_: IOException) {
-                            null
-                        }
-                    }) { done ->
-                        withContext(Dispatchers.IO) { aiSentenceBreakCache.write(pending.key, rows) }
-                        if (done == AI_SENTENCE_BREAK_FIRST_RELOAD) reloadForAiSentenceBreaks(pending.videoId)
-                    }
-                if (answered > 0 && answered != AI_SENTENCE_BREAK_FIRST_RELOAD) reloadForAiSentenceBreaks(pending.videoId)
+                try {
+                    runSentenceBreaks(pending, force)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: IOException) {
+                    val current = _state.value.breakProgress ?: return@launch
+                    showBreakProgress(current.copy(stage = BreakStage.FINISHED, failure = BreakFailure.CACHE))
+                }
             }.also { job ->
-                // Stopped for another video: coming back carries on where the saved parts end.
                 job.invokeOnCompletion { cause -> if (cause is CancellationException) aiSentenceBreakTried -= pending.key }
             }
+    }
+
+    private suspend fun runSentenceBreaks(
+        pending: PendingAiSentenceBreaks,
+        force: Boolean,
+    ) {
+        val model =
+            withContext(Dispatchers.IO) {
+                getApplication<Application>().aiTranslationModel(_state.value.aiTranslationModel, AiTranslationThinking.OFF, aiTransport)
+            } ?: run {
+                aiSentenceBreakTried -= pending.key
+                showBreakProgress(BreakProgress(BreakStage.NO_MODEL))
+                return
+            }
+        val rows = if (force) MutableList<String?>(pending.cues.size) { null } else pending.rows.toMutableList()
+        var failure: BreakFailure? = null
+        var lastReload = 0
+        val answered =
+            punctuateTrack(
+                pending.cues,
+                rows,
+                TranslationLanguages.englishTargetName(pending.languageCode),
+                ask = { system, user ->
+                    failure = null
+                    try {
+                        withTimeoutOrNull(AI_SENTENCE_BREAK_TIMEOUT_MS) { model.ask(system, user) }
+                            .also { if (it == null) failure = BreakFailure.TIMEOUT }
+                    } catch (error: IOException) {
+                        failure = BreakFailure.SERVICE
+                        ProblemLog.record(ProblemArea.CAPTIONS, "Breaks service " + ((error as? AiChatException)?.kind?.name ?: "IO"))
+                        null
+                    }
+                },
+                positionMs = ::playbackTimeMs,
+                report = { progress ->
+                    if (progress.failed > (_state.value.breakProgress?.failed ?: 0)) {
+                        failure = failure ?: progress.failure
+                    } else {
+                        failure = _state.value.breakProgress?.failure
+                    }
+                    showBreakProgress(progress.copy(failure = failure))
+                },
+                onCurrentPart = { done ->
+                    lastReload = done
+                    ProblemLog.record(ProblemArea.CAPTIONS, "Breaks refresh current at verified=$done")
+                    reloadForAiSentenceBreaks(pending.videoId)
+                },
+            ) {
+                // A rejected replacement never overwrites the last verified version.
+                withContext(Dispatchers.IO) {
+                    val saved = if (force) preserveVerifiedBreaks(rows, pending.rows) else rows
+                    aiSentenceBreakCache.write(pending.key, saved)
+                }
+            }
+        if (answered > lastReload) reloadForAiSentenceBreaks(pending.videoId)
     }
 
     /** Loads the open video's captions again with the AI's punctuation; another video or no video leaves it be. */

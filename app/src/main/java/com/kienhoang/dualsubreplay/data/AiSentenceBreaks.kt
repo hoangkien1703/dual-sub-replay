@@ -35,9 +35,6 @@ internal const val AI_SENTENCE_BREAK_TIMEOUT_MS = 60_000L
 /** Failed parts in a row after which the work stops until the next app run. */
 internal const val AI_SENTENCE_BREAK_MAX_FAILURES = 3
 
-/** Answered parts after which the open video shows them, before the rest are done (about 5 minutes of speech). */
-internal const val AI_SENTENCE_BREAK_FIRST_RELOAD = 3
-
 /** Already-punctuated words sent before a chunk, so its first sentence starts in the right place. */
 private const val CONTEXT_WORDS = 30
 
@@ -59,13 +56,20 @@ internal fun needsAiSentenceBreaks(
     languageCode: String?,
     generated: Boolean,
     cues: List<RawCaptionCue>,
-): Boolean {
-    if (!generated || languageCode.isNullOrBlank()) return false
-    if (languageCode.substringBefore('-').lowercase(Locale.ROOT) in UNSPACED_LANGUAGES) return false
+): Boolean = sentenceBreakSkip(languageCode, generated, cues) == null
+
+internal fun sentenceBreakSkip(
+    languageCode: String?,
+    generated: Boolean,
+    cues: List<RawCaptionCue>,
+): BreakStage? {
+    if (!generated) return BreakStage.MANUAL
+    if (languageCode.isNullOrBlank()) return BreakStage.LANGUAGE
+    if (languageCode.substringBefore('-').lowercase(Locale.ROOT) in UNSPACED_LANGUAGES) return BreakStage.LANGUAGE
     val count = cues.sumOf { words(it.text).size }
-    if (count < MIN_WORDS) return false
+    if (count < MIN_WORDS) return BreakStage.SHORT
     val ends = cues.sumOf { cue -> words(cue.text).count(::endsSentence) }
-    return ends * WORDS_PER_SENTENCE_END < count
+    return BreakStage.PUNCTUATED.takeIf { ends * WORDS_PER_SENTENCE_END >= count }
 }
 
 /** The cue ranges sent one request each, about [maxWords] words, never splitting a cue. */
@@ -310,25 +314,54 @@ internal suspend fun punctuateTrack(
     rows: MutableList<String?>,
     languageName: String,
     ask: suspend (system: String, user: String) -> String?,
+    positionMs: () -> Long = { 0L },
+    report: (BreakProgress) -> Unit = {},
+    onCurrentPart: (answered: Int) -> Unit = {},
     onPart: suspend (answered: Int) -> Unit = {},
 ): Int {
     var answered = 0
     var failures = 0
-    for (range in aiSentenceBreakChunks(cues)) {
-        if (range.all { rows[it] != null }) continue
+    val chunks = aiSentenceBreakChunks(cues)
+    val todo = chunks.indices.filter { i -> chunks[i].any { rows[it] == null } }.toMutableList()
+    val cached = chunks.size - todo.size
+    var progress = BreakProgress(BreakStage.RUNNING, total = chunks.size, cached = cached)
+    while (todo.isNotEmpty()) {
+        val index = nearestChunk(cues, chunks, todo, positionMs())
+        todo.remove(index)
+        val range = chunks[index]
         val original = range.map { cues[it].text }
-        val before = aiSentenceBreakContext((0 until range.first).map { rows[it] ?: cues[it].text })
-        val (system, user) = aiSentenceBreakRequest(languageName, before, original)
-        val fixed = restoredRows(original, parseAiSentenceBreakReply(ask(system, user)) ?: emptyList())
+        val previous = (maxOf(0, range.first - CONTEXT_WORDS) until range.first).map { rows[it] ?: cues[it].text }
+        val (system, user) = aiSentenceBreakRequest(languageName, aiSentenceBreakContext(previous), original)
+        progress = progress.copy(part = index + 1)
+        report(progress)
+        val reply = ask(system, user)
+        val parsed = parseAiSentenceBreakReply(reply)
+        val fixed = parsed?.let { restoredRows(original, it) }
         if (fixed == null) {
-            // The service is down or the model can't keep the words: try again on the next app run.
+            val reason = rejectionReason(reply, parsed, original)
+            progress = progress.copy(failed = progress.failed + 1, failure = reason)
+            report(progress)
             if (++failures >= AI_SENTENCE_BREAK_MAX_FAILURES) break
             continue
         }
         failures = 0
-        fixed.forEachIndexed { index, row -> rows[range.first + index] = row }
+        fixed.forEachIndexed { i, row -> rows[range.first + i] = row }
         onPart(++answered)
+        // A seek can happen while the provider or cache write is in flight. The previous
+        // request must not consume the reload for the newly selected part.
+        val position = positionMs()
+        val start = cues[range.first].startMs
+        val next = cues.getOrNull(range.last + 1)?.startMs
+        if ((index == 0 || position >= start) && (next == null || position < next)) onCurrentPart(answered)
+        progress = progress.copy(accepted = answered)
     }
+    val stage =
+        when {
+            failures >= AI_SENTENCE_BREAK_MAX_FAILURES -> BreakStage.STOPPED
+            cached == chunks.size -> BreakStage.CACHED
+            else -> BreakStage.FINISHED
+        }
+    report(progress.copy(stage = stage))
     return answered
 }
 
