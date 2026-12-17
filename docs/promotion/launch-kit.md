@@ -7,7 +7,7 @@ Use these drafts as starting points. Check each community's current rules, parti
 - Repository: https://github.com/hoangkien1703/dual-sub-replay
 - Official APK: https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk
 - Latest release: https://github.com/hoangkien1703/dual-sub-replay/releases/latest
-- Demo video: https://github.com/hoangkien1703/dual-sub-replay/blob/main/docs/media/dualsub-replay-promo.mp4
+- Demo video: https://github.com/hoangkien1703/dual-sub-replay/blob/main/docs/media/dualsub-replay-demo.mp4
 
 ## Suggested titles
 
