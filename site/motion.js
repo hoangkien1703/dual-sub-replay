@@ -467,9 +467,10 @@
     gsap.registerPlugin(window.SplitText);
     var split = new window.SplitText(h1, { type: 'words,chars', charsClass: 'char' });
     // Put the headline back together afterwards so the letters keep the font's own spacing.
-    gsap.from(split.chars, { yPercent: 110, opacity: 0, rotate: 8, duration: 0.9, ease: 'expo.out', stagger: 0.016, delay: 0.1, onComplete: function () { split.revert(); } });
+    // Only a small rise and a fade: no rotate or skew, so no letter tilts or drops onto the paragraph below.
+    gsap.from(split.chars, { y: 14, opacity: 0, duration: 0.7, ease: 'power3.out', stagger: 0.012, delay: 0.1, onComplete: function () { split.revert(); } });
   } else if (h1) {
-    gsap.from(h1, { y: 30, opacity: 0, duration: 1, ease: 'expo.out', delay: 0.1 });
+    gsap.from(h1, { y: 14, opacity: 0, duration: 0.8, ease: 'power3.out', delay: 0.1 });
   }
   gsap.from('.hero2 .eyebrow, .hero2 .lead, .hero2 .cta2, .hero2 .stats', { y: 24, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.1, delay: 0.4 });
   gsap.from('.demo', { y: 60, opacity: 0, scale: 0.94, duration: 1.3, ease: 'expo.out', delay: 0.25 });

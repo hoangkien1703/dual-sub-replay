@@ -75,4 +75,6 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   (2026-12-17).
 - **Motion respects "reduce motion"**: with it on, or with JavaScript off, every section still shows, without movement
   (2026-12-17).
+- **Text comes in with a fade and a small rise only** (owner report 2026-12-17): no rotate or skew on headings or
+  paragraphs, and at most about 16 px of movement, so on a phone no line tilts or lands on the text below it.
 - The holiday looks in `site/site.js` stay a surprise on the website too: never describe them in page text.
