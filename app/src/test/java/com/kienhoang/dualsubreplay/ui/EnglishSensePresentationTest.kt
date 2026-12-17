@@ -10,7 +10,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
-class EnglishReadingRowsTest {
+class EnglishSensePresentationTest {
     @get:Rule val folder = TemporaryFolder()
 
     @Test
@@ -67,11 +67,11 @@ class EnglishReadingRowsTest {
     }
 
     @Test
-    fun existingPresentationsKeepTheSameRowsForEnglish() {
+    fun cueByCueTracksKeepTheSameRowsEvenWhenTheSourceIsEnglish() {
         val source = listOf(timed(line))
         listOf(CaptionFormat.WHOLE_SENTENCE, CaptionFormat.SHORT_PHRASES).forEach { format ->
-            val previous = captionDisplaySegments(source, format, true)
-            assertEquals(previous, captionDisplaySegments(source, format, true, english = true))
+            val previous = captionDisplaySegments(source, format, false)
+            assertEquals(previous, captionDisplaySegments(source, format, false, english = true))
         }
     }
 }
