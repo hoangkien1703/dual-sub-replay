@@ -111,6 +111,29 @@ class ChatGptAuthTest {
     }
 
     @Test
+    fun cancellingAnOpenListenerReleasesTheWaitingThread() {
+        val executor = Executors.newSingleThreadExecutor()
+        try {
+            ChatGptCallback().use { listener ->
+                val attempt = ChatGptAuth(listener.port, host)
+                val waiting =
+                    executor.submit<Boolean> {
+                        try {
+                            listener.await(attempt, "Return", 30_000)
+                            false
+                        } catch (_: java.io.IOException) {
+                            true
+                        }
+                    }
+                listener.close()
+                assertTrue(waiting.get(3, TimeUnit.SECONDS))
+            }
+        } finally {
+            executor.shutdownNow()
+        }
+    }
+
+    @Test
     fun identityOnlyTokensCannotInvokeModels() {
         val tokens = JSONObject().put("scope", "openid profile email").put("access_token", "fixture")
         val session = ChatGptSession("client", "subject", tokens)

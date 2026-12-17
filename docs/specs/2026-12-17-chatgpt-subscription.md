@@ -52,7 +52,8 @@ translation fallback. Never switch to paid keys on a plan limit.
 - The first checkpoint adds the loopback authorization flow, ID token validation,
   plan scope checks and model discovery. The UI used to exercise these on Android
   is local to the test build. No provider is enabled in the normal build yet.
-- Ten JVM tests cover the authorization, callback, identity and catalog paths.
+- Eleven JVM tests cover the authorization, callback, identity and catalog paths.
   The exchange test uses a local signing fixture and an intercepted HTTP client.
-- The emulator opened the external browser. Real account consent, model access,
+- Android 15 opened the external browser. An on-device fixture passed the
+  short timeout and loopback callback checks. Real account consent, model access,
   translation, plan usage and end-to-end playback are still unverified.

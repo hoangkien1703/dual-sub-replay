@@ -24,9 +24,15 @@ internal class ChatGptCallback : Closeable {
         while (!listener.isClosed) {
             val remaining = TimeUnit.NANOSECONDS.toMillis(until - System.nanoTime())
             if (remaining <= 0) throw SocketTimeoutException()
-            listener.soTimeout = remaining.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-            listener.accept().use { socket ->
-                socket.soTimeout = minOf(2_000, listener.soTimeout)
+            listener.soTimeout = remaining.coerceAtMost(2_000L).toInt()
+            val connection =
+                try {
+                    listener.accept()
+                } catch (_: SocketTimeoutException) {
+                    continue
+                }
+            connection.use { socket ->
+                socket.soTimeout = listener.soTimeout
                 val target = readTarget(socket)
                 val grant =
                     try {
