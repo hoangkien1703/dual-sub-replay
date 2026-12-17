@@ -46,6 +46,9 @@
     <string name="settings_color_not_selected">Tidak dipilih</string>
     <string name="settings_box_background_title">Latar kotak subtitel ganda</string>
     <string name="settings_box_background_hint">Pilih warna latar kotak subtitel ganda ringkas yang tampil di atas video.</string>
+    <string name="overlay_opacity">Opasitas latar · %1$d%%</string>
+    <string name="overlay_shadow">Bayangan teks</string>
+    <string name="overlay_shadow_hint">Memudahkan membaca subtitel pada video terang.</string>
     <string name="settings_app_theme_title">Tema aplikasi</string>
     <string name="settings_accent_color_title">Warna aksen</string>
     <string name="settings_accent_color_hint">Mengubah sakelar, penggeser, tombol, bingkai aktif, dan aksen aplikasi lainnya.</string>

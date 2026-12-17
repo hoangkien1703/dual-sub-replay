@@ -46,6 +46,9 @@
     <string name="settings_color_not_selected">Not selected</string>
     <string name="settings_box_background_title">Dual-sub box background</string>
     <string name="settings_box_background_hint">Choose the background color of the compact dual-subtitle box shown over the video.</string>
+    <string name="overlay_opacity">Background opacity · %1$d%%</string>
+    <string name="overlay_shadow">Text shadow</string>
+    <string name="overlay_shadow_hint">Keep subtitles readable over bright video.</string>
     <string name="settings_app_theme_title">App theme</string>
     <string name="settings_accent_color_title">Accent color</string>
     <string name="settings_accent_color_hint">Changes switches, sliders, buttons, active borders, and other app accents.</string>

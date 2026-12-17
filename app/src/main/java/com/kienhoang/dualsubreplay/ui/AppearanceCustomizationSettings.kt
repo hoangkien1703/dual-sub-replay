@@ -144,7 +144,7 @@ internal fun AppThemeSettings() {
 
 /** The subtitle box background and flat subtitle lines, under the subtitle colors. */
 @Composable
-internal fun SubtitleBoxSettings() {
+internal fun SubtitleBoxSettings(opacitySlider: PeekSlider? = null) {
     val context = LocalContext.current
     val preferences = remember(context) { studyPreferences(context) }
     val theme = LocalAppColorTheme.current
@@ -162,6 +162,7 @@ internal fun SubtitleBoxSettings() {
     ) {
         preferences.edit().putString(SUBTITLE_BOX_BACKGROUND_PREFERENCE, it).apply()
     }
+    OverlayContrastSettings(preferences, backgroundKey, opacitySlider)
     Spacer(Modifier.height(4.dp))
     FlatSubtitleLinesSetting()
     BrightPlayingLineSetting()
@@ -179,7 +180,7 @@ internal val DEFAULT_SUBTITLE_COLOR_KEYS =
 
 /** The stored color settings that "Reset colors to default" puts back; switches stay as they are. */
 internal val RESETTABLE_COLOR_PREFERENCES =
-    listOf(APP_COLOR_THEME_PREFERENCE, APP_THEME_ACCENT_PREFERENCE, SUBTITLE_BOX_BACKGROUND_PREFERENCE)
+    listOf(APP_COLOR_THEME_PREFERENCE, APP_THEME_ACCENT_PREFERENCE, SUBTITLE_BOX_BACKGROUND_PREFERENCE, BOX_OPACITY)
 
 /** "Reset colors to default" at the end of "Colors & theme", with Undo. */
 @Composable
@@ -190,7 +191,7 @@ internal fun ResetColorsSetting(
     val context = LocalContext.current
     val preferences = remember(context) { studyPreferences(context) }
     // What the reset replaced, while its Undo shows.
-    var before by remember { mutableStateOf<Pair<SubtitleColorKeys, Map<String, String?>>?>(null) }
+    var before by remember { mutableStateOf<Pair<SubtitleColorKeys, Map<String, *>>?>(null) }
     Column(Modifier.fillMaxWidth().settingAnchor("reset_colors")) {
         Text(stringResource(R.string.settings_reset_colors_title))
         Text(
@@ -201,7 +202,7 @@ internal fun ResetColorsSetting(
         Spacer(Modifier.height(8.dp))
         OutlinedButton(
             onClick = {
-                before = subtitleColors to RESETTABLE_COLOR_PREFERENCES.associateWith { preferences.getString(it, null) }
+                before = subtitleColors to preferences.all.filterKeys { it in RESETTABLE_COLOR_PREFERENCES }
                 preferences.edit().apply { RESETTABLE_COLOR_PREFERENCES.forEach { remove(it) } }.apply()
                 onSubtitleColorsChange(DEFAULT_SUBTITLE_COLOR_KEYS)
             },
@@ -218,7 +219,15 @@ internal fun ResetColorsSetting(
                 before?.let { (colors, stored) ->
                     preferences
                         .edit()
-                        .apply { stored.forEach { (key, value) -> if (value == null) remove(key) else putString(key, value) } }
+                        .apply {
+                            RESETTABLE_COLOR_PREFERENCES.forEach { key ->
+                                when (val value = stored[key]) {
+                                    is Int -> putInt(key, value)
+                                    is String -> putString(key, value)
+                                    else -> remove(key)
+                                }
+                            }
+                        }
                         .apply()
                     onSubtitleColorsChange(colors)
                 }

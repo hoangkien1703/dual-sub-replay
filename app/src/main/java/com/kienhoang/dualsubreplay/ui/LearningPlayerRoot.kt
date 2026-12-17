@@ -898,6 +898,15 @@ internal fun LearningSubtitleOverlay(
         return
     }
 
+    val contrast = rememberOverlayContrast()
+    val backdrop = contrast.applyTo(backgroundColor)
+    val shadow =
+        if (contrast.shadow) {
+            val px = LocalDensity.current.density
+            androidx.compose.ui.graphics.Shadow(Color.Black, androidx.compose.ui.geometry.Offset(0f, px), 2f * px)
+        } else {
+            null
+        }
     var overlayActionsVisible by remember { mutableStateOf(false) }
     val configuration = LocalConfiguration.current
     val density = LocalDensity.current
@@ -973,10 +982,10 @@ internal fun LearningSubtitleOverlay(
                     }
                 }.clickable { overlayActionsVisible = !overlayActionsVisible },
         shape = RoundedCornerShape(10.dp),
-        color = backgroundColor,
+        color = backdrop,
         contentColor = Color(0xFFF3FAFA),
-        tonalElevation = 4.dp,
-        shadowElevation = 6.dp,
+        tonalElevation = if (backdrop.alpha == 0f) 0.dp else 4.dp,
+        shadowElevation = if (contrast.opacity < 0) 6.dp else (6 * backdrop.alpha).dp,
     ) {
         Row(
             modifier =
@@ -1033,6 +1042,7 @@ internal fun LearningSubtitleOverlay(
                                     annotated = annotated,
                                     style =
                                         TextStyle(
+                                            shadow = shadow,
                                             fontSize = (17f * fontScale).sp,
                                             lineHeight = (21f * fontScale).sp,
                                             fontWeight = FontWeight.Medium,
@@ -1051,7 +1061,7 @@ internal fun LearningSubtitleOverlay(
                             } else {
                                 Text(
                                     text = annotated,
-                                    style = LocalTextStyle.current.inLineDirection(),
+                                    style = LocalTextStyle.current.inLineDirection().copy(shadow = shadow),
                                     textAlign = TextAlign.Center,
                                     fontSize = (17f * fontScale).sp,
                                     lineHeight = (21f * fontScale).sp,
@@ -1094,6 +1104,7 @@ internal fun LearningSubtitleOverlay(
                                     annotated = annotated,
                                     style =
                                         TextStyle(
+                                            shadow = shadow,
                                             fontSize = (14f * fontScale).sp,
                                             lineHeight = (18f * fontScale).sp,
                                             color = translatedColor,
@@ -1111,7 +1122,7 @@ internal fun LearningSubtitleOverlay(
                             } else {
                                 Text(
                                     text = annotated,
-                                    style = LocalTextStyle.current.inLineDirection(),
+                                    style = LocalTextStyle.current.inLineDirection().copy(shadow = shadow),
                                     textAlign = TextAlign.Center,
                                     fontSize = (14f * fontScale).sp,
                                     lineHeight = (18f * fontScale).sp,
@@ -1129,7 +1140,11 @@ internal fun LearningSubtitleOverlay(
                 content.hiddenLine?.let { hidden -> OverlayHiddenLine(hidden, fontScale, originalColor) }
                 content.thirdText?.let { third ->
                     Spacer(Modifier.size(2.dp))
-                    ThirdLineText(third, fontScale, translatedColor, textAlign = TextAlign.Center)
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        LocalTextStyle provides LocalTextStyle.current.copy(shadow = shadow),
+                    ) {
+                        ThirdLineText(third, fontScale, translatedColor, textAlign = TextAlign.Center)
+                    }
                 }
                 OverlayStatusAndButton(content, onRetryTranscript)
             }

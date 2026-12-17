@@ -46,6 +46,9 @@
     <string name="settings_color_not_selected">Seçilməyib</string>
     <string name="settings_box_background_title">İkidilli altyazı qutusunun fonu</string>
     <string name="settings_box_background_hint">Videonun üzərində göstərilən yığcam ikidilli altyazı qutusunun fon rəngini seçin.</string>
+    <string name="overlay_opacity">Fonun qeyri-şəffaflığı · %1$d%%</string>
+    <string name="overlay_shadow">Mətn kölgəsi</string>
+    <string name="overlay_shadow_hint">Parlaq videoda altyazını oxumağı asanlaşdırır.</string>
     <string name="settings_app_theme_title">Tətbiq mövzusu</string>
     <string name="settings_accent_color_title">Vurğu rəngi</string>
     <string name="settings_accent_color_hint">Açarları, sürüşdürücüləri, düymələri, aktiv çərçivələri və tətbiqin digər vurğularını dəyişir.</string>

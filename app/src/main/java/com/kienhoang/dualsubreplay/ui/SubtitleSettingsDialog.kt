@@ -1118,7 +1118,7 @@ internal fun SubtitleSettingsDialog(
                     )
                 }
                 SettingsSectionDivider()
-                SubtitleBoxSettings()
+                SubtitleBoxSettings(peek.opacitySlider)
                 SettingsSectionDivider()
                 ResetColorsSetting(
                     subtitleColors = SubtitleColorKeys(originalColorKey, translatedColorKey, highlightColorKey),

@@ -46,6 +46,9 @@
     <string name="settings_color_not_selected">No seleccionado</string>
     <string name="settings_box_background_title">Fondo del cuadro de subtítulos dobles</string>
     <string name="settings_box_background_hint">Elige el color de fondo del cuadro compacto de subtítulos dobles que aparece sobre el video.</string>
+    <string name="overlay_opacity">Opacidad del fondo · %1$d%%</string>
+    <string name="overlay_shadow">Sombra de texto</string>
+    <string name="overlay_shadow_hint">Mejora la lectura en escenas luminosas.</string>
     <string name="settings_app_theme_title">Tema de la app</string>
     <string name="settings_accent_color_title">Color de acento</string>
     <string name="settings_accent_color_hint">Cambia los interruptores, controles deslizantes, botones, bordes activos y otros acentos de la app.</string>

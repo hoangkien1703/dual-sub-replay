@@ -497,7 +497,8 @@ internal enum class SearchableSetting(
         R.string.settings_box_background_title,
         MoreSettingsSection.COLORS,
         "box_background",
-        setOf(SUBTITLE_BOX_BACKGROUND_PREFERENCE),
+        setOf(SUBTITLE_BOX_BACKGROUND_PREFERENCE, BOX_OPACITY, BOX_TEXT_SHADOW),
+        alsoFinds = listOf(R.string.overlay_opacity, R.string.overlay_shadow),
     ),
     APP_COLORS(
         R.string.settings_app_theme_title,

@@ -46,6 +46,9 @@
     <string name="settings_color_not_selected">Não selecionado</string>
     <string name="settings_box_background_title">Fundo da caixa de legendas duplas</string>
     <string name="settings_box_background_hint">Escolha a cor de fundo da caixa compacta de legendas duplas exibida sobre o vídeo.</string>
+    <string name="overlay_opacity">Opacidade do fundo · %1$d%%</string>
+    <string name="overlay_shadow">Sombra do texto</string>
+    <string name="overlay_shadow_hint">Facilita a leitura em cenas claras.</string>
     <string name="settings_app_theme_title">Tema do app</string>
     <string name="settings_accent_color_title">Cor de destaque</string>
     <string name="settings_accent_color_hint">Muda as chaves, controles deslizantes, botões, bordas ativas e outros destaques do app.</string>
