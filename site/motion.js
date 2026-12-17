@@ -25,7 +25,7 @@
       'vec2 w=vec2(fbm(q*2.+vec2(tt,-tt)),fbm(q*2.+vec2(-tt,tt*.7)+5.2));',
       'float f=fbm(q*1.6+w*1.8+vec2(0.,s*.0004));',
       'float c=pow(1.-abs(sin(q.x*6.+w.y*4.+t*.18)*cos(q.y*5.-w.x*3.-t*.12)),12.);',
-      'vec3 deep=vec3(.012,.04,.067);vec3 mid=vec3(.03,.11,.19);vec3 sap=vec3(.06,.32,.73);vec3 cy=vec3(.18,.62,.96);',
+      'vec3 deep=vec3(.012,.035,.075);vec3 mid=vec3(.03,.10,.22);vec3 sap=vec3(.06,.32,.73);vec3 cy=vec3(.18,.62,.96);',
       'vec3 col=mix(deep,mid,smoothstep(.2,.9,f));col=mix(col,sap*.55,smoothstep(.55,1.,f)*.6);',
       'float d=distance(uv,m);col+=cy*.16*exp(-d*d*9.);col+=cy*c*.06*smoothstep(.3,1.,uv.y);',
       'float ray=pow(max(0.,sin((uv.x-uv.y*.35)*14.+t*.25)),18.)*smoothstep(.15,1.,uv.y)*.05;',
