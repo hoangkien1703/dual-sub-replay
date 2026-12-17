@@ -53,14 +53,15 @@ internal class TranslationUpgrades(
 )
 
 /**
- * [rows] with every sentence (or lone row) that [lookup] has a translation for showing it, cut into
+ * [rows] with every sentence (or lone row) that [upgrades] has a translation for showing it, cut into
  * its rows as [translateRow] does: by the row prefixes' translations when all are there. A sentence
  * already showing that translation keeps its rows as they are.
  */
 internal fun withUpgrades(
     rows: List<SubtitleSegment>,
-    lookup: (String) -> String?,
+    upgrades: TranslationUpgrades,
 ): List<SubtitleSegment> {
+    val lookup = upgrades.lookup
     val sentences = HashSet<List<String>>()
     return rows.indices.fold(rows) { current, index ->
         val row = current[index]
@@ -150,7 +151,7 @@ internal suspend fun translatePlaybackWindow(
         if (requests.value != request) continue
         if (upgrades != null && upgrades.version.value != upgradedAt) {
             upgradedAt = upgrades.version.value
-            rows = withUpgrades(rows, upgrades.lookup)
+            rows = withUpgrades(rows, upgrades)
         }
         val next = nextWindowTranslation(rows, request).takeIf { failedAttempt != request.translationAttempt }
         onWindow(rows, next != null)
@@ -222,7 +223,7 @@ private suspend fun showSeeksWhileTranslating(
         val window = store.windowRows(store.windowIndices(target.timeMs), rows, known)
         val latest = requests.value
         if (!latest.enabled || latest.seekGeneration != generation) continue
-        val visible = if (upgrades == null) window else withUpgrades(window, lookup = upgrades.lookup)
+        val visible = if (upgrades == null) window else withUpgrades(window, upgrades)
         onWindow(visible, nextWindowTranslation(visible, latest) != null)
     }
 }

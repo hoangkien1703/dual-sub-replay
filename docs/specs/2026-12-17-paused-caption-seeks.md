@@ -13,4 +13,10 @@ follow modes in JVM, WebView and Compose tests.
 
 Release intent is a patch in the next regular app release. No version or signing changes.
 
+## Correction priority on window changes
+
+Forward the complete translation resolver to both an immediate seek and
+a later cache refresh. Both must honor the same translation policy, even
+when installed with sentence references and corrected local slices.
+
 Local verification passed on JDK 21. Gradle ran formatCheck, complexityCheck and testDebugUnitTest (2067 tests, one skipped).
