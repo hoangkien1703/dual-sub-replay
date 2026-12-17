@@ -6,7 +6,6 @@
     <string name="status_translation_needs_online">%1$s cihazda tərcümə oluna bilmir. Ayarlarda “Altyazı tərcüməçisi” seçimini Google və ya Sİ edin.</string>
     <string name="status_current_captions_only">Yalnız cari altyazılar; abzası təkrar oynatmaq mümkün deyil.</string>
     <string name="status_live_translation_unavailable">Canlı tərcümə mümkün deyil. Dil modelini endirmək üçün bağlantını yoxlayın.</string>
-    <string name="status_preparing_nearby_translations">Yaxındakı tərcümələr hazırlanır…</string>
     <string name="status_finding_caption_track">Ən yaxşı altyazı treki axtarılır…</string>
     <string name="status_preparing_subtitles">Oynatma yerinin yaxınlığındakı altyazılar hazırlanır…</string>
     <string name="status_downloading_translation_model">Tərcümə modeli endirilir…</string>

@@ -51,6 +51,8 @@ internal data class AiReply(
     val webQueries: List<String> = emptyList(),
     /** Claude stopped a long web search (`pause_turn`); sending [rawContent] back lets it go on. */
     val paused: Boolean = false,
+    /** Why the model stopped (`stop`, `length`, `content_filter`, etc.), when the service reports it. */
+    val finishReason: String = "",
 )
 
 /** The calls in a reply's `message.tool_calls`; calls without a name are skipped. */

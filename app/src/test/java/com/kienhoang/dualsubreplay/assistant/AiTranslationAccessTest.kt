@@ -326,6 +326,29 @@ class AiTranslationAccessTest {
             .forEach { assertNull(it.key, aiTranslationResponseFormat(it)) }
     }
 
+    @Test fun aRefusedJsonSchemaFallsBackToJsonObjectBeforePlainText() =
+        runBlocking {
+            val store = AiKeyStore(MapStorage(), FakeCipher())
+            store.add(AiProvider.GEMINI, "AIzaOnlyKey0000000000000000000000000000")
+            val formats = mutableListOf<String?>()
+            val transport =
+                AiChatTransport { request ->
+                    formats += request.responseFormat
+                    if (request.responseFormat.orEmpty().contains("\"json_schema\"")) {
+                        throw AiChatException(AiErrorKind.BAD_REQUEST, "Schema not supported")
+                    }
+                    AiReply("{\"sentences\":[]}", finishReason = "stop")
+                }
+            val model = aiTranslationModel(gemini, null, store, transport, AiKeyPacer(intervalMs = 0))!!
+            model.ask("system", "user")
+            aiTranslationModel(gemini, null, store, transport, AiKeyPacer(intervalMs = 0))!!.ask("system", "user")
+            assertEquals(3, formats.size)
+            assertTrue(formats[0].orEmpty().contains("\"json_schema\""))
+            assertTrue(formats[1].orEmpty().contains("\"json_object\""))
+            assertTrue(formats[2].orEmpty().contains("\"json_object\""))
+            assertEquals("format=json_object, finish=stop", model.lastDiagnostic)
+        }
+
     @Test fun aRefusedJsonShapeIsDroppedOnceAndForAll() =
         runBlocking {
             val store = AiKeyStore(MapStorage(), FakeCipher())
@@ -340,9 +363,11 @@ class AiTranslationAccessTest {
             val model = aiTranslationModel(gemini, null, store, transport, AiKeyPacer(intervalMs = 0))!!
             model.ask("system", "user")
             model.ask("system", "user")
-            assertEquals(3, formats.size)
-            assertTrue(formats[0] != null)
-            assertEquals(listOf<String?>(null, null), formats.drop(1))
+            assertEquals(4, formats.size)
+            assertTrue(formats[0].orEmpty().contains("\"json_schema\""))
+            assertTrue(formats[1].orEmpty().contains("\"json_object\""))
+            assertEquals(listOf<String?>(null, null), formats.drop(2))
+            assertEquals("format=none, finish=none", model.lastDiagnostic)
         }
 
     // Owner report 2026-12-11: an unrelated 400 dropped the schema for the whole app run, and
@@ -365,10 +390,11 @@ class AiTranslationAccessTest {
             refuse = false
             model.ask("system", "user")
             aiTranslationModel(gemini, null, store, transport, AiKeyPacer(intervalMs = 0))!!.ask("system", "user")
-            assertTrue(formats[0] != null)
-            assertNull(formats[1])
+            assertTrue(formats[0].orEmpty().contains("\"json_schema\""))
+            assertTrue(formats[1].orEmpty().contains("\"json_object\""))
+            assertNull(formats[2])
             assertEquals(refused + 2, formats.size)
-            assertTrue(formats.drop(refused).all { it != null })
+            assertTrue(formats.drop(refused).all { it.orEmpty().contains("\"json_schema\"") })
         }
 
     // lion737, #81, 2026-12-13: a tapped word's meaning was held to the subtitle JSON schema, and

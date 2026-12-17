@@ -1516,7 +1516,7 @@ class AppViewModel internal constructor(
     /** Translation starts again from the stored captions. */
     private fun restartTranslation() {
         _state.update {
-            it.copy(translationError = null, statusMessage = text(R.string.status_preparing_nearby_translations))
+            it.copy(translationError = null, statusMessage = null)
         }
         playbackRequests.update { it.copy(translationAttempt = it.translationAttempt + 1) }
     }

@@ -19,6 +19,7 @@ internal enum class ProblemArea(
     val label: String,
 ) {
     GOOGLE_TRANSLATE("Google Translate"),
+    AI_TRANSLATION("AI translation"),
     CAPTIONS("Captions"),
     APP_UPDATE("App update"),
     REMOTE_SWITCHES("Remote switches"),
