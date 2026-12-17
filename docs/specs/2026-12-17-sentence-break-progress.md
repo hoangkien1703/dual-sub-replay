@@ -16,4 +16,4 @@ the failure and offer a confirmed retry, including a quota warning.
 
 Release intent is a patch in the next regular app release. No version or signing changes.
 
-Local verification passed on JDK 21. Gradle ran formatCheck, complexityCheck and testDebugUnitTest (2068 tests, one skipped).
+Local verification passed on JDK 21. Gradle ran formatCheck, complexityCheck and testDebugUnitTest (2069 tests, one skipped).

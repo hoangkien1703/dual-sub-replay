@@ -71,6 +71,7 @@ import com.kienhoang.dualsubreplay.data.immersionLanguage
 import com.kienhoang.dualsubreplay.data.lyricsLanguage
 import com.kienhoang.dualsubreplay.data.meansBilibiliSignInNeeded
 import com.kienhoang.dualsubreplay.data.meansNoCaptionsAtAll
+import com.kienhoang.dualsubreplay.data.preserveVerifiedBreaks
 import com.kienhoang.dualsubreplay.data.punctuateTrack
 import com.kienhoang.dualsubreplay.data.retireLegacyDownloadJobs
 import com.kienhoang.dualsubreplay.data.screenTextFallbackLanguage
@@ -1997,7 +1998,7 @@ class AppViewModel internal constructor(
             ) {
                 // A rejected replacement never overwrites the last verified version.
                 withContext(Dispatchers.IO) {
-                    val saved = if (force) rows.mapIndexed { i, row -> row ?: pending.rows[i] } else rows
+                    val saved = if (force) preserveVerifiedBreaks(rows, pending.rows) else rows
                     aiSentenceBreakCache.write(pending.key, saved)
                 }
             }

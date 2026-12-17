@@ -15,6 +15,15 @@ data class BreakProgress(
     val failure: BreakFailure? = null,
 )
 
+/** On explicit reprocessing, keep the last accepted version until its replacement passes validation. */
+internal fun preserveVerifiedBreaks(
+    replacements: List<String?>,
+    previous: List<String?>,
+): List<String?> {
+    require(replacements.size == previous.size)
+    return replacements.mapIndexed { index, row -> row ?: previous[index] }
+}
+
 internal fun rejectionReason(
     reply: String?,
     parsed: List<String>?,
