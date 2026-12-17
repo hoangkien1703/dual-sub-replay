@@ -95,6 +95,8 @@ def allowed_link(url):
         )
     if host == "groups.google.com":
         return under("/g/dualsub-replay-testers")
+    if host == "discord.gg":
+        return path == "/qgcYvwvEw6" and "?" not in url and "#" not in url
     return False
 
 
@@ -144,7 +146,7 @@ def message_problems(index, message):
         link = link if isinstance(link, dict) else {}
         problems += text_problems(f"{where}.links[{number}].label", link.get("label"), MAX_LABEL)
         if not allowed_link(str(link.get("url", ""))):
-            problems.append(f"{where}.links[{number}].url: only https pages of this project (GitHub repo, site, Play, testers group)")
+            problems.append(f"{where}.links[{number}].url: only https pages of this project (GitHub repo, site, Play, testers group, official Discord)")
     for name in ("from", "until", "keep_until"):
         if name in message:
             problems += day_problem(f"{where}.{name}", message[name])
