@@ -1651,6 +1651,7 @@ class AppViewModel internal constructor(
         showPanel: Boolean,
     ) {
         val generation = ++loadGeneration
+        replayRefresh.reset()
         loadingJob?.cancel()
         leaveOtherVideo(videoId)
         if (_state.value.activeVideoId != videoId) {
@@ -1925,7 +1926,18 @@ class AppViewModel internal constructor(
     private fun reloadForAiSentenceBreaks(videoId: String) {
         val current = _state.value
         if (current.activeVideoId != videoId || current.liveFallback) return
+        if (replayRefresh.defer(videoId, loadGeneration)) return
         loadVideo(videoId = videoId, showPanel = current.subtitlePanelVisible)
+    }
+
+    private val replayRefresh = ReplayRefresh()
+
+    internal fun onReplayBoundary(holding: Boolean): Boolean {
+        val current = _state.value
+        val video = current.activeVideoId ?: return false
+        if (!replayRefresh.update(holding, video, loadGeneration) || current.liveFallback) return false
+        loadVideo(video, current.subtitlePanelVisible)
+        return true
     }
 
     private fun translationStartingMessage(targetLanguage: String): String =

@@ -101,6 +101,7 @@ internal data class StudyTick(
     val loopLineId: Long? = null,
     /** The picked lines to practice ([LinePractice]), or null. */
     val practice: LinePracticeList? = null,
+    val englishSenseGroups: Boolean = false,
 )
 
 /**
@@ -168,6 +169,10 @@ internal class StudyPlaybackDriver {
     private var listenShowing = false
 
     /** True while Listen first plays a line again with its subtitles showing. */
+    var learnerMoved = false
+        private set
+    val repeating: Boolean get() = entered != null && (handled != entered || ownSeek?.replay == true)
+
     val showsLinesWhilePlaying: Boolean get() = listenAgainLine != null && listenShowing
     private var jumpedGap: Long? = null
     private var gapRate: Float? = null
@@ -236,6 +241,7 @@ internal class StudyPlaybackDriver {
             loopMoveToReport = it
         }
         loopLine = to
+        loopSpan = null
     }
 
     /**
@@ -255,6 +261,7 @@ internal class StudyPlaybackDriver {
     }
 
     fun tick(tick: StudyTick): StudyAction? {
+        learnerMoved = false
         if (tick.videoId != videoId) {
             val fast = gapRate != null
             if (videoId != null) moveLoop(null)
@@ -295,6 +302,7 @@ internal class StudyPlaybackDriver {
         if (asked != loopLine) {
             // A loop just turned on starts on its own line, whatever the learner did before.
             loopLine = asked
+            loopSpan = null
             learnerMoveToCheck = null
         }
         loopWaiting = false
@@ -322,7 +330,10 @@ internal class StudyPlaybackDriver {
     ): Long? {
         val line = tick.segments.indexOfFirst { it.id == id }
         // The lines are a window that slides with playback: remember where the looped line is for when it slides out.
-        if (line >= 0) loopSpan = id to (tick.segments[line].startMs..lineBoundary(tick.segments, line))
+        if (line >= 0 && loopSpan?.first != id) {
+            loopSpan = id to (tick.segments[line].startMs..lineBoundary(tick.segments, line))
+            loopLead = tick.replayLead(line)
+        }
         if (learnerTarget != null || ownSeek?.landed == false) return null
         val span = loopSpan?.takeIf { it.first == id }?.second ?: return null
         val away = tick.timeMs < span.first - LOOP_DRIFT_MS || tick.timeMs > span.last + LOOP_DRIFT_MS
@@ -405,6 +416,7 @@ internal class StudyPlaybackDriver {
     }
 
     /** The looped line's start and end, as last seen in the lines. */
+    private var loopLead = STUDY_PAUSE_LEAD_MS
     private var loopSpan: Pair<Long, LongRange>? = null
 
     /** The looped line's end takes the video back to its start, for as long as the loop is on. */
@@ -412,14 +424,13 @@ internal class StudyPlaybackDriver {
         tick: StudyTick,
         id: Long,
     ): StudyAction? {
-        val line = tick.segments.indexOfFirst { it.id == id }
-        if (loopWaiting || line < 0 || ownSeek?.landed == false) return null
-        val segment = tick.segments[line]
-        if (tick.timeMs < lineBoundary(tick.segments, line) - STUDY_PAUSE_LEAD_MS) return null
-        ownSeek = OwnSeek(segment.startMs, replay = true)
-        seekFloor = segment.startMs
+        if (loopWaiting || ownSeek?.landed == false) return null
+        val span = loopSpan?.takeIf { it.first == id }?.second ?: return null
+        if (tick.timeMs < span.last - loopLead) return null
+        ownSeek = OwnSeek(span.first, replay = true)
+        seekFloor = span.first
         floorLanded = false
-        return StudyAction.PlayFrom(segment.startMs)
+        return StudyAction.PlayFrom(span.first)
     }
 
     private fun reset() {
@@ -468,6 +479,7 @@ internal class StudyPlaybackDriver {
     private fun landSeek(timeMs: Long) {
         val own = ownSeek?.takeIf { abs(timeMs - it.targetMs) <= OWN_SEEK_TOLERANCE_MS }
         if (own == null) {
+            learnerMoved = true
             // A seek of the learner's own ends the picked lines' practice.
             endPractice()
             // A seek of the learner's own (YouTube's bar, double tap) takes the loop along; a tapped line does so on its own.
@@ -482,6 +494,16 @@ internal class StudyPlaybackDriver {
         }
     }
 
+    private fun repeatLead(
+        tick: StudyTick,
+        line: Int,
+    ): Long {
+        val segment = tick.segments[line]
+        val count = tick.settings.repeatCount
+        val played = if (segment.id == repeatedLine) repeats + 1 else 1
+        return if (count != STUDY_REPEAT_FOREVER && played >= count) STUDY_PAUSE_LEAD_MS else tick.replayLead(line)
+    }
+
     /** The end of the line playing since it was entered: pause, read the next one, or repeat it. */
     private fun lineEnd(
         tick: StudyTick,
@@ -493,7 +515,8 @@ internal class StudyPlaybackDriver {
         val line = tick.segments.indexOfFirst { it.id == id }
         if (line < 0) return null
         val end = lineBoundary(tick.segments, line)
-        if (tick.timeMs < end - STUDY_PAUSE_LEAD_MS) return null
+        val lead = if (mode == StudyPlayMode.REPEAT_LINE) repeatLead(tick, line) else STUDY_PAUSE_LEAD_MS
+        if (tick.timeMs < end - lead) return null
         if (index != line && tick.timeMs >= end + STUDY_CATCH_UP_MS) return null
         handled = id
         return when (mode) {
@@ -752,6 +775,23 @@ internal class StudyPlaybackRunner(
         }
     }
 
+    /** Verified punctuation can reorder every row. Wait for the current exercise to finish. */
+    var onReplayBoundary: ((Boolean) -> Boolean)? = null
+
+    private fun releaseIfReady() {
+        if (driver.learnerMoved) {
+            // A seek on the page never goes through the controller's tap callback.
+            resumeToken++
+            shadowing.cancel()
+        }
+        val counting = settings.effectivePlayMode == StudyPlayMode.REPEAT_LINE && driver.repeating
+        val looping = settings.loopButton && lineLoop.lineId != null
+        val holding = !driver.learnerMoved && (looping || counting || linePractice.list != null)
+        if (onReplayBoundary?.invoke(holding) == true) {
+            if (driver.learnerMoved) lineLoop.lineId = null else resumeToken++
+        }
+    }
+
     /** A line the learner tapped: see [StudyPlaybackDriver.learnerSeek]. */
     fun onLearnerSeek(second: Float) {
         resumeToken++
@@ -856,11 +896,16 @@ internal class StudyPlaybackRunner(
                 active = active,
                 loopLineId = if (settings.loopButton) lineLoop.lineId else null,
                 practice = linePractice.list,
+                // Use the optional format's persisted ID. Other display formats keep their original timing.
+                englishSenseGroups =
+                    current.captionFormat.storageValue == "sense_groups" &&
+                        (current.resolvedSourceLanguage ?: current.sourcePreference).substringBefore('-').equals("en", true),
             )
         if (shadowing.waiting && videoId != shadowingVideo) shadowing.cancel()
         val action = driver.tick(tick)
         driver.takeLoopMove()?.let(lineLoop::follow)
         driver.takePracticeEnd()?.let(linePractice::ended)
+        if (active) releaseIfReady()
         updateSteering()
         val shows = driver.showsLinesWhilePlaying && settings.effectivePlayMode == StudyPlayMode.LISTEN_FIRST
         if (shows != replayShowsLines) {
