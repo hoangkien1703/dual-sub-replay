@@ -35,9 +35,6 @@ internal const val AI_SENTENCE_BREAK_TIMEOUT_MS = 60_000L
 /** Failed parts in a row after which the work stops until the next app run. */
 internal const val AI_SENTENCE_BREAK_MAX_FAILURES = 3
 
-/** Answered parts after which the open video shows them, before the rest are done (about 5 minutes of speech). */
-internal const val AI_SENTENCE_BREAK_FIRST_RELOAD = 3
-
 /** Already-punctuated words sent before a chunk, so its first sentence starts in the right place. */
 private const val CONTEXT_WORDS = 30
 
@@ -284,24 +281,31 @@ internal class AiSentenceBreakCache(
 
 /**
  * Punctuates every unfinished part of [cues] through [ask] (the AI translation model, whose requests
- * wait their turn in `AiKeyPacer`), one part at a time, writing answers into [rows]. [onPart] runs
- * after each answered part with how many were answered so far. Stops after
- * [AI_SENTENCE_BREAK_MAX_FAILURES] failed parts in a row; returns the number answered.
+ * wait their turn in `AiKeyPacer`), prioritizing the part nearest [positionMs] and re-checking after
+ * each request. [onPart] runs after each answered part; [onCurrentPart] runs after [onPart] when
+ * that answered part covers the current [positionMs]. Stops after [AI_SENTENCE_BREAK_MAX_FAILURES]
+ * failed parts in a row; returns the number answered.
  */
 internal suspend fun punctuateTrack(
     cues: List<RawCaptionCue>,
     rows: MutableList<String?>,
     languageName: String,
     ask: suspend (system: String, user: String) -> String?,
+    positionMs: () -> Long = { 0L },
+    onCurrentPart: (answered: Int) -> Unit = {},
     onPart: suspend (answered: Int) -> Unit = {},
 ): Int {
     var answered = 0
     var failures = 0
-    for (range in aiSentenceBreakChunks(cues)) {
-        if (range.all { rows[it] != null }) continue
+    val chunks = aiSentenceBreakChunks(cues)
+    val todo = chunks.indices.filter { i -> chunks[i].any { rows[it] == null } }.toMutableList()
+    while (todo.isNotEmpty()) {
+        val index = nearestChunk(cues, chunks, todo, positionMs())
+        todo.remove(index)
+        val range = chunks[index]
         val original = range.map { cues[it].text }
-        val before = aiSentenceBreakContext((0 until range.first).map { rows[it] ?: cues[it].text })
-        val (system, user) = aiSentenceBreakRequest(languageName, before, original)
+        val previous = (maxOf(0, range.first - CONTEXT_WORDS) until range.first).map { rows[it] ?: cues[it].text }
+        val (system, user) = aiSentenceBreakRequest(languageName, aiSentenceBreakContext(previous), original)
         val fixed = restoredRows(original, parseAiSentenceBreakReply(ask(system, user)) ?: emptyList())
         if (fixed == null) {
             // The service is down or the model can't keep the words: try again on the next app run.
@@ -309,11 +313,34 @@ internal suspend fun punctuateTrack(
             continue
         }
         failures = 0
-        fixed.forEachIndexed { index, row -> rows[range.first + index] = row }
+        fixed.forEachIndexed { i, row -> rows[range.first + i] = row }
         onPart(++answered)
+        // A seek can happen while the provider or cache write is in flight. The previous
+        // request must not consume the reload for the newly selected part.
+        val position = positionMs()
+        val start = cues[range.first].startMs
+        val next = cues.getOrNull(range.last + 1)?.startMs
+        if ((index == 0 || position >= start) && (next == null || position < next)) onCurrentPart(answered)
     }
     return answered
 }
+
+/** The current interval wins, including a gap just before the next cue. Recheck after every request. */
+private fun nearestChunk(
+    cues: List<RawCaptionCue>,
+    chunks: List<IntRange>,
+    pending: List<Int>,
+    positionMs: Long,
+): Int =
+    pending.minBy { index ->
+        val start = cues[chunks[index].first].startMs
+        val next = chunks.getOrNull(index + 1)?.let { cues[it.first].startMs }
+        when {
+            positionMs < start -> start - positionMs
+            next != null && positionMs >= next -> positionMs - next + 1
+            else -> 0L
+        }
+    }
 
 /** [cues] with the finished rows of [rows] (null where not done yet). */
 internal fun applyAiSentenceBreaks(

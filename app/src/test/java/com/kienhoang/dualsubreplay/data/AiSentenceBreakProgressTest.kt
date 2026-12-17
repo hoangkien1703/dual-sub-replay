@@ -103,7 +103,7 @@ class AiSentenceBreakProgressTest {
             val done =
                 punctuateTrack(cues, rows, "English", ask = { _, _ -> if (++calls <= 3) reply else null }) { answered ->
                     cache.write(key, rows)
-                    if (answered == AI_SENTENCE_BREAK_FIRST_RELOAD) assertEquals(rows, cache.read(key, cues.size))
+                    if (answered == 1) assertEquals(rows, cache.read(key, cues.size))
                 }
             assertEquals(3, done)
             assertEquals(6, calls)

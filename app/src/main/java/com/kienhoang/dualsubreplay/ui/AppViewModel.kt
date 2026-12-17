@@ -22,7 +22,6 @@ import com.kienhoang.dualsubreplay.assistant.SharedPreferencesSecretStorage
 import com.kienhoang.dualsubreplay.assistant.StoredGeminiKeys
 import com.kienhoang.dualsubreplay.assistant.aiTranslationModel
 import com.kienhoang.dualsubreplay.data.AI_SENTENCE_BREAKS_PREFERENCE
-import com.kienhoang.dualsubreplay.data.AI_SENTENCE_BREAK_FIRST_RELOAD
 import com.kienhoang.dualsubreplay.data.AI_SENTENCE_BREAK_TIMEOUT_MS
 import com.kienhoang.dualsubreplay.data.AI_SUBTITLE_TRACK_ID
 import com.kienhoang.dualsubreplay.data.AiSentenceBreakCache
@@ -1904,18 +1903,28 @@ class AppViewModel internal constructor(
                     }
                 val rows = pending.rows.toMutableList()
                 val language = TranslationLanguages.englishTargetName(pending.languageCode)
+                var lastReload = 0
                 val answered =
-                    punctuateTrack(pending.cues, rows, language, ask = { system, user ->
-                        try {
-                            withTimeoutOrNull(AI_SENTENCE_BREAK_TIMEOUT_MS) { model.ask(system, user) }
-                        } catch (_: IOException) {
-                            null
-                        }
-                    }) { done ->
+                    punctuateTrack(
+                        pending.cues,
+                        rows,
+                        language,
+                        ask = { system, user ->
+                            try {
+                                withTimeoutOrNull(AI_SENTENCE_BREAK_TIMEOUT_MS) { model.ask(system, user) }
+                            } catch (_: IOException) {
+                                null
+                            }
+                        },
+                        positionMs = ::playbackTimeMs,
+                        onCurrentPart = { done ->
+                            lastReload = done
+                            reloadForAiSentenceBreaks(pending.videoId)
+                        },
+                    ) {
                         withContext(Dispatchers.IO) { aiSentenceBreakCache.write(pending.key, rows) }
-                        if (done == AI_SENTENCE_BREAK_FIRST_RELOAD) reloadForAiSentenceBreaks(pending.videoId)
                     }
-                if (answered > 0 && answered != AI_SENTENCE_BREAK_FIRST_RELOAD) reloadForAiSentenceBreaks(pending.videoId)
+                if (answered > lastReload) reloadForAiSentenceBreaks(pending.videoId)
             }.also { job ->
                 // Stopped for another video: coming back carries on where the saved parts end.
                 job.invokeOnCompletion { cause -> if (cause is CancellationException) aiSentenceBreakTried -= pending.key }
