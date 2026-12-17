@@ -64,6 +64,9 @@ Implemented
 
 ## Results (fill after implementation)
 
+- Review fixes (Dec 17, after the Antigravity review): a step with two screenshots takes turns between them in the
+  sticky phone on wide screens; without JS or with reduce motion on, each step shows its own pictures in place; known
+  words in the demo open the word card from the keyboard; an unused generator variable was removed.
 - Implementation & deviations: GitHub stars are read live in the visitor's browser (cached for an hour) instead of at
   build time, so the Pages workflow stays as it is. The owner's Deep Ocean screenshots (Dec 17) replace the two-lines,
   translate, songs and live-captions pictures, the README Japanese → English shot and the full-HD shot; a Chinese →
