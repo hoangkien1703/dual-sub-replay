@@ -460,6 +460,34 @@ html:not(.js) .nojs-shot {
   cursor: help;
 }
 
+/* Tap a feature picture to see it full screen. */
+.shot-view {
+  max-width: 100vw;
+  max-height: 100dvh;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.shot-view::backdrop {
+  background: rgb(2 8 14 / 0.92);
+}
+
+.shot-view img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 94vw;
+  max-height: 92dvh;
+  border-radius: 22px;
+  cursor: zoom-out;
+}
+
+.step-shots img:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 .w.known:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -1125,17 +1153,34 @@ html:not(.js) .step-shots img,
     opacity: 1;
   }
 
+  /* Phones: big pictures; a step with two scrolls sideways, with the second one peeking in. */
   .step-shots {
     display: flex;
-    justify-content: center;
-    gap: 12px;
-    margin-top: 24px;
+    gap: 14px;
+    margin: 24px -16px 0;
+    padding: 0 16px 8px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .step-shots::-webkit-scrollbar {
+    display: none;
   }
 
   .step-shots img {
-    width: min(240px, 46%);
+    flex: 0 0 min(330px, 78vw);
+    width: min(330px, 78vw);
+    height: auto;
     border: 5px solid #0b141c;
-    border-radius: 24px;
+    border-radius: 28px;
+    scroll-snap-align: center;
+    cursor: zoom-in;
+  }
+
+  .step-shots img:only-child {
+    margin-inline: auto;
   }
 
   .howto .path {

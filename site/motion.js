@@ -400,6 +400,31 @@
     steps.forEach(function (s) { io.observe(s); });
   })();
 
+  /* ---------- Tap a feature picture to see it full screen ---------- */
+  (function zoom() {
+    var imgs = $$('.step-shots img');
+    if (!imgs.length || !window.HTMLDialogElement) return;
+    var view = document.createElement('dialog');
+    view.className = 'shot-view';
+    var big = document.createElement('img');
+    view.appendChild(big);
+    document.body.appendChild(view);
+    view.addEventListener('click', function () { view.close(); });
+    imgs.forEach(function (img) {
+      img.tabIndex = 0;
+      img.setAttribute('role', 'button');
+      function open() {
+        big.src = img.currentSrc || img.src;
+        big.alt = img.alt;
+        view.showModal();
+      }
+      img.addEventListener('click', open);
+      img.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+      });
+    });
+  })();
+
   if (reduce || !hasGsap) return;
   var gsap = window.gsap;
 

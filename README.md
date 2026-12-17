@@ -130,6 +130,10 @@ If DualSub Replay helps your learning, consider [starring the repository](https:
 
 ### Look up words and grammar
 
+<p align="center">
+  <img src="site/images/tour-word-card.webp" alt="DualSub Replay word card for the Chinese word 珍珠: meaning pearl, noun, pinyin zhēnzhū, each character with its meaning and strokes, and Save to Practice, Ask AI and Anki buttons" width="280">
+</p>
+
 - Tap a word in either subtitle line; tap another word in the same line to select the whole phrase. A small bar shows the translation right away, with **Copy**, **Translate** and **Pronounce**.
 - **Translate** opens a card with the meaning, each word's part of speech, and **Save to vocabulary**.
 - For Japanese, the card also explains the grammar of the selection and the particle right after it (for example に or 〜てくれました), with its JLPT level.
@@ -149,6 +153,10 @@ If DualSub Replay helps your learning, consider [starring the repository](https:
 - Already studying in AnkiDroid? With **Known words** on, **Settings → Word learning → Add words from Anki** marks the words of a deck's cards as known, so known words show from your first video. Nothing in Anki changes.
 
 ### Ask the AI assistant
+
+<p align="center">
+  <img src="site/images/tour-ai-help.webp" alt="DualSub Replay AI assistant panel with suggestions such as What can this app do, How do I make subtitles bigger and Explain the current line" width="280">
+</p>
 
 - The ✨ button at the top right opens an assistant from the right side. Ask where a setting is, what a word or sentence means, or tap **Explain the current line**.
 - Problems such as Google Translate failing or subtitles not loading show at the top of the panel, with **Ask AI about this**.
