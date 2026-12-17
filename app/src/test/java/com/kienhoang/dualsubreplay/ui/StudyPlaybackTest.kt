@@ -45,6 +45,55 @@ class StudyPlaybackTest {
     ): StudyAction? = driver.tick(StudyTick(videoId, timeMs, session, paused, lines, settings))
 
     @Test
+    fun replacingAnIndexCannotMoveTheLoopToDifferentWords() {
+        val driver = StudyPlaybackDriver()
+        val settings = StudySettings()
+
+        fun at(
+            time: Long,
+            rows: List<SubtitleSegment>,
+            session: String = "a",
+        ) = driver.tick(StudyTick("abcdefghijk", time, session, false, rows, settings, loopLineId = 1))
+
+        assertNull(at(1_250, lines))
+        val changed = listOf(lines[0].copy(originalText = "other", startMs = 950, endMs = 1_700), lines[1])
+        assertNull(at(1_900, changed))
+        assertEquals(StudyAction.PlayFrom(1_000), at(2_999, changed))
+        assertNull(at(1_000, lines, "b"))
+        val newIds = lines.map { it.copy(id = it.id + 3) }
+        assertEquals(StudyAction.PlayFrom(1_000), at(2_999, newIds, "b"))
+    }
+
+    @Test
+    fun verifiedChangeOnSecondPassIsReleasedOnceAfterThirdOrOnSeek() {
+        val driver = StudyPlaybackDriver()
+        val refresh = ReplayRefresh()
+        val settings = StudySettings(playMode = StudyPlayMode.REPEAT_LINE, repeatCount = 3)
+        repeat(3) { pass ->
+            val session = "pass$pass"
+            tick(driver, settings, 1_100, session)
+            assertFalse(refresh.update(driver.repeating, "a", 1))
+            if (pass == 1) {
+                assertTrue(refresh.defer("a", 1))
+                tick(driver, settings, 1_500, session, paused = true)
+                assertFalse(refresh.update(driver.repeating, "a", 1))
+            }
+            tick(driver, settings, 2_000, session)
+            val action = tick(driver, settings, 2_990, session)
+            assertEquals(if (pass == 2) null else StudyAction.PlayFrom(1_000), action)
+            assertEquals(pass == 2, refresh.update(driver.repeating, "a", 1))
+        }
+        assertFalse(refresh.update(false, "a", 1))
+        refresh.update(true, "a", 1)
+        assertTrue(refresh.defer("a", 1))
+        assertFalse(refresh.update(false, "b", 2))
+        refresh.update(true, "b", 2)
+        assertTrue(refresh.defer("b", 2))
+        assertTrue(refresh.update(false, "b", 2))
+        assertFalse(refresh.update(false, "b", 2))
+    }
+
+    @Test
     fun normalPlayAsksForNothing() {
         assertEquals(emptyList<Pair<Long, StudyAction>>(), play(StudyPlaybackDriver(), StudySettings(), 0, 11_000))
     }
