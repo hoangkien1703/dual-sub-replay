@@ -59,9 +59,9 @@ class SentenceReferenceTest {
         assertEquals(full, meaningContext(shown.last(), false, shown)?.translation)
         assertEquals(full, meaningContext(shown.last(), true, shown.takeLast(1))?.sentence)
         assertFalse(reliableLocalSlices(rows.first().sentence!!, listOf("我们", "用黄铜钥匙打开了门。")))
-        assertFalse(showsRowTranslation(shown, 0, 1))
-        assertTrue(showsRowTranslation(shown, 1, 1))
-        assertTrue(showsRowTranslation(shown.takeLast(1), 0, -1))
+        assertFalse(showsRowTranslation(shown, 0, TranslationPosition.BELOW))
+        assertTrue(showsRowTranslation(shown, 1, TranslationPosition.BELOW))
+        assertTrue(showsRowTranslation(shown.takeLast(1), 0, TranslationPosition.BELOW))
         assertFalse(withTranslation(rows, 0, full, allowReference = false).any { it.sentenceReference })
     }
 
@@ -129,7 +129,12 @@ class SentenceReferenceTest {
     fun adjacentOccurrencesAreNotOneSentence() {
         val twice = rows + rows.map { it.copy(id = it.id + 2, startMs = it.startMs + 5000, endMs = it.endMs + 5000) }
         val shown = withTranslation(twice, 2, full)
-        assertEquals(listOf(0, 3), shown.indices.filter { showsRowTranslation(shown, it, 3) })
+        assertEquals(listOf(1, 3), shown.indices.filter { showsRowTranslation(shown, it, TranslationPosition.BELOW) })
+        assertEquals(listOf(0, 2), shown.indices.filter { showsRowTranslation(shown, it, TranslationPosition.ABOVE) })
+        val clipped = shown.drop(1).dropLast(1)
+        for (position in TranslationPosition.entries) {
+            assertEquals(listOf(0, 1), clipped.indices.filter { showsRowTranslation(clipped, it, position) })
+        }
         val cues = twice.map { RawCaptionCue(it.startMs, it.endMs, if (it.id % 2L == 1L) "甲" else "乙") }
         assertEquals("甲乙", youTubeRowTranslations(twice, cues, "zh")[text])
     }

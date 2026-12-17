@@ -1,10 +1,13 @@
 package com.kienhoang.dualsubreplay.ui
 
 import android.content.res.Configuration
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.*
@@ -19,7 +22,7 @@ class CaptionPresentationUiTest {
     @get:Rule val compose = createComposeRule()
 
     @Test
-    fun referenceMovesToTheActiveRowWithoutDuplicatingTheTranslation() {
+    fun referenceKeepsBothEnglishRowsInPlace() {
         val full = "我们用钥匙开了门。"
         val rows =
             withSentenceSlices(
@@ -40,18 +43,88 @@ class CaptionPresentationUiTest {
                             1.2f,
                             {},
                             targetLanguage = "zh",
-                            showTranslation = showsRowTranslation(shown, i, index.value),
+                            showTranslation = showsRowTranslation(shown, i, TranslationPosition.BELOW),
                         )
                     }
                 }
             }
         }
-        compose.onAllNodesWithText(full, useUnmergedTree = true).assertCountEquals(1)
-        compose.onNodeWithText("1/2", useUnmergedTree = true, substring = true).assertExists()
-        compose.runOnIdle { index.value = 1 }
-        compose.onAllNodesWithText(full, useUnmergedTree = true).assertCountEquals(1)
-        compose.onNodeWithText("2/2", useUnmergedTree = true, substring = true).assertExists()
-        compose.onNodeWithText("with a key").assertExists()
+        val first = top("We opened the door")
+        val second = top("with a key")
+        val reference = top(full)
+        saveUiEvidence("reference-at-rest")
+        for (target in listOf(1, 0, 1)) {
+            compose.runOnIdle { index.value = target }
+            compose.onAllNodesWithText(full, useUnmergedTree = true).assertCountEquals(1)
+            checkTop("first", first, top("We opened the door"))
+            checkTop("second", second, top("with a key"))
+            checkTop("reference", reference, top(full))
+        }
+    }
+
+    private fun top(text: String) =
+        compose
+            .onNodeWithText(text, useUnmergedTree = true)
+            .fetchSemanticsNode()
+            .boundsInRoot
+            .top
+
+    private fun checkTop(
+        name: String,
+        expected: Float,
+        actual: Float,
+    ) {
+        check(expected == actual) { "$name moved from $expected to $actual" }
+    }
+
+    @Test
+    fun bottomAnchoredEnglishStaysPutWhenAReferenceAppears() {
+        val text = "We opened the door"
+        val translated = "我们打开门。"
+        val full = "我们小心地用钥匙打开了那扇大门。"
+        val first =
+            withSentenceSlices(
+                "$text with a key",
+                listOf(SubtitleSegment(0, 0, 2000, text), SubtitleSegment(1, 2000, 4000, "with a key")),
+                semantic = true,
+            ).first().copy(translatedText = translated)
+        val state = mutableStateOf(first)
+        val order = mutableStateOf(TranslationPosition.BELOW)
+        val tappable = mutableStateOf(true)
+        compose.setContent {
+            val current = state.value
+            MaterialTheme {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                    LearningSubtitleOverlay(
+                        LearningOverlayContent(current.originalText, current.translatedText, null, segment = current),
+                        fontScale = 1.2f,
+                        isFullscreen = true,
+                        orientation = Configuration.ORIENTATION_LANDSCAPE,
+                        translationPosition = order.value,
+                        targetLanguageCode = "zh",
+                        tapToLearnEnabled = tappable.value,
+                        onSettings = {},
+                        onClose = {},
+                    )
+                }
+            }
+        }
+        for (position in TranslationPosition.entries) {
+            for (taps in listOf(true, false)) {
+                compose.runOnIdle {
+                    tappable.value = taps
+                    order.value = position
+                    state.value = first
+                }
+                val start = top(text)
+                compose.runOnIdle { state.value = first.copy(sentenceReference = true, translatedText = full) }
+                compose.onAllNodesWithText(full, useUnmergedTree = true).assertCountEquals(1)
+                checkTop("overlay-$position-$taps", start, top(text))
+                check((top(full) > start) == (position == TranslationPosition.BELOW))
+                compose.runOnIdle { state.value = first }
+                checkTop("back-$position-$taps", start, top(text))
+            }
+        }
     }
 
     @Test fun pauseVisibilityUpdatesBothPresentationsWithoutReopening() {

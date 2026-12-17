@@ -30,6 +30,8 @@ internal data class LearningOverlayContent(
     val onReadScreenText: (() -> Unit)? = null,
     /** Character offset in [originalText] where growing live words start, or null when finalized. */
     val tentativeStart: Int? = null,
+    /** Keep the English baseline steady across ordinary and reference captions in sense mode. */
+    val stableEnglish: Boolean = segment?.sentence?.semantic == true,
 )
 
 /** True when the box's ⏮ and ⏭ can play a line: on a line, or between two of them. */
@@ -100,6 +102,9 @@ internal fun learningOverlayContent(
     val content = unfilteredLearningOverlayContent(state, strings) ?: return null
     listening?.let { practice -> listeningOverlayContent(state, content, practice)?.let { return it } }
     return content.copy(
+        stableEnglish =
+            state.captionFormat == CaptionFormat.SENSE_GROUPS &&
+                (state.resolvedSourceLanguage ?: state.sourcePreference).substringBefore('-').equals("en", true),
         originalText = content.originalText.takeIf { state.showOriginal() },
         translatedText = content.translatedText.takeIf { state.showTranslation() },
         thirdText = content.thirdText.takeIf { state.showTranslation() },

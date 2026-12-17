@@ -59,7 +59,7 @@ class ChineseSenseSafetyTest {
         val result = withTranslation(rows, 0, pair.full)
         assertTrue(result.all { it.sentenceReference && it.translatedText == pair.full })
         assertEquals(rows, result.map { it.copy(translatedText = null, sentenceReference = false) })
-        assertEquals(listOf(1), result.indices.filter { showsRowTranslation(result, it, 1) })
+        assertEquals(listOf(1), result.indices.filter { showsRowTranslation(result, it, TranslationPosition.BELOW) })
         val personal = "我们拿了十二个梨，和三十个苹果。"
         val corrected = withTranslation(result, 1, personal, manual = true)
         assertTrue(corrected.all { it.sentenceReference && it.translatedText == personal })

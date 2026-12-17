@@ -87,6 +87,7 @@ internal fun CompactSubtitleCard(
     thirdLanguage: String? = null,
     /** The loop button at the row's end (Study tools → Loop button on the playing line), or null for none. */
     loop: LineLoopButton? = null,
+    reserveLoopSpace: Boolean = false,
     /** Dictation and Listening practice: the line is hidden until revealed, and this (one dot per word) shows instead. */
     hiddenHint: String? = null,
     /** Listening practice: a tap on the dots shows the line (null: the dots are not a button, as in Dictation). */
@@ -186,7 +187,11 @@ internal fun CompactSubtitleCard(
                 }
             }
             onHideLine?.let { HideLineIconButton(it) }
-            loop?.let { LineLoopIconButton(it) }
+            if (loop != null) {
+                LineLoopIconButton(loop)
+            } else if (reserveLoopSpace && segment.sentenceReference) {
+                Spacer(Modifier.width(44.dp))
+            }
         }
     }
 }
@@ -400,6 +405,13 @@ private fun OriginalCardText(
     onReplay: () -> Unit,
     tentativeStart: Int? = null,
 ) {
+    // Changing type weight can wrap a near-full line and shift the following card.
+    val rowWeight =
+        when {
+            segment.sentenceReference -> FontWeight.Medium
+            active -> FontWeight.SemiBold
+            else -> FontWeight.Normal
+        }
     val shouldHighlightPos =
         wordLearningEnabled && isSentenceEligibleForPos && (wordLearningTarget == "original" || wordLearningTarget == "both")
     val annotatedOriginal =
@@ -422,7 +434,7 @@ private fun OriginalCardText(
                 TextStyle(
                     fontSize = (17 * fontScale).sp,
                     lineHeight = (22 * fontScale).sp,
-                    fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+                    fontWeight = rowWeight,
                     color = originalColor,
                 ),
             languageCode = resolvedSourceLanguage,
@@ -439,7 +451,7 @@ private fun OriginalCardText(
             style = LocalTextStyle.current.inLineDirection(),
             fontSize = (17 * fontScale).sp,
             lineHeight = (22 * fontScale).sp,
-            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+            fontWeight = rowWeight,
             color = originalColor,
         )
     }
@@ -538,15 +550,21 @@ internal fun pendingTranslationTextRes(
         else -> R.string.player_translating
     }
 
-/** Keep one reference per occurrence. A direct seek into its middle moves it to the active row. */
+/** Anchor to the appropriate edge of this occurrence, even for a partial playback window. */
 internal fun showsRowTranslation(
     segments: List<SubtitleSegment>,
     index: Int,
-    active: Int,
+    position: TranslationPosition,
 ): Boolean {
     if (!segments[index].sentenceReference) return true
     val range = sentenceRows(segments, index)
-    return index == if (active in range) active else range.first
+    val anchor =
+        if (position == TranslationPosition.ABOVE) {
+            range.first { segments[it].sentenceReference }
+        } else {
+            range.last { segments[it].sentenceReference }
+        }
+    return index == anchor
 }
 
 @Composable
@@ -554,12 +572,19 @@ internal fun SentenceReferenceLabel(
     segment: SubtitleSegment,
     color: Color,
     scale: Float,
+    overlay: Boolean = false,
 ) {
     val part = segment.sentence ?: return
     Text(
-        text = stringResource(R.string.player_sentence_reference, part.index + 1, part.cuts.size + 1),
+        text =
+            if (overlay) {
+                stringResource(R.string.player_sentence_reference, part.index + 1, part.cuts.size + 1)
+            } else {
+                stringResource(R.string.player_reference_group, part.cuts.size + 1)
+            },
         fontSize = (11 * scale).sp,
         lineHeight = (14 * scale).sp,
-        color = color.copy(alpha = 0.85f),
+        style = LocalTextStyle.current,
+        color = color.copy(alpha = if (overlay) 1f else 0.85f),
     )
 }

@@ -48,6 +48,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.AlignmentLine
+import androidx.compose.ui.layout.HorizontalAlignmentLine
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -899,6 +902,10 @@ internal fun LearningSubtitleOverlay(
     }
 
     var overlayActionsVisible by remember { mutableStateOf(false) }
+    val keepBaseline =
+        (isFullscreen || orientation == Configuration.ORIENTATION_LANDSCAPE) &&
+            content.stableEnglish && content.originalText != null && content.translatedText != null &&
+            translationPosition == TranslationPosition.BELOW
     val configuration = LocalConfiguration.current
     val density = LocalDensity.current
     val range =
@@ -942,6 +949,7 @@ internal fun LearningSubtitleOverlay(
         modifier =
             modifier
                 .then(if (isFullscreen) Modifier else Modifier.widthIn(max = OVERLAY_MAX_WIDTH_DP.dp))
+                .then(if (keepBaseline) Modifier.reserveTranslationDepth(fontScale) else Modifier)
                 .testTag("learning_subtitle_overlay")
                 .onGloballyPositioned { coordinates ->
                     selfWidthPx = coordinates.size.width
@@ -1066,9 +1074,6 @@ internal fun LearningSubtitleOverlay(
                 val translationLine: (@Composable () -> Unit)? =
                     content.translatedText?.let { translated ->
                         {
-                            if (content.segment?.sentenceReference == true) {
-                                SentenceReferenceLabel(content.segment, translatedColor, fontScale)
-                            }
                             val shouldHighlightPos =
                                 wordLearningEnabled && (wordLearningTarget == "translation" || wordLearningTarget == "both")
                             val revision = tokenizerRevision()
@@ -1127,7 +1132,11 @@ internal fun LearningSubtitleOverlay(
                     }
                 subtitleLineOrder(originalLine, translationLine, translationPosition).forEachIndexed { index, line ->
                     if (index > 0) Spacer(Modifier.size(2.dp))
-                    line()
+                    if (line === translationLine && (keepBaseline || content.segment?.sentenceReference == true)) {
+                        OverlayTranslationLine(content.segment, translatedColor, fontScale, line)
+                    } else {
+                        line()
+                    }
                 }
                 content.hiddenLine?.let { hidden -> OverlayHiddenLine(hidden, fontScale, originalColor) }
                 content.thirdText?.let { third ->
@@ -1146,6 +1155,47 @@ internal fun LearningSubtitleOverlay(
             }
         }
         OverlayTools(overlayActionsVisible, onSettings, onClose, color = overlayToolsColor(backgroundColor))
+    }
+}
+
+// Pass the measured top of the actual translation through the centered Surface in one layout pass.
+private val TranslationTop = HorizontalAlignmentLine { left, right -> minOf(left, right) }
+
+/**
+ * Reserve two ordinary translation lines below the English baseline. All unused space is outside
+ * the painted and clickable Surface. Extra-long translations can still expand to remain readable.
+ */
+private fun Modifier.reserveTranslationDepth(scale: Float): Modifier =
+    layout { measurable, constraints ->
+        val box = measurable.measure(constraints)
+        val top = box[TranslationTop]
+        val budget = (40f * scale).sp.roundToPx() + 8.dp.roundToPx()
+        val extra = if (top == AlignmentLine.Unspecified) 0 else (budget - (box.height - top)).coerceAtLeast(0)
+        layout(box.width, (box.height + extra).coerceAtMost(constraints.maxHeight)) {
+            box.placeRelative(0, 0)
+        }
+    }
+
+@Composable
+private fun OverlayTranslationLine(
+    segment: SubtitleSegment?,
+    color: Color,
+    scale: Float,
+    translated: @Composable () -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier.layout { measurable, constraints ->
+                val row = measurable.measure(constraints)
+                layout(row.width, row.height, mapOf(TranslationTop to 0)) { row.placeRelative(0, 0) }
+            },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (segment?.sentenceReference == true) {
+            SentenceReferenceLabel(segment, color, scale, overlay = true)
+            Spacer(Modifier.size(6.dp))
+        }
+        Box(Modifier.weight(1f, fill = false)) { translated() }
     }
 }
 
