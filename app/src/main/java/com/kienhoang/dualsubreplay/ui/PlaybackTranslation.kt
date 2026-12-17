@@ -124,7 +124,7 @@ internal suspend fun translatePlaybackWindow(
     known: ((Long) -> String?)? = null,
     retryAfterFailureMs: Long? = null,
     onWindow: (List<SubtitleSegment>, Boolean) -> Unit,
-) {
+) = coroutineScope {
     var indices = IntRange.EMPTY
     var rows = emptyList<SubtitleSegment>()
     var failedAttempt: Long? = null
@@ -138,7 +138,11 @@ internal suspend fun translatePlaybackWindow(
         }
         val nextIndices = store.windowIndices(request.timeMs)
         if (nextIndices != indices) {
-            rows = store.windowRows(nextIndices, rows, known)
+            val previous = rows.associateBy { it.id }
+            rows =
+                withContext(Dispatchers.IO) { store.read(nextIndices) }.map { row ->
+                    row.copy(translatedText = previous[row.id]?.translatedText ?: known?.invoke(row.id))
+                }
             indices = nextIndices
             upgradedAt = null
         }
@@ -158,22 +162,16 @@ internal suspend fun translatePlaybackWindow(
             }
             continue
         }
+        // Keep the sole translator in flight, but follow new seeks from disk and cache.
+        val displayed = rows
+        val watching =
+            launch {
+                showSeeksWhileTranslating(store, requests, request, displayed, known, upgrades, onWindow)
+            }
         rows =
             try {
-                coroutineScope {
-                    // A model can take seconds. Keep the sole request in flight for the cache,
-                    // but allow a seek to show its own originals and cached translations now.
-                    val watching =
-                        launch {
-                            showSeeksWhileTranslating(store, requests, request, rows, known, upgrades, onWindow)
-                        }
-                    try {
-                        prefetch?.invoke(upcomingTranslationTexts(rows, next))
-                        translateRow(rows, next, translate)
-                    } finally {
-                        watching.cancel()
-                    }
-                }
+                prefetch?.invoke(upcomingTranslationTexts(rows, next))
+                translateRow(rows, next, translate)
             } catch (error: Exception) {
                 // Cancelling this loop still ends it; a translator error only stops translating.
                 currentCoroutineContext().ensureActive()
@@ -186,6 +184,8 @@ internal suspend fun translatePlaybackWindow(
                     waitToRetry(requests, request, retryAfterFailureMs)
                 }
                 continue
+            } finally {
+                watching.cancel()
             }
         // An in-flight task may finish after a seek/pause. Cache it, but never publish at the wrong position.
         if (requests.value.enabled && requests.value.seekGeneration == request.seekGeneration) {
@@ -201,10 +201,7 @@ private suspend fun SubtitleStore.windowRows(
 ): List<SubtitleSegment> {
     val byId = previous.associateBy { it.id }
     return withContext(Dispatchers.IO) { read(indices) }.map { row ->
-        val previousRow = byId[row.id]
-        row.copy(
-            translatedText = previousRow?.translatedText ?: known?.invoke(row.id),
-        )
+        byId[row.id]?.takeIf { it.translatedText != null } ?: row.copy(translatedText = known?.invoke(row.id))
     }
 }
 
@@ -225,7 +222,7 @@ private suspend fun showSeeksWhileTranslating(
         val window = store.windowRows(store.windowIndices(target.timeMs), rows, known)
         val latest = requests.value
         if (!latest.enabled || latest.seekGeneration != generation) continue
-        val visible = if (upgrades == null) window else withUpgrades(window, upgrades.lookup)
+        val visible = if (upgrades == null) window else withUpgrades(window, lookup = upgrades.lookup)
         onWindow(visible, nextWindowTranslation(visible, latest) != null)
     }
 }
