@@ -3,6 +3,7 @@ package com.kienhoang.dualsubreplay.assistant
 import androidx.annotation.StringRes
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.YouTubeVideoResult
+import com.kienhoang.dualsubreplay.data.youTubeVideoSearchInBuild
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -346,6 +347,6 @@ internal fun aiOfferedTools(
     AI_TOOLS +
         (if (memoryUse == AiMemoryUse.ON) AI_MEMORY_TOOLS else emptyList()) +
         (if (settings.fullAccess) AI_FULL_ACCESS_TOOLS else AI_FULL_ACCESS_TOOLS.filter { it.name != AI_FIND_WORDS_TOOL }) +
-        (if (settings.youtubeSearch) AI_FIND_VIDEOS_TOOLS else emptyList()) +
+        (if (settings.youtubeSearch && youTubeVideoSearchInBuild()) AI_FIND_VIDEOS_TOOLS else emptyList()) +
         (if (route == AiWebSearchRoute.SEARCH_MODEL || route == AiWebSearchRoute.TAVILY) AI_WEB_SEARCH_TOOLS else emptyList()) +
         (if (settings.screenLook) AI_SCREEN_TOOLS else emptyList())

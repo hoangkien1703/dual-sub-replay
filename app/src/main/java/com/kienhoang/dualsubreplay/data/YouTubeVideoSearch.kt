@@ -1,27 +1,17 @@
 package com.kienhoang.dualsubreplay.data
 
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import okhttp3.HttpUrl
-import okhttp3.HttpUrl.Companion.toHttpUrl
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
-import java.io.IOException
-import java.util.concurrent.TimeUnit
+import java.net.URLEncoder
 
 /*
  * YouTube's own web search, the request youtube.com sends when someone searches. It needs no key
- * or cookies but is not an official API, like the caption fallbacks, so it stays behind this one
- * file. The AI assistant uses it to suggest videos, and TV home to find them with a remote.
+ * or cookies but is not an official API, so the request itself lives only in the GitHub build
+ * (`src/github/.../YouTubeSearchRequests.kt`); this file reads its replies. The AI assistant uses it
+ * to suggest videos, and TV home to find them with a remote. The Google Play build never calls it
+ * (docs/specs/2026-12-17-play-page-captions-only.md): TV home there opens YouTube's own results page.
  */
-
-/** The search address; nothing else is ever asked. */
-internal val YOUTUBE_SEARCH_URL: HttpUrl = "https://www.youtube.com/youtubei/v1/search?prettyPrint=false".toHttpUrl()
 
 /** A search reply is about 0.5 MiB for 20 videos. */
 internal const val MAX_YOUTUBE_SEARCH_BYTES = 4 * 1024 * 1024
@@ -29,12 +19,7 @@ internal const val MAX_YOUTUBE_SEARCH_BYTES = 4 * 1024 * 1024
 /** Videos given to the model at most. */
 internal const val MAX_YOUTUBE_SEARCH_RESULTS = 10
 
-private const val WEB_CLIENT_VERSION = "2.20250101.00.00"
 private const val MAX_TEXT_CHARS = 200
-
-/** YouTube's search filters: videos only, or videos with subtitles. */
-private const val VIDEOS_ONLY_FILTER = "EgIQAQ=="
-private const val VIDEOS_WITH_SUBTITLES_FILTER = "EgQQASgB"
 
 /** One video in the results; the texts are YouTube's, in English, and may be empty. */
 internal data class YouTubeVideoResult(
@@ -47,25 +32,6 @@ internal data class YouTubeVideoResult(
     /** YouTube marks the video CC: it has subtitles someone wrote. */
     val subtitles: Boolean,
 )
-
-/** The search request: the web client, English texts, the phone's country, and the filter. */
-internal fun youTubeSearchRequestBody(
-    query: String,
-    subtitlesOnly: Boolean,
-    country: String,
-): String {
-    val client =
-        JSONObject()
-            .put("clientName", "WEB")
-            .put("clientVersion", WEB_CLIENT_VERSION)
-            .put("hl", "en")
-            .apply { country.takeIf { it.matches(Regex("[A-Z]{2}")) }?.let { put("gl", it) } }
-    return JSONObject()
-        .put("context", JSONObject().put("client", client))
-        .put("query", query)
-        .put("params", if (subtitlesOnly) VIDEOS_WITH_SUBTITLES_FILTER else VIDEOS_ONLY_FILTER)
-        .toString()
-}
 
 /**
  * The videos in a search reply, in YouTube's order, at most [limit]. Anything else in the reply
@@ -149,36 +115,16 @@ internal const val TV_YOUTUBE_SEARCH_RESULTS = 24
 /** Where YouTube is blocked a search only ends at this timeout, so it is short (25kiuo's TV, #81, 2026-11-30). */
 internal const val YOUTUBE_SEARCH_TIMEOUT_MS = 10_000L
 
-/** YouTube's web search for TV home: the videos found, or an [IOException] when YouTube cannot be asked. */
-internal object YouTubeVideoSearch {
-    private val client by lazy {
-        OkHttpClient
-            .Builder()
-            .callTimeout(YOUTUBE_SEARCH_TIMEOUT_MS, TimeUnit.MILLISECONDS)
-            .followRedirects(false)
-            .build()
-    }
+/** Whether this build asks YouTube's search itself: never in the Google Play build. */
+internal fun youTubeVideoSearchInBuild(playStore: Boolean = IS_PLAY_BUILD): Boolean = !playStore
 
-    suspend fun search(
-        query: String,
-        subtitlesOnly: Boolean,
-        country: String,
-        limit: Int = TV_YOUTUBE_SEARCH_RESULTS,
-    ): List<YouTubeVideoResult> =
-        withContext(Dispatchers.IO) {
-            val request =
-                Request
-                    .Builder()
-                    .url(YOUTUBE_SEARCH_URL)
-                    .header("Accept", "application/json")
-                    .post(youTubeSearchRequestBody(query, subtitlesOnly, country).toRequestBody("application/json".toMediaType()))
-                    .build()
-            client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) throw IOException("YouTube answered HTTP ${response.code}.")
-                val source = response.body.source()
-                source.request(MAX_YOUTUBE_SEARCH_BYTES + 1L)
-                if (source.buffer.size > MAX_YOUTUBE_SEARCH_BYTES) throw IOException("YouTube's reply was too large.")
-                parseYouTubeSearchReply(source.buffer.readUtf8(), limit)
-            }
-        }
-}
+/** YouTube's own results page for [query], as someone searching on m.youtube.com sees it. */
+internal fun youTubeResultsPageUrl(
+    query: String,
+    subtitlesOnly: Boolean,
+): String =
+    "https://m.youtube.com/results?search_query=" + URLEncoder.encode(query.trim(), "UTF-8") +
+        if (subtitlesOnly) "&sp=" + URLEncoder.encode(YOUTUBE_SUBTITLES_FILTER, "UTF-8") else ""
+
+/** YouTube's search filter for videos with subtitles, in the request and on the results page. */
+internal const val YOUTUBE_SUBTITLES_FILTER = "EgQQASgB"

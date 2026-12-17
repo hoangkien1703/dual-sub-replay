@@ -49,6 +49,17 @@ FORBIDDEN_DEX_MARKERS = (
     ("inputAudioTranscription", "live AI captions (Gemini live transcription setup)"),
     ("__dualSubLiveAudio", "live AI captions (low-latency page audio tap)"),
     ("a few seconds of a live stream's sound", "live AI captions (Gemini prompt)"),
+    # YouTube's private endpoints and proof-of-origin token (docs/specs/2026-12-17-play-page-captions-only.md):
+    # the Play build reads only the captions YouTube's own player loads.
+    ("youtubei/v1/player", "YouTube private endpoint (app caption download via the Innertube player)"),
+    ("INNERTUBE_API_KEY", "YouTube private endpoint (watch-page Innertube key)"),
+    ("youtubei/v1/search", "YouTube private endpoint (Innertube search)"),
+    ("__dualSubPageTokenV1", "YouTube token minting (page token script)"),
+    ("youtubei/v1/att/get", "YouTube token minting (BotGuard challenge)"),
+    ("/api/jnn/v1/GenerateIT", "YouTube token minting (integrity token)"),
+    ("indexOf('/js/th/')", "YouTube token minting (BotGuard interpreter)"),
+    ("O43z0dpjhgX20SCx4KAo", "YouTube token minting (BotGuard request key)"),
+    ("searchParams.set('pot'", "YouTube token minting (proof-of-origin parameter)"),
 )
 
 # Fully-qualified source class names (or exact prefixes before '$') that must not appear in the
@@ -71,6 +82,9 @@ FORBIDDEN_MAPPING_CLASSES = (
     "com.kienhoang.dualsubreplay.data.LiveAudioChunksKt",
     "com.kienhoang.dualsubreplay.data.LiveTranscriptLinesKt",
     "com.kienhoang.dualsubreplay.data.LiveTranscriptAssembler",
+    "com.kienhoang.dualsubreplay.data.YouTubeCaptionProvider",
+    "com.kienhoang.dualsubreplay.data.YouTubePlayerClient",
+    "com.kienhoang.dualsubreplay.data.CaptionLookupTimeoutException",
 )
 
 
@@ -160,7 +174,8 @@ def main() -> int:
     checked_mapping = f" and {args.mapping.name}" if args.mapping else ""
     print(
         f"Play bundle DEX OK: {dex_count} DEX file(s), {string_count:,} string(s){checked_mapping}; "
-        f"no self-updater, ad/sponsor skipping, screen-off service, or Bilibili beta code."
+        f"no self-updater, ad/sponsor skipping, screen-off service, Bilibili beta, live AI captions, "
+        f"YouTube token or private YouTube endpoint code."
     )
     return 0
 

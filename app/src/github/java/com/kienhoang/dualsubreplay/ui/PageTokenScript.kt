@@ -1,5 +1,7 @@
 package com.kienhoang.dualsubreplay.ui
 
+// GitHub builds only: the Google Play build makes no YouTube token (docs/specs/2026-12-17-play-page-captions-only.md).
+
 internal const val PAGE_TOKEN_STATE_KEY = "__dualSubPageTokenV1"
 
 /** The page asks for the track with a token at most this many times, one new request every [PAGE_TOKEN_RETRY_MS]. */
@@ -210,3 +212,60 @@ internal val WEB_PAGE_TOKEN_SCRIPT: String =
       return true;
     })();
     """.trimIndent()
+
+/**
+ * The page-token step of [webPageTranscriptScript]: `state.addToken` puts the page's token on the
+ * track's address as the web player sends it, and `state.withToken` asks for the track with tokens
+ * from [WEB_PAGE_TOKEN_SCRIPT]. The Google Play build's `state.withToken` only goes on to the next step.
+ */
+internal val PAGE_TOKEN_TRANSCRIPT_FUNCTIONS =
+    """
+    state.addToken = function(url, token) {
+      url.searchParams.set('c', 'WEB');
+      url.searchParams.set('pot', token);
+    };
+    state.withToken = function(job, target, otherwise) {
+      let gaveUp = false;
+      const giveUp = function() {
+        if (gaveUp || job.status !== 'working') return;
+        gaveUp = true;
+        if (otherwise) otherwise();
+      };
+      if (!target.pageToken || job.status !== 'working') return giveUp();
+      const tokens = window['$PAGE_TOKEN_STATE_KEY'];
+      if (!tokens || typeof tokens.mint !== 'function') {
+        job.token = 'not-ready';
+        return giveUp();
+      }
+      job.token = 'minting';
+      let tries = 0;
+      const attempt = function() {
+        if (job.status !== 'working' || tries >= $PAGE_TOKEN_TRIES) return;
+        tries++;
+        const last = tries >= $PAGE_TOKEN_TRIES;
+        tokens.mint(target.videoId).then(function(token) {
+          if (job.status !== 'working') return '';
+          if (job.token === 'minting') job.token = 'sent';
+          return state.download(target.baseUrl, target, false, token);
+        }).then(function(text) {
+          if (job.status !== 'working') return;
+          if (state.cues(text)) {
+            job.token = 'worked';
+            job.via = 'token';
+            state.finish(job, { text: text, languageCode: target.languageCode, generated: target.generated });
+          } else if (last) {
+            job.token = 'empty';
+            giveUp();
+          }
+        }, function() {
+          // No token could be made: the next tries would only ask BotGuard again.
+          job.token = tokens.problem || 'mint-failed';
+          tries = $PAGE_TOKEN_TRIES;
+          giveUp();
+        });
+        // Like the web player, a slow answer does not hold up the next request.
+        setTimeout(attempt, $PAGE_TOKEN_RETRY_MS);
+      };
+      attempt();
+    };
+    """.trim()

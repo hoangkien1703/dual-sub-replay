@@ -88,6 +88,7 @@ import com.kienhoang.dualsubreplay.data.AI_SUBTITLE_TRACK_ID
 import com.kienhoang.dualsubreplay.data.CaptionLanguage
 import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import com.kienhoang.dualsubreplay.data.SONG_LYRICS_TRACK_ID
+import com.kienhoang.dualsubreplay.data.pageTokensInBuild
 import com.kienhoang.dualsubreplay.translation.SubtitleTranslator
 import com.kienhoang.dualsubreplay.translation.TranslationLanguages
 import com.kienhoang.dualsubreplay.ui.theme.FilterChip
@@ -955,7 +956,7 @@ internal fun SubtitleSettingsDialog(
                     onCheckedChange = onHideSoundCuesChange,
                     testTag = "hide_sound_cues_switch",
                 )
-                PageTokenCaptionSettings()
+                if (pageTokensInBuild()) PageTokenCaptionSettings()
                 SettingsSwitchRow(
                     title = stringResource(R.string.settings_preload_models_title),
                     description = stringResource(R.string.settings_preload_models_description),

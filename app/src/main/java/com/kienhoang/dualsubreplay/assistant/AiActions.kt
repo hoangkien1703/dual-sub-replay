@@ -242,6 +242,8 @@ private val AI_SETTINGS_NOT_IN_PLAY_BUILD =
         AiSetting.APP_AUTO_UPDATE,
         AiSetting.BILIBILI,
         AiSetting.BILIBILI_TV,
+        // It makes YouTube's proof-of-origin token (docs/specs/2026-12-17-play-page-captions-only.md).
+        AiSetting.PAGE_TOKEN_CAPTIONS,
     )
 
 /** The settings the assistant may change in this build. */

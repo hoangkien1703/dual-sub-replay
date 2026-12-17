@@ -59,7 +59,6 @@ import com.kienhoang.dualsubreplay.data.VideoDescriptions
 import com.kienhoang.dualsubreplay.data.VideoKeys
 import com.kienhoang.dualsubreplay.data.VocabularyRepository
 import com.kienhoang.dualsubreplay.data.WordTap
-import com.kienhoang.dualsubreplay.data.YouTubeCaptionProvider
 import com.kienhoang.dualsubreplay.data.YouTubeUrlParser
 import com.kienhoang.dualsubreplay.data.applyAiSentenceBreaks
 import com.kienhoang.dualsubreplay.data.createSiteCaptionProvider
@@ -73,6 +72,7 @@ import com.kienhoang.dualsubreplay.data.retireLegacyDownloadJobs
 import com.kienhoang.dualsubreplay.data.screenTextFallbackLanguage
 import com.kienhoang.dualsubreplay.data.screenTextScriptFor
 import com.kienhoang.dualsubreplay.data.storedDailyGoalMinutes
+import com.kienhoang.dualsubreplay.data.youTubeCaptionDownload
 import com.kienhoang.dualsubreplay.playback.VideoPositionStore
 import com.kienhoang.dualsubreplay.playback.WebVideoBridge
 import com.kienhoang.dualsubreplay.playback.WebVideoPlayback
@@ -117,7 +117,7 @@ class AppViewModel internal constructor(
         RecentCaptionTracks(
             createSiteCaptionProvider(
                 // Creator-written lines borrow word times from the same language's auto-generated track.
-                youtube = AutoCaptionWordTimes(PageFirstCaptionProvider(PageTranscriptSource.Shared, YouTubeCaptionProvider())),
+                youtube = AutoCaptionWordTimes(PageFirstCaptionProvider(PageTranscriptSource.Shared, youTubeCaptionDownload())),
                 // Bilibili beta (GitHub builds): asked with the web view's cookies, so a sign-in on Bilibili's page counts.
                 cookies = { url -> CookieManager.getInstance().getCookie(url) },
             ),

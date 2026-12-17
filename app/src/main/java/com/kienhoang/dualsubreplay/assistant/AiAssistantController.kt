@@ -1,10 +1,9 @@
 package com.kienhoang.dualsubreplay.assistant
 
 import com.kienhoang.dualsubreplay.data.MAX_YOUTUBE_SEARCH_BYTES
-import com.kienhoang.dualsubreplay.data.YOUTUBE_SEARCH_URL
 import com.kienhoang.dualsubreplay.data.YouTubeVideoResult
 import com.kienhoang.dualsubreplay.data.parseYouTubeSearchReply
-import com.kienhoang.dualsubreplay.data.youTubeSearchRequestBody
+import com.kienhoang.dualsubreplay.data.youTubeSearchRequest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -963,8 +962,10 @@ internal class AiAssistantController(
             subtitlesOnly: Boolean,
         ): List<YouTubeVideoResult> {
             if (!settings.youtubeSearch) throw AiSearchException("YouTube search is off.")
-            val body = youTubeSearchRequestBody(query, subtitlesOnly, country())
-            val (code, reply) = post(AiHttpPost(YOUTUBE_SEARCH_URL, body, maxBytes = MAX_YOUTUBE_SEARCH_BYTES), "YouTube")
+            val (url, body) =
+                youTubeSearchRequest(query, subtitlesOnly, country())
+                    ?: throw AiSearchException("YouTube search is not part of this build.")
+            val (code, reply) = post(AiHttpPost(url, body, maxBytes = MAX_YOUTUBE_SEARCH_BYTES), "YouTube")
             if (code !in 200..299) throw AiSearchException("YouTube answered HTTP $code.")
             return parseYouTubeSearchReply(reply)
         }

@@ -20,7 +20,7 @@ Kotlin paths are under `app/src/main/java/com/kienhoang/dualsubreplay/` unless n
 
 | Concern | Files |
 | --- | --- |
-| Caption fetching & merging | `data/CaptionProvider.kt`, `data/YouTubeCaptionProvider.kt`, `data/PageFirstCaptionProvider.kt`, `data/SubtitleMerger.kt`, `data/SubtitleStore.kt` |
+| Caption fetching & merging | `data/CaptionProvider.kt`, `data/YouTubeCaptionProvider.kt` (+ GitHub-only `src/github/.../data/YouTubeCaptionDownload.kt`), `data/PageFirstCaptionProvider.kt`, `data/SubtitleMerger.kt`, `data/SubtitleStore.kt` |
 | Translators | `translation/GoogleWebTranslator.kt`, `translation/OnDeviceTranslator.kt`, `translation/AiSubtitleTranslator.kt`, `translation/SubtitleTranslator.kt` |
 | Word tap, selection, Anki & Practice | `ui/PhraseSelection.kt`, `ui/WordCardActions.kt`, `ui/PracticeSession.kt`, `data/VocabularyRepository.kt`, `data/AnkiCardLayout.kt` |
 | Learner tokenizers & grammar | `data/LanguageAwareTokenizer.kt`, `data/JapaneseMorphology.kt`, `data/GermanGrammar.kt`, `data/GrammarMeaning.kt`, `app/src/main/learner-data/` |

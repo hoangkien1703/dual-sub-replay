@@ -39,6 +39,7 @@ import com.kienhoang.dualsubreplay.assistant.AiAssistantUiState
 import com.kienhoang.dualsubreplay.assistant.AiWebSearchMode
 import com.kienhoang.dualsubreplay.assistant.TAVILY_KEY_PAGE_URL
 import com.kienhoang.dualsubreplay.assistant.searchesWeb
+import com.kienhoang.dualsubreplay.data.youTubeVideoSearchInBuild
 import com.kienhoang.dualsubreplay.ui.theme.Button
 import com.kienhoang.dualsubreplay.ui.theme.FilterChip
 import com.kienhoang.dualsubreplay.ui.theme.IconButton
@@ -54,7 +55,7 @@ internal fun aiSearchSummary(aiState: AiAssistantUiState): String {
     val off = stringResource(R.string.ai_action_off)
     return stringResource(
         R.string.ai_search_summary,
-        if (settings.youtubeSearch) on else off,
+        if (settings.youtubeSearch && youTubeVideoSearchInBuild()) on else off,
         stringResource(settings.webSearch.labelRes),
         if (settings.screenLook) on else off,
     )
@@ -71,14 +72,17 @@ internal fun AiSearchSettings(
     controller: AiAssistantController,
 ) {
     val settings = aiState.settings
-    SettingsSwitchRow(
-        title = stringResource(R.string.ai_search_youtube_title),
-        description = stringResource(R.string.ai_search_youtube_description),
-        checked = settings.youtubeSearch,
-        onCheckedChange = controller::setYouTubeSearch,
-        testTag = "ai_youtube_search_switch",
-    )
-    SettingsSectionDivider()
+    // The Google Play build never asks YouTube's search itself (docs/specs/2026-12-17-play-page-captions-only.md).
+    if (youTubeVideoSearchInBuild()) {
+        SettingsSwitchRow(
+            title = stringResource(R.string.ai_search_youtube_title),
+            description = stringResource(R.string.ai_search_youtube_description),
+            checked = settings.youtubeSearch,
+            onCheckedChange = controller::setYouTubeSearch,
+            testTag = "ai_youtube_search_switch",
+        )
+        SettingsSectionDivider()
+    }
     Column(Modifier.fillMaxWidth().settingAnchor("ai_web_search")) {
         SettingsSubheading(stringResource(R.string.ai_search_web_title))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -1,5 +1,7 @@
 package com.kienhoang.dualsubreplay.assistant
 
+import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
+import com.kienhoang.dualsubreplay.data.youTubeVideoSearchInBuild
 import org.json.JSONObject
 import java.util.Locale
 
@@ -28,6 +30,10 @@ internal enum class AiOwnSetting(
     WEB_SEARCH("ai_web_search"),
     SCREEN("ai_screen"),
 }
+
+/** The assistant's own settings in this build: the Google Play build has no Find YouTube videos. */
+internal fun aiOwnSettingsInBuild(playStore: Boolean = IS_PLAY_BUILD): List<AiOwnSetting> =
+    if (playStore) AiOwnSetting.entries.filter { it != AiOwnSetting.YOUTUBE_SEARCH } else AiOwnSetting.entries
 
 internal enum class AiResetTarget(
     val key: String,
@@ -146,8 +152,8 @@ internal fun parseFullAccessAction(
 private fun parseOwnSetting(arguments: JSONObject): AiActionParse {
     val name = text(arguments, "setting", MAX_WORD_CHARS)?.let(::choiceKey)
     val setting =
-        AiOwnSetting.entries.firstOrNull { it.key == name || it.key.removePrefix("ai_") == name }
-            ?: return AiActionParse.Invalid("setting must be ${choiceList(AiOwnSetting.entries.map { it.key })}.")
+        aiOwnSettingsInBuild().firstOrNull { it.key == name || it.key.removePrefix("ai_") == name }
+            ?: return AiActionParse.Invalid("setting must be ${choiceList(aiOwnSettingsInBuild().map { it.key })}.")
     val value =
         aiOwnSettingValue(setting, argument(arguments, "value")?.toString().orEmpty())
             ?: return AiActionParse.Invalid("${setting.key} takes ${aiOwnSettingValues(setting)}.")
@@ -212,10 +218,10 @@ internal val AI_FULL_ACCESS_TOOLS: List<AiTool> by lazy {
             AI_CHANGE_AI_SETTING_TOOL,
             "Change one of the AI assistant's own settings the user asked for. $ALLOW_NOTE A new " +
                 "model is tried with one tiny request first. Values: " +
-                AiOwnSetting.entries.joinToString("; ") { "${it.key}: ${aiOwnSettingValues(it)}" } + ".",
+                aiOwnSettingsInBuild().joinToString("; ") { "${it.key}: ${aiOwnSettingValues(it)}" } + ".",
             schema(
                 JSONObject()
-                    .put("setting", stringProperty("The setting.", AiOwnSetting.entries.map { it.key }))
+                    .put("setting", stringProperty("The setting.", aiOwnSettingsInBuild().map { it.key }))
                     .put("value", stringProperty("The new value, as listed for the setting.")),
                 "setting",
                 "value",
@@ -291,7 +297,7 @@ internal fun aiFullAccessPrompt(state: AiAssistantUiState): String =
         append("\n- ai_thinking: ").append(settings.thinking.key)
         append("\n- ai_memory: ").append(if (settings.memoryEnabled) "on" else "off")
         append("\n- ai_chat_history: ").append(settings.historyRetention.key)
-        append("\n- ai_youtube_search: ").append(if (settings.youtubeSearch) "on" else "off")
+        if (youTubeVideoSearchInBuild()) append("\n- ai_youtube_search: ").append(if (settings.youtubeSearch) "on" else "off")
         append("\n- ai_web_search: ").append(settings.webSearch.key)
         append("\n- ai_screen: ").append(if (settings.screenLook) "on" else "off")
         append("\nSaved API keys (last 4 characters):")

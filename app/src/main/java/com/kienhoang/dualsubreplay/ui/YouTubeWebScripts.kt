@@ -1199,11 +1199,8 @@ private val PAGE_TRANSCRIPT_FUNCTIONS =
       }
       // YouTube's own translation of the track, as LingoTube asks for it: the same address with tlang.
       if (target.translateTo) url.searchParams.set('tlang', target.translateTo);
-      // The page's own proof-of-origin token (Study tools, beta), as the web player sends it.
-      if (token) {
-        url.searchParams.set('c', 'WEB');
-        url.searchParams.set('pot', token);
-      }
+      // The page's own proof-of-origin token (Study tools, beta; GitHub builds only), as the web player sends it.
+      if (token && state.addToken) state.addToken(url, token);
       // As given, the address goes out exactly as the page player (and LingoTube) would send it.
       return fetch(url.toString(), options)
         .then(function(response) { return response.ok ? response.text() : ''; })
@@ -1290,50 +1287,7 @@ private val PAGE_TRANSCRIPT_FUNCTIONS =
         }
       });
     };
-    state.withToken = function(job, target, otherwise) {
-      let gaveUp = false;
-      const giveUp = function() {
-        if (gaveUp || job.status !== 'working') return;
-        gaveUp = true;
-        if (otherwise) otherwise();
-      };
-      if (!target.pageToken || job.status !== 'working') return giveUp();
-      const tokens = window['$PAGE_TOKEN_STATE_KEY'];
-      if (!tokens || typeof tokens.mint !== 'function') {
-        job.token = 'not-ready';
-        return giveUp();
-      }
-      job.token = 'minting';
-      let tries = 0;
-      const attempt = function() {
-        if (job.status !== 'working' || tries >= $PAGE_TOKEN_TRIES) return;
-        tries++;
-        const last = tries >= $PAGE_TOKEN_TRIES;
-        tokens.mint(target.videoId).then(function(token) {
-          if (job.status !== 'working') return '';
-          if (job.token === 'minting') job.token = 'sent';
-          return state.download(target.baseUrl, target, false, token);
-        }).then(function(text) {
-          if (job.status !== 'working') return;
-          if (state.cues(text)) {
-            job.token = 'worked';
-            job.via = 'token';
-            state.finish(job, { text: text, languageCode: target.languageCode, generated: target.generated });
-          } else if (last) {
-            job.token = 'empty';
-            giveUp();
-          }
-        }, function() {
-          // No token could be made: the next tries would only ask BotGuard again.
-          job.token = tokens.problem || 'mint-failed';
-          tries = $PAGE_TOKEN_TRIES;
-          giveUp();
-        });
-        // Like the web player, a slow answer does not hold up the next request.
-        setTimeout(attempt, $PAGE_TOKEN_RETRY_MS);
-      };
-      attempt();
-    };
+    $PAGE_TOKEN_TRANSCRIPT_FUNCTIONS
     state.check = function(job, target) {
       if (job.status !== 'working') return;
       const elapsed = Date.now() - job.started;

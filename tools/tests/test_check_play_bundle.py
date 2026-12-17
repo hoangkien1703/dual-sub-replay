@@ -90,6 +90,15 @@ class PlayBundleTests(unittest.TestCase):
             "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent",
             "window.__dualSubLiveAudio = tap;",
             "This audio is a few seconds of a live stream's sound. Write subtitles",
+            "https://www.youtube.com/youtubei/v1/player?key=",
+            "\\\"INNERTUBE_API_KEY\\\":\\\"([^\\\"]+)\\\"",
+            "https://www.youtube.com/youtubei/v1/search?prettyPrint=false",
+            "const key = '__dualSubPageTokenV1';",
+            "return fetch('/youtubei/v1/att/get?prettyPrint=false', {",
+            "return fetch('/api/jnn/v1/GenerateIT', {",
+            "url.hostname === 'www.google.com' && url.pathname.indexOf('/js/th/') === 0",
+            "O43z0dpjhgX20SCx4KAo",
+            "url.searchParams.set('pot', token);",
         ]
         for sample in samples:
             with self.subTest(sample=sample):
@@ -105,9 +114,23 @@ class PlayBundleTests(unittest.TestCase):
             "com.kienhoang.dualsubreplay.data.BilibiliCaptionProvider -> x.c:\n"
             "com.kienhoang.dualsubreplay.assistant.AiLiveTranscriber$open$1 -> x.d:\n"
             "com.kienhoang.dualsubreplay.ui.LiveAudioCaptionReaderKt -> x.e:\n"
+            "com.kienhoang.dualsubreplay.data.YouTubeCaptionProvider$fetch$1 -> x.f:\n"
+            "com.kienhoang.dualsubreplay.data.YouTubePlayerClient -> x.g:\n"
         )
         found = check_play_bundle.mapping_problems(mapping)
-        self.assertEqual(4, len(found), found)
+        self.assertEqual(6, len(found), found)
+
+    def test_page_captions_the_play_build_keeps_pass(self):
+        # The Play build still reads the captions YouTube's own player loads, and opens YouTube's results page.
+        kept = [
+            "url.pathname !== '/youtubei/v1/get_transcript') return null;",
+            "if (token && state.addToken) state.addToken(url, token);",
+            "https://m.youtube.com/results?search_query=",
+            "/api/timedtext",
+            "ytInitialPlayerResponse",
+        ]
+        strings = check_play_bundle.dex_strings(make_dex(kept))
+        self.assertEqual([], check_play_bundle.dex_problems(strings, "base/dex/classes.dex"))
 
     def test_empty_archive_without_dex_fails(self):
         with tempfile.TemporaryDirectory() as tmp:

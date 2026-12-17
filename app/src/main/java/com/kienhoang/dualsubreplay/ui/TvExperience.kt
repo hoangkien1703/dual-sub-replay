@@ -23,6 +23,8 @@ internal class TvLayerActions(
     val showPanel: () -> Unit,
     val practice: () -> Unit,
     val progress: () -> Unit,
+    /** Loads a YouTube address in the open tab (TV home's search in the Google Play build). */
+    val openYouTubeUrl: (url: String) -> Unit = {},
     val settings: () -> Unit,
 )
 
@@ -64,6 +66,18 @@ internal fun TvLayer(
                         null -> actions.tabActions.openNew(MAIN_TAB_ACCOUNT)
                         state.browserTabs.activeId -> Unit
                         else -> actions.tabActions.switchTo(tab)
+                    }
+                    leave()
+                },
+                // The Google Play build's search: YouTube's own results page, in the same tab as YouTube's pages.
+                openYouTubeSearch = { url ->
+                    when (val tab = tvYouTubePageTab(state.browserTabs, videoOpen = state.activeVideoId != null)) {
+                        null -> if (!actions.tabActions.openInNew(url)) actions.openYouTubeUrl(url)
+                        state.browserTabs.activeId -> actions.openYouTubeUrl(url)
+                        else -> {
+                            actions.tabActions.switchTo(tab)
+                            actions.openYouTubeUrl(url)
+                        }
                     }
                     leave()
                 },

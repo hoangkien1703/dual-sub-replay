@@ -13,6 +13,9 @@ import com.kienhoang.dualsubreplay.BuildConfig
  * - checking for, downloading and installing its own updates (Play updates the app),
  * - the Bilibili beta sites,
  * - live AI captions from a live stream's sound (docs/specs/2026-12-11-live-ai-captions-from-page-sound.md).
+ * - YouTube's proof-of-origin token, the app's own caption download (watch page and Innertube player) and
+ *   YouTube's Innertube search: the Play build reads only the captions YouTube's own player loads
+ *   (docs/specs/2026-12-17-play-page-captions-only.md).
  *
  * Each part of the app asks the small function next to its own code, with this value as the default,
  * so unit tests can check both builds. GitHub-only implementations live in `src/github/java` (compiled
