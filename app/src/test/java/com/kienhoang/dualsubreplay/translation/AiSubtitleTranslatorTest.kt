@@ -138,6 +138,23 @@ class AiSubtitleTranslatorTest {
             assertEquals("One.", JSONObject(model.requests[1]).getJSONArray("context").getString(0))
         }
 
+    @Test fun aNewPlaybackSessionStartsWithoutThePreviousVideosContext() =
+        runBlocking {
+            val translator = AiSubtitleTranslator(cacheDirectory = null)
+            val first = FakeModel { """{"sentences":[{"id":1,"rows":["Cảng."]}]}""" }
+            val second = FakeModel { """{"sentences":[{"id":1,"rows":["Đường."]}]}""" }
+            translator.translateAll(first, "en", "vi", listOf("The harbor."))
+            translator.translateAll(second, "en", "vi", listOf("The harbor.", "The road."))
+            translator.translateAll(second, "en", "vi", listOf("Follow it."))
+
+            assertEquals("Cảng.", translator.cachedTranslation(second, "en", "vi", "The harbor."))
+            assertEquals(2, second.requests.size)
+            val opening = JSONObject(second.requests.first())
+            assertEquals(0, opening.getJSONArray("context").length())
+            assertFalse(second.requests.first().contains("The harbor."))
+            assertEquals("The road.", JSONObject(second.requests.last()).getJSONArray("context").getString(0))
+        }
+
     @Test fun aSentenceTheModelLeftOutStaysForGoogle() =
         runBlocking {
             val model = FakeModel { """{"sentences":[{"id":2,"rows":["Ở một phía, ta có các CVE."]}]}""" }
