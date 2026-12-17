@@ -88,7 +88,7 @@ If DualSub Replay helps your learning, consider [starring the repository](https:
 </p>
 
 <p align="center">
-  <img src="docs/images/dualsub-replay-landscape.png" alt="DualSub Replay in landscape with the YouTube video on the left and replayable Japanese and English subtitles on the right" width="900">
+  <img src="site/images/dualsub-replay-landscape.webp" alt="DualSub Replay in landscape with the YouTube video on the left and replayable English subtitles with Italian translations on the right" width="900">
 </p>
 
 ## Features

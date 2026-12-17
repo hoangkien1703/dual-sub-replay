@@ -356,7 +356,7 @@ def render_home(lang, data, translation_languages):
     if how.get("shot_alt"):
         landscape_block = (
             f'\n        <img class="shot2 reveal" src="{root}images/dualsub-replay-landscape.webp" '
-            f'width="1054" height="502" loading="lazy" alt="{esc(how["shot_alt"])}">'
+            f'width="1600" height="727" loading="lazy" alt="{esc(how["shot_alt"])}">'
         )
 
     languages_section = ""

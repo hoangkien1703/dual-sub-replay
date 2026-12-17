@@ -146,7 +146,7 @@
       "Choose a video with captions. The original and translated subtitles appear under the video, or beside it in landscape.",
       "Tap any subtitle paragraph to replay that sentence. Swipe the panel away to see comments and other videos."
     ],
-    "shot_alt": "Landscape mode with the YouTube video on the left and replayable Japanese and English subtitles on the right"
+    "shot_alt": "Landscape mode with the YouTube video on the left and replayable English and Italian subtitles on the right"
   },
   "android_tv": {
     "title": "Dual subtitles on Android TV (beta)",
