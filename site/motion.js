@@ -416,7 +416,8 @@
   if (h1 && window.SplitText && spaced) {
     gsap.registerPlugin(window.SplitText);
     var split = new window.SplitText(h1, { type: 'words,chars', charsClass: 'char' });
-    gsap.from(split.chars, { yPercent: 110, opacity: 0, rotate: 8, duration: 0.9, ease: 'expo.out', stagger: 0.016, delay: 0.1 });
+    // Put the headline back together afterwards so the letters keep the font's own spacing.
+    gsap.from(split.chars, { yPercent: 110, opacity: 0, rotate: 8, duration: 0.9, ease: 'expo.out', stagger: 0.016, delay: 0.1, onComplete: function () { split.revert(); } });
   } else if (h1) {
     gsap.from(h1, { y: 30, opacity: 0, duration: 1, ease: 'expo.out', delay: 0.1 });
   }

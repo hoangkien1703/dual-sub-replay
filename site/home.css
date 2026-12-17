@@ -359,6 +359,7 @@ html:not(.js) .nojs-shot {
   flex: 1;
   display: grid;
   align-content: start;
+  grid-auto-rows: max-content;
   gap: 8px;
   margin: 0;
   padding: 8px 8px 48px;
@@ -795,6 +796,7 @@ html:not(.js) .story-step {
 .bento {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-flow: dense;
   gap: 16px;
 }
 
@@ -895,8 +897,8 @@ html:not(.js) .story-step {
 .howto .path {
   display: block;
   width: 100%;
-  height: 110px;
-  margin: -16px 0 -44px;
+  height: 90px;
+  margin: -24px 0 -8px;
 }
 
 .howto .path path {
@@ -1006,6 +1008,7 @@ html:not(.js) .story-step {
 /* Closing call */
 .final {
   position: relative;
+  overflow: hidden;
   padding: 140px 0 120px !important;
   text-align: center;
 }
@@ -1136,6 +1139,21 @@ html:not(.js) .story-step {
 
   .nav2 {
     padding-left: 12px;
+  }
+}
+
+@media (max-width: 430px) {
+  .nav2 nav {
+    gap: 0;
+  }
+
+  .nav2 .gh span {
+    display: none;
+  }
+
+  .nav2 .gh {
+    border-color: transparent;
+    padding: 0 8px;
   }
 }
 
