@@ -12,5 +12,6 @@
     <string name="dictionaries_problem_room">No caben más diccionarios. Quita uno primero.</string>
     <string name="dictionaries_save">Guardar</string>
     <string name="dictionaries_remove">Quitar %1$s</string>
+    <string name="dictionaries_restore">Restaurar predeterminados</string>
     <string name="dictionaries_cannot_open">Ninguna app pudo abrir esta página</string>
 </resources>

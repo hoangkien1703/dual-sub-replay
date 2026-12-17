@@ -12,5 +12,6 @@
     <string name="dictionaries_problem_room">Không còn chỗ cho từ điển mới. Hãy xóa bớt một cái.</string>
     <string name="dictionaries_save">Lưu</string>
     <string name="dictionaries_remove">Xóa %1$s</string>
+    <string name="dictionaries_restore">Khôi phục mặc định</string>
     <string name="dictionaries_cannot_open">Không có ứng dụng nào mở được trang này</string>
 </resources>

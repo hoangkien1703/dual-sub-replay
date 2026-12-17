@@ -29,7 +29,31 @@ internal object EnglishMorphology {
 
     /** The CEFR-J level of a word from [analyze], or null for unlisted words, contractions and while loading. */
     fun wordLevel(token: AnalyzedToken): CefrLevel? = analyzer.get()?.let { englishWordLevel(it.lexicon, token) }
+
+    /** The base form and inflection of the word spanning [start] until [end], or null while loading or uninflected. */
+    fun wordDetails(
+        text: String,
+        start: Int,
+        end: Int,
+    ): EnglishWordDetails? = analyzer.get()?.let { englishWordDetails(it, text, start, end) }
 }
+
+/** How an inflected English word relates to its dictionary form in its sentence. */
+internal enum class EnglishInflection {
+    PAST,
+    PAST_PARTICIPLE,
+    PRESENT_PARTICIPLE,
+    THIRD_PERSON,
+    PLURAL,
+    COMPARATIVE,
+    SUPERLATIVE,
+}
+
+/** The dictionary form and grammatical inflection of a single English word in context. */
+internal data class EnglishWordDetails(
+    val baseForm: String,
+    val inflection: EnglishInflection,
+)
 
 /** What English analysis needs: the tagger and the dictionary forms and levels. */
 internal class EnglishAnalyzer(
@@ -84,6 +108,35 @@ internal fun tagEnglish(
     }
 }
 
+/**
+ * Inflected English verb forms that read as an unrelated noun, adjective or other word when sent
+ * alone to a translator (e.g. "felt" → fabric instead of "feel", "left" → direction instead of
+ * "leave"), while their base form translates cleanly as the verb (25kiuo, #81, 2026-12-16).
+ */
+private val AMBIGUOUS_VERB_FORMS =
+    setOf(
+        "felt",
+        "left",
+        "saw",
+        "rose",
+        "led",
+        "ground",
+        "bound",
+        "found",
+        "bit",
+        "fed",
+        "won",
+        "sat",
+        "met",
+        "shot",
+        "woke",
+        "dove",
+        "leaves",
+        "lives",
+        "means",
+        "works",
+    )
+
 /** Words colored by their first piece's tag, so a verb after a helper or "going to" shows as a verb. */
 internal fun englishWords(
     analyzer: EnglishAnalyzer,
@@ -95,15 +148,52 @@ internal fun englishWords(
         val parts = morphemes.filter { it.start >= token.start && it.start < token.start + token.text.length }
         val head = parts.firstOrNull()
         val lower = token.text.lowercase(Locale.ROOT).replace('’', '\'')
+        val baseForm = head?.baseForm?.takeIf { parts.size == 1 && it != lower && it != "*" }
+        val meaningQuery = baseForm?.takeIf { head?.pos == "VERB" && lower in AMBIGUOUS_VERB_FORMS }
         AnalyzedToken(
             text = token.text,
             startIndex = token.start,
             endIndex = token.start + token.text.length,
             partOfSpeech = englishPartOfSpeech(head?.pos ?: token.tag.substringBefore('+'), lower),
-            baseForm = head?.baseForm?.takeIf { parts.size == 1 && it != lower && it != "*" },
+            baseForm = baseForm,
+            meaningQuery = meaningQuery,
         )
     }
 }
+
+/** The base form and grammatical inflection of the single English word spanning [start] until [end]. */
+internal fun englishWordDetails(
+    analyzer: EnglishAnalyzer,
+    text: String,
+    start: Int,
+    end: Int,
+): EnglishWordDetails? {
+    val parts = englishMorphemes(analyzer, text).filter { it.start >= start && it.start < end }
+    val head = parts.singleOrNull() ?: return null
+    val base = head.baseForm.takeIf { it.isNotBlank() && it != "*" && it != head.surface } ?: return null
+    val inflection = englishInflectionOf(head) ?: return null
+    return EnglishWordDetails(base, inflection)
+}
+
+private fun englishInflectionOf(morpheme: Morpheme): EnglishInflection? =
+    when (morpheme.pos) {
+        "VERB", "AUX" ->
+            when (morpheme.conjugationForm) {
+                "PAST" -> EnglishInflection.PAST
+                "PP" -> EnglishInflection.PAST_PARTICIPLE
+                "ING" -> EnglishInflection.PRESENT_PARTICIPLE
+                "S3" -> EnglishInflection.THIRD_PERSON
+                else -> null
+            }
+        "NOUN" -> if (morpheme.conjugationForm == "PL") EnglishInflection.PLURAL else null
+        "ADJ", "ADV" ->
+            when (morpheme.conjugationForm) {
+                "COMP" -> EnglishInflection.COMPARATIVE
+                "SUP" -> EnglishInflection.SUPERLATIVE
+                else -> null
+            }
+        else -> null
+    }
 
 internal fun englishMorphemes(
     analyzer: EnglishAnalyzer,
@@ -571,7 +661,8 @@ private const val IRREGULAR_VERBS =
         "mistake mistook mistaken,upset upset upset,light lit lit,slide slid slid,sell sold sold,dream dreamt dreamt," +
         "kneel knelt knelt,lean leant leant,leap leapt leapt,fit fit fit,split split split,cast cast cast," +
         "broadcast broadcast broadcast,bind bound bound,grind ground ground,wind wound wound,flee fled fled," +
-        "sting stung stung,swing swung swung,hang hung hung,weep wept wept,creep crept crept,sew sewed sewn"
+        "sting stung stung,swing swung swung,hang hung hung,weep wept wept,creep crept crept,sew sewed sewn," +
+        "dive dove dived"
 
 /** Base forms that look like an -ed, -ing or -s form: need, bring, focus. */
 private val BASE_FORMS_WITH_SUFFIX_SPELLING =

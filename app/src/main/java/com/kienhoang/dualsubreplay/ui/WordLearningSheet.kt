@@ -406,6 +406,7 @@ private fun WordCardDetails(
         ?.takeIf { !selection.isPhrase && it.isNotBlank() }
         ?.let { Text(stringResource(R.string.practice_dictionary_form, it), modifier = Modifier.testTag("dictionary_form")) }
     if (!selection.isPhrase) {
+        EnglishWordForm(selection)
         SpanishVerbForm(selection)
         GermanWordForm(selection)
     }

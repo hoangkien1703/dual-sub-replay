@@ -12,5 +12,6 @@
     <string name="dictionaries_problem_room">放不下更多词典了。请先删除一个。</string>
     <string name="dictionaries_save">保存</string>
     <string name="dictionaries_remove">删除 %1$s</string>
+    <string name="dictionaries_restore">恢复内置词典</string>
     <string name="dictionaries_cannot_open">没有应用能打开这个页面</string>
 </resources>

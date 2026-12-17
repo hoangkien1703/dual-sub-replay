@@ -82,6 +82,14 @@
     <string name="practice_saving">正在保存…</string>
     <string name="practice_word_by_word">逐词解析</string>
     <string name="practice_dictionary_form">词典形式：%1$s</string>
+    <string name="english_word_form">形式：%1$s</string>
+    <string name="english_form_past">过去式</string>
+    <string name="english_form_past_participle">过去分词</string>
+    <string name="english_form_present_participle">-ing 形式</string>
+    <string name="english_form_third_person">第三人称单数</string>
+    <string name="english_form_plural">复数</string>
+    <string name="english_form_comparative">比较级</string>
+    <string name="english_form_superlative">最高级</string>
     <string name="practice_word_level_description">单词等级：CEFR %1$s</string>
     <string name="practice_pos_noun">名词</string>
     <string name="practice_pos_verb">动词</string>

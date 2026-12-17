@@ -234,14 +234,34 @@ class WordLearningDialogTest {
     fun englishWordShowsItsDictionaryFormAndLevel() {
         LearnerData.useAssets(InstrumentationRegistry.getInstrumentation().targetContext.assets)
         assertTrue(EnglishMorphology.awaitReady())
-        val went = LanguageAwareTokenizer.tokenize("We went home.", "en").first { it.text == "went" }
-        val wentSelection = selection.copy(token = went)
+        val line = "We went home."
+        val went = LanguageAwareTokenizer.tokenize(line, "en").first { it.text == "went" }
+        val wentSelection = selection.copy(token = went, segment = SubtitleSegment(1, 1000, 3000, line, null))
         compose.setContent {
             DualSubTheme { WordLearningDialog(wentSelection, false, { "đi" }, { _, _ -> }, {}, null, {}) }
         }
         compose.onNodeWithTag("dictionary_form").assertTextEquals("Dictionary form: go")
+        compose.onNodeWithTag("english_word_form").assertTextEquals("Form: Past tense")
         compose.onNodeWithContentDescription("Word level: CEFR A1").assertIsDisplayed()
         saveUiEvidence("word-card-english")
+    }
+
+    @Test
+    fun englishAmbiguousVerbTranslatesItsBaseFormAndShowsPastParticiple() {
+        LearnerData.useAssets(InstrumentationRegistry.getInstrumentation().targetContext.assets)
+        assertTrue(EnglishMorphology.awaitReady())
+        val line = "I have felt that way before."
+        val felt = LanguageAwareTokenizer.tokenize(line, "en").first { it.text == "felt" }
+        val feltSelection =
+            LearningWordSelection(felt, "en", "zh-CN", "dQw4w9WgXcQ", SubtitleSegment(1, 1000, 3000, line, null), false)
+        assertEquals("feel", feltSelection.meaningQuery())
+        compose.setContent {
+            DualSubTheme { WordLearningDialog(feltSelection, false, { "感觉" }, { _, _ -> }, {}, null, {}) }
+        }
+        compose.onNodeWithTag("word_meaning_text").assertTextEquals("感觉")
+        compose.onNodeWithTag("dictionary_form").assertTextEquals("Dictionary form: feel")
+        compose.onNodeWithTag("english_word_form").assertTextEquals("Form: Past participle")
+        saveUiEvidence("word-card-english-felt")
     }
 
     @Test

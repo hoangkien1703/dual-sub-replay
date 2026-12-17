@@ -82,6 +82,14 @@
     <string name="practice_saving">保存中…</string>
     <string name="practice_word_by_word">単語ごと</string>
     <string name="practice_dictionary_form">辞書形：%1$s</string>
+    <string name="english_word_form">語形：%1$s</string>
+    <string name="english_form_past">過去形</string>
+    <string name="english_form_past_participle">過去分詞</string>
+    <string name="english_form_present_participle">-ing 形</string>
+    <string name="english_form_third_person">三人称単数現在</string>
+    <string name="english_form_plural">複数形</string>
+    <string name="english_form_comparative">比較級</string>
+    <string name="english_form_superlative">最上級</string>
     <string name="practice_word_level_description">単語のレベル：CEFR %1$s</string>
     <string name="practice_pos_noun">名詞</string>
     <string name="practice_pos_verb">動詞</string>

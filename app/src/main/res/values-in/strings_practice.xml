@@ -82,6 +82,14 @@
     <string name="practice_saving">Menyimpan…</string>
     <string name="practice_word_by_word">Kata demi kata</string>
     <string name="practice_dictionary_form">Bentuk kamus: %1$s</string>
+    <string name="english_word_form">Bentuk: %1$s</string>
+    <string name="english_form_past">Bentuk lampau</string>
+    <string name="english_form_past_participle">Partisipel lampau</string>
+    <string name="english_form_present_participle">Bentuk -ing</string>
+    <string name="english_form_third_person">Orang ketiga tunggal</string>
+    <string name="english_form_plural">Jamak</string>
+    <string name="english_form_comparative">Komparatif</string>
+    <string name="english_form_superlative">Superlatif</string>
     <string name="practice_word_level_description">Level kata: CEFR %1$s</string>
     <string name="practice_pos_noun">Kata benda</string>
     <string name="practice_pos_verb">Kata kerja</string>

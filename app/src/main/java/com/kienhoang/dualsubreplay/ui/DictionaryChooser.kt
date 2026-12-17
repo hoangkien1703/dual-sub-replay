@@ -3,7 +3,8 @@ package com.kienhoang.dualsubreplay.ui
 import android.content.Context
 import android.content.SharedPreferences
 import android.widget.Toast
-import androidx.compose.foundation.clickable
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,7 +30,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -38,6 +41,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.Dictionary
+import com.kienhoang.dualsubreplay.data.HIDDEN_DICTIONARIES_PREFERENCE
+import com.kienhoang.dualsubreplay.data.HiddenDictionary
 import com.kienhoang.dualsubreplay.data.MAX_DICTIONARY_ADDRESS
 import com.kienhoang.dualsubreplay.data.MAX_DICTIONARY_NAME
 import com.kienhoang.dualsubreplay.data.NewDictionaryProblem
@@ -46,8 +51,11 @@ import com.kienhoang.dualsubreplay.data.dictionariesFor
 import com.kienhoang.dualsubreplay.data.dictionaryLanguage
 import com.kienhoang.dualsubreplay.data.dictionaryPage
 import com.kienhoang.dualsubreplay.data.dictionarySite
+import com.kienhoang.dualsubreplay.data.encodeHiddenDictionaries
 import com.kienhoang.dualsubreplay.data.encodeOwnDictionaries
+import com.kienhoang.dualsubreplay.data.hasHiddenBuiltIns
 import com.kienhoang.dualsubreplay.data.newDictionaryProblem
+import com.kienhoang.dualsubreplay.data.parseHiddenDictionaries
 import com.kienhoang.dualsubreplay.data.parseOwnDictionaries
 import com.kienhoang.dualsubreplay.ui.theme.Button
 import com.kienhoang.dualsubreplay.ui.theme.IconButton
@@ -63,8 +71,9 @@ private fun dictionaryPreferences(context: Context): SharedPreferences = context
 
 /**
  * The tap bar's Dictionaries list for [lookup]: the language's built-in dictionaries, Wiktionary and
- * the learner's own for that language (jhonecard, Discussion #81, 2026-12-11). A tap opens the word's
- * page in a browser tab; Add a dictionary saves one more for this language.
+ * the learner's own for that language (jhonecard, Discussion #81, 2026-12-11 & 2026-12-14). A tap
+ * opens the word's page in a browser tab; long-pressing a row reveals its remove button (for both
+ * built-in and learner-added dictionaries); Add a dictionary saves one more for this language.
  */
 @Composable
 internal fun DictionaryChooserDialog(
@@ -74,11 +83,17 @@ internal fun DictionaryChooserDialog(
     val context = LocalContext.current
     val preferences = remember(context) { dictionaryPreferences(context) }
     var own by remember { mutableStateOf(parseOwnDictionaries(preferences.getString(OWN_DICTIONARIES_PREFERENCE, null))) }
+    var hidden by remember { mutableStateOf(parseHiddenDictionaries(preferences.getString(HIDDEN_DICTIONARIES_PREFERENCE, null))) }
+    var removingKey by remember { mutableStateOf<String?>(null) }
     var adding by rememberSaveable { mutableStateOf(false) }
     val language = dictionaryLanguage(lookup.language)
     val saveOwn = { list: List<Dictionary> ->
         own = list
         preferences.edit().putString(OWN_DICTIONARIES_PREFERENCE, encodeOwnDictionaries(list)).apply()
+    }
+    val saveHidden = { set: Set<HiddenDictionary> ->
+        hidden = set
+        preferences.edit().putString(HIDDEN_DICTIONARIES_PREFERENCE, encodeHiddenDictionaries(set)).apply()
     }
     if (adding && language != null) {
         AddDictionaryDialog(
@@ -98,24 +113,52 @@ internal fun DictionaryChooserDialog(
         title = { DialogTitle(stringResource(R.string.dictionaries_title, lookup.word), onDismiss) },
         text = {
             Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
-                dictionariesFor(language, own).forEach { dictionary ->
+                dictionariesFor(language, own, hidden).forEach { dictionary ->
+                    val rowKey = dictionaryRowKey(dictionary)
+                    val canRemove = dictionary.own || language != null
                     DictionaryRow(
                         dictionary = dictionary,
+                        showRemove = canRemove && removingKey == rowKey,
                         onOpen = {
-                            val page = dictionaryPage(dictionary.address, lookup.word)
-                            if (page == null || !openInBrowser(context, page)) {
-                                Toast.makeText(context, R.string.dictionaries_cannot_open, Toast.LENGTH_LONG).show()
+                            if (removingKey == rowKey) {
+                                removingKey = null
                             } else {
-                                onDismiss()
+                                removingKey = null
+                                openDictionaryPage(context, dictionary, lookup.word, onDismiss)
                             }
                         },
-                        onRemove = if (dictionary.own) ({ saveOwn(own - dictionary) }) else null,
+                        onLongPress =
+                            if (canRemove) {
+                                { removingKey = if (removingKey == rowKey) null else rowKey }
+                            } else {
+                                null
+                            },
+                        onRemove = {
+                            removingKey = null
+                            if (dictionary.own) {
+                                saveOwn(own - dictionary)
+                            } else if (language != null) {
+                                saveHidden(hidden + HiddenDictionary(language, dictionary.name))
+                            }
+                        },
                     )
                 }
                 if (language != null) {
                     TextButton(onClick = { adding = true }, modifier = Modifier.testTag("dictionary_add")) {
                         Icon(Icons.Default.Add, contentDescription = null)
                         Text(stringResource(R.string.dictionaries_add), Modifier.padding(start = 8.dp))
+                    }
+                    if (hasHiddenBuiltIns(language, hidden)) {
+                        TextButton(
+                            onClick = {
+                                removingKey = null
+                                saveHidden(hidden.filterTo(LinkedHashSet()) { it.language != language })
+                            },
+                            modifier = Modifier.testTag("dictionary_restore"),
+                        ) {
+                            Icon(Icons.Default.SettingsBackupRestore, contentDescription = null)
+                            Text(stringResource(R.string.dictionaries_restore), Modifier.padding(start = 8.dp))
+                        }
                     }
                 }
             }
@@ -124,17 +167,46 @@ internal fun DictionaryChooserDialog(
     )
 }
 
+private fun dictionaryRowKey(dictionary: Dictionary): String = "${dictionary.own}:${dictionary.name}:${dictionary.address}"
+
+private fun openDictionaryPage(
+    context: Context,
+    dictionary: Dictionary,
+    word: String,
+    onDismiss: () -> Unit,
+) {
+    val page = dictionaryPage(dictionary.address, word)
+    if (page == null || !openInBrowser(context, page)) {
+        Toast.makeText(context, R.string.dictionaries_cannot_open, Toast.LENGTH_LONG).show()
+    } else {
+        onDismiss()
+    }
+}
+
 @Composable
 private fun DictionaryRow(
     dictionary: Dictionary,
+    showRemove: Boolean,
     onOpen: () -> Unit,
-    onRemove: (() -> Unit)?,
+    onLongPress: (() -> Unit)?,
+    onRemove: () -> Unit,
 ) {
+    val haptics = LocalHapticFeedback.current
+    val removeLabel = stringResource(R.string.dictionaries_remove, dictionary.name)
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable(onClick = onOpen)
-            .padding(vertical = 8.dp)
+            .combinedClickable(
+                onClick = onOpen,
+                onLongClick =
+                    onLongPress?.let { reveal ->
+                        {
+                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            reveal()
+                        }
+                    },
+                onLongClickLabel = removeLabel.takeIf { onLongPress != null },
+            ).padding(vertical = 8.dp)
             .testTag("dictionary_${dictionary.name}"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -149,9 +221,9 @@ private fun DictionaryRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        onRemove?.let { remove ->
-            IconButton(onClick = remove, modifier = Modifier.testTag("dictionary_remove_${dictionary.name}")) {
-                Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.dictionaries_remove, dictionary.name))
+        AnimatedVisibility(visible = showRemove) {
+            IconButton(onClick = onRemove, modifier = Modifier.testTag("dictionary_remove_${dictionary.name}")) {
+                Icon(Icons.Default.Delete, contentDescription = removeLabel, tint = MaterialTheme.colorScheme.error)
             }
         }
     }

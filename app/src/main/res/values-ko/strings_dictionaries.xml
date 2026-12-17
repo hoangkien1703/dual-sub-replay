@@ -12,5 +12,6 @@
     <string name="dictionaries_problem_room">사전을 더 추가할 수 없습니다. 먼저 하나를 삭제하세요.</string>
     <string name="dictionaries_save">저장</string>
     <string name="dictionaries_remove">%1$s 삭제</string>
+    <string name="dictionaries_restore">기본 사전 복원</string>
     <string name="dictionaries_cannot_open">이 페이지를 열 수 있는 앱이 없습니다</string>
 </resources>

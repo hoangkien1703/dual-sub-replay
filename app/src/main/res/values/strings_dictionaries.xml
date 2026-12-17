@@ -13,6 +13,7 @@
     <string name="dictionaries_problem_room">No room for more dictionaries. Remove one first.</string>
     <string name="dictionaries_save">Save</string>
     <string name="dictionaries_remove">Remove %1$s</string>
+    <string name="dictionaries_restore">Restore built-in</string>
     <string name="dictionaries_cannot_open">No app could open this page</string>
     <string name="dictionaries_address_example" translatable="false">https://www.pealim.com/search/?q={word}</string>
 </resources>

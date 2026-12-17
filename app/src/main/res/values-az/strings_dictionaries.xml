@@ -12,5 +12,6 @@
     <string name="dictionaries_problem_room">Daha çox lüğətə yer yoxdur. Əvvəlcə birini sil.</string>
     <string name="dictionaries_save">Saxla</string>
     <string name="dictionaries_remove">%1$s sil</string>
+    <string name="dictionaries_restore">Standartları bərpa et</string>
     <string name="dictionaries_cannot_open">Bu səhifəni heç bir tətbiq aça bilmədi</string>
 </resources>
