@@ -408,6 +408,66 @@ class PageTranscriptSourceTest {
             assertEquals(failure.message, error?.message)
         }
 
+    @Test fun theGooglePlayBuildNeverAsksForAPageToken() =
+        runBlocking {
+            val source = PageTranscriptSource(tokensInBuild = pageTokensInBuild(playStore = true))
+            source.pageTokenMode = PageTokenMode.ON
+            source.tokenRemembered = true
+            val result = async { source.transcript(VIDEO, CaptionLanguageChoice(emptyList(), null)) }
+            val request = awaitRequest(source)
+            source.offerTracks(request, PAGE_TRACKS)
+            assertFalse(request.target!!.pageToken)
+            assertFalse(request.target!!.tokenFirst)
+            var learned: Boolean? = null
+            source.onTokenLearned = { learned = it }
+            source.offerReply(request, PageTranscriptReply.Done(JSON3, via = "address"))
+            assertEquals("zh-Hans", result.await()?.languageCode)
+            assertNull("Nothing about tokens is learned in the Play build", learned)
+        }
+
+    @Test fun withoutADownloadOnlyThePageIsAsked() =
+        runBlocking {
+            val source = PageTranscriptSource()
+            val result = async { PageFirstCaptionProvider(source, download = null).fetch(VIDEO, emptyList(), null) }
+            val request = awaitRequest(source)
+            source.offerTracks(request, PAGE_TRACKS)
+            source.offerReply(request, PageTranscriptReply.Done(JSON3, via = "player"))
+            assertEquals("zh-Hans", result.await().languageCode)
+        }
+
+    @Test fun withoutADownloadAPageWithoutTracksMeansNoCaptions() =
+        runBlocking {
+            var now = 0L
+            val source = PageTranscriptSource(clock = { now })
+            val result = async { runCatching { PageFirstCaptionProvider(source, download = null).fetch(VIDEO, emptyList(), null) } }
+            val request = awaitRequest(source)
+            source.offerTracks(request, """{"videoDetails":{"videoId":"$VIDEO"}}""")
+            now = PAGE_NO_TRACKS_GRACE_MS
+            source.offerTracks(request, """{"videoDetails":{"videoId":"$VIDEO"}}""")
+            val error = result.await().exceptionOrNull()
+            assertTrue("$error", error?.meansNoPublicCaptions() == true)
+            assertTrue(meansNoCaptionsAtAll(error!!, source.problem(VIDEO)))
+        }
+
+    @Test fun withoutADownloadAPageThatNeverAnswersKeepsTheLiveSubtitlePath() =
+        runBlocking {
+            val source = PageTranscriptSource()
+            val error =
+                runCatching { PageFirstCaptionProvider(source, download = null, pageTimeoutMs = 1).fetch(VIDEO, emptyList(), null) }
+                    .exceptionOrNull()
+            assertTrue("$error", error is CaptionUnavailableException)
+            assertFalse(error!!.meansNoPublicCaptions())
+            assertEquals(PageTranscriptProblem.NO_ANSWER, source.problem(VIDEO))
+        }
+
+    @Test fun aPageOnlyFailureNamesWhatThePageFound() {
+        assertTrue(pageOnlyFailure(PageTranscriptProblem.NO_TRACKS) is NoPublicCaptionsException)
+        PageTranscriptProblem.entries.filter { it != PageTranscriptProblem.NO_TRACKS }.forEach {
+            assertFalse(it.name, pageOnlyFailure(it) is NoPublicCaptionsException)
+        }
+        assertFalse(pageOnlyFailure(null) is NoPublicCaptionsException)
+    }
+
     private suspend fun awaitRequest(
         source: PageTranscriptSource,
         videoId: String = VIDEO,

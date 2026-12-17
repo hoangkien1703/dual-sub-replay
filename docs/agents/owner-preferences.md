@@ -32,6 +32,13 @@ Outside contributors' agents skip this page (see
 - **Don't copy YouTube's player.** Don't add what YouTube's own player already has, such as a speed button
   (owner, 2026-11-12).
 - **As few permission prompts as possible** (owner, 2026-10-20).
+- **The Play build reads only what YouTube's own player loads** (owner, 2026-12-17, [spec](../specs/2026-12-17-play-page-captions-only.md)).
+  The Google Play build never makes YouTube's proof-of-origin token (no BotGuard, `att/get` or `GenerateIT`) and
+  never calls YouTube's private Innertube endpoints (`youtubei/v1/player`, `youtubei/v1/search`) or downloads the
+  watch page from app code. It takes captions from the page: the player's own downloads, the track address the
+  page lists (same-origin), and the transcript panel, as the Chrome extension does. New YouTube features for
+  Play follow the same rule; code that breaks it lives in `app/src/github/java` and `tools/check_play_bundle.py`
+  gets a marker for it.
 - **No user tracking.** No analytics SDK, usage ping or install counter in the app. Estimate how many
   people use it from GitHub's release download counts instead:
   [user-estimates.md](../project/user-estimates.md) (owner, 2026-12-08).

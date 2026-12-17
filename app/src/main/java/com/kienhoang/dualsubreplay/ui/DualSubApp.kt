@@ -296,6 +296,7 @@ fun DualSubApp(
                     onResetSettings = viewModel::resetAllSettings,
                     tabActions = remember(viewModel) { browserTabActions(viewModel) },
                     onOpenVideo = { videoId -> viewModel.acceptSharedText("https://m.youtube.com/watch?v=$videoId") },
+                    onOpenYouTubeUrl = viewModel::openYouTubePage,
                 )
             }
         }
@@ -443,6 +444,7 @@ private fun DualSubExperience(
     onResetSettings: () -> Unit,
     tabActions: BrowserTabActions = BrowserTabActions(),
     onOpenVideo: (videoId: String) -> Unit = {},
+    onOpenYouTubeUrl: (url: String) -> Unit = {},
 ) {
     // Slow replay on a second tap (Settings → Study tools): a tapped line again while it replays plays slower once.
     val slowReplayTaps = remember { SlowReplayTaps() }
@@ -703,7 +705,10 @@ private fun DualSubExperience(
         webController = webController,
         homeShown = tvHomeShown,
         onHomeShownChange = { tvHomeShown = it },
-        actions = TvLayerActions(onOpenVideo, tabActions, onShowSubtitles, onVocabulary, onProgress) { showSettings = true },
+        actions =
+            TvLayerActions(onOpenVideo, tabActions, onShowSubtitles, onVocabulary, onProgress, onOpenYouTubeUrl) {
+                showSettings = true
+            },
     )
     if (showQuickSettings) {
         QuickLanguageSettingsDialog(

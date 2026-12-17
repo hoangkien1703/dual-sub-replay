@@ -649,11 +649,26 @@ internal enum class SearchableSetting(
     }
 }
 
-/** Whether this build shows the setting: the Play build has no Ads & sponsors, app update or Bilibili switches. */
+/**
+ * The switches the Play build leaves out: its own app updates, and the page token and YouTube
+ * search, which ask YouTube's private endpoints (docs/specs/2026-12-17-play-page-captions-only.md).
+ */
+private val SETTINGS_NOT_IN_PLAY_BUILD =
+    setOf(
+        SearchableSetting.UPDATE_REMINDERS,
+        SearchableSetting.AUTO_UPDATE,
+        SearchableSetting.PAGE_TOKEN,
+        SearchableSetting.AI_YOUTUBE_SEARCH,
+    )
+
+/**
+ * Whether this build shows the setting: the Play build has no Ads & sponsors, app update, Bilibili,
+ * page token or Find YouTube videos switches.
+ */
 internal fun SearchableSetting.inBuild(playStore: Boolean = IS_PLAY_BUILD): Boolean {
     val betaSite = this == SearchableSetting.BILIBILI || this == SearchableSetting.BILIBILI_TV
-    val gitHubUpdates = this == SearchableSetting.UPDATE_REMINDERS || this == SearchableSetting.AUTO_UPDATE
-    return section.inBuild(playStore) && (!betaSite || betaSitesInBuild(playStore).isNotEmpty()) && !(playStore && gitHubUpdates)
+    return section.inBuild(playStore) && (!betaSite || betaSitesInBuild(playStore).isNotEmpty()) &&
+        !(playStore && this in SETTINGS_NOT_IN_PLAY_BUILD)
 }
 
 /** One search result: a setting, or a whole settings section when its name matches. */

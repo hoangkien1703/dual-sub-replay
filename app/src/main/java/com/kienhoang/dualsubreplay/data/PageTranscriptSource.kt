@@ -53,6 +53,12 @@ enum class PageTokenMode(
     OFF("off"),
 }
 
+/**
+ * Whether this build may make the page's own proof-of-origin token: never in the Google Play build,
+ * which reads only the captions YouTube's own player loads (docs/specs/2026-12-17-play-page-captions-only.md).
+ */
+internal fun pageTokensInBuild(playStore: Boolean = IS_PLAY_BUILD): Boolean = !playStore
+
 /** The stored mode; the beta's first switch kept a Boolean, where on meant [PageTokenMode.ON]. */
 internal fun storedPageTokenMode(value: Any?): PageTokenMode =
     when (value) {
@@ -133,6 +139,7 @@ enum class PageTranscriptProblem {
  */
 class PageTranscriptSource(
     private val clock: () -> Long = { System.nanoTime() / 1_000_000 },
+    private val tokensInBuild: Boolean = pageTokensInBuild(),
 ) {
     internal class Request(
         val videoId: String,
@@ -346,8 +353,10 @@ class PageTranscriptSource(
         val baseUrl = track.optString("baseUrl").takeIf { trustedYouTubeCaptionUrl(it) != null }.orEmpty()
         request.languages = availableLanguages(tracks)
         request.trackId = captionTrackId(track)
-        // A remote switch can turn page tokens off for everyone while YouTube's token changes break them.
-        val mode = if (RemoteSwitchState.switches.value.pageTokenOff) PageTokenMode.OFF else pageTokenMode
+        // A remote switch can turn page tokens off for everyone while YouTube's token changes break them,
+        // and the Google Play build never makes one.
+        val mode =
+            if (!tokensInBuild || RemoteSwitchState.switches.value.pageTokenOff) PageTokenMode.OFF else pageTokenMode
         val pageToken = mode != PageTokenMode.OFF && baseUrl.isNotEmpty()
         request.target =
             PageCaptionTarget(
@@ -375,7 +384,8 @@ class PageTranscriptSource(
             }
             is PageTranscriptReply.Done -> {
                 if (reply.text.length > MAX_PAGE_TRANSCRIPT_LENGTH) return
-                learnedTokenFirst(pageTokenMode, tokenRemembered, reply.via)?.let { needed ->
+                val mode = if (tokensInBuild) pageTokenMode else PageTokenMode.OFF
+                learnedTokenFirst(mode, tokenRemembered, reply.via)?.let { needed ->
                     tokenRemembered = needed
                     onTokenLearned?.invoke(needed)
                 }

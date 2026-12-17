@@ -1,7 +1,9 @@
 package com.kienhoang.dualsubreplay.ui
 
 import android.view.View
+import com.kienhoang.dualsubreplay.assistant.AiOwnSetting
 import com.kienhoang.dualsubreplay.assistant.AiSetting
+import com.kienhoang.dualsubreplay.assistant.aiOwnSettingsInBuild
 import com.kienhoang.dualsubreplay.assistant.aiSettingsInBuild
 import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import com.kienhoang.dualsubreplay.data.MAX_REPORTED_ANSWER_CHARS
@@ -10,7 +12,12 @@ import com.kienhoang.dualsubreplay.data.PLAY_STORE_PAGE_URL
 import com.kienhoang.dualsubreplay.data.UpdateChannel
 import com.kienhoang.dualsubreplay.data.aiAnswerReportBody
 import com.kienhoang.dualsubreplay.data.aiAnswerReportEmailUri
+import com.kienhoang.dualsubreplay.data.pageTokensInBuild
 import com.kienhoang.dualsubreplay.data.updateChannelFor
+import com.kienhoang.dualsubreplay.data.youTubeCaptionDownload
+import com.kienhoang.dualsubreplay.data.youTubeResultsPageUrl
+import com.kienhoang.dualsubreplay.data.youTubeSearchRequest
+import com.kienhoang.dualsubreplay.data.youTubeVideoSearchInBuild
 import com.kienhoang.dualsubreplay.update.canUpdateItself
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -90,6 +97,31 @@ class PlayBuildTest {
         assertTrue(AiSetting.TV_LAYOUT in play)
         assertTrue(AiSetting.MESSAGES_FROM_US in play)
         assertEquals(AiSetting.entries.toList(), aiSettingsInBuild(playStore = false))
+    }
+
+    @Test
+    fun thePlayBuildReadsOnlyCaptionsYouTubesOwnPlayerLoads() {
+        // docs/specs/2026-12-17-play-page-captions-only.md: no page token, no Innertube player or search.
+        assertFalse(pageTokensInBuild(playStore = true))
+        assertTrue(pageTokensInBuild(playStore = false))
+        assertFalse(youTubeVideoSearchInBuild(playStore = true))
+        assertTrue(youTubeVideoSearchInBuild(playStore = false))
+        listOf(SearchableSetting.PAGE_TOKEN, SearchableSetting.AI_YOUTUBE_SEARCH).forEach {
+            assertFalse(it.name, it.inBuild(playStore = true))
+            assertTrue(it.name, it.inBuild(playStore = false))
+        }
+        assertFalse(AiSetting.PAGE_TOKEN_CAPTIONS in aiSettingsInBuild(playStore = true))
+        assertFalse(AiOwnSetting.YOUTUBE_SEARCH in aiOwnSettingsInBuild(playStore = true))
+        assertEquals(AiOwnSetting.entries.toList(), aiOwnSettingsInBuild(playStore = false))
+        // Unit tests run the GitHub build, which still has the app's own download and YouTube search.
+        assertTrue(youTubeCaptionDownload() != null)
+        assertTrue(youTubeSearchRequest("cats", subtitlesOnly = false, country = "VN") != null)
+    }
+
+    @Test
+    fun thePlayBuildsTvSearchOpensYouTubesOwnResultsPage() {
+        assertEquals("https://m.youtube.com/results?search_query=%E7%8C%AB+%E6%97%A5%E6%9C%AC%E8%AA%9E", youTubeResultsPageUrl(" 猫 日本語 ", false))
+        assertEquals("https://m.youtube.com/results?search_query=cats&sp=EgQQASgB", youTubeResultsPageUrl("cats", subtitlesOnly = true))
     }
 
     @Test

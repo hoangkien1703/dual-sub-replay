@@ -66,6 +66,8 @@ import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.YouTubeVideoResult
 import com.kienhoang.dualsubreplay.data.YouTubeVideoSearch
+import com.kienhoang.dualsubreplay.data.youTubeResultsPageUrl
+import com.kienhoang.dualsubreplay.data.youTubeVideoSearchInBuild
 import com.kienhoang.dualsubreplay.ui.theme.FilledTonalButton
 import com.kienhoang.dualsubreplay.ui.theme.FilterChip
 import com.kienhoang.dualsubreplay.ui.theme.OutlinedButton
@@ -138,6 +140,8 @@ internal class TvHomeActions(
     val openVideo: (videoId: String) -> Unit,
     val openTab: (tabId: Long) -> Unit,
     val openYouTubePage: () -> Unit,
+    /** YouTube's own results page at this address: the Google Play build's search ([youTubeVideoSearchInBuild]). */
+    val openYouTubeSearch: (url: String) -> Unit,
     val backToVideo: () -> Unit,
     val practice: () -> Unit,
     val progress: () -> Unit,
@@ -183,6 +187,11 @@ internal fun TvHome(
         if (clean.isEmpty()) return
         home.recent = withRecentSearch(home.recent, clean)
         preferences.edit().putString(TV_RECENT_SEARCHES_PREFERENCE, home.recent.joinToString("\n")).apply()
+        // The Google Play build never asks YouTube's search itself: YouTube's own results page opens.
+        if (!youTubeVideoSearchInBuild()) {
+            actions.openYouTubeSearch(youTubeResultsPageUrl(clean, home.subtitlesOnly))
+            return
+        }
         home.search = TvSearchState.Searching(clean)
         home.searchRun += 1
     }
