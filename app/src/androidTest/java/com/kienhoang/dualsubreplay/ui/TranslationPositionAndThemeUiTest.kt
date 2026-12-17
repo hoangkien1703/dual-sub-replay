@@ -45,6 +45,7 @@ class TranslationPositionAndThemeUiTest {
             .remove(APP_COLOR_THEME_PREFERENCE)
             .remove(APP_THEME_ACCENT_PREFERENCE)
             .remove(SUBTITLE_BOX_BACKGROUND_PREFERENCE)
+            .remove(BOX_OPACITY)
             .commit()
     }
 
@@ -182,15 +183,18 @@ class TranslationPositionAndThemeUiTest {
             .edit()
             .putString(APP_COLOR_THEME_PREFERENCE, "navy")
             .putString(APP_THEME_ACCENT_PREFERENCE, "rose")
+            .putInt(BOX_OPACITY, 0)
             .commit()
         composeRule.onNodeWithTag("reset_colors").performScrollTo().performClick()
         composeRule.waitUntil(5_000) { stored() == null && original == DEFAULT_ORIGINAL_COLOR_KEY }
         assertEquals(null, preferences.getString(APP_THEME_ACCENT_PREFERENCE, null))
+        assertEquals(false, preferences.contains(BOX_OPACITY))
         composeRule.onNodeWithTag("reset_colors_undo").performScrollTo().assertIsDisplayed()
         saveUiEvidence("settings-reset-colors")
         composeRule.onNodeWithTag("reset_colors_undo_button", useUnmergedTree = true).performClick()
         composeRule.waitUntil(5_000) { stored() == "navy" && original == "amber" }
         assertEquals("rose", preferences.getString(APP_THEME_ACCENT_PREFERENCE, null))
+        assertEquals(0, preferences.getInt(BOX_OPACITY, -1))
     }
 
     @Test

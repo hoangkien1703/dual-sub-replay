@@ -46,6 +46,9 @@
     <string name="settings_color_not_selected">未选择</string>
     <string name="settings_box_background_title">双语字幕框背景</string>
     <string name="settings_box_background_hint">选择显示在视频上方的紧凑双语字幕框的背景颜色。</string>
+    <string name="overlay_opacity">背景不透明度 · %1$d%%</string>
+    <string name="overlay_shadow">文字阴影</string>
+    <string name="overlay_shadow_hint">在明亮画面中增强字幕对比度。</string>
     <string name="settings_app_theme_title">应用主题</string>
     <string name="settings_accent_color_title">强调色</string>
     <string name="settings_accent_color_hint">更改开关、滑块、按钮、选中边框及其他应用强调元素的颜色。</string>

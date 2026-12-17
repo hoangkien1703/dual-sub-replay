@@ -68,6 +68,7 @@ internal class SettingsPeekState {
     val buttonInteraction = MutableInteractionSource()
 
     /** The sliders that change how the subtitles look: holding one hides the page but that slider. */
+    val opacitySlider = PeekSlider(this)
     val fontScaleSlider = PeekSlider(this)
     val fullscreenFontScaleSlider = PeekSlider(this)
     val panelPositionSlider = PeekSlider(this)

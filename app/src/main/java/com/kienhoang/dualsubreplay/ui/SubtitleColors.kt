@@ -10,6 +10,8 @@ import com.kienhoang.dualsubreplay.data.PartOfSpeech
 const val SUBTITLE_ORIGINAL_COLOR_PREFERENCE = "subtitle_original_color"
 const val SUBTITLE_TRANSLATED_COLOR_PREFERENCE = "subtitle_translated_color"
 const val SUBTITLE_HIGHLIGHT_COLOR_PREFERENCE = "subtitle_highlight_color"
+internal const val BOX_OPACITY = "subtitle_box_opacity"
+internal const val BOX_TEXT_SHADOW = "subtitle_box_shadow"
 const val SUBTITLE_BOX_BACKGROUND_PREFERENCE = "subtitle_box_background"
 const val APP_THEME_ACCENT_PREFERENCE = "app_theme_accent"
 const val WORD_HIGHLIGHT_ENABLED_PREFERENCE = "highlight_spoken_words_enabled"
@@ -238,6 +240,8 @@ val RESETTABLE_SETTING_KEYS =
         SUBTITLE_TRANSLATED_COLOR_PREFERENCE,
         SUBTITLE_HIGHLIGHT_COLOR_PREFERENCE,
         SUBTITLE_BOX_BACKGROUND_PREFERENCE,
+        BOX_OPACITY,
+        BOX_TEXT_SHADOW,
         APP_THEME_ACCENT_PREFERENCE,
         APP_COLOR_THEME_PREFERENCE,
         FLAT_SUBTITLE_LINES_PREFERENCE,

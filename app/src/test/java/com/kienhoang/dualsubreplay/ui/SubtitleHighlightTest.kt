@@ -212,6 +212,8 @@ class SubtitleWordHighlightTest {
                 SUBTITLE_TRANSLATED_COLOR_PREFERENCE,
                 SUBTITLE_HIGHLIGHT_COLOR_PREFERENCE,
                 SUBTITLE_BOX_BACKGROUND_PREFERENCE,
+                BOX_OPACITY,
+                BOX_TEXT_SHADOW,
                 APP_THEME_ACCENT_PREFERENCE,
                 APP_COLOR_THEME_PREFERENCE,
                 FLAT_SUBTITLE_LINES_PREFERENCE,
