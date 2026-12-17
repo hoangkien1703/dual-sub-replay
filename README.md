@@ -30,12 +30,12 @@
 ## See it in action
 
 <p align="center">
-  <a href="docs/media/dualsub-replay-promo.mp4">
-    <img src="docs/images/dualsub-replay-demo.gif" alt="DualSub Replay showing dual subtitles on a YouTube video, then tapping a Japanese word to see its meaning, grammar and Save to vocabulary" width="400">
+  <a href="docs/media/dualsub-replay-demo.mp4">
+    <img src="docs/images/dualsub-replay-demo-loop.gif" alt="DualSub Replay in the Deep Ocean theme: English and Chinese subtitle lines follow a travel video, a tap on a line replays it, and a tap on a word opens its meaning" width="400">
   </a>
 </p>
 
-<p align="center"><a href="docs/media/dualsub-replay-promo.mp4"><strong>▶ Watch the full video (50 seconds)</strong></a></p>
+<p align="center"><a href="docs/media/dualsub-replay-demo.mp4"><strong>▶ Watch the full video (38 seconds)</strong></a></p>
 
 ### How to install
 

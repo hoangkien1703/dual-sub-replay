@@ -1,6 +1,6 @@
 # DualSub Replay promotional video
 
-This Remotion project renders the repository's promotional media with pinned dependencies, bundled fonts and tool-local FFmpeg binaries.
+Since 2026-12-17 the README's "See it in action" video comes from `tools/readme-video` (real Deep Ocean footage) instead of `PromoVideo` and `ReadmeLoop`. This Remotion project still renders the poster and social card, and the older promotional media with pinned dependencies, bundled fonts and tool-local FFmpeg binaries.
 
 ## What it renders
 
