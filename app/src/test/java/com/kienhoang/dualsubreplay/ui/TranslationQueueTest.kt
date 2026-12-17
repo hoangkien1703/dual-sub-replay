@@ -15,6 +15,19 @@ class TranslationQueueTest {
         )
     }
 
+    @Test fun pausedSeekInAGapScrollsOnlyWhenBothSidesAreKnown() {
+        val list = segments(5).filterNot { it.id == 2L }
+        val gap = PausedSeek("page:scrub", 12_000L)
+        assertEquals(-1, activeSubtitleIndex(list, gap.timeMs))
+        assertEquals(2, gap.scrollTarget(list, -1))
+        assertEquals(-1, gap.scrollTarget(list.take(2), -1))
+        assertEquals(-1, gap.scrollTarget(list.takeLast(2), -1))
+        assertEquals(-1, gap.scrollTarget(list, 1))
+        val speech = gap.copy(timeMs = 15_000L)
+        assertEquals(-1, speech.scrollTarget(list, -1))
+        assertEquals(2, speech.scrollTarget(list, 2))
+    }
+
     @Test fun nearestSegmentIndexFindsLastStartedSegment() {
         val list = segments(10)
         assertEquals(0, nearestSegmentIndex(list, timeMs = 1L))

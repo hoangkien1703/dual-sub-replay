@@ -34,6 +34,7 @@ internal fun webSeekPausedScript(second: Float): String {
           clearInterval(window.__dualSubClipTimer);
           if (window.__dualSubClipUnmute) window.__dualSubClipUnmute();
           video.pause();
+          video.__dualSubSeekTarget = $safeSecond;
           video.currentTime = $safeSecond;
           return true;
         })();

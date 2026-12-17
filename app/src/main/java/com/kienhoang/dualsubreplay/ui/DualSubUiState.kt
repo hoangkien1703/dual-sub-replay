@@ -91,6 +91,23 @@ internal fun currentPlaybackIndex(state: DualSubUiState): Int {
 
 enum class LoadStage { IDLE, LOADING_CAPTIONS, TRANSLATING, READY, ERROR }
 
+data class PausedSeek(
+    val sessionId: String,
+    val timeMs: Long,
+)
+
+/** Wait for the right window and cursor. In a known silence, scroll without highlighting a word. */
+internal fun PausedSeek.scrollTarget(
+    segments: List<SubtitleSegment>,
+    currentIndex: Int,
+): Int {
+    val timed = activeSubtitleIndex(segments, timeMs)
+    if (timed >= 0) return if (timed == currentIndex) timed else -1
+    if (currentIndex >= 0 || segments.isEmpty() || timeMs < segments.first().startMs) return -1
+    val next = nearestSegmentIndex(segments, timeMs) + 1
+    return if (next in segments.indices) next else -1
+}
+
 data class DualSubUiState(
     val liveFallback: Boolean = false,
     /** Stays null in [AppViewModel.state]; populated only via [withCursor], [AppViewModel.currentStateSnapshot], or tests. */
@@ -159,6 +176,7 @@ data class DualSubUiState(
     val generatedCaptions: Boolean = false,
     val segments: List<SubtitleSegment> = emptyList(),
     val playbackPaused: Boolean = false,
+    val pausedSeek: PausedSeek? = null,
     /** Settings → Study tools → Play mode; Listen first shows subtitles only while paused. */
     val studyPlayMode: StudyPlayMode = StudyPlayMode.NORMAL,
     /** Listen first → Then replay it with subtitles: the line plays its second time, subtitles showing. */

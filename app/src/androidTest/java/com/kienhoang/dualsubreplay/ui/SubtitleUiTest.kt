@@ -567,6 +567,51 @@ class SubtitleUiTest {
     }
 
     @Test
+    fun pausedSeekFollowsOnceInBothModesAndANewerDragCancelsIt() {
+        val rows = List(100) { SubtitleSegment(it.toLong(), it * 2000L, it * 2000L + 1900, "Line $it", "Translation $it") }
+        var state by mutableStateOf(
+            DualSubUiState(
+                segments = rows,
+                currentIndex = 30,
+                playbackPaused = true,
+                wordLearningEnabled = false,
+                tapToLearnEnabled = false,
+            ),
+        )
+        composeRule.setContent {
+            DualSubTheme {
+                Box(Modifier.fillMaxWidth().height(300.dp).testTag("paused")) {
+                    SubtitleTimeline(state, onReplay = {})
+                }
+            }
+        }
+        val panel = composeRule.onNodeWithTag("paused")
+        for (mode in TranscriptFollow.entries) {
+            composeRule.runOnIdle {
+                state =
+                    state.copy(transcriptFollow = mode, currentIndex = 30, pausedSeek = PausedSeek("start$mode", 60001))
+            }
+            composeRule.onNodeWithText("Line 30").assertIsDisplayed()
+            panel.performTouchInput { swipeDown() }
+            composeRule.onNodeWithText("Line 31").assertDoesNotExist()
+            composeRule.runOnIdle { state = state.copy(currentIndex = 31, pausedSeek = PausedSeek("near$mode", 62001)) }
+            composeRule.onNodeWithText("Line 31").assertIsDisplayed()
+            composeRule.runOnIdle { state = state.copy(currentIndex = -1, pausedSeek = PausedSeek("far$mode", 162001)) }
+            panel.performTouchInput { swipeDown() }
+            composeRule.runOnIdle { state = state.copy(currentIndex = 81) }
+            composeRule.onNodeWithText("Line 81").assertDoesNotExist()
+            composeRule.runOnIdle { state = state.copy(currentIndex = 81, pausedSeek = PausedSeek("last$mode", 162001)) }
+            composeRule.onNodeWithText("Line 81").assertIsDisplayed()
+            // A pause between two captions should show the next line without inventing a playing word.
+            composeRule.runOnIdle { state = state.copy(currentIndex = -1, pausedSeek = PausedSeek("gap$mode", 39950)) }
+            composeRule.onNodeWithText("Line 20").assertIsDisplayed()
+            composeRule.runOnIdle { state = state.copy(currentIndex = 81, pausedSeek = PausedSeek("again$mode", 162001)) }
+            composeRule.onNodeWithText("Line 81").assertIsDisplayed()
+            saveUiEvidence("paused-scrub-${mode.storageValue}")
+        }
+    }
+
+    @Test
     fun aPageTurnWaitsWhileReadingBackButASeekStillWins() {
         val segments =
             List(90) { index ->

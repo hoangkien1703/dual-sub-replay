@@ -10,6 +10,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.gestures.scrollBy
@@ -66,7 +67,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -1344,17 +1345,35 @@ private fun panelRowTap(
 private fun FollowPlayingRow(
     listState: LazyListState,
     state: DualSubUiState,
-    browsing: State<Boolean>,
+    browsing: MutableState<Boolean>,
     centre: Boolean,
 ) {
-    val previousIndex = remember { mutableIntStateOf(-1) }
-    LaunchedEffect(state.currentIndex, state.segments.firstOrNull()?.id, centre) {
-        val target = state.currentIndex
+    val previousIndex = remember(state.activeVideoId) { mutableIntStateOf(-1) }
+    val seek = state.pausedSeek.takeIf { state.playbackPaused }
+    val pending = remember(listState, state.activeVideoId, seek) { mutableStateOf(seek != null) }
+    LaunchedEffect(pending) {
+        if (seek != null) {
+            listState.interactionSource.interactions.first { it is DragInteraction.Start }
+            pending.value = false
+        }
+    }
+    val target = seek?.scrollTarget(state.segments, state.currentIndex) ?: state.currentIndex
+    LaunchedEffect(target, state.segments.firstOrNull()?.id, centre, seek) {
         if (target < 0) return@LaunchedEffect
         // IDs remain global when the local window shifts or jumps hours ahead.
         val globalIndex = state.segments.getOrNull(target)?.id?.toInt() ?: return@LaunchedEffect
         val lastIndex = previousIndex.intValue
         previousIndex.intValue = globalIndex
+        if (seek != null) {
+            // A new list drag wins even if this time is still outside the loaded window.
+            if (!pending.value) return@LaunchedEffect
+            snapshotFlow { listState.layoutInfo.totalItemsCount }.first { it > target }
+            if (!pending.value) return@LaunchedEffect
+            pending.value = false
+            browsing.value = false
+            if (centre) listState.centreRow(target, animate = false) else listState.scrollToItem(target)
+            return@LaunchedEffect
+        }
         if (listState.isScrollInProgress) {
             snapshotFlow { listState.isScrollInProgress }.first { !it }
         }

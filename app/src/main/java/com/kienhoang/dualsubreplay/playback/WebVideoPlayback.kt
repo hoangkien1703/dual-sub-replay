@@ -264,7 +264,10 @@ internal fun webVideoCommandScript(command: WebVideoCommand): String {
             WebVideoCommand.Play ->
                 "const request = video.play(); if (request && request.catch) request.catch(function() {});"
             WebVideoCommand.Pause -> "video.pause();"
-            is WebVideoCommand.SeekTo -> "video.currentTime = ${command.positionMs.coerceAtLeast(0) / 1000.0};"
+            is WebVideoCommand.SeekTo -> {
+                val seconds = command.positionMs.coerceAtLeast(0) / 1000.0
+                "video.__dualSubSeekTarget = $seconds; video.currentTime = $seconds;"
+            }
         }
     return """
         (function() {
