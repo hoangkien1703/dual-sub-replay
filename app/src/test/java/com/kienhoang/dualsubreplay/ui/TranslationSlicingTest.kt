@@ -1,11 +1,22 @@
 package com.kienhoang.dualsubreplay.ui
 
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
+import com.kienhoang.dualsubreplay.translation.aiSentences
+import com.kienhoang.dualsubreplay.translation.aiTranslationEntries
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TranslationSlicingTest {
+    @Test
+    fun aLatinNameDoesNotMoveAnExactChineseRowBoundary() {
+        val sentence = aiSentences(listOf("I met Sam near the pier", "I met Sam")).single()
+        val rows = listOf("我遇到了 Sam 同学", "就在码头旁边")
+        val entries = aiTranslationEntries(sentence, rows)
+        val prefixes = sentence.prefixes.map(entries::getValue)
+        assertEquals(rows, translationSlices(entries.getValue(sentence.text), sentence.text.length, listOf(10), prefixes))
+    }
+
     private val source = "The French Revolution temporarily stalled relocation efforts."
 
     @Test fun prefixTranslationPlacesTheRowBoundaryInTheWholeTranslation() {

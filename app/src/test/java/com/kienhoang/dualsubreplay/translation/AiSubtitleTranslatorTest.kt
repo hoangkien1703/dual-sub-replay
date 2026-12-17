@@ -52,6 +52,15 @@ class AiSubtitleTranslatorTest {
         }
     }
 
+    @Test
+    fun spokenOrderGuidanceIsLimitedToChineseFromEnglish() {
+        val guidance = "Rephrase Chinese in the spoken order"
+        assertTrue(guidance in aiTranslationSystemPrompt("en", "zh"))
+        assertTrue(guidance in aiTranslationSystemPrompt("en-US", "zh-TW"))
+        assertTrue(guidance !in aiTranslationSystemPrompt("ja", "zh"))
+        assertTrue(guidance !in aiTranslationSystemPrompt("en", "ja"))
+    }
+
     @Test fun theTextsThePlayerAsksForGroupBackIntoSentencesWithRows() {
         val sentences = aiSentences(translationTexts(rows))
         assertEquals(2, sentences.size)

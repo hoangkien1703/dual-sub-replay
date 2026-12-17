@@ -1,5 +1,7 @@
 package com.kienhoang.dualsubreplay.ui
 
+import com.kienhoang.dualsubreplay.translation.writtenWithoutSpaces
+
 /**
  * Splits one whole-sentence translation across the sentence's short display rows.
  *
@@ -68,7 +70,9 @@ private fun exactBoundary(
     val trimmed = prefix?.trim()?.takeIf { it.isNotEmpty() && it.length < text.length } ?: return null
     if (!text.startsWith(trimmed)) return null
     val end = skipSpaces(text, trimmed.length)
-    val wordEdge = end > trimmed.length || text.none(Char::isWhitespace)
+    // Mirror joinRows even when a name or number introduces spaces elsewhere in the sentence.
+    val joined = writtenWithoutSpaces(trimmed.last()) && writtenWithoutSpaces(text.getOrNull(end))
+    val wordEdge = joined || end > trimmed.length || text.none(Char::isWhitespace)
     return end.takeIf { wordEdge && it < text.length }
 }
 
