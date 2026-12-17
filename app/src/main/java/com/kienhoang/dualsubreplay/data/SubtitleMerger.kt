@@ -80,13 +80,18 @@ object SubtitleMerger {
         var tailStartMs = start
         var end = ordered.first().endMs
         var speechEnd = speechEnds.first()
+        var firstCue = 0
         var text = clean(ordered.first().text)
         var pendingWords = preparedCueWords(ordered.first(), speechEnds.first())
 
         fun flush() {
             if (text.isNotBlank()) {
+                // A verified continuation can still start a new segment because of a pause.
+                // Preserve the source case if the translation unit joins it back later.
+                val verified = firstCue > 0 && ordered[firstCue - 1].aiPunctuated && ordered[firstCue].aiPunctuated
                 val continuesSentence =
-                    output.isNotEmpty() && !sentenceEnding.containsMatchIn(output.last().originalText) && startsWithSentenceTail(text)
+                    output.isNotEmpty() && !sentenceEnding.containsMatchIn(output.last().originalText) &&
+                        (verified || startsWithSentenceTail(text))
                 val formattedText =
                     if (enhancedNaturalFlow && !continuesSentence) {
                         text.trim().replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
@@ -126,6 +131,7 @@ object SubtitleMerger {
 
             if (shouldStartNew) {
                 flush()
+                firstCue = index
                 start = cue.startMs
                 tailStartMs = start
                 end = cue.endMs
@@ -476,7 +482,7 @@ object SubtitleMerger {
     }
 
     /** Split on text identity so uneven speech retains its source timestamps. */
-    private fun buildSplitSegments(
+    internal fun buildSplitSegments(
         segment: SubtitleSegment,
         chunks: List<String>,
     ): List<SubtitleSegment> {
