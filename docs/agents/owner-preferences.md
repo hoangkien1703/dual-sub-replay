@@ -73,16 +73,15 @@ Outside contributors' agents skip this page (see
 - **Patch releases only.** Start a release as `patch`, never minor or major, unless the owner
   explicitly asks (owner, 2026-11-13). The one exception so far: 2.0.0 (`major`) for the public
   Google Play launch. Docs-only PRs get `release:skip` without asking ([PR guide](pr-and-testing-guide.md#preparing-prs-for-owner-merge)).
-- **What an agent may merge without asking** (owner, 2026-11-27, widened 2026-12-11): a PR from the
+- **What an agent may merge without asking** (owner, 2026-11-27, widened 2026-12-11 and 2026-12-17): a PR from the
   owner's agents that the owner can't test because it changes no APK, such as README, site, docs or tool
-  tests, once every check on the final head is green and the agent is confident in it. In the owner's
-  words: "if there is the PRs that i can't test (for example the is no apk change for me to test) then
-  you can decide to merge yourself when you're confident, unless it is a really important PR that need
-  another agents like Antigravity ... to review it". So a really important one (for example one that
-  changes the merge or release rules in `AGENTS.md` or this page, or touches security, privacy or user
-  data) waits for a review by the other agent: ask the owner to have it reviewed, since neither agent sees
-  the other's work until the owner says so. When unsure whether a PR is important, treat it as important.
-  This is the owner's standing instruction for AGENTS.md's "unless explicitly instructed".
+  tests, once every check on the final head is green and the agent is confident in it. This includes the
+  owner's agents' own docs-only `.md` PRs—even when recording owner-agreed rules in `docs/agents/*` or
+  `AGENTS.md` (owner, 2026-12-17). Only a really important unprompted change (for example, changing
+  security, privacy, user-data, signing, or release guardrails without the owner's explicit wording) waits
+  for a review by the other agent: ask the owner to have it reviewed, since neither agent sees the other's
+  work until the owner says so. This is the owner's standing instruction for AGENTS.md's "unless explicitly
+  authorized".
 - **Ask the owner first** for anything else: any PR that changes the APK (the owner tests it on a phone),
   signing or secrets, and outside contributors' PRs other than the website, docs and extension ones below.
   **Workflow and CI changes are always the owner's to
