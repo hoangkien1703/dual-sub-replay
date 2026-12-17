@@ -1,7 +1,9 @@
 package com.kienhoang.dualsubreplay.ui
 
 import com.kienhoang.dualsubreplay.data.PageTokenMode
+import com.kienhoang.dualsubreplay.data.SentenceSlice
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
+import com.kienhoang.dualsubreplay.data.SubtitleWord
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -91,6 +93,68 @@ class StudyPlaybackTest {
         assertTrue(refresh.defer("b", 2))
         assertTrue(refresh.update(false, "b", 2))
         assertFalse(refresh.update(false, "b", 2))
+    }
+
+    @Test
+    fun aPausedPageScrubCancelsTheScheduledRepeatButAnInternalSeekKeepsIt() {
+        fun scheduledSeek(session: String): Boolean {
+            val scripts = mutableListOf<String>()
+            val controller = YouTubeWebController().apply { bindScripts { scripts += it } }
+            val waits = ArrayDeque<() -> Unit>()
+            val runner = StudyPlaybackRunner(controller, schedule = { _, step -> waits += step })
+            runner.state = DualSubUiState(activeVideoId = "abcdefghijk", segments = lines)
+            runner.settings = StudySettings(playMode = StudyPlayMode.REPEAT_LINE, repeatCount = 2, repeatPause = RepeatPause.TWO_SECONDS)
+            for (time in 1000..2970 step 33) runner.onSecond("abcdefghijk", time / 1000f, "start")
+            assertEquals(1, waits.size)
+            runner.onPaused(true)
+            runner.onSecond("abcdefghijk", 1f, "internal")
+            if (session != "internal") runner.onSecond("abcdefghijk", 3.6f, session)
+            scripts.clear()
+            waits.removeFirst()()
+            return scripts.isNotEmpty()
+        }
+        assertTrue(scheduledSeek("internal"))
+        assertFalse(scheduledSeek("page:scrub"))
+    }
+
+    private fun longAnchor(connector: String): StudyTick {
+        val text = "We reached home before dark $connector we had dinner."
+        val cut = text.indexOf(connector)
+        val row =
+            lines.first().copy(
+                originalText = text.take(cut).trimEnd(),
+                sentence = SentenceSlice(text, listOf(cut), 0),
+                words = listOf(SubtitleWord("dark", 2000, 3000)),
+            )
+        return StudyTick("video", 1200, "a", false, listOf(row, lines[1].copy(startMs = 3000)), StudySettings(), englishSenseGroups = true)
+    }
+
+    @Test
+    fun longTrailingAnchorLeavesTheNextConjunctionOutOfTheLoop() {
+        val input = longAnchor("and").copy(loopLineId = 1)
+        val driver = StudyPlaybackDriver()
+        assertNull(driver.tick(input))
+        assertNull(driver.tick(input.copy(timeMs = 2729)))
+        assertEquals(StudyAction.PlayFrom(1000), driver.tick(input.copy(timeMs = 2730)))
+        assertEquals(3000L, input.segments.first().endMs)
+        assertEquals(3000L, input.segments[0].words[0].endMs)
+        assertEquals(100L, input.copy(englishSenseGroups = false).replayLead(0))
+        assertEquals(100L, input.copy(segments = listOf(input.segments.first().copy(endMs = 2800))).replayLead(0))
+    }
+
+    @Test
+    fun relativeClauseGetsMoreLeadOnlyOnTheReturningPass() {
+        val input = longAnchor("where").copy(settings = StudySettings(playMode = StudyPlayMode.REPEAT_LINE, repeatCount = 2))
+        val driver = StudyPlaybackDriver()
+        assertNull(driver.tick(input))
+        assertEquals(350L, input.replayLead(0))
+        assertEquals(StudyAction.PlayFrom(1000), driver.tick(input.copy(timeMs = 2650)))
+        val lastPass = input.copy(sessionId = "own")
+        assertNull(driver.tick(lastPass))
+        assertNull(driver.tick(lastPass.copy(timeMs = 2650)))
+        assertTrue(driver.repeating)
+        assertNull(driver.tick(lastPass.copy(timeMs = 2900)))
+        assertFalse(driver.repeating)
     }
 
     @Test
