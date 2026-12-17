@@ -59,3 +59,20 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 ## Text
 
 - **No explanatory hint text in the UI** (owner, 2026-11-27; details in [owner-preferences.md](owner-preferences.md)).
+
+## Website
+
+- **The website uses the app's Deep Ocean look** (owner, 2026-12-17): near-black blue background, cyan to sapphire
+  accents, mint for translations, the app's part-of-speech colours. Home pages load `site/home.css` on top of
+  `site/styles.css`; guide pages get the colours and fonts from `styles.css`.
+- **The site stays plain HTML from `tools/build_site.py`** (owner picked "Keep the generator", 2026-12-17): no Astro or
+  other framework, and no new build step in the Pages workflow. Workflow changes are the owner's to decide.
+- **The English home page's try-it demo starts with English → Chinese** (owner, 2026-12-17: many Chinese users and
+  supporters). Every other language page starts with its own language (`DEMO_DEFAULTS` in `build_site.py`).
+- **Only real numbers on the site** (owner, 2026-12-17): stars and downloads come live from GitHub, testers from
+  `testers.json`. Never write made-up counts, ratings or testimonials.
+- **Fonts are served from the site itself**, never from Google Fonts, which is slow or blocked in mainland China
+  (2026-12-17).
+- **Motion respects "reduce motion"**: with it on, or with JavaScript off, every section still shows, without movement
+  (2026-12-17).
+- The holiday looks in `site/site.js` stay a surprise on the website too: never describe them in page text.

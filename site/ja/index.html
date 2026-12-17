@@ -21,9 +21,11 @@
   <link rel="alternate" hreflang="az" href="https://hoangkien1703.github.io/dual-sub-replay/az/">
   <link rel="alternate" hreflang="x-default" href="https://hoangkien1703.github.io/dual-sub-replay/">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../home.css">
   <script>document.documentElement.classList.add('js')</script>
-  <meta name="theme-color" content="#0b1c20">
+  <meta name="theme-color" content="#030a11">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="DualSub Replay">
   <meta property="og:title" content="DualSub Replay：Android で YouTube 二重字幕とワンタップ再生">
@@ -169,55 +171,74 @@
   }
   </script>
 </head>
-<body>
-  <header class="wrap topbar">
+<body class="home">
+  <canvas id="ocean" class="ocean-bg" aria-hidden="true"></canvas>
+  <div class="read-progress" aria-hidden="true"></div>
+  <header class="nav2 topbar" id="nav">
     <a class="brand" href="./"><img src="../favicon.svg" alt="" width="32" height="32">DualSub Replay</a>
     <nav aria-label="メインメニュー">
       <a class="optional" href="#features">機能</a>
       <a class="optional" href="#faq">よくある質問</a>
-      <details class="lang-picker">
-        <summary aria-label="言語"><svg class="lang-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 0 0 18M12 3a13 13 0 0 1 0 18"/></svg><span class="lang-name-full">日本語</span><span class="lang-name-short" aria-hidden="true">日本語</span><svg class="lang-caret" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></summary>
-        <ul class="lang-menu">
-          <li><a href="../" hreflang="en" lang="en" data-site-lang="en">English</a></li>
-          <li><a href="../vi/" hreflang="vi" lang="vi" data-site-lang="vi">Tiếng Việt</a></li>
-          <li><a href="../zh-cn/" hreflang="zh-Hans" lang="zh-CN" data-site-lang="zh-cn">简体中文</a></li>
-          <li><a href="../zh-tw/" hreflang="zh-Hant" lang="zh-TW" data-site-lang="zh-tw">繁體中文</a></li>
-          <li><a href="./" hreflang="ja" lang="ja" data-site-lang="ja" aria-current="page">日本語</a></li>
-          <li><a href="../ko/" hreflang="ko" lang="ko" data-site-lang="ko">한국어</a></li>
-          <li><a href="../es/" hreflang="es" lang="es" data-site-lang="es">Español</a></li>
-          <li><a href="../pt-br/" hreflang="pt-BR" lang="pt-BR" data-site-lang="pt-br">Português (Brasil)</a></li>
-          <li><a href="../de/" hreflang="de" lang="de" data-site-lang="de">Deutsch</a></li>
-          <li><a href="../fr/" hreflang="fr" lang="fr" data-site-lang="fr">Français</a></li>
-          <li><a href="../ru/" hreflang="ru" lang="ru" data-site-lang="ru">Русский</a></li>
-          <li><a href="../id/" hreflang="id" lang="id" data-site-lang="id">Bahasa Indonesia</a></li>
-          <li><a href="../az/" hreflang="az" lang="az" data-site-lang="az">Azərbaycan dili</a></li>
-        </ul>
-      </details>
-      <a href="https://github.com/hoangkien1703/dual-sub-replay">GitHub</a>
+        <details class="lang-picker">
+          <summary aria-label="言語"><svg class="lang-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 0 0 18M12 3a13 13 0 0 1 0 18"/></svg><span class="lang-name-full">日本語</span><span class="lang-name-short" aria-hidden="true">日本語</span><svg class="lang-caret" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></summary>
+          <ul class="lang-menu">
+            <li><a href="../" hreflang="en" lang="en" data-site-lang="en">English</a></li>
+            <li><a href="../vi/" hreflang="vi" lang="vi" data-site-lang="vi">Tiếng Việt</a></li>
+            <li><a href="../zh-cn/" hreflang="zh-Hans" lang="zh-CN" data-site-lang="zh-cn">简体中文</a></li>
+            <li><a href="../zh-tw/" hreflang="zh-Hant" lang="zh-TW" data-site-lang="zh-tw">繁體中文</a></li>
+            <li><a href="./" hreflang="ja" lang="ja" data-site-lang="ja" aria-current="page">日本語</a></li>
+            <li><a href="../ko/" hreflang="ko" lang="ko" data-site-lang="ko">한국어</a></li>
+            <li><a href="../es/" hreflang="es" lang="es" data-site-lang="es">Español</a></li>
+            <li><a href="../pt-br/" hreflang="pt-BR" lang="pt-BR" data-site-lang="pt-br">Português (Brasil)</a></li>
+            <li><a href="../de/" hreflang="de" lang="de" data-site-lang="de">Deutsch</a></li>
+            <li><a href="../fr/" hreflang="fr" lang="fr" data-site-lang="fr">Français</a></li>
+            <li><a href="../ru/" hreflang="ru" lang="ru" data-site-lang="ru">Русский</a></li>
+            <li><a href="../id/" hreflang="id" lang="id" data-site-lang="id">Bahasa Indonesia</a></li>
+            <li><a href="../az/" hreflang="az" lang="az" data-site-lang="az">Azərbaycan dili</a></li>
+          </ul>
+        </details>
       <a class="optional" href="https://discord.gg/qgcYvwvEw6">Discord</a>
+      <a class="gh" href="https://github.com/hoangkien1703/dual-sub-replay" aria-label="GitHub"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.38-5.27 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg><span data-stars hidden></span></a>
     </nav>
   </header>
 
   <main>
-    <div class="wrap hero">
-      <div class="hero-text">
-        <a class="pill" href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259"><span class="pill-dot" aria-hidden="true"></span>Google Play 公開準備中：テスター募集中</a>
-        <h1>YouTube に二重字幕。<span>どの文もタップでリピート。</span></h1>
+    <div class="wrap2 hero2">
+      <div class="hero-copy">
+        <a class="eyebrow" href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259"><span class="dot" aria-hidden="true"></span>Google Play 公開準備中：テスター募集中</a>
+        <h1>YouTube に二重字幕。<span class="grad">どの文もタップでリピート。</span></h1>
         <p class="lead">DualSub Replay は YouTube で語学学習するための<mark class="hl">無料・オープンソース</mark> Android アプリです。原文字幕と翻訳を同時に見ながら、気になった文をタップして何度でも聞き直せます。</p>
-        <div class="cta">
-          <a class="button primary" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">APK をダウンロード</a>
-          <a class="button" href="https://github.com/hoangkien1703/dual-sub-replay">★ GitHub でスターする</a>
+        <div class="cta2">
+          <a class="btn magnet" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><span>APK をダウンロード</span></a>
+          <a class="btn line magnet" href="https://github.com/hoangkien1703/dual-sub-replay"><span>★ GitHub でスターする</span></a>
         </div>
         <p class="fineprint" data-download-backup hidden>ダウンロードできない場合は<a href="https://hoangkien1703.github.io/dual-sub-replay/DualSub-Replay.apk">こちらのリンクをお試しください</a>。</p>
-        <p class="fineprint"><strong data-download-count data-suffix=" ダウンロード。" hidden></strong>Android 8.0 以降。アカウント不要・広告なし・API キー不要。</p>
+        <p class="fineprint stats"><strong data-download-count data-suffix=" ダウンロード。" hidden></strong>Android 8.0 以降。アカウント不要・広告なし・API キー不要。</p>
       </div>
-      <div class="phones">
-        <img class="phone" src="../images/dualsub-replay-japanese-english.webp" width="560" height="1196" alt="Android スマホ上の DualSub Replay：日本語の YouTube 動画の下に日本語字幕と英語訳が表示され、再生中の文の単語が品詞別に色分けされている画面">
-        <img class="phone" src="../images/dualsub-replay-english-vietnamese.webp" width="560" height="1196" alt="Android スマホ上の DualSub Replay：英語の YouTube 動画の下に英語字幕とベトナム語訳が表示され、再生中の文の単語が品詞別に色分けされている画面">
+      <div class="demo" id="demo" data-default="ja" data-pos-n="名詞" data-pos-v="動詞" data-pos-a="形容詞" data-pos-r="副詞" data-pos-p="代名詞">
+        <div class="phone2" id="phone">
+          <div class="screen2">
+            <img class="video" src="../images/demo-video.webp" width="640" height="521" alt="">
+            <div class="vbar" aria-hidden="true"><i id="vprog"></i></div>
+            <div class="panel2">
+              <div class="ph"><span class="cc">CC</span><span id="pair">English</span></div>
+              <ol class="lines2" id="lines" aria-live="off"></ol>
+              <div class="toast2" id="toast" role="status">この文をもう一度再生中</div>
+            </div>
+            <img class="nojs-shot" src="../images/dualsub-replay-english-vietnamese.webp" width="560" height="1196" alt="Android スマホ上の DualSub Replay：英語の YouTube 動画の下に英語字幕とベトナム語訳が表示され、再生中の文の単語が品詞別に色分けされている画面">
+          </div>
+        </div>
+        <div class="wcard" id="wcard" role="dialog" aria-labelledby="wword" hidden>
+          <div class="wtop"><b id="wword"></b><button class="hear" type="button">聞く</button></div>
+          <p class="pos" id="wpos"></p>
+          <p class="mean" id="wmean"></p>
+        </div>
+        <div class="demo-langs" id="demo-langs"></div>
+        <p class="hint">行をタップするともう一度再生、単語をタップすると意味が表示されます。</p>
       </div>
     </div>
 
-    <div class="wrap">
+    <div class="wrap2 tester-wrap">
       <aside class="tester reveal" aria-labelledby="tester-title">
         <div>
           <h2 id="tester-title">DualSub Replay はまもなく Google Play に公開されます</h2>
@@ -232,138 +253,149 @@
     </div>
 
     <section id="features">
-      <div class="wrap">
-        <h2 class="reveal">実際の YouTube 動画で、一文ずつしっかり学ぶ</h2>
-        <p class="reveal">字幕付きの動画を開いて言語を選ぶだけで、教科書の会話文のように聞き返し・辞書引き・復習ができます。</p>
-
-        <div class="tour">
-          <article class="tour-row reveal">
-            <img class="tour-shot" src="../images/tour-two-lines.webp" width="560" height="1238" loading="lazy" alt="YouTube 動画の下に日本語字幕と英語訳が表示され、再生中の行がハイライトされている画面">
-            <div>
-              <h3>2つの字幕を同時に表示</h3>
-              <p>原文と翻訳が動画の下に並んで表示されるので、聞きながら意味を見失いません。</p>
-              <ul class="ticks">
-                <li>字幕をタップするとその文の先頭へジャンプ。シークバー操作は不要です。</li>
-                <li>自動生成字幕では、話している単語に合わせてリアルタイムにハイライトされます。</li>
-                <li>横画面にすると動画と字幕が左右に並んで表示されます。</li>
-              </ul>
-            </div>
+      <div class="wrap2">
+        <h2 class="sec reveal">実際の YouTube 動画で、一文ずつしっかり学ぶ</h2>
+        <p class="sec-sub reveal">字幕付きの動画を開いて言語を選ぶだけで、教科書の会話文のように聞き返し・辞書引き・復習ができます。</p>
+        <div class="story">
+          <div class="story-text">
+          <article class="story-step" data-step="0">
+            <p class="num">01</p>
+            <h3>2つの字幕を同時に表示</h3>
+            <p>原文と翻訳が動画の下に並んで表示されるので、聞きながら意味を見失いません。</p>
+            <ul class="ticks">
+              <li>字幕をタップするとその文の先頭へジャンプ。シークバー操作は不要です。</li>
+              <li>自動生成字幕では、話している単語に合わせてリアルタイムにハイライトされます。</li>
+              <li>横画面にすると動画と字幕が左右に並んで表示されます。</li>
+            </ul>
+            <div class="step-shots"><img src="../images/tour-two-lines.webp" width="560" height="1238" loading="lazy" alt="YouTube 動画の下に日本語字幕と英語訳が表示され、再生中の行がハイライトされている画面"></div>
           </article>
-          <article class="tour-row reveal">
-            <img class="tour-shot" src="../images/tour-translate.webp" width="560" height="1238" loading="lazy" alt="英語字幕と中国語訳が表示され、再生中の行の単語が品詞ごとに色分けされている画面">
-            <div>
-              <h3>102 言語への翻訳に対応</h3>
-              <p>初期設定では精度の高いオンラインの Google 翻訳を使用。端末内だけで翻訳したい場合は、59 言語をオフライン翻訳できる Google ML Kit に切り替えられます。</p>
-              <ul class="ticks">
-                <li>再生中の行の単語を品詞ごとに色分け表示します。</li>
-                <li>必要なときは3行目にもう1言語を追加できます。</li>
-              </ul>
-            </div>
+          <article class="story-step" data-step="1">
+            <p class="num">02</p>
+            <h3>102 言語への翻訳に対応</h3>
+            <p>初期設定では精度の高いオンラインの Google 翻訳を使用。端末内だけで翻訳したい場合は、59 言語をオフライン翻訳できる Google ML Kit に切り替えられます。</p>
+            <ul class="ticks">
+              <li>再生中の行の単語を品詞ごとに色分け表示します。</li>
+              <li>必要なときは3行目にもう1言語を追加できます。</li>
+            </ul>
+            <div class="step-shots"><img src="../images/tour-translate.webp" width="560" height="1238" loading="lazy" alt="英語字幕と中国語訳が表示され、再生中の行の単語が品詞ごとに色分けされている画面"></div>
           </article>
-          <article class="tour-row reveal">
-            <img class="tour-shot" src="../images/tour-word-card.webp" width="560" height="1238" loading="lazy" alt="中国語「所以」の単語カード：意味、品詞、ピンイン suǒyǐ、漢字ごとの意味、文法パターン 因为…所以 と HSK レベルを表示">
-            <div>
-              <h3>単語をタップして意味と文法を確認</h3>
-              <p>発音を聞き、品詞や前後の文法まで確認できます。英語・スペイン語・ドイツ語・日本語・中国語は CEFR・JLPT・HSK レベル付きの文法解説をオフラインで利用できます。</p>
-              <ul class="ticks">
-                <li>単語を例文ごと保存し、間隔反復で定着するまで復習できます。</li>
-                <li>Anki への送信や、手持ちの Anki デッキから既知の単語を登録することもできます。</li>
-              </ul>
-            </div>
+          <article class="story-step" data-step="2">
+            <p class="num">03</p>
+            <h3>単語をタップして意味と文法を確認</h3>
+            <p>発音を聞き、品詞や前後の文法まで確認できます。英語・スペイン語・ドイツ語・日本語・中国語は CEFR・JLPT・HSK レベル付きの文法解説をオフラインで利用できます。</p>
+            <ul class="ticks">
+              <li>単語を例文ごと保存し、間隔反復で定着するまで復習できます。</li>
+              <li>Anki への送信や、手持ちの Anki デッキから既知の単語を登録することもできます。</li>
+            </ul>
+            <div class="step-shots"><img src="../images/tour-word-card.webp" width="560" height="1238" loading="lazy" alt="中国語「所以」の単語カード：意味、品詞、ピンイン suǒyǐ、漢字ごとの意味、文法パターン 因为…所以 と HSK レベルを表示"></div>
           </article>
-          <article class="tour-row reveal">
-            <img class="tour-shot" src="../images/tour-songs.webp" width="560" height="1238" loading="lazy" alt="AI が作った英語字幕と中国語訳が並ぶミュージックビデオ。再生中の行は品詞ごとに色分けされています">
-            <div>
-              <h3>字幕のない MV でも、歌詞を字幕に</h3>
-              <p>ミュージックビデオには字幕がないことが多く、自動字幕は歌詞を聞き間違えがちです。DualSub Replay はその曲の正しい同期歌詞を無料で探し、見つからないときは AI が動画を聞いて字幕を作ります。</p>
-              <ul class="ticks">
-                <li>同期歌詞は LRCLIB から無料で取得、キーは不要です。</li>
-                <li>字幕がまったくない動画も、無料の Gemini キーがあれば AI 字幕を作れます。</li>
-                <li>チャプター付きの長いメドレーは、1 曲ずつ歌詞を取得します。</li>
-              </ul>
-            </div>
+          <article class="story-step" data-step="3">
+            <p class="num">04</p>
+            <h3>字幕のない MV でも、歌詞を字幕に</h3>
+            <p>ミュージックビデオには字幕がないことが多く、自動字幕は歌詞を聞き間違えがちです。DualSub Replay はその曲の正しい同期歌詞を無料で探し、見つからないときは AI が動画を聞いて字幕を作ります。</p>
+            <ul class="ticks">
+              <li>同期歌詞は LRCLIB から無料で取得、キーは不要です。</li>
+              <li>字幕がまったくない動画も、無料の Gemini キーがあれば AI 字幕を作れます。</li>
+              <li>チャプター付きの長いメドレーは、1 曲ずつ歌詞を取得します。</li>
+            </ul>
+            <div class="step-shots"><img src="../images/tour-songs.webp" width="560" height="1238" loading="lazy" alt="AI が作った英語字幕と中国語訳が並ぶミュージックビデオ。再生中の行は品詞ごとに色分けされています"></div>
           </article>
-          <article class="tour-row tour-row-pair reveal">
-            <figure class="tour-shots">
-              <img class="tour-shot" src="../images/tour-livestream-vtuber.webp" width="560" height="1238" loading="lazy" alt="日本のVTuberのライブ配信：日本語と英語が混ざったAIのライブ字幕とベトナム語訳、下には再生ボタン付きの前の文">
-              <img class="tour-shot" src="../images/tour-livestream.webp" width="560" height="1238" loading="lazy" alt="字幕のないYouTubeライブ配信：AIが書いた英語のライブ字幕とドイツ語訳、下には再生ボタン付きの前の文">
-            </figure>
-            <div>
-              <h3>DualSub real-time Livestream</h3>
-              <p>字幕のないライブ配信でも大丈夫。「AIライブ字幕を開始」をタップすると、Geminiが動画の音声からリアルタイムで字幕を書き、文が終わるごとに翻訳します。</p>
-              <ul class="ticks">
-                <li>自分の無料Geminiキーを使います。</li>
-                <li>GitHub版のみ。Google Play版にはありません。</li>
-              </ul>
-            </div>
+          <article class="story-step" data-step="4">
+            <p class="num">05</p>
+            <h3>DualSub real-time Livestream</h3>
+            <p>字幕のないライブ配信でも大丈夫。「AIライブ字幕を開始」をタップすると、Geminiが動画の音声からリアルタイムで字幕を書き、文が終わるごとに翻訳します。</p>
+            <ul class="ticks">
+              <li>自分の無料Geminiキーを使います。</li>
+              <li>GitHub版のみ。Google Play版にはありません。</li>
+            </ul>
+            <div class="step-shots"><img src="../images/tour-livestream-vtuber.webp" width="560" height="1238" loading="lazy" alt="日本のVTuberのライブ配信：日本語と英語が混ざったAIのライブ字幕とベトナム語訳、下には再生ボタン付きの前の文"><img src="../images/tour-livestream.webp" width="560" height="1238" loading="lazy" alt="字幕のないYouTubeライブ配信：AIが書いた英語のライブ字幕とドイツ語訳、下には再生ボタン付きの前の文"></div>
           </article>
-          <article class="tour-row reveal">
-            <img class="tour-shot" src="../images/tour-ai-help.webp" width="560" height="1238" loading="lazy" alt="「このアプリでできること」「現在の文を解説」などの提案が並ぶ AI アシスタントパネル">
-            <div>
-              <h3>自分のキーで使える任意 AI アシスタント</h3>
-              <p>文のニュアンスや文法、設定の場所などを質問できます。Gemini・OpenAI・Claude・OpenRouter の無料または有料キーを追加するまで完全にオフのままです。</p>
-              <ul class="ticks">
-                <li>翻訳が不自然なときは、その行だけ AI で再翻訳できます。</li>
-              </ul>
-            </div>
+          <article class="story-step" data-step="5">
+            <p class="num">06</p>
+            <h3>自分のキーで使える任意 AI アシスタント</h3>
+            <p>文のニュアンスや文法、設定の場所などを質問できます。Gemini・OpenAI・Claude・OpenRouter の無料または有料キーを追加するまで完全にオフのままです。</p>
+            <ul class="ticks">
+              <li>翻訳が不自然なときは、その行だけ AI で再翻訳できます。</li>
+            </ul>
+            <div class="step-shots"><img src="../images/tour-ai-help.webp" width="560" height="1238" loading="lazy" alt="「このアプリでできること」「現在の文を解説」などの提案が並ぶ AI アシスタントパネル"></div>
           </article>
+          </div>
+          <div class="story-sticky" aria-hidden="true">
+            <div class="phone2 small">
+              <div class="screen2 story-shots">
+              <img class="on" src="../images/tour-two-lines.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              <img src="../images/tour-translate.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              <img src="../images/tour-word-card.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              <img src="../images/tour-songs.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              <img src="../images/tour-livestream-vtuber.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              <img src="../images/tour-ai-help.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              </div>
+            </div>
+            <div class="story-dots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
         </div>
 
-        <h3 class="more-title reveal">さらに便利な機能</h3>
-        <div class="grid">
-          <div class="card reveal">
+        <h2 class="sec more-title reveal">さらに便利な機能</h2>
+        <div class="bento">
+          <div class="card2 glow reveal wide">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h13"/></svg></span>
             <h3>記憶に残る復習モード</h3>
             <p>間隔反復、例文音声が流れるフラッシュカード、リスニング練習、ディクテーションで保存した単語を復習できます。</p>
           </div>
-          <div class="card reveal">
+          <div class="card2 glow reveal">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
             <h3>全編トランスクリプト</h3>
             <p>動画全体の字幕を一覧表示・検索・エクスポートしたり、学びたい文だけ選んだりできます。</p>
           </div>
-          <div class="card reveal">
+          <div class="card2 glow tv reveal" id="android-tv">
+            <img src="../images/dualsub-replay-android-tv.webp" width="1193" height="663" loading="lazy" alt="Android TV 上の DualSub Replay：日本語の YouTube 動画の横に品詞色分けされた日本語字幕と英語訳を表示">
+            <div>
+              <h3>Android TV の二重字幕にも対応（ベータ）</h3>
+              <p>同じ APK が Android TV と Google TV でも動作します。リモコンで YouTube を検索し、◀ ▶ で行を移動、▲ でリピート、字幕行で OK を押して単語の意味を確認できます。</p>
+            </div>
+          </div>
+          <div class="card2 glow reveal">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.4 6.8 19.2l1-5.9L3.5 9.2l5.9-.8z"/></svg></span>
             <h3>画面オフでも再生継続</h3>
             <p>スマホをロックしたままリスニング可能。イヤホン、ロック画面、通知から再生・一時停止できます。</p>
           </div>
-          <div class="card reveal">
+          <div class="card2 glow reveal">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>
             <h3>いつもの YouTube のまま</h3>
             <p>検索、ショート動画、コメント、おすすめはそのまま。YouTube のリンクを共有してアプリで開くこともできます。</p>
           </div>
-          <div class="card reveal">
+          <div class="card2 glow reveal">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M10 17h4"/></svg></span>
             <h3>Bilibili にも対応（ベータ）</h3>
             <p>設定で Bilibili をオンにすると、bilibili.com と bilibili.tv の動画も二重字幕で視聴できます。</p>
           </div>
-          <div class="card reveal">
+          <div class="card2 glow reveal wide">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></span>
             <h3>プライバシー重視の設計</h3>
             <p>アカウント不要、トラッキングなし、広告なし。視聴内容がプロジェクトのサーバーへ送信されることはありません。</p>
           </div>
         </div>
-        <img class="shot reveal" src="../images/dualsub-replay-full-hd.jpg" width="1920" height="1080" loading="lazy" alt="横画面のインタビュー動画の下に英語字幕とベトナム語訳が表示されている画面">
+        <img class="shot2 reveal" src="../images/dualsub-replay-full-hd.jpg" width="1920" height="1080" loading="lazy" alt="横画面のインタビュー動画の下に英語字幕とベトナム語訳が表示されている画面">
       </div>
     </section>
 
-    <section id="how">
-      <div class="wrap">
-        <h2>Android で YouTube 二重字幕を見る方法</h2>
-        <ol class="steps">
-          <li><a href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">DualSub-Replay.apk</a> をダウンロードして開きます。Android に確認されたら、ブラウザからのインストールを許可してください。</li>
-          <li>DualSub Replay を開き、翻訳先の言語を選んで、普段どおり YouTube を検索します。</li>
-          <li>字幕のある動画を選ぶと、動画の下（横向きでは隣）に原文と翻訳の字幕が表示されます。</li>
-          <li>字幕をタップするとその文をリピート再生します。字幕パネルをスワイプするとコメントや関連動画が見られます。</li>
+    <section id="how" class="howto">
+      <div class="wrap2">
+        <h2 class="sec reveal">Android で YouTube 二重字幕を見る方法</h2>
+        <svg class="path" viewBox="0 0 1200 110" preserveAspectRatio="none" aria-hidden="true"><path id="pathline" d="M40 70 C 300 -10, 450 110, 600 55 S 900 -10, 1160 60"/></svg>
+        <ol class="three">
+          <li class="reveal"><a href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">DualSub-Replay.apk</a> をダウンロードして開きます。Android に確認されたら、ブラウザからのインストールを許可してください。</li>
+          <li class="reveal">DualSub Replay を開き、翻訳先の言語を選んで、普段どおり YouTube を検索します。</li>
+          <li class="reveal">字幕のある動画を選ぶと、動画の下（横向きでは隣）に原文と翻訳の字幕が表示されます。</li>
+          <li class="reveal">字幕をタップするとその文をリピート再生します。字幕パネルをスワイプするとコメントや関連動画が見られます。</li>
         </ol>
-        <img class="shot reveal" src="../images/dualsub-replay-landscape.webp" width="1054" height="502" loading="lazy" alt="横画面で左に YouTube 動画、右にタップ再生できる日本語・英語の二重字幕を表示した画面">
-      </div>
-    </section>
-
-    <section id="android-tv">
-      <div class="wrap">
-        <h2>Android TV の二重字幕にも対応（ベータ）</h2>
-        <p>同じ APK が Android TV と Google TV でも動作します。リモコンで YouTube を検索し、◀ ▶ で行を移動、▲ でリピート、字幕行で OK を押して単語の意味を確認できます。</p>
-        <img class="shot reveal" src="../images/dualsub-replay-android-tv.webp" width="1193" height="663" loading="lazy" alt="Android TV 上の DualSub Replay：日本語の YouTube 動画の横に品詞色分けされた日本語字幕と英語訳を表示">
+        <img class="shot2 reveal" src="../images/dualsub-replay-landscape.webp" width="1054" height="502" loading="lazy" alt="横画面で左に YouTube 動画、右にタップ再生できる日本語・英語の二重字幕を表示した画面">
       </div>
     </section>
 
     <section id="faq">
-      <div class="wrap">
-        <h2>よくある質問</h2>
+      <div class="wrap2 faq2">
+        <h2 class="sec">よくある質問</h2>
         <details>
           <summary>DualSub Replay は無料ですか？</summary>
           <p>はい。DualSub Replay は無料かつオープンソースです。広告、サブスクリプション、アカウント登録、API キーは一切不要です。</p>
@@ -407,14 +439,14 @@
       </div>
     </section>
 
-    <section id="download">
-      <div class="wrap">
+    <section id="download" class="final">
+      <div class="wrap2">
         <h2>今日から YouTube で語学学習を始めよう</h2>
         <p>DualSub Replay が役に立ったら、GitHub でスターを付けていただけると他の学習者にも届きやすくなります。</p>
-        <div class="cta">
-          <a class="button primary" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">APK をダウンロード</a>
-          <a class="button" href="https://github.com/hoangkien1703/dual-sub-replay">★ GitHub でスターする</a>
-          <a class="button" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest">リリースノート</a>
+        <div class="cta2">
+          <a class="btn magnet" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><span>APK をダウンロード</span></a>
+          <a class="btn line magnet" href="https://github.com/hoangkien1703/dual-sub-replay"><span>★ GitHub でスターする</span></a>
+          <a class="btn line" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest"><span>リリースノート</span></a>
         </div>
         <p class="fineprint" data-download-backup hidden>ダウンロードできない場合は<a href="https://hoangkien1703.github.io/dual-sub-replay/DualSub-Replay.apk">こちらのリンクをお試しください</a>。</p>
       </div>
@@ -431,5 +463,11 @@
   </footer>
   <script src="../downloads.js" defer></script>
   <script src="../site.js" defer></script>
+  <script src="../demo-data.js" defer></script>
+  <script src="../vendor/gsap.min.js" defer></script>
+  <script src="../vendor/ScrollTrigger.min.js" defer></script>
+  <script src="../vendor/SplitText.min.js" defer></script>
+  <script src="../vendor/lenis.min.js" defer></script>
+  <script src="../motion.js" defer></script>
 </body>
 </html>

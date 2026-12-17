@@ -221,5 +221,17 @@
     "privacy_label": "개인정보 처리방침",
     "report_label": "문제 신고",
     "disclaimer": "YouTube, Google, Language Reactor와 제휴 관계가 아닙니다. 자막 불러오기는 YouTube 공개 웹페이지를 이용하므로 YouTube 변경 시 작동이 중단될 수 있습니다."
+  },
+  "demo": {
+    "hint": "줄을 누르면 다시 재생되고, 단어를 누르면 뜻이 보여요.",
+    "toast": "이 문장을 다시 재생하는 중",
+    "hear": "듣기",
+    "pos": {
+      "n": "명사",
+      "v": "동사",
+      "a": "형용사",
+      "r": "부사",
+      "p": "대명사"
+    }
   }
 }

@@ -221,5 +221,17 @@
     "privacy_label": "隐私政策",
     "report_label": "反馈问题",
     "disclaimer": "本应用与 YouTube、Google 或 Language Reactor 无关。字幕获取依赖 YouTube 公开网页，如 YouTube 页面改版可能暂时失效。"
+  },
+  "demo": {
+    "hint": "点按一行即可重播，点按单词即可查看释义。",
+    "toast": "正在重播这句话",
+    "hear": "朗读",
+    "pos": {
+      "n": "名词",
+      "v": "动词",
+      "a": "形容词",
+      "r": "副词",
+      "p": "代词"
+    }
   }
 }

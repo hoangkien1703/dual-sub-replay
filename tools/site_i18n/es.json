@@ -221,5 +221,17 @@
     "privacy_label": "Privacidad",
     "report_label": "Informar de un problema",
     "disclaimer": "No está afiliado a YouTube, Google ni Language Reactor. La obtención de subtítulos usa páginas públicas de YouTube y puede dejar de funcionar cuando YouTube las cambie."
+  },
+  "demo": {
+    "hint": "Toca una línea para repetirla. Toca una palabra para ver su significado.",
+    "toast": "Repitiendo esta frase",
+    "hear": "Escuchar",
+    "pos": {
+      "n": "sustantivo",
+      "v": "verbo",
+      "a": "adjetivo",
+      "r": "adverbio",
+      "p": "pronombre"
+    }
   }
 }

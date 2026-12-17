@@ -226,5 +226,17 @@
     "privacy_label": "Privacy",
     "report_label": "Report a problem",
     "disclaimer": "Not affiliated with YouTube, Google, or Language Reactor. Caption retrieval uses YouTube's public web pages and may break when YouTube changes them."
+  },
+  "demo": {
+    "hint": "Tap a line to replay it. Tap a word to see its meaning.",
+    "toast": "Replaying this sentence",
+    "hear": "Hear",
+    "pos": {
+      "n": "noun",
+      "v": "verb",
+      "a": "adjective",
+      "r": "adverb",
+      "p": "pronoun"
+    }
   }
 }

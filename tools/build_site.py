@@ -101,6 +101,34 @@ GUIDE_SLUGS = (
     "best-android-apps-learn-languages-youtube/",
 )
 
+# English pages start the try-it demo in Chinese; every other page starts in its own language.
+DEMO_DEFAULTS = {"en": "zh-cn"}
+
+GITHUB_SVG = (
+    '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor">'
+    '<path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33'
+    '-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1'
+    '-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0'
+    ' .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19'
+    ' 1.83 1.19 3.09 0 4.41-2.7 5.38-5.27 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>'
+)
+
+_ICON = (
+    '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" '
+    'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{}</svg>'
+)
+CARD_ICONS = tuple(
+    _ICON.format(p)
+    for p in (
+        '<path d="M4 6h16M4 12h10M4 18h13"/>',
+        '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        '<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.4 6.8 19.2l1-5.9L3.5 9.2l5.9-.8z"/>',
+        '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+        '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M10 17h4"/>',
+        '<path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/>',
+    )
+)
+
 GUIDE_PICKER_START = "<!-- lang-picker:start -->"
 GUIDE_PICKER_END = "<!-- lang-picker:end -->"
 
@@ -265,73 +293,88 @@ def render_home(lang, data, translation_languages):
     faq = data["faq"]
     dl = data["download"]
     footer = data["footer"]
+    demo = data["demo"]
+    # Each page's try-it demo starts in its own language; English starts with Chinese (owner, 2026-12-17).
+    demo_default = DEMO_DEFAULTS.get(lang.code, lang.code)
 
-    tour_html = []
-    for row in features["tour"]:
-        ticks = "\n".join(f"                <li>{esc(t)}</li>" for t in row["ticks"])
-        shot = (
-            f'<img class="tour-shot" src="{root}images/{row["image"]}" width="560" height="1238" '
-            f'loading="lazy" alt="{esc(row["alt"])}">'
-        )
-        row_class = "tour-row reveal"
+    # Feature story: text steps on the left, one sticky phone on the right whose picture follows the step.
+    story_steps = []
+    story_shots = []
+    for i, row in enumerate(features["tour"]):
+        ticks = "\n".join(f"              <li>{esc(t)}</li>" for t in row["ticks"])
+        inline = [
+            f'<img src="{root}images/{row["image"]}" width="560" height="1238" loading="lazy" alt="{esc(row["alt"])}">'
+        ]
         if row.get("second_image"):
-            # Two phone shots side by side, such as the same feature on two kinds of video.
-            second = (
-                f'<img class="tour-shot" src="{root}images/{row["second_image"]}" width="560" height="1238" '
-                f'loading="lazy" alt="{esc(row["second_alt"])}">'
+            inline.append(
+                f'<img src="{root}images/{row["second_image"]}" width="560" height="1238" loading="lazy" alt="{esc(row["second_alt"])}">'
             )
-            row_class = "tour-row tour-row-pair reveal"
-            shot = f"""<figure class="tour-shots">
-              {shot}
-              {second}
-            </figure>"""
-        tour_html.append(
-            f"""          <article class="{row_class}">
-            {shot}
-            <div>
-              <h3>{esc(row['title'])}</h3>
-              <p>{esc(row['body'])}</p>
-              <ul class="ticks">
+        story_steps.append(
+            f"""          <article class="story-step" data-step="{i}">
+            <p class="num">{i + 1:02d}</p>
+            <h3>{esc(row['title'])}</h3>
+            <p>{esc(row['body'])}</p>
+            <ul class="ticks">
 {ticks}
-              </ul>
-            </div>
+            </ul>
+            <div class="step-shots">{''.join(inline)}</div>
           </article>"""
         )
+        on = ' class="on"' if i == 0 else ""
+        story_shots.append(
+            f'              <img{on} src="{root}images/{row["image"]}" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">'
+        )
+    story_dots = "".join('<i class="on"></i>' if i == 0 else "<i></i>" for i in range(len(story_shots)))
 
     cards_html = []
-    for card in features["cards"]:
+    for i, card in enumerate(features["cards"]):
+        wide = " wide" if i in (0, 5) else ""
+        icon = CARD_ICONS[i % len(CARD_ICONS)]
         cards_html.append(
-            f"""          <div class="card reveal">
+            f"""          <div class="card2 glow reveal{wide}">
+            <span class="ico" aria-hidden="true">{icon}</span>
             <h3>{esc(card['title'])}</h3>
             <p>{esc(card['body'])}</p>
           </div>"""
         )
+    tv_card = f"""          <div class="card2 glow tv reveal" id="android-tv">
+            <img src="{root}images/dualsub-replay-android-tv.webp" width="1193" height="663" loading="lazy" alt="{esc(tv['shot_alt'])}">
+            <div>
+              <h3>{esc(tv['title'])}</h3>
+              <p>{esc(tv['body'])}</p>
+            </div>
+          </div>"""
+    cards_html.insert(2, tv_card)
 
     steps_lines = [
-        f'          <li>{esc(how["steps_first_before"])}<a href="{APK_URL}">DualSub-Replay.apk</a>{esc(how["steps_first_after"])}</li>'
+        f'          <li class="reveal">{esc(how["steps_first_before"])}<a href="{APK_URL}">DualSub-Replay.apk</a>{esc(how["steps_first_after"])}</li>'
     ]
     for step in how["steps_rest"]:
-        steps_lines.append(f"          <li>{esc(step)}</li>")
+        steps_lines.append(f'          <li class="reveal">{esc(step)}</li>')
 
     landscape_block = ""
     if how.get("shot_alt"):
         landscape_block = (
-            f'\n        <img class="shot reveal" src="{root}images/dualsub-replay-landscape.webp" '
+            f'\n        <img class="shot2 reveal" src="{root}images/dualsub-replay-landscape.webp" '
             f'width="1054" height="502" loading="lazy" alt="{esc(how["shot_alt"])}">'
         )
 
     languages_section = ""
     if data.get("languages_section"):
         lang_sec = data["languages_section"]
-        lang_items = "\n".join(f"          <li>{esc(name)}</li>" for name in translation_languages)
+        lang_items = "\n".join(f"            <li>{esc(name)}</li>" for name in translation_languages)
         languages_section = f"""
-    <section id="languages">
-      <div class="wrap">
-        <h2>{esc(lang_sec['title'])}</h2>
-        <p>{esc(lang_sec['intro']).replace('{count}', str(len(translation_languages)))}</p>
-        <ul class="langs">
+    <section id="languages" class="marquee">
+      <div class="wrap2">
+        <h2 class="sec reveal">{esc(lang_sec['title'])}</h2>
+        <p class="sec-sub reveal">{esc(lang_sec['intro']).replace('{count}', str(len(translation_languages)))}</p>
+      </div>
+      <div class="track-row">
+        <div class="track">
+          <ul class="langs">
 {lang_items}
-        </ul>
+          </ul>
+        </div>
       </div>
     </section>
 """
@@ -350,7 +393,7 @@ def render_home(lang, data, translation_languages):
 
     release_notes_btn = ""
     if dl.get("cta_release_notes"):
-        release_notes_btn = f'\n          <a class="button" href="{RELEASES_URL}">{esc(dl["cta_release_notes"])}</a>'
+        release_notes_btn = f'\n          <a class="btn line" href="{RELEASES_URL}"><span>{esc(dl["cta_release_notes"])}</span></a>'
 
     guide_prefix = footer.get("guides_prefix", "")
     guides_links = " · ".join(
@@ -358,9 +401,11 @@ def render_home(lang, data, translation_languages):
         for g in footer["guides"]
     )
 
+    pos = demo["pos"]
     kien_lang_attr = "" if lang.code == "en" else ' lang="en"'
     lang_bar_block = f"\n{LANG_BAR_HTML}" if lang.code == "en" else ""
-    picker_html = render_home_picker(lang, data["lang_picker_label"])
+    picker_html = render_home_picker(lang, data["lang_picker_label"], indent="        ")
+    star_label = hero["cta_star"].lstrip("★ ").strip()
 
     return f"""<!doctype html>
 <html lang="{lang.html_lang}">
@@ -372,9 +417,11 @@ def render_home(lang, data, translation_languages):
   <link rel="canonical" href="{url}">
 {chr(10).join(hreflangs)}
   <link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="{root}fonts/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{root}styles.css">
+  <link rel="stylesheet" href="{root}home.css">
   <script>document.documentElement.classList.add('js')</script>
-  <meta name="theme-color" content="#0b1c20">
+  <meta name="theme-color" content="#030a11">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="DualSub Replay">
   <meta property="og:title" content="{esc(data['og_title'])}">
@@ -390,38 +437,57 @@ def render_home(lang, data, translation_languages):
 {json_ld_block(app_ld)}
 {json_ld_block(faq_ld)}
 </head>
-<body>{lang_bar_block}
-  <header class="wrap topbar">
+<body class="home">{lang_bar_block}
+  <canvas id="ocean" class="ocean-bg" aria-hidden="true"></canvas>
+  <div class="read-progress" aria-hidden="true"></div>
+  <header class="nav2 topbar" id="nav">
     <a class="brand" href="./"><img src="{root}favicon.svg" alt="" width="32" height="32">DualSub Replay</a>
     <nav aria-label="{esc(data['nav_label'])}">
       <a class="optional" href="#{features_id}">{esc(data['nav_features'])}</a>
       <a class="optional" href="#{faq_id}">{esc(data['nav_faq'])}</a>
 {picker_html}
-      <a href="{REPO_URL}">GitHub</a>
       <a class="optional" href="{DISCORD_URL}">Discord</a>
+      <a class="gh" href="{REPO_URL}" aria-label="GitHub">{GITHUB_SVG}<span data-stars hidden></span></a>
     </nav>
   </header>
 
   <main>
-    <div class="wrap hero">
-      <div class="hero-text">
-        <a class="pill" href="{TESTERS_URL}"><span class="pill-dot" aria-hidden="true"></span>{esc(hero['pill'])}</a>
-        <h1>{esc(hero['h1_before'])}<span>{esc(hero['h1_accent'])}</span></h1>
+    <div class="wrap2 hero2">
+      <div class="hero-copy">
+        <a class="eyebrow" href="{TESTERS_URL}"><span class="dot" aria-hidden="true"></span>{esc(hero['pill'])}</a>
+        <h1>{esc(hero['h1_before'])}<span class="grad">{esc(hero['h1_accent'])}</span></h1>
         <p class="lead">{esc(hero['lead_before'])}<mark class="hl">{esc(hero['lead_hl'])}</mark>{esc(hero['lead_after'])}</p>
-        <div class="cta">
-          <a class="button primary" href="{APK_URL}">{esc(hero['cta_download'])}</a>
-          <a class="button" href="{REPO_URL}">{esc(hero['cta_star'])}</a>
+        <div class="cta2">
+          <a class="btn magnet" href="{APK_URL}"><span>{esc(hero['cta_download'])}</span></a>
+          <a class="btn line magnet" href="{REPO_URL}"><span>{esc(hero['cta_star'])}</span></a>
         </div>
         <p class="fineprint" data-download-backup hidden>{esc(hero['backup_before'])}<a href="{BACKUP_APK_URL}">{esc(hero['backup_link'])}</a>{esc(hero['backup_after'])}</p>
-        <p class="fineprint"><strong data-download-count data-suffix="{esc(hero['download_suffix'])}" hidden></strong>{esc(hero['fineprint'])}</p>
+        <p class="fineprint stats"><strong data-download-count data-suffix="{esc(hero['download_suffix'])}" hidden></strong>{esc(hero['fineprint'])}</p>
       </div>
-      <div class="phones">
-        <img class="phone" src="{root}images/dualsub-replay-japanese-english.webp" width="560" height="1196" alt="{esc(hero['phone_alts'][0])}">
-        <img class="phone" src="{root}images/dualsub-replay-english-vietnamese.webp" width="560" height="1196" alt="{esc(hero['phone_alts'][1])}">
+      <div class="demo" id="demo" data-default="{demo_default}" data-pos-n="{esc(pos['n'])}" data-pos-v="{esc(pos['v'])}" data-pos-a="{esc(pos['a'])}" data-pos-r="{esc(pos['r'])}" data-pos-p="{esc(pos['p'])}">
+        <div class="phone2" id="phone">
+          <div class="screen2">
+            <img class="video" src="{root}images/demo-video.webp" width="640" height="521" alt="">
+            <div class="vbar" aria-hidden="true"><i id="vprog"></i></div>
+            <div class="panel2">
+              <div class="ph"><span class="cc">CC</span><span id="pair">English</span></div>
+              <ol class="lines2" id="lines" aria-live="off"></ol>
+              <div class="toast2" id="toast" role="status">{esc(demo['toast'])}</div>
+            </div>
+            <img class="nojs-shot" src="{root}images/dualsub-replay-english-vietnamese.webp" width="560" height="1196" alt="{esc(hero['phone_alts'][1])}">
+          </div>
+        </div>
+        <div class="wcard" id="wcard" role="dialog" aria-labelledby="wword" hidden>
+          <div class="wtop"><b id="wword"></b><button class="hear" type="button">{esc(demo['hear'])}</button></div>
+          <p class="pos" id="wpos"></p>
+          <p class="mean" id="wmean"></p>
+        </div>
+        <div class="demo-langs" id="demo-langs"></div>
+        <p class="hint">{esc(demo['hint'])}</p>
       </div>
     </div>
 
-    <div class="wrap">
+    <div class="wrap2 tester-wrap">
       <aside class="tester reveal" aria-labelledby="tester-title">
         <div>
           <h2 id="tester-title">{esc(tester['title'])}</h2>
@@ -434,55 +500,57 @@ def render_home(lang, data, translation_languages):
         <a class="button primary" href="{TESTERS_URL}">{esc(tester['cta'])}</a>
       </aside>
     </div>
-
+{languages_section}
     <section id="{features_id}">
-      <div class="wrap">
-        <h2 class="reveal">{esc(features['title'])}</h2>
-        <p class="reveal">{esc(features['intro'])}</p>
-
-        <div class="tour">
-{chr(10).join(tour_html)}
+      <div class="wrap2">
+        <h2 class="sec reveal">{esc(features['title'])}</h2>
+        <p class="sec-sub reveal">{esc(features['intro'])}</p>
+        <div class="story">
+          <div class="story-text">
+{chr(10).join(story_steps)}
+          </div>
+          <div class="story-sticky" aria-hidden="true">
+            <div class="phone2 small">
+              <div class="screen2 story-shots">
+{chr(10).join(story_shots)}
+              </div>
+            </div>
+            <div class="story-dots">{story_dots}</div>
+          </div>
         </div>
 
-        <h3 class="more-title reveal">{esc(features['more_title'])}</h3>
-        <div class="grid">
+        <h2 class="sec more-title reveal">{esc(features['more_title'])}</h2>
+        <div class="bento">
 {chr(10).join(cards_html)}
         </div>
-        <img class="shot reveal" src="{root}images/dualsub-replay-full-hd.jpg" width="1920" height="1080" loading="lazy" alt="{esc(features['shot_alt'])}">
+        <img class="shot2 reveal" src="{root}images/dualsub-replay-full-hd.jpg" width="1920" height="1080" loading="lazy" alt="{esc(features['shot_alt'])}">
       </div>
     </section>
 
-    <section id="{how_id}">
-      <div class="wrap">
-        <h2>{esc(how['title'])}</h2>
-        <ol class="steps">
+    <section id="{how_id}" class="howto">
+      <div class="wrap2">
+        <h2 class="sec reveal">{esc(how['title'])}</h2>
+        <svg class="path" viewBox="0 0 1200 110" preserveAspectRatio="none" aria-hidden="true"><path id="pathline" d="M40 70 C 300 -10, 450 110, 600 55 S 900 -10, 1160 60"/></svg>
+        <ol class="three">
 {chr(10).join(steps_lines)}
         </ol>{landscape_block}
       </div>
     </section>
 
-    <section id="android-tv">
-      <div class="wrap">
-        <h2>{esc(tv['title'])}</h2>
-        <p>{esc(tv['body'])}</p>
-        <img class="shot reveal" src="{root}images/dualsub-replay-android-tv.webp" width="1193" height="663" loading="lazy" alt="{esc(tv['shot_alt'])}">
-      </div>
-    </section>
-{languages_section}
     <section id="{faq_id}">
-      <div class="wrap">
-        <h2>{esc(faq['title'])}</h2>{faq_intro_block}
+      <div class="wrap2 faq2">
+        <h2 class="sec">{esc(faq['title'])}</h2>{faq_intro_block}
 {faq_items_html}
       </div>
     </section>
 
-    <section id="{download_id}">
-      <div class="wrap">
+    <section id="{download_id}" class="final">
+      <div class="wrap2">
         <h2>{esc(dl['title'])}</h2>
         <p>{esc(dl['body'])}</p>
-        <div class="cta">
-          <a class="button primary" href="{APK_URL}">{esc(hero['cta_download'])}</a>
-          <a class="button" href="{REPO_URL}">{esc(hero['cta_star'])}</a>{release_notes_btn}
+        <div class="cta2">
+          <a class="btn magnet" href="{APK_URL}"><span>{esc(hero['cta_download'])}</span></a>
+          <a class="btn line magnet" href="{REPO_URL}"><span>{esc(hero['cta_star'])}</span></a>{release_notes_btn}
         </div>
         <p class="fineprint" data-download-backup hidden>{esc(hero['backup_before'])}<a href="{BACKUP_APK_URL}">{esc(hero['backup_link'])}</a>{esc(hero['backup_after'])}</p>
       </div>
@@ -499,6 +567,12 @@ def render_home(lang, data, translation_languages):
   </footer>
   <script src="{root}downloads.js" defer></script>
   <script src="{root}site.js" defer></script>
+  <script src="{root}demo-data.js" defer></script>
+  <script src="{root}vendor/gsap.min.js" defer></script>
+  <script src="{root}vendor/ScrollTrigger.min.js" defer></script>
+  <script src="{root}vendor/SplitText.min.js" defer></script>
+  <script src="{root}vendor/lenis.min.js" defer></script>
+  <script src="{root}motion.js" defer></script>
 </body>
 </html>
 """

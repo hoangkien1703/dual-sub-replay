@@ -221,5 +221,17 @@
     "privacy_label": "Privacidade",
     "report_label": "Relatar um problema",
     "disclaimer": "Sem afiliação com YouTube, Google ou Language Reactor. A leitura de legendas usa páginas públicas do YouTube e pode parar de funcionar quando o YouTube as altera."
+  },
+  "demo": {
+    "hint": "Toque numa linha para repetir. Toque numa palavra para ver o significado.",
+    "toast": "Repetindo esta frase",
+    "hear": "Ouvir",
+    "pos": {
+      "n": "substantivo",
+      "v": "verbo",
+      "a": "adjetivo",
+      "r": "advérbio",
+      "p": "pronome"
+    }
   }
 }

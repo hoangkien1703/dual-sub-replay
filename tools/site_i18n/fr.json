@@ -221,5 +221,17 @@
     "privacy_label": "Confidentialité",
     "report_label": "Signaler un problème",
     "disclaimer": "Non affilié à YouTube, Google ou Language Reactor. La récupération des sous-titres utilise les pages publiques de YouTube et peut cesser de fonctionner si YouTube les modifie."
+  },
+  "demo": {
+    "hint": "Touchez une ligne pour la réécouter, ou un mot pour voir son sens.",
+    "toast": "Réécoute de cette phrase",
+    "hear": "Écouter",
+    "pos": {
+      "n": "nom",
+      "v": "verbe",
+      "a": "adjectif",
+      "r": "adverbe",
+      "p": "pronom"
+    }
   }
 }

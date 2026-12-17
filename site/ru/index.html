@@ -21,9 +21,11 @@
   <link rel="alternate" hreflang="az" href="https://hoangkien1703.github.io/dual-sub-replay/az/">
   <link rel="alternate" hreflang="x-default" href="https://hoangkien1703.github.io/dual-sub-replay/">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../home.css">
   <script>document.documentElement.classList.add('js')</script>
-  <meta name="theme-color" content="#0b1c20">
+  <meta name="theme-color" content="#030a11">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="DualSub Replay">
   <meta property="og:title" content="DualSub Replay: Двойные субтитры для YouTube на Android">
@@ -169,55 +171,74 @@
   }
   </script>
 </head>
-<body>
-  <header class="wrap topbar">
+<body class="home">
+  <canvas id="ocean" class="ocean-bg" aria-hidden="true"></canvas>
+  <div class="read-progress" aria-hidden="true"></div>
+  <header class="nav2 topbar" id="nav">
     <a class="brand" href="./"><img src="../favicon.svg" alt="" width="32" height="32">DualSub Replay</a>
     <nav aria-label="Главное меню">
       <a class="optional" href="#features">Функции</a>
       <a class="optional" href="#faq">Вопросы</a>
-      <details class="lang-picker">
-        <summary aria-label="Язык"><svg class="lang-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 0 0 18M12 3a13 13 0 0 1 0 18"/></svg><span class="lang-name-full">Русский</span><span class="lang-name-short" aria-hidden="true">Русский</span><svg class="lang-caret" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></summary>
-        <ul class="lang-menu">
-          <li><a href="../" hreflang="en" lang="en" data-site-lang="en">English</a></li>
-          <li><a href="../vi/" hreflang="vi" lang="vi" data-site-lang="vi">Tiếng Việt</a></li>
-          <li><a href="../zh-cn/" hreflang="zh-Hans" lang="zh-CN" data-site-lang="zh-cn">简体中文</a></li>
-          <li><a href="../zh-tw/" hreflang="zh-Hant" lang="zh-TW" data-site-lang="zh-tw">繁體中文</a></li>
-          <li><a href="../ja/" hreflang="ja" lang="ja" data-site-lang="ja">日本語</a></li>
-          <li><a href="../ko/" hreflang="ko" lang="ko" data-site-lang="ko">한국어</a></li>
-          <li><a href="../es/" hreflang="es" lang="es" data-site-lang="es">Español</a></li>
-          <li><a href="../pt-br/" hreflang="pt-BR" lang="pt-BR" data-site-lang="pt-br">Português (Brasil)</a></li>
-          <li><a href="../de/" hreflang="de" lang="de" data-site-lang="de">Deutsch</a></li>
-          <li><a href="../fr/" hreflang="fr" lang="fr" data-site-lang="fr">Français</a></li>
-          <li><a href="./" hreflang="ru" lang="ru" data-site-lang="ru" aria-current="page">Русский</a></li>
-          <li><a href="../id/" hreflang="id" lang="id" data-site-lang="id">Bahasa Indonesia</a></li>
-          <li><a href="../az/" hreflang="az" lang="az" data-site-lang="az">Azərbaycan dili</a></li>
-        </ul>
-      </details>
-      <a href="https://github.com/hoangkien1703/dual-sub-replay">GitHub</a>
+        <details class="lang-picker">
+          <summary aria-label="Язык"><svg class="lang-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 0 0 18M12 3a13 13 0 0 1 0 18"/></svg><span class="lang-name-full">Русский</span><span class="lang-name-short" aria-hidden="true">Русский</span><svg class="lang-caret" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></summary>
+          <ul class="lang-menu">
+            <li><a href="../" hreflang="en" lang="en" data-site-lang="en">English</a></li>
+            <li><a href="../vi/" hreflang="vi" lang="vi" data-site-lang="vi">Tiếng Việt</a></li>
+            <li><a href="../zh-cn/" hreflang="zh-Hans" lang="zh-CN" data-site-lang="zh-cn">简体中文</a></li>
+            <li><a href="../zh-tw/" hreflang="zh-Hant" lang="zh-TW" data-site-lang="zh-tw">繁體中文</a></li>
+            <li><a href="../ja/" hreflang="ja" lang="ja" data-site-lang="ja">日本語</a></li>
+            <li><a href="../ko/" hreflang="ko" lang="ko" data-site-lang="ko">한국어</a></li>
+            <li><a href="../es/" hreflang="es" lang="es" data-site-lang="es">Español</a></li>
+            <li><a href="../pt-br/" hreflang="pt-BR" lang="pt-BR" data-site-lang="pt-br">Português (Brasil)</a></li>
+            <li><a href="../de/" hreflang="de" lang="de" data-site-lang="de">Deutsch</a></li>
+            <li><a href="../fr/" hreflang="fr" lang="fr" data-site-lang="fr">Français</a></li>
+            <li><a href="./" hreflang="ru" lang="ru" data-site-lang="ru" aria-current="page">Русский</a></li>
+            <li><a href="../id/" hreflang="id" lang="id" data-site-lang="id">Bahasa Indonesia</a></li>
+            <li><a href="../az/" hreflang="az" lang="az" data-site-lang="az">Azərbaycan dili</a></li>
+          </ul>
+        </details>
       <a class="optional" href="https://discord.gg/qgcYvwvEw6">Discord</a>
+      <a class="gh" href="https://github.com/hoangkien1703/dual-sub-replay" aria-label="GitHub"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.38-5.27 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg><span data-stars hidden></span></a>
     </nav>
   </header>
 
   <main>
-    <div class="wrap hero">
-      <div class="hero-text">
-        <a class="pill" href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259"><span class="pill-dot" aria-hidden="true"></span>Скоро в Google Play: станьте тестировщиком</a>
-        <h1>Двойные субтитры для YouTube. <span>Повтор любой фразы в одно касание.</span></h1>
+    <div class="wrap2 hero2">
+      <div class="hero-copy">
+        <a class="eyebrow" href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259"><span class="dot" aria-hidden="true"></span>Скоро в Google Play: станьте тестировщиком</a>
+        <h1>Двойные субтитры для YouTube. <span class="grad">Повтор любой фразы в одно касание.</span></h1>
         <p class="lead">DualSub Replay — <mark class="hl">бесплатное приложение с открытым кодом</mark> для изучения языков по YouTube на Android. Читайте оригинал и перевод вместе и нажимайте на любую строку, чтобы послушать её снова.</p>
-        <div class="cta">
-          <a class="button primary" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">Скачать APK</a>
-          <a class="button" href="https://github.com/hoangkien1703/dual-sub-replay">★ Звезда на GitHub</a>
+        <div class="cta2">
+          <a class="btn magnet" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><span>Скачать APK</span></a>
+          <a class="btn line magnet" href="https://github.com/hoangkien1703/dual-sub-replay"><span>★ Звезда на GitHub</span></a>
         </div>
         <p class="fineprint" data-download-backup hidden>Не скачивается? <a href="https://hoangkien1703.github.io/dual-sub-replay/DualSub-Replay.apk">Попробуйте эту ссылку</a>.</p>
-        <p class="fineprint"><strong data-download-count data-suffix=" скачиваний. " hidden></strong>Android 8.0 и выше. Без аккаунта, без рекламы, без API-ключа.</p>
+        <p class="fineprint stats"><strong data-download-count data-suffix=" скачиваний. " hidden></strong>Android 8.0 и выше. Без аккаунта, без рекламы, без API-ключа.</p>
       </div>
-      <div class="phones">
-        <img class="phone" src="../images/dualsub-replay-japanese-english.webp" width="560" height="1196" alt="DualSub Replay на смартфоне Android: японское видео YouTube с японскими субтитрами и английским переводом, слова выделены цветом по частям речи">
-        <img class="phone" src="../images/dualsub-replay-english-vietnamese.webp" width="560" height="1196" alt="DualSub Replay на смартфоне Android: английское видео YouTube с английскими субтитрами и вьетнамским переводом, слова выделены цветом по частям речи">
+      <div class="demo" id="demo" data-default="ru" data-pos-n="существительное" data-pos-v="глагол" data-pos-a="прилагательное" data-pos-r="наречие" data-pos-p="местоимение">
+        <div class="phone2" id="phone">
+          <div class="screen2">
+            <img class="video" src="../images/demo-video.webp" width="640" height="521" alt="">
+            <div class="vbar" aria-hidden="true"><i id="vprog"></i></div>
+            <div class="panel2">
+              <div class="ph"><span class="cc">CC</span><span id="pair">English</span></div>
+              <ol class="lines2" id="lines" aria-live="off"></ol>
+              <div class="toast2" id="toast" role="status">Повтор этой фразы</div>
+            </div>
+            <img class="nojs-shot" src="../images/dualsub-replay-english-vietnamese.webp" width="560" height="1196" alt="DualSub Replay на смартфоне Android: английское видео YouTube с английскими субтитрами и вьетнамским переводом, слова выделены цветом по частям речи">
+          </div>
+        </div>
+        <div class="wcard" id="wcard" role="dialog" aria-labelledby="wword" hidden>
+          <div class="wtop"><b id="wword"></b><button class="hear" type="button">Слушать</button></div>
+          <p class="pos" id="wpos"></p>
+          <p class="mean" id="wmean"></p>
+        </div>
+        <div class="demo-langs" id="demo-langs"></div>
+        <p class="hint">Нажмите на строку, чтобы повторить её, или на слово, чтобы увидеть значение.</p>
       </div>
     </div>
 
-    <div class="wrap">
+    <div class="wrap2 tester-wrap">
       <aside class="tester reveal" aria-labelledby="tester-title">
         <div>
           <h2 id="tester-title">DualSub Replay скоро выйдет в Google Play</h2>
@@ -232,138 +253,149 @@
     </div>
 
     <section id="features">
-      <div class="wrap">
-        <h2 class="reveal">Учите языки по настоящим видео YouTube, фраза за фразой</h2>
-        <p class="reveal">Откройте любое видео с субтитрами, выберите свой язык и разбирайте речь так же удобно, как диалоги из учебника.</p>
-
-        <div class="tour">
-          <article class="tour-row reveal">
-            <img class="tour-shot" src="../images/tour-two-lines.webp" width="560" height="1238" loading="lazy" alt="Японские субтитры с английским переводом под видео YouTube; текущая строка выделена">
-            <div>
-              <h3>Две строки субтитров сразу</h3>
-              <p>Оригинальные субтитры и перевод находятся рядом под видео, чтобы вы не теряли смысл во время прослушивания.</p>
-              <ul class="ticks">
-                <li>Нажмите на строку — видео сразу перейдёт к началу этой фразы без ручной перемотки.</li>
-                <li>В автосубтитрах произносимое слово подсвечивается в реальном времени.</li>
-                <li>В горизонтальном режиме видео и субтитры располагаются рядом.</li>
-              </ul>
-            </div>
+      <div class="wrap2">
+        <h2 class="sec reveal">Учите языки по настоящим видео YouTube, фраза за фразой</h2>
+        <p class="sec-sub reveal">Откройте любое видео с субтитрами, выберите свой язык и разбирайте речь так же удобно, как диалоги из учебника.</p>
+        <div class="story">
+          <div class="story-text">
+          <article class="story-step" data-step="0">
+            <p class="num">01</p>
+            <h3>Две строки субтитров сразу</h3>
+            <p>Оригинальные субтитры и перевод находятся рядом под видео, чтобы вы не теряли смысл во время прослушивания.</p>
+            <ul class="ticks">
+              <li>Нажмите на строку — видео сразу перейдёт к началу этой фразы без ручной перемотки.</li>
+              <li>В автосубтитрах произносимое слово подсвечивается в реальном времени.</li>
+              <li>В горизонтальном режиме видео и субтитры располагаются рядом.</li>
+            </ul>
+            <div class="step-shots"><img src="../images/tour-two-lines.webp" width="560" height="1238" loading="lazy" alt="Японские субтитры с английским переводом под видео YouTube; текущая строка выделена"></div>
           </article>
-          <article class="tour-row reveal">
-            <img class="tour-shot" src="../images/tour-translate.webp" width="560" height="1238" loading="lazy" alt="Английские субтитры с китайским переводом; слова текущей строки раскрашены по частям речи">
-            <div>
-              <h3>Перевод на 102 языка</h3>
-              <p>По умолчанию используется онлайн Google Переводчик для лучшего качества. Хотите всё делать на телефоне? Переключитесь на Google ML Kit — 59 языков офлайн.</p>
-              <ul class="ticks">
-                <li>Слова в звучащей строке окрашиваются по частям речи.</li>
-                <li>При желании можно добавить третью строку на ещё одном языке.</li>
-              </ul>
-            </div>
+          <article class="story-step" data-step="1">
+            <p class="num">02</p>
+            <h3>Перевод на 102 языка</h3>
+            <p>По умолчанию используется онлайн Google Переводчик для лучшего качества. Хотите всё делать на телефоне? Переключитесь на Google ML Kit — 59 языков офлайн.</p>
+            <ul class="ticks">
+              <li>Слова в звучащей строке окрашиваются по частям речи.</li>
+              <li>При желании можно добавить третью строку на ещё одном языке.</li>
+            </ul>
+            <div class="step-shots"><img src="../images/tour-translate.webp" width="560" height="1238" loading="lazy" alt="Английские субтитры с китайским переводом; слова текущей строки раскрашены по частям речи"></div>
           </article>
-          <article class="tour-row reveal">
-            <img class="tour-shot" src="../images/tour-word-card.webp" width="560" height="1238" loading="lazy" alt="Карточка китайского слова 所以: значение, союз, пиньинь suǒyǐ, разбор иероглифов и грамматика 因为…所以 с уровнем HSK">
-            <div>
-              <h3>Нажмите на слово, чтобы узнать значение и грамматику</h3>
-              <p>Прослушайте произношение, посмотрите часть речи и грамматику рядом. Для английского, испанского, немецкого, японского и китайского есть офлайн-разбор грамматики с уровнями CEFR, JLPT и HSK.</p>
-              <ul class="ticks">
-                <li>Сохраняйте слова вместе с предложением и повторяйте по интервальному методу.</li>
-                <li>Отправляйте карточки в Anki или отмечайте уже знакомые слова из вашей колоды Anki.</li>
-              </ul>
-            </div>
+          <article class="story-step" data-step="2">
+            <p class="num">03</p>
+            <h3>Нажмите на слово, чтобы узнать значение и грамматику</h3>
+            <p>Прослушайте произношение, посмотрите часть речи и грамматику рядом. Для английского, испанского, немецкого, японского и китайского есть офлайн-разбор грамматики с уровнями CEFR, JLPT и HSK.</p>
+            <ul class="ticks">
+              <li>Сохраняйте слова вместе с предложением и повторяйте по интервальному методу.</li>
+              <li>Отправляйте карточки в Anki или отмечайте уже знакомые слова из вашей колоды Anki.</li>
+            </ul>
+            <div class="step-shots"><img src="../images/tour-word-card.webp" width="560" height="1238" loading="lazy" alt="Карточка китайского слова 所以: значение, союз, пиньинь suǒyǐ, разбор иероглифов и грамматика 因为…所以 с уровнем HSK"></div>
           </article>
-          <article class="tour-row reveal">
-            <img class="tour-shot" src="../images/tour-songs.webp" width="560" height="1238" loading="lazy" alt="Музыкальный клип с английскими субтитрами, созданными ИИ, и переводом на китайский под ними; слова текущей строки раскрашены по частям речи">
-            <div>
-              <h3>Субтитры для песен, даже без субтитров</h3>
-              <p>У музыкальных клипов часто нет субтитров или есть только автоматические, которые путают слова песни. DualSub Replay бесплатно находит настоящий синхронизированный текст песни. Если его нет, ИИ прослушивает видео и пишет субтитры.</p>
-              <ul class="ticks">
-                <li>Синхронизированный текст бесплатно берётся из LRCLIB, ключ не нужен.</li>
-                <li>Совсем нет субтитров? ИИ-субтитры работают на любом видео с бесплатным ключом Gemini.</li>
-                <li>Длинные сборники песен с главами получают текст для каждой песни отдельно.</li>
-              </ul>
-            </div>
+          <article class="story-step" data-step="3">
+            <p class="num">04</p>
+            <h3>Субтитры для песен, даже без субтитров</h3>
+            <p>У музыкальных клипов часто нет субтитров или есть только автоматические, которые путают слова песни. DualSub Replay бесплатно находит настоящий синхронизированный текст песни. Если его нет, ИИ прослушивает видео и пишет субтитры.</p>
+            <ul class="ticks">
+              <li>Синхронизированный текст бесплатно берётся из LRCLIB, ключ не нужен.</li>
+              <li>Совсем нет субтитров? ИИ-субтитры работают на любом видео с бесплатным ключом Gemini.</li>
+              <li>Длинные сборники песен с главами получают текст для каждой песни отдельно.</li>
+            </ul>
+            <div class="step-shots"><img src="../images/tour-songs.webp" width="560" height="1238" loading="lazy" alt="Музыкальный клип с английскими субтитрами, созданными ИИ, и переводом на китайский под ними; слова текущей строки раскрашены по частям речи"></div>
           </article>
-          <article class="tour-row tour-row-pair reveal">
-            <figure class="tour-shots">
-              <img class="tour-shot" src="../images/tour-livestream-vtuber.webp" width="560" height="1238" loading="lazy" alt="Прямой эфир японского VTuber: живые субтитры от ИИ на смеси японского и английского с переводом на вьетнамский, а ниже прошлые предложения с кнопкой повтора">
-              <img class="tour-shot" src="../images/tour-livestream.webp" width="560" height="1238" loading="lazy" alt="Прямой эфир на YouTube без субтитров: живые субтитры на английском от ИИ с переводом на немецкий, а ниже прошлые предложения с кнопкой повтора">
-            </figure>
-            <div>
-              <h3>DualSub real-time Livestream</h3>
-              <p>Прямой эфир без субтитров? Нажмите Start AI live captions, и Gemini пишет их в реальном времени по звуку видео, переводя каждое предложение, как только оно закончится.</p>
-              <ul class="ticks">
-                <li>Использует ваш собственный бесплатный ключ Gemini.</li>
-                <li>Только в версии с GitHub, не в версии из Google Play.</li>
-              </ul>
-            </div>
+          <article class="story-step" data-step="4">
+            <p class="num">05</p>
+            <h3>DualSub real-time Livestream</h3>
+            <p>Прямой эфир без субтитров? Нажмите Start AI live captions, и Gemini пишет их в реальном времени по звуку видео, переводя каждое предложение, как только оно закончится.</p>
+            <ul class="ticks">
+              <li>Использует ваш собственный бесплатный ключ Gemini.</li>
+              <li>Только в версии с GitHub, не в версии из Google Play.</li>
+            </ul>
+            <div class="step-shots"><img src="../images/tour-livestream-vtuber.webp" width="560" height="1238" loading="lazy" alt="Прямой эфир японского VTuber: живые субтитры от ИИ на смеси японского и английского с переводом на вьетнамский, а ниже прошлые предложения с кнопкой повтора"><img src="../images/tour-livestream.webp" width="560" height="1238" loading="lazy" alt="Прямой эфир на YouTube без субтитров: живые субтитры на английском от ИИ с переводом на немецкий, а ниже прошлые предложения с кнопкой повтора"></div>
           </article>
-          <article class="tour-row reveal">
-            <img class="tour-shot" src="../images/tour-ai-help.webp" width="560" height="1238" loading="lazy" alt="Панель ИИ-помощника с подсказками Что умеет приложение и Объясни текущую строку">
-            <div>
-              <h3>ИИ-помощник по желанию, со своим ключом</h3>
-              <p>Спросите, что значит фраза, почему так говорят или где нужная настройка. Добавьте бесплатный или платный ключ Gemini, OpenAI, Claude или OpenRouter — до этого помощник полностью выключен.</p>
-              <ul class="ticks">
-                <li>Перевод кажется неточным? Переведите эту строку заново с помощью ИИ.</li>
-              </ul>
-            </div>
+          <article class="story-step" data-step="5">
+            <p class="num">06</p>
+            <h3>ИИ-помощник по желанию, со своим ключом</h3>
+            <p>Спросите, что значит фраза, почему так говорят или где нужная настройка. Добавьте бесплатный или платный ключ Gemini, OpenAI, Claude или OpenRouter — до этого помощник полностью выключен.</p>
+            <ul class="ticks">
+              <li>Перевод кажется неточным? Переведите эту строку заново с помощью ИИ.</li>
+            </ul>
+            <div class="step-shots"><img src="../images/tour-ai-help.webp" width="560" height="1238" loading="lazy" alt="Панель ИИ-помощника с подсказками Что умеет приложение и Объясни текущую строку"></div>
           </article>
+          </div>
+          <div class="story-sticky" aria-hidden="true">
+            <div class="phone2 small">
+              <div class="screen2 story-shots">
+              <img class="on" src="../images/tour-two-lines.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              <img src="../images/tour-translate.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              <img src="../images/tour-word-card.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              <img src="../images/tour-songs.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              <img src="../images/tour-livestream-vtuber.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              <img src="../images/tour-ai-help.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              </div>
+            </div>
+            <div class="story-dots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
         </div>
 
-        <h3 class="more-title reveal">И многое другое</h3>
-        <div class="grid">
-          <div class="card reveal">
+        <h2 class="sec more-title reveal">И многое другое</h2>
+        <div class="bento">
+          <div class="card2 glow reveal wide">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h13"/></svg></span>
             <h3>Практика, которая запоминается</h3>
             <p>Повторяйте сохранённые слова с интервальными повторениями, карточками с озвучкой фразы, аудированием и диктантом.</p>
           </div>
-          <div class="card reveal">
+          <div class="card2 glow reveal">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
             <h3>Полный текст видео</h3>
             <p>Читайте, ищите и экспортируйте все строки видео или выбирайте отдельные фразы для изучения.</p>
           </div>
-          <div class="card reveal">
+          <div class="card2 glow tv reveal" id="android-tv">
+            <img src="../images/dualsub-replay-android-tv.webp" width="1193" height="663" loading="lazy" alt="DualSub Replay на Android TV: японское видео YouTube с панелью субтитров сбоку, цветными словами и английским переводом">
+            <div>
+              <h3>Двойные субтитры на Android TV (бета)</h3>
+              <p>Тот же APK работает на Android TV и Google TV. Ищите YouTube с пульта, переключайте строки кнопками ◀ ▶, повторяйте кнопкой ▲ и жмите OK на строке, чтобы выбрать слово и узнать значение.</p>
+            </div>
+          </div>
+          <div class="card2 glow reveal">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.4 6.8 19.2l1-5.9L3.5 9.2l5.9-.8z"/></svg></span>
             <h3>Воспроизведение с выключенным экраном</h3>
             <p>Заблокируйте телефон и продолжайте слушать. Управляйте паузой с наушников, экрана блокировки или из уведомления.</p>
           </div>
-          <div class="card reveal">
+          <div class="card2 glow reveal">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>
             <h3>Привычный YouTube</h3>
             <p>Поиск, Shorts, комментарии и рекомендации остаются на месте. Делитесь любой ссылкой YouTube в приложение, чтобы открыть видео.</p>
           </div>
-          <div class="card reveal">
+          <div class="card2 glow reveal">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M10 17h4"/></svg></span>
             <h3>И Bilibili тоже (бета)</h3>
             <p>Включите Bilibili в настройках, чтобы смотреть видео с bilibili.com и bilibili.tv с двойными субтитрами.</p>
           </div>
-          <div class="card reveal">
+          <div class="card2 glow reveal wide">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></span>
             <h3>Приватность по умолчанию</h3>
             <p>Без аккаунта, без слежки, без рекламы. Ваши просмотры не отправляются на сервер проекта.</p>
           </div>
         </div>
-        <img class="shot reveal" src="../images/dualsub-replay-full-hd.jpg" width="1920" height="1080" loading="lazy" alt="Интервью в горизонтальном режиме с английскими субтитрами и вьетнамским переводом ниже">
+        <img class="shot2 reveal" src="../images/dualsub-replay-full-hd.jpg" width="1920" height="1080" loading="lazy" alt="Интервью в горизонтальном режиме с английскими субтитрами и вьетнамским переводом ниже">
       </div>
     </section>
 
-    <section id="how">
-      <div class="wrap">
-        <h2>Как смотреть YouTube с двойными субтитрами на Android</h2>
-        <ol class="steps">
-          <li>Скачайте <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">DualSub-Replay.apk</a> и откройте файл. Если Android спросит, разрешите браузеру установку из неизвестных источников.</li>
-          <li>Откройте DualSub Replay, выберите язык перевода и ищите видео на YouTube как обычно.</li>
-          <li>Выберите видео с субтитрами. Оригинал и перевод появятся под видео или сбоку в горизонтальном режиме.</li>
-          <li>Нажмите на любой фрагмент субтитров, чтобы повторить фразу. Смахните панель, чтобы открыть комментарии и другие видео.</li>
+    <section id="how" class="howto">
+      <div class="wrap2">
+        <h2 class="sec reveal">Как смотреть YouTube с двойными субтитрами на Android</h2>
+        <svg class="path" viewBox="0 0 1200 110" preserveAspectRatio="none" aria-hidden="true"><path id="pathline" d="M40 70 C 300 -10, 450 110, 600 55 S 900 -10, 1160 60"/></svg>
+        <ol class="three">
+          <li class="reveal">Скачайте <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">DualSub-Replay.apk</a> и откройте файл. Если Android спросит, разрешите браузеру установку из неизвестных источников.</li>
+          <li class="reveal">Откройте DualSub Replay, выберите язык перевода и ищите видео на YouTube как обычно.</li>
+          <li class="reveal">Выберите видео с субтитрами. Оригинал и перевод появятся под видео или сбоку в горизонтальном режиме.</li>
+          <li class="reveal">Нажмите на любой фрагмент субтитров, чтобы повторить фразу. Смахните панель, чтобы открыть комментарии и другие видео.</li>
         </ol>
-        <img class="shot reveal" src="../images/dualsub-replay-landscape.webp" width="1054" height="502" loading="lazy" alt="Горизонтальный режим: слева видео YouTube, справа японские и английские субтитры с повтором по касанию">
-      </div>
-    </section>
-
-    <section id="android-tv">
-      <div class="wrap">
-        <h2>Двойные субтитры на Android TV (бета)</h2>
-        <p>Тот же APK работает на Android TV и Google TV. Ищите YouTube с пульта, переключайте строки кнопками ◀ ▶, повторяйте кнопкой ▲ и жмите OK на строке, чтобы выбрать слово и узнать значение.</p>
-        <img class="shot reveal" src="../images/dualsub-replay-android-tv.webp" width="1193" height="663" loading="lazy" alt="DualSub Replay на Android TV: японское видео YouTube с панелью субтитров сбоку, цветными словами и английским переводом">
+        <img class="shot2 reveal" src="../images/dualsub-replay-landscape.webp" width="1054" height="502" loading="lazy" alt="Горизонтальный режим: слева видео YouTube, справа японские и английские субтитры с повтором по касанию">
       </div>
     </section>
 
     <section id="faq">
-      <div class="wrap">
-        <h2>Частые вопросы</h2>
+      <div class="wrap2 faq2">
+        <h2 class="sec">Частые вопросы</h2>
         <details>
           <summary>DualSub Replay бесплатное?</summary>
           <p>Да. DualSub Replay бесплатно и с открытым исходным кодом. Без рекламы, подписок, аккаунтов и обязательного API-ключа.</p>
@@ -407,14 +439,14 @@
       </div>
     </section>
 
-    <section id="download">
-      <div class="wrap">
+    <section id="download" class="final">
+      <div class="wrap2">
         <h2>Начните учить языки с YouTube уже сегодня</h2>
         <p>Если DualSub Replay вам помогает, звезда на GitHub поможет другим ученикам найти приложение.</p>
-        <div class="cta">
-          <a class="button primary" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">Скачать APK</a>
-          <a class="button" href="https://github.com/hoangkien1703/dual-sub-replay">★ Звезда на GitHub</a>
-          <a class="button" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest">Список изменений</a>
+        <div class="cta2">
+          <a class="btn magnet" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><span>Скачать APK</span></a>
+          <a class="btn line magnet" href="https://github.com/hoangkien1703/dual-sub-replay"><span>★ Звезда на GitHub</span></a>
+          <a class="btn line" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest"><span>Список изменений</span></a>
         </div>
         <p class="fineprint" data-download-backup hidden>Не скачивается? <a href="https://hoangkien1703.github.io/dual-sub-replay/DualSub-Replay.apk">Попробуйте эту ссылку</a>.</p>
       </div>
@@ -431,5 +463,11 @@
   </footer>
   <script src="../downloads.js" defer></script>
   <script src="../site.js" defer></script>
+  <script src="../demo-data.js" defer></script>
+  <script src="../vendor/gsap.min.js" defer></script>
+  <script src="../vendor/ScrollTrigger.min.js" defer></script>
+  <script src="../vendor/SplitText.min.js" defer></script>
+  <script src="../vendor/lenis.min.js" defer></script>
+  <script src="../motion.js" defer></script>
 </body>
 </html>

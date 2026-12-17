@@ -222,5 +222,17 @@
     "privacy_label": "Quyền riêng tư",
     "report_label": "Báo lỗi",
     "disclaimer": "Không liên kết với YouTube hay Google. Việc lấy phụ đề dựa trên trang web công khai của YouTube và có thể ngừng hoạt động khi YouTube thay đổi."
+  },
+  "demo": {
+    "hint": "Chạm vào một dòng để nghe lại. Chạm vào một từ để xem nghĩa.",
+    "toast": "Đang phát lại câu này",
+    "hear": "Nghe",
+    "pos": {
+      "n": "danh từ",
+      "v": "động từ",
+      "a": "tính từ",
+      "r": "trạng từ",
+      "p": "đại từ"
+    }
   }
 }

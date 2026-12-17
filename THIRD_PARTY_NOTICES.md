@@ -139,6 +139,14 @@ Use JDK 17, Android SDK 36, and the committed Gradle wrapper. Run `bash ./gradle
 
 The release signing keys are not necessary to build or install modified versions. This application does not restrict installation of user-built variants.
 
+## Website (`site/`)
+
+The website on GitHub Pages serves these files from `site/` (they are not part of the APK):
+- GSAP 3.13.0 with ScrollTrigger and SplitText (`site/vendor/gsap.min.js`, `ScrollTrigger.min.js`, `SplitText.min.js`, from the `gsap` npm package): copyright GreenSock, Inc. (Webflow), under GSAP's Standard "No Charge" License ([terms](https://gsap.com/standard-license)). This is a free licence but not an OSI open-source licence.
+- Lenis 1.3.4 (`site/vendor/lenis.min.js`, from the `lenis` npm package): MIT, copyright darkroom.engineering. Licence in `site/vendor/LICENSE-lenis.txt`.
+- Inter (`site/fonts/inter-*.woff2`, from `@fontsource/inter`): SIL Open Font License 1.1, copyright The Inter Project Authors. Licence in `site/fonts/LICENSE-Inter.txt`.
+- Plus Jakarta Sans (`site/fonts/plus-jakarta-sans-*.woff2`, from `@fontsource/plus-jakarta-sans`): SIL Open Font License 1.1, copyright The Plus Jakarta Sans Project Authors. Licence in `site/fonts/LICENSE-PlusJakartaSans.txt`.
+
 ## Browser extension (`browser-extension/`)
 
 The Chrome extension carries these data files (the first two are copies of the app's own):

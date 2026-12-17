@@ -221,5 +221,17 @@
     "privacy_label": "Datenschutz",
     "report_label": "Problem melden",
     "disclaimer": "Nicht verbunden mit YouTube, Google oder Language Reactor. Der Abruf von Untertiteln nutzt öffentliche YouTube-Webseiten und kann bei Änderungen durch YouTube ausfallen."
+  },
+  "demo": {
+    "hint": "Tippe auf eine Zeile, um sie zu wiederholen, oder auf ein Wort für seine Bedeutung.",
+    "toast": "Dieser Satz wird wiederholt",
+    "hear": "Anhören",
+    "pos": {
+      "n": "Nomen",
+      "v": "Verb",
+      "a": "Adjektiv",
+      "r": "Adverb",
+      "p": "Pronomen"
+    }
   }
 }

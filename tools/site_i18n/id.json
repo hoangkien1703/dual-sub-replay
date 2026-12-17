@@ -221,5 +221,17 @@
     "privacy_label": "Privasi",
     "report_label": "Laporkan masalah",
     "disclaimer": "Tidak berafiliasi dengan YouTube, Google, atau Language Reactor. Pengambilan subtitle memakai halaman web publik YouTube dan dapat terhenti bila YouTube mengubahnya."
+  },
+  "demo": {
+    "hint": "Ketuk satu baris untuk memutar ulang. Ketuk kata untuk melihat artinya.",
+    "toast": "Memutar ulang kalimat ini",
+    "hear": "Dengar",
+    "pos": {
+      "n": "kata benda",
+      "v": "kata kerja",
+      "a": "kata sifat",
+      "r": "kata keterangan",
+      "p": "kata ganti"
+    }
   }
 }

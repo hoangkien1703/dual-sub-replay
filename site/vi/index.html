@@ -21,9 +21,11 @@
   <link rel="alternate" hreflang="az" href="https://hoangkien1703.github.io/dual-sub-replay/az/">
   <link rel="alternate" hreflang="x-default" href="https://hoangkien1703.github.io/dual-sub-replay/">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../home.css">
   <script>document.documentElement.classList.add('js')</script>
-  <meta name="theme-color" content="#0b1c20">
+  <meta name="theme-color" content="#030a11">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="DualSub Replay">
   <meta property="og:title" content="DualSub Replay: Phụ đề song ngữ YouTube trên Android">
@@ -161,55 +163,74 @@
   }
   </script>
 </head>
-<body>
-  <header class="wrap topbar">
+<body class="home">
+  <canvas id="ocean" class="ocean-bg" aria-hidden="true"></canvas>
+  <div class="read-progress" aria-hidden="true"></div>
+  <header class="nav2 topbar" id="nav">
     <a class="brand" href="./"><img src="../favicon.svg" alt="" width="32" height="32">DualSub Replay</a>
     <nav aria-label="Menu chính">
       <a class="optional" href="#tinh-nang">Tính năng</a>
       <a class="optional" href="#hoi-dap">Hỏi đáp</a>
-      <details class="lang-picker">
-        <summary aria-label="Ngôn ngữ"><svg class="lang-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 0 0 18M12 3a13 13 0 0 1 0 18"/></svg><span class="lang-name-full">Tiếng Việt</span><span class="lang-name-short" aria-hidden="true">Tiếng Việt</span><svg class="lang-caret" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></summary>
-        <ul class="lang-menu">
-          <li><a href="../" hreflang="en" lang="en" data-site-lang="en">English</a></li>
-          <li><a href="./" hreflang="vi" lang="vi" data-site-lang="vi" aria-current="page">Tiếng Việt</a></li>
-          <li><a href="../zh-cn/" hreflang="zh-Hans" lang="zh-CN" data-site-lang="zh-cn">简体中文</a></li>
-          <li><a href="../zh-tw/" hreflang="zh-Hant" lang="zh-TW" data-site-lang="zh-tw">繁體中文</a></li>
-          <li><a href="../ja/" hreflang="ja" lang="ja" data-site-lang="ja">日本語</a></li>
-          <li><a href="../ko/" hreflang="ko" lang="ko" data-site-lang="ko">한국어</a></li>
-          <li><a href="../es/" hreflang="es" lang="es" data-site-lang="es">Español</a></li>
-          <li><a href="../pt-br/" hreflang="pt-BR" lang="pt-BR" data-site-lang="pt-br">Português (Brasil)</a></li>
-          <li><a href="../de/" hreflang="de" lang="de" data-site-lang="de">Deutsch</a></li>
-          <li><a href="../fr/" hreflang="fr" lang="fr" data-site-lang="fr">Français</a></li>
-          <li><a href="../ru/" hreflang="ru" lang="ru" data-site-lang="ru">Русский</a></li>
-          <li><a href="../id/" hreflang="id" lang="id" data-site-lang="id">Bahasa Indonesia</a></li>
-          <li><a href="../az/" hreflang="az" lang="az" data-site-lang="az">Azərbaycan dili</a></li>
-        </ul>
-      </details>
-      <a href="https://github.com/hoangkien1703/dual-sub-replay">GitHub</a>
+        <details class="lang-picker">
+          <summary aria-label="Ngôn ngữ"><svg class="lang-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 0 0 18M12 3a13 13 0 0 1 0 18"/></svg><span class="lang-name-full">Tiếng Việt</span><span class="lang-name-short" aria-hidden="true">Tiếng Việt</span><svg class="lang-caret" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></summary>
+          <ul class="lang-menu">
+            <li><a href="../" hreflang="en" lang="en" data-site-lang="en">English</a></li>
+            <li><a href="./" hreflang="vi" lang="vi" data-site-lang="vi" aria-current="page">Tiếng Việt</a></li>
+            <li><a href="../zh-cn/" hreflang="zh-Hans" lang="zh-CN" data-site-lang="zh-cn">简体中文</a></li>
+            <li><a href="../zh-tw/" hreflang="zh-Hant" lang="zh-TW" data-site-lang="zh-tw">繁體中文</a></li>
+            <li><a href="../ja/" hreflang="ja" lang="ja" data-site-lang="ja">日本語</a></li>
+            <li><a href="../ko/" hreflang="ko" lang="ko" data-site-lang="ko">한국어</a></li>
+            <li><a href="../es/" hreflang="es" lang="es" data-site-lang="es">Español</a></li>
+            <li><a href="../pt-br/" hreflang="pt-BR" lang="pt-BR" data-site-lang="pt-br">Português (Brasil)</a></li>
+            <li><a href="../de/" hreflang="de" lang="de" data-site-lang="de">Deutsch</a></li>
+            <li><a href="../fr/" hreflang="fr" lang="fr" data-site-lang="fr">Français</a></li>
+            <li><a href="../ru/" hreflang="ru" lang="ru" data-site-lang="ru">Русский</a></li>
+            <li><a href="../id/" hreflang="id" lang="id" data-site-lang="id">Bahasa Indonesia</a></li>
+            <li><a href="../az/" hreflang="az" lang="az" data-site-lang="az">Azərbaycan dili</a></li>
+          </ul>
+        </details>
       <a class="optional" href="https://discord.gg/qgcYvwvEw6">Discord</a>
+      <a class="gh" href="https://github.com/hoangkien1703/dual-sub-replay" aria-label="GitHub"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.38-5.27 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg><span data-stars hidden></span></a>
     </nav>
   </header>
 
   <main>
-    <div class="wrap hero">
-      <div class="hero-text">
-        <a class="pill" href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259"><span class="pill-dot" aria-hidden="true"></span>Sắp có trên Google Play: tham gia thử nghiệm</a>
-        <h1>Phụ đề song ngữ cho YouTube. <span>Chạm để nghe lại từng câu.</span></h1>
+    <div class="wrap2 hero2">
+      <div class="hero-copy">
+        <a class="eyebrow" href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259"><span class="dot" aria-hidden="true"></span>Sắp có trên Google Play: tham gia thử nghiệm</a>
+        <h1>Phụ đề song ngữ cho YouTube. <span class="grad">Chạm để nghe lại từng câu.</span></h1>
         <p class="lead">DualSub Replay là ứng dụng Android <mark class="hl">miễn phí, mã nguồn mở</mark> giúp bạn học ngoại ngữ qua YouTube. Xem phụ đề gốc và bản dịch cùng lúc, rồi chạm vào câu bất kỳ để nghe lại.</p>
-        <div class="cta">
-          <a class="button primary" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">Tải APK</a>
-          <a class="button" href="https://github.com/hoangkien1703/dual-sub-replay">★ Gắn sao trên GitHub</a>
+        <div class="cta2">
+          <a class="btn magnet" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><span>Tải APK</span></a>
+          <a class="btn line magnet" href="https://github.com/hoangkien1703/dual-sub-replay"><span>★ Gắn sao trên GitHub</span></a>
         </div>
         <p class="fineprint" data-download-backup hidden>Không tải được? <a href="https://hoangkien1703.github.io/dual-sub-replay/DualSub-Replay.apk">Thử link này</a>.</p>
-        <p class="fineprint"><strong data-download-count data-suffix=" lượt tải. " hidden></strong>Android 8.0 trở lên. Không cần tài khoản, không quảng cáo, không cần API key.</p>
+        <p class="fineprint stats"><strong data-download-count data-suffix=" lượt tải. " hidden></strong>Android 8.0 trở lên. Không cần tài khoản, không quảng cáo, không cần API key.</p>
       </div>
-      <div class="phones">
-        <img class="phone" src="../images/dualsub-replay-japanese-english.webp" width="560" height="1196" alt="DualSub Replay trên điện thoại Android: video YouTube tiếng Nhật với phụ đề tiếng Nhật và bản dịch tiếng Anh ở dưới, các từ trong câu đang phát được tô màu theo từ loại">
-        <img class="phone" src="../images/dualsub-replay-english-vietnamese.webp" width="560" height="1196" alt="DualSub Replay trên điện thoại Android: video YouTube tiếng Anh với phụ đề tiếng Anh và bản dịch tiếng Việt ở dưới, các từ trong câu đang phát được tô màu theo từ loại">
+      <div class="demo" id="demo" data-default="vi" data-pos-n="danh từ" data-pos-v="động từ" data-pos-a="tính từ" data-pos-r="trạng từ" data-pos-p="đại từ">
+        <div class="phone2" id="phone">
+          <div class="screen2">
+            <img class="video" src="../images/demo-video.webp" width="640" height="521" alt="">
+            <div class="vbar" aria-hidden="true"><i id="vprog"></i></div>
+            <div class="panel2">
+              <div class="ph"><span class="cc">CC</span><span id="pair">English</span></div>
+              <ol class="lines2" id="lines" aria-live="off"></ol>
+              <div class="toast2" id="toast" role="status">Đang phát lại câu này</div>
+            </div>
+            <img class="nojs-shot" src="../images/dualsub-replay-english-vietnamese.webp" width="560" height="1196" alt="DualSub Replay trên điện thoại Android: video YouTube tiếng Anh với phụ đề tiếng Anh và bản dịch tiếng Việt ở dưới, các từ trong câu đang phát được tô màu theo từ loại">
+          </div>
+        </div>
+        <div class="wcard" id="wcard" role="dialog" aria-labelledby="wword" hidden>
+          <div class="wtop"><b id="wword"></b><button class="hear" type="button">Nghe</button></div>
+          <p class="pos" id="wpos"></p>
+          <p class="mean" id="wmean"></p>
+        </div>
+        <div class="demo-langs" id="demo-langs"></div>
+        <p class="hint">Chạm vào một dòng để nghe lại. Chạm vào một từ để xem nghĩa.</p>
       </div>
     </div>
 
-    <div class="wrap">
+    <div class="wrap2 tester-wrap">
       <aside class="tester reveal" aria-labelledby="tester-title">
         <div>
           <h2 id="tester-title">DualSub Replay sắp có trên Google Play</h2>
@@ -224,137 +245,148 @@
     </div>
 
     <section id="tinh-nang">
-      <div class="wrap">
-        <h2 class="reveal">Học tiếng Anh và ngoại ngữ qua video YouTube thật</h2>
-        <p class="reveal">Chọn bất kỳ video nào có phụ đề, chọn ngôn ngữ của bạn và luyện nghe từng câu như với một bài hội thoại trong giáo trình.</p>
-
-        <div class="tour">
-          <article class="tour-row reveal">
-            <img class="tour-shot" src="../images/tour-two-lines.webp" width="560" height="1238" loading="lazy" alt="Phụ đề tiếng Nhật kèm bản dịch tiếng Anh dưới video YouTube; câu đang phát được làm nổi bật">
-            <div>
-              <h3>Hai phụ đề cùng lúc</h3>
-              <p>Phụ đề gốc và bản dịch nằm cạnh nhau ngay dưới video, vừa nghe vừa hiểu nghĩa.</p>
-              <ul class="ticks">
-                <li>Chạm vào một câu, video tua về đúng câu đó. Không cần kéo thanh thời gian.</li>
-                <li>Với phụ đề tự động, từ đang được nói sẽ sáng lên khi bạn nghe.</li>
-                <li>Xoay ngang để xem video và phụ đề cạnh nhau.</li>
-              </ul>
-            </div>
+      <div class="wrap2">
+        <h2 class="sec reveal">Học tiếng Anh và ngoại ngữ qua video YouTube thật</h2>
+        <p class="sec-sub reveal">Chọn bất kỳ video nào có phụ đề, chọn ngôn ngữ của bạn và luyện nghe từng câu như với một bài hội thoại trong giáo trình.</p>
+        <div class="story">
+          <div class="story-text">
+          <article class="story-step" data-step="0">
+            <p class="num">01</p>
+            <h3>Hai phụ đề cùng lúc</h3>
+            <p>Phụ đề gốc và bản dịch nằm cạnh nhau ngay dưới video, vừa nghe vừa hiểu nghĩa.</p>
+            <ul class="ticks">
+              <li>Chạm vào một câu, video tua về đúng câu đó. Không cần kéo thanh thời gian.</li>
+              <li>Với phụ đề tự động, từ đang được nói sẽ sáng lên khi bạn nghe.</li>
+              <li>Xoay ngang để xem video và phụ đề cạnh nhau.</li>
+            </ul>
+            <div class="step-shots"><img src="../images/tour-two-lines.webp" width="560" height="1238" loading="lazy" alt="Phụ đề tiếng Nhật kèm bản dịch tiếng Anh dưới video YouTube; câu đang phát được làm nổi bật"></div>
           </article>
-          <article class="tour-row reveal">
-            <img class="tour-shot" src="../images/tour-translate.webp" width="560" height="1238" loading="lazy" alt="Phụ đề tiếng Anh kèm bản dịch tiếng Trung; các từ trong câu đang phát được tô màu theo từ loại">
-            <div>
-              <h3>Dịch sang 102 ngôn ngữ</h3>
-              <p>Mặc định dùng Google Dịch trực tuyến cho chất lượng tốt nhất. Muốn dịch ngay trên điện thoại? Chuyển sang Google ML Kit, dịch được 59 ngôn ngữ không cần gửi đi đâu.</p>
-              <ul class="ticks">
-                <li>Các từ trong câu đang phát được tô màu theo từ loại.</li>
-                <li>Thêm dòng thứ ba với một ngôn ngữ nữa khi bạn cần.</li>
-              </ul>
-            </div>
+          <article class="story-step" data-step="1">
+            <p class="num">02</p>
+            <h3>Dịch sang 102 ngôn ngữ</h3>
+            <p>Mặc định dùng Google Dịch trực tuyến cho chất lượng tốt nhất. Muốn dịch ngay trên điện thoại? Chuyển sang Google ML Kit, dịch được 59 ngôn ngữ không cần gửi đi đâu.</p>
+            <ul class="ticks">
+              <li>Các từ trong câu đang phát được tô màu theo từ loại.</li>
+              <li>Thêm dòng thứ ba với một ngôn ngữ nữa khi bạn cần.</li>
+            </ul>
+            <div class="step-shots"><img src="../images/tour-translate.webp" width="560" height="1238" loading="lazy" alt="Phụ đề tiếng Anh kèm bản dịch tiếng Trung; các từ trong câu đang phát được tô màu theo từ loại"></div>
           </article>
-          <article class="tour-row reveal">
-            <img class="tour-shot" src="../images/tour-word-card.webp" width="560" height="1238" loading="lazy" alt="Thẻ từ của từ tiếng Trung 所以: nghĩa so, liên từ, phiên âm suǒyǐ, từng chữ Hán và mẫu ngữ pháp 因为…所以 kèm cấp HSK">
-            <div>
-              <h3>Chạm vào từ để xem nghĩa và ngữ pháp</h3>
-              <p>Nghe phát âm, xem từ loại và ngữ pháp xung quanh. Tiếng Anh, tiếng Tây Ban Nha, tiếng Đức, tiếng Nhật và tiếng Trung có giải thích ngữ pháp kèm cấp CEFR, JLPT hoặc HSK, dùng được cả khi không có mạng.</p>
-              <ul class="ticks">
-                <li>Lưu từ kèm câu gốc và ôn tập theo phương pháp lặp lại ngắt quãng.</li>
-                <li>Gửi sang Anki, hoặc đánh dấu những từ bạn đã biết từ bộ thẻ Anki.</li>
-              </ul>
-            </div>
+          <article class="story-step" data-step="2">
+            <p class="num">03</p>
+            <h3>Chạm vào từ để xem nghĩa và ngữ pháp</h3>
+            <p>Nghe phát âm, xem từ loại và ngữ pháp xung quanh. Tiếng Anh, tiếng Tây Ban Nha, tiếng Đức, tiếng Nhật và tiếng Trung có giải thích ngữ pháp kèm cấp CEFR, JLPT hoặc HSK, dùng được cả khi không có mạng.</p>
+            <ul class="ticks">
+              <li>Lưu từ kèm câu gốc và ôn tập theo phương pháp lặp lại ngắt quãng.</li>
+              <li>Gửi sang Anki, hoặc đánh dấu những từ bạn đã biết từ bộ thẻ Anki.</li>
+            </ul>
+            <div class="step-shots"><img src="../images/tour-word-card.webp" width="560" height="1238" loading="lazy" alt="Thẻ từ của từ tiếng Trung 所以: nghĩa so, liên từ, phiên âm suǒyǐ, từng chữ Hán và mẫu ngữ pháp 因为…所以 kèm cấp HSK"></div>
           </article>
-          <article class="tour-row reveal">
-            <img class="tour-shot" src="../images/tour-songs.webp" width="560" height="1238" loading="lazy" alt="Video ca nhạc với phụ đề tiếng Anh do AI tạo và bản dịch tiếng Trung bên dưới; các từ của câu đang phát được tô màu theo từ loại">
-            <div>
-              <h3>Phụ đề cho bài hát, kể cả khi video không có phụ đề</h3>
-              <p>Video ca nhạc thường không có phụ đề, hoặc chỉ có phụ đề tự động hay nghe sai lời. DualSub Replay tìm lời bài hát thật, khớp theo thời gian, hoàn toàn miễn phí. Nếu không có, AI sẽ nghe video và viết phụ đề.</p>
-              <ul class="ticks">
-                <li>Lời bài hát khớp thời gian lấy miễn phí từ LRCLIB, không cần khóa.</li>
-                <li>Video không có phụ đề nào? Phụ đề AI dùng được cho mọi video với khóa Gemini miễn phí.</li>
-                <li>Video tổng hợp nhiều bài có chương được lấy lời theo từng bài.</li>
-              </ul>
-            </div>
+          <article class="story-step" data-step="3">
+            <p class="num">04</p>
+            <h3>Phụ đề cho bài hát, kể cả khi video không có phụ đề</h3>
+            <p>Video ca nhạc thường không có phụ đề, hoặc chỉ có phụ đề tự động hay nghe sai lời. DualSub Replay tìm lời bài hát thật, khớp theo thời gian, hoàn toàn miễn phí. Nếu không có, AI sẽ nghe video và viết phụ đề.</p>
+            <ul class="ticks">
+              <li>Lời bài hát khớp thời gian lấy miễn phí từ LRCLIB, không cần khóa.</li>
+              <li>Video không có phụ đề nào? Phụ đề AI dùng được cho mọi video với khóa Gemini miễn phí.</li>
+              <li>Video tổng hợp nhiều bài có chương được lấy lời theo từng bài.</li>
+            </ul>
+            <div class="step-shots"><img src="../images/tour-songs.webp" width="560" height="1238" loading="lazy" alt="Video ca nhạc với phụ đề tiếng Anh do AI tạo và bản dịch tiếng Trung bên dưới; các từ của câu đang phát được tô màu theo từ loại"></div>
           </article>
-          <article class="tour-row tour-row-pair reveal">
-            <figure class="tour-shots">
-              <img class="tour-shot" src="../images/tour-livestream-vtuber.webp" width="560" height="1238" loading="lazy" alt="Buổi phát trực tiếp của một VTuber Nhật Bản: phụ đề trực tiếp do AI viết, trộn tiếng Nhật và tiếng Anh, kèm bản dịch tiếng Việt, và các câu trước đó bên dưới có nút phát lại">
-              <img class="tour-shot" src="../images/tour-livestream.webp" width="560" height="1238" loading="lazy" alt="Buổi phát trực tiếp trên YouTube không có phụ đề: phụ đề trực tiếp tiếng Anh do AI viết, kèm bản dịch tiếng Đức, và các câu trước đó bên dưới có nút phát lại">
-            </figure>
-            <div>
-              <h3>DualSub real-time Livestream</h3>
-              <p>Buổi phát trực tiếp không có phụ đề? Chạm “Bắt đầu phụ đề trực tiếp bằng AI”, Gemini sẽ viết phụ đề theo thời gian thực từ âm thanh của video và dịch từng câu ngay khi câu kết thúc.</p>
-              <ul class="ticks">
-                <li>Dùng khóa Gemini miễn phí của riêng bạn.</li>
-                <li>Chỉ có ở bản GitHub, không có ở bản Google Play.</li>
-              </ul>
-            </div>
+          <article class="story-step" data-step="4">
+            <p class="num">05</p>
+            <h3>DualSub real-time Livestream</h3>
+            <p>Buổi phát trực tiếp không có phụ đề? Chạm “Bắt đầu phụ đề trực tiếp bằng AI”, Gemini sẽ viết phụ đề theo thời gian thực từ âm thanh của video và dịch từng câu ngay khi câu kết thúc.</p>
+            <ul class="ticks">
+              <li>Dùng khóa Gemini miễn phí của riêng bạn.</li>
+              <li>Chỉ có ở bản GitHub, không có ở bản Google Play.</li>
+            </ul>
+            <div class="step-shots"><img src="../images/tour-livestream-vtuber.webp" width="560" height="1238" loading="lazy" alt="Buổi phát trực tiếp của một VTuber Nhật Bản: phụ đề trực tiếp do AI viết, trộn tiếng Nhật và tiếng Anh, kèm bản dịch tiếng Việt, và các câu trước đó bên dưới có nút phát lại"><img src="../images/tour-livestream.webp" width="560" height="1238" loading="lazy" alt="Buổi phát trực tiếp trên YouTube không có phụ đề: phụ đề trực tiếp tiếng Anh do AI viết, kèm bản dịch tiếng Đức, và các câu trước đó bên dưới có nút phát lại"></div>
           </article>
-          <article class="tour-row reveal">
-            <img class="tour-shot" src="../images/tour-ai-help.webp" width="560" height="1238" loading="lazy" alt="Bảng trợ lý AI với các gợi ý như ứng dụng làm được gì và giải thích câu hiện tại">
-            <div>
-              <h3>Trợ lý AI tùy chọn, dùng khóa của bạn</h3>
-              <p>Hỏi một câu nghĩa là gì, vì sao lại nói như vậy, hay một cài đặt nằm ở đâu. Thêm khóa miễn phí hoặc trả phí từ Gemini, OpenAI, Claude hay OpenRouter; chưa thêm thì trợ lý vẫn tắt.</p>
-              <ul class="ticks">
-                <li>Bản dịch trông sai? Dịch lại câu đó bằng AI.</li>
-              </ul>
-            </div>
+          <article class="story-step" data-step="5">
+            <p class="num">06</p>
+            <h3>Trợ lý AI tùy chọn, dùng khóa của bạn</h3>
+            <p>Hỏi một câu nghĩa là gì, vì sao lại nói như vậy, hay một cài đặt nằm ở đâu. Thêm khóa miễn phí hoặc trả phí từ Gemini, OpenAI, Claude hay OpenRouter; chưa thêm thì trợ lý vẫn tắt.</p>
+            <ul class="ticks">
+              <li>Bản dịch trông sai? Dịch lại câu đó bằng AI.</li>
+            </ul>
+            <div class="step-shots"><img src="../images/tour-ai-help.webp" width="560" height="1238" loading="lazy" alt="Bảng trợ lý AI với các gợi ý như ứng dụng làm được gì và giải thích câu hiện tại"></div>
           </article>
+          </div>
+          <div class="story-sticky" aria-hidden="true">
+            <div class="phone2 small">
+              <div class="screen2 story-shots">
+              <img class="on" src="../images/tour-two-lines.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              <img src="../images/tour-translate.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              <img src="../images/tour-word-card.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              <img src="../images/tour-songs.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              <img src="../images/tour-livestream-vtuber.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              <img src="../images/tour-ai-help.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              </div>
+            </div>
+            <div class="story-dots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
         </div>
 
-        <h3 class="more-title reveal">Và còn nữa</h3>
-        <div class="grid">
-          <div class="card reveal">
+        <h2 class="sec more-title reveal">Và còn nữa</h2>
+        <div class="bento">
+          <div class="card2 glow reveal wide">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h13"/></svg></span>
             <h3>Ôn tập nhớ lâu</h3>
             <p>Ôn từ đã lưu bằng lặp lại ngắt quãng, thẻ ghi nhớ phát lại câu gốc, luyện nghe và chép chính tả.</p>
           </div>
-          <div class="card reveal">
+          <div class="card2 glow reveal">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
             <h3>Toàn bộ phụ đề</h3>
             <p>Đọc, tìm kiếm và xuất mọi câu của video, hoặc chọn những câu muốn học.</p>
           </div>
-          <div class="card reveal">
+          <div class="card2 glow tv reveal" id="android-tv">
+            <img src="../images/dualsub-replay-android-tv.webp" width="1193" height="663" loading="lazy" alt="DualSub Replay trên Android TV: video YouTube tiếng Nhật với bảng phụ đề bên cạnh, câu tiếng Nhật tô màu theo từ loại kèm bản dịch tiếng Anh">
+            <div>
+              <h3>Phụ đề song ngữ trên Android TV (beta)</h3>
+              <p>Cùng một tệp APK chạy được trên Android TV và Google TV. Tìm video YouTube bằng điều khiển từ xa, dùng ◀ ▶ để chuyển câu, ▲ để nghe lại, và nhấn OK trên một dòng phụ đề để chọn từ và xem nghĩa.</p>
+            </div>
+          </div>
+          <div class="card2 glow reveal">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.4 6.8 19.2l1-5.9L3.5 9.2l5.9-.8z"/></svg></span>
             <h3>Nghe tiếp khi tắt màn hình</h3>
             <p>Khóa máy mà vẫn nghe tiếp. Phát và tạm dừng bằng tai nghe, màn hình khóa hoặc thông báo.</p>
           </div>
-          <div class="card reveal">
+          <div class="card2 glow reveal">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>
             <h3>Vẫn là YouTube quen thuộc</h3>
             <p>Tìm kiếm, Shorts, bình luận và video đề xuất giữ nguyên. Chia sẻ liên kết YouTube vào ứng dụng để mở ngay.</p>
           </div>
-          <div class="card reveal">
+          <div class="card2 glow reveal">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M10 17h4"/></svg></span>
             <h3>Cả Bilibili (beta)</h3>
             <p>Bật Bilibili trong Cài đặt để xem video bilibili.com và bilibili.tv với phụ đề song ngữ.</p>
           </div>
-          <div class="card reveal">
+          <div class="card2 glow reveal wide">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></span>
             <h3>Riêng tư ngay từ đầu</h3>
             <p>Không tài khoản, không theo dõi, không quảng cáo. Nội dung bạn xem không bị gửi lên máy chủ của dự án.</p>
           </div>
         </div>
-        <img class="shot reveal" src="../images/dualsub-replay-full-hd.jpg" width="1920" height="1080" loading="lazy" alt="Video phỏng vấn nằm ngang với phụ đề tiếng Anh và bản dịch tiếng Việt bên dưới">
+        <img class="shot2 reveal" src="../images/dualsub-replay-full-hd.jpg" width="1920" height="1080" loading="lazy" alt="Video phỏng vấn nằm ngang với phụ đề tiếng Anh và bản dịch tiếng Việt bên dưới">
       </div>
     </section>
 
-    <section id="cach-dung">
-      <div class="wrap">
-        <h2>Cách xem YouTube với phụ đề song ngữ trên Android</h2>
-        <ol class="steps">
-          <li>Tải <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">DualSub-Replay.apk</a> và mở tệp. Nếu Android hỏi, hãy cho phép trình duyệt cài ứng dụng không rõ nguồn.</li>
-          <li>Mở DualSub Replay, chọn ngôn ngữ và tìm video trên YouTube như bình thường.</li>
-          <li>Chọn video có phụ đề. Phụ đề gốc và bản dịch hiện dưới video, hoặc bên cạnh khi xoay ngang.</li>
-          <li>Chạm vào đoạn phụ đề để nghe lại câu đó. Vuốt bảng phụ đề sang bên để xem bình luận và video khác.</li>
+    <section id="cach-dung" class="howto">
+      <div class="wrap2">
+        <h2 class="sec reveal">Cách xem YouTube với phụ đề song ngữ trên Android</h2>
+        <svg class="path" viewBox="0 0 1200 110" preserveAspectRatio="none" aria-hidden="true"><path id="pathline" d="M40 70 C 300 -10, 450 110, 600 55 S 900 -10, 1160 60"/></svg>
+        <ol class="three">
+          <li class="reveal">Tải <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">DualSub-Replay.apk</a> và mở tệp. Nếu Android hỏi, hãy cho phép trình duyệt cài ứng dụng không rõ nguồn.</li>
+          <li class="reveal">Mở DualSub Replay, chọn ngôn ngữ và tìm video trên YouTube như bình thường.</li>
+          <li class="reveal">Chọn video có phụ đề. Phụ đề gốc và bản dịch hiện dưới video, hoặc bên cạnh khi xoay ngang.</li>
+          <li class="reveal">Chạm vào đoạn phụ đề để nghe lại câu đó. Vuốt bảng phụ đề sang bên để xem bình luận và video khác.</li>
         </ol>
       </div>
     </section>
 
-    <section id="android-tv">
-      <div class="wrap">
-        <h2>Phụ đề song ngữ trên Android TV (beta)</h2>
-        <p>Cùng một tệp APK chạy được trên Android TV và Google TV. Tìm video YouTube bằng điều khiển từ xa, dùng ◀ ▶ để chuyển câu, ▲ để nghe lại, và nhấn OK trên một dòng phụ đề để chọn từ và xem nghĩa.</p>
-        <img class="shot reveal" src="../images/dualsub-replay-android-tv.webp" width="1193" height="663" loading="lazy" alt="DualSub Replay trên Android TV: video YouTube tiếng Nhật với bảng phụ đề bên cạnh, câu tiếng Nhật tô màu theo từ loại kèm bản dịch tiếng Anh">
-      </div>
-    </section>
-
     <section id="hoi-dap">
-      <div class="wrap">
-        <h2>Câu hỏi thường gặp</h2>
+      <div class="wrap2 faq2">
+        <h2 class="sec">Câu hỏi thường gặp</h2>
         <p>Đang học tiếng Anh? Xem <a href="learn-english/">cách học tiếng Anh qua YouTube</a>. Đang học tiếng Đức? Xem <a href="learn-german/">cách DualSub Replay giải thích ngữ pháp tiếng Đức</a>. Đang học tiếng Nhật? Xem <a href="learn-japanese/">cách DualSub Replay giải thích ngữ pháp tiếng Nhật</a>. Đang so sánh ứng dụng? Đọc <a href="best-android-apps-learn-languages-youtube/">các ứng dụng Android học ngoại ngữ qua YouTube tốt nhất</a> hoặc <a href="dual-subtitles-youtube-android/">sáu cách xem phụ đề song ngữ trên Android</a>.</p>
         <details>
           <summary>DualSub Replay có miễn phí không?</summary>
@@ -395,13 +427,13 @@
       </div>
     </section>
 
-    <section id="tai-ve">
-      <div class="wrap">
+    <section id="tai-ve" class="final">
+      <div class="wrap2">
         <h2>Bắt đầu học ngoại ngữ với YouTube ngay hôm nay</h2>
         <p>Nếu DualSub Replay giúp ích cho bạn, hãy gắn sao trên GitHub để nhiều người học khác tìm thấy ứng dụng.</p>
-        <div class="cta">
-          <a class="button primary" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">Tải APK</a>
-          <a class="button" href="https://github.com/hoangkien1703/dual-sub-replay">★ Gắn sao trên GitHub</a>
+        <div class="cta2">
+          <a class="btn magnet" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><span>Tải APK</span></a>
+          <a class="btn line magnet" href="https://github.com/hoangkien1703/dual-sub-replay"><span>★ Gắn sao trên GitHub</span></a>
         </div>
         <p class="fineprint" data-download-backup hidden>Không tải được? <a href="https://hoangkien1703.github.io/dual-sub-replay/DualSub-Replay.apk">Thử link này</a>.</p>
       </div>
@@ -418,5 +450,11 @@
   </footer>
   <script src="../downloads.js" defer></script>
   <script src="../site.js" defer></script>
+  <script src="../demo-data.js" defer></script>
+  <script src="../vendor/gsap.min.js" defer></script>
+  <script src="../vendor/ScrollTrigger.min.js" defer></script>
+  <script src="../vendor/SplitText.min.js" defer></script>
+  <script src="../vendor/lenis.min.js" defer></script>
+  <script src="../motion.js" defer></script>
 </body>
 </html>

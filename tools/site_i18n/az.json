@@ -221,5 +221,17 @@
     "privacy_label": "Məxfilik",
     "report_label": "Problem bildir",
     "disclaimer": "YouTube, Google və ya Language Reactor ilə əlaqəsi yoxdur. Altyazıların alınması YouTube-un açıq veb səhifələrindən istifadə edir və YouTube onları dəyişdikdə dayana bilər."
+  },
+  "demo": {
+    "hint": "Təkrar dinləmək üçün sətrə, mənası üçün sözə toxunun.",
+    "toast": "Bu cümlə təkrar səslənir",
+    "hear": "Dinlə",
+    "pos": {
+      "n": "isim",
+      "v": "feil",
+      "a": "sifət",
+      "r": "zərf",
+      "p": "əvəzlik"
+    }
   }
 }

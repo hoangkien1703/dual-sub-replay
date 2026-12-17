@@ -21,9 +21,11 @@
   <link rel="alternate" hreflang="az" href="https://hoangkien1703.github.io/dual-sub-replay/az/">
   <link rel="alternate" hreflang="x-default" href="https://hoangkien1703.github.io/dual-sub-replay/">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../home.css">
   <script>document.documentElement.classList.add('js')</script>
-  <meta name="theme-color" content="#0b1c20">
+  <meta name="theme-color" content="#030a11">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="DualSub Replay">
   <meta property="og:title" content="DualSub Replay: Subtitle Ganda untuk YouTube di Android">
@@ -169,55 +171,74 @@
   }
   </script>
 </head>
-<body>
-  <header class="wrap topbar">
+<body class="home">
+  <canvas id="ocean" class="ocean-bg" aria-hidden="true"></canvas>
+  <div class="read-progress" aria-hidden="true"></div>
+  <header class="nav2 topbar" id="nav">
     <a class="brand" href="./"><img src="../favicon.svg" alt="" width="32" height="32">DualSub Replay</a>
     <nav aria-label="Menu utama">
       <a class="optional" href="#features">Fitur</a>
       <a class="optional" href="#faq">FAQ</a>
-      <details class="lang-picker">
-        <summary aria-label="Bahasa"><svg class="lang-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 0 0 18M12 3a13 13 0 0 1 0 18"/></svg><span class="lang-name-full">Bahasa Indonesia</span><span class="lang-name-short" aria-hidden="true">Indonesia</span><svg class="lang-caret" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></summary>
-        <ul class="lang-menu">
-          <li><a href="../" hreflang="en" lang="en" data-site-lang="en">English</a></li>
-          <li><a href="../vi/" hreflang="vi" lang="vi" data-site-lang="vi">Tiếng Việt</a></li>
-          <li><a href="../zh-cn/" hreflang="zh-Hans" lang="zh-CN" data-site-lang="zh-cn">简体中文</a></li>
-          <li><a href="../zh-tw/" hreflang="zh-Hant" lang="zh-TW" data-site-lang="zh-tw">繁體中文</a></li>
-          <li><a href="../ja/" hreflang="ja" lang="ja" data-site-lang="ja">日本語</a></li>
-          <li><a href="../ko/" hreflang="ko" lang="ko" data-site-lang="ko">한국어</a></li>
-          <li><a href="../es/" hreflang="es" lang="es" data-site-lang="es">Español</a></li>
-          <li><a href="../pt-br/" hreflang="pt-BR" lang="pt-BR" data-site-lang="pt-br">Português (Brasil)</a></li>
-          <li><a href="../de/" hreflang="de" lang="de" data-site-lang="de">Deutsch</a></li>
-          <li><a href="../fr/" hreflang="fr" lang="fr" data-site-lang="fr">Français</a></li>
-          <li><a href="../ru/" hreflang="ru" lang="ru" data-site-lang="ru">Русский</a></li>
-          <li><a href="./" hreflang="id" lang="id" data-site-lang="id" aria-current="page">Bahasa Indonesia</a></li>
-          <li><a href="../az/" hreflang="az" lang="az" data-site-lang="az">Azərbaycan dili</a></li>
-        </ul>
-      </details>
-      <a href="https://github.com/hoangkien1703/dual-sub-replay">GitHub</a>
+        <details class="lang-picker">
+          <summary aria-label="Bahasa"><svg class="lang-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 0 0 18M12 3a13 13 0 0 1 0 18"/></svg><span class="lang-name-full">Bahasa Indonesia</span><span class="lang-name-short" aria-hidden="true">Indonesia</span><svg class="lang-caret" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></summary>
+          <ul class="lang-menu">
+            <li><a href="../" hreflang="en" lang="en" data-site-lang="en">English</a></li>
+            <li><a href="../vi/" hreflang="vi" lang="vi" data-site-lang="vi">Tiếng Việt</a></li>
+            <li><a href="../zh-cn/" hreflang="zh-Hans" lang="zh-CN" data-site-lang="zh-cn">简体中文</a></li>
+            <li><a href="../zh-tw/" hreflang="zh-Hant" lang="zh-TW" data-site-lang="zh-tw">繁體中文</a></li>
+            <li><a href="../ja/" hreflang="ja" lang="ja" data-site-lang="ja">日本語</a></li>
+            <li><a href="../ko/" hreflang="ko" lang="ko" data-site-lang="ko">한국어</a></li>
+            <li><a href="../es/" hreflang="es" lang="es" data-site-lang="es">Español</a></li>
+            <li><a href="../pt-br/" hreflang="pt-BR" lang="pt-BR" data-site-lang="pt-br">Português (Brasil)</a></li>
+            <li><a href="../de/" hreflang="de" lang="de" data-site-lang="de">Deutsch</a></li>
+            <li><a href="../fr/" hreflang="fr" lang="fr" data-site-lang="fr">Français</a></li>
+            <li><a href="../ru/" hreflang="ru" lang="ru" data-site-lang="ru">Русский</a></li>
+            <li><a href="./" hreflang="id" lang="id" data-site-lang="id" aria-current="page">Bahasa Indonesia</a></li>
+            <li><a href="../az/" hreflang="az" lang="az" data-site-lang="az">Azərbaycan dili</a></li>
+          </ul>
+        </details>
       <a class="optional" href="https://discord.gg/qgcYvwvEw6">Discord</a>
+      <a class="gh" href="https://github.com/hoangkien1703/dual-sub-replay" aria-label="GitHub"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.38-5.27 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg><span data-stars hidden></span></a>
     </nav>
   </header>
 
   <main>
-    <div class="wrap hero">
-      <div class="hero-text">
-        <a class="pill" href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259"><span class="pill-dot" aria-hidden="true"></span>Segera di Google Play: bergabung jadi penguji</a>
-        <h1>Subtitle ganda untuk YouTube. <span>Ulangi kalimat mana pun.</span></h1>
+    <div class="wrap2 hero2">
+      <div class="hero-copy">
+        <a class="eyebrow" href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259"><span class="dot" aria-hidden="true"></span>Segera di Google Play: bergabung jadi penguji</a>
+        <h1>Subtitle ganda untuk YouTube. <span class="grad">Ulangi kalimat mana pun.</span></h1>
         <p class="lead">DualSub Replay adalah aplikasi Android <mark class="hl">gratis dan open-source</mark> untuk belajar bahasa lewat YouTube. Lihat subtitle asli dan terjemahannya bersamaan, lalu ketuk baris mana saja untuk mendengarnya lagi.</p>
-        <div class="cta">
-          <a class="button primary" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">Unduh APK</a>
-          <a class="button" href="https://github.com/hoangkien1703/dual-sub-replay">★ Beri Bintang di GitHub</a>
+        <div class="cta2">
+          <a class="btn magnet" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><span>Unduh APK</span></a>
+          <a class="btn line magnet" href="https://github.com/hoangkien1703/dual-sub-replay"><span>★ Beri Bintang di GitHub</span></a>
         </div>
         <p class="fineprint" data-download-backup hidden>Tidak bisa mengunduh? <a href="https://hoangkien1703.github.io/dual-sub-replay/DualSub-Replay.apk">Coba tautan ini</a>.</p>
-        <p class="fineprint"><strong data-download-count data-suffix=" unduhan. " hidden></strong>Android 8.0 atau lebih baru. Tanpa akun, tanpa iklan, tanpa kunci API.</p>
+        <p class="fineprint stats"><strong data-download-count data-suffix=" unduhan. " hidden></strong>Android 8.0 atau lebih baru. Tanpa akun, tanpa iklan, tanpa kunci API.</p>
       </div>
-      <div class="phones">
-        <img class="phone" src="../images/dualsub-replay-japanese-english.webp" width="560" height="1196" alt="DualSub Replay di ponsel Android: video YouTube berbahasa Jepang dengan subtitle Jepang dan terjemahan Inggris di bawahnya, kata-kata diwarnai menurut kelas kata">
-        <img class="phone" src="../images/dualsub-replay-english-vietnamese.webp" width="560" height="1196" alt="DualSub Replay di ponsel Android: video YouTube berbahasa Inggris dengan subtitle Inggris dan terjemahan Vietnam di bawahnya, kata-kata diwarnai menurut kelas kata">
+      <div class="demo" id="demo" data-default="id" data-pos-n="kata benda" data-pos-v="kata kerja" data-pos-a="kata sifat" data-pos-r="kata keterangan" data-pos-p="kata ganti">
+        <div class="phone2" id="phone">
+          <div class="screen2">
+            <img class="video" src="../images/demo-video.webp" width="640" height="521" alt="">
+            <div class="vbar" aria-hidden="true"><i id="vprog"></i></div>
+            <div class="panel2">
+              <div class="ph"><span class="cc">CC</span><span id="pair">English</span></div>
+              <ol class="lines2" id="lines" aria-live="off"></ol>
+              <div class="toast2" id="toast" role="status">Memutar ulang kalimat ini</div>
+            </div>
+            <img class="nojs-shot" src="../images/dualsub-replay-english-vietnamese.webp" width="560" height="1196" alt="DualSub Replay di ponsel Android: video YouTube berbahasa Inggris dengan subtitle Inggris dan terjemahan Vietnam di bawahnya, kata-kata diwarnai menurut kelas kata">
+          </div>
+        </div>
+        <div class="wcard" id="wcard" role="dialog" aria-labelledby="wword" hidden>
+          <div class="wtop"><b id="wword"></b><button class="hear" type="button">Dengar</button></div>
+          <p class="pos" id="wpos"></p>
+          <p class="mean" id="wmean"></p>
+        </div>
+        <div class="demo-langs" id="demo-langs"></div>
+        <p class="hint">Ketuk satu baris untuk memutar ulang. Ketuk kata untuk melihat artinya.</p>
       </div>
     </div>
 
-    <div class="wrap">
+    <div class="wrap2 tester-wrap">
       <aside class="tester reveal" aria-labelledby="tester-title">
         <div>
           <h2 id="tester-title">DualSub Replay segera hadir di Google Play</h2>
@@ -232,138 +253,149 @@
     </div>
 
     <section id="features">
-      <div class="wrap">
-        <h2 class="reveal">Belajar dari video YouTube nyata, satu kalimat demi satu kalimat</h2>
-        <p class="reveal">Pilih video bersubtitle apa saja, tentukan bahasamu, dan pelajari seperti dialog buku pelajaran.</p>
-
-        <div class="tour">
-          <article class="tour-row reveal">
-            <img class="tour-shot" src="../images/tour-two-lines.webp" width="560" height="1238" loading="lazy" alt="Subtitle Jepang dengan terjemahan Inggris di bawah video YouTube; baris yang sedang diputar disorot">
-            <div>
-              <h3>Dua baris subtitle sekaligus</h3>
-              <p>Subtitle asli dan terjemahannya tampil bersamaan di bawah video agar kamu tidak kehilangan makna saat menyimak.</p>
-              <ul class="ticks">
-                <li>Ketuk satu baris dan video langsung melompat ke kalimat itu. Tanpa menggeser bilah waktu.</li>
-                <li>Pada subtitle otomatis, kata yang diucapkan menyala mengikuti suara.</li>
-                <li>Putar ke lanskap untuk melihat video dan subtitle berdampingan.</li>
-              </ul>
-            </div>
+      <div class="wrap2">
+        <h2 class="sec reveal">Belajar dari video YouTube nyata, satu kalimat demi satu kalimat</h2>
+        <p class="sec-sub reveal">Pilih video bersubtitle apa saja, tentukan bahasamu, dan pelajari seperti dialog buku pelajaran.</p>
+        <div class="story">
+          <div class="story-text">
+          <article class="story-step" data-step="0">
+            <p class="num">01</p>
+            <h3>Dua baris subtitle sekaligus</h3>
+            <p>Subtitle asli dan terjemahannya tampil bersamaan di bawah video agar kamu tidak kehilangan makna saat menyimak.</p>
+            <ul class="ticks">
+              <li>Ketuk satu baris dan video langsung melompat ke kalimat itu. Tanpa menggeser bilah waktu.</li>
+              <li>Pada subtitle otomatis, kata yang diucapkan menyala mengikuti suara.</li>
+              <li>Putar ke lanskap untuk melihat video dan subtitle berdampingan.</li>
+            </ul>
+            <div class="step-shots"><img src="../images/tour-two-lines.webp" width="560" height="1238" loading="lazy" alt="Subtitle Jepang dengan terjemahan Inggris di bawah video YouTube; baris yang sedang diputar disorot"></div>
           </article>
-          <article class="tour-row reveal">
-            <img class="tour-shot" src="../images/tour-translate.webp" width="560" height="1238" loading="lazy" alt="Subtitle Inggris dengan terjemahan Mandarin; kata-kata di baris yang diputar diwarnai menurut kelas kata">
-            <div>
-              <h3>Terjemahkan ke 102 bahasa</h3>
-              <p>Google Terjemahan online memberikan kualitas terbaik secara bawaan. Lebih suka diproses di ponsel? Beralih ke Google ML Kit yang menerjemahkan 59 bahasa secara offline.</p>
-              <ul class="ticks">
-                <li>Kata-kata pada kalimat yang diputar diwarnai berdasarkan kelas kata.</li>
-                <li>Tambahkan baris ketiga dengan satu bahasa lagi kapan pun dibutuhkan.</li>
-              </ul>
-            </div>
+          <article class="story-step" data-step="1">
+            <p class="num">02</p>
+            <h3>Terjemahkan ke 102 bahasa</h3>
+            <p>Google Terjemahan online memberikan kualitas terbaik secara bawaan. Lebih suka diproses di ponsel? Beralih ke Google ML Kit yang menerjemahkan 59 bahasa secara offline.</p>
+            <ul class="ticks">
+              <li>Kata-kata pada kalimat yang diputar diwarnai berdasarkan kelas kata.</li>
+              <li>Tambahkan baris ketiga dengan satu bahasa lagi kapan pun dibutuhkan.</li>
+            </ul>
+            <div class="step-shots"><img src="../images/tour-translate.webp" width="560" height="1238" loading="lazy" alt="Subtitle Inggris dengan terjemahan Mandarin; kata-kata di baris yang diputar diwarnai menurut kelas kata"></div>
           </article>
-          <article class="tour-row reveal">
-            <img class="tour-shot" src="../images/tour-word-card.webp" width="560" height="1238" loading="lazy" alt="Kartu kata Mandarin 所以 dengan arti, konjungsi, pinyin suǒyǐ, rincian karakter, serta pola tata bahasa 因为…所以 dan tingkat HSK">
-            <div>
-              <h3>Ketuk kata untuk melihat arti dan tata bahasa</h3>
-              <p>Dengar pelafalannya, lihat kelas kata dan tata bahasa di sekitarnya. Bahasa Inggris, Spanyol, Jerman, Jepang, dan Mandarin dilengkapi catatan tata bahasa bertingkat CEFR, JLPT, atau HSK secara offline.</p>
-              <ul class="ticks">
-                <li>Simpan kata beserta kalimatnya dan latih dengan pengulangan berjarak.</li>
-                <li>Kirim ke Anki, atau tandai kata yang sudah kamu kuasai dari dek Anki milikmu.</li>
-              </ul>
-            </div>
+          <article class="story-step" data-step="2">
+            <p class="num">03</p>
+            <h3>Ketuk kata untuk melihat arti dan tata bahasa</h3>
+            <p>Dengar pelafalannya, lihat kelas kata dan tata bahasa di sekitarnya. Bahasa Inggris, Spanyol, Jerman, Jepang, dan Mandarin dilengkapi catatan tata bahasa bertingkat CEFR, JLPT, atau HSK secara offline.</p>
+            <ul class="ticks">
+              <li>Simpan kata beserta kalimatnya dan latih dengan pengulangan berjarak.</li>
+              <li>Kirim ke Anki, atau tandai kata yang sudah kamu kuasai dari dek Anki milikmu.</li>
+            </ul>
+            <div class="step-shots"><img src="../images/tour-word-card.webp" width="560" height="1238" loading="lazy" alt="Kartu kata Mandarin 所以 dengan arti, konjungsi, pinyin suǒyǐ, rincian karakter, serta pola tata bahasa 因为…所以 dan tingkat HSK"></div>
           </article>
-          <article class="tour-row reveal">
-            <img class="tour-shot" src="../images/tour-songs.webp" width="560" height="1238" loading="lazy" alt="Video musik dengan subtitle bahasa Inggris buatan AI dan terjemahan bahasa Mandarin di bawahnya; kata-kata di baris yang sedang diputar diwarnai menurut jenis kata">
-            <div>
-              <h3>Subtitle untuk lagu, bahkan tanpa subtitle</h3>
-              <p>Video musik sering tidak punya subtitle, atau hanya subtitle otomatis yang salah menangkap lirik. DualSub Replay mencarikan lirik asli yang tersinkron secara gratis. Kalau tidak ada, AI mendengarkan video dan menuliskan subtitlenya.</p>
-              <ul class="ticks">
-                <li>Lirik tersinkron diambil gratis dari LRCLIB, tanpa kunci.</li>
-                <li>Tidak ada subtitle sama sekali? Subtitle AI bisa dipakai di video apa pun dengan kunci Gemini gratis.</li>
-                <li>Kompilasi lagu panjang yang punya bab mendapat lirik lagu per lagu.</li>
-              </ul>
-            </div>
+          <article class="story-step" data-step="3">
+            <p class="num">04</p>
+            <h3>Subtitle untuk lagu, bahkan tanpa subtitle</h3>
+            <p>Video musik sering tidak punya subtitle, atau hanya subtitle otomatis yang salah menangkap lirik. DualSub Replay mencarikan lirik asli yang tersinkron secara gratis. Kalau tidak ada, AI mendengarkan video dan menuliskan subtitlenya.</p>
+            <ul class="ticks">
+              <li>Lirik tersinkron diambil gratis dari LRCLIB, tanpa kunci.</li>
+              <li>Tidak ada subtitle sama sekali? Subtitle AI bisa dipakai di video apa pun dengan kunci Gemini gratis.</li>
+              <li>Kompilasi lagu panjang yang punya bab mendapat lirik lagu per lagu.</li>
+            </ul>
+            <div class="step-shots"><img src="../images/tour-songs.webp" width="560" height="1238" loading="lazy" alt="Video musik dengan subtitle bahasa Inggris buatan AI dan terjemahan bahasa Mandarin di bawahnya; kata-kata di baris yang sedang diputar diwarnai menurut jenis kata"></div>
           </article>
-          <article class="tour-row tour-row-pair reveal">
-            <figure class="tour-shots">
-              <img class="tour-shot" src="../images/tour-livestream-vtuber.webp" width="560" height="1238" loading="lazy" alt="Siaran langsung VTuber Jepang: teks langsung buatan AI yang mencampur bahasa Jepang dan Inggris dengan terjemahan Vietnam, dan kalimat sebelumnya di bawahnya dengan tombol putar ulang">
-              <img class="tour-shot" src="../images/tour-livestream.webp" width="560" height="1238" loading="lazy" alt="Siaran langsung YouTube tanpa teks: teks langsung bahasa Inggris buatan AI dengan terjemahan Jerman, dan kalimat sebelumnya di bawahnya dengan tombol putar ulang">
-            </figure>
-            <div>
-              <h3>DualSub real-time Livestream</h3>
-              <p>Siaran langsung tanpa teks? Ketuk Mulai teks langsung AI dan Gemini menulisnya secara real-time dari suara video, lalu menerjemahkan setiap kalimat begitu selesai.</p>
-              <ul class="ticks">
-                <li>Memakai kunci Gemini gratis milik Anda sendiri.</li>
-                <li>Hanya di versi GitHub, tidak di versi Google Play.</li>
-              </ul>
-            </div>
+          <article class="story-step" data-step="4">
+            <p class="num">05</p>
+            <h3>DualSub real-time Livestream</h3>
+            <p>Siaran langsung tanpa teks? Ketuk Mulai teks langsung AI dan Gemini menulisnya secara real-time dari suara video, lalu menerjemahkan setiap kalimat begitu selesai.</p>
+            <ul class="ticks">
+              <li>Memakai kunci Gemini gratis milik Anda sendiri.</li>
+              <li>Hanya di versi GitHub, tidak di versi Google Play.</li>
+            </ul>
+            <div class="step-shots"><img src="../images/tour-livestream-vtuber.webp" width="560" height="1238" loading="lazy" alt="Siaran langsung VTuber Jepang: teks langsung buatan AI yang mencampur bahasa Jepang dan Inggris dengan terjemahan Vietnam, dan kalimat sebelumnya di bawahnya dengan tombol putar ulang"><img src="../images/tour-livestream.webp" width="560" height="1238" loading="lazy" alt="Siaran langsung YouTube tanpa teks: teks langsung bahasa Inggris buatan AI dengan terjemahan Jerman, dan kalimat sebelumnya di bawahnya dengan tombol putar ulang"></div>
           </article>
-          <article class="tour-row reveal">
-            <img class="tour-shot" src="../images/tour-ai-help.webp" width="560" height="1238" loading="lazy" alt="Panel asisten AI dengan saran seperti Apa yang bisa dilakukan aplikasi ini dan Jelaskan kalimat saat ini">
-            <div>
-              <h3>Bantuan AI opsional dengan kunci milikmu sendiri</h3>
-              <p>Tanyakan arti suatu kalimat, alasan pemakaiannya, atau letak pengaturan. Tambahkan kunci gratis atau berbayar dari Gemini, OpenAI, Claude, atau OpenRouter; tetap nonaktif sampai kamu menambahkannya.</p>
-              <ul class="ticks">
-                <li>Terjemahan terasa janggal? Terjemahkan ulang baris itu dengan AI.</li>
-              </ul>
-            </div>
+          <article class="story-step" data-step="5">
+            <p class="num">06</p>
+            <h3>Bantuan AI opsional dengan kunci milikmu sendiri</h3>
+            <p>Tanyakan arti suatu kalimat, alasan pemakaiannya, atau letak pengaturan. Tambahkan kunci gratis atau berbayar dari Gemini, OpenAI, Claude, atau OpenRouter; tetap nonaktif sampai kamu menambahkannya.</p>
+            <ul class="ticks">
+              <li>Terjemahan terasa janggal? Terjemahkan ulang baris itu dengan AI.</li>
+            </ul>
+            <div class="step-shots"><img src="../images/tour-ai-help.webp" width="560" height="1238" loading="lazy" alt="Panel asisten AI dengan saran seperti Apa yang bisa dilakukan aplikasi ini dan Jelaskan kalimat saat ini"></div>
           </article>
+          </div>
+          <div class="story-sticky" aria-hidden="true">
+            <div class="phone2 small">
+              <div class="screen2 story-shots">
+              <img class="on" src="../images/tour-two-lines.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              <img src="../images/tour-translate.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              <img src="../images/tour-word-card.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              <img src="../images/tour-songs.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              <img src="../images/tour-livestream-vtuber.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              <img src="../images/tour-ai-help.webp" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">
+              </div>
+            </div>
+            <div class="story-dots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
         </div>
 
-        <h3 class="more-title reveal">Dan lainnya</h3>
-        <div class="grid">
-          <div class="card reveal">
+        <h2 class="sec more-title reveal">Dan lainnya</h2>
+        <div class="bento">
+          <div class="card2 glow reveal wide">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h13"/></svg></span>
             <h3>Latihan yang melekat di ingatan</h3>
             <p>Ulas kata tersimpan dengan pengulangan berjarak, kartu flash yang memutar kalimatnya, latihan menyimak, dan dikte.</p>
           </div>
-          <div class="card reveal">
+          <div class="card2 glow reveal">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
             <h3>Transkrip lengkap</h3>
             <p>Baca, cari, dan ekspor setiap baris video, atau pilih kalimat tertentu untuk dipelajari.</p>
           </div>
-          <div class="card reveal">
+          <div class="card2 glow tv reveal" id="android-tv">
+            <img src="../images/dualsub-replay-android-tv.webp" width="1193" height="663" loading="lazy" alt="DualSub Replay di Android TV: video YouTube Jepang dengan panel subtitle di samping, kata berwarna menurut kelas kata dan terjemahan Inggris">
+            <div>
+              <h3>Subtitle ganda di Android TV (beta)</h3>
+              <p>APK yang sama berjalan di Android TV dan Google TV. Cari YouTube dengan remote, gunakan ◀ ▶ untuk berpindah baris, ▲ untuk mengulang, dan OK pada baris subtitle untuk memilih kata dan melihat artinya.</p>
+            </div>
+          </div>
+          <div class="card2 glow reveal">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.4 6.8 19.2l1-5.9L3.5 9.2l5.9-.8z"/></svg></span>
             <h3>Tetap diputar saat layar mati</h3>
             <p>Kunci ponselmu dan terus mendengarkan. Putar dan jeda dari earphone, layar kunci, atau notifikasi.</p>
           </div>
-          <div class="card reveal">
+          <div class="card2 glow reveal">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>
             <h3>YouTube yang kamu kenal</h3>
             <p>Pencarian, Shorts, komentar, dan rekomendasi tetap sama. Bagikan tautan YouTube apa saja ke aplikasi untuk membukanya.</p>
           </div>
-          <div class="card reveal">
+          <div class="card2 glow reveal">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M10 17h4"/></svg></span>
             <h3>Bilibili juga (beta)</h3>
             <p>Aktifkan Bilibili di Pengaturan untuk menonton video bilibili.com dan bilibili.tv dengan subtitle ganda.</p>
           </div>
-          <div class="card reveal">
+          <div class="card2 glow reveal wide">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></span>
             <h3>Privat sejak awal</h3>
             <p>Tanpa akun, tanpa pelacakan, tanpa iklan. Tidak ada tontonanmu yang dikirim ke server proyek.</p>
           </div>
         </div>
-        <img class="shot reveal" src="../images/dualsub-replay-full-hd.jpg" width="1920" height="1080" loading="lazy" alt="Video wawancara lanskap dengan subtitle Inggris dan terjemahan Vietnam di bawahnya">
+        <img class="shot2 reveal" src="../images/dualsub-replay-full-hd.jpg" width="1920" height="1080" loading="lazy" alt="Video wawancara lanskap dengan subtitle Inggris dan terjemahan Vietnam di bawahnya">
       </div>
     </section>
 
-    <section id="how">
-      <div class="wrap">
-        <h2>Cara menonton YouTube dengan subtitle ganda di Android</h2>
-        <ol class="steps">
-          <li>Unduh <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">DualSub-Replay.apk</a> lalu buka. Jika Android bertanya, izinkan browser memasang aplikasi tidak dikenal.</li>
-          <li>Buka DualSub Replay, pilih bahasamu, dan cari video di YouTube seperti biasa.</li>
-          <li>Pilih video yang memiliki subtitle. Subtitle asli dan terjemahan muncul di bawah video, atau di samping saat lanskap.</li>
-          <li>Ketuk paragraf subtitle mana saja untuk mengulang kalimat itu. Geser panel untuk melihat komentar dan video lain.</li>
+    <section id="how" class="howto">
+      <div class="wrap2">
+        <h2 class="sec reveal">Cara menonton YouTube dengan subtitle ganda di Android</h2>
+        <svg class="path" viewBox="0 0 1200 110" preserveAspectRatio="none" aria-hidden="true"><path id="pathline" d="M40 70 C 300 -10, 450 110, 600 55 S 900 -10, 1160 60"/></svg>
+        <ol class="three">
+          <li class="reveal">Unduh <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">DualSub-Replay.apk</a> lalu buka. Jika Android bertanya, izinkan browser memasang aplikasi tidak dikenal.</li>
+          <li class="reveal">Buka DualSub Replay, pilih bahasamu, dan cari video di YouTube seperti biasa.</li>
+          <li class="reveal">Pilih video yang memiliki subtitle. Subtitle asli dan terjemahan muncul di bawah video, atau di samping saat lanskap.</li>
+          <li class="reveal">Ketuk paragraf subtitle mana saja untuk mengulang kalimat itu. Geser panel untuk melihat komentar dan video lain.</li>
         </ol>
-        <img class="shot reveal" src="../images/dualsub-replay-landscape.webp" width="1054" height="502" loading="lazy" alt="Mode lanskap dengan video YouTube di kiri dan subtitle Jepang serta Inggris yang bisa diketuk di kanan">
-      </div>
-    </section>
-
-    <section id="android-tv">
-      <div class="wrap">
-        <h2>Subtitle ganda di Android TV (beta)</h2>
-        <p>APK yang sama berjalan di Android TV dan Google TV. Cari YouTube dengan remote, gunakan ◀ ▶ untuk berpindah baris, ▲ untuk mengulang, dan OK pada baris subtitle untuk memilih kata dan melihat artinya.</p>
-        <img class="shot reveal" src="../images/dualsub-replay-android-tv.webp" width="1193" height="663" loading="lazy" alt="DualSub Replay di Android TV: video YouTube Jepang dengan panel subtitle di samping, kata berwarna menurut kelas kata dan terjemahan Inggris">
+        <img class="shot2 reveal" src="../images/dualsub-replay-landscape.webp" width="1054" height="502" loading="lazy" alt="Mode lanskap dengan video YouTube di kiri dan subtitle Jepang serta Inggris yang bisa diketuk di kanan">
       </div>
     </section>
 
     <section id="faq">
-      <div class="wrap">
-        <h2>Pertanyaan yang sering diajukan</h2>
+      <div class="wrap2 faq2">
+        <h2 class="sec">Pertanyaan yang sering diajukan</h2>
         <details>
           <summary>Apakah DualSub Replay gratis?</summary>
           <p>Ya. DualSub Replay gratis dan open-source. Tidak ada iklan, langganan, atau akun, dan tidak perlu kunci API.</p>
@@ -407,14 +439,14 @@
       </div>
     </section>
 
-    <section id="download">
-      <div class="wrap">
+    <section id="download" class="final">
+      <div class="wrap2">
         <h2>Mulai belajar lewat YouTube hari ini</h2>
         <p>Jika DualSub Replay membantumu, bintang di GitHub membantu pelajar lain menemukannya.</p>
-        <div class="cta">
-          <a class="button primary" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">Unduh APK</a>
-          <a class="button" href="https://github.com/hoangkien1703/dual-sub-replay">★ Beri Bintang di GitHub</a>
-          <a class="button" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest">Catatan rilis</a>
+        <div class="cta2">
+          <a class="btn magnet" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><span>Unduh APK</span></a>
+          <a class="btn line magnet" href="https://github.com/hoangkien1703/dual-sub-replay"><span>★ Beri Bintang di GitHub</span></a>
+          <a class="btn line" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest"><span>Catatan rilis</span></a>
         </div>
         <p class="fineprint" data-download-backup hidden>Tidak bisa mengunduh? <a href="https://hoangkien1703.github.io/dual-sub-replay/DualSub-Replay.apk">Coba tautan ini</a>.</p>
       </div>
@@ -431,5 +463,11 @@
   </footer>
   <script src="../downloads.js" defer></script>
   <script src="../site.js" defer></script>
+  <script src="../demo-data.js" defer></script>
+  <script src="../vendor/gsap.min.js" defer></script>
+  <script src="../vendor/ScrollTrigger.min.js" defer></script>
+  <script src="../vendor/SplitText.min.js" defer></script>
+  <script src="../vendor/lenis.min.js" defer></script>
+  <script src="../motion.js" defer></script>
 </body>
 </html>

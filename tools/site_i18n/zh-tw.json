@@ -221,5 +221,17 @@
     "privacy_label": "隱私權政策",
     "report_label": "回報問題",
     "disclaimer": "與 YouTube、Google 或 Language Reactor 無關。字幕讀取使用 YouTube 公開網頁，當 YouTube 變更頁面時可能會中斷。"
+  },
+  "demo": {
+    "hint": "點按一行即可重播，點按單字即可查看釋義。",
+    "toast": "正在重播這句話",
+    "hear": "朗讀",
+    "pos": {
+      "n": "名詞",
+      "v": "動詞",
+      "a": "形容詞",
+      "r": "副詞",
+      "p": "代名詞"
+    }
   }
 }
