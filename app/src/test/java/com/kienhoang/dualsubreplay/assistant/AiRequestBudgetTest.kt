@@ -477,11 +477,8 @@ class AiRequestBudgetTest {
                 object : AiChatTransport {
                     override suspend fun complete(request: AiChatRequest): AiReply {
                         sent += Sent(clock(), request.apiKey, request.model)
-                        val rows =
-                            JSONObject(
-                                request.messages.last().content,
-                            ).getJSONArray("sentences").getJSONObject(0).getJSONArray("rows")
-                        val answer = JSONArray(List(rows.length()) { rows.getString(it) + "." })
+                        val transcript = JSONObject(request.messages.last().content).getString("transcript")
+                        val answer = JSONArray().put(transcript.replace("river", "river."))
                         return AiReply(
                             JSONObject().put("sentences", JSONArray().put(JSONObject().put("id", 1).put("rows", answer))).toString(),
                         )

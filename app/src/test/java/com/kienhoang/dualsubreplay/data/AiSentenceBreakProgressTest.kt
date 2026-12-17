@@ -14,6 +14,19 @@ class AiSentenceBreakProgressTest {
     @get:Rule
     val folder = TemporaryFolder()
 
+    private fun responseFor(text: String) =
+        org.json
+            .JSONObject()
+            .put(
+                "sentences",
+                org.json.JSONArray().put(
+                    org.json
+                        .JSONObject()
+                        .put("id", 1)
+                        .put("rows", org.json.JSONArray().put(text)),
+                ),
+            ).toString()
+
     private fun words(count: Int) = List(count) { "word" }.joinToString(" ")
 
     @Test
@@ -24,7 +37,15 @@ class AiSentenceBreakProgressTest {
             val cues = listOf(RawCaptionCue(0, 90_000, sparse), RawCaptionCue(90_000, 92_000, outro))
             assertTrue(needsAiSentenceBreaks("en", true, cues))
             val rows = mutableListOf<String?>(null, null)
-            assertEquals(1, punctuateTrack(cues, rows, "English", ask = { _, request -> request }))
+            assertEquals(
+                1,
+                punctuateTrack(cues, rows, "English", ask = {
+                    _,
+                    request,
+                    ->
+                    responseFor(org.json.JSONObject(request).getString("transcript"))
+                }),
+            )
             val cache = AiSentenceBreakCache(folder.newFolder())
             val key = cache.keyFor("en", cues)
             cache.write(key, rows)
@@ -78,13 +99,13 @@ class AiSentenceBreakProgressTest {
             for (reply in listOf(text, text.replaceFirst("word", "Word,"))) {
                 val count =
                     punctuateTrack(cues, rows, "English", ask = { _, _ ->
-                        aiSentenceBreakRequest("English", null, listOf(reply)).second
+                        responseFor(reply)
                     }) { error("A reply without a new sentence end must not be saved") }
                 assertEquals(0, count)
                 assertEquals(listOf<String?>(null), rows)
             }
             val fixed = "$text."
-            val response = aiSentenceBreakRequest("English", null, listOf(fixed)).second
+            val response = responseFor(fixed)
             val done = punctuateTrack(cues, rows, "English", ask = { _, _ -> response })
             assertEquals(1, done)
             assertEquals(listOf(fixed), rows)
@@ -98,7 +119,7 @@ class AiSentenceBreakProgressTest {
             val rows = MutableList<String?>(cues.size) { null }
             val cache = AiSentenceBreakCache(folder.newFolder())
             val key = cache.keyFor("en", cues)
-            val reply = aiSentenceBreakRequest("English", null, listOf("$text.")).second
+            val reply = responseFor("$text.")
             var calls = 0
             val done =
                 punctuateTrack(cues, rows, "English", ask = { _, _ -> if (++calls <= 3) reply else null }) { answered ->
