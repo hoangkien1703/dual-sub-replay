@@ -460,6 +460,11 @@ html:not(.js) .nojs-shot {
   cursor: help;
 }
 
+.w.known:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .w.known:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -742,6 +747,38 @@ html:not(.js) .story-step {
 
 .step-shots {
   display: none;
+}
+
+/* Without scripts, or with "reduce motion" on, each step shows its own pictures in place. */
+html:not(.js) .story,
+.story.static {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+html:not(.js) .story-sticky,
+.story.static .story-sticky {
+  display: none;
+}
+
+html:not(.js) .story-step,
+.story.static .story-step {
+  min-height: 0;
+  padding: 32px 0;
+  opacity: 1;
+}
+
+html:not(.js) .step-shots,
+.story.static .step-shots {
+  display: flex;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+html:not(.js) .step-shots img,
+.story.static .step-shots img {
+  width: min(240px, 46%);
+  border: 5px solid #0b141c;
+  border-radius: 24px;
 }
 
 .story-sticky {

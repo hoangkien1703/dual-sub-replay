@@ -147,7 +147,7 @@
           var bits = part.split('|');
           var key = bits[0].toLowerCase().replace(/[^a-z]/g, '');
           var known = Object.prototype.hasOwnProperty.call(data.words, key);
-          return '<span class="w' + (known ? ' known' : '') + '" data-t="' + bits[1] + '" style="--k:' + COLOR[bits[1]] + '">' + escapeHtml(bits[0]) + '</span>';
+          return '<span class="w' + (known ? ' known" tabindex="0" role="button' : '') + '" data-t="' + bits[1] + '" style="--k:' + COLOR[bits[1]] + '">' + escapeHtml(bits[0]) + '</span>';
         }).join(' ');
         li.innerHTML = '<span class="pl" aria-hidden="true"></span><span class="tx"><span class="o" lang="en">' + words +
           '</span><span class="t" lang="' + data.tags[lang] + '">' + escapeHtml(data.translations[lang][i]) + '</span></span>';
@@ -209,10 +209,13 @@
       anim.onfinish = function () { s.remove(); };
     }
 
+    var lastWord = null;
     function closeCard() {
       if (!card || card.hidden) return;
       card.hidden = true;
       paused = false;
+      // Keyboard users go back to the word they opened.
+      if (lastWord && card.contains(document.activeElement)) lastWord.focus();
     }
 
     function openWord(w) {
@@ -220,6 +223,7 @@
       var raw = w.textContent.replace(/[^A-Za-z']/g, '');
       var meanings = data.words[raw.toLowerCase()];
       if (!meanings) return;
+      lastWord = w;
       $('#wword').textContent = raw;
       var pos = $('#wpos');
       pos.textContent = root.getAttribute('data-pos-' + w.getAttribute('data-t')) || '';
@@ -247,7 +251,7 @@
       loop();
     });
     list.addEventListener('keydown', function (e) {
-      if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('ln')) {
+      if ((e.key === 'Enter' || e.key === ' ') && (e.target.classList.contains('ln') || e.target.classList.contains('known'))) {
         e.preventDefault();
         e.target.click();
       }
@@ -356,14 +360,35 @@
 
   /* ---------- Feature story: the phone shows the step in view ---------- */
   (function story() {
+    var box = $('.story');
     var steps = $$('.story-step');
     var shots = $$('.story-shots img');
     var dots = $$('.story-dots i');
     if (!steps.length) return;
+    // With "reduce motion" on, each step shows its own pictures in place, like on a phone.
+    if (reduce && box) { box.classList.add('static'); return; }
+    var active = -1;
+    var turn = 0;
+    var timer = null;
+    function stepShots(i) {
+      return shots.filter(function (s) { return +s.getAttribute('data-step') === i; });
+    }
+    function showShot(i, k) {
+      var mine = stepShots(i);
+      shots.forEach(function (s) { s.classList.toggle('on', s === mine[k % mine.length]); });
+    }
     function set(i) {
-      shots.forEach(function (s, k) { s.classList.toggle('on', k === i); });
+      if (i === active) return;
+      active = i;
+      turn = 0;
+      showShot(i, 0);
       dots.forEach(function (d, k) { d.classList.toggle('on', k === i); });
       steps.forEach(function (s, k) { s.classList.toggle('active', k === i); });
+      clearInterval(timer);
+      // A step with two pictures takes turns between them while it is in view.
+      if (stepShots(i).length > 1) {
+        timer = setInterval(function () { turn += 1; showShot(active, turn); }, 3500);
+      }
     }
     set(0);
     if (!('IntersectionObserver' in window)) return;

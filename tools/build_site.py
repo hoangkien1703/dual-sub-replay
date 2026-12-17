@@ -322,9 +322,14 @@ def render_home(lang, data, translation_languages):
         )
         on = ' class="on"' if i == 0 else ""
         story_shots.append(
-            f'              <img{on} src="{root}images/{row["image"]}" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">'
+            f'              <img{on} data-step="{i}" src="{root}images/{row["image"]}" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">'
         )
-    story_dots = "".join('<i class="on"></i>' if i == 0 else "<i></i>" for i in range(len(story_shots)))
+        # A step with two pictures takes turns between them in the sticky phone.
+        if row.get("second_image"):
+            story_shots.append(
+                f'              <img data-step="{i}" src="{root}images/{row["second_image"]}" width="560" height="1238" loading="lazy" alt="" aria-hidden="true">'
+            )
+    story_dots = "".join('<i class="on"></i>' if i == 0 else "<i></i>" for i in range(len(story_steps)))
 
     cards_html = []
     for i, card in enumerate(features["cards"]):
@@ -405,7 +410,6 @@ def render_home(lang, data, translation_languages):
     kien_lang_attr = "" if lang.code == "en" else ' lang="en"'
     lang_bar_block = f"\n{LANG_BAR_HTML}" if lang.code == "en" else ""
     picker_html = render_home_picker(lang, data["lang_picker_label"], indent="        ")
-    star_label = hero["cta_star"].lstrip("★ ").strip()
 
     return f"""<!doctype html>
 <html lang="{lang.html_lang}">
