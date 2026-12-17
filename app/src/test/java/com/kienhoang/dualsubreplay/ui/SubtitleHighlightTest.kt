@@ -14,6 +14,13 @@ import org.junit.Before
 import org.junit.Test
 
 class SubtitleWordHighlightTest {
+    @Test
+    fun capitalizationDoesNotMoveTheFirstHighlightToTheRepeatedWord() {
+        val times = listOf(SubtitleWord("we", 0, 210), SubtitleWord("we", 1300, 1410))
+        val spans = subtitleWordSpans("We agree we can.", times)
+        assertEquals(listOf(SubtitleWordSpan(0, 0, 2), SubtitleWordSpan(1, 9, 11)), spans)
+    }
+
     @Before
     fun loadEnglishAndChinese() {
         // The app tags English and splits Chinese once their bundled data loads; test that, not the stand-in.

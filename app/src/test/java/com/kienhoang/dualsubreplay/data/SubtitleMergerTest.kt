@@ -5,6 +5,20 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SubtitleMergerTest {
+    @Test fun sentenceCaseDoesNotReplaceTimingsWhenTheFirstWordRepeats() {
+        val words =
+            listOf(
+                SubtitleWord("we", 0, 210),
+                SubtitleWord("agree", 220, 1150),
+                SubtitleWord("we", 1300, 1410),
+                SubtitleWord("can.", 1460, 1900),
+            )
+        val cue = RawCaptionCue(0, 2000, "we agree we can.", words)
+        val row = SubtitleMerger.merge(listOf(cue), enhancedNaturalFlow = true).single()
+        assertEquals("We agree we can.", row.originalText)
+        assertEquals(words, row.words)
+    }
+
     @Test fun mergesShortCuesUntilSentenceBoundary() {
         val merged = SubtitleMerger.merge(
             listOf(

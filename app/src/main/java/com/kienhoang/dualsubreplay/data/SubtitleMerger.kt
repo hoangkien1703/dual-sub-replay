@@ -260,13 +260,8 @@ object SubtitleMerger {
         words.forEach { word ->
             val token = word.text.replace(Regex("\\s+"), " ").trim()
             if (token.isEmpty()) return@forEach
-            val exactStart = text.indexOf(token, searchFrom)
-            val start =
-                if (exactStart >= 0) {
-                    exactStart
-                } else {
-                    text.indexOf(token, searchFrom, ignoreCase = true)
-                }
+            // A capitalized first occurrence may precede an exact lower-case repeat.
+            val start = text.indexOf(token, searchFrom, ignoreCase = true)
             if (start < 0) return false
             matchedCharacters += token.count { !it.isWhitespace() }
             searchFrom = start + token.length
