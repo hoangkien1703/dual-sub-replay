@@ -172,7 +172,7 @@ private fun JSONObject.texts(max: Int): Texts? {
 
 /**
  * Only the project's own pages: the GitHub repository, the website, the Play app (either build) or its
- * closed test, and the testers group. Always https, no other port, no user info.
+ * closed test, the testers group, and the official Discord invite. Always https, no other port, no user info.
  */
 internal fun isAllowedMessageLink(url: String): Boolean {
     val uri = runCatching { URI(url) }.getOrNull() ?: return false
@@ -185,6 +185,7 @@ internal fun isAllowedMessageLink(url: String): Boolean {
             path.startsWith("/apps/testing/$OFFICIAL_APPLICATION_ID") ||
                 (path == "/store/apps/details" && uri.query.orEmpty().startsWith("id=$OFFICIAL_APPLICATION_ID"))
         "groups.google.com" -> path == "/g/dualsub-replay-testers" || path.startsWith("/g/dualsub-replay-testers/")
+        "discord.gg" -> path == "/qgcYvwvEw6" && uri.rawQuery == null && uri.rawFragment == null
         else -> false
     }
 }

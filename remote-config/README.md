@@ -82,7 +82,7 @@ it with the switches, check the signature against the key built into the app, an
 - `title` (≤ 100) and `body` (≤ 1500) need `en`; add `vi`, `es`, `pt-BR`, `id`, `ja`, `ko`, `zh-CN`, `az` for the
   other interface languages (phones fall back to English). Plain text only.
 - `links`: up to 3, labels ≤ 30, only https pages of the GitHub repository, the site, the Play app or closed test,
-  or the testers group.
+  the testers group, or our official Discord invite (`https://discord.gg/qgcYvwvEw6`, supported in app builds with this allowlist; use `https://hoangkien1703.github.io/dual-sub-replay/discord/` when older installed versions must also read the message).
 - `from` / `until`: first and last day it can **arrive** (both included, the phone's own calendar): a phone that
   opens the app on one of those days gets it. Optional.
 - Once it has arrived, a message stays in the inbox for 6 months or until the person deletes it (owner rule
