@@ -161,6 +161,48 @@
         "zh-CN": "大家好：\n\n这是我们一起度过的第一个圣诞节和新年，谢谢你们参与其中。你看的每一个视频、保存的每一个单词、反馈的每一个问题，都在让 DualSub Replay 变得更好。\n\n当我们开始做 DualSub Replay 时，我们想做出我们能做到的最好的双语字幕应用，并且对所有人免费。这是我们的使命，永远不会改变。\n\n无论来年世界如何变化，我们相信人与人之间真诚的沟通与连接，永远是最重要的东西。学习另一种语言，是真正走近一个人最美好的方式之一：理解他们的故事，透过他们的眼睛看世界，拉近我们之间的距离。知道 DualSub Replay 能在这段旅程中贡献一点小小的力量，对我们来说意义非凡。\n\n祝你和家人在这个节日季温暖、健康、幸福，新年美好。\n\n致以温暖的问候，\nDualSub Replay 团队",
         "az": "Hamıya salam,\n\nBu, bizim birlikdə qarşıladığımız ilk Milad və Yeni ildir və bunun bir parçası olduğunuz üçün sizə təşəkkür etmək istəyirik. İzlədiyiniz hər video, saxladığınız hər söz və bildirdiyiniz hər problem DualSub Replay-i daha yaxşı edir.\n\nDualSub Replay-i başlayanda bacardığımız ən yaxşı ikidilli altyazı tətbiqini yaratmaq istəyirdik, hamı üçün pulsuz. Bu, bizim missiyamızdır və heç vaxt dəyişməyəcək.\n\nGələn il dünya nə qədər dəyişsə də, inanırıq ki, insanlar arasında səmimi ünsiyyət və bağlılıq həmişə sahib olduğumuz ən vacib şey olacaq. Başqa bir dil öyrənmək kiməsə həqiqətən yaxınlaşmağın ən gözəl yollarından biridir: onların hekayələrini anlamaq, dünyaya onların gözü ilə baxmaq və aramızdakı məsafəni azaltmaq. DualSub Replay-in bu yolda kiçik bir rol oynaya bilməsi bizim üçün hər şeydir.\n\nSizə və ailənizə bu bayram mövsümündə istilik, sağlamlıq və xoşbəxtlik, həmçinin gözəl bir yeni il arzulayırıq.\n\nHörmətlə,\nDualSub Replay komandası"
       }
+    },
+    {
+      "id": "discord-2026",
+      "until": "2027-01-17",
+      "title": {
+        "en": "Join our official Discord server",
+        "vi": "Tham gia máy chủ Discord chính thức",
+        "es": "Únete a nuestro servidor oficial de Discord",
+        "pt-BR": "Entre no nosso servidor oficial do Discord",
+        "id": "Gabung ke server Discord resmi kami",
+        "ja": "公式 Discord サーバーに参加しよう",
+        "ko": "공식 Discord 서버에 참여하세요",
+        "zh-CN": "加入我们的官方 Discord 服务器",
+        "az": "Rəsmi Discord serverimizə qoşulun"
+      },
+      "body": {
+        "en": "Hi everyone,\n\nWe just opened our official Discord server! It's a place to share your experience using DualSub Replay, talk about language learning, swap tips and videos, and connect with other learners.\n\nFor bug reports, please keep using GitHub (or Report a problem in the menu) so we can track and fix them.\n\nWe'd love to see you there!\nThe DualSub Replay Team",
+        "vi": "Chào mọi người,\n\nChúng mình vừa mở máy chủ Discord chính thức! Đây là nơi để chia sẻ trải nghiệm khi dùng DualSub Replay, trò chuyện về việc học ngoại ngữ, trao đổi mẹo hay cùng video và kết nối với những người học khác.\n\nNếu cần báo lỗi, bạn vẫn hãy dùng GitHub (hoặc mục Báo lỗi trong menu) để chúng mình tiện theo dõi và sửa nhé.\n\nRất mong được gặp bạn ở đó!\nĐội ngũ DualSub Replay",
+        "es": "Hola a todos:\n\n¡Acabamos de abrir nuestro servidor oficial de Discord! Es un lugar para compartir tu experiencia usando DualSub Replay, hablar sobre el aprendizaje de idiomas, intercambiar consejos y videos, y conectar con otros estudiantes.\n\nPara informar de errores, sigue usando GitHub (o Informar de un problema en el menú) para que podamos darles seguimiento y corregirlos.\n\n¡Nos encantaría verte allí!\nEl equipo de DualSub Replay",
+        "pt-BR": "Olá a todos,\n\nAcabamos de abrir o nosso servidor oficial no Discord! É um lugar para compartilhar sua experiência usando o DualSub Replay, conversar sobre aprendizado de idiomas, trocar dicas e vídeos e se conectar com outros estudantes.\n\nPara relatar bugs, continue usando o GitHub (ou Relatar um problema no menu) para podermos acompanhar e corrigir.\n\nVamos adorar ver você por lá!\nEquipe DualSub Replay",
+        "id": "Halo semuanya,\n\nKami baru saja membuka server Discord resmi! Tempat ini untuk berbagi pengalaman memakai DualSub Replay, mengobrol tentang belajar bahasa, bertukar tips dan video, serta terhubung dengan sesama pembelajar.\n\nUntuk laporan bug, silakan tetap gunakan GitHub (atau Laporkan masalah di menu) agar kami bisa melacak dan memperbaikinya.\n\nKami senang sekali jika kamu bergabung di sana!\nTim DualSub Replay",
+        "ja": "皆さん、こんにちは。\n\n公式 Discord サーバーを開設しました！DualSub Replay の使用感や体験を共有したり、語学学習について話したり、おすすめのコツや動画を教え合ったり、他の学習者とつながる場所です。\n\nバグの報告は、引き続き GitHub（またはメニューの「問題を報告」）からお願いします。追跡して修正しやすくなります。\n\nぜひ遊びに来てください！\nDualSub Replay チーム",
+        "ko": "여러분, 안녕하세요.\n\n공식 Discord 서버를 열었어요! DualSub Replay 사용 경험을 나누고, 언어 학습 이야기를 하며, 팁과 영상을 공유하고 다른 학습자들과 소통하는 공간입니다.\n\n버그 신고는 저희가 추적하고 고칠 수 있도록 계속 GitHub(또는 메뉴의 문제 신고)을 이용해 주세요.\n\n그곳에서 만나요!\nDualSub Replay 팀",
+        "zh-CN": "大家好：\n\n我们的官方 Discord 服务器开放啦！你可以在这里分享使用 DualSub Replay 的体验、交流语言学习心得、互相推荐技巧和视频，并结识其他学习者。\n\n如果要反馈 Bug，请继续使用 GitHub（或菜单里的“报告问题”），方便我们追踪和修复。\n\n期待在那里见到你！\nDualSub Replay 团队",
+        "az": "Hamıya salam,\n\nRəsmi Discord serverimizi açdıq! Bura DualSub Replay-dən istifadə təcrübənizi bölüşmək, dil öyrənmək haqqında danışmaq, məsləhət və videolar paylaşmaq və digər öyrənənlərlə tanış olmaq üçündür.\n\nXəta bildirmək üçün izləyib düzəldə bilməyimiz adına GitHub-dan (və ya menyudakı Problem bildir bölməsindən) istifadə etməyə davam edin.\n\nSizi orada görməkdən məmnun olarıq!\nDualSub Replay komandası"
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Join our Discord",
+            "vi": "Tham gia Discord",
+            "es": "Únete a Discord",
+            "pt-BR": "Entrar no Discord",
+            "id": "Gabung ke Discord",
+            "ja": "Discord に参加",
+            "ko": "Discord 참여",
+            "zh-CN": "加入 Discord",
+            "az": "Discord-a qoşul"
+          },
+          "url": "https://hoangkien1703.github.io/dual-sub-replay/discord/"
+        }
+      ]
     }
   ]
 }
