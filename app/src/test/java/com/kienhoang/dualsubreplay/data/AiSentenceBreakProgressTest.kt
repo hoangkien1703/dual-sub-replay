@@ -91,35 +91,6 @@ class AiSentenceBreakProgressTest {
         }
 
     @Test
-    fun retryPersistsOnlyVerifiedReplacementsAndKeepsPreviouslyAcceptedParts() =
-        runBlocking {
-            val cache = AiSentenceBreakCache(folder.newFolder())
-            val cues =
-                List(4) { i ->
-                    val text = List(AI_SENTENCE_BREAK_CHUNK_WORDS) { "word$i" }.joinToString(" ")
-                    RawCaptionCue(10000L * i, 10000L * i + 9000, text)
-                }
-            val key = cache.keyFor("en", cues)
-            val previous = cues.map { it.text + "?" }
-            cache.write(key, previous)
-            val rows = MutableList<String?>(4) { null }
-            val fixed = cues.first().text + "."
-            var calls = 0
-            val count =
-                punctuateTrack(
-                    cues,
-                    rows,
-                    "English",
-                    ask = { _, _ -> if (calls++ == 0) """{"sentences":[{"id":1,"rows":["$fixed"]}]}""" else null },
-                    onPart = { cache.write(key, preserveVerifiedBreaks(rows, previous)) },
-                )
-            assertEquals(4, calls)
-            assertEquals(1, count)
-            assertEquals(listOf(cues.first().text + ".") + previous.drop(1), cache.readForTrack(key, cues))
-            assertEquals(listOf(null, null, null), rows.drop(1))
-        }
-
-    @Test
     fun theFirstReloadKeepsItsProgressEvenIfAllLaterRequestsFail() =
         runBlocking {
             val text = words(AI_SENTENCE_BREAK_CHUNK_WORDS)

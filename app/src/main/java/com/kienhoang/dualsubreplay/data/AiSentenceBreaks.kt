@@ -56,20 +56,13 @@ internal fun needsAiSentenceBreaks(
     languageCode: String?,
     generated: Boolean,
     cues: List<RawCaptionCue>,
-): Boolean = sentenceBreakSkip(languageCode, generated, cues) == null
-
-internal fun sentenceBreakSkip(
-    languageCode: String?,
-    generated: Boolean,
-    cues: List<RawCaptionCue>,
-): BreakStage? {
-    if (!generated) return BreakStage.MANUAL
-    if (languageCode.isNullOrBlank()) return BreakStage.LANGUAGE
-    if (languageCode.substringBefore('-').lowercase(Locale.ROOT) in UNSPACED_LANGUAGES) return BreakStage.LANGUAGE
+): Boolean {
+    if (!generated || languageCode.isNullOrBlank()) return false
+    if (languageCode.substringBefore('-').lowercase(Locale.ROOT) in UNSPACED_LANGUAGES) return false
     val count = cues.sumOf { words(it.text).size }
-    if (count < MIN_WORDS) return BreakStage.SHORT
+    if (count < MIN_WORDS) return false
     val ends = cues.sumOf { cue -> words(cue.text).count(::endsSentence) }
-    return BreakStage.PUNCTUATED.takeIf { ends * WORDS_PER_SENTENCE_END >= count }
+    return ends * WORDS_PER_SENTENCE_END < count
 }
 
 /** The cue ranges sent one request each, about [maxWords] words, never splitting a cue. */
@@ -288,9 +281,10 @@ internal class AiSentenceBreakCache(
 
 /**
  * Punctuates every unfinished part of [cues] through [ask] (the AI translation model, whose requests
- * wait their turn in `AiKeyPacer`), one part at a time, writing answers into [rows]. [onPart] runs
- * after each answered part with how many were answered so far. Stops after
- * [AI_SENTENCE_BREAK_MAX_FAILURES] failed parts in a row; returns the number answered.
+ * wait their turn in `AiKeyPacer`), prioritizing the part nearest [positionMs] and re-checking after
+ * each request. [onPart] runs after each answered part; [onCurrentPart] runs after [onPart] when
+ * that answered part covers the current [positionMs]. Stops after [AI_SENTENCE_BREAK_MAX_FAILURES]
+ * failed parts in a row; returns the number answered.
  */
 internal suspend fun punctuateTrack(
     cues: List<RawCaptionCue>,
@@ -298,7 +292,6 @@ internal suspend fun punctuateTrack(
     languageName: String,
     ask: suspend (system: String, user: String) -> String?,
     positionMs: () -> Long = { 0L },
-    report: (BreakProgress) -> Unit = {},
     onCurrentPart: (answered: Int) -> Unit = {},
     onPart: suspend (answered: Int) -> Unit = {},
 ): Int {
@@ -306,8 +299,6 @@ internal suspend fun punctuateTrack(
     var failures = 0
     val chunks = aiSentenceBreakChunks(cues)
     val todo = chunks.indices.filter { i -> chunks[i].any { rows[it] == null } }.toMutableList()
-    val cached = chunks.size - todo.size
-    var progress = BreakProgress(BreakStage.RUNNING, total = chunks.size, cached = cached)
     while (todo.isNotEmpty()) {
         val index = nearestChunk(cues, chunks, todo, positionMs())
         todo.remove(index)
@@ -315,15 +306,9 @@ internal suspend fun punctuateTrack(
         val original = range.map { cues[it].text }
         val previous = (maxOf(0, range.first - CONTEXT_WORDS) until range.first).map { rows[it] ?: cues[it].text }
         val (system, user) = aiSentenceBreakRequest(languageName, aiSentenceBreakContext(previous), original)
-        progress = progress.copy(part = index + 1)
-        report(progress)
-        val reply = ask(system, user)
-        val parsed = parseAiSentenceBreakReply(reply)
-        val fixed = parsed?.let { restoredRows(original, it) }
+        val fixed = restoredRows(original, parseAiSentenceBreakReply(ask(system, user)) ?: emptyList())
         if (fixed == null) {
-            val reason = rejectionReason(reply, parsed, original)
-            progress = progress.copy(failed = progress.failed + 1, failure = reason)
-            report(progress)
+            // The service is down or the model can't keep the words: try again on the next app run.
             if (++failures >= AI_SENTENCE_BREAK_MAX_FAILURES) break
             continue
         }
@@ -336,17 +321,26 @@ internal suspend fun punctuateTrack(
         val start = cues[range.first].startMs
         val next = cues.getOrNull(range.last + 1)?.startMs
         if ((index == 0 || position >= start) && (next == null || position < next)) onCurrentPart(answered)
-        progress = progress.copy(accepted = answered)
     }
-    val stage =
-        when {
-            failures >= AI_SENTENCE_BREAK_MAX_FAILURES -> BreakStage.STOPPED
-            cached == chunks.size -> BreakStage.CACHED
-            else -> BreakStage.FINISHED
-        }
-    report(progress.copy(stage = stage))
     return answered
 }
+
+/** The current interval wins, including a gap just before the next cue. Recheck after every request. */
+private fun nearestChunk(
+    cues: List<RawCaptionCue>,
+    chunks: List<IntRange>,
+    pending: List<Int>,
+    positionMs: Long,
+): Int =
+    pending.minBy { index ->
+        val start = cues[chunks[index].first].startMs
+        val next = chunks.getOrNull(index + 1)?.let { cues[it.first].startMs }
+        when {
+            positionMs < start -> start - positionMs
+            next != null && positionMs >= next -> positionMs - next + 1
+            else -> 0L
+        }
+    }
 
 /** [cues] with the finished rows of [rows] (null where not done yet). */
 internal fun applyAiSentenceBreaks(

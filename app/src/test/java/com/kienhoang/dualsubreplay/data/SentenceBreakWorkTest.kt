@@ -33,7 +33,6 @@ class SentenceBreakWorkTest {
             rows[1] = cues[1].text + "."
             var position = 42_000L
             val order = mutableListOf<Int>()
-            var last = BreakProgress(BreakStage.RUNNING)
             val count =
                 punctuateTrack(
                     cues,
@@ -46,22 +45,16 @@ class SentenceBreakWorkTest {
                         reply("$text.")
                     },
                     positionMs = { position },
-                    report = { last = it },
                 )
             assertEquals(listOf(4, 0, 2, 3, 5), order)
             assertEquals(5, count)
-            assertEquals(1, last.cached)
-            assertEquals(5, last.accepted)
-            assertEquals(BreakStage.FINISHED, last.stage)
         }
 
     @Test
     fun threeFailuresLeaveTheSourceUntouched() =
         runBlocking {
             val rows = MutableList<String?>(6) { null }
-            val reasons = mutableListOf<BreakFailure>()
             var calls = 0
-            var stage = BreakStage.RUNNING
             punctuateTrack(
                 cues,
                 rows,
@@ -73,13 +66,7 @@ class SentenceBreakWorkTest {
                         else -> reply(cues[2].text)
                     }
                 },
-                report = {
-                    stage = it.stage
-                    if (it.failed > reasons.size) reasons += checkNotNull(it.failure)
-                },
             )
-            assertEquals(listOf(BreakFailure.MALFORMED, BreakFailure.WORD_MISMATCH, BreakFailure.NO_STOP), reasons)
-            assertEquals(BreakStage.STOPPED, stage)
             assertEquals(3, calls)
             rows.forEach { assertNull(it) }
         }
