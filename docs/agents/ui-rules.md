@@ -77,4 +77,7 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   (2026-12-17).
 - **Text comes in with a fade and a small rise only** (owner report 2026-12-17): no rotate or skew on headings or
   paragraphs, and at most about 16 px of movement, so on a phone no line tilts or lands on the text below it.
+- **The website is ocean blue, not teal** (owner ask 2026-12-17): the accent is `#2ea8f5`, the water shader and
+  glows stay blue (hue about 205 to 215), and translations on the site use light blue `#a3d4f7`. Don't bring back the
+  old teal `#13c6d7` or mint `#7fe0c4` on the website. The app's own colors are a separate choice.
 - The holiday looks in `site/site.js` stay a surprise on the website too: never describe them in page text.
