@@ -86,12 +86,7 @@ internal fun plannedSenseRows(
                 existing.map { it.originalText }.toTypedArray(),
             )
         val plan = input.plan(SenseAssets.boundaryModel ?: return null)
-        if (plan.state != "ok" || plan.cuts.size < 3) return null
-        if (plan.words.first() != 0 || plan.words.last() != words.size ||
-            plan.boundaries.first() != sentence.startMs || plan.boundaries.last() != sentence.endMs
-        ) {
-            return null
-        }
+        if (!plan.covers(sentence)) return null
         val result =
             (1 until plan.cuts.size).map { i ->
                 val start = plan.boundaries[i - 1]
@@ -101,7 +96,11 @@ internal fun plannedSenseRows(
                 val last = records.last().endMs
                 val end = if (i < plan.cuts.lastIndex && limit - last > 6000L) last else limit
                 if (end - start < 900L || records.any { it.startMs < start || it.endMs > end }) return null
-                if (end - start > 6000L && records.none { it.startMs == start && it.endMs == end }) return null
+                if (end - start > 6000L && records.none { it.startMs == start && it.endMs == end } &&
+                    !input.permitsShortSubject(plan.cuts, i, end - start)
+                ) {
+                    return null
+                }
                 sentence.copy(
                     id = sentence.id + i - 1,
                     startMs = start,
@@ -116,3 +115,13 @@ internal fun plannedSenseRows(
         null
     }
 }
+
+private fun SenseBoundaryPlanner.Plan.covers(sentence: SubtitleSegment): Boolean =
+    state == "ok" && cuts.size >= 3 && words.first() == 0 && words.last() == sentence.words.size &&
+        boundaries.first() == sentence.startMs && boundaries.last() == sentence.endMs
+
+private fun SenseBoundaryPlanner.Input.permitsShortSubject(
+    cuts: IntArray,
+    index: Int,
+    duration: Long,
+): Boolean = index == cuts.lastIndex && shortSubjectTail(cuts[index - 1], duration)

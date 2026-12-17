@@ -12,8 +12,8 @@ the corresponding Chinese words on a different line.
   parent sentence for translation, and preserve the timed records in order.
   If the model is unavailable use the rule-based plan.
 - For Chinese, reuse rows from the same sentence, model, cut plan and
-  translation. If uncertain, show one labeled full sentence on the active
-  row. Each English row remains separately selectable for practice.
+  translation. If uncertain, show one labeled full sentence at a fixed
+  edge of the visible sentence group. Each English row remains separately selectable for practice.
 - Preserve manual corrections. With AI translation already enabled and
   this format selected, allow a single paced repair batch per active
   playback minute, up to six unresolved sentences. Skip stale results,
@@ -49,7 +49,7 @@ part of the model or required for playback.
 
 Test malformed timings, real gaps, repeated words, cue batching, storage,
 mixed word order, invalid replies, key pacing, cached cuts, corrections
-and moving a single reference between rows. Compile the settings and
+and keeping a single reference stable across rows. Compile the settings and
 playback evidence scenarios. Check the data hashes and provenance.
 
 Release intent is a patch in the next regular app release. No version or signing changes.
@@ -67,4 +67,19 @@ TranslationUpgrades object, including correction priority and the reference
 policy. Check the same resolver during a seek while a translation is pending
 in the combined playback branch. Retain both mixed-script prefix regressions.
 
-Local verification passed on JDK 21. Gradle ran formatCheck, complexityCheck and testDebugUnitTest (2108 tests, one skipped).
+## Stable references and incomplete phrases
+
+Within a sentence keep the reference at the last visible row when below,
+or at the first when above. Preserve neighboring identical sentences as
+separate occurrences. Check that the English overlay stays in place when
+a reference appears or translation gains a line on common phone screens.
+Keep long translations accessible. Do not pin English across a change
+in its own line count or force a fixed box height.
+
+Discourage cuts inside a possessive, an open preposition or a short subject
+with its copula. Under the same guard in the planner and output validator,
+allow a last group up to 6,250 ms only when the subject is closely attached
+and the remaining tail fits six seconds. Preserve word records, strong
+pauses and completed sentences. Check natural English sense groups and the
+other format paths independently. Cover both language orders, clipped
+windows and on-device coordinates with synthetic material.

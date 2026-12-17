@@ -33,6 +33,12 @@ public final class SenseBoundaryPlanner {
     static boolean verb(String s) {
         return s.equals("VERB") || s.equals("AUX");
     }
+    static boolean subjectAndCopula(String left, String right) {
+        return in(left, " this that these those ") && in(right, " is are was were ");
+    }
+    static boolean openPreposition(String left) {
+        return in(left, " among amongst between amid amidst within without alongside ");
+    }
     static final class Node {
         final int index;
         final long t;
@@ -262,6 +268,10 @@ public final class SenseBoundaryPlanner {
         Plan unchanged(String state) {
             return new Plan(new int[] {0, n}, new int[] {0, m}, new long[] {start, end}, state);
         }
+        boolean shortSubjectTail(int i, long duration) {
+            return i > 0 && i + 2 < n && duration <= 6250 && end - t[i + 1] <= 6000
+                && gap[i + 1] < 350 && punct[i] == 0 && subjectAndCopula(w[i], w[i + 1]);
+        }
         /** Find the lowest-cost path across actual word starts. Never create new audio boundaries. */
         public Plan plan(Model model) {
             if (!fault.isEmpty())
@@ -297,6 +307,13 @@ public final class SenseBoundaryPlanner {
                         score += .35;
                     String l = w[j - 1], r = w[j];
                     if (punct[j - 1] < 2) {
+                        if (gap[j] < 1200 && (openPreposition(l) || subjectAndCopula(l, r)
+                            || in(l, " its my your our their ") || pos[j - 1].equals("DET") && nominal(pos[j])))
+                            score -= 4.5;
+                        // A timed noun from the previous utterance can precede an exclamation.
+                        if (j == 1 && pos[0].equals("NOUN") && in(r, " oh wow ah ")
+                            && j + 1 < n && in(w[j + 1], " my dear goodness boy man "))
+                            score = Math.max(score, 5);
                         if ((s[j - 1].endsWith("'s") || s[j - 1].endsWith("’s") || s[j - 1].endsWith("s'"))
                             && !in(l, " its thats theres whats whos hes shes heres lets ")
                             && !verb(pos[j]))
@@ -398,7 +415,8 @@ public final class SenseBoundaryPlanner {
                         long ms = finish - last.t;
                         if (ms < 900 || offset[j] <= offset[i] || i == 0 && j == n)
                             continue;
-                        if (ms > 6000 && (isolatedEnd[offset[i]] != finish || last.t != t[i]))
+                        if (ms > 6000 && (isolatedEnd[offset[i]] != finish || last.t != t[i])
+                            && !(j == n && shortSubjectTail(i, ms)))
                             continue;
                         double loss = .075 * Math.abs(ms - 3500) / 1000. + .55 * Math.max(0, 1600 - ms) / 1000.
                             + .32 * Math.max(0, ms - 5000) / 1000.;

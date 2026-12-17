@@ -45,7 +45,26 @@ private val unfinished =
         setOf("you", "she", "he", "it", "as", "not", "am", "be", "been", "being", "should", "could", "do", "did", "does", "a", "an")
 
 private val dependentEndings =
-    setOf("a", "an", "the", "my", "our", "his", "her", "their", "your", "into", "of", "to", "can", "could", "will", "would", "should")
+    setOf(
+        "a",
+        "an",
+        "the",
+        "my",
+        "our",
+        "his",
+        "her",
+        "their",
+        "your",
+        "its",
+        "into",
+        "of",
+        "to",
+        "can",
+        "could",
+        "will",
+        "would",
+        "should",
+    )
 
 /**
  * A display cue can linger several seconds past its last spoken word. Extend one open
@@ -73,7 +92,9 @@ internal fun canExtendSenseUnit(
     // Overlapping auto-captions can share the final display time. Keep their short
     // tail with the extended unit, instead of stranding a preposition on its own.
     if (extended && end == left.endMs && next.text.length <= MAX_SENTENCE_TAIL_CHARACTERS) return true
-    return wordCore(last) in dependentEndings || last.endsWith("'s") || last.endsWith("’s") ||
+    val tail = wordCore(last)
+    return tail in dependentEndings || SenseBoundaryPlanner.openPreposition(tail) || SenseBoundaryPlanner.subjectAndCopula(tail, head) ||
+        last.endsWith("'s") || last.endsWith("’s") ||
         (
             head in particles &&
                 previous.text
@@ -220,6 +241,7 @@ private fun senseCost(
         verb != null && particle != null && particle - verb <= 4 && words.subList(verb + 1, particle).none { it in clauseStarts } -> 450
         left in particles && verb != null && (right in phrases || right in clauseStarts) -> -15
         attachedObject(left, right) -> 260
+        SenseBoundaryPlanner.openPreposition(left) || SenseBoundaryPlanner.subjectAndCopula(left, right) -> 300
         left in unfinished || previous.endsWith("'s") || previous.endsWith("’s") -> 300
         else -> groupStartCost(right, words.getOrNull(i + 1), gap)
     }
