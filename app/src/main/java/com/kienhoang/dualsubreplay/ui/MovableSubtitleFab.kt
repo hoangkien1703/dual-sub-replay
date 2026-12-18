@@ -46,7 +46,7 @@ internal const val COLLAPSED_CC_VERTICAL_POSITION_PREFERENCE = "collapsed_cc_ver
 internal const val DEFAULT_COLLAPSED_CC_HORIZONTAL_POSITION = 1f
 internal const val DEFAULT_COLLAPSED_CC_VERTICAL_POSITION = 0.72f
 internal const val FULLSCREEN_LANDSCAPE_DEFAULT_COLLAPSED_CC_VERTICAL_POSITION = 0.08f
-private const val COLLAPSED_CC_MARGIN_DP = 16
+internal const val COLLAPSED_CC_MARGIN_DP = 16
 
 internal fun normalizeControlPosition(value: Float, fallback: Float = 1f): Float =
     if (value.isFinite()) value.coerceIn(0f, 1f) else fallback.coerceIn(0f, 1f)
@@ -300,6 +300,7 @@ internal fun MovableSubtitleFab(
             }
         }
 
+        val arrivalEffect = rememberBubbleArrivalEffect(LocalBubbleArrivalPulse.current)
         val holiday = rememberHolidayLogoLayers(withSnowflakes = false)
         SmallFloatingActionButton(
             onClick = {
@@ -311,7 +312,7 @@ internal fun MovableSubtitleFab(
                     translationX = offsetXPx
                     translationY = offsetYPx
                     alpha = if (positionReady) animatedAlpha else 0f
-                }
+                }.then(arrivalEffect)
                 .holidayLogo(holiday, markSize = SUBTITLE_BUBBLE_MARK_SIZE)
                 .blur(animatedBlur)
                 .onSizeChanged {
@@ -364,7 +365,7 @@ internal fun MovableSubtitleFab(
 }
 
 /** Material's small floating action button size, so the gradient fills the whole bubble. */
-private val SUBTITLE_BUBBLE_SIZE = 40.dp
+internal val SUBTITLE_BUBBLE_SIZE = 40.dp
 
 /** The logo mark inside the bubble (an Icon's default size); the holiday hat and snow are drawn to match it. */
 private val SUBTITLE_BUBBLE_MARK_SIZE = 24.dp
