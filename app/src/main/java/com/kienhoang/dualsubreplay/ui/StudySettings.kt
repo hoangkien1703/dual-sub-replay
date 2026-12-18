@@ -17,6 +17,7 @@ import com.kienhoang.dualsubreplay.data.CardOptions
 import com.kienhoang.dualsubreplay.data.CardPlace
 import com.kienhoang.dualsubreplay.data.CardReadAloud
 import com.kienhoang.dualsubreplay.data.CardSoundFirst
+import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import com.kienhoang.dualsubreplay.data.PageTokenMode
 import com.kienhoang.dualsubreplay.data.cardSoundFirstFor
 import com.kienhoang.dualsubreplay.data.pickedCardSoundFirst
@@ -475,7 +476,19 @@ internal fun readStudySettings(preferences: SharedPreferences): StudySettings =
         blurBox = preferences.getBoolean(BLUR_BOX_PREFERENCE, false),
         kanjiDetails = preferences.getBoolean(KANJI_DETAILS_PREFERENCE, true),
         pageTokenCaptions = storedPageTokenMode(preferences.all[PAGE_TOKEN_CAPTIONS_PREFERENCE]),
-    )
+    ).forCardMediaBuild()
+
+/** Preserve shared preferences but do not record, export or wait for video media in Play. */
+internal fun StudySettings.forCardMediaBuild(playStore: Boolean = IS_PLAY_BUILD): StudySettings =
+    if (playStore) {
+        copy(
+            cardSentenceSound = CardPlace.OFF,
+            cardPicture = CardPlace.OFF,
+            cardFront = if (cardFront == CardFront.LISTENING) CardFront.SENTENCE else cardFront,
+        )
+    } else {
+        this
+    }
 
 /** The word's voice: its own setting, else what Add audio to cards and the card front gave before it existed. */
 private fun storedCardWordSound(preferences: SharedPreferences): CardPlace =

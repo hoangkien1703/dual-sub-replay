@@ -32,3 +32,9 @@ can access local vocabulary and manage existing data. Keep the active listing ac
   without recording user content. Confirm older stored data remains manageable.
 - This does not establish rights to use YouTube page data. Verify permissions and terms before
   release. Do not advertise universal caption availability or a specific language count.
+
+## Flashcard media
+
+A separate recorder can export the video soundtrack, frames or thumbnails to a flashcard. Disable
+that recorder and media export in Play, including old settings and the listening card front.
+Preserve word pronunciation via device voices, user text, study tools, OCR and GitHub behavior.

@@ -681,6 +681,9 @@ private val SETTINGS_NOT_IN_PLAY_BUILD =
         SearchableSetting.MEANING_IN_CONTEXT,
         SearchableSetting.PREPARE_MEANINGS,
         SearchableSetting.TRANSLATE_AGAIN,
+        SearchableSetting.CARD_PICTURE,
+        SearchableSetting.CARD_SOUND_FIRST,
+        SearchableSetting.CARD_SENTENCE_SOUND,
     )
 
 /**

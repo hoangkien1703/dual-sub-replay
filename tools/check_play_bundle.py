@@ -31,6 +31,7 @@ FORBIDDEN_DEX_MARKERS = (
     ("app-update", "self-updater (APK download folder)"),
     ("update.apk", "self-updater (downloaded APK name)"),
     ("fetch(url.toString(), options)", "caption URL retry from page script"),
+    ("__dualSubLineAudio", "flashcard video audio recorder"),
     # Ad & sponsor skipping
     ("__dualSubAdSkip", "ad/sponsor skipping (page script)"),
     ("ytp-ad-skip-button", "ad skipping (YouTube Skip selector)"),

@@ -962,15 +962,7 @@ internal fun SubtitleSettingsDialog(
                     onCheckedChange = onNaturalSubtitlesChange,
                     testTag = "natural_subtitles_switch",
                 )
-                if (!IS_PLAY_BUILD) {
-                    SettingsSwitchRow(
-                        title = stringResource(R.string.settings_ai_sentence_breaks_title),
-                        description = stringResource(R.string.settings_ai_sentence_breaks_description),
-                        checked = aiSentenceBreaks,
-                        onCheckedChange = onAiSentenceBreaksChange,
-                        testTag = "ai_sentence_breaks_switch",
-                    )
-                }
+                SentenceBreaksSetting(aiSentenceBreaks, onAiSentenceBreaksChange)
                 SettingsSwitchRow(
                     title = stringResource(R.string.settings_hide_sound_cues_title),
                     description = stringResource(R.string.settings_hide_sound_cues_description),
@@ -2003,5 +1995,21 @@ private fun PlayerModeSettingsOption(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+    }
+}
+
+@Composable
+private fun SentenceBreaksSetting(
+    aiSentenceBreaks: Boolean,
+    onAiSentenceBreaksChange: (Boolean) -> Unit,
+) {
+    if (!IS_PLAY_BUILD) {
+        SettingsSwitchRow(
+            title = stringResource(R.string.settings_ai_sentence_breaks_title),
+            description = stringResource(R.string.settings_ai_sentence_breaks_description),
+            checked = aiSentenceBreaks,
+            onCheckedChange = onAiSentenceBreaksChange,
+            testTag = "ai_sentence_breaks_switch",
+        )
     }
 }

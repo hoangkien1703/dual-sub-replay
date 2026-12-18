@@ -5,6 +5,8 @@ import com.kienhoang.dualsubreplay.assistant.AiOwnSetting
 import com.kienhoang.dualsubreplay.assistant.AiSetting
 import com.kienhoang.dualsubreplay.assistant.aiOwnSettingsInBuild
 import com.kienhoang.dualsubreplay.assistant.aiSettingsInBuild
+import com.kienhoang.dualsubreplay.data.CardFront
+import com.kienhoang.dualsubreplay.data.CardPlace
 import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import com.kienhoang.dualsubreplay.data.MAX_REPORTED_ANSWER_CHARS
 import com.kienhoang.dualsubreplay.data.PLAY_APPLICATION_ID
@@ -63,6 +65,17 @@ class PlayBuildTest {
         assertEquals(View.GONE, windowVisibilityForPage(View.GONE, keepPlaying = true, playStore = true))
         assertEquals(View.VISIBLE, windowVisibilityForPage(View.GONE, keepPlaying = true, playStore = false))
         assertFalse(playsOffScreen(playStore = true))
+    }
+
+    @Test
+    fun playStripsVideoMediaFromRestoredFlashcardSettings() {
+        val old = StudySettings(cardFront = CardFront.LISTENING, cardPicture = CardPlace.FRONT, cardSentenceSound = CardPlace.BACK)
+        val play = old.forCardMediaBuild(playStore = true)
+        assertEquals(CardFront.SENTENCE, play.cardFront)
+        assertEquals(CardPlace.OFF, play.cardSentenceSound)
+        assertEquals(CardPlace.OFF, play.cardPicture)
+        assertEquals(old.cardWordSound, play.cardWordSound)
+        assertEquals(old, old.forCardMediaBuild(playStore = false))
     }
 
     @Test
