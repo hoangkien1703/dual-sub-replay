@@ -3,6 +3,7 @@ package com.kienhoang.dualsubreplay.ui
 import android.content.Context
 import android.net.Uri
 import android.os.SystemClock
+import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -48,11 +49,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.MAX_MY_TRANSCRIPT_CHARS
 import com.kienhoang.dualsubreplay.data.MyTranscriptFormat
+import com.kienhoang.dualsubreplay.data.MyTranscriptText
 import com.kienhoang.dualsubreplay.data.clampMyTranscriptShift
 import com.kienhoang.dualsubreplay.data.estimatedPositionMs
 import com.kienhoang.dualsubreplay.data.isYouTubeVideoId
 import com.kienhoang.dualsubreplay.data.myTranscriptLines
 import com.kienhoang.dualsubreplay.data.parseMyTranscript
+import com.kienhoang.dualsubreplay.data.tappedTranscriptLrc
 import com.kienhoang.dualsubreplay.playback.WebVideoBridge
 import com.kienhoang.dualsubreplay.playback.WebVideoCommand
 import com.kienhoang.dualsubreplay.ui.theme.Button
@@ -201,7 +204,6 @@ private fun readAtMost(
  * The gear popup's My transcript (owner request 2026-12-18): the learner pastes or opens lyrics or a
  * transcript for [videoId], saves it, moves its timing, syncs plain lines by tapping, or removes it.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun MyTranscriptDialog(
     videoId: String,
@@ -210,8 +212,6 @@ internal fun MyTranscriptDialog(
     onSyncByTapping: (lines: List<String>) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     var ready by remember(videoId) { mutableStateOf(false) }
     var saved by remember(videoId) { mutableStateOf<SavedMyTranscript?>(null) }
     var text by remember(videoId) { mutableStateOf("") }
@@ -239,36 +239,19 @@ internal fun MyTranscriptDialog(
     // Typed text is never dropped silently (owner request 2026-10-30): the X or a tap outside ask first.
     val leave = { if (changed) askDiscard = true else onDismiss() }
     val opener =
-        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            if (uri == null) return@rememberLauncherForActivityResult
-            scope.launch {
-                when (val picked = withContext(Dispatchers.IO) { readTranscriptFile(context, uri) }) {
-                    is PickedTranscriptFile.Text -> {
-                        text = picked.text.take(MAX_MY_TRANSCRIPT_CHARS)
-                        fileProblem = if (parseMyTranscript(picked.text, durationMs) == null) R.string.my_transcript_file_no_lines else null
-                    }
-                    PickedTranscriptFile.TooBig -> fileProblem = R.string.my_transcript_file_too_big
-                    PickedTranscriptFile.Unreadable -> fileProblem = R.string.my_transcript_file_failed
-                }
-            }
+        rememberTranscriptFilePicker(durationMs) { picked, problem ->
+            if (picked != null) text = picked
+            fileProblem = problem
         }
     if (askDiscard) DiscardChangesDialog(onDiscard = onDismiss, onKeepEditing = { askDiscard = false })
     if (askRemove) {
-        // A question, so no X (ui-rules: confirmations ask with their two buttons).
-        AlertDialog(
-            onDismissRequest = { askRemove = false },
-            title = { Text(stringResource(R.string.my_transcript_remove_title)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        askRemove = false
-                        access.remove(videoId)
-                        onDismiss()
-                    },
-                    modifier = Modifier.testTag("my_transcript_remove_confirm"),
-                ) { Text(stringResource(R.string.my_transcript_remove)) }
+        RemoveMyTranscriptDialog(
+            onRemove = {
+                askRemove = false
+                access.remove(videoId)
+                onDismiss()
             },
-            dismissButton = { TextButton(onClick = { askRemove = false }) { Text(stringResource(R.string.settings_cancel)) } },
+            onCancel = { askRemove = false },
         )
     }
     AlertDialog(
@@ -286,32 +269,17 @@ internal fun MyTranscriptDialog(
                     modifier = Modifier.fillMaxWidth().testTag("my_transcript_field"),
                     enabled = ready,
                     label = { Text(stringResource(R.string.my_transcript_field)) },
-                    supportingText = {
-                        val problem = fileProblem
-                        when {
-                            problem != null -> Text(stringResource(problem))
-                            parsed == null -> Unit
-                            parsed.format == MyTranscriptFormat.PLAIN ->
-                                Text(pluralStringResource(R.plurals.my_transcript_plain_lines, parsed.cues.size, parsed.cues.size))
-                            else -> Text(pluralStringResource(R.plurals.my_transcript_timed_lines, parsed.cues.size, parsed.cues.size))
-                        }
-                    },
+                    supportingText = { TranscriptFieldNote(fileProblem, parsed) },
                     isError = fileProblem != null,
                     minLines = 5,
                     maxLines = 9,
                 )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    OutlinedButton(
-                        onClick = { opener.launch(arrayOf("text/*", "application/x-subrip", "application/octet-stream", "*/*")) },
-                        enabled = ready,
-                        modifier = Modifier.testTag("my_transcript_open_file"),
-                    ) { Text(stringResource(R.string.my_transcript_open_file)) }
-                    OutlinedButton(
-                        onClick = { onSyncByTapping(myTranscriptLines(text)) },
-                        enabled = ready && parsed != null,
-                        modifier = Modifier.testTag("my_transcript_sync"),
-                    ) { Text(stringResource(R.string.my_transcript_sync)) }
-                }
+                TranscriptFileButtons(
+                    enabled = ready,
+                    canSync = parsed != null,
+                    onOpenFile = { opener.launch(arrayOf("text/*", "application/x-subrip", "application/octet-stream", "*/*")) },
+                    onSync = { onSyncByTapping(myTranscriptLines(text)) },
+                )
                 if (saved != null && !changed) {
                     ShiftRow(shiftMs) { shiftMs = clampMyTranscriptShift(it) }
                 }
@@ -336,7 +304,126 @@ internal fun MyTranscriptDialog(
     )
 }
 
-/** Timing: the saved lines a little earlier or later, in big and fine steps, like a player's subtitle delay. */
+/**
+ * Opens a file and reads it on a background thread. [onPicked] gets the text (null when it couldn't be
+ * used) and the note to show under the field, if any.
+ */
+@Composable
+private fun rememberTranscriptFilePicker(
+    durationMs: Long?,
+    onPicked: (text: String?, problem: Int?) -> Unit,
+): ManagedActivityResultLauncher<Array<String>, Uri?> {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    return rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            when (val picked = withContext(Dispatchers.IO) { readTranscriptFile(context, uri) }) {
+                is PickedTranscriptFile.Text -> {
+                    val noLines = parseMyTranscript(picked.text, durationMs) == null
+                    onPicked(picked.text.take(MAX_MY_TRANSCRIPT_CHARS), if (noLines) R.string.my_transcript_file_no_lines else null)
+                }
+                PickedTranscriptFile.TooBig -> onPicked(null, R.string.my_transcript_file_too_big)
+                PickedTranscriptFile.Unreadable -> onPicked(null, R.string.my_transcript_file_failed)
+            }
+        }
+    }
+}
+
+/** Under the field: why a picked file didn't work, or how many lines were found. */
+@Composable
+private fun TranscriptFieldNote(
+    problem: Int?,
+    parsed: MyTranscriptText?,
+) {
+    when {
+        problem != null -> Text(stringResource(problem))
+        parsed == null -> Unit
+        parsed.format == MyTranscriptFormat.PLAIN ->
+            Text(pluralStringResource(R.plurals.my_transcript_plain_lines, parsed.cues.size, parsed.cues.size))
+        else -> Text(pluralStringResource(R.plurals.my_transcript_timed_lines, parsed.cues.size, parsed.cues.size))
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TranscriptFileButtons(
+    enabled: Boolean,
+    canSync: Boolean,
+    onOpenFile: () -> Unit,
+    onSync: () -> Unit,
+) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        OutlinedButton(
+            onClick = onOpenFile,
+            enabled = enabled,
+            modifier = Modifier.testTag("my_transcript_open_file"),
+        ) { Text(stringResource(R.string.my_transcript_open_file)) }
+        OutlinedButton(
+            onClick = onSync,
+            enabled = enabled && canSync,
+            modifier = Modifier.testTag("my_transcript_sync"),
+        ) { Text(stringResource(R.string.my_transcript_sync)) }
+    }
+}
+
+/** A question, so no X (ui-rules: confirmations ask with their two buttons). */
+@Composable
+private fun RemoveMyTranscriptDialog(
+    onRemove: () -> Unit,
+    onCancel: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = { Text(stringResource(R.string.my_transcript_remove_title)) },
+        confirmButton = {
+            TextButton(
+                onClick = onRemove,
+                modifier = Modifier.testTag("my_transcript_remove_confirm"),
+            ) { Text(stringResource(R.string.my_transcript_remove)) }
+        },
+        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.settings_cancel)) } },
+    )
+}
+
+/**
+ * The My transcript dialog for [dialogVideoId] and, after "Sync by tapping", the tap bar. Both show only
+ * while their video is the one open, and a tapped sync is saved for the video it was started on.
+ */
+@Composable
+internal fun MyTranscriptScreens(
+    activeVideoId: String?,
+    dialogVideoId: String?,
+    onCloseDialog: () -> Unit,
+) {
+    val access = LocalMyTranscripts.current ?: return
+    var tapSync by remember { mutableStateOf<Pair<String, List<String>>?>(null) }
+    val dialogVideo = dialogVideoId?.takeIf { it == activeVideoId }
+    if (dialogVideo != null) {
+        MyTranscriptDialog(
+            videoId = dialogVideo,
+            access = access,
+            durationMs = rememberPlayingDurationMs(dialogVideo),
+            onSyncByTapping = { lines ->
+                onCloseDialog()
+                tapSync = dialogVideo to lines
+            },
+            onDismiss = onCloseDialog,
+        )
+    }
+    val syncing = tapSync?.takeIf { it.first == activeVideoId } ?: return
+    val (syncVideo, syncLines) = syncing
+    TapSyncBar(
+        lines = syncLines,
+        onFinish = { taps ->
+            access.save(syncVideo, tappedTranscriptLrc(syncLines, taps, playingDurationMs(syncVideo)))
+            tapSync = null
+        },
+        onCancel = { tapSync = null },
+    )
+}
+
+/** Timing: the saved lines a little earlier, in big and fine steps, like a player's subtitle delay. */
 @Composable
 private fun ShiftRow(
     shiftMs: Long,

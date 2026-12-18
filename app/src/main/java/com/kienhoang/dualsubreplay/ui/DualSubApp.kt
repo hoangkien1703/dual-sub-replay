@@ -56,7 +56,6 @@ import com.kienhoang.dualsubreplay.data.WordTap
 import com.kienhoang.dualsubreplay.data.AI_SUBTITLE_TRACK_ID
 import com.kienhoang.dualsubreplay.data.MY_TRANSCRIPT_TRACK_ID
 import com.kienhoang.dualsubreplay.data.SONG_LYRICS_TRACK_ID
-import com.kienhoang.dualsubreplay.data.tappedTranscriptLrc
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -501,7 +500,6 @@ private fun DualSubExperience(
         }
     // Opened from the gear popup when Settings → Music → My transcripts is on (owner request 2026-12-18).
     var myTranscriptVideoId by remember { mutableStateOf<String?>(null) }
-    var tapSync by remember { mutableStateOf<Pair<String, List<String>>?>(null) }
     val openMyTranscript =
         rememberMyTranscriptOpener(state.activeVideoId) {
             showQuickSettings = false
@@ -761,32 +759,11 @@ private fun DualSubExperience(
             onDismiss = { showQuickSettings = false },
         )
     }
-    val myTranscriptAccess = LocalMyTranscripts.current
-    val myTranscriptVideo = myTranscriptVideoId?.takeIf { it == state.activeVideoId }
-    if (myTranscriptVideo != null && myTranscriptAccess != null) {
-        MyTranscriptDialog(
-            videoId = myTranscriptVideo,
-            access = myTranscriptAccess,
-            durationMs = rememberPlayingDurationMs(myTranscriptVideo),
-            onSyncByTapping = { lines ->
-                myTranscriptVideoId = null
-                tapSync = myTranscriptVideo to lines
-            },
-            onDismiss = { myTranscriptVideoId = null },
-        )
-    }
-    val syncing = tapSync?.takeIf { it.first == state.activeVideoId }
-    if (syncing != null && myTranscriptAccess != null) {
-        val (syncVideo, syncLines) = syncing
-        TapSyncBar(
-            lines = syncLines,
-            onFinish = { taps ->
-                myTranscriptAccess.save(syncVideo, tappedTranscriptLrc(syncLines, taps, playingDurationMs(syncVideo)))
-                tapSync = null
-            },
-            onCancel = { tapSync = null },
-        )
-    }
+    MyTranscriptScreens(
+        activeVideoId = state.activeVideoId,
+        dialogVideoId = myTranscriptVideoId,
+        onCloseDialog = { myTranscriptVideoId = null },
+    )
     if (showWholeTranscript) {
         PlayerWholeTranscript(
             state = state,
