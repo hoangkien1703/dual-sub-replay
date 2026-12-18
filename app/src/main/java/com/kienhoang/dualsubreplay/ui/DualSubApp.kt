@@ -767,7 +767,7 @@ private fun DualSubExperience(
         MyTranscriptDialog(
             videoId = myTranscriptVideo,
             access = myTranscriptAccess,
-            durationMs = playingDurationMs(myTranscriptVideo),
+            durationMs = rememberPlayingDurationMs(myTranscriptVideo),
             onSyncByTapping = { lines ->
                 myTranscriptVideoId = null
                 tapSync = myTranscriptVideo to lines

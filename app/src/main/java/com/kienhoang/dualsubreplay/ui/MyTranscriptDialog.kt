@@ -60,6 +60,8 @@ import com.kienhoang.dualsubreplay.ui.theme.OutlinedButton
 import com.kienhoang.dualsubreplay.ui.theme.TextButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -106,6 +108,18 @@ internal fun myTranscriptChoiceLabel(): String? {
 internal fun playingDurationMs(videoId: String): Long? {
     val playing = WebVideoBridge.playback.value ?: return null
     return if (playing.videoId == videoId) playing.durationMs else null
+}
+
+/** Like [playingDurationMs], but updates the screen when the length becomes known. */
+@Composable
+internal fun rememberPlayingDurationMs(videoId: String): Long? {
+    val lengths = remember(videoId) {
+        WebVideoBridge.playback
+            .map { playing -> playing?.takeIf { it.videoId == videoId }?.durationMs }
+            .distinctUntilChanged()
+    }
+    val duration by lengths.collectAsStateWithLifecycle(initialValue = null)
+    return duration
 }
 
 /** Steps of the timing shift's buttons, as in video players: a big step, then a fine one. */
