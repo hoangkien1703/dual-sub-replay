@@ -10,11 +10,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -41,7 +39,6 @@ import com.kienhoang.dualsubreplay.assistant.MAX_AI_MEMORIES
 import com.kienhoang.dualsubreplay.assistant.MAX_AI_MEMORY_CHARS
 import com.kienhoang.dualsubreplay.assistant.aiMemoryText
 import com.kienhoang.dualsubreplay.ui.theme.Button
-import com.kienhoang.dualsubreplay.ui.theme.FilterChip
 import com.kienhoang.dualsubreplay.ui.theme.IconButton
 import com.kienhoang.dualsubreplay.ui.theme.OutlinedButton
 import com.kienhoang.dualsubreplay.ui.theme.TextButton
@@ -221,35 +218,19 @@ internal fun DiscardChangesDialog(
     )
 }
 
-/** With Use memory on: the chip on a new, empty chat, or the note in a chat started without memory. */
-internal fun aiChatMemoryShown(aiState: AiAssistantUiState): Boolean =
-    aiState.settings.memoryEnabled && (aiState.messages.isEmpty() || aiState.memoryUse == AiMemoryUse.OFF_IN_CHAT)
+/** With Use memory on, a chat started without memory says so above its messages. */
+internal fun aiChatMemoryNoteShown(aiState: AiAssistantUiState): Boolean =
+    aiState.settings.memoryEnabled && aiState.messages.isNotEmpty() && aiState.memoryUse == AiMemoryUse.OFF_IN_CHAT
 
-/** On a new, empty chat: whether it reads and saves memories. In a chat started without memory, a note says so. */
+/** The note in a chat started without memory. */
 @Composable
-internal fun AiChatMemoryChip(
-    aiState: AiAssistantUiState,
-    controller: AiAssistantController,
-) {
-    if (aiState.messages.isEmpty()) {
-        val on = aiState.newChatMemory
-        FilterChip(
-            selected = on,
-            onClick = { controller.setNewChatMemory(!on) },
-            label = { Text(stringResource(R.string.ai_chat_memory_chip)) },
-            leadingIcon = {
-                Icon(if (on) Icons.Default.Check else Icons.Default.Psychology, null, Modifier.size(FilterChipDefaults.IconSize))
-            },
-            modifier = Modifier.testTag("ai_chat_memory_chip"),
-        )
-    } else if (aiState.memoryUse == AiMemoryUse.OFF_IN_CHAT) {
-        Text(
-            stringResource(R.string.ai_chat_memory_off),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.testTag("ai_chat_memory_off"),
-        )
-    }
+internal fun AiChatMemoryNote() {
+    Text(
+        stringResource(R.string.ai_chat_memory_off),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.testTag("ai_chat_memory_off"),
+    )
 }
 
 /** Once, for people who answered the intro before actions and memory: what is new, with Manage memory and Got it. */

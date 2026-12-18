@@ -1,5 +1,6 @@
 package com.kienhoang.dualsubreplay.ui
 
+import android.content.SharedPreferences
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -71,6 +72,19 @@ private const val PREVIEW_CARD_WIDTH = 0.72f
 /** How long the preview's second text line is, as a share of the first. */
 private const val PREVIEW_SHORT_LINE = 0.6f
 
+/**
+ * Saves the app theme the way "Colors & theme" does; the screens that use it listen for the change. Also used by the
+ * AI panel's theme chips (AiAssistantSuggestions.kt).
+ */
+internal fun saveAppColorTheme(
+    preferences: SharedPreferences,
+    key: String,
+) {
+    preferences.edit().putString(APP_COLOR_THEME_PREFERENCE, key).apply()
+    // A theme picked here answers the Ocean card too (OceanThemeOffer.kt).
+    answerOceanOffer(preferences)
+}
+
 /** The app theme as preview cards, and the accent color under it. Shown at the top of "Colors & theme". */
 @Composable
 internal fun AppThemeSettings() {
@@ -85,11 +99,7 @@ internal fun AppThemeSettings() {
     // The theme before the last tap and the one tapped, while Undo shows.
     var undoChange by remember { mutableStateOf<Pair<AppColorThemeOption, AppColorThemeOption>?>(null) }
 
-    fun saveTheme(key: String) {
-        preferences.edit().putString(APP_COLOR_THEME_PREFERENCE, key).apply()
-        // A theme picked here answers the Ocean card too (OceanThemeOffer.kt).
-        answerOceanOffer(preferences)
-    }
+    fun saveTheme(key: String) = saveAppColorTheme(preferences, key)
 
     Column(Modifier.fillMaxWidth().settingAnchor("app_colors")) {
         Text(stringResource(R.string.settings_app_theme_title), style = MaterialTheme.typography.titleSmall)
@@ -227,8 +237,7 @@ internal fun ResetColorsSetting(
                                     else -> remove(key)
                                 }
                             }
-                        }
-                        .apply()
+                        }.apply()
                     onSubtitleColorsChange(colors)
                 }
                 before = null

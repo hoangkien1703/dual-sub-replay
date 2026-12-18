@@ -6,6 +6,14 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.horizontalScroll
@@ -22,16 +30,17 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -65,11 +74,15 @@ import com.kienhoang.dualsubreplay.assistant.AiAttachmentReader
 import com.kienhoang.dualsubreplay.assistant.MAX_AI_ATTACHMENTS
 import com.kienhoang.dualsubreplay.assistant.aiPictureThumbnail
 import com.kienhoang.dualsubreplay.ui.theme.IconButton
+import com.kienhoang.dualsubreplay.ui.theme.Motion
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private val ThumbnailSize = 36.dp
+
+/** Send and Stop shrink to this as one turns into the other. */
+private const val SEND_MORPH_SCALE = 0.6f
 private val AttachmentNameMaxWidth = 140.dp
 
 /** Why chosen files were not all added: a message with the file's name or the limit. */
@@ -99,8 +112,9 @@ internal fun aiAttachmentNotice(
 }
 
 /**
- * The chat box: chosen pictures and files above it, and under it the + button with the model and
- * thinking level. A question may be only pictures or files; it then asks to explain them.
+ * The chat box (design A, owner pick 2026-12-18): one rounded box with the question on top and a row under it with +,
+ * the model, the thinking level and Send. Memory is on for every chat, so it has no button here (owner ask). Chosen pictures and files wait above the box. A
+ * question may be only pictures or files; it then asks to explain them.
  */
 @Composable
 internal fun AiComposer(
@@ -113,57 +127,120 @@ internal fun AiComposer(
     val drafts = aiState.draftAttachments
     val picker = rememberAiAttachmentPicker(controller) { notice = it }
     val defaultQuestion = stringResource(R.string.ai_attachment_question)
-    Column(Modifier.fillMaxWidth()) {
+    val canSend = text.isNotBlank() || drafts.isNotEmpty()
+    val send = {
+        onSend(text.ifBlank { defaultQuestion }, drafts)
+        text = ""
+        notice = null
+    }
+    Column(Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, top = 4.dp, bottom = 8.dp)) {
         notice?.let {
             Text(
                 stringResource(it.messageRes, it.argument),
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).testTag("ai_attachment_notice"),
+                modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp).testTag("ai_attachment_notice"),
             )
         }
+        AiModelCheckNotice(aiState, controller)
         if (drafts.isNotEmpty()) {
             Row(
                 Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
-                    .padding(start = 12.dp, end = 12.dp, top = 4.dp)
+                    .padding(bottom = 6.dp)
                     .testTag("ai_draft_attachments"),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 drafts.forEachIndexed { index, file -> AiAttachmentChip(file, onRemove = { controller.removeAttachment(index) }) }
             }
         }
-        Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(
-                value = text,
-                onValueChange = { text = it },
-                modifier = Modifier.weight(1f).testTag("ai_input"),
-                placeholder = { Text(stringResource(R.string.ai_input_hint)) },
-                maxLines = 5,
-                shape = RoundedCornerShape(20.dp),
-            )
-            if (aiState.sending) {
-                // While the question waits for its answer, Send becomes Stop.
-                IconButton(onClick = controller::stop, modifier = Modifier.testTag("ai_stop_button")) {
-                    Icon(Icons.Default.Stop, contentDescription = stringResource(R.string.ai_stop))
-                }
-            } else {
-                IconButton(
-                    onClick = {
-                        onSend(text.ifBlank { defaultQuestion }, drafts)
-                        text = ""
-                        notice = null
-                    },
-                    enabled = text.isNotBlank() || drafts.isNotEmpty(),
-                    modifier = Modifier.testTag("ai_send_button"),
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            modifier = Modifier.fillMaxWidth().testTag("ai_composer_box"),
+        ) {
+            Column {
+                TextField(
+                    value = text,
+                    onValueChange = { text = it },
+                    modifier = Modifier.fillMaxWidth().testTag("ai_input"),
+                    placeholder = { Text(stringResource(R.string.ai_input_hint)) },
+                    maxLines = 5,
+                    colors =
+                        TextFieldDefaults.colors(
+                            focusedContainerColor = Color.Transparent,
+                            unfocusedContainerColor = Color.Transparent,
+                            disabledContainerColor = Color.Transparent,
+                            focusedIndicatorColor = Color.Transparent,
+                            unfocusedIndicatorColor = Color.Transparent,
+                            disabledIndicatorColor = Color.Transparent,
+                        ),
+                )
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 2.dp, end = 6.dp, bottom = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = stringResource(R.string.ai_send))
+                    AiAttachMenu(enabled = !aiState.sending && drafts.size < MAX_AI_ATTACHMENTS, picker)
+                    // The pickers take what is left and give way first, so + and Send always fit.
+                    AiComposerModelPickers(aiState, controller, Modifier.weight(1f))
+                    AiSendOrStop(aiState.sending, canSend, onStop = controller::stop, onSend = send)
                 }
             }
         }
-        AiChatOptionsBar(aiState, controller) {
-            AiAttachMenu(enabled = !aiState.sending && drafts.size < MAX_AI_ATTACHMENTS, picker)
+    }
+}
+
+/**
+ * While the question waits for its answer, Send turns into Stop with a quick scale and fade. Send fills with the
+ * theme's colour once there is something to send (owner ask 2026-12-18).
+ */
+@Composable
+private fun AiSendOrStop(
+    sending: Boolean,
+    canSend: Boolean,
+    onStop: () -> Unit,
+    onSend: () -> Unit,
+) {
+    AnimatedContent(
+        targetState = sending,
+        transitionSpec = {
+            (fadeIn(tween(Motion.FADE_MS)) + scaleIn(Motion.pop(), initialScale = SEND_MORPH_SCALE)) togetherWith
+                (fadeOut(tween(Motion.FADE_QUICK_MS)) + scaleOut(tween(Motion.FADE_QUICK_MS), targetScale = SEND_MORPH_SCALE))
+        },
+        contentAlignment = Alignment.Center,
+        label = "ai send or stop",
+    ) { waiting ->
+        if (waiting) {
+            IconButton(onClick = onStop, modifier = Modifier.testTag("ai_stop_button")) {
+                Icon(Icons.Default.Stop, contentDescription = stringResource(R.string.ai_stop))
+            }
+        } else {
+            val fill by animateColorAsState(
+                if (canSend) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
+                tween(Motion.FADE_MS),
+                label = "ai send fill",
+            )
+            val tint by animateColorAsState(
+                if (canSend) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
+                tween(Motion.FADE_MS),
+                label = "ai send tint",
+            )
+            IconButton(
+                onClick = onSend,
+                enabled = canSend,
+                colors =
+                    IconButtonDefaults.iconButtonColors(
+                        containerColor = fill,
+                        contentColor = tint,
+                        disabledContainerColor = fill,
+                        disabledContentColor = tint,
+                    ),
+                modifier = Modifier.testTag("ai_send_button"),
+            ) {
+                Icon(Icons.Default.ArrowUpward, contentDescription = stringResource(R.string.ai_send))
+            }
         }
     }
 }

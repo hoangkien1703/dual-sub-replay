@@ -33,6 +33,29 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   the language in use on its line (owner pick 2026-12-16: rarely changed, but easy to find there, not the first row),
   and Privacy policy and Open-source licenses live in Settings > About. Code: `DrawerLinkBar` in `ui/DrawerFooter.kt`; test `DrawerLinkBarUiTest`.
 
+## AI assistant panel
+
+- **The panel moves like a chat app, calmly** (owner ask 2026-12-18, [spec](../specs/2026-12-18-ai-panel-motion.md)):
+  it springs in and leaves faster; a sent question rises from the chat box; three dots breathe only while an answer is
+  on its way (no spinner); the answer appears word by word in at most 1.4 s; only a message that just arrived animates,
+  never a saved chat or a scroll back. Code: `ui/AiAssistantMotion.kt`.
+- **Short suggestions under the last answer** (owner ask 2026-12-18): "Explain it more simply", "Give me an example"
+  and, with a video line on screen, "Explain the current line". One tap sends (except "Explain the current line",
+  which opens the line card); hidden while an answer is on its way.
+- **Layout is design A, "tidy chat box"** (owner pick 2026-12-18): the header shows a small sparkle, the whole title,
+  new chat, one ⋮ menu (chat history, AI settings, memory) and close; keep the title from being cut. +, the model,
+  thinking and Send all sit inside one rounded chat box under the question, not in a bar of their own.
+- **The model's name gets the room in the chat box** (owner ask 2026-12-18): thinking is a lightbulb only (lit in the
+  theme colour above Auto, the level shown in its menu), and memory has no button there, since it is on for every chat
+  (turn it off in AI settings).
+- **The empty chat's suggestions are full-width rows** with an icon: with a video line on screen "Explain the current
+  line" and "Quiz me on words from this video", then "What can this app do?" and "Change the app's theme".
+- **"Explain the current line" opens the line card** (design C, owner pick 2026-12-18): the line on screen, its
+  translation, and Explain, Word by word, Grammar and Quiz me. Each sends its question with the line as hidden
+  context; the cross goes back to the suggestions. Code: `ui/AiAssistantSuggestions.kt`.
+- **"Change the app's theme" shows the themes as chips** with their colour (owner ask 2026-12-18): a tap switches the
+  app at once, the same as Settings > Colors & theme, and nothing is sent to the assistant.
+
 ## Holiday effects are a surprise
 
 - Never describe them in settings text, release notes, README or the website (owner rule 2026-12-14). Internal docs
