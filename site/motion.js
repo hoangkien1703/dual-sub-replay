@@ -103,8 +103,25 @@
     var nav = $('#nav');
     var bar = $('.read-progress');
     var cssProgress = window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()');
+    // Phones: the bar slides away while scrolling down, so more of the page shows, and comes back as soon as the
+    // reader scrolls up a little. It always shows near the top and while the language menu is open.
+    var phone = window.matchMedia('(max-width: 760px)');
+    var picker = nav && $('details', nav);
+    var lastY = window.scrollY;
+    function hideOnScroll(y) {
+      if (!nav) return;
+      var away = nav.classList.contains('away');
+      if (!phone.matches || y < 140 || (picker && picker.open)) away = false;
+      else if (y - lastY > 8) away = true;
+      else if (lastY - y > 8) away = false;
+      else return;
+      nav.classList.toggle('away', away);
+      lastY = y;
+    }
+    if (picker) picker.addEventListener('toggle', function () { hideOnScroll(window.scrollY); });
     function onScroll() {
       if (nav) nav.classList.toggle('solid', window.scrollY > 30);
+      hideOnScroll(window.scrollY);
       if (bar && !cssProgress) {
         var max = document.documentElement.scrollHeight - window.innerHeight;
         bar.style.transform = 'scaleX(' + (max > 0 ? window.scrollY / max : 0) + ')';

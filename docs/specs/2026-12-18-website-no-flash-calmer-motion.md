@@ -28,6 +28,8 @@ Implemented
 - SplitText is no longer used, so `site/vendor/SplitText.min.js` is removed (one less script to load).
 - Phones (up to 760 px) get a small download bar that slides up after the hero and hides near the final call to
   action and the footer.
+- On phones the floating top bar slides away while scrolling down and comes back on a small scroll up, so the top
+  and bottom bars don't take up the screen together (owner ask after seeing both on his phone).
 - The try-it phone shows its first subtitle lines from the first paint (written into the HTML from
   `site/demo-data.js`), so it is never empty while scripts load.
 - Invariants (docs/agents/ui-rules.md, Website): "reduce motion" or no JavaScript still shows every section; text
@@ -40,7 +42,7 @@ Implemented
 3. Calm the small GSAP touches in `motion.js` (word card, phone float, final heading scale, Lenis).
 4. Drop SplitText from `tools/build_site.py`, split the headline in the generator instead, regenerate, update
    THIRD_PARTY_NOTICES.md.
-5. Add the phone download bar (`.dl-bar`) and the prefilled demo lines.
+5. Add the phone download bar (`.dl-bar`), the hide-on-scroll top bar on phones, and the prefilled demo lines.
 6. Record the new website rules in docs/agents/ui-rules.md.
 
 ## Acceptance criteria

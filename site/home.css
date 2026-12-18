@@ -83,7 +83,14 @@
   padding: 8px 10px 8px 16px;
   border: 1px solid transparent;
   border-radius: 999px;
-  transition: background-color 0.4s, border-color 0.4s;
+  transition: background-color 0.4s, border-color 0.4s, transform 0.6s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+/* Phones: motion.js slides the bar away while scrolling down (owner ask 2026-12-18). Keyboard focus brings it back. */
+@media (max-width: 760px) {
+  .nav2.away:not(:focus-within) {
+    transform: translateY(calc(-100% - 24px));
+  }
 }
 
 .nav2.solid {
@@ -1360,6 +1367,15 @@ html:not(.js) .step-shots img,
   .nav2 .gh {
     border-color: transparent;
     padding: 0 8px;
+  }
+
+  /* No room for the name next to the button: show the icon and a wider button instead of a cut-off name. */
+  .dl-bar b {
+    display: none;
+  }
+
+  .dl-bar .btn {
+    flex: 1;
   }
 }
 

@@ -90,7 +90,11 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   turn effects off or skip scripts on small screens to save weight; "reduce motion" is the only switch.
 - **Phones get a download bar** (owner picked it, 2026-12-18): on screens up to 760 px wide, a small bar with the app
   icon and "Download the APK" slides up once the hero has scrolled away, and hides again near the final call to
-  action and the footer. It must never cover the try-it demo or the hero.
+  action and the footer. It must never cover the try-it demo or the hero. On screens up to 430 px it shows only the
+  icon and a wider button, never a cut-off name.
+- **On phones the top bar hides while scrolling down** (owner ask 2026-12-18): on screens up to 760 px, the floating
+  top bar slides up out of view when the reader scrolls down, and slides back as soon as they scroll up a little. It
+  always shows near the top of the page, while the language menu is open, and when it has keyboard focus.
 - **The try-it phone is never empty** (owner picked it, 2026-12-18): the first subtitle lines of the demo are
   written into the HTML by `build_site.py` from `site/demo-data.js`, with the same markup `motion.js` renders.
 - **Website motion is slow and soft** (owner ask 2026-12-18): reveals take about 1.2 to 2 s with a gentle ease-out
