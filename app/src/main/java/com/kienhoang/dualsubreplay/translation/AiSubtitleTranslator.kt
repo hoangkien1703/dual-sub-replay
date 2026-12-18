@@ -16,6 +16,7 @@ import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 import java.util.Locale
+import java.util.WeakHashMap
 import java.util.concurrent.ConcurrentHashMap
 
 /*
@@ -510,8 +511,9 @@ internal class AiSubtitleTranslator(
     private val arrivals = MutableStateFlow(0L)
     val updates: StateFlow<Long> = arrivals.asStateFlow()
 
-    /** The last sentences sent for each language pair and model, the next request's context. */
-    private val recent = HashMap<String, List<String>>()
+    // Playback creates a model per session. Share translations by scope, but never carry one
+    // video's context into another. Weak keys let finished sessions go. Access under requests.
+    private val recent = WeakHashMap<AiTranslationModel, MutableMap<Pair<String, String>, List<String>>>()
 
     /**
      * Sentences already sent and answered: one the model left out is never asked again, so each row
@@ -683,7 +685,7 @@ internal class AiSubtitleTranslator(
         val (source, target) = scoped
         val pending = batch.filter { needsAsking(source, target, it.text) }
         if (pending.isEmpty() || now() < restUntil) return false
-        val contextKey = "$source>$target"
+        val context = recent.getOrPut(model) { mutableMapOf() }
         val found = ConcurrentHashMap<String, String>()
         val translated = ConcurrentHashMap.newKeySet<Int>()
         val inSourceLanguage = ConcurrentHashMap.newKeySet<Int>()
@@ -712,7 +714,7 @@ internal class AiSubtitleTranslator(
                         TranslationLanguages.targetCode(languages.second),
                         again,
                     ),
-                    aiTranslationRequest(recent[contextKey].orEmpty(), pending),
+                    aiTranslationRequest(context[scoped].orEmpty(), pending),
                 ) { piece -> reader.add(piece).forEach { (index, rows) -> keep(index, rows) } }
             } catch (error: IOException) {
                 if (halveOnTimeout && translated.isEmpty() && pending.size > 1 && isTimeout(error)) {
@@ -746,7 +748,7 @@ internal class AiSubtitleTranslator(
         save(scoped, found)
         val untranslated = inSourceLanguage.filterNot { it in translated }.sorted().map { pending[it] }
         askAgainInTargetLanguage(model, languages, scoped, untranslated, again, translatedSome = found.isNotEmpty(), asked = pending.size)
-        recent[contextKey] = pending.takeLast(AI_CONTEXT_SENTENCES).map { it.text }
+        context[scoped] = pending.takeLast(AI_CONTEXT_SENTENCES).map { it.text }
         failure.value = null
         answerFailure.value = false
         return true
