@@ -200,7 +200,6 @@
     <string name="ai_instructions_placeholder">예: JLPT N4 수준이에요. 한국어로 설명해 주세요. 짧게 답해 주세요.</string>
     <string name="ai_instructions_count">%1$d / %2$d</string>
     <string name="ai_instructions_description">모든 질문과 함께 전송되며, 메모리를 쓰지 않는 대화에서도 적용됩니다.</string>
-    <string name="ai_chat_memory_chip">이 대화에서 메모리 사용</string>
     <string name="ai_chat_memory_off">이 대화에서는 메모리가 꺼져 있어요.</string>
     <string name="ai_action_memory_save">메모리에 저장: “%1$s”</string>
     <string name="ai_action_memory_update">메모리 업데이트: “%1$s”</string>

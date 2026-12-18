@@ -200,7 +200,6 @@
     <string name="ai_instructions_placeholder">Por ejemplo: Tengo nivel JLPT N4. Explícamelo en español. Respuestas cortas.</string>
     <string name="ai_instructions_count">%1$d / %2$d</string>
     <string name="ai_instructions_description">Se envían con cada pregunta, también en chats sin memoria.</string>
-    <string name="ai_chat_memory_chip">Usar memoria en este chat</string>
     <string name="ai_chat_memory_off">La memoria está desactivada en este chat.</string>
     <string name="ai_action_memory_save">Guardar en memoria: “%1$s”</string>
     <string name="ai_action_memory_update">Actualizar memoria: “%1$s”</string>

@@ -200,7 +200,6 @@
     <string name="ai_instructions_placeholder">例如：我是 JLPT N4 水平。请用中文解释。回答简短一些。</string>
     <string name="ai_instructions_count">%1$d / %2$d</string>
     <string name="ai_instructions_description">每个问题都会附带发送，在不使用记忆的对话中也一样。</string>
-    <string name="ai_chat_memory_chip">在此对话中使用记忆</string>
     <string name="ai_chat_memory_off">此对话已关闭记忆。</string>
     <string name="ai_action_memory_save">保存到记忆：“%1$s”</string>
     <string name="ai_action_memory_update">更新记忆：“%1$s”</string>

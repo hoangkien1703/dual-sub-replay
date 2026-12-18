@@ -238,33 +238,6 @@ internal fun AiChatMemoryNote() {
     )
 }
 
-/**
- * With Use memory on, a new, empty chat shows a memory button in the chat box (design A, owner pick 2026-12-18):
- * lit while the chat will read and save memories, dimmed when it will not.
- */
-@Composable
-internal fun AiComposerMemoryToggle(
-    aiState: AiAssistantUiState,
-    controller: AiAssistantController,
-) {
-    if (!aiState.settings.memoryEnabled || aiState.messages.isNotEmpty()) return
-    val on = aiState.newChatMemory
-    IconToggleButton(
-        checked = on,
-        onCheckedChange = controller::setNewChatMemory,
-        colors =
-            IconButtonDefaults.iconToggleButtonColors(
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = MEMORY_OFF_ALPHA),
-                checkedContentColor = MaterialTheme.colorScheme.primary,
-            ),
-        modifier = Modifier.testTag("ai_chat_memory_chip"),
-    ) {
-        Icon(Icons.Default.Psychology, contentDescription = stringResource(R.string.ai_chat_memory_chip), modifier = Modifier.size(22.dp))
-    }
-}
-
-private const val MEMORY_OFF_ALPHA = 0.6f
-
 /** Once, for people who answered the intro before actions and memory: what is new, with Manage memory and Got it. */
 @Composable
 internal fun AiNewsCard(controller: AiAssistantController) {

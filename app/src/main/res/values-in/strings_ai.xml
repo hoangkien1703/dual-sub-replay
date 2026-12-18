@@ -200,7 +200,6 @@
     <string name="ai_instructions_placeholder">Contoh: Saya JLPT N4. Jelaskan dalam bahasa Indonesia. Jawab singkat saja.</string>
     <string name="ai_instructions_count">%1$d / %2$d</string>
     <string name="ai_instructions_description">Dikirim bersama setiap pertanyaan, juga di chat tanpa memori.</string>
-    <string name="ai_chat_memory_chip">Gunakan memori di chat ini</string>
     <string name="ai_chat_memory_off">Memori mati di chat ini.</string>
     <string name="ai_action_memory_save">Simpan ke memori: “%1$s”</string>
     <string name="ai_action_memory_update">Perbarui memori: “%1$s”</string>

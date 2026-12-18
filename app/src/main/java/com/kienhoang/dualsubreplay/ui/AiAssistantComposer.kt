@@ -113,7 +113,7 @@ internal fun aiAttachmentNotice(
 
 /**
  * The chat box (design A, owner pick 2026-12-18): one rounded box with the question on top and a row under it with +,
- * the model, the thinking level, memory on a new chat, and Send. Chosen pictures and files wait above the box. A
+ * the model, the thinking level and Send. Memory is on for every chat, so it has no button here (owner ask). Chosen pictures and files wait above the box. A
  * question may be only pictures or files; it then asks to explain them.
  */
 @Composable
@@ -183,9 +183,8 @@ internal fun AiComposer(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     AiAttachMenu(enabled = !aiState.sending && drafts.size < MAX_AI_ATTACHMENTS, picker)
-                    // The pickers take what is left and give way first, so memory and Send always fit.
+                    // The pickers take what is left and give way first, so + and Send always fit.
                     AiComposerModelPickers(aiState, controller, Modifier.weight(1f))
-                    AiComposerMemoryToggle(aiState, controller)
                     AiSendOrStop(aiState.sending, canSend, onStop = controller::stop, onSend = send)
                 }
             }

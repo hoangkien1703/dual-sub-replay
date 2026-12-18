@@ -743,7 +743,6 @@ class AiAssistantPanelUiTest {
         composeRule.onNodeWithTag("ai_effort_button").performClick()
         composeRule.onNodeWithTag("ai_effort_high").performClick()
         assertEquals(AiThinking.HIGH, settings.thinking)
-        composeRule.onNodeWithTag("ai_effort_button").assertTextContains("High")
         composeRule.onNodeWithContentDescription("Thinking: High").assertIsDisplayed()
         saveUiEvidence("ai_panel_model_bar")
         composeRule.onNodeWithTag("ai_model_button").performClick()
@@ -1011,7 +1010,8 @@ class AiAssistantPanelUiTest {
         replies += AiReply("Good luck with N3! I'll keep that in mind.")
         showTopBarAndPanel(DualSubUiState())
         composeRule.onNodeWithTag("ai_assistant_button").performClick()
-        composeRule.onNodeWithTag("ai_chat_memory_chip").assertIsDisplayed()
+        // Owner ask 2026-12-18: memory is on for every chat, so the chat box has no memory button.
+        composeRule.onNodeWithTag("ai_chat_memory_chip").assertDoesNotExist()
         composeRule.onNodeWithTag("ai_input").performTextInput("I'm studying for JLPT N3. The exam is in December.")
         composeRule.onNodeWithTag("ai_send_button").performClick()
         composeRule.onNodeWithText("Good luck with N3! I'll keep that in mind.").assertIsDisplayed()
@@ -1071,9 +1071,7 @@ class AiAssistantPanelUiTest {
             .performClick()
             .assertIsOff()
         assertFalse(settings.memoryEnabled)
-        // With memory off, a new chat has no memory chip.
         composeRule.onNodeWithTag("ai_back_button").performClick()
-        composeRule.onNodeWithTag("ai_chat_memory_chip").assertDoesNotExist()
     }
 
     @Test
@@ -1082,7 +1080,9 @@ class AiAssistantPanelUiTest {
         controller.appActions = MemoryActions(controller)
         showTopBarAndPanel(DualSubUiState())
         composeRule.onNodeWithTag("ai_assistant_button").performClick()
-        composeRule.onNodeWithTag("ai_chat_memory_chip").performClick()
+        // The chat box has no memory button any more (owner ask 2026-12-18); a chat started without memory can still
+        // come from before, so the controller's switch stands in for it.
+        composeRule.runOnIdle { controller.setNewChatMemory(false) }
         composeRule.onNodeWithTag("ai_input").performTextInput("Hi")
         composeRule.onNodeWithTag("ai_send_button").performClick()
         composeRule.onNodeWithTag("ai_chat_memory_off").assertIsDisplayed()

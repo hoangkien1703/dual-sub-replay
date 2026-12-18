@@ -200,7 +200,6 @@
     <string name="ai_instructions_placeholder">例：JLPT N4 です。ベトナム語で説明してください。答えは短めに。</string>
     <string name="ai_instructions_count">%1$d / %2$d</string>
     <string name="ai_instructions_description">すべての質問と一緒に送られます。メモリなしのチャットでも使われます。</string>
-    <string name="ai_chat_memory_chip">このチャットでメモリを使う</string>
     <string name="ai_chat_memory_off">このチャットではメモリはオフです。</string>
     <string name="ai_action_memory_save">メモリに保存：「%1$s」</string>
     <string name="ai_action_memory_update">メモリを更新：「%1$s」</string>

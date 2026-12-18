@@ -200,7 +200,6 @@
     <string name="ai_instructions_placeholder">Ví dụ: Mình đang ở JLPT N4. Giải thích bằng tiếng Việt. Trả lời ngắn gọn.</string>
     <string name="ai_instructions_count">%1$d / %2$d</string>
     <string name="ai_instructions_description">Được gửi kèm mọi câu hỏi, kể cả trong cuộc trò chuyện không dùng bộ nhớ.</string>
-    <string name="ai_chat_memory_chip">Dùng bộ nhớ trong cuộc trò chuyện này</string>
     <string name="ai_chat_memory_off">Bộ nhớ đang tắt trong cuộc trò chuyện này.</string>
     <string name="ai_action_memory_save">Lưu vào bộ nhớ: “%1$s”</string>
     <string name="ai_action_memory_update">Cập nhật bộ nhớ: “%1$s”</string>

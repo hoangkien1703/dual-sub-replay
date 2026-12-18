@@ -43,9 +43,11 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   and, with a video line on screen, "Explain the current line". One tap sends (except "Explain the current line",
   which opens the line card); hidden while an answer is on its way.
 - **Layout is design A, "tidy chat box"** (owner pick 2026-12-18): the header shows a small sparkle, the whole title,
-  new chat, one ⋮ menu (chat history, AI settings, memory) and close; keep the title from being cut. The model,
-  thinking level, memory on a new chat, + and Send all sit inside one rounded chat box under the question, not in a
-  bar of their own.
+  new chat, one ⋮ menu (chat history, AI settings, memory) and close; keep the title from being cut. +, the model,
+  thinking and Send all sit inside one rounded chat box under the question, not in a bar of their own.
+- **The model's name gets the room in the chat box** (owner ask 2026-12-18): thinking is a lightbulb only (lit in the
+  theme colour above Auto, the level shown in its menu), and memory has no button there, since it is on for every chat
+  (turn it off in AI settings).
 - **The empty chat's suggestions are full-width rows** with an icon: with a video line on screen "Explain the current
   line" and "Quiz me on words from this video", then "What can this app do?" and "Change the app's theme".
 - **"Explain the current line" opens the line card** (design C, owner pick 2026-12-18): the line on screen, its

@@ -26,6 +26,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -55,9 +56,9 @@ import com.kienhoang.dualsubreplay.ui.theme.IconButton
 import com.kienhoang.dualsubreplay.ui.theme.OutlinedButton
 import com.kienhoang.dualsubreplay.ui.theme.TextButton
 
-private val ModelButtonMaxWidth = 120.dp
+private val ModelButtonMaxWidth = 220.dp
 
-/** The model and thinking buttons are small pills inside the chat box (design A, owner pick 2026-12-18). */
+/** The model button is a small pill inside the chat box (design A, owner pick 2026-12-18); thinking is a round bulb. */
 private val PillPadding = PaddingValues(start = 10.dp, end = 4.dp)
 
 /** A new model answers a tiny test before the chat uses it; while it does, or when it failed, a row shows it. */
@@ -142,21 +143,27 @@ private fun AiThinkingMenu(
 ) {
     var open by remember { mutableStateOf(false) }
     Box {
-        TextButton(
+        // Only the bulb shows, so the model's name gets the room (owner ask 2026-12-18). It lights up with the theme's
+        // colour when thinking is set above Auto; the menu shows the level with a tick.
+        IconButton(
             onClick = { open = true },
-            colors = aiPillColors(),
-            contentPadding = PillPadding,
-            modifier = Modifier.testTag("ai_effort_button"),
+            colors =
+                IconButtonDefaults.iconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    contentColor =
+                        if (thinking == AiThinking.AUTO) {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        } else {
+                            MaterialTheme.colorScheme.primary
+                        },
+                ),
+            modifier = Modifier.size(40.dp).testTag("ai_effort_button"),
         ) {
-            // The bulb says "Thinking", so the button shows only the level and stays short.
             Icon(
                 Icons.Default.Lightbulb,
                 contentDescription = stringResource(R.string.ai_effort_button, stringResource(thinking.labelRes)),
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(20.dp),
             )
-            Spacer(Modifier.width(4.dp))
-            Text(stringResource(thinking.labelRes), style = MaterialTheme.typography.labelLarge, maxLines = 1)
-            Icon(Icons.Default.ArrowDropDown, contentDescription = null)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             AiThinking.entries.forEach { option ->
