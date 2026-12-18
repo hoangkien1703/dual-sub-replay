@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -71,14 +72,12 @@ class MyTranscriptUiTest {
     fun musicSettingsSuggestLyricsByDefaultAndKeepMyTranscriptsOff() {
         composeRule.setContent {
             DualSubTheme {
-                Column(
-                    Modifier
-                        .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.surface)
-                        .padding(16.dp),
-                ) {
-                    Text("Music", style = MaterialTheme.typography.titleMedium)
-                    MusicSettingsSection()
+                // A Surface, as the real Settings sheet has, so the titles get the theme's text color.
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text("Music", style = MaterialTheme.typography.titleMedium)
+                        MusicSettingsSection()
+                    }
                 }
             }
         }
