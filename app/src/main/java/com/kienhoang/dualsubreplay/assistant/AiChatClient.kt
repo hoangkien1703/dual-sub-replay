@@ -1,5 +1,6 @@
 package com.kienhoang.dualsubreplay.assistant
 
+import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import com.kienhoang.dualsubreplay.data.ResponseLimitExceededException
 import com.kienhoang.dualsubreplay.data.preferIpv4Addresses
 import com.kienhoang.dualsubreplay.data.readUtf8WithLimit
@@ -719,6 +720,7 @@ internal class AiHttpTransport(
         read: (Response) -> T,
     ): T =
         suspendCancellableCoroutine { continuation ->
+            if (IS_PLAY_BUILD) throw AiChatException(AiErrorKind.BAD_ADDRESS)
             val call = client.newCall(request)
             call.timeout().timeout(timeoutMs, TimeUnit.MILLISECONDS)
             continuation.invokeOnCancellation { call.cancel() }

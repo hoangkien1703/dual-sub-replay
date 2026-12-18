@@ -26,6 +26,7 @@ import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.assistant.AiAssistantUiState
 import com.kienhoang.dualsubreplay.assistant.AiProvider
 import com.kienhoang.dualsubreplay.assistant.AiSubtitleProblem
+import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import com.kienhoang.dualsubreplay.playback.WebVideoBridge
 import com.kienhoang.dualsubreplay.ui.theme.Button
 import com.kienhoang.dualsubreplay.ui.theme.OutlinedButton
@@ -79,9 +80,12 @@ internal fun NoCaptionsCard(
 ) {
     Column(Modifier.fillMaxWidth().testTag("no_captions_card"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.ai_subtitles_no_captions_title), style = MaterialTheme.typography.titleSmall)
-        Text(stringResource(R.string.ai_subtitles_no_captions_body), style = MaterialTheme.typography.bodyMedium)
+        if (!IS_PLAY_BUILD) {
+            Text(stringResource(R.string.ai_subtitles_no_captions_body), style = MaterialTheme.typography.bodyMedium)
+        }
         if (actions == null) return@Column
         if (status?.working != true) ReadScreenTextButton(actions.readScreenText, screenTextUnavailable)
+        if (IS_PLAY_BUILD) return@Column
         if (status?.working == true) {
             val total = status.totalMs
             if (total != null && total > 0) {

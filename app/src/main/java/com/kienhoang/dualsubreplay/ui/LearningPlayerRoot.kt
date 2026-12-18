@@ -13,10 +13,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,12 +21,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import com.kienhoang.dualsubreplay.ui.theme.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import com.kienhoang.dualsubreplay.ui.theme.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -46,6 +40,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -56,6 +51,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -72,11 +70,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.assistant.AiAssistantViewModel
 import com.kienhoang.dualsubreplay.data.AnalyzedToken
+import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import com.kienhoang.dualsubreplay.data.LanguageAwareTokenizer
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.data.WordTap
 import com.kienhoang.dualsubreplay.playback.WebVideoBridge
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
+import com.kienhoang.dualsubreplay.ui.theme.IconButton
+import com.kienhoang.dualsubreplay.ui.theme.TextButton
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
@@ -652,7 +653,7 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
         LocalPhraseSelection provides phraseSelection,
         LocalLanguageDownloads provides viewModel.languageDownloads,
         LocalTranslationEngineActions provides translationEngineActions,
-        LocalAiAssistant provides aiAssistant,
+        LocalAiAssistant provides aiAssistant.takeUnless { IS_PLAY_BUILD },
         LocalStudyTools provides studyTools,
         LocalListeningPractice provides listeningPractice,
         LocalTvLayout provides tvLayout,
@@ -727,15 +728,17 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
             }
 
             // Last, so the panel covers the player and the subtitle overlay.
-            BindAiAppActions(aiAssistant, viewModel, mode, ::selectMode)
-            AiAssistantOverlay(
-                host = aiAssistant,
-                state = state,
-                playerMode = mode,
-                fullscreen = youtubeFullscreen,
-                onTryGoogleAgain = viewModel::tryGoogleTranslationAgain,
-                onRetry = viewModel::retryCaptions,
-            )
+            if (!IS_PLAY_BUILD) {
+                BindAiAppActions(aiAssistant, viewModel, mode, ::selectMode)
+                AiAssistantOverlay(
+                    host = aiAssistant,
+                    state = state,
+                    playerMode = mode,
+                    fullscreen = youtubeFullscreen,
+                    onTryGoogleAgain = viewModel::tryGoogleTranslationAgain,
+                    onRetry = viewModel::retryCaptions,
+                )
+            }
         }
     }
 }
@@ -780,7 +783,7 @@ private fun LearningOverlayLayer(
         }
         return
     }
-    val noCaptionsAction = noCaptionsOverlayAction(overlayState, keyReady, song)
+    val noCaptionsAction = if (IS_PLAY_BUILD) null else noCaptionsOverlayAction(overlayState, keyReady, song)
     val noFreeLyricsText = stringResource(R.string.ai_transcript_no_free_lyrics)
     val content =
         learningOverlayContent(overlayState, listeningPractice)?.let { base ->

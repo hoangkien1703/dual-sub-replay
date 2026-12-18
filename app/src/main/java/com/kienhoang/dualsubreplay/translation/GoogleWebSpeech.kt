@@ -1,5 +1,6 @@
 package com.kienhoang.dualsubreplay.translation
 
+import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -172,6 +173,7 @@ class GoogleWebSpeech internal constructor(
         language: String,
         file: File,
     ): Boolean {
+        if (IS_PLAY_BUILD) return false
         val googleLanguage = googleSpeechLanguage(language) ?: return false
         if (text.isBlank() || text.trim().length > MAX_GOOGLE_SPEECH_CHARS || health.isResting()) return false
         val endpoints = GoogleSpeechEndpoint.entries

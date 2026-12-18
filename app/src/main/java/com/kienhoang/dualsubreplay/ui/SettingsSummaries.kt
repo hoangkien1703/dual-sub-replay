@@ -138,7 +138,11 @@ internal fun settingsSectionSummary(
             if (state.study.ankiDroid) {
                 listOf(
                     SummaryPart.Label(state.study.sendTo.nameRes),
-                    SummaryPart.Value(R.string.study_card_sentence_sound_title, state.study.cardSentenceSound.labelRes),
+                    if (playStore) {
+                        SummaryPart.Value(R.string.study_card_word_sound_title, state.study.cardWordSound.labelRes)
+                    } else {
+                        SummaryPart.Value(R.string.study_card_sentence_sound_title, state.study.cardSentenceSound.labelRes)
+                    },
                 )
             } else {
                 listOf(SummaryPart.Value(R.string.study_anki_title, onOff(false)))
@@ -153,7 +157,12 @@ internal fun settingsSectionSummary(
         MoreSettingsSection.TABS ->
             listOf(SummaryPart.Value(R.string.tabs_different_accounts_title, onOff(state.differentTabAccounts)))
         MoreSettingsSection.PLAYBACK -> playbackSummary(state)
-        MoreSettingsSection.MUSIC -> musicSummary(state)
+        MoreSettingsSection.MUSIC ->
+            if (playStore) {
+                listOf(SummaryPart.Value(R.string.my_transcripts_title, onOff(state.myTranscripts)))
+            } else {
+                musicSummary(state)
+            }
         MoreSettingsSection.COLORS -> listOf(SummaryPart.Label(state.appColors.labelRes))
         MoreSettingsSection.AI_ASSISTANT -> aiSummary(state.ai)
         MoreSettingsSection.UPDATES -> updatesSummary(state, playStore)

@@ -8,13 +8,14 @@ import com.kienhoang.dualsubreplay.BuildConfig
  * (owner pick 2026-12-01), so a person can keep both installed. Google Play's rules forbid some of what
  * the GitHub build does, so the Play build leaves it out:
  *
+ * - web translation and speech, AI requests, synced lyrics lookup and caption URL retries (Play review candidate),
  * - ad and sponsor skipping (Settings → Ads & sponsors),
  * - playing a video with the screen off or the app in the background, with its media notification,
  * - checking for, downloading and installing its own updates (Play updates the app),
  * - the Bilibili beta sites,
  * - live AI captions from a live stream's sound (docs/specs/2026-12-11-live-ai-captions-from-page-sound.md).
  * - YouTube's proof-of-origin token, the app's own caption download (watch page and Innertube player) and
- *   YouTube's Innertube search: the Play build reads only the captions YouTube's own player loads
+ *   YouTube's Innertube search: the Play build uses player-loaded captions and the transcript panel
  *   (docs/specs/2026-12-17-play-page-captions-only.md).
  *
  * Each part of the app asks the small function next to its own code, with this value as the default,

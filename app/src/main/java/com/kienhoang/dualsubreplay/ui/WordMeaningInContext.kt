@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import com.kienhoang.dualsubreplay.data.LearningWordSelection
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.translation.TranslationLanguages
@@ -62,7 +63,7 @@ internal val MEANING_ORDERS = listOf(MEANING_ORDER_SENTENCE_FIRST, MEANING_ORDER
 internal const val PREPARE_MEANINGS_PREFERENCE = "prepare_meanings_ahead"
 
 internal fun readPrepareMeanings(context: Context): Boolean =
-    context.getSharedPreferences("dual_sub_preferences", 0).getBoolean(PREPARE_MEANINGS_PREFERENCE, false)
+    !IS_PLAY_BUILD && context.getSharedPreferences("dual_sub_preferences", 0).getBoolean(PREPARE_MEANINGS_PREFERENCE, false)
 
 internal fun storedMeaningOrder(value: String?): String = value?.takeIf { it in MEANING_ORDERS } ?: MEANING_ORDER_SENTENCE_FIRST
 
@@ -82,7 +83,7 @@ private const val MAX_CONTEXT_MEANING_CHARS = 80
 private const val MAX_PHRASE_MEANING_CHARS = 240
 
 internal fun readMeaningInContext(context: Context): Boolean =
-    context.getSharedPreferences("dual_sub_preferences", 0).getBoolean(MEANING_IN_CONTEXT_PREFERENCE, false)
+    !IS_PLAY_BUILD && context.getSharedPreferences("dual_sub_preferences", 0).getBoolean(MEANING_IN_CONTEXT_PREFERENCE, false)
 
 /** What the word card gets from the AI for the tapped word's sentence. */
 internal sealed interface ContextMeaning {
@@ -279,6 +280,7 @@ private fun englishLanguageName(code: String): String =
 /** Settings → Word learning → Meaning in this sentence (AI). */
 @Composable
 internal fun MeaningInContextSetting() {
+    if (IS_PLAY_BUILD) return
     val context = LocalContext.current
     val preferences = remember(context) { context.getSharedPreferences("dual_sub_preferences", 0) }
     var enabled by remember { mutableStateOf(readMeaningInContext(context)) }

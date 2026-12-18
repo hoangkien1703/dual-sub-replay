@@ -5,6 +5,8 @@ import com.kienhoang.dualsubreplay.assistant.AiOwnSetting
 import com.kienhoang.dualsubreplay.assistant.AiSetting
 import com.kienhoang.dualsubreplay.assistant.aiOwnSettingsInBuild
 import com.kienhoang.dualsubreplay.assistant.aiSettingsInBuild
+import com.kienhoang.dualsubreplay.data.CardFront
+import com.kienhoang.dualsubreplay.data.CardPlace
 import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import com.kienhoang.dualsubreplay.data.MAX_REPORTED_ANSWER_CHARS
 import com.kienhoang.dualsubreplay.data.PLAY_APPLICATION_ID
@@ -66,9 +68,22 @@ class PlayBuildTest {
     }
 
     @Test
+    fun playStripsVideoMediaFromRestoredFlashcardSettings() {
+        val old = StudySettings(cardFront = CardFront.LISTENING, cardPicture = CardPlace.FRONT, cardSentenceSound = CardPlace.BACK)
+        val play = old.forCardMediaBuild(playStore = true)
+        assertEquals(CardFront.SENTENCE, play.cardFront)
+        assertEquals(CardPlace.OFF, play.cardSentenceSound)
+        assertEquals(CardPlace.OFF, play.cardPicture)
+        assertEquals(old.cardWordSound, play.cardWordSound)
+        assertEquals(old, old.forCardMediaBuild(playStore = false))
+    }
+
+    @Test
     fun thePlayBuildsSettingsPageHasNoAdsSection() {
         val play = settingsGroupsOnPage(withAiAssistant = true, playStore = true).flatMap { it.second }
         assertFalse(MoreSettingsSection.ADS in play)
+        assertFalse(MoreSettingsSection.AI_ASSISTANT in play)
+        assertTrue(MoreSettingsSection.MUSIC in play)
         // Updates & messages stays for Messages from us; its update switches don't (Play updates the app).
         assertTrue(MoreSettingsSection.UPDATES in play)
         // The TV layout is still a Beta setting.
@@ -82,6 +97,17 @@ class PlayBuildTest {
         assertTrue(betaSitesInBuild(playStore = true).isEmpty())
         assertEquals(BetaSite.entries.toList(), betaSitesInBuild(playStore = false))
         listOf(SearchableSetting.SKIP_ADS, SearchableSetting.BILIBILI, SearchableSetting.BILIBILI_TV).forEach {
+            assertFalse(it.name, it.inBuild(playStore = true))
+            assertTrue(it.name, it.inBuild(playStore = false))
+        }
+        listOf(
+            SearchableSetting.AI_KEYS,
+            SearchableSetting.SUGGEST_LYRICS,
+            SearchableSetting.GOOGLE_WAIT,
+            SearchableSetting.TRANSLATE_AGAIN,
+            SearchableSetting.AI_WORD_MATCHING,
+            SearchableSetting.MEANING_IN_CONTEXT,
+        ).forEach {
             assertFalse(it.name, it.inBuild(playStore = true))
             assertTrue(it.name, it.inBuild(playStore = false))
         }

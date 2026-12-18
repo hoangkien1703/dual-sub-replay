@@ -32,6 +32,10 @@ class SettingsSummariesTest {
     @Test
     fun musicShowsTheLyricsSuggestionAndWhetherMyTranscriptsAreOn() {
         assertEquals(
+            listOf(value(R.string.my_transcripts_title, on = false)),
+            settingsSectionSummary(MoreSettingsSection.MUSIC, defaults, playStore = true),
+        )
+        assertEquals(
             listOf(value(R.string.music_suggest_lyrics_title, on = true)),
             summary(MoreSettingsSection.MUSIC),
         )

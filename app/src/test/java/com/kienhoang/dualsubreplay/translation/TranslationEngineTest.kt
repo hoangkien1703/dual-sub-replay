@@ -4,6 +4,17 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class TranslationEngineTest {
+    @Test fun playUsesDeviceModelsEvenAfterRestore() {
+        listOf(null, "unknown", "google_web", "on_device").forEach {
+            assertEquals(TranslationEngine.ON_DEVICE, storedTranslationEngine(it, playStore = true))
+        }
+        assertEquals(TranslationLanguages.all.filter { it.onDevice }, TranslationLanguages.choices(playStore = true))
+        assertEquals(TranslationLanguages.all, TranslationLanguages.choices(playStore = false))
+        assertEquals(false, TranslationLanguages.availableTarget("az", playStore = true))
+        assertEquals(true, TranslationLanguages.availableTarget("az", playStore = false))
+        assertEquals(true, TranslationLanguages.availableTarget("vi", playStore = true))
+    }
+
     @Test fun googleIsTheDefault() {
         assertEquals(TranslationEngine.GOOGLE_WEB, storedTranslationEngine(null))
         assertEquals(TranslationEngine.GOOGLE_WEB, storedTranslationEngine("unknown"))

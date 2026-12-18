@@ -7,6 +7,7 @@ import androidx.compose.ui.platform.LocalResources
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.assistant.AiSubtitleProblem
 import com.kienhoang.dualsubreplay.data.DictationCheck
+import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.data.SubtitleWord
 import com.kienhoang.dualsubreplay.data.VideoKeys
@@ -279,6 +280,7 @@ private fun noCaptionsStatus(
     if (state.screenTextUnavailable()) return strings.get(R.string.screen_text_unavailable)
     state.liveAudioProblem()?.let { return strings.get(liveAudioProblemText(it)) }
     if (state.liveStream) return strings.get(R.string.live_no_captions_title)
+    if (IS_PLAY_BUILD) return strings.get(R.string.ai_subtitles_no_captions_title)
     val ai = state.openVideoAiSubtitles()
     if (ai?.working == true) return aiSubtitleProgressText(ai, strings)
     ai?.problem?.let { return strings.get(aiSubtitleProblemText(it)) }

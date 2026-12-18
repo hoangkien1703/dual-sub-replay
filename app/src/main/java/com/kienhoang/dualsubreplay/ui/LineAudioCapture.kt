@@ -16,6 +16,7 @@ import com.kienhoang.dualsubreplay.data.AnkiDroidNotes
 import com.kienhoang.dualsubreplay.data.AudioLine
 import com.kienhoang.dualsubreplay.data.CardOptions
 import com.kienhoang.dualsubreplay.data.CardPlace
+import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import com.kienhoang.dualsubreplay.data.LINE_PICTURE_MAX_BYTES
 import com.kienhoang.dualsubreplay.data.LineAudioStore
 import com.kienhoang.dualsubreplay.data.LinePictureStore
@@ -144,8 +145,8 @@ internal class CardMediaSource(
             if (options.readAloud.any) readAloudTexts(word, options.readAloud, readMeaningInContextFirst(application)) else ReadAloudText()
         return AnkiCardFiles(
             word = if (options.wordAudio) safely { words.record(word) } else null,
-            sentence = if (options.sentenceAudio) safely { sentence(word) } else null,
-            picture = if (options.pictureWanted) safely { picture(word) } else null,
+            sentence = if (!IS_PLAY_BUILD && options.sentenceAudio) safely { sentence(word) } else null,
+            picture = if (!IS_PLAY_BUILD && options.pictureWanted) safely { picture(word) } else null,
             // A part with no voice in its language is left out; it never stops the card.
             meanings = readAloud.meanings.mapNotNull { text -> safely { words.recordText(text, word.meaningLanguage) } },
             translation = readAloud.translation?.let { text -> safely { words.recordText(text, word.meaningLanguage) } },
@@ -243,6 +244,7 @@ internal fun LineAudioPageScripts(
     webView: WebView,
     active: StateFlow<Boolean>,
 ) {
+    if (IS_PLAY_BUILD) return
     val context = LocalContext.current
     val settings by rememberStudySettings()
     val ankiDroidInstalled = remember(context, settings.ankiDroid) { settings.ankiDroid && AnkiDroidNotes(context).installed() }

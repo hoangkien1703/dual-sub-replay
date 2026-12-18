@@ -45,6 +45,7 @@ import com.kienhoang.dualsubreplay.data.AnkiConnectNotes
 import com.kienhoang.dualsubreplay.data.CardFront
 import com.kienhoang.dualsubreplay.data.CardPlace
 import com.kienhoang.dualsubreplay.data.CardSoundFirst
+import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import com.kienhoang.dualsubreplay.data.KnownWordsRepository
 import com.kienhoang.dualsubreplay.data.PageTokenMode
 import com.kienhoang.dualsubreplay.data.usualWordSoundPlace
@@ -259,41 +260,45 @@ internal fun FlashcardSettingsSection() {
             onChange = { preferences.edit().putString(CARD_WORD_SOUND_PREFERENCE, it.storageValue).apply() },
             testTag = "card_word_sound",
         )
-        // A Listening front is the line's sound, so it plays on the front or not at all.
-        val listening = settings.cardFront == CardFront.LISTENING
-        CardPlaceSettings(
-            title = stringResource(R.string.study_card_sentence_sound_title),
-            description =
-                stringResource(R.string.study_card_sentence_sound_description) +
-                    if (listening) " " + stringResource(R.string.study_card_sentence_sound_listening) else "",
-            place = if (listening && settings.cardSentenceSound == CardPlace.BACK) CardPlace.FRONT else settings.cardSentenceSound,
-            choices = if (listening) listOf(CardPlace.FRONT, CardPlace.OFF) else CardPlace.entries,
-            onChange = { preferences.edit().putString(CARD_SENTENCE_SOUND_PREFERENCE, it.storageValue).apply() },
-            testTag = "card_sentence_sound",
-        )
-        // The order only matters where both sounds go on a card; a Listening front has the line's sound
-        // on the front, so there it matters when the word's voice is on the front too.
-        val bothSounds = settings.cardWordSound != CardPlace.OFF && settings.cardSentenceSound != CardPlace.OFF
-        if (if (listening) settings.cardWordSound == CardPlace.FRONT else bothSounds) {
-            CardChoiceSettings(
-                title = stringResource(R.string.study_card_sound_first_title),
-                description = stringResource(R.string.study_card_sound_first_description),
-                selected = settings.cardSoundFirst,
-                choices = CardSoundFirst.entries,
-                label = { it.labelRes },
-                key = { it.storageValue },
-                onChange = { preferences.edit().putString(CARD_SOUND_FIRST_PREFERENCE, it.storageValue).apply() },
-                testTag = "card_sound_first",
+        if (!IS_PLAY_BUILD) {
+            // A Listening front is the line's sound, so it plays on the front or not at all.
+            val listening = settings.cardFront == CardFront.LISTENING
+            CardPlaceSettings(
+                title = stringResource(R.string.study_card_sentence_sound_title),
+                description =
+                    stringResource(R.string.study_card_sentence_sound_description) +
+                        if (listening) " " + stringResource(R.string.study_card_sentence_sound_listening) else "",
+                place = if (listening && settings.cardSentenceSound == CardPlace.BACK) CardPlace.FRONT else settings.cardSentenceSound,
+                choices = if (listening) listOf(CardPlace.FRONT, CardPlace.OFF) else CardPlace.entries,
+                onChange = { preferences.edit().putString(CARD_SENTENCE_SOUND_PREFERENCE, it.storageValue).apply() },
+                testTag = "card_sentence_sound",
             )
+            // The order only matters where both sounds go on a card; a Listening front has the line's sound
+            // on the front, so there it matters when the word's voice is on the front too.
+            val bothSounds = settings.cardWordSound != CardPlace.OFF && settings.cardSentenceSound != CardPlace.OFF
+            if (if (listening) settings.cardWordSound == CardPlace.FRONT else bothSounds) {
+                CardChoiceSettings(
+                    title = stringResource(R.string.study_card_sound_first_title),
+                    description = stringResource(R.string.study_card_sound_first_description),
+                    selected = settings.cardSoundFirst,
+                    choices = CardSoundFirst.entries,
+                    label = { it.labelRes },
+                    key = { it.storageValue },
+                    onChange = { preferences.edit().putString(CARD_SOUND_FIRST_PREFERENCE, it.storageValue).apply() },
+                    testTag = "card_sound_first",
+                )
+            }
         }
         CardReadingAndReadAloudSettings(settings, preferences)
-        CardPlaceSettings(
-            title = stringResource(R.string.study_card_picture_place_title),
-            description = stringResource(R.string.study_card_picture_description),
-            place = settings.cardPicture,
-            onChange = { preferences.edit().putString(CARD_PICTURE_PLACE_PREFERENCE, it.storageValue).apply() },
-            testTag = "card_picture",
-        )
+        if (!IS_PLAY_BUILD) {
+            CardPlaceSettings(
+                title = stringResource(R.string.study_card_picture_place_title),
+                description = stringResource(R.string.study_card_picture_description),
+                place = settings.cardPicture,
+                onChange = { preferences.edit().putString(CARD_PICTURE_PLACE_PREFERENCE, it.storageValue).apply() },
+                testTag = "card_picture",
+            )
+        }
         Text(
             stringResource(R.string.study_card_place_note),
             style = MaterialTheme.typography.bodySmall,
@@ -437,6 +442,7 @@ private fun CardFrontSettings(
         Text(stringResource(R.string.study_card_front_title), style = MaterialTheme.typography.bodyMedium)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             CardFront.entries.forEach { option ->
+                if (IS_PLAY_BUILD && option == CardFront.LISTENING) return@forEach
                 FilterChip(
                     selected = front == option,
                     onClick = { onChange(option) },

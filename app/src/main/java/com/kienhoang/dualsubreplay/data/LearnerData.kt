@@ -94,6 +94,11 @@ internal class BackgroundLoaded<T : Any>(
 
     fun warmUp() {
         if (value != null || isFailed() || !loading.compareAndSet(false, true)) return
+        // A worker can finish after the fast check but before we acquire the loading flag.
+        if (value != null || isFailed()) {
+            loading.set(false)
+            return
+        }
         val attemptGeneration = generation()
         thread(name = threadName, isDaemon = true, priority = Thread.MIN_PRIORITY) {
             try {

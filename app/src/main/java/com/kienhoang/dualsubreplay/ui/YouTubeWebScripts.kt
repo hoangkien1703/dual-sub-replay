@@ -1,5 +1,6 @@
 package com.kienhoang.dualsubreplay.ui
 
+import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import com.kienhoang.dualsubreplay.data.MAX_PAGE_TRANSCRIPT_LENGTH
 import com.kienhoang.dualsubreplay.data.PageCaptionTarget
 import com.kienhoang.dualsubreplay.data.PageTranscriptReply
@@ -1178,6 +1179,36 @@ internal fun webPageTranscriptScript(target: PageCaptionTarget): String {
         """.trimIndent()
 }
 
+/** Play waits for player-loaded text or the transcript panel. Never retry signed track URLs. */
+private val PAGE_TRACK_REQUEST =
+    if (IS_PLAY_BUILD) {
+        "state.download = function() { return Promise.resolve(''); };"
+    } else {
+        """
+        state.download = function(address, target, asGiven, token) {
+          const url = capture.timedText(address);
+          if (!url || url.searchParams.get('v') !== target.videoId) return Promise.resolve('');
+          let options = {};
+          if (!asGiven) {
+            // The page's own host keeps the request same-origin, so the page's cookies go with it.
+            url.host = window.location.host;
+            url.searchParams.set('lang', target.languageCode);
+            if (target.generated) url.searchParams.set('kind', 'asr'); else url.searchParams.delete('kind');
+            url.searchParams.set('fmt', 'json3');
+            options = { credentials: 'include' };
+          }
+          // YouTube's own translation of the track, as LingoTube asks for it: the same address with tlang.
+          if (target.translateTo) url.searchParams.set('tlang', target.translateTo);
+          // The page's own proof-of-origin token (Study tools, beta; GitHub builds only), as the web player sends it.
+          if (token && state.addToken) state.addToken(url, token);
+          // As given, the address goes out exactly as the page player (and LingoTube) would send it.
+          return fetch(url.toString(), options)
+            .then(function(response) { return response.ok ? response.text() : ''; })
+            .catch(function() { return ''; });
+        };
+        """.trimIndent()
+    }
+
 /** `state.*` helpers for [webPageTranscriptScript]. */
 private val PAGE_TRANSCRIPT_FUNCTIONS =
     """
@@ -1192,27 +1223,7 @@ private val PAGE_TRANSCRIPT_FUNCTIONS =
     state.cues = function(text) {
       return state.usable(text) && /"segs"|<text[\s>]|<p[\s>]/.test(text);
     };
-    state.download = function(address, target, asGiven, token) {
-      const url = capture.timedText(address);
-      if (!url || url.searchParams.get('v') !== target.videoId) return Promise.resolve('');
-      let options = {};
-      if (!asGiven) {
-        // The page's own host keeps the request same-origin, so the page's cookies go with it.
-        url.host = window.location.host;
-        url.searchParams.set('lang', target.languageCode);
-        if (target.generated) url.searchParams.set('kind', 'asr'); else url.searchParams.delete('kind');
-        url.searchParams.set('fmt', 'json3');
-        options = { credentials: 'include' };
-      }
-      // YouTube's own translation of the track, as LingoTube asks for it: the same address with tlang.
-      if (target.translateTo) url.searchParams.set('tlang', target.translateTo);
-      // The page's own proof-of-origin token (Study tools, beta; GitHub builds only), as the web player sends it.
-      if (token && state.addToken) state.addToken(url, token);
-      // As given, the address goes out exactly as the page player (and LingoTube) would send it.
-      return fetch(url.toString(), options)
-        .then(function(response) { return response.ok ? response.text() : ''; })
-        .catch(function() { return ''; });
-    };
+    $PAGE_TRACK_REQUEST
     state.captured = function(target, sameLanguage) {
       const exact = capture.tracks[target.videoId + '|' + target.languageCode + '|' + target.generated];
       if (exact && state.usable(exact.text)) return exact;

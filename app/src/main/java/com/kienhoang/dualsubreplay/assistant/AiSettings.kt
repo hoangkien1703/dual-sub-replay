@@ -4,6 +4,7 @@ import android.content.SharedPreferences
 import androidx.annotation.StringRes
 import androidx.core.content.edit
 import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
@@ -132,7 +133,7 @@ internal data class AiAssistantSettings(
 
 internal fun readAiAssistantSettings(preferences: SharedPreferences): AiAssistantSettings =
     AiAssistantSettings(
-        enabled = preferences.getBoolean(AI_ENABLED_PREFERENCE, true),
+        enabled = !IS_PLAY_BUILD && preferences.getBoolean(AI_ENABLED_PREFERENCE, true),
         provider = storedAiProvider(preferences.getString(AI_PROVIDER_PREFERENCE, null)),
         models =
             AiProvider.entries
