@@ -6,9 +6,41 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.FileNotFoundException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 
 class LearnerDataTest {
+    @Test
+    fun completionDuringAnotherWarmUpDoesNotStartASecondWorker() {
+        val first = AtomicReference<Thread>()
+        val started = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val duplicate = CountDownLatch(1)
+        val loader =
+            BackgroundLoaded("test-overlap", generation = {
+                // Finish the first load between the second caller's value check and lock acquisition.
+                first.get()?.let { worker ->
+                    release.countDown()
+                    worker.join(5_000)
+                    assertFalse(worker.isAlive)
+                }
+                0
+            }) {
+                if (!first.compareAndSet(null, Thread.currentThread())) duplicate.countDown()
+                started.countDown()
+                release.await()
+                "ready"
+            }
+        loader.warmUp()
+        assertTrue(started.await(5, TimeUnit.SECONDS))
+        loader.warmUp()
+        assertFalse(duplicate.await(1, TimeUnit.SECONDS))
+        assertEquals("ready", loader.get())
+        assertEquals(1, loader.revision.value)
+    }
+
     @Test
     fun earlyFailureRetriesOnceAssetGenerationAdvances() {
         val generation = AtomicInteger(0)

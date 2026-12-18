@@ -38,3 +38,10 @@ can access local vocabulary and manage existing data. Keep the active listing ac
 A separate recorder can export the video soundtrack, frames or thumbnails to a flashcard. Disable
 that recorder and media export in Play, including old settings and the listening card front.
 Preserve word pronunciation via device voices, user text, study tools, OCR and GitHub behavior.
+
+## Dictionary loader regression from release CI
+
+The German loading test observed two revisions for one load. If a second caller sees no value and
+the first worker finishes before that caller acquires the loading flag, check the result again
+after acquisition. Keep legitimate reloads after a memory release and retries after asset changes.
+Test the interleaving by completing the worker during another caller's generation check.
