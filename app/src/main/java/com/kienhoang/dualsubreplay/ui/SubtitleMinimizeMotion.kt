@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.ui.theme.Motion
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -36,9 +37,11 @@ import kotlin.math.roundToInt
 
 internal const val SUBTITLE_MINIMIZE_MS = 260
 internal const val BUBBLE_ARRIVAL_RING_MS = 360
-private const val MINIMIZE_MIN_SCALE = 0.10f
+private const val MINIMIZE_RESET_DELAY_MS = 48L
+private const val MINIMIZE_MIN_SCALE = 0.14f
 private const val MINIMIZE_MAX_SCALE = 0.40f
-private const val MINIMIZE_FADE_START = 0.65f
+private const val MINIMIZE_FADE_START = 0.82f
+private const val MINIMIZE_END_ALPHA = 0.15f
 private const val BUBBLE_ARRIVAL_START_SCALE = 0.62f
 private const val BUBBLE_ARRIVAL_RING_GROWTH = 0.85f
 private const val BUBBLE_ARRIVAL_RING_ALPHA = 0.55f
@@ -109,7 +112,8 @@ internal fun subtitleMinimizeTransform(
         if (p <= MINIMIZE_FADE_START) {
             1f
         } else {
-            (1f - (p - MINIMIZE_FADE_START) / (1f - MINIMIZE_FADE_START)).coerceIn(0f, 1f)
+            val fadeProgress = (p - MINIMIZE_FADE_START) / (1f - MINIMIZE_FADE_START)
+            (1f - fadeProgress * (1f - MINIMIZE_END_ALPHA)).coerceIn(MINIMIZE_END_ALPHA, 1f)
         }
     return SubtitleMinimizeTransform(
         scale = scale,
@@ -165,6 +169,10 @@ internal class SubtitleMinimizeState(
             try {
                 progress.animateTo(1f, tween(SUBTITLE_MINIMIZE_MS, easing = Motion.BrandEasing))
                 onFinished()
+                // Normal callers unmount the panel on the next frame and cancel this scope; if a caller
+                // keeps the surface mounted, restore it so it is never left shrunk and invisible.
+                delay(MINIMIZE_RESET_DELAY_MS)
+                progress.snapTo(0f)
             } finally {
                 minimizing = false
             }

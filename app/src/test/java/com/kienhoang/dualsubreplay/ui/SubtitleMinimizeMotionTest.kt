@@ -55,10 +55,10 @@ class SubtitleMinimizeMotionTest {
         assertEquals(1f, mid.alpha, 0.0001f)
 
         val end = subtitleMinimizeTransform(1f, source, target, bubbleSizePx = 40)
-        assertEquals(0.10f, end.scale, 0.001f)
+        assertEquals(0.14f, end.scale, 0.001f)
         assertEquals(target.first, source.centerX + end.translationX, 0.001f)
         assertEquals(target.second, source.centerY + end.translationY, 0.001f)
-        assertEquals(0f, end.alpha, 0.0001f)
+        assertEquals(0.15f, end.alpha, 0.001f)
     }
 
     @Test fun minimizeTransformClampsOutOfRangeProgressAndSmallSources() {
@@ -75,6 +75,6 @@ class SubtitleMinimizeMotionTest {
         assertEquals(1f, subtitleMinimizeTransform(-0.5f, small, target, bubbleSizePx = 40).scale, 0.0001f)
         val over = subtitleMinimizeTransform(1.5f, small, target, bubbleSizePx = 40)
         assertEquals(0.40f, over.scale, 0.001f)
-        assertEquals(0f, over.alpha, 0.0001f)
+        assertEquals(0.15f, over.alpha, 0.001f)
     }
 }
