@@ -1,13 +1,18 @@
 package com.kienhoang.dualsubreplay.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
@@ -18,6 +23,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -71,11 +77,19 @@ import com.kienhoang.dualsubreplay.assistant.ChatHistoryRetention
 import com.kienhoang.dualsubreplay.assistant.aiProblemContext
 import com.kienhoang.dualsubreplay.assistant.aiSystemPrompt
 import com.kienhoang.dualsubreplay.ui.theme.IconButton
+import com.kienhoang.dualsubreplay.ui.theme.Motion
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 private val PanelMaxWidth = 420.dp
 private const val PANEL_WIDTH_FRACTION = 0.88f
+private const val PANEL_EXIT_MS = 200
+
+/** A page change moves a quarter of the panel's width. */
+private const val PAGE_SHIFT_DIVISOR = 4
+
+/** The app's Move spring (ui/theme/Motion.kt) for the panel's offset. */
+private val PanelSpring = spring(dampingRatio = 0.85f, stiffness = 380f, visibilityThreshold = IntOffset.VisibilityThreshold)
 
 /** A question the panel can send with extra context, for example the current subtitle line. */
 internal data class AiQuickQuestion(
@@ -83,6 +97,17 @@ internal data class AiQuickQuestion(
     val context: String? = null,
     val contextLabel: String? = null,
 )
+
+/** Only a question or answer that arrives while the chat is in view animates in (AiAssistantMotion.kt). */
+@Composable
+private fun rememberAiMessageMotion(
+    aiState: AiAssistantUiState,
+    open: Boolean,
+): AiMessageMotion {
+    val motion = remember { AiMessageMotion() }
+    motion.observe(aiState.chat?.id, aiState.messages, open && aiState.page == AiPanelPage.CHAT, System.currentTimeMillis())
+    return motion
+}
 
 /**
  * The assistant panel: slides in from the right over a dim background. The first time, it shows
@@ -106,9 +131,15 @@ internal fun AiAssistantPanel(
     LaunchedEffect(open, aiState.ready, aiState.sending, aiState.pendingQuestion, aiState.settings.introSeen) {
         if (open && aiState.settings.introSeen) controller.sendPendingQuestion(systemPrompt())
     }
+    val motion = rememberAiMessageMotion(aiState, open)
     // While the assistant takes a screenshot, the panel and its dim background draw nothing.
     val shown = Modifier.graphicsLayer { alpha = if (host.screen.hidden) 0f else 1f }
-    AnimatedVisibility(visible = open, modifier = shown, enter = fadeIn(), exit = fadeOut()) {
+    AnimatedVisibility(
+        visible = open,
+        modifier = shown,
+        enter = fadeIn(tween(Motion.FADE_MS)),
+        exit = fadeOut(tween(Motion.PAGE_OUT_MS)),
+    ) {
         Box(
             Modifier
                 .fillMaxSize()
@@ -122,8 +153,9 @@ internal fun AiAssistantPanel(
         AnimatedVisibility(
             visible = open,
             modifier = Modifier.align(Alignment.CenterEnd),
-            enter = slideInHorizontally { it },
-            exit = slideOutHorizontally { it },
+            // Opens with the app's Move spring and a soft fade, and gets out of the way faster than it came.
+            enter = slideInHorizontally(PanelSpring) { it } + fadeIn(tween(Motion.FADE_MS)),
+            exit = slideOutHorizontally(tween(PANEL_EXIT_MS, easing = FastOutLinearInEasing)) { it } + fadeOut(tween(PANEL_EXIT_MS)),
         ) {
             Surface(
                 modifier =
@@ -138,56 +170,81 @@ internal fun AiAssistantPanel(
             ) {
                 Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding()) {
                     AiPanelHeader(aiState, controller)
-                    when (aiState.page) {
-                        AiPanelPage.HISTORY ->
-                            AiChatHistoryList(
-                                aiState.savedChats,
-                                onOpen = controller::openChat,
-                                onDelete = controller::deleteChat,
-                                modifier = Modifier.weight(1f),
-                            )
-                        AiPanelPage.SETTINGS ->
-                            Column(
-                                Modifier
-                                    .weight(1f)
-                                    .fillMaxWidth()
-                                    .verticalScroll(rememberScrollState())
-                                    .padding(horizontal = 16.dp, vertical = 8.dp)
-                                    .testTag("ai_settings_page"),
-                            ) { AiAssistantSettingsSection(host) }
-                        AiPanelPage.MODELS -> AiModelsPage(aiState, controller, Modifier.weight(1f))
-                        AiPanelPage.MEMORY -> AiMemoryPage(aiState, controller, Modifier.weight(1f))
-                        AiPanelPage.CHAT ->
-                            if (!aiState.settings.introSeen) {
-                                AiIntro(
-                                    onStart = controller::finishIntro,
-                                    onDecline = controller::declineIntro,
+                    AiPanelPages(aiState.page, Modifier.weight(1f)) { page ->
+                        when (page) {
+                            AiPanelPage.HISTORY ->
+                                AiChatHistoryList(
+                                    aiState.savedChats,
+                                    onOpen = controller::openChat,
+                                    onDelete = controller::deleteChat,
                                     modifier = Modifier.weight(1f),
                                 )
-                            } else {
-                                AiChatContent(
-                                    aiState = aiState,
-                                    controller = controller,
-                                    problems = problems,
-                                    currentLineQuestion = currentLineQuestion,
-                                    onAsk = { question ->
-                                        controller.send(question.text, systemPrompt(), question.context, question.contextLabel)
-                                    },
-                                    onRetry = { controller.retry(systemPrompt()) },
-                                    modifier = Modifier.weight(1f),
-                                )
-                                if (aiState.ready) {
-                                    AiComposer(
-                                        aiState,
-                                        controller,
-                                    ) { text, files -> controller.send(text, systemPrompt(), attachments = files) }
+                            AiPanelPage.SETTINGS ->
+                                Column(
+                                    Modifier
+                                        .weight(1f)
+                                        .fillMaxWidth()
+                                        .verticalScroll(rememberScrollState())
+                                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                                        .testTag("ai_settings_page"),
+                                ) { AiAssistantSettingsSection(host) }
+                            AiPanelPage.MODELS -> AiModelsPage(aiState, controller, Modifier.weight(1f))
+                            AiPanelPage.MEMORY -> AiMemoryPage(aiState, controller, Modifier.weight(1f))
+                            AiPanelPage.CHAT ->
+                                if (!aiState.settings.introSeen) {
+                                    AiIntro(
+                                        onStart = controller::finishIntro,
+                                        onDecline = controller::declineIntro,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                } else {
+                                    AiChatContent(
+                                        aiState = aiState,
+                                        controller = controller,
+                                        problems = problems,
+                                        currentLineQuestion = currentLineQuestion,
+                                        motion = motion,
+                                        onAsk = { question ->
+                                            controller.send(question.text, systemPrompt(), question.context, question.contextLabel)
+                                        },
+                                        onRetry = { controller.retry(systemPrompt()) },
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    if (aiState.ready) {
+                                        AiComposer(aiState, controller) { text, files ->
+                                            controller.send(text, systemPrompt(), attachments = files)
+                                        }
+                                    }
                                 }
-                            }
+                        }
                     }
                 }
             }
         }
     }
+}
+
+/**
+ * The panel's pages change with a short slide and fade (owner ask 2026-12-18): settings, history, models and memory
+ * come in from the right, and the chat comes back from the left.
+ */
+@Composable
+private fun AiPanelPages(
+    page: AiPanelPage,
+    modifier: Modifier,
+    content: @Composable ColumnScope.(AiPanelPage) -> Unit,
+) {
+    AnimatedContent(
+        targetState = page,
+        modifier = modifier.fillMaxWidth(),
+        transitionSpec = {
+            val forward = targetState != AiPanelPage.CHAT
+            val shift: (Int) -> Int = { width -> if (forward) width / PAGE_SHIFT_DIVISOR else -width / PAGE_SHIFT_DIVISOR }
+            (slideInHorizontally(PanelSpring, shift) + fadeIn(tween(Motion.FADE_MS))) togetherWith
+                (slideOutHorizontally(tween(Motion.PAGE_OUT_MS)) { -shift(it) } + fadeOut(tween(Motion.FADE_QUICK_MS)))
+        },
+        label = "ai panel page",
+    ) { shownPage -> Column(Modifier.fillMaxSize()) { content(shownPage) } }
 }
 
 /**
@@ -269,6 +326,7 @@ private fun AiChatContent(
     controller: AiAssistantController,
     problems: List<AppProblem>,
     currentLineQuestion: AiQuickQuestion?,
+    motion: AiMessageMotion,
     onAsk: (AiQuickQuestion) -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
@@ -287,42 +345,69 @@ private fun AiChatContent(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         items(problems, key = { "problem_${it.key}" }) { problem ->
-            AppProblemCard(
-                problem = problem,
-                canAsk = aiState.ready && !aiState.sending,
-                onAsk = {
-                    onAsk(
-                        AiQuickQuestion(askAboutProblem, aiProblemContext(problem.title, problem.message, problem.detail), problem.title),
-                    )
-                },
-            )
+            Box(Modifier.animateItem()) {
+                AppProblemCard(
+                    problem = problem,
+                    canAsk = aiState.ready && !aiState.sending,
+                    onAsk = {
+                        onAsk(
+                            AiQuickQuestion(
+                                askAboutProblem,
+                                aiProblemContext(problem.title, problem.message, problem.detail),
+                                problem.title,
+                            ),
+                        )
+                    },
+                )
+            }
         }
         if (aiState.settings.showsNews) item(key = "news") { AiNewsCard(controller) }
         if (!aiState.ready) {
             item(key = "setup") { AiConnectCard(aiState, controller) { controller.showPage(AiPanelPage.SETTINGS) } }
         } else {
-            if (messages.isEmpty()) item(key = "welcome") { AiWelcome(currentLineQuestion, enabled = !aiState.sending, onAsk = onAsk) }
-            if (aiChatMemoryShown(aiState)) item(key = "memory") { AiChatMemoryChip(aiState, controller) }
+            if (messages.isEmpty()) {
+                item(key = "welcome") {
+                    Box(Modifier.animateItem()) { AiWelcome(currentLineQuestion, enabled = !aiState.sending, onAsk = onAsk) }
+                }
+            }
+            if (aiChatMemoryShown(aiState)) item(key = "memory") { Box(Modifier.animateItem()) { AiChatMemoryChip(aiState, controller) } }
         }
         val handlers =
             AiActionHandlers(controller::undoAction, controller::confirmAction, controller::cancelAction) {
                 controller.showPage(AiPanelPage.MEMORY)
             }
-        aiMessages(aiState, handlers, onRetry)
+        aiMessages(aiState, handlers, motion, onRetry)
+        if (aiFollowUpsShown(aiState)) {
+            item(key = "follow_ups") { Box(Modifier.animateItem()) { AiFollowUps(currentLineQuestion, enabled = true, onAsk = onAsk) } }
+        }
     }
 }
+
+/** Suggestions to tap show under the last answer, while nothing is on its way and the last question was answered. */
+internal fun aiFollowUpsShown(aiState: AiAssistantUiState): Boolean =
+    aiState.ready &&
+        !aiState.sending &&
+        aiState.failure == null &&
+        aiState.messages.lastOrNull()?.let { it.role == AiRole.ASSISTANT && it.text.isNotBlank() } == true
 
 private fun LazyListScope.aiMessages(
     aiState: AiAssistantUiState,
     handlers: AiActionHandlers,
+    motion: AiMessageMotion,
     onRetry: () -> Unit,
 ) {
     items(aiState.messages, key = { it.id }) { message ->
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { AiMessageBubble(message, handlers) }
+        val play = remember { motion.take(message.id) }
+        Box(Modifier.animateItem()) { AiMessageBubble(message, handlers, play) }
     }
-    if (aiState.sending) item(key = "thinking") { AiThinkingRow(aiState.progress) }
+    // Three dots breathe while the answer is on its way; they replace the old spinner and stop when it arrives.
+    if (aiState.sending) item(key = "thinking") { Box(Modifier.animateItem()) { AiThinkingRow(aiState.progress) } }
     // After actions that ran, the question has an answer, so asking it again is left to the user.
     val canRetry = aiState.ready && aiState.messages.lastOrNull()?.role == AiRole.USER
-    aiState.failure?.let { failure -> item(key = "failure") { AiFailureRow(failure, onRetry.takeIf { canRetry }) } }
-    if (aiState.stopped && !aiState.sending) item(key = "stopped") { AiStoppedRow(onRetry.takeIf { canRetry }) }
+    aiState.failure?.let { failure ->
+        item(key = "failure") { Box(Modifier.animateItem()) { AiFailureRow(failure, onRetry.takeIf { canRetry }) } }
+    }
+    if (aiState.stopped && !aiState.sending) {
+        item(key = "stopped") { Box(Modifier.animateItem()) { AiStoppedRow(onRetry.takeIf { canRetry }) } }
+    }
 }

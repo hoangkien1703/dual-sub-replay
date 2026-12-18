@@ -32,6 +32,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
@@ -477,6 +478,57 @@ class AiAssistantPanelUiTest {
                 .lines()
                 .first(),
         )
+    }
+
+    /** Owner ask 2026-12-18: short questions under an answer, each sent with one tap. */
+    @Test
+    fun anAnswerOffersShortQuestionsToTapNext() {
+        checkedGeminiKey()
+        showTopBarAndPanel(DualSubUiState())
+        composeRule.onNodeWithTag("ai_assistant_button").performClick()
+        composeRule.onNodeWithTag("ai_welcome_sparkle").assertIsDisplayed()
+        composeRule.onAllNodesWithTag("ai_chip").assertCountEquals(2)
+        composeRule.onNodeWithTag("ai_follow_ups").assertDoesNotExist()
+        composeRule.onNodeWithTag("ai_input").performTextInput("What does に mean?")
+        composeRule.onNodeWithTag("ai_send_button").performClick()
+        composeRule.onNodeWithTag("ai_reply").assertIsDisplayed()
+        composeRule.onNodeWithTag("ai_chat_list").performScrollToNode(hasTestTag("ai_follow_ups"))
+        composeRule.onAllNodesWithTag("ai_follow_up").assertCountEquals(2)
+        saveUiEvidence("ai_panel_follow_ups")
+        composeRule.onNodeWithText("Give me an example").performClick()
+        composeRule.onAllNodesWithTag("ai_reply").assertCountEquals(2)
+        assertEquals(
+            "Give me an example",
+            requests
+                .last()
+                .messages
+                .last()
+                .content,
+        )
+    }
+
+    /** Owner ask 2026-12-18: clips of the panel opening, a question rising and waiting, then the answer appearing. */
+    @Test
+    fun thePanelOpensAQuestionRisesAndTheAnswerAppearsWordByWord() {
+        checkedGeminiKey()
+        showTopBarAndPanel(DualSubUiState())
+        saveUiMotion("ai-panel-open", composeRule, durationMs = 720) {
+            composeRule.onNodeWithTag("ai_assistant_button").performClick()
+        }
+        composeRule.onNodeWithTag("ai_input").performTextInput("What does に mean in this line?")
+        val answer = CompletableDeferred<AiReply>()
+        pending = answer
+        saveUiMotion("ai-panel-send-and-wait", composeRule, durationMs = 1200) {
+            composeRule.onNodeWithTag("ai_send_button").performClick()
+        }
+        composeRule.onNodeWithTag("ai_thinking").assertIsDisplayed()
+        saveUiEvidence("ai_panel_waiting")
+        saveUiMotion("ai-panel-answer-reveal", composeRule, durationMs = 1200) {
+            answer.complete(AiReply("**に** marks where you go, like *to* in English: 学校に行く means I go to school."))
+        }
+        pending = null
+        composeRule.onNodeWithTag("ai_thinking").assertDoesNotExist()
+        composeRule.onNode(hasText("学校に行く", substring = true)).assertIsDisplayed()
     }
 
     @Test
