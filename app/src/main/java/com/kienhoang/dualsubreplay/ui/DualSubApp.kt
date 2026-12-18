@@ -610,6 +610,11 @@ private fun DualSubExperience(
                     .consumeWindowInsets(innerPadding)
                     .holidayTapToSkip(holiday),
             ) {
+                var bubbleArrivalPulse by remember { mutableIntStateOf(0) }
+                val hideWithBubblePulse = {
+                    bubbleArrivalPulse += 1
+                    onHideSubtitles()
+                }
                 // Single call site on purpose: branching around SingleYouTubePage would
                 // leave composition and destroy the persistent WebView on every rotation.
                 // Only closing every tab, or opening a tab of another Google account, replaces it.
@@ -677,7 +682,7 @@ private fun DualSubExperience(
                                     .weight(1f - landscapeVideoFraction)
                                     .fillMaxHeight()
                                     .testTag("subtitle_timeline"),
-                            onHide = onHideSubtitles,
+                            onHide = hideWithBubblePulse,
                             onSettings = { showQuickSettings = true },
                             onLongPressSettings = openLayoutSettings,
                             onRetry = onRetry,
@@ -692,7 +697,7 @@ private fun DualSubExperience(
                         SubtitlePanel(
                             state = state,
                             modifier = panelModifier.testTag("subtitle_timeline"),
-                            onHide = onHideSubtitles,
+                            onHide = hideWithBubblePulse,
                             onSettings = { showQuickSettings = true },
                             onLongPressSettings = openLayoutSettings,
                             onRetry = onRetry,
@@ -719,7 +724,9 @@ private fun DualSubExperience(
                     state.activeVideoId != null &&
                     effectivePlayerMode == PlayerExperienceMode.TRANSCRIPT_PANEL
                 ) {
-                    MovableSubtitleFab(onClick = { if (tracksVisible) onShowSubtitles() else showSettings = true })
+                    CompositionLocalProvider(LocalBubbleArrivalPulse provides bubbleArrivalPulse) {
+                        MovableSubtitleFab(onClick = { if (tracksVisible) onShowSubtitles() else showSettings = true })
+                    }
                 }
                 // Holiday fireworks, snow or petals for a few seconds when the app opens (HolidayEffects.kt).
                 HolidayOverlay(holiday, videoOpen = state.activeVideoId != null)
@@ -873,6 +880,8 @@ private fun SubtitlePanel(
     LaunchedEffect(rise) { rise.animateTo(1f, tween(PANEL_RISE_MILLIS, easing = LinearOutSlowInEasing)) }
     val minimumDismissDistancePx = with(LocalDensity.current) { 72.dp.toPx() }
     val scope = rememberCoroutineScope()
+    val minimize = rememberSubtitleMinimizeState()
+    val minimizeAndHide = { minimize.minimize(scope, onHide) }
     val dragState = rememberDraggableState { delta ->
         val maximum = panelHeightPx.takeIf { it > 0f } ?: Float.MAX_VALUE
         panelOffsetY = (panelOffsetY + delta).coerceIn(0f, maximum)
@@ -889,14 +898,16 @@ private fun SubtitlePanel(
                     velocityPxPerSecond = velocity,
                     minimumDistancePx = minimumDismissDistancePx,
                 )
-                scope.launch {
-                    val target = if (hide) panelHeightPx.coerceAtLeast(panelOffsetY) else 0f
-                    animate(
-                        initialValue = panelOffsetY,
-                        targetValue = target,
-                        animationSpec = tween(durationMillis = if (hide) 160 else 220),
-                    ) { value, _ -> panelOffsetY = value }
-                    if (hide) onHide()
+                if (hide) {
+                    minimizeAndHide()
+                } else {
+                    scope.launch {
+                        animate(
+                            initialValue = panelOffsetY,
+                            targetValue = 0f,
+                            animationSpec = tween(durationMillis = 220),
+                        ) { value, _ -> panelOffsetY = value }
+                    }
                 }
             },
         )
@@ -905,6 +916,7 @@ private fun SubtitlePanel(
         modifier = modifier
             .onSizeChanged { panelHeightPx = it.height.toFloat() }
             .offset { IntOffset(0, panelOffsetY.roundToInt()) }
+            .subtitleMinimizeEffect(minimize)
             .graphicsLayer {
                 alpha = rise.value
                 translationY = (1f - rise.value) * size.height * PANEL_RISE_SHARE
@@ -965,7 +977,7 @@ private fun SubtitlePanel(
                     }
                     ComprehensionChip()
                     PanelSettingsButton(onClick = onSettings, onLongClick = onLongPressSettings, size = 48.dp, iconSize = 24.dp)
-                    IconButton(onClick = onHide, modifier = Modifier.testTag("subtitle_panel_close")) {
+                    IconButton(onClick = minimizeAndHide, modifier = Modifier.testTag("subtitle_panel_close")) {
                         Icon(
                             Icons.Default.Close,
                             contentDescription = stringResource(R.string.player_hide_dual_subtitles),
@@ -1102,36 +1114,30 @@ private fun SideSubtitlePanel(
     var panelWidthPx by remember { mutableFloatStateOf(0f) }
     val minimumDismissDistancePx = with(LocalDensity.current) { 72.dp.toPx() }
     val scope = rememberCoroutineScope()
+    val minimize = rememberSubtitleMinimizeState()
     val dragState = rememberDraggableState { delta ->
         val maximum = panelWidthPx.takeIf { it > 0f } ?: Float.MAX_VALUE
         panelOffsetX = (panelOffsetX + delta).coerceIn(0f, maximum)
     }
-    val headerDragModifier = Modifier
-        .draggable(
-            state = dragState,
-            orientation = Orientation.Horizontal,
-            onDragStopped = { velocity ->
-                val hide = shouldCollapseSidePanel(
-                    dragOffsetPx = panelOffsetX,
-                    velocityPxPerSecond = velocity,
-                    minimumDistancePx = minimumDismissDistancePx,
-                )
+    val headerDragModifier = Modifier.draggable(
+        state = dragState,
+        orientation = Orientation.Horizontal,
+        onDragStopped = { velocity ->
+            if (shouldCollapseSidePanel(panelOffsetX, velocity, minimumDismissDistancePx)) {
+                minimize.minimize(scope, onHide)
+            } else {
                 scope.launch {
-                    val target = if (hide) panelWidthPx.coerceAtLeast(panelOffsetX) else 0f
-                    animate(
-                        initialValue = panelOffsetX,
-                        targetValue = target,
-                        animationSpec = tween(durationMillis = if (hide) 160 else 220),
-                    ) { value, _ -> panelOffsetX = value }
-                    if (hide) onHide()
+                    animate(panelOffsetX, 0f, animationSpec = tween(220)) { value, _ -> panelOffsetX = value }
                 }
-            },
-        )
+            }
+        },
+    )
 
     Surface(
         modifier = modifier
             .onSizeChanged { panelWidthPx = it.width.toFloat() }
-            .offset { IntOffset(panelOffsetX.roundToInt(), 0) },
+            .offset { IntOffset(panelOffsetX.roundToInt(), 0) }
+            .subtitleMinimizeEffect(minimize),
         shape = RectangleShape,
         color = MaterialTheme.colorScheme.background,
         contentColor = MaterialTheme.colorScheme.onBackground,
@@ -1172,7 +1178,10 @@ private fun SideSubtitlePanel(
                     }
                     ComprehensionChip()
                     PanelSettingsButton(onClick = onSettings, onLongClick = onLongPressSettings, size = 36.dp, iconSize = 20.dp)
-                    IconButton(onClick = onHide, modifier = Modifier.size(36.dp).testTag("subtitle_panel_close")) {
+                    IconButton(
+                        onClick = { minimize.minimize(scope, onHide) },
+                        modifier = Modifier.size(36.dp).testTag("subtitle_panel_close"),
+                    ) {
                         Icon(
                             Icons.Default.Close,
                             contentDescription = stringResource(R.string.player_hide_dual_subtitles),

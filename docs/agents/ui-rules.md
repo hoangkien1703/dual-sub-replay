@@ -88,6 +88,11 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   video (owner pick "Both now" 2026-12-18, as video players do it, but saved).
 - **Sync by tapping floats at the bottom over the video**, which stays visible and usable; one big Now button, with
   Undo, Done and an X that asks before dropping taps (owner pick 2026-12-18).
+- **Hiding subtitles shrinks them into the floating logo bubble** (owner ask 2026-12-18,
+  [spec](../specs/2026-12-18-subtitle-minimize-bubble.md)): tapping X or swiping the subtitle panel away smoothly
+  shrinks the panel or subtitle box directly to the floating DualSub logo bubble's location, and the bubble catches it
+  with a brief pop and one soft ring (never looping during playback), so the user always sees where to tap to reopen
+  subtitles. Code: `ui/SubtitleMinimizeMotion.kt`, `ui/MovableSubtitleFab.kt`.
 
 ## Text
 

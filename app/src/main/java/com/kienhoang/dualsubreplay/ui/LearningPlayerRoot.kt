@@ -41,6 +41,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -765,6 +766,20 @@ private fun LearningOverlayLayer(
 ) {
     val cursor by viewModel.playbackCursor.collectAsStateWithLifecycle()
     val overlayState = state.withCursor(cursor)
+    var bubbleArrivalPulse by remember { mutableIntStateOf(0) }
+    if (overlayState.subtitlesClosedByUser) {
+        if (shouldShowClosedOverlayBubble(overlayState.subtitlesClosedByUser, isFullscreen, showClosedBubble)) {
+            CompositionLocalProvider(LocalBubbleArrivalPulse provides bubbleArrivalPulse) {
+                MovableSubtitleFab(
+                    onClick = onReopenFromBubble,
+                    modifier = Modifier.fillMaxSize(),
+                    autoDimAfterMillis = if (isFullscreen) 1_000L else null,
+                    isFullscreen = isFullscreen,
+                )
+            }
+        }
+        return
+    }
     val noCaptionsAction = noCaptionsOverlayAction(overlayState, keyReady, song)
     val noFreeLyricsText = stringResource(R.string.ai_transcript_no_free_lyrics)
     val content =
@@ -776,17 +791,13 @@ private fun LearningOverlayLayer(
                 onReadScreenText = if (canReadScreenText(overlayState)) viewModel::readScreenText else null,
             )
         } ?: return
-    if (isFullscreen && (overlayState.subtitlesClosedByUser || content.isEmpty())) {
+    if (isFullscreen && content.isEmpty()) {
         MovableSubtitleFab(
             onClick = onReopenFromBubble,
             modifier = Modifier.fillMaxSize(),
             autoDimAfterMillis = 1_000L,
             isFullscreen = true,
         )
-        return
-    }
-    if (!isFullscreen && overlayState.subtitlesClosedByUser) {
-        if (showClosedBubble) MovableSubtitleFab(onClick = onReopenFromBubble, modifier = Modifier.fillMaxSize())
         return
     }
     val overlayButton: (() -> Unit)? =
@@ -833,7 +844,10 @@ private fun LearningOverlayLayer(
         onRetryTranscript = overlayButton,
         lineButtons = lineButtons,
         onSettings = onSettings,
-        onClose = viewModel::closeSubtitles,
+        onClose = {
+            bubbleArrivalPulse += 1
+            viewModel.closeSubtitles()
+        },
     )
 }
 
@@ -943,6 +957,8 @@ internal fun LearningSubtitleOverlay(
 
     val currentDragTravelPx by rememberUpdatedState(dragTravelPx)
     val currentHorizontalDragTravelPx by rememberUpdatedState(horizontalDragTravelPx)
+    val minimizeScope = rememberCoroutineScope()
+    val minimize = rememberSubtitleMinimizeState(isFullscreen = isFullscreen)
 
     LaunchedEffect(overlayActionsVisible) {
         if (!overlayActionsVisible) return@LaunchedEffect
@@ -959,6 +975,7 @@ internal fun LearningSubtitleOverlay(
                     selfWidthPx = coordinates.size.width
                     parentWidthPx = (coordinates.parentLayoutCoordinates?.size?.width ?: 0)
                 }.absoluteOffset { IntOffset(horizontalShiftPx, 0) }
+                .subtitleMinimizeEffect(minimize)
                 // One gesture moves both ways at once, so the box follows the finger diagonally.
                 .pointerInput(movableEnabled) {
                     if (!movableEnabled) return@pointerInput
@@ -1160,7 +1177,15 @@ internal fun LearningSubtitleOverlay(
                 )
             }
         }
-        OverlayTools(overlayActionsVisible, onSettings, onClose, color = overlayToolsColor(backgroundColor))
+        OverlayTools(
+            visible = overlayActionsVisible,
+            onSettings = onSettings,
+            onClose = {
+                overlayActionsVisible = false
+                minimize.minimize(minimizeScope, onClose)
+            },
+            color = overlayToolsColor(backgroundColor),
+        )
     }
 }
 

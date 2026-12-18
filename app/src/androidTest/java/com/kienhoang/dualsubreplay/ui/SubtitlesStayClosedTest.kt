@@ -149,6 +149,21 @@ class SubtitlesStayClosedTest {
             assertTrue(model.state.value.picksLiveAudio())
         }
 
+    @Test
+    fun closingThePanelShrinksIntoTheFloatingBubble() =
+        onPlayer { model, _ ->
+            saveUiMotion("subtitle-panel-minimize-to-bubble", compose, durationMs = 720L) {
+                compose.onNodeWithTag("subtitle_panel_close").performClick()
+            }
+            compose.waitUntil(5000) { model.state.value.subtitlesClosedByUser && exists("show_subtitles") }
+            assertFalse(model.state.value.subtitlePanelVisible)
+            compose.onNodeWithTag("show_subtitles").assertIsDisplayed()
+
+            compose.onNodeWithTag("show_subtitles").performClick()
+            compose.waitUntil(5000) { model.state.value.subtitlePanelVisible && exists("subtitle_timeline") }
+            assertFalse(model.state.value.subtitlesClosedByUser)
+        }
+
     private fun instrumentation() = InstrumentationRegistry.getInstrumentation()
 
     private fun assertNotColor(
