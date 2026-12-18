@@ -241,6 +241,9 @@ class BackupSharingTest {
 
     @Test
     fun aSetupLinkCarriesOnlySharedSettings() {
+        val playLink = encodeSetupLink(mapOf("font_scale" to 1.25f), playBuild = true)
+        assertTrue(playLink.startsWith("$SETUP_PAGE_URL?play#1."))
+        assertEquals(mapOf("font_scale" to 1.25f), decodeSetupCode(setupCodeIn(playLink)!!))
         val link = encodeSetupLink(mapOf("font_scale" to 1.25f, "skip_ads" to false, "target_language" to "vi", "ai_enabled" to true))
         assertTrue(link.startsWith("$SETUP_PAGE_URL#1."))
         assertTrue("a link stays short enough for chat apps", link.length < 2_000)

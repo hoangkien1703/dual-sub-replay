@@ -78,6 +78,7 @@ import com.kienhoang.dualsubreplay.data.RemoteSwitchState
 import com.kienhoang.dualsubreplay.data.availableRemoteMessages
 import com.kienhoang.dualsubreplay.data.builtInMessage
 import com.kienhoang.dualsubreplay.data.forLocale
+import com.kienhoang.dualsubreplay.data.messageDestination
 import com.kienhoang.dualsubreplay.data.messagesForBuild
 import com.kienhoang.dualsubreplay.ui.theme.IconButton
 import com.kienhoang.dualsubreplay.ui.theme.OutlinedButton
@@ -129,6 +130,8 @@ private data class InboxItem(
     val body: String,
     val links: List<ShownLink>,
 )
+
+private fun ShownLink.forBuild(): ShownLink? = messageDestination(url)?.let { copy(url = it) }
 
 private data class ShownLink(
     val label: String,
@@ -224,7 +227,7 @@ private fun inboxItems(
                 entry,
                 stringResource(builtIn.titleRes),
                 stringResource(builtIn.bodyRes),
-                builtIn.links.map { ShownLink(stringResource(it.label), it.url, it.tag) },
+                builtIn.links.map { ShownLink(stringResource(it.label), it.url, it.tag) }.mapNotNull { it.forBuild() },
             )
         } else {
             val message = signed[entry.id] ?: return@mapNotNull null
@@ -232,7 +235,9 @@ private fun inboxItems(
                 entry,
                 message.title.forLocale(locale),
                 message.body.forLocale(locale),
-                message.links.mapIndexed { index, link -> ShownLink(link.label.forLocale(locale), link.url, "message_link_$index") },
+                message.links.mapIndexedNotNull { index, link ->
+                    ShownLink(link.label.forLocale(locale), link.url, "message_link_$index").forBuild()
+                },
             )
         }
     }

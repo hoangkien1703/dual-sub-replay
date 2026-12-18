@@ -50,7 +50,8 @@ internal fun firstStarPromptDue(
 internal fun starPromptDue(
     memory: StarPromptMemory,
     totalMs: Long,
-): Boolean = !memory.done && memory.dueMs >= 0 && totalMs >= memory.dueMs
+    playBuild: Boolean = IS_PLAY_BUILD,
+): Boolean = !playBuild && !memory.done && memory.dueMs >= 0 && totalMs >= memory.dueMs
 
 /** Maybe later: once more after 5 more hours of watching, then never. */
 internal fun starPromptLater(

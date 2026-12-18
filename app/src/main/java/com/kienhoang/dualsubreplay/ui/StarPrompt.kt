@@ -44,10 +44,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import com.kienhoang.dualsubreplay.data.ImmersionRepository
 import com.kienhoang.dualsubreplay.data.LEARNING_SINCE_MIN_MS
 import com.kienhoang.dualsubreplay.data.MILESTONE_SEEN_PREFERENCE
-import com.kienhoang.dualsubreplay.data.PROJECT_SITE_URL
 import com.kienhoang.dualsubreplay.data.STAR_PROMPT_ASKS_PREFERENCE
 import com.kienhoang.dualsubreplay.data.STAR_PROMPT_DONE_PREFERENCE
 import com.kienhoang.dualsubreplay.data.STAR_PROMPT_DUE_PREFERENCE
@@ -55,6 +55,7 @@ import com.kienhoang.dualsubreplay.data.StarPromptMemory
 import com.kienhoang.dualsubreplay.data.dueMilestone
 import com.kienhoang.dualsubreplay.data.firstMilestoneSeen
 import com.kienhoang.dualsubreplay.data.firstStarPromptDue
+import com.kienhoang.dualsubreplay.data.projectShareUrl
 import com.kienhoang.dualsubreplay.data.starPromptDue
 import com.kienhoang.dualsubreplay.data.starPromptLater
 import com.kienhoang.dualsubreplay.data.starPromptLearningSince
@@ -151,7 +152,9 @@ internal fun rememberLearningCelebration(enabled: Boolean): LearningCelebration?
     var loaded by remember { mutableStateOf(false) }
     LaunchedEffect(repository) {
         runCatching { repository.refresh() }
-        controller.start(repository.days.value.sumOf { it.ms }, updatedFromOlderVersion(context))
+        if (!IS_PLAY_BUILD) {
+            controller.start(repository.days.value.sumOf { it.ms }, updatedFromOlderVersion(context))
+        }
         loaded = true
     }
     val totalMs = remember(days) { days.sumOf { it.ms } }
@@ -169,7 +172,7 @@ internal fun rememberLearningCelebration(enabled: Boolean): LearningCelebration?
             learningSince = since,
             onStar = {
                 controller.finish()
-                openInBrowser(context, PROJECT_REPOSITORY_URL)
+                openInBrowser(context, repositoryUrl())
             },
             onShare = {
                 controller.finish()
@@ -237,7 +240,7 @@ internal fun shareTheApp(context: Context) {
     val send =
         Intent(Intent.ACTION_SEND)
             .setType("text/plain")
-            .putExtra(Intent.EXTRA_TEXT, context.getString(R.string.star_prompt_share_text, PROJECT_SITE_URL))
+            .putExtra(Intent.EXTRA_TEXT, context.getString(R.string.star_prompt_share_text, projectShareUrl()))
     try {
         context.startActivity(
             Intent.createChooser(send, context.getString(R.string.star_prompt_share_title)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),

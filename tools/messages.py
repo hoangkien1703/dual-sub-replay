@@ -44,7 +44,19 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 APP_SOURCE = ROOT / "app/src/main/java/com/kienhoang/dualsubreplay/data/RemoteMessages.kt"
 REPOSITORY = "hoangkien1703/dual-sub-replay"
-APPLICATION_ID = "com.kienhoang.dualsubreplay"
+APPLICATION_ID = "com.kienhoang.dualsubreplay.play"
+STORE = f"https://play.google.com/store/apps/details?id={APPLICATION_ID}"
+JOIN = f"https://play.google.com/apps/testing/{APPLICATION_ID}"
+# Keep in sync with messageDestination in CommunityLinks.kt, including the old Discord redirect.
+PLAY_LINKS = {
+    STORE, JOIN,
+    f"https://github.com/{REPOSITORY}/tree/main/app/src",
+    f"https://github.com/{REPOSITORY}/discussions/259",
+    "https://groups.google.com/g/dualsub-replay-testers",
+    "https://hoangkien1703.github.io/dual-sub-replay/privacy/",
+    "https://hoangkien1703.github.io/dual-sub-replay/discord/",
+    "https://discord.gg/qgcYvwvEw6",
+}
 MAX_BYTES = 64 * 1024
 MAX_MESSAGES = 20
 MAX_LINKS = 3
@@ -90,9 +102,7 @@ def allowed_link(url):
     if host == "hoangkien1703.github.io":
         return under("/dual-sub-replay")
     if host == "play.google.com":
-        return path.startswith("/apps/testing/" + APPLICATION_ID) or (
-            path == "/store/apps/details" and parts.query.startswith("id=" + APPLICATION_ID)
-        )
+        return url in (STORE, JOIN)
     if host == "groups.google.com":
         return under("/g/dualsub-replay-testers")
     if host == "discord.gg":
@@ -145,7 +155,10 @@ def message_problems(index, message):
     for number, link in enumerate(links):
         link = link if isinstance(link, dict) else {}
         problems += text_problems(f"{where}.links[{number}].label", link.get("label"), MAX_LABEL)
-        if not allowed_link(str(link.get("url", ""))):
+        url = str(link.get("url", ""))
+        if message.get("build") != "github" and url not in PLAY_LINKS:
+            problems.append(f"{where}.links[{number}].url: choose a reviewed Play link or target github only")
+        elif not allowed_link(url):
             problems.append(f"{where}.links[{number}].url: only https pages of this project (GitHub repo, site, Play, testers group, official Discord)")
     for name in ("from", "until", "keep_until"):
         if name in message:

@@ -49,9 +49,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.MilestoneTier
-import com.kienhoang.dualsubreplay.data.PROJECT_SITE_URL
 import com.kienhoang.dualsubreplay.data.milestoneTier
 import com.kienhoang.dualsubreplay.data.nextMilestone
+import com.kienhoang.dualsubreplay.data.projectShareUrl
 import com.kienhoang.dualsubreplay.data.reachedMilestones
 import com.kienhoang.dualsubreplay.ui.theme.Button
 import com.kienhoang.dualsubreplay.ui.theme.TextButton
@@ -103,7 +103,7 @@ internal fun shareMilestone(
     hours: Int,
 ) {
     val locale = context.resources.configuration.locales[0]
-    val text = context.getString(R.string.milestone_share_text, milestoneHoursText(hours, locale), PROJECT_SITE_URL)
+    val text = context.getString(R.string.milestone_share_text, milestoneHoursText(hours, locale), projectShareUrl())
     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
     try {
         context.startActivity(

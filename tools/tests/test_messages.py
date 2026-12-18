@@ -25,8 +25,18 @@ class MessagesTest(unittest.TestCase):
         source = json.loads((ROOT / "remote-config/messages.json").read_text(encoding="utf-8"))
         self.assertEqual([], messages.problems(source))
 
+    def test_play_and_shared_messages_use_reviewed_destinations(self):
+        for url in messages.PLAY_LINKS:
+            self.assertTrue(messages.allowed_link(url), url)
+        for url in ("https://github.com/hoangkien1703/dual-sub-replay/releases", "https://hoangkien1703.github.io/dual-sub-replay/"):
+            links = [{"label": {"en": "Open"}, "url": url}]
+            self.assertTrue(messages.message_problems(0, message(links=links)))
+            self.assertTrue(messages.message_problems(0, message(links=links, build="play")))
+            self.assertEqual([], messages.message_problems(0, message(links=links, build="github")))
+        self.assertFalse(messages.allowed_link(messages.STORE + ".other"))
+
     def test_a_good_message_passes(self):
-        links = [{"label": {"en": "Open"}, "url": "https://github.com/hoangkien1703/dual-sub-replay/releases"}]
+        links = [{"label": {"en": "Open"}, "url": messages.STORE}]
         good = message(links=links, **{"from": "2026-12-24", "until": "2026-12-26", "build": "play"})
         self.assertEqual([], messages.problems({"schema": 1, "messages": [good]}))
 

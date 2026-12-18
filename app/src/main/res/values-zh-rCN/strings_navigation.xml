@@ -11,6 +11,8 @@
     <string name="navigation_device_language">设备语言</string>
     <string name="navigation_no_browser">没有可用于打开 GitHub 的浏览器。</string>
     <string name="navigation_licenses">开源许可</string>
+    <string name="navigation_source_code">查看源代码</string>
+    <string name="navigation_sponsor">在 GitHub 上赞助</string>
     <string name="navigation_github_repository">查看 GitHub 仓库</string>
     <string name="navigation_discord">加入我们的 Discord</string>
     <string name="navigation_privacy_policy">隐私政策</string>
