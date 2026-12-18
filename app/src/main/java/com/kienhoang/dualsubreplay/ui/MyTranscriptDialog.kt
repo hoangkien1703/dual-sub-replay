@@ -60,6 +60,7 @@ import com.kienhoang.dualsubreplay.ui.theme.OutlinedButton
 import com.kienhoang.dualsubreplay.ui.theme.TextButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -113,14 +114,15 @@ internal fun playingDurationMs(videoId: String): Long? {
 /** Like [playingDurationMs], but updates the screen when the length becomes known. */
 @Composable
 internal fun rememberPlayingDurationMs(videoId: String): Long? {
-    val lengths = remember(videoId) {
-        WebVideoBridge.playback
-            .map { playing -> playing?.takeIf { it.videoId == videoId }?.durationMs }
-            .distinctUntilChanged()
-    }
+    val lengths = remember(videoId) { playingDurations(videoId) }
     val duration by lengths.collectAsStateWithLifecycle(initialValue = null)
     return duration
 }
+
+private fun playingDurations(videoId: String): Flow<Long?> =
+    WebVideoBridge.playback
+        .map { playing -> playing?.takeIf { it.videoId == videoId }?.durationMs }
+        .distinctUntilChanged()
 
 /** Steps of the timing shift's buttons, as in video players: a big step, then a fine one. */
 internal const val MY_TRANSCRIPT_SHIFT_BIG_STEP_MS = 500L
