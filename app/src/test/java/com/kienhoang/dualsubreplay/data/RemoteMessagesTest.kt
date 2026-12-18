@@ -19,6 +19,21 @@ import java.util.Locale
 
 /** Signed messages for the mailbox (owner pick 2026-12-08). */
 class RemoteMessagesTest {
+    @Test
+    fun playReviewsExactButtonDestinationsEvenForOldMessages() {
+        val releases = "https://github.com/$UPDATE_REPOSITORY/releases"
+        assertEquals(releases, messageDestination(releases, false))
+        assertEquals(COMMUNITY_INVITE, messageDestination("${PROJECT_SITE_URL}discord/", true))
+        for (url in listOf(PLAY_STORE_PAGE_URL, PLAY_SOURCE_URL, PLAY_PRIVACY_URL, PLAY_TEST_DISCUSSION_URL, COMMUNITY_INVITE)) {
+            assertTrue(isAllowedMessageLink(url))
+            assertEquals(url, messageDestination(url, true))
+        }
+        for (url in listOf(releases, PROJECT_SITE_URL, "$PLAY_SOURCE_URL/../..", "$PLAY_STORE_PAGE_URL.other", "$COMMUNITY_INVITE?x")) {
+            assertNull(messageDestination(url, true))
+        }
+        assertFalse(isAllowedMessageLink("$PLAY_TEST_JOIN_URL.other"))
+    }
+
     private val keys = newKeys()
 
     private fun newKeys(): KeyPair =

@@ -618,7 +618,10 @@ internal fun planProgressRestore(
 // Shared setup link
 
 /** A link to [SETUP_PAGE_URL] carrying the [SettingScope.SHARE] settings after `#`, which browsers never send. */
-internal fun encodeSetupLink(values: Map<String, Any>): String {
+internal fun encodeSetupLink(
+    values: Map<String, Any>,
+    playBuild: Boolean = IS_PLAY_BUILD,
+): String {
     val json =
         JSONObject().apply {
             put("v", SETUP_LINK_VERSION)
@@ -637,7 +640,8 @@ internal fun encodeSetupLink(values: Map<String, Any>): String {
         } finally {
             deflater.end()
         }
-    return "$SETUP_PAGE_URL#$SETUP_LINK_VERSION." + Base64.getUrlEncoder().withoutPadding().encodeToString(packed)
+    val page = if (playBuild) "$SETUP_PAGE_URL?play" else SETUP_PAGE_URL
+    return "$page#$SETUP_LINK_VERSION." + Base64.getUrlEncoder().withoutPadding().encodeToString(packed)
 }
 
 /**

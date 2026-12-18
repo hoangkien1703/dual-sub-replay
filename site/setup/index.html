@@ -246,7 +246,9 @@
         }
       };
 
+      var playStore = location.search === "?play" ? "https://play.google.com/store/apps/details?id=com.kienhoang.dualsubreplay.play" : "";
       function homeHrefFor(code) {
+        if (playStore) return playStore;
         switch (code) {
           case "vi": return "../vi/";
           case "zh-cn": return "../zh-cn/";
@@ -319,7 +321,7 @@
       var valid = /^1\.[A-Za-z0-9_-]{8,}$/.test(code);
       document.getElementById(valid ? "ok" : "broken").hidden = false;
       if (!valid) return;
-      var fallback = encodeURIComponent(location.origin + location.pathname.replace(/setup\/?$/, ""));
+      var fallback = encodeURIComponent(playStore || location.origin + location.pathname.replace(/setup\/?$/, ""));
       document.getElementById("open").href =
         "intent://setup?d=" + code + "#Intent;scheme=dualsubreplay;S.browser_fallback_url=" + fallback + ";end";
       copyBtn.addEventListener("click", function () {

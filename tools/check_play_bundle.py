@@ -18,6 +18,7 @@ import zipfile
 
 # Substrings that must never appear in the Google Play bundle's DEX string tables.
 FORBIDDEN_DEX_MARKERS = (
+    ("github.com/sponsors/", "GitHub Sponsors"),
     # Self-updating & APK installation (ML Kit's Play Services client reads PackageInstaller.getAllSessions,
     # so check the session-creation/writing classes that only an installer uses).
     ("Landroid/content/pm/PackageInstaller$Session;", "self-updater (PackageInstaller.Session)"),

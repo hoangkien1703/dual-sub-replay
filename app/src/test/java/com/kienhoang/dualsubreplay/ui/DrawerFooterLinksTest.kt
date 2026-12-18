@@ -13,6 +13,8 @@ class DrawerFooterLinksTest {
 
     @Test
     fun githubLinkStaysOnTheProjectRepository() {
+        assertTrue(repositoryUrl(playBuild = true) == "$PROJECT_REPOSITORY_URL/tree/main/app/src")
+        assertTrue(repositoryUrl(playBuild = false) == PROJECT_REPOSITORY_URL)
         assertTrue(PROJECT_REPOSITORY_URL == "https://github.com/hoangkien1703/dual-sub-replay")
     }
 }

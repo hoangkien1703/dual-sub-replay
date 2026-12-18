@@ -79,6 +79,7 @@ class PlayBundleTests(unittest.TestCase):
             "Landroid/content/pm/PackageInstaller$Session;",
             "Landroid/content/pm/PackageInstaller$SessionParams;",
             "https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/update-info.json",
+            "https://github.com/sponsors/hoangkien1703",
             "DSRPATCH",
             "return fetch(url.toString(), options)",
             "window.__dualSubLineAudio = recorder;",

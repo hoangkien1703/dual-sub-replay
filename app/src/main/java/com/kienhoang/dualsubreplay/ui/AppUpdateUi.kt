@@ -104,6 +104,7 @@ internal fun CheckForUpdatesRow(onOpen: () -> Unit) {
 /** The update dialog, shown from the drawer or when an automatic update waits for a tap. */
 @Composable
 internal fun AppUpdateDialogHost(channel: UpdateChannel = AppUpdater.channel(LocalContext.current)) {
+    if (IS_PLAY_BUILD) return
     val visible by AppUpdater.dialogVisible.collectAsState()
     if (!visible) return
     val context = LocalContext.current

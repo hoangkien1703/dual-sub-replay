@@ -11,6 +11,8 @@
     <string name="navigation_device_language">기기 언어</string>
     <string name="navigation_no_browser">GitHub를 열 수 있는 브라우저가 없습니다.</string>
     <string name="navigation_licenses">오픈소스 라이선스</string>
+    <string name="navigation_source_code">소스 코드 보기</string>
+    <string name="navigation_sponsor">GitHub에서 후원하기</string>
     <string name="navigation_github_repository">GitHub 저장소 보기</string>
     <string name="navigation_discord">Discord에 참여하기</string>
     <string name="navigation_privacy_policy">개인정보처리방침</string>

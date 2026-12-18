@@ -11,6 +11,8 @@
     <string name="navigation_device_language">Idioma del dispositivo</string>
     <string name="navigation_no_browser">No hay ningún navegador disponible para abrir GitHub.</string>
     <string name="navigation_licenses">Licencias de código abierto</string>
+    <string name="navigation_source_code">Ver el código fuente</string>
+    <string name="navigation_sponsor">Patrocinar en GitHub</string>
     <string name="navigation_github_repository">Ver el repositorio en GitHub</string>
     <string name="navigation_discord">Únete a nuestro Discord</string>
     <string name="navigation_privacy_policy">Política de privacidad</string>

@@ -60,6 +60,7 @@ class DrawerLinkBarUiTest {
         compose.onNodeWithContentDescription("Join our Discord").assertIsDisplayed()
         compose.onNodeWithContentDescription("See the GitHub repo").assertIsDisplayed()
         compose.onNodeWithContentDescription("Report a problem").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Sponsor on GitHub").assertIsDisplayed()
         val sheet = compose.onNodeWithTag("navigation_menu_sheet").fetchSemanticsNode().boundsInRoot
         val bar = compose.onNodeWithTag("drawer_link_bar").fetchSemanticsNode().boundsInRoot
         assertTrue("link bar $bar inside the menu $sheet", bar.bottom <= sheet.bottom + 1f && bar.top >= sheet.top)

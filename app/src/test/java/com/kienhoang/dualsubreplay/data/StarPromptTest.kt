@@ -10,6 +10,15 @@ import java.time.ZoneOffset
 import java.time.ZonedDateTime
 
 class StarPromptTest {
+    @Test
+    fun playSkipsEvenASavedStarRequestAndSharesTheStore() {
+        val saved = StarPromptMemory(dueMs = 1)
+        assertFalse(starPromptDue(saved, 2, playBuild = true))
+        assertTrue(starPromptDue(saved, 2, playBuild = false))
+        assertTrue(projectShareUrl(true) == PLAY_STORE_PAGE_URL)
+        assertTrue(projectShareUrl(false) == PROJECT_SITE_URL)
+    }
+
     private val hour = 60L * 60 * 1000
 
     @Test

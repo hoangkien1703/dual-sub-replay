@@ -11,6 +11,8 @@
     <string name="navigation_device_language">端末の言語</string>
     <string name="navigation_no_browser">GitHub を開けるブラウザがありません。</string>
     <string name="navigation_licenses">オープンソースライセンス</string>
+    <string name="navigation_source_code">ソースコードを見る</string>
+    <string name="navigation_sponsor">GitHub でスポンサーになる</string>
     <string name="navigation_github_repository">GitHubのリポジトリを見る</string>
     <string name="navigation_discord">Discordに参加する</string>
     <string name="navigation_privacy_policy">プライバシーポリシー</string>
