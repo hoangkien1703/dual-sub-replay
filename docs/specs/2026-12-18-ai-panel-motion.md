@@ -47,6 +47,15 @@ Implemented (owner ask 2026-12-18; CI is the first compile, no Android SDK in th
    clips (`ai-panel-open`, `ai-panel-send-and-wait`, `ai-panel-answer-reveal`).
 5. Docs: this spec, `docs/agents/ui-rules.md`, `docs/project/ui-and-motion.md`.
 
+## Follow-up: design A with the line card and theme chips (owner pick 2026-12-18)
+
+The owner tried build 1510 and three designs, and picked A ("tidy chat box") with C's line card for "Explain the
+current line", and asked to swap "How do I make subtitles bigger?" for "Change the app's theme" with theme chips that
+switch the theme on tap. Header: sparkle, whole title, new chat, ⋮ menu (history, settings, memory), close. Chat box:
+question on top, then +, model, thinking, memory (new chat only) and Send in one row inside the box. Tests:
+`explainTheLineOpensTheLineCardAndItsButtonsAskAboutTheLine`, `changeTheAppsThemeSwitchesTheThemeWithoutAskingTheAssistant`
+(screenshots `ai_panel_welcome`, `ai_panel_menu`, `ai_panel_line_card`, `ai_panel_theme_picker`, `ai_panel_theme_plum`).
+
 ## Acceptance criteria
 
 - [x] Panel open/close, page changes, send, waiting, answer and suggestions animate as described.

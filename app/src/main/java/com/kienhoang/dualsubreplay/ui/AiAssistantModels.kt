@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -54,27 +55,33 @@ import com.kienhoang.dualsubreplay.ui.theme.IconButton
 import com.kienhoang.dualsubreplay.ui.theme.OutlinedButton
 import com.kienhoang.dualsubreplay.ui.theme.TextButton
 
-private val ModelButtonMaxWidth = 180.dp
+private val ModelButtonMaxWidth = 120.dp
 
-/**
- * Under the chat box, as in most chat apps: [leading] (the + button), the model, with a few
- * suggestions and the service's whole list, and the thinking level. A new model answers a tiny
- * test before the chat uses it.
- */
+/** The model and thinking buttons are small pills inside the chat box (design A, owner pick 2026-12-18). */
+private val PillPadding = PaddingValues(start = 10.dp, end = 4.dp)
+
+/** A new model answers a tiny test before the chat uses it; while it does, or when it failed, a row shows it. */
 @Composable
-internal fun AiChatOptionsBar(
+internal fun AiModelCheckNotice(
     aiState: AiAssistantUiState,
     controller: AiAssistantController,
-    leading: @Composable () -> Unit = {},
 ) {
-    Column(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 4.dp)) {
-        aiState.modelCheck?.let { check -> AiModelCheckRow(check, aiState.settings.modelFor(aiState.settings.provider), controller) }
-        // On a narrow panel the model name gives way first and ends with "…".
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            leading()
-            AiModelMenu(aiState, controller, Modifier.weight(1f, fill = false))
-            AiThinkingMenu(aiState.settings.thinking, controller)
-        }
+    aiState.modelCheck?.let { check -> AiModelCheckRow(check, aiState.settings.modelFor(aiState.settings.provider), controller) }
+}
+
+/**
+ * Inside the chat box, after the + button: the model, with a few suggestions and the service's whole list, then the
+ * thinking level. On a narrow panel the model name gives way first and ends with "…".
+ */
+@Composable
+internal fun AiComposerModelPickers(
+    aiState: AiAssistantUiState,
+    controller: AiAssistantController,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        AiModelMenu(aiState, controller, Modifier.weight(1f, fill = false))
+        AiThinkingMenu(aiState.settings.thinking, controller)
     }
 }
 
@@ -88,7 +95,12 @@ private fun AiModelMenu(
     val current = aiState.settings.modelFor(provider)
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
-        TextButton(onClick = { open = true }, modifier = Modifier.testTag("ai_model_button")) {
+        TextButton(
+            onClick = { open = true },
+            colors = aiPillColors(),
+            contentPadding = PillPadding,
+            modifier = Modifier.testTag("ai_model_button"),
+        ) {
             Text(
                 current,
                 style = MaterialTheme.typography.labelLarge,
@@ -130,10 +142,15 @@ private fun AiThinkingMenu(
 ) {
     var open by remember { mutableStateOf(false) }
     Box {
-        TextButton(onClick = { open = true }, modifier = Modifier.testTag("ai_effort_button")) {
-            // The brain icon says "Thinking", so the button shows only the level and stays short.
+        TextButton(
+            onClick = { open = true },
+            colors = aiPillColors(),
+            contentPadding = PillPadding,
+            modifier = Modifier.testTag("ai_effort_button"),
+        ) {
+            // The bulb says "Thinking", so the button shows only the level and stays short.
             Icon(
-                Icons.Default.Psychology,
+                Icons.Default.Lightbulb,
                 contentDescription = stringResource(R.string.ai_effort_button, stringResource(thinking.labelRes)),
                 modifier = Modifier.size(18.dp),
             )
@@ -165,6 +182,14 @@ private fun AiThinkingMenu(
         }
     }
 }
+
+/** A quiet pill: a slightly raised fill with the text colour, so the send button stays the only coloured one. */
+@Composable
+private fun aiPillColors() =
+    ButtonDefaults.textButtonColors(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    )
 
 @Composable
 private fun SelectedMark(selected: Boolean) {

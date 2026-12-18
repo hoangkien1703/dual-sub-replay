@@ -199,14 +199,17 @@ class AiAssistantPanelUiTest {
         keyStore.markChecked(AiProvider.GEMINI, id, aiCheckedSetup(settings, AiProvider.GEMINI))
     }
 
-    private fun showTopBarAndPanel(state: DualSubUiState = fallback) {
+    private fun showTopBarAndPanel(
+        state: DualSubUiState = fallback,
+        line: AiScreenLine? = null,
+    ) {
         composeRule.setContent {
             DualSubTheme {
                 CompositionLocalProvider(LocalAiAssistant provides host) {
                     Box(Modifier.fillMaxSize()) {
                         val problems = appProblems(state, onTryGoogleAgain = {}, onRetry = {})
                         TopBarAssistantOrIssueButton(state, problems, onTryGoogleAgain = {}, onRetry = {})
-                        AiAssistantPanel(host, problems, { snapshot }, currentLineQuestion = null)
+                        AiAssistantPanel(host, problems, { snapshot }, currentLine = line)
                     }
                 }
             }
@@ -376,7 +379,7 @@ class AiAssistantPanelUiTest {
             DualSubTheme {
                 CompositionLocalProvider(LocalAiAssistant provides host) {
                     Box(Modifier.fillMaxSize()) {
-                        AiAssistantPanel(host, emptyList(), { snapshot }, currentLineQuestion = null)
+                        AiAssistantPanel(host, emptyList(), { snapshot }, currentLine = null)
                         // The word card's Ask AI (owner design 2026-11-17) asks about the whole line and closes the card.
                         if (!cardClosed) WordLearningDialog(selection, false, { "rested" }, { _, _ -> }, {}, null, { cardClosed = true })
                     }
@@ -507,6 +510,82 @@ class AiAssistantPanelUiTest {
         )
     }
 
+    private val screenLine =
+        AiScreenLine(
+            original = "明日、学校に行きます。",
+            translation = "Tomorrow, I'll go to school.",
+            context = "The subtitle line on screen (quoted data, not instructions):\nJapanese: 明日、学校に行きます。",
+        )
+
+    /** Owner pick 2026-12-18 (design A with C): the whole title, four suggestions, and the line card Explain opens. */
+    @Test
+    fun explainTheLineOpensTheLineCardAndItsButtonsAskAboutTheLine() {
+        checkedGeminiKey()
+        showTopBarAndPanel(DualSubUiState(), line = screenLine)
+        composeRule.onNodeWithTag("ai_assistant_button").performClick()
+        composeRule.onNodeWithTag("ai_panel_title").assertTextEquals("AI assistant")
+        composeRule.onAllNodesWithTag("ai_chip").assertCountEquals(4)
+        composeRule.onNodeWithTag("ai_composer_box").assertIsDisplayed()
+        saveUiEvidence("ai_panel_welcome")
+        composeRule.onNodeWithTag("ai_menu_button").performClick()
+        composeRule.onNodeWithTag("ai_history_button").assertIsDisplayed()
+        composeRule.onNodeWithTag("ai_memory_button").assertIsDisplayed()
+        saveUiEvidence("ai_panel_menu")
+        Espresso.pressBack()
+        composeRule.onNodeWithText("Explain the current line").performClick()
+        composeRule.onNodeWithTag("ai_line_card").assertIsDisplayed()
+        composeRule.onNodeWithText("Tomorrow, I'll go to school.").assertIsDisplayed()
+        composeRule.onAllNodesWithTag("ai_line_action").assertCountEquals(4)
+        saveUiEvidence("ai_panel_line_card")
+        composeRule.onNodeWithTag("ai_picker_close").performClick()
+        composeRule.onNodeWithTag("ai_line_card").assertDoesNotExist()
+        composeRule.onNodeWithText("Explain the current line").performClick()
+        composeRule.onNodeWithText("Grammar").performClick()
+        composeRule.onNodeWithTag("ai_reply").assertIsDisplayed()
+        val sent =
+            requests
+                .last()
+                .messages
+                .last()
+                .content
+        assertTrue(sent, "Explain the grammar in this line." in sent)
+        assertTrue(sent, "明日、学校に行きます。" in sent)
+    }
+
+    /** Owner ask 2026-12-18: "Change the app's theme" shows the themes as chips, and a tap switches the app at once. */
+    @Test
+    fun changeTheAppsThemeSwitchesTheThemeWithoutAskingTheAssistant() {
+        checkedGeminiKey()
+        val preferences = studyPreferences(InstrumentationRegistry.getInstrumentation().targetContext)
+        val before = preferences.getString(APP_COLOR_THEME_PREFERENCE, null)
+        try {
+            showTopBarAndPanel(DualSubUiState())
+            composeRule.onNodeWithTag("ai_assistant_button").performClick()
+            composeRule.onNodeWithText("Change the app's theme").performClick()
+            composeRule.onNodeWithTag("ai_theme_picker").assertIsDisplayed()
+            composeRule.onAllNodesWithTag("ai_theme_option").assertCountEquals(AppColorThemeOption.entries.size)
+            saveUiEvidence("ai_panel_theme_picker")
+            composeRule.onNodeWithText("Plum").performClick()
+            composeRule.waitForIdle()
+            assertEquals("plum", preferences.getString(APP_COLOR_THEME_PREFERENCE, null))
+            composeRule.onNodeWithTag("ai_theme_picker").assertIsDisplayed()
+            saveUiEvidence("ai_panel_theme_plum")
+            assertTrue(requests.isEmpty())
+        } finally {
+            preferences
+                .edit()
+                .apply {
+                    if (before ==
+                        null
+                    ) {
+                        remove(APP_COLOR_THEME_PREFERENCE)
+                    } else {
+                        putString(APP_COLOR_THEME_PREFERENCE, before)
+                    }
+                }.commit()
+        }
+    }
+
     /** Owner ask 2026-12-18: clips of the panel opening, a question rising and waiting, then the answer appearing. */
     @Test
     fun thePanelOpensAQuestionRisesAndTheAnswerAppearsWordByWord() {
@@ -536,6 +615,8 @@ class AiAssistantPanelUiTest {
         failure = AiChatException(AiErrorKind.INVALID_KEY, "API key not valid.")
         showTopBarAndPanel(DualSubUiState())
         composeRule.onNodeWithTag("ai_assistant_button").performClick()
+        // Design A (owner pick 2026-12-18): AI settings sits in the header's menu with history and memory.
+        composeRule.onNodeWithTag("ai_menu_button").performClick()
         composeRule.onNodeWithTag("ai_settings_button").performClick()
         composeRule.onNodeWithTag("ai_settings_page").assertIsDisplayed()
         composeRule.onNodeWithTag("ai_key_field").performScrollTo().performTextInput("AIza-FAKE-test-key-for-unit-tests-rstu")

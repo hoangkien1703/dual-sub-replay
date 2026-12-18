@@ -233,7 +233,6 @@ internal fun AiAssistantOverlay(
     LaunchedEffect(fullscreen) { if (fullscreen) host.controller.closePanel() }
     val locale = currentInterfaceLocale()
     val context = LocalContext.current
-    val explainLine = stringResource(R.string.ai_chip_explain_line)
     val cursorFlow = LocalPlaybackCursor.current
     val controllerState = host.controller.state
     val panelOpenFlow = remember(controllerState) { controllerState.mapState { it.panelOpen } }
@@ -241,8 +240,9 @@ internal fun AiAssistantOverlay(
     val currentIndex = if (panelOpen) currentPlaybackIndex(state) else -1
     val currentLine =
         state.segments.getOrNull(currentIndex)?.takeIf { state.activeVideoId != null }?.let { segment ->
-            AiQuickQuestion(
-                text = explainLine,
+            AiScreenLine(
+                original = segment.originalText,
+                translation = segment.translatedText,
                 context =
                     aiSubtitleLineContext(
                         original = segment.originalText,
@@ -250,7 +250,6 @@ internal fun AiAssistantOverlay(
                         translation = segment.translatedText,
                         translationLanguage = TranslationLanguages.displayName(state.targetLanguage),
                     ),
-                contextLabel = segment.originalText,
             )
         }
     AiAssistantPanel(
@@ -267,6 +266,6 @@ internal fun AiAssistantOverlay(
                 host.player.speedFor(liveState.activeVideoId),
             )
         },
-        currentLineQuestion = currentLine,
+        currentLine = currentLine,
     )
 }

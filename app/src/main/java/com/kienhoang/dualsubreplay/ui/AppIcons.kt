@@ -1,6 +1,6 @@
 /*
  * Material icon vector paths extracted from androidx.compose.material:material-icons-extended:1.7.8
- * (Copyright The Android Open Source Project, Apache License 2.0). Keeping only the 77 extended
+ * (Copyright The Android Open Source Project, Apache License 2.0). Keeping only the 78 extended
  * icons this app uses avoids pulling ~11,000 unused Compose icon classes into debug builds and R8.
  */
 @file:Suppress("ktlint:standard:property-naming")
@@ -73,6 +73,7 @@ internal val Icons.Filled.Image: ImageVector get() = AppIconCache.filledImage
 internal val Icons.Filled.Insights: ImageVector get() = AppIconCache.filledInsights
 internal val Icons.Filled.Key: ImageVector get() = AppIconCache.filledKey
 internal val Icons.Filled.Language: ImageVector get() = AppIconCache.filledLanguage
+internal val Icons.Filled.Lightbulb: ImageVector get() = AppIconCache.filledLightbulb
 internal val Icons.Filled.ManageAccounts: ImageVector get() = AppIconCache.filledManageAccounts
 internal val Icons.Filled.MilitaryTech: ImageVector get() = AppIconCache.filledMilitaryTech
 internal val Icons.Filled.MoreHoriz: ImageVector get() = AppIconCache.filledMoreHoriz
@@ -444,6 +445,15 @@ private object AppIconCache {
             "M21,10 h-8.35 C11.83,7.67,9.61,6,7,6 c-3.31,0,-6,2.69,-6,6 s2.69,6,6,6 " +
                 "c2.61,0,4.83,-1.67,5.65,-4 H13 l2,2 l2,-2 l2,2 l4,-4.04 L21,10 Z M7,15 " +
                 "c-1.65,0,-3,-1.35,-3,-3 c0,-1.65,1.35,-3,3,-3 s3,1.35,3,3 C10,13.65,8.65,15,7,15 Z",
+        )
+    }
+
+    val filledLightbulb: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        appIcon(
+            "Filled.Lightbulb",
+            "M9,21 c0,0.55,0.45,1,1,1 h4 c0.55,0,1,-0.45,1,-1 v-1 H9 v1 Z M12,2 C8.14,2,5,5.14,5,9 " +
+                "c0,2.38,1.19,4.47,3,5.74 V17 c0,0.55,0.45,1,1,1 h6 c0.55,0,1,-0.45,1,-1 v-2.26 " +
+                "c1.81,-1.27,3,-3.36,3,-5.74 c0,-3.86,-3.14,-7,-7,-7 Z",
         )
     }
 

@@ -47,6 +47,7 @@ class AppIconsTest {
                 Triple("Icons.Filled.Insights", Icons.Filled.Insights, false),
                 Triple("Icons.Filled.Key", Icons.Filled.Key, false),
                 Triple("Icons.Filled.Language", Icons.Filled.Language, false),
+                Triple("Icons.Filled.Lightbulb", Icons.Filled.Lightbulb, false),
                 Triple("Icons.Filled.ManageAccounts", Icons.Filled.ManageAccounts, false),
                 Triple("Icons.Filled.MilitaryTech", Icons.Filled.MilitaryTech, false),
                 Triple("Icons.Filled.MoreHoriz", Icons.Filled.MoreHoriz, false),
@@ -88,7 +89,7 @@ class AppIconsTest {
                 Triple("Icons.Outlined.MarkEmailUnread", Icons.Outlined.MarkEmailUnread, false),
                 Triple("Icons.Outlined.RestoreFromTrash", Icons.Outlined.RestoreFromTrash, false),
             )
-        assertEquals(77, icons.size)
+        assertEquals(78, icons.size)
         icons.forEach { (label, vector, expectedMirror) ->
             assertEquals("$label width", 24f, vector.viewportWidth, 0.001f)
             assertEquals("$label height", 24f, vector.viewportHeight, 0.001f)

@@ -16,6 +16,8 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -221,36 +223,47 @@ internal fun DiscardChangesDialog(
     )
 }
 
-/** With Use memory on: the chip on a new, empty chat, or the note in a chat started without memory. */
-internal fun aiChatMemoryShown(aiState: AiAssistantUiState): Boolean =
-    aiState.settings.memoryEnabled && (aiState.messages.isEmpty() || aiState.memoryUse == AiMemoryUse.OFF_IN_CHAT)
+/** With Use memory on, a chat started without memory says so above its messages. */
+internal fun aiChatMemoryNoteShown(aiState: AiAssistantUiState): Boolean =
+    aiState.settings.memoryEnabled && aiState.messages.isNotEmpty() && aiState.memoryUse == AiMemoryUse.OFF_IN_CHAT
 
-/** On a new, empty chat: whether it reads and saves memories. In a chat started without memory, a note says so. */
+/** The note in a chat started without memory. */
 @Composable
-internal fun AiChatMemoryChip(
+internal fun AiChatMemoryNote() {
+    Text(
+        stringResource(R.string.ai_chat_memory_off),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.testTag("ai_chat_memory_off"),
+    )
+}
+
+/**
+ * With Use memory on, a new, empty chat shows a memory button in the chat box (design A, owner pick 2026-12-18):
+ * lit while the chat will read and save memories, dimmed when it will not.
+ */
+@Composable
+internal fun AiComposerMemoryToggle(
     aiState: AiAssistantUiState,
     controller: AiAssistantController,
 ) {
-    if (aiState.messages.isEmpty()) {
-        val on = aiState.newChatMemory
-        FilterChip(
-            selected = on,
-            onClick = { controller.setNewChatMemory(!on) },
-            label = { Text(stringResource(R.string.ai_chat_memory_chip)) },
-            leadingIcon = {
-                Icon(if (on) Icons.Default.Check else Icons.Default.Psychology, null, Modifier.size(FilterChipDefaults.IconSize))
-            },
-            modifier = Modifier.testTag("ai_chat_memory_chip"),
-        )
-    } else if (aiState.memoryUse == AiMemoryUse.OFF_IN_CHAT) {
-        Text(
-            stringResource(R.string.ai_chat_memory_off),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.testTag("ai_chat_memory_off"),
-        )
+    if (!aiState.settings.memoryEnabled || aiState.messages.isNotEmpty()) return
+    val on = aiState.newChatMemory
+    IconToggleButton(
+        checked = on,
+        onCheckedChange = controller::setNewChatMemory,
+        colors =
+            IconButtonDefaults.iconToggleButtonColors(
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = MEMORY_OFF_ALPHA),
+                checkedContentColor = MaterialTheme.colorScheme.primary,
+            ),
+        modifier = Modifier.testTag("ai_chat_memory_chip"),
+    ) {
+        Icon(Icons.Default.Psychology, contentDescription = stringResource(R.string.ai_chat_memory_chip), modifier = Modifier.size(22.dp))
     }
 }
+
+private const val MEMORY_OFF_ALPHA = 0.6f
 
 /** Once, for people who answered the intro before actions and memory: what is new, with Manage memory and Got it. */
 @Composable

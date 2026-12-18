@@ -40,6 +40,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -110,21 +111,17 @@ internal fun AppProblemCard(
 }
 
 /**
- * The empty chat: a sparkle that pops in, the greeting and short questions to tap, coming in one after another each
- * time the chat opens empty.
+ * The empty chat: a sparkle that pops in, the greeting and suggestions to tap, coming in one after another each time
+ * the chat opens empty. "Explain the current line" opens the line card and "Change the app's theme" the theme chips
+ * in their place ([AiSuggestionPickers]).
  */
 @Composable
 internal fun AiWelcome(
-    currentLineQuestion: AiQuickQuestion?,
+    line: AiScreenLine?,
     enabled: Boolean,
     onAsk: (AiQuickQuestion) -> Unit,
 ) {
-    val questions =
-        listOfNotNull(
-            currentLineQuestion,
-            AiQuickQuestion(stringResource(R.string.ai_chip_features)),
-            AiQuickQuestion(stringResource(R.string.ai_chip_bigger_subtitles)),
-        )
+    var picker by rememberSaveable { mutableStateOf(AiSuggestionPicker.NONE) }
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Surface(
             modifier =
@@ -148,38 +145,48 @@ internal fun AiWelcome(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.aiStaggerIn(2),
         )
-        AiSuggestionChips(questions, enabled, onAsk, tag = "ai_chip", firstIndex = 3)
+        Spacer(Modifier.size(8.dp))
+        AiSuggestionPickers(picker, { picker = it }, line, enabled, onAsk) {
+            AiWelcomeSuggestions(line, enabled, onAsk, onPicker = { picker = it }, firstIndex = 3)
+        }
     }
 }
 
 /**
- * Short questions to tap under the last answer (owner ask 2026-12-18): explain the current line when a video has one,
- * then ask for a simpler explanation or an example. A tap sends the question at once.
+ * Short questions to tap under the last answer (owner ask 2026-12-18): ask for a simpler explanation or an example,
+ * and with a line on screen, "Explain the current line", which opens the line card in their place.
  */
 @Composable
 internal fun AiFollowUps(
-    currentLineQuestion: AiQuickQuestion?,
+    line: AiScreenLine?,
     enabled: Boolean,
     onAsk: (AiQuickQuestion) -> Unit,
 ) {
+    var picker by rememberSaveable { mutableStateOf(AiSuggestionPicker.NONE) }
+    val lineChip = line?.let { AiQuickQuestion(stringResource(R.string.ai_chip_explain_line), it.context, it.original) }
     val questions =
         listOfNotNull(
             AiQuickQuestion(stringResource(R.string.ai_chip_simpler)),
             AiQuickQuestion(stringResource(R.string.ai_chip_example)),
-            currentLineQuestion,
+            lineChip,
         )
-    Box(Modifier.fillMaxWidth().testTag("ai_follow_ups")) { AiSuggestionChips(questions, enabled, onAsk, tag = "ai_follow_up") }
+    Box(Modifier.fillMaxWidth().testTag("ai_follow_ups")) {
+        AiSuggestionPickers(picker, { picker = it }, line, enabled, onAsk) {
+            AiSuggestionChips(questions, enabled, tag = "ai_follow_up") { question ->
+                if (question == lineChip) picker = AiSuggestionPicker.LINE else onAsk(question)
+            }
+        }
+    }
 }
 
-/** Chips that come in one after another, starting at [firstIndex] in their group, each springing when pressed. */
+/** Chips that come in one after another, each springing when pressed. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AiSuggestionChips(
     questions: List<AiQuickQuestion>,
     enabled: Boolean,
-    onAsk: (AiQuickQuestion) -> Unit,
     tag: String,
-    firstIndex: Int = 0,
+    onAsk: (AiQuickQuestion) -> Unit,
 ) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         questions.forEachIndexed { index, question ->
@@ -198,7 +205,7 @@ private fun AiSuggestionChips(
                 interactionSource = source,
                 modifier =
                     Modifier
-                        .aiStaggerIn(firstIndex + index)
+                        .aiStaggerIn(index)
                         .pressScaled(rememberPressScale(source, enabled))
                         .testTag(tag),
             )

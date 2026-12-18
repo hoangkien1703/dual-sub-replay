@@ -34,18 +34,23 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -54,12 +59,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -120,7 +127,7 @@ internal fun AiAssistantPanel(
     host: AiAssistantHost,
     problems: List<AppProblem>,
     snapshot: () -> AiAppSnapshot,
-    currentLineQuestion: AiQuickQuestion?,
+    currentLine: AiScreenLine?,
 ) {
     val controller = host.controller
     val aiState by controller.state.collectAsStateWithLifecycle()
@@ -202,7 +209,7 @@ internal fun AiAssistantPanel(
                                         aiState = aiState,
                                         controller = controller,
                                         problems = problems,
-                                        currentLineQuestion = currentLineQuestion,
+                                        currentLine = currentLine,
                                         motion = motion,
                                         onAsk = { question ->
                                             controller.send(question.text, systemPrompt(), question.context, question.contextLabel)
@@ -271,7 +278,10 @@ private fun Modifier.swipeRightToClose(onClose: () -> Unit): Modifier {
         )
 }
 
-/** The chat page shows history, new chat and settings; the other pages show Back and their title. */
+/**
+ * The chat page (design A, owner pick 2026-12-18): a small sparkle, the whole title, then new chat, one menu with
+ * chat history, AI settings and memory, and close. The other pages show Back and their title.
+ */
 @Composable
 private fun AiPanelHeader(
     aiState: AiAssistantUiState,
@@ -281,6 +291,17 @@ private fun AiPanelHeader(
     Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         if (page == AiPanelPage.CHAT) {
             Spacer(Modifier.width(12.dp))
+            Surface(
+                modifier = Modifier.size(30.dp),
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(17.dp))
+                }
+            }
+            Spacer(Modifier.width(10.dp))
         } else {
             IconButton(onClick = { controller.showPage(AiPanelPage.CHAT) }, modifier = Modifier.testTag("ai_back_button")) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.ai_back))
@@ -297,25 +318,50 @@ private fun AiPanelHeader(
                 },
             ),
             style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).testTag("ai_panel_title"),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         if (page == AiPanelPage.CHAT && aiState.settings.introSeen) {
-            if (aiState.settings.historyRetention != ChatHistoryRetention.OFF) {
-                IconButton(onClick = { controller.showPage(AiPanelPage.HISTORY) }, modifier = Modifier.testTag("ai_history_button")) {
-                    Icon(Icons.Default.History, contentDescription = stringResource(R.string.ai_history))
-                }
-            }
             IconButton(onClick = controller::newChat, enabled = aiState.chat != null, modifier = Modifier.testTag("ai_new_chat_button")) {
                 Icon(Icons.Default.AddComment, contentDescription = stringResource(R.string.ai_new_chat))
             }
-            IconButton(onClick = { controller.showPage(AiPanelPage.SETTINGS) }, modifier = Modifier.testTag("ai_settings_button")) {
-                Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.ai_open_settings))
-            }
+            AiPanelMenu(aiState, controller)
         }
         IconButton(onClick = controller::closePanel, modifier = Modifier.testTag("ai_close_button")) {
             Icon(Icons.Default.Close, contentDescription = stringResource(R.string.ai_panel_close))
+        }
+    }
+}
+
+/** The header's menu: chat history (unless history is off), AI settings and memory, each opening its page. */
+@Composable
+private fun AiPanelMenu(
+    aiState: AiAssistantUiState,
+    controller: AiAssistantController,
+) {
+    var open by remember { mutableStateOf(false) }
+    val item: @Composable (Int, ImageVector, String, AiPanelPage) -> Unit = { label, icon, tag, target ->
+        DropdownMenuItem(
+            text = { Text(stringResource(label)) },
+            onClick = {
+                open = false
+                controller.showPage(target)
+            },
+            leadingIcon = { Icon(icon, contentDescription = null) },
+            modifier = Modifier.testTag(tag),
+        )
+    }
+    Box {
+        IconButton(onClick = { open = true }, modifier = Modifier.testTag("ai_menu_button")) {
+            Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.ai_menu_more))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            if (aiState.settings.historyRetention != ChatHistoryRetention.OFF) {
+                item(R.string.ai_history, Icons.Default.History, "ai_history_button", AiPanelPage.HISTORY)
+            }
+            item(R.string.ai_open_settings, Icons.Default.Settings, "ai_settings_button", AiPanelPage.SETTINGS)
+            item(R.string.ai_memory_title, Icons.Default.Psychology, "ai_memory_button", AiPanelPage.MEMORY)
         }
     }
 }
@@ -325,7 +371,7 @@ private fun AiChatContent(
     aiState: AiAssistantUiState,
     controller: AiAssistantController,
     problems: List<AppProblem>,
-    currentLineQuestion: AiQuickQuestion?,
+    currentLine: AiScreenLine?,
     motion: AiMessageMotion,
     onAsk: (AiQuickQuestion) -> Unit,
     onRetry: () -> Unit,
@@ -367,10 +413,10 @@ private fun AiChatContent(
         } else {
             if (messages.isEmpty()) {
                 item(key = "welcome") {
-                    Box(Modifier.animateItem()) { AiWelcome(currentLineQuestion, enabled = !aiState.sending, onAsk = onAsk) }
+                    Box(Modifier.animateItem()) { AiWelcome(currentLine, enabled = !aiState.sending, onAsk = onAsk) }
                 }
             }
-            if (aiChatMemoryShown(aiState)) item(key = "memory") { Box(Modifier.animateItem()) { AiChatMemoryChip(aiState, controller) } }
+            if (aiChatMemoryNoteShown(aiState)) item(key = "memory") { Box(Modifier.animateItem()) { AiChatMemoryNote() } }
         }
         val handlers =
             AiActionHandlers(controller::undoAction, controller::confirmAction, controller::cancelAction) {
@@ -379,7 +425,7 @@ private fun AiChatContent(
         aiMessages(aiState, handlers, motion, onRetry)
         val lastId = aiState.messages.lastOrNull()?.id
         if (aiFollowUpsShown(aiState) && (lastId == null || !motion.isRevealing(lastId))) {
-            item(key = "follow_ups") { Box(Modifier.animateItem()) { AiFollowUps(currentLineQuestion, enabled = true, onAsk = onAsk) } }
+            item(key = "follow_ups") { Box(Modifier.animateItem()) { AiFollowUps(currentLine, enabled = true, onAsk = onAsk) } }
         }
     }
 }
