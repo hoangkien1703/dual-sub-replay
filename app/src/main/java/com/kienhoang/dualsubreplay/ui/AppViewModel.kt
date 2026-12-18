@@ -48,7 +48,11 @@ import com.kienhoang.dualsubreplay.data.ProblemLog
 import com.kienhoang.dualsubreplay.data.RawCaptionCue
 import com.kienhoang.dualsubreplay.data.RecentCaptionTracks
 import com.kienhoang.dualsubreplay.data.RemoteSwitchState
+import com.kienhoang.dualsubreplay.data.MY_TRANSCRIPT_TRACK_ID
+import com.kienhoang.dualsubreplay.data.MyTranscriptStore
 import com.kienhoang.dualsubreplay.data.SONG_LYRICS_TRACK_ID
+import com.kienhoang.dualsubreplay.data.isYouTubeVideoId
+import com.kienhoang.dualsubreplay.data.parseMyTranscript
 import com.kienhoang.dualsubreplay.data.SavedTranscripts
 import com.kienhoang.dualsubreplay.data.SavedWord
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
@@ -134,6 +138,9 @@ class AppViewModel internal constructor(
     /** Songs' free synced lyrics, saved apart from the AI transcripts so each can be picked (owner pick 2026-11-25). */
     private val songLyricsStore = AiSubtitleStore(File(application.cacheDir, "song-lyrics"))
     private val savedTranscripts = SavedTranscripts(aiSubtitleStore, songLyricsStore)
+
+    /** The learner's own transcripts, one per video, kept in files (not the cache) as they wrote them. */
+    private val myTranscripts = MyTranscriptStore(File(application.filesDir, "my-transcripts"))
 
     /** Free synced lyrics for songs, asked before Gemini (owner pick 2026-11-17). */
     private val syncedLyrics = SyncedLyricsSource()
@@ -750,7 +757,14 @@ class AppViewModel internal constructor(
 
     /** Fetches [videoId]'s captions in the picked track or chosen original language, or Auto's pick when none is chosen. */
     private suspend fun fetchCaptionTrack(videoId: String): CaptionTrackResult {
-        val picked = _state.value.pickedTrack
+        // The learner's own transcript (Settings → Music → My transcripts) when picked, or with nothing picked.
+        val myTranscriptsOn = preferences.getBoolean(MY_TRANSCRIPTS_PREFERENCE, DEFAULT_MY_TRANSCRIPTS)
+        val mine = if (myTranscriptsOn) myTranscripts.read(videoId) else null
+        _state.update { if (it.activeVideoId == videoId) it.copy(myTranscriptSaved = mine != null) else it }
+        val picked = _state.value.pickedTrack.takeUnless { it == MY_TRANSCRIPT_TRACK_ID && mine == null }
+        if (mine != null && (picked == null || picked == MY_TRANSCRIPT_TRACK_ID)) {
+            return mine.asCaptionTrack(aiSubtitleLanguage(mine.language), MY_TRANSCRIPT_TRACK_ID)
+        }
         // A transcript Gemini made for this video earlier, or the song's free lyrics, when picked;
         // with nothing picked, the AI transcript and then the lyrics, as YouTube's captions are often worse.
         val saved = savedTranscripts.forPick(videoId, picked)
@@ -765,13 +779,15 @@ class AppViewModel internal constructor(
             videoId,
             preferredCaptionLanguages(_state.value.sourcePreference),
             settings.learningLanguage(),
-            picked?.takeUnless { it == AI_SUBTITLE_TRACK_ID || it == SONG_LYRICS_TRACK_ID },
+            picked?.takeUnless { it == AI_SUBTITLE_TRACK_ID || it == SONG_LYRICS_TRACK_ID || it == MY_TRANSCRIPT_TRACK_ID },
         )
     }
 
     /** The video's own YouTube tracks, without the AI transcript or song lyrics. */
     private fun youtubeTracksOf(state: DualSubUiState): List<CaptionLanguage> =
-        state.availableSourceLanguages.filter { it.trackId != AI_SUBTITLE_TRACK_ID && it.trackId != SONG_LYRICS_TRACK_ID }
+        state.availableSourceLanguages.filter {
+            it.trackId != AI_SUBTITLE_TRACK_ID && it.trackId != SONG_LYRICS_TRACK_ID && it.trackId != MY_TRANSCRIPT_TRACK_ID
+        }
 
     /** The language Gemini named, or the learning language when it named none the app knows. */
     private fun aiSubtitleLanguage(named: String): String =
@@ -784,7 +800,8 @@ class AppViewModel internal constructor(
         // Gemini reads YouTube links only.
         val videoId = _state.value.activeVideoId?.takeUnless(VideoKeys::isBilibili) ?: return
         // A song without captions may have free synced lyrics: those come first, unless none matched already.
-        if (looksLikeSong(WebVideoBridge.playback.value?.takeIf { it.videoId == videoId })) {
+        val suggestLyrics = preferences.getBoolean(SUGGEST_LYRICS_PREFERENCE, DEFAULT_SUGGEST_LYRICS)
+        if (suggestLyrics && looksLikeSong(WebVideoBridge.playback.value?.takeIf { it.videoId == videoId })) {
             useAiTranscript(geminiReady = true, if (_state.value.noFreeLyrics()) TranscriptAsk.AI_NOW else TranscriptAsk.LYRICS_THEN_AI)
             return
         }
@@ -1068,7 +1085,10 @@ class AppViewModel internal constructor(
     ): Boolean {
         val duration = playing.durationMs ?: return false
         _state.update { it.copy(aiSubtitles = AiSubtitleStatus(videoId, working = true, lookingForLyrics = true)) }
-        val ownTrack = current.loadedTrackId == AI_SUBTITLE_TRACK_ID || current.loadedTrackId == SONG_LYRICS_TRACK_ID
+        val ownTrack =
+            current.loadedTrackId == AI_SUBTITLE_TRACK_ID ||
+                current.loadedTrackId == SONG_LYRICS_TRACK_ID ||
+                current.loadedTrackId == MY_TRANSCRIPT_TRACK_ID
         val captions = openTranscript.value?.takeIf { !ownTrack && !current.liveFallback }?.timedLines()
         val video =
             VideoForLyrics(
@@ -1137,6 +1157,78 @@ class AppViewModel internal constructor(
         aiSubtitles.start(videoId, latestPlaybackSecondMs, tracks)
         // Shown song lyrics stay until Gemini's first part is in; otherwise the songs show at once.
         if (_state.value.loadedTrackId != SONG_LYRICS_TRACK_ID) loadVideo(videoId, showPanel = true)
+    }
+
+    /** [videoId]'s own transcript as the learner saved it, or null (read from disk off the main thread). */
+    suspend fun savedMyTranscript(videoId: String): SavedMyTranscript? =
+        withContext(Dispatchers.IO) {
+            if (!myTranscripts.has(videoId)) return@withContext null
+            SavedMyTranscript(myTranscripts.text(videoId).orEmpty(), myTranscripts.shiftMs(videoId))
+        }
+
+    /** My transcript's Timing: shows [videoId]'s own lines [shiftMs] later (earlier below zero). */
+    fun setMyTranscriptShift(
+        videoId: String,
+        shiftMs: Long,
+    ) {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { myTranscripts.setShift(videoId, shiftMs) }
+            if (_state.value.activeVideoId == videoId && _state.value.loadedTrackId == MY_TRANSCRIPT_TRACK_ID) {
+                loadVideo(videoId, showPanel = true)
+            }
+        }
+    }
+
+    /**
+     * Saves [text] as the open video's own transcript and shows it (Settings → Music → My transcripts).
+     * False when nothing in it can be read as lines.
+     */
+    fun saveMyTranscript(
+        videoId: String,
+        text: String,
+    ): Boolean {
+        val current = _state.value
+        if (!isYouTubeVideoId(videoId) || current.activeVideoId != videoId) return false
+        val duration = WebVideoBridge.playback.value?.takeIf { it.videoId == videoId }?.durationMs
+        val parsed = parseMyTranscript(text, duration) ?: return false
+        val guess = current.resolvedSourceLanguage ?: settings.learningLanguage() ?: "en"
+        val track =
+            AiSubtitleTrack(
+                videoId = videoId,
+                language = lyricsLanguage(parsed.cues.map { it.text }, guess),
+                parts = mapOf(0L to parsed.cues),
+                endMs = parsed.cues.last().endMs,
+                complete = true,
+                youtubeTracks = youtubeTracksOf(current),
+            )
+        if (aiSubtitles.isRunning(videoId)) aiSubtitles.stop()
+        _state.update { it.copy(pickedTrack = MY_TRANSCRIPT_TRACK_ID, myTranscriptSaved = true) }
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { myTranscripts.write(track, text) }
+            if (_state.value.activeVideoId == videoId) loadVideo(videoId, showPanel = true)
+        }
+        return true
+    }
+
+    /** Deletes the open video's own transcript; the video's captions come back. */
+    fun removeMyTranscript(videoId: String) {
+        _state.update {
+            if (it.activeVideoId != videoId) return@update it
+            it.copy(myTranscriptSaved = false, pickedTrack = it.pickedTrack.takeUnless { picked -> picked == MY_TRANSCRIPT_TRACK_ID })
+        }
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { myTranscripts.remove(videoId) }
+            if (_state.value.activeVideoId == videoId) loadVideo(videoId, showPanel = true)
+        }
+    }
+
+    /** "My transcript" in the Original language list: the open video's saved transcript. */
+    fun useMyTranscript() {
+        val videoId = _state.value.activeVideoId ?: return
+        if (!_state.value.myTranscriptSaved) return
+        if (aiSubtitles.isRunning(videoId)) aiSubtitles.stop()
+        _state.update { it.copy(pickedTrack = MY_TRANSCRIPT_TRACK_ID) }
+        loadVideo(videoId, showPanel = true)
     }
 
     /** The song card's X: no more AI transcript offers (or problems) for the open video this session. */
@@ -1611,6 +1703,7 @@ class AppViewModel internal constructor(
                 subtitlePanelVisible = !it.subtitlesClosedByUser,
                 availableSourceLanguages = emptyList(),
                 pickedTrack = null,
+                myTranscriptSaved = false,
                 loadedTrackId = "",
                 loadedLyrics = false,
                 resolvedSourceLanguage = null,
@@ -1691,6 +1784,7 @@ class AppViewModel internal constructor(
                 subtitlePanelVisible = showPanel && !it.subtitlesClosedByUser,
                 availableSourceLanguages = emptyList(),
                 pickedTrack = if (it.activeVideoId == videoId) it.pickedTrack else null,
+                myTranscriptSaved = it.activeVideoId == videoId && it.myTranscriptSaved,
                 resolvedSourceLanguage = if (preserveLive) it.resolvedSourceLanguage else null,
                 generatedCaptions = false,
                 segments = emptyList(),

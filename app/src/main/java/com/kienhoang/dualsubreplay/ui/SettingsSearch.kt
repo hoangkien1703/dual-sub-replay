@@ -540,6 +540,18 @@ internal enum class SearchableSetting(
         "whole_transcript_switch",
         setOf(WHOLE_TRANSCRIPT_PREFERENCE),
     ),
+    SUGGEST_LYRICS(
+        R.string.music_suggest_lyrics_title,
+        MoreSettingsSection.MUSIC,
+        "suggest_lyrics_switch",
+        setOf(SUGGEST_LYRICS_PREFERENCE),
+    ),
+    MY_TRANSCRIPTS(
+        R.string.my_transcripts_title,
+        MoreSettingsSection.MUSIC,
+        "my_transcripts_switch",
+        setOf(MY_TRANSCRIPTS_PREFERENCE),
+    ),
     SKIP_ADS(R.string.ads_skip_ads_title, MoreSettingsSection.ADS, "skip_ads_switch", setOf(SKIP_ADS_PREFERENCE)),
     SKIP_SPONSORS(R.string.ads_skip_sponsors_title, MoreSettingsSection.ADS, "skip_sponsors_switch", setOf(SKIP_SPONSORS_PREFERENCE)),
     ALWAYS_SKIP_SPONSORS(

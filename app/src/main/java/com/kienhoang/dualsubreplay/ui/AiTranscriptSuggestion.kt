@@ -26,6 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.assistant.AiSubtitleProblem
 import com.kienhoang.dualsubreplay.data.AI_SUBTITLE_TRACK_ID
+import com.kienhoang.dualsubreplay.data.MY_TRANSCRIPT_TRACK_ID
 import com.kienhoang.dualsubreplay.data.SONG_LYRICS_TRACK_ID
 import com.kienhoang.dualsubreplay.playback.WebVideoBridge
 import com.kienhoang.dualsubreplay.playback.WebVideoPlayback
@@ -69,7 +70,7 @@ internal fun shouldSuggestAiTranscript(
     val videoId = state.activeVideoId ?: return false
     if (!song || videoId in state.aiTranscriptSuggestionClosed) return false
     if (state.liveFallback || state.segments.isEmpty()) return false
-    if (state.loadedTrackId == AI_SUBTITLE_TRACK_ID || state.loadedTrackId == SONG_LYRICS_TRACK_ID) return false
+    if (state.loadedTrackId in setOf(AI_SUBTITLE_TRACK_ID, SONG_LYRICS_TRACK_ID, MY_TRANSCRIPT_TRACK_ID)) return false
     if (!state.generatedCaptions) return false
     val loaded = state.resolvedSourceLanguage?.let(TranslationLanguages::normalize)
     val humanTrack =
@@ -132,7 +133,10 @@ internal fun AiTranscriptBanner(state: DualSubUiState) {
     val videoId = state.activeVideoId ?: return
     val assistant by host.controller.state.collectAsStateWithLifecycle()
     val playback by WebVideoBridge.playback.collectAsStateWithLifecycle()
-    AiTranscriptBannerContent(state, looksLikeSong(playback?.takeIf { it.videoId == videoId }), geminiReady(assistant), actions)
+    // Settings → Music → Suggest synced lyrics off: no better-lyrics card.
+    val suggestLyrics by rememberSuggestLyrics()
+    val song = suggestLyrics && looksLikeSong(playback?.takeIf { it.videoId == videoId })
+    AiTranscriptBannerContent(state, song, geminiReady(assistant), actions)
 }
 
 /** [AiTranscriptBanner] with the song check and the key state already read (tests draw it directly). */

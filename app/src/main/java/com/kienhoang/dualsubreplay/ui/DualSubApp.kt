@@ -54,7 +54,10 @@ import androidx.compose.material3.MaterialTheme
 import com.kienhoang.dualsubreplay.data.VideoKeys
 import com.kienhoang.dualsubreplay.data.WordTap
 import com.kienhoang.dualsubreplay.data.AI_SUBTITLE_TRACK_ID
+import com.kienhoang.dualsubreplay.data.MY_TRANSCRIPT_TRACK_ID
 import com.kienhoang.dualsubreplay.data.SONG_LYRICS_TRACK_ID
+import com.kienhoang.dualsubreplay.data.tappedTranscriptLrc
+import com.kienhoang.dualsubreplay.playback.WebVideoBridge
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -193,6 +196,16 @@ fun DualSubApp(
                 listenToStream = if (LIVE_AUDIO_CAPTIONS_BUILT) ({ viewModel.listenWithAi() }) else null,
                 liveAudioChoice = viewModel::canChooseLiveAudio,
                 stopListening = viewModel::stopLiveAudioCaptions,
+                myTranscriptSaved = { viewModel.state.value.myTranscriptSaved },
+            )
+        }
+    val myTranscripts =
+        remember(viewModel) {
+            MyTranscriptAccess(
+                load = viewModel::savedMyTranscript,
+                save = viewModel::saveMyTranscript,
+                remove = viewModel::removeMyTranscript,
+                setShift = viewModel::setMyTranscriptShift,
             )
         }
     val wholeTranscript =
@@ -222,6 +235,7 @@ fun DualSubApp(
                 LocalLinePractice provides studyRunner.linePractice,
                 LocalAiSubtitleActions provides aiSubtitleActions,
                 LocalWholeTranscript provides wholeTranscript,
+                LocalMyTranscripts provides myTranscripts,
             ) {
                 DualSubExperience(
                     state = state,
@@ -260,6 +274,11 @@ fun DualSubApp(
                                 viewModel.leaveScreenText()
                                 viewModel.leaveLiveAudio()
                                 aiSubtitleActions.findLyrics()
+                            }
+                            MY_TRANSCRIPT_CHOICE -> {
+                                viewModel.leaveScreenText()
+                                viewModel.leaveLiveAudio()
+                                viewModel.useMyTranscript()
                             }
                             else -> viewModel.setSourcePreference(choice)
                         }
@@ -480,6 +499,14 @@ private fun DualSubExperience(
         rememberWholeTranscriptOpener {
             showQuickSettings = false
             showWholeTranscript = true
+        }
+    // Opened from the gear popup when Settings → Music → My transcripts is on (owner request 2026-12-18).
+    var myTranscriptVideoId by remember { mutableStateOf<String?>(null) }
+    var tapSync by remember { mutableStateOf<Pair<String, List<String>>?>(null) }
+    val openMyTranscript =
+        rememberMyTranscriptOpener(state.activeVideoId) {
+            showQuickSettings = false
+            myTranscriptVideoId = state.activeVideoId
         }
     val configuration = LocalConfiguration.current
     val context = LocalContext.current
@@ -731,7 +758,35 @@ private fun DualSubExperience(
                 showSettings = true
             },
             onOpenWholeTranscript = openWholeTranscript,
+            onOpenMyTranscript = openMyTranscript,
             onDismiss = { showQuickSettings = false },
+        )
+    }
+    val myTranscriptAccess = LocalMyTranscripts.current
+    val myTranscriptVideo = myTranscriptVideoId?.takeIf { it == state.activeVideoId }
+    if (myTranscriptVideo != null && myTranscriptAccess != null) {
+        MyTranscriptDialog(
+            videoId = myTranscriptVideo,
+            access = myTranscriptAccess,
+            durationMs = WebVideoBridge.playback.value?.takeIf { it.videoId == myTranscriptVideo }?.durationMs,
+            onSyncByTapping = { lines ->
+                myTranscriptVideoId = null
+                tapSync = myTranscriptVideo to lines
+            },
+            onDismiss = { myTranscriptVideoId = null },
+        )
+    }
+    val syncing = tapSync?.takeIf { it.first == state.activeVideoId }
+    if (syncing != null && myTranscriptAccess != null) {
+        val (syncVideo, syncLines) = syncing
+        TapSyncBar(
+            lines = syncLines,
+            onFinish = { taps ->
+                val duration = WebVideoBridge.playback.value?.takeIf { it.videoId == syncVideo }?.durationMs
+                myTranscriptAccess.save(syncVideo, tappedTranscriptLrc(syncLines, taps, duration))
+                tapSync = null
+            },
+            onCancel = { tapSync = null },
         )
     }
     if (showWholeTranscript) {
@@ -1767,6 +1822,9 @@ private fun sourceDescription(state: DualSubUiState): String {
     val resources = LocalResources.current
     val interfaceLocale = currentInterfaceLocale()
     val source = state.resolvedSourceLanguage?.let { resolved ->
+        if (state.loadedTrackId == MY_TRANSCRIPT_TRACK_ID) {
+            return@let stringResource(R.string.my_transcript_track_label, languageDisplayName(resolved, interfaceLocale))
+        }
         if (state.loadedTrackId == AI_SUBTITLE_TRACK_ID || state.loadedTrackId == SONG_LYRICS_TRACK_ID) {
             val label = if (state.loadedLyrics) R.string.ai_transcript_lyrics_track_label else R.string.ai_subtitles_track_label
             return@let stringResource(label, languageDisplayName(resolved, interfaceLocale))
