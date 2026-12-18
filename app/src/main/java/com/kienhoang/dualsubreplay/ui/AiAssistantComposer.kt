@@ -6,6 +6,14 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.horizontalScroll
@@ -28,6 +36,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -65,11 +74,15 @@ import com.kienhoang.dualsubreplay.assistant.AiAttachmentReader
 import com.kienhoang.dualsubreplay.assistant.MAX_AI_ATTACHMENTS
 import com.kienhoang.dualsubreplay.assistant.aiPictureThumbnail
 import com.kienhoang.dualsubreplay.ui.theme.IconButton
+import com.kienhoang.dualsubreplay.ui.theme.Motion
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private val ThumbnailSize = 36.dp
+
+/** Send and Stop shrink to this as one turns into the other. */
+private const val SEND_MORPH_SCALE = 0.6f
 private val AttachmentNameMaxWidth = 140.dp
 
 /** Why chosen files were not all added: a message with the file's name or the limit. */
@@ -143,22 +156,57 @@ internal fun AiComposer(
                 maxLines = 5,
                 shape = RoundedCornerShape(20.dp),
             )
-            if (aiState.sending) {
-                // While the question waits for its answer, Send becomes Stop.
-                IconButton(onClick = controller::stop, modifier = Modifier.testTag("ai_stop_button")) {
-                    Icon(Icons.Default.Stop, contentDescription = stringResource(R.string.ai_stop))
-                }
-            } else {
-                IconButton(
-                    onClick = {
-                        onSend(text.ifBlank { defaultQuestion }, drafts)
-                        text = ""
-                        notice = null
-                    },
-                    enabled = text.isNotBlank() || drafts.isNotEmpty(),
-                    modifier = Modifier.testTag("ai_send_button"),
-                ) {
-                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = stringResource(R.string.ai_send))
+            val canSend = text.isNotBlank() || drafts.isNotEmpty()
+            // While the question waits for its answer, Send turns into Stop with a quick scale and fade. Send fills
+            // with the theme's colour once there is something to send (owner ask 2026-12-18).
+            AnimatedContent(
+                targetState = aiState.sending,
+                transitionSpec = {
+                    (fadeIn(tween(Motion.FADE_MS)) + scaleIn(Motion.pop(), initialScale = SEND_MORPH_SCALE)) togetherWith
+                        (fadeOut(tween(Motion.FADE_QUICK_MS)) + scaleOut(tween(Motion.FADE_QUICK_MS), targetScale = SEND_MORPH_SCALE))
+                },
+                contentAlignment = Alignment.Center,
+                label = "ai send or stop",
+            ) { sending ->
+                if (sending) {
+                    IconButton(onClick = controller::stop, modifier = Modifier.testTag("ai_stop_button")) {
+                        Icon(Icons.Default.Stop, contentDescription = stringResource(R.string.ai_stop))
+                    }
+                } else {
+                    val fill by animateColorAsState(
+                        if (canSend) MaterialTheme.colorScheme.primary else Color.Transparent,
+                        tween(Motion.FADE_MS),
+                        label = "ai send fill",
+                    )
+                    val tint by animateColorAsState(
+                        if (canSend) {
+                            MaterialTheme.colorScheme.onPrimary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                                alpha = 0.38f,
+                            )
+                        },
+                        tween(Motion.FADE_MS),
+                        label = "ai send tint",
+                    )
+                    IconButton(
+                        onClick = {
+                            onSend(text.ifBlank { defaultQuestion }, drafts)
+                            text = ""
+                            notice = null
+                        },
+                        enabled = canSend,
+                        colors =
+                            IconButtonDefaults.iconButtonColors(
+                                containerColor = fill,
+                                contentColor = tint,
+                                disabledContainerColor = fill,
+                                disabledContentColor = tint,
+                            ),
+                        modifier = Modifier.padding(start = 4.dp).testTag("ai_send_button"),
+                    ) {
+                        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = stringResource(R.string.ai_send))
+                    }
                 }
             }
         }

@@ -33,6 +33,15 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   the language in use on its line (owner pick 2026-12-16: rarely changed, but easy to find there, not the first row),
   and Privacy policy and Open-source licenses live in Settings > About. Code: `DrawerLinkBar` in `ui/DrawerFooter.kt`; test `DrawerLinkBarUiTest`.
 
+## AI assistant panel
+
+- **The panel moves like a chat app, calmly** (owner ask 2026-12-18, [spec](../specs/2026-12-18-ai-panel-motion.md)):
+  it springs in and leaves faster; a sent question rises from the chat box; three dots breathe only while an answer is
+  on its way (no spinner); the answer appears word by word in at most 1.4 s; only a message that just arrived animates,
+  never a saved chat or a scroll back. Code: `ui/AiAssistantMotion.kt`.
+- **Short suggestions under the last answer** (owner ask 2026-12-18): "Explain it more simply", "Give me an example"
+  and, with a video line on screen, "Explain the current line". One tap sends; hidden while an answer is on its way.
+
 ## Holiday effects are a surprise
 
 - Never describe them in settings text, release notes, README or the website (owner rule 2026-12-14). Internal docs

@@ -83,6 +83,9 @@ Exits are faster than enters. Things leaving get out of the way.
 - **Panels and sheets:** rise in with `Move` from the edge they belong to; leave faster with `FadeQuick`.
 - **Loading:** show what's coming (placeholder rows in the shape of the real content) instead of a bare spinner. A light
   sweep may cross them a few times, then they stay still (see [Brand moments](#brand-moments)).
+- **AI assistant chat:** see `ui/AiAssistantMotion.kt` and its [spec](../specs/2026-12-18-ai-panel-motion.md). The
+  typing dots run only while an answer is on its way, in place of a spinner that ran then anyway, so they add no
+  motion over a playing video; the word-by-word reveal is capped at 1.4 s.
 - **Subtitle lines:** the playing row's highlight eases over 200 ms and is read in `drawBehind` only
   (`SubtitleLineSurface.kt`). Don't add more motion to subtitle rows: people are reading them.
 

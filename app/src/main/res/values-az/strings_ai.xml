@@ -32,6 +32,8 @@
     <string name="ai_chip_features">Bu tətbiq nə edə bilər?</string>
     <string name="ai_chip_bigger_subtitles">Altyazıları necə böyüdüm?</string>
     <string name="ai_chip_explain_line">Cari sətri izah et</string>
+    <string name="ai_chip_simpler">Daha sadə izah et</string>
+    <string name="ai_chip_example">Bir nümunə ver</string>
     <string name="ai_explain_grammar_button">Qrammatikanı Sİ ilə izah et</string>
     <string name="ai_explain_grammar_question">Bu cümlənin qrammatikasını addım-addım izah et.</string>
     <string name="ai_problem_captions_title">Altyazılar yüklənmədi</string>
