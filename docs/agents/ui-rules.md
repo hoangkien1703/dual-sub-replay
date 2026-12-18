@@ -56,6 +56,16 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   `docs/images/download-for-android.svg`, shown at 300×72, two lines "FREE DOWNLOAD FOR / Android". Keep "Free" on
   it and keep its link to `releases/latest/download/DualSub-Replay.apk`.
 
+## Subtitles
+
+- **My transcript lives in the gear popup only while Settings → Music → My transcripts is on** (owner request
+  2026-12-18, off by default). Settings → Music → Suggest synced lyrics is on by default. Spec:
+  [2026-12-18-my-transcripts.md](../specs/2026-12-18-my-transcripts.md).
+- **Timing for a learner's own subtitles moves in a big and a fine step**, −0.5 / −0.1 / +0.1 / +0.5 s, and is kept per
+  video (owner pick "Both now" 2026-12-18, as video players do it, but saved).
+- **Sync by tapping floats at the bottom over the video**, which stays visible and usable; one big Now button, with
+  Undo, Done and an X that asks before dropping taps (owner pick 2026-12-18).
+
 ## Text
 
 - **No explanatory hint text in the UI** (owner, 2026-11-27; details in [owner-preferences.md](owner-preferences.md)).

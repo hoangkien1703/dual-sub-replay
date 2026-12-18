@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings → Music and My transcript (owner request 2026-12-18, docs/specs/2026-12-18-my-transcripts.md). -->
+    <string name="settings_section_music_title">Âm nhạc</string>
+    <string name="music_suggest_lyrics_title">Gợi ý lời bài hát đồng bộ</string>
+    <string name="music_suggest_lyrics_description">Với bài hát có phụ đề tự động, gợi ý lời đồng bộ miễn phí từ LRCLIB.</string>
+    <string name="my_transcripts_title">Phụ đề của tôi</string>
+    <string name="my_transcripts_setting_description">Thêm Phụ đề của tôi vào menu nhỏ mà bánh răng của bảng phụ đề mở ra, để dán hoặc mở lời bài hát hay phụ đề của riêng bạn cho một video.</string>
+    <string name="my_transcript_title">Phụ đề của tôi</string>
+    <string name="my_transcript_track_label">%1$s (phụ đề của tôi)</string>
+    <string name="my_transcript_field">Lời bài hát hoặc phụ đề</string>
+    <string name="my_transcript_open_file">Mở tệp</string>
+    <string name="my_transcript_sync">Đồng bộ bằng cách chạm</string>
+    <string name="my_transcript_save">Lưu</string>
+    <string name="my_transcript_remove">Xóa</string>
+    <string name="my_transcript_remove_title">Xóa phụ đề của bạn cho video này?</string>
+    <string name="my_transcript_file_failed">Không đọc được tệp này.</string>
+    <string name="my_transcript_file_too_big">Tệp này quá lớn.</string>
+    <string name="my_transcript_file_no_lines">Không có dòng nào trong tệp này.</string>
+    <string name="my_transcript_timing">Thời gian</string>
+    <string name="my_transcript_shift_seconds">%1$s giây</string>
+    <string name="my_transcript_sync_line">Dòng %1$d / %2$d</string>
+    <string name="my_transcript_sync_undo">Hoàn tác</string>
+    <string name="my_transcript_sync_done">Xong</string>
+    <string name="my_transcript_sync_now">Ngay</string>
+    <plurals name="my_transcript_timed_lines">
+        <item quantity="other">%1$d dòng có thời gian</item>
+    </plurals>
+    <plurals name="my_transcript_plain_lines">
+        <item quantity="other">%1$d dòng không có thời gian</item>
+    </plurals>
+</resources>
