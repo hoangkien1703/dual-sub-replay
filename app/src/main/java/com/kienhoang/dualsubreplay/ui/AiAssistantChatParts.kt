@@ -216,11 +216,17 @@ internal fun AiMessageBubble(
     message: AiChatMessage,
     handlers: AiActionHandlers,
     play: Boolean = false,
+    onRevealed: () -> Unit = {},
 ) {
     val answer = message.role == AiRole.ASSISTANT
     var revealed by remember { mutableStateOf(!(play && answer && message.text.isNotEmpty())) }
     Column(Modifier.aiArrive(play, fromEnd = !answer), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (message.role == AiRole.USER || message.text.isNotEmpty()) AiMessageText(message, play) { revealed = true }
+        if (message.role == AiRole.USER || message.text.isNotEmpty()) {
+            AiMessageText(message, play) {
+                revealed = true
+                onRevealed()
+            }
+        }
         AnimatedVisibility(
             visible = revealed,
             enter = fadeIn(tween(Motion.FADE_MS)) + expandVertically(spring(dampingRatio = 0.85f, stiffness = 380f)),

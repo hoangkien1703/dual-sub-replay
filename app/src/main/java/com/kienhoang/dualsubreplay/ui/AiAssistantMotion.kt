@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -122,6 +123,9 @@ internal class AiMessageMotion {
     private var ids: Set<String>? = null
     private val pending = HashSet<String>()
 
+    /** Answers still appearing word by word; the follow-up chips wait for them so they don't jump down. */
+    private val revealing = mutableStateListOf<String>()
+
     /** Notes the chat's messages; with [watching] off (panel closed, another page) nothing new animates. */
     fun observe(
         chatId: String?,
@@ -134,8 +138,26 @@ internal class AiMessageMotion {
         ids = messages.mapTo(HashSet()) { it.id }
     }
 
-    /** True once for a message that just arrived: its item starts hidden and animates in. */
-    fun take(id: String): Boolean = pending.remove(id)
+    /**
+     * True once for a message that just arrived: its item starts hidden and animates in. An answer that [reveals] word
+     * by word counts as appearing until [revealed] is called for it.
+     */
+    fun take(
+        id: String,
+        reveals: Boolean = false,
+    ): Boolean {
+        val fresh = pending.remove(id)
+        if (fresh && reveals) revealing += id
+        return fresh
+    }
+
+    /** The answer [id] is fully shown (or left the screen before it was). */
+    fun revealed(id: String) {
+        revealing.remove(id)
+    }
+
+    /** Whether the answer [id] is still appearing word by word. Read in composition, so it updates when it ends. */
+    fun isRevealing(id: String): Boolean = id in revealing
 }
 
 /**
@@ -206,10 +228,14 @@ internal fun rememberRevealedText(
     val total = ends.size
     val progress = remember { Animatable(if (play && total > 0) 0f else Float.MAX_VALUE) }
     LaunchedEffect(total) {
-        if (progress.value < total) {
-            progress.animateTo(total.toFloat(), tween(aiRevealMillis(total), easing = LinearEasing))
+        try {
+            if (progress.value < total) {
+                progress.animateTo(total.toFloat(), tween(aiRevealMillis(total), easing = LinearEasing))
+            }
+        } finally {
+            // Also when the answer scrolls away mid-reveal, so what waits for it is not left hidden.
+            onDone()
         }
-        onDone()
     }
     val shown by remember(total) { derivedStateOf { progress.value.toInt().coerceIn(0, total) } }
     return if (shown >= total) text else text.subSequence(0, ends.getOrElse(shown - 1) { 0 })

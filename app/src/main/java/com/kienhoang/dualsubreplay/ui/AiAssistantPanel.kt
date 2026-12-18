@@ -377,7 +377,8 @@ private fun AiChatContent(
                 controller.showPage(AiPanelPage.MEMORY)
             }
         aiMessages(aiState, handlers, motion, onRetry)
-        if (aiFollowUpsShown(aiState)) {
+        val lastId = aiState.messages.lastOrNull()?.id
+        if (aiFollowUpsShown(aiState) && (lastId == null || !motion.isRevealing(lastId))) {
             item(key = "follow_ups") { Box(Modifier.animateItem()) { AiFollowUps(currentLineQuestion, enabled = true, onAsk = onAsk) } }
         }
     }
@@ -397,8 +398,8 @@ private fun LazyListScope.aiMessages(
     onRetry: () -> Unit,
 ) {
     items(aiState.messages, key = { it.id }) { message ->
-        val play = remember { motion.take(message.id) }
-        Box(Modifier.animateItem()) { AiMessageBubble(message, handlers, play) }
+        val play = remember { motion.take(message.id, reveals = message.role == AiRole.ASSISTANT && message.text.isNotEmpty()) }
+        Box(Modifier.animateItem()) { AiMessageBubble(message, handlers, play) { motion.revealed(message.id) } }
     }
     // Three dots breathe while the answer is on its way; they replace the old spinner and stop when it arrives.
     if (aiState.sending) item(key = "thinking") { Box(Modifier.animateItem()) { AiThinkingRow(aiState.progress) } }

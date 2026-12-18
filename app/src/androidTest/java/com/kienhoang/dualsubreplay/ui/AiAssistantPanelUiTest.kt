@@ -524,7 +524,7 @@ class AiAssistantPanelUiTest {
         composeRule.onNodeWithTag("ai_thinking").assertIsDisplayed()
         saveUiEvidence("ai_panel_waiting")
         saveUiMotion("ai-panel-answer-reveal", composeRule, durationMs = 1200) {
-            answer.complete(AiReply("**に** marks where you go, like *to* in English: 学校に行く means I go to school."))
+            answer.complete(AiReply("**に** marks where you go, like \"to\" in English: 学校に行く means I go to school."))
         }
         pending = null
         composeRule.onNodeWithTag("ai_thinking").assertDoesNotExist()

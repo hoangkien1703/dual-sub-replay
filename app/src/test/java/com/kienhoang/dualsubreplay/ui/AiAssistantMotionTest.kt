@@ -66,4 +66,15 @@ class AiAssistantMotionTest {
         motion.observe("c1", listOf(message("q", now), message("a", now, AiRole.ASSISTANT)), watching = true, nowMs = now)
         assertFalse(motion.take("a"))
     }
+
+    @Test
+    fun theFollowUpsWaitUntilAnAnswerHasFinishedAppearing() {
+        val motion = AiMessageMotion()
+        motion.observe("chat", emptyList(), watching = true, nowMs = 1_000L)
+        motion.observe("chat", listOf(message("a", 1_000L, AiRole.ASSISTANT)), watching = true, nowMs = 1_000L)
+        assertTrue(motion.take("a", reveals = true))
+        assertTrue(motion.isRevealing("a"))
+        motion.revealed("a")
+        assertFalse(motion.isRevealing("a"))
+    }
 }
