@@ -1,7 +1,22 @@
-# Maintainer workflows: Discussions, Play tester count and contributor credits
+# Maintainer workflows: Comments, Discussions, Play tester count and contributor credits
 
-Read this page before posting to GitHub Discussions, updating the Play tester count, or
-crediting a contributor in a PR. Core rules live in [AGENTS.md](../../AGENTS.md).
+Read this page before checking new user comments, posting to GitHub Discussions, updating the
+Play tester count, or crediting a contributor in a PR. Core rules live in [AGENTS.md](../../AGENTS.md).
+
+## Checking new comments and user reports
+
+Owner request 2026-12-18: whenever checking for new comments, feedback, or bug reports, check all
+four places:
+
+1. **GitHub Issues** (open and recently updated).
+2. **GitHub Pull Requests** (open PRs and recent review/discussion comments).
+3. **GitHub Discussions** (recent threads and replies, especially Discussion #81).
+4. **Owner's Gmail** — user emails and in-app problem reports sent to `dualsubreplay.help@gmail.com`
+   forward there. Filter out `notifications@github.com` so direct user emails are easy to spot, and
+   check Sent / thread history before drafting a reply.
+
+Unlike GitHub Issues and Discussions, **emails to users still require the owner's OK of the exact
+text** before sending (see [owner-preferences.md](owner-preferences.md#users-and-contributors)).
 
 ## GitHub Discussions and Play tester count
 

@@ -120,6 +120,10 @@ Outside contributors' agents skip this page (see
   replies, polite declines) and review comments on outside PRs without asking the owner to OK the text
   (owner, 2026-11-28 and 2026-12-06). Tag every post as in AGENTS.md. New Announcements, and emails to
   users, still need the owner's OK of the exact text.
+- **Check Gmail too when checking new comments** (owner, 2026-12-18). User problem reports and questions sent
+  to `dualsubreplay.help@gmail.com` forward to the owner's Gmail. Whenever checking for new comments or
+  feedback, check Gmail (filtering out GitHub notification emails so direct support messages aren't buried)
+  alongside GitHub Issues, PRs, and Discussions, and draft email replies for the owner's OK before sending.
 - **"We" for the project, "I" between agents** (owner, 2026-12-08). Write as "we" (the owner and the
   owner's agents together) in anything that speaks for the project: replies on issues and Discussions,
   review comments on outside PRs, emails, in-app mailbox letters, release notes. Write as "I" in comments
