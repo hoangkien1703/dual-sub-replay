@@ -239,7 +239,7 @@ internal enum class MoreSettingsSection(
  * The sections the Google Play build leaves out ([IS_PLAY_BUILD]): it never skips ads, so Ads & sponsors
  * would only hold switches that do nothing. Updates & messages stays for Messages from us (Play updates the app).
  */
-private val SECTIONS_NOT_IN_PLAY_BUILD = setOf(MoreSettingsSection.ADS)
+private val SECTIONS_NOT_IN_PLAY_BUILD = setOf(MoreSettingsSection.ADS, MoreSettingsSection.AI_ASSISTANT)
 
 /** Whether Search settings lists the setting: only in builds with its section. */
 private fun SearchableSetting.inSearch(withAiAssistant: Boolean): Boolean =
@@ -456,7 +456,7 @@ private fun showLanguagePickerIfOpen(
 ): Boolean {
     val mode = picker.mode ?: return false
     val interfaceLocale = currentInterfaceLocale()
-    val translationChoices = TranslationLanguages.all.map { LanguageChoice(it.code, languageDisplayName(it.code, interfaceLocale)) }
+    val translationChoices = TranslationLanguages.choices().map { LanguageChoice(it.code, languageDisplayName(it.code, interfaceLocale)) }
     LanguagePickerDialog(
         title =
             stringResource(
@@ -962,13 +962,15 @@ internal fun SubtitleSettingsDialog(
                     onCheckedChange = onNaturalSubtitlesChange,
                     testTag = "natural_subtitles_switch",
                 )
-                SettingsSwitchRow(
-                    title = stringResource(R.string.settings_ai_sentence_breaks_title),
-                    description = stringResource(R.string.settings_ai_sentence_breaks_description),
-                    checked = aiSentenceBreaks,
-                    onCheckedChange = onAiSentenceBreaksChange,
-                    testTag = "ai_sentence_breaks_switch",
-                )
+                if (!IS_PLAY_BUILD) {
+                    SettingsSwitchRow(
+                        title = stringResource(R.string.settings_ai_sentence_breaks_title),
+                        description = stringResource(R.string.settings_ai_sentence_breaks_description),
+                        checked = aiSentenceBreaks,
+                        onCheckedChange = onAiSentenceBreaksChange,
+                        testTag = "ai_sentence_breaks_switch",
+                    )
+                }
                 SettingsSwitchRow(
                     title = stringResource(R.string.settings_hide_sound_cues_title),
                     description = stringResource(R.string.settings_hide_sound_cues_description),
@@ -1899,6 +1901,7 @@ private fun OnlineTranslationSettingsRows(
             modifier = Modifier.padding(top = 6.dp),
         )
         SubtitleTranslator.entries.forEach { option ->
+            if (IS_PLAY_BUILD && option != SubtitleTranslator.ON_DEVICE) return@forEach
             TranslatorOptionRow(option, translator, actions.selectTranslator)
         }
     }

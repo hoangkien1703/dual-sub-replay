@@ -26,6 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.assistant.AiSubtitleProblem
 import com.kienhoang.dualsubreplay.data.AI_SUBTITLE_TRACK_ID
+import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import com.kienhoang.dualsubreplay.data.MY_TRANSCRIPT_TRACK_ID
 import com.kienhoang.dualsubreplay.data.SONG_LYRICS_TRACK_ID
 import com.kienhoang.dualsubreplay.playback.WebVideoBridge
@@ -116,6 +117,7 @@ internal fun liveAiCaptionChoices(): List<LanguageChoice> {
  */
 @Composable
 internal fun songLyricsChoiceLabel(): String? {
+    if (IS_PLAY_BUILD) return null
     val actions = LocalAiSubtitleActions.current ?: return null
     val playback by WebVideoBridge.playback.collectAsStateWithLifecycle()
     if (!actions.videoOpen() || !looksLikeSong(playback)) return null

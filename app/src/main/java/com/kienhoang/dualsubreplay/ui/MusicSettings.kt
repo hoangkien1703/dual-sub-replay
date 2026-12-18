@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 
 /**
  * Settings → Music → Suggest synced lyrics (owner request 2026-12-18): a song with auto-made captions
@@ -41,13 +42,15 @@ internal fun MusicSettingsSection() {
     val preferences = remember(context) { studyPreferences(context) }
     val suggestLyrics by rememberSuggestLyrics()
     val myTranscripts by rememberMyTranscriptsEnabled()
-    SettingsSwitchRow(
-        title = stringResource(R.string.music_suggest_lyrics_title),
-        description = stringResource(R.string.music_suggest_lyrics_description),
-        checked = suggestLyrics,
-        onCheckedChange = { preferences.edit().putBoolean(SUGGEST_LYRICS_PREFERENCE, it).apply() },
-        testTag = "suggest_lyrics_switch",
-    )
+    if (!IS_PLAY_BUILD) {
+        SettingsSwitchRow(
+            title = stringResource(R.string.music_suggest_lyrics_title),
+            description = stringResource(R.string.music_suggest_lyrics_description),
+            checked = suggestLyrics,
+            onCheckedChange = { preferences.edit().putBoolean(SUGGEST_LYRICS_PREFERENCE, it).apply() },
+            testTag = "suggest_lyrics_switch",
+        )
+    }
     SettingsSwitchRow(
         title = stringResource(R.string.my_transcripts_title),
         description = stringResource(R.string.my_transcripts_setting_description),

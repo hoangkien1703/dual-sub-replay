@@ -69,6 +69,8 @@ class PlayBuildTest {
     fun thePlayBuildsSettingsPageHasNoAdsSection() {
         val play = settingsGroupsOnPage(withAiAssistant = true, playStore = true).flatMap { it.second }
         assertFalse(MoreSettingsSection.ADS in play)
+        assertFalse(MoreSettingsSection.AI_ASSISTANT in play)
+        assertTrue(MoreSettingsSection.MUSIC in play)
         // Updates & messages stays for Messages from us; its update switches don't (Play updates the app).
         assertTrue(MoreSettingsSection.UPDATES in play)
         // The TV layout is still a Beta setting.
@@ -82,6 +84,17 @@ class PlayBuildTest {
         assertTrue(betaSitesInBuild(playStore = true).isEmpty())
         assertEquals(BetaSite.entries.toList(), betaSitesInBuild(playStore = false))
         listOf(SearchableSetting.SKIP_ADS, SearchableSetting.BILIBILI, SearchableSetting.BILIBILI_TV).forEach {
+            assertFalse(it.name, it.inBuild(playStore = true))
+            assertTrue(it.name, it.inBuild(playStore = false))
+        }
+        listOf(
+            SearchableSetting.AI_KEYS,
+            SearchableSetting.SUGGEST_LYRICS,
+            SearchableSetting.GOOGLE_WAIT,
+            SearchableSetting.TRANSLATE_AGAIN,
+            SearchableSetting.AI_WORD_MATCHING,
+            SearchableSetting.MEANING_IN_CONTEXT,
+        ).forEach {
             assertFalse(it.name, it.inBuild(playStore = true))
             assertTrue(it.name, it.inBuild(playStore = false))
         }

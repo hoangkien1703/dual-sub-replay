@@ -279,6 +279,7 @@ internal class SyncedLyricsSource(
         title: String,
         channel: String,
     ): String? {
+        if (IS_PLAY_BUILD) return null
         val query = lyricsSearchQuery(title, channel) ?: return null
         for (attempt in 0..1) {
             if (now() < busyUntil) return null

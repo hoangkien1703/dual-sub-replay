@@ -80,6 +80,7 @@ class PlayBundleTests(unittest.TestCase):
             "Landroid/content/pm/PackageInstaller$SessionParams;",
             "https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/update-info.json",
             "DSRPATCH",
+            "return fetch(url.toString(), options)",
             "if (window.__dualSubAdSkip) return true;",
             ".ytp-ad-skip-button",
             "sponsor.ajay.app",

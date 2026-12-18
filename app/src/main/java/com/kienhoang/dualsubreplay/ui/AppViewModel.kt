@@ -32,6 +32,7 @@ import com.kienhoang.dualsubreplay.data.CaptionLanguage
 import com.kienhoang.dualsubreplay.data.CaptionProvider
 import com.kienhoang.dualsubreplay.data.CaptionTrackResult
 import com.kienhoang.dualsubreplay.data.CrashReports
+import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import com.kienhoang.dualsubreplay.data.ImmersionAccumulator
 import com.kienhoang.dualsubreplay.data.ImmersionRepository
 import com.kienhoang.dualsubreplay.data.ImmersionTimeTracker
@@ -39,6 +40,8 @@ import com.kienhoang.dualsubreplay.data.JapaneseDictionaryStore
 import com.kienhoang.dualsubreplay.data.JapaneseMorphology
 import com.kienhoang.dualsubreplay.data.LearnerData
 import com.kienhoang.dualsubreplay.data.LearningWordSelection
+import com.kienhoang.dualsubreplay.data.MY_TRANSCRIPT_TRACK_ID
+import com.kienhoang.dualsubreplay.data.MyTranscriptStore
 import com.kienhoang.dualsubreplay.data.PageFirstCaptionProvider
 import com.kienhoang.dualsubreplay.data.PageTranscriptProblem
 import com.kienhoang.dualsubreplay.data.PageTranscriptSource
@@ -48,11 +51,7 @@ import com.kienhoang.dualsubreplay.data.ProblemLog
 import com.kienhoang.dualsubreplay.data.RawCaptionCue
 import com.kienhoang.dualsubreplay.data.RecentCaptionTracks
 import com.kienhoang.dualsubreplay.data.RemoteSwitchState
-import com.kienhoang.dualsubreplay.data.MY_TRANSCRIPT_TRACK_ID
-import com.kienhoang.dualsubreplay.data.MyTranscriptStore
 import com.kienhoang.dualsubreplay.data.SONG_LYRICS_TRACK_ID
-import com.kienhoang.dualsubreplay.data.isYouTubeVideoId
-import com.kienhoang.dualsubreplay.data.parseMyTranscript
 import com.kienhoang.dualsubreplay.data.SavedTranscripts
 import com.kienhoang.dualsubreplay.data.SavedWord
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
@@ -66,10 +65,12 @@ import com.kienhoang.dualsubreplay.data.YouTubeUrlParser
 import com.kienhoang.dualsubreplay.data.applyAiSentenceBreaks
 import com.kienhoang.dualsubreplay.data.createSiteCaptionProvider
 import com.kienhoang.dualsubreplay.data.immersionLanguage
+import com.kienhoang.dualsubreplay.data.isYouTubeVideoId
 import com.kienhoang.dualsubreplay.data.lyricsLanguage
 import com.kienhoang.dualsubreplay.data.meansBilibiliSignInNeeded
 import com.kienhoang.dualsubreplay.data.meansNoCaptionsAtAll
 import com.kienhoang.dualsubreplay.data.needsAiSentenceBreaks
+import com.kienhoang.dualsubreplay.data.parseMyTranscript
 import com.kienhoang.dualsubreplay.data.punctuateTrack
 import com.kienhoang.dualsubreplay.data.retireLegacyDownloadJobs
 import com.kienhoang.dualsubreplay.data.screenTextFallbackLanguage
@@ -797,6 +798,7 @@ class AppViewModel internal constructor(
 
     /** The no-captions card's button: Gemini makes subtitles for the open video, starting with the playing part. */
     fun makeAiSubtitles() {
+        if (IS_PLAY_BUILD) return
         // Gemini reads YouTube links only.
         val videoId = _state.value.activeVideoId?.takeUnless(VideoKeys::isBilibili) ?: return
         // A song without captions may have free synced lyrics: those come first, unless none matched already.
@@ -997,6 +999,7 @@ class AppViewModel internal constructor(
         geminiReady: Boolean,
         ask: TranscriptAsk = TranscriptAsk.LYRICS_THEN_AI,
     ): Boolean {
+        if (IS_PLAY_BUILD) return true
         val current = _state.value
         val videoId = current.activeVideoId ?: return true
         val playing = WebVideoBridge.playback.value?.takeIf { it.videoId == videoId }
@@ -1506,6 +1509,7 @@ class AppViewModel internal constructor(
 
     /** Settings → Translation → Google Translate (online). Reloads the current video's translations. */
     fun setTranslationEngine(engine: TranslationEngine) {
+        if (IS_PLAY_BUILD && engine != TranslationEngine.ON_DEVICE) return
         settings.putString(TRANSLATION_ENGINE_PREFERENCE, engine.storageValue)
         // Choosing an engine tries Google first again, even on mobile data.
         translations.clearGoogleMobileFailure()
@@ -1525,6 +1529,7 @@ class AppViewModel internal constructor(
      * and reloads the current video's translations once.
      */
     fun setSubtitleTranslator(translator: SubtitleTranslator) {
+        if (IS_PLAY_BUILD && translator != SubtitleTranslator.ON_DEVICE) return
         val before = _state.value.onlineTranslationSettings().translator
         settings.saveSubtitleTranslator(translator)
         // Choosing an engine tries Google first again, even on mobile data.

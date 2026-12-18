@@ -6,6 +6,7 @@ import com.kienhoang.dualsubreplay.assistant.AI_TRANSLATION_THINKING_PREFERENCE
 import com.kienhoang.dualsubreplay.assistant.AiTranslationThinking
 import com.kienhoang.dualsubreplay.assistant.storedAiTranslationThinking
 import com.kienhoang.dualsubreplay.data.AI_SENTENCE_BREAKS_PREFERENCE
+import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import com.kienhoang.dualsubreplay.data.PageTranscriptSource
 import com.kienhoang.dualsubreplay.data.initialDailyGoalPromptCompleted
 import com.kienhoang.dualsubreplay.data.storedDailyGoalMinutes
@@ -34,7 +35,8 @@ internal class AppSettingsStore(
     private val phoneLanguageTags: () -> List<String> = ::systemLanguageTags,
 ) {
     /** "Your native language" for someone who has not picked one: the phone's language, or English. */
-    fun defaultNativeLanguage(): String = phoneNativeLanguage(phoneLanguageTags())
+    fun defaultNativeLanguage(): String =
+        phoneNativeLanguage(phoneLanguageTags()).takeIf { TranslationLanguages.availableTarget(it) } ?: FALLBACK_NATIVE_LANGUAGE
 
     fun loadInitialState(
         browserUrl: String,
@@ -75,7 +77,7 @@ internal class AppSettingsStore(
             fullscreenFontScale = storedFullscreenFontScale(preferences),
             portraitPanelOffsetFraction = normalizePortraitPanelOffsetFraction(rawOffset),
             sourcePreference = storedSourcePreference(preferences.getString("preferred_caption_language", "auto")),
-            targetLanguage = targetLanguage,
+            targetLanguage = targetLanguage.takeIf { TranslationLanguages.availableTarget(it) } ?: defaultNativeLanguage(),
             recentTargetLanguages = parseRecentLanguages(preferences.getString(RECENT_TARGET_LANGUAGES_PREFERENCE, null)),
             onboardingCompleted = onboardingCompleted,
             guideCompleted = guideCompleted,
@@ -102,7 +104,7 @@ internal class AppSettingsStore(
             preloadModelsEnabled = preferences.getBoolean(PRELOAD_MODELS_ENABLED_PREFERENCE, false),
             naturalSubtitlesEnabled = storedFeatureEnabled(preferences.getBoolean(NATURAL_SUBTITLES_PREFERENCE, true)),
             hideSoundCues = preferences.getBoolean(HIDE_SOUND_CUES_PREFERENCE, DEFAULT_HIDE_SOUND_CUES),
-            aiSentenceBreaks = preferences.getBoolean(AI_SENTENCE_BREAKS_PREFERENCE, false),
+            aiSentenceBreaks = !IS_PLAY_BUILD && preferences.getBoolean(AI_SENTENCE_BREAKS_PREFERENCE, false),
             wordLearningEnabled = storedFeatureEnabled(preferences.getBoolean(WORD_LEARNING_ENABLED_PREFERENCE, true)),
             wordLearningTarget = wordLearningTarget,
             wordLearningActiveOnly = storedFeatureEnabled(preferences.getBoolean(WORD_LEARNING_ACTIVE_ONLY_PREFERENCE, true)),
@@ -110,8 +112,8 @@ internal class AppSettingsStore(
             tapToLearnEnabled = storedFeatureEnabled(preferences.getBoolean(TAP_TO_LEARN_PREFERENCE, true)),
             translationEngine = storedTranslationEngine(preferences.getString(TRANSLATION_ENGINE_PREFERENCE, null)),
             googleWait = storedGoogleWait(preferences.getString(GOOGLE_WAIT_PREFERENCE, null)),
-            aiTranslation = preferences.getBoolean(AI_TRANSLATION_PREFERENCE, false),
-            aiTranslationOnly = preferences.getBoolean(AI_TRANSLATION_ONLY_PREFERENCE, false),
+            aiTranslation = !IS_PLAY_BUILD && preferences.getBoolean(AI_TRANSLATION_PREFERENCE, false),
+            aiTranslationOnly = !IS_PLAY_BUILD && preferences.getBoolean(AI_TRANSLATION_ONLY_PREFERENCE, false),
             aiTranslationModel = preferences.getString(AI_TRANSLATION_MODEL_PREFERENCE, null).orEmpty(),
             aiTranslationThinking = storedAiTranslationThinking(preferences.getString(AI_TRANSLATION_THINKING_PREFERENCE, null)),
         )
@@ -223,14 +225,14 @@ internal class AppSettingsStore(
     /** Skip on the language screen: keeps the native language it showed, so translation has a language to use. */
     fun saveSkippedOnboarding(nativeLanguage: String?) {
         val native =
-            nativeLanguage?.let(TranslationLanguages::targetCode)?.takeIf(TranslationLanguages::isSupported)
+            nativeLanguage?.let(TranslationLanguages::targetCode)?.takeIf { TranslationLanguages.availableTarget(it) }
                 ?: FALLBACK_NATIVE_LANGUAGE
         preferences.edit().putString("target_language", native).apply()
     }
 
     /** The saved "Translate to", or English if none is saved. */
     fun savedTargetLanguage(): String =
-        preferences.getString("target_language", null)?.takeIf(TranslationLanguages::isSupported) ?: FALLBACK_NATIVE_LANGUAGE
+        preferences.getString("target_language", null)?.takeIf { TranslationLanguages.availableTarget(it) } ?: FALLBACK_NATIVE_LANGUAGE
 
     fun resetStateDefaults(current: DualSubUiState): DualSubUiState =
         current.copy(

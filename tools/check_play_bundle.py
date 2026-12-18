@@ -30,6 +30,7 @@ FORBIDDEN_DEX_MARKERS = (
     ("DSRPATCH", "self-updater (APK delta patch magic)"),
     ("app-update", "self-updater (APK download folder)"),
     ("update.apk", "self-updater (downloaded APK name)"),
+    ("fetch(url.toString(), options)", "caption URL retry from page script"),
     # Ad & sponsor skipping
     ("__dualSubAdSkip", "ad/sponsor skipping (page script)"),
     ("ytp-ad-skip-button", "ad skipping (YouTube Skip selector)"),

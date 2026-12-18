@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import com.kienhoang.dualsubreplay.translation.TranslationLanguages
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -35,11 +36,12 @@ import java.util.Locale
 internal const val TRANSLATE_AGAIN_PREFERENCE = "translate_line_again"
 
 internal fun readTranslateAgain(context: Context): Boolean =
-    context.getSharedPreferences("dual_sub_preferences", 0).getBoolean(TRANSLATE_AGAIN_PREFERENCE, false)
+    !IS_PLAY_BUILD && context.getSharedPreferences("dual_sub_preferences", 0).getBoolean(TRANSLATE_AGAIN_PREFERENCE, false)
 
 /** Settings → Word learning → Translate again with AI, after Meaning in this sentence. */
 @Composable
 internal fun TranslateAgainSetting() {
+    if (IS_PLAY_BUILD) return
     val context = LocalContext.current
     val preferences = remember(context) { context.getSharedPreferences("dual_sub_preferences", 0) }
     var enabled by remember { mutableStateOf(readTranslateAgain(context)) }

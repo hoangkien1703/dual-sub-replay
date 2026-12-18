@@ -1,5 +1,6 @@
 package com.kienhoang.dualsubreplay.translation
 
+import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import java.util.Locale
 
 /** Traditional Chinese, the one translation language told apart by more than its base code (Google's zh-TW). */
@@ -187,6 +188,14 @@ object TranslationLanguages {
 
     fun displayName(code: String?): String =
         find(code)?.name ?: code.orEmpty().uppercase().ifBlank { "Unknown" }
+
+    internal fun choices(playStore: Boolean = IS_PLAY_BUILD): List<TranslationLanguageOption> =
+        if (playStore) all.filter { it.onDevice } else all
+
+    internal fun availableTarget(
+        code: String,
+        playStore: Boolean = IS_PLAY_BUILD,
+    ): Boolean = if (playStore) hasOnDeviceModel(code) else isSupported(code)
 
     fun isSupported(code: String): Boolean = find(code) != null
 

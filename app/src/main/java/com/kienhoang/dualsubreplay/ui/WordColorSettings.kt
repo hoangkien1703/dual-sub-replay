@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import com.kienhoang.dualsubreplay.data.PartOfSpeech
 import com.kienhoang.dualsubreplay.ui.theme.FilterChip
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -74,7 +75,7 @@ internal fun hiddenWordTypesValue(hidden: Set<PartOfSpeech>): String =
     WORD_COLOR_TYPES.filter { it in hidden }.joinToString(",") { it.name }
 
 internal fun readAiWordMatching(context: Context): Boolean =
-    context.getSharedPreferences("dual_sub_preferences", 0).getBoolean(AI_WORD_MATCHING_PREFERENCE, false)
+    !IS_PLAY_BUILD && context.getSharedPreferences("dual_sub_preferences", 0).getBoolean(AI_WORD_MATCHING_PREFERENCE, false)
 
 /**
  * The word types whose color is off, for every subtitle line. [attach] keeps it in step with the
@@ -215,6 +216,7 @@ internal const val WORD_TYPES_ANCHOR = "word_types"
 /** Settings → Word colors → Match words with AI; off by default (uses the AI key). */
 @Composable
 private fun AiWordMatchingSetting() {
+    if (IS_PLAY_BUILD) return
     val context = LocalContext.current
     val preferences = remember(context) { context.getSharedPreferences("dual_sub_preferences", 0) }
     var enabled by remember { mutableStateOf(readAiWordMatching(context)) }

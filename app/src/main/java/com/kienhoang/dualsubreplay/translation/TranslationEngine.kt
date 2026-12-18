@@ -1,5 +1,7 @@
 package com.kienhoang.dualsubreplay.translation
 
+import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
+
 internal const val TRANSLATION_ENGINE_PREFERENCE = "translation_engine"
 
 /** Settings → Translation → Translate with AI; off by default (owner request 2026-10-28). */
@@ -16,11 +18,16 @@ enum class TranslationEngine(
     GOOGLE_WEB("google_web"),
 }
 
-internal val DEFAULT_TRANSLATION_ENGINE = TranslationEngine.GOOGLE_WEB
+internal val DEFAULT_TRANSLATION_ENGINE = storedTranslationEngine(null)
 
-/** The saved engine, or Google when nothing valid is saved. */
-internal fun storedTranslationEngine(raw: String?): TranslationEngine =
-    TranslationEngine.entries.firstOrNull { it.storageValue == raw } ?: DEFAULT_TRANSLATION_ENGINE
+/** Also applies to upgrades and restored settings from the GitHub edition. */
+internal fun storedTranslationEngine(
+    raw: String?,
+    playStore: Boolean = IS_PLAY_BUILD,
+): TranslationEngine {
+    if (playStore) return TranslationEngine.ON_DEVICE
+    return TranslationEngine.entries.firstOrNull { it.storageValue == raw } ?: TranslationEngine.GOOGLE_WEB
+}
 
 /**
  * Settings → Translation → Translate subtitles with: one choice over the saved engine and the AI

@@ -1,5 +1,6 @@
 package com.kienhoang.dualsubreplay.translation
 
+import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import com.kienhoang.dualsubreplay.data.ProblemArea
 import com.kienhoang.dualsubreplay.data.ProblemLog
 import com.kienhoang.dualsubreplay.data.RemoteSwitchState
@@ -533,6 +534,7 @@ class GoogleWebTranslator(
         target: String,
         texts: List<String>,
     ): List<String?> {
+        if (IS_PLAY_BUILD) throw GoogleTranslateException("Web translation unavailable in this build")
         val refusals = mutableListOf<Pair<GoogleEndpoint, GoogleTranslateException>>()
         val endpoints = addresses()
         failures.value = null

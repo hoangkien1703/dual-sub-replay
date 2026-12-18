@@ -45,7 +45,7 @@ fun LanguageSetupScreen(
     initialNativeLanguage: String? = null,
 ) {
     var nativeLanguage by remember {
-        mutableStateOf(initialNativeLanguage?.let(TranslationLanguages::targetCode)?.takeIf(TranslationLanguages::isSupported))
+        mutableStateOf(initialNativeLanguage?.let(TranslationLanguages::targetCode)?.takeIf { TranslationLanguages.availableTarget(it) })
     }
     // Until the user picks one, the learning language follows the native one (English for non-English speakers).
     var pickedLearningLanguage by remember { mutableStateOf<String?>(null) }
@@ -141,7 +141,7 @@ private fun SetupLanguagePicker(
 ) {
     var searchQuery by remember { mutableStateOf("") }
     // The picker shows catalog names in the interface language and searches both names.
-    val choices = remember { TranslationLanguages.all.map { LanguageChoice(it.code, it.name) } }
+    val choices = remember { TranslationLanguages.choices().map { LanguageChoice(it.code, it.name) } }
     LanguagePickerDialog(
         title = title,
         choices = choices,

@@ -672,6 +672,15 @@ private val SETTINGS_NOT_IN_PLAY_BUILD =
         SearchableSetting.AUTO_UPDATE,
         SearchableSetting.PAGE_TOKEN,
         SearchableSetting.AI_YOUTUBE_SEARCH,
+        SearchableSetting.AI_SENTENCE_BREAKS,
+        SearchableSetting.AI_WORD_MATCHING,
+        SearchableSetting.GOOGLE_WAIT,
+        SearchableSetting.AI_TRANSLATION_MODEL,
+        SearchableSetting.AI_TRANSLATION_THINKING,
+        SearchableSetting.SUGGEST_LYRICS,
+        SearchableSetting.MEANING_IN_CONTEXT,
+        SearchableSetting.PREPARE_MEANINGS,
+        SearchableSetting.TRANSLATE_AGAIN,
     )
 
 /**
