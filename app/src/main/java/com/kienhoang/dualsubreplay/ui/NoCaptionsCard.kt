@@ -58,6 +58,8 @@ internal class AiSubtitleActions(
     val stopListening: () -> Unit = {},
     /** True when the Original language list can offer the live AI captions (a live stream, GitHub build). */
     val liveAudioChoice: () -> Boolean = { false },
+    /** True when the open video has the learner's own transcript and Settings → Music → My transcripts is on. */
+    val myTranscriptSaved: () -> Boolean = { false },
 )
 
 internal val LocalAiSubtitleActions = staticCompositionLocalOf<AiSubtitleActions?> { null }
@@ -257,7 +259,9 @@ internal fun NoCaptionsSection(state: DualSubUiState) {
     }
     val host = LocalAiAssistant.current
     val playback by WebVideoBridge.playback.collectAsStateWithLifecycle()
-    val song = looksLikeSong(playback?.takeIf { it.videoId == state.activeVideoId })
+    // Settings → Music → Suggest synced lyrics off: the card offers AI subtitles, not a song's lyrics.
+    val suggestLyrics by rememberSuggestLyrics()
+    val song = suggestLyrics && looksLikeSong(playback?.takeIf { it.videoId == state.activeVideoId })
     val status = state.aiSubtitles?.takeIf { it.videoId == state.activeVideoId }
     if (host != null) {
         NoCaptionsSectionWithAssistant(state, host.controller.state, song)

@@ -551,7 +551,10 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
         remember(state.activeVideoId) {
             WebVideoBridge.playback.mapState { looksLikeSong(it?.takeIf { playback -> playback.videoId == state.activeVideoId }) }
         }
-    val song by songFlow.collectAsStateWithLifecycle()
+    val looksLikeASong by songFlow.collectAsStateWithLifecycle()
+    // Settings → Music → Suggest synced lyrics off: the box offers AI subtitles, not a song's lyrics.
+    val suggestLyrics by rememberSuggestLyrics()
+    val song = suggestLyrics && looksLikeASong
     var aiSettingsRequestId by remember { mutableLongStateOf(0L) }
 
     fun openAiSettings() {

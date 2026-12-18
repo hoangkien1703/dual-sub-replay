@@ -77,6 +77,7 @@ internal val Icons.Filled.Lightbulb: ImageVector get() = AppIconCache.filledLigh
 internal val Icons.Filled.ManageAccounts: ImageVector get() = AppIconCache.filledManageAccounts
 internal val Icons.Filled.MilitaryTech: ImageVector get() = AppIconCache.filledMilitaryTech
 internal val Icons.Filled.MoreHoriz: ImageVector get() = AppIconCache.filledMoreHoriz
+internal val Icons.Filled.MusicNote: ImageVector get() = AppIconCache.filledMusicNote
 internal val Icons.Filled.OndemandVideo: ImageVector get() = AppIconCache.filledOndemandVideo
 internal val Icons.Filled.Palette: ImageVector get() = AppIconCache.filledPalette
 internal val Icons.Filled.PictureAsPdf: ImageVector get() = AppIconCache.filledPictureAsPdf
@@ -498,6 +499,13 @@ private object AppIconCache {
             "M17,10.43 V2 H7 v8.43 c0,0.35,0.18,0.68,0.49,0.86 l4.18,2.51 l-0.99,2.34 l-3.41,0.29 " +
                 "l2.59,2.24 L9.07,22 L12,20.23 L14.93,22 l-0.78,-3.33 l2.59,-2.24 l-3.41,-0.29 l-0.99,-2.34 " +
                 "l4.18,-2.51 C16.82,11.11,17,10.79,17,10.43 Z M13,12.23 l-1,0.6 l-1,-0.6 V3 h2 V12.23 Z",
+        )
+    }
+
+    val filledMusicNote: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        appIcon(
+            "Filled.MusicNote",
+            "M12,3 v10.55 c-0.59,-0.34,-1.27,-0.55,-2,-0.55 c-2.21,0,-4,1.79,-4,4 s1.79,4,4,4 s4,-1.79,4,-4 V7 h4 V3 h-6 Z",
         )
     }
 

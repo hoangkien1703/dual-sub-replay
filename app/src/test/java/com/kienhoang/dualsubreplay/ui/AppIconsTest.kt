@@ -51,6 +51,7 @@ class AppIconsTest {
                 Triple("Icons.Filled.ManageAccounts", Icons.Filled.ManageAccounts, false),
                 Triple("Icons.Filled.MilitaryTech", Icons.Filled.MilitaryTech, false),
                 Triple("Icons.Filled.MoreHoriz", Icons.Filled.MoreHoriz, false),
+                Triple("Icons.Filled.MusicNote", Icons.Filled.MusicNote, false),
                 Triple("Icons.Filled.OndemandVideo", Icons.Filled.OndemandVideo, false),
                 Triple("Icons.Filled.Palette", Icons.Filled.Palette, false),
                 Triple("Icons.Filled.PictureAsPdf", Icons.Filled.PictureAsPdf, false),

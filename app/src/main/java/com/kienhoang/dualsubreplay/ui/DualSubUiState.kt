@@ -10,6 +10,7 @@ import com.kienhoang.dualsubreplay.assistant.aiTranslationModel
 import com.kienhoang.dualsubreplay.data.AI_SUBTITLE_TRACK_ID
 import com.kienhoang.dualsubreplay.data.CaptionLanguage
 import com.kienhoang.dualsubreplay.data.LearningWordSelection
+import com.kienhoang.dualsubreplay.data.MY_TRANSCRIPT_TRACK_ID
 import com.kienhoang.dualsubreplay.data.SONG_LYRICS_TRACK_ID
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.translation.GOOGLE_RECHECK_INTERVAL_MS
@@ -170,6 +171,8 @@ data class DualSubUiState(
      * language decide. Another video starts from the language again.
      */
     val pickedTrack: String? = null,
+    /** The learner saved their own transcript for [activeVideoId] (Settings → Music → My transcripts). */
+    val myTranscriptSaved: Boolean = false,
     /** The id of the caption track the transcript came from; counts only while [availableSourceLanguages] lists it. */
     val loadedTrackId: String = "",
     val resolvedSourceLanguage: String? = null,
@@ -379,6 +382,9 @@ internal const val LIVE_AI_CHOICE = TRACK_CHOICE_PREFIX + "liveaicaptions"
 /** The Original language list's "Song lyrics (LRCLIB)" (owner pick 2026-11-25): the song's free synced lyrics, never AI. */
 internal const val SONG_LYRICS_CHOICE = TRACK_CHOICE_PREFIX + SONG_LYRICS_TRACK_ID
 
+/** The Original language list's "My transcript" (owner request 2026-12-18): the learner's own lines for this video. */
+internal const val MY_TRANSCRIPT_CHOICE = TRACK_CHOICE_PREFIX + MY_TRANSCRIPT_TRACK_ID
+
 /**
  * What the source list shows as chosen: the AI transcript, the song lyrics, Auto, the loaded track,
  * or the chosen language while loading.
@@ -389,6 +395,7 @@ internal fun sourceChoiceSelection(state: DualSubUiState): String =
         state.picksLiveAudio() -> LIVE_AI_CHOICE
         state.loadedTrackId == AI_SUBTITLE_TRACK_ID -> AI_TRANSCRIPT_CHOICE
         state.loadedTrackId == SONG_LYRICS_TRACK_ID -> SONG_LYRICS_CHOICE
+        state.loadedTrackId == MY_TRANSCRIPT_TRACK_ID -> MY_TRANSCRIPT_CHOICE
         state.sourcePreference == "auto" -> "auto"
         state.loadedTrackId.isNotBlank() && state.availableSourceLanguages.any { it.trackId == state.loadedTrackId } ->
             TRACK_CHOICE_PREFIX + state.loadedTrackId

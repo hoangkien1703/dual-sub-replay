@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings → Music and My transcript (owner request 2026-12-18, docs/specs/2026-12-18-my-transcripts.md). -->
+    <string name="settings_section_music_title">Música</string>
+    <string name="music_suggest_lyrics_title">Sugerir letras sincronizadas</string>
+    <string name="music_suggest_lyrics_description">Em músicas com legendas automáticas, oferece letras sincronizadas grátis do LRCLIB.</string>
+    <string name="my_transcripts_title">Minhas transcrições</string>
+    <string name="my_transcripts_setting_description">Adiciona Minha transcrição ao menu pequeno que a engrenagem do painel de legendas abre, para colar ou abrir sua própria letra ou transcrição de um vídeo.</string>
+    <string name="my_transcript_title">Minha transcrição</string>
+    <string name="my_transcript_track_label">%1$s (minha transcrição)</string>
+    <string name="my_transcript_field">Letra ou transcrição</string>
+    <string name="my_transcript_open_file">Abrir um arquivo</string>
+    <string name="my_transcript_sync">Sincronizar tocando</string>
+    <string name="my_transcript_save">Salvar</string>
+    <string name="my_transcript_remove">Remover</string>
+    <string name="my_transcript_remove_title">Remover sua transcrição deste vídeo?</string>
+    <string name="my_transcript_file_failed">Não foi possível ler este arquivo.</string>
+    <string name="my_transcript_file_too_big">Este arquivo é grande demais.</string>
+    <string name="my_transcript_file_no_lines">Nenhuma linha neste arquivo.</string>
+    <string name="my_transcript_timing">Sincronia</string>
+    <string name="my_transcript_shift_seconds">%1$s s</string>
+    <string name="my_transcript_sync_line">Linha %1$d de %2$d</string>
+    <string name="my_transcript_sync_undo">Desfazer</string>
+    <string name="my_transcript_sync_done">Pronto</string>
+    <string name="my_transcript_sync_now">Agora</string>
+    <plurals name="my_transcript_timed_lines">
+        <item quantity="one">%1$d linha com tempos</item>
+        <item quantity="other">%1$d linhas com tempos</item>
+    </plurals>
+    <plurals name="my_transcript_plain_lines">
+        <item quantity="one">%1$d linha sem tempos</item>
+        <item quantity="other">%1$d linhas sem tempos</item>
+    </plurals>
+</resources>
