@@ -1,6 +1,6 @@
 /*
  * Material icon vector paths extracted from androidx.compose.material:material-icons-extended:1.7.8
- * (Copyright The Android Open Source Project, Apache License 2.0). Keeping only the 78 extended
+ * (Copyright The Android Open Source Project, Apache License 2.0). Keeping only the 79 extended
  * icons this app uses avoids pulling ~11,000 unused Compose icon classes into debug builds and R8.
  */
 @file:Suppress("ktlint:standard:property-naming")

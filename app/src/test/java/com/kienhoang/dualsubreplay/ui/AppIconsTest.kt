@@ -90,7 +90,7 @@ class AppIconsTest {
                 Triple("Icons.Outlined.MarkEmailUnread", Icons.Outlined.MarkEmailUnread, false),
                 Triple("Icons.Outlined.RestoreFromTrash", Icons.Outlined.RestoreFromTrash, false),
             )
-        assertEquals(78, icons.size)
+        assertEquals(79, icons.size)
         icons.forEach { (label, vector, expectedMirror) ->
             assertEquals("$label width", 24f, vector.viewportWidth, 0.001f)
             assertEquals("$label height", 24f, vector.viewportHeight, 0.001f)
