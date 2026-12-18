@@ -88,7 +88,7 @@
   /* ---------- Smooth scrolling (mouse and trackpad only) ---------- */
   var lenis = null;
   if (!reduce && finePointer && window.Lenis) {
-    lenis = new window.Lenis({ lerp: 0.1, anchors: { offset: -80 } });
+    lenis = new window.Lenis({ lerp: 0.08, anchors: { offset: -80 } });
     if (hasGsap) {
       window.gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
       window.gsap.ticker.lagSmoothing(0);
@@ -233,7 +233,7 @@
       mean.setAttribute('lang', data.tags[lang]);
       card.hidden = false;
       paused = true;
-      if (hasGsap && !reduce) window.gsap.fromTo(card, { opacity: 0, y: 16, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: 'back.out(1.8)' });
+      if (hasGsap && !reduce) window.gsap.fromTo(card, { opacity: 0, y: 12, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: 'power3.out' });
     }
 
     list.addEventListener('click', function (e) {
@@ -431,11 +431,11 @@
   /* ---------- Phone tilt and float ---------- */
   var phone = $('#phone');
   if (phone) {
-    gsap.to(phone, { y: -12, duration: 3.2, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    gsap.to(phone, { y: -10, duration: 4.5, ease: 'sine.inOut', yoyo: true, repeat: -1 });
     var stage = $('.demo');
     if (finePointer && stage) {
-      var rx = gsap.quickTo(phone, 'rotationX', { duration: 0.6, ease: 'power3' });
-      var ry = gsap.quickTo(phone, 'rotationY', { duration: 0.6, ease: 'power3' });
+      var rx = gsap.quickTo(phone, 'rotationX', { duration: 0.9, ease: 'power3' });
+      var ry = gsap.quickTo(phone, 'rotationY', { duration: 0.9, ease: 'power3' });
       stage.addEventListener('pointermove', function (e) {
         var r = stage.getBoundingClientRect();
         ry(((e.clientX - r.left) / r.width - 0.5) * 14);
@@ -459,21 +459,10 @@
     });
   }
 
-  /* ---------- Headline and hero entrance ---------- */
-  var h1 = $('.hero2 h1');
-  // Letter-by-letter only for scripts with spaces between words; Chinese and Japanese fade in as a whole.
-  var spaced = !/^(zh|ja)/i.test(document.documentElement.lang || '');
-  if (h1 && window.SplitText && spaced) {
-    gsap.registerPlugin(window.SplitText);
-    var split = new window.SplitText(h1, { type: 'words,chars', charsClass: 'char' });
-    // Put the headline back together afterwards so the letters keep the font's own spacing.
-    // Only a small rise and a fade: no rotate or skew, so no letter tilts or drops onto the paragraph below.
-    gsap.from(split.chars, { y: 14, opacity: 0, duration: 0.7, ease: 'power3.out', stagger: 0.012, delay: 0.1, onComplete: function () { split.revert(); } });
-  } else if (h1) {
-    gsap.from(h1, { y: 14, opacity: 0, duration: 0.8, ease: 'power3.out', delay: 0.1 });
-  }
-  gsap.from('.hero2 .eyebrow, .hero2 .lead, .hero2 .cta2, .hero2 .stats', { y: 24, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.1, delay: 0.4 });
-  gsap.from('.demo', { y: 60, opacity: 0, scale: 0.94, duration: 1.3, ease: 'expo.out', delay: 0.25 });
+  /* ---------- Hero entrance ----------
+     Done in home.css with plain CSS (hero-in, demo-in) so it starts with the first paint. Don't animate the hero
+     from here: this script runs only after the page has shown, so hiding and replaying the hero caused a flash
+     of the whole page (owner report 2026-12-18). */
 
   if (!window.ScrollTrigger) return;
   gsap.registerPlugin(window.ScrollTrigger);
@@ -490,6 +479,6 @@
   /* ---------- Closing call to action grows into place ---------- */
   var big = $('.final h2');
   if (big) {
-    gsap.fromTo(big, { scale: 0.86, opacity: 0.35 }, { scale: 1, opacity: 1, ease: 'none', scrollTrigger: { trigger: '.final', start: 'top 92%', end: 'center 60%', scrub: true } });
+    gsap.fromTo(big, { scale: 0.92, opacity: 0.35 }, { scale: 1, opacity: 1, ease: 'none', scrollTrigger: { trigger: '.final', start: 'top 92%', end: 'center 60%', scrub: true } });
   }
 })();

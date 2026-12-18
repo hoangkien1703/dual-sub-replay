@@ -574,7 +574,6 @@ def render_home(lang, data, translation_languages):
   <script src="{root}demo-data.js" defer></script>
   <script src="{root}vendor/gsap.min.js" defer></script>
   <script src="{root}vendor/ScrollTrigger.min.js" defer></script>
-  <script src="{root}vendor/SplitText.min.js" defer></script>
   <script src="{root}vendor/lenis.min.js" defer></script>
   <script src="{root}motion.js" defer></script>
 </body>

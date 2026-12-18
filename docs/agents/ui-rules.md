@@ -78,6 +78,13 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   (2026-12-17).
 - **Text comes in with a fade and a small rise only** (owner report 2026-12-17): no rotate or skew on headings or
   paragraphs, and at most about 16 px of movement, so on a phone no line tilts or lands on the text below it.
+- **No flash on load** (owner report 2026-12-18): nothing may show at the first paint and then be hidden by a
+  script to animate in. The home hero comes in with plain CSS (`hero-in`, `demo-in` in `site/home.css`) from the first
+  paint; scroll reveals are hidden by CSS from the first paint (`.js .reveal`). Don't add `gsap.from()` entrances
+  for content that is above the fold, because `motion.js` only runs after the page has shown.
+- **Website motion is slow and soft** (owner ask 2026-12-18): reveals take about 1 to 1.6 s with a gentle ease-out
+  (`cubic-bezier(0.22, 1, 0.36, 1)`), small staggers of about 0.12 s, no bounce or overshoot, and no rotate on
+  pictures either.
 - **The website is ocean blue, not teal** (owner ask 2026-12-17): the accent is `#2ea8f5`, the water shader and
   glows stay blue (hue about 205 to 215), and translations on the site use light blue `#a3d4f7`. Don't bring back the
   old teal `#13c6d7` or mint `#7fe0c4` on the website. The app's own colors are a separate choice.
