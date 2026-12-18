@@ -1160,7 +1160,7 @@ class AppViewModel internal constructor(
     }
 
     /** [videoId]'s own transcript as the learner saved it, or null (read from disk off the main thread). */
-    suspend fun savedMyTranscript(videoId: String): SavedMyTranscript? =
+    internal suspend fun savedMyTranscript(videoId: String): SavedMyTranscript? =
         withContext(Dispatchers.IO) {
             if (!myTranscripts.has(videoId)) return@withContext null
             SavedMyTranscript(myTranscripts.text(videoId).orEmpty(), myTranscripts.shiftMs(videoId))
