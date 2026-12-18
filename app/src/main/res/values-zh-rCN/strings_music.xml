@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings → Music and My transcript (owner request 2026-12-18, docs/specs/2026-12-18-my-transcripts.md). -->
+    <string name="settings_section_music_title">音乐</string>
+    <string name="music_suggest_lyrics_title">推荐同步歌词</string>
+    <string name="music_suggest_lyrics_description">对于自动生成字幕的歌曲，提供 LRCLIB 的免费同步歌词。</string>
+    <string name="my_transcripts_title">我的字幕</string>
+    <string name="my_transcripts_setting_description">在字幕面板齿轮打开的小菜单中加入“我的字幕”，可为视频粘贴或打开你自己的歌词或字幕。</string>
+    <string name="my_transcript_title">我的字幕</string>
+    <string name="my_transcript_track_label">%1$s（我的字幕）</string>
+    <string name="my_transcript_field">歌词或字幕</string>
+    <string name="my_transcript_open_file">打开文件</string>
+    <string name="my_transcript_sync">点按同步</string>
+    <string name="my_transcript_save">保存</string>
+    <string name="my_transcript_remove">删除</string>
+    <string name="my_transcript_remove_title">删除此视频的你的字幕？</string>
+    <string name="my_transcript_file_failed">无法读取此文件。</string>
+    <string name="my_transcript_file_too_big">此文件太大。</string>
+    <string name="my_transcript_file_no_lines">此文件中没有内容行。</string>
+    <string name="my_transcript_timing">时间</string>
+    <string name="my_transcript_shift_seconds">%1$s 秒</string>
+    <string name="my_transcript_sync_line">第 %1$d 行，共 %2$d 行</string>
+    <string name="my_transcript_sync_undo">撤销</string>
+    <string name="my_transcript_sync_done">完成</string>
+    <string name="my_transcript_sync_now">现在</string>
+    <plurals name="my_transcript_timed_lines">
+        <item quantity="other">%1$d 行带时间</item>
+    </plurals>
+    <plurals name="my_transcript_plain_lines">
+        <item quantity="other">%1$d 行无时间</item>
+    </plurals>
+</resources>

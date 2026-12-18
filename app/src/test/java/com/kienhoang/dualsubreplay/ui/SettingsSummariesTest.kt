@@ -30,6 +30,18 @@ class SettingsSummariesTest {
     }
 
     @Test
+    fun musicShowsTheLyricsSuggestionAndWhetherMyTranscriptsAreOn() {
+        assertEquals(
+            listOf(value(R.string.music_suggest_lyrics_title, on = true)),
+            summary(MoreSettingsSection.MUSIC),
+        )
+        assertEquals(
+            listOf(value(R.string.music_suggest_lyrics_title, on = false), value(R.string.my_transcripts_title, on = true)),
+            summary(MoreSettingsSection.MUSIC, defaults.copy(suggestLyrics = false, myTranscripts = true)),
+        )
+    }
+
+    @Test
     fun playbackShowsTheSleepTimerAndWhetherTheGearShowsIt() {
         val name = R.string.sleep_timer_title
         assertEquals(listOf(SummaryPart.Value(name, R.string.sleep_timer_off)), summary(MoreSettingsSection.PLAYBACK))

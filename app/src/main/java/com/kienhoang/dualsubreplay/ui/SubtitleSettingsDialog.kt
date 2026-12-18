@@ -38,6 +38,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
@@ -87,6 +88,7 @@ import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.AI_SUBTITLE_TRACK_ID
 import com.kienhoang.dualsubreplay.data.CaptionLanguage
 import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
+import com.kienhoang.dualsubreplay.data.MY_TRANSCRIPT_TRACK_ID
 import com.kienhoang.dualsubreplay.data.SONG_LYRICS_TRACK_ID
 import com.kienhoang.dualsubreplay.data.pageTokensInBuild
 import com.kienhoang.dualsubreplay.translation.SubtitleTranslator
@@ -146,6 +148,9 @@ internal enum class MoreSettingsSection(
         R.string.settings_section_layout_title,
         Icons.Default.ViewDay,
     ),
+
+    /** Song lyrics and the learner's own transcripts (owner request 2026-12-18). */
+    MUSIC("music", SettingsGroup.SUBTITLES, R.string.settings_section_music_title, Icons.Default.MusicNote),
     WORD_LEARNING(
         "word_learning",
         SettingsGroup.STUDY,
@@ -382,7 +387,8 @@ internal class LanguagePickerState {
  * [autoLabel] names the "auto" choice; then every caption track of the video, named as YouTube
  * names it, each its own choice ([trackChoiceCode]); then [screenTextLabel]'s text read from the
  * picture, when a YouTube video is open; then [liveAiChoices], a live stream's AI captions (GitHub
- * build); then [songLyricsLabel]'s free song lyrics, when a song is open; last [aiTranscriptLabel]'s
+ * build); then [myTranscriptLabel]'s own transcript the learner saved for the video; then
+ * [songLyricsLabel]'s free song lyrics, when a song is open; last [aiTranscriptLabel]'s
  * AI transcript, when a video is open in a build with the AI assistant.
  */
 internal fun sourceLanguageChoices(
@@ -392,15 +398,17 @@ internal fun sourceLanguageChoices(
     songLyricsLabel: String? = null,
     screenTextLabel: String? = null,
     liveAiChoices: List<LanguageChoice> = emptyList(),
+    myTranscriptLabel: String? = null,
 ): List<LanguageChoice> =
     listOf(LanguageChoice("auto", autoLabel)) +
         availableSourceLanguages
-            .filter { it.trackId != AI_SUBTITLE_TRACK_ID && it.trackId != SONG_LYRICS_TRACK_ID }
+            .filter { it.trackId != AI_SUBTITLE_TRACK_ID && it.trackId != SONG_LYRICS_TRACK_ID && it.trackId != MY_TRANSCRIPT_TRACK_ID }
             .map { LanguageChoice(trackChoiceCode(it), it.name) } +
         listOfNotNull(
             screenTextLabel?.let { LanguageChoice(SCREEN_TEXT_CHOICE, it) },
         ) + liveAiChoices +
         listOfNotNull(
+            myTranscriptLabel?.let { LanguageChoice(MY_TRANSCRIPT_CHOICE, it) },
             songLyricsLabel?.let { LanguageChoice(SONG_LYRICS_CHOICE, it) },
             aiTranscriptLabel?.let { LanguageChoice(AI_TRANSCRIPT_CHOICE, it) },
         )
@@ -610,7 +618,8 @@ private fun CompactLanguageRow(
 
 /**
  * The subtitle panel's gear opens this small popup over the video: the languages and Hide while
- * playing (owner pick 2026-11-10), and the Sleep timer when Settings → Playback puts it here. "Settings" leads to the full settings page.
+ * playing (owner pick 2026-11-10), the Sleep timer when Settings → Playback puts it here, and My
+ * transcript when Settings → Music turns it on. "Settings" leads to the full settings page.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -628,6 +637,7 @@ internal fun QuickLanguageSettingsDialog(
     translatedVisibility: CaptionVisibility = CaptionVisibility.ALWAYS,
     onCaptionVisibilityChange: (original: Boolean, visibility: CaptionVisibility) -> Unit = { _, _ -> },
     onOpenWholeTranscript: (() -> Unit)? = null,
+    onOpenMyTranscript: (() -> Unit)? = null,
     onDismiss: () -> Unit,
 ) {
     val languagePicker = remember { LanguagePickerState() }
@@ -645,6 +655,7 @@ internal fun QuickLanguageSettingsDialog(
             songLyricsChoiceLabel(),
             screenTextChoiceLabel(),
             liveAiCaptionChoices(),
+            myTranscriptChoiceLabel(),
         )
     val pickerOpen =
         showLanguagePickerIfOpen(
@@ -692,6 +703,14 @@ internal fun QuickLanguageSettingsDialog(
                         icon = Icons.AutoMirrored.Filled.Subject,
                         label = stringResource(R.string.whole_transcript_title),
                         tag = "open_whole_transcript",
+                        onClick = open,
+                    )
+                }
+                onOpenMyTranscript?.let { open ->
+                    QuickPopupLink(
+                        icon = Icons.Default.Edit,
+                        label = stringResource(R.string.my_transcript_title),
+                        tag = "open_my_transcript",
                         onClick = open,
                     )
                 }
@@ -887,6 +906,7 @@ internal fun SubtitleSettingsDialog(
             songLyricsChoiceLabel(),
             screenTextChoiceLabel(),
             liveAiCaptionChoices(),
+            myTranscriptChoiceLabel(),
         )
     val pickerOpen =
         showLanguagePickerIfOpen(
@@ -1448,6 +1468,7 @@ private fun ColumnScope.SectionSettings(
         MoreSettingsSection.TRANSLATION -> page.translation(this)
         MoreSettingsSection.READING -> page.reading(this)
         MoreSettingsSection.LAYOUT -> page.layout(this)
+        MoreSettingsSection.MUSIC -> MusicSettingsSection()
         MoreSettingsSection.WORD_LEARNING -> page.wordLearning(this)
         MoreSettingsSection.WORD_COLORS -> page.wordColors(this)
         MoreSettingsSection.STUDY -> StudyToolsSettingsSection()

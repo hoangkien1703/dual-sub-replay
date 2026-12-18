@@ -70,6 +70,8 @@ internal data class SettingsSummaryState(
     val sleepTimerMinutesLeft: Int = 0,
     val sleepTimerInQuickSettings: Boolean = false,
     val wholeTranscript: Boolean = false,
+    val suggestLyrics: Boolean = DEFAULT_SUGGEST_LYRICS,
+    val myTranscripts: Boolean = DEFAULT_MY_TRANSCRIPTS,
     val appColors: AppColorThemeOption = AppColorThemeOption.OCEAN,
     /** Null in builds without the assistant, which have no AI section. */
     val ai: AiSummaryState? = null,
@@ -151,6 +153,7 @@ internal fun settingsSectionSummary(
         MoreSettingsSection.TABS ->
             listOf(SummaryPart.Value(R.string.tabs_different_accounts_title, onOff(state.differentTabAccounts)))
         MoreSettingsSection.PLAYBACK -> playbackSummary(state)
+        MoreSettingsSection.MUSIC -> musicSummary(state)
         MoreSettingsSection.COLORS -> listOf(SummaryPart.Label(state.appColors.labelRes))
         MoreSettingsSection.AI_ASSISTANT -> aiSummary(state.ai)
         MoreSettingsSection.UPDATES -> updatesSummary(state, playStore)
@@ -213,6 +216,13 @@ private fun playbackSummary(state: SettingsSummaryState): List<SummaryPart> {
     val transcript = SummaryPart.Value(R.string.whole_transcript_title, R.string.ai_action_on).takeIf { state.wholeTranscript }
     return listOfNotNull(timer, quick, transcript)
 }
+
+/** "Suggest synced lyrics: On", and "My transcripts: On" once the gear popup shows it. */
+private fun musicSummary(state: SettingsSummaryState): List<SummaryPart> =
+    listOfNotNull(
+        SummaryPart.Value(R.string.music_suggest_lyrics_title, onOff(state.suggestLyrics)),
+        SummaryPart.Value(R.string.my_transcripts_title, R.string.ai_action_on).takeIf { state.myTranscripts },
+    )
 
 private fun aiSummary(ai: AiSummaryState?): List<SummaryPart> =
     when {
@@ -279,6 +289,8 @@ internal fun rememberSettingsSummaryState(pageValues: SettingsSummaryState): Set
     val sleepTimerMinutesLeft = rememberSleepTimerMinutesLeft(sleepTimer)
     val sleepTimerInQuickSettings by rememberSleepTimerInQuickSettings()
     val wholeTranscript by rememberWholeTranscriptEnabled()
+    val suggestLyrics by rememberSuggestLyrics()
+    val myTranscripts by rememberMyTranscriptsEnabled()
     val overlayInFullscreen by rememberStoredSetting(AUTO_OVERLAY_FULLSCREEN_PREFERENCE) {
         it.getBoolean(AUTO_OVERLAY_FULLSCREEN_PREFERENCE, true)
     }
@@ -304,6 +316,8 @@ internal fun rememberSettingsSummaryState(pageValues: SettingsSummaryState): Set
         sleepTimerMinutesLeft = sleepTimerMinutesLeft,
         sleepTimerInQuickSettings = sleepTimerInQuickSettings,
         wholeTranscript = wholeTranscript,
+        suggestLyrics = suggestLyrics,
+        myTranscripts = myTranscripts,
         appColors = appColors,
         ai = ai,
         autoUpdate = autoUpdate,

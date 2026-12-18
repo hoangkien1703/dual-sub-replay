@@ -92,6 +92,28 @@ class SourcePreferenceTest {
         assertNull(pickedCaptionTrack(SONG_LYRICS_CHOICE, tracks))
     }
 
+    @Test fun aSavedMyTranscriptIsOfferedBeforeTheSongLyricsAndShownAsChosenWhileLoaded() {
+        // Owner request 2026-12-18: the learner's own transcript for this video is its own choice.
+        val tracks =
+            listOf(
+                CaptionLanguage("en", "English", "a.en"),
+                CaptionLanguage("en", "My transcript", "mine"),
+            )
+        val choices =
+            sourceLanguageChoices(
+                tracks,
+                "Auto",
+                "AI transcript (Gemini)",
+                "Song lyrics (LRCLIB)",
+                myTranscriptLabel = "My transcript",
+            )
+        assertEquals(listOf("auto", "track:a.en", MY_TRANSCRIPT_CHOICE, SONG_LYRICS_CHOICE, AI_TRANSCRIPT_CHOICE), choices.map { it.code })
+
+        val mineLoaded = DualSubUiState(sourcePreference = "auto", availableSourceLanguages = tracks, loadedTrackId = "mine")
+        assertEquals(MY_TRANSCRIPT_CHOICE, sourceChoiceSelection(mineLoaded))
+        assertEquals("My transcript", sourceLanguageLabel(MY_TRANSCRIPT_CHOICE, choices, "Auto", java.util.Locale.ENGLISH))
+    }
+
     private fun availableLanguages() =
         listOf(
             CaptionLanguage("en", "English"),

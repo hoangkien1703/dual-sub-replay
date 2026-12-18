@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings → Music and My transcript (owner request 2026-12-18, docs/specs/2026-12-18-my-transcripts.md). -->
+    <string name="settings_section_music_title">Musik</string>
+    <string name="music_suggest_lyrics_title">Sarankan lirik tersinkron</string>
+    <string name="music_suggest_lyrics_description">Untuk lagu dengan teks otomatis, menawarkan lirik tersinkron gratis dari LRCLIB.</string>
+    <string name="my_transcripts_title">Transkrip saya</string>
+    <string name="my_transcripts_setting_description">Menambahkan Transkrip saya ke menu kecil yang dibuka roda gigi panel subtitel, untuk menempel atau membuka lirik atau transkrip Anda sendiri untuk video.</string>
+    <string name="my_transcript_title">Transkrip saya</string>
+    <string name="my_transcript_track_label">%1$s (transkrip saya)</string>
+    <string name="my_transcript_field">Lirik atau transkrip</string>
+    <string name="my_transcript_open_file">Buka file</string>
+    <string name="my_transcript_sync">Sinkronkan dengan mengetuk</string>
+    <string name="my_transcript_save">Simpan</string>
+    <string name="my_transcript_remove">Hapus</string>
+    <string name="my_transcript_remove_title">Hapus transkrip Anda untuk video ini?</string>
+    <string name="my_transcript_file_failed">File ini tidak dapat dibaca.</string>
+    <string name="my_transcript_file_too_big">File ini terlalu besar.</string>
+    <string name="my_transcript_file_no_lines">Tidak ada baris di file ini.</string>
+    <string name="my_transcript_timing">Waktu</string>
+    <string name="my_transcript_shift_seconds">%1$s dtk</string>
+    <string name="my_transcript_sync_line">Baris %1$d dari %2$d</string>
+    <string name="my_transcript_sync_undo">Urungkan</string>
+    <string name="my_transcript_sync_done">Selesai</string>
+    <string name="my_transcript_sync_now">Sekarang</string>
+    <plurals name="my_transcript_timed_lines">
+        <item quantity="other">%1$d baris berwaktu</item>
+    </plurals>
+    <plurals name="my_transcript_plain_lines">
+        <item quantity="other">%1$d baris tanpa waktu</item>
+    </plurals>
+</resources>
