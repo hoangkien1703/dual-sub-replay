@@ -345,6 +345,27 @@ class SiteTest(unittest.TestCase):
         for name in re.findall(r"'([a-z-]+-logo\.svg)'", script):
             self.assertTrue((SITE / name).is_file(), name)
 
+    def test_home_headline_is_split_in_html(self):
+        # The headline animates letter by letter from the first paint, so the
+        # letters must be in the HTML, with the full line kept for screen readers.
+        for path in HOME_PATHS:
+            html = (SITE / path / "index.html").read_text(encoding="utf-8")
+            h1 = re.search(r"<h1[^>]*>.*?</h1>", html, re.S).group(0)
+            if path.startswith(("zh", "ja")):
+                self.assertNotIn('class="char"', h1, path)
+                continue
+            label = re.search(r'aria-label="([^"]+)"', h1).group(1)
+            letters = "".join(re.findall(r'<span class="char"[^>]*>([^<]*)</span>', h1))
+            self.assertEqual(label.replace(" ", ""), letters, path)
+
+    def test_home_demo_lines_are_prefilled(self):
+        demo = build_site.load_demo_data()
+        self.assertTrue(demo)
+        for path in HOME_PATHS:
+            html = (SITE / path / "index.html").read_text(encoding="utf-8")
+            lines = re.search(r'<ol class="lines2" id="lines"[^>]*>(.*?)</ol>', html, re.S).group(1)
+            self.assertIn('class="ln on"', lines, path)
+
 
 if __name__ == "__main__":
     unittest.main()

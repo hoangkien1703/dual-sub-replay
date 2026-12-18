@@ -823,29 +823,30 @@ table.compare tr:last-child > * {
 
 /* Scroll reveal (site.js adds .in) */
 
+/* Slow and soft (owner ask 2026-12-18): about a second, a gentle ease-out and at most 16 px of movement. */
 .js .reveal {
-  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: opacity 1.3s cubic-bezier(0.33, 1, 0.68, 1), transform 1.5s cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 .js .reveal:not(.in) {
   opacity: 0;
-  transform: translateY(28px);
+  transform: translateY(16px);
 }
 
 .js .tour-row.reveal:not(.in) .tour-shot {
-  transform: translateX(-24px) rotate(-2deg);
+  transform: translateX(-16px);
 }
 
 .js .tour-row.reveal:nth-child(even):not(.in) .tour-shot {
-  transform: translateX(24px) rotate(2deg);
+  transform: translateX(16px);
 }
 
 .tour-shot {
-  transition: transform 0.9s 0.1s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: transform 1.3s 0.1s cubic-bezier(0.33, 1, 0.68, 1);
 }
 
-.grid .card.reveal:nth-child(3n + 2) { transition-delay: 0.08s; }
-.grid .card.reveal:nth-child(3n + 3) { transition-delay: 0.16s; }
+.grid .card.reveal:nth-child(3n + 2) { transition-delay: 0.12s; }
+.grid .card.reveal:nth-child(3n + 3) { transition-delay: 0.24s; }
 
 .grid .card.reveal.in:hover {
   transition-delay: 0s;
