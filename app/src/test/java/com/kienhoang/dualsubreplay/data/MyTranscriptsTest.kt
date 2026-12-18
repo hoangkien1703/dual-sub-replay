@@ -116,7 +116,14 @@ class MyTranscriptsTest {
             AiSubtitleTrack(
                 "dQw4w9WgXcQ",
                 "en",
-                mapOf(0L to listOf(RawCaptionCue(0, 1_000, "gone"), RawCaptionCue(1_000, 3_000, "cut"), RawCaptionCue(5_000, 6_000, "kept"))),
+                mapOf(
+                    0L to
+                        listOf(
+                            RawCaptionCue(0, 1_000, "gone"),
+                            RawCaptionCue(1_000, 3_000, "cut"),
+                            RawCaptionCue(5_000, 6_000, "kept"),
+                        ),
+                ),
             )
         val earlier = shiftedTrack(track, -2_000).cues()
         assertEquals(listOf("cut", "kept"), earlier.map { it.text })

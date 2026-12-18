@@ -99,7 +99,14 @@ class SourcePreferenceTest {
                 CaptionLanguage("en", "English", "a.en"),
                 CaptionLanguage("en", "My transcript", "mine"),
             )
-        val choices = sourceLanguageChoices(tracks, "Auto", "AI transcript (Gemini)", "Song lyrics (LRCLIB)", myTranscriptLabel = "My transcript")
+        val choices =
+            sourceLanguageChoices(
+                tracks,
+                "Auto",
+                "AI transcript (Gemini)",
+                "Song lyrics (LRCLIB)",
+                myTranscriptLabel = "My transcript",
+            )
         assertEquals(listOf("auto", "track:a.en", MY_TRANSCRIPT_CHOICE, SONG_LYRICS_CHOICE, AI_TRANSCRIPT_CHOICE), choices.map { it.code })
 
         val mineLoaded = DualSubUiState(sourcePreference = "auto", availableSourceLanguages = tracks, loadedTrackId = "mine")

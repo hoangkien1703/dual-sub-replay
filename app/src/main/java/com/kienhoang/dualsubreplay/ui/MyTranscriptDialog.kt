@@ -102,6 +102,12 @@ internal fun myTranscriptChoiceLabel(): String? {
     return stringResource(R.string.my_transcript_title)
 }
 
+/** The open video's length while [videoId] is the one playing, else null. */
+internal fun playingDurationMs(videoId: String): Long? {
+    val playing = WebVideoBridge.playback.value ?: return null
+    return if (playing.videoId == videoId) playing.durationMs else null
+}
+
 /** Steps of the timing shift's buttons, as in video players: a big step, then a fine one. */
 internal const val MY_TRANSCRIPT_SHIFT_BIG_STEP_MS = 500L
 internal const val MY_TRANSCRIPT_SHIFT_SMALL_STEP_MS = 100L
@@ -142,8 +148,7 @@ private fun readTranscriptFile(
             val bytes = readAtMost(input, MAX_MY_TRANSCRIPT_CHARS + 1)
             when {
                 bytes.size > MAX_MY_TRANSCRIPT_CHARS -> PickedTranscriptFile.TooBig
-                bytes.size >= 2 && (bytes[0] == 0xFF.toByte() && bytes[1] == 0xFE.toByte() || bytes[0] == 0xFE.toByte() && bytes[1] == 0xFF.toByte()) ->
-                    PickedTranscriptFile.Text(String(bytes, Charsets.UTF_16))
+                hasUtf16Mark(bytes) -> PickedTranscriptFile.Text(String(bytes, Charsets.UTF_16))
                 else -> PickedTranscriptFile.Text(String(bytes, Charsets.UTF_8))
             }
         } ?: PickedTranscriptFile.Unreadable
@@ -152,6 +157,14 @@ private fun readTranscriptFile(
     } catch (_: SecurityException) {
         PickedTranscriptFile.Unreadable
     }
+
+/** A UTF-16 byte order mark, either way round, at the start of [bytes]. */
+private fun hasUtf16Mark(bytes: ByteArray): Boolean {
+    if (bytes.size < 2) return false
+    val first = bytes[0].toInt() and 0xFF
+    val second = bytes[1].toInt() and 0xFF
+    return (first == 0xFF && second == 0xFE) || (first == 0xFE && second == 0xFF)
+}
 
 /** Up to [limit] bytes of [input] (InputStream.readNBytes needs Android 13). */
 private fun readAtMost(
@@ -367,7 +380,12 @@ internal fun TapSyncBar(
     val next = taps.size
     Popup(alignment = Alignment.BottomCenter, properties = PopupProperties(focusable = false)) {
         Surface(
-            modifier = Modifier.padding(12.dp).widthIn(max = 560.dp).fillMaxWidth().testTag("tap_sync_bar"),
+            modifier =
+                Modifier
+                    .padding(12.dp)
+                    .widthIn(max = 560.dp)
+                    .fillMaxWidth()
+                    .testTag("tap_sync_bar"),
             shape = RoundedCornerShape(16.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             contentColor = MaterialTheme.colorScheme.onSurface,

@@ -1222,6 +1222,9 @@ class AppViewModel internal constructor(
         }
     }
 
+    /** True while the open video has a saved transcript of the learner's own (and My transcripts is on). */
+    fun myTranscriptSaved(): Boolean = _state.value.myTranscriptSaved
+
     /** "My transcript" in the Original language list: the open video's saved transcript. */
     fun useMyTranscript() {
         val videoId = _state.value.activeVideoId ?: return

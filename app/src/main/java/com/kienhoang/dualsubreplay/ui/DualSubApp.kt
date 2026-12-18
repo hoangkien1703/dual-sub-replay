@@ -57,7 +57,6 @@ import com.kienhoang.dualsubreplay.data.AI_SUBTITLE_TRACK_ID
 import com.kienhoang.dualsubreplay.data.MY_TRANSCRIPT_TRACK_ID
 import com.kienhoang.dualsubreplay.data.SONG_LYRICS_TRACK_ID
 import com.kienhoang.dualsubreplay.data.tappedTranscriptLrc
-import com.kienhoang.dualsubreplay.playback.WebVideoBridge
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -196,7 +195,7 @@ fun DualSubApp(
                 listenToStream = if (LIVE_AUDIO_CAPTIONS_BUILT) ({ viewModel.listenWithAi() }) else null,
                 liveAudioChoice = viewModel::canChooseLiveAudio,
                 stopListening = viewModel::stopLiveAudioCaptions,
-                myTranscriptSaved = { viewModel.state.value.myTranscriptSaved },
+                myTranscriptSaved = viewModel::myTranscriptSaved,
             )
         }
     val myTranscripts =
@@ -768,7 +767,7 @@ private fun DualSubExperience(
         MyTranscriptDialog(
             videoId = myTranscriptVideo,
             access = myTranscriptAccess,
-            durationMs = WebVideoBridge.playback.value?.takeIf { it.videoId == myTranscriptVideo }?.durationMs,
+            durationMs = playingDurationMs(myTranscriptVideo),
             onSyncByTapping = { lines ->
                 myTranscriptVideoId = null
                 tapSync = myTranscriptVideo to lines
@@ -782,8 +781,7 @@ private fun DualSubExperience(
         TapSyncBar(
             lines = syncLines,
             onFinish = { taps ->
-                val duration = WebVideoBridge.playback.value?.takeIf { it.videoId == syncVideo }?.durationMs
-                myTranscriptAccess.save(syncVideo, tappedTranscriptLrc(syncLines, taps, duration))
+                myTranscriptAccess.save(syncVideo, tappedTranscriptLrc(syncLines, taps, playingDurationMs(syncVideo)))
                 tapSync = null
             },
             onCancel = { tapSync = null },

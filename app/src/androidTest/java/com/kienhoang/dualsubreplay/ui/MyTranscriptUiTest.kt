@@ -58,7 +58,12 @@ class MyTranscriptUiTest {
     }
 
     private fun light() {
-        composeRule.runOnIdle { preferences.edit().putString(APP_COLOR_THEME_PREFERENCE, AppColorThemeOption.LIGHT.key).commit() }
+        composeRule.runOnIdle {
+            preferences
+                .edit()
+                .putString(APP_COLOR_THEME_PREFERENCE, AppColorThemeOption.LIGHT.key)
+                .commit()
+        }
         composeRule.waitForIdle()
     }
 
@@ -66,7 +71,12 @@ class MyTranscriptUiTest {
     fun musicSettingsSuggestLyricsByDefaultAndKeepMyTranscriptsOff() {
         composeRule.setContent {
             DualSubTheme {
-                Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).padding(16.dp)) {
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.surface)
+                        .padding(16.dp),
+                ) {
                     Text("Music", style = MaterialTheme.typography.titleMedium)
                     MusicSettingsSection()
                 }
@@ -132,7 +142,11 @@ class MyTranscriptUiTest {
         var shown by mutableStateOf(true)
         composeRule.setContent {
             DualSubTheme {
-                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.background),
+                ) {
                     if (shown) {
                         MyTranscriptDialog(
                             videoId = "dQw4w9WgXcQ",
@@ -148,13 +162,18 @@ class MyTranscriptUiTest {
         composeRule.onNodeWithTag("my_transcript_dialog").assertIsDisplayed()
         composeRule.onNodeWithTag("my_transcript_save").assertIsNotEnabled()
         composeRule.onNodeWithTag("my_transcript_sync").assertIsNotEnabled()
-        composeRule.onNodeWithTag("my_transcript_field").performTextReplacement("We're no strangers to love\nYou know the rules\nAnd so do I")
+        composeRule
+            .onNodeWithTag("my_transcript_field")
+            .performTextReplacement("We're no strangers to love\nYou know the rules\nAnd so do I")
         composeRule.onNodeWithText("3 lines without times").assertIsDisplayed()
         composeRule.onNodeWithTag("my_transcript_sync").assertIsEnabled()
         saveUiEvidence("my-transcript-paste-dark")
-        composeRule.onNodeWithTag("my_transcript_field").performTextReplacement("[00:18.50] We're no strangers to love\n[00:22.80] You know the rules")
+        composeRule
+            .onNodeWithTag("my_transcript_field")
+            .performTextReplacement("[00:18.50] We're no strangers to love\n[00:22.80] You know the rules")
         composeRule.onNodeWithText("2 timed lines").assertIsDisplayed()
-        composeRule.onNodeWithTag("my_transcript_save").assertIsEnabled().performClick()
+        composeRule.onNodeWithTag("my_transcript_save").assertIsEnabled()
+        composeRule.onNodeWithTag("my_transcript_save").performClick()
         composeRule.runOnIdle { assertEquals(1, saves.size) }
         composeRule.runOnIdle { shown = false }
         composeRule.waitForIdle()
@@ -180,15 +199,29 @@ class MyTranscriptUiTest {
         }
     }
 
+    private fun pausedAt(positionMs: Long) =
+        WebVideoPlayback(
+            "dQw4w9WgXcQ",
+            "Song",
+            paused = true,
+            positionMs = positionMs,
+            durationMs = 210_000,
+            playbackRate = 1f,
+        )
+
     @Test
     fun syncByTappingTimesEachLineWhereTheVideoIs() {
         val commands = mutableListOf<WebVideoCommand>()
         commandToken = WebVideoBridge.bindCommands { commands += it }
-        WebVideoBridge.publish(WebVideoPlayback("dQw4w9WgXcQ", "Song", paused = true, positionMs = 0, durationMs = 210_000, playbackRate = 1f))
+        WebVideoBridge.publish(pausedAt(0))
         var result: List<Long>? = null
         composeRule.setContent {
             DualSubTheme {
-                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.background),
+                ) {
                     TapSyncBar(
                         lines = listOf("We're no strangers to love", "You know the rules", "And so do I"),
                         onFinish = { result = it },
@@ -203,13 +236,13 @@ class MyTranscriptUiTest {
         composeRule.onNodeWithTag("tap_sync_line").assertTextContains("We're no strangers to love")
         saveUiEvidence("tap-sync-dark")
 
-        WebVideoBridge.publish(WebVideoPlayback("dQw4w9WgXcQ", "Song", paused = true, positionMs = 18_500, durationMs = 210_000, playbackRate = 1f))
+        WebVideoBridge.publish(pausedAt(18_500))
         composeRule.onNodeWithTag("tap_sync_now").performClick()
         composeRule.onNodeWithText("Line 2 of 3").assertIsDisplayed()
         composeRule.onNodeWithTag("tap_sync_undo").performClick()
         composeRule.runOnIdle { assertEquals(WebVideoCommand.SeekTo(0), commands.last()) }
         composeRule.onNodeWithTag("tap_sync_now").performClick()
-        WebVideoBridge.publish(WebVideoPlayback("dQw4w9WgXcQ", "Song", paused = true, positionMs = 22_800, durationMs = 210_000, playbackRate = 1f))
+        WebVideoBridge.publish(pausedAt(22_800))
         composeRule.onNodeWithTag("tap_sync_now").performClick()
         light()
         saveUiEvidence("tap-sync-light")

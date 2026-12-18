@@ -58,7 +58,12 @@ internal fun parseMyTranscript(
     text: String,
     durationMs: Long?,
 ): MyTranscriptText? {
-    val clean = text.take(MAX_MY_TRANSCRIPT_CHARS).removePrefix("\uFEFF").replace("\r\n", "\n").replace('\r', '\n')
+    val clean =
+        text
+            .take(MAX_MY_TRANSCRIPT_CHARS)
+            .removePrefix("\uFEFF")
+            .replace("\r\n", "\n")
+            .replace('\r', '\n')
     val lines = clean.lines()
     val parsed =
         when {
@@ -86,7 +91,12 @@ private fun parseSubtitleFile(lines: List<String>): List<RawCaptionCue> {
             words.append(lines[index])
             index++
         }
-        val text = words.toString().replace(MARKUP_TAG, "").replace(SPACES, " ").trim()
+        val text =
+            words
+                .toString()
+                .replace(MARKUP_TAG, "")
+                .replace(SPACES, " ")
+                .trim()
         if (text.isEmpty()) continue
         val safeEnd = end?.takeIf { it > start } ?: (start + SUBTITLE_LINE_FALLBACK_MS)
         cues += RawCaptionCue(start, safeEnd, text)
@@ -157,7 +167,9 @@ internal class MyTranscriptStore(
     fun shiftMs(videoId: String): Long {
         if (!isYouTubeVideoId(videoId)) return 0
         return try {
-            File(directory, "$videoId.shift").takeIf { it.isFile }?.readText()?.trim()?.toLongOrNull()?.let(::clampMyTranscriptShift) ?: 0
+            val file = File(directory, "$videoId.shift")
+            if (!file.isFile) return 0
+            clampMyTranscriptShift(file.readText().trim().toLongOrNull() ?: 0)
         } catch (_: IOException) {
             0
         }
