@@ -326,6 +326,28 @@
     });
   })();
 
+  /* ---------- Download bar on phones: shown once the hero is out of view, hidden near the closing download
+     section and the footer (they have their own button and links) ---------- */
+  (function downloadBar() {
+    var bar = $('#dl-bar');
+    var hero = $('.hero2');
+    if (!bar || !hero || !('IntersectionObserver' in window)) return;
+    var link = $('a', bar);
+    var seen = {};
+    var targets = [hero, $('.final'), $('footer')].filter(Boolean);
+    function update() {
+      var show = !targets.some(function (t) { return seen[targets.indexOf(t)]; });
+      bar.classList.toggle('show', show);
+      bar.setAttribute('aria-hidden', show ? 'false' : 'true');
+      if (link) link.tabIndex = show ? 0 : -1;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { seen[targets.indexOf(e.target)] = e.isIntersecting; });
+      update();
+    });
+    targets.forEach(function (t) { io.observe(t); });
+  })();
+
   /* ---------- GitHub stars (real number, cached for an hour; hidden if GitHub can't be reached) ---------- */
   (function stars() {
     var targets = $$('[data-stars]');

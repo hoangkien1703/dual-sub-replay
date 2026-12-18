@@ -82,8 +82,19 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   script to animate in. The home hero comes in with plain CSS (`hero-in`, `demo-in` in `site/home.css`) from the first
   paint; scroll reveals are hidden by CSS from the first paint (`.js .reveal`). Don't add `gsap.from()` entrances
   for content that is above the fold, because `motion.js` only runs after the page has shown.
-- **Website motion is slow and soft** (owner ask 2026-12-18): reveals take about 1 to 1.6 s with a gentle ease-out
-  (`cubic-bezier(0.22, 1, 0.36, 1)`), small staggers of about 0.12 s, no bounce or overshoot, and no rotate on
+- **The headline comes in letter by letter, from the first paint** (owner ask 2026-12-18): `build_site.py`
+  (`render_headline`) splits it into `.word` / `.char` spans in the HTML, with `aria-label` holding the full line,
+  and CSS animates each letter (`hero-in`, 14 px rise, no rotate). Chinese and Japanese headlines are not split and
+  fade in as one line. Never split the headline from a script.
+- **Full animations on phones too** (owner, 2026-12-18): phones keep the WebGL ocean, GSAP and every effect. Don't
+  turn effects off or skip scripts on small screens to save weight; "reduce motion" is the only switch.
+- **Phones get a download bar** (owner picked it, 2026-12-18): on screens up to 760 px wide, a small bar with the app
+  icon and "Download the APK" slides up once the hero has scrolled away, and hides again near the final call to
+  action and the footer. It must never cover the try-it demo or the hero.
+- **The try-it phone is never empty** (owner picked it, 2026-12-18): the first subtitle lines of the demo are
+  written into the HTML by `build_site.py` from `site/demo-data.js`, with the same markup `motion.js` renders.
+- **Website motion is slow and soft** (owner ask 2026-12-18): reveals take about 1.2 to 2 s with a gentle ease-out
+  (`cubic-bezier(0.33, 1, 0.68, 1)`), small staggers of about 0.12 s, no bounce or overshoot, and no rotate on
   pictures either.
 - **The website is ocean blue, not teal** (owner ask 2026-12-17): the accent is `#2ea8f5`, the water shader and
   glows stay blue (hue about 205 to 215), and translations on the site use light blue `#a3d4f7`. Don't bring back the

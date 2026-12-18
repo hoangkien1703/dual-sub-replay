@@ -15,6 +15,7 @@ import html
 import json
 import re
 import sys
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -225,6 +226,110 @@ def json_ld_block(obj):
     return f'  <script type="application/ld+json">\n{indented}\n  </script>'
 
 
+def load_demo_data():
+    """Read window.DEMO_DATA from site/demo-data.js (a plain JS object literal) into Python."""
+    src = (SITE / "demo-data.js").read_text(encoding="utf-8")
+    body = src[src.index("{"):src.rindex("}") + 1]
+    out = []
+    i = 0
+    while i < len(body):
+        ch = body[i]
+        if ch == "'":
+            j = i + 1
+            buf = []
+            while body[j] != "'":
+                if body[j] == "\\":
+                    j += 1
+                buf.append(body[j])
+                j += 1
+            out.append(json.dumps("".join(buf), ensure_ascii=False))
+            i = j + 1
+        elif body.startswith("//", i):
+            i = body.index("\n", i)
+        elif ch.isalpha() or ch == "_":
+            j = i
+            while j < len(body) and (body[j].isalnum() or body[j] in "_-"):
+                j += 1
+            out.append(json.dumps(body[i:j]))
+            i = j
+        else:
+            out.append(ch)
+            i += 1
+    text = re.sub(r",(\s*[\]}])", r"\1", "".join(out))
+    return json.loads(text)
+
+
+DEMO_POS_COLORS = {
+    "n": "var(--pos-n)", "v": "var(--pos-v)", "a": "var(--pos-a)",
+    "p": "var(--pos-p)", "r": "var(--pos-r)", "c": "var(--text)",
+}
+
+
+def render_demo_lines(demo_data, lang_code):
+    """The try-it phone's lines, in the same markup motion.js renders, so the phone is never empty at first paint."""
+    if lang_code not in demo_data["translations"]:
+        lang_code = "zh-cn"
+    tag = demo_data["tags"][lang_code]
+    items = []
+    for i, line in enumerate(demo_data["lines"]):
+        words = []
+        for part in line.split(" "):
+            word, pos = part.split("|")
+            key = re.sub(r"[^a-z]", "", word.lower())
+            known = ' known" tabindex="0" role="button' if key in demo_data["words"] else ""
+            words.append(
+                f'<span class="w{known}" data-t="{pos}" style="--k:{DEMO_POS_COLORS[pos]}">{esc(word)}</span>'
+            )
+        on = " on" if i == 0 else ""
+        items.append(
+            f'<li class="ln{on}" tabindex="0" data-i="{i}"><span class="pl" aria-hidden="true"></span>'
+            f'<span class="tx"><span class="o" lang="en">{" ".join(words)}</span>'
+            f'<span class="t" lang="{tag}">{esc(demo_data["translations"][lang_code][i])}</span></span></li>'
+        )
+    return "".join(items)
+
+
+def split_letters(text, start, accent=False, accent_total=1):
+    """Wrap each letter in a span for the CSS letter-by-letter entrance; words stay unbreakable."""
+    html_words = []
+    index = start
+    for word in text.split(" "):
+        if not word:
+            html_words.append("")
+            continue
+        letters = []
+        for ch in word:
+            if letters and unicodedata.combining(ch):
+                letters[-1][1] += ch
+                continue
+            letters.append([index, ch])
+            index += 1
+        spans = []
+        for k, ch in letters:
+            style = f"--i:{k}"
+            if accent:
+                # Each letter carries the line's gradient at its own place, so the colours match the whole line.
+                style += f";--p:{(k - start) / max(accent_total - 1, 1) * 100:.1f}%"
+            spans.append(f'<span class="char" style="{style}">{esc(ch)}</span>')
+        html_words.append(f'<span class="word">{"".join(spans)}</span>')
+    return " ".join(html_words), index
+
+
+def render_headline(lang, before, accent):
+    """The home headline. Spaced scripts come in letter by letter with CSS from the first paint (no script, so no
+    flash); Chinese and Japanese fade in as a whole line."""
+    if lang.html_lang.lower().startswith(("zh", "ja")):
+        return f'<h1>{esc(before)}<span class="grad">{esc(accent)}</span></h1>'
+    first, index = split_letters(before, 0)
+    accent_letters = sum(1 for ch in accent if ch != " " and not unicodedata.combining(ch))
+    second, _ = split_letters(accent, index, accent=True, accent_total=accent_letters)
+    label = esc(before + accent)
+    return (
+        f'<h1 class="split" aria-label="{label}"><span aria-hidden="true">{first}'
+        f'<span class="grad" style="--n:{accent_letters}">{second}</span></span></h1>'
+    )
+
+
 def render_home(lang, data, translation_languages):
     url = BASE_URL + lang.path
     root = "" if not lang.path else "../"
@@ -296,6 +401,8 @@ def render_home(lang, data, translation_languages):
     demo = data["demo"]
     # Each page's try-it demo starts in its own language; English starts with Chinese (owner, 2026-12-17).
     demo_default = DEMO_DEFAULTS.get(lang.code, lang.code)
+    demo_lines = render_demo_lines(load_demo_data(), demo_default)
+    headline = render_headline(lang, hero['h1_before'], hero['h1_accent'])
 
     # Feature story: text steps on the left, one sticky phone on the right whose picture follows the step.
     story_steps = []
@@ -459,7 +566,7 @@ def render_home(lang, data, translation_languages):
     <div class="wrap2 hero2">
       <div class="hero-copy">
         <a class="eyebrow" href="{TESTERS_URL}"><span class="dot" aria-hidden="true"></span>{esc(hero['pill'])}</a>
-        <h1>{esc(hero['h1_before'])}<span class="grad">{esc(hero['h1_accent'])}</span></h1>
+        {headline}
         <p class="lead">{esc(hero['lead_before'])}<mark class="hl">{esc(hero['lead_hl'])}</mark>{esc(hero['lead_after'])}</p>
         <div class="cta2">
           <a class="btn magnet" href="{APK_URL}"><span>{esc(hero['cta_download'])}</span></a>
@@ -475,7 +582,7 @@ def render_home(lang, data, translation_languages):
             <div class="vbar" aria-hidden="true"><i id="vprog"></i></div>
             <div class="panel2">
               <div class="ph"><span class="cc">CC</span><span id="pair">English</span></div>
-              <ol class="lines2" id="lines" aria-live="off"></ol>
+              <ol class="lines2" id="lines" aria-live="off">{demo_lines}</ol>
               <div class="toast2" id="toast" role="status">{esc(demo['toast'])}</div>
             </div>
             <img class="nojs-shot" src="{root}images/tour-translate.webp" width="560" height="1238" alt="{esc(features['tour'][1]['alt'])}">
@@ -569,6 +676,11 @@ def render_home(lang, data, translation_languages):
       <p class="kien-note"{kien_lang_attr}>{KIEN_NOTE}</p>
     </div>
   </footer>
+  <div class="dl-bar" id="dl-bar" aria-hidden="true">
+    <img src="{root}favicon.svg" width="30" height="30" alt="">
+    <b>DualSub Replay</b>
+    <a class="btn" href="{APK_URL}" tabindex="-1"><span>{esc(hero['cta_download'])}</span></a>
+  </div>
   <script src="{root}downloads.js" defer></script>
   <script src="{root}site.js" defer></script>
   <script src="{root}demo-data.js" defer></script>

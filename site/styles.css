@@ -825,7 +825,7 @@ table.compare tr:last-child > * {
 
 /* Slow and soft (owner ask 2026-12-18): about a second, a gentle ease-out and at most 16 px of movement. */
 .js .reveal {
-  transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1), transform 1.3s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 1.3s cubic-bezier(0.33, 1, 0.68, 1), transform 1.5s cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 .js .reveal:not(.in) {
@@ -842,7 +842,7 @@ table.compare tr:last-child > * {
 }
 
 .tour-shot {
-  transition: transform 1.3s 0.1s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 1.3s 0.1s cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 .grid .card.reveal:nth-child(3n + 2) { transition-delay: 0.12s; }
