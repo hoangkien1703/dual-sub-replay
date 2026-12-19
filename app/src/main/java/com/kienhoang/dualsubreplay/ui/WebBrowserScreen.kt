@@ -231,7 +231,7 @@ private fun WebBrowserLifecycle(
         }
     }
 }
-    
+
 @Composable
 private fun WebBrowserContent(
     webView: WebView,
