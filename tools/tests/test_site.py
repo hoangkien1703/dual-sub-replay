@@ -419,6 +419,16 @@ class SiteTest(unittest.TestCase):
             lines = re.search(r'<ol class="lines2" id="lines"[^>]*>(.*?)</ol>', html, re.S).group(1)
             self.assertIn('class="ln on"', lines, path)
 
+    def test_github_star_pill_and_post_download_toast(self):
+        css = (SITE / "home.css").read_text(encoding="utf-8")
+        self.assertNotIn(".nav2 .gh span {\n    display: none;", css)
+        self.assertIn('.nav2 .gh span[data-stars]:not([hidden])::before', css)
+        self.assertIn(".star-toast", css)
+        js = (SITE / "downloads.js").read_text(encoding="utf-8")
+        self.assertIn("star-toast", js)
+        for lang in build_site.HOME_LANGUAGES:
+            self.assertIn(f"'{lang.code}':", js, lang.code)
+
 
 if __name__ == "__main__":
     unittest.main()
