@@ -25,3 +25,17 @@ existing caption presentation and playback cursor. Preserve the single WebView.
 ## Release intent
 
 Patch, shipped in the APK. No version or signing changes.
+
+## Discoverability revision
+
+The owner could not find the disappearing control. This revision supersedes the original
+visibility and settings criteria. Rename Playback and use a window icon. Add a searchable,
+off-by-default switch. When enabled, keep the right-side button visible in YouTube
+fullscreen even after the web controls fade. Keep Home unchanged. Show the switch state
+in the summary and offer a native PiP sample from Settings. Return to the same settings
+section on expansion. Keep sleep timer and transcript controls accessible.
+
+Give PiP its own original, translation, third line, order, position, size and opacity
+choices. Follow normal caption visibility and line order until customized. Verify defaults,
+hidden lines, search, reset, transfer and the settings page in CI. Test real window entry
+and expansion on a phone.

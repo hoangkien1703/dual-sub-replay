@@ -21,7 +21,7 @@ class AppIconsTest {
                 Triple("Icons.Filled.AutoAwesome", Icons.Filled.AutoAwesome, false),
                 Triple("Icons.Filled.AutoFixHigh", Icons.Filled.AutoFixHigh, false),
                 Triple("Icons.Filled.AutoStories", Icons.Filled.AutoStories, false),
-                Triple("Icons.Filled.Bedtime", Icons.Filled.Bedtime, false),
+                Triple("Icons.Filled.PictureInPicture", Icons.Filled.PictureInPicture, false),
                 Triple("Icons.Filled.BookmarkAdd", Icons.Filled.BookmarkAdd, false),
                 Triple("Icons.Filled.BookmarkAdded", Icons.Filled.BookmarkAdded, false),
                 Triple("Icons.Filled.BugReport", Icons.Filled.BugReport, false),

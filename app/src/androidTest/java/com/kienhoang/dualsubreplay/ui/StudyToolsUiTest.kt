@@ -299,6 +299,26 @@ class StudyToolsUiTest {
     }
 
     @Test
+    fun pipIsOptInAndKeepsCaptionChoicesSeparate() {
+        showSettings("settings_section_playback")
+        composeRule
+            .onNodeWithTag("pip_button")
+            .performScrollTo()
+            .assertIsOff()
+            .performClick()
+        composeRule.onNodeWithTag("pip_original").performScrollTo().performClick()
+        composeRule.onNodeWithTag("pip_third").performScrollTo().performClick()
+        composeRule.onNodeWithTag("pip_top").performScrollTo().performClick()
+        composeRule.runOnIdle {
+            assertTrue(preferences.getBoolean(PIP_BUTTON_PREFERENCE, false))
+            assertFalse(preferences.getBoolean(PIP_ORIGINAL_PREFERENCE, true))
+            assertTrue(preferences.getBoolean(PIP_THIRD_PREFERENCE, false))
+            assertTrue(preferences.getBoolean(PIP_TOP_PREFERENCE, false))
+        }
+        saveUiEvidence("settings-pip-captions")
+    }
+
+    @Test
     fun theSleepTimerLivesInPlaybackAndOnlyJoinsTheGearPopupWhenAsked() {
         showSettings("settings_section_playback")
         composeRule.onNodeWithTag("sleep_timer").performScrollTo().assertIsDisplayed()

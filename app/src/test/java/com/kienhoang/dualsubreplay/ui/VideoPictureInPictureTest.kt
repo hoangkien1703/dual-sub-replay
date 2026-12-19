@@ -26,4 +26,13 @@ class VideoPictureInPictureTest {
         assertEquals(emptyList<String>(), pictureInPictureLines(state, null))
         assertEquals(emptyList<String>(), pictureInPictureLines(state, LearningOverlayContent(null, null, "Waiting")))
     }
+
+    @Test
+    fun overridesApplyOnlyToAvailableLines() {
+        val options = PipCaptions(above = true, third = true)
+        val three = content.copy(thirdText = "Bonjour")
+        assertEquals(listOf("Hola", "Bonjour", "Hello"), pictureInPictureLines(state, three, options))
+        assertEquals(listOf("Hello"), pictureInPictureLines(state, content.copy(translatedText = null), options))
+        assertEquals(emptyList<String>(), pictureInPictureLines(state, content, PipCaptions(original = false, translation = false)))
+    }
 }
