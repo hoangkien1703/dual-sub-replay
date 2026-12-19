@@ -91,7 +91,7 @@ internal fun ColumnScope.ExploreVideo(
     var player by remember { mutableStateOf<VideoView?>(null) }
     var positionMs by remember(video.id) { mutableLongStateOf(resumePosition(video)) }
     val segments = remember(session.transcript, session.translations) { session.segments() }
-    val active = activeLine(segments, positionMs)
+    val active = activeLine(segments, shiftedPositionMs(positionMs, session.subtitleOffsetMs))
     LocalVideoPlayer(
         video = video,
         line = segments.getOrNull(active),
@@ -114,7 +114,8 @@ internal fun ColumnScope.ExploreVideo(
             segments = segments,
             active = active,
             onSeek = { time ->
-                player?.seekTo(time.toInt())
+                val targetMs = (time - session.subtitleOffsetMs).coerceAtLeast(0L)
+                player?.seekTo(targetMs.toInt())
                 player?.start()
             },
             onWord = { tap ->
@@ -267,7 +268,7 @@ private fun VideoLine(
     }
 }
 
-/** Add a subtitle file, AI subtitles, and the two languages. */
+/** Add a subtitle file, AI subtitles, timing sync, and the two languages. */
 @Composable
 private fun ExploreTools(session: ExploreSession) {
     val context = LocalContext.current
@@ -313,6 +314,14 @@ private fun ExploreTools(session: ExploreSession) {
                     session.removeSubtitles()
                 },
                 onKeep = { askRemove = false },
+            )
+        }
+        if (transcript != null && session.aiProgress == null) {
+            SubtitleSyncRow(
+                offsetMs = session.subtitleOffsetMs,
+                onShift = session::shiftSubtitleOffset,
+                onReset = session::resetSubtitleOffset,
+                testTagPrefix = "explore_sync",
             )
         }
         if (transcript == null && session.aiProgress == null) {

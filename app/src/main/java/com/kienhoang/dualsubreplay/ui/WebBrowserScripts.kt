@@ -6,9 +6,11 @@ internal const val WEB_BROWSER_BRIDGE_NAME = "DualSubWebBridge"
 
 /**
  * Tier 1 + Tier 2 HTML5 video subtitle hook for general websites:
- * - Intercepts `.vtt`, `.srt`, `.ttml`, `.dfxp` responses from `fetch` and `XMLHttpRequest`.
- * - Reads `<video>` playback state and `video.textTracks` cues/activeCues.
+ * - Intercepts `.vtt`, `.srt`, `.ttml`, `.dfxp` responses (and extensionless `WEBVTT`/`-->`
+ *   payloads) from `fetch` and `XMLHttpRequest`.
+ * - Reads `<video>` playback state (including same-origin iframes) and `video.textTracks` cues.
  * - Falls back to a lightweight throttled `MutationObserver` on common DOM caption containers.
+ * - Exposes `window.__dsrSeekVideo(ms)` so tapping a subtitle overlay replays the active line.
  */
 internal val WEB_BROWSER_VIDEO_HOOK_SCRIPT =
     """
@@ -20,8 +22,19 @@ internal val WEB_BROWSER_VIDEO_HOOK_SCRIPT =
 
       const SUB_RE = /\.(vtt|srt|ttml|dfxp)(\?|#|${'$'})/i;
       const SUB_CT_RE = /(text\/vtt|application\/ttml|subrip|text\/srt)/i;
+      const TEXT_CT_RE = /^(text\/plain|application\/octet-stream|text\/xml|application\/xml|${'$'})/i;
+      const SUB_URL_HINT_RE = /(sub|caption|vtt|srt|ttml|timedtext)/i;
       const isSubUrl = function(u, ct) {
         return (u && SUB_RE.test(String(u))) || (ct && SUB_CT_RE.test(String(ct)));
+      };
+      const maybeTextSub = function(u, ct) {
+        const cleanCt = String(ct || '').split(';')[0].trim();
+        return TEXT_CT_RE.test(cleanCt) && SUB_URL_HINT_RE.test(String(u || ''));
+      };
+      const looksLikeSubBody = function(body) {
+        if (!body || body.length < 10) return false;
+        const head = body.slice(0, 256).trimStart();
+        return head.startsWith('WEBVTT') || /\d{1,2}:\d{2}[.,]\d{3}\s*-->\s*\d{1,2}:\d{2}/.test(head) || head.indexOf('<tt') !== -1;
       };
 
       const seenUrls = new Set();
@@ -42,8 +55,13 @@ internal val WEB_BROWSER_VIDEO_HOOK_SCRIPT =
           return origFetch.apply(this, arguments).then(function(resp) {
             try {
               const ct = resp.headers && resp.headers.get ? resp.headers.get('content-type') : '';
-              if (resp.ok && isSubUrl(url || resp.url, ct)) {
-                resp.clone().text().then(function(body) { sendPayload(url || resp.url, body); }).catch(function() {});
+              const targetUrl = url || resp.url;
+              if (resp.ok && isSubUrl(targetUrl, ct)) {
+                resp.clone().text().then(function(body) { sendPayload(targetUrl, body); }).catch(function() {});
+              } else if (resp.ok && maybeTextSub(targetUrl, ct)) {
+                resp.clone().text().then(function(body) {
+                  if (looksLikeSubBody(body)) sendPayload(targetUrl, body);
+                }).catch(function() {});
               }
             } catch (_) {}
             return resp;
@@ -62,8 +80,12 @@ internal val WEB_BROWSER_VIDEO_HOOK_SCRIPT =
         this.addEventListener('load', function() {
           try {
             const ct = this.getResponseHeader ? this.getResponseHeader('content-type') : '';
-            if (isSubUrl(this.__dsrUrl || this.responseURL, ct) && typeof this.responseText === 'string') {
-              sendPayload(this.__dsrUrl || this.responseURL, this.responseText);
+            const targetUrl = this.__dsrUrl || this.responseURL;
+            if (typeof this.responseText !== 'string') return;
+            if (isSubUrl(targetUrl, ct)) {
+              sendPayload(targetUrl, this.responseText);
+            } else if (maybeTextSub(targetUrl, ct) && looksLikeSubBody(this.responseText)) {
+              sendPayload(targetUrl, this.responseText);
             }
           } catch (_) {}
         });
@@ -73,28 +95,51 @@ internal val WEB_BROWSER_VIDEO_HOOK_SCRIPT =
       let boundVideo = null;
       let hasTrackCues = false;
       let lastCueKey = '';
+      const fetchedTrackSrcs = new Set();
+
+      const fetchTrackElements = function(video) {
+        if (!video || !video.querySelectorAll || typeof window.fetch !== 'function') return;
+        const els = video.querySelectorAll('track[src]');
+        for (let i = 0; i < els.length; i++) {
+          const el = els[i];
+          const kind = (el.getAttribute('kind') || 'subtitles').toLowerCase();
+          if (kind !== 'subtitles' && kind !== 'captions') continue;
+          const src = el.src || el.getAttribute('src') || '';
+          if (!src || fetchedTrackSrcs.has(src)) continue;
+          fetchedTrackSrcs.add(src);
+          window.fetch(src).then(function(r) { return r.ok ? r.text() : ''; }).then(function(body) {
+            if (body && body.length >= 10) sendPayload(src, body);
+          }).catch(function() {});
+        }
+      };
+
       const readTrackCues = function(video) {
         if (!video || !video.textTracks) return;
         const tracks = video.textTracks;
+        let foundTrack = false;
         for (let i = 0; i < tracks.length; i++) {
           const t = tracks[i];
           if (t.kind !== 'subtitles' && t.kind !== 'captions') continue;
           if (t.mode === 'disabled') { try { t.mode = 'hidden'; } catch (_) {} }
           const cues = t.cues;
-          if (cues && cues.length > 0 && !t.__dsrSent) {
-            t.__dsrSent = true;
-            hasTrackCues = true;
-            const out = [];
-            for (let j = 0; j < cues.length && j < 4000; j++) {
-              const c = cues[j];
-              if (c && c.text) out.push({ s: Math.round(c.startTime * 1000), e: Math.round(c.endTime * 1000), t: String(c.text) });
-            }
-            if (out.length > 0) {
-              try { bridge.onTextTrackCues(t.language || document.documentElement.lang || '', JSON.stringify(out)); } catch (_) {}
+          if (cues && cues.length > 0) {
+            foundTrack = true;
+            if (!t.__dsrSent) {
+              t.__dsrSent = true;
+              hasTrackCues = true;
+              const out = [];
+              for (let j = 0; j < cues.length && j < 4000; j++) {
+                const c = cues[j];
+                if (c && c.text) out.push({ s: Math.round(c.startTime * 1000), e: Math.round(c.endTime * 1000), t: String(c.text) });
+              }
+              if (out.length > 0) {
+                try { bridge.onTextTrackCues(t.language || document.documentElement.lang || '', JSON.stringify(out)); } catch (_) {}
+              }
             }
           }
           const active = t.activeCues;
           if (active && active.length > 0) {
+            foundTrack = true;
             hasTrackCues = true;
             const parts = [];
             let sMs = 0, eMs = 0;
@@ -113,10 +158,28 @@ internal val WEB_BROWSER_VIDEO_HOOK_SCRIPT =
             }
           }
         }
+        if (!foundTrack) fetchTrackElements(video);
+      };
+
+      const collectVideos = function(doc, out) {
+        if (!doc || !doc.querySelectorAll) return;
+        const list = doc.querySelectorAll('video');
+        for (let i = 0; i < list.length; i++) out.push(list[i]);
+        const frames = doc.querySelectorAll('iframe');
+        for (let i = 0; i < frames.length; i++) {
+          try {
+            const sub = frames[i].contentDocument;
+            if (sub) {
+              const subVideos = sub.querySelectorAll('video');
+              for (let j = 0; j < subVideos.length; j++) out.push(subVideos[j]);
+            }
+          } catch (_) {}
+        }
       };
 
       const pickVideo = function() {
-        const list = document.querySelectorAll('video');
+        const list = [];
+        collectVideos(document, list);
         let best = null;
         for (let i = 0; i < list.length; i++) {
           const v = list[i];
@@ -124,6 +187,15 @@ internal val WEB_BROWSER_VIDEO_HOOK_SCRIPT =
           if (!best || (v.videoWidth * v.videoHeight > best.videoWidth * best.videoHeight)) best = v;
         }
         return best;
+      };
+
+      window.__dsrSeekVideo = function(positionMs) {
+        const v = boundVideo || pickVideo();
+        if (!v) return;
+        try {
+          v.currentTime = Math.max(0, Number(positionMs || 0) / 1000);
+          if (v.paused) v.play().catch(function() {});
+        } catch (_) {}
       };
 
       setInterval(function() {
@@ -179,6 +251,12 @@ internal val WEB_BROWSER_VIDEO_HOOK_SCRIPT =
       }
     })();
     """.trimIndent()
+
+/** Seeks the active web `<video>` to [positionMs] so tapping a subtitle overlay replays the line. */
+internal fun webSeekVideoScript(positionMs: Long): String {
+    val safeMs = positionMs.coerceAtLeast(0L)
+    return "(function(){ if (window.__dsrSeekVideo) window.__dsrSeekVideo($safeMs); })();"
+}
 
 /**
  * Enables Bilingual Article Reader mode:
