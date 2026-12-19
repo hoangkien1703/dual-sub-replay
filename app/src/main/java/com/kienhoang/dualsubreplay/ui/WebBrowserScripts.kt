@@ -189,6 +189,10 @@ internal val WEB_BROWSER_VIDEO_HOOK_SCRIPT =
         return best;
       };
 
+      window.__dsrStudyPause = function(paused) {
+        const v = boundVideo || pickVideo();
+        if (v) { if (paused) v.pause(); else v.play().catch(function() {}); }
+      };
       window.__dsrSeekVideo = function(positionMs) {
         const v = boundVideo || pickVideo();
         if (!v) return;
@@ -258,141 +262,207 @@ internal fun webSeekVideoScript(positionMs: Long): String {
     return "(function(){ if (window.__dsrSeekVideo) window.__dsrSeekVideo($safeMs); })();"
 }
 
-/**
- * Enables Bilingual Article Reader mode:
- * - Targets `<p>`, `<h1>`–`<h6>`, `<li>` inside main content (ignoring nav/footer/header/aside).
- * - Lazily batches visible blocks via `IntersectionObserver` to `DualSubWebBridge.onBilingualBlocks`.
- * - Hooks tapped words in article paragraphs into `DualSubWebBridge.onArticleWordTap`.
- */
-internal val WEB_BILINGUAL_READER_ENABLE_SCRIPT =
+internal fun readerScript(
+    run: Int,
+    mode: Int,
+    scale: Int,
+    dark: Boolean,
+): String {
+    val ink = if (dark) "#e6f2fa" else "#162936"
+    val paper = if (dark) "#0d1c28" else "#f7fbff"
+    return READER_TEMPLATE
+        .replace("__RUN__", run.toString())
+        .replace("__MODE__", mode.toString())
+        .replace("__SCALE__", scale.toString())
+        .replace("__INK__", ink)
+        .replace("__PAPER__", paper)
+}
+
+private val READER_TEMPLATE =
     """
     (function() {
       const bridge = window.$WEB_BROWSER_BRIDGE_NAME;
-      if (!bridge) return;
-      if (window.__dsrBilingual && window.__dsrBilingual.active) return;
-
-      if (!document.getElementById('dsr-bilingual-style')) {
-        const style = document.createElement('style');
-        style.id = 'dsr-bilingual-style';
-        style.textContent = '.dsr-bilingual-tr{display:block;opacity:0.76;font-size:0.92em;line-height:1.45;margin:4px 0 10px 0;padding-left:8px;border-left:2px solid rgba(128,128,128,0.45);font-weight:400;font-style:normal;}';
-        (document.head || document.documentElement).appendChild(style);
-      }
-
-      const IGNORED = 'nav, footer, header, aside, script, style, noscript, form, button, [role="navigation"], [role="banner"], [role="contentinfo"], .dsr-bilingual-tr';
-      const root = document.querySelector('article, main, [role="main"]') || document.body;
-      if (!root) return;
-
-      let seq = 0;
-      const pending = [];
-      let flushTimer = null;
-      const flush = function() {
-        flushTimer = null;
-        if (pending.length === 0) return;
-        const batch = pending.splice(0, 8);
-        const lang = document.documentElement.lang || '';
-        try { bridge.onBilingualBlocks(lang, JSON.stringify(batch)); } catch (_) {}
-        if (pending.length > 0) flushTimer = setTimeout(flush, 120);
-      };
-
-      const observer = new IntersectionObserver(function(entries) {
-        for (let i = 0; i < entries.length; i++) {
-          const entry = entries[i];
-          if (!entry.isIntersecting) continue;
-          const el = entry.target;
-          observer.unobserve(el);
-          if (el.getAttribute('data-dsr-done') === '1') continue;
-          el.setAttribute('data-dsr-done', '1');
-          const text = (el.innerText || '').replace(/\s+/g, ' ').trim();
-          if (text.length < 12) continue;
-          pending.push({ id: el.getAttribute('data-dsr-id'), text: text.slice(0, 1200) });
+      if (!bridge || !document.body) return false;
+      if (window.__dsrBilingual?.stop) window.__dsrBilingual.stop();
+      const run = __RUN__;
+      const mode = __MODE__;
+      const records = new Map(), roots = new Set(), dirty = new Set();
+      const ignored = 'nav,footer,header,aside,script,style,noscript,form,button,input,textarea,select,pre,code,[contenteditable],[role="textbox"],[role="navigation"],[role="banner"],[aria-hidden="true"],[hidden],[translate="no"],.dsr-bilingual-tr';
+      const semantic = 'p,h1,h2,h3,h4,h5,h6,li,blockquote,figcaption,[role="heading"]';
+      const candidates = semantic + ',div,span';
+      let seq = 0, timer, flushTimer, pending = [];
+      const clean = el => (el.innerText || '').replace(/\s+/g,' ').trim();
+      function skip(el) {
+        for (let node = el; node; node = node.getRootNode().host) {
+          if (node.closest(ignored)) return true;
         }
-        if (pending.length > 0 && !flushTimer) flushTimer = setTimeout(flush, 120);
-      }, { rootMargin: '200px 0px' });
-
-      const blocks = root.querySelectorAll('p, h1, h2, h3, h4, h5, h6, li');
-      for (let i = 0; i < blocks.length; i++) {
-        const el = blocks[i];
-        if (el.closest(IGNORED)) continue;
-        if (el.querySelector('p, h1, h2, h3, h4, h5, h6')) continue;
-        const text = (el.innerText || '').replace(/\s+/g, ' ').trim();
-        if (text.length < 12 || /^[\d\s.,:%/+-]+${'$'}/.test(text)) continue;
-        const id = 'dsr_' + (++seq);
-        el.setAttribute('data-dsr-id', id);
+        return el.querySelector(ignored + ',video,iframe,' + semantic) ||
+          (!el.matches(semantic) && (el.parentElement?.closest(semantic) ||
+            el.querySelector('div') || (el.matches('span') && el.parentElement?.matches('div,span') &&
+            !el.parentElement.querySelector('div,' + semantic + ',' + ignored))));
+      }
+      function send() {
+        flushTimer = null;
+        const batch = pending.splice(0,8);
+        if (batch.length) bridge.onBilingualBlocks(run, document.documentElement.lang || '', JSON.stringify(batch));
+        if (pending.length) flushTimer = setTimeout(send,120);
+      }
+      const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          const el = entry.target;
+          if (!entry.isIntersecting || !el.isConnected || skip(el)) continue;
+          observer.unobserve(el);
+          const text = clean(el);
+          if (!/\p{L}/u.test(text) || text.length < 2 || text.length > 48000) continue;
+          const id = run + '_' + (++seq);
+          el.setAttribute('data-dsr-id',id);
+          const parts = [];
+          for (let rest = text; rest;) {
+            let end = Math.min(rest.length,1000);
+            if (end < rest.length) {
+              const stop = rest.slice(0,end).search(/[.!?。！？]\s*[^.!?。！？]*$/u);
+              if (stop >= 400) end = stop + 1;
+              else if (rest.lastIndexOf(' ',end) > 400) end = rest.lastIndexOf(' ',end);
+              if (/[\uD800-\uDBFF]/.test(rest[end-1])) end--;
+            }
+            pending.push({id:id+'_'+parts.length,text:rest.slice(0,end)});
+            parts.push('');
+            rest = rest.slice(end).trimStart();
+          }
+          records.set(id,{el,text,parts});
+        }
+        if (pending.length && !flushTimer) flushTimer = setTimeout(send,90);
+      },{rootMargin:'240px 0px'});
+      function clear(record) {
+        const el = record.el;
+        record.tr?.remove();
+        el.removeAttribute('data-dsr-id');
+        el.classList.remove('dsr-original');
+        observer.unobserve(el);
+      }
+      function watch(el) {
+        if (el.shadowRoot) attach(el.shadowRoot);
+        if (!el.matches(candidates) || el.hasAttribute('data-dsr-id') || skip(el)) return;
         observer.observe(el);
       }
-
-      const wordClickHandler = function(ev) {
-        if (!ev || ev.defaultPrevented) return;
-        const target = ev.target;
-        if (!target || target.closest('a, button, input, textarea, select, video, .dsr-bilingual-tr')) return;
-        const block = target.closest('[data-dsr-id]');
-        if (!block) return;
-        let range = null;
-        if (document.caretRangeFromPoint) {
-          range = document.caretRangeFromPoint(ev.clientX, ev.clientY);
-        } else if (document.caretPositionFromPoint) {
-          const pos = document.caretPositionFromPoint(ev.clientX, ev.clientY);
-          if (pos) {
-            range = document.createRange();
-            range.setStart(pos.offsetNode, pos.offset);
+      function update() {
+        timer = null;
+        for (const [id,r] of records) {
+          if (!r.el.isConnected || (dirty.has(r.el) && (skip(r.el) || clean(r.el) !== r.text))) {
+            clear(r);
+            records.delete(id);
           }
         }
-        if (!range || !range.startContainer || range.startContainer.nodeType !== 3) return;
-        const txt = range.startContainer.textContent || '';
-        const off = range.startOffset;
-        let s = off, e = off;
-        const wordChar = /[\p{L}\p{N}'’-]/u;
-        while (s > 0 && wordChar.test(txt.charAt(s - 1))) s--;
-        while (e < txt.length && wordChar.test(txt.charAt(e))) e++;
-        const word = txt.slice(s, e).trim();
-        if (!word || word.length > 48) return;
-        const sentence = (block.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 400);
-        try { bridge.onArticleWordTap(word, sentence, document.documentElement.lang || ''); } catch (_) {}
-      };
-      root.addEventListener('click', wordClickHandler, false);
-
+        for (const node of dirty) {
+          if (!node.isConnected) continue;
+          if (node.nodeType === 1) watch(node);
+          if (node.nodeType === 11 || node === document.body || !node.hasAttribute('data-dsr-id'))
+            node.querySelectorAll('*').forEach(watch);
+        }
+        dirty.clear();
+      }
+      const changes = new MutationObserver(list => {
+        for (const m of list) {
+          const parent = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+          if (parent?.closest('.dsr-bilingual-tr')) continue;
+          const nodes = [...m.addedNodes,...m.removedNodes];
+          if (nodes.length && nodes.every(n=>n.classList?.contains('dsr-bilingual-tr'))) continue;
+          const block = parent?.closest('[data-dsr-id]');
+          if (block) dirty.add(block);
+          for (const node of m.addedNodes) if (node.nodeType === 1) dirty.add(node);
+          if (!block && parent && parent !== document.body && (m.type === 'characterData' || nodes.some(n=>n.nodeType===3))) dirty.add(parent);
+        }
+        if (!timer) timer = setTimeout(update,180);
+      });
+      function attach(root) {
+        if (roots.has(root)) return;
+        roots.add(root);
+        const style = document.createElement('style');
+        style.className = 'dsr-reader-style';
+        style.textContent = '.dsr-bilingual-tr{display:block;opacity:.9;font-size:.95em;line-height:1.55;margin:.3em 0 .8em;padding-inline-start:.65em;border-inline-start:2px solid #8099a8;font-weight:400;font-style:normal;overflow-wrap:anywhere}' +
+          (mode === 1 ? '.dsr-original{display:none!important}' : '') +
+          (mode === 2 ? '.dsr-original,.dsr-bilingual-tr{font:normal __SCALE__%/1.65 sans-serif!important;max-width:65ch!important;text-align:start!important;padding:.45em!important;color:__INK__!important;background:__PAPER__!important}' : '') +
+          '@media(prefers-reduced-motion:no-preference){.dsr-bilingual-tr{animation:dsrShow .15s ease-out}@keyframes dsrShow{from{opacity:0}}}';
+        (root === document.body ? document.head : root).appendChild(style);
+        root.addEventListener('click',wordClickHandler,false);
+        changes.observe(root,{subtree:true,childList:true,characterData:true});
+        dirty.add(root);
+      }
+      const wordClickHandler = function(ev) {
+            if (!ev || ev.defaultPrevented || !window.getSelection().isCollapsed) return;
+            const target = ev.composedPath()[0];
+            if (!target || target.closest('a, button, input, textarea, select, video, .dsr-bilingual-tr')) return;
+            const block = target.closest('[data-dsr-id]');
+            if (!block) return;
+            let range = null;
+            if (document.caretRangeFromPoint) {
+              range = document.caretRangeFromPoint(ev.clientX, ev.clientY);
+            } else if (document.caretPositionFromPoint) {
+              const pos = document.caretPositionFromPoint(ev.clientX, ev.clientY);
+              if (pos) {
+                range = document.createRange();
+                range.setStart(pos.offsetNode, pos.offset);
+              }
+            }
+            if (!range || !range.startContainer || range.startContainer.nodeType !== 3) return;
+            const txt = range.startContainer.textContent || '';
+            const off = range.startOffset;
+            let s = off, e = off;
+            const wordChar = /[\p{L}\p{N}'’-]/u;
+            while (s > 0 && wordChar.test(txt.charAt(s - 1))) s--;
+            while (e < txt.length && wordChar.test(txt.charAt(e))) e++;
+            const word = txt.slice(s, e).trim();
+            if (!word || word.length > 48) return;
+            const sentence = (block.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 400);
+            try { bridge.onArticleWordTap(word, sentence, document.documentElement.lang || ''); } catch (_) {}
+          };
+      attach(document.body);
+      update();
       window.__dsrBilingual = {
-        active: true,
+        apply: function(map) {
+          let rendered = 0;
+          for (const [key,value] of Object.entries(map)) {
+            const index = key.lastIndexOf('_'), id = key.slice(0,index);
+            const r = records.get(id);
+            if (!r || !r.el.isConnected || r.tr || clean(r.el)!==r.text || skip(r.el)) continue;
+            r.parts[Number(key.slice(index+1))] = value;
+            if (!r.parts.every(Boolean)) continue;
+            const tr = document.createElement('div');
+            tr.className = 'dsr-bilingual-tr';
+            tr.dir = 'auto';
+            tr.textContent = r.parts.join(' ');
+            const before = r.el.getBoundingClientRect().bottom;
+            r.el.insertAdjacentElement('afterend',tr);
+            r.el.classList.add('dsr-original');
+            if (before < 0) window.scrollBy(0,tr.getBoundingClientRect().bottom-before);
+            r.tr = tr;
+            rendered++;
+          }
+          return rendered;
+        },
         stop: function() {
-          this.active = false;
-          try { observer.disconnect(); } catch (_) {}
-          try { root.removeEventListener('click', wordClickHandler, false); } catch (_) {}
-          document.querySelectorAll('.dsr-bilingual-tr').forEach(function(n) { n.remove(); });
-          document.querySelectorAll('[data-dsr-id]').forEach(function(n) {
-            n.removeAttribute('data-dsr-id');
-            n.removeAttribute('data-dsr-done');
+          clearTimeout(timer);
+          clearTimeout(flushTimer);
+          observer.disconnect();
+          changes.disconnect();
+          records.forEach(clear);
+          roots.forEach(root=>{
+            root.removeEventListener('click',wordClickHandler,false);
+            (root === document.body ? document.head : root).querySelectorAll('.dsr-reader-style').forEach(s=>s.remove());
           });
+          delete window.__dsrBilingual;
         }
       };
+      return true;
     })();
     """.trimIndent()
 
-/** Disables Bilingual Article Reader mode and removes injected translation blocks. */
 internal const val WEB_BILINGUAL_READER_DISABLE_SCRIPT =
-    "(function(){ if (window.__dsrBilingual) window.__dsrBilingual.stop(); })();"
+    "(function(){ if (window.__dsrBilingual?.stop) window.__dsrBilingual.stop(); })();"
 
-/** Renders translated text beneath each matched `data-dsr-id` block in the DOM. */
 internal fun applyBilingualTranslationsScript(translations: Map<String, String>): String {
     val payload = JSONObject()
     translations.forEach { (id, text) -> payload.put(id, text) }
     val json = JSONObject.quote(payload.toString())
-    return """
-        (function() {
-          const map = JSON.parse($json);
-          Object.keys(map).forEach(function(id) {
-            const el = document.querySelector('[data-dsr-id="' + id + '"]');
-            if (!el) return;
-            const next = el.nextElementSibling;
-            if (next && next.classList && next.classList.contains('dsr-bilingual-tr') && next.getAttribute('data-dsr-for') === id) {
-              next.textContent = map[id];
-              return;
-            }
-            const div = document.createElement('div');
-            div.className = 'dsr-bilingual-tr';
-            div.setAttribute('data-dsr-for', id);
-            div.textContent = map[id];
-            el.insertAdjacentElement('afterend', div);
-          });
-        })();
-        """.trimIndent()
+    return "window.__dsrBilingual?.apply(JSON.parse($json))"
 }

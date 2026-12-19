@@ -335,6 +335,8 @@ fun DualSubApp(
                 state = state,
                 actions = viewModel.exploreActions,
                 onOpenWebBrowser = { viewModel.openNewTabAt(WEB_BROWSER_HOME_URL) },
+                onTab = { viewModel.switchTab(it) },
+                onOpenLink = { viewModel.openExploreLink(it) },
                 onDismiss = { showExplore = false },
             )
         }

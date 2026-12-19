@@ -7,6 +7,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,19 +22,26 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
@@ -49,9 +59,14 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -120,15 +135,39 @@ internal fun ColumnScope.ExploreVideo(
     val segments = remember(session.transcript, session.translations) { session.segments() }
     val active = activeLine(segments, shiftedPositionMs(positionMs, session.subtitleOffsetMs))
     val activeSegment = segments.getOrNull(active)
+    val study = remember(video.id) { ExploreStudy() }
+    val layout = remember(video.id) { VideoLayout(context, video.id) }
+    val seek: (Long) -> Unit = { time ->
+        player?.seekTo((time - session.subtitleOffsetMs).coerceAtLeast(0).toInt())
+        player?.start()
+    }
+    var playing by remember { mutableStateOf(false) }
+    if (!loopLine) {
+        StudyPlaybackEffect(study, segments, shiftedPositionMs(positionMs, session.subtitleOffsetMs), !playing, seek, {
+            player?.pause()
+        }, { player?.start() })
+    }
+    val screen = LocalConfiguration.current
+    val height =
+        layout.height.takeIf {
+            it > 0
+        } ?: if (layout.portrait) screen.screenHeightDp * .46f else screen.screenWidthDp / VIDEO_ASPECT
     LocalVideoPlayer(
+        layout = layout,
         video = video,
-        line = activeSegment,
+        line = if (study.hidden) activeSegment?.copy(translatedText = null) else activeSegment,
         fullscreen = fullscreen,
         loopLine = loopLine,
         onToggleLoopLine = { loopLine = !loopLine },
-        modifier = if (fullscreen) Modifier.weight(1f) else Modifier.aspectRatio(VIDEO_ASPECT),
+        modifier =
+            if (fullscreen) {
+                Modifier.weight(1f)
+            } else {
+                Modifier.height(height.coerceIn(100f, (screen.screenHeightDp * .56f).coerceAtLeast(100f)).dp)
+            },
         onPlayer = { player = it },
         onTick = { position, duration ->
+            playing = player?.isPlaying == true
             positionMs = position
             session.positionMs = position
             if (duration > 0) session.durationMs = duration
@@ -141,23 +180,26 @@ internal fun ColumnScope.ExploreVideo(
         onToggleFullscreen = onToggleFullscreen,
     )
     if (!fullscreen) {
-        ExploreTools(session)
-        ExploreLines(
-            state = state,
-            session = session,
-            segments = segments,
-            active = active,
-            onSeek = { time ->
-                val targetMs = (time - session.subtitleOffsetMs).coerceAtLeast(0L)
-                player?.seekTo(targetMs.toInt())
-                player?.start()
-            },
-            onWord = { tap ->
-                val source = session.spoken ?: return@ExploreLines
-                player?.pause()
-                actions.selectWord(learningSelection(tap, TranslationLanguages.normalize(source), session.target, videoId = null))
-            },
-        )
+        PlayerDivider(layout, height, screen.screenHeightDp)
+        LocalTools(session, layout, study, segments, active, seek)
+        if (session.translationFailed) RetrySubtitles(session::translateMissing)
+        if (study.panel) {
+            ExploreLines(
+                state = state,
+                source = session.spoken?.let(TranslationLanguages::normalize),
+                target = session.target,
+                study = study,
+                actions = actions,
+                segments = segments,
+                active = active,
+                onSeek = seek,
+                onWord = { tap ->
+                    val source = session.spoken ?: return@ExploreLines
+                    player?.pause()
+                    actions.selectWord(learningSelection(tap, TranslationLanguages.normalize(source), session.target, videoId = null))
+                },
+            )
+        }
     }
 }
 
@@ -172,6 +214,7 @@ internal fun activeLine(
 
 @Composable
 private fun LocalVideoPlayer(
+    layout: VideoLayout,
     video: LocalVideo,
     line: SubtitleSegment?,
     fullscreen: Boolean,
@@ -198,6 +241,9 @@ private fun LocalVideoPlayer(
             video = video,
             onError = { failed = true },
             onPrepared = { mp, dur ->
+                layout.width = mp.videoWidth
+                layout.videoHeight = mp.videoHeight
+                layout.portrait = mp.videoHeight > mp.videoWidth
                 mediaPlayer = mp
                 prepared = true
                 durationMs = dur
@@ -228,6 +274,7 @@ private fun LocalVideoPlayer(
         }
     }
     LocalVideoPlayerSurface(
+        layout = layout,
         view = view,
         failed = failed,
         line = line,
@@ -304,8 +351,10 @@ private fun LocalVideoLifecycle(
     onPaused: () -> Unit,
     onTick: (positionMs: Long, durationMs: Long, playing: Boolean) -> Unit,
 ) {
+    val tick by rememberUpdatedState(onTick)
+    val ready by rememberUpdatedState(prepared)
     val save by rememberUpdatedState(onSave)
-    val saveNow = { if (prepared) save(view.currentPosition.toLong(), view.duration.toLong()) }
+    val saveNow = { if (ready) save(view.currentPosition.toLong(), view.duration.toLong()) }
     LifecycleResumeEffect(view) {
         onPauseOrDispose {
             saveNow()
@@ -326,7 +375,7 @@ private fun LocalVideoLifecycle(
         while (true) {
             val pos = view.currentPosition.toLong().coerceAtLeast(0L)
             val dur = view.duration.toLong().coerceAtLeast(0L)
-            onTick(pos, dur, view.isPlaying)
+            tick(pos, dur, view.isPlaying)
             if (view.isPlaying && kotlin.math.abs(pos - lastSaved) >= SAVE_POSITION_EVERY_MS) {
                 lastSaved = pos
                 saveNow()
@@ -338,6 +387,7 @@ private fun LocalVideoLifecycle(
 
 @Composable
 private fun LocalVideoPlayerSurface(
+    layout: VideoLayout,
     view: VideoView,
     failed: Boolean,
     line: SubtitleSegment?,
@@ -358,18 +408,22 @@ private fun LocalVideoPlayerSurface(
     onToggleOverlay: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val tap by rememberUpdatedState(onTapSurface)
+    val seek by rememberUpdatedState(onSeek)
     Box(
         modifier
             .fillMaxWidth()
+            .clipToBounds()
             .background(MaterialTheme.colorScheme.scrim)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onTapSurface,
-            ),
+            .pointerInput(view) {
+                detectTapGestures(onTap = { tap() }, onDoubleTap = { point ->
+                    val jump = if (point.x < size.width / 2f) -10000L else 10000L
+                    seek((view.currentPosition + jump).coerceIn(0L, view.duration.toLong().coerceAtLeast(0)))
+                })
+            },
         contentAlignment = Alignment.Center,
     ) {
-        AndroidView(factory = { view }, modifier = Modifier.fillMaxSize())
+        VideoSurface(view, layout)
         if (failed) {
             Text(
                 stringResource(R.string.explore_error),
@@ -815,17 +869,28 @@ private fun RemoveSubtitlesDialog(
 
 /** The video's lines; the playing one stays in view, and a tap plays from a line. */
 @Composable
-private fun ColumnScope.ExploreLines(
+internal fun ColumnScope.ExploreLines(
     state: DualSubUiState,
-    session: ExploreSession,
+    source: String?,
+    target: String,
+    study: ExploreStudy,
+    actions: ExploreActions,
     segments: List<SubtitleSegment>,
     active: Int,
     onSeek: (Long) -> Unit,
     onWord: (WordTap) -> Unit,
 ) {
+    study.selection?.let { line -> StudySelection(line, source, target, onWord) { study.selection = null } }
     val list = rememberLazyListState()
-    LaunchedEffect(active) {
-        if (active >= 0 && !list.isScrollInProgress) list.animateScrollToItem((active - 1).coerceAtLeast(0))
+    var follow by remember { mutableStateOf(true) }
+    LaunchedEffect(list) { list.interactionSource.interactions.collect { if (it is DragInteraction.Start) follow = false } }
+    if (!follow) {
+        TextButton(onClick = {
+            follow = true
+        }, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text(stringResource(R.string.explore_follow)) }
+    }
+    LaunchedEffect(active, follow) {
+        if (active >= 0 && follow) list.animateScrollToItem((active - 1).coerceAtLeast(0))
     }
     if (segments.isEmpty()) {
         Text(
@@ -836,7 +901,7 @@ private fun ColumnScope.ExploreLines(
         )
         return
     }
-    val source = session.spoken?.let(TranslationLanguages::normalize)
+    val third = thirdStudyLines(state, source, target, segments, active, actions)
     LazyColumn(
         Modifier.weight(1f).fillMaxWidth().testTag("explore_lines"),
         state = list,
@@ -846,16 +911,141 @@ private fun ColumnScope.ExploreLines(
             CompactSubtitleCard(
                 segment = segment,
                 active = index == active,
-                fontScale = state.fontScale,
+                fontScale = state.fontScale * study.scale,
+                showTranslation = !study.hidden,
+                originalColor = subtitleColor(state.originalColorKey, appThemeIsLight()),
+                translatedColor = subtitleColor(state.translatedColorKey, appThemeIsLight()),
+                highlightColor = subtitleColor(state.highlightColorKey, appThemeIsLight()),
+                thirdText = if (study.hidden) null else third[segment.originalText],
+                thirdLanguage = state.thirdLanguage,
                 onReplay = { onSeek(segment.startMs) },
                 wordLearningEnabled = state.wordLearningEnabled && source != null,
                 wordLearningTarget = state.wordLearningTarget,
                 tapToLearnEnabled = state.tapToLearnEnabled && source != null,
                 resolvedSourceLanguage = source,
-                targetLanguage = session.target,
+                targetLanguage = target,
                 onWordClick = onWord,
                 translationPosition = state.translationPosition,
             )
         }
+    }
+}
+
+private class VideoLayout(
+    context: android.content.Context,
+    id: String,
+) {
+    private val prefs = context.getSharedPreferences("explore_places", 0)
+    private val key = "layout_$id"
+    var portrait by mutableStateOf(false)
+    var videoHeight by androidx.compose.runtime.mutableIntStateOf(0)
+    var width by androidx.compose.runtime.mutableIntStateOf(0)
+    var height by mutableFloatStateOf(prefs.getFloat(key, 0f))
+    var mode by androidx.compose.runtime.mutableIntStateOf(prefs.getInt(key + "mode", 0))
+
+    fun save() =
+        prefs
+            .edit()
+            .putFloat(key, height)
+            .putInt(key + "mode", mode)
+            .apply()
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LocalTools(
+    session: ExploreSession,
+    layout: VideoLayout,
+    study: ExploreStudy,
+    lines: List<SubtitleSegment>,
+    active: Int,
+    seek: (Long) -> Unit,
+) {
+    var open by remember { mutableStateOf(false) }
+    if (session.transcript == null) {
+        Column(Modifier.heightIn(max = 220.dp).verticalScroll(rememberScrollState())) { ExploreTools(session) }
+        return
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        TextButton(onClick = { open = true }, modifier = Modifier.testTag("explore_settings")) {
+            Icon(Icons.Default.Settings, stringResource(R.string.player_subtitle_settings))
+            Text(stringResource(R.string.player_source_to_target, session.spoken ?: "?", session.target), maxLines = 1)
+        }
+        Box(Modifier.weight(1f)) { StudyControls(study, lines, active, seek) }
+    }
+    if (open) {
+        ModalBottomSheet(onDismissRequest = { open = false }) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
+                ExploreTools(session)
+                FlowRow(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(R.string.explore_fit, R.string.explore_fill, R.string.explore_original).forEachIndexed { i, label ->
+                        FilterChip(selected = layout.mode == i, onClick = {
+                            layout.mode = i
+                            layout.save()
+                        }, label = { Text(stringResource(label)) })
+                    }
+                    FilterChip(
+                        selected = study.panel,
+                        onClick = { study.panel = !study.panel },
+                        label = { Text(stringResource(R.string.explore_study)) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlayerDivider(
+    layout: VideoLayout,
+    height: Float,
+    screenHeight: Int,
+) {
+    val density = LocalDensity.current.density
+    Box(
+        Modifier.fillMaxWidth().height(16.dp).pointerInput(layout, layout.portrait, screenHeight) {
+            detectVerticalDragGestures(onDragEnd = { layout.save() }) { change, delta ->
+                change.consume()
+                layout.height =
+                    ((layout.height.takeIf { it > 0 } ?: height) + delta / density).coerceIn(
+                        100f,
+                        (screenHeight * .56f).coerceAtLeast(100f),
+                    )
+            }
+        },
+        contentAlignment = Alignment.Center,
+    ) { Box(Modifier.size(44.dp, 4.dp).background(MaterialTheme.colorScheme.outline)) }
+}
+
+@Composable
+private fun VideoSurface(
+    view: VideoView,
+    layout: VideoLayout,
+) {
+    var bounds by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+    Box(Modifier.fillMaxSize().onSizeChanged { bounds = it }, contentAlignment = Alignment.Center) {
+        val width = layout.width
+        val height = layout.videoHeight
+        val scale =
+            if (width > 0 && height > 0 && bounds.width > 0 && bounds.height > 0) {
+                val x = bounds.width.toFloat() / width
+                val y = bounds.height.toFloat() / height
+                when (layout.mode) {
+                    1 -> maxOf(x, y)
+                    2 -> 1f
+                    else -> minOf(x, y)
+                }
+            } else {
+                null
+            }
+        val size =
+            if (scale !=
+                null
+            ) {
+                with(LocalDensity.current) { Modifier.requiredSize((width * scale).toDp(), (height * scale).toDp()) }
+            } else {
+                Modifier.fillMaxSize()
+            }
+        AndroidView(factory = { view }, modifier = size)
     }
 }

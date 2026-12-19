@@ -170,6 +170,7 @@ internal class ExploreSession(
 
     fun removeSubtitles() {
         aiJob?.cancel()
+        translationFailed = false
         translateJob?.cancel()
         transcript = null
         translations = emptyMap()
@@ -243,12 +244,16 @@ internal class ExploreSession(
     }
 
     /** Translates the lines without a translation yet, those after the video's position first. */
-    private fun translateMissing() {
+    var translationFailed by mutableStateOf(false)
+        private set
+
+    fun translateMissing() {
+        translateJob?.cancel()
+        translationFailed = false
         val source = spoken ?: return
         if (TranslationLanguages.targetCode(source) == TranslationLanguages.targetCode(target)) return
         val cues = transcript?.cues.orEmpty()
         if (cues.isEmpty()) return
-        translateJob?.cancel()
         translateJob =
             scope.launch {
                 val from = cues.indexOfFirst { it.endMs >= positionMs }.coerceAtLeast(0)
@@ -261,8 +266,13 @@ internal class ExploreSession(
                             throw error
                         } catch (_: Exception) {
                             null
-                        } ?: break
-                    translations = translations + batch.zip(done).mapNotNull { (line, text) -> text?.let { line to it } }
+                        }
+                    if (done == null || done.size != batch.size || done.any { it.isNullOrBlank() })translationFailed = true
+                    if (done == null)break
+                    translations = translations +
+                        batch.zip(done).mapNotNull { (line, text) ->
+                            text?.takeIf { it.isNotBlank() }?.let { line to it }
+                        }
                 }
             }
     }

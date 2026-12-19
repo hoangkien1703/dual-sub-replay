@@ -17,10 +17,14 @@ import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -28,6 +32,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -39,8 +45,13 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -51,6 +62,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -60,8 +72,10 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
@@ -69,6 +83,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
@@ -89,6 +104,7 @@ import com.kienhoang.dualsubreplay.ui.theme.IconButton
 import com.kienhoang.dualsubreplay.ui.theme.OutlinedButton
 import com.kienhoang.dualsubreplay.ui.theme.TextButton
 import kotlinx.coroutines.flow.MutableStateFlow
+import org.json.JSONTokener
 
 private val ALL_HTTPS_ORIGINS = setOf("*")
 private val SUBTITLE_MIME_TYPES = arrayOf("text/*", "application/x-subrip", "application/octet-stream", "*/*")
@@ -131,21 +147,32 @@ internal fun WebBrowserScreen(
     var handledNavId by remember { mutableLongStateOf(navigationRequestId) }
 
     val onScreen = remember { MutableStateFlow(true) }
+
     val session =
-        remember(exploreActions) {
-            WebBrowserSession(
-                actions = exploreActions,
-                scope = scope,
-                initialSource = state.sourcePreference,
-                initialTarget = state.targetLanguage,
-                onApplyBilingualDom = { map ->
-                    webViewRef?.post { webViewRef?.evaluateJavascript(applyBilingualTranslationsScript(map), null) }
-                },
-            )
+        remember(account, exploreActions) {
+            lateinit var reader: WebBrowserSession
+            reader =
+                WebBrowserSession(
+                    actions = exploreActions,
+                    scope = scope,
+                    initialSource = state.sourcePreference,
+                    initialTarget = state.targetLanguage,
+                    onApplyBilingualDom = { map ->
+                        val run =
+                            map.keys
+                                .first()
+                                .substringBefore('_')
+                                .toIntOrNull()
+                        webViewRef?.evaluateJavascript(applyBilingualTranslationsScript(map)) { count ->
+                            if (run != null) reader.onRendered(run, count.toIntOrNull() ?: 0)
+                        }
+                    },
+                )
+            reader
         }
 
     val webView =
-        remember(account) {
+        remember(account, session) {
             createGeneralWebView(
                 context = context,
                 account = account,
@@ -166,6 +193,14 @@ internal fun WebBrowserScreen(
             )
         }
     webViewRef = webView
+    val dark = !appThemeIsLight()
+    LaunchedEffect(webView, session.readerRun) {
+        if (session.bilingualReadEnabled) {
+            webView.evaluateJavascript(readerScript(session.readerRun, session.readerMode, session.readerScale, dark), null)
+        } else {
+            webView.evaluateJavascript(WEB_BILINGUAL_READER_DISABLE_SCRIPT, null)
+        }
+    }
 
     LaunchedEffect(navigationRequestId, initialUrl, webView) {
         if (navigationRequestId == handledNavId) return@LaunchedEffect
@@ -230,7 +265,9 @@ private fun WebBrowserLifecycle(
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
+            session.setBilingualRead(false)
             session.stopLiveAi()
+            ExplorePlaces.rememberPosition(webView)
             webView.onPause()
             webView.destroy()
         }
@@ -266,8 +303,9 @@ private fun WebBrowserContent(
         val seekTarget = (line.startMs - session.subtitleOffsetMs).coerceAtLeast(0L)
         webView.evaluateJavascript(webSeekVideoScript(seekTarget), null)
     }
+    val panel = remember(session.pageId) { WebPanel() }
     val overlaySegment = session.currentOverlaySegment()
-
+    val compact = compactToolbar(webView, session.pageId)
     Column(modifier.fillMaxSize().testTag("web_browser_screen")) {
         WebBrowserToolbar(
             address = addressText,
@@ -280,39 +318,56 @@ private fun WebBrowserContent(
             },
             canGoBack = canGoBack,
             canGoForward = canGoForward,
+            compact = compact,
             loading = loadProgress < 100,
             onBack = { if (webView.canGoBack()) webView.goBack() },
             onForward = { if (webView.canGoForward()) webView.goForward() },
             onReloadOrStop = { if (loadProgress < 100) webView.stopLoading() else webView.reload() },
             translateAction = { WebTranslateAction(session = session, webView = webView) },
         )
+        ReaderStatus(session)
         if (loadProgress in 1..99) {
             LinearProgressIndicator(progress = { loadProgress / 100f }, modifier = Modifier.fillMaxWidth().height(2.dp))
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             AndroidView(factory = { webView }, modifier = Modifier.fillMaxSize())
-            WebVideoSubtitleOverlay(
-                segment = overlaySegment,
-                state = state,
-                sourceLanguage = session.resolvedSourceCode(),
-                targetLanguage = session.targetLanguage,
-                onReplay = { overlaySegment?.let(replayLine) },
-                onWordClick = session::onSubtitleWordTap,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 12.dp, vertical = 12.dp),
-            )
+            if (panel.mode == 0) {
+                WebVideoSubtitleOverlay(
+                    segment = overlaySegment,
+                    state = state,
+                    sourceLanguage = session.resolvedSourceCode(),
+                    targetLanguage = session.targetLanguage,
+                    onReplay = { overlaySegment?.let(replayLine) },
+                    onWordClick = session::onSubtitleWordTap,
+                    modifier =
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .offset { IntOffset(0, panel.drag.toInt()) }
+                            .pointerInput(panel) {
+                                detectVerticalDragGestures { change, dy ->
+                                    change.consume()
+                                    panel.drag = (panel.drag + dy).coerceIn(-240.dp.toPx(), 0f)
+                                }
+                            }.padding(horizontal = 12.dp, vertical = 12.dp),
+                )
+            }
         }
         if (session.hasVideo) {
-            WebVideoControlBar(
-                tier = session.tier,
-                subtitleOffsetMs = session.subtitleOffsetMs,
-                fileProblem = session.fileProblem,
-                liveAiEnabled = session.liveAiEnabled,
-                onAddSubtitleFile = { pickSubtitleFile.launch(SUBTITLE_MIME_TYPES) },
-                onRemoveFileSubtitles = session::clearFileSubtitles,
-                onShiftOffset = session::shiftSubtitleOffset,
-                onResetOffset = session::resetSubtitleOffset,
-                onToggleLiveAi = session::toggleLiveAi,
-            )
+            WebStudyPanel(panel, session, state, webView, overlaySegment, replayLine)
+            if (session.translationFailed)RetrySubtitles(session::retrySubtitles)
+            if (panel.tools || session.fileProblem != null || session.liveAiEnabled) {
+                WebVideoControlBar(
+                    tier = session.tier,
+                    subtitleOffsetMs = session.subtitleOffsetMs,
+                    fileProblem = session.fileProblem,
+                    liveAiEnabled = session.liveAiEnabled,
+                    onAddSubtitleFile = { pickSubtitleFile.launch(SUBTITLE_MIME_TYPES) },
+                    onRemoveFileSubtitles = session::clearFileSubtitles,
+                    onShiftOffset = session::shiftSubtitleOffset,
+                    onResetOffset = session::resetSubtitleOffset,
+                    onToggleLiveAi = session::toggleLiveAi,
+                )
+            }
         }
     }
 
@@ -416,8 +471,8 @@ private fun createGeneralWebView(
                     cookies.flush()
                     onNavState(url.orEmpty(), view.canGoBack(), view.canGoForward())
                     view.evaluateJavascript(WEB_BROWSER_VIDEO_HOOK_SCRIPT, null)
-                    if (session.bilingualReadEnabled) {
-                        view.evaluateJavascript(WEB_BILINGUAL_READER_ENABLE_SCRIPT, null)
+                    if (url == view.url && url != null) {
+                        session.pageReady(url, view)
                     }
                 }
             }
@@ -492,10 +547,11 @@ private class WebBrowserJsBridge(
 
     @JavascriptInterface
     fun onBilingualBlocks(
+        run: Int,
         lang: String,
         blocksJson: String,
     ) {
-        mainHandler.post { session.onBilingualBlocks(lang, blocksJson) }
+        mainHandler.post { session.onBilingualBlocks(run, lang, blocksJson) }
     }
 
     @JavascriptInterface
@@ -515,6 +571,7 @@ private fun WebBrowserToolbar(
     onSubmit: (String) -> Unit,
     canGoBack: Boolean,
     canGoForward: Boolean,
+    compact: Boolean,
     loading: Boolean,
     onBack: () -> Unit,
     onForward: () -> Unit,
@@ -522,6 +579,7 @@ private fun WebBrowserToolbar(
     translateAction: @Composable () -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
+    var editing by remember { mutableStateOf(false) }
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 2.dp) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
@@ -530,15 +588,23 @@ private fun WebBrowserToolbar(
             IconButton(onClick = onBack, enabled = canGoBack, modifier = Modifier.size(36.dp).testTag("web_browser_back")) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.web_browser_back), Modifier.size(20.dp))
             }
-            IconButton(onClick = onForward, enabled = canGoForward, modifier = Modifier.size(36.dp).testTag("web_browser_forward")) {
-                Icon(Icons.AutoMirrored.Filled.ArrowForward, stringResource(R.string.web_browser_forward), Modifier.size(20.dp))
-            }
-            IconButton(onClick = onReloadOrStop, modifier = Modifier.size(36.dp).testTag("web_browser_reload")) {
-                Icon(
-                    if (loading) Icons.Default.Close else Icons.Default.Refresh,
-                    stringResource(R.string.web_browser_reload),
-                    Modifier.size(20.dp),
-                )
+            AnimatedVisibility(visible = !compact) {
+                Row {
+                    IconButton(
+                        onClick = onForward,
+                        enabled = canGoForward,
+                        modifier = Modifier.size(36.dp).testTag("web_browser_forward"),
+                    ) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowForward, stringResource(R.string.web_browser_forward), Modifier.size(20.dp))
+                    }
+                    IconButton(onClick = onReloadOrStop, modifier = Modifier.size(36.dp).testTag("web_browser_reload")) {
+                        Icon(
+                            if (loading) Icons.Default.Close else Icons.Default.Refresh,
+                            stringResource(R.string.web_browser_reload),
+                            Modifier.size(20.dp),
+                        )
+                    }
+                }
             }
             Surface(
                 modifier = Modifier.weight(1f).height(36.dp).padding(horizontal = 4.dp),
@@ -547,7 +613,23 @@ private fun WebBrowserToolbar(
             ) {
                 Box(Modifier.fillMaxSize().padding(horizontal = 12.dp), contentAlignment = Alignment.CenterStart) {
                     BasicTextField(
-                        value = address,
+                        value =
+                            if (editing) {
+                                address
+                            } else {
+                                address.substringBefore("://").let { scheme ->
+                                    android.net.Uri.parse(address).host?.let {
+                                        if (scheme ==
+                                            "http"
+                                        ) {
+                                            "http://$it"
+                                        } else {
+                                            it
+                                        }
+                                    }
+                                        ?: address
+                                }
+                            },
                         onValueChange = onAddressChange,
                         singleLine = true,
                         textStyle =
@@ -564,7 +646,7 @@ private fun WebBrowserToolbar(
                                     onSubmit(address)
                                 },
                             ),
-                        modifier = Modifier.fillMaxWidth().testTag("web_browser_address_bar"),
+                        modifier = Modifier.fillMaxWidth().onFocusChanged { editing = it.isFocused }.testTag("web_browser_address_bar"),
                         decorationBox = { inner ->
                             if (address.isEmpty()) {
                                 Text(
@@ -598,25 +680,34 @@ private fun WebTranslateAction(
     Box {
         IconButton(
             onClick = { menuOpen = !menuOpen },
-            modifier = Modifier.size(36.dp).testTag("web_browser_bilingual_toggle"),
+            modifier = Modifier.size(48.dp).testTag("web_browser_bilingual_toggle"),
         ) {
-            Icon(
-                Icons.Default.Translate,
-                stringResource(R.string.web_browser_bilingual_read),
-                tint =
-                    if (session.bilingualReadEnabled) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+            val status = session.readerStatus
+            if (status == R.string.player_translating) {
+                CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+            } else {
+                Icon(
+                    when (status) {
+                        0 -> Icons.Default.Translate
+                        R.string.reader_done -> Icons.Default.Check
+                        else -> Icons.Default.Warning
                     },
-                modifier = Modifier.size(20.dp),
-            )
+                    stringResource(if (status == 0) R.string.web_browser_bilingual_read else status),
+                    tint =
+                        when (status) {
+                            0 -> MaterialTheme.colorScheme.onSurfaceVariant
+                            R.string.reader_done -> MaterialTheme.colorScheme.primary
+                            else -> MaterialTheme.colorScheme.error
+                        },
+                )
+            }
         }
         WebTranslatePopup(
             expanded = menuOpen,
             sourceLanguage = session.resolvedSourceCode(),
             targetLanguage = session.targetLanguage,
             bilingualEnabled = session.bilingualReadEnabled,
+            options = { ReaderOptions(session, webView) { menuOpen = false } },
             onPickSource = {
                 menuOpen = false
                 pickingLanguage = WEB_LANG_SOURCE
@@ -627,8 +718,7 @@ private fun WebTranslateAction(
             },
             onSetBilingual = { enabled ->
                 session.setBilingualRead(enabled)
-                val script = if (enabled) WEB_BILINGUAL_READER_ENABLE_SCRIPT else WEB_BILINGUAL_READER_DISABLE_SCRIPT
-                webView.evaluateJavascript(script, null)
+                if (!enabled) session.autoHost = null
                 menuOpen = false
             },
             onDismiss = { menuOpen = false },
@@ -642,8 +732,7 @@ private fun WebTranslateAction(
                 if (which == WEB_LANG_SOURCE) session.chooseSourceLanguage(code) else session.chooseTargetLanguage(code)
                 pickingLanguage = null
                 if (session.bilingualReadEnabled) {
-                    webView.evaluateJavascript(WEB_BILINGUAL_READER_DISABLE_SCRIPT, null)
-                    webView.evaluateJavascript(WEB_BILINGUAL_READER_ENABLE_SCRIPT, null)
+                    session.setBilingualRead(true)
                 } else {
                     menuOpen = true
                 }
@@ -659,6 +748,7 @@ private fun WebTranslatePopup(
     sourceLanguage: String,
     targetLanguage: String,
     bilingualEnabled: Boolean,
+    options: @Composable () -> Unit,
     onPickSource: () -> Unit,
     onPickTarget: () -> Unit,
     onSetBilingual: (Boolean) -> Unit,
@@ -730,6 +820,7 @@ private fun WebTranslatePopup(
                     )
                 }
             }
+            options()
             if (bilingualEnabled) {
                 OutlinedButton(
                     onClick = { onSetBilingual(false) },
@@ -940,4 +1031,200 @@ private fun WebBrowserFullscreenDialog(
             )
         }
     }
+}
+
+@Composable
+private fun ReaderOptions(
+    session: WebBrowserSession,
+    view: WebView,
+    dismiss: () -> Unit,
+) {
+    val url = view.url.orEmpty()
+    val host =
+        android.net.Uri
+            .parse(url)
+            .takeIf { it.scheme == "https" }
+            ?.host
+    if (session.readerStatus != 0) Text(stringResource(session.readerStatus), style = MaterialTheme.typography.bodySmall)
+    listOf(R.string.web_browser_bilingual_read, R.string.reader_only, R.string.reader_clean).forEachIndexed { index, label ->
+        TextButton(onClick = {
+            session.readerMode = index
+            session.setBilingualRead(true)
+            dismiss()
+        }) {
+            if (index == session.readerMode) Icon(Icons.Default.Check, null)
+            Text(stringResource(label))
+        }
+    }
+    if (session.readerMode == 2) {
+        androidx.compose.material3.Slider(
+            value = session.readerScale.toFloat(),
+            onValueChange = { session.readerScale = it.toInt() },
+            valueRange = 85f..160f,
+            onValueChangeFinished = { if (session.bilingualReadEnabled) session.setBilingualRead(true) },
+        )
+    }
+    if (host != null) {
+        FilterChip(selected = session.autoHost == host, onClick = {
+            session.autoHost = if (session.autoHost == host) null else host
+            if (session.autoHost != null) session.setBilingualRead(true)
+        }, label = { Text(stringResource(R.string.reader_auto, host)) })
+    }
+    TextButton(onClick = {
+        view.evaluateJavascript("window.getSelection().toString().trim().slice(0,400)") { result ->
+            val phrase = runCatching { JSONTokener(result).nextValue() as? String }.getOrNull().orEmpty()
+            if (phrase.isNotBlank()) {
+                session.onArticleWordTap(phrase, phrase, "")
+            } else {
+                android.widget.Toast
+                    .makeText(view.context, R.string.reader_select, android.widget.Toast.LENGTH_SHORT)
+                    .show()
+            }
+        }
+        dismiss()
+    }) { Text(stringResource(R.string.reader_selection)) }
+    var saved by remember(url) { mutableStateOf(ExplorePlaces.saved(view.context, url)) }
+    TextButton(onClick = {
+        saved = ExplorePlaces.toggle(view)
+        dismiss()
+    }) {
+        Icon(Icons.Default.Star, null)
+        Text(stringResource(if (saved) R.string.my_transcript_remove else R.string.reader_bookmark))
+    }
+}
+
+private class WebPanel {
+    var mode by mutableIntStateOf(1)
+    var tools by mutableStateOf(false)
+    var drag by mutableFloatStateOf(0f)
+    val study = ExploreStudy()
+}
+
+@Composable
+private fun ColumnScope.WebStudyPanel(
+    panel: WebPanel,
+    session: WebBrowserSession,
+    state: DualSubUiState,
+    view: WebView,
+    line: SubtitleSegment?,
+    replay: (SubtitleSegment) -> Unit,
+) {
+    val source = session.resolvedSourceCode()
+    val target = session.targetLanguage
+    LaunchedEffect(session.tier) {
+        if (session.tier ==
+            WebSubtitleTier.TRACK
+        ) {
+            android.widget.Toast
+                .makeText(view.context, R.string.web_browser_subs_track, android.widget.Toast.LENGTH_SHORT)
+                .show()
+        }
+    }
+    var captured by remember(session.tier) { mutableStateOf(emptyList<SubtitleSegment>()) }
+    LaunchedEffect(line?.originalText) {
+        if (line != null && session.trackCues.isEmpty()) captured = (captured + line).takeLast(120)
+    }
+    val lines =
+        remember(session.trackCues, session.translations, captured) {
+            if (session.trackCues.isEmpty()) {
+                captured.map { it.copy(translatedText = session.translations[it.originalText]) }
+            } else {
+                session.trackCues.mapIndexed {
+                    i,
+                    cue,
+                    ->
+                    SubtitleSegment(i.toLong(), cue.startMs, cue.endMs, cue.text, session.translations[cue.text])
+                }
+            }
+        }
+    val time = shiftedPositionMs(session.videoPositionMs, session.subtitleOffsetMs)
+    val active = if (session.trackCues.isEmpty()) lines.lastIndex else activeLine(lines, time)
+    val seek: (Long) -> Unit = { ms -> view.evaluateJavascript(webSeekVideoScript((ms - session.subtitleOffsetMs).coerceAtLeast(0)), null) }
+    if (panel.mode == 1) {
+        WebVideoSubtitleOverlay(
+            line,
+            state,
+            source,
+            target,
+            { line?.let(replay) },
+            session::onSubtitleWordTap,
+            Modifier.heightIn(max = 180.dp),
+        )
+    }
+    Row(
+        Modifier.fillMaxWidth().pointerInput(panel) {
+            var movement = 0f
+            detectVerticalDragGestures(onDragStart = { movement = 0f }, onDragEnd = {
+                if (movement < -30.dp.toPx()) panel.mode = 2
+                if (movement > 30.dp.toPx()) panel.mode = 1
+            }) { change, delta ->
+                change.consume()
+                movement += delta
+            }
+        },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val labels = listOf(R.string.explore_float, R.string.explore_dock, R.string.explore_study)
+        labels.forEachIndexed { i, label ->
+            FilterChip(selected = panel.mode == i, onClick = {
+                panel.mode = i
+            }, modifier = Modifier.weight(1f), label = { Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis) })
+        }
+        IconButton(
+            onClick = { panel.tools = !panel.tools },
+        ) { Icon(Icons.Default.Settings, stringResource(R.string.player_subtitle_settings)) }
+    }
+    if (panel.mode == 2) {
+        if (session.trackCues.isNotEmpty()) {
+            StudyPlaybackEffect(
+                panel.study,
+                lines,
+                time,
+                session.videoPaused,
+                seek,
+                { view.evaluateJavascript("window.__dsrStudyPause?.(true)", null) },
+                { view.evaluateJavascript("window.__dsrStudyPause?.(false)", null) },
+            )
+            StudyControls(panel.study, lines, active, seek)
+        }
+        if (lines.isEmpty()) {
+            Text(stringResource(R.string.web_browser_subs_none))
+        } else {
+            Column(Modifier.weight(1f).fillMaxWidth()) {
+                ExploreLines(state, source, target, panel.study, session.actions, lines, active, seek, session::onSubtitleWordTap)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReaderStatus(session: WebBrowserSession) {
+    if (session.readerStatus != 0 && session.readerStatus != R.string.reader_done) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 12.dp)) {
+            Text(stringResource(session.readerStatus), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+            if (session.readerStatus != R.string.player_translating) {
+                TextButton(onClick = { session.setBilingualRead(true) }) { Text(stringResource(R.string.language_downloads_retry)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun compactToolbar(
+    webView: WebView,
+    id: Int,
+): Boolean {
+    var compact by remember(id) { mutableStateOf(false) }
+    DisposableEffect(webView, id) {
+        webView.setOnScrollChangeListener { _, _, y, _, previous ->
+            if (y < 30 || y < previous - 10) {
+                compact = false
+            } else if (y > previous + 15) {
+                compact = true
+            }
+        }
+        onDispose { webView.setOnScrollChangeListener(null) }
+    }
+
+    return compact
 }

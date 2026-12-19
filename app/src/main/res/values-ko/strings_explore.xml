@@ -2,8 +2,8 @@
 <resources>
     <string name="explore_title">탐색</string>
     <string name="explore_beta">(베타)</string>
-    <string name="explore_open_video">휴대폰의 동영상 열기</string>
-    <string name="explore_open_video_body">내 동영상을 이중 자막으로 보세요. 동영상의 자막 파일을 추가하거나 AI가 소리를 듣고 자막을 쓰게 하세요.</string>
+    <string name="explore_open_video">기기 동영상 열기</string>
+    <string name="explore_open_video_body">자막을 가져오거나 AI로 만드세요.</string>
     <string name="explore_recent">최근 동영상</string>
     <string name="explore_stopped_at">%1$s에서 멈춤</string>
     <string name="explore_not_started">아직 시작 안 함</string>
@@ -22,8 +22,8 @@
     <string name="explore_file_no_times">이 파일에는 시간이 없어 줄이 동영상을 따라갈 수 없습니다.</string>
     <string name="explore_no_sound">이 동영상에는 휴대폰이 읽을 수 있는 소리가 없습니다.</string>
     <string name="explore_sound_failed">이 동영상의 소리를 읽을 수 없습니다.</string>
-    <string name="explore_browse_web">모든 웹사이트 탐색</string>
-    <string name="explore_browse_web_body">이중 자막으로 웹 동영상을 시청하거나 이중 언어 번역으로 기사를 읽어보세요</string>
+    <string name="explore_browse_web">웹 탐색</string>
+    <string name="explore_browse_web_body">두 언어로 동영상을 보고 글을 읽으세요.</string>
     <string name="web_browser_back">뒤로</string>
     <string name="web_browser_forward">앞으로</string>
     <string name="web_browser_reload">새로고침</string>
@@ -39,4 +39,23 @@
     <string name="explore_sync_earlier">-0.5초</string>
     <string name="explore_sync_later">+0.5초</string>
     <string name="explore_sync_reset">싱크 %1$s</string>
+    <string name="reader_empty">읽을 텍스트가 없습니다. 텍스트를 선택하거나 다시 시도하세요.</string>
+    <string name="reader_partial">일부 문단을 번역하지 못했습니다.</string>
+    <string name="reader_same">다른 번역 언어를 선택하세요.</string>
+    <string name="reader_done">페이지 번역 완료</string>
+    <string name="reader_only">번역만</string>
+    <string name="reader_clean">읽기 모드</string>
+    <string name="reader_auto">이 탭에서 %1$s 자동 번역</string>
+    <string name="reader_select">먼저 텍스트를 선택하세요.</string>
+    <string name="reader_selection">선택 항목 번역</string>
+    <string name="reader_bookmark">북마크</string>
+    <string name="explore_continue">계속 학습하기</string>
+    <string name="explore_follow">현재 줄로 돌아가기</string>
+    <string name="explore_float">플로팅</string>
+    <string name="explore_dock">고정</string>
+    <string name="explore_study">학습</string>
+    <string name="explore_fit">맞춤</string>
+    <string name="explore_fill">채우기</string>
+    <string name="explore_original">원본</string>
+    <string name="explore_hide">번역 숨기기</string>
 </resources>

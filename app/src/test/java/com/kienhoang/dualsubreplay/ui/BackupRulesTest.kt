@@ -20,7 +20,7 @@ class BackupRulesTest {
     private val regenerable = setOf("japanese-dictionary/")
     private val aiPrivate =
         setOf("sharedpref:$AI_KEYS_PREFERENCES.xml", "file:$AI_CHATS_DIRECTORY/", "file:$AI_MEMORY_DIRECTORY/")
-    private val excluded = regenerable.map { "file:$it" }.toSet() + "root:app_webview/" + aiPrivate
+    private val excluded = regenerable.map { "file:$it" }.toSet() + "root:app_webview/" + aiPrivate + "sharedpref:explore_places.xml"
 
     /** The sentence clips and pictures for Anki cards stay out of cloud backups (size); a phone-to-phone transfer keeps them. */
     private val clips = setOf("file:$LINE_AUDIO_DIRECTORY/", "file:$LINE_PICTURE_DIRECTORY/")

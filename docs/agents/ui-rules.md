@@ -182,3 +182,9 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   one Android action and live download count. Preserve native page scrolling. Reserve sapphire and aquamarine
   rocks for the final download section. Only display vocabulary that a visitor actually saved in the demo.
 - **GitHub star visibility without crowding the hero** (owner pick 2026-12-19): keep the single Android download button in the hero so the interactive demo stays visible above the fold on phones. Show the navbar GitHub pill with a `★` icon and live star count on phones too (using a compact globe + caret language picker under 430 px), reveal a dismissible post-download `#star-toast` prompt when a visitor taps an APK download link, and keep the full `★ Star on GitHub` button (with live star count) in the closing download section.
+
+### Explore reader and study controls
+
+- Keep the two Explore actions compact. Show the video and transcript first. Keep file and language management in the settings sheet once subtitles are present. Manual transcript scrolling suspends following until the learner returns to the current line.
+- Use one set of study controls for local and timed web captions. Keep floating, docked and transcript views available. Only start AI on an explicit request.
+- Show reader progress, empty pages, partial translations, matching languages and failures. A success indicator requires a rendered translation. Automatic reading is an explicit choice for one HTTPS host in the current browser session.

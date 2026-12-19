@@ -25,8 +25,12 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import java.util.Locale
 
@@ -70,7 +74,7 @@ internal fun formatSubtitleOffset(offsetMs: Long): String {
  */
 @Stable
 internal class WebBrowserSession(
-    private val actions: ExploreActions,
+    val actions: ExploreActions,
     private val scope: CoroutineScope,
     initialSource: String?,
     initialTarget: String,
@@ -129,6 +133,7 @@ internal class WebBrowserSession(
 
     fun chooseSourceLanguage(code: String) {
         if (!TranslationLanguages.isSupported(code)) return
+        manualSource = true
         val normalized = TranslationLanguages.normalize(code)
         if (normalized != sourceLanguage) {
             sourceLanguage = normalized
@@ -145,12 +150,57 @@ internal class WebBrowserSession(
         }
     }
 
+    var readerRun by androidx.compose.runtime.mutableIntStateOf(0)
+        private set
+    var readerMode by androidx.compose.runtime.mutableIntStateOf(0)
+    var readerScale by androidx.compose.runtime.mutableIntStateOf(105)
+    var readerStatus by androidx.compose.runtime.mutableIntStateOf(0)
+        private set
+    private val requests = Semaphore(2)
+    private val readerJobs = mutableListOf<Job>()
+    private var busy = 0
+    private var failed = false
+    private var rendered = false
+    var autoHost by mutableStateOf<String?>(null)
+    private var manualSource = false
+
+    fun pageReady(
+        url: String,
+        view: android.webkit.WebView,
+    ) {
+        val uri = Uri.parse(url)
+        if (!bilingualReadEnabled && uri.scheme == "https" && autoHost != null && autoHost == uri.host) setBilingualRead(true)
+        ExplorePlaces.restore(view, url)
+    }
+
     fun setBilingualRead(enabled: Boolean) {
+        readerJobs.forEach { it.cancel() }
+        readerJobs.clear()
+        readerRun++
+        busy = 0
+        failed = false
+        rendered = false
+        readerStatus = if (enabled) R.string.player_translating else 0
+        if (enabled) {
+            readerJobs +=
+                scope.launch {
+                    delay(2500)
+                    if (busy == 0 && readerStatus == R.string.player_translating) readerStatus = R.string.reader_empty
+                }
+        }
         bilingualReadEnabled = enabled
     }
 
     /** Clears page-scoped video cues when navigating to a new page. */
+    var pageId by androidx.compose.runtime.mutableIntStateOf(0)
+        private set
+
     fun onPageNavigated() {
+        pageId++
+        translationFailed = false
+        translations = emptyMap()
+        setBilingualRead(false)
+        manualSource = false
         trackTranslateJob?.cancel()
         liveTranslateJob?.cancel()
         hasVideo = false
@@ -351,31 +401,69 @@ internal class WebBrowserSession(
         if (text.isNotBlank()) translateSingleLine(text)
     }
 
-    fun toggleBilingualRead(): Boolean {
-        bilingualReadEnabled = !bilingualReadEnabled
-        return bilingualReadEnabled
+    fun onRendered(
+        run: Int,
+        count: Int,
+    ) {
+        if (run != readerRun || !bilingualReadEnabled) return
+        if (count > 0) rendered = true
+        updateStatus()
     }
 
-    /** Translates visible article blocks reported by `IntersectionObserver` and injects them back. */
+    private fun updateStatus() {
+        readerStatus =
+            when {
+                busy > 0 -> R.string.player_translating
+                failed && rendered -> R.string.reader_partial
+                failed -> R.string.status_translation_unavailable_retry
+                rendered -> R.string.reader_done
+                else -> R.string.reader_empty
+            }
+    }
+
     fun onBilingualBlocks(
+        run: Int,
         pageLang: String,
         blocksJson: String,
     ) {
-        if (!bilingualReadEnabled) return
-        adoptPageLanguage(pageLang)
-        val blocks = parseBilingualBlocks(blocksJson)
+        if (!bilingualReadEnabled || run != readerRun || blocksJson.length > 64000) return
+        val blocks = parseBilingualBlocks(blocksJson).take(8).filter { it.first.startsWith("${run}_") && it.second.length <= 1000 }
         if (blocks.isEmpty()) return
+        adoptPageLanguage(pageLang)
         val source = resolvedSourceCode()
-        if (TranslationLanguages.targetCode(source) == TranslationLanguages.targetCode(targetLanguage)) return
-        scope.launch {
-            val texts = blocks.map { it.second }
-            val translated = translateBatchSafe(source, targetLanguage, texts) ?: return@launch
-            val map = LinkedHashMap<String, String>()
-            blocks.forEachIndexed { index, (id, _) ->
-                translated.getOrNull(index)?.takeIf { it.isNotBlank() }?.let { map[id] = it }
-            }
-            if (map.isNotEmpty() && bilingualReadEnabled) onApplyBilingualDom(map)
+        val target = targetLanguage
+        if (TranslationLanguages.targetCode(source) == TranslationLanguages.targetCode(target)) {
+            readerStatus = R.string.reader_same
+            return
         }
+        if (busy >= 32) {
+            failed = true
+            return
+        }
+        readerJobs.removeAll { it.isCompleted }
+        busy++
+        updateStatus()
+        readerJobs +=
+            scope.launch {
+                val map = linkedMapOf<String, String>()
+                requests.withPermit {
+                    repeat(2) { attempt ->
+                        val missing = blocks.filterNot { map.containsKey(it.first) }
+                        if (missing.isNotEmpty()) {
+                            if (attempt > 0) delay(600)
+                            val result = withTimeoutOrNull(20000) { translateBatchSafe(source, target, missing.map { it.second }) }
+                            missing.forEachIndexed { index, pair ->
+                                result?.getOrNull(index)?.takeIf { it.isNotBlank() }?.let { map[pair.first] = it }
+                            }
+                        }
+                    }
+                }
+                if (run != readerRun) return@launch
+                busy--
+                if (map.size != blocks.size) failed = true
+                if (map.isNotEmpty()) onApplyBilingualDom(map)
+                updateStatus()
+            }
     }
 
     /** Opens the existing word-lookup / AnkiDroid export dialog for a tapped article or subtitle word. */
@@ -440,25 +528,36 @@ internal class WebBrowserSession(
                 .substringBefore('-')
                 .substringBefore('_')
                 .lowercase()
-        if (code.isNotEmpty() && TranslationLanguages.isSupported(code)) {
+        if (!manualSource && code.isNotEmpty() && TranslationLanguages.isSupported(code)) {
             sourceLanguage = TranslationLanguages.normalize(code)
         }
     }
 
+    var translationFailed by mutableStateOf(false)
+        private set
+
+    fun retrySubtitles() {
+        if (trackCues.isNotEmpty())translateTrackCues() else currentOverlaySegment()?.let { translateSingleLine(it.originalText) }
+    }
+
     private fun translateTrackCues() {
+        trackTranslateJob?.cancel()
+        translationFailed = false
         val source = resolvedSourceCode()
         if (TranslationLanguages.targetCode(source) == TranslationLanguages.targetCode(targetLanguage)) return
         val cues = trackCues
         if (cues.isEmpty()) return
         val lookupMs = shiftedPositionMs(videoPositionMs, subtitleOffsetMs)
-        trackTranslateJob?.cancel()
         trackTranslateJob =
             scope.launch {
                 val from = cues.indexOfFirst { it.endMs >= lookupMs }.coerceAtLeast(0)
                 val ordered = (cues.drop(from) + cues.take(from)).map { it.text }.distinct()
                 for (batch in ordered.filterNot(translations::containsKey).chunked(MAX_WEB_TRANSLATE_BATCH)) {
-                    val done = translateBatchSafe(source, targetLanguage, batch) ?: break
-                    translations = translations + batch.zip(done).mapNotNull { (orig, tr) -> tr?.let { orig to it } }
+                    val done = translateBatchSafe(source, targetLanguage, batch)
+                    if (done == null || done.size != batch.size || done.any { it.isNullOrBlank() })translationFailed = true
+                    if (done == null)break
+                    translations =
+                        translations + batch.zip(done).mapNotNull { (orig, tr) -> tr?.takeIf { it.isNotBlank() }?.let { orig to it } }
                 }
             }
     }
@@ -471,6 +570,7 @@ internal class WebBrowserSession(
         liveTranslateJob =
             scope.launch {
                 val done = translateBatchSafe(source, targetLanguage, listOf(line))?.firstOrNull()
+                translationFailed = done.isNullOrBlank()
                 if (!done.isNullOrBlank()) translations = translations + (line to done)
             }
     }

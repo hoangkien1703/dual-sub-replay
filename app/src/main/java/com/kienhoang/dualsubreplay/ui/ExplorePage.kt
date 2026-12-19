@@ -6,8 +6,10 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -21,8 +23,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,11 +36,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -47,7 +55,9 @@ import com.kienhoang.dualsubreplay.data.localVideoId
 import com.kienhoang.dualsubreplay.data.withOpenedVideo
 import com.kienhoang.dualsubreplay.data.withVideoPosition
 import com.kienhoang.dualsubreplay.ui.theme.IconButton
+import com.kienhoang.dualsubreplay.ui.theme.TextButton
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -65,6 +75,8 @@ internal fun ExplorePage(
     state: DualSubUiState,
     actions: ExploreActions,
     onOpenWebBrowser: () -> Unit = {},
+    onOpenLink: (String) -> Unit = {},
+    onTab: (Long) -> Unit = {},
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -101,6 +113,15 @@ internal fun ExplorePage(
                 if (video == null) {
                     ExploreHome(
                         recent = recent,
+                        tabs = state.browserTabs.tabs,
+                        onTab = {
+                            onTab(it)
+                            close()
+                        },
+                        onOpenLink = {
+                            onOpenLink(it)
+                            close()
+                        },
                         onOpenFile = { pick.launch(arrayOf("video/*")) },
                         onOpenWebBrowser = {
                             onOpenWebBrowser()
@@ -133,6 +154,9 @@ internal fun ExplorePage(
 @Composable
 private fun ExploreHome(
     recent: List<LocalVideo>,
+    tabs: List<BrowserTab>,
+    onTab: (Long) -> Unit,
+    onOpenLink: (String) -> Unit,
     onOpenFile: () -> Unit,
     onOpenWebBrowser: () -> Unit,
     onPlay: (LocalVideo) -> Unit,
@@ -144,6 +168,8 @@ private fun ExploreHome(
         ExploreBetaLabel(Modifier.padding(start = 8.dp).weight(1f))
         CloseIconButton(onClose)
     }
+    val context = LocalContext.current
+    var links by remember { mutableStateOf(ExplorePlaces.links(context)) }
     LazyColumn(
         Modifier.fillMaxSize().testTag("explore_home"),
         contentPadding = PaddingValues(16.dp),
@@ -151,19 +177,31 @@ private fun ExploreHome(
     ) {
         item {
             Card(onClick = onOpenFile, modifier = Modifier.fillMaxWidth().testTag("explore_open_video")) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    Modifier.padding(14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Icon(Icons.Default.OndemandVideo, null, Modifier.size(36.dp), tint = MaterialTheme.colorScheme.primary)
-                    Text(stringResource(R.string.explore_open_video), style = MaterialTheme.typography.titleLarge)
-                    Text(stringResource(R.string.explore_open_video_body), style = MaterialTheme.typography.bodyMedium)
+                    Column {
+                        Text(stringResource(R.string.explore_open_video), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.explore_open_video_body), style = MaterialTheme.typography.bodyMedium)
+                    }
                 }
             }
         }
         item {
             Card(onClick = onOpenWebBrowser, modifier = Modifier.fillMaxWidth().testTag("explore_browse_web")) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    Modifier.padding(14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Icon(Icons.Default.Public, null, Modifier.size(36.dp), tint = MaterialTheme.colorScheme.primary)
-                    Text(stringResource(R.string.explore_browse_web), style = MaterialTheme.typography.titleLarge)
-                    Text(stringResource(R.string.explore_browse_web_body), style = MaterialTheme.typography.bodyMedium)
+                    Column {
+                        Text(stringResource(R.string.explore_browse_web), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.explore_browse_web_body), style = MaterialTheme.typography.bodyMedium)
+                    }
                 }
             }
         }
@@ -175,7 +213,37 @@ private fun ExploreHome(
                     style = MaterialTheme.typography.titleMedium,
                 )
             }
-            items(recent, key = { it.id }) { video -> RecentVideoRow(video, { onPlay(video) }, { onRemove(video) }) }
+            items(recent, key = { it.id }) { video ->
+                Box(Modifier.animateItem()) { RecentVideoRow(video, { onPlay(video) }, { onRemove(video) }) }
+            }
+        }
+        if (links.isNotEmpty() || tabs.isNotEmpty()) {
+            item { Text(stringResource(R.string.explore_continue), style = MaterialTheme.typography.titleMedium) }
+            items(links) { url ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Star, null)
+                    TextButton(onClick = { onOpenLink(url) }, modifier = Modifier.weight(1f)) {
+                        Text(url.substringBefore('?'), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    IconButton(onClick = {
+                        ExplorePlaces.remove(context, url)
+                        links = links - url
+                    }) {
+                        Icon(Icons.Default.Close, stringResource(R.string.my_transcript_remove))
+                    }
+                }
+            }
+            items(tabs.reversed()) { tab ->
+                TextButton(onClick = { onTab(tab.id) }) {
+                    Icon(if (tab.webBrowser) Icons.Default.Public else Icons.Default.OndemandVideo, null)
+                    Text(
+                        tab.title.ifBlank { tab.url.substringBefore('?') },
+                        Modifier.padding(start = 10.dp),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
         }
     }
 }
@@ -186,6 +254,35 @@ private fun RecentVideoRow(
     onPlay: () -> Unit,
     onRemove: () -> Unit,
 ) {
+    var pending by remember(video.id) { mutableStateOf(false) }
+    var menu by remember { mutableStateOf(false) }
+    val remove by androidx.compose.runtime.rememberUpdatedState(onRemove)
+    if (pending) {
+        LaunchedEffect(video.id) {
+            delay(5000)
+            remove()
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(video.name, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            TextButton(onClick = { pending = false }) { Text(stringResource(R.string.mailbox_undo)) }
+        }
+        return
+    }
+    val context = LocalContext.current
+    val preview by produceState<android.graphics.Bitmap?>(null, video.uri) {
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            value =
+                withContext(Dispatchers.IO) {
+                    runCatching {
+                        context.contentResolver.loadThumbnail(
+                            Uri.parse(video.uri),
+                            android.util.Size(176, 108),
+                            null,
+                        )
+                    }.getOrNull()
+                }
+        }
+    }
     Row(
         Modifier
             .fillMaxWidth()
@@ -194,10 +291,20 @@ private fun RecentVideoRow(
             .testTag("explore_recent_${video.id}"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Default.OndemandVideo, null, Modifier.padding(end = 12.dp), tint = MaterialTheme.colorScheme.primary)
+        val image = preview
+        if (image != null) {
+            Image(image.asImageBitmap(), null, Modifier.padding(end = 10.dp).size(76.dp, 48.dp))
+        } else {
+            Icon(Icons.Default.OndemandVideo, null, Modifier.padding(end = 12.dp), tint = MaterialTheme.colorScheme.primary)
+        }
         Column(Modifier.weight(1f)) {
             Text(
-                video.name.ifBlank { stringResource(R.string.explore_title) },
+                video.name
+                    .replace(
+                        Regex("_[a-fA-F0-9]{16,}(?=[.])"),
+                        "",
+                    ).replace("_", " ")
+                    .ifBlank { stringResource(R.string.explore_title) },
                 style = MaterialTheme.typography.bodyLarge,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -209,9 +316,23 @@ private fun RecentVideoRow(
                     stringResource(R.string.explore_not_started)
                 }
             Text(stopped, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (video.durationMs > 0) {
+                LinearProgressIndicator(
+                    progress = { (video.positionMs.toFloat() / video.durationMs).coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
-        IconButton(onClick = onRemove) {
-            Icon(Icons.Default.Close, stringResource(R.string.explore_remove_recent, video.name))
+        Box {
+            IconButton(
+                onClick = { menu = true },
+            ) { Icon(Icons.Default.MoreVert, stringResource(R.string.explore_remove_recent, video.name)) }
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                TextButton(onClick = {
+                    menu = false
+                    pending = true
+                }) { Text(stringResource(R.string.my_transcript_remove)) }
+            }
         }
     }
 }

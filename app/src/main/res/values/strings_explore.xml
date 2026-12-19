@@ -2,8 +2,8 @@
 <resources>
     <string name="explore_title">Explore</string>
     <string name="explore_beta">(beta)</string>
-    <string name="explore_open_video">Open a video on this phone</string>
-    <string name="explore_open_video_body">Watch your own videos with dual subtitles. Add the video\'s subtitle file, or let AI write subtitles from its sound.</string>
+    <string name="explore_open_video">Open local video</string>
+    <string name="explore_open_video_body">Import subtitles or generate them with AI.</string>
     <string name="explore_recent">Recent videos</string>
     <string name="explore_stopped_at">Stopped at %1$s</string>
     <string name="explore_not_started">Not started yet</string>
@@ -22,8 +22,8 @@
     <string name="explore_file_no_times">This file has no times, so its lines can\'t follow the video.</string>
     <string name="explore_no_sound">This video has no sound the phone can read.</string>
     <string name="explore_sound_failed">Couldn\'t read this video\'s sound.</string>
-    <string name="explore_browse_web">Browse any website</string>
-    <string name="explore_browse_web_body">Watch web videos with dual subtitles or read articles with bilingual translation</string>
+    <string name="explore_browse_web">Browse the web</string>
+    <string name="explore_browse_web_body">Watch videos and read in two languages.</string>
     <string name="web_browser_back">Back</string>
     <string name="web_browser_forward">Forward</string>
     <string name="web_browser_reload">Reload</string>
@@ -39,4 +39,23 @@
     <string name="explore_sync_earlier">-0.5s</string>
     <string name="explore_sync_later">+0.5s</string>
     <string name="explore_sync_reset">Sync %1$s</string>
+    <string name="reader_empty">No readable text yet. Select text or retry.</string>
+    <string name="reader_partial">Some passages failed to translate.</string>
+    <string name="reader_same">Choose a different target language.</string>
+    <string name="reader_done">Page translated</string>
+    <string name="reader_only">Translation only</string>
+    <string name="reader_clean">Reading mode</string>
+    <string name="reader_auto">Auto-translate %1$s in this tab</string>
+    <string name="reader_select">Select text on the page first.</string>
+    <string name="reader_selection">Translate selection</string>
+    <string name="reader_bookmark">Bookmark</string>
+    <string name="explore_continue">Continue learning</string>
+    <string name="explore_follow">Back to current line</string>
+    <string name="explore_float">Floating</string>
+    <string name="explore_dock">Docked</string>
+    <string name="explore_study">Study</string>
+    <string name="explore_fit">Fit</string>
+    <string name="explore_fill">Fill</string>
+    <string name="explore_original">Original</string>
+    <string name="explore_hide">Hide translation</string>
 </resources>
