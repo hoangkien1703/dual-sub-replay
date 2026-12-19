@@ -1,0 +1,148 @@
+{
+  "slug": "best-android-apps-learn-languages-youtube/",
+  "lang": "id",
+  "status": "published",
+  "source_lang": "en",
+  "source_sha256": "0dade3f8c48e218c",
+  "date_modified": "2026-12-19",
+  "title": "10 Aplikasi Android Terbaik Belajar Bahasa Lewat YouTube",
+  "description": "Bandingkan 10 aplikasi Android untuk belajar bahasa Inggris, Jepang, Korea, dan Mandarin lewat video YouTube: fitur, harga, dan kelebihannya (2026).",
+  "og_title": "Aplikasi Android terbaik belajar bahasa lewat YouTube (2026)",
+  "og_description": "DualSub Replay, 4You, LingQ, LingoLingo, Video Lingo, LingoTube, Trancy, Migaku, Lingopie, dan jidoujisho dibandingkan berdasarkan sumber resminya.",
+  "og_image_alt": "DualSub Replay menampilkan dual subtitle YouTube di HP Android untuk belajar bahasa",
+  "app_description": "Perbandingan sepuluh aplikasi Android terbaik untuk belajar bahasa lewat video YouTube pada 2026.",
+  "operating_system": "Android 8.0 atau lebih baru",
+  "price_currency": "IDR",
+  "nav_label": "Navigasi utama",
+  "nav_faq": "FAQ",
+  "breadcrumb_home": "Beranda",
+  "breadcrumb_current": "Aplikasi Android terbaik",
+  "hero": {
+    "h1_before": "Aplikasi Android terbaik belajar bahasa lewat YouTube. ",
+    "h1_accent": "Sepuluh app dibandingkan.",
+    "lead": "Video YouTube asli sangat efektif untuk latihan listening dan shadowing bahasa Inggris, Jepang, Korea, atau Mandarin. Karena aplikasi YouTube resmi hanya menampilkan satu subtitle tanpa kamus, kami membandingkan sepuluh aplikasi Android berdasarkan fitur dan biayanya.",
+    "cta_download": "Unduh DualSub Replay",
+    "cta_star": "★ Beri Bintang di GitHub",
+    "backup_before": "Tidak bisa mengunduh? ",
+    "backup_link": "Coba tautan cadangan ini",
+    "backup_after": ".",
+    "fineprint": "Dicek Oktober 2026 di toko aplikasi dan situs resmi. Harga dalam USD dapat berbeda di tiap negara."
+  },
+  "phones": [
+    {
+      "src": "dualsub-replay-japanese-english.webp",
+      "width": 560,
+      "height": 1196,
+      "alt": "DualSub Replay di Android: video YouTube bahasa Jepang dengan dual subtitle dan warna jenis kata"
+    },
+    {
+      "src": "dualsub-replay-english-vietnamese.webp",
+      "width": 560,
+      "height": 1196,
+      "alt": "DualSub Replay di Android: video bahasa Inggris dengan terjemahan per kalimat untuk latihan kosakata"
+    }
+  ],
+  "sections": [
+    {
+      "type": "table",
+      "heading": "Sepuluh aplikasi dalam satu tabel",
+      "headers": ["Aplikasi", "Fitur utama dengan YouTube", "Biaya", "Cocok untuk", "Catatan penting"],
+      "rows": [
+        ["DualSub Replay", "Putar video YouTube mana pun dengan dual subtitle, ulang per kalimat, dan kamus instan", "Gratis & open source, tanpa iklan", "Latihan per kalimat, shadowing, tata bahasa (EN/ES/DE/JA/ZH), dan ekspor ke Anki", "APK resmi di GitHub; uji tertutup Google Play. Khusus YouTube."],
+        ["4You", "Koleksi video pendek + video yang dibagikan dari YouTube/TikTok menjadi pelajaran", "Gratis dengan iklan & pembelian dalam app", "Latihan terarah harian dengan kuis dan shadowing", "Berisi iklan; harga langganan tampil di dalam aplikasi."],
+        ["LingQ", "Impor video YouTube bersubtitle sebagai bacaan melalui extension browser", "Paket gratis terbatas; Premium berbayar bulanan", "Membaca transkrip dan melacak jumlah kata yang dikuasai", "Fokus pada bacaan; impor biasanya dari browser."],
+        ["LingoLingo", "124.000+ video YouTube bertingkat dan bisa tempel tautan sendiri", "Uji coba gratis, lalu langganan bulanan/tahunan", "Video sesuai level dengan latihan & umpan balik pengucapan", "Wajib langganan setelah masa uji coba habis."],
+        ["Video Lingo", "Cari video YouTube atau tempel tautan dengan dual subtitle, romaji/pinyin, dan kuis", "Gratis dengan iklan; Pro berbayar", "Dual subtitle sederhana dan file video lokal (.srt)", "Mengandung iklan."],
+        ["LingoTube", "Putar YouTube dan file lokal dengan dua bahasa subtitle", "Gratis, dengan iklan", "Pengulangan A-B dan mode dengar-bicara", "Pencarian kamus memerlukan aplikasi terpisah."],
+        ["Trancy", "Subtitle dua bahasa di YouTube lewat aplikasi Android dan extension", "Ada paket gratis; Premium mulai ~US$3,49/bulan", "Dual subtitle dengan analisis tata bahasa AI di Premium", "Paket gratis membatasi simpan kata; fitur AI berbayar."],
+        ["Migaku", "Subtitle & buat kartu di extension PC; aplikasi Android untuk mengulas flashcard", "Berbayar setelah trial gratis", "Pelajar serius yang membangun deck SRS", "Tidak ada paket gratis; di HP lebih banyak dipakai untuk review kartu."],
+        ["Lingopie", "Katalog serial TV dan film sendiri dengan subtitle interaktif", "Mulai ~US$13,99/bulan setelah trial 7 hari", "Belajar dari film/serial, bukan YouTube", "Tidak mendukung video YouTube."],
+        ["jidoujisho", "Pemutar video fokus bahasa Jepang dengan kamus Yomichan dan Anki", "Gratis & open source (APK GitHub)", "Pelajar bahasa Jepang di Android", "Diarsipkan pada Oktober 2026 (tidak ada pembaruan lagi). Fushi melanjutkan sebagian fiturnya."]
+      ],
+      "sources_html": "Catatan: Language Reactor tidak masuk daftar karena tidak memiliki aplikasi Android resmi (dikonfirmasi Maret 2026 di <a href=\"https://forum.languagelearningwithnetflix.com/t/phone-app/38590\">forum resmi</a>). Sumber: <a href=\"https://play.google.com/store/apps/details?id=com.forlango.foryou_mobile\">4You</a>, <a href=\"https://play.google.com/store/apps/details?id=com.lingolingo.app\">LingoLingo</a>, <a href=\"https://play.google.com/store/apps/details?id=com.springwalk.lingotube&amp;hl=id\">LingoTube</a>, <a href=\"https://play.google.com/store/apps/details?id=com.migaku.android\">Migaku</a>, <a href=\"https://www.trancy.org/pricing\">Trancy</a>, <a href=\"https://github.com/lrorpilla/jidoujisho/releases\">jidoujisho</a>, dan <a href=\"https://github.com/hajisensai/Fushi\">Fushi</a>. DualSub Replay tidak berafiliasi dengan aplikasi lain di tabel ini."
+    },
+    {
+      "type": "cards",
+      "heading": "Rekomendasi sesuai gaya belajar Anda",
+      "cards": [
+        {
+          "title": "Video YouTube apa saja, gratis tanpa iklan",
+          "body": "DualSub Replay tidak memiliki iklan, akun, maupun batas simpan kata. Buka video apa pun, lihat dua subtitle, dan ketuk baris untuk mengulang."
+        },
+        {
+          "title": "Pelajaran terstruktur per level",
+          "body": "4You dan LingoLingo menyajikan video berlevel lengkap dengan kuis. Perhatikan adanya iklan atau biaya langganan."
+        },
+        {
+          "title": "Belajar lewat membaca transkrip",
+          "body": "LingQ mengubah transkrip video menjadi materi bacaan dan menghitung kosakata yang sudah Anda kenal."
+        },
+        {
+          "title": "Membuat flashcard Anki",
+          "body": "Migaku kuat untuk kartu kalimat (berbayar). DualSub Replay menyimpan kata beserta kalimat aslinya secara gratis dan mengekspornya ke AnkiDroid."
+        },
+        {
+          "title": "Fokus Inggris, Jepang, Mandarin, Jerman, atau Spanyol",
+          "body": "DualSub Replay menyediakan penjelasan tata bahasa offline lengkap dengan level CEFR, JLPT, dan HSK 3.0 serta pinyin."
+        },
+        {
+          "title": "Lebih suka serial TV dibanding YouTube",
+          "body": "Lingopie menyediakan koleksi film dan serial dengan subtitle interaktif lewat langganan berbayar."
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "heading": "Coba DualSub Replay dalam satu menit",
+      "steps_html": [
+        "Unduh <a href=\"https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk\">DualSub-Replay.apk</a> resmi dari GitHub dan buka filenya.",
+        "Pilih Bahasa Indonesia dan bahasa yang ingin Anda pelajari.",
+        "Cari video di dalam aplikasi atau bagikan tautan dari aplikasi YouTube resmi.",
+        "Aktifkan dual subtitle, ketuk kalimat untuk latihan shadowing, dan simpan kosakata baru ke Anki."
+      ],
+      "image": {
+        "src": "dualsub-replay-full-hd.jpg",
+        "width": 1920,
+        "height": 1080,
+        "alt": "Tampilan landscape DualSub Replay dengan dua bahasa subtitle di HP Android"
+      }
+    }
+  ],
+  "faq": {
+    "heading": "Pertanyaan yang sering diajukan",
+    "items": [
+      {
+        "q": "Apa aplikasi Android terbaik untuk belajar bahasa dari YouTube?",
+        "a": "Tergantung cara belajar Anda. Untuk belajar video YouTube mana pun per kalimat tanpa iklan dan gratis, DualSub Replay adalah opsi open source. Untuk kuis terarah ada 4You dan LingoLingo, sedangkan untuk membaca transkrip ada LingQ."
+      },
+      {
+        "q": "Apakah ada aplikasi yang benar-benar gratis tanpa iklan?",
+        "a": "Ya. DualSub Replay gratis sepenuhnya, tanpa iklan, tanpa pendaftaran, dan tanpa batas jumlah kata tersimpan."
+      },
+      {
+        "q": "Apakah DualSub Replay sama dengan extension Dualsub di browser?",
+        "a": "Tidak. DualSub Replay adalah aplikasi Android open source buatan Kien Hoang di GitHub. Extension Dualsub untuk Chrome/Firefox adalah proyek berbeda."
+      },
+      {
+        "q": "Mengapa Language Reactor tidak masuk daftar aplikasi Android?",
+        "a": "Karena Language Reactor hanya tersedia sebagai extension Chrome desktop dan tidak memiliki aplikasi Android resmi."
+      }
+    ]
+  },
+  "closing": {
+    "heading": "Belajar dari video yang sudah Anda tonton",
+    "body": "Jika DualSub Replay membantu Anda, bintang di GitHub membantu pelajar lain menemukan proyek open source ini.",
+    "cta_download": "Unduh APK Resmi",
+    "cta_star": "★ Beri Bintang di GitHub",
+    "cta_home": "Selengkapnya tentang aplikasi"
+  },
+  "footer": {
+    "guides_label": "Panduan: ",
+    "license_before": "DualSub Replay adalah proyek open source berlisensi MIT: ",
+    "license_link": "gunakan kodenya dengan bebas",
+    "license_after": ", tetapi gunakan nama aplikasi sendiri. ",
+    "privacy_label": "Privasi",
+    "report_label": "Laporkan masalah",
+    "disclaimer": "Tidak berafiliasi dengan YouTube, Google, atau Language Reactor. Pengambilan subtitle memakai halaman publik YouTube dan dapat berubah sewaktu-waktu."
+  }
+}

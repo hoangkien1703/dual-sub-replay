@@ -1,0 +1,144 @@
+{
+  "slug": "dual-subtitles-youtube-android/",
+  "lang": "es",
+  "status": "published",
+  "source_lang": "en",
+  "source_sha256": "090f3b83462a22a9",
+  "date_modified": "2026-12-19",
+  "title": "Subtítulos Dobles en YouTube para Android: 6 Opciones",
+  "description": "Cómo poner dos subtítulos a la vez en YouTube en Android. Comparamos DualSub Replay, Trancy, LingoTube, Migaku, Dualsub para Firefox y Language Reactor.",
+  "og_title": "Subtítulos dobles en YouTube para Android: 6 opciones (2026)",
+  "og_description": "Seis formas de ver subtítulos bilingües en YouTube desde un teléfono Android, con precios, ventajas y limitaciones verificadas.",
+  "og_image_alt": "DualSub Replay mostrando subtítulos dobles de YouTube en un teléfono Android",
+  "app_description": "Comparativa de seis opciones para activar subtítulos dobles en YouTube en Android, incluido DualSub Replay (gratis y de código abierto).",
+  "operating_system": "Android 8.0 o posterior",
+  "price_currency": "USD",
+  "nav_label": "Menú principal",
+  "nav_faq": "Preguntas frecuentes",
+  "breadcrumb_home": "Inicio",
+  "breadcrumb_current": "Subtítulos dobles en Android",
+  "hero": {
+    "h1_before": "Subtítulos dobles en YouTube para Android. ",
+    "h1_accent": "Seis opciones comparadas.",
+    "lead": "La app oficial de YouTube solo muestra un idioma de subtítulos a la vez, y la traducción automática reemplaza la línea original en lugar de mostrar ambas. Aquí tienes las seis formas principales de ver subtítulos bilingües en tu móvil o celular Android, con sus fuentes oficiales.",
+    "cta_download": "Descargar el APK",
+    "cta_star": "★ Dar estrella en GitHub",
+    "backup_before": "¿No inicia la descarga? ",
+    "backup_link": "Prueba este enlace alternativo",
+    "backup_after": ".",
+    "fineprint": "Verificado en octubre de 2026. Los precios en USD pueden variar según el país; confirma en la web de cada app."
+  },
+  "phones": [
+    {
+      "src": "dualsub-replay-japanese-english.webp",
+      "width": 560,
+      "height": 1196,
+      "alt": "DualSub Replay en Android: subtítulo original en japonés y traducción al inglés debajo en un video de YouTube"
+    },
+    {
+      "src": "dualsub-replay-english-vietnamese.webp",
+      "width": 560,
+      "height": 1196,
+      "alt": "DualSub Replay en Android: subtítulos dobles en un video de YouTube para practicar comprensión auditiva"
+    }
+  ],
+  "sections": [
+    {
+      "type": "table",
+      "heading": "Las seis opciones de un vistazo",
+      "headers": ["Opción", "Cómo funciona en Android", "Precio", "Ideal para", "A tener en cuenta"],
+      "rows": [
+        ["DualSub Replay", "App Android (APK oficial de GitHub) con YouTube integrado", "Gratis y código abierto", "Repetir frase por frase, diccionario, gramática offline (EN/ES/DE/JA/ZH) y exportar a Anki", "Solo YouTube. En prueba cerrada en Google Play. Depende de las páginas públicas de YouTube."],
+        ["Trancy", "Apps Android/iPhone + extensión de navegador", "Plan gratis; Premium desde ~US$3,49/mes según región", "Subtítulos bilingües con IA (análisis gramatical y práctica oral en Premium)", "El plan gratis limita las palabras guardadas y las funciones de IA requieren Premium."],
+        ["LingoTube", "App Android en Google Play para YouTube y archivos locales", "Gratis, con anuncios", "Subtítulos dobles con repetición A-B y modo escucha y repite", "Incluye anuncios; para diccionario requiere apps externas."],
+        ["Migaku", "App Android en Google Play + extensión de navegador en PC", "De pago (mensual, anual o de por vida) tras una prueba gratis", "Estudiantes avanzados centrados en tarjetas SRS de repaso", "Requiere cuenta y pago. En el teléfono se usa sobre todo para repasar tarjetas creadas en PC."],
+        ["Dualsub", "Complemento para Firefox Android en YouTube móvil", "Modo simple gratis; traducción con IA de pago con cuota", "Ver dos líneas de subtítulos directo en Firefox", "Funciona en Firefox, no en la app de YouTube. Sin diccionario integrado ni Anki."],
+        ["Language Reactor", "Sin app Android; extensión de Chrome para PC", "Gratis, con un plan Pro de pago", "Estudiar YouTube y Netflix en computadora/ordenador", "Su equipo confirmó en marzo de 2026 que no hay app móvil oficial."]
+      ],
+      "sources_html": "Fuentes: páginas oficiales de <a href=\"https://www.trancy.org/pricing\">Trancy</a>, <a href=\"https://play.google.com/store/apps/details?id=com.springwalk.lingotube&amp;hl=es\">LingoTube</a>, <a href=\"https://play.google.com/store/apps/details?id=com.migaku.android\">Migaku</a>, <a href=\"https://addons.mozilla.org/firefox/addon/dualsub/\">Dualsub en Firefox</a> y <a href=\"https://www.languagereactor.com/help/free-and-pro\">Language Reactor</a> (<a href=\"https://forum.languagelearningwithnetflix.com/t/phone-app/38590\">foro oficial</a>). DualSub Replay no está afiliado con ninguno de estos productos."
+    },
+    {
+      "type": "cards",
+      "heading": "¿Cuál te conviene elegir?",
+      "cards": [
+        {
+          "title": "Estudiar gratis, frase por frase",
+          "body": "DualSub Replay es gratuito, sin anuncios y sin límite de palabras guardadas. Toca una línea para repetirla y una palabra para traducirla."
+        },
+        {
+          "title": "Tener tutor de IA integrado",
+          "body": "Trancy Premium incluye análisis gramatical y práctica oral con IA. En DualSub Replay la IA es opcional con tu propia clave API."
+        },
+        {
+          "title": "Ver YouTube desde Firefox",
+          "body": "La extensión Dualsub muestra dos líneas de subtítulos en la web móvil de YouTube sin instalar otra app."
+        },
+        {
+          "title": "Instalar solo desde Google Play hoy",
+          "body": "LingoTube está en Google Play (con anuncios). DualSub Replay está en prueba cerrada; mientras tanto el APK oficial está en GitHub."
+        },
+        {
+          "title": "Crear tarjetas de repaso para Anki",
+          "body": "Migaku es potente para SRS pero de pago. DualSub Replay guarda frases gratis y las envía a AnkiDroid."
+        },
+        {
+          "title": "Estudiar sobre todo en computadora",
+          "body": "Language Reactor sigue siendo excelente en Chrome de escritorio (también con Netflix). Combínalo con una app móvil cuando salgas."
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "heading": "Cómo poner dos subtítulos en YouTube con DualSub Replay",
+      "steps_html": [
+        "Descarga <a href=\"https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk\">DualSub-Replay.apk</a> desde GitHub y ábrelo. Si Android lo pide, permite instalar desde el navegador.",
+        "Elige español como tu idioma y el idioma que quieres aprender.",
+        "Busca un video dentro de la app o comparte cualquier video desde la app oficial de YouTube a DualSub Replay.",
+        "Mira con subtítulos dobles, toca una línea para repetir la frase y guarda palabras para repasarlas."
+      ],
+      "image": {
+        "src": "dualsub-replay-full-hd.jpg",
+        "width": 1920,
+        "height": 1080,
+        "alt": "Video en pantalla horizontal con subtítulos dobles en DualSub Replay para Android"
+      }
+    }
+  ],
+  "faq": {
+    "heading": "Preguntas frecuentes",
+    "items": [
+      {
+        "q": "¿La app oficial de YouTube muestra dos subtítulos a la vez?",
+        "a": "No. La app de YouTube solo muestra un idioma de subtítulos al mismo tiempo. La traducción automática reemplaza la pista original en vez de mostrar ambas."
+      },
+      {
+        "q": "¿Cuál es la mejor opción gratis para subtítulos duales en YouTube Android?",
+        "a": "DualSub Replay es totalmente gratis y de código abierto, con repetición de frases, diccionario y vocabulario ilimitado. También puedes probar el plan gratis de Trancy (limitado) o Dualsub en Firefox."
+      },
+      {
+        "q": "¿Existe una app de código abierto para subtítulos dobles en YouTube?",
+        "a": "Sí. DualSub Replay tiene licencia MIT, código abierto en GitHub, cero anuncios y no requiere crear una cuenta."
+      },
+      {
+        "q": "¿DualSub Replay está en Google Play?",
+        "a": "Está en prueba cerrada en Google Play y cualquiera puede unirse como tester. Hasta su salida pública, descarga el APK oficial desde GitHub Releases."
+      }
+    ]
+  },
+  "closing": {
+    "heading": "Prueba los subtítulos duales en tu teléfono",
+    "body": "Si la app te ayuda a aprender, una estrella en GitHub permite que otros estudiantes la encuentren.",
+    "cta_download": "Descargar el APK",
+    "cta_star": "★ Dar estrella en GitHub",
+    "cta_home": "Más sobre la app"
+  },
+  "footer": {
+    "guides_label": "Guías: ",
+    "license_before": "DualSub Replay es de código abierto bajo licencia MIT: ",
+    "license_link": "reutiliza el código libremente",
+    "license_after": ", pero dale un nombre propio a tu app. ",
+    "privacy_label": "Privacidad",
+    "report_label": "Reportar un problema",
+    "disclaimer": "Sin afiliación con YouTube, Google ni Language Reactor. Los subtítulos se obtienen de las páginas públicas de YouTube y pueden cambiar si YouTube modifica su sitio."
+  }
+}

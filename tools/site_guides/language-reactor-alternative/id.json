@@ -1,0 +1,134 @@
+{
+  "slug": "language-reactor-alternative/",
+  "lang": "id",
+  "status": "published",
+  "source_lang": "en",
+  "source_sha256": "b883f36b585ecf84",
+  "date_modified": "2026-12-19",
+  "title": "Alternatif Language Reactor di Android | DualSub Replay",
+  "description": "Language Reactor belum punya aplikasi Android resmi. DualSub Replay hadirkan dual subtitle YouTube, ulang per kalimat, dan kamus gratis tanpa iklan di HP.",
+  "og_title": "Alternatif Language Reactor Gratis untuk Android | DualSub Replay",
+  "og_description": "Dual subtitle YouTube, putar ulang kalimat sekali ketuk, dan simpan kosakata di HP Android. Gratis, open source, tanpa iklan dan tanpa akun.",
+  "og_image_alt": "DualSub Replay menampilkan subtitle asli dan terjemahan YouTube secara bersamaan di HP Android",
+  "app_description": "Alternatif gratis dan open source untuk Language Reactor di Android: dual subtitle YouTube, putar ulang per kalimat, dan kamus instan.",
+  "operating_system": "Android 8.0 atau lebih baru",
+  "price_currency": "IDR",
+  "nav_label": "Navigasi utama",
+  "nav_faq": "FAQ",
+  "breadcrumb_home": "Beranda",
+  "breadcrumb_current": "Alternatif Language Reactor",
+  "hero": {
+    "h1_before": "Dual subtitle YouTube di HP Android. ",
+    "h1_accent": "Alternatif gratis Language Reactor.",
+    "lead": "Language Reactor adalah extension Chrome untuk komputer, jadi tidak bisa langsung dipasang di aplikasi YouTube di HP. DualSub Replay adalah aplikasi Android terpisah yang gratis, menampilkan dua bahasa subtitle sekaligus, dan mengulang kalimat mana pun sekali ketuk.",
+    "cta_download": "Unduh APK Resmi",
+    "cta_star": "★ Beri Bintang di GitHub",
+    "backup_before": "Tidak bisa mengunduh? ",
+    "backup_link": "Coba tautan cadangan ini",
+    "backup_after": ".",
+    "fineprint": "Android 8.0 ke atas. Tanpa akun, tanpa iklan, tanpa API key."
+  },
+  "phones": [
+    {
+      "src": "dualsub-replay-japanese-english.webp",
+      "width": 560,
+      "height": 1196,
+      "alt": "DualSub Replay di HP Android: video YouTube bahasa Jepang dengan subtitle Jepang dan terjemahan Inggris di bawahnya, kata diwarnai menurut jenis kata"
+    },
+    {
+      "src": "dualsub-replay-english-vietnamese.webp",
+      "width": 560,
+      "height": 1196,
+      "alt": "DualSub Replay di HP Android: video YouTube bahasa Inggris dengan subtitle asli dan terjemahan di bawahnya untuk belajar listening"
+    }
+  ],
+  "sections": [
+    {
+      "type": "cards",
+      "heading": "Kenapa banyak pelajar mencari alternatif Language Reactor di HP",
+      "paragraphs_html": [
+        "Language Reactor bekerja di browser Chrome desktop. Pada Maret 2026, timnya kembali menegaskan di <a href=\"https://forum.languagelearningwithnetflix.com/t/phone-app/38590\">forum resmi</a> bahwa tidak ada aplikasi resmi untuk Android maupun iPhone. Hati-hati terhadap APK tidak resmi yang memakai nama serupa.",
+        "Trik lama memasang extension lewat Kiwi Browser kini tidak lagi disarankan karena browser tersebut sudah tidak dirawat dan dihapus dari Google Play. DualSub Replay adalah proyek open source independen khusus YouTube di Android — bukan afiliasi Language Reactor dan tidak mendukung Netflix."
+      ],
+      "cards": [
+        {
+          "title": "Subtitle dua bahasa sekaligus",
+          "body": "Subtitle asli dan terjemahannya tampil berdampingan di bawah video, atau di samping saat layar mendatar (landscape)."
+        },
+        {
+          "title": "Putar ulang per kalimat sekali ketuk",
+          "body": "Ketuk satu baris subtitle dan video langsung melompat ke awal kalimat itu. Cocok untuk latihan shadowing dan listening IELTS/TOEFL."
+        },
+        {
+          "title": "Ketuk kata untuk melihat arti",
+          "body": "Lihat arti, jenis kata, dan pelafalan seketika. Bahasa Inggris, Spanyol, Jerman, Jepang (JLPT), dan Mandarin (HSK) dilengkapi penjelasan tata bahasa offline."
+        },
+        {
+          "title": "Simpan kosakata & ekspor ke Anki",
+          "body": "Simpan kata beserta kalimat aslinya, ulangi dengan flashcard FSRS, atau kirim langsung ke AnkiDroid tanpa batas."
+        },
+        {
+          "title": "Bisa pakai link YouTube sendiri",
+          "body": "Cari video langsung di dalam aplikasi atau bagikan tautan YouTube apa pun dari aplikasi YouTube resmi ke DualSub Replay."
+        },
+        {
+          "title": "Gratis, tanpa iklan, bisa offline",
+          "body": "Tanpa langganan dan tanpa registrasi. Terjemahan mendukung 102 bahasa online, dan 59 bahasa dapat diterjemahkan offline di HP."
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "heading": "Cara mulai menggunakan DualSub Replay di Android",
+      "steps_html": [
+        "Unduh <a href=\"https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk\">DualSub-Replay.apk</a> resmi dari GitHub lalu buka file tersebut. Jika diminta, izinkan pemasangan aplikasi dari browser Anda.",
+        "Pilih bahasa Anda (Bahasa Indonesia) dan bahasa yang sedang dipelajari (Inggris, Jepang, Korea, Mandarin, Jerman, Spanyol, atau lainnya).",
+        "Cari video YouTube langsung di aplikasi, atau tekan Bagikan di aplikasi YouTube lalu pilih DualSub Replay.",
+        "Tonton dengan dual subtitle, ketuk baris untuk mengulang kalimat, dan ketuk kata untuk menyimpannya."
+      ],
+      "image": {
+        "src": "dualsub-replay-full-hd.jpg",
+        "width": 1920,
+        "height": 1080,
+        "alt": "Tampilan landscape video wawancara YouTube dengan dual subtitle di aplikasi DualSub Replay Android"
+      }
+    }
+  ],
+  "faq": {
+    "heading": "Pertanyaan yang sering diajukan",
+    "items": [
+      {
+        "q": "Apakah ada APK resmi Language Reactor untuk Android?",
+        "a": "Tidak. Language Reactor hanya tersedia sebagai extension Chrome untuk komputer dan laptop, tanpa aplikasi Android resmi. Hindari APK tiruan dan gunakan alternatif yang transparan seperti DualSub Replay untuk YouTube."
+      },
+      {
+        "q": "Apakah DualSub Replay bisa dipakai di Netflix?",
+        "a": "Tidak. DualSub Replay berfokus pada video YouTube yang memiliki subtitle (manual maupun otomatis), serta lirik lagu tersinkronisasi melalui LRCLIB."
+      },
+      {
+        "q": "Apakah saya tetap bisa memakai Language Reactor di laptop?",
+        "a": "Tentu. Keduanya terpisah, jadi Anda bisa memakai Language Reactor di komputer dan DualSub Replay di HP Android. Kosakata tidak tersinkron otomatis, namun DualSub Replay bisa mengekspor kartu ke Anki."
+      },
+      {
+        "q": "Apakah DualSub Replay benar-benar gratis tanpa iklan?",
+        "a": "Ya. Aplikasi ini gratis dan open source (lisensi MIT), tanpa iklan, tanpa langganan, tanpa akun, dan tanpa pelacakan pengguna."
+      }
+    ]
+  },
+  "closing": {
+    "heading": "Coba dual subtitle YouTube di HP Anda",
+    "body": "Jika DualSub Replay membantu proses belajar Anda, memberi bintang di GitHub membantu pelajar lain menemukannya.",
+    "cta_download": "Unduh APK Resmi",
+    "cta_star": "★ Beri Bintang di GitHub",
+    "cta_home": "Selengkapnya tentang aplikasi"
+  },
+  "footer": {
+    "guides_label": "Panduan: ",
+    "license_before": "DualSub Replay adalah proyek open source berlisensi MIT: ",
+    "license_link": "gunakan kodenya dengan bebas",
+    "license_after": ", tetapi gunakan nama aplikasi sendiri. ",
+    "privacy_label": "Privasi",
+    "report_label": "Laporkan masalah",
+    "disclaimer": "Tidak berafiliasi dengan YouTube, Google, atau Language Reactor. Pengambilan subtitle memakai halaman publik YouTube dan dapat berubah sewaktu-waktu."
+  }
+}

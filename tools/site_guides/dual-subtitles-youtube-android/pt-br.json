@@ -1,0 +1,144 @@
+{
+  "slug": "dual-subtitles-youtube-android/",
+  "lang": "pt-br",
+  "status": "published",
+  "source_lang": "en",
+  "source_sha256": "090f3b83462a22a9",
+  "date_modified": "2026-12-19",
+  "title": "Legendas Duplas no YouTube para Android: 6 Opções (2026)",
+  "description": "Como colocar duas legendas ao mesmo tempo no YouTube pelo celular Android. Comparamos DualSub Replay, Trancy, LingoTube, Migaku, Dualsub e Language Reactor.",
+  "og_title": "Legendas duplas no YouTube para Android: 6 opções comparadas",
+  "og_description": "Seis maneiras de ver duas legendas ao mesmo tempo no YouTube no Android, com preços, prós, contras e quando cada uma vale a pena.",
+  "og_image_alt": "DualSub Replay exibindo legendas originais e traduzidas do YouTube em um celular Android",
+  "app_description": "Comparativo de seis opções para exibir legendas duplas no YouTube no Android, incluindo o app gratuito e open source DualSub Replay.",
+  "operating_system": "Android 8.0 ou superior",
+  "price_currency": "BRL",
+  "nav_label": "Menu principal",
+  "nav_faq": "Perguntas frequentes",
+  "breadcrumb_home": "Início",
+  "breadcrumb_current": "Legendas duplas no Android",
+  "hero": {
+    "h1_before": "Legendas duplas no YouTube para Android. ",
+    "h1_accent": "Seis opções comparadas.",
+    "lead": "O app oficial do YouTube mostra apenas uma legenda por vez — e a tradução automática substitui a linha original em vez de mostrar as duas. Veja as principais formas de ter legenda bilíngue no celular Android, quanto custa cada uma e para quem serve. Nós criamos o DualSub Replay, então linkamos cada fonte para você conferir.",
+    "cta_download": "Baixar o APK",
+    "cta_star": "★ Dar estrela no GitHub",
+    "backup_before": "O download não iniciou? ",
+    "backup_link": "Tente este link alternativo",
+    "backup_after": ".",
+    "fineprint": "Verificado em outubro de 2026. Preços em dólar podem mudar conforme a região; confira na página de cada app."
+  },
+  "phones": [
+    {
+      "src": "dualsub-replay-japanese-english.webp",
+      "width": 560,
+      "height": 1196,
+      "alt": "DualSub Replay no Android: legenda original em japonês com tradução em inglês logo abaixo e palavras coloridas"
+    },
+    {
+      "src": "dualsub-replay-english-vietnamese.webp",
+      "width": 560,
+      "height": 1196,
+      "alt": "DualSub Replay no Android: legenda em inglês com tradução abaixo para acompanhar vídeos reais do YouTube"
+    }
+  ],
+  "sections": [
+    {
+      "type": "table",
+      "heading": "As seis opções lado a lado",
+      "headers": ["Opção", "Como funciona no Android", "Preço", "Melhor para", "Pontos de atenção"],
+      "rows": [
+        ["DualSub Replay", "App Android (APK oficial no GitHub) com o YouTube dentro", "Grátis e código aberto", "Repetir frase por frase, dicionário, gramática offline (EN/ES/DE/JA/ZH) e exportar para o Anki", "Somente YouTube. Em teste fechado na Google Play. Depende das páginas públicas do YouTube."],
+        ["Trancy", "Apps Android e iPhone + extensão de navegador", "Plano grátis; Premium a partir de ~US$ 3,49/mês (varia por região)", "Legenda bilíngue com ferramentas de IA (análise gramatical e prática de fala no Premium)", "No plano grátis há limite de palavras salvas e recursos de IA exigem assinatura."],
+        ["LingoTube", "App Android na Google Play para YouTube e arquivos de vídeo", "Grátis, com anúncios", "Legendas duplas com repetição A-B e modo ouvir e falar", "Anúncios na tela; consulta de dicionário depende de outros apps."],
+        ["Migaku", "App Android na Google Play + extensão no navegador do PC", "Pago (mensal, anual ou vitalício) após um teste grátis", "Estudantes avançados focados em flashcards e repetição espaçada", "Exige conta e pagamento. No celular o foco é revisar cartões criados no computador."],
+        ["Dualsub", "Extensão para Firefox no Android (site móvel do YouTube)", "Modo simples grátis; tradução por IA paga com cota", "Quem prefere ver duas linhas direto no navegador Firefox", "Roda no Firefox, não no app do YouTube. Foco apenas em exibir legendas (sem dicionário/Anki)."],
+        ["Language Reactor", "Sem app Android; apenas extensão do Chrome no PC", "Grátis, com plano Pro pago", "Estudar YouTube e Netflix no computador", "A equipe confirmou em março de 2026 que não existe app oficial para celular."]
+      ],
+      "sources_html": "Fontes: páginas oficiais de <a href=\"https://www.trancy.org/pricing\">Trancy</a>, <a href=\"https://play.google.com/store/apps/details?id=com.springwalk.lingotube&amp;hl=pt\">LingoTube</a>, <a href=\"https://play.google.com/store/apps/details?id=com.migaku.android\">Migaku</a>, <a href=\"https://addons.mozilla.org/firefox/addon/dualsub/\">Dualsub no Firefox</a> e <a href=\"https://www.languagereactor.com/help/free-and-pro\">Language Reactor</a> (e <a href=\"https://forum.languagelearningwithnetflix.com/t/phone-app/38590\">fórum oficial</a>). O DualSub Replay não tem vínculo com nenhum desses produtos."
+    },
+    {
+      "type": "cards",
+      "heading": "Qual opção escolher no seu caso?",
+      "cards": [
+        {
+          "title": "Estudar de graça, frase por frase",
+          "body": "O DualSub Replay é gratuito, sem anúncios e sem limite para salvar vocabulário. Toque em qualquer linha para repetir e em qualquer palavra para traduzir."
+        },
+        {
+          "title": "Ter ferramentas de IA prontas na assinatura",
+          "body": "O Trancy Premium oferece análise gramatical e tutor de fala com IA. No DualSub Replay, a IA é opcional e usa sua própria chave gratuita ou paga."
+        },
+        {
+          "title": "Já assistir YouTube pelo Firefox",
+          "body": "A extensão Dualsub coloca duas legendas no site móvel do YouTube dentro do Firefox, sem instalar um app separado."
+        },
+        {
+          "title": "Instalar só pela Google Play hoje",
+          "body": "O LingoTube está na Google Play (com anúncios). O DualSub Replay está em teste fechado na Play Store; por enquanto o APK vem do GitHub oficial."
+        },
+        {
+          "title": "Transformar vídeos em flashcards do Anki",
+          "body": "O Migaku é completo, mas exige assinatura em dólar. O DualSub Replay salva frases grátis e exporta direto para o AnkiDroid."
+        },
+        {
+          "title": "Estudar principalmente no computador",
+          "body": "O Language Reactor continua ótimo no Chrome do PC (incluindo Netflix). No celular, use um app Android complementar."
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "heading": "Como ativar duas legendas no YouTube com o DualSub Replay",
+      "steps_html": [
+        "Baixe o <a href=\"https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk\">DualSub-Replay.apk</a> no celular e abra. Se o Android pedir, autorize a instalação pelo navegador.",
+        "Selecione português como idioma nativo e o idioma que você deseja aprender.",
+        "Pesquise qualquer vídeo dentro do app ou compartilhe um vídeo do app do YouTube para o DualSub Replay.",
+        "Assista com as duas legendas juntas, toque na frase para repetir e salve palavras para revisar depois."
+      ],
+      "image": {
+        "src": "dualsub-replay-full-hd.jpg",
+        "width": 1920,
+        "height": 1080,
+        "alt": "Exemplo de vídeo no modo paisagem com duas legendas no DualSub Replay para Android"
+      }
+    }
+  ],
+  "faq": {
+    "heading": "Perguntas frequentes",
+    "items": [
+      {
+        "q": "O aplicativo oficial do YouTube mostra duas legendas ao mesmo tempo?",
+        "a": "Não. O app do YouTube exibe apenas uma faixa de legenda por vez. A tradução automática substitui a legenda original em vez de mostrar as duas juntas."
+      },
+      {
+        "q": "Qual a melhor forma gratuita de ver legenda dupla no YouTube Android?",
+        "a": "Depende do seu estilo de estudo. O DualSub Replay é totalmente grátis e open source, com repetição por frase, dicionário e palavras salvas ilimitadas. O Trancy tem plano grátis limitado e o Dualsub funciona grátis no modo simples do Firefox."
+      },
+      {
+        "q": "Existe um app de código aberto para legendas duplas no YouTube?",
+        "a": "Sim. O DualSub Replay é open source sob licença MIT, com código público no GitHub, sem anúncios e sem exigir conta."
+      },
+      {
+        "q": "O DualSub Replay já está na Google Play?",
+        "a": "Ainda está em teste fechado na Google Play — qualquer pessoa pode participar como testador. Até o lançamento público, baixe sempre o APK oficial pelas Releases do GitHub."
+      }
+    ]
+  },
+  "closing": {
+    "heading": "Experimente legendas duplas no seu celular",
+    "body": "Se o app facilitar seus estudos, deixar uma estrela no GitHub ajuda mais pessoas a descobrirem essa alternativa gratuita.",
+    "cta_download": "Baixar o APK",
+    "cta_star": "★ Dar estrela no GitHub",
+    "cta_home": "Mais sobre o aplicativo"
+  },
+  "footer": {
+    "guides_label": "Guias: ",
+    "license_before": "O DualSub Replay é open source sob licença MIT: ",
+    "license_link": "reutilize o código livremente",
+    "license_after": ", mas dê um nome próprio ao seu app. ",
+    "privacy_label": "Privacidade",
+    "report_label": "Reportar um problema",
+    "disclaimer": "Sem afiliação com YouTube, Google ou Language Reactor. As legendas vêm das páginas públicas do YouTube e podem mudar quando o YouTube alterar seu site."
+  }
+}

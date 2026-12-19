@@ -1,0 +1,134 @@
+{
+  "slug": "language-reactor-alternative/",
+  "lang": "pt-br",
+  "status": "published",
+  "source_lang": "en",
+  "source_sha256": "b883f36b585ecf84",
+  "date_modified": "2026-12-19",
+  "title": "Alternativa ao Language Reactor no Android | DualSub Replay",
+  "description": "O Language Reactor não tem app para Android. O DualSub Replay traz legendas duplas no YouTube, repetição por frase e dicionário grátis no celular.",
+  "og_title": "Alternativa ao Language Reactor para Android | DualSub Replay",
+  "og_description": "Legendas duplas no YouTube, repetição de frase com um toque e vocabulário salvo no Android. Grátis e de código aberto, sem vínculo com o Language Reactor.",
+  "og_image_alt": "DualSub Replay exibindo legendas originais e traduzidas do YouTube em um celular Android",
+  "app_description": "Alternativa gratuita e de código aberto ao Language Reactor para Android: legendas duplas no YouTube, repetição por frase e dicionário com um toque.",
+  "operating_system": "Android 8.0 ou superior",
+  "price_currency": "BRL",
+  "nav_label": "Menu principal",
+  "nav_faq": "Perguntas frequentes",
+  "breadcrumb_home": "Início",
+  "breadcrumb_current": "Alternativa ao Language Reactor",
+  "hero": {
+    "h1_before": "Legendas duplas no celular Android. ",
+    "h1_accent": "Uma alternativa grátis ao Language Reactor.",
+    "lead": "O Language Reactor é uma extensão de navegador para computador, por isso não funciona no app do YouTube no celular. O DualSub Replay é um aplicativo Android independente e gratuito que mostra duas legendas ao mesmo tempo no YouTube e repete qualquer frase com um toque.",
+    "cta_download": "Baixar o APK",
+    "cta_star": "★ Dar estrela no GitHub",
+    "backup_before": "O download não iniciou? ",
+    "backup_link": "Tente este link alternativo",
+    "backup_after": ".",
+    "fineprint": "Android 8.0 ou superior. Sem conta, sem anúncios e sem chave de API."
+  },
+  "phones": [
+    {
+      "src": "dualsub-replay-japanese-english.webp",
+      "width": 560,
+      "height": 1196,
+      "alt": "DualSub Replay em um celular Android: vídeo japonês do YouTube com legenda em japonês e tradução em inglês logo abaixo, com palavras coloridas por classe gramatical"
+    },
+    {
+      "src": "dualsub-replay-english-vietnamese.webp",
+      "width": 560,
+      "height": 1196,
+      "alt": "DualSub Replay em um celular Android: vídeo em inglês no YouTube com legenda original e tradução abaixo, facilitando a leitura linha por linha"
+    }
+  ],
+  "sections": [
+    {
+      "type": "cards",
+      "heading": "Por que tantos estudantes buscam uma alternativa no Android",
+      "paragraphs_html": [
+        "O Language Reactor funciona muito bem no Chrome em computadores e notebooks. Em março de 2026, a própria equipe confirmou no <a href=\"https://forum.languagelearningwithnetflix.com/t/phone-app/38590\">fórum oficial</a> que não existe aplicativo oficial para Android ou iPhone.",
+        "Muita gente tentou usar a extensão no celular com o Kiwi Browser, mas usuários relatam no fórum oficial que o navegador deixou de receber manutenção e foi removido da Google Play. O DualSub Replay é um projeto independente e de código aberto focado em YouTube no Android — não é afiliado ao Language Reactor e não funciona com Netflix."
+      ],
+      "cards": [
+        {
+          "title": "Duas legendas ao mesmo tempo",
+          "body": "A legenda original e a tradução aparecem juntas logo abaixo do vídeo, ou ao lado dele no modo paisagem."
+        },
+        {
+          "title": "Repetir frase com um toque",
+          "body": "Toque em qualquer linha da legenda e o vídeo volta exatamente para o início daquela frase. Ideal para shadowing e escuta ativa."
+        },
+        {
+          "title": "Dicionário e gramática no toque",
+          "body": "Toque em uma palavra para ver o significado, classe gramatical e pronúncia. Inglês, espanhol, alemão, japonês e chinês têm ajuda gramatical offline."
+        },
+        {
+          "title": "Palavras salvas e exportação para o Anki",
+          "body": "Salve palavras com a frase original, revise com repetição espaçada (FSRS) ou exporte tudo para o AnkiDroid sem pagar nada."
+        },
+        {
+          "title": "O YouTube de verdade dentro do app",
+          "body": "Busca, Shorts, comentários e recomendações funcionam normalmente. Você também pode compartilhar qualquer link do app oficial do YouTube para cá."
+        },
+        {
+          "title": "Grátis, offline e sem anúncios",
+          "body": "Sem assinatura, sem cadastro e sem propagandas. Tradução para 102 idiomas online, com 59 idiomas disponíveis offline direto no celular."
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "heading": "Como migrar do Language Reactor para o celular",
+      "steps_html": [
+        "Baixe o <a href=\"https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk\">DualSub-Replay.apk</a> oficial no GitHub e abra o arquivo. Se o Android pedir, permita instalar apps pelo navegador.",
+        "Escolha o seu idioma (português) e o idioma que você está estudando — inglês, japonês, chinês, coreano, espanhol e outros.",
+        "Pesquise vídeos do YouTube direto no aplicativo ou toque em Compartilhar no app do YouTube e escolha DualSub Replay.",
+        "Assista com legendas duplas, toque em uma linha para repetir a frase e salve vocabulário para revisar depois."
+      ],
+      "image": {
+        "src": "dualsub-replay-full-hd.jpg",
+        "width": 1920,
+        "height": 1080,
+        "alt": "Vídeo de entrevista em tela cheia no modo paisagem com legendas duplas no Android"
+      }
+    }
+  ],
+  "faq": {
+    "heading": "Perguntas frequentes",
+    "items": [
+      {
+        "q": "Existe aplicativo oficial do Language Reactor para Android?",
+        "a": "Não. O Language Reactor é uma extensão do Chrome para computador e notebook, e a equipe confirmou que não existe app oficial para celular. O DualSub Replay é um aplicativo Android independente que oferece experiência semelhante de legenda dupla no YouTube."
+      },
+      {
+        "q": "O DualSub Replay funciona com a Netflix?",
+        "a": "Não. O DualSub Replay foi feito para vídeos do YouTube que tenham legendas (manuais ou automáticas), além de letras sincronizadas em músicas via LRCLIB."
+      },
+      {
+        "q": "Posso continuar usando o Language Reactor no computador?",
+        "a": "Sim. Os dois projetos são independentes: você pode usar o Language Reactor no PC e o DualSub Replay no celular. As palavras salvas não sincronizam automaticamente entre eles, mas o DualSub Replay exporta para o Anki."
+      },
+      {
+        "q": "O DualSub Replay é realmente gratuito e seguro?",
+        "a": "Sim. O código é aberto sob licença MIT no GitHub, sem anúncios, sem conta e sem rastreamento. Enquanto o teste fechado na Google Play é concluído, baixe apenas o APK oficial das Releases do GitHub."
+      }
+    ]
+  },
+  "closing": {
+    "heading": "Estude com legendas duplas no seu celular",
+    "body": "Se o DualSub Replay ajudar nos seus estudos, uma estrela no GitHub ajuda outros estudantes a encontrarem o projeto.",
+    "cta_download": "Baixar o APK",
+    "cta_star": "★ Dar estrela no GitHub",
+    "cta_home": "Mais sobre o aplicativo"
+  },
+  "footer": {
+    "guides_label": "Guias: ",
+    "license_before": "O DualSub Replay é open source sob licença MIT: ",
+    "license_link": "reutilize o código livremente",
+    "license_after": ", mas dê um nome próprio ao seu app. ",
+    "privacy_label": "Privacidade",
+    "report_label": "Reportar um problema",
+    "disclaimer": "Sem afiliação com YouTube, Google ou Language Reactor. As legendas vêm das páginas públicas do YouTube e podem mudar quando o YouTube alterar seu site."
+  }
+}

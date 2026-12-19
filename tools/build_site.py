@@ -11,6 +11,7 @@ Usage:
   python3 tools/build_site.py --check  # exit 1 if any generated file is out of date
 """
 
+import hashlib
 import html
 import json
 import re
@@ -22,6 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 I18N_DIR = ROOT / "tools" / "site_i18n"
+GUIDES_DIR = ROOT / "tools" / "site_guides"
 LANGUAGES_SOURCE = (
     ROOT / "app/src/main/java/com/kienhoang/dualsubreplay/translation/TranslationLanguages.kt"
 )
@@ -133,6 +135,71 @@ CARD_ICONS = tuple(
 GUIDE_PICKER_START = "<!-- lang-picker:start -->"
 GUIDE_PICKER_END = "<!-- lang-picker:end -->"
 
+TARGET_EXPANSION_LANGS = ("pt-br", "id", "es", "ja", "ko", "zh-cn")
+
+PICKER_LABELS = {
+    "en": ("Language", "Home page"),
+    "vi": ("Ngôn ngữ", "Trang chủ"),
+    "pt-br": ("Idioma", "Página inicial"),
+    "id": ("Bahasa", "Beranda"),
+    "es": ("Idioma", "Página principal"),
+    "ja": ("言語", "ホームページ"),
+    "ko": ("언어", "홈페이지"),
+    "zh-cn": ("语言", "首页"),
+    "zh-tw": ("語言", "首頁"),
+    "de": ("Sprache", "Startseite"),
+    "fr": ("Langue", "Accueil"),
+    "ru": ("Язык", "Главная"),
+    "az": ("Dil", "Əsas səhifə"),
+}
+
+
+def guide_source_sha256(slug):
+    """SHA-256 prefix of the English guide's <main> block (stable across picker/hreflang updates)."""
+    html_text = (SITE / slug / "index.html").read_text(encoding="utf-8")
+    match = re.search(r"<main>[\s\S]*?</main>", html_text)
+    target = match.group(0) if match else html_text
+    return hashlib.sha256(target.encode("utf-8")).hexdigest()[:16]
+
+
+def load_guide_translations():
+    """Return {slug: {lang_code: data}} for published JSON guides under tools/site_guides/."""
+    result = {}
+    if not GUIDES_DIR.is_dir():
+        return result
+    for slug in GUIDE_SLUGS:
+        slug_dir = GUIDES_DIR / slug.strip("/")
+        if not slug_dir.is_dir():
+            continue
+        langs = {}
+        for lang_file in sorted(slug_dir.glob("*.json")):
+            code = lang_file.stem
+            if code not in LANGUAGE_BY_CODE or code in ("en", "vi"):
+                continue
+            data = json.loads(lang_file.read_text(encoding="utf-8"))
+            if data.get("status", "published") == "published":
+                langs[code] = data
+        if langs:
+            result[slug] = langs
+    return result
+
+
+def guide_languages_for(slug, translations=None):
+    """Ordered tuple of published language codes for a guide slug."""
+    if translations is None:
+        translations = load_guide_translations()
+    extra = translations.get(slug, {})
+    return tuple(
+        lang.code
+        for lang in HOME_LANGUAGES
+        if lang.code in ("en", "vi") or lang.code in extra
+    )
+
+
+def guide_url(lang_code, slug):
+    lang = LANGUAGE_BY_CODE[lang_code]
+    return BASE_URL + lang.path + slug
+
 
 def esc(text):
     return html.escape(str(text), quote=False).replace('"', "&quot;")
@@ -175,18 +242,16 @@ def render_home_picker(current, picker_label, indent="      "):
     return "\n".join(lines)
 
 
-def render_guide_picker(guide_lang_code, slug, indent="      "):
-    """Language switcher for English/Vietnamese guide pages.
+def render_guide_picker(guide_lang_code, slug, indent="      ", translations=None):
+    """Language switcher for guide pages.
 
-    English and Vietnamese link to the matching translation of this guide; the other
-    languages link to their localized home pages under a short separator.
+    Languages with a published translation of this guide link straight to that translation;
+    remaining languages link to their localized home pages under a separator.
     """
     current = LANGUAGE_BY_CODE[guide_lang_code]
-    root = "../../" if guide_lang_code == "vi" else "../"
-    picker_label = "Ngôn ngữ" if guide_lang_code == "vi" else "Language"
-    sep_label = "Trang chủ" if guide_lang_code == "vi" else "Home page"
-    en_href = "./" if guide_lang_code == "en" else root + slug
-    vi_href = "./" if guide_lang_code == "vi" else root + "vi/" + slug
+    root = "../" if guide_lang_code == "en" else "../../"
+    picker_label, sep_label = PICKER_LABELS.get(guide_lang_code, ("Language", "Home page"))
+    available = guide_languages_for(slug, translations)
 
     lines = [
         f"{indent}{GUIDE_PICKER_START}",
@@ -197,23 +262,24 @@ def render_guide_picker(guide_lang_code, slug, indent="      "):
         f'{CHEVRON_SVG}</summary>',
         f'{indent}  <ul class="lang-menu">',
     ]
-    for code, href in (("en", en_href), ("vi", vi_href)):
+    for code in available:
         opt = LANGUAGE_BY_CODE[code]
+        href = "./" if code == guide_lang_code else root + opt.path + slug
         cur = ' aria-current="page"' if code == guide_lang_code else ""
         lines.append(
             f'{indent}    <li><a href="{href}" hreflang="{opt.hreflang}" '
             f'lang="{opt.html_lang}" data-site-lang="{opt.code}"{cur}>'
             f'{esc(opt.native_name)}</a></li>'
         )
-    lines.append(f'{indent}    <li class="lang-sep" role="separator">{esc(sep_label)}</li>')
-    for opt in HOME_LANGUAGES:
-        if opt.code in ("en", "vi"):
-            continue
-        lines.append(
-            f'{indent}    <li><a href="{root}{opt.path}" hreflang="{opt.hreflang}" '
-            f'lang="{opt.html_lang}" data-site-lang="{opt.code}">'
-            f'{esc(opt.native_name)}</a></li>'
-        )
+    remaining = [opt for opt in HOME_LANGUAGES if opt.code not in available]
+    if remaining:
+        lines.append(f'{indent}    <li class="lang-sep" role="separator">{esc(sep_label)}</li>')
+        for opt in remaining:
+            lines.append(
+                f'{indent}    <li><a href="{root}{opt.path}" hreflang="{opt.hreflang}" '
+                f'lang="{opt.html_lang}" data-site-lang="{opt.code}">'
+                f'{esc(opt.native_name)}</a></li>'
+            )
     lines.append(f"{indent}  </ul>")
     lines.append(f"{indent}</details>")
     lines.append(f"{indent}{GUIDE_PICKER_END}")
@@ -693,7 +759,261 @@ def render_home(lang, data, translation_languages):
 """
 
 
-def render_sitemap():
+
+
+def render_guide_page(lang, data, translations):
+    """Render a full localized guide HTML page from tools/site_guides/<slug>/<lang>.json."""
+    slug = data["slug"]
+    url = guide_url(lang.code, slug)
+    home_url = BASE_URL + lang.path
+    root = "../" if lang.code == "en" else "../../"
+    available = guide_languages_for(slug, translations)
+
+    hreflangs = [
+        f'  <link rel="alternate" hreflang="{LANGUAGE_BY_CODE[c].hreflang}" href="{guide_url(c, slug)}">'
+        for c in available
+    ]
+    hreflangs.append(f'  <link rel="alternate" hreflang="x-default" href="{guide_url("en", slug)}">')
+
+    og_alternates = [
+        f'  <meta property="og:locale:alternate" content="{LANGUAGE_BY_CODE[c].og_locale}">'
+        for c in available
+        if c != lang.code
+    ]
+
+    app_ld = {
+        "@context": "https://schema.org",
+        "@type": "MobileApplication",
+        "name": "DualSub Replay",
+        "description": data["app_description"],
+        "url": home_url,
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": data["operating_system"],
+        "downloadUrl": APK_URL,
+        "installUrl": RELEASES_URL,
+        "image": f"{BASE_URL}images/dualsub-replay-social-preview.png",
+        "isAccessibleForFree": True,
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": data["price_currency"],
+        },
+        "license": f"{REPO_URL}/blob/main/LICENSE",
+        "codeRepository": REPO_URL,
+        "inLanguage": lang.hreflang,
+        "author": {"@type": "Person", "name": "Kien Hoang", "url": "https://github.com/hoangkien1703"},
+    }
+
+    article_ld = {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": data["title"],
+        "description": data["description"],
+        "inLanguage": lang.hreflang,
+        "mainEntityOfPage": {"@type": "WebPage", "@id": url},
+        "dateModified": data["date_modified"],
+        "author": {"@type": "Person", "name": "Kien Hoang", "url": "https://github.com/hoangkien1703"},
+        "publisher": {"@type": "Person", "name": "Kien Hoang", "url": "https://github.com/hoangkien1703"},
+        "image": f"{BASE_URL}images/dualsub-replay-social-preview.png",
+    }
+
+    breadcrumb_ld = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {
+                "@type": "ListItem",
+                "position": 1,
+                "name": data["breadcrumb_home"],
+                "item": home_url,
+            },
+            {
+                "@type": "ListItem",
+                "position": 2,
+                "name": data["breadcrumb_current"],
+                "item": url,
+            },
+        ],
+    }
+
+    faq_ld = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": item["q"],
+                "acceptedAnswer": {"@type": "Answer", "text": item["a"]},
+            }
+            for item in data["faq"]["items"]
+        ],
+    }
+
+    hero = data["hero"]
+    phones_html = "\n".join(
+        f'        <img class="phone" src="{root}images/{ph["src"]}" width="{ph["width"]}" height="{ph["height"]}" alt="{esc(ph["alt"])}">'
+        for ph in data["phones"]
+    )
+
+    sections_html = []
+    for sec in data["sections"]:
+        stype = sec["type"]
+        parts = [f'    <section>\n      <div class="wrap">\n        <h2>{esc(sec["heading"])}</h2>']
+        for para in sec.get("paragraphs_html", []):
+            parts.append(f"        <p>{para}</p>")
+        if stype == "cards":
+            cards = "\n".join(
+                f'          <div class="card">\n            <h3>{esc(c["title"])}</h3>\n            <p>{esc(c["body"])}</p>\n          </div>'
+                for c in sec["cards"]
+            )
+            parts.append(f'        <div class="grid">\n{cards}\n        </div>')
+        elif stype == "table":
+            ths = "".join(f'<th scope="col">{esc(h)}</th>' for h in sec["headers"])
+            rows = []
+            for row in sec["rows"]:
+                cells = [f'<th scope="row">{esc(row[0])}</th>'] + [f"<td>{esc(val)}</td>" for val in row[1:]]
+                rows.append(f'              <tr>{"".join(cells)}</tr>')
+            parts.append(
+                '        <div class="table-scroll">\n          <table class="compare">\n'
+                f'            <thead><tr>{ths}</tr></thead>\n'
+                f'            <tbody>\n{chr(10).join(rows)}\n            </tbody>\n'
+                "          </table>\n        </div>"
+            )
+            if sec.get("sources_html"):
+                parts.append(f'        <p>{sec["sources_html"]}</p>')
+        elif stype == "steps":
+            steps = "\n".join(f"          <li>{s}</li>" for s in sec["steps_html"])
+            parts.append(f'        <ol class="steps">\n{steps}\n        </ol>')
+            if sec.get("image"):
+                im = sec["image"]
+                parts.append(
+                    f'        <img class="shot" src="{root}images/{im["src"]}" width="{im["width"]}" '
+                    f'height="{im["height"]}" loading="lazy" alt="{esc(im["alt"])}">'
+                )
+        parts.append("      </div>\n    </section>")
+        sections_html.append("\n".join(parts))
+
+    faq_items = "\n".join(
+        f'        <details>\n          <summary>{esc(item["q"])}</summary>\n          <p>{esc(item["a"])}</p>\n        </details>'
+        for item in data["faq"]["items"]
+    )
+
+    closing = data["closing"]
+    footer = data["footer"]
+    # Build footer guide links from this language's home i18n JSON so links stay consistent and localized.
+    home_i18n = json.loads((I18N_DIR / f"{lang.code}.json").read_text(encoding="utf-8"))
+    guide_links = []
+    for g in home_i18n["footer"]["guides"]:
+        g_slug = g["slug"].removeprefix("../")
+        g_avail = guide_languages_for(g_slug, translations)
+        if lang.code in g_avail:
+            g_href = "./" if g_slug == slug else f"../{g_slug}"
+        else:
+            g_href = f"{root}{g_slug}"
+        guide_links.append(f'<a href="{g_href}">{esc(g["label"])}</a>')
+    guides_line = " · ".join(guide_links)
+    picker_html = render_guide_picker(lang.code, slug, indent="      ", translations=translations)
+
+    return f"""<!doctype html>
+<html lang="{lang.html_lang}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{esc(data['title'])}</title>
+  <meta name="description" content="{esc(data['description'])}">
+  <link rel="canonical" href="{url}">
+{chr(10).join(hreflangs)}
+  <link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="{root}styles.css">
+  <meta name="theme-color" content="#0b1c20">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="DualSub Replay">
+  <meta property="og:title" content="{esc(data['og_title'])}">
+  <meta property="og:description" content="{esc(data['og_description'])}">
+  <meta property="og:url" content="{url}">
+  <meta property="og:image" content="{BASE_URL}images/dualsub-replay-social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="{esc(data['og_image_alt'])}">
+  <meta property="og:locale" content="{lang.og_locale}">
+{chr(10).join(og_alternates)}
+  <meta name="twitter:card" content="summary_large_image">
+{json_ld_block(app_ld)}
+{json_ld_block(article_ld)}
+{json_ld_block(breadcrumb_ld)}
+{json_ld_block(faq_ld)}
+</head>
+<body>
+  <header class="wrap topbar">
+    <a class="brand" href="../"><img src="{root}favicon.svg" alt="" width="32" height="32">DualSub Replay</a>
+    <nav aria-label="{esc(data['nav_label'])}">
+      <a class="optional" href="#faq">{esc(data['nav_faq'])}</a>
+{picker_html}
+      <a href="{REPO_URL}">GitHub</a>
+      <a class="optional" href="{DISCORD_URL}">Discord</a>
+    </nav>
+  </header>
+
+  <main>
+    <nav class="wrap" aria-label="Breadcrumb" style="padding-top:16px;font-size:0.9rem;opacity:0.8">
+      <a href="../">{esc(data['breadcrumb_home'])}</a> › <span aria-current="page">{esc(data['breadcrumb_current'])}</span>
+    </nav>
+    <div class="wrap hero">
+      <div>
+        <h1>{esc(hero['h1_before'])}<span>{esc(hero['h1_accent'])}</span></h1>
+        <p class="lead">{esc(hero['lead'])}</p>
+        <div class="cta">
+          <a class="button primary" href="{APK_URL}">{esc(hero['cta_download'])}</a>
+          <a class="button" href="{REPO_URL}">{esc(hero['cta_star'])}</a>
+        </div>
+        <p class="fineprint" data-download-backup hidden>{esc(hero['backup_before'])}<a href="{BACKUP_APK_URL}">{esc(hero['backup_link'])}</a>{esc(hero['backup_after'])}</p>
+        <p class="fineprint">{esc(hero['fineprint'])}</p>
+      </div>
+      <div class="phones">
+{phones_html}
+      </div>
+    </div>
+
+{chr(10).join(sections_html)}
+
+    <section id="faq">
+      <div class="wrap">
+        <h2>{esc(data['faq']['heading'])}</h2>
+{faq_items}
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>{esc(closing['heading'])}</h2>
+        <p>{esc(closing['body'])}</p>
+        <div class="cta">
+          <a class="button primary" href="{APK_URL}">{esc(closing['cta_download'])}</a>
+          <a class="button" href="{REPO_URL}">{esc(closing['cta_star'])}</a>
+          <a class="button" href="../">{esc(closing['cta_home'])}</a>
+        </div>
+        <p class="fineprint" data-download-backup hidden>{esc(hero['backup_before'])}<a href="{BACKUP_APK_URL}">{esc(hero['backup_link'])}</a>{esc(hero['backup_after'])}</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>{esc(footer['guides_label'])}{guides_line}</p>
+      <p>{esc(footer['license_before'])}<a href="{REPO_URL}#license-reuse-and-the-name">{esc(footer['license_link'])}</a>{esc(footer['license_after'])}<a href="{REPO_URL}/blob/main/PRIVACY.md">{esc(footer['privacy_label'])}</a> · <a href="{REPO_URL}/issues">{esc(footer['report_label'])}</a> · <a href="{DISCORD_URL}">Discord</a> · <a href="mailto:{HELP_EMAIL}">{HELP_EMAIL}</a></p>
+      <p>{esc(footer['disclaimer'])}</p>
+    </div>
+  </footer>
+  <script src="{root}downloads.js" defer></script>
+  <script src="{root}site.js" defer></script>
+</body>
+</html>
+"""
+
+
+def render_sitemap(translations=None):
+    if translations is None:
+        translations = load_guide_translations()
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
@@ -709,16 +1029,17 @@ def render_sitemap():
         lines.append("  </url>")
 
     for slug in GUIDE_SLUGS:
-        en_url = BASE_URL + slug
-        vi_url = BASE_URL + "vi/" + slug
+        available = guide_languages_for(slug, translations)
         guide_links = [
-            f'    <xhtml:link rel="alternate" hreflang="en" href="{en_url}"/>',
-            f'    <xhtml:link rel="alternate" hreflang="vi" href="{vi_url}"/>',
-            f'    <xhtml:link rel="alternate" hreflang="x-default" href="{en_url}"/>',
-        ]
-        for loc in (en_url, vi_url):
+            f'    <xhtml:link rel="alternate" hreflang="{LANGUAGE_BY_CODE[c].hreflang}" href="{guide_url(c, slug)}"/>'
+            for c in available
+        ] + [f'    <xhtml:link rel="alternate" hreflang="x-default" href="{guide_url("en", slug)}"/>']
+        extra = translations.get(slug, {})
+        for code in available:
             lines.append("  <url>")
-            lines.append(f"    <loc>{loc}</loc>")
+            lines.append(f"    <loc>{guide_url(code, slug)}</loc>")
+            if code in extra and extra[code].get("date_modified"):
+                lines.append(f"    <lastmod>{extra[code]['date_modified']}</lastmod>")
             lines.extend(guide_links)
             lines.append("  </url>")
 
@@ -726,21 +1047,47 @@ def render_sitemap():
     return "\n".join(lines) + "\n"
 
 
-def update_guide_picker_html(existing_html, guide_lang_code, slug):
-    picker = render_guide_picker(guide_lang_code, slug)
+def update_guide_picker_html(existing_html, guide_lang_code, slug, translations=None):
+    picker = render_guide_picker(guide_lang_code, slug, translations=translations)
     marker_re = re.compile(
         r"[ \t]*" + re.escape(GUIDE_PICKER_START) + r"[\s\S]*?" + re.escape(GUIDE_PICKER_END)
     )
     if marker_re.search(existing_html):
         updated = marker_re.sub(picker, existing_html, count=1)
     else:
-        # First-time migration from the single <a href="..." hreflang="vi|en" lang="..."> link.
         single_link_re = re.compile(
             r'[ \t]*<a href="[^"]+" hreflang="(?:en|vi)" lang="(?:en|vi)">[^<]+</a>'
         )
         updated, count = single_link_re.subn(picker, existing_html, count=1)
         if count != 1:
             raise ValueError(f"Could not locate language switcher slot in guide {guide_lang_code}/{slug}")
+
+    # Keep hreflang and og:locale:alternate tags strictly reciprocal across all published translations.
+    available = guide_languages_for(slug, translations)
+    hreflang_block = "\n".join(
+        [
+            f'  <link rel="alternate" hreflang="{LANGUAGE_BY_CODE[c].hreflang}" href="{guide_url(c, slug)}">'
+            for c in available
+        ]
+        + [f'  <link rel="alternate" hreflang="x-default" href="{guide_url("en", slug)}">']
+    )
+    hreflang_re = re.compile(
+        r'(?:  <link rel="alternate" hreflang="[^"]+" href="[^"]+">\n?)+'
+    )
+    if hreflang_re.search(updated):
+        updated = hreflang_re.sub(hreflang_block + "\n", updated, count=1)
+
+    og_alt_block = "\n".join(
+        f'  <meta property="og:locale:alternate" content="{LANGUAGE_BY_CODE[c].og_locale}">'
+        for c in available
+        if c != guide_lang_code
+    )
+    og_alt_re = re.compile(
+        r'(?:  <meta property="og:locale:alternate" content="[^"]+">\n?)+'
+    )
+    if og_alt_block and og_alt_re.search(updated):
+        updated = og_alt_re.sub(og_alt_block + "\n", updated, count=1)
+
     root = "../../" if guide_lang_code == "vi" else "../"
     site_script = f'  <script src="{root}site.js" defer></script>'
     if site_script not in updated:
@@ -755,21 +1102,56 @@ def expected_outputs():
     """Map of target Path -> expected UTF-8 text content."""
     outputs = {}
     translation_languages = app_translation_languages()
+    translations = load_guide_translations()
     for lang in HOME_LANGUAGES:
         data_file = I18N_DIR / f"{lang.code}.json"
         data = json.loads(data_file.read_text(encoding="utf-8"))
         target = SITE / lang.path / "index.html"
         outputs[target] = render_home(lang, data, translation_languages)
-    outputs[SITE / "sitemap.xml"] = render_sitemap()
+    outputs[SITE / "sitemap.xml"] = render_sitemap(translations)
     for slug in GUIDE_SLUGS:
         for code, rel in (("en", slug + "index.html"), ("vi", "vi/" + slug + "index.html")):
             target = SITE / rel
             existing = target.read_text(encoding="utf-8")
-            outputs[target] = update_guide_picker_html(existing, code, slug)
+            outputs[target] = update_guide_picker_html(existing, code, slug, translations)
+        for code, data in translations.get(slug, {}).items():
+            lang = LANGUAGE_BY_CODE[code]
+            target = SITE / lang.path / slug / "index.html"
+            outputs[target] = render_guide_page(lang, data, translations)
     return outputs
 
 
+def print_translation_status():
+    translations = load_guide_translations()
+    total_slots = len(GUIDE_SLUGS) * len(TARGET_EXPANSION_LANGS)
+    published = 0
+    outdated = []
+    missing = []
+    for slug in GUIDE_SLUGS:
+        current_hash = guide_source_sha256(slug)
+        slug_trans = translations.get(slug, {})
+        for code in TARGET_EXPANSION_LANGS:
+            if code in slug_trans:
+                published += 1
+                recorded = slug_trans[code].get("source_sha256", "")
+                if recorded and recorded != current_hash:
+                    outdated.append((slug, code, recorded, current_hash))
+            else:
+                missing.append((slug, code))
+    print(f"Published expansion guides: {published}/{total_slots}")
+    if outdated:
+        print(f"Outdated translations ({len(outdated)}):")
+        for slug, code, old, cur in outdated:
+            print(f"  - {code}/{slug} (recorded={old}, current_en={cur})")
+    else:
+        print("Outdated translations: 0")
+    print(f"Remaining missing slots: {len(missing)}")
+    return 0
+
+
 def main(argv):
+    if "--status" in argv:
+        return print_translation_status()
     check = "--check" in argv
     outputs = expected_outputs()
     stale = []

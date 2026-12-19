@@ -1,0 +1,148 @@
+{
+  "slug": "best-android-apps-learn-languages-youtube/",
+  "lang": "pt-br",
+  "status": "published",
+  "source_lang": "en",
+  "source_sha256": "0dade3f8c48e218c",
+  "date_modified": "2026-12-19",
+  "title": "Melhores Apps Android para Aprender Idiomas com YouTube",
+  "description": "Compare 10 apps Android para aprender inglês, japonês, chinês e outros idiomas com vídeos do YouTube: recursos, preços e prós e contras (2026).",
+  "og_title": "Melhores apps Android para aprender idiomas com YouTube (2026)",
+  "og_description": "DualSub Replay, 4You, LingQ, LingoLingo, Video Lingo, LingoTube, Trancy, Migaku, Lingopie e jidoujisho comparados com fontes oficiais.",
+  "og_image_alt": "DualSub Replay mostrando legendas originais e traduzidas do YouTube em um celular Android",
+  "app_description": "Guia comparativo dos melhores aplicativos Android para aprender idiomas com vídeos do YouTube em 2026.",
+  "operating_system": "Android 8.0 ou superior",
+  "price_currency": "BRL",
+  "nav_label": "Menu principal",
+  "nav_faq": "Perguntas frequentes",
+  "breadcrumb_home": "Início",
+  "breadcrumb_current": "Melhores apps Android",
+  "hero": {
+    "h1_before": "Melhores apps Android para aprender idiomas com YouTube. ",
+    "h1_accent": "Dez opções comparadas.",
+    "lead": "Assistir vídeos reais do YouTube é uma das formas mais eficientes de fazer imersão em inglês, japonês, chinês ou espanhol. Como o app oficial só mostra uma legenda por vez e não tem dicionário, comparamos dez apps Android por função, preço e perfil de estudante.",
+    "cta_download": "Baixar DualSub Replay",
+    "cta_star": "★ Dar estrela no GitHub",
+    "backup_before": "O download não iniciou? ",
+    "backup_link": "Tente este link alternativo",
+    "backup_after": ".",
+    "fineprint": "Verificado em outubro de 2026 nas lojas oficiais e sites de cada projeto. Preços em dólar variam por região."
+  },
+  "phones": [
+    {
+      "src": "dualsub-replay-japanese-english.webp",
+      "width": 560,
+      "height": 1196,
+      "alt": "DualSub Replay no Android: vídeo japonês com legendas duplas e destaque de classes gramaticais"
+    },
+    {
+      "src": "dualsub-replay-english-vietnamese.webp",
+      "width": 560,
+      "height": 1196,
+      "alt": "DualSub Replay no Android: vídeo em inglês com tradução linha por linha para estudar vocabulário"
+    }
+  ],
+  "sections": [
+    {
+      "type": "table",
+      "heading": "Os dez aplicativos lado a lado",
+      "headers": ["App", "Como usa o YouTube", "Preço", "Melhor para", "Pontos de atenção"],
+      "rows": [
+        ["DualSub Replay", "Reproduz qualquer vídeo do YouTube com legendas duplas, repetição de frase e dicionário no toque", "Grátis e open source, sem anúncios", "Estudar qualquer vídeo frase por frase, com gramática (EN/ES/DE/JA/ZH), shadowing e exportação para Anki", "APK oficial no GitHub; teste fechado na Google Play. Somente YouTube."],
+        ["4You", "Biblioteca de vídeos curtos + vídeos compartilhados do YouTube ou TikTok em formato de lição", "Grátis com anúncios e compras no app", "Prática guiada diária com dicionário, quizzes e shadowing", "Exibe anúncios; preços de assinatura variam dentro do app."],
+        ["LingQ", "Importa vídeos legendados do YouTube como lições de leitura via extensão", "Plano grátis limitado; Premium pago mensalmente", "Ler transcrições e contar palavras conhecidas em vários idiomas", "Foco maior em texto; importação costuma começar no navegador."],
+        ["LingoLingo", "Mais de 124 mil vídeos do YouTube por nível, além de links colados", "Teste grátis; depois assinatura mensal ou anual", "Lições niveladas com exercícios e feedback de pronúncia", "Exige assinatura após o período de teste."],
+        ["Video Lingo", "Busca no YouTube ou cola links com legendas duplas, romaji/pinyin e quizzes", "Grátis com anúncios; versão Pro paga", "Legendas duplas simples e arquivos locais com .srt", "Contém anúncios; recursos mais enxutos."],
+        ["LingoTube", "Reproduz YouTube e vídeos locais com duas legendas", "Grátis, com anúncios", "Repetição A-B e modo ouvir e falar", "Consulta de dicionário depende de apps externos."],
+        ["Trancy", "Legendas bilíngues no YouTube pelo app Android e extensão", "Plano grátis; Premium a partir de ~US$ 3,49/mês", "Legendas duplas com análise gramatical por IA no Premium", "Plano grátis limita palavras salvas; recursos de IA são pagos."],
+        ["Migaku", "Legendas e criação de cards na extensão do PC; app Android revisa flashcards", "Pago após um teste grátis", "Estudantes avançados que criam decks de repetição espaçada", "Sem plano grátis; no celular o foco é revisar cartões."],
+        ["Lingopie", "Catálogo próprio de séries e filmes com legendas interativas", "A partir de ~US$ 13,99/mês após teste de 7 dias", "Aprender com séries e filmes em vez de YouTube", "Não suporta vídeos do YouTube."],
+        ["jidoujisho", "Player focado em japonês com dicionário estilo Yomichan e Anki", "Grátis e open source (APK no GitHub)", "Estudantes de japonês no Android", "Projeto arquivado em outubro de 2026 (sem novas atualizações). O Fushi continua parte dessa ideia."]
+      ],
+      "sources_html": "Nota: o Language Reactor não entra na lista porque não possui app oficial para Android (confirmado pela equipe em março de 2026 no <a href=\"https://forum.languagelearningwithnetflix.com/t/phone-app/38590\">fórum oficial</a>). Fontes: lojas oficiais de <a href=\"https://play.google.com/store/apps/details?id=com.forlango.foryou_mobile\">4You</a>, <a href=\"https://play.google.com/store/apps/details?id=com.lingolingo.app\">LingoLingo</a>, <a href=\"https://play.google.com/store/apps/details?id=com.springwalk.lingotube&amp;hl=pt\">LingoTube</a>, <a href=\"https://play.google.com/store/apps/details?id=com.migaku.android\">Migaku</a>, <a href=\"https://www.trancy.org/pricing\">Trancy</a>, <a href=\"https://github.com/lrorpilla/jidoujisho/releases\">jidoujisho</a> e <a href=\"https://github.com/hajisensai/Fushi\">Fushi</a>. O DualSub Replay não tem vínculo com nenhum desses apps."
+    },
+    {
+      "type": "cards",
+      "heading": "Qual aplicativo combina mais com o seu estudo?",
+      "cards": [
+        {
+          "title": "Qualquer vídeo do YouTube, de graça",
+          "body": "O DualSub Replay não tem anúncios, cadastro nem limite de palavras salvas. Escolha um vídeo, leia as duas legendas e toque para repetir a frase."
+        },
+        {
+          "title": "Lições prontas e guiadas",
+          "body": "4You e LingoLingo organizam vídeos por nível com exercícios rápidos. Conte com anúncios ou assinatura."
+        },
+        {
+          "title": "Foco em leitura de transcrições",
+          "body": "O LingQ transforma vídeos em textos clicáveis e acompanha seu vocabulário conhecido ao longo do tempo."
+        },
+        {
+          "title": "Flashcards e Anki",
+          "body": "O Migaku é voltado para cartões de sentença (pago). O DualSub Replay salva palavras com a frase original grátis e exporta para o AnkiDroid."
+        },
+        {
+          "title": "Inglês, espanhol, alemão, japonês ou chinês",
+          "body": "O DualSub Replay inclui explicações gramaticais offline com níveis CEFR, JLPT e HSK 3.0, além de pinyin e leitura em inglês."
+        },
+        {
+          "title": "Prefere séries em vez de YouTube",
+          "body": "O Lingopie oferece um catálogo próprio de séries e filmes com legendas clicáveis por assinatura."
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "heading": "Comece com o DualSub Replay em um minuto",
+      "steps_html": [
+        "Baixe o <a href=\"https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk\">DualSub-Replay.apk</a> oficial no GitHub e abra o arquivo.",
+        "Selecione seu idioma e o idioma que está estudando.",
+        "Busque qualquer vídeo no YouTube ou compartilhe do app oficial do YouTube.",
+        "Use legendas duplas, repita frases com um toque para shadowing e salve palavras para o Anki."
+      ],
+      "image": {
+        "src": "dualsub-replay-full-hd.jpg",
+        "width": 1920,
+        "height": 1080,
+        "alt": "DualSub Replay exibindo legendas duplas em tela cheia no modo paisagem"
+      }
+    }
+  ],
+  "faq": {
+    "heading": "Perguntas frequentes",
+    "items": [
+      {
+        "q": "Qual o melhor app Android para aprender idiomas com YouTube?",
+        "a": "Depende do seu método. Para estudar qualquer vídeo frase por frase sem pagar e sem anúncios, o DualSub Replay é gratuito e open source. Para lições guiadas com quizzes, 4You e LingoLingo ajudam. Para leitura intensiva de transcrições, o LingQ é forte."
+      },
+      {
+        "q": "Existe um aplicativo gratuito e sem anúncios?",
+        "a": "Sim. O DualSub Replay é totalmente grátis, sem anúncios, sem conta e sem limite de palavras salvas."
+      },
+      {
+        "q": "O DualSub Replay é o mesmo que a extensão Dualsub?",
+        "a": "Não. O DualSub Replay é um app Android de código aberto feito por Kien Hoang no GitHub. A extensão Dualsub para Chrome e Firefox é outro projeto, sem qualquer vínculo."
+      },
+      {
+        "q": "Por que o Language Reactor não aparece como app Android?",
+        "a": "Porque ele é uma extensão para navegador no computador, sem app oficial para Android ou iPhone segundo confirmação da própria equipe."
+      }
+    ]
+  },
+  "closing": {
+    "heading": "Aprenda com os vídeos que você já assiste",
+    "body": "Se o DualSub Replay ajudar nos seus estudos, deixe uma estrela no GitHub para apoiar o projeto open source.",
+    "cta_download": "Baixar o APK",
+    "cta_star": "★ Dar estrela no GitHub",
+    "cta_home": "Mais sobre o aplicativo"
+  },
+  "footer": {
+    "guides_label": "Guias: ",
+    "license_before": "O DualSub Replay é open source sob licença MIT: ",
+    "license_link": "reutilize o código livremente",
+    "license_after": ", mas dê um nome próprio ao seu app. ",
+    "privacy_label": "Privacidade",
+    "report_label": "Reportar um problema",
+    "disclaimer": "Sem afiliação com YouTube, Google ou Language Reactor. As legendas vêm das páginas públicas do YouTube e podem mudar quando o YouTube alterar seu site."
+  }
+}

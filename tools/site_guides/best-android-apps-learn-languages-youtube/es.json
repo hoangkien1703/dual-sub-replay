@@ -1,0 +1,148 @@
+{
+  "slug": "best-android-apps-learn-languages-youtube/",
+  "lang": "es",
+  "status": "published",
+  "source_lang": "en",
+  "source_sha256": "0dade3f8c48e218c",
+  "date_modified": "2026-12-19",
+  "title": "Mejores Apps Android para Aprender Idiomas con YouTube",
+  "description": "Comparamos 10 apps Android para aprender inglés, japonés, chino y otros idiomas con videos de YouTube: funciones, precios y limitaciones (2026).",
+  "og_title": "Mejores apps Android para aprender idiomas con YouTube (2026)",
+  "og_description": "DualSub Replay, 4You, LingQ, LingoLingo, Video Lingo, LingoTube, Trancy, Migaku, Lingopie y jidoujisho comparadas con sus fuentes oficiales.",
+  "og_image_alt": "DualSub Replay mostrando subtítulos dobles de YouTube en un teléfono Android",
+  "app_description": "Comparativa de las diez mejores aplicaciones Android para aprender idiomas viendo videos de YouTube en 2026.",
+  "operating_system": "Android 8.0 o posterior",
+  "price_currency": "USD",
+  "nav_label": "Menú principal",
+  "nav_faq": "Preguntas frecuentes",
+  "breadcrumb_home": "Inicio",
+  "breadcrumb_current": "Mejores apps Android",
+  "hero": {
+    "h1_before": "Mejores apps Android para aprender idiomas con YouTube. ",
+    "h1_accent": "Diez apps comparadas.",
+    "lead": "Los videos reales de YouTube son una de las mejores herramientas de input comprensible y shadowing. Como la app oficial solo muestra un subtítulo a la vez y no incluye diccionario, comparamos diez apps Android según funciones, precio y tipo de estudiante.",
+    "cta_download": "Descargar DualSub Replay",
+    "cta_star": "★ Dar estrella en GitHub",
+    "backup_before": "¿No inicia la descarga? ",
+    "backup_link": "Prueba este enlace alternativo",
+    "backup_after": ".",
+    "fineprint": "Verificado en octubre de 2026 en tiendas y páginas oficiales. Los precios en USD varían según el país."
+  },
+  "phones": [
+    {
+      "src": "dualsub-replay-japanese-english.webp",
+      "width": 560,
+      "height": 1196,
+      "alt": "DualSub Replay en Android: video de YouTube en japonés con subtítulos dobles y colores gramaticales"
+    },
+    {
+      "src": "dualsub-replay-english-vietnamese.webp",
+      "width": 560,
+      "height": 1196,
+      "alt": "DualSub Replay en Android: video en inglés con traducción línea por línea para aprender vocabulario"
+    }
+  ],
+  "sections": [
+    {
+      "type": "table",
+      "heading": "Las diez apps de un vistazo",
+      "headers": ["App", "Qué hace con YouTube", "Precio", "Ideal para", "A tener en cuenta"],
+      "rows": [
+        ["DualSub Replay", "Reproduce cualquier video de YouTube con subtítulos dobles, repetición de frases y diccionario al toque", "Gratis y código abierto, sin anuncios", "Estudiar cualquier video frase por frase, shadowing, gramática (EN/ES/DE/JA/ZH) y exportar a Anki", "APK oficial en GitHub; prueba cerrada en Google Play. Solo YouTube."],
+        ["4You", "Biblioteca de videos cortos + videos compartidos de YouTube o TikTok convertidos en lecciones", "Gratis con anuncios y compras en la app", "Práctica diaria guiada con cuestionarios y shadowing", "Muestra anuncios; los precios se ven dentro de la app."],
+        ["LingQ", "Importa videos de YouTube con subtítulos como lecturas mediante extensión", "Plan gratis limitado; Premium de pago mensual", "Leer transcripciones y llevar conteo de palabras conocidas", "Orientado a lectura; la importación suele hacerse desde navegador."],
+        ["LingoLingo", "Más de 124.000 videos de YouTube por nivel y enlaces que pegues", "Prueba gratis; luego suscripción mensual o anual", "Videos nivelados con ejercicios y corrección de pronunciación", "Requiere suscripción tras la prueba."],
+        ["Video Lingo", "Busca en YouTube o pega un enlace con subtítulos duales, romaji/pinyin y quizzes", "Gratis con anuncios; Pro de pago", "Subtítulos dobles sencillos y videos locales con .srt", "Incluye anuncios."],
+        ["LingoTube", "Reproduce YouTube y archivos locales con dos subtítulos", "Gratis, con anuncios", "Repetición A-B y modo escucha y repite", "Para diccionario necesita apps externas."],
+        ["Trancy", "Subtítulos bilingües en YouTube mediante app Android y extensión", "Plan gratis; Premium desde ~US$3,49/mes", "Subtítulos dobles con análisis gramatical por IA en Premium", "El plan gratis limita las palabras guardadas; la IA es de pago."],
+        ["Migaku", "Subtítulos y tarjetas en la extensión de PC; la app Android repasa flashcards", "De pago tras una prueba gratis", "Estudiantes avanzados centrados en repetición espaciada (SRS)", "Sin plan gratis; en el teléfono se usa sobre todo para repasar."],
+        ["Lingopie", "Catálogo propio de series y películas con subtítulos interactivos", "Desde ~US$13,99/mes tras una prueba de 7 días", "Aprender con series en lugar de YouTube", "No incluye videos de YouTube."],
+        ["jidoujisho", "Reproductor enfocado en japonés con diccionario Yomichan y Anki", "Gratis y código abierto (APK en GitHub)", "Estudiantes de japonés en Android", "Archivado en octubre de 2026 (sin actualizaciones). Fushi continúa parte de su idea."]
+      ],
+      "sources_html": "Nota: Language Reactor no está en la tabla porque no tiene app oficial para Android (confirmado en marzo de 2026 en su <a href=\"https://forum.languagelearningwithnetflix.com/t/phone-app/38590\">foro oficial</a>). Fuentes: <a href=\"https://play.google.com/store/apps/details?id=com.forlango.foryou_mobile\">4You</a>, <a href=\"https://play.google.com/store/apps/details?id=com.lingolingo.app\">LingoLingo</a>, <a href=\"https://play.google.com/store/apps/details?id=com.springwalk.lingotube&amp;hl=es\">LingoTube</a>, <a href=\"https://play.google.com/store/apps/details?id=com.migaku.android\">Migaku</a>, <a href=\"https://www.trancy.org/pricing\">Trancy</a>, <a href=\"https://github.com/lrorpilla/jidoujisho/releases\">jidoujisho</a> y <a href=\"https://github.com/hajisensai/Fushi\">Fushi</a>. DualSub Replay no está afiliado con ninguna de estas apps."
+    },
+    {
+      "type": "cards",
+      "heading": "¿Qué app elegir según tu forma de estudiar?",
+      "cards": [
+        {
+          "title": "Cualquier video de YouTube, gratis",
+          "body": "DualSub Replay no tiene anuncios, registro ni límite de palabras guardadas. Abre un video, lee ambos subtítulos y repite frases con un toque."
+        },
+        {
+          "title": "Lecciones guiadas por nivel",
+          "body": "4You y LingoLingo seleccionan videos con ejercicios integrados. Ten en cuenta los anuncios o la suscripción."
+        },
+        {
+          "title": "Lectura intensiva de transcripciones",
+          "body": "LingQ convierte cada video en una lectura interactiva y mide cuántas palabras conoces."
+        },
+        {
+          "title": "Tarjetas de repaso para Anki",
+          "body": "Migaku destaca en SRS (de pago). DualSub Replay guarda palabras con su frase original gratis y las exporta a AnkiDroid."
+        },
+        {
+          "title": "Inglés, español, alemán, japonés o chino",
+          "body": "DualSub Replay incluye ayuda gramatical offline con niveles CEFR, JLPT y HSK 3.0, además de pinyin."
+        },
+        {
+          "title": "Series y películas en lugar de YouTube",
+          "body": "Lingopie ofrece su propio catálogo con subtítulos interactivos mediante suscripción."
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "heading": "Empieza con DualSub Replay en un minuto",
+      "steps_html": [
+        "Descarga <a href=\"https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk\">DualSub-Replay.apk</a> oficial desde GitHub y ábrelo.",
+        "Elige tu idioma y el idioma que estás aprendiendo.",
+        "Busca un video en YouTube o compártelo desde la app oficial de YouTube.",
+        "Lee subtítulos dobles, toca una línea para practicar shadowing y guarda vocabulario para Anki."
+      ],
+      "image": {
+        "src": "dualsub-replay-full-hd.jpg",
+        "width": 1920,
+        "height": 1080,
+        "alt": "DualSub Replay mostrando subtítulos dobles en pantalla horizontal en Android"
+      }
+    }
+  ],
+  "faq": {
+    "heading": "Preguntas frecuentes",
+    "items": [
+      {
+        "q": "¿Cuál es la mejor app Android para aprender idiomas con YouTube?",
+        "a": "Depende de tu método. Si quieres estudiar cualquier video frase por frase sin anuncios ni pago, DualSub Replay es gratis y de código abierto. Para lecciones guiadas sirven 4You y LingoLingo; para lectura, LingQ."
+      },
+      {
+        "q": "¿Hay una app realmente gratis y sin anuncios?",
+        "a": "Sí. DualSub Replay es completamente gratis, sin anuncios, sin cuenta y sin límite de palabras guardadas."
+      },
+      {
+        "q": "¿DualSub Replay es lo mismo que la extensión Dualsub?",
+        "a": "No. DualSub Replay es una app Android de código abierto creada por Kien Hoang en GitHub. La extensión Dualsub para Chrome y Firefox es otro proyecto independiente."
+      },
+      {
+        "q": "¿Por qué Language Reactor no aparece como app Android?",
+        "a": "Porque es una extensión de Chrome para computadora/ordenador sin aplicación móvil oficial confirmada por su equipo."
+      }
+    ]
+  },
+  "closing": {
+    "heading": "Aprende con los videos que ya miras",
+    "body": "Si DualSub Replay te resulta útil, una estrella en GitHub ayuda a más estudiantes a encontrar este proyecto abierto.",
+    "cta_download": "Descargar el APK",
+    "cta_star": "★ Dar estrella en GitHub",
+    "cta_home": "Más sobre la app"
+  },
+  "footer": {
+    "guides_label": "Guías: ",
+    "license_before": "DualSub Replay es de código abierto bajo licencia MIT: ",
+    "license_link": "reutiliza el código libremente",
+    "license_after": ", pero dale un nombre propio a tu app. ",
+    "privacy_label": "Privacidad",
+    "report_label": "Reportar un problema",
+    "disclaimer": "Sin afiliación con YouTube, Google ni Language Reactor. Los subtítulos se obtienen de las páginas públicas de YouTube y pueden cambiar si YouTube modifica su sitio."
+  }
+}

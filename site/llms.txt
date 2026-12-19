@@ -41,6 +41,21 @@ Key facts:
   - [Bahasa Indonesia (Indonesian)](https://hoangkien1703.github.io/dual-sub-replay/id/)
   - [Azərbaycan dili (Azerbaijani)](https://hoangkien1703.github.io/dual-sub-replay/az/)
 
+## Localized guides (Português, Bahasa Indonesia, Español)
+
+- Português (Brasil):
+  - [Alternativa ao Language Reactor no Android](https://hoangkien1703.github.io/dual-sub-replay/pt-br/language-reactor-alternative/)
+  - [Legendas duplas no YouTube para Android: 6 opções](https://hoangkien1703.github.io/dual-sub-replay/pt-br/dual-subtitles-youtube-android/)
+  - [Melhores apps Android para aprender idiomas com YouTube](https://hoangkien1703.github.io/dual-sub-replay/pt-br/best-android-apps-learn-languages-youtube/)
+- Bahasa Indonesia:
+  - [Alternatif Language Reactor di Android](https://hoangkien1703.github.io/dual-sub-replay/id/language-reactor-alternative/)
+  - [Dual subtitle YouTube di HP Android: 6 cara](https://hoangkien1703.github.io/dual-sub-replay/id/dual-subtitles-youtube-android/)
+  - [10 aplikasi Android terbaik belajar bahasa lewat YouTube](https://hoangkien1703.github.io/dual-sub-replay/id/best-android-apps-learn-languages-youtube/)
+- Español:
+  - [Alternativa a Language Reactor para Android](https://hoangkien1703.github.io/dual-sub-replay/es/language-reactor-alternative/)
+  - [Subtítulos dobles en YouTube para Android: 6 opciones](https://hoangkien1703.github.io/dual-sub-replay/es/dual-subtitles-youtube-android/)
+  - [Mejores apps Android para aprender idiomas con YouTube](https://hoangkien1703.github.io/dual-sub-replay/es/best-android-apps-learn-languages-youtube/)
+
 ## Download and source
 
 - [Latest APK](https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk)

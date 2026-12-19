@@ -17,10 +17,21 @@ import build_site  # noqa: E402
 SITE = ROOT / "site"
 BASE_URL = build_site.BASE_URL
 HOME_PATHS = [lang.path for lang in build_site.HOME_LANGUAGES]
-GUIDE_PAIRS = [(slug, "vi/" + slug) for slug in build_site.GUIDE_SLUGS]
+GUIDE_TRANSLATIONS = build_site.load_guide_translations()
+GUIDE_GROUPS = {
+    slug: [
+        (code, build_site.LANGUAGE_BY_CODE[code].path + slug)
+        for code in build_site.guide_languages_for(slug, GUIDE_TRANSLATIONS)
+    ]
+    for slug in build_site.GUIDE_SLUGS
+}
 PAGES = {
     **{path + "index.html": BASE_URL + path for path in HOME_PATHS},
-    **{path + "index.html": BASE_URL + path for pair in GUIDE_PAIRS for path in pair},
+    **{
+        rel + "index.html": BASE_URL + rel
+        for group in GUIDE_GROUPS.values()
+        for _, rel in group
+    },
 }
 LANGUAGES_SOURCE = build_site.LANGUAGES_SOURCE
 
@@ -162,15 +173,16 @@ class SiteTest(unittest.TestCase):
                 self.assertEqual(expected, alternates)
 
     def test_guide_hreflang_alternates_are_reciprocal(self):
-        for english, vietnamese in GUIDE_PAIRS:
+        for slug, group in GUIDE_GROUPS.items():
             expected = {
-                ("en", BASE_URL + english),
-                ("vi", BASE_URL + vietnamese),
-                ("x-default", BASE_URL + english),
-            }
-            for path in (english + "index.html", vietnamese + "index.html"):
+                (build_site.LANGUAGE_BY_CODE[code].hreflang, BASE_URL + rel)
+                for code, rel in group
+            } | {("x-default", BASE_URL + slug)}
+            for code, rel in group:
+                path = rel + "index.html"
                 with self.subTest(path=path):
                     page = parse(path)
+                    self.assertEqual(build_site.LANGUAGE_BY_CODE[code].html_lang, page.html_lang)
                     alternates = {
                         (link["hreflang"], link["href"])
                         for link in page.links
@@ -191,7 +203,11 @@ class SiteTest(unittest.TestCase):
             with self.subTest(path=path):
                 page = parse(path)
                 types = {item["@type"] for item in page.json_ld}
-                self.assertEqual({"MobileApplication", "FAQPage"}, types)
+                self.assertTrue({"MobileApplication", "FAQPage"}.issubset(types), f"{path}: {types}")
+                self.assertTrue(
+                    types.issubset({"MobileApplication", "FAQPage", "Article", "BreadcrumbList"}),
+                    f"{path}: {types}",
+                )
                 app = next(item for item in page.json_ld if item["@type"] == "MobileApplication")
                 self.assertEqual("0", app["offers"]["price"])
                 self.assertNotIn("aggregateRating", app)
@@ -253,7 +269,16 @@ class SiteTest(unittest.TestCase):
             if loc in home_urls:
                 self.assertEqual(expected_home_alts, alts, loc)
             else:
-                self.assertEqual({"en", "vi", "x-default"}, {code for code, _ in alts}, loc)
+                matched_slug = next(
+                    (s for s in build_site.GUIDE_SLUGS if loc.endswith(s)),
+                    None,
+                )
+                self.assertIsNotNone(matched_slug, loc)
+                expected_guide_alts = {
+                    (build_site.LANGUAGE_BY_CODE[c].hreflang, BASE_URL + rel)
+                    for c, rel in GUIDE_GROUPS[matched_slug]
+                } | {("x-default", BASE_URL + matched_slug)}
+                self.assertEqual(expected_guide_alts, alts, loc)
 
     def test_llms_txt_lists_every_home_language(self):
         llms = (SITE / "llms.txt").read_text(encoding="utf-8")
