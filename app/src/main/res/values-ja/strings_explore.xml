@@ -22,4 +22,16 @@
     <string name="explore_file_no_times">このファイルには時間がないため、行が動画に合わせられません。</string>
     <string name="explore_no_sound">この動画には、スマホで読み取れる音声がありません。</string>
     <string name="explore_sound_failed">この動画の音声を読み取れませんでした。</string>
+    <string name="explore_browse_web">任意のウェブサイトを閲覧</string>
+    <string name="explore_browse_web_body">ウェブ動画を二言語字幕で視聴したり、記事を対訳付きで読んだりできます</string>
+    <string name="web_browser_back">戻る</string>
+    <string name="web_browser_forward">進む</string>
+    <string name="web_browser_reload">再読み込み</string>
+    <string name="web_browser_address_hint">検索またはURLを入力</string>
+    <string name="web_browser_bilingual_read">対訳リーダー</string>
+    <string name="web_browser_live_ai_subs">ライブAI字幕</string>
+    <string name="web_browser_subs_track">二言語字幕: トラック</string>
+    <string name="web_browser_subs_dom">二言語字幕: ページ字幕</string>
+    <string name="web_browser_subs_live_ai">二言語字幕: ライブAI</string>
+    <string name="web_browser_subs_none">字幕トラックが検出されませんでした</string>
 </resources>
