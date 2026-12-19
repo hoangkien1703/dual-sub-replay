@@ -1179,17 +1179,7 @@ internal fun SubtitleSettingsDialog(
                     Box(Modifier.weight(1f).onGloballyPositioned { viewportTop[0] = it.positionInRoot().y }) {
                         AnimatedContent(
                             targetState = openSection,
-                            transitionSpec = {
-                                val enteringSubpage = targetState != null
-                                val duration = SETTINGS_SUBPAGE_SLIDE_MILLIS
-                                if (enteringSubpage) {
-                                    (slideInHorizontally(tween(duration)) { it / 3 } + fadeIn(tween(duration))) togetherWith
-                                        (slideOutHorizontally(tween(duration)) { -it / 4 } + fadeOut(tween(duration / 2)))
-                                } else {
-                                    (slideInHorizontally(tween(duration)) { -it / 4 } + fadeIn(tween(duration))) togetherWith
-                                        (slideOutHorizontally(tween(duration)) { it / 3 } + fadeOut(tween(duration / 2)))
-                                }
-                            },
+                            transitionSpec = { settingsSubpageTransition(enteringSubpage = targetState != null) },
                             label = "settings_subpage",
                         ) { section ->
                             if (section == null) {
@@ -1248,6 +1238,17 @@ internal fun SubtitleSettingsDialog(
                 },
             )
         }
+    }
+}
+
+private fun settingsSubpageTransition(enteringSubpage: Boolean): androidx.compose.animation.ContentTransform {
+    val duration = SETTINGS_SUBPAGE_SLIDE_MILLIS
+    return if (enteringSubpage) {
+        (slideInHorizontally(tween(duration)) { it / 3 } + fadeIn(tween(duration))) togetherWith
+            (slideOutHorizontally(tween(duration)) { -it / 4 } + fadeOut(tween(duration / 2)))
+    } else {
+        (slideInHorizontally(tween(duration)) { -it / 4 } + fadeIn(tween(duration))) togetherWith
+            (slideOutHorizontally(tween(duration)) { it / 3 } + fadeOut(tween(duration / 2)))
     }
 }
 
