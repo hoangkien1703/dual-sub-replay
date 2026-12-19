@@ -12,3 +12,7 @@ Add Explore between Practice and Progress in the GitHub Android drawer. Use the 
 ## Release intent
 
 GitHub APK in the next release. No Play capture or release automation changes.
+
+## Validation
+
+The debug APK assembled, the instrumentation suite compiled, and 2,129 local unit tests passed with one skipped. The merged Play manifest passed the project check and has no Explore service or capture permissions. Initial CI lint flagged the service class annotation on Android 8 and 9. The service now checks Android 10 at entry and only its recorder factory requires API 29. Device audio quality, DRM behavior, provider quota and latency need a manual test.

@@ -17,6 +17,7 @@ import android.media.AudioPlaybackCaptureConfiguration
 import android.media.AudioRecord
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.Process
@@ -68,7 +69,6 @@ internal object ExploreCapture {
     }
 }
 
-@RequiresApi(29)
 class ExploreCaptureService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var projection: MediaProjection? = null
@@ -89,7 +89,7 @@ class ExploreCaptureService : Service() {
         startId: Int,
     ): Int {
         val id = intent?.getStringExtra("id")
-        if (id == null || !ExploreCapture.captions.listening(id)) {
+        if (Build.VERSION.SDK_INT < 29 || id == null || !ExploreCapture.captions.listening(id)) {
             stopSelf(startId)
             return START_NOT_STICKY
         }
@@ -135,6 +135,7 @@ class ExploreCaptureService : Service() {
             .build()
     }
 
+    @RequiresApi(29)
     @SuppressLint("MissingPermission") // The explicit check below runs again after projection consent.
     private fun createRecorder(capture: MediaProjection): AudioRecord {
         check(checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
