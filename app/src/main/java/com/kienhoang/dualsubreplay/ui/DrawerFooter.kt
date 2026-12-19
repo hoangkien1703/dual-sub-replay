@@ -78,10 +78,12 @@ internal fun DrawerFooter(beforeOpen: suspend () -> Unit = {}) {
 internal fun DrawerLinkBar(
     showDivider: Boolean,
     beforeOpen: suspend () -> Unit = {},
+    onSponsorOpened: () -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     var showReport by remember { mutableStateOf(false) }
+    var showSponsor by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().testTag("drawer_link_bar")) {
         // A hairline only while menu items scroll under the bar, so the short menu stays as calm as before.
         if (showDivider) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
@@ -113,17 +115,26 @@ internal fun DrawerLinkBar(
                     showReport = true
                 }
             }
-            sponsorUrl?.let { url ->
+            sponsorUrl?.let {
                 DrawerLinkIcon(painterResource(R.drawable.ic_sponsor), stringResource(R.string.navigation_sponsor), "sponsor_link") {
                     scope.launch {
                         beforeOpen()
-                        openExternalPage(context, url)
+                        showSponsor = true
                     }
                 }
             }
         }
     }
     if (showReport) ReportProblemDialog(onDismiss = { showReport = false })
+    if (showSponsor) {
+        SupportSponsorDialog(
+            onDismiss = { showSponsor = false },
+            onOpenSponsor = { url ->
+                showSponsor = false
+                if (openExternalPage(context, url)) onSponsorOpened()
+            },
+        )
+    }
 }
 
 /** A 40 dp round icon in a 48 dp tap area, named by [label] for screen readers and a long-press tooltip. */
