@@ -22,4 +22,16 @@
     <string name="explore_file_no_times">Este archivo no tiene tiempos, así que sus líneas no pueden seguir el video.</string>
     <string name="explore_no_sound">Este video no tiene un sonido que el teléfono pueda leer.</string>
     <string name="explore_sound_failed">No se pudo leer el sonido de este video.</string>
+    <string name="explore_browse_web">Explorar cualquier sitio web</string>
+    <string name="explore_browse_web_body">Mira videos web con subtítulos duales o lee artículos con traducción bilingüe</string>
+    <string name="web_browser_back">Atrás</string>
+    <string name="web_browser_forward">Adelante</string>
+    <string name="web_browser_reload">Recargar</string>
+    <string name="web_browser_address_hint">Buscar o escribir una URL</string>
+    <string name="web_browser_bilingual_read">Lectura bilingüe</string>
+    <string name="web_browser_live_ai_subs">Subtítulos IA en vivo</string>
+    <string name="web_browser_subs_track">Subtítulos duales: pista</string>
+    <string name="web_browser_subs_dom">Subtítulos duales: subtítulos de la página</string>
+    <string name="web_browser_subs_live_ai">Subtítulos duales: IA en vivo</string>
+    <string name="web_browser_subs_none">No se detectó ninguna pista de subtítulos</string>
 </resources>
