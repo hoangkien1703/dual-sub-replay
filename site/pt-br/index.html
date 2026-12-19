@@ -24,6 +24,7 @@
   <link rel="preload" href="../fonts/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../home.css">
+  <link rel="stylesheet" href="../discovery.css">
   <script>document.documentElement.classList.add('js')</script>
   <meta name="theme-color" content="#030a11">
   <meta property="og:type" content="website">
@@ -203,6 +204,7 @@
   </header>
 
   <main>
+    <div class="surface" aria-hidden="true"></div>
     <div class="wrap2 hero2">
       <div class="hero-copy">
         <a class="eyebrow" href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259"><span class="dot" aria-hidden="true"></span>Em breve no Google Play: seja um testador</a>
@@ -210,7 +212,6 @@
         <p class="lead">DualSub Replay é um app Android <mark class="hl">grátis e código aberto</mark> para aprender idiomas com o YouTube. Veja a legenda original e a tradução juntas, e toque em qualquer linha para ouvir de novo.</p>
         <div class="cta2">
           <a class="btn magnet" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><span>Baixar APK</span></a>
-          <a class="btn line magnet" href="https://github.com/hoangkien1703/dual-sub-replay"><span>★ Dar estrela no GitHub</span></a>
         </div>
         <p class="fineprint" data-download-backup hidden>Não conseguiu baixar? <a href="https://hoangkien1703.github.io/dual-sub-replay/DualSub-Replay.apk">Tente este link alternativo</a>.</p>
         <p class="fineprint stats"><strong data-download-count data-suffix=" downloads. " hidden></strong>Android 8.0 ou superior. Sem conta, sem anúncios, sem chave de API.</p>
@@ -232,6 +233,7 @@
           <div class="wtop"><b id="wword"></b><button class="hear" type="button">Ouvir</button></div>
           <p class="pos" id="wpos"></p>
           <p class="mean" id="wmean"></p>
+          <button type="button" class="save-word" data-save="Salvar palavra" data-remove="Remover palavra">Salvar palavra</button>
         </div>
         <div class="demo-langs" id="demo-langs"></div>
         <p class="hint">Toque numa linha para repetir. Toque numa palavra para ver o significado.</p>
@@ -443,8 +445,13 @@
 
     <section id="download" class="final">
       <div class="wrap2">
-        <h2>Comece a aprender com o YouTube hoje</h2>
-        <p>Se o DualSub Replay ajudar você, uma estrela no GitHub ajuda outros estudantes a encontrá-lo.</p>
+        <img class="discovery-logo" src="../favicon.svg" width="60" height="60" alt="">
+        <h2>Cada palavra é uma descoberta.</h2>
+        <div id="collection" hidden>
+          <strong>Palavras salvas (<span id="word-total"></span>)</strong>
+          <ul lang="en"></ul>
+        </div>
+        <p>Transforme seus vídeos favoritos em aulas de idiomas.</p>
         <div class="cta2">
           <a class="btn magnet" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><span>Baixar APK</span></a>
           <a class="btn line magnet" href="https://github.com/hoangkien1703/dual-sub-replay"><span>★ Dar estrela no GitHub</span></a>
@@ -473,7 +480,7 @@
   <script src="../demo-data.js" defer></script>
   <script src="../vendor/gsap.min.js" defer></script>
   <script src="../vendor/ScrollTrigger.min.js" defer></script>
-  <script src="../vendor/lenis.min.js" defer></script>
+  <script src="../discovery.js" defer></script>
   <script src="../motion.js" defer></script>
 </body>
 </html>

@@ -199,8 +199,8 @@
     ]
   },
   "download": {
-    "title": "今天就開始用 YouTube 學外語",
-    "body": "如果 DualSub Replay 對你有幫助，在 GitHub 給一顆星能讓更多學習者找到它。",
+    "title": "每個單字都是一次發現。",
+    "body": "把你喜愛的影片變成語言課。",
     "cta_release_notes": "更新紀錄"
   },
   "footer": {
@@ -225,6 +225,9 @@
     "disclaimer": "與 YouTube、Google 或 Language Reactor 無關。字幕讀取使用 YouTube 公開網頁，當 YouTube 變更頁面時可能會中斷。"
   },
   "demo": {
+    "save": "收藏單字",
+    "remove": "取消收藏",
+    "saved": "你收藏的單字",
     "hint": "點按一行即可重播，點按單字即可查看釋義。",
     "toast": "正在重播這句話",
     "hear": "朗讀",

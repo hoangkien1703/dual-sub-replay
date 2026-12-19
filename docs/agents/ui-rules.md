@@ -176,3 +176,6 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   glows stay blue (hue about 205 to 215), and translations on the site use light blue `#a3d4f7`. Don't bring back the
   old teal `#13c6d7` or mint `#7fe0c4` on the website. The app's own colors are a separate choice.
 - The holiday looks in `site/site.js` stay a surprise on the website too: never describe them in page text.
+- **Ocean Light above, gemstones below** (owner choice 2026-12-19). Keep the original left-aligned headline,
+  one Android action and live download count. Preserve native page scrolling. Reserve sapphire and aquamarine
+  rocks for the final download section. Only display vocabulary that a visitor actually saved in the demo.

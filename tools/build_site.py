@@ -470,6 +470,15 @@ def render_home(lang, data, translation_languages):
     demo_lines = render_demo_lines(load_demo_data(), demo_default)
     headline = render_headline(lang, hero['h1_before'], hero['h1_accent'])
 
+    # The travel lesson has English controls. Other locales keep their translated demo.
+    lesson = ""
+    if lang.code == "en":
+        lesson = """
+      <div class="sample" id="lesson">
+        <iframe title="Try DualSub Replay with a coastal travel clip" src="sample/index.html" allow="autoplay"></iframe>
+        <button id="listen" type="button">Try a listening challenge</button>
+      </div>"""
+
     # Feature story: text steps on the left, one sticky phone on the right whose picture follows the step.
     story_steps = []
     story_shots = []
@@ -597,6 +606,7 @@ def render_home(lang, data, translation_languages):
   <link rel="preload" href="{root}fonts/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{root}styles.css">
   <link rel="stylesheet" href="{root}home.css">
+  <link rel="stylesheet" href="{root}discovery.css">
   <script>document.documentElement.classList.add('js')</script>
   <meta name="theme-color" content="#030a11">
   <meta property="og:type" content="website">
@@ -629,6 +639,7 @@ def render_home(lang, data, translation_languages):
   </header>
 
   <main>
+    <div class="surface" aria-hidden="true"></div>
     <div class="wrap2 hero2">
       <div class="hero-copy">
         <a class="eyebrow" href="{TESTERS_URL}"><span class="dot" aria-hidden="true"></span>{esc(hero['pill'])}</a>
@@ -636,11 +647,10 @@ def render_home(lang, data, translation_languages):
         <p class="lead">{esc(hero['lead_before'])}<mark class="hl">{esc(hero['lead_hl'])}</mark>{esc(hero['lead_after'])}</p>
         <div class="cta2">
           <a class="btn magnet" href="{APK_URL}"><span>{esc(hero['cta_download'])}</span></a>
-          <a class="btn line magnet" href="{REPO_URL}"><span>{esc(hero['cta_star'])}</span></a>
         </div>
         <p class="fineprint" data-download-backup hidden>{esc(hero['backup_before'])}<a href="{BACKUP_APK_URL}">{esc(hero['backup_link'])}</a>{esc(hero['backup_after'])}</p>
         <p class="fineprint stats"><strong data-download-count data-suffix="{esc(hero['download_suffix'])}" hidden></strong>{esc(hero['fineprint'])}</p>
-      </div>
+      </div>{lesson}
       <div class="demo" id="demo" data-default="{demo_default}" data-pos-n="{esc(pos['n'])}" data-pos-v="{esc(pos['v'])}" data-pos-a="{esc(pos['a'])}" data-pos-r="{esc(pos['r'])}" data-pos-p="{esc(pos['p'])}">
         <div class="phone2" id="phone">
           <div class="screen2">
@@ -658,6 +668,7 @@ def render_home(lang, data, translation_languages):
           <div class="wtop"><b id="wword"></b><button class="hear" type="button">{esc(demo['hear'])}</button></div>
           <p class="pos" id="wpos"></p>
           <p class="mean" id="wmean"></p>
+          <button type="button" class="save-word" data-save="{esc(demo['save'])}" data-remove="{esc(demo['remove'])}">{esc(demo['save'])}</button>
         </div>
         <div class="demo-langs" id="demo-langs"></div>
         <p class="hint">{esc(demo['hint'])}</p>
@@ -723,7 +734,12 @@ def render_home(lang, data, translation_languages):
 
     <section id="{download_id}" class="final">
       <div class="wrap2">
+        <img class="discovery-logo" src="{root}favicon.svg" width="60" height="60" alt="">
         <h2>{esc(dl['title'])}</h2>
+        <div id="collection" hidden>
+          <strong>{esc(demo['saved'])} (<span id="word-total"></span>)</strong>
+          <ul lang="en"></ul>
+        </div>
         <p>{esc(dl['body'])}</p>
         <div class="cta2">
           <a class="btn magnet" href="{APK_URL}"><span>{esc(hero['cta_download'])}</span></a>
@@ -752,7 +768,7 @@ def render_home(lang, data, translation_languages):
   <script src="{root}demo-data.js" defer></script>
   <script src="{root}vendor/gsap.min.js" defer></script>
   <script src="{root}vendor/ScrollTrigger.min.js" defer></script>
-  <script src="{root}vendor/lenis.min.js" defer></script>
+  <script src="{root}discovery.js" defer></script>
   <script src="{root}motion.js" defer></script>
 </body>
 </html>

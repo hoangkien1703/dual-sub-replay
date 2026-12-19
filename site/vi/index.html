@@ -24,6 +24,7 @@
   <link rel="preload" href="../fonts/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../home.css">
+  <link rel="stylesheet" href="../discovery.css">
   <script>document.documentElement.classList.add('js')</script>
   <meta name="theme-color" content="#030a11">
   <meta property="og:type" content="website">
@@ -195,6 +196,7 @@
   </header>
 
   <main>
+    <div class="surface" aria-hidden="true"></div>
     <div class="wrap2 hero2">
       <div class="hero-copy">
         <a class="eyebrow" href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259"><span class="dot" aria-hidden="true"></span>Sắp có trên Google Play: tham gia thử nghiệm</a>
@@ -202,7 +204,6 @@
         <p class="lead">DualSub Replay là ứng dụng Android <mark class="hl">miễn phí, mã nguồn mở</mark> giúp bạn học ngoại ngữ qua YouTube. Xem phụ đề gốc và bản dịch cùng lúc, rồi chạm vào câu bất kỳ để nghe lại.</p>
         <div class="cta2">
           <a class="btn magnet" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><span>Tải APK</span></a>
-          <a class="btn line magnet" href="https://github.com/hoangkien1703/dual-sub-replay"><span>★ Gắn sao trên GitHub</span></a>
         </div>
         <p class="fineprint" data-download-backup hidden>Không tải được? <a href="https://hoangkien1703.github.io/dual-sub-replay/DualSub-Replay.apk">Thử link này</a>.</p>
         <p class="fineprint stats"><strong data-download-count data-suffix=" lượt tải. " hidden></strong>Android 8.0 trở lên. Không cần tài khoản, không quảng cáo, không cần API key.</p>
@@ -224,6 +225,7 @@
           <div class="wtop"><b id="wword"></b><button class="hear" type="button">Nghe</button></div>
           <p class="pos" id="wpos"></p>
           <p class="mean" id="wmean"></p>
+          <button type="button" class="save-word" data-save="Lưu từ" data-remove="Bỏ lưu">Lưu từ</button>
         </div>
         <div class="demo-langs" id="demo-langs"></div>
         <p class="hint">Chạm vào một dòng để nghe lại. Chạm vào một từ để xem nghĩa.</p>
@@ -431,8 +433,13 @@
 
     <section id="tai-ve" class="final">
       <div class="wrap2">
-        <h2>Bắt đầu học ngoại ngữ với YouTube ngay hôm nay</h2>
-        <p>Nếu DualSub Replay giúp ích cho bạn, hãy gắn sao trên GitHub để nhiều người học khác tìm thấy ứng dụng.</p>
+        <img class="discovery-logo" src="../favicon.svg" width="60" height="60" alt="">
+        <h2>Mỗi từ là một khám phá.</h2>
+        <div id="collection" hidden>
+          <strong>Từ bạn đã lưu (<span id="word-total"></span>)</strong>
+          <ul lang="en"></ul>
+        </div>
+        <p>Biến những video bạn yêu thích thành bài học ngoại ngữ.</p>
         <div class="cta2">
           <a class="btn magnet" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><span>Tải APK</span></a>
           <a class="btn line magnet" href="https://github.com/hoangkien1703/dual-sub-replay"><span>★ Gắn sao trên GitHub</span></a>
@@ -460,7 +467,7 @@
   <script src="../demo-data.js" defer></script>
   <script src="../vendor/gsap.min.js" defer></script>
   <script src="../vendor/ScrollTrigger.min.js" defer></script>
-  <script src="../vendor/lenis.min.js" defer></script>
+  <script src="../discovery.js" defer></script>
   <script src="../motion.js" defer></script>
 </body>
 </html>

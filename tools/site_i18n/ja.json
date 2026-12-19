@@ -199,8 +199,8 @@
     ]
   },
   "download": {
-    "title": "今日から YouTube で語学学習を始めよう",
-    "body": "DualSub Replay が役に立ったら、GitHub でスターを付けていただけると他の学習者にも届きやすくなります。",
+    "title": "一語ごとに、新しい発見。",
+    "body": "好きな動画で語学を学ぼう。",
     "cta_release_notes": "リリースノート"
   },
   "footer": {
@@ -225,6 +225,9 @@
     "disclaimer": "YouTube、Google、Language Reactor とは無関係です。字幕取得には YouTube の公開ウェブページを使用しているため、YouTube 側の変更により一時的に動かなくなる場合があります。"
   },
   "demo": {
+    "save": "単語を保存",
+    "remove": "保存を解除",
+    "saved": "保存した単語",
     "hint": "行をタップするともう一度再生、単語をタップすると意味が表示されます。",
     "toast": "この文をもう一度再生中",
     "hear": "聞く",

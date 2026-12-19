@@ -24,6 +24,7 @@
   <link rel="preload" href="../fonts/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../home.css">
+  <link rel="stylesheet" href="../discovery.css">
   <script>document.documentElement.classList.add('js')</script>
   <meta name="theme-color" content="#030a11">
   <meta property="og:type" content="website">
@@ -203,6 +204,7 @@
   </header>
 
   <main>
+    <div class="surface" aria-hidden="true"></div>
     <div class="wrap2 hero2">
       <div class="hero-copy">
         <a class="eyebrow" href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259"><span class="dot" aria-hidden="true"></span>Google Play 출시 예정: 테스터 모집 중</a>
@@ -210,7 +212,6 @@
         <p class="lead">DualSub Replay는 유튜브로 외국어를 공부하는 <mark class="hl">무료 오픈소스</mark> 안드로이드 앱입니다. 원어 자막과 번역 자막을 동시에 보고, 아무 문장이나 탭해 바로 다시 들으세요.</p>
         <div class="cta2">
           <a class="btn magnet" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><span>APK 다운로드</span></a>
-          <a class="btn line magnet" href="https://github.com/hoangkien1703/dual-sub-replay"><span>★ GitHub 스타 누르기</span></a>
         </div>
         <p class="fineprint" data-download-backup hidden>다운로드가 안 되나요? <a href="https://hoangkien1703.github.io/dual-sub-replay/DualSub-Replay.apk">이 링크를 시도해 보세요</a>.</p>
         <p class="fineprint stats"><strong data-download-count data-suffix="회 다운로드. " hidden></strong>Android 8.0 이상. 계정 없음, 광고 없음, API 키 불필요.</p>
@@ -232,6 +233,7 @@
           <div class="wtop"><b id="wword"></b><button class="hear" type="button">듣기</button></div>
           <p class="pos" id="wpos"></p>
           <p class="mean" id="wmean"></p>
+          <button type="button" class="save-word" data-save="단어 저장" data-remove="저장 취소">단어 저장</button>
         </div>
         <div class="demo-langs" id="demo-langs"></div>
         <p class="hint">줄을 누르면 다시 재생되고, 단어를 누르면 뜻이 보여요.</p>
@@ -443,8 +445,13 @@
 
     <section id="download" class="final">
       <div class="wrap2">
-        <h2>오늘부터 유튜브로 외국어 공부를 시작해 보세요</h2>
-        <p>DualSub Replay가 도움이 되었다면 GitHub에서 스타를 눌러 다른 학습자들도 쉽게 찾을 수 있게 도와주세요.</p>
+        <img class="discovery-logo" src="../favicon.svg" width="60" height="60" alt="">
+        <h2>단어 하나하나가 새로운 발견이에요.</h2>
+        <div id="collection" hidden>
+          <strong>저장한 단어 (<span id="word-total"></span>)</strong>
+          <ul lang="en"></ul>
+        </div>
+        <p>좋아하는 동영상으로 언어를 배워 보세요.</p>
         <div class="cta2">
           <a class="btn magnet" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><span>APK 다운로드</span></a>
           <a class="btn line magnet" href="https://github.com/hoangkien1703/dual-sub-replay"><span>★ GitHub 스타 누르기</span></a>
@@ -473,7 +480,7 @@
   <script src="../demo-data.js" defer></script>
   <script src="../vendor/gsap.min.js" defer></script>
   <script src="../vendor/ScrollTrigger.min.js" defer></script>
-  <script src="../vendor/lenis.min.js" defer></script>
+  <script src="../discovery.js" defer></script>
   <script src="../motion.js" defer></script>
 </body>
 </html>

@@ -24,6 +24,7 @@
   <link rel="preload" href="../fonts/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../home.css">
+  <link rel="stylesheet" href="../discovery.css">
   <script>document.documentElement.classList.add('js')</script>
   <meta name="theme-color" content="#030a11">
   <meta property="og:type" content="website">
@@ -203,6 +204,7 @@
   </header>
 
   <main>
+    <div class="surface" aria-hidden="true"></div>
     <div class="wrap2 hero2">
       <div class="hero-copy">
         <a class="eyebrow" href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259"><span class="dot" aria-hidden="true"></span>即将上架 Google Play：欢迎加入内测</a>
@@ -210,7 +212,6 @@
         <p class="lead">DualSub Replay 是一款<mark class="hl">免费开源</mark>的 Android 语言学习应用。观看 YouTube 视频时同时显示原文字幕和中文翻译，点击任意一句立即重听。</p>
         <div class="cta2">
           <a class="btn magnet" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><span>下载 APK</span></a>
-          <a class="btn line magnet" href="https://github.com/hoangkien1703/dual-sub-replay"><span>★ 在 GitHub 点赞 Star</span></a>
         </div>
         <p class="fineprint" data-download-backup hidden>无法下载？<a href="https://hoangkien1703.github.io/dual-sub-replay/DualSub-Replay.apk">试试备用链接</a>。</p>
         <p class="fineprint stats"><strong data-download-count data-suffix=" 次下载。" hidden></strong>支持 Android 8.0 及以上。无需账号、无广告、无需 API 密钥。</p>
@@ -232,6 +233,7 @@
           <div class="wtop"><b id="wword"></b><button class="hear" type="button">朗读</button></div>
           <p class="pos" id="wpos"></p>
           <p class="mean" id="wmean"></p>
+          <button type="button" class="save-word" data-save="收藏单词" data-remove="取消收藏">收藏单词</button>
         </div>
         <div class="demo-langs" id="demo-langs"></div>
         <p class="hint">点按一行即可重播，点按单词即可查看释义。</p>
@@ -443,8 +445,13 @@
 
     <section id="download" class="final">
       <div class="wrap2">
-        <h2>今天就开始用 YouTube 学外语</h2>
-        <p>如果 DualSub Replay 对你有帮助，欢迎在 GitHub 点一颗 Star，让更多语言学习者发现它。</p>
+        <img class="discovery-logo" src="../favicon.svg" width="60" height="60" alt="">
+        <h2>每个单词都是一次发现。</h2>
+        <div id="collection" hidden>
+          <strong>你收藏的单词 (<span id="word-total"></span>)</strong>
+          <ul lang="en"></ul>
+        </div>
+        <p>把你喜爱的视频变成语言课。</p>
         <div class="cta2">
           <a class="btn magnet" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><span>下载 APK</span></a>
           <a class="btn line magnet" href="https://github.com/hoangkien1703/dual-sub-replay"><span>★ 在 GitHub 点赞 Star</span></a>
@@ -473,7 +480,7 @@
   <script src="../demo-data.js" defer></script>
   <script src="../vendor/gsap.min.js" defer></script>
   <script src="../vendor/ScrollTrigger.min.js" defer></script>
-  <script src="../vendor/lenis.min.js" defer></script>
+  <script src="../discovery.js" defer></script>
   <script src="../motion.js" defer></script>
 </body>
 </html>

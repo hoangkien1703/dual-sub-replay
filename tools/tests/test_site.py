@@ -383,6 +383,19 @@ class SiteTest(unittest.TestCase):
             letters = "".join(re.findall(r'<span class="char"[^>]*>([^<]*)</span>', h1))
             self.assertEqual(label.replace(" ", ""), letters, path)
 
+    def test_ocean_lesson_and_empty_collection(self):
+        for path in HOME_PATHS:
+            html = (SITE / path / "index.html").read_text(encoding="utf-8")
+            hero = html.split('class="hero-copy"', 1)[1].split('class="demo"', 1)[0]
+            self.assertEqual(hero.count('class="btn '), 1, path)
+            self.assertIn("data-download-count", hero, path)
+            self.assertEqual('id="lesson"' in hero, not bool(path), path)
+            self.assertIn('class="save-word"', html, path)
+            self.assertIn('id="collection" hidden', html, path)
+            self.assertIn('id="word-total"', html, path)
+        for name in ("images/ocean-light.webp", "images/ocean-floor.webp", "sample/lesson.mp4"):
+            self.assertTrue((SITE / name).is_file(), name)
+
     def test_home_demo_lines_are_prefilled(self):
         demo = build_site.load_demo_data()
         self.assertTrue(demo)

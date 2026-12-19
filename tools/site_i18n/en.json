@@ -15,16 +15,16 @@
     "pill": "Coming to Google Play: become a tester",
     "h1_before": "Dual subtitles for YouTube. ",
     "h1_accent": "Replay any sentence.",
-    "lead_before": "DualSub Replay is a ",
+    "lead_before": "Learn languages with this ",
     "lead_hl": "free, open-source",
-    "lead_after": " Android app for learning languages with YouTube. See the original captions and a translation together, then tap any line to hear it again.",
-    "cta_download": "Download the APK",
+    "lead_after": " Android app. Tap a word to see what it means.",
+    "cta_download": "Download for Android",
     "cta_star": "★ Star on GitHub",
     "backup_before": "Can't download? ",
     "backup_link": "Try this link instead",
     "backup_after": ".",
-    "download_suffix": " downloads. ",
-    "fineprint": "Android 8.0 or newer. No account, no ads, no API key.",
+    "download_suffix": " GitHub downloads · ",
+    "fineprint": "No ads · Android 8.0+",
     "phone_alts": [
       "DualSub Replay on an Android phone: a Japanese YouTube video with Japanese subtitles and English translations below, the playing line's words colored by part of speech",
       "DualSub Replay on an Android phone: an English YouTube video with English subtitles and Vietnamese translations below, the playing line's words colored by part of speech"
@@ -204,8 +204,8 @@
     ]
   },
   "download": {
-    "title": "Start learning with YouTube today",
-    "body": "If DualSub Replay helps you, a star on GitHub helps other learners find it.",
+    "title": "Every word is a discovery.",
+    "body": "Turn the videos you love into language lessons.",
     "cta_release_notes": "Release notes"
   },
   "footer": {
@@ -230,6 +230,9 @@
     "disclaimer": "Not affiliated with YouTube, Google, or Language Reactor. Caption retrieval uses YouTube's public web pages and may break when YouTube changes them."
   },
   "demo": {
+    "save": "Save word",
+    "remove": "Remove word",
+    "saved": "Words you saved",
     "hint": "Tap a line to replay it. Tap a word to see its meaning.",
     "toast": "Replaying this sentence",
     "hear": "Hear",

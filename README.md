@@ -1,16 +1,12 @@
+<a href="https://hoangkien1703.github.io/dual-sub-replay/"><img src="docs/images/ocean-light.webp" alt="DualSub Replay — Dual subtitles for YouTube. Open the website." width="100%"></a>
+
 [![Latest release](https://img.shields.io/github/v/release/hoangkien1703/dual-sub-replay?label=latest)](https://github.com/hoangkien1703/dual-sub-replay/releases/latest)
 [![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fhoangkien1703.github.io%2Fdual-sub-replay%2Fdownloads.json)](https://github.com/hoangkien1703/dual-sub-replay/releases)
 [![Android developer: verified](https://img.shields.io/badge/Android_developer-verified-brightgreen)](#is-it-safe)
 [![Discord](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv10%2Finvites%2FqgcYvwvEw6%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&suffix=%20members&label=Discord&logo=discord&logoColor=white&color=5865F2)](https://discord.gg/qgcYvwvEw6)
 
-<h1 align="center">DualSub Replay</h1>
-
 <p align="center">
-  <a href="https://hoangkien1703.github.io/dual-sub-replay/"><img src="site/favicon.svg" alt="DualSub Replay logo. Opens the website" width="180" height="180"></a>
-</p>
-
-<p align="center">
-  <b>Learn a language with YouTube.</b> Watch videos with subtitles in two languages, tap a sentence to hear it again, and tap a word to see what it means. Free for Android phones.
+  <b>Learn a language with YouTube.</b> Watch with two subtitles, replay any sentence and tap a word to see its meaning.
 </p>
 
 <p align="center">
@@ -19,6 +15,7 @@
 
 <p align="center">
   Android 8.0 or newer · No account · No ads<br>
+  <a href="https://hoangkien1703.github.io/dual-sub-replay/#lesson">Try the interactive lesson</a><br>
   Also try: <a href="https://hoangkien1703.github.io/dual-sub-replay/chrome-extension/">Chrome extension</a> · <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/tag/preview">Preview builds</a> (less stable)
 </p>
 
@@ -92,6 +89,8 @@ If DualSub Replay helps your learning, consider [starring the repository](https:
 </p>
 
 ## Features
+
+![Two subtitles, replay a line, save a word](docs/images/subtitle-actions.webp)
 
 ### Watch with dual subtitles
 
@@ -299,7 +298,7 @@ See the [technical context](docs/project/tech-stack.md) for the invariants that 
 
 Pull requests run formatting, complexity, unit, lint, build, and managed-device checks, and publish a numbered test APK to the rolling preview release. Merged changes wait on `main` until the owner decides to publish an official release, which ships everything merged since the last one. See [Continuous integration and releases](docs/releasing.md) for versioning, release labels, and recovery.
 
-The landing page in `site/` (English and Vietnamese) deploys to GitHub Pages when `site/` or `docs/images/` changes on `main`. The demo video, README GIF, poster and social card are rendered from code in [tools/promo-video](tools/promo-video/README.md).
+The landing page in `site/` (13 languages) deploys to GitHub Pages when `site/` or `docs/images/` changes on `main`. The demo video, README GIF, poster and social card are rendered from code in [tools/promo-video](tools/promo-video/README.md).
 
 ## Contributing and roadmap
 
@@ -314,6 +313,8 @@ The app you download (the APK) is distributed under GPL-3.0, because it includes
 The MIT license covers the code, not the name. Please don't call your app "DualSub Replay", use its logo, or present your app as made, approved or supported by this project without written permission. A fork should use its own name, icon and Android package name (not `com.kienhoang.dualsubreplay`). Saying "based on DualSub Replay" with a link here is welcome.
 
 This project is independently implemented and is not affiliated with 1Letters, YouTube, or Google.
+
+<a href="https://hoangkien1703.github.io/dual-sub-replay/#download"><img src="docs/images/sapphire-core.webp" width="100%" alt="Every word is a discovery. Get DualSub Replay."></a>
 
 ---
 

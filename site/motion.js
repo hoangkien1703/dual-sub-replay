@@ -16,7 +16,7 @@
     if (!gl) return;
     var vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
     var fs = [
-      'precision mediump float;uniform vec2 r;uniform float t;uniform vec2 m;uniform float s;',
+      'precision mediump float;uniform vec2 r;uniform float t;uniform vec2 m;uniform float s;uniform float depth;',
       'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
       'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);',
       'return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}',
@@ -29,7 +29,16 @@
       'vec3 col=mix(deep,mid,smoothstep(.2,.9,f));col=mix(col,sap*.55,smoothstep(.55,1.,f)*.6);',
       'float d=distance(uv,m);col+=cy*.16*exp(-d*d*9.);col+=cy*c*.06*smoothstep(.3,1.,uv.y);',
       'float ray=pow(max(0.,sin((uv.x-uv.y*.35)*14.+t*.25)),18.)*smoothstep(.15,1.,uv.y)*.05;',
-      'col+=vec3(.4,.8,1.)*ray;col*=.75+.25*smoothstep(0.,.8,uv.y);gl_FragColor=vec4(col,1.);}'
+      'col+=vec3(.4,.8,1.)*ray;col*=.75+.25*smoothstep(0.,.8,uv.y);',
+      'col=mix(col,deep,.76*depth);',
+      // Tiny points rise at two speeds. Page depth controls light, elapsed time controls drift.
+      'for(int i=0;i<2;i++){float layer=float(i);',
+      'vec2 p=q*(15.+7.*layer)+vec2(.1*sin(t*.3),-t*(.19+.15*layer)-depth*6.);',
+      'vec2 cell=floor(p);float seed=h(cell);',
+      'vec2 offset=.1+.8*vec2(seed,h(cell+5.));',
+      'float dotLight=1.-smoothstep(.0,.055,length(fract(p)-offset));',
+      'col+=cy*dotLight*step(.87,seed)*(.28+.16*sin(t+seed*60.));}',
+      'gl_FragColor=vec4(col,1.);}'
     ].join('\n');
     function shader(type, src) {
       var o = gl.createShader(type);
@@ -69,7 +78,16 @@
       mouse.tx = e.clientX / window.innerWidth;
       mouse.ty = 1 - e.clientY / window.innerHeight;
     }, { passive: true });
-    var t0 = performance.now();
+    var uDepth = gl.getUniformLocation(prog, 'depth');
+    var previous = performance.now(), clock = 0, reverseUntil = 0;
+    var bottom;
+    function measure() {
+      bottom = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    }
+    measure();
+    new ResizeObserver(measure).observe(document.body);
+    window.addEventListener('resize', measure);
+    window.addEventListener('subtitle-replay', function () { reverseUntil = performance.now() + 650; });
     canvas.classList.add('on');
     function frame(now) {
       window.requestAnimationFrame(frame);
@@ -77,26 +95,16 @@
       mouse.x += (mouse.tx - mouse.x) * 0.05;
       mouse.y += (mouse.ty - mouse.y) * 0.05;
       gl.uniform2f(uR, canvas.width, canvas.height);
-      gl.uniform1f(uT, (now - t0) / 1000);
+      clock += Math.min(80, now - previous) * (now < reverseUntil ? -7 : 1) / 1000;
+      previous = now;
+      gl.uniform1f(uT, clock);
+      gl.uniform1f(uDepth, Math.min(1, Math.max(0, window.scrollY / bottom)));
       gl.uniform2f(uM, mouse.x, mouse.y);
       gl.uniform1f(uS, window.scrollY);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     window.requestAnimationFrame(frame);
   })();
-
-  /* ---------- Smooth scrolling (mouse and trackpad only) ---------- */
-  var lenis = null;
-  if (!reduce && finePointer && window.Lenis) {
-    lenis = new window.Lenis({ lerp: 0.08, anchors: { offset: -80 } });
-    if (hasGsap) {
-      window.gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
-      window.gsap.ticker.lagSmoothing(0);
-    } else {
-      var raf = function (time) { lenis.raf(time); window.requestAnimationFrame(raf); };
-      window.requestAnimationFrame(raf);
-    }
-  }
 
   /* ---------- Header and reading progress ---------- */
   (function header() {
@@ -136,7 +144,7 @@
     var root = $('#demo');
     var data = window.DEMO_DATA;
     var list = $('#lines');
-    if (!root || !data || !list) return;
+    if ($('.sample') || !root || !data || !list) return;
     var codes = Object.keys(data.names);
     var COLOR = { n: 'var(--pos-n)', v: 'var(--pos-v)', a: 'var(--pos-a)', p: 'var(--pos-p)', r: 'var(--pos-r)', c: 'var(--text)' };
     var lang = root.getAttribute('data-default') || 'zh-cn';
@@ -262,6 +270,7 @@
         openWord(w);
         return;
       }
+      window.dispatchEvent(new Event('subtitle-replay'));
       ripple(li, e);
       show(+li.getAttribute('data-i'), false);
       flash();
@@ -469,7 +478,7 @@
 
   /* ---------- Phone tilt and float ---------- */
   var phone = $('#phone');
-  if (phone) {
+  if (phone && !$('.sample')) {
     gsap.to(phone, { y: -10, duration: 4.5, ease: 'sine.inOut', yoyo: true, repeat: -1 });
     var stage = $('.demo');
     if (finePointer && stage) {
@@ -505,7 +514,6 @@
 
   if (!window.ScrollTrigger) return;
   gsap.registerPlugin(window.ScrollTrigger);
-  if (lenis) lenis.on('scroll', window.ScrollTrigger.update);
 
   /* ---------- The path between the three steps draws as you scroll ---------- */
   var path = $('#pathline');

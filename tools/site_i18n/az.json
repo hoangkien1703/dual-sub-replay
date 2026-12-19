@@ -199,8 +199,8 @@
     ]
   },
   "download": {
-    "title": "Bu gün YouTube ilə öyrənməyə başlayın",
-    "body": "DualSub Replay sizə kömək edirsə, GitHub-da bir ulduz digər öyrənənlərin də onu tapmasına kömək edər.",
+    "title": "Hər söz bir kəşfdir.",
+    "body": "Sevdiyiniz videoları dil dərslərinə çevirin.",
     "cta_release_notes": "Buraxılış qeydləri"
   },
   "footer": {
@@ -225,6 +225,9 @@
     "disclaimer": "YouTube, Google və ya Language Reactor ilə əlaqəsi yoxdur. Altyazıların alınması YouTube-un açıq veb səhifələrindən istifadə edir və YouTube onları dəyişdikdə dayana bilər."
   },
   "demo": {
+    "save": "Sözü saxla",
+    "remove": "Sözü sil",
+    "saved": "Saxladığınız sözlər",
     "hint": "Təkrar dinləmək üçün sətrə, mənası üçün sözə toxunun.",
     "toast": "Bu cümlə təkrar səslənir",
     "hear": "Dinlə",

@@ -199,8 +199,8 @@
     ]
   },
   "download": {
-    "title": "오늘부터 유튜브로 외국어 공부를 시작해 보세요",
-    "body": "DualSub Replay가 도움이 되었다면 GitHub에서 스타를 눌러 다른 학습자들도 쉽게 찾을 수 있게 도와주세요.",
+    "title": "단어 하나하나가 새로운 발견이에요.",
+    "body": "좋아하는 동영상으로 언어를 배워 보세요.",
     "cta_release_notes": "릴리스 노트"
   },
   "footer": {
@@ -225,6 +225,9 @@
     "disclaimer": "YouTube, Google, Language Reactor와 제휴 관계가 아닙니다. 자막 불러오기는 YouTube 공개 웹페이지를 이용하므로 YouTube 변경 시 작동이 중단될 수 있습니다."
   },
   "demo": {
+    "save": "단어 저장",
+    "remove": "저장 취소",
+    "saved": "저장한 단어",
     "hint": "줄을 누르면 다시 재생되고, 단어를 누르면 뜻이 보여요.",
     "toast": "이 문장을 다시 재생하는 중",
     "hear": "듣기",

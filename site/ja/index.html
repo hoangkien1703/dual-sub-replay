@@ -24,6 +24,7 @@
   <link rel="preload" href="../fonts/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../home.css">
+  <link rel="stylesheet" href="../discovery.css">
   <script>document.documentElement.classList.add('js')</script>
   <meta name="theme-color" content="#030a11">
   <meta property="og:type" content="website">
@@ -203,6 +204,7 @@
   </header>
 
   <main>
+    <div class="surface" aria-hidden="true"></div>
     <div class="wrap2 hero2">
       <div class="hero-copy">
         <a class="eyebrow" href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259"><span class="dot" aria-hidden="true"></span>Google Play 公開準備中：テスター募集中</a>
@@ -210,7 +212,6 @@
         <p class="lead">DualSub Replay は YouTube で語学学習するための<mark class="hl">無料・オープンソース</mark> Android アプリです。原文字幕と翻訳を同時に見ながら、気になった文をタップして何度でも聞き直せます。</p>
         <div class="cta2">
           <a class="btn magnet" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><span>APK をダウンロード</span></a>
-          <a class="btn line magnet" href="https://github.com/hoangkien1703/dual-sub-replay"><span>★ GitHub でスターする</span></a>
         </div>
         <p class="fineprint" data-download-backup hidden>ダウンロードできない場合は<a href="https://hoangkien1703.github.io/dual-sub-replay/DualSub-Replay.apk">こちらのリンクをお試しください</a>。</p>
         <p class="fineprint stats"><strong data-download-count data-suffix=" ダウンロード。" hidden></strong>Android 8.0 以降。アカウント不要・広告なし・API キー不要。</p>
@@ -232,6 +233,7 @@
           <div class="wtop"><b id="wword"></b><button class="hear" type="button">聞く</button></div>
           <p class="pos" id="wpos"></p>
           <p class="mean" id="wmean"></p>
+          <button type="button" class="save-word" data-save="単語を保存" data-remove="保存を解除">単語を保存</button>
         </div>
         <div class="demo-langs" id="demo-langs"></div>
         <p class="hint">行をタップするともう一度再生、単語をタップすると意味が表示されます。</p>
@@ -443,8 +445,13 @@
 
     <section id="download" class="final">
       <div class="wrap2">
-        <h2>今日から YouTube で語学学習を始めよう</h2>
-        <p>DualSub Replay が役に立ったら、GitHub でスターを付けていただけると他の学習者にも届きやすくなります。</p>
+        <img class="discovery-logo" src="../favicon.svg" width="60" height="60" alt="">
+        <h2>一語ごとに、新しい発見。</h2>
+        <div id="collection" hidden>
+          <strong>保存した単語 (<span id="word-total"></span>)</strong>
+          <ul lang="en"></ul>
+        </div>
+        <p>好きな動画で語学を学ぼう。</p>
         <div class="cta2">
           <a class="btn magnet" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><span>APK をダウンロード</span></a>
           <a class="btn line magnet" href="https://github.com/hoangkien1703/dual-sub-replay"><span>★ GitHub でスターする</span></a>
@@ -473,7 +480,7 @@
   <script src="../demo-data.js" defer></script>
   <script src="../vendor/gsap.min.js" defer></script>
   <script src="../vendor/ScrollTrigger.min.js" defer></script>
-  <script src="../vendor/lenis.min.js" defer></script>
+  <script src="../discovery.js" defer></script>
   <script src="../motion.js" defer></script>
 </body>
 </html>
