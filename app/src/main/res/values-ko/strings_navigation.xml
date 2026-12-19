@@ -20,4 +20,9 @@
     <string name="navigation_license_summary">DualSub Replay © 2026 Hoang Trung Kien. 이 앱은 MIT 라이선스에 따른 자유 소프트웨어이며 보증 없이 제공됩니다. 포함된 라이브러리의 라이선스는 아래에 있으며, 전체 목록은 GitHub 저장소의 THIRD_PARTY_NOTICES.md에 있습니다.</string>
     <string name="settings_section_about_title">앱 정보</string>
     <string name="settings_about_summary">개인정보처리방침 및 오픈소스 라이선스</string>
+    <string name="sponsor_dialog_title">DualSub Replay 후원하기</string>
+    <string name="sponsor_dialog_message">DualSub Replay를 사용해 주셔서 감사합니다! 1인 개발로 만들어지며 모두에게 무료로 제공됩니다. 학습에 도움이 된다면 GitHub에서 후원하여 프로젝트가 계속 이어지도록 도와주세요.</string>
+    <string name="sponsor_tier_monthly">$%1$d / 월</string>
+    <string name="sponsor_dialog_later">나중에</string>
+    <string name="sponsor_return_thank_you">감사합니다. 큰 힘이 됩니다 ❤️</string>
 </resources>
