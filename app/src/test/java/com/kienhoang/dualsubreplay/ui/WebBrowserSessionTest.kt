@@ -3,7 +3,7 @@ package com.kienhoang.dualsubreplay.ui
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.AiSubtitlePart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -21,8 +21,8 @@ class WebBrowserSessionTest {
 
     @Test
     fun attachesLocalSubtitleFileAndTranslatesWithoutAi() =
-        runTest {
-            val session = WebBrowserSession(fakeActions(), backgroundScope, initialSource = "en", initialTarget = "vi") {}
+        runTest(UnconfinedTestDispatcher()) {
+            val session = WebBrowserSession(fakeActions(), this, initialSource = "en", initialTarget = "vi") {}
             session.onVideoState(present = true, positionMs = 2_000L, durationMs = 30_000L, paused = false)
 
             val srt =
@@ -32,7 +32,6 @@ class WebBrowserSessionTest {
                 Hello world
                 """.trimIndent()
             val error = session.useSubtitleText(srt, "clip.en.srt")
-            advanceUntilIdle()
 
             assertNull(error)
             assertEquals(WebSubtitleTier.FILE, session.tier)
@@ -43,8 +42,8 @@ class WebBrowserSessionTest {
 
     @Test
     fun rejectsPlainTextSubtitleFileWithoutTimestamps() =
-        runTest {
-            val session = WebBrowserSession(fakeActions(), backgroundScope, initialSource = "en", initialTarget = "vi") {}
+        runTest(UnconfinedTestDispatcher()) {
+            val session = WebBrowserSession(fakeActions(), this, initialSource = "en", initialTarget = "vi") {}
             val error = session.useSubtitleText("Just plain text without timestamps", "notes.txt")
             assertEquals(R.string.explore_file_no_times, error)
             assertEquals(WebSubtitleTier.NONE, session.tier)
@@ -52,8 +51,8 @@ class WebBrowserSessionTest {
 
     @Test
     fun fileTierIsNotOverwrittenByIncomingTrackOrDomCaptions() =
-        runTest {
-            val session = WebBrowserSession(fakeActions(), backgroundScope, initialSource = "en", initialTarget = "vi") {}
+        runTest(UnconfinedTestDispatcher()) {
+            val session = WebBrowserSession(fakeActions(), this, initialSource = "en", initialTarget = "vi") {}
             session.onVideoState(present = true, positionMs = 1_500L, durationMs = 30_000L, paused = false)
             val srt = "1\n00:00:01,000 --> 00:00:03,000\nManual line"
             assertNull(session.useSubtitleText(srt, "movie.en.srt"))
@@ -69,8 +68,8 @@ class WebBrowserSessionTest {
 
     @Test
     fun subtitleOffsetShiftsMatchingAndClampsToMaxRange() =
-        runTest {
-            val session = WebBrowserSession(fakeActions(), backgroundScope, initialSource = "en", initialTarget = "vi") {}
+        runTest(UnconfinedTestDispatcher()) {
+            val session = WebBrowserSession(fakeActions(), this, initialSource = "en", initialTarget = "vi") {}
             session.onVideoState(present = true, positionMs = 1_000L, durationMs = 60_000L, paused = false)
             val srt = "1\n00:00:02,000 --> 00:00:04,000\nDelayed line"
             assertNull(session.useSubtitleText(srt, "movie.en.srt"))
