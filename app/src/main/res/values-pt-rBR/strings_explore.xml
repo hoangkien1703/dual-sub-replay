@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="explore_title">Explorar</string>
+    <string name="explore_beta">(beta)</string>
     <string name="explore_open_video">Abrir um vídeo do celular</string>
     <string name="explore_open_video_body">Assista aos seus próprios vídeos com legendas duplas. Adicione o arquivo de legendas do vídeo ou deixe a IA escrever as legendas a partir do som.</string>
     <string name="explore_recent">Vídeos recentes</string>

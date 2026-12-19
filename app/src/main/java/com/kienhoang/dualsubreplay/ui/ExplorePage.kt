@@ -134,7 +134,8 @@ private fun ExploreHome(
     onClose: () -> Unit,
 ) {
     Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.explore_title), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.explore_title), style = MaterialTheme.typography.headlineSmall)
+        ExploreBetaLabel(Modifier.padding(start = 8.dp).weight(1f))
         CloseIconButton(onClose)
     }
     LazyColumn(
@@ -261,3 +262,14 @@ internal fun displayName(
     } catch (_: IllegalArgumentException) {
         null
     }
+
+/** The small "(beta)" next to Explore, on its page and in the menu (owner, 2026-12-19). */
+@Composable
+internal fun ExploreBetaLabel(modifier: Modifier = Modifier) {
+    Text(
+        stringResource(R.string.explore_beta),
+        modifier.testTag("explore_beta"),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.labelMedium,
+    )
+}

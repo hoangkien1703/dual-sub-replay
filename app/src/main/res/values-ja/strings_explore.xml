@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="explore_title">探索</string>
+    <string name="explore_beta">(ベータ)</string>
     <string name="explore_open_video">スマホの動画を開く</string>
     <string name="explore_open_video_body">自分の動画を二言語字幕で見られます。動画の字幕ファイルを追加するか、AI に音声から字幕を書かせます。</string>
     <string name="explore_recent">最近の動画</string>

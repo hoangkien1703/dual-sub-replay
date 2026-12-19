@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="explore_title">Kəşf et</string>
+    <string name="explore_beta">(beta)</string>
     <string name="explore_open_video">Telefondakı videonu aç</string>
     <string name="explore_open_video_body">Öz videolarınıza ikidilli altyazı ilə baxın. Videonun altyazı faylını əlavə edin və ya AI səsdən altyazı yazsın.</string>
     <string name="explore_recent">Son videolar</string>

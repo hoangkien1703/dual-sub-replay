@@ -94,6 +94,7 @@ class ExploreUiTest {
     fun homeOffersAVideoFromThePhoneAndRemembersWhereYouStopped() {
         showExplore()
         composeRule.onNodeWithTag("explore_open_video").assertIsDisplayed()
+        composeRule.onNodeWithText("(beta)").assertIsDisplayed()
         composeRule.onNodeWithText("Recent videos").assertIsDisplayed()
         composeRule.onNodeWithText("Tokyo walk.mp4").assertIsDisplayed()
         composeRule.onNodeWithText("Stopped at 1:05").assertIsDisplayed()

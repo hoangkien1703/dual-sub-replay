@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="explore_title">탐색</string>
+    <string name="explore_beta">(베타)</string>
     <string name="explore_open_video">휴대폰의 동영상 열기</string>
     <string name="explore_open_video_body">내 동영상을 이중 자막으로 보세요. 동영상의 자막 파일을 추가하거나 AI가 소리를 듣고 자막을 쓰게 하세요.</string>
     <string name="explore_recent">최근 동영상</string>

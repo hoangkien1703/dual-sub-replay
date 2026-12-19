@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="explore_title">Explorar</string>
+    <string name="explore_beta">(beta)</string>
     <string name="explore_open_video">Abrir un video del teléfono</string>
     <string name="explore_open_video_body">Mira tus propios videos con subtítulos dobles. Añade el archivo de subtítulos del video o deja que la IA los escriba a partir de su sonido.</string>
     <string name="explore_recent">Videos recientes</string>

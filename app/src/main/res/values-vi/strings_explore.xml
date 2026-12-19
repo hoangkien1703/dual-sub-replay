@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="explore_title">Khám phá</string>
+    <string name="explore_beta">(beta)</string>
     <string name="explore_open_video">Mở video trên điện thoại</string>
     <string name="explore_open_video_body">Xem video của bạn với phụ đề song ngữ. Thêm tệp phụ đề của video, hoặc để AI viết phụ đề từ âm thanh.</string>
     <string name="explore_recent">Video gần đây</string>

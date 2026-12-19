@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="explore_title">探索</string>
+    <string name="explore_beta">（测试版）</string>
     <string name="explore_open_video">打开手机上的视频</string>
     <string name="explore_open_video_body">用双语字幕观看你自己的视频。添加视频的字幕文件，或让 AI 根据声音写出字幕。</string>
     <string name="explore_recent">最近的视频</string>

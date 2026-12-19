@@ -39,6 +39,8 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   "Start fresh PR" after the PR 484 review). It opens a full-screen page: an "Open a video" card that uses Android's
   file picker, then a Recent videos list that remembers where each video stopped. Keep it in the GitHub build until
   the owner decides on Play.
+- **Explore is marked beta** (owner, 2026-12-19: "add the small “(beta)“ label to it next to "Explore""). A small
+  "(beta)" follows the word Explore in the side menu and on the page's title, so people know it may still change.
 - **No new permissions.** Explore uses the file picker's grant (kept with a persistable read permission) and a plain
   `VideoView` for the local file. Never add RECORD_AUDIO, screen capture, overlay or media-projection permissions for
   it, and no website streaming or live capture of other apps' sound (owner preference: as few permission prompts as

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="explore_title">Jelajahi</string>
+    <string name="explore_beta">(beta)</string>
     <string name="explore_open_video">Buka video di ponsel ini</string>
     <string name="explore_open_video_body">Tonton video Anda sendiri dengan subtitel ganda. Tambahkan file subtitel video, atau biarkan AI menulis subtitel dari suaranya.</string>
     <string name="explore_recent">Video terbaru</string>

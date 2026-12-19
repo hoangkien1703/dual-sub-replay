@@ -174,7 +174,12 @@ private fun MenuSheet(
                             if (!IS_PLAY_BUILD) {
                                 NavigationDrawerItem(
                                     icon = { Icon(Icons.Default.TravelExplore, contentDescription = null) },
-                                    label = { Text(stringResource(R.string.explore_title)) },
+                                    label = {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text(stringResource(R.string.explore_title))
+                                            ExploreBetaLabel(Modifier.padding(start = 6.dp))
+                                        }
+                                    },
                                     selected = false,
                                     modifier = Modifier.testTag("open_explore"),
                                     onClick = {
