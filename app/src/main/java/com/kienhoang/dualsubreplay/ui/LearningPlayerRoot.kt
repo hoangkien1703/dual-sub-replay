@@ -603,8 +603,12 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
         ).dp
     val subtitleBoxBackgroundColor = subtitleBoxBackgroundColor(subtitleBoxBackgroundKey, LocalAppColorTheme.current)
 
+    val videoWindow = rememberVideoWindow()
     val fullscreenLearningOverlay: @Composable BoxScope.() -> Unit = {
         HideFullscreenSystemBars()
+        if (!tvLayout && youtubeControlsVisible && !youtubeDialogVisible && isYouTubeWebUrl(state.browserUrl)) {
+            PictureInPictureButton()
+        }
         if (!youtubeDialogVisible && effectiveMode == PlayerExperienceMode.SCROLL_FRIENDLY_OVERLAY) {
             LearningOverlayLayer(
                 state = state,
@@ -649,6 +653,7 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
     val studySavedWords by viewModel.vocabulary.words.collectAsStateWithLifecycle()
     val studyTools = rememberStudyTools(state, studySavedWords)
     CompositionLocalProvider(
+        LocalVideoWindow provides videoWindow,
         LocalPlaybackCursor provides viewModel.playbackCursor,
         LocalPhraseSelection provides phraseSelection,
         LocalLanguageDownloads provides viewModel.languageDownloads,
@@ -739,6 +744,7 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
                     onRetry = viewModel::retryCaptions,
                 )
             }
+            PinnedVideo(videoWindow, state)
         }
     }
 }
