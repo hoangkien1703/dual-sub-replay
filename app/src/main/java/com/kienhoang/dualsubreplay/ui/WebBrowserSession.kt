@@ -127,6 +127,28 @@ internal class WebBrowserSession(
         }
     }
 
+    fun chooseSourceLanguage(code: String) {
+        if (!TranslationLanguages.isSupported(code)) return
+        val normalized = TranslationLanguages.normalize(code)
+        if (normalized != sourceLanguage) {
+            sourceLanguage = normalized
+            translations = emptyMap()
+            if (trackCues.isNotEmpty()) translateTrackCues()
+        }
+    }
+
+    fun chooseTargetLanguage(code: String) {
+        if (code != targetLanguage) {
+            targetLanguage = code
+            translations = emptyMap()
+            if (trackCues.isNotEmpty()) translateTrackCues()
+        }
+    }
+
+    fun setBilingualRead(enabled: Boolean) {
+        bilingualReadEnabled = enabled
+    }
+
     /** Clears page-scoped video cues when navigating to a new page. */
     fun onPageNavigated() {
         trackTranslateJob?.cancel()
