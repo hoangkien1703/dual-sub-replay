@@ -37,7 +37,7 @@ Read [docs/project/ui-and-motion.md](../project/ui-and-motion.md) before any UI 
 ## Testing conventions
 
 - Every bug fix adds a test that fails without the fix: a unit test for logic, or a device test with `saveUiEvidence` when it shows UI (owner OK 2026-12-11). Do not chase a coverage number.
-- Give each `saveUiEvidence` picture a unique name (`mailbox-trash-light`); status bar is in demo mode (12:00), `saveUiEvidence` waits to settle, and tiny shading differences are ignored ([spec](../specs/2026-12-14-stable-ui-screenshots.md)).
+- Give each `saveUiEvidence` picture a unique name (`mailbox-trash-light`); status bar is in demo mode (12:00), `saveUiEvidence` waits to settle, and tiny shading differences are ignored ([spec](../specs/2026-12-14-stable-ui-screenshots.md)). The comment pictures new screens before changed ones, and lists screens that differ only in the status bar's icons without pictures ([spec](../specs/2026-12-19-new-screenshots-first.md)).
 - Unit tests are plain JUnit4 (no Robolectric/mocking), calling `internal` top-level functions directly; `org.json` and `kotlinx-coroutines-test` are unit-test-only, and `unitTests.isReturnDefaultValues = true`.
 - AI request budget ([spec](../specs/archive/2026-11-15-ai-request-and-size-checks.md)): new automatic AI request paths must go through `AiKeyPacer` and add a scenario in `AiRequestBudgetTest` (≤10 requests/min per key/model).
 - Instrumented tests run offline (`createComposeRule` and offline WebView fixtures—never live YouTube). Call `closeSystemDialogs()` (`ui/SystemDialogs.kt`) right before Espresso `pressBack` or `closeSoftKeyboard`. Use `useUnmergedTree = true` to find `Text` inside a clickable `Row`.
