@@ -22,4 +22,16 @@
     <string name="explore_file_no_times">File ini tidak punya waktu, jadi barisnya tidak bisa mengikuti video.</string>
     <string name="explore_no_sound">Video ini tidak punya suara yang bisa dibaca ponsel.</string>
     <string name="explore_sound_failed">Tidak dapat membaca suara video ini.</string>
+    <string name="explore_browse_web">Jelajahi situs web apa saja</string>
+    <string name="explore_browse_web_body">Tonton video web dengan subtitle ganda atau baca artikel dengan terjemahan dwibahasa</string>
+    <string name="web_browser_back">Kembali</string>
+    <string name="web_browser_forward">Maju</string>
+    <string name="web_browser_reload">Muat ulang</string>
+    <string name="web_browser_address_hint">Cari atau masukkan URL</string>
+    <string name="web_browser_bilingual_read">Baca Dwibahasa</string>
+    <string name="web_browser_live_ai_subs">Subtitle AI langsung</string>
+    <string name="web_browser_subs_track">Subtitle ganda: trek</string>
+    <string name="web_browser_subs_dom">Subtitle ganda: teks halaman</string>
+    <string name="web_browser_subs_live_ai">Subtitle ganda: AI langsung</string>
+    <string name="web_browser_subs_none">Tidak ada trek subtitle terdeteksi</string>
 </resources>
