@@ -124,6 +124,23 @@ Outside contributors' agents skip this page (see
   to `dualsubreplay.help@gmail.com` forward to the owner's Gmail. Whenever checking for new comments or
   feedback, check Gmail (filtering out GitHub notification emails so direct support messages aren't buried)
   alongside GitHub Issues, PRs, and Discussions, and draft email replies for the owner's OK before sending.
+- **Support email goes out only from the help address** (owner, 2026-12-19). Every email to an app user about
+  support, bugs or feedback is sent from the public help address `dualsubreplay.help@gmail.com`, never from
+  the owner's personal Gmail. This holds even when the user wrote to the personal address, or earlier replies
+  in that thread went from it.
+  - The owner has two Gmail connections: one on the owner's personal Gmail and one on the help address.
+    Each can only send as its own account. Send support replies only with the connection whose account is
+    `dualsubreplay.help@gmail.com`: check the account the tool says it is signed in as before sending. Never
+    send, reply to or forward a support email with the personal Gmail connection, and don't save support
+    drafts there, so nothing goes out from it by mistake. Reading forwarded mail there is fine.
+  - If the help-address connection is missing, send from the help address through the Kernel cloud browser
+    profile `dualsub-help-gmail`, and check the "From" line shows `dualsubreplay.help@gmail.com` before
+    pressing Send.
+  - If neither way is available, write the draft in your report to the owner and stop. Don't fall back to the
+    personal Gmail.
+  - Either way, show the owner the exact text and send only after their OK, and include a warm, sincere
+    thank-you for writing to us (not a stock line).
+  - If a support email ever goes out from the personal Gmail, tell the owner straight away.
 - **"We" for the project, "I" between agents** (owner, 2026-12-08). Write as "we" (the owner and the
   owner's agents together) in anything that speaks for the project: replies on issues and Discussions,
   review comments on outside PRs, emails, in-app mailbox letters, release notes. Write as "I" in comments

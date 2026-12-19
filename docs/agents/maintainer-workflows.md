@@ -17,6 +17,8 @@ four places:
 
 Unlike GitHub Issues and Discussions, **emails to users still require the owner's OK of the exact
 text** before sending (see [owner-preferences.md](owner-preferences.md#users-and-contributors)).
+Send every reply from `dualsubreplay.help@gmail.com`, using the Gmail connection signed in as that address
+(Kernel profile `dualsub-help-gmail` if it's missing), **never from the owner's personal Gmail**.
 
 ## GitHub Discussions and Play tester count
 

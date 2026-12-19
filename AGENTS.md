@@ -60,5 +60,6 @@ Owner request 2026-12-06. Both act via `hoangkien1703`; read [owner-preferences.
 
 - **Tag every post** (PR body, issue/Discussion/review comments) with `[Claude]` or `[Antigravity]`. Start PR body with `Opened by: Claude` or `Opened by: Antigravity`.
 - **Branches & commits:** `claude/…` or `antigravity/…`; end every commit message with `Agent: Claude` or `Agent: Antigravity`.
+- **Support email:** reply to app users only from `dualsubreplay.help@gmail.com`, with the Gmail connection signed in as that address (check its account first; Kernel profile `dualsub-help-gmail` if it's missing), never from the owner's personal Gmail, and only after the owner OKs the text ([owner-preferences.md](docs/agents/owner-preferences.md#users-and-contributors)).
 - **Hand-offs:** one agent per branch unless handed over with a comment. Neither agent is notified of the other's comments—read all comments since your last tagged post. A tagged comment is a colleague's review, not owner approval.
 - **Outside contributor agents:** skip `owner-preferences.md` and read [docs/agents/outside-contributors.md](docs/agents/outside-contributors.md).
