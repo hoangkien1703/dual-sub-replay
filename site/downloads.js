@@ -41,6 +41,15 @@
       });
   }
 
+  // The Pages workflow publishes the same count daily. Use it while GitHub
+  // paginates or if the visitor's API quota is exhausted. Never replace an exact total.
+  var badge = new URL('downloads.json', document.currentScript.src);
+  fetch(badge).then(function (r) {
+    if (r.ok) return r.json();
+  }).then(function (data) {
+    if (data && typeof data.message === 'string' && targets[0].hidden) show(data.message);
+  }).catch(function () {});
+
   count(1, 0).then(function (total) {
     if (!total) return;
     show(total);

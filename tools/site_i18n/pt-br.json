@@ -199,8 +199,8 @@
     ]
   },
   "download": {
-    "title": "Comece a aprender com o YouTube hoje",
-    "body": "Se o DualSub Replay ajudar você, uma estrela no GitHub ajuda outros estudantes a encontrá-lo.",
+    "title": "Cada palavra é uma descoberta.",
+    "body": "Transforme seus vídeos favoritos em aulas de idiomas.",
     "cta_release_notes": "Notas da versão"
   },
   "footer": {
@@ -252,6 +252,9 @@
     "disclaimer": "Sem afiliação com YouTube, Google ou Language Reactor. A leitura de legendas usa páginas públicas do YouTube e pode parar de funcionar quando o YouTube as altera."
   },
   "demo": {
+    "save": "Salvar palavra",
+    "remove": "Remover palavra",
+    "saved": "Palavras salvas",
     "hint": "Toque numa linha para repetir. Toque numa palavra para ver o significado.",
     "toast": "Repetindo esta frase",
     "hear": "Ouvir",

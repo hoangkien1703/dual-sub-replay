@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta name="robots" content="noindex" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>DualSub Replay demo</title>
+    <link href="demo.css" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="app" role="group" aria-label="Interactive app demo">
+      <div id="lesson-content">
+        <div class="top">
+          <button id="menu" aria-label="Open menu">☰</button>
+          <small>Interactive demo</small>
+          <button id="ai" aria-label="AI assistant">✦</button>
+        </div>
+        <div id="media">
+          <video
+            id="clip"
+            poster="poster.jpg"
+            playsinline
+            muted
+            preload="auto"
+            aria-label="Coastal trip with synchronized subtitles below"
+          ></video>
+          <div class="controls">
+            <button id="play" aria-label="Play">▶︎</button>
+            <button id="mute">Sound on</button>
+            <button id="speed" aria-label="Change playback speed">1×</button>
+          </div>
+          <progress max="9" value="0" aria-label="Video position"></progress>
+        </div>
+        <div class="langs">
+          <b>CC</b>
+          English →
+          <select aria-label="Translation language">
+            <option>Tiếng Việt</option>
+            <option>Español</option>
+            <option>Français</option>
+            <option selected>简体中文</option>
+          </select>
+        </div>
+        <div id="lines"></div>
+        <div id="tip" role="status">Tap ↻ to replay or a word for its meaning</div>
+      </div>
+      <div id="shade" hidden></div>
+      <aside hidden aria-label="Lesson panel">
+        <button id="close" aria-label="Close panel">×</button>
+        <div id="panel"></div>
+      </aside>
+    </div>
+    <noscript>
+      <style>
+        #app {
+          display: none;
+        }
+      </style>
+      <video src="lesson.mp4" controls poster="poster.jpg"></video>
+      <p>We made it just in time. Look at those waves! I could stay here all night.</p>
+    </noscript>
+    <script src="sample.js"></script>
+  </body>
+</html>

@@ -1,0 +1,338 @@
+/* The waterline scrolls with the page. The fixed ocean shader remains visible underneath. */
+.surface {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  pointer-events: none;
+  height: max(100svh, 770px);
+  background:
+    linear-gradient(#021527a8, transparent 28%),
+    linear-gradient(90deg, #0311239c, transparent 72%),
+    url(images/ocean-light.webp) center/cover;
+  mask-image: linear-gradient(black 65%, transparent);
+}
+.surface::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    118deg,
+    transparent 52%,
+    #58ceff18 58%,
+    transparent 60%,
+    #367df321 72%,
+    transparent 78%
+  );
+  animation: refraction 10s ease-in-out infinite alternate;
+}
+@keyframes refraction {
+  to {
+    opacity: 0.45;
+    background-position: 10vw 0;
+  }
+}
+.ocean-bg {
+  transition:
+    filter 1.2s,
+    opacity 1.2s;
+}
+.daylight .ocean-bg,
+.daylight .surface {
+  filter: brightness(1.28);
+}
+.nav2 nav > a {
+  color: #d5e8fa;
+}
+.hero2 {
+  min-height: calc(100svh - 78px);
+  padding: 26px 0 54px;
+  gap: 32px;
+  width: min(1160px, 90%);
+}
+.hero2 h1 {
+  font-size: clamp(46px, min(5.4vw, 8.6svh), 76px);
+  line-height: 1.08;
+}
+html:lang(en) .hero2 h1 {
+  max-width: 8.4em;
+}
+.hero2 .lead {
+  color: #c9ddee;
+  max-width: 445px;
+  margin: 20px 0 0;
+  text-wrap: pretty;
+}
+.hero2 .cta2 {
+  margin: 26px 0 0;
+}
+.hero2 .stats {
+  text-wrap: balance;
+  color: #c5dbef;
+  margin-top: 14px;
+  font-size: 14px;
+}
+.hero2 .stats strong {
+  color: white;
+}
+.sample,
+.js .sample + .demo {
+  display: none;
+}
+.js .sample {
+  scroll-margin-top: 88px;
+  --width: clamp(340px, 45svh, 385px);
+  display: grid;
+  justify-items: center;
+  gap: 17px;
+  animation: hero-in 1.2s both;
+}
+.sample iframe {
+  box-sizing: content-box;
+  width: var(--width);
+  height: calc(var(--width) * 0.5625 + 353px);
+  max-width: 100%;
+  display: block;
+  border: 7px solid #061223;
+  border-radius: 36px;
+  outline: 1px solid #66849c;
+  box-shadow:
+    2px 1px 0 1px #364655,
+    0 26px 75px #000b,
+    0 0 55px #06306366;
+  color-scheme: dark;
+}
+#listen,
+.save-word {
+  font: inherit;
+  color: #bfeaff;
+  background: #061628ab;
+  border: 1px solid #3286bd75;
+  padding: 10px 17px;
+  border-radius: 30px;
+  cursor: pointer;
+}
+#listen:hover,
+.save-word:hover {
+  border-color: #80ceff;
+}
+.save-word {
+  margin-top: 12px;
+}
+.final {
+  isolation: isolate;
+  padding: 155px 0 140px !important;
+}
+.final::before,
+.final::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: auto;
+  height: auto;
+  aspect-ratio: auto;
+  transform: none;
+  filter: none;
+  mask-image: linear-gradient(transparent, black 22%, black 82%, transparent);
+}
+.final::before {
+  background:
+    linear-gradient(#00152426, #01081035),
+    url(images/ocean-floor.webp) center/100% 100% no-repeat;
+}
+.final::after {
+  background:
+    radial-gradient(ellipse 22% 45% at 10% 62%, #094fe08a, transparent),
+    radial-gradient(ellipse 22% 45% at 91% 58%, #00cdf988, transparent);
+  mix-blend-mode: screen;
+  animation: glow-gems 4s ease-in-out infinite alternate;
+}
+@keyframes glow-gems {
+  from {
+    opacity: 0.18;
+  }
+  to {
+    opacity: 0.8;
+  }
+}
+.discovery-logo {
+  margin: 0 auto 22px;
+  display: block;
+}
+.final .wrap2 {
+  width: min(60%, 850px);
+}
+.final h2 {
+  font-size: clamp(36px, 4.5vw, 72px);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.final .wrap2 > p {
+  color: #c8ddef;
+  text-wrap: balance;
+}
+#collection {
+  margin: 1.6rem auto;
+  color: #d6ebff;
+}
+#collection ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  padding: 0;
+  list-style: none;
+}
+#collection li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #0a203be6;
+  border: 1px solid #2467ad;
+  border-radius: 24px;
+  padding: 6px 15px;
+  color: white;
+}
+#collection li::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg);
+  background: conic-gradient(#bdfaff, #00c5e5, #0f52ba, #76edff, #16498b, #bdfaff);
+  box-shadow: 0 0 12px #00c5e58a;
+}
+@media (max-width: 960px) {
+  .hero2 {
+    width: min(570px, 100% - 32px);
+    padding-top: 32px;
+    min-height: auto;
+  }
+  .hero2 h1 {
+    font-size: clamp(31px, 9.9vw, 56px);
+    overflow-wrap: anywhere;
+  }
+  html:lang(en) .hero2 h1 {
+    max-width: none;
+  }
+  .hero2 .lead {
+    font-size: 17px;
+  }
+  .surface {
+    height: clamp(680px, 98svh, 920px);
+    background-position: 88% center;
+  }
+  .surface::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #020a16dc, #030a19a6 60%, #02081822);
+  }
+  .js .sample {
+    --width: min(100vw - 48px, 390px);
+  }
+  .hero2 .btn {
+    width: 100%;
+  }
+  .final .wrap2 {
+    width: min(90%, 560px);
+  }
+  .final::before {
+    background:
+      linear-gradient(0deg, transparent 0%, #010c1ae8 39%, #010c1a 100%),
+      url(images/ocean-floor.webp) bottom center/100% auto no-repeat;
+  }
+  .final::after {
+    background:
+      radial-gradient(ellipse 32% 18% at 5% 85%, #094fe06b, transparent),
+      radial-gradient(ellipse 32% 18% at 95% 85%, #00cdf969, transparent);
+  }
+  .final {
+    padding: 92px 0 clamp(145px, 34vw, 280px) !important;
+  }
+  .final::before,
+  .final::after {
+    mask-image: linear-gradient(transparent, black 16%, black 96%, transparent);
+  }
+}
+@media (max-width: 370px) {
+  .hero2 .eyebrow {
+    font-size: 12px;
+  }
+  .hero2 .stats {
+    font-size: 13px;
+  }
+}
+@media (max-height: 710px) {
+  .hero2 {
+    padding-top: 16px;
+  }
+  .hero2 .lead {
+    margin-top: 14px;
+  }
+  .hero2 .cta2 {
+    margin-top: 18px;
+  }
+  .hero2 .eyebrow {
+    margin-bottom: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .surface::after,
+  .final::after {
+    animation: none;
+  }
+}
+
+@media (min-width: 961px) {
+  .final h2 {
+    max-width: 11em;
+  }
+  .final .cta2 .line {
+    background: #041425c7;
+  }
+}
+
+/* ScrollTrigger supplies local progress. Without it, the artwork stays at rest. */
+@media (prefers-reduced-motion: no-preference) {
+  .surface {
+    translate: 0 calc(14% * var(--arrival, 0));
+    opacity: calc(1 - .65 * var(--arrival, 0));
+  }
+  .story-step .num::after {
+    content: '';
+    display: inline-block;
+    vertical-align: middle;
+    margin-inline-start: 14px;
+    width: min(34vw, 170px);
+    height: 2px;
+    background: linear-gradient(90deg, var(--sapphire), #59e6ff);
+    box-shadow: 0 0 12px #22cfff88;
+    transform-origin: left;
+    scale: var(--arrival, 1) 1;
+  }
+  .story-sticky .phone2,
+  .step-shots img {
+    scale: calc(.9 + .1 * var(--arrival, 1));
+    transform-origin: center 20%;
+  }
+  .shot2 {
+    clip-path: inset(0 calc(9% * (1 - var(--arrival, 1))) round 16px);
+  }
+  .three li::before {
+    box-shadow: 0 0 calc(26px * var(--arrival, 1)) #00baff55;
+    scale: calc(.8 + .2 * var(--arrival, 1));
+  }
+  .final::before,
+  .final::after {
+    transform-origin: bottom center;
+    scale: calc(1.18 - .18 * var(--arrival, 1));
+  }
+  .final .discovery-logo {
+    scale: calc(.7 + .3 * var(--arrival, 1));
+    filter: drop-shadow(0 0 calc(22px * var(--arrival, 1)) #00cfff88);
+  }
+  .final h2 {
+    translate: 0 calc(14px * (1 - var(--arrival, 1)));
+    opacity: calc(.55 + .45 * var(--arrival, 1));
+  }
+}

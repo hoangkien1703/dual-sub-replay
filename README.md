@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <b>Learn a language with YouTube.</b> Watch videos with subtitles in two languages, tap a sentence to hear it again, and tap a word to see what it means. Free for Android phones.
+  <b>Learn a language with YouTube.</b> Watch with two subtitles, replay any sentence and tap a word to see its meaning.
 </p>
 
 <p align="center">
@@ -19,6 +19,7 @@
 
 <p align="center">
   Android 8.0 or newer · No account · No ads<br>
+  <a href="https://hoangkien1703.github.io/dual-sub-replay/#lesson">Try the interactive lesson</a><br>
   Also try: <a href="https://hoangkien1703.github.io/dual-sub-replay/chrome-extension/">Chrome extension</a> · <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/tag/preview">Preview builds</a> (less stable)
 </p>
 
@@ -28,6 +29,8 @@
 </p>
 
 ## See it in action
+
+<a href="https://hoangkien1703.github.io/dual-sub-replay/"><img src="docs/images/ocean-light.webp" alt="DualSub Replay — Dual subtitles for YouTube. Open the website." width="100%"></a>
 
 <p align="center">
   <a href="docs/media/dualsub-replay-demo.mp4">
@@ -48,19 +51,6 @@ Android may show a warning because the app comes from GitHub instead of Google P
 **Updating:** open the menu at the top left and tap **Check for updates**. To get new versions without asking, turn on **Settings → Updates & messages → Update automatically**.
 
 > **About preview builds:** they install as a separate app called **DualSub Replay Preview**, so you can keep both. Your saved words do not move between them automatically; use **Saved words → Export** and **Import** to copy them.
-
-## Join the community
-
-<p align="center">
-  <a href="https://discord.gg/qgcYvwvEw6"><img src="https://img.shields.io/badge/Join_our_Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the DualSub Replay Discord" height="48"></a>
-</p>
-
-Share your experience using DualSub Replay, talk about language learning, and connect with other learners:
-
-- **#general:** say hi, share what you're learning, swap tips and videos, and ask questions.
-- **#new-ideas:** suggest features you would like to see.
-
-**Found a bug?** Please report it on [GitHub Issues](https://github.com/hoangkien1703/dual-sub-replay/issues) (or via **Menu → Report a problem** in the app) so we can track and fix it. You can also use [GitHub Discussions](https://github.com/hoangkien1703/dual-sub-replay/discussions) for ideas, or email [dualsubreplay.help@gmail.com](mailto:dualsubreplay.help@gmail.com) if you don't use Discord or GitHub.
 
 ## Why DualSub Replay?
 
@@ -92,6 +82,8 @@ If DualSub Replay helps your learning, consider [starring the repository](https:
 </p>
 
 ## Features
+
+![Two subtitles, replay a line, save a word](docs/images/subtitle-actions.webp)
 
 ### Watch with dual subtitles
 
@@ -181,6 +173,19 @@ If DualSub Replay helps your learning, consider [starring the repository](https:
 ### Use the app in your language
 
 The interface is available in English, Tiếng Việt, Español, Português (Brasil), 日本語, 한국어, 简体中文, Bahasa Indonesia and Azərbaycan dili. It follows your phone's language; **Settings → App → App language** picks another.
+
+## Join the community
+
+<p align="center">
+  <a href="https://discord.gg/qgcYvwvEw6"><img src="https://img.shields.io/badge/Join_our_Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the DualSub Replay Discord" height="48"></a>
+</p>
+
+Share your experience using DualSub Replay, talk about language learning, and connect with other learners:
+
+- **#general:** say hi, share what you're learning, swap tips and videos, and ask questions.
+- **#new-ideas:** suggest features you would like to see.
+
+**Found a bug?** Please report it on [GitHub Issues](https://github.com/hoangkien1703/dual-sub-replay/issues) (or via **Menu → Report a problem** in the app) so we can track and fix it. You can also use [GitHub Discussions](https://github.com/hoangkien1703/dual-sub-replay/discussions) for ideas, or email [dualsubreplay.help@gmail.com](mailto:dualsubreplay.help@gmail.com) if you don't use Discord or GitHub.
 
 ## Quick start
 
@@ -299,7 +304,7 @@ See the [technical context](docs/project/tech-stack.md) for the invariants that 
 
 Pull requests run formatting, complexity, unit, lint, build, and managed-device checks, and publish a numbered test APK to the rolling preview release. Merged changes wait on `main` until the owner decides to publish an official release, which ships everything merged since the last one. See [Continuous integration and releases](docs/releasing.md) for versioning, release labels, and recovery.
 
-The landing page in `site/` (English and Vietnamese) deploys to GitHub Pages when `site/` or `docs/images/` changes on `main`. The demo video, README GIF, poster and social card are rendered from code in [tools/promo-video](tools/promo-video/README.md).
+The landing page in `site/` (13 languages) deploys to GitHub Pages when `site/` or `docs/images/` changes on `main`. The demo video, README GIF, poster and social card are rendered from code in [tools/promo-video](tools/promo-video/README.md).
 
 ## Contributing and roadmap
 
@@ -314,6 +319,14 @@ The app you download (the APK) is distributed under GPL-3.0, because it includes
 The MIT license covers the code, not the name. Please don't call your app "DualSub Replay", use its logo, or present your app as made, approved or supported by this project without written permission. A fork should use its own name, icon and Android package name (not `com.kienhoang.dualsubreplay`). Saying "based on DualSub Replay" with a link here is welcome.
 
 This project is independently implemented and is not affiliated with 1Letters, YouTube, or Google.
+
+## The story behind our logo
+
+Our logo brings two gemstone colors together, **sapphire blue and aquamarine**. They stand for the two subtitle lines you see on screen, the original words and their translation. The play button in the middle takes you back to the moment you heard them.
+
+We carried those colors from the app’s Deep Ocean theme into the [website](https://hoangkien1703.github.io/dual-sub-replay/). As you scroll from sunlit water to the gems among the rocks, you’ll find the words you saved in the demo. Sometimes a whole video gives you just one new word. That’s a discovery worth keeping.
+
+<a href="https://hoangkien1703.github.io/dual-sub-replay/#download"><img src="docs/images/sapphire-core.webp" width="100%" alt="Every word is a discovery. Get DualSub Replay."></a>
 
 ---
 

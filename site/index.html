@@ -24,6 +24,7 @@
   <link rel="preload" href="fonts/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="discovery.css">
   <script>document.documentElement.classList.add('js')</script>
   <meta name="theme-color" content="#030a11">
   <meta property="og:type" content="website">
@@ -223,17 +224,21 @@
   </header>
 
   <main>
+    <div class="surface" aria-hidden="true"></div>
     <div class="wrap2 hero2">
       <div class="hero-copy">
         <a class="eyebrow" href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259"><span class="dot" aria-hidden="true"></span>Coming to Google Play: become a tester</a>
         <h1 class="split" aria-label="Dual subtitles for YouTube. Replay any sentence."><span aria-hidden="true"><span class="word"><span class="char" style="--i:0">D</span><span class="char" style="--i:1">u</span><span class="char" style="--i:2">a</span><span class="char" style="--i:3">l</span></span> <span class="word"><span class="char" style="--i:4">s</span><span class="char" style="--i:5">u</span><span class="char" style="--i:6">b</span><span class="char" style="--i:7">t</span><span class="char" style="--i:8">i</span><span class="char" style="--i:9">t</span><span class="char" style="--i:10">l</span><span class="char" style="--i:11">e</span><span class="char" style="--i:12">s</span></span> <span class="word"><span class="char" style="--i:13">f</span><span class="char" style="--i:14">o</span><span class="char" style="--i:15">r</span></span> <span class="word"><span class="char" style="--i:16">Y</span><span class="char" style="--i:17">o</span><span class="char" style="--i:18">u</span><span class="char" style="--i:19">T</span><span class="char" style="--i:20">u</span><span class="char" style="--i:21">b</span><span class="char" style="--i:22">e</span><span class="char" style="--i:23">.</span></span> <span class="grad" style="--n:18"><span class="word"><span class="char" style="--i:24;--p:0.0%">R</span><span class="char" style="--i:25;--p:5.9%">e</span><span class="char" style="--i:26;--p:11.8%">p</span><span class="char" style="--i:27;--p:17.6%">l</span><span class="char" style="--i:28;--p:23.5%">a</span><span class="char" style="--i:29;--p:29.4%">y</span></span> <span class="word"><span class="char" style="--i:30;--p:35.3%">a</span><span class="char" style="--i:31;--p:41.2%">n</span><span class="char" style="--i:32;--p:47.1%">y</span></span> <span class="word"><span class="char" style="--i:33;--p:52.9%">s</span><span class="char" style="--i:34;--p:58.8%">e</span><span class="char" style="--i:35;--p:64.7%">n</span><span class="char" style="--i:36;--p:70.6%">t</span><span class="char" style="--i:37;--p:76.5%">e</span><span class="char" style="--i:38;--p:82.4%">n</span><span class="char" style="--i:39;--p:88.2%">c</span><span class="char" style="--i:40;--p:94.1%">e</span><span class="char" style="--i:41;--p:100.0%">.</span></span></span></span></h1>
-        <p class="lead">DualSub Replay is a <mark class="hl">free, open-source</mark> Android app for learning languages with YouTube. See the original captions and a translation together, then tap any line to hear it again.</p>
+        <p class="lead">Learn languages with this <mark class="hl">free, open-source</mark> Android app. Tap a word to see what it means.</p>
         <div class="cta2">
-          <a class="btn magnet" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><span>Download the APK</span></a>
-          <a class="btn line magnet" href="https://github.com/hoangkien1703/dual-sub-replay"><span>★ Star on GitHub</span></a>
+          <a class="btn magnet" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><span>Download for Android</span></a>
         </div>
         <p class="fineprint" data-download-backup hidden>Can't download? <a href="https://hoangkien1703.github.io/dual-sub-replay/DualSub-Replay.apk">Try this link instead</a>.</p>
-        <p class="fineprint stats"><strong data-download-count data-suffix=" downloads. " hidden></strong>Android 8.0 or newer. No account, no ads, no API key.</p>
+        <p class="fineprint stats"><strong data-download-count data-suffix=" GitHub downloads · " hidden></strong>No ads · Android 8.0+</p>
+      </div>
+      <div class="sample" id="lesson">
+        <iframe title="Try DualSub Replay with a coastal travel clip" src="sample/index.html" allow="autoplay"></iframe>
+        <button id="listen" type="button">Try a listening challenge</button>
       </div>
       <div class="demo" id="demo" data-default="zh-cn" data-pos-n="noun" data-pos-v="verb" data-pos-a="adjective" data-pos-r="adverb" data-pos-p="pronoun">
         <div class="phone2" id="phone">
@@ -252,6 +257,7 @@
           <div class="wtop"><b id="wword"></b><button class="hear" type="button">Hear</button></div>
           <p class="pos" id="wpos"></p>
           <p class="mean" id="wmean"></p>
+          <button type="button" class="save-word" data-save="Save word" data-remove="Remove word">Save word</button>
         </div>
         <div class="demo-langs" id="demo-langs"></div>
         <p class="hint">Tap a line to replay it. Tap a word to see its meaning.</p>
@@ -579,10 +585,15 @@
 
     <section id="download" class="final">
       <div class="wrap2">
-        <h2>Start learning with YouTube today</h2>
-        <p>If DualSub Replay helps you, a star on GitHub helps other learners find it.</p>
+        <img class="discovery-logo" src="favicon.svg" width="60" height="60" alt="">
+        <h2>Every word is a discovery.</h2>
+        <div id="collection" hidden>
+          <strong>Words you saved (<span id="word-total"></span>)</strong>
+          <ul lang="en"></ul>
+        </div>
+        <p>Turn the videos you love into language lessons.</p>
         <div class="cta2">
-          <a class="btn magnet" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><span>Download the APK</span></a>
+          <a class="btn magnet" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><span>Download for Android</span></a>
           <a class="btn line magnet" href="https://github.com/hoangkien1703/dual-sub-replay"><span>★ Star on GitHub</span></a>
           <a class="btn line" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest"><span>Release notes</span></a>
         </div>
@@ -602,14 +613,14 @@
   <div class="dl-bar" id="dl-bar" aria-hidden="true">
     <img src="favicon.svg" width="30" height="30" alt="">
     <b>DualSub Replay</b>
-    <a class="btn" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk" tabindex="-1"><span>Download the APK</span></a>
+    <a class="btn" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk" tabindex="-1"><span>Download for Android</span></a>
   </div>
   <script src="downloads.js" defer></script>
   <script src="site.js" defer></script>
   <script src="demo-data.js" defer></script>
   <script src="vendor/gsap.min.js" defer></script>
   <script src="vendor/ScrollTrigger.min.js" defer></script>
-  <script src="vendor/lenis.min.js" defer></script>
+  <script src="discovery.js" defer></script>
   <script src="motion.js" defer></script>
 </body>
 </html>

@@ -109,6 +109,8 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 
 ## README
 
+- Keep the linked 180×180 app logo centered below the project heading, with badges above the heading. Place the community invitation after the app screenshots.
+
 - **The download button is the Deep Ocean badge with a green Android robot** (owner pick "B1", 2026-12-16):
   `docs/images/download-for-android.svg`, shown at 300×72, two lines "FREE DOWNLOAD FOR / Android". Keep "Free" on
   it and keep its link to `releases/latest/download/DualSub-Replay.apk`.
@@ -176,3 +178,6 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   glows stay blue (hue about 205 to 215), and translations on the site use light blue `#a3d4f7`. Don't bring back the
   old teal `#13c6d7` or mint `#7fe0c4` on the website. The app's own colors are a separate choice.
 - The holiday looks in `site/site.js` stay a surprise on the website too: never describe them in page text.
+- **Ocean Light above, gemstones below** (owner choice 2026-12-19). Keep the original left-aligned headline,
+  one Android action and live download count. Preserve native page scrolling. Reserve sapphire and aquamarine
+  rocks for the final download section. Only display vocabulary that a visitor actually saved in the demo.

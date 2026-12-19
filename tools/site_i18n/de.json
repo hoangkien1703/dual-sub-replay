@@ -199,8 +199,8 @@
     ]
   },
   "download": {
-    "title": "Starte heute mit YouTube-Sprachlernen",
-    "body": "Wenn DualSub Replay dir hilft, sorgt ein Stern auf GitHub dafür, dass auch andere Lernende die App finden.",
+    "title": "Jedes Wort ist eine Entdeckung.",
+    "body": "Lerne Sprachen mit deinen Lieblingsvideos.",
     "cta_release_notes": "Versionshinweise"
   },
   "footer": {
@@ -225,6 +225,9 @@
     "disclaimer": "Nicht verbunden mit YouTube, Google oder Language Reactor. Der Abruf von Untertiteln nutzt öffentliche YouTube-Webseiten und kann bei Änderungen durch YouTube ausfallen."
   },
   "demo": {
+    "save": "Wort speichern",
+    "remove": "Wort entfernen",
+    "saved": "Deine gespeicherten Wörter",
     "hint": "Tippe auf eine Zeile, um sie zu wiederholen, oder auf ein Wort für seine Bedeutung.",
     "toast": "Dieser Satz wird wiederholt",
     "hear": "Anhören",

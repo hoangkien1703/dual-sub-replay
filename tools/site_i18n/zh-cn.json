@@ -199,8 +199,8 @@
     ]
   },
   "download": {
-    "title": "今天就开始用 YouTube 学外语",
-    "body": "如果 DualSub Replay 对你有帮助，欢迎在 GitHub 点一颗 Star，让更多语言学习者发现它。",
+    "title": "每个单词都是一次发现。",
+    "body": "把你喜爱的视频变成语言课。",
     "cta_release_notes": "更新日志"
   },
   "footer": {
@@ -225,6 +225,9 @@
     "disclaimer": "本应用与 YouTube、Google 或 Language Reactor 无关。字幕获取依赖 YouTube 公开网页，如 YouTube 页面改版可能暂时失效。"
   },
   "demo": {
+    "save": "收藏单词",
+    "remove": "取消收藏",
+    "saved": "你收藏的单词",
     "hint": "点按一行即可重播，点按单词即可查看释义。",
     "toast": "正在重播这句话",
     "hear": "朗读",

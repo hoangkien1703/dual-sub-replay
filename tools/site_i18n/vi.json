@@ -201,8 +201,8 @@
     ]
   },
   "download": {
-    "title": "Bắt đầu học ngoại ngữ với YouTube ngay hôm nay",
-    "body": "Nếu DualSub Replay giúp ích cho bạn, hãy gắn sao trên GitHub để nhiều người học khác tìm thấy ứng dụng."
+    "title": "Mỗi từ là một khám phá.",
+    "body": "Biến những video bạn yêu thích thành bài học ngoại ngữ."
   },
   "footer": {
     "guides_label": "Hướng dẫn: ",
@@ -226,6 +226,9 @@
     "disclaimer": "Không liên kết với YouTube hay Google. Việc lấy phụ đề dựa trên trang web công khai của YouTube và có thể ngừng hoạt động khi YouTube thay đổi."
   },
   "demo": {
+    "save": "Lưu từ",
+    "remove": "Bỏ lưu",
+    "saved": "Từ bạn đã lưu",
     "hint": "Chạm vào một dòng để nghe lại. Chạm vào một từ để xem nghĩa.",
     "toast": "Đang phát lại câu này",
     "hear": "Nghe",
