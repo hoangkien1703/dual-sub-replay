@@ -2,6 +2,7 @@ package com.kienhoang.dualsubreplay.assistant
 
 import com.kienhoang.dualsubreplay.data.AiSubtitlePart
 import com.kienhoang.dualsubreplay.data.AiSubtitleReplyException
+import com.kienhoang.dualsubreplay.data.aiAudioSubtitleRequestBody
 import com.kienhoang.dualsubreplay.data.aiSubtitleRequestBody
 import com.kienhoang.dualsubreplay.data.parseAiSubtitleReply
 import kotlinx.coroutines.Dispatchers
@@ -101,7 +102,32 @@ internal class AiVideoSubtitleMaker(
     ): AiPartAnswer {
         val ids = keys.ids()
         if (ids.isEmpty()) throw AiSubtitleException(AiSubtitleProblem.NO_KEY)
-        val body = aiSubtitleRequestBody(videoId, startMs, endMs)
+        return ask(ids, aiSubtitleRequestBody(videoId, startMs, endMs), startMs, endMs)
+    }
+
+    /**
+     * The subtitles of one clip of a local video's sound, [wav] lasting [lengthMs], with times counted
+     * from the clip's start (Explore). Gemini gets the sound itself, not an address.
+     */
+    suspend fun audioPart(
+        wav: ByteArray,
+        lengthMs: Long,
+    ): AiSubtitlePart {
+        val ids = keys.ids()
+        if (ids.isEmpty()) throw AiSubtitleException(AiSubtitleProblem.NO_KEY)
+        val body = withContext(Dispatchers.Default) { aiAudioSubtitleRequestBody(wav) }
+        return when (val answer = ask(ids, body, 0L, lengthMs)) {
+            is AiPartAnswer.Written -> answer.part
+            AiPartAnswer.PastTheEnd -> AiSubtitlePart("", emptyList())
+        }
+    }
+
+    private suspend fun ask(
+        ids: List<String>,
+        body: String,
+        startMs: Long,
+        endMs: Long,
+    ): AiPartAnswer {
         var failure = AiSubtitleException(AiSubtitleProblem.LIMIT, "Every Gemini key is resting after its limit.")
         for (model in models) {
             val answer =

@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import com.kienhoang.dualsubreplay.data.MailboxState
 import com.kienhoang.dualsubreplay.ui.theme.brandBackground
 import com.kienhoang.dualsubreplay.ui.theme.brandColors
@@ -44,6 +45,7 @@ internal val navigationMenuOpen = MutableStateFlow(false)
 internal fun AppNavigation(
     onPractice: () -> Unit,
     onSettings: () -> Unit,
+    onExplore: () -> Unit = {},
     onProgress: () -> Unit = {},
     onVisibilityChange: (Boolean) -> Unit = {},
     tabs: BrowserTabs? = null,
@@ -83,6 +85,7 @@ internal fun AppNavigation(
                         tabActions = tabActions,
                         onDraggingTabChange = { draggingTab = it },
                         onPractice = onPractice,
+                        onExplore = onExplore,
                         onProgress = onProgress,
                         onSettings = onSettings,
                     )
@@ -112,6 +115,7 @@ private fun MenuSheet(
     tabActions: BrowserTabActions,
     onDraggingTabChange: (Boolean) -> Unit,
     onPractice: () -> Unit,
+    onExplore: () -> Unit,
     onProgress: () -> Unit,
     onSettings: () -> Unit,
 ) {
@@ -166,6 +170,19 @@ private fun MenuSheet(
                                     onPractice()
                                 },
                             )
+                            // Local videos are in the GitHub build only for now (owner pick 2026-12-19).
+                            if (!IS_PLAY_BUILD) {
+                                NavigationDrawerItem(
+                                    icon = { Icon(Icons.Default.TravelExplore, contentDescription = null) },
+                                    label = { Text(stringResource(R.string.explore_title)) },
+                                    selected = false,
+                                    modifier = Modifier.testTag("open_explore"),
+                                    onClick = {
+                                        closeMenu()
+                                        onExplore()
+                                    },
+                                )
+                            }
                             NavigationDrawerItem(
                                 icon = { Icon(Icons.Default.Insights, contentDescription = null) },
                                 label = { Text(stringResource(R.string.navigation_progress)) },

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="explore_title">Jelajahi</string>
+    <string name="explore_open_video">Buka video di ponsel ini</string>
+    <string name="explore_open_video_body">Tonton video Anda sendiri dengan subtitel ganda. Tambahkan file subtitel video, atau biarkan AI menulis subtitel dari suaranya.</string>
+    <string name="explore_recent">Video terbaru</string>
+    <string name="explore_stopped_at">Berhenti di %1$s</string>
+    <string name="explore_not_started">Belum dimulai</string>
+    <string name="explore_remove_recent">Hapus %1$s dari video terbaru</string>
+    <string name="explore_error">Video ini tidak dapat diputar. Mungkin sudah dipindahkan atau dihapus.</string>
+    <string name="explore_fullscreen">Layar penuh</string>
+    <string name="explore_add_subtitles">Tambahkan file subtitel</string>
+    <string name="explore_remove_subtitles">Hapus subtitel</string>
+    <string name="explore_ai_continue">Lanjutkan subtitel AI</string>
+    <string name="explore_ai_note">Subtitel AI memakai kunci Gemini gratis Anda. Hanya saat Anda mengetuk, suara video dikirim ke Gemini, beberapa menit setiap kali.</string>
+    <string name="explore_no_subtitles">Belum ada subtitel. Tambahkan file subtitel video (.srt, .vtt, atau .lrc), atau buat dengan AI.</string>
+    <string name="explore_spoken">Bahasa lisan: %1$s</string>
+    <string name="explore_spoken_unknown">Pilih bahasa lisan</string>
+    <string name="explore_file_no_times">File ini tidak punya waktu, jadi barisnya tidak bisa mengikuti video.</string>
+    <string name="explore_no_sound">Video ini tidak punya suara yang bisa dibaca ponsel.</string>
+    <string name="explore_sound_failed">Tidak dapat membaca suara video ini.</string>
+</resources>

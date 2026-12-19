@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="explore_title">Explorar</string>
+    <string name="explore_open_video">Abrir um vídeo do celular</string>
+    <string name="explore_open_video_body">Assista aos seus próprios vídeos com legendas duplas. Adicione o arquivo de legendas do vídeo ou deixe a IA escrever as legendas a partir do som.</string>
+    <string name="explore_recent">Vídeos recentes</string>
+    <string name="explore_stopped_at">Parou em %1$s</string>
+    <string name="explore_not_started">Ainda não começou</string>
+    <string name="explore_remove_recent">Remover %1$s dos vídeos recentes</string>
+    <string name="explore_error">Não é possível reproduzir este vídeo. Ele pode ter sido movido ou apagado.</string>
+    <string name="explore_fullscreen">Tela cheia</string>
+    <string name="explore_add_subtitles">Adicionar arquivo de legendas</string>
+    <string name="explore_remove_subtitles">Remover legendas</string>
+    <string name="explore_ai_continue">Continuar legendas com IA</string>
+    <string name="explore_ai_note">As legendas com IA usam sua chave gratuita do Gemini. Só quando você toca, o som do vídeo vai para o Gemini, alguns minutos por vez.</string>
+    <string name="explore_no_subtitles">Ainda não há legendas. Adicione o arquivo de legendas do vídeo (.srt, .vtt ou .lrc) ou crie com IA.</string>
+    <string name="explore_spoken">Idioma falado: %1$s</string>
+    <string name="explore_spoken_unknown">Escolha o idioma falado</string>
+    <string name="explore_file_no_times">Este arquivo não tem tempos, então as linhas não acompanham o vídeo.</string>
+    <string name="explore_no_sound">Este vídeo não tem um som que o celular consiga ler.</string>
+    <string name="explore_sound_failed">Não foi possível ler o som deste vídeo.</string>
+</resources>

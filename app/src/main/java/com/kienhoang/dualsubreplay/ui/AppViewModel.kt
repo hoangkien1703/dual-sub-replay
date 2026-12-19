@@ -1453,6 +1453,14 @@ class AppViewModel internal constructor(
         _state.update { it.copy(wordLearningActiveOnly = enabled) }
     }
 
+    /** Explore's local videos: Gemini hears a clip only on a tap, and lines go through the chosen translator. */
+    internal val exploreActions =
+        ExploreActions(
+            transcribe = { wav, lengthMs -> geminiSubtitles.audioPart(wav, lengthMs) },
+            translate = { source, target, lines -> translations.translateWordsForLinks(source, target, lines) },
+            selectWord = { selection -> _state.update { it.copy(selectedLearningWord = selection) } },
+        )
+
     fun selectLearningWord(tap: WordTap?) {
         _state.update { it.copy(selectedLearningWord = tap?.let(wordLearning::learningSelectionOf)) }
     }

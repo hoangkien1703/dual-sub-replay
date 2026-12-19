@@ -6,6 +6,7 @@ import org.json.JSONObject
 import org.json.JSONTokener
 import java.io.File
 import java.io.IOException
+import java.util.Base64
 
 /** The `trackId` of subtitles Gemini wrote, so the label can say "(AI subtitles)". */
 internal const val AI_SUBTITLE_TRACK_ID = "ai"
@@ -65,6 +66,27 @@ internal fun aiSubtitleRequestBody(
                     // Only the sound matters; few frames keep the request small (about 33 tokens a second).
                     .put("fps", 0.2),
             )
+    return subtitleRequest(video, AI_SUBTITLE_PROMPT).toString()
+}
+
+/** Stands in for the clip's base64 text while the request is built, so org.json never copies megabytes. */
+private const val AUDIO_DATA_MARK = "@@DUALSUB_AUDIO@@"
+
+/**
+ * The Gemini request for the subtitles of one clip of a local video's sound, sent inline as [wav]
+ * (Explore, owner pick 2026-12-19). Times come back counted from the start of the clip.
+ */
+internal fun aiAudioSubtitleRequestBody(wav: ByteArray): String {
+    val audio = JSONObject().put("inline_data", JSONObject().put("mime_type", "audio/wav").put("data", AUDIO_DATA_MARK))
+    val body = subtitleRequest(audio, AI_AUDIO_SUBTITLE_PROMPT).toString()
+    return body.replace(AUDIO_DATA_MARK, Base64.getEncoder().encodeToString(wav))
+}
+
+/** A request for subtitles of [media] with [prompt], answered as JSON lines. */
+private fun subtitleRequest(
+    media: JSONObject,
+    prompt: String,
+): JSONObject {
     val line =
         JSONObject()
             .put("type", "OBJECT")
@@ -88,7 +110,7 @@ internal fun aiSubtitleRequestBody(
         .put(
             "contents",
             JSONArray().put(
-                JSONObject().put("parts", JSONArray().put(video).put(JSONObject().put("text", AI_SUBTITLE_PROMPT))),
+                JSONObject().put("parts", JSONArray().put(media).put(JSONObject().put("text", prompt))),
             ),
         ).put(
             "generationConfig",
@@ -96,7 +118,7 @@ internal fun aiSubtitleRequestBody(
                 .put("responseMimeType", "application/json")
                 .put("responseSchema", schema)
                 .put("mediaResolution", "MEDIA_RESOLUTION_LOW"),
-        ).toString()
+        )
 }
 
 /**
@@ -110,6 +132,14 @@ private const val AI_SUBTITLE_PROMPT =
         "counted from the start of the whole video. Leave out music without words, sound descriptions and silence. " +
         "Write the words you hear in that language's own writing system; never copy text shown on screen, " +
         "such as subtitles in another language. " +
+        "language is the spoken language as a BCP-47 code such as es, ja or zh-Hans."
+
+private const val AI_AUDIO_SUBTITLE_PROMPT =
+    "Write subtitles for everything spoken or sung in this audio clip, in the language that is spoken or sung. " +
+        "Do not translate. Song lyrics count: write each sung line. " +
+        "Each line has at most about 12 words and its start and end time as MM:SS.mmm (minutes:seconds.milliseconds) " +
+        "counted from the start of this clip. Leave out music without words, sound descriptions and silence. " +
+        "Write the words you hear in that language's own writing system. " +
         "language is the spoken language as a BCP-47 code such as es, ja or zh-Hans."
 
 /**

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="explore_title">Explorar</string>
+    <string name="explore_open_video">Abrir un video del teléfono</string>
+    <string name="explore_open_video_body">Mira tus propios videos con subtítulos dobles. Añade el archivo de subtítulos del video o deja que la IA los escriba a partir de su sonido.</string>
+    <string name="explore_recent">Videos recientes</string>
+    <string name="explore_stopped_at">Te quedaste en %1$s</string>
+    <string name="explore_not_started">Sin empezar</string>
+    <string name="explore_remove_recent">Quitar %1$s de los videos recientes</string>
+    <string name="explore_error">No se puede reproducir este video. Puede que se haya movido o borrado.</string>
+    <string name="explore_fullscreen">Pantalla completa</string>
+    <string name="explore_add_subtitles">Añadir archivo de subtítulos</string>
+    <string name="explore_remove_subtitles">Quitar subtítulos</string>
+    <string name="explore_ai_continue">Continuar subtítulos con IA</string>
+    <string name="explore_ai_note">Los subtítulos con IA usan tu clave gratuita de Gemini. Solo cuando tocas, el sonido del video se envía a Gemini, unos minutos cada vez.</string>
+    <string name="explore_no_subtitles">Aún no hay subtítulos. Añade el archivo de subtítulos del video (.srt, .vtt o .lrc) o créalos con IA.</string>
+    <string name="explore_spoken">Idioma hablado: %1$s</string>
+    <string name="explore_spoken_unknown">Elige el idioma hablado</string>
+    <string name="explore_file_no_times">Este archivo no tiene tiempos, así que sus líneas no pueden seguir el video.</string>
+    <string name="explore_no_sound">Este video no tiene un sonido que el teléfono pueda leer.</string>
+    <string name="explore_sound_failed">No se pudo leer el sonido de este video.</string>
+</resources>

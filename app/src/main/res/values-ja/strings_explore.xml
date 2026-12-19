@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="explore_title">探索</string>
+    <string name="explore_open_video">スマホの動画を開く</string>
+    <string name="explore_open_video_body">自分の動画を二言語字幕で見られます。動画の字幕ファイルを追加するか、AI に音声から字幕を書かせます。</string>
+    <string name="explore_recent">最近の動画</string>
+    <string name="explore_stopped_at">%1$s で停止</string>
+    <string name="explore_not_started">未再生</string>
+    <string name="explore_remove_recent">%1$s を最近の動画から削除</string>
+    <string name="explore_error">この動画を再生できません。移動または削除された可能性があります。</string>
+    <string name="explore_fullscreen">全画面</string>
+    <string name="explore_add_subtitles">字幕ファイルを追加</string>
+    <string name="explore_remove_subtitles">字幕を削除</string>
+    <string name="explore_ai_continue">AI 字幕を続ける</string>
+    <string name="explore_ai_note">AI 字幕は無料の Gemini キーを使います。タップしたときだけ、動画の音声が数分ずつ Gemini に送られます。</string>
+    <string name="explore_no_subtitles">まだ字幕がありません。動画の字幕ファイル（.srt、.vtt、.lrc）を追加するか、AI で作成してください。</string>
+    <string name="explore_spoken">話されている言語: %1$s</string>
+    <string name="explore_spoken_unknown">話されている言語を選択</string>
+    <string name="explore_file_no_times">このファイルには時間がないため、行が動画に合わせられません。</string>
+    <string name="explore_no_sound">この動画には、スマホで読み取れる音声がありません。</string>
+    <string name="explore_sound_failed">この動画の音声を読み取れませんでした。</string>
+</resources>

@@ -147,7 +147,7 @@ internal fun shiftSecondsText(
 }
 
 /** What reading a picked file gave. */
-private sealed interface PickedTranscriptFile {
+internal sealed interface PickedTranscriptFile {
     data class Text(
         val text: String,
     ) : PickedTranscriptFile
@@ -158,7 +158,7 @@ private sealed interface PickedTranscriptFile {
 }
 
 /** Reads a picked .lrc, .srt, .vtt or text file (UTF-8, or UTF-16 with its mark), at most 512 KiB. */
-private fun readTranscriptFile(
+internal fun readTranscriptFile(
     context: Context,
     uri: Uri,
 ): PickedTranscriptFile =
