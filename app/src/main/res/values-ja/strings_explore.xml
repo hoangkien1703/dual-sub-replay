@@ -34,4 +34,9 @@
     <string name="web_browser_subs_dom">二言語字幕: ページ字幕</string>
     <string name="web_browser_subs_live_ai">二言語字幕: ライブAI</string>
     <string name="web_browser_subs_none">字幕トラックが検出されませんでした</string>
+    <string name="web_browser_subs_file">二言語字幕：ファイル</string>
+    <string name="web_browser_add_subtitles">字幕ファイルを追加</string>
+    <string name="explore_sync_earlier">-0.5秒</string>
+    <string name="explore_sync_later">+0.5秒</string>
+    <string name="explore_sync_reset">同期 %1$s</string>
 </resources>

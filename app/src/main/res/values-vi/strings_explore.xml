@@ -34,4 +34,9 @@
     <string name="web_browser_subs_dom">Phụ đề song ngữ: phụ đề trang</string>
     <string name="web_browser_subs_live_ai">Phụ đề song ngữ: AI trực tiếp</string>
     <string name="web_browser_subs_none">Không phát hiện bản phụ đề</string>
+    <string name="web_browser_subs_file">Phụ đề song ngữ: tệp</string>
+    <string name="web_browser_add_subtitles">Thêm tệp phụ đề</string>
+    <string name="explore_sync_earlier">-0.5s</string>
+    <string name="explore_sync_later">+0.5s</string>
+    <string name="explore_sync_reset">Khớp %1$s</string>
 </resources>
