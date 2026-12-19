@@ -95,7 +95,8 @@ What the app does:
 ## youtube_tabs: different Google accounts per tab
 - Settings, Video, YouTube tabs: Use different Google accounts (off by default; when on, Tabs in the menu also shows "New tab with another account", where a tab can use Account 2 or 3, each with its own Google sign-in, and those tabs show their account name; Account 1 is the usual sign-in; off, every tab uses Account 1). It needs a recent Android System WebView; on older ones the page says to update it from Google Play.
 
-## playback: sleep timer, whole transcript
+## playback: sleep timer, whole transcript, picture-in-picture (PiP)
+- On supported phones, open a YouTube video in fullscreen, tap to show the controls, then tap the small rectangle inside a larger rectangle on the right. Tap the floating video and expand it to return. If unavailable, check Android settings for picture-in-picture access.
 - Settings, Video, Playback: Sleep timer (Off, 15, 30, 45 or 60 min, or End of video; when it ends the video pauses, also in the background and with the screen off; it is not saved and ends when the app closes; the assistant can't start it, so tell the user where it is) and Show in quick settings (setting sleep_timer_in_quick_settings, off by default: also shows the Sleep timer row in the small menu the subtitle panel's gear opens) and Whole transcript (setting whole_transcript, off by default: adds Whole transcript to that menu, a page with every line of the video, search, a tap to jump, and export as a text or SRT file).
 
 ## game_controller: what each controller button does

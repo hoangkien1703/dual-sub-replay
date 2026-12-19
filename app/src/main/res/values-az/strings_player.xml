@@ -39,4 +39,6 @@
     <string name="playback_pause">Fasilə</string>
     <string name="player_loop_line">Bu sətri dövrə sal</string>
     <string name="player_stop_loop_line">Bu sətrin dövrünü dayandır</string>
+    <string name="player_picture_in_picture">Şəkil içində şəkil</string>
+    <string name="player_pip_unavailable">Şəkil içində şəkil rejimi əlçatan deyil. Android ayarlarını yoxlayın.</string>
 </resources>

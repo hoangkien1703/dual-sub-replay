@@ -17,7 +17,6 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -1109,7 +1108,13 @@ internal fun SingleYouTubePage(
 
     FullscreenVideoRotation(fullscreen = fullscreenSession != null, webView = webView)
 
+    val videoWindow = LocalVideoWindow.current
     fullscreenSession?.let { session ->
+        DisposableEffect(videoWindow, session.view) {
+            videoWindow?.fullscreenView = session.view
+            onDispose { videoWindow?.fullscreenView = null }
+        }
+        if (videoWindow?.pinned == true) return@let
         Dialog(
             onDismissRequest = { webView.webChromeClient?.onHideCustomView() },
             properties = DialogProperties(
@@ -1125,21 +1130,7 @@ internal fun SingleYouTubePage(
             // video here: the word tap bar stayed open until its X (lion737, Discussion #81, 2026-12-04).
             val phraseSelection = rememberPhraseSelection()
             Box(Modifier.fillMaxSize().background(Color.Black).clearPhraseSelectionOnTapElsewhere(phraseSelection)) {
-                AndroidView(
-                    factory = { frameContext ->
-                        (session.view.parent as? ViewGroup)?.removeView(session.view)
-                        OffScreenPlaybackFrame(frameContext) { WebVideoBridge.playback.value.isPlaying() }.apply {
-                            addView(
-                                session.view,
-                                FrameLayout.LayoutParams(
-                                    ViewGroup.LayoutParams.MATCH_PARENT,
-                                    ViewGroup.LayoutParams.MATCH_PARENT,
-                                ),
-                            )
-                        }
-                    },
-                    modifier = Modifier.fillMaxSize(),
-                )
+                FullscreenVideoSurface(session.view)
                 fullscreenOverlay?.invoke(this)
             }
         }
