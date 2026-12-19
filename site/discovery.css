@@ -291,3 +291,48 @@ html:lang(en) .hero2 h1 {
     background: #041425c7;
   }
 }
+
+/* ScrollTrigger supplies local progress. Without it, the artwork stays at rest. */
+@media (prefers-reduced-motion: no-preference) {
+  .surface {
+    translate: 0 calc(14% * var(--arrival, 0));
+    opacity: calc(1 - .65 * var(--arrival, 0));
+  }
+  .story-step .num::after {
+    content: '';
+    display: inline-block;
+    vertical-align: middle;
+    margin-inline-start: 14px;
+    width: min(34vw, 170px);
+    height: 2px;
+    background: linear-gradient(90deg, var(--sapphire), #59e6ff);
+    box-shadow: 0 0 12px #22cfff88;
+    transform-origin: left;
+    scale: var(--arrival, 1) 1;
+  }
+  .story-sticky .phone2,
+  .step-shots img {
+    scale: calc(.9 + .1 * var(--arrival, 1));
+    transform-origin: center 20%;
+  }
+  .shot2 {
+    clip-path: inset(0 calc(9% * (1 - var(--arrival, 1))) round 16px);
+  }
+  .three li::before {
+    box-shadow: 0 0 calc(26px * var(--arrival, 1)) #00baff55;
+    scale: calc(.8 + .2 * var(--arrival, 1));
+  }
+  .final::before,
+  .final::after {
+    transform-origin: bottom center;
+    scale: calc(1.18 - .18 * var(--arrival, 1));
+  }
+  .final .discovery-logo {
+    scale: calc(.7 + .3 * var(--arrival, 1));
+    filter: drop-shadow(0 0 calc(22px * var(--arrival, 1)) #00cfff88);
+  }
+  .final h2 {
+    translate: 0 calc(14px * (1 - var(--arrival, 1)));
+    opacity: calc(.55 + .45 * var(--arrival, 1));
+  }
+}

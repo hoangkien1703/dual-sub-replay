@@ -342,6 +342,14 @@ class SiteTest(unittest.TestCase):
                 self.assertEqual(keys(strings["en"]), keys(strings[lang.code]))
                 self.assertLessEqual(used, keys(strings[lang.code]))
 
+    def test_readme_logo_and_community_order(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        logo = readme.index('src="site/favicon.svg"')
+        self.assertLess(readme.index('<h1 align="center">DualSub Replay</h1>'), logo)
+        self.assertIn('width="180" height="180"', readme[logo:readme.index(">", logo)])
+        self.assertLess(logo, readme.index("## See it in action"))
+        self.assertLess(readme.index("dualsub-replay-android-tv.webp"), readme.index("## Join the community"))
+
     def test_readme_links_to_chrome_extension_page(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn('href="' + BASE_URL + 'chrome-extension/">Chrome extension</a>', readme)

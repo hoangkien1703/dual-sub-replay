@@ -523,9 +523,18 @@
     gsap.to(path, { strokeDashoffset: 0, ease: 'none', scrollTrigger: { trigger: '.howto', start: 'top 80%', end: 'center 50%', scrub: true } });
   }
 
-  /* ---------- Closing call to action grows into place ---------- */
-  var big = $('.final h2');
-  if (big) {
-    gsap.fromTo(big, { scale: 0.92, opacity: 0.35 }, { scale: 1, opacity: 1, ease: 'none', scrollTrigger: { trigger: '.final', start: 'top 92%', end: 'center 60%', scrub: true } });
+  // Animate the artwork inside each section. Keep scroll positions and swipe targets native.
+  function revealOnScroll(selector, start, end) {
+    $$(selector).forEach(function (el) {
+      gsap.fromTo(el, { '--arrival': 0 }, {
+        '--arrival': 1, ease: 'none',
+        scrollTrigger: { trigger: el, start: start, end: end, scrub: 0.35 }
+      });
+    });
   }
+
+  revealOnScroll('.surface', 'top top', 'bottom top');
+  revealOnScroll('.story-step .num, .three li', 'top 94%', 'top 58%');
+  revealOnScroll('.shot2, .step-shots, .story', 'top 98%', 'top 38%');
+  revealOnScroll('.final', 'top 95%', 'center 55%');
 })();

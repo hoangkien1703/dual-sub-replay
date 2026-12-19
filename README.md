@@ -1,9 +1,13 @@
-<a href="https://hoangkien1703.github.io/dual-sub-replay/"><img src="docs/images/ocean-light.webp" alt="DualSub Replay — Dual subtitles for YouTube. Open the website." width="100%"></a>
-
 [![Latest release](https://img.shields.io/github/v/release/hoangkien1703/dual-sub-replay?label=latest)](https://github.com/hoangkien1703/dual-sub-replay/releases/latest)
 [![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fhoangkien1703.github.io%2Fdual-sub-replay%2Fdownloads.json)](https://github.com/hoangkien1703/dual-sub-replay/releases)
 [![Android developer: verified](https://img.shields.io/badge/Android_developer-verified-brightgreen)](#is-it-safe)
 [![Discord](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv10%2Finvites%2FqgcYvwvEw6%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&suffix=%20members&label=Discord&logo=discord&logoColor=white&color=5865F2)](https://discord.gg/qgcYvwvEw6)
+
+<h1 align="center">DualSub Replay</h1>
+
+<p align="center">
+  <a href="https://hoangkien1703.github.io/dual-sub-replay/"><img src="site/favicon.svg" alt="DualSub Replay logo. Opens the website" width="180" height="180"></a>
+</p>
 
 <p align="center">
   <b>Learn a language with YouTube.</b> Watch with two subtitles, replay any sentence and tap a word to see its meaning.
@@ -26,6 +30,8 @@
 
 ## See it in action
 
+<a href="https://hoangkien1703.github.io/dual-sub-replay/"><img src="docs/images/ocean-light.webp" alt="DualSub Replay — Dual subtitles for YouTube. Open the website." width="100%"></a>
+
 <p align="center">
   <a href="docs/media/dualsub-replay-demo.mp4">
     <img src="docs/images/dualsub-replay-demo-loop.gif" alt="DualSub Replay in the Deep Ocean theme: English and Chinese subtitle lines follow a travel video, a tap on a line replays it, and a tap on a word opens its meaning" width="400">
@@ -45,19 +51,6 @@ Android may show a warning because the app comes from GitHub instead of Google P
 **Updating:** open the menu at the top left and tap **Check for updates**. To get new versions without asking, turn on **Settings → Updates & messages → Update automatically**.
 
 > **About preview builds:** they install as a separate app called **DualSub Replay Preview**, so you can keep both. Your saved words do not move between them automatically; use **Saved words → Export** and **Import** to copy them.
-
-## Join the community
-
-<p align="center">
-  <a href="https://discord.gg/qgcYvwvEw6"><img src="https://img.shields.io/badge/Join_our_Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the DualSub Replay Discord" height="48"></a>
-</p>
-
-Share your experience using DualSub Replay, talk about language learning, and connect with other learners:
-
-- **#general:** say hi, share what you're learning, swap tips and videos, and ask questions.
-- **#new-ideas:** suggest features you would like to see.
-
-**Found a bug?** Please report it on [GitHub Issues](https://github.com/hoangkien1703/dual-sub-replay/issues) (or via **Menu → Report a problem** in the app) so we can track and fix it. You can also use [GitHub Discussions](https://github.com/hoangkien1703/dual-sub-replay/discussions) for ideas, or email [dualsubreplay.help@gmail.com](mailto:dualsubreplay.help@gmail.com) if you don't use Discord or GitHub.
 
 ## Why DualSub Replay?
 
@@ -180,6 +173,19 @@ If DualSub Replay helps your learning, consider [starring the repository](https:
 ### Use the app in your language
 
 The interface is available in English, Tiếng Việt, Español, Português (Brasil), 日本語, 한국어, 简体中文, Bahasa Indonesia and Azərbaycan dili. It follows your phone's language; **Settings → App → App language** picks another.
+
+## Join the community
+
+<p align="center">
+  <a href="https://discord.gg/qgcYvwvEw6"><img src="https://img.shields.io/badge/Join_our_Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the DualSub Replay Discord" height="48"></a>
+</p>
+
+Share your experience using DualSub Replay, talk about language learning, and connect with other learners:
+
+- **#general:** say hi, share what you're learning, swap tips and videos, and ask questions.
+- **#new-ideas:** suggest features you would like to see.
+
+**Found a bug?** Please report it on [GitHub Issues](https://github.com/hoangkien1703/dual-sub-replay/issues) (or via **Menu → Report a problem** in the app) so we can track and fix it. You can also use [GitHub Discussions](https://github.com/hoangkien1703/dual-sub-replay/discussions) for ideas, or email [dualsubreplay.help@gmail.com](mailto:dualsubreplay.help@gmail.com) if you don't use Discord or GitHub.
 
 ## Quick start
 

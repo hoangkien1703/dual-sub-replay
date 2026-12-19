@@ -109,6 +109,8 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 
 ## README
 
+- Keep the linked 180×180 app logo centered below the project heading, with badges above the heading. Place the community invitation after the app screenshots.
+
 - **The download button is the Deep Ocean badge with a green Android robot** (owner pick "B1", 2026-12-16):
   `docs/images/download-for-android.svg`, shown at 300×72, two lines "FREE DOWNLOAD FOR / Android". Keep "Free" on
   it and keep its link to `releases/latest/download/DualSub-Replay.apk`.
