@@ -220,8 +220,22 @@ internal class StudyPlaybackDriver {
     /** [practiceEnded], until [takePracticeEnd] passes it on. */
     private var practiceEndToReport: Long? = null
 
+    /** True after [learnerSeek] until playback enters the replayed line, for Settings → Pause after replaying a line. */
+    private var pauseAfterReplayPending = false
+
+    /** The replayed line waiting to pause once at its end, or null. */
+    private var pauseAfterReplayLine: Long? = null
+
+    /** True while a tapped line replay is armed to pause once at its end. */
+    val awaitingReplayPause: Boolean get() = pauseAfterReplayPending || pauseAfterReplayLine != null
+
     /** The token of the picked-line list that ended since the last call, if one did. */
     fun takePracticeEnd(): Long? = practiceEndToReport.also { practiceEndToReport = null }
+
+    private fun clearReplayPause() {
+        pauseAfterReplayPending = false
+        pauseAfterReplayLine = null
+    }
 
     private fun endPractice() {
         val token = practice?.token ?: return
@@ -254,6 +268,8 @@ internal class StudyPlaybackDriver {
         endPractice()
         ownSeek = null
         forgetLines()
+        pauseAfterReplayPending = true
+        pauseAfterReplayLine = null
         learnerTarget = targetMs
         seekFloor = targetMs
         floorLanded = false
@@ -262,14 +278,8 @@ internal class StudyPlaybackDriver {
 
     fun tick(tick: StudyTick): StudyAction? {
         learnerMoved = false
-        if (tick.videoId != videoId) {
-            val fast = gapRate != null
-            if (videoId != null) moveLoop(null)
-            endPractice()
-            reset()
-            videoId = tick.videoId
-            if (fast) return StudyAction.NormalSpeed
-        }
+        syncVideo(tick)?.let { return it }
+        if (!tick.active || !tick.settings.pauseAfterReplay) clearReplayPause()
         val seek = session != null && tick.sessionId != session
         session = tick.sessionId
         if (seek) landSeek(tick.timeMs)
@@ -278,16 +288,40 @@ internal class StudyPlaybackDriver {
         val loopId = checkLoop(tick)
         if (!landedOnLearnerTarget(seek, tick.timeMs)) return if (gapRate != null) normalSpeed() else null
         passSeekTargets(tick.timeMs)
-        if (loopId != null) {
-            if (gapRate != null) return normalSpeed()
-            return if (tick.paused) null else loop(tick, loopId)
+        if (loopId != null) return stepLoop(tick, loopId)
+        return stepPlayback(tick)
+    }
+
+    private fun syncVideo(tick: StudyTick): StudyAction? {
+        if (tick.videoId == videoId) return null
+        val fast = gapRate != null
+        if (videoId != null) {
+            moveLoop(null)
+            endPractice()
+            reset()
         }
+        videoId = tick.videoId
+        return StudyAction.NormalSpeed.takeIf { fast }
+    }
+
+    private fun stepLoop(
+        tick: StudyTick,
+        loopId: Long,
+    ): StudyAction? {
+        clearReplayPause()
+        if (gapRate != null) return normalSpeed()
+        return if (tick.paused) null else loop(tick, loopId)
+    }
+
+    private fun stepPlayback(tick: StudyTick): StudyAction? {
         val mode = if (tick.active) tick.settings.effectivePlayMode else StudyPlayMode.NORMAL
         val skip = if (tick.active) tick.settings.skipSilence else SkipSilence.OFF
         if (gapRate != null && (tick.paused || skip.rate == null)) return normalSpeed()
-        if (tick.paused || tick.segments.isEmpty() || (mode == StudyPlayMode.NORMAL && skip == SkipSilence.OFF)) return null
+        val awaitingPause = tick.active && tick.settings.pauseAfterReplay && awaitingReplayPause
+        val idle = mode == StudyPlayMode.NORMAL && skip == SkipSilence.OFF && !awaitingPause
+        if (tick.paused || tick.segments.isEmpty() || idle) return null
         val index = lineAtOrBefore(tick.segments, tick.timeMs)
-        return lineEnd(tick, mode, index) ?: readFirstStart(tick, mode, index) ?: enter(tick, index) ?: silence(tick, skip, index)
+        return lineEnd(tick, mode, index) ?: readFirstStart(tick, mode, index) ?: enter(tick, mode, index) ?: silence(tick, skip, index)
     }
 
     /**
@@ -361,6 +395,7 @@ internal class StudyPlaybackDriver {
         practiceIndex = 0
         practiceRepeats = 0
         forgetLines()
+        clearReplayPause()
         learnerTarget = null
         learnerMoveToCheck = null
         val gap = gapRate != null
@@ -436,6 +471,7 @@ internal class StudyPlaybackDriver {
     private fun reset() {
         session = null
         forgetLines()
+        clearReplayPause()
         gapRate = null
         ownSeek = null
         learnerTarget = null
@@ -483,7 +519,10 @@ internal class StudyPlaybackDriver {
             // A seek of the learner's own ends the picked lines' practice.
             endPractice()
             // A seek of the learner's own (YouTube's bar, double tap) takes the loop along; a tapped line does so on its own.
-            if (learnerTarget == null) learnerMoveToCheck = timeMs
+            if (learnerTarget == null) {
+                learnerMoveToCheck = timeMs
+                clearReplayPause()
+            }
             ownSeek = null
             if (seekFloor?.let { abs(timeMs - it) > OWN_SEEK_TOLERANCE_MS } == true) seekFloor = null
             forgetLines()
@@ -511,7 +550,8 @@ internal class StudyPlaybackDriver {
         index: Int,
     ): StudyAction? {
         val id = entered
-        if (mode == StudyPlayMode.NORMAL || id == null || handled == id) return null
+        val pauseReplay = tick.settings.pauseAfterReplay && pauseAfterReplayLine == id
+        if ((mode == StudyPlayMode.NORMAL && !pauseReplay) || id == null || handled == id) return null
         val line = tick.segments.indexOfFirst { it.id == id }
         if (line < 0) return null
         val end = lineBoundary(tick.segments, line)
@@ -519,14 +559,15 @@ internal class StudyPlaybackDriver {
         if (tick.timeMs < end - lead) return null
         if (index != line && tick.timeMs >= end + STUDY_CATCH_UP_MS) return null
         handled = id
+        pauseAfterReplayLine = null
         return when (mode) {
             StudyPlayMode.LISTEN_FIRST -> if (tick.settings.listenFirstReplay) listenAgain(tick, line) else StudyAction.Pause
             StudyPlayMode.PAUSE_AFTER_LINE, StudyPlayMode.DICTATION -> StudyAction.Pause
-            StudyPlayMode.NEW_WORD_LINES -> StudyAction.Pause.takeIf { line in tick.newWordLines }
+            StudyPlayMode.NEW_WORD_LINES -> StudyAction.Pause.takeIf { line in tick.newWordLines || pauseReplay }
             StudyPlayMode.READ_FIRST -> readNext(tick.segments, line + 1) ?: StudyAction.Pause
             StudyPlayMode.REPEAT_LINE -> repeat(tick, line)
             StudyPlayMode.SHADOWING -> tick.segments[line].let { StudyAction.Shadow((it.endMs - it.startMs).coerceAtLeast(0)) }
-            StudyPlayMode.NORMAL -> null
+            StudyPlayMode.NORMAL -> StudyAction.Pause.takeIf { pauseReplay }
         }
     }
 
@@ -612,13 +653,23 @@ internal class StudyPlaybackDriver {
 
     private fun enter(
         tick: StudyTick,
+        mode: StudyPlayMode,
         index: Int,
     ): StudyAction? {
         val segment = tick.segments.getOrNull(index) ?: return null
         if (segment.id == entered) return null
         if (seekFloor?.let { segment.startMs + LEARNER_SEEK_EARLY_MS < it } == true) return null
-        if (tick.timeMs >= lineBoundary(tick.segments, index) - STUDY_PAUSE_LEAD_MS) return null
+        val end = lineBoundary(tick.segments, index)
+        if (tick.timeMs >= end - STUDY_PAUSE_LEAD_MS) {
+            return finishShortReplayPause(tick, mode, segment.id, end)
+        }
         entered = segment.id
+        if (pauseAfterReplayPending && tick.settings.pauseAfterReplay) {
+            pauseAfterReplayPending = false
+            pauseAfterReplayLine = segment.id
+        } else if (pauseAfterReplayLine != segment.id) {
+            pauseAfterReplayLine = null
+        }
         // Another line plays: Listen first's replay with subtitles is over.
         if (listenAgainLine != segment.id) {
             listenAgainLine = null
@@ -626,6 +677,20 @@ internal class StudyPlaybackDriver {
             listenShowing = false
         }
         return null
+    }
+
+    private fun finishShortReplayPause(
+        tick: StudyTick,
+        mode: StudyPlayMode,
+        segmentId: Long,
+        end: Long,
+    ): StudyAction? {
+        if (!pauseAfterReplayPending || !tick.settings.pauseAfterReplay) return null
+        if (tick.timeMs >= end + STUDY_CATCH_UP_MS) return null
+        entered = segmentId
+        handled = segmentId
+        clearReplayPause()
+        return StudyAction.Pause.takeIf { mode == StudyPlayMode.NORMAL || mode == StudyPlayMode.NEW_WORD_LINES }
     }
 
     private fun silence(
@@ -700,8 +765,13 @@ internal fun studySteersPlayback(
     settings: StudySettings,
     loopLineId: Long?,
     practicing: Boolean = false,
+    awaitingReplayPause: Boolean = false,
 ): Boolean =
-    settings.effectivePlayMode != StudyPlayMode.NORMAL || loopLineId != null || settings.skipSilence != SkipSilence.OFF || practicing
+    settings.effectivePlayMode != StudyPlayMode.NORMAL ||
+        loopLineId != null ||
+        settings.skipSilence != SkipSilence.OFF ||
+        practicing ||
+        (settings.pauseAfterReplay && awaitingReplayPause)
 
 /** Read by the page's playback poll, which lives apart from the runner; see [studySteersPlayback]. */
 internal object StudyOffScreen {
@@ -767,7 +837,13 @@ internal class StudyPlaybackRunner(
 
     /** Tells the page poll and [onSteeringChanged] whether the play modes steer the video now. */
     fun updateSteering() {
-        val now = studySteersPlayback(settings, if (settings.loopButton) lineLoop.lineId else null, linePractice.list != null)
+        val now =
+            studySteersPlayback(
+                settings = settings,
+                loopLineId = if (settings.loopButton) lineLoop.lineId else null,
+                practicing = linePractice.list != null,
+                awaitingReplayPause = driver.awaitingReplayPause,
+            )
         StudyOffScreen.steering = now
         if (now != steering) {
             steering = now
@@ -797,6 +873,7 @@ internal class StudyPlaybackRunner(
         resumeToken++
         shadowing.cancel()
         driver.learnerSeek((second * MS_PER_SECOND).toLong())
+        updateSteering()
     }
 
     fun onPaused(paused: Boolean) {

@@ -192,6 +192,8 @@
     <string name="study_slow_replay_speed_title">속도</string>
     <string name="study_slow_replay_speed_half">0.5×</string>
     <string name="study_slow_replay_speed_three_quarters">0.75×</string>
+    <string name="study_pause_after_replay_title">줄 다시 재생 후 일시정지</string>
+    <string name="study_pause_after_replay_description">자막 줄을 탭해 다시 재생하면 그 줄이 끝날 때 일시정지합니다.</string>
     <string name="study_card_front_meaning">뜻</string>
     <string name="study_card_front_meaning_description">앞면에 단어의 뜻과 문장 번역(내 언어)을 보여 줍니다. 단어를 말해 본 뒤 카드를 뒤집어 문장 속에서 확인하세요.</string>
     <string name="study_card_front_fill_gap">빈칸 채우기</string>

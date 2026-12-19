@@ -99,6 +99,8 @@ data class SavedWord(
     val fsrsLapses: Int = 0,
     /** Epoch ms of the most recent FSRS review; 0 when unknown or never reviewed. */
     val fsrsLastReviewAt: Long = 0L,
+    /** Dictionary or infinitive form when different from [word] (e.g. "hablar" for "Hablo"); null for base forms or older words. Never part of the id. */
+    val baseForm: String? = null,
 )
 
 enum class ReviewRating { AGAIN, HARD, GOOD, EASY }
@@ -189,6 +191,7 @@ internal fun mergeResaved(
         fsrsLastReviewAt = old.fsrsLastReviewAt,
         sourceTitle = new.sourceTitle ?: old.sourceTitle,
         notes = new.notes.ifBlank { old.notes },
+        baseForm = new.baseForm ?: old.baseForm,
     )
 
 /** [this] with [old]'s third line when it has none of its own (an older file, or the line off while saving again). */
@@ -202,6 +205,12 @@ internal fun cleanThirdSentence(text: String?): String? = text?.trim()?.takeIf {
 internal fun cleanThirdLanguage(language: String?): String? =
     language?.trim()?.takeIf { it.matches(Regex("[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*")) }
 
+/** A word's dictionary/infinitive form when non-blank and distinct from [word] itself. */
+internal fun cleanBaseForm(
+    text: String?,
+    word: String,
+): String? = text?.trim()?.takeIf { it.isNotEmpty() && !it.equals(word.trim(), ignoreCase = true) }
+
 internal fun savedWordFrom(
     selection: LearningWordSelection,
     meaning: String,
@@ -212,11 +221,43 @@ internal fun savedWordFrom(
     val word = selection.token.text.trim()
     val id = savedWordId(word, selection.wordLanguage, selection.meaningLanguage, selection.videoId, segment)
     val hasClip = validClipRange(selection.videoId, segment?.startMs ?: -1, segment?.endMs ?: -1)
-    val saved = SavedWord(id, word, wordReading(selection), selection.wordLanguage, selection.meaningLanguage,
-        meaning.trim(), segment?.originalText.orEmpty(), segment?.translatedText, selection.videoId,
-        segment?.startMs ?: 0, segment?.endMs ?: 0, selection.translated,
-        online = online && hasClip, sourceTitle = cleanSourceTitle(sourceTitle))
+    val baseForm =
+        if (selection.isPhrase) {
+            null
+        } else {
+            cleanBaseForm(selection.token.baseForm, word) ?: germanSelectionBaseForm(selection, word)
+        }
+    val saved =
+        SavedWord(
+            id = id,
+            word = word,
+            reading = wordReading(selection),
+            wordLanguage = selection.wordLanguage,
+            meaningLanguage = selection.meaningLanguage,
+            meaning = meaning.trim(),
+            sentence = segment?.originalText.orEmpty(),
+            translatedSentence = segment?.translatedText,
+            videoId = selection.videoId,
+            startMs = segment?.startMs ?: 0,
+            endMs = segment?.endMs ?: 0,
+            translated = selection.translated,
+            online = online && hasClip,
+            sourceTitle = cleanSourceTitle(sourceTitle),
+            baseForm = baseForm,
+        )
     return saved.withThirdLine(selection.thirdText, selection.thirdLanguage)
+}
+
+private fun germanSelectionBaseForm(
+    selection: LearningWordSelection,
+    word: String,
+): String? {
+    if (!LanguageAwareTokenizer.isGermanCode(selection.wordLanguage)) return null
+    val segment = selection.segment
+    val line = (if (selection.translated) segment?.translatedText else segment?.originalText) ?: word
+    val details = GermanMorphology.wordDetails(line, selection.token.startIndex, selection.token.endIndex) ?: return null
+    val lemma = details.verb?.infinitive ?: details.noun?.lemma ?: details.adjective?.lemma
+    return cleanBaseForm(lemma, word)
 }
 
 /** [this] with a third line, or with none when [text] is blank. */

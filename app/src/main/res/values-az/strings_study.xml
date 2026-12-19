@@ -197,6 +197,8 @@
     <string name="study_slow_replay_speed_title">Sürət</string>
     <string name="study_slow_replay_speed_half">0,5×</string>
     <string name="study_slow_replay_speed_three_quarters">0,75×</string>
+    <string name="study_pause_after_replay_title">Sətri təkrar oynatdıqdan sonra dayandır</string>
+    <string name="study_pause_after_replay_description">Təkrar oynatmaq üçün altyazı sətrinə toxunduqda, sətir bitəndə videonu dayandırır.</string>
     <string name="study_card_front_meaning">Məna</string>
     <string name="study_card_front_meaning_description">Üzdə sözün mənası və cümlənin tərcüməsi sizin dilinizdə görünür: sözü deyin, sonra kartı çevirib onu cümlədə görün.</string>
     <string name="study_card_front_fill_gap">Boşluğu doldur</string>

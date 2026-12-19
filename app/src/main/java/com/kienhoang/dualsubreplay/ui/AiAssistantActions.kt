@@ -341,6 +341,7 @@ private fun aiReplaySettingValue(
         AiSetting.MARK_LEARNING_WORDS -> onOff(study.markLearningWords)
         AiSetting.MARK_LOOKED_UP_WORDS -> onOff(study.markLookedUpWords)
         AiSetting.SLOW_REPLAY -> if (study.slowReplay) study.slowReplaySpeed.storageValue else "off"
+        AiSetting.PAUSE_AFTER_REPLAY -> onOff(study.pauseAfterReplay)
         AiSetting.CARD_TRANSLATION -> study.cardTranslation.storageValue
         else -> aiFlashcardSwitchValue(study, setting)
     }
@@ -851,6 +852,7 @@ internal class AppAiActions(
                 editor.putBoolean(SLOW_REPLAY_PREFERENCE, value != "off")
                 if (value != "off") editor.putString(SLOW_REPLAY_SPEED_PREFERENCE, storedSlowReplaySpeed(value).storageValue)
             }
+            AiSetting.PAUSE_AFTER_REPLAY -> editor.putBoolean(PAUSE_AFTER_REPLAY_PREFERENCE, value == "on")
             AiSetting.CARD_TRANSLATION ->
                 editor.putString(CARD_TRANSLATION_PLACE_PREFERENCE, storedCardPlace(value, CardPlace.BACK).storageValue)
             else -> return putFlashcardSwitch(editor, setting, value == "on")
@@ -1186,6 +1188,7 @@ private val SETTING_SWITCH_TITLES =
         AiSetting.MEANING_IN_CONTEXT to R.string.settings_meaning_in_context_title,
         AiSetting.LISTEN_FIRST_REPLAY to R.string.study_listen_first_replay_title,
         AiSetting.LISTEN_PAUSE_AFTER to R.string.study_listen_pause_after_title,
+        AiSetting.PAUSE_AFTER_REPLAY to R.string.study_pause_after_replay_title,
         AiSetting.OVERLAY_LINE_BUTTONS to R.string.study_overlay_line_buttons_title,
         AiSetting.PREPARE_MEANINGS to R.string.settings_prepare_meanings_title,
         AiSetting.AI_WORD_MATCHING to R.string.settings_ai_word_matching_title,

@@ -842,4 +842,61 @@ class StudyPlaybackTest {
         assertNull(loopLineAt(lines, 10_000))
         assertEquals(1L, loopLineAt(lines, 0)?.id)
     }
+
+    @Test
+    fun pauseAfterReplayDefaultsOffAndNeverPausesOnLineTap() {
+        val settings = StudySettings()
+        assertFalse(settings.pauseAfterReplay)
+        val driver = StudyPlaybackDriver()
+        driver.learnerSeek(1_000)
+        assertEquals(emptyList<StudyAction>(), play(driver, settings, 1_000, 11_000, session = "s2").map { it.second })
+    }
+
+    @Test
+    fun pauseAfterReplayPausesOnceAfterReplayedLineThenPlaysOn() {
+        val driver = StudyPlaybackDriver()
+        val settings = StudySettings(pauseAfterReplay = true)
+        // Normal playback without tapping a line never pauses.
+        assertEquals(emptyList<StudyAction>(), play(driver, settings, 900, 6_000, session = "s1").map { it.second })
+
+        // Tapping line 1 pauses once at line 1's end, then continuing plays through lines 2 and 3.
+        driver.learnerSeek(1_000)
+        val replayed = play(driver, settings, 1_000, 3_400, session = "s2")
+        assertEquals(listOf(StudyAction.Pause), replayed.map { it.second })
+        assertEquals(3_000 - STUDY_PAUSE_LEAD_MS, replayed.single().first, 33.0)
+        assertEquals(emptyList<StudyAction>(), play(driver, settings, 3_000, 11_000, session = "s2").map { it.second })
+
+        // Tapping line 2 arms a fresh one-shot pause at line 2's end.
+        driver.learnerSeek(3_500)
+        val second = play(driver, settings, 3_500, 5_400, session = "s3")
+        assertEquals(listOf(StudyAction.Pause), second.map { it.second })
+        assertEquals(5_000 - STUDY_PAUSE_LEAD_MS, second.single().first, 33.0)
+    }
+
+    @Test
+    fun pauseAfterReplayCancelsOnManualSeekOrAnotherVideo() {
+        val driver = StudyPlaybackDriver()
+        val settings = StudySettings(pauseAfterReplay = true)
+        driver.learnerSeek(1_000)
+        assertEquals(emptyList<StudyAction>(), play(driver, settings, 1_000, 1_600, session = "s2").map { it.second })
+        assertTrue(driver.awaitingReplayPause)
+        // Manual timeline scrub (new session without learnerSeek) clears the pending replay pause.
+        assertEquals(emptyList<StudyAction>(), play(driver, settings, 3_600, 6_000, session = "s3").map { it.second })
+        assertFalse(driver.awaitingReplayPause)
+
+        // Switching videos also clears it.
+        driver.learnerSeek(1_000)
+        assertTrue(driver.awaitingReplayPause)
+        driver.tick(StudyTick("lmnopqrstuv", 1_000, "s4", false, lines, settings))
+        assertFalse(driver.awaitingReplayPause)
+    }
+
+    @Test
+    fun pauseAfterReplaySteersOffScreenOnlyWhileAReplayIsArmed() {
+        val on = StudySettings(pauseAfterReplay = true)
+        val off = StudySettings(pauseAfterReplay = false)
+        assertFalse(studySteersPlayback(on, loopLineId = null, awaitingReplayPause = false))
+        assertTrue(studySteersPlayback(on, loopLineId = null, awaitingReplayPause = true))
+        assertFalse(studySteersPlayback(off, loopLineId = null, awaitingReplayPause = true))
+    }
 }

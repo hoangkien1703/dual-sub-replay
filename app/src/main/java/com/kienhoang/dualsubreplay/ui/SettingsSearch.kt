@@ -329,6 +329,12 @@ internal enum class SearchableSetting(
         "slow_replay_switch",
         setOf(SLOW_REPLAY_PREFERENCE, SLOW_REPLAY_SPEED_PREFERENCE),
     ),
+    PAUSE_AFTER_REPLAY(
+        R.string.study_pause_after_replay_title,
+        MoreSettingsSection.STUDY,
+        "pause_after_replay_switch",
+        setOf(PAUSE_AFTER_REPLAY_PREFERENCE),
+    ),
     SKIP_SILENCE(R.string.study_skip_silence_title, MoreSettingsSection.STUDY, "skip_silence", setOf(SKIP_SILENCE_PREFERENCE)),
     KNOWN_WORDS(
         R.string.study_known_words_title,

@@ -259,6 +259,22 @@ internal fun SavedWordsScreen(
                         onPause()
                         pronouncer.speak(text, language)
                     }
+                    val tokenizerRev = tokenizerRevision()
+                    LaunchedEffect(selected.id, selected.wordLanguage, selected.baseForm) {
+                        warmUpPracticeDictionaryForm(selected)
+                    }
+                    val dictionaryForm =
+                        remember(
+                            selected.id,
+                            selected.word,
+                            selected.baseForm,
+                            selected.sentence,
+                            selected.translatedSentence,
+                            selected.wordLanguage,
+                            tokenizerRev,
+                        ) {
+                            resolvePracticeDictionaryForm(selected)
+                        }
                     Column(
                         Modifier.weight(1f).verticalScroll(rememberScrollState()).practiceCardEnter(selected.id, revealed, enabled = practice),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -268,6 +284,16 @@ internal fun SavedWordsScreen(
                             pronouncer.speak(spokenWord(selected.word, selected.reading), selected.wordLanguage)
                         }
                         selected.reading?.let { Text(it) }
+                        if (!practice || revealed) {
+                            dictionaryForm?.let { form ->
+                                Text(
+                                    stringResource(R.string.practice_dictionary_form, form),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.testTag("practice_dictionary_form"),
+                                )
+                            }
+                        }
                         pronouncer.message?.let { Text(it) }
                         if (pronouncer.showSpeechSettings) {
                             TextButton(

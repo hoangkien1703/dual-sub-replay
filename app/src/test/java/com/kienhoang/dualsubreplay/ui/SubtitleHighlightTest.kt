@@ -280,6 +280,7 @@ class SubtitleWordHighlightTest {
                 STUDY_LISTEN_PAUSE_AFTER_PREFERENCE,
                 SLOW_REPLAY_PREFERENCE,
                 SLOW_REPLAY_SPEED_PREFERENCE,
+                PAUSE_AFTER_REPLAY_PREFERENCE,
                 KANJI_DETAILS_PREFERENCE,
                 PAGE_TOKEN_CAPTIONS_PREFERENCE,
                 PAGE_TOKEN_NEEDED_PREFERENCE,

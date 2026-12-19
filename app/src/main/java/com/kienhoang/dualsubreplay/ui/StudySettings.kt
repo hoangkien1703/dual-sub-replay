@@ -56,6 +56,9 @@ internal const val SLOW_REPLAY_PREFERENCE = "slow_replay_second_tap"
 
 /** Study tools → Slow replay's speed (25kiuo, Discussion #81, 2026-11-26: 0.75× sounded too close to normal): a [SlowReplaySpeed] storage value. */
 internal const val SLOW_REPLAY_SPEED_PREFERENCE = "slow_replay_speed"
+
+/** Study tools → Pause after replaying a line (Beto, Discord, 2026-12-17), off by default. */
+internal const val PAUSE_AFTER_REPLAY_PREFERENCE = "pause_after_replay"
 internal const val SKIP_SILENCE_PREFERENCE = "skip_silence"
 internal const val KNOWN_WORDS_PREFERENCE = "known_words_mode"
 internal const val KNOWN_WORDS_AFTER_PREFERENCE = "known_words_after"
@@ -152,6 +155,7 @@ internal val STUDY_SETTING_KEYS =
         STUDY_LISTEN_PAUSE_AFTER_PREFERENCE,
         SLOW_REPLAY_PREFERENCE,
         SLOW_REPLAY_SPEED_PREFERENCE,
+        PAUSE_AFTER_REPLAY_PREFERENCE,
         SKIP_SILENCE_PREFERENCE,
         KNOWN_WORDS_PREFERENCE,
         KNOWN_WORDS_AFTER_PREFERENCE,
@@ -348,6 +352,8 @@ internal data class StudySettings(
     /** Tapping the line that is replaying again plays it once more, slower. */
     val slowReplay: Boolean = false,
     val slowReplaySpeed: SlowReplaySpeed = SlowReplaySpeed.HALF,
+    /** Tapping a subtitle line to replay it pauses once that line finishes. */
+    val pauseAfterReplay: Boolean = false,
     val loopButton: Boolean = false,
     val overlayLineButtons: Boolean = false,
     val skipSilence: SkipSilence = SkipSilence.OFF,
@@ -442,6 +448,7 @@ internal fun readStudySettings(preferences: SharedPreferences): StudySettings =
         listenPauseAfter = preferences.getBoolean(STUDY_LISTEN_PAUSE_AFTER_PREFERENCE, false),
         slowReplay = preferences.getBoolean(SLOW_REPLAY_PREFERENCE, false),
         slowReplaySpeed = storedSlowReplaySpeed(preferences.getString(SLOW_REPLAY_SPEED_PREFERENCE, null)),
+        pauseAfterReplay = preferences.getBoolean(PAUSE_AFTER_REPLAY_PREFERENCE, false),
         loopButton = preferences.getBoolean(LOOP_BUTTON_PREFERENCE, false),
         overlayLineButtons = preferences.getBoolean(OVERLAY_LINE_BUTTONS_PREFERENCE, false),
         skipSilence = storedSkipSilence(preferences.getString(SKIP_SILENCE_PREFERENCE, null)),

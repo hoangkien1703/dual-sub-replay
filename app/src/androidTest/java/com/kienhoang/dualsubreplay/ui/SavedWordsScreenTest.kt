@@ -220,4 +220,59 @@ class SavedWordsScreenTest {
             context.deleteDatabase(name)
         }
     }
+
+    @Test fun practiceShowsDictionaryFormOnDetailsAndRevealedReviewCard() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val name = "vocabulary-ui-${UUID.randomUUID()}.db"
+        val repository = VocabularyRepository(context, name)
+        val preferences = context.getSharedPreferences("dual_sub_preferences", Context.MODE_PRIVATE)
+        val oldTheme = preferences.getString(APP_COLOR_THEME_PREFERENCE, null)
+        val visible = androidx.compose.runtime.mutableStateOf(true)
+        val selection =
+            LearningWordSelection(
+                AnalyzedToken("Hablo", 0, 5, PartOfSpeech.VERB, baseForm = "hablar"),
+                "es",
+                "en",
+                "dQw4w9WgXcQ",
+                SubtitleSegment(1, 1000, 3000, "Hablo español todos los días.", "I speak Spanish every day."),
+                false,
+            )
+        val saved = savedWordFrom(selection, "I speak", false)
+        runBlocking { repository.save(saved) }
+        val expected = context.getString(R.string.practice_dictionary_form, "hablar")
+        try {
+            compose.setContent { DualSubTheme { if (visible.value) SavedWordsScreen(repository, {}, {}, {}) } }
+            compose.waitForIdle()
+            compose.mainClock.advanceTimeBy(PAGE_ENTER_MILLIS + 100L)
+            compose.waitForIdle()
+
+            // Saved word detail screen shows the dictionary/infinitive form right away.
+            compose.onNodeWithTag("saved_word_${saved.id}").performClick()
+            compose.waitForIdle()
+            compose.onNodeWithTag("practice_dictionary_form").assertIsDisplayed().assertTextEquals(expected)
+            compose.onNodeWithTag("saved_word_back").performClick()
+            compose.waitForIdle()
+
+            // Practice card hides dictionary form on the unrevealed front, then shows it after revealing meaning.
+            compose.onNodeWithTag("practice_words").performClick()
+            compose.waitForIdle()
+            compose.onNodeWithTag("practice_dictionary_form").assertDoesNotExist()
+            compose.onNodeWithTag("reveal_meaning").performClick()
+            compose.waitForIdle()
+            compose.onNodeWithTag("practice_dictionary_form").assertIsDisplayed().assertTextEquals(expected)
+            saveUiEvidence("word-practice-dictionary-form")
+
+            // Light theme check.
+            compose.runOnIdle { preferences.edit().putString(APP_COLOR_THEME_PREFERENCE, AppColorThemeOption.LIGHT.key).commit() }
+            compose.waitForIdle()
+            compose.onNodeWithTag("practice_dictionary_form").assertIsDisplayed()
+            saveUiEvidence("word-practice-dictionary-form-light")
+        } finally {
+            compose.runOnIdle { visible.value = false }
+            compose.waitForIdle()
+            preferences.edit().putString(APP_COLOR_THEME_PREFERENCE, oldTheme).commit()
+            repository.close()
+            context.deleteDatabase(name)
+        }
+    }
 }
