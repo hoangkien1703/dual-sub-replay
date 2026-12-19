@@ -27,4 +27,5 @@
     <string name="tabs_different_accounts_title">Fərqli Google hesablarından istifadə et</string>
     <string name="tabs_different_accounts_description">Vərəqlər bölməsinə “Başqa hesabla yeni vərəq” əlavə edir. Hesab 2 və 3-ün hər birinin öz Google girişi olur; Hesab 1 adi hesabınızdır. Söndürüləndə: bütün vərəqlər Hesab 1-dən istifadə edir.</string>
     <string name="tabs_different_accounts_unsupported">Fərqli Google hesabları üçün Android System WebView-un daha yeni versiyası lazımdır. Onlardan istifadə etmək üçün onu Google Play-dən yeniləyin.</string>
+    <string name="tabs_name_web_browser">Veb brauzer</string>
 </resources>

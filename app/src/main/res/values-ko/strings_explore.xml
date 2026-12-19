@@ -22,4 +22,16 @@
     <string name="explore_file_no_times">이 파일에는 시간이 없어 줄이 동영상을 따라갈 수 없습니다.</string>
     <string name="explore_no_sound">이 동영상에는 휴대폰이 읽을 수 있는 소리가 없습니다.</string>
     <string name="explore_sound_failed">이 동영상의 소리를 읽을 수 없습니다.</string>
+    <string name="explore_browse_web">모든 웹사이트 탐색</string>
+    <string name="explore_browse_web_body">이중 자막으로 웹 동영상을 시청하거나 이중 언어 번역으로 기사를 읽어보세요</string>
+    <string name="web_browser_back">뒤로</string>
+    <string name="web_browser_forward">앞으로</string>
+    <string name="web_browser_reload">새로고침</string>
+    <string name="web_browser_address_hint">검색 또는 URL 입력</string>
+    <string name="web_browser_bilingual_read">이중 언어 읽기</string>
+    <string name="web_browser_live_ai_subs">실시간 AI 자막</string>
+    <string name="web_browser_subs_track">이중 자막: 트랙</string>
+    <string name="web_browser_subs_dom">이중 자막: 페이지 자막</string>
+    <string name="web_browser_subs_live_ai">이중 자막: 실시간 AI</string>
+    <string name="web_browser_subs_none">감지된 자막 트랙 없음</string>
 </resources>

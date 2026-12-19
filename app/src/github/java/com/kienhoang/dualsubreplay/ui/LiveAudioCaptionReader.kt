@@ -116,7 +116,9 @@ internal fun LiveAudioCaptionReader(
                     listenContained(work)
                 } finally {
                     watcher.cancel()
-                    withContext(NonCancellable) { pageScript(webView, LIVE_AUDIO_STOP_SCRIPT) }
+                    withContext(NonCancellable) {
+                        pageScript(webView, liveAudioStopScript(request.anyWebHost), request.anyWebHost)
+                    }
                 }
             }
         }
@@ -158,7 +160,7 @@ private class LiveAudioWork(
 
     /** Drains new PCM from the page's live tap; null when no audio arrived for [NO_SOUND_LIMIT_MS] while playing. */
     suspend fun drain(): LiveAudioDrain? {
-        val raw = pageScript(webView, liveAudioDrainScript(videoId))
+        val raw = pageScript(webView, liveAudioDrainScript(videoId, request.anyWebHost), request.anyWebHost)
         val drained = parseLiveAudioDrain(raw)
         val now = SystemClock.elapsedRealtime()
         if (drained != null && drained.samples.isNotEmpty() && drained.sampleRate > 0) {
@@ -432,12 +434,20 @@ private const val SESSION_POLL_SLICE_MS = 1_000L
  * Ensures the low-latency 16 kHz live tap (`window.__dualSubLiveAudio`) is attached to [videoId] and
  * drains all newly captured PCM blocks in one JS round-trip. Re-verifies `https:` + `*.youtube.com`.
  */
-internal fun liveAudioDrainScript(videoId: String): String {
-    val safeId = if (videoId.matches(LIVE_PAGE_VIDEO_ID)) videoId else ""
+internal fun liveAudioDrainScript(
+    videoId: String,
+    anyWebHost: Boolean = false,
+): String {
+    val safeId =
+        when {
+            anyWebHost -> "any_web_vid"
+            videoId.matches(LIVE_PAGE_VIDEO_ID) -> videoId
+            else -> ""
+        }
+    val hostGuard = liveAudioHostGuard(anyWebHost)
     return """
         (function() {
-          const host = window.location.hostname.toLowerCase().replace(/\.${'$'}/, '');
-          if (window.location.protocol !== 'https:' || !(host === 'youtube.com' || host.endsWith('.youtube.com'))) return null;
+          $hostGuard
           let tap = window.__dualSubLiveAudio;
           if (!tap) {
             $WEB_LIVE_AUDIO_TAP
@@ -447,15 +457,25 @@ internal fun liveAudioDrainScript(videoId: String): String {
         """.trimIndent()
 }
 
-private const val LIVE_AUDIO_STOP_SCRIPT =
-    """
-    (function() {
-      const host = window.location.hostname.toLowerCase().replace(/\.$/, '');
-      if (window.location.protocol !== 'https:' || !(host === 'youtube.com' || host.endsWith('.youtube.com'))) return null;
-      if (window.__dualSubLiveAudio) window.__dualSubLiveAudio.stop();
-      return 'off';
-    })();
-    """
+private fun liveAudioHostGuard(anyWebHost: Boolean): String =
+    if (anyWebHost) {
+        "if (window.location.protocol !== 'https:' && window.location.protocol !== 'http:') return null;"
+    } else {
+        "const host = window.location.hostname.toLowerCase().replace(/\\.${'$'}/, ''); " +
+            "if (window.location.protocol !== 'https:' || " +
+            "!(host === 'youtube.com' || host.endsWith('.youtube.com'))) return null;"
+    }
+
+private fun liveAudioStopScript(anyWebHost: Boolean = false): String {
+    val hostGuard = liveAudioHostGuard(anyWebHost)
+    return """
+        (function() {
+          $hostGuard
+          if (window.__dualSubLiveAudio) window.__dualSubLiveAudio.stop();
+          return 'off';
+        })();
+        """.trimIndent()
+}
 
 /**
  * Lightweight 16 kHz page audio tap for real-time captions: 2048-sample blocks (~128 ms at 16 kHz)
@@ -510,7 +530,8 @@ private val WEB_LIVE_AUDIO_TAP =
     };
     const listen = function(event) {
       const video = state.video;
-      if (!video || video.paused || video.seeking || video.ended || video.readyState < 3 || adShowing() || pageVideoId() !== state.videoId) return;
+      const idMatch = state.videoId === 'any_web_vid' || pageVideoId() === state.videoId;
+      if (!video || video.paused || video.seeking || video.ended || video.readyState < 3 || adShowing() || !idMatch) return;
       const input = event.inputBuffer.getChannelData(0);
       const samples = new Int16Array(input.length);
       for (let i = 0; i < input.length; i++) {
@@ -575,9 +596,12 @@ private val WEB_LIVE_AUDIO_TAP =
 private suspend fun pageScript(
     webView: WebView,
     script: String,
+    anyWebHost: Boolean = false,
 ): String? =
     withContext(Dispatchers.Main) {
-        if (!isYouTubeWebUrl(webView.url.orEmpty())) return@withContext null
+        val url = webView.url.orEmpty()
+        val allowed = if (anyWebHost) isWebBrowserUrl(url) else isYouTubeWebUrl(url)
+        if (!allowed) return@withContext null
         suspendCancellableCoroutine { continuation ->
             webView.evaluateJavascript(script) { value -> if (continuation.isActive) continuation.resume(value) }
         }

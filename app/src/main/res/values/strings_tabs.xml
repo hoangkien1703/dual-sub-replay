@@ -16,6 +16,7 @@
     <string name="tabs_name_home">YouTube home</string>
     <string name="tabs_name_search">YouTube search</string>
     <string name="tabs_name_page">YouTube page</string>
+    <string name="tabs_name_web_browser">Web browser</string>
     <string name="tabs_empty_title">No YouTube tabs open</string>
     <string name="tabs_empty_message">You closed every tab. Open a new YouTube tab to keep watching with dual subtitles.</string>
     <string name="tabs_open_new_youtube_tab">Open new YouTube tab</string>

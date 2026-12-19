@@ -323,12 +323,21 @@ fun DualSubApp(
                     tabActions = remember(viewModel) { browserTabActions(viewModel) },
                     onOpenVideo = { videoId -> viewModel.acceptSharedText("https://m.youtube.com/watch?v=$videoId") },
                     onOpenYouTubeUrl = viewModel::openYouTubePage,
+                    exploreActions = viewModel.exploreActions,
+                    onWebBrowserPageChanged = viewModel::onYouTubePageChanged,
                 )
             }
         }
         // A setup link from the landing site or a chat asks before it changes anything.
         if (state.onboardingCompleted) PendingSetupDialog()
-        if (showExplore) ExplorePage(state, viewModel.exploreActions) { showExplore = false }
+        if (showExplore) {
+            ExplorePage(
+                state = state,
+                actions = viewModel.exploreActions,
+                onOpenWebBrowser = { viewModel.openNewTabAt(WEB_BROWSER_HOME_URL) },
+                onDismiss = { showExplore = false },
+            )
+        }
         state.selectedLearningWord?.let { selection ->
             SelectedWordDialog(selection, state, savedWords, viewModel, webController, pronouncer) {
                 viewModel.selectLearningWord(null)
@@ -473,6 +482,8 @@ private fun DualSubExperience(
     tabActions: BrowserTabActions = BrowserTabActions(),
     onOpenVideo: (videoId: String) -> Unit = {},
     onOpenYouTubeUrl: (url: String) -> Unit = {},
+    exploreActions: ExploreActions? = null,
+    onWebBrowserPageChanged: (String) -> Unit = {},
 ) {
     // Slow replay on a second tap (Settings → Study tools): a tapped line again while it replays plays slower once.
     val slowReplayTaps = remember { SlowReplayTaps() }
@@ -634,15 +645,20 @@ private fun DualSubExperience(
                 ) {
                     val activeTab = state.browserTabs.active
                     val account = effectiveTabAccount(activeTab, differentTabAccounts)
-                    if (activeTab == null) {
-                        EmptyTabsPage(
-                            onOpenNewTab = { tabActions.openNew(MAIN_TAB_ACCOUNT) },
+                    if (isNonYouTubeTab(activeTab, exploreActions)) {
+                        NonYouTubeTabPane(
+                            activeTab = activeTab,
+                            account = account,
+                            state = state,
+                            tabActions = tabActions,
+                            exploreActions = exploreActions,
+                            onWebBrowserPageChanged = onWebBrowserPageChanged,
                             modifier = Modifier.weight(1f).fillMaxHeight(),
-                            onOpenSite = { url -> tabActions.openSite(url) },
                         )
                     } else {
+                        val openTab = checkNotNull(activeTab)
                         key(account) {
-                            CompositionLocalProvider(LocalBrowserTabId provides activeTab.id) {
+                            CompositionLocalProvider(LocalBrowserTabId provides openTab.id) {
                                 SingleYouTubePage(
                                     initialUrl = state.browserUrl,
                                     navigationRequestId = state.browserNavigationRequestId,
@@ -857,6 +873,43 @@ private fun DualSubExperience(
                 settingsJumpSection = null
             },
         )
+    }
+}
+
+private fun isNonYouTubeTab(
+    activeTab: BrowserTab?,
+    exploreActions: ExploreActions?,
+): Boolean = activeTab == null || (activeTab.webBrowser && exploreActions != null)
+
+@Composable
+private fun NonYouTubeTabPane(
+    activeTab: BrowserTab?,
+    account: Int,
+    state: DualSubUiState,
+    tabActions: BrowserTabActions,
+    exploreActions: ExploreActions?,
+    onWebBrowserPageChanged: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (activeTab == null || exploreActions == null) {
+        EmptyTabsPage(
+            onOpenNewTab = { tabActions.openNew(MAIN_TAB_ACCOUNT) },
+            modifier = modifier,
+            onOpenSite = { url -> tabActions.openSite(url) },
+        )
+    } else {
+        key(activeTab.id, account) {
+            WebBrowserScreen(
+                initialUrl = state.browserUrl,
+                navigationRequestId = state.browserNavigationRequestId,
+                state = state,
+                exploreActions = exploreActions,
+                account = account,
+                onPageChanged = onWebBrowserPageChanged,
+                onPageTitle = tabActions.pageTitle,
+                modifier = modifier,
+            )
+        }
     }
 }
 

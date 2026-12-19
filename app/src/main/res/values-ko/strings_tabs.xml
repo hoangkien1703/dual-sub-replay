@@ -27,4 +27,5 @@
     <string name="tabs_different_accounts_title">다른 Google 계정 사용</string>
     <string name="tabs_different_accounts_description">탭 아래에 \"다른 계정으로 새 탭\"을 추가합니다. 계정 2와 3은 각각 자체 Google 로그인을 유지하고, 계정 1은 평소 쓰는 계정입니다. 끄면 모든 탭이 계정 1을 사용합니다.</string>
     <string name="tabs_different_accounts_unsupported">다른 Google 계정을 쓰려면 최신 Android System WebView가 필요합니다. Google Play에서 업데이트하세요.</string>
+    <string name="tabs_name_web_browser">웹 브라우저</string>
 </resources>

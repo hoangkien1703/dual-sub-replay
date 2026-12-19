@@ -22,4 +22,16 @@
     <string name="explore_file_no_times">Este arquivo não tem tempos, então as linhas não acompanham o vídeo.</string>
     <string name="explore_no_sound">Este vídeo não tem um som que o celular consiga ler.</string>
     <string name="explore_sound_failed">Não foi possível ler o som deste vídeo.</string>
+    <string name="explore_browse_web">Navegar em qualquer site</string>
+    <string name="explore_browse_web_body">Assista a vídeos da web com legendas duplas ou leia artigos com tradução bilíngue</string>
+    <string name="web_browser_back">Voltar</string>
+    <string name="web_browser_forward">Avançar</string>
+    <string name="web_browser_reload">Recarregar</string>
+    <string name="web_browser_address_hint">Pesquisar ou digitar URL</string>
+    <string name="web_browser_bilingual_read">Leitura bilíngue</string>
+    <string name="web_browser_live_ai_subs">Legendas IA ao vivo</string>
+    <string name="web_browser_subs_track">Legendas duplas: faixa</string>
+    <string name="web_browser_subs_dom">Legendas duplas: legendas da página</string>
+    <string name="web_browser_subs_live_ai">Legendas duplas: IA ao vivo</string>
+    <string name="web_browser_subs_none">Nenhuma faixa de legenda detectada</string>
 </resources>

@@ -21,6 +21,7 @@ enum class LiveAudioPhase { LISTENING, PROBLEM }
 internal data class LiveAudioRequest(
     val videoId: String,
     val language: String? = null,
+    val anyWebHost: Boolean = false,
 )
 
 /**

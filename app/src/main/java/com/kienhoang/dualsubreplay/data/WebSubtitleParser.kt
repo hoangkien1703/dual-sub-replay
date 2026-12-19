@@ -1,0 +1,156 @@
+package com.kienhoang.dualsubreplay.data
+
+import java.util.Locale
+
+private const val MAX_WEB_SUBTITLE_CHARS = 512 * 1024
+private const val MAX_WEB_SUBTITLE_CUES = 5_000
+private const val DEFAULT_CUE_DURATION_MS = 3_000L
+
+private val VTT_OR_SRT_TIME_LINE =
+    Regex("""^\s*((?:\d{1,2}:)?\d{1,2}:\d{1,2}(?:[.,]\d{1,3})?)\s*-->\s*((?:\d{1,2}:)?\d{1,2}:\d{1,2}(?:[.,]\d{1,3})?)""")
+private val TTML_PARAGRAPH_REGEX =
+    Regex("""<p\b([^>]*)>(.*?)</p>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+private val TTML_BR_REGEX = Regex("""<br\s*/?>""", RegexOption.IGNORE_CASE)
+private val HTML_TAG_REGEX = Regex("""<[^>]+>""")
+private val WHITESPACE_REGEX = Regex("""\s+""")
+private val SUBTITLE_URL_EXTENSIONS = listOf(".vtt", ".srt", ".ttml", ".dfxp")
+
+/** True when [url] or [contentType] looks like a WebVTT, SRT, or TTML/DFXP subtitle track. */
+internal fun isSubtitleResource(
+    url: String,
+    contentType: String? = null,
+): Boolean {
+    val type = contentType?.lowercase(Locale.US).orEmpty()
+    if (
+        type.contains("text/vtt") ||
+        type.contains("application/ttml") ||
+        type.contains("application/x-subrip") ||
+        type.contains("text/srt")
+    ) {
+        return true
+    }
+    val path = url.substringBefore('?').substringBefore('#').lowercase(Locale.US)
+    return SUBTITLE_URL_EXTENSIONS.any { path.endsWith(it) }
+}
+
+/**
+ * Parses WebVTT (`.vtt`), SRT (`.srt`), or TTML/DFXP (`.ttml`/`.xml`) subtitle payloads
+ * intercepted from HTML5 web video players into sorted [RawCaptionCue] entries.
+ */
+internal fun parseWebSubtitleDocument(content: String): List<RawCaptionCue> {
+    val clean =
+        content
+            .take(MAX_WEB_SUBTITLE_CHARS)
+            .removePrefix("\uFEFF")
+            .replace("\r\n", "\n")
+            .replace('\r', '\n')
+            .trim()
+    if (clean.isEmpty()) return emptyList()
+    val cues =
+        if (isTtmlDocument(clean)) {
+            parseTtmlCues(clean)
+        } else {
+            parseVttOrSrtCues(clean.lines())
+        }
+    return cues
+        .filter { it.text.isNotBlank() && it.startMs >= 0L }
+        .sortedBy { it.startMs }
+        .take(MAX_WEB_SUBTITLE_CUES)
+}
+
+private fun isTtmlDocument(text: String): Boolean {
+    val head = text.take(512).lowercase(Locale.US)
+    return head.contains("<tt") || head.contains("ttml") || (head.startsWith("<") && head.contains("<p "))
+}
+
+private fun parseVttOrSrtCues(lines: List<String>): List<RawCaptionCue> {
+    val cues = ArrayList<RawCaptionCue>()
+    var index = 0
+    while (index < lines.size) {
+        val match = VTT_OR_SRT_TIME_LINE.find(lines[index])
+        index++
+        if (match == null) continue
+        val start = subtitleTimeMs(match.groupValues[1]) ?: continue
+        val end = subtitleTimeMs(match.groupValues[2])
+        val body = StringBuilder()
+        while (index < lines.size && lines[index].isNotBlank() && !VTT_OR_SRT_TIME_LINE.containsMatchIn(lines[index])) {
+            if (body.isNotEmpty()) body.append(' ')
+            body.append(lines[index])
+            index++
+        }
+        val text = cleanSubtitleText(body.toString())
+        if (text.isEmpty()) continue
+        val safeEnd = end?.takeIf { it > start } ?: (start + DEFAULT_CUE_DURATION_MS)
+        cues += RawCaptionCue(start, safeEnd, text)
+    }
+    return cues
+}
+
+private fun parseTtmlCues(xml: String): List<RawCaptionCue> {
+    val cues = ArrayList<RawCaptionCue>()
+    TTML_PARAGRAPH_REGEX.findAll(xml).forEach { match ->
+        val attrs = match.groupValues[1]
+        val start = parseTtmlTimeMs(xmlAttribute(attrs, "begin")) ?: return@forEach
+        val end =
+            parseTtmlTimeMs(xmlAttribute(attrs, "end"))
+                ?: parseTtmlTimeMs(xmlAttribute(attrs, "dur"))?.let { start + it }
+                ?: (start + DEFAULT_CUE_DURATION_MS)
+        val inner = match.groupValues[2].replace(TTML_BR_REGEX, " ")
+        val text = cleanSubtitleText(inner)
+        if (text.isNotEmpty()) {
+            cues += RawCaptionCue(start, end.coerceAtLeast(start + 200L), text)
+        }
+    }
+    return cues
+}
+
+/** Parses TTML time expressions: `HH:MM:SS.mmm`, `HH:MM:SS:ff`, `12.5s`, `12500ms`, or `10000000t`. */
+internal fun parseTtmlTimeMs(raw: String?): Long? {
+    val value = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    return when {
+        value.endsWith("ms", ignoreCase = true) -> value.dropLast(2).toDoubleOrNull()?.toLong()
+        value.endsWith("s", ignoreCase = true) -> scaledTtmlTimeMs(value, 1_000.0)
+        value.endsWith("m", ignoreCase = true) -> scaledTtmlTimeMs(value, 60_000.0)
+        value.endsWith("h", ignoreCase = true) -> scaledTtmlTimeMs(value, 3_600_000.0)
+        value.endsWith("t", ignoreCase = true) -> value.dropLast(1).toLongOrNull()?.div(10_000L)
+        value.count { it == ':' } == 3 -> parseFrameClockTimeMs(value)
+        else -> subtitleTimeMs(value)
+    }
+}
+
+private fun scaledTtmlTimeMs(
+    value: String,
+    scale: Double,
+): Long? = value.dropLast(1).toDoubleOrNull()?.let { (it * scale).toLong() }
+
+private fun parseFrameClockTimeMs(value: String): Long? {
+    val parts = value.split(':')
+    if (parts.size != 4) return null
+    val hours = parts[0].toLongOrNull() ?: return null
+    val minutes = parts[1].toLongOrNull() ?: return null
+    val seconds = parts[2].toLongOrNull() ?: return null
+    val frames = parts[3].toLongOrNull() ?: return null
+    return ((hours * 3_600L + minutes * 60L + seconds) * 1_000L) + (frames * 1_000L / 30L)
+}
+
+private fun xmlAttribute(
+    attributes: String,
+    name: String,
+): String? =
+    Regex("""\b${Regex.escape(name)}\s*=\s*["']([^"']*)["']""")
+        .find(attributes)
+        ?.groupValues
+        ?.getOrNull(1)
+
+private fun cleanSubtitleText(raw: String): String =
+    raw
+        .replace(HTML_TAG_REGEX, "")
+        .replace("&amp;", "&")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&apos;", "'")
+        .replace("&#39;", "'")
+        .replace("&nbsp;", " ")
+        .replace(WHITESPACE_REGEX, " ")
+        .trim()

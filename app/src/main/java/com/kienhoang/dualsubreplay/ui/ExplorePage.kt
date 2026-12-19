@@ -64,6 +64,7 @@ internal fun exploreStore(context: Context): LocalVideoStore = LocalVideoStore(F
 internal fun ExplorePage(
     state: DualSubUiState,
     actions: ExploreActions,
+    onOpenWebBrowser: () -> Unit = {},
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -101,6 +102,10 @@ internal fun ExplorePage(
                     ExploreHome(
                         recent = recent,
                         onOpenFile = { pick.launch(arrayOf("video/*")) },
+                        onOpenWebBrowser = {
+                            onOpenWebBrowser()
+                            close()
+                        },
                         onPlay = play,
                         onRemove = { removed ->
                             forgetVideo(context, store, removed)
@@ -129,6 +134,7 @@ internal fun ExplorePage(
 private fun ExploreHome(
     recent: List<LocalVideo>,
     onOpenFile: () -> Unit,
+    onOpenWebBrowser: () -> Unit,
     onPlay: (LocalVideo) -> Unit,
     onRemove: (LocalVideo) -> Unit,
     onClose: () -> Unit,
@@ -149,6 +155,15 @@ private fun ExploreHome(
                     Icon(Icons.Default.OndemandVideo, null, Modifier.size(36.dp), tint = MaterialTheme.colorScheme.primary)
                     Text(stringResource(R.string.explore_open_video), style = MaterialTheme.typography.titleLarge)
                     Text(stringResource(R.string.explore_open_video_body), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+        item {
+            Card(onClick = onOpenWebBrowser, modifier = Modifier.fillMaxWidth().testTag("explore_browse_web")) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Default.Public, null, Modifier.size(36.dp), tint = MaterialTheme.colorScheme.primary)
+                    Text(stringResource(R.string.explore_browse_web), style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.explore_browse_web_body), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }

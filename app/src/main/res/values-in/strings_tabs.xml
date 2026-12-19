@@ -27,4 +27,5 @@
     <string name="tabs_different_accounts_title">Gunakan akun Google yang berbeda</string>
     <string name="tabs_different_accounts_description">Menambahkan “Tab baru dengan akun lain” di bawah Tab. Akun 2 dan 3 masing-masing menyimpan login Google sendiri; Akun 1 adalah akun Anda yang biasa. Nonaktif: semua tab memakai Akun 1.</string>
     <string name="tabs_different_accounts_unsupported">Akun Google yang berbeda memerlukan Android System WebView yang lebih baru. Perbarui dari Google Play untuk menggunakannya.</string>
+    <string name="tabs_name_web_browser">Peramban web</string>
 </resources>

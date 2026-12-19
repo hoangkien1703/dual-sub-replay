@@ -22,4 +22,16 @@
     <string name="explore_file_no_times">Tệp này không có mốc thời gian nên các dòng không theo được video.</string>
     <string name="explore_no_sound">Video này không có âm thanh mà điện thoại đọc được.</string>
     <string name="explore_sound_failed">Không đọc được âm thanh của video này.</string>
+    <string name="explore_browse_web">Duyệt mọi trang web</string>
+    <string name="explore_browse_web_body">Xem video web với phụ đề song ngữ hoặc đọc bài viết có dịch song ngữ</string>
+    <string name="web_browser_back">Quay lại</string>
+    <string name="web_browser_forward">Tiến tới</string>
+    <string name="web_browser_reload">Tải lại</string>
+    <string name="web_browser_address_hint">Tìm kiếm hoặc nhập URL</string>
+    <string name="web_browser_bilingual_read">Đọc song ngữ</string>
+    <string name="web_browser_live_ai_subs">Phụ đề AI trực tiếp</string>
+    <string name="web_browser_subs_track">Phụ đề song ngữ: bản phụ đề</string>
+    <string name="web_browser_subs_dom">Phụ đề song ngữ: phụ đề trang</string>
+    <string name="web_browser_subs_live_ai">Phụ đề song ngữ: AI trực tiếp</string>
+    <string name="web_browser_subs_none">Không phát hiện bản phụ đề</string>
 </resources>

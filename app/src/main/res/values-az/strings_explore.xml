@@ -22,4 +22,16 @@
     <string name="explore_file_no_times">Bu faylda vaxtlar yoxdur, ona görə də sətirlər videonu izləyə bilmir.</string>
     <string name="explore_no_sound">Bu videoda telefonun oxuya biləcəyi səs yoxdur.</string>
     <string name="explore_sound_failed">Bu videonun səsi oxuna bilmədi.</string>
+    <string name="explore_browse_web">İstənilən veb-sayta baxın</string>
+    <string name="explore_browse_web_body">Veb videoları ikili altyazı ilə izləyin və ya məqalələri ikidilli tərcümə ilə oxuyun</string>
+    <string name="web_browser_back">Geri</string>
+    <string name="web_browser_forward">İrəli</string>
+    <string name="web_browser_reload">Yenidən yüklə</string>
+    <string name="web_browser_address_hint">Axtarın və ya URL daxil edin</string>
+    <string name="web_browser_bilingual_read">İkidilli oxu</string>
+    <string name="web_browser_live_ai_subs">Canlı AI altyazıları</string>
+    <string name="web_browser_subs_track">İkili altyazı: trek</string>
+    <string name="web_browser_subs_dom">İkili altyazı: səhifə altyazıları</string>
+    <string name="web_browser_subs_live_ai">İkili altyazı: Canlı AI</string>
+    <string name="web_browser_subs_none">Altyazı treki aşkarlanmadı</string>
 </resources>
