@@ -19,7 +19,6 @@
 
 <p align="center">
   Android 8.0 or newer · No account · No ads<br>
-  <a href="https://hoangkien1703.github.io/dual-sub-replay/#lesson">Try the interactive lesson</a><br>
   Also try: <a href="https://hoangkien1703.github.io/dual-sub-replay/chrome-extension/">Chrome extension</a> · <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/tag/preview">Preview builds</a> (less stable)
 </p>
 
