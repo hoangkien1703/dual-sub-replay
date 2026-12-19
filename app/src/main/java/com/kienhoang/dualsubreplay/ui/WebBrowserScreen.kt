@@ -106,7 +106,6 @@ internal fun WebBrowserScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val lifecycleOwner = LocalLifecycleOwner.current
     val cookies = remember(account) { tabCookieManager(account) }
     val currentOnPageChanged by rememberUpdatedState(onPageChanged)
     val currentOnPageTitle by rememberUpdatedState(onPageTitle)
@@ -132,16 +131,6 @@ internal fun WebBrowserScreen(
                 },
             )
         }
-    LaunchedEffect(state.sourcePreference, state.targetLanguage) {
-        session.updateLanguages(state.sourcePreference, state.targetLanguage)
-    }
-    LaunchedEffect(session) {
-        LiveAudioCaptionBridge.line.collect { line ->
-            if (line?.videoId == WEB_BROWSER_LIVE_VIDEO_ID) {
-                session.onLiveAiLine(line.text, line.language)
-            }
-        }
-    }
 
     val webView =
         remember(account) {
@@ -175,31 +164,14 @@ internal fun WebBrowserScreen(
         webView.loadUrl(target)
     }
 
-    if (LIVE_AUDIO_CAPTIONS_BUILT) LiveAudioCaptionReader(webView, onScreen = onScreen)
-
-    DisposableEffect(lifecycleOwner, webView) {
-        val observer =
-            LifecycleEventObserver { _, _ ->
-                val started = lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
-                onScreen.value = started
-                if (started) webView.onResume() else webView.onPause()
-            }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-            session.stopLiveAi()
-            webView.onPause()
-            webView.destroy()
-        }
-    }
-
-    BackHandler(enabled = fullscreenSession != null || canGoBack) {
-        if (fullscreenSession != null) {
-            webView.webChromeClient?.onHideCustomView()
-        } else if (webView.canGoBack()) {
-            webView.goBack()
-        }
-    }
+    WebBrowserLifecycle(
+        webView = webView,
+        state = state,
+        session = session,
+        onScreen = onScreen,
+        fullscreenSession = fullscreenSession,
+        canGoBack = canGoBack,
+    )
 
     WebBrowserContent(
         webView = webView,
@@ -215,6 +187,51 @@ internal fun WebBrowserScreen(
     )
 }
 
+@Composable
+private fun WebBrowserLifecycle(
+    webView: WebView,
+    state: DualSubUiState,
+    session: WebBrowserSession,
+    onScreen: MutableStateFlow<Boolean>,
+    fullscreenSession: GeneralWebFullscreen?,
+    canGoBack: Boolean,
+) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(state.sourcePreference, state.targetLanguage) {
+        session.updateLanguages(state.sourcePreference, state.targetLanguage)
+    }
+    LaunchedEffect(session) {
+        LiveAudioCaptionBridge.line.collect { line ->
+            if (line?.videoId == WEB_BROWSER_LIVE_VIDEO_ID) {
+                session.onLiveAiLine(line.text, line.language)
+            }
+        }
+    }
+    if (LIVE_AUDIO_CAPTIONS_BUILT) LiveAudioCaptionReader(webView, onScreen = onScreen)
+    DisposableEffect(lifecycleOwner, webView) {
+        val observer =
+            LifecycleEventObserver { _, _ ->
+                val started = lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+                onScreen.value = started
+                if (started) webView.onResume() else webView.onPause()
+            }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            session.stopLiveAi()
+            webView.onPause()
+            webView.destroy()
+        }
+    }
+    BackHandler(enabled = fullscreenSession != null || canGoBack) {
+        if (fullscreenSession != null) {
+            webView.webChromeClient?.onHideCustomView()
+        } else if (webView.canGoBack()) {
+            webView.goBack()
+        }
+    }
+}
+    
 @Composable
 private fun WebBrowserContent(
     webView: WebView,
