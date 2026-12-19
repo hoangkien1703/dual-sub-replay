@@ -1,0 +1,144 @@
+{
+  "slug": "dual-subtitles-youtube-android/",
+  "lang": "id",
+  "status": "published",
+  "source_lang": "en",
+  "source_sha256": "090f3b83462a22a9",
+  "date_modified": "2026-12-19",
+  "title": "Dual Subtitle YouTube di HP Android: 6 Cara Dibandingkan",
+  "description": "Cara memunculkan dua subtitle di YouTube HP Android. Kami membandingkan DualSub Replay, Trancy, LingoTube, Migaku, Dualsub Firefox, dan Language Reactor.",
+  "og_title": "Dual subtitle YouTube di Android: 6 opsi dibandingkan",
+  "og_description": "Enam cara menampilkan subtitle dua bahasa di YouTube pada HP Android, lengkap dengan harga, kelebihan, dan keterbatasannya.",
+  "og_image_alt": "DualSub Replay menampilkan dual subtitle YouTube asli dan terjemahan di HP Android",
+  "app_description": "Perbandingan enam cara menampilkan dua subtitle di YouTube Android, termasuk aplikasi gratis dan open source DualSub Replay.",
+  "operating_system": "Android 8.0 atau lebih baru",
+  "price_currency": "IDR",
+  "nav_label": "Navigasi utama",
+  "nav_faq": "FAQ",
+  "breadcrumb_home": "Beranda",
+  "breadcrumb_current": "Dual subtitle YouTube Android",
+  "hero": {
+    "h1_before": "Dual subtitle YouTube di HP Android. ",
+    "h1_accent": "Enam opsi dibandingkan.",
+    "lead": "Aplikasi YouTube resmi hanya menampilkan satu bahasa subtitle dalam satu waktu — fitur terjemahan otomatis menggantikan teks asli, bukan menumpuk dua bahasa. Berikut enam cara paling umum untuk menampilkan subtitle dua bahasa di Android, lengkap dengan sumber resminya.",
+    "cta_download": "Unduh APK Resmi",
+    "cta_star": "★ Beri Bintang di GitHub",
+    "backup_before": "Tidak bisa mengunduh? ",
+    "backup_link": "Coba tautan cadangan ini",
+    "backup_after": ".",
+    "fineprint": "Dicek Desember 2026. Harga dalam USD dapat berubah sesuai wilayah; periksa halaman resmi masing-masing aplikasi."
+  },
+  "phones": [
+    {
+      "src": "dualsub-replay-japanese-english.webp",
+      "width": 560,
+      "height": 1196,
+      "alt": "DualSub Replay di Android: subtitle Jepang dan terjemahan Inggris tampil bersamaan di bawah video YouTube"
+    },
+    {
+      "src": "dualsub-replay-english-vietnamese.webp",
+      "width": 560,
+      "height": 1196,
+      "alt": "DualSub Replay di Android: subtitle bahasa Inggris dengan terjemahan di bawahnya untuk latihan listening"
+    }
+  ],
+  "sections": [
+    {
+      "type": "table",
+      "heading": "Enam opsi dalam satu tabel",
+      "headers": ["Opsi", "Cara kerja di Android", "Harga", "Cocok untuk", "Catatan penting"],
+      "rows": [
+        ["DualSub Replay", "Aplikasi Android (APK resmi GitHub) dengan YouTube di dalamnya", "Gratis & open source", "Ulang per kalimat, kamus instan, tata bahasa offline (EN/ES/DE/JA/ZH), dan ekspor ke Anki", "Khusus YouTube. Masih tahap uji tertutup di Google Play. Bergantung pada halaman publik YouTube."],
+        ["Trancy", "Aplikasi Android/iPhone + extension browser", "Ada paket gratis; Premium mulai ~US$3,49/bulan (tergantung wilayah)", "Subtitle dua bahasa dengan fitur AI (tata bahasa dan latihan bicara di Premium)", "Paket gratis membatasi penyimpanan kata; fitur AI butuh langganan Premium."],
+        ["LingoTube", "Aplikasi Android di Google Play untuk YouTube & file video", "Gratis, dengan iklan", "Subtitle ganda dengan pengulangan A-B dan mode dengar-tirukan", "Berisi iklan; pencarian kamus perlu aplikasi lain."],
+        ["Migaku", "Aplikasi Android di Google Play + extension browser PC", "Berbayar (mulai US$10/bulan atau US$96/tahun di web, tanpa paket gratis)", "Pelajar serius yang rutin membuat flashcard SRS dari video", "Wajib akun dan bayar di awal. Di HP fokus mengulas kartu yang dibuat dari komputer."],
+        ["Dualsub", "Add-on Firefox Android di situs mobile YouTube", "Mode sederhana gratis; terjemahan AI berbayar dengan kuota", "Menampilkan dua baris subtitle langsung di browser Firefox", "Jalan di Firefox, bukan aplikasi YouTube. Tanpa kamus bawaan atau ekspor Anki."],
+        ["Language Reactor", "Tidak ada aplikasi Android; hanya extension Chrome desktop", "Gratis; Pro US$5,95/bulan atau US$39,95/tahun", "Belajar dari YouTube dan Netflix di komputer", "Tim resminya mengonfirmasi Maret 2026 bahwa tidak ada aplikasi HP."]
+      ],
+      "sources_html": "Sumber: halaman resmi <a href=\"https://www.trancy.org/pricing\">Trancy</a>, <a href=\"https://play.google.com/store/apps/details?id=com.springwalk.lingotube&amp;hl=id\">LingoTube</a>, <a href=\"https://play.google.com/store/apps/details?id=com.migaku.android\">Migaku</a>, <a href=\"https://addons.mozilla.org/firefox/addon/dualsub/\">Dualsub di Firefox</a>, dan <a href=\"https://www.languagereactor.com/help/free-and-pro\">Language Reactor</a> (<a href=\"https://forum.languagelearningwithnetflix.com/t/phone-app/38590\">forum resmi</a>). DualSub Replay tidak berafiliasi dengan produk-produk tersebut."
+    },
+    {
+      "type": "cards",
+      "heading": "Mana yang sebaiknya Anda pilih?",
+      "cards": [
+        {
+          "title": "Belajar gratis, putar ulang per kalimat",
+          "body": "DualSub Replay gratis tanpa iklan dan tanpa batas simpan kata. Ketuk baris untuk mengulang, ketuk kata untuk melihat artinya."
+        },
+        {
+          "title": "Butuh tutor AI bawaan",
+          "body": "Trancy Premium menyediakan analisis tata bahasa dan latihan bicara AI. Di DualSub Replay, AI bersifat opsional dengan API key Anda sendiri."
+        },
+        {
+          "title": "Sudah biasa membuka YouTube di Firefox",
+          "body": "Add-on Dualsub menambahkan dua baris subtitle di situs mobile YouTube tanpa menginstal aplikasi terpisah."
+        },
+        {
+          "title": "Hanya ingin pasang dari Google Play sekarang",
+          "body": "LingoTube tersedia langsung di Google Play (dengan iklan). DualSub Replay sedang uji tertutup di Play Store; sementara ini APK resmi ada di GitHub."
+        },
+        {
+          "title": "Fokus membuat flashcard untuk Anki",
+          "body": "Migaku sangat kuat untuk SRS, tetapi berbayar dalam USD. DualSub Replay menyimpan kalimat gratis dan mengirimkannya ke AnkiDroid."
+        },
+        {
+          "title": "Lebih sering belajar di laptop",
+          "body": "Language Reactor tetap solid di Chrome desktop (termasuk Netflix). Gunakan aplikasi Android pendamping saat sedang bepergian."
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "heading": "Cara memunculkan dua subtitle dengan DualSub Replay",
+      "steps_html": [
+        "Unduh <a href=\"https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk\">DualSub-Replay.apk</a> dari GitHub lalu buka filenya. Izinkan instalasi dari browser jika Android meminta.",
+        "Pilih Bahasa Indonesia sebagai bahasa utama dan bahasa target yang ingin dipelajari.",
+        "Cari video YouTube di dalam aplikasi, atau bagikan link dari aplikasi YouTube resmi ke DualSub Replay.",
+        "Tonton dengan dua subtitle sekaligus, ketuk kalimat untuk mengulang, dan ketuk kata untuk menyimpannya."
+      ],
+      "image": {
+        "src": "dualsub-replay-full-hd.jpg",
+        "width": 1920,
+        "height": 1080,
+        "alt": "Tampilan video landscape dengan dual subtitle di DualSub Replay Android"
+      }
+    }
+  ],
+  "faq": {
+    "heading": "Pertanyaan yang sering diajukan",
+    "items": [
+      {
+        "q": "Apakah aplikasi YouTube bisa menampilkan dua subtitle sekaligus?",
+        "a": "Tidak. Aplikasi YouTube hanya menampilkan satu bahasa subtitle. Opsi terjemahan otomatis mengganti teks asli alih-alih menampilkan keduanya bersamaan."
+      },
+      {
+        "q": "Apa cara gratis terbaik untuk dual subtitle YouTube di Android?",
+        "a": "DualSub Replay gratis sepenuhnya dan open source, dengan ulang per kalimat, kamus, dan penyimpanan kata tanpa batas. Alternatif lain adalah paket gratis Trancy (terbatas) atau mode sederhana Dualsub di Firefox."
+      },
+      {
+        "q": "Apakah ada aplikasi open source untuk dual subtitle YouTube?",
+        "a": "Ya. DualSub Replay berlisensi MIT, kodenya terbuka di GitHub, tanpa iklan, dan tanpa perlu membuat akun."
+      },
+      {
+        "q": "Apakah DualSub Replay sudah tersedia di Google Play?",
+        "a": "Saat ini masih dalam tahap uji tertutup di Google Play dan siapa pun bisa bergabung sebagai penguji. Sampai rilis publik, unduh APK resmi dari halaman Releases GitHub."
+      }
+    ]
+  },
+  "closing": {
+    "heading": "Mulai belajar dengan dual subtitle di HP",
+    "body": "Jika aplikasi ini bermanfaat bagi Anda, bintang di GitHub membantu pelajar lain menemukannya.",
+    "cta_download": "Unduh APK Resmi",
+    "cta_star": "★ Beri Bintang di GitHub",
+    "cta_home": "Selengkapnya tentang aplikasi"
+  },
+  "footer": {
+    "guides_label": "Panduan: ",
+    "license_before": "DualSub Replay adalah proyek open source berlisensi MIT: ",
+    "license_link": "gunakan kodenya dengan bebas",
+    "license_after": ", tetapi gunakan nama aplikasi sendiri. ",
+    "privacy_label": "Privasi",
+    "report_label": "Laporkan masalah",
+    "disclaimer": "Tidak berafiliasi dengan YouTube, Google, atau Language Reactor. Pengambilan subtitle memakai halaman publik YouTube dan dapat berubah sewaktu-waktu."
+  }
+}
