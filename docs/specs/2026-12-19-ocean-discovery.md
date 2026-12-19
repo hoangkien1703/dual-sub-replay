@@ -27,3 +27,9 @@ Generator check and 264 Python tests passed. Chromium checks covered 13 homepage
 Keep the opening readable immediately. Tie the surface, tour, setup and gemstone artwork to native scrolling using the existing ScrollTrigger library. Check that scrolling back reverses the motion, mobile galleries remain usable and reduced motion and script-free browsing show the complete page. Restore the centered 180px README logo and place the community invitation after the feature screenshots. Verify the rendered order on mobile.
 
 The generator check, JavaScript syntax check and 265 Python tests passed. Chromium verified forward and reverse progress at 390px and 1440px, horizontal gallery scrolling, the 180px logo and community placement. The mobile reduced-motion pass covered all 13 languages. The English page also remained readable without scripts.
+
+## Returning to the top on Android
+
+The owner saw missing headline letters and a blank download label after scrolling back up. Keep the staggered entrance, then release its opacity and transform animations. Reduce painting, shader work and resize churn during scrolling without removing the ocean or the tour. Check repeated returns, the browser toolbar changing height and reduced motion.
+
+The generator check, JavaScript syntax check and 266 Python tests passed. Chromium at 360, 390 and 1440px kept the headline and button visible after three trips down and back at each width. At 390px the settled hero went from 48 animations to two looping accents. Software WebGL kept the same drawing buffer during a 65px toolbar resize. The exact missing pixels on the owner's Android device could not be reproduced in emulation.

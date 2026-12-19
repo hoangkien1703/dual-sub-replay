@@ -391,6 +391,13 @@ class SiteTest(unittest.TestCase):
             letters = "".join(re.findall(r'<span class="char"[^>]*>([^<]*)</span>', h1))
             self.assertEqual(label.replace(" ", ""), letters, path)
 
+    def test_hero_releases_finished_animations(self):
+        # Keeping a filled transform on each letter can leave gaps on mobile scroll-back.
+        css = (SITE / "home.css").read_text(encoding="utf-8")
+        for selector in (".hero2 h1.split .char", ".hero2 .stats", ".hero2 .demo"):
+            block = re.search(re.escape(selector) + r"\s*\{([^}]*)}", css).group(1)
+            self.assertRegex(block, r"animation:\s*(?:hero|demo)-in [^;]* backwards;")
+
     def test_ocean_lesson_and_empty_collection(self):
         for path in HOME_PATHS:
             html = (SITE / path / "index.html").read_text(encoding="utf-8")

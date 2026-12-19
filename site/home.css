@@ -88,6 +88,14 @@
 
 /* Phones: motion.js slides the bar away while scrolling down (owner ask 2026-12-18). Keyboard focus brings it back. */
 @media (max-width: 760px) {
+  /* Avoid re-blurring the moving video beneath the fixed controls on every frame. */
+  .home .nav2.solid,
+  .js .home .dl-bar {
+    background: rgb(5 16 25 / 0.96);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
   .nav2.away:not(:focus-within) {
     transform: translateY(calc(-100% - 24px));
   }
@@ -274,6 +282,8 @@
 /* Hero entrance: plain CSS, so it starts with the very first paint and never waits for motion.js. Before
    2026-12-18, GSAP hid and replayed the hero once its scripts had loaded, so the whole page showed for a moment,
    vanished, then came back (owner report). A slow fade with a small rise; "reduce motion" turns it off below. */
+/* Apply the starting pose during each delay, then release the animation. Keeping
+   a finished transform on every glyph and on the CTA can leave stale tiles on Android. */
 @keyframes hero-in {
   from { opacity: 0; transform: translateY(14px); }
 }
@@ -287,7 +297,7 @@
 .hero2 .lead,
 .hero2 .cta2,
 .hero2 .stats {
-  animation: hero-in 1.5s cubic-bezier(0.33, 1, 0.68, 1) both;
+  animation: hero-in 1.5s cubic-bezier(0.33, 1, 0.68, 1) backwards;
 }
 
 .hero2 h1 { animation-delay: 0.12s; }
@@ -296,7 +306,7 @@
 .hero2 .stats { animation-delay: 1s; }
 
 .hero2 .demo {
-  animation: demo-in 2s cubic-bezier(0.33, 1, 0.68, 1) 0.4s both;
+  animation: demo-in 2s cubic-bezier(0.33, 1, 0.68, 1) 0.4s backwards;
 }
 
 /* Letter by letter (the generator wraps each letter of spaced scripts in .char): each letter rises 14 px and fades
@@ -313,7 +323,7 @@
 
 .hero2 h1.split .char {
   display: inline-block;
-  animation: hero-in 1.2s cubic-bezier(0.33, 1, 0.68, 1) both;
+  animation: hero-in 1.2s cubic-bezier(0.33, 1, 0.68, 1) backwards;
   animation-delay: calc(0.1s + var(--i) * 0.025s);
 }
 
