@@ -110,13 +110,15 @@ class DrawerLinkBarUiTest {
             compose.onNodeWithTag("sponsor_dialog_later").performClick()
             compose.onNodeWithTag("support_sponsor_dialog").assertDoesNotExist()
         } finally {
-            prefs.edit().apply {
-                if (previousTheme == null) {
-                    remove(APP_COLOR_THEME_PREFERENCE)
-                } else {
-                    putString(APP_COLOR_THEME_PREFERENCE, previousTheme)
-                }
-            }.commit()
+            prefs
+                .edit()
+                .apply {
+                    if (previousTheme == null) {
+                        remove(APP_COLOR_THEME_PREFERENCE)
+                    } else {
+                        putString(APP_COLOR_THEME_PREFERENCE, previousTheme)
+                    }
+                }.commit()
         }
     }
 }

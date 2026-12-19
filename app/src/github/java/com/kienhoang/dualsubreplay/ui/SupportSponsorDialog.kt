@@ -93,29 +93,30 @@ internal fun SupportSponsorDialog(
         modifier = Modifier.testTag("support_sponsor_dialog"),
         title = { DialogTitle(stringResource(R.string.sponsor_dialog_title), onClose = onDismiss) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                if (animateHearts) {
-                    FloatingHeartsHeader()
-                    Spacer(Modifier.height(4.dp))
-                }
-                Text(
-                    text = stringResource(R.string.sponsor_dialog_message),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                Spacer(Modifier.height(16.dp))
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    SPONSOR_TIERS_USD.forEach { amount ->
-                        FilterChip(
-                            selected = false,
-                            onClick = { sponsorTierUrl(amount)?.let(onOpenSponsor) },
-                            label = { Text(stringResource(R.string.sponsor_tier_monthly, amount)) },
-                            modifier = Modifier.testTag("sponsor_tier_$amount"),
-                        )
+            Box {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Text(
+                        text = stringResource(R.string.sponsor_dialog_message),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        SPONSOR_TIERS_USD.forEach { amount ->
+                            FilterChip(
+                                selected = false,
+                                onClick = { sponsorTierUrl(amount)?.let(onOpenSponsor) },
+                                label = { Text(stringResource(R.string.sponsor_tier_monthly, amount)) },
+                                modifier = Modifier.testTag("sponsor_tier_$amount"),
+                            )
+                        }
                     }
+                }
+                if (animateHearts) {
+                    FloatingHeartsOverlay(Modifier.align(Alignment.TopCenter))
                 }
             }
         },
@@ -139,7 +140,7 @@ internal fun SupportSponsorDialog(
 }
 
 @Composable
-private fun FloatingHeartsHeader() {
+private fun FloatingHeartsOverlay(modifier: Modifier = Modifier) {
     val progress = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         progress.animateTo(
@@ -151,7 +152,7 @@ private fun FloatingHeartsHeader() {
     val tint = MaterialTheme.colorScheme.primary
     Box(
         modifier =
-            Modifier
+            modifier
                 .fillMaxWidth()
                 .height(HEART_HEADER_HEIGHT_DP.dp)
                 .clearAndSetSemantics {},
@@ -166,8 +167,9 @@ private fun FloatingHeartsHeader() {
                     Modifier
                         .size(heart.sizeDp.dp)
                         .graphicsLayer {
-                            val local = ((progress.value - heart.delayFraction) / (1f - heart.delayFraction))
-                                .coerceIn(0f, 1f)
+                            val local =
+                                ((progress.value - heart.delayFraction) / (1f - heart.delayFraction))
+                                    .coerceIn(0f, 1f)
                             val fadeIn = (local / 0.25f).coerceIn(0f, 1f)
                             val fadeOut = ((1f - local) / 0.35f).coerceIn(0f, 1f)
                             alpha = fadeIn * fadeOut
