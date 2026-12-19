@@ -27,4 +27,5 @@
     <string name="tabs_different_accounts_title">使用不同的 Google 账号</string>
     <string name="tabs_different_accounts_description">在“标签页”下添加“用其他账号打开新标签页”。账号 2 和 3 各自保留自己的 Google 登录；账号 1 是你平常用的账号。关闭时：所有标签页都使用账号 1。</string>
     <string name="tabs_different_accounts_unsupported">使用不同的 Google 账号需要较新的 Android System WebView。请在 Google Play 中更新后使用。</string>
+    <string name="tabs_name_web_browser">网页浏览器</string>
 </resources>
