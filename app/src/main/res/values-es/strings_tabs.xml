@@ -27,4 +27,5 @@
     <string name="tabs_different_accounts_title">Usar distintas cuentas de Google</string>
     <string name="tabs_different_accounts_description">Añade «Nueva pestaña con otra cuenta» en Pestañas. Las cuentas 2 y 3 guardan cada una su propio inicio de sesión de Google; la cuenta 1 es la de siempre. Desactivado: todas las pestañas usan la cuenta 1.</string>
     <string name="tabs_different_accounts_unsupported">Para usar distintas cuentas de Google hace falta un Android System WebView más reciente. Actualízalo desde Google Play.</string>
+    <string name="tabs_name_web_browser">Navegador web</string>
 </resources>
