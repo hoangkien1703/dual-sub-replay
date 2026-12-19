@@ -284,6 +284,7 @@ android {
         // AGP 9 built-in Kotlin reads `kotlin` source directories separately from `java`.
         listOf("debug", "release", "benchmark").forEach { name ->
             getByName(name).kotlin.directories.add("src/github/java")
+            if (name != "benchmark") getByName(name).manifest.srcFile("src/github/AndroidManifest.xml")
         }
     }
 

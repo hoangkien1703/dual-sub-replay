@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="explore_title">Jelajahi</string>
+    <string name="explore_file">File video lokal</string>
+    <string name="explore_stream">Streaming situs web</string>
+    <string name="explore_fullscreen">Alihkan layar penuh</string>
+    <string name="explore_overlay">Tampilkan subtitel di atas aplikasi lain</string>
+    <string name="explore_float">Subtitel mengambang</string>
+    <string name="explore_warning">Setelah mulai, buka browser. Audio semua aplikasi yang mengizinkan perekaman dikirim ke Gemini. Video yang dilindungi mungkin tidak bersuara.</string>
+    <string name="explore_denied">Izinkan akses audio untuk merekam pemutaran. Mikrofon tidak digunakan.</string>
+    <string name="explore_error">Video ini tidak dapat diputar.</string>
+    <string name="explore_version">Subtitel langsung memerlukan Android 10 atau lebih baru.</string>
+</resources>

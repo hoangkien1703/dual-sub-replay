@@ -72,7 +72,9 @@ internal data class LiveAudioLine(
  * ticker hands [liveSample] to the live subtitle path in place of the page's own captions. The Google
  * Play build never starts it: its listener and button are no-op stubs.
  */
-internal object LiveAudioCaptionBridge {
+internal object LiveAudioCaptionBridge : LiveAudioSession()
+
+internal open class LiveAudioSession {
     private val mutableRequest = MutableStateFlow<LiveAudioRequest?>(null)
     private val mutableStatus = MutableStateFlow<LiveAudioCaptionStatus?>(null)
     private val mutableLine = MutableStateFlow<LiveAudioLine?>(null)

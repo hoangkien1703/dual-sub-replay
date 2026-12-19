@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="explore_title">Explorar</string>
+    <string name="explore_file">Vídeos locales</string>
+    <string name="explore_stream">Vídeos en sitios web</string>
+    <string name="explore_fullscreen">Alternar pantalla completa</string>
+    <string name="explore_overlay">Mostrar subtítulos sobre otras aplicaciones</string>
+    <string name="explore_float">Subtítulos flotantes</string>
+    <string name="explore_warning">Tras iniciar, abre el navegador. Gemini recibe el audio de todas las aplicaciones que permiten la captura. Los vídeos protegidos pueden quedar en silencio.</string>
+    <string name="explore_denied">Permite grabar audio para capturar la reproducción. No se usa el micrófono.</string>
+    <string name="explore_error">No se puede reproducir este vídeo.</string>
+    <string name="explore_version">Los subtítulos en directo requieren Android 10 o posterior.</string>
+</resources>

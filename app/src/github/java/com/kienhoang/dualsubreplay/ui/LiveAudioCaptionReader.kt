@@ -111,7 +111,12 @@ internal fun LiveAudioCaptionReader(
                             }
                         active.distinctUntilChanged().collect { sendingActive.value = it }
                     }
-                val work = LiveAudioWork(context, webView, request, sendingActive)
+                val work =
+                    LiveAudioWork(context, request, sendingActive, LiveAudioCaptionBridge, {
+                        WebVideoBridge.playback.value?.positionMs ?: 0L
+                    }) {
+                        parseLiveAudioDrain(pageScript(webView, liveAudioDrainScript(request.videoId)))
+                    }
                 try {
                     listenContained(work)
                 } finally {
@@ -124,11 +129,13 @@ internal fun LiveAudioCaptionReader(
 }
 
 /** What one listening run needs. */
-private class LiveAudioWork(
+internal class LiveAudioWork(
     context: Context,
-    val webView: WebView,
     val request: LiveAudioRequest,
     val sendingActive: StateFlow<Boolean>,
+    val captions: LiveAudioSession,
+    val position: () -> Long,
+    val readAudio: suspend () -> LiveAudioDrain?,
 ) {
     val keys =
         StoredGeminiKeys(
@@ -158,8 +165,7 @@ private class LiveAudioWork(
 
     /** Drains new PCM from the page's live tap; null when no audio arrived for [NO_SOUND_LIMIT_MS] while playing. */
     suspend fun drain(): LiveAudioDrain? {
-        val raw = pageScript(webView, liveAudioDrainScript(videoId))
-        val drained = parseLiveAudioDrain(raw)
+        val drained = readAudio()
         val now = SystemClock.elapsedRealtime()
         if (drained != null && drained.samples.isNotEmpty() && drained.sampleRate > 0) {
             heardAt = now
@@ -178,10 +184,10 @@ private class LiveAudioWork(
     fun problem(
         problem: AiSubtitleProblem,
         detail: String? = this.detail,
-    ) = LiveAudioCaptionBridge.problem(videoId, problem, detail)
+    ) = captions.problem(videoId, problem, detail)
 }
 
-private suspend fun listenContained(work: LiveAudioWork) {
+internal suspend fun listenContained(work: LiveAudioWork) {
     try {
         streamWhilePlaying(work)
     } catch (cancel: CancellationException) {
@@ -206,7 +212,7 @@ private val PASSING = setOf(AiSubtitleProblem.BUSY, AiSubtitleProblem.NETWORK, A
  */
 private suspend fun streamWhilePlaying(work: LiveAudioWork) {
     var attempt = 0
-    while (currentCoroutineContext().isActive) {
+    while (currentCoroutineContext().isActive && work.captions.listening(work.videoId)) {
         // Wait until the video is actually playing on screen before opening a WebSocket.
         work.sendingActive.first { it }
         work.resetSilenceClock()
@@ -219,7 +225,7 @@ private suspend fun streamWhilePlaying(work: LiveAudioWork) {
         }
         val wait = if (ended in PASSING) liveAudioRetryWaitMs(attempt++) else null
         if (wait == null) throw AiSubtitleException(ended, work.detail)
-        LiveAudioCaptionBridge.retrying(work.videoId, true)
+        work.captions.retrying(work.videoId, true)
         delay(wait)
     }
 }
@@ -251,7 +257,7 @@ private suspend fun tryLiveTranscribe(
             if (refused == null) {
                 AiKeyPacer.Shared.answered(paced)
                 work.sessionsReady++
-                LiveAudioCaptionBridge.retrying(work.videoId, false)
+                work.captions.retrying(work.videoId, false)
                 return streamInto(work, session)
             }
             problem = refused
@@ -347,8 +353,8 @@ private fun handleTranscribeEvent(
         }
     if (updated) {
         assembler.snapshot()?.let { snap ->
-            val heard = WebVideoBridge.playback.value?.positionMs ?: 0L
-            LiveAudioCaptionBridge.show(work.videoId, snap.text, work.languageFor(snap.text), heard, tentativeStart = snap.tentativeStart)
+            val heard = work.position()
+            work.captions.show(work.videoId, snap.text, work.languageFor(snap.text), heard, tentativeStart = snap.tentativeStart)
         }
     }
     if (event is LiveTranscriptEvent.Interim) assembler.takeInterimSentences().forEach { handOut(work, it) }
@@ -362,8 +368,8 @@ private fun handOut(
     sentence: String,
 ) {
     val kept = work.deduper.accept(sentence) ?: return
-    val heard = WebVideoBridge.playback.value?.positionMs ?: 0L
-    LiveAudioCaptionBridge.sentence(work.videoId, kept, work.languageFor(kept), heard)
+    val heard = work.position()
+    work.captions.sentence(work.videoId, kept, work.languageFor(kept), heard)
 }
 
 /**

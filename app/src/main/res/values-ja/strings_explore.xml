@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="explore_title">探索</string>
+    <string name="explore_file">端末の動画ファイル</string>
+    <string name="explore_stream">ウェブサイトの動画</string>
+    <string name="explore_fullscreen">全画面表示の切り替え</string>
+    <string name="explore_overlay">他のアプリの上に字幕を表示</string>
+    <string name="explore_float">フローティング字幕</string>
+    <string name="explore_warning">開始後にブラウザに切り替えてください。録音を許可するすべてのアプリの音声が Gemini に送信されます。保護された動画では音声を取得できない場合があります。</string>
+    <string name="explore_denied">再生音声を取得するため録音を許可してください。マイクは使用しません。</string>
+    <string name="explore_error">この動画は再生できません。</string>
+    <string name="explore_version">ライブ字幕には Android 10 以降が必要です。</string>
+</resources>

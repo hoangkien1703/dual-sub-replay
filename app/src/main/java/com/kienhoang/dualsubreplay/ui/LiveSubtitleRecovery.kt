@@ -278,7 +278,7 @@ private fun LiveHistoryHeader() {
 }
 
 @Composable
-private fun LiveSentenceRow(
+internal fun LiveSentenceRow(
     state: DualSubUiState,
     line: LiveSentenceLine,
     onWordClick: (WordTap) -> Unit,

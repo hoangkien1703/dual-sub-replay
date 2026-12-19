@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="explore_title">探索</string>
+    <string name="explore_file">本地视频文件</string>
+    <string name="explore_stream">网站流媒体</string>
+    <string name="explore_fullscreen">切换全屏</string>
+    <string name="explore_overlay">在其他应用上方显示字幕</string>
+    <string name="explore_float">悬浮字幕</string>
+    <string name="explore_warning">启动后切换到浏览器。所有允许录音的应用的音频都会发送给 Gemini。受保护的视频可能无法获取音频。</string>
+    <string name="explore_denied">请允许录音以获取播放的声音。不会使用麦克风。</string>
+    <string name="explore_error">无法播放该视频。</string>
+    <string name="explore_version">实时字幕需要 Android 10 或更高版本。</string>
+</resources>

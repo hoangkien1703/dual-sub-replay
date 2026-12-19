@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="explore_title">Kəşf et</string>
+    <string name="explore_file">Yerli video faylları</string>
+    <string name="explore_stream">Saytlarda video yayımı</string>
+    <string name="explore_fullscreen">Tam ekranı dəyiş</string>
+    <string name="explore_overlay">Subtitrləri digər tətbiqlərin üzərində göstər</string>
+    <string name="explore_float">Üzən subtitrlər</string>
+    <string name="explore_warning">Başladıqdan sonra brauzerə keçin. Səs yazısına icazə verən bütün tətbiqlərin səsi Gemini-yə göndərilir. Qorunan videolarda səs olmaya bilər.</string>
+    <string name="explore_denied">Oxudulan səsi yazmaq üçün icazə verin. Mikrofon istifadə edilmir.</string>
+    <string name="explore_error">Bu videonu oxutmaq mümkün deyil.</string>
+    <string name="explore_version">Canlı subtitrlər üçün Android 10 və ya daha yeni versiya lazımdır.</string>
+</resources>

@@ -10,6 +10,22 @@ import org.junit.Test
 import java.io.File
 
 class LiveAudioSentencesTest {
+    @Test fun externalAudioCannotReplaceYouTubeOrAcceptLateAudioAfterStop() {
+        val external = LiveAudioSession()
+        LiveAudioCaptionBridge.start(LiveAudioRequest("abcdefghijk"))
+        external.start(LiveAudioRequest("local"))
+        external.sentence("local", "First", "en", 100)
+        external.stop(clearSentences = false)
+        external.sentence("local", "Late", "en", 200)
+        assertEquals(listOf("First"), external.sentences.value.map { it.text })
+        assertTrue(LiveAudioCaptionBridge.listening("abcdefghijk"))
+        assertTrue(LiveAudioCaptionBridge.sentences.value.isEmpty())
+        external.start(LiveAudioRequest("browser"))
+        external.problem("local", AiSubtitleProblem.NO_SPEECH)
+        assertTrue(external.listening("browser"))
+        assertTrue(external.sentences.value.isEmpty())
+    }
+
     @After fun stop() = LiveAudioCaptionBridge.stop()
 
     @Test fun sentencesAreKeptInOrderForTheVideoBeingCaptioned() {

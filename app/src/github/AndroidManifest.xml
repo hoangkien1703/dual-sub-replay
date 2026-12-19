@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <application>
+        <service android:name=".ui.ExploreCaptureService" android:exported="false"
+            android:stopWithTask="true" android:foregroundServiceType="mediaProjection" />
+        <activity android:name=".ui.FloatingCaptionsActivity" android:exported="false"
+            android:supportsPictureInPicture="true"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation" />
+    </application>
+</manifest>

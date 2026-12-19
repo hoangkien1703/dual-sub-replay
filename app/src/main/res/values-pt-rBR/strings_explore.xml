@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="explore_title">Explorar</string>
+    <string name="explore_file">Vídeos locais</string>
+    <string name="explore_stream">Vídeos em sites</string>
+    <string name="explore_fullscreen">Alternar tela cheia</string>
+    <string name="explore_overlay">Mostrar legendas sobre outros apps</string>
+    <string name="explore_float">Legendas flutuantes</string>
+    <string name="explore_warning">Após iniciar, abra o navegador. O Gemini recebe o áudio de todos os apps que permitem captura. Vídeos protegidos podem ficar sem áudio.</string>
+    <string name="explore_denied">Permita a gravação de áudio para capturar a reprodução. O microfone não é usado.</string>
+    <string name="explore_error">Não foi possível reproduzir o vídeo.</string>
+    <string name="explore_version">As legendas ao vivo exigem Android 10 ou superior.</string>
+</resources>

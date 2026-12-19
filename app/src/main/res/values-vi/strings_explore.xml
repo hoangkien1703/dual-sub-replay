@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="explore_title">Khám phá</string>
+    <string name="explore_file">Video trên thiết bị</string>
+    <string name="explore_stream">Video trên trang web</string>
+    <string name="explore_fullscreen">Bật hoặc tắt toàn màn hình</string>
+    <string name="explore_overlay">Hiện phụ đề trên ứng dụng khác</string>
+    <string name="explore_float">Phụ đề nổi</string>
+    <string name="explore_warning">Sau khi bắt đầu, hãy chuyển sang trình duyệt. Âm thanh từ mọi ứng dụng cho phép ghi sẽ được gửi đến Gemini. Video được bảo vệ có thể không có tiếng.</string>
+    <string name="explore_denied">Cho phép ghi âm để thu âm thanh phát lại. Ứng dụng không dùng micrô.</string>
+    <string name="explore_error">Không thể phát video này.</string>
+    <string name="explore_version">Phụ đề trực tiếp cần Android 10 trở lên.</string>
+</resources>

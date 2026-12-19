@@ -44,6 +44,7 @@ internal val navigationMenuOpen = MutableStateFlow(false)
 internal fun AppNavigation(
     onPractice: () -> Unit,
     onSettings: () -> Unit,
+    onExplore: () -> Unit = {},
     onProgress: () -> Unit = {},
     onVisibilityChange: (Boolean) -> Unit = {},
     tabs: BrowserTabs? = null,
@@ -83,6 +84,7 @@ internal fun AppNavigation(
                         tabActions = tabActions,
                         onDraggingTabChange = { draggingTab = it },
                         onPractice = onPractice,
+                        onExplore = onExplore,
                         onProgress = onProgress,
                         onSettings = onSettings,
                     )
@@ -112,6 +114,7 @@ private fun MenuSheet(
     tabActions: BrowserTabActions,
     onDraggingTabChange: (Boolean) -> Unit,
     onPractice: () -> Unit,
+    onExplore: () -> Unit,
     onProgress: () -> Unit,
     onSettings: () -> Unit,
 ) {
@@ -166,6 +169,18 @@ private fun MenuSheet(
                                     onPractice()
                                 },
                             )
+                            if (LIVE_AUDIO_CAPTIONS_BUILT) {
+                                NavigationDrawerItem(
+                                    icon = { Icon(Icons.Default.TravelExplore, contentDescription = null) },
+                                    label = { Text(stringResource(R.string.explore_title)) },
+                                    selected = false,
+                                    modifier = Modifier.testTag("open_explore"),
+                                    onClick = {
+                                        closeMenu()
+                                        onExplore()
+                                    },
+                                )
+                            }
                             NavigationDrawerItem(
                                 icon = { Icon(Icons.Default.Insights, contentDescription = null) },
                                 label = { Text(stringResource(R.string.navigation_progress)) },

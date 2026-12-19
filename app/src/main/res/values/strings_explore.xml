@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="explore_title">Explore</string>
+    <string name="explore_file">Local video files</string>
+    <string name="explore_stream">Website streaming</string>
+    <string name="explore_fullscreen">Toggle fullscreen</string>
+    <string name="explore_overlay">Show captions over other apps</string>
+    <string name="explore_float">Floating captions</string>
+    <string name="explore_warning">Switch to your browser after starting. Audio from all eligible apps goes to Gemini. Protected videos may be silent.</string>
+    <string name="explore_denied">Allow audio access to capture playback. The microphone is not used.</string>
+    <string name="explore_error">Cannot play this video.</string>
+    <string name="explore_version">Live captions require Android 10 or later.</string>
+</resources>

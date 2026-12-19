@@ -26,6 +26,8 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 
 ## Side menu
 
+- **Explore sits between Practice and Progress** in the GitHub Android drawer (2026-12-19). Keep non-YouTube sources together on this page.
+
 - **The menu's bottom bar is pinned** outside the scrolling part, so it stays in view however many tabs are open
   (owner pick 2026-12-16). It holds Discord, GitHub and Report a problem as small round icons (owner pick "A, icon
   row"), each named for TalkBack and in a long-press tooltip. Play links to source code. Only GitHub adds a voluntary Sponsors heart. Keep the

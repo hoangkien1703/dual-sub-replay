@@ -860,6 +860,9 @@ class AppViewModel internal constructor(
         }
     }
 
+    internal suspend fun translateExternalSentence(sentence: LiveAudioSentence, target: String): String =
+        translations.translateText(sentence.language ?: AUTO_LIVE_LANGUAGE, target, sentence.text)
+
     /**
      * Shows the live captions' finished [sentences] of [videoId] with their translations into [target],
      * translating each once, newest first, so the line under the video is never more than a sentence behind.
@@ -1451,6 +1454,10 @@ class AppViewModel internal constructor(
     fun setWordLearningActiveOnly(enabled: Boolean) {
         settings.putBoolean(WORD_LEARNING_ACTIVE_ONLY_PREFERENCE, enabled)
         _state.update { it.copy(wordLearningActiveOnly = enabled) }
+    }
+
+    internal fun selectExternalWord(selection: LearningWordSelection) {
+        _state.update { it.copy(selectedLearningWord = selection) }
     }
 
     fun selectLearningWord(tap: WordTap?) {
