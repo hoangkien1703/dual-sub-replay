@@ -6,6 +6,14 @@ Generate the 13 home pages from the existing Python source. Keep the localized p
 
 Check generator reproducibility, website tests, mobile and desktop layout, keyboard controls, saved and empty states, replay, and reduced motion. Verify README images and links.
 
+## Why we chose this design
+
+The original homepage made the promise easy to grasp on a phone. We kept its left-aligned headline, live download count and one prominent Android button so a visitor can decide to install on the first screen. We kept the large logo in the README for the same reason people recognize it on their home screen. It is the quickest way to identify the app.
+
+The website borrows its colors from the app’s Deep Ocean theme. The logo pairs sapphire blue with the bright cyan of aquamarine. Together they represent a sentence in two languages, the original caption and its translation. The play triangle connects them to the same moment in a video, one you can hear again.
+
+We chose a descent through the ocean because it follows the way a learner explores a video. At the surface you watch a clip. A line catches your ear, so you replay it, look up a word and save it. Scrolling carries that story forward at your own pace. The rocks and gems appear only at the end, where the words you saved in the demo show what you found. The page still tells the same story with motion turned off.
+
 ## Implementation and checks
 
 The generator supplies the coastal lesson in an isolated, same-origin frame on the English page. The prefilled localized phone remains the script-free fallback. Other languages keep their existing translated word cards. The page listens only to the lesson frame on its own origin. The collection uses browser storage, separate from the Android app, and remains usable in memory when storage is unavailable.

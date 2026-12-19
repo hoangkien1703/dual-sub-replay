@@ -320,6 +320,12 @@ The MIT license covers the code, not the name. Please don't call your app "DualS
 
 This project is independently implemented and is not affiliated with 1Letters, YouTube, or Google.
 
+## The story behind our logo
+
+Our logo brings two gemstone colors together, **sapphire blue and aquamarine**. They stand for the two subtitle lines you see on screen, the original words and their translation. The play button in the middle takes you back to the moment you heard them.
+
+We carried those colors from the app’s Deep Ocean theme into the [website](https://hoangkien1703.github.io/dual-sub-replay/). As you scroll from sunlit water to the gems among the rocks, you’ll find the words you saved in the demo. Sometimes a whole video gives you just one new word. That’s a discovery worth keeping.
+
 <a href="https://hoangkien1703.github.io/dual-sub-replay/#download"><img src="docs/images/sapphire-core.webp" width="100%" alt="Every word is a discovery. Get DualSub Replay."></a>
 
 ---
