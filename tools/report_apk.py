@@ -17,20 +17,28 @@ FORBIDDEN_PERMISSIONS = {
     "android.permission.WRITE_EXTERNAL_STORAGE",
     "android.permission.READ_EXTERNAL_STORAGE",
     "android.permission.MANAGE_EXTERNAL_STORAGE",
-    "android.permission.SYSTEM_ALERT_WINDOW",
     "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
     "android.permission.POST_NOTIFICATIONS",
     "android.permission.WAKE_LOCK",
     "android.permission.RECEIVE_BOOT_COMPLETED",
 }
 
-# The only foreground service is the media session for the page video (screen-off playback and
-# earphone controls, owner decision 2026-10-13). Every other foreground service type stays out,
-# so downloading or syncing in the background cannot come back unnoticed.
+# Screen-off playback is the baseline. Explore needs projection only in the GitHub APK.
+EXPLORE_COMPONENTS = {
+    "com.kienhoang.dualsubreplay.ui.ExploreCaptureService",
+    "com.kienhoang.dualsubreplay.ui.FloatingCaptionsActivity",
+}
+EXPLORE_PERMISSIONS = {
+    "android.permission.RECORD_AUDIO",
+    "android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION",
+    "android.permission.SYSTEM_ALERT_WINDOW",
+}
 ALLOWED_FOREGROUND_SERVICE_TYPES = {"android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"}
 
 
-def is_forbidden_permission(permission: str) -> bool:
+def is_forbidden_permission(permission: str, manifest_strings=()) -> bool:
+    if permission in EXPLORE_PERMISSIONS:
+        return not EXPLORE_COMPONENTS.issubset(manifest_strings)
     if permission in FORBIDDEN_PERMISSIONS:
         return True
     return (
@@ -51,6 +59,7 @@ def parse_axml_strings_and_permissions(raw_bytes: bytes):
     """
     Lightweight parser for Android binary XML (AXML) to extract strings and permissions.
     """
+    strings = []
     permissions = set()
     package_name = None
     version_name = None
@@ -59,13 +68,12 @@ def parse_axml_strings_and_permissions(raw_bytes: bytes):
     # Simple string table extraction from binary XML
     try:
         if len(raw_bytes) < 8:
-            return package_name, version_code, version_name, permissions
+            return package_name, version_code, version_name, permissions, set(strings)
         magic, file_size = struct.unpack("<II", raw_bytes[:8])
         if magic != 0x00080003:
-            return package_name, version_code, version_name, permissions
+            return package_name, version_code, version_name, permissions, set(strings)
 
         offset = 8
-        strings = []
         while offset < len(raw_bytes):
             chunk_type, chunk_size = struct.unpack("<II", raw_bytes[offset : offset + 8])
             if chunk_type == 0x001C0001:  # String pool chunk
@@ -111,7 +119,7 @@ def parse_axml_strings_and_permissions(raw_bytes: bytes):
     except Exception as e:
         print(f"Warning: AXML string parsing encountered: {e}", file=sys.stderr)
 
-    return package_name, version_code, version_name, permissions
+    return package_name, version_code, version_name, permissions, set(strings)
 
 
 def size_growth_lines(total_bytes: int, max_bytes: int, baseline_bytes, baseline_label, warn_growth_bytes: int):
@@ -177,12 +185,12 @@ def inspect_apk(apk_path: str, max_bytes: int, stretch_bytes: int):
                     forbidden_components_found.append(f"{forbidden} matched by {name}")
 
         manifest_raw = zf.read("AndroidManifest.xml")
-        package_name, version_code, version_name, permissions = parse_axml_strings_and_permissions(manifest_raw)
+        package_name, version_code, version_name, permissions, manifest_strings = parse_axml_strings_and_permissions(manifest_raw)
 
     largest_entries.sort(key=lambda x: x[1], reverse=True)
     top_10 = largest_entries[:10]
 
-    forbidden_perms_found = [p for p in permissions if is_forbidden_permission(p)]
+    forbidden_perms_found = [p for p in permissions if is_forbidden_permission(p, manifest_strings)]
 
     report = {
         "apk_path": apk_path,

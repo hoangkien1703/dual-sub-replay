@@ -20,10 +20,14 @@ NAMESPACE = "com.kienhoang.dualsubreplay"
 PLAY_PACKAGE = NAMESPACE + ".play"
 
 FORBIDDEN_PERMISSIONS = {
+    "android.permission.RECORD_AUDIO",
+    "android.permission.SYSTEM_ALERT_WINDOW",
     "android.permission.REQUEST_INSTALL_PACKAGES",
     "android.permission.FOREGROUND_SERVICE",
 }
 FORBIDDEN_COMPONENTS = {
+    "com.kienhoang.dualsubreplay.ui.ExploreCaptureService",
+    "com.kienhoang.dualsubreplay.ui.FloatingCaptionsActivity",
     "com.kienhoang.dualsubreplay.playback.WebVideoPlaybackService",
     "com.kienhoang.dualsubreplay.update.AppUpdateReceiver",
 }

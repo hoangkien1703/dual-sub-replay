@@ -13,6 +13,16 @@ class ForbiddenPermissionTests(unittest.TestCase):
             report_apk.is_forbidden_permission("android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK")
         )
 
+    def test_explore_permissions_require_both_capture_components(self):
+        for permission in report_apk.EXPLORE_PERMISSIONS:
+            self.assertTrue(report_apk.is_forbidden_permission(permission))
+            for component in report_apk.EXPLORE_COMPONENTS:
+                self.assertTrue(report_apk.is_forbidden_permission(permission, {component}))
+            self.assertFalse(report_apk.is_forbidden_permission(permission, report_apk.EXPLORE_COMPONENTS))
+        self.assertTrue(report_apk.is_forbidden_permission(
+            "android.permission.FOREGROUND_SERVICE_MICROPHONE", report_apk.EXPLORE_COMPONENTS
+        ))
+
     def test_other_foreground_service_types_stay_forbidden(self):
         for permission in (
             "android.permission.FOREGROUND_SERVICE_DATA_SYNC",

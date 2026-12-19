@@ -33,6 +33,16 @@ class PlayManifestTests(unittest.TestCase):
         found = check_play_manifest.problems(manifest)
         self.assertEqual(2, len(found), found)
 
+    def test_play_excludes_explore_capture(self):
+        manifest = HEAD + (
+            '<uses-permission android:name="android.permission.RECORD_AUDIO" />'
+            '<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />'
+            '<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />'
+            '<application><service android:name=".ui.ExploreCaptureService" />'
+            '<activity android:name=".ui.FloatingCaptionsActivity" /></application></manifest>'
+        )
+        self.assertEqual(5, len(check_play_manifest.problems(manifest)))
+
     def test_the_github_package_fails(self):
         manifest = HEAD.replace(".play", "") + "<application /></manifest>"
         found = check_play_manifest.problems(manifest)
