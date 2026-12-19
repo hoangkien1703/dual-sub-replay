@@ -27,4 +27,5 @@
     <string name="tabs_different_accounts_title">Dùng các tài khoản Google khác nhau</string>
     <string name="tabs_different_accounts_description">Thêm “Thẻ mới với tài khoản khác” trong mục Thẻ. Tài khoản 2 và 3 mỗi tài khoản giữ đăng nhập Google riêng; Tài khoản 1 là tài khoản bạn vẫn dùng. Tắt: mọi thẻ dùng Tài khoản 1.</string>
     <string name="tabs_different_accounts_unsupported">Dùng nhiều tài khoản Google cần Android System WebView mới hơn. Hãy cập nhật nó trên Google Play để dùng.</string>
+    <string name="tabs_name_web_browser">Trình duyệt web</string>
 </resources>
