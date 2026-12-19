@@ -114,7 +114,7 @@ internal fun ExplorePage(
                         onClose = close,
                     )
                 } else {
-                    if (!fullscreen) ExploreHeader(video.name, onBack = { open = null }, onClose = close)
+                    if (!fullscreen) ExploreHeader(video.name, onBack = { open = null })
                     ExploreVideo(
                         state = state,
                         actions = actions,
@@ -220,9 +220,8 @@ private fun RecentVideoRow(
 private fun ExploreHeader(
     name: String,
     onBack: () -> Unit,
-    onClose: () -> Unit,
 ) {
-    Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.padding(start = 4.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack, modifier = Modifier.testTag("explore_back")) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.explore_recent))
         }
@@ -233,7 +232,6 @@ private fun ExploreHeader(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        CloseIconButton(onClose)
     }
 }
 

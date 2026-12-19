@@ -34,4 +34,9 @@
     <string name="web_browser_subs_dom">이중 자막: 페이지 자막</string>
     <string name="web_browser_subs_live_ai">이중 자막: 실시간 AI</string>
     <string name="web_browser_subs_none">감지된 자막 트랙 없음</string>
+    <string name="web_browser_subs_file">이중 자막: 파일</string>
+    <string name="web_browser_add_subtitles">자막 파일 추가</string>
+    <string name="explore_sync_earlier">-0.5초</string>
+    <string name="explore_sync_later">+0.5초</string>
+    <string name="explore_sync_reset">싱크 %1$s</string>
 </resources>

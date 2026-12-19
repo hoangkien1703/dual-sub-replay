@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.kienhoang.dualsubreplay.R
@@ -85,6 +86,10 @@ internal class ExploreSession(
     var problem by mutableStateOf<Int?>(null)
         private set
 
+    /** Timing offset applied when matching cues to video playback, clamped to `±30s`. */
+    var subtitleOffsetMs by mutableLongStateOf(0L)
+        private set
+
     /** Where the video is now, so the lines around it are translated first. */
     var positionMs = 0L
 
@@ -124,6 +129,14 @@ internal class ExploreSession(
         translateMissing()
     }
 
+    fun shiftSubtitleOffset(deltaMs: Long) {
+        subtitleOffsetMs = (subtitleOffsetMs + deltaMs).coerceIn(-SUBTITLE_SYNC_MAX_MS, SUBTITLE_SYNC_MAX_MS)
+    }
+
+    fun resetSubtitleOffset() {
+        subtitleOffsetMs = 0L
+    }
+
     /** Uses the subtitle file [uri] (named [fileName]); its name may say the spoken language. */
     fun useSubtitleFile(
         uri: Uri,
@@ -149,6 +162,7 @@ internal class ExploreSession(
         val language = fileName?.let(::subtitleFileLanguage) ?: spoken
         if (language != spoken) translations = emptyMap()
         spoken = language
+        subtitleOffsetMs = 0L
         save(LocalTranscript(LocalTranscriptSource.FILE, language, parsed.cues))
         translateMissing()
         return null
@@ -159,6 +173,7 @@ internal class ExploreSession(
         translateJob?.cancel()
         transcript = null
         translations = emptyMap()
+        subtitleOffsetMs = 0L
         problem = null
         scope.launch(Dispatchers.IO) { store.deleteTranscript(video.id) }
     }

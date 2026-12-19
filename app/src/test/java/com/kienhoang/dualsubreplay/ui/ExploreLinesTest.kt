@@ -6,7 +6,7 @@ import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Which Explore line plays, and what a failed Gemini clip says. */
+/** Which Explore line plays, subtitle sync helpers, and what a failed Gemini clip says. */
 class ExploreLinesTest {
     private val lines =
         listOf(
@@ -26,6 +26,15 @@ class ExploreLinesTest {
     fun aLineStaysAMomentAfterItEndsThenTheScreenClears() {
         assertEquals(0, activeLine(lines, 2_300L))
         assertEquals(-1, activeLine(lines, 3_000L))
+    }
+
+    @Test
+    fun subtitleSyncShiftClampsAtZeroAndFormatsSignedSeconds() {
+        assertEquals(0L, shiftedPositionMs(300L, -500L))
+        assertEquals(1_500L, shiftedPositionMs(1_000L, 500L))
+        assertEquals("0.0s", formatSubtitleOffset(0L))
+        assertEquals("+0.5s", formatSubtitleOffset(500L))
+        assertEquals("-1.5s", formatSubtitleOffset(-1_500L))
     }
 
     @Test
