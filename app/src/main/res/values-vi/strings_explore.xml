@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="explore_title">Khám phá</string>
+    <string name="explore_beta">(beta)</string>
+    <string name="explore_open_video">Mở video trên điện thoại</string>
+    <string name="explore_open_video_body">Xem video của bạn với phụ đề song ngữ. Thêm tệp phụ đề của video, hoặc để AI viết phụ đề từ âm thanh.</string>
+    <string name="explore_recent">Video gần đây</string>
+    <string name="explore_stopped_at">Dừng ở %1$s</string>
+    <string name="explore_not_started">Chưa xem</string>
+    <string name="explore_remove_recent">Xóa %1$s khỏi video gần đây</string>
+    <string name="explore_error">Không phát được video này. Có thể nó đã bị chuyển hoặc xóa.</string>
+    <string name="explore_fullscreen">Toàn màn hình</string>
+    <string name="explore_add_subtitles">Thêm tệp phụ đề</string>
+    <string name="explore_remove_subtitles">Xóa phụ đề</string>
+    <string name="explore_remove_subtitles_ask">Xóa phụ đề của video này?</string>
+    <string name="explore_remove_subtitles_ai">Phụ đề AI sẽ mất một lúc để tạo lại.</string>
+    <string name="explore_ai_continue">Tiếp tục phụ đề AI</string>
+    <string name="explore_ai_note">Phụ đề AI dùng khóa Gemini miễn phí của bạn. Chỉ khi bạn nhấn, âm thanh của video mới được gửi đến Gemini, mỗi lần vài phút.</string>
+    <string name="explore_no_subtitles">Chưa có phụ đề. Thêm tệp phụ đề của video (.srt, .vtt hoặc .lrc), hoặc tạo bằng AI.</string>
+    <string name="explore_spoken">Ngôn ngữ nói: %1$s</string>
+    <string name="explore_spoken_unknown">Chọn ngôn ngữ nói</string>
+    <string name="explore_file_no_times">Tệp này không có mốc thời gian nên các dòng không theo được video.</string>
+    <string name="explore_no_sound">Video này không có âm thanh mà điện thoại đọc được.</string>
+    <string name="explore_sound_failed">Không đọc được âm thanh của video này.</string>
+</resources>

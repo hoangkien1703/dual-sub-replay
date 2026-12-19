@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="explore_title">Explore</string>
+    <string name="explore_beta">(beta)</string>
+    <string name="explore_open_video">Open a video on this phone</string>
+    <string name="explore_open_video_body">Watch your own videos with dual subtitles. Add the video\'s subtitle file, or let AI write subtitles from its sound.</string>
+    <string name="explore_recent">Recent videos</string>
+    <string name="explore_stopped_at">Stopped at %1$s</string>
+    <string name="explore_not_started">Not started yet</string>
+    <string name="explore_remove_recent">Remove %1$s from recent videos</string>
+    <string name="explore_error">Can\'t play this video. It may have been moved or deleted.</string>
+    <string name="explore_fullscreen">Full screen</string>
+    <string name="explore_add_subtitles">Add subtitle file</string>
+    <string name="explore_remove_subtitles">Remove subtitles</string>
+    <string name="explore_remove_subtitles_ask">Remove this video\'s subtitles?</string>
+    <string name="explore_remove_subtitles_ai">AI subtitles take a while to make again.</string>
+    <string name="explore_ai_continue">Continue AI subtitles</string>
+    <string name="explore_ai_note">AI subtitles use your free Gemini key. Only when you tap, the video\'s sound goes to Gemini, a few minutes at a time.</string>
+    <string name="explore_no_subtitles">No subtitles yet. Add the video\'s subtitle file (.srt, .vtt or .lrc), or make them with AI.</string>
+    <string name="explore_spoken">Spoken: %1$s</string>
+    <string name="explore_spoken_unknown">Pick the spoken language</string>
+    <string name="explore_file_no_times">This file has no times, so its lines can\'t follow the video.</string>
+    <string name="explore_no_sound">This video has no sound the phone can read.</string>
+    <string name="explore_sound_failed">Couldn\'t read this video\'s sound.</string>
+</resources>

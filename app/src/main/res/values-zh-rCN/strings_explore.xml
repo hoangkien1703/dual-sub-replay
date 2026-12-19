@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="explore_title">探索</string>
+    <string name="explore_beta">（测试版）</string>
+    <string name="explore_open_video">打开手机上的视频</string>
+    <string name="explore_open_video_body">用双语字幕观看你自己的视频。添加视频的字幕文件，或让 AI 根据声音写出字幕。</string>
+    <string name="explore_recent">最近的视频</string>
+    <string name="explore_stopped_at">停在 %1$s</string>
+    <string name="explore_not_started">尚未开始</string>
+    <string name="explore_remove_recent">从最近的视频中移除 %1$s</string>
+    <string name="explore_error">无法播放此视频。它可能已被移动或删除。</string>
+    <string name="explore_fullscreen">全屏</string>
+    <string name="explore_add_subtitles">添加字幕文件</string>
+    <string name="explore_remove_subtitles">移除字幕</string>
+    <string name="explore_remove_subtitles_ask">要删除此视频的字幕吗？</string>
+    <string name="explore_remove_subtitles_ai">重新生成 AI 字幕需要一些时间。</string>
+    <string name="explore_ai_continue">继续 AI 字幕</string>
+    <string name="explore_ai_note">AI 字幕使用你的免费 Gemini 密钥。只有在你点按时，视频的声音才会发送给 Gemini，每次几分钟。</string>
+    <string name="explore_no_subtitles">还没有字幕。添加视频的字幕文件（.srt、.vtt 或 .lrc），或用 AI 生成。</string>
+    <string name="explore_spoken">所说语言：%1$s</string>
+    <string name="explore_spoken_unknown">选择所说语言</string>
+    <string name="explore_file_no_times">此文件没有时间，所以字幕行无法跟随视频。</string>
+    <string name="explore_no_sound">此视频没有手机能读取的声音。</string>
+    <string name="explore_sound_failed">无法读取此视频的声音。</string>
+</resources>

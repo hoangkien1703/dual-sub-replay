@@ -1,0 +1,275 @@
+package com.kienhoang.dualsubreplay.ui
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.OpenableColumns
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.data.LocalVideo
+import com.kienhoang.dualsubreplay.data.LocalVideoStore
+import com.kienhoang.dualsubreplay.data.localVideoId
+import com.kienhoang.dualsubreplay.data.withOpenedVideo
+import com.kienhoang.dualsubreplay.data.withVideoPosition
+import com.kienhoang.dualsubreplay.ui.theme.IconButton
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+
+/** Where Explore keeps its recent list and subtitles: the app's own files, left out of backups. */
+internal fun exploreStore(context: Context): LocalVideoStore = LocalVideoStore(File(context.noBackupFilesDir, "explore"))
+
+/**
+ * Explore (GitHub build, owner pick 2026-12-19): videos saved on the phone with dual subtitles, from
+ * their subtitle file or written by Gemini from their sound on a tap. Opening a file asks no
+ * permission: the system file picker gives the app that one file.
+ */
+@Composable
+internal fun ExplorePage(
+    state: DualSubUiState,
+    actions: ExploreActions,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    val store = remember(context) { exploreStore(context) }
+    val scope = rememberCoroutineScope()
+    var recent by remember { mutableStateOf<List<LocalVideo>>(emptyList()) }
+    var open by remember { mutableStateOf<LocalVideo?>(null) }
+    var fullscreen by remember { mutableStateOf(false) }
+    LaunchedEffect(store) { recent = withContext(Dispatchers.IO) { store.recent() } }
+    val keep: (List<LocalVideo>) -> Unit = { videos ->
+        recent = videos
+        scope.launch(Dispatchers.IO) { store.saveRecent(videos) }
+    }
+    val play: (LocalVideo) -> Unit = { video ->
+        val (videos, dropped) = withOpenedVideo(recent, video.copy(openedAtMs = System.currentTimeMillis()))
+        dropped.forEach { forgetVideo(context, store, it) }
+        keep(videos)
+        open = videos.first()
+    }
+    val pick =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri?.scheme == "content") {
+                keepReadAccess(context, uri)
+                play(LocalVideo(localVideoId(uri.toString()), uri.toString(), displayName(context, uri).orEmpty()))
+            }
+        }
+    val back = {
+        if (fullscreen) fullscreen = false else open = null
+    }
+    FullScreenPage(onDismiss, backClosesPage = open == null, onBackStep = back) { close ->
+        Surface(Modifier.fillMaxSize()) {
+            Column(Modifier.safeDrawingPadding()) {
+                val video = open
+                if (video == null) {
+                    ExploreHome(
+                        recent = recent,
+                        onOpenFile = { pick.launch(arrayOf("video/*")) },
+                        onPlay = play,
+                        onRemove = { removed ->
+                            forgetVideo(context, store, removed)
+                            keep(recent.filter { it.id != removed.id })
+                        },
+                        onClose = close,
+                    )
+                } else {
+                    if (!fullscreen) ExploreHeader(video.name, onBack = { open = null }, onClose = close)
+                    ExploreVideo(
+                        state = state,
+                        actions = actions,
+                        store = store,
+                        video = video,
+                        fullscreen = fullscreen,
+                        onToggleFullscreen = { fullscreen = !fullscreen },
+                        onPosition = { positionMs, durationMs -> keep(withVideoPosition(recent, video.id, positionMs, durationMs)) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExploreHome(
+    recent: List<LocalVideo>,
+    onOpenFile: () -> Unit,
+    onPlay: (LocalVideo) -> Unit,
+    onRemove: (LocalVideo) -> Unit,
+    onClose: () -> Unit,
+) {
+    Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.explore_title), style = MaterialTheme.typography.headlineSmall)
+        ExploreBetaLabel(Modifier.padding(start = 8.dp).weight(1f))
+        CloseIconButton(onClose)
+    }
+    LazyColumn(
+        Modifier.fillMaxSize().testTag("explore_home"),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item {
+            Card(onClick = onOpenFile, modifier = Modifier.fillMaxWidth().testTag("explore_open_video")) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Default.OndemandVideo, null, Modifier.size(36.dp), tint = MaterialTheme.colorScheme.primary)
+                    Text(stringResource(R.string.explore_open_video), style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.explore_open_video_body), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+        if (recent.isNotEmpty()) {
+            item {
+                Text(
+                    stringResource(R.string.explore_recent),
+                    Modifier.padding(top = 8.dp),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
+            items(recent, key = { it.id }) { video -> RecentVideoRow(video, { onPlay(video) }, { onRemove(video) }) }
+        }
+    }
+}
+
+@Composable
+private fun RecentVideoRow(
+    video: LocalVideo,
+    onPlay: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onPlay)
+            .padding(vertical = 4.dp)
+            .testTag("explore_recent_${video.id}"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Default.OndemandVideo, null, Modifier.padding(end = 12.dp), tint = MaterialTheme.colorScheme.primary)
+        Column(Modifier.weight(1f)) {
+            Text(
+                video.name.ifBlank { stringResource(R.string.explore_title) },
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            val stopped =
+                if (video.positionMs > 0) {
+                    stringResource(R.string.explore_stopped_at, clockTime(video.positionMs))
+                } else {
+                    stringResource(R.string.explore_not_started)
+                }
+            Text(stopped, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        IconButton(onClick = onRemove) {
+            Icon(Icons.Default.Close, stringResource(R.string.explore_remove_recent, video.name))
+        }
+    }
+}
+
+@Composable
+private fun ExploreHeader(
+    name: String,
+    onBack: () -> Unit,
+    onClose: () -> Unit,
+) {
+    Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onBack, modifier = Modifier.testTag("explore_back")) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.explore_recent))
+        }
+        Text(
+            name,
+            Modifier.weight(1f),
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        CloseIconButton(onClose)
+    }
+}
+
+/** Keeps the picked file readable after the app restarts, so the recent list can open it again. */
+private fun keepReadAccess(
+    context: Context,
+    uri: Uri,
+) {
+    try {
+        context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    } catch (_: SecurityException) {
+        // Some file apps give a one-time grant only; the video still plays now.
+    }
+}
+
+/** Gives the file back and forgets its subtitles, once it leaves the recent list. */
+private fun forgetVideo(
+    context: Context,
+    store: LocalVideoStore,
+    video: LocalVideo,
+) {
+    try {
+        context.contentResolver.releasePersistableUriPermission(Uri.parse(video.uri), Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    } catch (_: SecurityException) {
+        // Never held, or already given back.
+    }
+    store.deleteTranscript(video.id)
+}
+
+/** The picked file's name as the file app shows it. */
+internal fun displayName(
+    context: Context,
+    uri: Uri,
+): String? =
+    try {
+        context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+            if (cursor.moveToFirst()) cursor.getString(0) else null
+        }
+    } catch (_: SecurityException) {
+        null
+    } catch (_: IllegalArgumentException) {
+        null
+    }
+
+/** The small "(beta)" next to Explore, on its page and in the menu (owner, 2026-12-19). */
+@Composable
+internal fun ExploreBetaLabel(modifier: Modifier = Modifier) {
+    Text(
+        stringResource(R.string.explore_beta),
+        modifier.testTag("explore_beta"),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.labelMedium,
+    )
+}

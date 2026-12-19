@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="explore_title">Kəşf et</string>
+    <string name="explore_beta">(beta)</string>
+    <string name="explore_open_video">Telefondakı videonu aç</string>
+    <string name="explore_open_video_body">Öz videolarınıza ikidilli altyazı ilə baxın. Videonun altyazı faylını əlavə edin və ya AI səsdən altyazı yazsın.</string>
+    <string name="explore_recent">Son videolar</string>
+    <string name="explore_stopped_at">%1$s anında dayandı</string>
+    <string name="explore_not_started">Hələ başlanmayıb</string>
+    <string name="explore_remove_recent">%1$s videosunu son videolardan sil</string>
+    <string name="explore_error">Bu video oynadıla bilmir. Köçürülmüş və ya silinmiş ola bilər.</string>
+    <string name="explore_fullscreen">Tam ekran</string>
+    <string name="explore_add_subtitles">Altyazı faylı əlavə et</string>
+    <string name="explore_remove_subtitles">Altyazını sil</string>
+    <string name="explore_remove_subtitles_ask">Bu videonun altyazıları silinsin?</string>
+    <string name="explore_remove_subtitles_ai">Süni intellekt altyazılarını yenidən yaratmaq vaxt aparır.</string>
+    <string name="explore_ai_continue">AI altyazısına davam et</string>
+    <string name="explore_ai_note">AI altyazıları pulsuz Gemini açarınızdan istifadə edir. Yalnız toxunduğunuzda videonun səsi hər dəfə bir neçə dəqiqə olmaqla Gemini-yə göndərilir.</string>
+    <string name="explore_no_subtitles">Hələ altyazı yoxdur. Videonun altyazı faylını (.srt, .vtt və ya .lrc) əlavə edin və ya AI ilə yaradın.</string>
+    <string name="explore_spoken">Danışılan dil: %1$s</string>
+    <string name="explore_spoken_unknown">Danışılan dili seçin</string>
+    <string name="explore_file_no_times">Bu faylda vaxtlar yoxdur, ona görə də sətirlər videonu izləyə bilmir.</string>
+    <string name="explore_no_sound">Bu videoda telefonun oxuya biləcəyi səs yoxdur.</string>
+    <string name="explore_sound_failed">Bu videonun səsi oxuna bilmədi.</string>
+</resources>

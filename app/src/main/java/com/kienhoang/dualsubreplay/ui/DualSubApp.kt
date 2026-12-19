@@ -169,6 +169,7 @@ fun DualSubApp(
         }
     }
     var showVocabulary by remember { mutableStateOf(false) }
+    var showExplore by remember { mutableStateOf(false) }
     var showProgress by remember { mutableStateOf(false) }
     // The no-captions card's "Add a free Gemini key" opens Settings → AI assistant.
     var aiSettingsRequestId by remember { mutableLongStateOf(0L) }
@@ -239,6 +240,11 @@ fun DualSubApp(
                     state = state,
                     webController = webController,
                     onVocabulary = { viewModel.selectLearningWord(null); webController.pause(); showVocabulary = true },
+                    onExplore = {
+                        viewModel.selectLearningWord(null)
+                        webController.pause()
+                        showExplore = true
+                    },
                     onProgress = {
                         viewModel.selectLearningWord(null)
                         webController.pause()
@@ -322,6 +328,7 @@ fun DualSubApp(
         }
         // A setup link from the landing site or a chat asks before it changes anything.
         if (state.onboardingCompleted) PendingSetupDialog()
+        if (showExplore) ExplorePage(state, viewModel.exploreActions) { showExplore = false }
         state.selectedLearningWord?.let { selection ->
             SelectedWordDialog(selection, state, savedWords, viewModel, webController, pronouncer) {
                 viewModel.selectLearningWord(null)
@@ -412,6 +419,7 @@ private fun DualSubExperience(
     state: DualSubUiState,
     webController: YouTubeWebController,
     onVocabulary: () -> Unit,
+    onExplore: () -> Unit,
     onProgress: () -> Unit,
     onAutoPronounceChange: (Boolean) -> Unit,
     playerMode: PlayerExperienceMode,
@@ -574,6 +582,7 @@ private fun DualSubExperience(
 
     AppNavigation(
         onPractice = onVocabulary,
+        onExplore = onExplore,
         onProgress = onProgress,
         onSettings = { showSettings = true },
         onVisibilityChange = onNavigationVisibilityChange,
