@@ -14,8 +14,13 @@ main's last green run, picture by picture:
   changed   the same name, a different picture
   new       only the PR has it (a new test or a renamed picture)
   removed   only main has it (listed only when the PR's device tests all passed)
+  status bar  differs only in the status bar's rows: the emulator sometimes draws an extra icon there
+            (a satellite, 2026-12-19), so these are listed by name without pictures
   unstable  differs, but also differs between main's last two green runs: an animation or a clock
             the test catches at a different moment, not this PR
+
+New pictures get the comment's picture budget before changed ones, since a new screen has never been
+looked at (2026-12-19: about 57 status-bar diffs once filled the budget and hid a PR's 4 new screens).
 
 Animation clips (docs/specs/2026-12-14-motion-clips-on-prs.md) are frame series saved by saveUiMotion and
 the holiday effect tests as `frames-<name>[.<N>ms]-<NNN>.webp` in the same folder (100 ms frames when the
@@ -60,6 +65,10 @@ PICTURE_WIDTH = 270
 # Largest difference in one color channel (0-255) that still counts as the same picture. The status bar's
 # run-to-run shading differs by 1 or 2; a real color change in the app is far larger.
 PIXEL_TOLERANCE = 4
+# The CI emulator is a Pixel 2 (420 dpi): its status bar is 24 dp, 63 pixel rows at the top of a picture.
+# Only whole-screen pictures, upright or sideways, have it; any other picture is compared in full.
+STATUS_BAR_ROWS = 63
+SCREEN_SIZES = {(1080, 1920), (1920, 1080)}
 
 MOTION_FRAME = re.compile(r"^frames-([A-Za-z0-9][A-Za-z0-9_-]{0,79})(?:\.([1-9][0-9]{1,3})ms)?-([0-9]{3})\.webp$")
 DEFAULT_FRAME_MS = 100
@@ -280,8 +289,10 @@ def _unfilter(kind, line, previous, pixel, masks):
     return bytes(out)
 
 
-def looks_same(first: bytes, second: bytes, tolerance=PIXEL_TOLERANCE) -> bool:
+def looks_same(first: bytes, second: bytes, tolerance=PIXEL_TOLERANCE, skip_rows=0) -> bool:
     """True when two PNGs have the same size and no color channel differs by more than tolerance.
+
+    Differences in the first skip_rows rows (the status bar) don't count when skip_rows is given.
 
     Rows whose compressed-filtered bytes match are only decoded as far as a later row needs them, so a
     picture that differs only in the status bar decodes about 50 rows, not 1,920.
@@ -296,7 +307,7 @@ def looks_same(first: bytes, second: bytes, tolerance=PIXEL_TOLERANCE) -> bool:
     stride = width * pixel + 1
     rows = [(row * stride, (row + 1) * stride) for row in range(height)]
     differing = [row for row, (start, end) in enumerate(rows) if raw_a[start:end] != raw_b[start:end]]
-    if not differing:
+    if not differing or differing[-1] < skip_rows:
         return True
     masks = _byte_masks(stride - 1)
     previous_a = previous_b = bytes(stride - 1)
@@ -309,7 +320,7 @@ def looks_same(first: bytes, second: bytes, tolerance=PIXEL_TOLERANCE) -> bool:
                 pixels_b = pixels_a
             else:
                 pixels_b = _unfilter(line_b[0], line_b[1:], previous_b, pixel, masks)
-                if pixels_a != pixels_b and max(map(abs, map(operator.sub, pixels_a, pixels_b))) > tolerance:
+                if row >= skip_rows and pixels_a != pixels_b and max(map(abs, map(operator.sub, pixels_a, pixels_b))) > tolerance:
                     return False
             previous_a, previous_b = pixels_a, pixels_b
     except ValueError:
@@ -324,10 +335,17 @@ def _same(first, second):
     return looks_same(Path(first[0]).read_bytes(), Path(second[0]).read_bytes())
 
 
+def _same_below_status_bar(first, second):
+    """Whether two whole-screen collect() entries differ only in the status bar's rows."""
+    if tuple(first[2]) not in SCREEN_SIZES or tuple(second[2]) not in SCREEN_SIZES:
+        return False
+    return looks_same(Path(first[0]).read_bytes(), Path(second[0]).read_bytes(), skip_rows=STATUS_BAR_ROWS)
+
+
 def compare(before, after, unstable=None):
     """Sorts the PR's screenshots against main's. Each argument is collect()'s dictionary."""
     unstable = unstable or {}
-    result = {"changed": [], "new": [], "removed": [], "unstable": [], "unchanged": 0}
+    result = {"changed": [], "new": [], "removed": [], "status_bar": [], "unstable": [], "unchanged": 0}
     for name in sorted(after):
         after_size = after[name][2]
         if name not in before:
@@ -336,6 +354,9 @@ def compare(before, after, unstable=None):
         before_size = before[name][2]
         if _same(before[name], after[name]):
             result["unchanged"] += 1
+            continue
+        if _same_below_status_bar(before[name], after[name]):
+            result["status_bar"].append(name)
             continue
         if name in unstable and not _same(unstable[name], before[name]):
             result["unstable"].append(name)
@@ -348,20 +369,23 @@ def compare(before, after, unstable=None):
 
 
 def copy_pictures(result, before, after, out, max_pictures):
-    """Copies the first max_pictures changed (then new) pictures; marks each entry `pictured`."""
+    """Copies the first max_pictures new (then changed) pictures; marks each entry `pictured`.
+
+    New pictures go first: nobody has seen them yet, while a changed one can be compared with main's.
+    """
     out = Path(out)
     (out / "before").mkdir(parents=True, exist_ok=True)
     (out / "after").mkdir(parents=True, exist_ok=True)
     budget = max_pictures
+    for entry in result["new"]:
+        entry["pictured"] = budget > 0
+        if entry["pictured"]:
+            shutil.copyfile(after[entry["name"]][0], out / "after" / f"{entry['name']}.png")
+            budget -= 1
     for entry in result["changed"]:
         entry["pictured"] = budget > 0
         if entry["pictured"]:
             shutil.copyfile(before[entry["name"]][0], out / "before" / f"{entry['name']}.png")
-            shutil.copyfile(after[entry["name"]][0], out / "after" / f"{entry['name']}.png")
-            budget -= 1
-    for entry in result["new"]:
-        entry["pictured"] = budget > 0
-        if entry["pictured"]:
             shutil.copyfile(after[entry["name"]][0], out / "after" / f"{entry['name']}.png")
             budget -= 1
 
@@ -439,6 +463,11 @@ def comment(result, base_url, run_url, commit, tests_failed=False):
     if tests_failed:
         lines += ["", "Some device tests failed, so some screenshots may be missing from this run."]
 
+    pictured_new = [entry for entry in new if entry.get("pictured")]
+    if pictured_new:
+        lines += ["", "| New screenshot | This PR |", "| --- | --- |"]
+        for entry in pictured_new:
+            lines.append(f"| `{entry['name']}` | {_picture(base_url, 'after', entry['name'])} |")
     pictured_changed = [entry for entry in changed if entry.get("pictured")]
     if pictured_changed:
         lines += ["", "| Screenshot | Main | This PR |", "| --- | --- | --- |"]
@@ -450,16 +479,22 @@ def comment(result, base_url, run_url, commit, tests_failed=False):
             lines.append(
                 f"| {label} | {_picture(base_url, 'before', name)} | {_picture(base_url, 'after', name)} |"
             )
-    pictured_new = [entry for entry in new if entry.get("pictured")]
-    if pictured_new:
-        lines += ["", "| New screenshot | This PR |", "| --- | --- |"]
-        for entry in pictured_new:
-            lines.append(f"| `{entry['name']}` | {_picture(base_url, 'after', entry['name'])} |")
-    left_out = [entry["name"] for entry in changed + new if not entry.get("pictured")]
+    left_out = [entry["name"] for entry in new + changed if not entry.get("pictured")]
     if left_out:
         lines += ["", f"Also different, without pictures here (see the run's artifact): {_names(left_out)}."]
     if result["removed"] and not tests_failed:
         lines += ["", f"No longer saved by this PR's tests: {_names(result['removed'])}."]
+    status_bar = result.get("status_bar") or []
+    if status_bar:
+        lines += [
+            "",
+            "<details><summary>"
+            f"{len(status_bar)} more differ only in the status bar (the emulator's icons), not shown"
+            "</summary>",
+            "",
+            _names(status_bar) + ".",
+            "</details>",
+        ]
     if result["unstable"]:
         lines += [
             "",
@@ -514,7 +549,8 @@ def main(argv=None):
         print(
             f"{len(after)} PR screenshots, {len(before)} on main: {len(result['changed'])} changed, "
             f"{len(result['new'])} new, {len(result['removed'])} removed, "
-            f"{len(result['unstable'])} unstable, {result['unchanged']} unchanged."
+            f"{len(result['status_bar'])} status bar only, {len(result['unstable'])} unstable, "
+            f"{result['unchanged']} unchanged."
         )
         motion = result["motion"]
         print(

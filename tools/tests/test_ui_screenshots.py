@@ -28,6 +28,23 @@ def png(width=2, height=2, color=(0, 0, 0, 255)):
     )
 
 
+def screen_png(marked_rows=(), width=1080, height=1920):
+    """A whole-screen RGB picture, black except for white rows in marked_rows (an icon, a changed line)."""
+
+    def chunk(kind, data):
+        body = kind + data
+        return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
+
+    black, white = b"\x00" + b"\x00" * 3 * width, b"\x00" + b"\xff" * 3 * width
+    raw = b"".join(white if row in marked_rows else black for row in range(height))
+    return (
+        ui_screenshots.PNG_SIGNATURE
+        + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+        + chunk(b"IDAT", zlib.compress(raw))
+        + chunk(b"IEND", b"")
+    )
+
+
 def filtered_png(rows, pixel=3, offset=0, only=None):
     """An 8-bit RGB (pixel=3) or RGBA (pixel=4) PNG of rows (lists of byte values), each row written with
     the PNG filters in turn (None, Sub, Up, Average, Paeth, starting at offset), or all with filter only."""
@@ -196,14 +213,29 @@ class UiScreenshotsTests(unittest.TestCase):
         self.assertEqual(0, code)
         result = json.loads((out / "result.json").read_text())
         self.assertTrue(result["compared"])
-        self.assertEqual([True, True, False], [entry["pictured"] for entry in result["changed"]])
-        self.assertFalse(result["new"][0]["pictured"])
+        # New screens get the budget first: nobody has seen them yet.
+        self.assertTrue(result["new"][0]["pictured"])
+        self.assertEqual([True, False, False], [entry["pictured"] for entry in result["changed"]])
         self.assertEqual(
-            ["screen-0.png", "screen-1.png"], sorted(path.name for path in (out / "after").iterdir())
+            ["new-screen.png", "screen-0.png"], sorted(path.name for path in (out / "after").iterdir())
         )
-        self.assertEqual(
-            ["screen-0.png", "screen-1.png"], sorted(path.name for path in (out / "before").iterdir())
-        )
+        self.assertEqual(["screen-0.png"], sorted(path.name for path in (out / "before").iterdir()))
+
+    def test_a_difference_only_in_the_status_bar_is_listed_apart(self):
+        self.save("main", "home", screen_png())
+        self.save("pr", "home", screen_png(marked_rows=range(12, 50)))
+        self.save("main", "settings", screen_png())
+        self.save("pr", "settings", screen_png(marked_rows=(63,)))
+        result = ui_screenshots.compare(self.collect("main"), self.collect("pr"), {})
+        self.assertEqual(["home"], result["status_bar"])
+        self.assertEqual(["settings"], [entry["name"] for entry in result["changed"]])
+
+    def test_a_small_picture_is_compared_in_full(self):
+        self.save("main", "card", screen_png(width=400, height=300))
+        self.save("pr", "card", screen_png(marked_rows=(5,), width=400, height=300))
+        result = ui_screenshots.compare(self.collect("main"), self.collect("pr"), {})
+        self.assertEqual([], result["status_bar"])
+        self.assertEqual(["card"], [entry["name"] for entry in result["changed"]])
 
     def test_compare_without_main_pictures_is_not_compared(self):
         self.save("pr", "screen", png())
@@ -241,6 +273,19 @@ class UiScreenshotsTests(unittest.TestCase):
         self.assertIn("without pictures here (see the run's artifact): `settings`", text)
         self.assertIn("No longer saved by this PR's tests: `old-shot`", text)
         self.assertIn("1 more differ, but they also differ between main's last two runs", text)
+        self.assertLess(text.index("| New screenshot |"), text.index("| Screenshot | Main |"))
+
+    def test_comment_lists_status_bar_differences_without_pictures(self):
+        text = ui_screenshots.comment(
+            self.result(status_bar=["home", "drawer"]),
+            "https://raw.githubusercontent.com/o/r/ui-screenshots/pr-5/77/",
+            "https://github.com/o/r/actions/runs/77",
+            "0123456789abcdef",
+        )
+        self.assertIn("No screen looks different from main", text)
+        self.assertIn("2 more differ only in the status bar (the emulator's icons), not shown", text)
+        self.assertIn("`home`, `drawer`", text)
+        self.assertNotIn("/after/home.png", text)
 
     def test_comment_without_changes_says_so(self):
         text = ui_screenshots.comment(self.result(), "https://x/y", "https://run", "abcdef1234")
