@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
@@ -55,6 +56,7 @@ internal fun AppNavigation(
 ) {
     val drawer = rememberDrawerState(DrawerValue.Closed)
     var draggingTab by remember { mutableStateOf(false) }
+    var pendingSponsorThankYou by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(drawer.currentValue, drawer.targetValue) {
         val open = drawer.currentValue == DrawerValue.Open || drawer.targetValue == DrawerValue.Open
@@ -88,6 +90,7 @@ internal fun AppNavigation(
                         onExplore = onExplore,
                         onProgress = onProgress,
                         onSettings = onSettings,
+                        onSponsorOpened = { pendingSponsorThankYou = true },
                     )
                 }
             },
@@ -101,6 +104,10 @@ internal fun AppNavigation(
                     if (!tvLayout) NavigationMenuButton { scope.launch { drawer.open() } }
                 }
                 AppNoticesHost()
+                SponsorReturnThankYouHost(
+                    pending = pendingSponsorThankYou,
+                    onConsumed = { pendingSponsorThankYou = false },
+                )
             }
         }
     }
@@ -118,6 +125,7 @@ private fun MenuSheet(
     onExplore: () -> Unit,
     onProgress: () -> Unit,
     onSettings: () -> Unit,
+    onSponsorOpened: () -> Unit = {},
 ) {
     val drawerScrollState = rememberScrollState()
     var viewportTop by remember { mutableFloatStateOf(0f) }
@@ -213,7 +221,11 @@ private fun MenuSheet(
                         }
                     }
                 }
-                DrawerLinkBar(showDivider = drawerScrollState.canScrollForward, beforeOpen = { closeMenu() })
+                DrawerLinkBar(
+                    showDivider = drawerScrollState.canScrollForward,
+                    beforeOpen = { closeMenu() },
+                    onSponsorOpened = onSponsorOpened,
+                )
             }
         }
     }

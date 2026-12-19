@@ -20,4 +20,9 @@
     <string name="navigation_license_summary">DualSub Replay © 2026 Hoang Trung Kien. Ứng dụng là phần mềm tự do theo Giấy phép MIT và không kèm bảo hành. Giấy phép của các thư viện đi kèm được liệt kê bên dưới; danh sách đầy đủ nằm trong tệp THIRD_PARTY_NOTICES.md trên kho GitHub.</string>
     <string name="settings_section_about_title">Giới thiệu</string>
     <string name="settings_about_summary">Chính sách quyền riêng tư và giấy phép mã nguồn mở</string>
+    <string name="sponsor_dialog_title">Ủng hộ DualSub Replay</string>
+    <string name="sponsor_dialog_message">Cảm ơn bạn đã dùng DualSub Replay! Ứng dụng do một người làm và luôn miễn phí cho mọi người. Nếu ứng dụng giúp bạn học tốt hơn, bạn có thể tài trợ trên GitHub để duy trì dự án.</string>
+    <string name="sponsor_tier_monthly">$%1$d / tháng</string>
+    <string name="sponsor_dialog_later">Để sau</string>
+    <string name="sponsor_return_thank_you">Cảm ơn bạn, điều này rất có ý nghĩa ❤️</string>
 </resources>

@@ -32,6 +32,17 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   bar short: only Check for updates scrolls with the menu. App language lives in Settings > App, near the end, with
   the language in use on its line (owner pick 2026-12-16: rarely changed, but easy to find there, not the first row),
   and Privacy policy and Open-source licenses live in Settings > About. Code: `DrawerLinkBar` in `ui/DrawerFooter.kt`; test `DrawerLinkBarUiTest`.
+- **The Sponsors heart opens a small "Support DualSub Replay" box, GitHub build only** (owner ask 2026-12-19,
+  [spec](../specs/2026-12-19-support-sponsor-dialog.md)). It never opens automatically or nags—only on an explicit
+  tap of the heart, closing the drawer first like Report a problem. On open it plays the "Heartbloom Burst" animation (sculpted rose-to-coral hero heart with
+  squash-and-stretch spring, dual concentric shockwave rings, and 16 bursting particles) at 0.35× slow-mo
+  speed (~4.3 s, zero idle loop), resting on the calm sculpted crest; when Android's "Remove animations"
+  setting (`systemAnimationsOff`) is on, it shows the static crest immediately. It shows a
+  warm, no-pressure message, three monthly tier chips ($3, $5, $10) that reuse `sponsorUrl`, "Maybe later" and
+  "Sponsor on GitHub", plus a top-right X. On returning from the Sponsors page, the app shows one soft
+  "Thank you, it means a lot ❤️" snackbar once for that visit (exempt from the home-page-only rule as a direct
+  response to the user's tap), worded as thanks for support rather than assuming they sponsored. Code:
+  `app/src/github/java/com/kienhoang/dualsubreplay/ui/SupportSponsorDialog.kt` (no-op stub in `app/src/play/java`).
 
 ## Explore (videos on the phone)
 

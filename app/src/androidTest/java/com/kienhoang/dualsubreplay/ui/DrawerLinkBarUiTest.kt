@@ -81,4 +81,44 @@ class DrawerLinkBarUiTest {
         compose.onNodeWithText("Join our Discord").assertIsDisplayed()
         saveUiEvidence("navigation-drawer-link-name")
     }
+
+    @Test fun tappingSponsorHeartOpensSupportDialogAndDismissesCleanly() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val prefs = context.getSharedPreferences("dual_sub_preferences", 0)
+        val previousTheme = prefs.getString(APP_COLOR_THEME_PREFERENCE, null)
+        try {
+            prefs.edit().putString(APP_COLOR_THEME_PREFERENCE, DEFAULT_APP_COLOR_THEME_KEY).commit()
+            compose.setContent {
+                DualSubTheme {
+                    AppNavigation(onPractice = {}, onSettings = {}) { menu -> menu() }
+                }
+            }
+            compose.onNodeWithTag("navigation_menu_button").performClick()
+            compose.onNodeWithTag("sponsor_link").performClick()
+            compose.onNodeWithTag("support_sponsor_dialog").assertIsDisplayed()
+            compose.onNodeWithText("Support DualSub Replay").assertIsDisplayed()
+            compose.onNodeWithTag("sponsor_tier_3").assertIsDisplayed()
+            compose.onNodeWithTag("sponsor_tier_5").assertIsDisplayed()
+            compose.onNodeWithTag("sponsor_tier_10").assertIsDisplayed()
+            compose.onNodeWithTag("sponsor_dialog_open").assertIsDisplayed()
+            saveUiEvidence("sponsor-dialog-dark")
+
+            prefs.edit().putString(APP_COLOR_THEME_PREFERENCE, "light").commit()
+            compose.waitForIdle()
+            saveUiEvidence("sponsor-dialog-light")
+
+            compose.onNodeWithTag("sponsor_dialog_later").performClick()
+            compose.onNodeWithTag("support_sponsor_dialog").assertDoesNotExist()
+        } finally {
+            prefs
+                .edit()
+                .apply {
+                    if (previousTheme == null) {
+                        remove(APP_COLOR_THEME_PREFERENCE)
+                    } else {
+                        putString(APP_COLOR_THEME_PREFERENCE, previousTheme)
+                    }
+                }.commit()
+        }
+    }
 }

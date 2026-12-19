@@ -78,6 +78,7 @@ FORBIDDEN_MAPPING_CLASSES = (
     "com.kienhoang.dualsubreplay.data.UpdateDownloadsKt",
     "com.kienhoang.dualsubreplay.data.GitHubReleaseUpdatesKt",
     "com.kienhoang.dualsubreplay.ui.AdSkipSettingsUiKt",
+    "com.kienhoang.dualsubreplay.ui.SupportSponsorDialogKt",
     "com.kienhoang.dualsubreplay.ui.BilibiliWebScriptsKt",
     "com.kienhoang.dualsubreplay.assistant.AiLiveAudioCaptioner",
     "com.kienhoang.dualsubreplay.assistant.AiLiveTranscriber",

@@ -20,4 +20,9 @@
     <string name="navigation_license_summary">DualSub Replay © 2026 Hoang Trung Kien. The app is free software under the MIT License and comes without warranty. The licences of the libraries it includes follow; the full list is in THIRD_PARTY_NOTICES.md in the GitHub repository.</string>
     <string name="settings_section_about_title">About</string>
     <string name="settings_about_summary">Privacy policy and open-source licenses</string>
+    <string name="sponsor_dialog_title">Support DualSub Replay</string>
+    <string name="sponsor_dialog_message">Thank you for using DualSub Replay! It\'s made by one person and stays free for everyone. If it helps you learn, you can sponsor it on GitHub to keep it going.</string>
+    <string name="sponsor_tier_monthly">$%1$d / month</string>
+    <string name="sponsor_dialog_later">Maybe later</string>
+    <string name="sponsor_return_thank_you">Thank you, it means a lot ❤️</string>
 </resources>
