@@ -22,4 +22,16 @@
     <string name="explore_file_no_times">This file has no times, so its lines can\'t follow the video.</string>
     <string name="explore_no_sound">This video has no sound the phone can read.</string>
     <string name="explore_sound_failed">Couldn\'t read this video\'s sound.</string>
+    <string name="explore_browse_web">Browse any website</string>
+    <string name="explore_browse_web_body">Watch web videos with dual subtitles or read articles with bilingual translation</string>
+    <string name="web_browser_back">Back</string>
+    <string name="web_browser_forward">Forward</string>
+    <string name="web_browser_reload">Reload</string>
+    <string name="web_browser_address_hint">Search or enter URL</string>
+    <string name="web_browser_bilingual_read">Bilingual Read</string>
+    <string name="web_browser_live_ai_subs">Live AI subtitles</string>
+    <string name="web_browser_subs_track">Dual subtitles: track</string>
+    <string name="web_browser_subs_dom">Dual subtitles: page captions</string>
+    <string name="web_browser_subs_live_ai">Dual subtitles: Live AI</string>
+    <string name="web_browser_subs_none">No subtitle track detected</string>
 </resources>
