@@ -34,4 +34,9 @@
     <string name="web_browser_subs_dom">双语字幕：页面字幕</string>
     <string name="web_browser_subs_live_ai">双语字幕：实时 AI</string>
     <string name="web_browser_subs_none">未检测到字幕轨道</string>
+    <string name="web_browser_subs_file">双语字幕：文件</string>
+    <string name="web_browser_add_subtitles">添加字幕文件</string>
+    <string name="explore_sync_earlier">-0.5秒</string>
+    <string name="explore_sync_later">+0.5秒</string>
+    <string name="explore_sync_reset">同步 %1$s</string>
 </resources>

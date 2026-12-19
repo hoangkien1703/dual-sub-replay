@@ -34,4 +34,9 @@
     <string name="web_browser_subs_dom">Legendas duplas: legendas da página</string>
     <string name="web_browser_subs_live_ai">Legendas duplas: IA ao vivo</string>
     <string name="web_browser_subs_none">Nenhuma faixa de legenda detectada</string>
+    <string name="web_browser_subs_file">Legendas duplas: arquivo</string>
+    <string name="web_browser_add_subtitles">Adicionar arquivo de legenda</string>
+    <string name="explore_sync_earlier">-0.5s</string>
+    <string name="explore_sync_later">+0.5s</string>
+    <string name="explore_sync_reset">Sinc. %1$s</string>
 </resources>

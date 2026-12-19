@@ -15,10 +15,13 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -78,9 +81,11 @@ import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.data.WordTap
 import com.kienhoang.dualsubreplay.ui.theme.FilterChip
 import com.kienhoang.dualsubreplay.ui.theme.IconButton
+import com.kienhoang.dualsubreplay.ui.theme.TextButton
 import kotlinx.coroutines.flow.MutableStateFlow
 
 private val ALL_HTTPS_ORIGINS = setOf("*")
+private val SUBTITLE_MIME_TYPES = arrayOf("text/*", "application/x-subrip", "application/octet-stream", "*/*")
 
 private data class GeneralWebFullscreen(
     val view: View,
@@ -90,7 +95,8 @@ private data class GeneralWebFullscreen(
 /**
  * General-purpose in-app WebView tab opened from Explore (beta) → "Browse any website".
  * Shares the app's existing [android.webkit.CookieManager], grants Widevine L3 protected media
- * permissions, runs 3-tier HTML5 video dual subtitles, and provides Bilingual Article Reader mode.
+ * permissions, runs multi-tier HTML5 video dual subtitles (track, local file, DOM, or optional
+ * Live AI), and provides Bilingual Article Reader mode.
  */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -245,6 +251,17 @@ private fun WebBrowserContent(
     fullscreenSession: GeneralWebFullscreen?,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+    val pickSubtitleFile =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) session.useSubtitleFile(context, uri, displayName(context, uri))
+        }
+    val replayLine: (SubtitleSegment) -> Unit = { line ->
+        val seekTarget = (line.startMs - session.subtitleOffsetMs).coerceAtLeast(0L)
+        webView.evaluateJavascript(webSeekVideoScript(seekTarget), null)
+    }
+    val overlaySegment = session.currentOverlaySegment()
+
     Column(modifier.fillMaxSize().testTag("web_browser_screen")) {
         WebBrowserToolbar(
             address = addressText,
@@ -274,10 +291,11 @@ private fun WebBrowserContent(
         Box(Modifier.weight(1f).fillMaxWidth()) {
             AndroidView(factory = { webView }, modifier = Modifier.fillMaxSize())
             WebVideoSubtitleOverlay(
-                segment = session.currentOverlaySegment(),
+                segment = overlaySegment,
                 state = state,
                 sourceLanguage = session.resolvedSourceCode(),
                 targetLanguage = session.targetLanguage,
+                onReplay = { overlaySegment?.let(replayLine) },
                 onWordClick = session::onSubtitleWordTap,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 12.dp, vertical = 12.dp),
             )
@@ -285,7 +303,13 @@ private fun WebBrowserContent(
         if (session.hasVideo) {
             WebVideoControlBar(
                 tier = session.tier,
+                subtitleOffsetMs = session.subtitleOffsetMs,
+                fileProblem = session.fileProblem,
                 liveAiEnabled = session.liveAiEnabled,
+                onAddSubtitleFile = { pickSubtitleFile.launch(SUBTITLE_MIME_TYPES) },
+                onRemoveFileSubtitles = session::clearFileSubtitles,
+                onShiftOffset = session::shiftSubtitleOffset,
+                onResetOffset = session::resetSubtitleOffset,
                 onToggleLiveAi = session::toggleLiveAi,
             )
         }
@@ -294,10 +318,11 @@ private fun WebBrowserContent(
     fullscreenSession?.let { activeFullscreen ->
         WebBrowserFullscreenDialog(
             sessionView = activeFullscreen.view,
-            overlaySegment = session.currentOverlaySegment(),
+            overlaySegment = overlaySegment,
             state = state,
             sourceLanguage = session.resolvedSourceCode(),
             targetLanguage = session.targetLanguage,
+            onReplay = { overlaySegment?.let(replayLine) },
             onWordClick = session::onSubtitleWordTap,
             onDismiss = { webView.webChromeClient?.onHideCustomView() },
         )
@@ -576,6 +601,7 @@ private fun WebVideoSubtitleOverlay(
     state: DualSubUiState,
     sourceLanguage: String,
     targetLanguage: String,
+    onReplay: () -> Unit,
     onWordClick: (WordTap) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -589,7 +615,7 @@ private fun WebVideoSubtitleOverlay(
             segment = line,
             active = true,
             fontScale = state.fontScale,
-            onReplay = {},
+            onReplay = onReplay,
             wordLearningEnabled = state.wordLearningEnabled,
             wordLearningTarget = state.wordLearningTarget,
             tapToLearnEnabled = state.tapToLearnEnabled,
@@ -604,37 +630,105 @@ private fun WebVideoSubtitleOverlay(
 @Composable
 private fun WebVideoControlBar(
     tier: WebSubtitleTier,
+    subtitleOffsetMs: Long,
+    fileProblem: Int?,
     liveAiEnabled: Boolean,
+    onAddSubtitleFile: () -> Unit,
+    onRemoveFileSubtitles: () -> Unit,
+    onShiftOffset: (Long) -> Unit,
+    onResetOffset: () -> Unit,
     onToggleLiveAi: () -> Unit,
 ) {
     val statusText =
         when (tier) {
             WebSubtitleTier.TRACK -> stringResource(R.string.web_browser_subs_track)
+            WebSubtitleTier.FILE -> stringResource(R.string.web_browser_subs_file)
             WebSubtitleTier.DOM -> stringResource(R.string.web_browser_subs_dom)
             WebSubtitleTier.LIVE_AI -> stringResource(R.string.web_browser_subs_live_ai)
             WebSubtitleTier.NONE -> stringResource(R.string.web_browser_subs_none)
         }
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 2.dp) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).testTag("web_browser_video_bar"),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Subtitles, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.width(8.dp))
-                Text(statusText, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
-            }
-            if (LIVE_AUDIO_CAPTIONS_BUILT && (tier == WebSubtitleTier.NONE || liveAiEnabled)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).testTag("web_browser_video_bar")) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Row(
+                    modifier = Modifier.align(Alignment.CenterVertically),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Default.Subtitles, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.width(8.dp))
+                    Text(statusText, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
+                }
                 FilterChip(
-                    selected = liveAiEnabled,
-                    onClick = onToggleLiveAi,
-                    label = { Text(stringResource(R.string.web_browser_live_ai_subs)) },
-                    leadingIcon = { Icon(Icons.Default.AutoAwesome, null, Modifier.size(16.dp)) },
-                    modifier = Modifier.testTag("web_browser_live_ai_toggle"),
+                    selected = tier == WebSubtitleTier.FILE,
+                    onClick = if (tier == WebSubtitleTier.FILE) onRemoveFileSubtitles else onAddSubtitleFile,
+                    label = {
+                        Text(
+                            stringResource(
+                                if (tier == WebSubtitleTier.FILE) {
+                                    R.string.explore_remove_subtitles
+                                } else {
+                                    R.string.web_browser_add_subtitles
+                                },
+                            ),
+                        )
+                    },
+                    modifier = Modifier.testTag("web_browser_file_subtitles"),
+                )
+                if (LIVE_AUDIO_CAPTIONS_BUILT && (tier == WebSubtitleTier.NONE || liveAiEnabled)) {
+                    FilterChip(
+                        selected = liveAiEnabled,
+                        onClick = onToggleLiveAi,
+                        label = { Text(stringResource(R.string.web_browser_live_ai_subs)) },
+                        leadingIcon = { Icon(Icons.Default.AutoAwesome, null, Modifier.size(16.dp)) },
+                        modifier = Modifier.testTag("web_browser_live_ai_toggle"),
+                    )
+                }
+            }
+            if (tier == WebSubtitleTier.FILE || tier == WebSubtitleTier.TRACK) {
+                SubtitleSyncRow(
+                    offsetMs = subtitleOffsetMs,
+                    onShift = onShiftOffset,
+                    onReset = onResetOffset,
+                    testTagPrefix = "web_browser_sync",
+                )
+            }
+            fileProblem?.let { problemRes ->
+                Text(
+                    stringResource(problemRes),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
                 )
             }
         }
+    }
+}
+
+/** Compact `-0.5s` / offset / `+0.5s` row shared by web and local video subtitle tools. */
+@Composable
+internal fun SubtitleSyncRow(
+    offsetMs: Long,
+    onShift: (Long) -> Unit,
+    onReset: () -> Unit,
+    testTagPrefix: String,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        TextButton(
+            onClick = { onShift(-SUBTITLE_SYNC_STEP_MS) },
+            modifier = Modifier.testTag("${testTagPrefix}_earlier"),
+        ) { Text(stringResource(R.string.explore_sync_earlier)) }
+        TextButton(
+            onClick = onReset,
+            enabled = offsetMs != 0L,
+            modifier = Modifier.testTag("${testTagPrefix}_reset"),
+        ) { Text(stringResource(R.string.explore_sync_reset, formatSubtitleOffset(offsetMs))) }
+        TextButton(
+            onClick = { onShift(SUBTITLE_SYNC_STEP_MS) },
+            modifier = Modifier.testTag("${testTagPrefix}_later"),
+        ) { Text(stringResource(R.string.explore_sync_later)) }
     }
 }
 
@@ -645,6 +739,7 @@ private fun WebBrowserFullscreenDialog(
     state: DualSubUiState,
     sourceLanguage: String,
     targetLanguage: String,
+    onReplay: () -> Unit,
     onWordClick: (WordTap) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -667,6 +762,7 @@ private fun WebBrowserFullscreenDialog(
                 state = state,
                 sourceLanguage = sourceLanguage,
                 targetLanguage = targetLanguage,
+                onReplay = onReplay,
                 onWordClick = onWordClick,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 24.dp, vertical = 16.dp),
             )

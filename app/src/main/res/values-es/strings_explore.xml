@@ -34,4 +34,9 @@
     <string name="web_browser_subs_dom">Subtítulos duales: subtítulos de la página</string>
     <string name="web_browser_subs_live_ai">Subtítulos duales: IA en vivo</string>
     <string name="web_browser_subs_none">No se detectó ninguna pista de subtítulos</string>
+    <string name="web_browser_subs_file">Subtítulos duales: archivo</string>
+    <string name="web_browser_add_subtitles">Añadir archivo de subtítulos</string>
+    <string name="explore_sync_earlier">-0.5s</string>
+    <string name="explore_sync_later">+0.5s</string>
+    <string name="explore_sync_reset">Sinc. %1$s</string>
 </resources>

@@ -34,4 +34,9 @@
     <string name="web_browser_subs_dom">Dual subtitles: page captions</string>
     <string name="web_browser_subs_live_ai">Dual subtitles: Live AI</string>
     <string name="web_browser_subs_none">No subtitle track detected</string>
+    <string name="web_browser_subs_file">Dual subtitles: file</string>
+    <string name="web_browser_add_subtitles">Add subtitle file</string>
+    <string name="explore_sync_earlier">-0.5s</string>
+    <string name="explore_sync_later">+0.5s</string>
+    <string name="explore_sync_reset">Sync %1$s</string>
 </resources>
