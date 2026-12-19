@@ -537,7 +537,7 @@ internal class WebBrowserSession(
         private set
 
     fun retrySubtitles() {
-        if (trackCues.isNotEmpty())translateTrackCues() else currentOverlaySegment()?.let { translateSingleLine(it.originalText) }
+        if (trackCues.isNotEmpty()) translateTrackCues() else currentOverlaySegment()?.let { translateSingleLine(it.originalText) }
     }
 
     private fun translateTrackCues() {
@@ -554,8 +554,8 @@ internal class WebBrowserSession(
                 val ordered = (cues.drop(from) + cues.take(from)).map { it.text }.distinct()
                 for (batch in ordered.filterNot(translations::containsKey).chunked(MAX_WEB_TRANSLATE_BATCH)) {
                     val done = translateBatchSafe(source, targetLanguage, batch)
-                    if (done == null || done.size != batch.size || done.any { it.isNullOrBlank() })translationFailed = true
-                    if (done == null)break
+                    if (done == null || done.size != batch.size || done.any { it.isNullOrBlank() }) translationFailed = true
+                    if (done == null) break
                     translations =
                         translations + batch.zip(done).mapNotNull { (orig, tr) -> tr?.takeIf { it.isNotBlank() }?.let { orig to it } }
                 }

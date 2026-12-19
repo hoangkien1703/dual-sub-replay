@@ -267,7 +267,7 @@ private fun WebBrowserLifecycle(
             lifecycleOwner.lifecycle.removeObserver(observer)
             session.setBilingualRead(false)
             session.stopLiveAi()
-            ExplorePlaces.rememberPosition(webView)
+            ExplorePlaces.rememberPosition(webView, session.videoPositionMs)
             webView.onPause()
             webView.destroy()
         }
@@ -304,6 +304,7 @@ private fun WebBrowserContent(
         webView.evaluateJavascript(webSeekVideoScript(seekTarget), null)
     }
     val panel = remember(session.pageId) { WebPanel() }
+    RememberBookmark(webView, session)
     val overlaySegment = session.currentOverlaySegment()
     val compact = compactToolbar(webView, session.pageId)
     Column(modifier.fillMaxSize().testTag("web_browser_screen")) {
@@ -354,7 +355,7 @@ private fun WebBrowserContent(
         }
         if (session.hasVideo) {
             WebStudyPanel(panel, session, state, webView, overlaySegment, replayLine)
-            if (session.translationFailed)RetrySubtitles(session::retrySubtitles)
+            if (session.translationFailed) RetrySubtitles(session::retrySubtitles)
             if (panel.tools || session.fileProblem != null || session.liveAiEnabled) {
                 WebVideoControlBar(
                     tier = session.tier,
@@ -1085,7 +1086,7 @@ private fun ReaderOptions(
     }) { Text(stringResource(R.string.reader_selection)) }
     var saved by remember(url) { mutableStateOf(ExplorePlaces.saved(view.context, url)) }
     TextButton(onClick = {
-        saved = ExplorePlaces.toggle(view)
+        saved = ExplorePlaces.toggle(view, session.videoPositionMs)
         dismiss()
     }) {
         Icon(Icons.Default.Star, null)
@@ -1227,4 +1228,23 @@ private fun compactToolbar(
     }
 
     return compact
+}
+
+/** Restore saved, paused video positions without starting playback. */
+@Composable
+private fun RememberBookmark(
+    view: WebView,
+    session: WebBrowserSession,
+) {
+    val available = session.hasVideo && session.videoDurationMs > 0
+    LaunchedEffect(view, session.pageId, available) {
+        if (available) {
+            val ms = ExplorePlaces.videoPosition(view)
+            if (ms > 0) view.evaluateJavascript("window.__dsrResumePoint?.($ms)", null)
+        }
+        while (true) {
+            kotlinx.coroutines.delay(5000)
+            ExplorePlaces.rememberPosition(view, session.videoPositionMs)
+        }
+    }
 }

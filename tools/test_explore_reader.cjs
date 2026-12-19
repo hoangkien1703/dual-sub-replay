@@ -29,6 +29,16 @@ const script = source.split('internal fun readerScript')[1].split('"""')[1]
     assert.equal(await page.locator('article .dsr-bilingual-tr').count(),1);
     await page.evaluate(()=>__dsrBilingual.stop());
     assert.equal(await page.locator('.dsr-bilingual-tr,[data-dsr-id]').count(),0);
+    await page.setContent('<p>Always keep this readable.</p>');
+    await page.evaluate(()=>{window.sent=[];window.DualSubWebBridge={onBilingualBlocks:(run,lang,json)=>sent.push(...JSON.parse(json))};});
+    await page.evaluate(script.replace('const mode = 0;', 'const mode = 1;'));
+    await page.waitForFunction(()=>sent.length===1);
+    assert(await page.locator('p').isVisible());
+    await page.evaluate(()=>__dsrBilingual.apply({[sent[0].id]:'Translated'}));
+    assert(await page.locator('p').isHidden());
+    await page.evaluate(()=>document.querySelector('.dsr-bilingual-tr').remove());
+    await page.locator('p').waitFor({state:'visible'});
+    await page.evaluate(()=>__dsrBilingual.stop());
     console.log('Explore reader fixtures passed');
   } finally { await browser.close(); }
 })();

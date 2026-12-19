@@ -189,6 +189,11 @@ internal val WEB_BROWSER_VIDEO_HOOK_SCRIPT =
         return best;
       };
 
+      window.__dsrResumePoint = function(ms) {
+        const v = boundVideo || pickVideo();
+        if (!v || !v.paused || v.currentTime > 1 || !Number.isFinite(v.duration)) return;
+        if (ms > 0 && ms < v.duration * 1000 - 1500) v.currentTime = ms / 1000;
+      };
       window.__dsrStudyPause = function(paused) {
         const v = boundVideo || pickVideo();
         if (v) { if (paused) v.pause(); else v.play().catch(function() {}); }
@@ -294,7 +299,7 @@ private val READER_TEMPLATE =
       const clean = el => (el.innerText || '').replace(/\s+/g,' ').trim();
       function skip(el) {
         for (let node = el; node; node = node.getRootNode().host) {
-          if (node.closest(ignored)) return true;
+          if (node.closest(ignored) || node.isContentEditable) return true;
         }
         return el.querySelector(ignored + ',video,iframe,' + semantic) ||
           (!el.matches(semantic) && (el.parentElement?.closest(semantic) ||
@@ -304,7 +309,10 @@ private val READER_TEMPLATE =
       function send() {
         flushTimer = null;
         const batch = pending.splice(0,8);
-        if (batch.length) bridge.onBilingualBlocks(run, document.documentElement.lang || '', JSON.stringify(batch));
+        if (batch.length) {
+          try { bridge.onBilingualBlocks(run, document.documentElement.lang || '', JSON.stringify(batch)); }
+          catch (_) { /* The native timeout offers retry if this WebView has detached. */ }
+        }
         if (pending.length) flushTimer = setTimeout(send,120);
       }
       const observer = new IntersectionObserver(entries => {
@@ -348,7 +356,7 @@ private val READER_TEMPLATE =
       function update() {
         timer = null;
         for (const [id,r] of records) {
-          if (!r.el.isConnected || (dirty.has(r.el) && (skip(r.el) || clean(r.el) !== r.text))) {
+          if (!r.el.isConnected || (r.tr && !r.tr.isConnected) || (dirty.has(r.el) && (skip(r.el) || clean(r.el) !== r.text))) {
             clear(r);
             records.delete(id);
           }
@@ -366,7 +374,19 @@ private val READER_TEMPLATE =
           const parent = m.target.nodeType === 1 ? m.target : m.target.parentElement;
           if (parent?.closest('.dsr-bilingual-tr')) continue;
           const nodes = [...m.addedNodes,...m.removedNodes];
-          if (nodes.length && nodes.every(n=>n.classList?.contains('dsr-bilingual-tr'))) continue;
+          if (nodes.length && nodes.every(n=>n.classList?.contains('dsr-bilingual-tr'))) {
+              // A framework may reconcile the DOM and remove the translation only.
+              // Reveal the source immediately without fighting it in a reinsertion loop.
+              for (const n of m.removedNodes) {
+                const id = n.getAttribute('data-dsr-for');
+                const record = records.get(id);
+                if (record && record.tr === n && !n.isConnected) {
+                  clear(record);
+                  records.delete(id);
+                }
+              }
+              continue;
+            }
           const block = parent?.closest('[data-dsr-id]');
           if (block) dirty.add(block);
           for (const node of m.addedNodes) if (node.nodeType === 1) dirty.add(node);
@@ -429,6 +449,7 @@ private val READER_TEMPLATE =
             if (!r.parts.every(Boolean)) continue;
             const tr = document.createElement('div');
             tr.className = 'dsr-bilingual-tr';
+            tr.setAttribute('data-dsr-for',id);
             tr.dir = 'auto';
             tr.textContent = r.parts.join(' ');
             const before = r.el.getBoundingClientRect().bottom;

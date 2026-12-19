@@ -267,8 +267,8 @@ internal class ExploreSession(
                         } catch (_: Exception) {
                             null
                         }
-                    if (done == null || done.size != batch.size || done.any { it.isNullOrBlank() })translationFailed = true
-                    if (done == null)break
+                    if (done == null || done.size != batch.size || done.any { it.isNullOrBlank() }) translationFailed = true
+                    if (done == null) break
                     translations = translations +
                         batch.zip(done).mapNotNull { (line, text) ->
                             text?.takeIf { it.isNotBlank() }?.let { line to it }

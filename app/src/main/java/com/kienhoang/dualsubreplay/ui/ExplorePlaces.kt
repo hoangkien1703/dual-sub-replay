@@ -22,22 +22,42 @@ internal object ExplorePlaces {
     fun remove(
         context: Context,
         url: String,
-    ) = prefs(context).edit().remove(url).apply()
+    ) = prefs(context)
+        .edit()
+        .remove(url)
+        .remove("video:$url")
+        .apply()
 
-    fun toggle(view: WebView): Boolean {
+    fun toggle(
+        view: WebView,
+        position: Long,
+    ): Boolean {
         val url = view.url ?: return false
         if (!isWebBrowserUrl(url) || Uri.parse(url).userInfo != null) return false
         if (saved(view.context, url)) {
             remove(view.context, url)
             return false
         }
-        prefs(view.context).edit().putInt(url, view.scrollY).apply()
+        prefs(view.context)
+            .edit()
+            .putInt(url, view.scrollY)
+            .putLong("video:$url", position)
+            .apply()
         return true
     }
 
-    fun rememberPosition(view: WebView) {
+    fun videoPosition(view: WebView) = prefs(view.context).getLong("video:${view.url}", 0L)
+
+    fun rememberPosition(
+        view: WebView,
+        position: Long,
+    ) {
         val url = view.url ?: return
-        if (saved(view.context, url)) prefs(view.context).edit().putInt(url, view.scrollY).apply()
+        val prefs = prefs(view.context)
+        if (!prefs.contains(url)) return
+        val edit = prefs.edit().putInt(url, view.scrollY)
+        if (position > 0) edit.putLong("video:$url", position)
+        edit.apply()
     }
 
     fun restore(

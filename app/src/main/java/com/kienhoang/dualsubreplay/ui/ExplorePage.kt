@@ -8,6 +8,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,6 +57,8 @@ import com.kienhoang.dualsubreplay.data.withOpenedVideo
 import com.kienhoang.dualsubreplay.data.withVideoPosition
 import com.kienhoang.dualsubreplay.ui.theme.IconButton
 import com.kienhoang.dualsubreplay.ui.theme.TextButton
+import com.kienhoang.dualsubreplay.ui.theme.pressScaled
+import com.kienhoang.dualsubreplay.ui.theme.rememberPressScale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -168,6 +171,17 @@ private fun ExploreHome(
         ExploreBetaLabel(Modifier.padding(start = 8.dp).weight(1f))
         CloseIconButton(onClose)
     }
+    val pending = remember { androidx.compose.runtime.mutableStateListOf<String>() }
+    val latestRemove by androidx.compose.runtime.rememberUpdatedState(onRemove)
+    pending.toList().forEach { id ->
+        androidx.compose.runtime.key(id) {
+            LaunchedEffect(id) {
+                delay(5000)
+                recent.firstOrNull { it.id == id }?.let(latestRemove)
+                pending.remove(id)
+            }
+        }
+    }
     val context = LocalContext.current
     var links by remember { mutableStateOf(ExplorePlaces.links(context)) }
     LazyColumn(
@@ -175,36 +189,8 @@ private fun ExploreHome(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item {
-            Card(onClick = onOpenFile, modifier = Modifier.fillMaxWidth().testTag("explore_open_video")) {
-                Row(
-                    Modifier.padding(14.dp),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(Icons.Default.OndemandVideo, null, Modifier.size(36.dp), tint = MaterialTheme.colorScheme.primary)
-                    Column {
-                        Text(stringResource(R.string.explore_open_video), style = MaterialTheme.typography.titleMedium)
-                        Text(stringResource(R.string.explore_open_video_body), style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-            }
-        }
-        item {
-            Card(onClick = onOpenWebBrowser, modifier = Modifier.fillMaxWidth().testTag("explore_browse_web")) {
-                Row(
-                    Modifier.padding(14.dp),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(Icons.Default.Public, null, Modifier.size(36.dp), tint = MaterialTheme.colorScheme.primary)
-                    Column {
-                        Text(stringResource(R.string.explore_browse_web), style = MaterialTheme.typography.titleMedium)
-                        Text(stringResource(R.string.explore_browse_web_body), style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-            }
-        }
+        item { ExploreCard(onOpenFile, true) }
+        item { ExploreCard(onOpenWebBrowser, false) }
         if (recent.isNotEmpty()) {
             item {
                 Text(
@@ -214,7 +200,9 @@ private fun ExploreHome(
                 )
             }
             items(recent, key = { it.id }) { video ->
-                Box(Modifier.animateItem()) { RecentVideoRow(video, { onPlay(video) }, { onRemove(video) }) }
+                Box(Modifier.animateItem()) {
+                    RecentVideoRow(video, { onPlay(video) }, video.id in pending, { pending.remove(video.id) }, { pending.add(video.id) })
+                }
             }
         }
         if (links.isNotEmpty() || tabs.isNotEmpty()) {
@@ -252,19 +240,15 @@ private fun ExploreHome(
 private fun RecentVideoRow(
     video: LocalVideo,
     onPlay: () -> Unit,
+    pending: Boolean,
+    onUndo: () -> Unit,
     onRemove: () -> Unit,
 ) {
-    var pending by remember(video.id) { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
-    val remove by androidx.compose.runtime.rememberUpdatedState(onRemove)
     if (pending) {
-        LaunchedEffect(video.id) {
-            delay(5000)
-            remove()
-        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(video.name, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            TextButton(onClick = { pending = false }) { Text(stringResource(R.string.mailbox_undo)) }
+            TextButton(onClick = onUndo) { Text(stringResource(R.string.mailbox_undo)) }
         }
         return
     }
@@ -330,7 +314,7 @@ private fun RecentVideoRow(
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 TextButton(onClick = {
                     menu = false
-                    pending = true
+                    onRemove()
                 }) { Text(stringResource(R.string.my_transcript_remove)) }
             }
         }
@@ -406,4 +390,35 @@ internal fun ExploreBetaLabel(modifier: Modifier = Modifier) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.labelMedium,
     )
+}
+
+@Composable
+private fun ExploreCard(
+    onClick: () -> Unit,
+    local: Boolean,
+) {
+    val press = remember { MutableInteractionSource() }
+    val tag = if (local) "explore_open_video" else "explore_browse_web"
+    Card(
+        onClick = onClick,
+        interactionSource = press,
+        modifier = Modifier.fillMaxWidth().pressScaled(rememberPressScale(press)).testTag(tag),
+    ) {
+        Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                if (local) Icons.Default.OndemandVideo else Icons.Default.Public,
+                null,
+                Modifier.size(36.dp),
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Column {
+                Text(
+                    stringResource(if (local) R.string.explore_open_video else R.string.explore_browse_web),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                val body = if (local) R.string.explore_open_video_body else R.string.explore_browse_web_body
+                Text(stringResource(body), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
 }
