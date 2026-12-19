@@ -323,12 +323,21 @@ fun DualSubApp(
                     tabActions = remember(viewModel) { browserTabActions(viewModel) },
                     onOpenVideo = { videoId -> viewModel.acceptSharedText("https://m.youtube.com/watch?v=$videoId") },
                     onOpenYouTubeUrl = viewModel::openYouTubePage,
+                    exploreActions = viewModel.exploreActions,
+                    onWebBrowserPageChanged = viewModel::onYouTubePageChanged,
                 )
             }
         }
         // A setup link from the landing site or a chat asks before it changes anything.
         if (state.onboardingCompleted) PendingSetupDialog()
-        if (showExplore) ExplorePage(state, viewModel.exploreActions) { showExplore = false }
+        if (showExplore) {
+            ExplorePage(
+                state = state,
+                actions = viewModel.exploreActions,
+                onOpenWebBrowser = { viewModel.openNewTabAt(WEB_BROWSER_HOME_URL) },
+                onDismiss = { showExplore = false },
+            )
+        }
         state.selectedLearningWord?.let { selection ->
             SelectedWordDialog(selection, state, savedWords, viewModel, webController, pronouncer) {
                 viewModel.selectLearningWord(null)
@@ -473,6 +482,8 @@ private fun DualSubExperience(
     tabActions: BrowserTabActions = BrowserTabActions(),
     onOpenVideo: (videoId: String) -> Unit = {},
     onOpenYouTubeUrl: (url: String) -> Unit = {},
+    exploreActions: ExploreActions? = null,
+    onWebBrowserPageChanged: (String) -> Unit = {},
 ) {
     // Slow replay on a second tap (Settings → Study tools): a tapped line again while it replays plays slower once.
     val slowReplayTaps = remember { SlowReplayTaps() }
@@ -640,6 +651,19 @@ private fun DualSubExperience(
                             modifier = Modifier.weight(1f).fillMaxHeight(),
                             onOpenSite = { url -> tabActions.openSite(url) },
                         )
+                    } else if (activeTab.webBrowser && exploreActions != null) {
+                        key(activeTab.id, account) {
+                            WebBrowserScreen(
+                                initialUrl = state.browserUrl,
+                                navigationRequestId = state.browserNavigationRequestId,
+                                state = state,
+                                exploreActions = exploreActions,
+                                account = account,
+                                onPageChanged = onWebBrowserPageChanged,
+                                onPageTitle = tabActions.pageTitle,
+                                modifier = Modifier.weight(1f).fillMaxHeight(),
+                            )
+                        }
                     } else {
                         key(account) {
                             CompositionLocalProvider(LocalBrowserTabId provides activeTab.id) {
