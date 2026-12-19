@@ -30,6 +30,7 @@ data class BrowserTab(
     val url: String,
     val title: String = "",
     val account: Int = MAIN_TAB_ACCOUNT,
+    val webBrowser: Boolean = false,
 )
 
 data class BrowserTabs(
@@ -44,9 +45,16 @@ data class BrowserTabs(
         url: String,
         account: Int = MAIN_TAB_ACCOUNT,
         activate: Boolean = true,
+        webBrowser: Boolean = false,
     ): BrowserTabs? {
         if (full) return null
-        val tab = BrowserTab(id = (tabs.maxOfOrNull { it.id } ?: 0L) + 1, url = url, account = normalizeTabAccount(account))
+        val tab =
+            BrowserTab(
+                id = (tabs.maxOfOrNull { it.id } ?: 0L) + 1,
+                url = url,
+                account = normalizeTabAccount(account),
+                webBrowser = webBrowser,
+            )
         return copy(tabs = tabs + tab, activeId = if (activate || activeId == null) tab.id else activeId)
     }
 
@@ -111,7 +119,10 @@ internal fun browserTabTitle(pageTitle: String?): String {
     return if (siteName) "" else title.take(MAX_TAB_TITLE_LENGTH)
 }
 
-internal enum class BrowserTabKind { VIDEO, HOME, SEARCH, OTHER, BILIBILI_VIDEO, BILIBILI_PAGE }
+internal enum class BrowserTabKind { VIDEO, HOME, SEARCH, OTHER, BILIBILI_VIDEO, BILIBILI_PAGE, WEB_BROWSER }
+
+internal fun browserTabKind(tab: BrowserTab): BrowserTabKind =
+    if (tab.webBrowser) BrowserTabKind.WEB_BROWSER else browserTabKind(tab.url)
 
 internal fun browserTabKind(url: String): BrowserTabKind {
     if (YouTubeUrlParser.extractVideoId(url) != null) return BrowserTabKind.VIDEO
@@ -163,7 +174,8 @@ internal fun encodeBrowserTabs(state: BrowserTabs): String =
                             .put("id", tab.id)
                             .put("url", tab.url)
                             .put("title", tab.title)
-                            .put("account", tab.account),
+                            .put("account", tab.account)
+                            .apply { if (tab.webBrowser) put("webBrowser", true) },
                     )
                 }
             },
@@ -180,12 +192,15 @@ internal fun decodeBrowserTabs(stored: String?): BrowserTabs? {
                 .map { array.getJSONObject(it) }
                 .mapNotNull { item ->
                     val url = item.optString("url")
-                    if (!isVideoSiteUrl(url)) return@mapNotNull null
+                    val webBrowser = item.optBoolean("webBrowser", false)
+                    val allowed = if (webBrowser) isWebBrowserUrl(url) else isVideoSiteUrl(url)
+                    if (!allowed) return@mapNotNull null
                     BrowserTab(
                         id = item.getLong("id"),
                         url = url,
                         title = item.optString("title").take(MAX_TAB_TITLE_LENGTH),
                         account = normalizeTabAccount(item.optInt("account", MAIN_TAB_ACCOUNT)),
+                        webBrowser = webBrowser,
                     )
                 }.distinctBy { it.id }
                 .take(MAX_BROWSER_TABS)
@@ -207,7 +222,12 @@ internal fun initialBrowserTabs(
     afterCrash: Boolean = false,
 ): BrowserTabs {
     val tabs = restoredBrowserTabs(stored, lastUrl.takeUnless { afterCrash })
-    return if (afterCrash && tabs.active != null) tabs.withActiveUrl(YOUTUBE_HOME_URL) else tabs
+    val active = tabs.active
+    return if (afterCrash && active != null) {
+        tabs.withActiveUrl(if (active.webBrowser) WEB_BROWSER_HOME_URL else YOUTUBE_HOME_URL)
+    } else {
+        tabs
+    }
 }
 
 private fun restoredBrowserTabs(
@@ -218,7 +238,8 @@ private fun restoredBrowserTabs(
         decodeBrowserTabs(stored)
             ?: return BrowserTabs(listOf(BrowserTab(id = 1, url = trustedEmbeddedUrlOrHome(lastUrl ?: YOUTUBE_HOME_URL))), activeId = 1)
     val latest = lastUrl?.takeIf(::isVideoSiteUrl) ?: return saved
-    return if (saved.active == null) saved else saved.withActiveUrl(latest)
+    val active = saved.active ?: return saved
+    return if (active.webBrowser) saved else saved.withActiveUrl(latest)
 }
 
 /** Keeps the tabs in preferences, so they are there again after the app restarts. */

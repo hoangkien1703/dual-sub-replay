@@ -254,4 +254,18 @@ class BrowserTabsTest {
             0.01f,
         )
     }
+
+    @Test
+    fun webBrowserTabsCoexistWithYouTubeTabsAndSurviveRestart() {
+        val withWeb =
+            tabs(video)
+                .opened("https://www.raiplay.it/programmi", webBrowser = true)!!
+                .withActiveTitle("RaiPlay")
+        assertEquals(2, withWeb.tabs.size)
+        assertTrue(withWeb.active!!.webBrowser)
+        assertEquals(BrowserTabKind.WEB_BROWSER, browserTabKind(withWeb.active!!))
+        assertEquals(withWeb, decodeBrowserTabs(encodeBrowserTabs(withWeb)))
+        val afterCrash = initialBrowserTabs(encodeBrowserTabs(withWeb), lastUrl = video, afterCrash = true)
+        assertEquals(WEB_BROWSER_HOME_URL, afterCrash.active?.url)
+    }
 }

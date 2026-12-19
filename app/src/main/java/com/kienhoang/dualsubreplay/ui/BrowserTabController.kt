@@ -38,6 +38,10 @@ internal class BrowserTabController(
     private var leftTabUrlUntil = 0L
 
     fun onPageChanged(url: String) {
+        if (state.value.browserTabs.active?.webBrowser == true) {
+            onWebBrowserPageChanged(url)
+            return
+        }
         if (!isVideoSiteUrl(url)) return
         if (state.value.browserTabs.active == null) return
         if (isLeftTabReport(url)) return
@@ -72,11 +76,35 @@ internal class BrowserTabController(
         url: String,
         account: Int = MAIN_TAB_ACCOUNT,
     ): Boolean {
+        if (url == WEB_BROWSER_HOME_URL) return openWebBrowserTab(url, account)
         if (!isVideoSiteUrl(url)) return false
         val opened = rememberActiveTabPosition().opened(url, account) ?: return false
         changeTabs { opened }
         showActiveTab()
         return true
+    }
+
+    /** Explore (beta) → Browse any website: opens a general-purpose WebView tab alongside YouTube tabs. */
+    fun openWebBrowserTab(
+        url: String = WEB_BROWSER_HOME_URL,
+        account: Int = MAIN_TAB_ACCOUNT,
+    ): Boolean {
+        val target = url.takeIf(::isWebBrowserUrl) ?: WEB_BROWSER_HOME_URL
+        val opened = rememberActiveTabPosition().opened(target, account, webBrowser = true) ?: return false
+        changeTabs { opened }
+        showActiveTab()
+        return true
+    }
+
+    fun onWebBrowserPageChanged(url: String) {
+        if (!isWebBrowserUrl(url)) return
+        val active = state.value.browserTabs.active ?: return
+        if (!active.webBrowser) return
+        if (isLeftTabReport(url)) return
+        changeTabs { it.withActiveUrl(url) }
+        if (url != state.value.browserUrl) {
+            state.update { it.copy(browserUrl = url) }
+        }
     }
 
     /** Long-press a video → Open in new tab: the tab waits in the menu; the open page stays. */
@@ -143,6 +171,11 @@ internal class BrowserTabController(
         }
         leftTabUrl = state.value.browserUrl.takeIf { it != tab.url }
         leftTabUrlUntil = SystemClock.elapsedRealtime() + LEFT_TAB_REPORT_MS
+        if (tab.webBrowser) {
+            onClearVideo()
+            state.update { it.copy(browserUrl = tab.url, browserNavigationRequestId = it.browserNavigationRequestId + 1) }
+            return
+        }
         settings.saveLastBrowserUrl(tab.url)
         val url = urlAtSavedPosition(tab.url, videoPositions)
         state.update { it.copy(browserUrl = url, browserNavigationRequestId = it.browserNavigationRequestId + 1) }
