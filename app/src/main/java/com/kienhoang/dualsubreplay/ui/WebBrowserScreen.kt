@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,6 +31,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -39,6 +41,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -80,8 +83,10 @@ import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.data.WordTap
 import com.kienhoang.dualsubreplay.translation.TranslationLanguages
+import com.kienhoang.dualsubreplay.ui.theme.Button
 import com.kienhoang.dualsubreplay.ui.theme.FilterChip
 import com.kienhoang.dualsubreplay.ui.theme.IconButton
+import com.kienhoang.dualsubreplay.ui.theme.OutlinedButton
 import com.kienhoang.dualsubreplay.ui.theme.TextButton
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -276,25 +281,10 @@ private fun WebBrowserContent(
             canGoBack = canGoBack,
             canGoForward = canGoForward,
             loading = loadProgress < 100,
-            bilingualEnabled = session.bilingualReadEnabled,
             onBack = { if (webView.canGoBack()) webView.goBack() },
             onForward = { if (webView.canGoForward()) webView.goForward() },
             onReloadOrStop = { if (loadProgress < 100) webView.stopLoading() else webView.reload() },
-            onToggleBilingual = {
-                val enabled = session.toggleBilingualRead()
-                val script = if (enabled) WEB_BILINGUAL_READER_ENABLE_SCRIPT else WEB_BILINGUAL_READER_DISABLE_SCRIPT
-                webView.evaluateJavascript(script, null)
-            },
-        )
-        WebBilingualBanner(
-            sourceLanguage = session.resolvedSourceCode(),
-            targetLanguage = session.targetLanguage,
-            bilingualEnabled = session.bilingualReadEnabled,
-            onToggleBilingual = {
-                val enabled = session.toggleBilingualRead()
-                val script = if (enabled) WEB_BILINGUAL_READER_ENABLE_SCRIPT else WEB_BILINGUAL_READER_DISABLE_SCRIPT
-                webView.evaluateJavascript(script, null)
-            },
+            translateAction = { WebTranslateAction(session = session, webView = webView) },
         )
         if (loadProgress in 1..99) {
             LinearProgressIndicator(progress = { loadProgress / 100f }, modifier = Modifier.fillMaxWidth().height(2.dp))
@@ -526,11 +516,10 @@ private fun WebBrowserToolbar(
     canGoBack: Boolean,
     canGoForward: Boolean,
     loading: Boolean,
-    bilingualEnabled: Boolean,
     onBack: () -> Unit,
     onForward: () -> Unit,
     onReloadOrStop: () -> Unit,
-    onToggleBilingual: () -> Unit,
+    translateAction: @Composable () -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 2.dp) {
@@ -591,72 +580,191 @@ private fun WebBrowserToolbar(
                     )
                 }
             }
-            IconButton(
-                onClick = onToggleBilingual,
-                modifier = Modifier.size(36.dp).testTag("web_browser_bilingual_toggle"),
-            ) {
+            translateAction()
+        }
+    }
+}
+
+private const val WEB_LANG_SOURCE = "source"
+private const val WEB_LANG_TARGET = "target"
+
+@Composable
+private fun WebTranslateAction(
+    session: WebBrowserSession,
+    webView: WebView,
+) {
+    var menuOpen by remember { mutableStateOf(false) }
+    var pickingLanguage by remember { mutableStateOf<String?>(null) }
+    Box {
+        IconButton(
+            onClick = { menuOpen = !menuOpen },
+            modifier = Modifier.size(36.dp).testTag("web_browser_bilingual_toggle"),
+        ) {
+            Icon(
+                Icons.Default.Translate,
+                stringResource(R.string.web_browser_bilingual_read),
+                tint =
+                    if (session.bilingualReadEnabled) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                modifier = Modifier.size(20.dp),
+            )
+        }
+        WebTranslatePopup(
+            expanded = menuOpen,
+            sourceLanguage = session.resolvedSourceCode(),
+            targetLanguage = session.targetLanguage,
+            bilingualEnabled = session.bilingualReadEnabled,
+            onPickSource = {
+                menuOpen = false
+                pickingLanguage = WEB_LANG_SOURCE
+            },
+            onPickTarget = {
+                menuOpen = false
+                pickingLanguage = WEB_LANG_TARGET
+            },
+            onSetBilingual = { enabled ->
+                session.setBilingualRead(enabled)
+                val script = if (enabled) WEB_BILINGUAL_READER_ENABLE_SCRIPT else WEB_BILINGUAL_READER_DISABLE_SCRIPT
+                webView.evaluateJavascript(script, null)
+                menuOpen = false
+            },
+            onDismiss = { menuOpen = false },
+        )
+    }
+    pickingLanguage?.let { which ->
+        WebTranslateLanguageDialog(
+            pickingSource = which == WEB_LANG_SOURCE,
+            selectedCode = if (which == WEB_LANG_SOURCE) session.resolvedSourceCode() else session.targetLanguage,
+            onSelect = { code ->
+                if (which == WEB_LANG_SOURCE) session.chooseSourceLanguage(code) else session.chooseTargetLanguage(code)
+                pickingLanguage = null
+                if (session.bilingualReadEnabled) {
+                    webView.evaluateJavascript(WEB_BILINGUAL_READER_DISABLE_SCRIPT, null)
+                    webView.evaluateJavascript(WEB_BILINGUAL_READER_ENABLE_SCRIPT, null)
+                } else {
+                    menuOpen = true
+                }
+            },
+            onDismiss = { pickingLanguage = null },
+        )
+    }
+}
+
+@Composable
+private fun WebTranslatePopup(
+    expanded: Boolean,
+    sourceLanguage: String,
+    targetLanguage: String,
+    bilingualEnabled: Boolean,
+    onPickSource: () -> Unit,
+    onPickTarget: () -> Unit,
+    onSetBilingual: (Boolean) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val locale = currentInterfaceLocale()
+    DropdownMenu(
+        expanded = expanded,
+        onDismissRequest = onDismiss,
+        modifier = Modifier.widthIn(min = 248.dp).testTag("web_browser_translate_popup"),
+    ) {
+        Column(
+            Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     Icons.Default.Translate,
-                    stringResource(R.string.web_browser_bilingual_read),
-                    tint = if (bilingualEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp),
                 )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    stringResource(R.string.practice_translate),
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.size(28.dp).testTag("web_browser_translate_close"),
+                ) {
+                    Icon(Icons.Default.Close, stringResource(R.string.dialog_close), modifier = Modifier.size(18.dp))
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                OutlinedButton(
+                    onClick = onPickSource,
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                    modifier = Modifier.weight(1f).height(34.dp).testTag("web_browser_translate_source"),
+                ) {
+                    Text(
+                        languageDisplayName(sourceLanguage, locale),
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(16.dp),
+                )
+                OutlinedButton(
+                    onClick = onPickTarget,
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                    modifier = Modifier.weight(1f).height(34.dp).testTag("web_browser_translate_target"),
+                ) {
+                    Text(
+                        languageDisplayName(targetLanguage, locale),
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            if (bilingualEnabled) {
+                OutlinedButton(
+                    onClick = { onSetBilingual(false) },
+                    modifier = Modifier.fillMaxWidth().height(36.dp).testTag("web_browser_translate_off"),
+                ) { Text(stringResource(R.string.ai_action_off)) }
+            } else {
+                Button(
+                    onClick = { onSetBilingual(true) },
+                    modifier = Modifier.fillMaxWidth().height(36.dp).testTag("web_browser_translate_on"),
+                ) { Text(stringResource(R.string.practice_translate)) }
             }
         }
     }
 }
 
 @Composable
-private fun WebBilingualBanner(
-    sourceLanguage: String,
-    targetLanguage: String,
-    bilingualEnabled: Boolean,
-    onToggleBilingual: () -> Unit,
+private fun WebTranslateLanguageDialog(
+    pickingSource: Boolean,
+    selectedCode: String,
+    onSelect: (String) -> Unit,
+    onDismiss: () -> Unit,
 ) {
-    val pair =
-        stringResource(
-            R.string.player_source_to_target,
-            TranslationLanguages.displayName(sourceLanguage),
-            TranslationLanguages.displayName(targetLanguage),
-        )
-    val label = "${stringResource(R.string.practice_translate)}: $pair"
-    val contentColor =
-        if (bilingualEnabled) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
-    Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 2.dp) {
-        Box(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 6.dp)) {
-            Surface(
-                onClick = onToggleBilingual,
-                shape = RoundedCornerShape(12.dp),
-                color =
-                    if (bilingualEnabled) {
-                        MaterialTheme.colorScheme.primaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.surfaceContainerHigh
-                    },
-                modifier = Modifier.align(Alignment.CenterEnd).testTag("web_browser_bilingual_banner"),
-            ) {
-                Row(
-                    Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Icon(
-                        Icons.Default.Translate,
-                        contentDescription = null,
-                        tint = contentColor,
-                        modifier = Modifier.size(14.dp),
-                    )
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = contentColor,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        }
-    }
+    var query by remember(pickingSource) { mutableStateOf("") }
+    val choices = remember(pickingSource) { TranslationLanguages.choices().map { LanguageChoice(it.code, it.name) } }
+    val title = stringResource(if (pickingSource) R.string.explore_spoken_unknown else R.string.settings_translate_to)
+    LanguagePickerDialog(
+        title = title,
+        choices = choices,
+        selectedCode = selectedCode,
+        searchQuery = query,
+        onSearchQueryChange = { query = it },
+        onChoice = { onSelect(it.code) },
+        onDismiss = onDismiss,
+        testTagPrefix = if (pickingSource) "web_lang_source" else "web_lang_target",
+    )
 }
 
 @Composable
