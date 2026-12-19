@@ -11,6 +11,8 @@
     <string name="explore_fullscreen">Pantalla completa</string>
     <string name="explore_add_subtitles">Añadir archivo de subtítulos</string>
     <string name="explore_remove_subtitles">Quitar subtítulos</string>
+    <string name="explore_remove_subtitles_ask">¿Quitar los subtítulos de este video?</string>
+    <string name="explore_remove_subtitles_ai">Los subtítulos con IA tardan en volver a crearse.</string>
     <string name="explore_ai_continue">Continuar subtítulos con IA</string>
     <string name="explore_ai_note">Los subtítulos con IA usan tu clave gratuita de Gemini. Solo cuando tocas, el sonido del video se envía a Gemini, unos minutos cada vez.</string>
     <string name="explore_no_subtitles">Aún no hay subtítulos. Añade el archivo de subtítulos del video (.srt, .vtt o .lrc) o créalos con IA.</string>

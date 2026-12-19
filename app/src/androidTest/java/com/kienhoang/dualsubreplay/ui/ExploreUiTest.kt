@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.kienhoang.dualsubreplay.data.AiSubtitlePart
 import com.kienhoang.dualsubreplay.data.LocalTranscript
@@ -16,6 +17,7 @@ import com.kienhoang.dualsubreplay.data.RawCaptionCue
 import com.kienhoang.dualsubreplay.data.localVideoId
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import org.junit.After
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -80,10 +82,10 @@ class ExploreUiTest {
         composeRule.waitForIdle()
     }
 
-    private fun showExplore() {
+    private fun showExplore(target: String = "en") {
         composeRule.setContent {
             DualSubTheme {
-                ExplorePage(DualSubUiState(sourcePreference = "ja", targetLanguage = "en"), actions) {}
+                ExplorePage(DualSubUiState(sourcePreference = "ja", targetLanguage = target), actions) {}
             }
         }
     }
@@ -113,5 +115,26 @@ class ExploreUiTest {
         saveUiEvidence("explore-video-dark")
         light()
         saveUiEvidence("explore-video-light")
+    }
+
+    @Test
+    fun longLanguageNamesWrapAndRemovingSubtitlesAsksFirst() {
+        showExplore(target = "vi")
+        composeRule.onNodeWithTag("explore_recent_${video.id}").performClick()
+        composeRule.waitUntil(10_000L) {
+            composeRule.onAllNodes(hasText("Hello, how are you?")).fetchSemanticsNodes().isNotEmpty()
+        }
+        // Next to long language names, the button keeps its one line instead of a letter per line.
+        val remove = composeRule.onNodeWithTag("explore_remove_subtitles").assertIsDisplayed().fetchSemanticsNode()
+        val oneLine = with(composeRule.density) { 64.dp.toPx() }
+        assertTrue("Remove subtitles is ${remove.size.height}px tall", remove.size.height < oneLine)
+
+        composeRule.onNodeWithTag("explore_remove_subtitles").performClick()
+        composeRule.onNodeWithTag("explore_remove_subtitles_keep").performClick()
+        composeRule.onNodeWithTag("explore_lines").assertIsDisplayed()
+
+        composeRule.onNodeWithTag("explore_remove_subtitles").performClick()
+        composeRule.onNodeWithTag("explore_remove_subtitles_yes").performClick()
+        composeRule.onNodeWithTag("explore_no_subtitles").assertIsDisplayed()
     }
 }

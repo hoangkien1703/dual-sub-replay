@@ -11,6 +11,8 @@
     <string name="explore_fullscreen">Toàn màn hình</string>
     <string name="explore_add_subtitles">Thêm tệp phụ đề</string>
     <string name="explore_remove_subtitles">Xóa phụ đề</string>
+    <string name="explore_remove_subtitles_ask">Xóa phụ đề của video này?</string>
+    <string name="explore_remove_subtitles_ai">Phụ đề AI sẽ mất một lúc để tạo lại.</string>
     <string name="explore_ai_continue">Tiếp tục phụ đề AI</string>
     <string name="explore_ai_note">Phụ đề AI dùng khóa Gemini miễn phí của bạn. Chỉ khi bạn nhấn, âm thanh của video mới được gửi đến Gemini, mỗi lần vài phút.</string>
     <string name="explore_no_subtitles">Chưa có phụ đề. Thêm tệp phụ đề của video (.srt, .vtt hoặc .lrc), hoặc tạo bằng AI.</string>

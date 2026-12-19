@@ -48,6 +48,11 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   use; it is never started by itself. Lines translate with the app's translator, and a word tap opens the usual word
   card. Code: `ui/ExplorePage.kt`, `ui/ExplorePlayer.kt`, `ui/ExploreSession.kt`; tests `ExploreUiTest`,
   `LocalVideosTest`, `AudioClipsTest`.
+- **The video page keeps its tools readable** (owner's phone screenshots, 2026-12-19). Buttons and language
+  choices wrap onto new lines rather than squeeze (long names like "Translate to Vietnamese" must not push a button
+  down to one letter per line). The line over the small video is smaller (two lines at most) so the video stays
+  visible; in full screen the line moves up above the play controls while they show. "Remove subtitles" asks first,
+  since AI subtitles take a while to make again.
 
 ## AI assistant panel
 

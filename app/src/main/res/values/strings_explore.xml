@@ -11,6 +11,8 @@
     <string name="explore_fullscreen">Full screen</string>
     <string name="explore_add_subtitles">Add subtitle file</string>
     <string name="explore_remove_subtitles">Remove subtitles</string>
+    <string name="explore_remove_subtitles_ask">Remove this video\'s subtitles?</string>
+    <string name="explore_remove_subtitles_ai">AI subtitles take a while to make again.</string>
     <string name="explore_ai_continue">Continue AI subtitles</string>
     <string name="explore_ai_note">AI subtitles use your free Gemini key. Only when you tap, the video\'s sound goes to Gemini, a few minutes at a time.</string>
     <string name="explore_no_subtitles">No subtitles yet. Add the video\'s subtitle file (.srt, .vtt or .lrc), or make them with AI.</string>

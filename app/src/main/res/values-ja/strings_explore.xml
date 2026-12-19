@@ -11,6 +11,8 @@
     <string name="explore_fullscreen">全画面</string>
     <string name="explore_add_subtitles">字幕ファイルを追加</string>
     <string name="explore_remove_subtitles">字幕を削除</string>
+    <string name="explore_remove_subtitles_ask">この動画の字幕を削除しますか？</string>
+    <string name="explore_remove_subtitles_ai">AI 字幕を作り直すには時間がかかります。</string>
     <string name="explore_ai_continue">AI 字幕を続ける</string>
     <string name="explore_ai_note">AI 字幕は無料の Gemini キーを使います。タップしたときだけ、動画の音声が数分ずつ Gemini に送られます。</string>
     <string name="explore_no_subtitles">まだ字幕がありません。動画の字幕ファイル（.srt、.vtt、.lrc）を追加するか、AI で作成してください。</string>

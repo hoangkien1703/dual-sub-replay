@@ -11,6 +11,8 @@
     <string name="explore_fullscreen">全屏</string>
     <string name="explore_add_subtitles">添加字幕文件</string>
     <string name="explore_remove_subtitles">移除字幕</string>
+    <string name="explore_remove_subtitles_ask">要删除此视频的字幕吗？</string>
+    <string name="explore_remove_subtitles_ai">重新生成 AI 字幕需要一些时间。</string>
     <string name="explore_ai_continue">继续 AI 字幕</string>
     <string name="explore_ai_note">AI 字幕使用你的免费 Gemini 密钥。只有在你点按时，视频的声音才会发送给 Gemini，每次几分钟。</string>
     <string name="explore_no_subtitles">还没有字幕。添加视频的字幕文件（.srt、.vtt 或 .lrc），或用 AI 生成。</string>

@@ -11,6 +11,8 @@
     <string name="explore_fullscreen">Layar penuh</string>
     <string name="explore_add_subtitles">Tambahkan file subtitel</string>
     <string name="explore_remove_subtitles">Hapus subtitel</string>
+    <string name="explore_remove_subtitles_ask">Hapus subtitle video ini?</string>
+    <string name="explore_remove_subtitles_ai">Subtitle AI butuh waktu untuk dibuat lagi.</string>
     <string name="explore_ai_continue">Lanjutkan subtitel AI</string>
     <string name="explore_ai_note">Subtitel AI memakai kunci Gemini gratis Anda. Hanya saat Anda mengetuk, suara video dikirim ke Gemini, beberapa menit setiap kali.</string>
     <string name="explore_no_subtitles">Belum ada subtitel. Tambahkan file subtitel video (.srt, .vtt, atau .lrc), atau buat dengan AI.</string>

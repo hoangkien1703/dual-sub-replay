@@ -11,6 +11,8 @@
     <string name="explore_fullscreen">Tam ekran</string>
     <string name="explore_add_subtitles">Altyazı faylı əlavə et</string>
     <string name="explore_remove_subtitles">Altyazını sil</string>
+    <string name="explore_remove_subtitles_ask">Bu videonun altyazıları silinsin?</string>
+    <string name="explore_remove_subtitles_ai">Süni intellekt altyazılarını yenidən yaratmaq vaxt aparır.</string>
     <string name="explore_ai_continue">AI altyazısına davam et</string>
     <string name="explore_ai_note">AI altyazıları pulsuz Gemini açarınızdan istifadə edir. Yalnız toxunduğunuzda videonun səsi hər dəfə bir neçə dəqiqə olmaqla Gemini-yə göndərilir.</string>
     <string name="explore_no_subtitles">Hələ altyazı yoxdur. Videonun altyazı faylını (.srt, .vtt və ya .lrc) əlavə edin və ya AI ilə yaradın.</string>

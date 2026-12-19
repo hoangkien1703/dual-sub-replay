@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -149,11 +150,13 @@ private fun LocalVideoPlayer(
     val context = LocalContext.current
     var failed by remember(video.id) { mutableStateOf(false) }
     var prepared by remember(video.id) { mutableStateOf(false) }
+    var controlsShowing by remember(video.id) { mutableStateOf(false) }
     val save by rememberUpdatedState(onSave)
+    val controller = remember(video.id) { MediaController(context) }
     val view =
         remember(video.id) {
             VideoView(context).apply {
-                setMediaController(MediaController(context))
+                setMediaController(controller)
                 setOnErrorListener { _, _, _ ->
                     failed = true
                     true
@@ -188,6 +191,7 @@ private fun LocalVideoPlayer(
         while (true) {
             val position = view.currentPosition.toLong()
             onTick(position, view.duration.toLong())
+            controlsShowing = controller.isShowing
             if (view.isPlaying && kotlin.math.abs(position - lastSaved) >= SAVE_POSITION_EVERY_MS) {
                 lastSaved = position
                 saveNow()
@@ -205,7 +209,11 @@ private fun LocalVideoPlayer(
                 textAlign = TextAlign.Center,
             )
         }
-        if (line != null) VideoLine(line, Modifier.align(Alignment.BottomCenter))
+        if (line != null) {
+            // The play controls cover the bottom of the video while they show, so the line moves up above them.
+            val lift = if (controlsShowing) CONTROLS_HEIGHT else 0.dp
+            VideoLine(line = line, compact = !fullscreen, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = lift))
+        }
         IconButton(
             onClick = onToggleFullscreen,
             modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).testTag("explore_fullscreen"),
@@ -219,12 +227,17 @@ private fun LocalVideoPlayer(
     }
 }
 
-/** The playing line and its translation over the bottom of the video. */
+/** About the height of the framework's play controls, which show over the bottom of the video. */
+private val CONTROLS_HEIGHT = 96.dp
+
+/** The playing line and its translation over the bottom of the video; [compact] on the small video, so it covers less. */
 @Composable
 private fun VideoLine(
     line: SubtitleSegment,
+    compact: Boolean,
     modifier: Modifier,
 ) {
+    val lines = if (compact) 2 else 3
     Column(
         modifier
             .padding(8.dp)
@@ -232,14 +245,21 @@ private fun VideoLine(
             .padding(horizontal = 10.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(line.originalText, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, maxLines = 3)
+        Text(
+            line.originalText,
+            style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+            maxLines = lines,
+            overflow = TextOverflow.Ellipsis,
+        )
         line.translatedText?.let {
             Text(
                 it,
-                style = MaterialTheme.typography.bodyMedium,
+                style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.secondary,
                 textAlign = TextAlign.Center,
-                maxLines = 3,
+                maxLines = lines,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -250,6 +270,7 @@ private fun VideoLine(
 private fun ExploreTools(session: ExploreSession) {
     val context = LocalContext.current
     val transcript = session.transcript
+    var askRemove by remember { mutableStateOf(false) }
     val pickFile =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) session.useSubtitleFile(uri, displayName(context, uri))
@@ -275,7 +296,22 @@ private fun ExploreTools(session: ExploreSession) {
                         Text(stringResource(if (unfinishedAi) R.string.explore_ai_continue else R.string.ai_subtitles_make))
                     }
                 }
+                if (transcript != null) {
+                    TextButton(onClick = { askRemove = true }, modifier = Modifier.testTag("explore_remove_subtitles")) {
+                        Text(stringResource(R.string.explore_remove_subtitles))
+                    }
+                }
             }
+        }
+        if (askRemove && transcript != null) {
+            RemoveSubtitlesDialog(
+                ai = transcript.source == LocalTranscriptSource.AI,
+                onRemove = {
+                    askRemove = false
+                    session.removeSubtitles()
+                },
+                onKeep = { askRemove = false },
+            )
         }
         if (transcript == null && session.aiProgress == null) {
             Text(stringResource(R.string.explore_ai_note), style = MaterialTheme.typography.bodySmall)
@@ -291,7 +327,7 @@ private fun ExploreTools(session: ExploreSession) {
 private fun ExploreLanguages(session: ExploreSession) {
     val locale = currentInterfaceLocale()
     var picking by remember { mutableStateOf<String?>(null) }
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    FlowRow {
         val spoken = session.spoken
         TextButton(onClick = { picking = SPOKEN }, modifier = Modifier.testTag("explore_spoken")) {
             Text(
@@ -304,11 +340,6 @@ private fun ExploreLanguages(session: ExploreSession) {
         }
         TextButton(onClick = { picking = TARGET }, modifier = Modifier.testTag("explore_target")) {
             Text(stringResource(R.string.ai_action_target_language, languageDisplayName(session.target, locale)))
-        }
-        if (session.transcript != null && session.aiProgress == null) {
-            TextButton(onClick = session::removeSubtitles, modifier = Modifier.testTag("explore_remove_subtitles")) {
-                Text(stringResource(R.string.explore_remove_subtitles))
-            }
         }
     }
     val which = picking ?: return
@@ -332,6 +363,31 @@ private fun ExploreLanguages(session: ExploreSession) {
         },
         onDismiss = { picking = null },
         testTagPrefix = "explore_$which",
+    )
+}
+
+/** Asked before a video's subtitles go, since AI subtitles take a while to make again. */
+@Composable
+private fun RemoveSubtitlesDialog(
+    ai: Boolean,
+    onRemove: () -> Unit,
+    onKeep: () -> Unit,
+) {
+    val note = if (ai) R.string.explore_remove_subtitles_ai else null
+    AlertDialog(
+        onDismissRequest = onKeep,
+        title = { Text(stringResource(R.string.explore_remove_subtitles_ask)) },
+        text = note?.let { body -> { Text(stringResource(body)) } },
+        confirmButton = {
+            TextButton(onClick = onRemove, modifier = Modifier.testTag("explore_remove_subtitles_yes")) {
+                Text(stringResource(R.string.my_transcript_remove))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onKeep, modifier = Modifier.testTag("explore_remove_subtitles_keep")) {
+                Text(stringResource(R.string.ai_action_cancel))
+            }
+        },
     )
 }
 

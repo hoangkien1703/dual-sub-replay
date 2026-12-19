@@ -11,6 +11,8 @@
     <string name="explore_fullscreen">전체 화면</string>
     <string name="explore_add_subtitles">자막 파일 추가</string>
     <string name="explore_remove_subtitles">자막 삭제</string>
+    <string name="explore_remove_subtitles_ask">이 동영상의 자막을 삭제할까요?</string>
+    <string name="explore_remove_subtitles_ai">AI 자막을 다시 만들려면 시간이 걸립니다.</string>
     <string name="explore_ai_continue">AI 자막 계속 만들기</string>
     <string name="explore_ai_note">AI 자막은 무료 Gemini 키를 사용합니다. 탭할 때만 동영상 소리가 몇 분씩 Gemini로 전송됩니다.</string>
     <string name="explore_no_subtitles">아직 자막이 없습니다. 동영상의 자막 파일(.srt, .vtt, .lrc)을 추가하거나 AI로 만드세요.</string>

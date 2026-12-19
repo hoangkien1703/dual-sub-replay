@@ -11,6 +11,8 @@
     <string name="explore_fullscreen">Tela cheia</string>
     <string name="explore_add_subtitles">Adicionar arquivo de legendas</string>
     <string name="explore_remove_subtitles">Remover legendas</string>
+    <string name="explore_remove_subtitles_ask">Remover as legendas deste vídeo?</string>
+    <string name="explore_remove_subtitles_ai">As legendas com IA levam um tempo para serem feitas de novo.</string>
     <string name="explore_ai_continue">Continuar legendas com IA</string>
     <string name="explore_ai_note">As legendas com IA usam sua chave gratuita do Gemini. Só quando você toca, o som do vídeo vai para o Gemini, alguns minutos por vez.</string>
     <string name="explore_no_subtitles">Ainda não há legendas. Adicione o arquivo de legendas do vídeo (.srt, .vtt ou .lrc) ou crie com IA.</string>
