@@ -79,6 +79,7 @@ import com.kienhoang.dualsubreplay.BuildConfig
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.data.WordTap
+import com.kienhoang.dualsubreplay.translation.TranslationLanguages
 import com.kienhoang.dualsubreplay.ui.theme.FilterChip
 import com.kienhoang.dualsubreplay.ui.theme.IconButton
 import com.kienhoang.dualsubreplay.ui.theme.TextButton
@@ -279,6 +280,16 @@ private fun WebBrowserContent(
             onBack = { if (webView.canGoBack()) webView.goBack() },
             onForward = { if (webView.canGoForward()) webView.goForward() },
             onReloadOrStop = { if (loadProgress < 100) webView.stopLoading() else webView.reload() },
+            onToggleBilingual = {
+                val enabled = session.toggleBilingualRead()
+                val script = if (enabled) WEB_BILINGUAL_READER_ENABLE_SCRIPT else WEB_BILINGUAL_READER_DISABLE_SCRIPT
+                webView.evaluateJavascript(script, null)
+            },
+        )
+        WebBilingualBanner(
+            sourceLanguage = session.resolvedSourceCode(),
+            targetLanguage = session.targetLanguage,
+            bilingualEnabled = session.bilingualReadEnabled,
             onToggleBilingual = {
                 val enabled = session.toggleBilingualRead()
                 val script = if (enabled) WEB_BILINGUAL_READER_ENABLE_SCRIPT else WEB_BILINGUAL_READER_DISABLE_SCRIPT
@@ -590,6 +601,59 @@ private fun WebBrowserToolbar(
                     tint = if (bilingualEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp),
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun WebBilingualBanner(
+    sourceLanguage: String,
+    targetLanguage: String,
+    bilingualEnabled: Boolean,
+    onToggleBilingual: () -> Unit,
+) {
+    val pair =
+        stringResource(
+            R.string.player_source_to_target,
+            TranslationLanguages.displayName(sourceLanguage),
+            TranslationLanguages.displayName(targetLanguage),
+        )
+    val label = "${stringResource(R.string.practice_translate)}: $pair"
+    val contentColor =
+        if (bilingualEnabled) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+    Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 2.dp) {
+        Box(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 6.dp)) {
+            Surface(
+                onClick = onToggleBilingual,
+                shape = RoundedCornerShape(12.dp),
+                color =
+                    if (bilingualEnabled) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerHigh
+                    },
+                modifier = Modifier.align(Alignment.CenterEnd).testTag("web_browser_bilingual_banner"),
+            ) {
+                Row(
+                    Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        Icons.Default.Translate,
+                        contentDescription = null,
+                        tint = contentColor,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = contentColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }
