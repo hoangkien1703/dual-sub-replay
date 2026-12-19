@@ -1,33 +1,46 @@
 package com.kienhoang.dualsubreplay.ui
 
+import android.media.MediaPlayer
 import android.net.Uri
-import android.widget.MediaController
 import android.widget.VideoView
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,6 +49,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -55,6 +69,7 @@ import com.kienhoang.dualsubreplay.data.learningSelection
 import com.kienhoang.dualsubreplay.data.resumePosition
 import com.kienhoang.dualsubreplay.translation.TranslationLanguages
 import com.kienhoang.dualsubreplay.ui.theme.Button
+import com.kienhoang.dualsubreplay.ui.theme.FilterChip
 import com.kienhoang.dualsubreplay.ui.theme.IconButton
 import com.kienhoang.dualsubreplay.ui.theme.OutlinedButton
 import com.kienhoang.dualsubreplay.ui.theme.TextButton
@@ -68,6 +83,17 @@ private const val SAVE_POSITION_EVERY_MS = 5_000L
 
 /** A line stays on the video this long after its end, so short gaps don't blink. */
 private const val LINE_HOLD_MS = 400L
+
+/** How long the custom player controls stay visible after a tap while playing. */
+private const val CONTROLS_AUTO_HIDE_MS = 3_500L
+
+/** Playback speed cycle for local video shadowing. */
+private val LOCAL_SPEED_OPTIONS = listOf(0.75f, 1.0f, 1.25f)
+
+private val CONTROLS_LIFT = 64.dp
+private const val VIDEO_ASPECT = 16f / 9f
+private const val SPOKEN = "spoken"
+private const val TARGET = "target"
 
 /** The playing local video, its subtitle tools and its lines. */
 @Composable
@@ -90,18 +116,26 @@ internal fun ColumnScope.ExploreVideo(
     LaunchedEffect(session) { session.load() }
     var player by remember { mutableStateOf<VideoView?>(null) }
     var positionMs by remember(video.id) { mutableLongStateOf(resumePosition(video)) }
+    var loopLine by remember(video.id) { mutableStateOf(false) }
     val segments = remember(session.transcript, session.translations) { session.segments() }
     val active = activeLine(segments, shiftedPositionMs(positionMs, session.subtitleOffsetMs))
+    val activeSegment = segments.getOrNull(active)
     LocalVideoPlayer(
         video = video,
-        line = segments.getOrNull(active),
+        line = activeSegment,
         fullscreen = fullscreen,
+        loopLine = loopLine,
+        onToggleLoopLine = { loopLine = !loopLine },
         modifier = if (fullscreen) Modifier.weight(1f) else Modifier.aspectRatio(VIDEO_ASPECT),
         onPlayer = { player = it },
         onTick = { position, duration ->
             positionMs = position
             session.positionMs = position
             if (duration > 0) session.durationMs = duration
+            if (loopLine && activeSegment != null && shiftedPositionMs(position, session.subtitleOffsetMs) >= activeSegment.endMs) {
+                val loopStart = (activeSegment.startMs - session.subtitleOffsetMs).coerceAtLeast(0L)
+                player?.seekTo(loopStart.toInt())
+            }
         },
         onSave = onPosition,
         onToggleFullscreen = onToggleFullscreen,
@@ -127,8 +161,6 @@ internal fun ColumnScope.ExploreVideo(
     }
 }
 
-private const val VIDEO_ASPECT = 16f / 9f
-
 /** The line playing at [positionMs], or -1. */
 internal fun activeLine(
     segments: List<SubtitleSegment>,
@@ -143,41 +175,142 @@ private fun LocalVideoPlayer(
     video: LocalVideo,
     line: SubtitleSegment?,
     fullscreen: Boolean,
+    loopLine: Boolean,
+    onToggleLoopLine: () -> Unit,
     modifier: Modifier,
     onPlayer: (VideoView) -> Unit,
     onTick: (positionMs: Long, durationMs: Long) -> Unit,
     onSave: (positionMs: Long, durationMs: Long) -> Unit,
     onToggleFullscreen: () -> Unit,
 ) {
-    val context = LocalContext.current
     var failed by remember(video.id) { mutableStateOf(false) }
     var prepared by remember(video.id) { mutableStateOf(false) }
-    var controlsShowing by remember(video.id) { mutableStateOf(false) }
-    val save by rememberUpdatedState(onSave)
-    val controller = remember(video.id) { MediaController(context) }
+    var mediaPlayer by remember(video.id) { mutableStateOf<MediaPlayer?>(null) }
+    var isPlaying by remember(video.id) { mutableStateOf(false) }
+    var positionMs by remember(video.id) { mutableLongStateOf(resumePosition(video)) }
+    var durationMs by remember(video.id) { mutableLongStateOf(video.durationMs) }
+    var speed by remember(video.id) { mutableFloatStateOf(1.0f) }
+    var showOverlayInPortrait by remember(video.id) { mutableStateOf(false) }
+    var controlsShowing by remember(video.id) { mutableStateOf(true) }
+    var controlsNonce by remember(video.id) { mutableLongStateOf(0L) }
     val view =
-        remember(video.id) {
-            VideoView(context).apply {
-                setMediaController(controller)
-                setOnErrorListener { _, _, _ ->
-                    failed = true
-                    true
-                }
-                setOnPreparedListener {
-                    resumePosition(video).takeIf { it > 0 }?.let { seekTo(it.toInt()) }
-                    prepared = true
-                    start()
-                }
-                setVideoURI(Uri.parse(video.uri))
-            }
+        rememberLocalVideoView(
+            video = video,
+            onError = { failed = true },
+            onPrepared = { mp, dur ->
+                mediaPlayer = mp
+                prepared = true
+                durationMs = dur
+                isPlaying = true
+            },
+            onCompleted = {
+                isPlaying = false
+                controlsShowing = true
+            },
+        )
+    LocalVideoLifecycle(
+        view = view,
+        prepared = prepared,
+        onPlayer = onPlayer,
+        onSave = onSave,
+        onPaused = { isPlaying = false },
+        onTick = { pos, dur, playing ->
+            positionMs = pos
+            if (dur > 0L) durationMs = dur
+            isPlaying = playing
+            onTick(pos, dur)
+        },
+    )
+    LaunchedEffect(controlsShowing, controlsNonce, isPlaying) {
+        if (controlsShowing && isPlaying) {
+            delay(CONTROLS_AUTO_HIDE_MS)
+            controlsShowing = false
         }
-    val saveNow = {
-        if (prepared) save(view.currentPosition.toLong(), view.duration.toLong())
     }
+    LocalVideoPlayerSurface(
+        view = view,
+        failed = failed,
+        line = line,
+        fullscreen = fullscreen,
+        isPlaying = isPlaying,
+        positionMs = positionMs,
+        durationMs = durationMs,
+        speed = speed,
+        loopLine = loopLine,
+        showOverlayInPortrait = showOverlayInPortrait,
+        controlsShowing = controlsShowing,
+        onTapSurface = {
+            controlsShowing = !controlsShowing
+            controlsNonce++
+        },
+        onToggleFullscreen = onToggleFullscreen,
+        onTogglePlay = {
+            if (view.isPlaying) view.pause() else view.start()
+            isPlaying = view.isPlaying
+            controlsNonce++
+        },
+        onSeek = { targetMs ->
+            view.seekTo(targetMs.toInt())
+            positionMs = targetMs
+            controlsNonce++
+        },
+        onCycleSpeed = {
+            speed = nextPlaybackSpeed(speed, mediaPlayer)
+            controlsNonce++
+        },
+        onToggleLoopLine = {
+            onToggleLoopLine()
+            controlsNonce++
+        },
+        onToggleOverlay = {
+            showOverlayInPortrait = !showOverlayInPortrait
+            controlsNonce++
+        },
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun rememberLocalVideoView(
+    video: LocalVideo,
+    onError: () -> Unit,
+    onPrepared: (MediaPlayer, Long) -> Unit,
+    onCompleted: () -> Unit,
+): VideoView {
+    val context = LocalContext.current
+    return remember(video.id) {
+        VideoView(context).apply {
+            setOnErrorListener { _, _, _ ->
+                onError()
+                true
+            }
+            setOnPreparedListener { mp ->
+                resumePosition(video).takeIf { it > 0 }?.let { seekTo(it.toInt()) }
+                start()
+                onPrepared(mp, mp.duration.toLong().coerceAtLeast(0L))
+            }
+            setOnCompletionListener { onCompleted() }
+            setVideoURI(Uri.parse(video.uri))
+        }
+    }
+}
+
+@Composable
+private fun LocalVideoLifecycle(
+    view: VideoView,
+    prepared: Boolean,
+    onPlayer: (VideoView) -> Unit,
+    onSave: (positionMs: Long, durationMs: Long) -> Unit,
+    onPaused: () -> Unit,
+    onTick: (positionMs: Long, durationMs: Long, playing: Boolean) -> Unit,
+) {
+    val save by rememberUpdatedState(onSave)
+    val saveNow = { if (prepared) save(view.currentPosition.toLong(), view.duration.toLong()) }
     LifecycleResumeEffect(view) {
         onPauseOrDispose {
             saveNow()
             view.pause()
+            onPaused()
         }
     }
     DisposableEffect(view) {
@@ -191,47 +324,217 @@ private fun LocalVideoPlayer(
         if (!prepared) return@LaunchedEffect
         var lastSaved = 0L
         while (true) {
-            val position = view.currentPosition.toLong()
-            onTick(position, view.duration.toLong())
-            controlsShowing = controller.isShowing
-            if (view.isPlaying && kotlin.math.abs(position - lastSaved) >= SAVE_POSITION_EVERY_MS) {
-                lastSaved = position
+            val pos = view.currentPosition.toLong().coerceAtLeast(0L)
+            val dur = view.duration.toLong().coerceAtLeast(0L)
+            onTick(pos, dur, view.isPlaying)
+            if (view.isPlaying && kotlin.math.abs(pos - lastSaved) >= SAVE_POSITION_EVERY_MS) {
+                lastSaved = pos
                 saveNow()
             }
             delay(PLAYER_TICK_MS)
         }
     }
-    Box(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.scrim), contentAlignment = Alignment.Center) {
+}
+
+@Composable
+private fun LocalVideoPlayerSurface(
+    view: VideoView,
+    failed: Boolean,
+    line: SubtitleSegment?,
+    fullscreen: Boolean,
+    isPlaying: Boolean,
+    positionMs: Long,
+    durationMs: Long,
+    speed: Float,
+    loopLine: Boolean,
+    showOverlayInPortrait: Boolean,
+    controlsShowing: Boolean,
+    onTapSurface: () -> Unit,
+    onToggleFullscreen: () -> Unit,
+    onTogglePlay: () -> Unit,
+    onSeek: (Long) -> Unit,
+    onCycleSpeed: () -> Unit,
+    onToggleLoopLine: () -> Unit,
+    onToggleOverlay: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.scrim)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onTapSurface,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
         AndroidView(factory = { view }, modifier = Modifier.fillMaxSize())
         if (failed) {
             Text(
                 stringResource(R.string.explore_error),
                 Modifier.padding(24.dp).testTag("explore_error"),
-                // The video area is black in both themes, so the message is always white.
                 color = Color.White,
                 textAlign = TextAlign.Center,
             )
         }
-        if (line != null) {
-            // The play controls cover the bottom of the video while they show, so the line moves up above them.
-            val lift = if (controlsShowing) CONTROLS_HEIGHT else 0.dp
-            VideoLine(line = line, compact = !fullscreen, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = lift))
+        val showOverlay = line != null && (fullscreen || showOverlayInPortrait)
+        if (showOverlay && line != null) {
+            val lift = if (controlsShowing) CONTROLS_LIFT else 8.dp
+            VideoLine(
+                line = line,
+                compact = !fullscreen,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(top = 44.dp, bottom = lift),
+            )
         }
-        IconButton(
-            onClick = onToggleFullscreen,
-            modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).testTag("explore_fullscreen"),
+        Surface(
+            shape = CircleShape,
+            color = Color.Black.copy(alpha = 0.45f),
+            modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
         ) {
-            Icon(
-                Icons.Default.Fullscreen,
-                stringResource(R.string.explore_fullscreen),
-                tint = if (fullscreen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.inverseOnSurface,
+            IconButton(
+                onClick = onToggleFullscreen,
+                modifier = Modifier.size(36.dp).testTag("explore_fullscreen"),
+            ) {
+                Icon(
+                    Icons.Default.Fullscreen,
+                    stringResource(R.string.explore_fullscreen),
+                    tint = if (fullscreen) MaterialTheme.colorScheme.primary else Color.White,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+        if (controlsShowing && !failed) {
+            LocalVideoControlsBar(
+                isPlaying = isPlaying,
+                positionMs = positionMs,
+                durationMs = durationMs,
+                speed = speed,
+                loopLine = loopLine,
+                showOverlay = fullscreen || showOverlayInPortrait,
+                canToggleOverlay = !fullscreen && line != null,
+                onTogglePlay = onTogglePlay,
+                onSeek = onSeek,
+                onCycleSpeed = onCycleSpeed,
+                onToggleLoopLine = onToggleLoopLine,
+                onToggleOverlay = onToggleOverlay,
+                modifier = Modifier.align(Alignment.BottomCenter),
             )
         }
     }
 }
 
-/** About the height of the framework's play controls, which show over the bottom of the video. */
-private val CONTROLS_HEIGHT = 96.dp
+@Composable
+private fun LocalVideoControlsBar(
+    isPlaying: Boolean,
+    positionMs: Long,
+    durationMs: Long,
+    speed: Float,
+    loopLine: Boolean,
+    showOverlay: Boolean,
+    canToggleOverlay: Boolean,
+    onTogglePlay: () -> Unit,
+    onSeek: (Long) -> Unit,
+    onCycleSpeed: () -> Unit,
+    onToggleLoopLine: () -> Unit,
+    onToggleOverlay: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val maxDuration = durationMs.coerceAtLeast(1L)
+    Column(
+        modifier
+            .fillMaxWidth()
+            .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.78f))))
+            .padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 4.dp),
+    ) {
+        Slider(
+            value = positionMs.coerceIn(0L, maxDuration).toFloat(),
+            onValueChange = { onSeek(it.toLong()) },
+            valueRange = 0f..maxDuration.toFloat(),
+            colors =
+                SliderDefaults.colors(
+                    thumbColor = MaterialTheme.colorScheme.primary,
+                    activeTrackColor = MaterialTheme.colorScheme.primary,
+                    inactiveTrackColor = Color.White.copy(alpha = 0.3f),
+                ),
+            modifier = Modifier.fillMaxWidth().height(20.dp).testTag("explore_seek_bar"),
+        )
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            IconButton(onClick = onTogglePlay, modifier = Modifier.size(32.dp).testTag("explore_play_pause")) {
+                if (isPlaying) {
+                    PauseBarsIcon(tint = Color.White)
+                } else {
+                    Icon(
+                        Icons.Default.PlayArrow,
+                        stringResource(R.string.playback_play),
+                        tint = Color.White,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
+            Text(
+                text = "${clockTime(positionMs)} / ${clockTime(durationMs)}",
+                style = MaterialTheme.typography.labelSmall,
+                color = Color.White,
+                modifier = Modifier.weight(1f),
+            )
+            Surface(
+                onClick = onCycleSpeed,
+                shape = RoundedCornerShape(10.dp),
+                color = Color.White.copy(alpha = 0.16f),
+                modifier = Modifier.testTag("explore_speed"),
+            ) {
+                Text(
+                    text = stringResource(R.string.ai_action_speed_value, formatPlaybackSpeed(speed)),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (speed == 1.0f) Color.White else MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                )
+            }
+            IconButton(onClick = onToggleLoopLine, modifier = Modifier.size(32.dp).testTag("explore_loop_line")) {
+                Icon(
+                    Icons.Default.RepeatOne,
+                    stringResource(if (loopLine) R.string.player_stop_loop_line else R.string.player_loop_line),
+                    tint = if (loopLine) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.85f),
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+            if (canToggleOverlay) {
+                IconButton(onClick = onToggleOverlay, modifier = Modifier.size(32.dp).testTag("explore_toggle_overlay")) {
+                    Icon(
+                        Icons.Default.ClosedCaption,
+                        stringResource(if (showOverlay) R.string.player_hide_dual_subtitles else R.string.player_show_dual_subtitles),
+                        tint = if (showOverlay) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.6f),
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PauseBarsIcon(tint: Color) {
+    Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.width(3.dp).height(13.dp).background(tint, RoundedCornerShape(1.dp)))
+        Box(Modifier.width(3.dp).height(13.dp).background(tint, RoundedCornerShape(1.dp)))
+    }
+}
+
+private fun nextPlaybackSpeed(
+    current: Float,
+    mediaPlayer: MediaPlayer?,
+): Float {
+    val next = LOCAL_SPEED_OPTIONS[(LOCAL_SPEED_OPTIONS.indexOf(current) + 1) % LOCAL_SPEED_OPTIONS.size]
+    runCatching { mediaPlayer?.let { mp -> mp.playbackParams = mp.playbackParams.setSpeed(next) } }
+    return next
+}
+
+private fun formatPlaybackSpeed(speed: Float): String = if (speed == 1.0f) "1" else speed.toString()
 
 /** The playing line and its translation over the bottom of the video; [compact] on the small video, so it covers less. */
 @Composable
@@ -243,7 +546,7 @@ private fun VideoLine(
     val lines = if (compact) 2 else 3
     Column(
         modifier
-            .padding(8.dp)
+            .padding(horizontal = 12.dp)
             .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.88f), MaterialTheme.shapes.small)
             .padding(horizontal = 10.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -268,60 +571,41 @@ private fun VideoLine(
     }
 }
 
-/** Add a subtitle file, AI subtitles, timing sync, and the two languages. */
+/** Add a subtitle file, AI subtitles, collapsible timing sync, and the compact language strip. */
 @Composable
 private fun ExploreTools(session: ExploreSession) {
     val context = LocalContext.current
     val transcript = session.transcript
     var askRemove by remember { mutableStateOf(false) }
+    var syncExpanded by remember { mutableStateOf(false) }
     val pickFile =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) session.useSubtitleFile(uri, displayName(context, uri))
         }
-    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            val progress = session.aiProgress
-            if (progress != null) {
-                Text(
-                    stringResource(R.string.ai_subtitles_progress, clockTime(progress.doneMs), clockTime(progress.totalMs)),
-                    Modifier.align(Alignment.CenterVertically).testTag("explore_ai_progress"),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                TextButton(onClick = session::stopAi) { Text(stringResource(R.string.whole_transcript_export_cancel)) }
-            } else {
-                OutlinedButton(
-                    onClick = { pickFile.launch(arrayOf("text/*", "application/x-subrip", "application/octet-stream", "*/*")) },
-                    modifier = Modifier.testTag("explore_add_subtitles"),
-                ) { Text(stringResource(R.string.explore_add_subtitles)) }
-                val unfinishedAi = transcript?.source == LocalTranscriptSource.AI && !transcript.complete
-                if (transcript == null || unfinishedAi) {
-                    Button(onClick = session::makeWithAi, modifier = Modifier.testTag("explore_make_ai")) {
-                        Text(stringResource(if (unfinishedAi) R.string.explore_ai_continue else R.string.ai_subtitles_make))
-                    }
-                }
-                if (transcript != null) {
-                    TextButton(onClick = { askRemove = true }, modifier = Modifier.testTag("explore_remove_subtitles")) {
-                        Text(stringResource(R.string.explore_remove_subtitles))
-                    }
-                }
-            }
-        }
+    Column(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        ExploreActionRow(
+            session = session,
+            syncExpanded = syncExpanded,
+            onPickFile = { pickFile.launch(arrayOf("text/*", "application/x-subrip", "application/octet-stream", "*/*")) },
+            onAskRemove = { askRemove = true },
+            onToggleSync = { syncExpanded = !syncExpanded },
+        )
         if (askRemove && transcript != null) {
             RemoveSubtitlesDialog(
                 ai = transcript.source == LocalTranscriptSource.AI,
                 onRemove = {
                     askRemove = false
+                    syncExpanded = false
                     session.removeSubtitles()
                 },
                 onKeep = { askRemove = false },
             )
         }
-        if (transcript != null && session.aiProgress == null) {
-            SubtitleSyncRow(
+        if (transcript != null && session.aiProgress == null && syncExpanded) {
+            ExploreSegmentedSyncBar(
                 offsetMs = session.subtitleOffsetMs,
                 onShift = session::shiftSubtitleOffset,
                 onReset = session::resetSubtitleOffset,
-                testTagPrefix = "explore_sync",
             )
         }
         if (transcript == null && session.aiProgress == null) {
@@ -335,22 +619,149 @@ private fun ExploreTools(session: ExploreSession) {
 }
 
 @Composable
+private fun ExploreActionRow(
+    session: ExploreSession,
+    syncExpanded: Boolean,
+    onPickFile: () -> Unit,
+    onAskRemove: () -> Unit,
+    onToggleSync: () -> Unit,
+) {
+    val transcript = session.transcript
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        val progress = session.aiProgress
+        if (progress != null) {
+            Text(
+                stringResource(R.string.ai_subtitles_progress, clockTime(progress.doneMs), clockTime(progress.totalMs)),
+                Modifier.align(Alignment.CenterVertically).testTag("explore_ai_progress"),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            TextButton(onClick = session::stopAi, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) {
+                Text(stringResource(R.string.whole_transcript_export_cancel))
+            }
+            return@FlowRow
+        }
+        OutlinedButton(
+            onClick = onPickFile,
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+            modifier = Modifier.height(34.dp).testTag("explore_add_subtitles"),
+        ) { Text(stringResource(R.string.explore_add_subtitles), style = MaterialTheme.typography.labelMedium) }
+        val unfinishedAi = transcript?.source == LocalTranscriptSource.AI && !transcript.complete
+        if (transcript == null || unfinishedAi) {
+            Button(
+                onClick = session::makeWithAi,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                modifier = Modifier.height(34.dp).testTag("explore_make_ai"),
+            ) {
+                Text(
+                    stringResource(if (unfinishedAi) R.string.explore_ai_continue else R.string.ai_subtitles_make),
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+        }
+        if (transcript != null) {
+            TextButton(
+                onClick = onAskRemove,
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                modifier = Modifier.height(34.dp).testTag("explore_remove_subtitles"),
+            ) { Text(stringResource(R.string.explore_remove_subtitles), style = MaterialTheme.typography.labelMedium) }
+            FilterChip(
+                selected = syncExpanded || session.subtitleOffsetMs != 0L,
+                onClick = onToggleSync,
+                leadingIcon = { Icon(Icons.Default.Tune, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                label = {
+                    Text(
+                        stringResource(R.string.explore_sync_reset, formatSubtitleOffset(session.subtitleOffsetMs)),
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                },
+                modifier = Modifier.height(34.dp).testTag("explore_sync_toggle"),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ExploreSegmentedSyncBar(
+    offsetMs: Long,
+    onShift: (Long) -> Unit,
+    onReset: () -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Row(
+            Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            TextButton(
+                onClick = { onShift(-SUBTITLE_SYNC_STEP_MS) },
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                modifier = Modifier.height(32.dp).testTag("explore_sync_earlier"),
+            ) { Text(stringResource(R.string.explore_sync_earlier), style = MaterialTheme.typography.labelMedium) }
+            Box(Modifier.width(1.dp).height(16.dp).background(MaterialTheme.colorScheme.outlineVariant))
+            TextButton(
+                onClick = onReset,
+                enabled = offsetMs != 0L,
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                modifier = Modifier.height(32.dp).testTag("explore_sync_reset"),
+            ) {
+                Text(
+                    stringResource(R.string.explore_sync_reset, formatSubtitleOffset(offsetMs)),
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+            Box(Modifier.width(1.dp).height(16.dp).background(MaterialTheme.colorScheme.outlineVariant))
+            TextButton(
+                onClick = { onShift(SUBTITLE_SYNC_STEP_MS) },
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                modifier = Modifier.height(32.dp).testTag("explore_sync_later"),
+            ) { Text(stringResource(R.string.explore_sync_later), style = MaterialTheme.typography.labelMedium) }
+        }
+    }
+}
+
+@Composable
 private fun ExploreLanguages(session: ExploreSession) {
     val locale = currentInterfaceLocale()
     var picking by remember { mutableStateOf<String?>(null) }
-    FlowRow {
-        val spoken = session.spoken
-        TextButton(onClick = { picking = SPOKEN }, modifier = Modifier.testTag("explore_spoken")) {
-            Text(
-                if (spoken == null) {
-                    stringResource(R.string.explore_spoken_unknown)
-                } else {
-                    stringResource(R.string.explore_spoken, languageDisplayName(spoken, locale))
-                },
-            )
-        }
-        TextButton(onClick = { picking = TARGET }, modifier = Modifier.testTag("explore_target")) {
-            Text(stringResource(R.string.ai_action_target_language, languageDisplayName(session.target, locale)))
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        FlowRow(
+            Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            val spoken = session.spoken
+            TextButton(
+                onClick = { picking = SPOKEN },
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                modifier = Modifier.height(32.dp).testTag("explore_spoken"),
+            ) {
+                Text(
+                    if (spoken == null) {
+                        stringResource(R.string.explore_spoken_unknown)
+                    } else {
+                        stringResource(R.string.explore_spoken, languageDisplayName(spoken, locale))
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+            TextButton(
+                onClick = { picking = TARGET },
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                modifier = Modifier.height(32.dp).testTag("explore_target"),
+            ) {
+                Text(
+                    stringResource(R.string.ai_action_target_language, languageDisplayName(session.target, locale)),
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
         }
     }
     val which = picking ?: return
@@ -401,9 +812,6 @@ private fun RemoveSubtitlesDialog(
         },
     )
 }
-
-private const val SPOKEN = "spoken"
-private const val TARGET = "target"
 
 /** The video's lines; the playing one stays in view, and a tap plays from a line. */
 @Composable
