@@ -22,4 +22,16 @@
     <string name="explore_file_no_times">此文件没有时间，所以字幕行无法跟随视频。</string>
     <string name="explore_no_sound">此视频没有手机能读取的声音。</string>
     <string name="explore_sound_failed">无法读取此视频的声音。</string>
+    <string name="explore_browse_web">浏览任意网站</string>
+    <string name="explore_browse_web_body">使用双语字幕观看网页视频，或使用双语对照阅读文章</string>
+    <string name="web_browser_back">后退</string>
+    <string name="web_browser_forward">前进</string>
+    <string name="web_browser_reload">重新加载</string>
+    <string name="web_browser_address_hint">搜索或输入网址</string>
+    <string name="web_browser_bilingual_read">双语阅读</string>
+    <string name="web_browser_live_ai_subs">实时 AI 字幕</string>
+    <string name="web_browser_subs_track">双语字幕：轨道</string>
+    <string name="web_browser_subs_dom">双语字幕：页面字幕</string>
+    <string name="web_browser_subs_live_ai">双语字幕：实时 AI</string>
+    <string name="web_browser_subs_none">未检测到字幕轨道</string>
 </resources>
