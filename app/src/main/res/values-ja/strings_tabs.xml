@@ -27,4 +27,5 @@
     <string name="tabs_different_accounts_title">別々の Google アカウントを使う</string>
     <string name="tabs_different_accounts_description">「タブ」に「別のアカウントで新しいタブ」を追加します。アカウント 2 と 3 はそれぞれ別の Google ログインを保持し、アカウント 1 はいつものアカウントです。オフ: すべてのタブがアカウント 1 を使います。</string>
     <string name="tabs_different_accounts_unsupported">別々の Google アカウントを使うには、新しい Android System WebView が必要です。Google Play で更新してください。</string>
+    <string name="tabs_name_web_browser">ウェブブラウザ</string>
 </resources>
