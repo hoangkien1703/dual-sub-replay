@@ -65,10 +65,16 @@
     var uM = gl.getUniformLocation(prog, 'm');
     var uS = gl.getUniformLocation(prog, 's');
     // Drawn at a fraction of the screen size and stretched: soft by design, light on phones.
-    var scale = window.innerWidth < 700 ? 0.45 : 0.6;
+    // Android Chrome changes innerHeight while its toolbar slides. Stretch the
+    // soft background for small changes instead of reallocating the WebGL buffer.
+    var width = 0, height = 0;
     function size() {
-      canvas.width = Math.ceil(window.innerWidth * scale);
-      canvas.height = Math.ceil(window.innerHeight * scale);
+      if (width === window.innerWidth && Math.abs(height - window.innerHeight) < height * 0.2) return;
+      width = window.innerWidth;
+      height = window.innerHeight;
+      var scale = width < 700 ? 0.35 : 0.6;
+      canvas.width = Math.ceil(width * scale);
+      canvas.height = Math.ceil(height * scale);
       gl.viewport(0, 0, canvas.width, canvas.height);
     }
     size();
@@ -91,7 +97,8 @@
     canvas.classList.add('on');
     function frame(now) {
       window.requestAnimationFrame(frame);
-      if (document.hidden) return;
+      // The slow underwater light needs only 30 fps on phones.
+      if (document.hidden || (width < 700 && now - previous < 32)) return;
       mouse.x += (mouse.tx - mouse.x) * 0.05;
       mouse.y += (mouse.ty - mouse.y) * 0.05;
       gl.uniform2f(uR, canvas.width, canvas.height);
@@ -514,6 +521,7 @@
 
   if (!window.ScrollTrigger) return;
   gsap.registerPlugin(window.ScrollTrigger);
+  window.ScrollTrigger.config({ ignoreMobileResize: true });
 
   /* ---------- The path between the three steps draws as you scroll ---------- */
   var path = $('#pathline');
@@ -528,7 +536,7 @@
     $$(selector).forEach(function (el) {
       gsap.fromTo(el, { '--arrival': 0 }, {
         '--arrival': 1, ease: 'none',
-        scrollTrigger: { trigger: el, start: start, end: end, scrub: 0.35 }
+        scrollTrigger: { trigger: el, start: start, end: end, scrub: finePointer ? 0.35 : true }
       });
     });
   }

@@ -4,6 +4,7 @@
   inset: 0 0 auto;
   z-index: -1;
   pointer-events: none;
+  overflow: hidden;
   height: max(100svh, 770px);
   background:
     linear-gradient(#021527a8, transparent 28%),
@@ -28,7 +29,7 @@
 @keyframes refraction {
   to {
     opacity: 0.45;
-    background-position: 10vw 0;
+    transform: translateX(10vw);
   }
 }
 .ocean-bg {
@@ -84,7 +85,7 @@ html:lang(en) .hero2 h1 {
   display: grid;
   justify-items: center;
   gap: 17px;
-  animation: hero-in 1.2s both;
+  animation: hero-in 1.2s backwards;
 }
 .sample iframe {
   box-sizing: content-box;
