@@ -526,7 +526,7 @@ private fun BrowserTabRow(
             .testTag("browser_tab_${tab.id}"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TabPicture(tab.url)
+        TabPicture(tab)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
@@ -558,21 +558,26 @@ private fun BrowserTabRow(
 @Composable
 internal fun browserTabName(tab: BrowserTab): String =
     tab.title.ifBlank {
-        stringResource(
-            when (browserTabKind(tab.url)) {
-                BrowserTabKind.VIDEO -> R.string.tabs_name_video
-                BrowserTabKind.HOME -> R.string.tabs_name_home
-                BrowserTabKind.SEARCH -> R.string.tabs_name_search
-                BrowserTabKind.OTHER -> R.string.tabs_name_page
-                BrowserTabKind.BILIBILI_VIDEO -> R.string.tabs_name_bilibili_video
-                BrowserTabKind.BILIBILI_PAGE -> R.string.tabs_name_bilibili_page
-            },
-        )
+        if (tab.webBrowser) {
+            webBrowserDisplayHost(tab.url).ifBlank { stringResource(R.string.tabs_name_web_browser) }
+        } else {
+            stringResource(
+                when (browserTabKind(tab)) {
+                    BrowserTabKind.VIDEO -> R.string.tabs_name_video
+                    BrowserTabKind.HOME -> R.string.tabs_name_home
+                    BrowserTabKind.SEARCH -> R.string.tabs_name_search
+                    BrowserTabKind.OTHER -> R.string.tabs_name_page
+                    BrowserTabKind.BILIBILI_VIDEO -> R.string.tabs_name_bilibili_video
+                    BrowserTabKind.BILIBILI_PAGE -> R.string.tabs_name_bilibili_page
+                    BrowserTabKind.WEB_BROWSER -> R.string.tabs_name_web_browser
+                },
+            )
+        }
     }
 
 @Composable
-private fun TabPicture(url: String) {
-    val thumbnailUrl = browserTabThumbnailUrl(url)
+private fun TabPicture(tab: BrowserTab) {
+    val thumbnailUrl = if (tab.webBrowser) null else browserTabThumbnailUrl(tab.url)
     val picture by produceState(TabThumbnails.cached(thumbnailUrl), thumbnailUrl) {
         // The tab moved to another page: drop the old page's picture before loading the new one.
         value = TabThumbnails.cached(thumbnailUrl)
@@ -595,11 +600,11 @@ private fun TabPicture(url: String) {
             )
         } else {
             val icon =
-                when (browserTabKind(url)) {
+                when (browserTabKind(tab)) {
                     BrowserTabKind.VIDEO, BrowserTabKind.BILIBILI_VIDEO -> Icons.Default.OndemandVideo
                     BrowserTabKind.HOME -> Icons.Default.Home
                     BrowserTabKind.SEARCH -> Icons.Default.Search
-                    BrowserTabKind.OTHER, BrowserTabKind.BILIBILI_PAGE -> Icons.Default.Public
+                    BrowserTabKind.OTHER, BrowserTabKind.BILIBILI_PAGE, BrowserTabKind.WEB_BROWSER -> Icons.Default.Public
                 }
             Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
         }
