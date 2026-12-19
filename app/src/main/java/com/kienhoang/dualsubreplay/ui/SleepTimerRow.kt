@@ -40,7 +40,7 @@ import kotlinx.coroutines.delay
 internal const val SLEEP_TIMER_QUICK_PREFERENCE = "sleep_timer_in_quick_settings"
 
 /** Reset by Reset all settings. */
-internal val PLAYBACK_SETTING_KEYS = listOf(SLEEP_TIMER_QUICK_PREFERENCE, WHOLE_TRANSCRIPT_PREFERENCE)
+internal val PLAYBACK_SETTING_KEYS = listOf(SLEEP_TIMER_QUICK_PREFERENCE, WHOLE_TRANSCRIPT_PREFERENCE) + PIP_KEYS
 
 @Composable
 internal fun rememberSleepTimerInQuickSettings(): State<Boolean> =
@@ -69,6 +69,10 @@ internal fun PlaybackSettingsSection() {
     val preferences = remember(context) { studyPreferences(context) }
     val inQuickSettings by rememberSleepTimerInQuickSettings()
     val wholeTranscript by rememberWholeTranscriptEnabled()
+    if (!LocalTvLayout.current) {
+        PipSettings()
+        SettingsSectionDivider()
+    }
     SleepTimerRow(Modifier.settingAnchor("sleep_timer").padding(vertical = 6.dp))
     SettingsHint(stringResource(R.string.sleep_timer_description))
     SettingsSwitchRow(

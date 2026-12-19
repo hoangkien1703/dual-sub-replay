@@ -88,7 +88,13 @@
     <string name="sleep_timer_end_of_video">Fim do vídeo</string>
     <string name="sleep_timer_left">Faltam %1$d min</string>
     <string name="sleep_timer_description">Pausa o vídeo quando o tempo acaba, também em segundo plano e com a tela desligada.</string>
-    <string name="settings_section_playback_title">Reprodução</string>
+    <string name="settings_section_playback_title">Picture-in-picture e reprodução</string>
+    <string name="pip_button">Mostrar botão PiP</string>
+    <string name="pip_hint">Em tela cheia, toque no ícone de janela à direita para continuar assistindo ao YouTube sobre outros apps.</string>
+    <string name="pip_try">Testar PiP com texto de exemplo</string>
+    <string name="pip_captions">Legendas no PiP</string>
+    <string name="pip_lines_hint">Escolha as linhas disponíveis. Desmarque todas para ver apenas o vídeo. As legendas ocultas continuam ocultas.</string>
+    <string name="pip_top">Mostrar no topo</string>
     <string name="sleep_timer_quick_title">Mostrar nas configurações rápidas</string>
     <string name="sleep_timer_quick_description">Adiciona o timer ao menu pequeno que a engrenagem do painel de legendas abre.</string>
     <string name="settings_close_settings">Fechar configurações</string>

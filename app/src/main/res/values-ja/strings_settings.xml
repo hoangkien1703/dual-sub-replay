@@ -88,7 +88,13 @@
     <string name="sleep_timer_end_of_video">動画の終わり</string>
     <string name="sleep_timer_left">残り %1$d 分</string>
     <string name="sleep_timer_description">時間になると動画を一時停止します。バックグラウンドや画面オフでも動きます。</string>
-    <string name="settings_section_playback_title">再生</string>
+    <string name="settings_section_playback_title">ピクチャー イン ピクチャーと再生</string>
+    <string name="pip_button">PiP ボタンを表示</string>
+    <string name="pip_hint">全画面で右側のウィンドウアイコンをタップすると、他のアプリの上で YouTube を視聴できます。</string>
+    <string name="pip_try">サンプルテキストで PiP を試す</string>
+    <string name="pip_captions">PiP の字幕</string>
+    <string name="pip_lines_hint">表示する行を選びます。すべて解除すると動画のみになります。非表示の字幕は表示されません。</string>
+    <string name="pip_top">上部に表示</string>
     <string name="sleep_timer_quick_title">クイック設定に表示</string>
     <string name="sleep_timer_quick_description">字幕パネルの歯車で開く小さなメニューにスリープタイマーを追加します。</string>
     <string name="settings_close_settings">設定を閉じる</string>

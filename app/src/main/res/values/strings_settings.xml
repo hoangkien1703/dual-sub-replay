@@ -88,7 +88,13 @@
     <string name="sleep_timer_end_of_video">End of video</string>
     <string name="sleep_timer_left">%1$d min left</string>
     <string name="sleep_timer_description">Pauses the video when the time is up, also in the background and with the screen off.</string>
-    <string name="settings_section_playback_title">Playback</string>
+    <string name="settings_section_playback_title">Picture-in-picture &amp; playback</string>
+    <string name="pip_button">Show PiP button</string>
+    <string name="pip_hint">In fullscreen, tap the window icon on the right to keep watching YouTube over other apps.</string>
+    <string name="pip_try">Try PiP with sample text</string>
+    <string name="pip_captions">PiP subtitles</string>
+    <string name="pip_lines_hint">Choose which available lines to show. Deselect all for video only. Hidden subtitles stay hidden.</string>
+    <string name="pip_top">Show at top</string>
     <string name="sleep_timer_quick_title">Show in quick settings</string>
     <string name="sleep_timer_quick_description">Adds the Sleep timer to the small menu that the subtitle panel’s gear opens.</string>
     <string name="settings_close_settings">Close settings</string>

@@ -189,7 +189,7 @@ internal enum class MoreSettingsSection(
     TABS("tabs", SettingsGroup.VIDEO, R.string.settings_section_tabs_title, Icons.Default.Tab),
 
     /** The Sleep timer, out of the gear popup unless the learner puts it back (owner pick 2026-11-16). */
-    PLAYBACK("playback", SettingsGroup.VIDEO, R.string.settings_section_playback_title, Icons.Default.Bedtime),
+    PLAYBACK("playback", SettingsGroup.VIDEO, R.string.settings_section_playback_title, Icons.Default.PictureInPicture),
 
     /** What each controller button does; listed only once a controller was used or is connected (owner pick 2026-12-12). */
     GAME_CONTROLLER("game_controller", SettingsGroup.VIDEO, R.string.settings_section_controller_title, Icons.Default.SportsEsports),
@@ -1146,6 +1146,8 @@ internal fun SubtitleSettingsDialog(
             },
         )
 
+    // Keep the section and scroll state while the activity displays the PiP sample.
+    if (LocalVideoWindow.current?.pinned == true) return
     val backAction = settingsBackAction(peek.locked, searchFocused, openSection)
     // Back closes the page (and the page shrinks with the swipe) only from the home page; otherwise it steps back.
     FullScreenPage(

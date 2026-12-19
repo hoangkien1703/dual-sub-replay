@@ -45,7 +45,9 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
 
 ## Manual picture-in-picture
 
-On supported phones the YouTube fullscreen controls offer native PiP. The activity mode
+On supported phones, Settings → Video → Picture-in-picture & playback offers a native
+PiP sample and a persistent YouTube fullscreen button (off by default). PiP captions
+can filter available lines and adjust their order, size, position and opacity separately. The activity mode
 listener in `ui/VideoPictureInPicture.kt` switches the existing custom view between the
 fullscreen dialog and the activity. Keep the WebView mounted. The compact overlay reads
 the playback cursor and the same filtered subtitle text as fullscreen. Home does not

@@ -606,9 +606,6 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
     val videoWindow = rememberVideoWindow()
     val fullscreenLearningOverlay: @Composable BoxScope.() -> Unit = {
         HideFullscreenSystemBars()
-        if (!tvLayout && youtubeControlsVisible && !youtubeDialogVisible && isYouTubeWebUrl(state.browserUrl)) {
-            PictureInPictureButton()
-        }
         if (!youtubeDialogVisible && effectiveMode == PlayerExperienceMode.SCROLL_FRIENDLY_OVERLAY) {
             LearningOverlayLayer(
                 state = state,
@@ -635,6 +632,9 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
                 onSettings = ::requestSubtitleSettings,
                 onReopenFromBubble = ::reopenSubtitlesFromBubble,
             )
+        }
+        if (!tvLayout && !youtubeDialogVisible && isYouTubeWebUrl(state.browserUrl)) {
+            PictureInPictureButton()
         }
     }
 
