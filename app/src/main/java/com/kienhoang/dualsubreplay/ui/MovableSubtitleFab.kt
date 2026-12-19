@@ -22,6 +22,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -230,7 +231,8 @@ internal fun MovableSubtitleFab(
         )
     }
 
-    BoxWithConstraints(modifier.fillMaxSize()) {
+    // Pin to physical top-left so graphicsLayer.translationX (always physical right) stays on-screen in RTL layouts.
+    BoxWithConstraints(modifier.fillMaxSize(), contentAlignment = AbsoluteAlignment.TopLeft) {
         val density = LocalDensity.current
         val parentWidthPx = with(density) { maxWidth.toPx() }.roundToInt()
         val parentHeightPx = with(density) { maxHeight.toPx() }.roundToInt()

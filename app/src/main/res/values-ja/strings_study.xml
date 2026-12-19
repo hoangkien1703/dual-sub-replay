@@ -192,6 +192,8 @@
     <string name="study_slow_replay_speed_title">速さ</string>
     <string name="study_slow_replay_speed_half">0.5×</string>
     <string name="study_slow_replay_speed_three_quarters">0.75×</string>
+    <string name="study_pause_after_replay_title">行を再生し直したら一時停止</string>
+    <string name="study_pause_after_replay_description">字幕の行をタップして再生し直したあと、その行が終わったら一時停止します。</string>
     <string name="study_card_front_meaning">意味</string>
     <string name="study_card_front_meaning_description">表面には単語の意味と文の訳（あなたの言語）を表示します。単語を言ってから、カードを裏返して文の中で確かめます。</string>
     <string name="study_card_front_fill_gap">穴埋め</string>

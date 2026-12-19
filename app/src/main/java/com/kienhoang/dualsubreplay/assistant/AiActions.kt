@@ -188,6 +188,7 @@ internal enum class AiSetting(
     LOOP_BUTTON("loop_button"),
     OVERLAY_LINE_BUTTONS("overlay_line_buttons"),
     SLOW_REPLAY("slow_replay_second_tap", AI_SLOW_REPLAY),
+    PAUSE_AFTER_REPLAY("pause_after_replay"),
     KANJI_DETAILS("kanji_details"),
     PAGE_TOKEN_CAPTIONS("page_token_captions", AI_PAGE_TOKEN_MODES, asks = true),
 
@@ -1066,6 +1067,10 @@ private fun otherSettingValues(setting: AiSetting): String =
 /** What the Word learning and other settings [otherSettingValues] doesn't list take. */
 private fun wordLearningSettingValues(setting: AiSetting): String =
     when (setting) {
+        AiSetting.PAUSE_AFTER_REPLAY ->
+            choiceList(setting.choices) +
+                " (Pause after replaying a line: when the user taps a subtitle line to replay it, pause once that line " +
+                "finishes instead of playing on; off by default)"
         AiSetting.WORD_LEARNING_MODE -> choiceList(setting.choices) + " (colors the words of subtitle lines by part of speech)"
         AiSetting.LINKED_WORDS ->
             choiceList(setting.choices) +

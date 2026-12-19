@@ -5,12 +5,17 @@ import android.content.res.Configuration
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.widget.FrameLayout
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
@@ -25,8 +30,11 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewModelScope
 import androidx.test.platform.app.InstrumentationRegistry
+import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import kotlinx.coroutines.cancel
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -163,6 +171,55 @@ class SubtitlesStayClosedTest {
             compose.waitUntil(5000) { model.state.value.subtitlePanelVisible && exists("subtitle_timeline") }
             assertFalse(model.state.value.subtitlesClosedByUser)
         }
+
+    @Test
+    fun floatingBubbleStaysInsideScreenInRtlLayout() {
+        val preferences = instrumentation().targetContext.getSharedPreferences("dual_sub_preferences", 0)
+        val savedHorizontal = preferences.all[COLLAPSED_CC_HORIZONTAL_POSITION_PREFERENCE] as? Float
+        val savedVertical = preferences.all[COLLAPSED_CC_VERTICAL_POSITION_PREFERENCE] as? Float
+        preferences
+            .edit()
+            .remove(COLLAPSED_CC_HORIZONTAL_POSITION_PREFERENCE)
+            .remove(COLLAPSED_CC_VERTICAL_POSITION_PREFERENCE)
+            .commit()
+        var tapped = false
+        try {
+            compose.setContent {
+                DualSubTheme {
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                        Box(Modifier.size(360.dp, 640.dp).testTag("rtl_bubble_host")) {
+                            MovableSubtitleFab(onClick = { tapped = true })
+                        }
+                    }
+                }
+            }
+            compose.waitForIdle()
+            val host = compose.onNodeWithTag("rtl_bubble_host").fetchSemanticsNode().boundsInRoot
+            val fabNode = compose.onNodeWithTag("show_subtitles")
+            fabNode.assertIsDisplayed()
+            val fab = fabNode.fetchSemanticsNode().boundsInRoot
+            assertTrue("RTL bubble left (${fab.left}) should be inside host (${host.left}..${host.right})", fab.left >= host.left)
+            assertTrue("RTL bubble right (${fab.right}) should be inside host (${host.left}..${host.right})", fab.right <= host.right)
+            assertTrue("RTL bubble top (${fab.top}) should be inside host (${host.top}..${host.bottom})", fab.top >= host.top)
+            assertTrue("RTL bubble bottom (${fab.bottom}) should be inside host (${host.top}..${host.bottom})", fab.bottom <= host.bottom)
+            saveUiEvidence("subtitles-closed-rtl-bubble")
+            compose.onNodeWithTag("show_subtitles").performClick()
+            compose.runOnIdle { assertTrue(tapped) }
+        } finally {
+            val editor = preferences.edit()
+            if (savedHorizontal == null) {
+                editor.remove(COLLAPSED_CC_HORIZONTAL_POSITION_PREFERENCE)
+            } else {
+                editor.putFloat(COLLAPSED_CC_HORIZONTAL_POSITION_PREFERENCE, savedHorizontal)
+            }
+            if (savedVertical == null) {
+                editor.remove(COLLAPSED_CC_VERTICAL_POSITION_PREFERENCE)
+            } else {
+                editor.putFloat(COLLAPSED_CC_VERTICAL_POSITION_PREFERENCE, savedVertical)
+            }
+            editor.commit()
+        }
+    }
 
     private fun instrumentation() = InstrumentationRegistry.getInstrumentation()
 

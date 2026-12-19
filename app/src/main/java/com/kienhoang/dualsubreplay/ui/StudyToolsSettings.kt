@@ -128,6 +128,13 @@ internal fun StudyToolsSettingsSection() {
             preferences.edit().putString(SLOW_REPLAY_SPEED_PREFERENCE, speed.storageValue).apply()
         }
     }
+    SettingsSwitchRow(
+        title = stringResource(R.string.study_pause_after_replay_title),
+        description = stringResource(R.string.study_pause_after_replay_description),
+        checked = settings.pauseAfterReplay,
+        onCheckedChange = { preferences.edit().putBoolean(PAUSE_AFTER_REPLAY_PREFERENCE, it).apply() },
+        testTag = "pause_after_replay_switch",
+    )
     SettingsSectionDivider()
     SkipSilenceSettings(settings.skipSilence) { skip -> preferences.edit().putString(SKIP_SILENCE_PREFERENCE, skip.storageValue).apply() }
     SettingsSectionDivider()

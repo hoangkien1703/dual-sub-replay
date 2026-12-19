@@ -159,6 +159,7 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "study_listen_first_pause_after" to share(B),
         "slow_replay_second_tap" to share(B),
         "slow_replay_speed" to share(S),
+        "pause_after_replay" to share(B),
         "skip_silence" to share(S),
         "blur_box_enabled" to share(B),
         "line_loop_button" to share(B),

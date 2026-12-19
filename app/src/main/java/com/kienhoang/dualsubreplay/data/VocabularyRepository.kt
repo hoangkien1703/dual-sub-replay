@@ -378,15 +378,17 @@ internal fun encodeWord(w: SavedWord): JSONObject =
         if (w.fsrsReps > 0) put("fsrsReps", w.fsrsReps)
         if (w.fsrsLapses > 0) put("fsrsLapses", w.fsrsLapses)
         if (w.fsrsLastReviewAt > 0L) put("fsrsLastReviewAt", w.fsrsLastReviewAt)
+        w.baseForm?.let { put("baseForm", it) }
     }
 
 private fun JSONObject.optFiniteDouble(name: String): Double? =
     if (!has(name) || isNull(name)) null else optDouble(name, Double.NaN).takeIf(Double::isFinite)
 
-internal fun decodeWord(j: JSONObject): SavedWord =
-    SavedWord(
+internal fun decodeWord(j: JSONObject): SavedWord {
+    val word = j.getString("word")
+    return SavedWord(
         id = j.getString("id"),
-        word = j.getString("word"),
+        word = word,
         reading = if (j.isNull("reading")) null else j.getString("reading"),
         wordLanguage = j.getString("wordLanguage"),
         meaningLanguage = j.getString("meaningLanguage"),
@@ -410,4 +412,6 @@ internal fun decodeWord(j: JSONObject): SavedWord =
         fsrsReps = j.optInt("fsrsReps", 0).coerceAtLeast(0),
         fsrsLapses = j.optInt("fsrsLapses", 0).coerceAtLeast(0),
         fsrsLastReviewAt = j.optLong("fsrsLastReviewAt", 0L).coerceAtLeast(0L),
+        baseForm = cleanBaseForm(j.optString("baseForm"), word),
     ).withThirdLine(j.optString("thirdSentence"), j.optString("thirdLanguage"))
+}

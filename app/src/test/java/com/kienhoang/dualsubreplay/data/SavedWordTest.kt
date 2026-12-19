@@ -54,4 +54,30 @@ class SavedWordTest {
         assertEquals(card.copy(videoId = null, reading = null, translatedSentence = null),
             decodeWord(encodeWord(card.copy(videoId = null, reading = null, translatedSentence = null))))
     }
+
+    @Test fun baseFormIsSavedRoundTrippedAndPreservedOnResave() {
+        val conjugated =
+            LearningWordSelection(
+                AnalyzedToken("Hablo", 0, 5, PartOfSpeech.VERB, baseForm = "hablar"),
+                "es",
+                "en",
+                "dQw4w9WgXcQ",
+                SubtitleSegment(1, 1000, 3000, "Hablo español", "I speak Spanish"),
+                false,
+            )
+        val saved = savedWordFrom(conjugated, "I speak", false)
+        assertEquals("hablar", saved.baseForm)
+        assertEquals(saved, decodeWord(encodeWord(saved)))
+        // Same-word base form or phrase base form is dropped.
+        assertNull(savedWordFrom(conjugated.copy(token = conjugated.token.copy(baseForm = "hablo")), "I speak", false).baseForm)
+        assertNull(
+            savedWordFrom(
+                conjugated.copy(parts = listOf(conjugated.token, AnalyzedToken("español", 6, 13, PartOfSpeech.NOUN))),
+                "I speak",
+                false,
+            ).baseForm,
+        )
+        // Re-saving preserves existing baseForm if the new selection has none.
+        assertEquals("hablar", mergeResaved(saved, saved.copy(baseForm = null)).baseForm)
+    }
 }

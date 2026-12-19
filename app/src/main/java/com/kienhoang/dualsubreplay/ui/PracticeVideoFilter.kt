@@ -38,7 +38,7 @@ internal fun practiceVideos(words: List<SavedWord>): List<PracticeVideo> =
             saved.lastOrNull { it.sourceTitle != null }?.sourceTitle?.let { PracticeVideo(videoId, it, saved.size) }
         }.sortedBy { it.title.lowercase(Locale.ROOT) }
 
-/** The Practice search: the word, its meaning, the video's title or the learner's notes. */
+/** The Practice search: the word, its dictionary form, its meaning, the video's title or the learner's notes. */
 internal fun matchesPracticeSearch(
     word: SavedWord,
     query: String,
@@ -46,6 +46,7 @@ internal fun matchesPracticeSearch(
     val text = query.trim()
     return text.isEmpty() ||
         word.word.contains(text, true) ||
+        word.baseForm?.contains(text, true) == true ||
         word.meaning.contains(text, true) ||
         word.sourceTitle?.contains(text, true) == true ||
         word.notes.contains(text, true)

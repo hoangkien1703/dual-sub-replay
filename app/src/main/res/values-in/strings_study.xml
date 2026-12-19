@@ -192,6 +192,8 @@
     <string name="study_slow_replay_speed_title">Kecepatan</string>
     <string name="study_slow_replay_speed_half">0,5×</string>
     <string name="study_slow_replay_speed_three_quarters">0,75×</string>
+    <string name="study_pause_after_replay_title">Jeda setelah memutar ulang baris</string>
+    <string name="study_pause_after_replay_description">Saat Anda mengetuk baris subtitle untuk memutarnya ulang, jeda setelah baris itu selesai.</string>
     <string name="study_card_front_meaning">Arti</string>
     <string name="study_card_front_meaning_description">Sisi depan menampilkan arti kata dan terjemahan kalimat dalam bahasa Anda: ucapkan katanya, lalu balik kartu untuk melihatnya dalam kalimat.</string>
     <string name="study_card_front_fill_gap">Isi bagian kosong</string>
