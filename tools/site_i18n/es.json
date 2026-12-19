@@ -190,7 +190,7 @@
       },
       {
         "q": "¿Es seguro instalar DualSub Replay?",
-        "a": "El desarrollador está verificado mediante la verificación de desarrolladores de Android de Google: Google comprobó su identidad y registró el paquete y la clave de firma de la app en esa cuenta (verifica quién publica la app, no es una revisión de la app). Cada versión oficial se compila desde el código abierto en GitHub y se firma con la misma clave, huella SHA-256 F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C. Sin anuncios ni analítica."
+        "a": "El desarrollador está verificado mediante la verificación de desarrolladores de Android de Google: Google comprobó su identidad y registró el paquete y la clave de firma en esa cuenta (verifica quién publica la app, no es una revisión de la app). Cada versión oficial se compila desde el código abierto en GitHub y se firma con la misma clave, huella SHA-256 F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C. Sin anuncios ni analítica."
       },
       {
         "q": "¿La traducción envía mis subtítulos a un servidor?",
@@ -204,25 +204,52 @@
     "cta_release_notes": "Notas de la versión"
   },
   "footer": {
-    "guides_label": "Guías en inglés: ",
-    "guides_prefix": "../",
+    "guides_label": "Guías: ",
+    "guides_prefix": "",
     "guides": [
-      { "slug": "learn-english/", "label": "Aprender inglés con YouTube (EN)" },
-      { "slug": "learn-spanish/", "label": "Aprender español con YouTube (EN)" },
-      { "slug": "learn-german/", "label": "Aprender alemán con YouTube (EN)" },
-      { "slug": "learn-japanese/", "label": "Aprender japonés con YouTube (EN)" },
-      { "slug": "learn-chinese/", "label": "Aprender chino con YouTube (EN)" },
-      { "slug": "learn-with-songs/", "label": "Aprende con canciones" },
-      { "slug": "best-android-apps-learn-languages-youtube/", "label": "Mejores apps Android para aprender con YouTube (EN)" },
-      { "slug": "dual-subtitles-youtube-android/", "label": "Subtítulos dobles en Android: 6 opciones (EN)" },
-      { "slug": "language-reactor-alternative/", "label": "Alternativa a Language Reactor (EN)" }
+      {
+        "slug": "../learn-english/",
+        "label": "Aprender inglés con YouTube (EN)"
+      },
+      {
+        "slug": "../learn-spanish/",
+        "label": "Aprender español con YouTube (EN)"
+      },
+      {
+        "slug": "../learn-german/",
+        "label": "Aprender alemán con YouTube (EN)"
+      },
+      {
+        "slug": "../learn-japanese/",
+        "label": "Aprender japonés con YouTube (EN)"
+      },
+      {
+        "slug": "../learn-chinese/",
+        "label": "Aprender chino con YouTube (EN)"
+      },
+      {
+        "slug": "../learn-with-songs/",
+        "label": "Aprende con canciones"
+      },
+      {
+        "slug": "best-android-apps-learn-languages-youtube/",
+        "label": "Mejores apps Android para aprender con YouTube"
+      },
+      {
+        "slug": "dual-subtitles-youtube-android/",
+        "label": "Subtítulos dobles en Android: 6 opciones"
+      },
+      {
+        "slug": "language-reactor-alternative/",
+        "label": "Alternativa a Language Reactor"
+      }
     ],
     "license_before": "DualSub Replay es código abierto bajo licencia MIT: ",
     "license_link": "reutiliza el código libremente",
     "license_after": ", pero da a tu app un nombre propio. ",
     "privacy_label": "Privacidad",
     "report_label": "Informar de un problema",
-    "disclaimer": "No está afiliado a YouTube, Google ni Language Reactor. La obtención de subtítulos usa páginas públicas de YouTube y puede dejar de funcionar cuando YouTube las cambie."
+    "disclaimer": "No está afiliado a YouTube, Google ni Language Reactor. La obtención de subtítulos usa páginas públicas de YouTube y puede dejar de funcionar cuando o YouTube las cambie."
   },
   "demo": {
     "hint": "Toca una línea para repetirla. Toca una palabra para ver su significado.",

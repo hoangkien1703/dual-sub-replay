@@ -204,18 +204,45 @@
     "cta_release_notes": "Catatan rilis"
   },
   "footer": {
-    "guides_label": "Panduan bahasa Inggris: ",
-    "guides_prefix": "../",
+    "guides_label": "Panduan: ",
+    "guides_prefix": "",
     "guides": [
-      { "slug": "learn-english/", "label": "Belajar Inggris lewat YouTube (EN)" },
-      { "slug": "learn-spanish/", "label": "Belajar Spanyol lewat YouTube (EN)" },
-      { "slug": "learn-german/", "label": "Belajar Jerman lewat YouTube (EN)" },
-      { "slug": "learn-japanese/", "label": "Belajar Jepang lewat YouTube (EN)" },
-      { "slug": "learn-chinese/", "label": "Belajar Mandarin lewat YouTube (EN)" },
-      { "slug": "learn-with-songs/", "label": "Belajar lewat lagu" },
-      { "slug": "best-android-apps-learn-languages-youtube/", "label": "Aplikasi Android terbaik belajar lewat YouTube (EN)" },
-      { "slug": "dual-subtitles-youtube-android/", "label": "Subtitle ganda di Android: 6 cara (EN)" },
-      { "slug": "language-reactor-alternative/", "label": "Alternatif Language Reactor (EN)" }
+      {
+        "slug": "../learn-english/",
+        "label": "Belajar Inggris lewat YouTube (EN)"
+      },
+      {
+        "slug": "../learn-spanish/",
+        "label": "Belajar Spanyol lewat YouTube (EN)"
+      },
+      {
+        "slug": "../learn-german/",
+        "label": "Belajar Jerman lewat YouTube (EN)"
+      },
+      {
+        "slug": "../learn-japanese/",
+        "label": "Belajar Jepang lewat YouTube (EN)"
+      },
+      {
+        "slug": "../learn-chinese/",
+        "label": "Belajar Mandarin lewat YouTube (EN)"
+      },
+      {
+        "slug": "../learn-with-songs/",
+        "label": "Belajar lewat lagu"
+      },
+      {
+        "slug": "best-android-apps-learn-languages-youtube/",
+        "label": "Aplikasi Android terbaik belajar lewat YouTube"
+      },
+      {
+        "slug": "dual-subtitles-youtube-android/",
+        "label": "Subtitle ganda di Android: 6 cara"
+      },
+      {
+        "slug": "language-reactor-alternative/",
+        "label": "Alternatif Language Reactor"
+      }
     ],
     "license_before": "DualSub Replay bersifat open-source di bawah lisensi MIT: ",
     "license_link": "gunakan kembali kodenya secara bebas",
