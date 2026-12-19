@@ -87,6 +87,12 @@ Outside contributors' agents skip this page (see
   **Workflow and CI changes are always the owner's to
   merge**, even with no APK change: "workflow and CI are also an important too, so let me decide it"
   (owner, 2026-12-11).
+  One exception: **small fixes to the scripts that CI runs** (owner, 2026-12-19, on PR 489): "you can merge
+  PR 489, you can automatically merge pr like this to continue". The owner's agents may merge their own PR
+  without asking when it only fixes a helper script under `tools/` (with its tests and docs), such as
+  `tools/ui_screenshots.py`, every check on the final head is green and the agent is confident in it. It
+  must change no file under `.github/`, no Gradle or build file, nothing that reaches the APK, and nothing
+  about signing, secrets, permissions or releases; any of those still waits for the owner.
 - **Outside contributors' website, docs and extension PRs** (owner, 2026-12-14). The owner's agents may
   merge these on the owner's behalf, like their own no-APK PRs, when all of this holds:
   - Every changed file is in `site/`, `docs/` (not `docs/agents/`), `browser-extension/` or a root
