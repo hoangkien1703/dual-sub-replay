@@ -181,3 +181,4 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 - **Ocean Light above, gemstones below** (owner choice 2026-12-19). Keep the original left-aligned headline,
   one Android action and live download count. Preserve native page scrolling. Reserve sapphire and aquamarine
   rocks for the final download section. Only display vocabulary that a visitor actually saved in the demo.
+- **GitHub star visibility without crowding the hero** (owner pick 2026-12-19): keep the single Android download button in the hero so the interactive demo stays visible above the fold on phones. Show the navbar GitHub pill with a `★` icon and live star count on phones too (using a compact globe + caret language picker under 430 px), reveal a dismissible post-download `#star-toast` prompt when a visitor taps an APK download link, and keep the full `★ Star on GitHub` button (with live star count) in the closing download section.
