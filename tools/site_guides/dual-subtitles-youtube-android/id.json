@@ -26,7 +26,7 @@
     "backup_before": "Tidak bisa mengunduh? ",
     "backup_link": "Coba tautan cadangan ini",
     "backup_after": ".",
-    "fineprint": "Dicek Desember 2026. Harga dalam USD dapat berubah sesuai wilayah; periksa halaman resmi masing-masing aplikasi."
+    "fineprint": "Dicek Oktober 2026. Harga dalam USD dapat berubah sesuai wilayah; periksa halaman resmi masing-masing aplikasi."
   },
   "phones": [
     {
@@ -51,9 +51,9 @@
         ["DualSub Replay", "Aplikasi Android (APK resmi GitHub) dengan YouTube di dalamnya", "Gratis & open source", "Ulang per kalimat, kamus instan, tata bahasa offline (EN/ES/DE/JA/ZH), dan ekspor ke Anki", "Khusus YouTube. Masih tahap uji tertutup di Google Play. Bergantung pada halaman publik YouTube."],
         ["Trancy", "Aplikasi Android/iPhone + extension browser", "Ada paket gratis; Premium mulai ~US$3,49/bulan (tergantung wilayah)", "Subtitle dua bahasa dengan fitur AI (tata bahasa dan latihan bicara di Premium)", "Paket gratis membatasi penyimpanan kata; fitur AI butuh langganan Premium."],
         ["LingoTube", "Aplikasi Android di Google Play untuk YouTube & file video", "Gratis, dengan iklan", "Subtitle ganda dengan pengulangan A-B dan mode dengar-tirukan", "Berisi iklan; pencarian kamus perlu aplikasi lain."],
-        ["Migaku", "Aplikasi Android di Google Play + extension browser PC", "Berbayar (mulai US$10/bulan atau US$96/tahun di web, tanpa paket gratis)", "Pelajar serius yang rutin membuat flashcard SRS dari video", "Wajib akun dan bayar di awal. Di HP fokus mengulas kartu yang dibuat dari komputer."],
+        ["Migaku", "Aplikasi Android di Google Play + extension browser PC", "Berbayar (bulanan, tahunan, atau seumur hidup) setelah trial gratis", "Pelajar serius yang rutin membuat flashcard SRS dari video", "Wajib akun dan bayar di awal. Di HP fokus mengulas kartu yang dibuat dari komputer."],
         ["Dualsub", "Add-on Firefox Android di situs mobile YouTube", "Mode sederhana gratis; terjemahan AI berbayar dengan kuota", "Menampilkan dua baris subtitle langsung di browser Firefox", "Jalan di Firefox, bukan aplikasi YouTube. Tanpa kamus bawaan atau ekspor Anki."],
-        ["Language Reactor", "Tidak ada aplikasi Android; hanya extension Chrome desktop", "Gratis; Pro US$5,95/bulan atau US$39,95/tahun", "Belajar dari YouTube dan Netflix di komputer", "Tim resminya mengonfirmasi Maret 2026 bahwa tidak ada aplikasi HP."]
+        ["Language Reactor", "Tidak ada aplikasi Android; hanya extension Chrome desktop", "Gratis, dengan paket Pro berbayar", "Belajar dari YouTube dan Netflix di komputer", "Tim resminya mengonfirmasi Maret 2026 bahwa tidak ada aplikasi HP."]
       ],
       "sources_html": "Sumber: halaman resmi <a href=\"https://www.trancy.org/pricing\">Trancy</a>, <a href=\"https://play.google.com/store/apps/details?id=com.springwalk.lingotube&amp;hl=id\">LingoTube</a>, <a href=\"https://play.google.com/store/apps/details?id=com.migaku.android\">Migaku</a>, <a href=\"https://addons.mozilla.org/firefox/addon/dualsub/\">Dualsub di Firefox</a>, dan <a href=\"https://www.languagereactor.com/help/free-and-pro\">Language Reactor</a> (<a href=\"https://forum.languagelearningwithnetflix.com/t/phone-app/38590\">forum resmi</a>). DualSub Replay tidak berafiliasi dengan produk-produk tersebut."
     },

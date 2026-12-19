@@ -26,7 +26,7 @@
     "backup_before": "Tidak bisa mengunduh? ",
     "backup_link": "Coba tautan cadangan ini",
     "backup_after": ".",
-    "fineprint": "Dicek Desember 2026 di toko aplikasi dan situs resmi. Harga dalam USD dapat berbeda di tiap negara."
+    "fineprint": "Dicek Oktober 2026 di toko aplikasi dan situs resmi. Harga dalam USD dapat berbeda di tiap negara."
   },
   "phones": [
     {
@@ -55,8 +55,8 @@
         ["Video Lingo", "Cari video YouTube atau tempel tautan dengan dual subtitle, romaji/pinyin, dan kuis", "Gratis dengan iklan; Pro berbayar", "Dual subtitle sederhana dan file video lokal (.srt)", "Mengandung iklan."],
         ["LingoTube", "Putar YouTube dan file lokal dengan dua bahasa subtitle", "Gratis, dengan iklan", "Pengulangan A-B dan mode dengar-bicara", "Pencarian kamus memerlukan aplikasi terpisah."],
         ["Trancy", "Subtitle dua bahasa di YouTube lewat aplikasi Android dan extension", "Ada paket gratis; Premium mulai ~US$3,49/bulan", "Dual subtitle dengan analisis tata bahasa AI di Premium", "Paket gratis membatasi simpan kata; fitur AI berbayar."],
-        ["Migaku", "Subtitle & buat kartu di extension PC; aplikasi Android untuk mengulas flashcard", "Berbayar (mulai US$10/bulan atau US$96/tahun di web)", "Pelajar serius yang membangun deck SRS", "Tidak ada paket gratis; di HP lebih banyak dipakai untuk review kartu."],
-        ["Lingopie", "Katalog serial TV dan film sendiri dengan subtitle interaktif", "Berbayar setelah trial 7 hari (~US$83,88/tahun list)", "Belajar dari film/serial, bukan YouTube", "Tidak mendukung video YouTube."],
+        ["Migaku", "Subtitle & buat kartu di extension PC; aplikasi Android untuk mengulas flashcard", "Berbayar setelah trial gratis", "Pelajar serius yang membangun deck SRS", "Tidak ada paket gratis; di HP lebih banyak dipakai untuk review kartu."],
+        ["Lingopie", "Katalog serial TV dan film sendiri dengan subtitle interaktif", "Mulai ~US$13,99/bulan setelah trial 7 hari", "Belajar dari film/serial, bukan YouTube", "Tidak mendukung video YouTube."],
         ["jidoujisho", "Pemutar video fokus bahasa Jepang dengan kamus Yomichan dan Anki", "Gratis & open source (APK GitHub)", "Pelajar bahasa Jepang di Android", "Diarsipkan pada Oktober 2026 (tidak ada pembaruan lagi). Fushi melanjutkan sebagian fiturnya."]
       ],
       "sources_html": "Catatan: Language Reactor tidak masuk daftar karena tidak memiliki aplikasi Android resmi (dikonfirmasi Maret 2026 di <a href=\"https://forum.languagelearningwithnetflix.com/t/phone-app/38590\">forum resmi</a>). Sumber: <a href=\"https://play.google.com/store/apps/details?id=com.forlango.foryou_mobile\">4You</a>, <a href=\"https://play.google.com/store/apps/details?id=com.lingolingo.app\">LingoLingo</a>, <a href=\"https://play.google.com/store/apps/details?id=com.springwalk.lingotube&amp;hl=id\">LingoTube</a>, <a href=\"https://play.google.com/store/apps/details?id=com.migaku.android\">Migaku</a>, <a href=\"https://www.trancy.org/pricing\">Trancy</a>, <a href=\"https://github.com/lrorpilla/jidoujisho/releases\">jidoujisho</a>, dan <a href=\"https://github.com/hajisensai/Fushi\">Fushi</a>. DualSub Replay tidak berafiliasi dengan aplikasi lain di tabel ini."

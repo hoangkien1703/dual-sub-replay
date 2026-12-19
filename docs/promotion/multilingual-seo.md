@@ -13,7 +13,7 @@ Guide for maintaining and expanding DualSub Replay's multilingual landing pages 
   - Structured data JSON-LD: `MobileApplication` (no fabricated ratings/reviews), `Article`, `BreadcrumbList`, and `FAQPage` (matching visible FAQ text verbatim). Note that Google restricts `FAQPage` rich results to government/health sites; it is included for semantic consistency, not rich-result promises.
   - Localized header language switcher that preserves the current article across translated languages and falls back to localized homepages otherwise.
   - Internal links in footers pointing to localized guides where available and labeled `(EN)` otherwise.
-- **Automated validation:** `tools/seo_check.py` verifies duplicate titles/descriptions, trailing-slash canonicals, reciprocal `hreflang` matching `sitemap.xml`, JSON-LD validity, zero accidental `noindex`, internal links, and `source_sha256` staleness. Runs automatically in `.github/workflows/seo-check.yml` on PRs touching `site/` or `tools/`.
+- **Automated validation:** `tools/seo_check.py` verifies duplicate titles/descriptions, trailing-slash canonicals, reciprocal `hreflang` matching `sitemap.xml`, JSON-LD validity, zero accidental `noindex`, internal links, and `source_sha256` staleness. Not in CI yet (a `seo-check.yml` workflow is the owner's call); run it by hand. `tools/tests/test_site.py`, including the generated-files check, already runs in Android CI's `checks-and-tests` job.
 
 ## Common Workflows
 
@@ -31,6 +31,7 @@ python3 -m unittest discover -s tools/tests -p 'test_indexnow.py' -v
 1. Copy an existing JSON file from `tools/site_guides/<slug>/es.json` to `tools/site_guides/<slug>/<lang>.json`.
 2. Set `"lang"`, `"status": "draft"` while reviewing, and record `"source_sha256"` (the 16-char SHA-256 prefix of `<main>...</main>` in `site/<slug>/index.html`).
 3. Localize natively (keywords, examples, headings, FAQs, buttons, image `alt` text, and footer labels) instead of literal translation. Keep `title` 10–65 chars and `description` 70–160 chars.
+   Facts stay the English page's facts: don't add prices, competitor claims or a newer "last checked" date that the English page doesn't have, unless a person checked the source. Keep the English page's check date.
 4. Once reviewed, change `"status": "published"`.
 5. Update `tools/site_i18n/<lang>.json` footer guide entry to remove `../` and `(EN)` for that slug.
 6. Add the URL to `site/llms.txt` (optional, experimental).

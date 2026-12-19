@@ -26,7 +26,7 @@
     "backup_before": "¿No inicia la descarga? ",
     "backup_link": "Prueba este enlace alternativo",
     "backup_after": ".",
-    "fineprint": "Android 8.0 o posterior. Sin cuenta, sin anuncios y sin clave API. Verificado en diciembre de 2026."
+    "fineprint": "Android 8.0 o posterior. Sin cuenta, sin anuncios y sin clave API."
   },
   "phones": [
     {
@@ -47,7 +47,7 @@
       "type": "cards",
       "heading": "Por qué muchos estudiantes buscan una alternativa en Android",
       "paragraphs_html": [
-        "Language Reactor funciona en Chrome de escritorio. En marzo de 2026, su equipo confirmó en el <a href=\"https://forum.languagelearningwithnetflix.com/t/phone-app/38590\">foro oficial</a> que no existe aplicación oficial para Android ni iPhone. Además, su plan Pro cuesta US$5,95 al mes o US$39,95 al año según la <a href=\"https://www.languagereactor.com/help/free-and-pro\">página oficial de precios</a>, y funciones como guardar palabras fuera de PhrasePump requieren suscripción.",
+        "Language Reactor funciona en Chrome de escritorio. En marzo de 2026, su equipo confirmó en el <a href=\"https://forum.languagelearningwithnetflix.com/t/phone-app/38590\">foro oficial</a> que no existe aplicación oficial para Android ni iPhone.",
         "Algunos usuarios intentaron instalar la extensión mediante Kiwi Browser, pero ese navegador ya no recibe mantenimiento y fue retirado de Google Play. DualSub Replay es un proyecto independiente y de código abierto centrado en YouTube para Android: no está afiliado con Language Reactor ni funciona con Netflix."
       ],
       "cards": [

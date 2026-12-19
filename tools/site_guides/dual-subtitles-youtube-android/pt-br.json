@@ -26,7 +26,7 @@
     "backup_before": "O download não iniciou? ",
     "backup_link": "Tente este link alternativo",
     "backup_after": ".",
-    "fineprint": "Verificado em dezembro de 2026. Preços em dólar podem mudar conforme a região; confira na página de cada app."
+    "fineprint": "Verificado em outubro de 2026. Preços em dólar podem mudar conforme a região; confira na página de cada app."
   },
   "phones": [
     {
@@ -51,9 +51,9 @@
         ["DualSub Replay", "App Android (APK oficial no GitHub) com o YouTube dentro", "Grátis e código aberto", "Repetir frase por frase, dicionário, gramática offline (EN/ES/DE/JA/ZH) e exportar para o Anki", "Somente YouTube. Em teste fechado na Google Play. Depende das páginas públicas do YouTube."],
         ["Trancy", "Apps Android e iPhone + extensão de navegador", "Plano grátis; Premium a partir de ~US$ 3,49/mês (varia por região)", "Legenda bilíngue com ferramentas de IA (análise gramatical e prática de fala no Premium)", "No plano grátis há limite de palavras salvas e recursos de IA exigem assinatura."],
         ["LingoTube", "App Android na Google Play para YouTube e arquivos de vídeo", "Grátis, com anúncios", "Legendas duplas com repetição A-B e modo ouvir e falar", "Anúncios na tela; consulta de dicionário depende de outros apps."],
-        ["Migaku", "App Android na Google Play + extensão no navegador do PC", "Pago (a partir de US$ 10/mês ou US$ 96/ano na web, sem plano grátis)", "Estudantes avançados focados em flashcards e repetição espaçada", "Exige conta e pagamento. No celular o foco é revisar cartões criados no computador."],
+        ["Migaku", "App Android na Google Play + extensão no navegador do PC", "Pago (mensal, anual ou vitalício) após um teste grátis", "Estudantes avançados focados em flashcards e repetição espaçada", "Exige conta e pagamento. No celular o foco é revisar cartões criados no computador."],
         ["Dualsub", "Extensão para Firefox no Android (site móvel do YouTube)", "Modo simples grátis; tradução por IA paga com cota", "Quem prefere ver duas linhas direto no navegador Firefox", "Roda no Firefox, não no app do YouTube. Foco apenas em exibir legendas (sem dicionário/Anki)."],
-        ["Language Reactor", "Sem app Android; apenas extensão do Chrome no PC", "Grátis; Pro por US$ 5,95/mês ou US$ 39,95/ano", "Estudar YouTube e Netflix no computador", "A equipe confirmou em março de 2026 que não existe app oficial para celular."]
+        ["Language Reactor", "Sem app Android; apenas extensão do Chrome no PC", "Grátis, com plano Pro pago", "Estudar YouTube e Netflix no computador", "A equipe confirmou em março de 2026 que não existe app oficial para celular."]
       ],
       "sources_html": "Fontes: páginas oficiais de <a href=\"https://www.trancy.org/pricing\">Trancy</a>, <a href=\"https://play.google.com/store/apps/details?id=com.springwalk.lingotube&amp;hl=pt\">LingoTube</a>, <a href=\"https://play.google.com/store/apps/details?id=com.migaku.android\">Migaku</a>, <a href=\"https://addons.mozilla.org/firefox/addon/dualsub/\">Dualsub no Firefox</a> e <a href=\"https://www.languagereactor.com/help/free-and-pro\">Language Reactor</a> (e <a href=\"https://forum.languagelearningwithnetflix.com/t/phone-app/38590\">fórum oficial</a>). O DualSub Replay não tem vínculo com nenhum desses produtos."
     },

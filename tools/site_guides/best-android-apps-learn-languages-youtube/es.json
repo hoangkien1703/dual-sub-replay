@@ -26,7 +26,7 @@
     "backup_before": "¿No inicia la descarga? ",
     "backup_link": "Prueba este enlace alternativo",
     "backup_after": ".",
-    "fineprint": "Verificado en diciembre de 2026 en tiendas y páginas oficiales. Los precios en USD varían según el país."
+    "fineprint": "Verificado en octubre de 2026 en tiendas y páginas oficiales. Los precios en USD varían según el país."
   },
   "phones": [
     {
@@ -55,8 +55,8 @@
         ["Video Lingo", "Busca en YouTube o pega un enlace con subtítulos duales, romaji/pinyin y quizzes", "Gratis con anuncios; Pro de pago", "Subtítulos dobles sencillos y videos locales con .srt", "Incluye anuncios."],
         ["LingoTube", "Reproduce YouTube y archivos locales con dos subtítulos", "Gratis, con anuncios", "Repetición A-B y modo escucha y repite", "Para diccionario necesita apps externas."],
         ["Trancy", "Subtítulos bilingües en YouTube mediante app Android y extensión", "Plan gratis; Premium desde ~US$3,49/mes", "Subtítulos dobles con análisis gramatical por IA en Premium", "El plan gratis limita las palabras guardadas; la IA es de pago."],
-        ["Migaku", "Subtítulos y tarjetas en la extensión de PC; la app Android repasa flashcards", "De pago (desde US$10/mes o US$96/año en web)", "Estudiantes avanzados centrados en repetición espaciada (SRS)", "Sin plan gratis; en el teléfono se usa sobre todo para repasar."],
-        ["Lingopie", "Catálogo propio de series y películas con subtítulos interactivos", "De pago tras prueba de 7 días (~US$83,88/año list)", "Aprender con series en lugar de YouTube", "No incluye videos de YouTube."],
+        ["Migaku", "Subtítulos y tarjetas en la extensión de PC; la app Android repasa flashcards", "De pago tras una prueba gratis", "Estudiantes avanzados centrados en repetición espaciada (SRS)", "Sin plan gratis; en el teléfono se usa sobre todo para repasar."],
+        ["Lingopie", "Catálogo propio de series y películas con subtítulos interactivos", "Desde ~US$13,99/mes tras una prueba de 7 días", "Aprender con series en lugar de YouTube", "No incluye videos de YouTube."],
         ["jidoujisho", "Reproductor enfocado en japonés con diccionario Yomichan y Anki", "Gratis y código abierto (APK en GitHub)", "Estudiantes de japonés en Android", "Archivado en octubre de 2026 (sin actualizaciones). Fushi continúa parte de su idea."]
       ],
       "sources_html": "Nota: Language Reactor no está en la tabla porque no tiene app oficial para Android (confirmado en marzo de 2026 en su <a href=\"https://forum.languagelearningwithnetflix.com/t/phone-app/38590\">foro oficial</a>). Fuentes: <a href=\"https://play.google.com/store/apps/details?id=com.forlango.foryou_mobile\">4You</a>, <a href=\"https://play.google.com/store/apps/details?id=com.lingolingo.app\">LingoLingo</a>, <a href=\"https://play.google.com/store/apps/details?id=com.springwalk.lingotube&amp;hl=es\">LingoTube</a>, <a href=\"https://play.google.com/store/apps/details?id=com.migaku.android\">Migaku</a>, <a href=\"https://www.trancy.org/pricing\">Trancy</a>, <a href=\"https://github.com/lrorpilla/jidoujisho/releases\">jidoujisho</a> y <a href=\"https://github.com/hajisensai/Fushi\">Fushi</a>. DualSub Replay no está afiliado con ninguna de estas apps."
