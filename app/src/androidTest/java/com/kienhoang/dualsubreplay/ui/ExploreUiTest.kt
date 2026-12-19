@@ -8,7 +8,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.platform.app.InstrumentationRegistry
-import com.kienhoang.dualsubreplay.assistant.AiSubtitlePart
+import com.kienhoang.dualsubreplay.data.AiSubtitlePart
 import com.kienhoang.dualsubreplay.data.LocalTranscript
 import com.kienhoang.dualsubreplay.data.LocalTranscriptSource
 import com.kienhoang.dualsubreplay.data.LocalVideo

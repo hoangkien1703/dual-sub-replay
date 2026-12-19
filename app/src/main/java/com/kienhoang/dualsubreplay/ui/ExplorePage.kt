@@ -171,7 +171,11 @@ private fun RecentVideoRow(
     onRemove: () -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onPlay).padding(vertical = 4.dp).testTag("explore_recent_${video.id}"),
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onPlay)
+            .padding(vertical = 4.dp)
+            .testTag("explore_recent_${video.id}"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icons.Default.OndemandVideo, null, Modifier.padding(end = 12.dp), tint = MaterialTheme.colorScheme.primary)
