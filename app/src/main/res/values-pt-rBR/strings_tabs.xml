@@ -27,4 +27,5 @@
     <string name="tabs_different_accounts_title">Usar contas do Google diferentes</string>
     <string name="tabs_different_accounts_description">Adiciona “Nova aba com outra conta” em Abas. As contas 2 e 3 guardam cada uma o próprio login do Google; a conta 1 é a de sempre. Desativado: todas as abas usam a conta 1.</string>
     <string name="tabs_different_accounts_unsupported">Contas do Google diferentes precisam de um Android System WebView mais novo. Atualize-o pelo Google Play para usar.</string>
+    <string name="tabs_name_web_browser">Navegador da web</string>
 </resources>
