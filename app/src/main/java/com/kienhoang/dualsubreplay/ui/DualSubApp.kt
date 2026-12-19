@@ -645,28 +645,20 @@ private fun DualSubExperience(
                 ) {
                     val activeTab = state.browserTabs.active
                     val account = effectiveTabAccount(activeTab, differentTabAccounts)
-                    if (activeTab == null) {
-                        EmptyTabsPage(
-                            onOpenNewTab = { tabActions.openNew(MAIN_TAB_ACCOUNT) },
+                    if (isNonYouTubeTab(activeTab, exploreActions)) {
+                        NonYouTubeTabPane(
+                            activeTab = activeTab,
+                            account = account,
+                            state = state,
+                            tabActions = tabActions,
+                            exploreActions = exploreActions,
+                            onWebBrowserPageChanged = onWebBrowserPageChanged,
                             modifier = Modifier.weight(1f).fillMaxHeight(),
-                            onOpenSite = { url -> tabActions.openSite(url) },
                         )
-                    } else if (activeTab.webBrowser && exploreActions != null) {
-                        key(activeTab.id, account) {
-                            WebBrowserScreen(
-                                initialUrl = state.browserUrl,
-                                navigationRequestId = state.browserNavigationRequestId,
-                                state = state,
-                                exploreActions = exploreActions,
-                                account = account,
-                                onPageChanged = onWebBrowserPageChanged,
-                                onPageTitle = tabActions.pageTitle,
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                            )
-                        }
                     } else {
+                        val openTab = checkNotNull(activeTab)
                         key(account) {
-                            CompositionLocalProvider(LocalBrowserTabId provides activeTab.id) {
+                            CompositionLocalProvider(LocalBrowserTabId provides openTab.id) {
                                 SingleYouTubePage(
                                     initialUrl = state.browserUrl,
                                     navigationRequestId = state.browserNavigationRequestId,
@@ -881,6 +873,43 @@ private fun DualSubExperience(
                 settingsJumpSection = null
             },
         )
+    }
+}
+
+private fun isNonYouTubeTab(
+    activeTab: BrowserTab?,
+    exploreActions: ExploreActions?,
+): Boolean = activeTab == null || (activeTab.webBrowser && exploreActions != null)
+
+@Composable
+private fun NonYouTubeTabPane(
+    activeTab: BrowserTab?,
+    account: Int,
+    state: DualSubUiState,
+    tabActions: BrowserTabActions,
+    exploreActions: ExploreActions?,
+    onWebBrowserPageChanged: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (activeTab == null || exploreActions == null) {
+        EmptyTabsPage(
+            onOpenNewTab = { tabActions.openNew(MAIN_TAB_ACCOUNT) },
+            modifier = modifier,
+            onOpenSite = { url -> tabActions.openSite(url) },
+        )
+    } else {
+        key(activeTab.id, account) {
+            WebBrowserScreen(
+                initialUrl = state.browserUrl,
+                navigationRequestId = state.browserNavigationRequestId,
+                state = state,
+                exploreActions = exploreActions,
+                account = account,
+                onPageChanged = onWebBrowserPageChanged,
+                onPageTitle = tabActions.pageTitle,
+                modifier = modifier,
+            )
+        }
     }
 }
 

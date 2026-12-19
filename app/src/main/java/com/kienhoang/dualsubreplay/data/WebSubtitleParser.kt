@@ -109,14 +109,19 @@ internal fun parseTtmlTimeMs(raw: String?): Long? {
     val value = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
     return when {
         value.endsWith("ms", ignoreCase = true) -> value.dropLast(2).toDoubleOrNull()?.toLong()
-        value.endsWith("s", ignoreCase = true) -> value.dropLast(1).toDoubleOrNull()?.times(1_000.0)?.toLong()
-        value.endsWith("m", ignoreCase = true) -> value.dropLast(1).toDoubleOrNull()?.times(60_000.0)?.toLong()
-        value.endsWith("h", ignoreCase = true) -> value.dropLast(1).toDoubleOrNull()?.times(3_600_000.0)?.toLong()
+        value.endsWith("s", ignoreCase = true) -> scaledTtmlTimeMs(value, 1_000.0)
+        value.endsWith("m", ignoreCase = true) -> scaledTtmlTimeMs(value, 60_000.0)
+        value.endsWith("h", ignoreCase = true) -> scaledTtmlTimeMs(value, 3_600_000.0)
         value.endsWith("t", ignoreCase = true) -> value.dropLast(1).toLongOrNull()?.div(10_000L)
         value.count { it == ':' } == 3 -> parseFrameClockTimeMs(value)
         else -> subtitleTimeMs(value)
     }
 }
+
+private fun scaledTtmlTimeMs(
+    value: String,
+    scale: Double,
+): Long? = value.dropLast(1).toDoubleOrNull()?.let { (it * scale).toLong() }
 
 private fun parseFrameClockTimeMs(value: String): Long? {
     val parts = value.split(':')

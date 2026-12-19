@@ -121,8 +121,7 @@ internal fun browserTabTitle(pageTitle: String?): String {
 
 internal enum class BrowserTabKind { VIDEO, HOME, SEARCH, OTHER, BILIBILI_VIDEO, BILIBILI_PAGE, WEB_BROWSER }
 
-internal fun browserTabKind(tab: BrowserTab): BrowserTabKind =
-    if (tab.webBrowser) BrowserTabKind.WEB_BROWSER else browserTabKind(tab.url)
+internal fun browserTabKind(tab: BrowserTab): BrowserTabKind = if (tab.webBrowser) BrowserTabKind.WEB_BROWSER else browserTabKind(tab.url)
 
 internal fun browserTabKind(url: String): BrowserTabKind {
     if (YouTubeUrlParser.extractVideoId(url) != null) return BrowserTabKind.VIDEO

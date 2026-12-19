@@ -304,7 +304,12 @@ internal class WebBrowserSession(
     }
 
     private fun adoptPageLanguage(raw: String) {
-        val code = raw.trim().substringBefore('-').substringBefore('_').lowercase()
+        val code =
+            raw
+                .trim()
+                .substringBefore('-')
+                .substringBefore('_')
+                .lowercase()
         if (code.isNotEmpty() && TranslationLanguages.isSupported(code)) {
             sourceLanguage = TranslationLanguages.normalize(code)
         }

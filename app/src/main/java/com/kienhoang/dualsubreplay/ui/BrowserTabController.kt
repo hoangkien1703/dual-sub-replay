@@ -38,12 +38,13 @@ internal class BrowserTabController(
     private var leftTabUrlUntil = 0L
 
     fun onPageChanged(url: String) {
-        if (state.value.browserTabs.active?.webBrowser == true) {
+        val activeTab = state.value.browserTabs.active
+        if (activeTab?.webBrowser == true) {
             onWebBrowserPageChanged(url)
             return
         }
         if (!isVideoSiteUrl(url)) return
-        if (state.value.browserTabs.active == null) return
+        if (activeTab == null) return
         if (isLeftTabReport(url)) return
         changeTabs { it.withActiveUrl(url) }
         if (url != state.value.browserUrl) {

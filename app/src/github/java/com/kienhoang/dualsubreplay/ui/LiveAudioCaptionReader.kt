@@ -469,12 +469,12 @@ private fun liveAudioHostGuard(anyWebHost: Boolean): String =
 private fun liveAudioStopScript(anyWebHost: Boolean = false): String {
     val hostGuard = liveAudioHostGuard(anyWebHost)
     return """
-    (function() {
-      $hostGuard
-      if (window.__dualSubLiveAudio) window.__dualSubLiveAudio.stop();
-      return 'off';
-    })();
-    """.trimIndent()
+        (function() {
+          $hostGuard
+          if (window.__dualSubLiveAudio) window.__dualSubLiveAudio.stop();
+          return 'off';
+        })();
+        """.trimIndent()
 }
 
 /**
