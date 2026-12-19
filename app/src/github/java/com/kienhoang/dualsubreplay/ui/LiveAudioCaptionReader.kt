@@ -444,13 +444,7 @@ internal fun liveAudioDrainScript(
             videoId.matches(LIVE_PAGE_VIDEO_ID) -> videoId
             else -> ""
         }
-    val hostGuard =
-        if (anyWebHost) {
-            "if (window.location.protocol !== 'https:' && window.location.protocol !== 'http:') return null;"
-        } else {
-            "const host = window.location.hostname.toLowerCase().replace(/\.${'$'}/, '');\n" +
-                "          if (window.location.protocol !== 'https:' || !(host === 'youtube.com' || host.endsWith('.youtube.com'))) return null;"
-        }
+    val hostGuard = liveAudioHostGuard(anyWebHost)
     return """
         (function() {
           $hostGuard
@@ -463,14 +457,17 @@ internal fun liveAudioDrainScript(
         """.trimIndent()
 }
 
+private fun liveAudioHostGuard(anyWebHost: Boolean): String =
+    if (anyWebHost) {
+        "if (window.location.protocol !== 'https:' && window.location.protocol !== 'http:') return null;"
+    } else {
+        "const host = window.location.hostname.toLowerCase().replace(/\\.${'$'}/, ''); " +
+            "if (window.location.protocol !== 'https:' || " +
+            "!(host === 'youtube.com' || host.endsWith('.youtube.com'))) return null;"
+    }
+
 private fun liveAudioStopScript(anyWebHost: Boolean = false): String {
-    val hostGuard =
-        if (anyWebHost) {
-            "if (window.location.protocol !== 'https:' && window.location.protocol !== 'http:') return null;"
-        } else {
-            "const host = window.location.hostname.toLowerCase().replace(/\.${'$'}/, '');\n" +
-                "      if (window.location.protocol !== 'https:' || !(host === 'youtube.com' || host.endsWith('.youtube.com'))) return null;"
-        }
+    val hostGuard = liveAudioHostGuard(anyWebHost)
     return """
     (function() {
       $hostGuard
