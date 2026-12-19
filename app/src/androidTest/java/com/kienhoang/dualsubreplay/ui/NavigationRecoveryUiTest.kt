@@ -40,9 +40,15 @@ class NavigationRecoveryUiTest {
         var practice = 0
         var settings = 0
         var progress = 0
+        var explore = 0
         compose.setContent {
             MaterialTheme {
-                AppNavigation(onPractice = { practice++ }, onSettings = { settings++ }, onProgress = { progress++ }) { menu ->
+                AppNavigation(
+                    onPractice = { practice++ },
+                    onSettings = { settings++ },
+                    onProgress = { progress++ },
+                    onExplore = { explore++ },
+                ) { menu ->
                     Column {
                         menu()
                         AndroidView(factory = { context ->
@@ -68,6 +74,8 @@ class NavigationRecoveryUiTest {
                 )
             }
         compose.onNodeWithText("Practice").assertIsDisplayed()
+        // Explore (videos on the phone) is in the GitHub build's menu, between Practice and Progress.
+        compose.onNodeWithTag("open_explore").assertIsDisplayed()
         compose.onNodeWithTag("check_for_updates").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Check for updates").assertIsDisplayed()
         // The menu's links are three named icons; Privacy policy and the licences live in Settings > About.
@@ -89,6 +97,14 @@ class NavigationRecoveryUiTest {
         compose.waitForIdle()
         compose.runOnIdle {
             assertEquals(1, practice)
+            assertEquals(1, created)
+            assertEquals(0, disposed)
+        }
+        compose.onNodeWithContentDescription("Open navigation menu").performClick()
+        compose.onNodeWithTag("open_explore").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.runOnIdle {
+            assertEquals(1, explore)
             assertEquals(1, created)
             assertEquals(0, disposed)
         }
