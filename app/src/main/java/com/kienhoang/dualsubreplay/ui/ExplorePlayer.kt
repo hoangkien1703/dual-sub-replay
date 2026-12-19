@@ -36,6 +36,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -205,7 +206,8 @@ private fun LocalVideoPlayer(
             Text(
                 stringResource(R.string.explore_error),
                 Modifier.padding(24.dp).testTag("explore_error"),
-                color = MaterialTheme.colorScheme.inverseOnSurface,
+                // The video area is black in both themes, so the message is always white.
+                color = Color.White,
                 textAlign = TextAlign.Center,
             )
         }
