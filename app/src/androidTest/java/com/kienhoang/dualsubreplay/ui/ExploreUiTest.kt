@@ -110,6 +110,8 @@ class ExploreUiTest {
         composeRule.waitUntil(10_000L) {
             composeRule.onAllNodes(hasText("Hello, how are you?")).fetchSemanticsNodes().isNotEmpty()
         }
+        saveUiEvidence("explore-player-compact")
+        composeRule.onNodeWithTag("explore_settings").performClick()
         composeRule.onNodeWithTag("explore_add_subtitles").assertIsDisplayed()
         composeRule.onNodeWithTag("explore_remove_subtitles").assertIsDisplayed()
         composeRule.onNodeWithTag("explore_spoken").assertIsDisplayed()
@@ -125,6 +127,7 @@ class ExploreUiTest {
         composeRule.waitUntil(10_000L) {
             composeRule.onAllNodes(hasText("Hello, how are you?")).fetchSemanticsNodes().isNotEmpty()
         }
+        composeRule.onNodeWithTag("explore_settings").performClick()
         // Next to long language names, the button keeps its one line instead of a letter per line.
         val remove = composeRule.onNodeWithTag("explore_remove_subtitles").assertIsDisplayed().fetchSemanticsNode()
         val oneLine = with(composeRule.density) { 64.dp.toPx() }
@@ -132,7 +135,7 @@ class ExploreUiTest {
 
         composeRule.onNodeWithTag("explore_remove_subtitles").performClick()
         composeRule.onNodeWithTag("explore_remove_subtitles_keep").performClick()
-        composeRule.onNodeWithTag("explore_lines").assertIsDisplayed()
+        composeRule.onNodeWithTag("explore_remove_subtitles").assertIsDisplayed()
 
         composeRule.onNodeWithTag("explore_remove_subtitles").performClick()
         composeRule.onNodeWithTag("explore_remove_subtitles_yes").performClick()

@@ -2,8 +2,8 @@
 <resources>
     <string name="explore_title">探索</string>
     <string name="explore_beta">（测试版）</string>
-    <string name="explore_open_video">打开手机上的视频</string>
-    <string name="explore_open_video_body">用双语字幕观看你自己的视频。添加视频的字幕文件，或让 AI 根据声音写出字幕。</string>
+    <string name="explore_open_video">打开本地视频</string>
+    <string name="explore_open_video_body">导入字幕或使用 AI 生成。</string>
     <string name="explore_recent">最近的视频</string>
     <string name="explore_stopped_at">停在 %1$s</string>
     <string name="explore_not_started">尚未开始</string>
@@ -22,8 +22,8 @@
     <string name="explore_file_no_times">此文件没有时间，所以字幕行无法跟随视频。</string>
     <string name="explore_no_sound">此视频没有手机能读取的声音。</string>
     <string name="explore_sound_failed">无法读取此视频的声音。</string>
-    <string name="explore_browse_web">浏览任意网站</string>
-    <string name="explore_browse_web_body">使用双语字幕观看网页视频，或使用双语对照阅读文章</string>
+    <string name="explore_browse_web">浏览网页</string>
+    <string name="explore_browse_web_body">双语看视频、读文章。</string>
     <string name="web_browser_back">后退</string>
     <string name="web_browser_forward">前进</string>
     <string name="web_browser_reload">重新加载</string>
@@ -39,4 +39,23 @@
     <string name="explore_sync_earlier">-0.5秒</string>
     <string name="explore_sync_later">+0.5秒</string>
     <string name="explore_sync_reset">同步 %1$s</string>
+    <string name="reader_empty">暂无可读文本。请选择文字或重试。</string>
+    <string name="reader_partial">部分段落翻译失败。</string>
+    <string name="reader_same">请选择其他目标语言。</string>
+    <string name="reader_done">网页已翻译</string>
+    <string name="reader_only">仅译文</string>
+    <string name="reader_clean">阅读模式</string>
+    <string name="reader_auto">在此标签页自动翻译 %1$s</string>
+    <string name="reader_select">请先选择文本。</string>
+    <string name="reader_selection">翻译选中内容</string>
+    <string name="reader_bookmark">收藏</string>
+    <string name="explore_continue">继续学习</string>
+    <string name="explore_follow">回到当前行</string>
+    <string name="explore_float">悬浮</string>
+    <string name="explore_dock">固定</string>
+    <string name="explore_study">学习</string>
+    <string name="explore_fit">适应</string>
+    <string name="explore_fill">填充</string>
+    <string name="explore_original">原始大小</string>
+    <string name="explore_hide">隐藏译文</string>
 </resources>

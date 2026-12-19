@@ -1659,6 +1659,8 @@ class AppViewModel internal constructor(
         account: Int = MAIN_TAB_ACCOUNT,
     ): Boolean = browserTabs.openNewTabAt(url, account)
 
+    fun openExploreLink(url: String) = browserTabs.openWebBrowserTab(url)
+
     fun openInNewTab(url: String): Boolean = browserTabs.openInNewTab(url)
 
     fun switchTab(id: Long) = browserTabs.switchTab(id)

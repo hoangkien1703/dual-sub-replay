@@ -89,4 +89,54 @@ class WebBrowserSessionTest {
         assertTrue(webSeekVideoScript(-500L).contains("__dsrSeekVideo(0)"))
         assertTrue(webSeekVideoScript(12_345L).contains("__dsrSeekVideo(12345)"))
     }
+
+    @Test
+    fun readerRetriesOnlyMissingTextAndWaitsForDomAcknowledgment() =
+        runTest(UnconfinedTestDispatcher()) {
+            val batches = mutableListOf<List<String>>()
+            var applied = emptyMap<String, String>()
+            val session =
+                WebBrowserSession(
+                    fakeActions { _, _, lines ->
+                        batches.add(lines)
+                        lines.map { if (it == "Second" && batches.size == 1)null else "tr:$it" }
+                    },
+                    this,
+                    "en",
+                    "vi",
+                ) { applied = it }
+            session.setBilingualRead(true)
+            val run = session.readerRun
+            session.onBilingualBlocks(run, "en", """[{"id":"${run}_1_0","text":"First"},{"id":"${run}_2_0","text":"Second"}]""")
+            testScheduler.advanceUntilIdle()
+            assertEquals(listOf(listOf("First", "Second"), listOf("Second")), batches)
+            assertEquals(2, applied.size)
+            assertTrue(session.readerStatus != R.string.reader_done)
+            session.onRendered(run, 2)
+            assertEquals(R.string.reader_done, session.readerStatus)
+            session.onPageNavigated()
+            session.onRendered(run, 1)
+            assertEquals(0, session.readerStatus)
+        }
+
+    @Test
+    fun readerReportsNoTextSameLanguageAndFailure() =
+        runTest(UnconfinedTestDispatcher()) {
+            val session = WebBrowserSession(fakeActions { _, _, _ -> error("offline") }, this, "en", "vi") {}
+            session.setBilingualRead(true)
+            testScheduler.advanceUntilIdle()
+            assertEquals(R.string.reader_empty, session.readerStatus)
+
+            fun send(lang: String) {
+                val run = session.readerRun
+                session.onBilingualBlocks(run, lang, """[{"id":"${run}_1_0","text":"Passage"}]""")
+            }
+            send("vi")
+            assertEquals(R.string.reader_same, session.readerStatus)
+            session.chooseSourceLanguage("en")
+            session.setBilingualRead(true)
+            send("vi")
+            testScheduler.advanceUntilIdle()
+            assertEquals(R.string.status_translation_unavailable_retry, session.readerStatus)
+        }
 }
