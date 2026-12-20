@@ -2,15 +2,15 @@ package com.kienhoang.dualsubreplay.ui
 
 import android.content.Context
 import com.kienhoang.dualsubreplay.data.APP_PREFERENCES_FILE
+import com.kienhoang.dualsubreplay.data.CloudCard
 import com.kienhoang.dualsubreplay.data.ImmersionDay
 import com.kienhoang.dualsubreplay.data.ImmersionRepository
-import com.kienhoang.dualsubreplay.data.CloudCard
-import com.kienhoang.dualsubreplay.data.mergeCard
 import com.kienhoang.dualsubreplay.data.VocabularyRepository
 import com.kienhoang.dualsubreplay.data.decodeWord
 import com.kienhoang.dualsubreplay.data.encodeWord
 import com.kienhoang.dualsubreplay.data.exportSettings
 import com.kienhoang.dualsubreplay.data.importSettings
+import com.kienhoang.dualsubreplay.data.mergeCard
 import org.json.JSONObject
 import java.time.LocalDate
 

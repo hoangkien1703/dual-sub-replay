@@ -208,7 +208,17 @@ private fun AccountEntry(
                     Action.SYNC -> R.string.cloud_sync
                     else -> R.string.cloud_google
                 }
-            Button(onClick = { act(action) }, enabled = !Account.working) { if (Account.working) androidx.compose.material3.CircularProgressIndicator(Modifier.size(20.dp)) else Text(stringResource(title)) }
+            Button(onClick = {
+                act(action)
+            }, enabled = !Account.working) {
+                if (Account.working) {
+                    androidx.compose.material3.CircularProgressIndicator(
+                        Modifier.size(20.dp),
+                    )
+                } else {
+                    Text(stringResource(title))
+                }
+            }
         },
     )
 }
@@ -216,14 +226,14 @@ private fun AccountEntry(
 @Composable
 internal fun CloudReminder() {
     if (!cloudEnabled || Account.connected) return
-    val prefs = LocalContext.current.getSharedPreferences("library_owner",Context.MODE_PRIVATE)
-    var hidden by remember { mutableStateOf(prefs.contains("owner") || prefs.getBoolean("dismissed",false)) }
+    val prefs = LocalContext.current.getSharedPreferences("library_owner", Context.MODE_PRIVATE)
+    var hidden by remember { mutableStateOf(prefs.contains("owner") || prefs.getBoolean("dismissed", false)) }
     if (!hidden) {
-        androidx.compose.foundation.layout.Row(verticalAlignment=Alignment.CenterVertically) {
+        androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
             AccountEntry(stringResource(R.string.cloud_login))
-            CloseIconButton(onClose={
-                prefs.edit().putBoolean("dismissed",true).apply()
-                hidden=true
+            CloseIconButton(onClose = {
+                prefs.edit().putBoolean("dismissed", true).apply()
+                hidden = true
             })
         }
     }
