@@ -69,10 +69,6 @@ internal fun PlaybackSettingsSection() {
     val preferences = remember(context) { studyPreferences(context) }
     val inQuickSettings by rememberSleepTimerInQuickSettings()
     val wholeTranscript by rememberWholeTranscriptEnabled()
-    if (!LocalTvLayout.current) {
-        PipSettings()
-        SettingsSectionDivider()
-    }
     SleepTimerRow(Modifier.settingAnchor("sleep_timer").padding(vertical = 6.dp))
     SettingsHint(stringResource(R.string.sleep_timer_description))
     SettingsSwitchRow(
