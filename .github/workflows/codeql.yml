@@ -1,0 +1,103 @@
+name: CodeQL
+
+# Advanced setup for GitHub's code scanning (docs/specs/2026-12-20-codeql-light-build.md).
+# GitHub's default setup builds Kotlin with "autobuild", which builds every variant (debug, release,
+# Play, benchmark) and fails about 1 run in 14: out of heap packaging the benchmark APK, or a plugin
+# download that failed. Here java-kotlin compiles only the debug app's Kotlin, the one step the scan
+# needs. Only works once the owner switches CodeQL to "Advanced" in Settings > Code security; while
+# default setup is on, GitHub rejects this workflow's uploads.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Weekly, like default setup, so new CodeQL queries also check code nobody touched.
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql-${{ github.event.pull_request.number || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The same four languages default setup scanned.
+          - language: actions
+            build-mode: none
+          - language: javascript-typescript
+            build-mode: none
+          - language: python
+            build-mode: none
+          # build-mode none does not read Kotlin, so this one compiles the app below.
+          - language: java-kotlin
+            build-mode: manual
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Java 17
+        if: matrix.language == 'java-kotlin'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        if: matrix.language == 'java-kotlin'
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+
+      - name: Install Android build SDK
+        if: matrix.language == 'java-kotlin'
+        run: sdkmanager "platforms;android-37.2" "build-tools;36.0.0"
+
+      - name: Set up Gradle cache
+        if: matrix.language == 'java-kotlin'
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          # Downloads only: Android CI's caches stay the ones main writes.
+          cache-read-only: true
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+
+      - name: Compile the debug app's Kotlin
+        if: matrix.language == 'java-kotlin'
+        # CodeQL reads code only while it is compiled, so no build cache (a cached task compiles
+        # nothing) and the Kotlin compiler runs inside Gradle where CodeQL can see it, so Gradle
+        # gets the 6g that gradle.properties gives the separate Kotlin daemon.
+        run: >-
+          bash ./gradlew :app:compileDebugKotlin
+          --no-build-cache --no-configuration-cache
+          -Pkotlin.compiler.execution.strategy=in-process
+          "-Dorg.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8"
+          --stacktrace
+
+      - name: Analyze
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: "/language:${{ matrix.language }}"
