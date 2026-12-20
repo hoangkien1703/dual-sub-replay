@@ -20,8 +20,8 @@ This roadmap is directional, not a promise of dates or features.
   window, the Short paired phrases format, grammar for Spanish, German, Chinese and Japanese, and a Chrome Web Store
   release.
 
-- **Optional accounts and sync** after the public Play launch: free, never required, Google + email sign-in
-  ([plan and growth steps](docs/specs/2026-12-07-accounts-and-sync-plan.md)).
+- **Optional accounts and sync** in the Google Play build: free, never required, Google sign-in, up to 200 saved
+  words in the cloud to start ([plan](docs/specs/2026-12-07-accounts-and-sync-plan.md), updated 2026-12-20).
 - More learning-oriented controls without creating a second video player.
 - Optional study workflows that remain private and useful offline.
 - A replaceable caption-provider boundary if YouTube's internal transcript interface changes.
