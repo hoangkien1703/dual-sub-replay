@@ -89,9 +89,8 @@
     <string name="sleep_timer_left">还剩 %1$d 分钟</string>
     <string name="sleep_timer_description">时间到时暂停视频，在后台和熄屏时也有效。</string>
     <string name="settings_section_playback_title">画中画与播放</string>
-    <string name="pip_button">显示画中画按钮</string>
-    <string name="pip_hint">全屏时，点按右侧的窗口图标，即可在其他应用上方继续观看 YouTube。</string>
-    <string name="pip_try">用示例文字试用画中画</string>
+    <string name="auto_pip">自动画中画</string>
+    <string name="pip_hint">播放 YouTube 视频时离开应用，即可在悬浮窗中继续观看。竖屏和全屏均可使用。</string>
     <string name="pip_captions">画中画字幕</string>
     <string name="pip_lines_hint">选择要显示的可用字幕行。取消全部选择可仅显示视频。已隐藏的字幕仍会隐藏。</string>
     <string name="pip_top">在顶部显示</string>

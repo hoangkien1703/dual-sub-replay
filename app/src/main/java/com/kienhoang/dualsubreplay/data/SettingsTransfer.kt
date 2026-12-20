@@ -187,7 +187,7 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "skip_ads" to share(B),
         "sleep_timer_in_quick_settings" to share(B),
         "whole_transcript" to share(B),
-        "pip_button" to share(B),
+        "auto_pip" to share(B),
         "pip_original" to share(B),
         "pip_translation" to share(B),
         "pip_third" to share(B),

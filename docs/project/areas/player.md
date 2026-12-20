@@ -43,12 +43,12 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
 - Resume where you left (owner report 2026-11-30, [spec](../../specs/archive/2026-11-30-resume-where-you-left.md)): `playback/VideoResume.kt` keeps each video's last time (newest 1,000, own `video_positions` preferences file), saved from the 1-second media poll every 5 s of movement and at once on pause, video change and leaving the screen. A tab loads at its saved time; any other load that starts earlier jumps forward once with the `SeekTo` script. Never trust a tab address's `t=` alone: YouTube keeps a link's `t=` in the page address.
 - Main-frame navigation goes through `classifyMainFrameUrl` → `YOUTUBE_WEB` (embed) / `GOOGLE_SIGN_IN` (embed during sign-in flow; while it runs, only Google's own hosts such as country domains and gstatic stay inside, `isGoogleSignInStepUrl`, and other pages go to the browser) / `OPEN_EXTERNAL` (browser) / `BLOCK`. JS snapshot/replay scripts must keep re-verifying the executing origin (`https:` + `*.youtube.com`); including asynchronous callbacks, and `PlaybackArchitectureTest` asserts the literal script text. Sign-in pages are a distinct navigation case, not permission to run playback scripts on arbitrary origins.
 
-## Manual picture-in-picture
+## Automatic picture-in-picture
 
-On supported phones, Settings → Video → Picture-in-picture & playback offers a native
-PiP sample and a persistent YouTube fullscreen button (off by default). PiP captions
-can filter available lines and adjust their order, size, position and opacity separately. The activity mode
-listener in `ui/VideoPictureInPicture.kt` switches the existing custom view between the
-fullscreen dialog and the activity. Keep the WebView mounted. The compact overlay reads
-the playback cursor and the same filtered subtitle text as fullscreen. Home does not
-request PiP. Background playback remains governed by `playsOffScreen`.
+Settings → Video → Picture-in-picture & playback offers Automatic PiP (off by default).
+The accepted playback snapshot arms Android 12+ automatic entry or the Android 8–11
+user-leave callback only for a playing YouTube video. Keep the WebView mounted.
+In fullscreen, move the Chromium custom view between the dialog and the activity.
+For inline playback, InlinePip.kt temporarily isolates the playing video on the page.
+The caption layer follows the playback cursor, with only Original selected by default.
+Native PiP actions use the page player. Background audio follows `playsOffScreen`.

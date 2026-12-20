@@ -68,7 +68,7 @@ internal data class SettingsSummaryState(
     /** The running Sleep timer, null when it is off; [sleepTimerMinutesLeft] while minutes run. */
     val sleepTimer: SleepTimerChoice? = null,
     val sleepTimerMinutesLeft: Int = 0,
-    val pipButton: Boolean = false,
+    val autoPip: Boolean = false,
     val sleepTimerInQuickSettings: Boolean = false,
     val wholeTranscript: Boolean = false,
     val suggestLyrics: Boolean = DEFAULT_SUGGEST_LYRICS,
@@ -224,7 +224,7 @@ private fun playbackSummary(state: SettingsSummaryState): List<SummaryPart> {
         }
     val quick = SummaryPart.Value(R.string.sleep_timer_quick_title, R.string.ai_action_on).takeIf { state.sleepTimerInQuickSettings }
     val transcript = SummaryPart.Value(R.string.whole_transcript_title, R.string.ai_action_on).takeIf { state.wholeTranscript }
-    return listOfNotNull(SummaryPart.Value(R.string.pip_button, onOff(state.pipButton)), timer, quick, transcript)
+    return listOfNotNull(SummaryPart.Value(R.string.auto_pip, onOff(state.autoPip)), timer, quick, transcript)
 }
 
 /** "Suggest synced lyrics: On", and "My transcripts: On" once the gear popup shows it. */
@@ -295,7 +295,7 @@ internal fun rememberSettingsSummaryState(pageValues: SettingsSummaryState): Set
     val tvLayout by rememberTvLayout()
     val betaSites by rememberBetaSitesOn()
     val textOnTheVideo by rememberStoredSetting(BETA_SCREEN_TEXT_PREFERENCE) { it.getBoolean(BETA_SCREEN_TEXT_PREFERENCE, false) }
-    val pipButton by rememberPipButton()
+    val autoPip by rememberAutoPip()
     val sleepTimer by SleepTimer.run.collectAsState()
     val sleepTimerMinutesLeft = rememberSleepTimerMinutesLeft(sleepTimer)
     val sleepTimerInQuickSettings by rememberSleepTimerInQuickSettings()
@@ -323,7 +323,7 @@ internal fun rememberSettingsSummaryState(pageValues: SettingsSummaryState): Set
         overlayInFullscreen = overlayInFullscreen,
         ads = ads,
         differentTabAccounts = differentTabAccounts,
-        pipButton = pipButton,
+        autoPip = autoPip,
         sleepTimer = sleepTimer?.choice,
         sleepTimerMinutesLeft = sleepTimerMinutesLeft,
         sleepTimerInQuickSettings = sleepTimerInQuickSettings,

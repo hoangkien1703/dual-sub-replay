@@ -553,7 +553,8 @@ private fun DualSubExperience(
         }
     val nativeDialogVisible by youtubeNativeDialogVisible.collectAsStateWithLifecycle()
     val playerFrame by youtubePlayerFrame.collectAsStateWithLifecycle()
-    val tracksVisible = state.tracksVisible()
+    val pinned = LocalVideoWindow.current?.pinned == true
+    val tracksVisible = state.tracksVisible() && !pinned
     // The TV layout opens on TV home and always keeps the panel beside the video.
     val tvLayout = LocalTvLayout.current
     var tvHomeShown by rememberSaveable { mutableStateOf(true) }
@@ -566,7 +567,7 @@ private fun DualSubExperience(
                 orientation = configuration.orientation,
             )
     val contentInsets =
-        if (configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+        if (pinned || configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
             WindowInsets(0, 0, 0, 0)
         } else {
             WindowInsets.safeDrawing
@@ -603,7 +604,8 @@ private fun DualSubExperience(
         differentTabAccounts = differentTabAccounts,
         tabActions = tabActions,
     ) { menuButton ->
-        Scaffold(contentWindowInsets = contentInsets, snackbarHost = { SnackbarHost(snackbars) }, topBar = {
+        Scaffold(contentWindowInsets = contentInsets, snackbarHost = { SnackbarHost(snackbars) }, topBar = bar@{
+            if (pinned) return@bar
             // Ocean shades the top bar from its darkest colour down into the panel; other themes keep a flat bar.
             Surface(
                 modifier = Modifier.background(topBarBrush()).testTag("main_top_bar"),
@@ -719,6 +721,7 @@ private fun DualSubExperience(
                     }
                 }
 
+                if (pinned) return@Box
                 if (tracksVisible && !nativeDialogVisible && !sideBySide && state.activeVideoId != null && state.subtitlePanelVisible) {
                     val panelContent: @Composable (Modifier) -> Unit = { panelModifier ->
                         SubtitlePanel(
@@ -771,7 +774,7 @@ private fun DualSubExperience(
                 showSettings = true
             },
     )
-    if (showQuickSettings) {
+    if (showQuickSettings && !pinned) {
         QuickLanguageSettingsDialog(
             sourcePreference = sourceChoiceSelection(state),
             targetLanguage = state.targetLanguage,
