@@ -158,6 +158,7 @@ internal fun settingsSectionSummary(
         MoreSettingsSection.TABS ->
             listOf(SummaryPart.Value(R.string.tabs_different_accounts_title, onOff(state.differentTabAccounts)))
         MoreSettingsSection.PLAYBACK -> playbackSummary(state)
+        MoreSettingsSection.EXPLORE -> listOf(SummaryPart.Value(R.string.auto_pip, onOff(state.autoPip)))
         MoreSettingsSection.MUSIC ->
             if (playStore) {
                 listOf(SummaryPart.Value(R.string.my_transcripts_title, onOff(state.myTranscripts)))
@@ -224,7 +225,7 @@ private fun playbackSummary(state: SettingsSummaryState): List<SummaryPart> {
         }
     val quick = SummaryPart.Value(R.string.sleep_timer_quick_title, R.string.ai_action_on).takeIf { state.sleepTimerInQuickSettings }
     val transcript = SummaryPart.Value(R.string.whole_transcript_title, R.string.ai_action_on).takeIf { state.wholeTranscript }
-    return listOfNotNull(SummaryPart.Value(R.string.auto_pip, onOff(state.autoPip)), timer, quick, transcript)
+    return listOfNotNull(timer, quick, transcript)
 }
 
 /** "Suggest synced lyrics: On", and "My transcripts: On" once the gear popup shows it. */
