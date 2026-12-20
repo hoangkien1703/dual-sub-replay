@@ -1,45 +1,33 @@
-# Automatic picture-in-picture for YouTube
+# Automatic picture-in-picture for supported video sources
 
 ## Status and plan
 
-The owner saw the sample instead of the video and requested automatic entry.
-This supersedes manual entry. Keep one WebView. Use the existing fullscreen custom
-view or temporarily fill the inline page with its playing video. Remove the sample
-and player button. Enable system auto-entry on Android 12+ and use the user-leave
-callback on Android 8–11. Efreet suggested PiP on Discord.
+Device diagnostics (`ProblemLog`, 2026-12-20 on OnePlus Android 16) confirmed that
+YouTube mobile web (`m.youtube.com`) explicitly invokes `HTMLMediaElement.pause()` from
+its own web player script immediately after `playing` in PiP (matching Chrome on Android,
+where YouTube mobile web does not support PiP).
+
+To stay compliant with YouTube Terms of Service and Google Play policies and avoid a broken
+resume loop, automatic PiP is scoped strictly to supported sources:
+
+- **Local videos in Explore (`ExplorePlayer.kt`):** Native Android `VideoView` + `MediaPlayer`
+  with clamped video aspect ratio, Play/Pause PiP remote actions, and dual-subtitle overlay.
+- **Supported non-YouTube web videos (`WebBrowserScreen.kt`):** Standard `http`/`https` HTML5
+  videos, explicitly excluding `youtube.com`, `*.youtube.com`, and `youtu.be`.
+- **YouTube tabs (`YouTubeBrowserScreen.kt`):** Explicitly excluded from PiP (`autoEnterEnabled`
+  remains `false`).
 
 ## Acceptance criteria and validation
 
-- Settings → Video → Picture-in-picture & playback has an opt-in automatic entry
-  switch. No new permissions. Home with a playing YouTube video enters PiP in
-  portrait, landscape and fullscreen. Paused, ended, unrelated and TV pages do not.
-- Expansion restores the same player. Existing background audio behavior stays
-  available with auto-entry off. The floating window never shows dummy content.
-- Default and reset show only Original. Keep optional translation, third line,
-  position, order, size and opacity. Respect hidden lines.
-- Cover eligibility and captions in JVM tests, settings and video isolation in
-  offline emulator tests. Check live playback, gestures, expansion and disabling
-  Android PiP access separately on a phone.
+- Settings → Video → Picture-in-picture & playback offers opt-in Automatic PiP (off by default).
+- YouTube URLs never arm or enter PiP (`canAutoPip` and `canWebVideoPip` return `false`).
+- Local Explore videos and non-YouTube web videos arm PiP when opted in and playing on phones
+  (never on TV, never when paused).
+- Aspect ratio is clamped into Android's valid PiP range (`0.42..2.39`) with `16:9` fallback.
+- Native PiP controls expose clean Play/Pause actions bound directly to `VideoView` or the
+  non-YouTube web `<video>`.
+- Unit tests cover source gating, aspect ratio clamping, PiP action selection, and caption lines.
 
 ## Release intent
 
 Patch. No signing or version changes.
-
-## Native controls
-
-On tap Android provides expand, close and system settings. Add native remote actions
-for play/pause, YouTube next video when available, and background audio on builds
-which support it. Route transport through the current player. Test action selection,
-origin checks and next-video dispatch with offline fixtures.
-
-## Play stops immediately on the owner's phone
-
-The owner reproduced a brief start followed by pause from both portrait and fullscreen.
-Address the shared PiP transport path. Ask the page player to resume the visible video,
-check playback after the transition and bound recovery to the same user request and video.
-Pause, Next, navigation and leaving PiP must cancel pending recovery. Never loop on pause.
-
-Keep the headphones action available when paused on background-capable builds, prioritizing
-it over Next with two slots. When tapped, resume and confirm playback before moving the
-task behind other apps. Test the paused action list, explicit cancellation, a simulated
-immediate pause and fallback in offline fixtures. Verify the phone separately.

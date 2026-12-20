@@ -8,6 +8,7 @@ import android.util.Rational
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebView
+import android.widget.VideoView
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -24,9 +25,15 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.app.PictureInPictureModeChangedInfo
 import androidx.core.util.Consumer
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.playback.WebVideoBridge
 import com.kienhoang.dualsubreplay.playback.isPlaying
+
+private const val DEFAULT_PIP_ASPECT_WIDTH = 16
+private const val DEFAULT_PIP_ASPECT_HEIGHT = 9
+private const val MIN_PIP_ASPECT_RATIO = 0.42f
+private const val MAX_PIP_ASPECT_RATIO = 2.39f
+private const val ASPECT_SCALE = 100
 
 /** Fullscreen custom view hosted directly in MainActivity so PiP never detaches its SurfaceView. */
 internal class FullscreenHost(
@@ -85,37 +92,60 @@ internal class PipPlayback {
     }
 }
 
+/** True for general http/https web pages that are not YouTube (YouTube mobile web pauses PiP playback). */
+internal fun isSupportedWebPipUrl(url: String): Boolean = isWebBrowserUrl(url) && !isYouTubeWebUrl(url)
+
+/** PiP is scoped to supported non-YouTube sources; YouTube mobile web enforces pause on PiP entry. */
 internal fun canAutoPip(
     enabled: Boolean,
     tv: Boolean,
     playing: Boolean,
     url: String,
-): Boolean = enabled && !tv && playing && isYouTubeWebUrl(url) && isPlayableVideoPage(url)
+): Boolean = enabled && !tv && playing && isSupportedWebPipUrl(url)
 
-private fun pipSourceRectHint(
-    webView: WebView,
-    fullscreen: Boolean,
-    playerFrame: PagePlayerFrame?,
-): Rect? {
-    if (!webView.isAttachedToWindow || webView.width <= 0 || webView.height <= 0) return null
-    val rect = Rect()
-    if (!webView.getGlobalVisibleRect(rect) || rect.isEmpty) return null
-    if (!fullscreen && playerFrame != null) {
-        val bottom = rect.top + (rect.height() * playerFrame.bottomFraction).toInt()
-        if (bottom > rect.top && bottom <= rect.bottom) rect.bottom = bottom
-    }
-    return rect.takeUnless { it.isEmpty }
+/** Local Explore videos play in native VideoView and support Android PiP directly. */
+internal fun canLocalVideoPip(
+    enabled: Boolean,
+    tv: Boolean,
+    playing: Boolean,
+): Boolean = enabled && !tv && playing
+
+/** General Web Browser videos support Android PiP on non-YouTube http/https pages. */
+internal fun canWebVideoPip(
+    enabled: Boolean,
+    tv: Boolean,
+    hasVideo: Boolean,
+    paused: Boolean,
+    url: String,
+): Boolean = enabled && !tv && hasVideo && !paused && isSupportedWebPipUrl(url)
+
+/** Clamps video dimensions to Android's valid PiP aspect ratio bounds (0.42..2.39). */
+internal fun pipAspectRatio(
+    width: Int,
+    height: Int,
+): Rational {
+    if (width <= 0 || height <= 0) return Rational(DEFAULT_PIP_ASPECT_WIDTH, DEFAULT_PIP_ASPECT_HEIGHT)
+    val ratio = width.toFloat() / height.toFloat()
+    val clamped = ratio.coerceIn(MIN_PIP_ASPECT_RATIO, MAX_PIP_ASPECT_RATIO)
+    return Rational((clamped * ASPECT_SCALE).toInt().coerceAtLeast(1), ASPECT_SCALE)
 }
 
-private fun buildPipParams(
+private fun viewSourceRectHint(view: View): Rect? {
+    if (!view.isAttachedToWindow || view.width <= 0 || view.height <= 0) return null
+    val rect = Rect()
+    return rect.takeIf { view.getGlobalVisibleRect(it) && !it.isEmpty }
+}
+
+private fun buildSupportedPipParams(
     activity: ComponentActivity,
     ready: Boolean,
     playing: Boolean,
     pinned: Boolean,
+    aspectRatio: Rational,
     sourceRect: Rect?,
 ): PictureInPictureParams {
-    val builder = PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9))
-    if (ready || pinned) builder.setActions(activity.remotePipActions(playing))
+    val builder = PictureInPictureParams.Builder().setAspectRatio(aspectRatio)
+    if (ready || pinned) builder.setActions(activity.remoteSupportedPipActions(playing))
     sourceRect?.let { builder.setSourceRectHint(it) }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         builder.setAutoEnterEnabled(ready)
@@ -125,31 +155,18 @@ private fun buildPipParams(
 }
 
 @Composable
-internal fun BindAutomaticPip(
-    webView: WebView,
-    playback: PipPlayback,
-    fullscreen: Boolean,
+private fun ApplySupportedPipParams(
+    activity: ComponentActivity,
+    window: VideoWindow,
+    ready: Boolean,
+    playing: Boolean,
+    aspectRatio: Rational,
+    sourceView: View,
 ) {
-    val window = LocalVideoWindow.current ?: return
-    val activity = LocalContext.current.findActivity() as? ComponentActivity ?: return
-    if (!remember(activity) { activity.supportsVideoPip() }) return
-    val enabled by rememberAutoPip()
-    val playerFrame by youtubePlayerFrame.collectAsStateWithLifecycle()
-    val ready = canAutoPip(enabled, LocalTvLayout.current, playback.playing, playback.url)
-    if (window.pinned) {
-        BindPipActions(activity, webView, playback)
-        ConfirmPipResume(activity, webView, playback, fullscreen)
-        DisposableEffect(webView, playback.session) {
-            webView.evaluateJavascript(PIP_DIAGNOSTIC_INSTALL_SCRIPT, null)
-            onDispose { }
-        }
-    }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        LaunchedEffect(activity, ready, playback.playing, window.pinned, fullscreen, playerFrame) {
-            val sourceRect = pipSourceRectHint(webView, fullscreen, playerFrame)
-            runCatching {
-                activity.setPictureInPictureParams(buildPipParams(activity, ready, playback.playing, window.pinned, sourceRect))
-            }
+        LaunchedEffect(activity, ready, playing, window.pinned, aspectRatio, sourceView) {
+            val params = buildSupportedPipParams(activity, ready, playing, window.pinned, aspectRatio, viewSourceRectHint(sourceView))
+            runCatching { activity.setPictureInPictureParams(params) }
         }
         DisposableEffect(activity) {
             onDispose {
@@ -158,9 +175,8 @@ internal fun BindAutomaticPip(
             }
         }
     } else {
-        DisposableEffect(activity, ready, playback.playing, window.pinned, fullscreen, playerFrame) {
-            val sourceRect = pipSourceRectHint(webView, fullscreen, playerFrame)
-            val params = buildPipParams(activity, ready, playback.playing, window.pinned, sourceRect)
+        DisposableEffect(activity, ready, playing, window.pinned, aspectRatio, sourceView) {
+            val params = buildSupportedPipParams(activity, ready, playing, window.pinned, aspectRatio, viewSourceRectHint(sourceView))
             if (window.pinned) runCatching { activity.setPictureInPictureParams(params) }
             val leave =
                 Runnable {
@@ -172,12 +188,74 @@ internal fun BindAutomaticPip(
             onDispose { activity.removeOnUserLeaveHintListener(leave) }
         }
     }
-    if (window.pinned && !fullscreen) {
-        DisposableEffect(webView, playback.session) {
-            webView.evaluateJavascript(inlinePipScript(true), null)
-            onDispose { webView.evaluateJavascript(inlinePipScript(false), null) }
+}
+
+/**
+ * YouTube mobile web enforces pause when leaving foreground mode, so YouTube tabs never arm PiP.
+ * Keeps auto-enter explicitly disabled while on YouTube so Android does not enter a paused PiP box.
+ */
+@Composable
+internal fun BindAutomaticPip(
+    webView: WebView,
+    playback: PipPlayback,
+    fullscreen: Boolean,
+) {
+    val activity = LocalContext.current.findActivity() as? ComponentActivity ?: return
+    if (!remember(activity) { activity.supportsVideoPip() }) return
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        LaunchedEffect(activity, webView, playback.url, fullscreen) {
+            val off = PictureInPictureParams.Builder().setAutoEnterEnabled(false).build()
+            runCatching { activity.setPictureInPictureParams(off) }
         }
     }
+}
+
+/** Arms Android PiP and Play/Pause controls for local videos playing in Explore's native VideoView. */
+@Composable
+internal fun BindLocalVideoPip(
+    view: VideoView,
+    playing: Boolean,
+    width: Int,
+    height: Int,
+    onPlayStateChanged: (Boolean) -> Unit,
+) {
+    val window = LocalVideoWindow.current ?: return
+    val activity = LocalContext.current.findActivity() as? ComponentActivity ?: return
+    if (!remember(activity) { activity.supportsVideoPip() }) return
+    val enabled by rememberAutoPip()
+    val ready = canLocalVideoPip(enabled, LocalTvLayout.current, playing)
+    val aspect = remember(width, height) { pipAspectRatio(width, height) }
+    if (window.pinned) {
+        BindLocalPipActions(activity, view, onPlayStateChanged)
+    }
+    ApplySupportedPipParams(activity, window, ready, playing, aspect, view)
+}
+
+/** Arms Android PiP and Play/Pause controls for supported non-YouTube web videos. */
+@Composable
+internal fun BindWebVideoPip(
+    webView: WebView,
+    hasVideo: Boolean,
+    paused: Boolean,
+    url: String,
+    fullscreen: Boolean,
+) {
+    val window = LocalVideoWindow.current ?: return
+    val activity = LocalContext.current.findActivity() as? ComponentActivity ?: return
+    if (!remember(activity) { activity.supportsVideoPip() }) return
+    val enabled by rememberAutoPip()
+    val ready = canWebVideoPip(enabled, LocalTvLayout.current, hasVideo, paused, url)
+    val aspect = Rational(DEFAULT_PIP_ASPECT_WIDTH, DEFAULT_PIP_ASPECT_HEIGHT)
+    if (window.pinned && isSupportedWebPipUrl(url)) {
+        BindWebPipActions(activity, webView)
+        if (!fullscreen) {
+            DisposableEffect(webView, url) {
+                webView.evaluateJavascript(inlineWebPipScript(true), null)
+                onDispose { webView.evaluateJavascript(inlineWebPipScript(false), null) }
+            }
+        }
+    }
+    ApplySupportedPipParams(activity, window, ready, !paused, aspect, webView)
 }
 
 @Composable
@@ -209,8 +287,22 @@ internal fun pictureInPictureLines(
         .filter { it.isNotBlank() }
 }
 
+/** Formats PiP subtitle lines from a local or web video [SubtitleSegment]. */
+internal fun localPipLines(
+    state: DualSubUiState,
+    segment: SubtitleSegment?,
+    options: PipCaptions = PipCaptions(),
+): List<String> {
+    if (state.subtitlesClosedByUser || segment == null) return emptyList()
+    val above = options.above ?: (state.translationPosition == TranslationPosition.ABOVE)
+    val original = segment.originalText.takeIf { options.original }
+    val translation = segment.translatedText.takeIf { options.translation }
+    return (if (above) listOfNotNull(translation, original) else listOfNotNull(original, translation))
+        .filter { it.isNotBlank() }
+}
+
 /**
- * Hosts Chromium's fullscreen custom view and PiP caption overlay in MainActivity's root Box.
+ * Hosts fullscreen custom views and PiP caption overlays in MainActivity's root Box.
  * Keeping fullscreen here instead of a Dialog avoids detaching its SurfaceView on PiP entry.
  */
 @Composable
@@ -248,6 +340,14 @@ internal fun PinnedVideo(
     window: VideoWindow,
     state: DualSubUiState,
 ) = FullscreenAndPipHost(window, state)
+
+@Composable
+internal fun BoxScope.PipSubtitleOverlay(
+    lines: List<String>,
+    options: PipCaptions,
+) {
+    if (lines.isNotEmpty()) PipText(lines, options)
+}
 
 @Composable
 private fun BoxScope.PipText(
