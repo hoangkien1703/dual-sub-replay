@@ -13,6 +13,7 @@ import androidx.core.content.IntentCompat
 import androidx.core.content.pm.PackageInfoCompat
 import com.kienhoang.dualsubreplay.BuildConfig
 import com.kienhoang.dualsubreplay.data.AppUpdate
+import com.kienhoang.dualsubreplay.data.FINE_PATCH_VERSION
 import com.kienhoang.dualsubreplay.data.MAX_UPDATE_BYTES
 import com.kienhoang.dualsubreplay.data.ProblemArea
 import com.kienhoang.dualsubreplay.data.ProblemLog
@@ -24,6 +25,7 @@ import com.kienhoang.dualsubreplay.data.UPDATE_PREVIEW_RELEASE_URL
 import com.kienhoang.dualsubreplay.data.UpdateChannel
 import com.kienhoang.dualsubreplay.data.UpdateDownloadRecord
 import com.kienhoang.dualsubreplay.data.UpdatePatch
+import com.kienhoang.dualsubreplay.data.UpdatePatchException
 import com.kienhoang.dualsubreplay.data.UpdateReminder
 import com.kienhoang.dualsubreplay.data.applyUpdatePatch
 import com.kienhoang.dualsubreplay.data.contentRangeStart
@@ -72,6 +74,13 @@ private const val UPDATE_RECORD = "update.json"
 /** A small patch (owner pick 2026-11-08) and the APK it rebuilds from the installed one, until checked. */
 private const val UPDATE_PATCH = "update.patch"
 private const val UPDATE_PATCHED = "update.apk.patched"
+
+/**
+ * The Android build (Build.FINGERPRINT) that once could not rebuild a format 2 patch (owner pick
+ * 2026-12-20): its zlib compresses differently, so it downloads the format 1 patch from then on.
+ * A system update gives a new fingerprint, and format 2 is tried again.
+ */
+private const val FINE_PATCH_FAILED_ON_PREFERENCE = "update_fine_patch_failed_on"
 
 /** A connection that drops mid-download is tried again after these waits, carrying on where it stopped. */
 private val DOWNLOAD_RETRY_DELAYS_MS = longArrayOf(2_000, 5_000)
@@ -421,7 +430,7 @@ internal object AppUpdater {
                         UpdateChannel.Official -> officialUpdate()
                         is UpdateChannel.Preview -> parsePreviewRelease(fetchText(UPDATE_PREVIEW_RELEASE_URL), channel)
                         UpdateChannel.None, UpdateChannel.UnsupportedDevice, UpdateChannel.GooglePlay -> null
-                    }
+                    }?.let { found -> if (finePatchFailedHere(context)) found.withoutFinePatch() else found }
                 when {
                     update == null -> {
                         // Nothing newer: whatever the cache holds is this version or an older one.
@@ -516,7 +525,12 @@ internal object AppUpdater {
         }
         val part = File(folder, UPDATE_PART)
         // A small patch first, unless a whole download was already under way.
-        if (part.length() == 0L) update.patch?.let { patch -> patchedApk(context, update, patch, expected, folder)?.let { return it } }
+        // A format 2 patch that this phone cannot rebuild falls back to the format 1 patch.
+        if (part.length() == 0L) {
+            for (patch in listOfNotNull(update.patch, update.fallbackPatch)) {
+                patchedApk(context, update, patch, expected, folder)?.let { return it }
+            }
+        }
         if (downloadWithRetries(update, part) != expected) {
             throw UpdateException(UpdateProblem.CHECKSUM, "The download's SHA-256 does not match GitHub's")
         }
@@ -545,7 +559,14 @@ internal object AppUpdater {
             if (downloadWithRetries(update, patchFile, patch.downloadUrl, patch.sizeBytes) != patch.sha256) {
                 throw IOException("The patch's SHA-256 does not match")
             }
-            if (applyUpdatePatch(File(installed.sourceDir), patchFile, patched) != expected) {
+            val rebuilt =
+                try {
+                    applyUpdatePatch(File(installed.sourceDir), patchFile, patched) == expected
+                } catch (_: UpdatePatchException) {
+                    false
+                }
+            if (!rebuilt) {
+                if (patch.format == FINE_PATCH_VERSION) rememberFinePatchFailed(context)
                 throw IOException("The patched APK's SHA-256 does not match the release")
             }
             verifyArchive(context, patched)
@@ -553,8 +574,8 @@ internal object AppUpdater {
             if (!patched.renameTo(apk)) throw IOException("Could not keep the patched APK")
             apk
         } catch (_: IOException) {
-            // Kept in the problem log; the whole download follows.
-            ProblemLog.record(ProblemArea.APP_UPDATE, "PATCH_FAILED")
+            // Kept in the problem log; the format 1 patch or the whole download follows.
+            ProblemLog.record(ProblemArea.APP_UPDATE, if (patch.format == FINE_PATCH_VERSION) "FINE_PATCH_FAILED" else "PATCH_FAILED")
             null
         } finally {
             patchFile.delete()
@@ -866,6 +887,13 @@ internal object AppUpdater {
     }
 
     private fun preferences(context: Context) = context.getSharedPreferences("dual_sub_preferences", 0)
+
+    private fun finePatchFailedHere(context: Context): Boolean =
+        preferences(context).getString(FINE_PATCH_FAILED_ON_PREFERENCE, null) == Build.FINGERPRINT
+
+    private fun rememberFinePatchFailed(context: Context) {
+        preferences(context).edit().putString(FINE_PATCH_FAILED_ON_PREFERENCE, Build.FINGERPRINT).apply()
+    }
 
     fun autoUpdateEnabled(context: Context): Boolean = preferences(context).getBoolean(APP_AUTO_UPDATE_PREFERENCE, false)
 

@@ -72,9 +72,12 @@ internal fun updateFromInfo(
         pageUrl = "$UPDATE_RELEASES_PAGE_URL/tag/v${info.versionName}",
         critical = installedVersionCode < info.minimumSafeVersionCode,
         securityFixCode = if (installedVersionCode < info.minimumSafeVersionCode) info.minimumSafeVersionCode else 0,
-        patch = officialPatchFor(info.versionName, info.patches, installedVersionCode),
-    )
+    ).withPatches(officialPatchesFor(info.versionName, info.patches, installedVersionCode))
 }
+
+/** [patches] best first: the first is tried, and the second when the first cannot be rebuilt. */
+internal fun AppUpdate.withPatches(patches: List<UpdatePatch>): AppUpdate =
+    copy(patch = patches.firstOrNull(), fallbackPatch = patches.getOrNull(1))
 
 /** The official latest release when it is newer than [installedVersion]; null when up to date. */
 internal fun parseOfficialRelease(
@@ -123,8 +126,7 @@ internal fun parsePreviewRelease(
         checksumUrl = null,
         sizeBytes = asset.optLong("size"),
         pageUrl = release.optString("html_url").ifBlank { UPDATE_PREVIEW_PAGE_URL },
-        patch = previewPatchFor(assets, channel.pullRequest, fromBuild = channel.build, toBuild = newest.first),
-    )
+    ).withPatches(previewPatchesFor(assets, channel.pullRequest, fromBuild = channel.build, toBuild = newest.first))
 }
 
 private val SHA256_HEX = Regex("^[0-9a-f]{64}$")

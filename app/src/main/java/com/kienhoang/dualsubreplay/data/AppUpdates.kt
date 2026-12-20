@@ -67,6 +67,11 @@ internal data class UpdatePatch(
     /** Lowercase hex of the patch file itself. */
     val sha256: String,
     val sizeBytes: Long,
+    /**
+     * 1 sends each changed file whole; 2 also patches inside changed files and is about half the
+     * size (owner pick 2026-12-20, docs/specs/2026-12-20-finer-update-patches.md).
+     */
+    val format: Int = 1,
 )
 
 /** A newer version, as GitHub lists it. */
@@ -86,7 +91,12 @@ internal data class AppUpdate(
     val securityFixCode: Long = 0,
     /** A small download that turns the installed APK into this version; null downloads the whole APK. */
     val patch: UpdatePatch? = null,
+    /** The format 1 patch to try when [patch] is a format 2 patch this phone cannot rebuild. */
+    val fallbackPatch: UpdatePatch? = null,
 ) {
+    /** The same update without its format 2 patch, for a phone that could not rebuild one before. */
+    fun withoutFinePatch(): AppUpdate = if (patch?.format == 2) copy(patch = fallbackPatch, fallbackPatch = null) else this
+
     /** What Update downloads when the patch works. */
     val downloadBytes: Long get() = patch?.sizeBytes ?: sizeBytes
 }
