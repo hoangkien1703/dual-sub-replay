@@ -128,26 +128,9 @@ internal fun settingsSectionSummary(
                 SummaryPart.Value(R.string.settings_tap_definition_title, onOff(state.tapForDefinition)),
                 SummaryPart.Value(R.string.study_known_words_title, state.study.knownWordsMode.labelRes),
             )
-        MoreSettingsSection.WORD_COLORS ->
-            if (state.wordColors) {
-                listOf(SummaryPart.Value(R.string.settings_colored_lines_title, coloredLinesLabel(state.wordColorLines)))
-            } else {
-                listOf(SummaryPart.Label(onOff(false)))
-            }
+        MoreSettingsSection.WORD_COLORS -> wordColorsSummary(state)
         MoreSettingsSection.STUDY -> listOf(SummaryPart.Value(R.string.study_play_mode_title, state.study.playMode.titleRes))
-        MoreSettingsSection.FLASHCARDS ->
-            if (state.study.ankiDroid) {
-                listOf(
-                    SummaryPart.Label(state.study.sendTo.nameRes),
-                    if (playStore) {
-                        SummaryPart.Value(R.string.study_card_word_sound_title, state.study.cardWordSound.labelRes)
-                    } else {
-                        SummaryPart.Value(R.string.study_card_sentence_sound_title, state.study.cardSentenceSound.labelRes)
-                    },
-                )
-            } else {
-                listOf(SummaryPart.Value(R.string.study_anki_title, onOff(false)))
-            }
+        MoreSettingsSection.FLASHCARDS -> flashcardsSummary(state, playStore)
         MoreSettingsSection.OVERLAY ->
             listOf(SummaryPart.Value(R.string.settings_overlay_fullscreen_title, onOff(state.overlayInFullscreen)))
         MoreSettingsSection.ADS ->
@@ -159,12 +142,7 @@ internal fun settingsSectionSummary(
             listOf(SummaryPart.Value(R.string.tabs_different_accounts_title, onOff(state.differentTabAccounts)))
         MoreSettingsSection.PLAYBACK -> playbackSummary(state)
         MoreSettingsSection.EXPLORE -> listOf(SummaryPart.Value(R.string.auto_pip, onOff(state.autoPip)))
-        MoreSettingsSection.MUSIC ->
-            if (playStore) {
-                listOf(SummaryPart.Value(R.string.my_transcripts_title, onOff(state.myTranscripts)))
-            } else {
-                musicSummary(state)
-            }
+        MoreSettingsSection.MUSIC -> musicSummary(state, playStore)
         MoreSettingsSection.COLORS -> listOf(SummaryPart.Label(state.appColors.labelRes))
         MoreSettingsSection.AI_ASSISTANT -> aiSummary(state.ai)
         MoreSettingsSection.UPDATES -> updatesSummary(state, playStore)
@@ -228,12 +206,43 @@ private fun playbackSummary(state: SettingsSummaryState): List<SummaryPart> {
     return listOfNotNull(timer, quick, transcript)
 }
 
+private fun wordColorsSummary(state: SettingsSummaryState): List<SummaryPart> =
+    if (state.wordColors) {
+        listOf(SummaryPart.Value(R.string.settings_colored_lines_title, coloredLinesLabel(state.wordColorLines)))
+    } else {
+        listOf(SummaryPart.Label(onOff(false)))
+    }
+
+private fun flashcardsSummary(
+    state: SettingsSummaryState,
+    playStore: Boolean,
+): List<SummaryPart> =
+    if (state.study.ankiDroid) {
+        listOf(
+            SummaryPart.Label(state.study.sendTo.nameRes),
+            if (playStore) {
+                SummaryPart.Value(R.string.study_card_word_sound_title, state.study.cardWordSound.labelRes)
+            } else {
+                SummaryPart.Value(R.string.study_card_sentence_sound_title, state.study.cardSentenceSound.labelRes)
+            },
+        )
+    } else {
+        listOf(SummaryPart.Value(R.string.study_anki_title, onOff(false)))
+    }
+
 /** "Suggest synced lyrics: On", and "My transcripts: On" once the gear popup shows it. */
-private fun musicSummary(state: SettingsSummaryState): List<SummaryPart> =
-    listOfNotNull(
-        SummaryPart.Value(R.string.music_suggest_lyrics_title, onOff(state.suggestLyrics)),
-        SummaryPart.Value(R.string.my_transcripts_title, R.string.ai_action_on).takeIf { state.myTranscripts },
-    )
+private fun musicSummary(
+    state: SettingsSummaryState,
+    playStore: Boolean,
+): List<SummaryPart> =
+    if (playStore) {
+        listOf(SummaryPart.Value(R.string.my_transcripts_title, onOff(state.myTranscripts)))
+    } else {
+        listOfNotNull(
+            SummaryPart.Value(R.string.music_suggest_lyrics_title, onOff(state.suggestLyrics)),
+            SummaryPart.Value(R.string.my_transcripts_title, R.string.ai_action_on).takeIf { state.myTranscripts },
+        )
+    }
 
 private fun aiSummary(ai: AiSummaryState?): List<SummaryPart> =
     when {
