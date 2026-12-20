@@ -89,9 +89,8 @@
     <string name="sleep_timer_left">Sisa %1$d mnt</string>
     <string name="sleep_timer_description">Menjeda video saat waktunya habis, juga di latar belakang dan saat layar mati.</string>
     <string name="settings_section_playback_title">Gambar dalam gambar dan pemutaran</string>
-    <string name="pip_button">Tampilkan tombol PiP</string>
-    <string name="pip_hint">Dalam layar penuh, ketuk ikon jendela di kanan untuk terus menonton YouTube di atas aplikasi lain.</string>
-    <string name="pip_try">Coba PiP dengan teks contoh</string>
+    <string name="auto_pip">PiP otomatis</string>
+    <string name="pip_hint">Tinggalkan aplikasi saat video YouTube diputar untuk terus menonton di jendela mengambang. Tersedia dalam mode potret dan layar penuh.</string>
     <string name="pip_captions">Subtitel PiP</string>
     <string name="pip_lines_hint">Pilih baris yang tersedia. Batalkan semua pilihan untuk video saja. Subtitel yang disembunyikan tetap tersembunyi.</string>
     <string name="pip_top">Tampilkan di atas</string>

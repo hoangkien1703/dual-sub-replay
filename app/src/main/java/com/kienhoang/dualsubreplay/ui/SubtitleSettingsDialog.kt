@@ -1146,7 +1146,7 @@ internal fun SubtitleSettingsDialog(
             },
         )
 
-    // Keep the section and scroll state while the activity displays the PiP sample.
+    // Keep the section and scroll state while the activity shows the playing video in PiP.
     if (LocalVideoWindow.current?.pinned == true) return
     val backAction = settingsBackAction(peek.locked, searchFocused, openSection)
     // Back closes the page (and the page shrinks with the swipe) only from the home page; otherwise it steps back.

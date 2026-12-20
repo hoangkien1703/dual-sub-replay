@@ -170,7 +170,7 @@ internal val WEB_PLAYBACK_SNAPSHOT_INSTALL_SCRIPT: String =
           seeking: !!video && video.seeking,
           buffering: !video || video.readyState < 3 || !!(clock.state && clock.state.waiting),
           sessionId: video && clock.state ? clock.state.id : '',
-          paused: !!video && video.paused === true,
+          paused: !!video && (video.paused === true || video.ended === true),
           adShowing: !!player && (player.classList.contains('ad-showing') || player.classList.contains('ad-interrupting')),
           controlsVisible: controlsVisible,
           nativeDialogVisible: nativeDialogVisible,

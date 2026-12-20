@@ -12,7 +12,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasTestTag
@@ -302,15 +304,19 @@ class StudyToolsUiTest {
     fun pipIsOptInAndKeepsCaptionChoicesSeparate() {
         showSettings("settings_section_playback")
         composeRule
-            .onNodeWithTag("pip_button")
+            .onNodeWithTag("auto_pip")
             .performScrollTo()
             .assertIsOff()
             .performClick()
+        composeRule.onNodeWithTag("pip_original").assertIsSelected()
+        composeRule.onNodeWithTag("pip_translation").assertIsNotSelected()
+        composeRule.onNodeWithTag("pip_third").assertIsNotSelected()
+        saveUiEvidence("settings-automatic-pip")
         composeRule.onNodeWithTag("pip_original").performScrollTo().performClick()
         composeRule.onNodeWithTag("pip_third").performScrollTo().performClick()
         composeRule.onNodeWithTag("pip_top").performScrollTo().performClick()
         composeRule.runOnIdle {
-            assertTrue(preferences.getBoolean(PIP_BUTTON_PREFERENCE, false))
+            assertTrue(preferences.getBoolean(AUTO_PIP_PREFERENCE, false))
             assertFalse(preferences.getBoolean(PIP_ORIGINAL_PREFERENCE, true))
             assertTrue(preferences.getBoolean(PIP_THIRD_PREFERENCE, false))
             assertTrue(preferences.getBoolean(PIP_TOP_PREFERENCE, false))

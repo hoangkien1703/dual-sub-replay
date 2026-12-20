@@ -12,12 +12,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.R
-import com.kienhoang.dualsubreplay.ui.theme.Button
 import com.kienhoang.dualsubreplay.ui.theme.FilterChip
 import com.kienhoang.dualsubreplay.ui.theme.TextButton
 import kotlin.math.roundToInt
 
-internal const val PIP_BUTTON_PREFERENCE = "pip_button"
+internal const val AUTO_PIP_PREFERENCE = "auto_pip"
 internal const val PIP_ORIGINAL_PREFERENCE = "pip_original"
 internal const val PIP_TRANSLATION_PREFERENCE = "pip_translation"
 internal const val PIP_THIRD_PREFERENCE = "pip_third"
@@ -28,7 +27,7 @@ internal const val PIP_OPACITY_PREFERENCE = "pip_opacity"
 
 internal val PIP_KEYS =
     listOf(
-        PIP_BUTTON_PREFERENCE,
+        AUTO_PIP_PREFERENCE,
         PIP_ORIGINAL_PREFERENCE,
         PIP_TRANSLATION_PREFERENCE,
         PIP_THIRD_PREFERENCE,
@@ -40,7 +39,7 @@ internal val PIP_KEYS =
 
 internal data class PipCaptions(
     val original: Boolean = true,
-    val translation: Boolean = true,
+    val translation: Boolean = false,
     val third: Boolean = false,
     val above: Boolean? = null,
     val top: Boolean = false,
@@ -49,14 +48,14 @@ internal data class PipCaptions(
 )
 
 @Composable
-internal fun rememberPipButton() = rememberStoredSetting(PIP_BUTTON_PREFERENCE) { it.getBoolean(PIP_BUTTON_PREFERENCE, false) }
+internal fun rememberAutoPip() = rememberStoredSetting(AUTO_PIP_PREFERENCE) { it.getBoolean(AUTO_PIP_PREFERENCE, false) }
 
 @Composable
 internal fun rememberPipCaptions() =
     rememberStoredSetting(*PIP_KEYS.toTypedArray()) {
         PipCaptions(
             original = it.getBoolean(PIP_ORIGINAL_PREFERENCE, true),
-            translation = it.getBoolean(PIP_TRANSLATION_PREFERENCE, true),
+            translation = it.getBoolean(PIP_TRANSLATION_PREFERENCE, false),
             third = it.getBoolean(PIP_THIRD_PREFERENCE, false),
             above = if (it.contains(PIP_ABOVE_PREFERENCE)) it.getBoolean(PIP_ABOVE_PREFERENCE, false) else null,
             top = it.getBoolean(PIP_TOP_PREFERENCE, false),
@@ -69,22 +68,17 @@ internal fun rememberPipCaptions() =
 internal fun PipSettings() {
     val context = LocalContext.current
     val prefs = remember(context) { studyPreferences(context) }
-    val enabled by rememberPipButton()
+    val enabled by rememberAutoPip()
     val activity = context.findActivity() as? ComponentActivity
     val supported = activity?.supportsVideoPip() == true
     SettingsSwitchRow(
-        title = stringResource(R.string.pip_button),
+        title = stringResource(R.string.auto_pip),
         description = stringResource(if (supported) R.string.pip_hint else R.string.player_pip_unavailable),
         checked = enabled,
-        onCheckedChange = { prefs.edit().putBoolean(PIP_BUTTON_PREFERENCE, it).apply() },
-        testTag = "pip_button",
+        onCheckedChange = { prefs.edit().putBoolean(AUTO_PIP_PREFERENCE, it).apply() },
+        testTag = "auto_pip",
         enabled = supported,
     )
-    if (enabled && supported && LocalVideoWindow.current != null) {
-        Button(onClick = { activity?.enterVideoPip() }, modifier = Modifier.testTag("pip_try")) {
-            Text(stringResource(R.string.pip_try))
-        }
-    }
     Column(Modifier.fillMaxWidth().settingAnchor("pip_captions")) {
         SettingsSubheading(stringResource(R.string.pip_captions))
         SettingsHint(stringResource(R.string.pip_lines_hint))
@@ -97,7 +91,7 @@ internal fun PipSettings() {
         PipSlider(prefs, PIP_OPACITY_PREFERENCE, options.opacity, R.string.overlay_opacity, 0..100)
         TextButton(onClick = {
             val edit = prefs.edit()
-            PIP_KEYS.filterNot { it == PIP_BUTTON_PREFERENCE }.forEach { edit.remove(it) }
+            PIP_KEYS.filterNot { it == AUTO_PIP_PREFERENCE }.forEach { edit.remove(it) }
             edit.apply()
         }) { Text(stringResource(R.string.settings_reset)) }
     }

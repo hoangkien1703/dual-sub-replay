@@ -1,41 +1,33 @@
-# Manual picture-in-picture for YouTube
+# Automatic picture-in-picture for YouTube
 
-## Status
+## Status and plan
 
-Approved for implementation. Efreet requested PiP on Discord.
-
-## Context and plan
-
-Let a learner follow a video while using another app. Start with the existing fullscreen
-YouTube view so the page and study tools stay out of the small window. Move that view
-from the dialog to the activity on native PiP entry and back on expansion. Use the
-existing caption presentation and playback cursor. Preserve the single WebView.
+The owner saw the sample instead of the video and requested automatic entry.
+This supersedes manual entry. Keep one WebView. Use the existing fullscreen custom
+view or temporarily fill the inline page with its playing video. Remove the sample
+and player button. Enable system auto-entry on Android 12+ and use the user-leave
+callback on Android 8–11. Efreet suggested PiP on Discord.
 
 ## Acceptance criteria and validation
 
-- On a supported phone, show a localized PiP action with fullscreen controls. When Android
-  denies entry, explain the failure and keep fullscreen usable. Hide the action on TV.
-- Verify on a phone that both current subtitle lines fit, hidden lines stay hidden,
-  and expanding restores fullscreen without a reload. Check pause, resume and dismissal.
-- Verify Home still follows existing background playback behavior. No automatic entry,
-  new permissions, second player, or settings changes.
-- Run offline tests for caption ordering and visibility, formatting checks and Android CI.
-  Live playback and window transitions require a separate device check.
+- Settings → Video → Picture-in-picture & playback has an opt-in automatic entry
+  switch. No new permissions. Home with a playing YouTube video enters PiP in
+  portrait, landscape and fullscreen. Paused, ended, unrelated and TV pages do not.
+- Expansion restores the same player. Existing background audio behavior stays
+  available with auto-entry off. The floating window never shows dummy content.
+- Default and reset show only Original. Keep optional translation, third line,
+  position, order, size and opacity. Respect hidden lines.
+- Cover eligibility and captions in JVM tests, settings and video isolation in
+  offline emulator tests. Check live playback, gestures, expansion and disabling
+  Android PiP access separately on a phone.
 
 ## Release intent
 
-Patch, shipped in the APK. No version or signing changes.
+Patch. No signing or version changes.
 
-## Discoverability revision
+## Native controls
 
-The owner could not find the disappearing control. This revision supersedes the original
-visibility and settings criteria. Rename Playback and use a window icon. Add a searchable,
-off-by-default switch. When enabled, keep the right-side button visible in YouTube
-fullscreen even after the web controls fade. Keep Home unchanged. Show the switch state
-in the summary and offer a native PiP sample from Settings. Return to the same settings
-section on expansion. Keep sleep timer and transcript controls accessible.
-
-Give PiP its own original, translation, third line, order, position, size and opacity
-choices. Follow normal caption visibility and line order until customized. Verify defaults,
-hidden lines, search, reset, transfer and the settings page in CI. Test real window entry
-and expansion on a phone.
+On tap Android provides expand, close and system settings. Add native remote actions
+for play/pause, YouTube next video when available, and background audio on builds
+which support it. Route transport through the current player. Test action selection,
+origin checks and next-video dispatch with offline fixtures.

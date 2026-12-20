@@ -1,0 +1,102 @@
+package com.kienhoang.dualsubreplay.ui
+
+import android.app.PendingIntent
+import android.app.RemoteAction
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.graphics.drawable.Icon
+import android.webkit.WebView
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.core.content.ContextCompat
+import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.playback.WebVideoBridge
+import com.kienhoang.dualsubreplay.playback.WebVideoCommand
+
+internal enum class PipAction(
+    val image: Int,
+    val label: Int,
+) {
+    AUDIO(R.drawable.ic_pip_audio, R.string.pip_audio),
+    PLAY(R.drawable.ic_media_play, R.string.playback_play),
+    PAUSE(R.drawable.ic_media_pause, R.string.playback_pause),
+    NEXT(R.drawable.ic_pip_next, R.string.pip_next),
+}
+
+internal fun pipActions(
+    playing: Boolean,
+    background: Boolean,
+    limit: Int,
+): List<PipAction> {
+    val transport = if (playing) PipAction.PAUSE else PipAction.PLAY
+    return buildList {
+        if (background && playing && limit >= 3) add(PipAction.AUDIO)
+        add(transport)
+        if (limit >= 2) add(PipAction.NEXT)
+    }.take(limit)
+}
+
+private fun PipAction.intentName(context: Context) = "${context.packageName}.pip.$name"
+
+internal fun ComponentActivity.remotePipActions(playing: Boolean): List<RemoteAction> =
+    pipActions(playing, playsOffScreen(), maxNumPictureInPictureActions).map { action ->
+        val intent = Intent(action.intentName(this)).setPackage(packageName)
+        val pending = PendingIntent.getBroadcast(this, action.ordinal, intent, PendingIntent.FLAG_IMMUTABLE)
+        val label = getString(action.label)
+        RemoteAction(Icon.createWithResource(this, action.image), label, label, pending)
+    }
+
+@Composable
+internal fun BindPipActions(
+    activity: ComponentActivity,
+    webView: WebView,
+) {
+    DisposableEffect(activity, webView) {
+        val actions = PipAction.entries.associateBy { it.intentName(activity) }
+        val filter = IntentFilter().apply { actions.keys.forEach { addAction(it) } }
+        val receiver =
+            object : BroadcastReceiver() {
+                override fun onReceive(
+                    context: Context,
+                    intent: Intent,
+                ) {
+                    if (!activity.isInPictureInPictureMode || !isYouTubeWebUrl(webView.url.orEmpty())) return
+                    when (actions[intent.action]) {
+                        PipAction.PLAY -> WebVideoBridge.send(WebVideoCommand.Play)
+                        PipAction.PAUSE -> WebVideoBridge.send(WebVideoCommand.Pause)
+                        PipAction.AUDIO -> if (playsOffScreen()) activity.moveTaskToBack(true)
+                        PipAction.NEXT ->
+                            webView.evaluateJavascript(PIP_NEXT_SCRIPT) { result ->
+                                if (result != "true") Toast.makeText(activity, R.string.pip_no_next, Toast.LENGTH_SHORT).show()
+                            }
+                        null -> Unit
+                    }
+                }
+            }
+        ContextCompat.registerReceiver(activity, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        onDispose { activity.unregisterReceiver(receiver) }
+    }
+}
+
+/** Delegate queue selection to YouTube. Never guess a recommendation or open an unrelated link. */
+internal val PIP_NEXT_SCRIPT =
+    """
+    (function() {
+      const host = location.hostname.toLowerCase().replace(/\.$/, '');
+      if (location.protocol !== 'https:' || !(host === 'youtube.com' || host.endsWith('.youtube.com'))) return false;
+      const player = document.getElementById('movie_player') || document.querySelector('.html5-video-player');
+      const next = document.querySelector('.ytp-next-button, .player-controls-next, .ytm-next-button');
+      if (next && (next.disabled || next.getAttribute('aria-disabled') === 'true')) return false;
+      if (player && typeof player.nextVideo === 'function') {
+        player.nextVideo();
+        return true;
+      }
+      if (!next) return false;
+      next.click();
+      return true;
+    })();
+    """.trimIndent()

@@ -633,9 +633,6 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
                 onReopenFromBubble = ::reopenSubtitlesFromBubble,
             )
         }
-        if (!tvLayout && !youtubeDialogVisible && isYouTubeWebUrl(state.browserUrl)) {
-            PictureInPictureButton()
-        }
     }
 
     val phraseSelection = remember { PhraseSelectionController() }
@@ -676,6 +673,10 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
                 onNavigationVisibilityChange = { navigationOpen = it },
             )
 
+            if (videoWindow.pinned) {
+                PinnedVideo(videoWindow, state)
+                return@Box
+            }
             val videoOverlayShown =
                 !youtubeDialogVisible && !navigationOpen && state.onboardingCompleted &&
                     state.guideCompleted && state.dailyGoalPromptCompleted &&
@@ -744,7 +745,6 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
                     onRetry = viewModel::retryCaptions,
                 )
             }
-            PinnedVideo(videoWindow, state)
         }
     }
 }

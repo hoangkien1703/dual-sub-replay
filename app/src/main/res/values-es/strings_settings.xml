@@ -89,9 +89,8 @@
     <string name="sleep_timer_left">Quedan %1$d min</string>
     <string name="sleep_timer_description">Pausa el vídeo cuando se acaba el tiempo, también en segundo plano y con la pantalla apagada.</string>
     <string name="settings_section_playback_title">Imagen en imagen y reproducción</string>
-    <string name="pip_button">Mostrar botón PiP</string>
-    <string name="pip_hint">En pantalla completa, toca el icono de ventana a la derecha para seguir viendo YouTube sobre otras apps.</string>
-    <string name="pip_try">Probar PiP con texto de ejemplo</string>
+    <string name="auto_pip">PiP automático</string>
+    <string name="pip_hint">Sal de la aplicación mientras se reproduce un vídeo de YouTube para seguir viéndolo en una ventana flotante. Funciona en vertical y a pantalla completa.</string>
     <string name="pip_captions">Subtítulos en PiP</string>
     <string name="pip_lines_hint">Elige las líneas disponibles. Desmarca todas para ver solo el vídeo. Los subtítulos ocultos seguirán ocultos.</string>
     <string name="pip_top">Mostrar arriba</string>

@@ -2,35 +2,28 @@ package com.kienhoang.dualsubreplay.ui
 
 import android.app.PictureInPictureParams
 import android.content.pm.PackageManager
+import android.os.Build
 import android.util.Rational
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
+import android.webkit.WebView
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.app.PictureInPictureModeChangedInfo
 import androidx.core.util.Consumer
-import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.playback.WebVideoBridge
 import com.kienhoang.dualsubreplay.playback.isPlaying
-import com.kienhoang.dualsubreplay.ui.theme.IconButton
 
 /** The activity and its fullscreen dialog share one Chromium custom view. */
 internal class VideoWindow {
@@ -55,28 +48,72 @@ internal fun rememberVideoWindow(): VideoWindow {
 
 internal fun ComponentActivity.supportsVideoPip(): Boolean = packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
 
-internal fun ComponentActivity.enterVideoPip() {
-    val params = PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).build()
-    val entered = runCatching { enterPictureInPictureMode(params) }.getOrDefault(false)
-    if (!entered) Toast.makeText(this, R.string.player_pip_unavailable, Toast.LENGTH_LONG).show()
+/** Updated from the same validated snapshot as captions, including for videos without a transcript. */
+internal class PipPlayback {
+    var url by mutableStateOf("")
+        private set
+    var playing by mutableStateOf(false)
+        private set
+    var session by mutableStateOf("")
+        private set
+
+    fun reset() {
+        playing = false
+        url = ""
+        session = ""
+    }
+
+    fun observe(snapshot: WebPlaybackSnapshot) {
+        url = snapshot.url
+        playing = snapshot.currentSecond != null && !snapshot.paused && !snapshot.adShowing
+        session = snapshot.sessionId
+    }
 }
 
+internal fun canAutoPip(
+    enabled: Boolean,
+    tv: Boolean,
+    playing: Boolean,
+    url: String,
+): Boolean = enabled && !tv && playing && isYouTubeWebUrl(url) && isPlayableVideoPage(url)
+
 @Composable
-internal fun BoxScope.PictureInPictureButton() {
-    val enabled by rememberPipButton()
-    if (!enabled) return
+internal fun BindAutomaticPip(
+    webView: WebView,
+    playback: PipPlayback,
+    fullscreen: Boolean,
+) {
+    val window = LocalVideoWindow.current ?: return
     val activity = LocalContext.current.findActivity() as? ComponentActivity ?: return
     if (!remember(activity) { activity.supportsVideoPip() }) return
-    IconButton(
-        modifier =
-            Modifier
-                .align(Alignment.CenterEnd)
-                .safeDrawingPadding()
-                .padding(end = 8.dp)
-                .background(Color.Black.copy(alpha = 0.65f), CircleShape),
-        onClick = { activity.enterVideoPip() },
-    ) {
-        Icon(Icons.Default.PictureInPicture, stringResource(R.string.player_picture_in_picture), tint = Color.White)
+    val enabled by rememberAutoPip()
+    val ready = canAutoPip(enabled, LocalTvLayout.current, playback.playing, playback.url)
+    if (window.pinned) BindPipActions(activity, webView)
+    DisposableEffect(activity, ready, playback.playing, window.pinned) {
+        val params = PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9))
+        if (ready || window.pinned) params.setActions(activity.remotePipActions(playback.playing))
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            runCatching { activity.setPictureInPictureParams(params.setAutoEnterEnabled(ready).build()) }
+            onDispose {
+                if (ready) runCatching { activity.setPictureInPictureParams(params.setAutoEnterEnabled(false).build()) }
+            }
+        } else {
+            if (window.pinned) runCatching { activity.setPictureInPictureParams(params.build()) }
+            val leave =
+                Runnable {
+                    if (ready && !activity.isInPictureInPictureMode && !activity.isFinishing) {
+                        runCatching { activity.enterPictureInPictureMode(params.build()) }
+                    }
+                }
+            activity.addOnUserLeaveHintListener(leave)
+            onDispose { activity.removeOnUserLeaveHintListener(leave) }
+        }
+    }
+    if (window.pinned && !fullscreen) {
+        DisposableEffect(webView, playback.session) {
+            webView.evaluateJavascript(inlinePipScript(true), null)
+            onDispose { webView.evaluateJavascript(inlinePipScript(false), null) }
+        }
     }
 }
 
@@ -116,31 +153,11 @@ internal fun PinnedVideo(
 ) {
     if (!window.pinned) return
     val options by rememberPipCaptions()
-    Box(Modifier.fillMaxSize().background(Color.Black)) {
-        val view = window.fullscreenView
-        val lines =
-            if (view != null) {
-                FullscreenVideoSurface(view)
-                val current = state.withCursor(currentPlaybackCursor(state))
-                pictureInPictureLines(current, learningOverlayContent(current), options)
-            } else {
-                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.primaryContainer))
-                // Settings can exercise native PiP and its caption layout without a loaded video.
-                Icon(
-                    Icons.Default.PictureInPicture,
-                    contentDescription = null,
-                    modifier = Modifier.align(Alignment.Center).size(40.dp),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.5f),
-                )
-                val sample =
-                    LearningOverlayContent(
-                        originalText = stringResource(R.string.settings_colored_lines_original),
-                        translatedText = stringResource(R.string.settings_colored_lines_translation),
-                        thirdText = stringResource(R.string.settings_third_line_title),
-                        statusText = null,
-                    )
-                pictureInPictureLines(state.copy(subtitlesClosedByUser = false), sample, options)
-            }
+    Box(Modifier.fillMaxSize()) {
+        // Inline video stays in its original AndroidView under this transparent caption layer.
+        window.fullscreenView?.let { FullscreenVideoSurface(it) }
+        val current = state.withCursor(currentPlaybackCursor(state))
+        val lines = pictureInPictureLines(current, learningOverlayContent(current), options)
         if (lines.isNotEmpty()) PipText(lines, options)
     }
 }

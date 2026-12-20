@@ -47,19 +47,19 @@ class SettingsSummariesTest {
 
     @Test
     fun playbackShowsTheSleepTimerAndWhetherTheGearShowsIt() {
-        val pipOff = SummaryPart.Value(R.string.pip_button, R.string.ai_action_off)
+        val pipOff = SummaryPart.Value(R.string.auto_pip, R.string.ai_action_off)
         val name = R.string.sleep_timer_title
         assertEquals(listOf(pipOff, SummaryPart.Value(name, R.string.sleep_timer_off)), summary(MoreSettingsSection.PLAYBACK))
         assertEquals(
             listOf(
-                SummaryPart.Value(R.string.pip_button, R.string.ai_action_on),
+                SummaryPart.Value(R.string.auto_pip, R.string.ai_action_on),
                 SummaryPart.Value(name, R.string.sleep_timer_left, 12),
                 SummaryPart.Value(R.string.sleep_timer_quick_title, R.string.ai_action_on),
             ),
             summary(
                 MoreSettingsSection.PLAYBACK,
                 defaults.copy(
-                    pipButton = true,
+                    autoPip = true,
                     sleepTimer = SleepTimerChoice.Minutes(15),
                     sleepTimerMinutesLeft = 12,
                     sleepTimerInQuickSettings = true,

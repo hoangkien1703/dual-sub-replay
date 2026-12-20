@@ -89,9 +89,8 @@
     <string name="sleep_timer_left">残り %1$d 分</string>
     <string name="sleep_timer_description">時間になると動画を一時停止します。バックグラウンドや画面オフでも動きます。</string>
     <string name="settings_section_playback_title">ピクチャー イン ピクチャーと再生</string>
-    <string name="pip_button">PiP ボタンを表示</string>
-    <string name="pip_hint">全画面で右側のウィンドウアイコンをタップすると、他のアプリの上で YouTube を視聴できます。</string>
-    <string name="pip_try">サンプルテキストで PiP を試す</string>
+    <string name="auto_pip">自動 PiP</string>
+    <string name="pip_hint">YouTube 動画の再生中にアプリを離れると、小さなウィンドウで再生が続きます。縦画面でも全画面でも使えます。</string>
     <string name="pip_captions">PiP の字幕</string>
     <string name="pip_lines_hint">表示する行を選びます。すべて解除すると動画のみになります。非表示の字幕は表示されません。</string>
     <string name="pip_top">上部に表示</string>
