@@ -204,6 +204,7 @@ private const val YOUTUBE_ORIGIN_CHECK =
           !$PLAYBACK_SITE_HOST_CHECK) return null;
       const videos = Array.from(document.querySelectorAll('video'));
       const video = videos.find(function(item) { return !item.paused && !item.ended; })
+        || document.querySelector('video[data-dual-sub-pip="video"]')
         || videos.find(function(item) { return item.readyState > 0; })
         || videos[0];
       if (!video) return null;

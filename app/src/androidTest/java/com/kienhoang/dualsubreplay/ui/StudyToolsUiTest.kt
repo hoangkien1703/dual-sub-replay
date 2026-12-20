@@ -12,7 +12,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasTestTag
@@ -296,6 +298,43 @@ class StudyToolsUiTest {
         // A Meaning front asks with the translation, so the pick isn't offered there.
         composeRule.onNodeWithTag("card_front_meaning").performScrollTo().performClick()
         composeRule.onNodeWithTag("card_translation_front").assertDoesNotExist()
+    }
+
+    @Test
+    fun exploreHasItsOwnGroupWithBothPipRows() {
+        showSettings("settings_group_explore")
+        composeRule.onNodeWithTag("settings_section_explore_pip").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("settings_section_explore_pip_subtitles").performScrollTo().assertIsDisplayed()
+        saveUiEvidence("settings-explore-group")
+    }
+
+    @Test
+    fun pipIsOptIn() {
+        showSettings("settings_section_explore_pip")
+        composeRule
+            .onNodeWithTag("auto_pip")
+            .performScrollTo()
+            .assertIsOff()
+            .performClick()
+        composeRule.runOnIdle { assertTrue(preferences.getBoolean(AUTO_PIP_PREFERENCE, false)) }
+        saveUiEvidence("settings-automatic-pip")
+    }
+
+    @Test
+    fun pipSubtitlesKeepTheirOwnLineChoices() {
+        showSettings("settings_section_explore_pip_subtitles")
+        composeRule.onNodeWithTag("pip_original").assertIsSelected()
+        composeRule.onNodeWithTag("pip_translation").assertIsNotSelected()
+        composeRule.onNodeWithTag("pip_third").assertIsNotSelected()
+        composeRule.onNodeWithTag("pip_original").performScrollTo().performClick()
+        composeRule.onNodeWithTag("pip_third").performScrollTo().performClick()
+        composeRule.onNodeWithTag("pip_top").performScrollTo().performClick()
+        composeRule.runOnIdle {
+            assertFalse(preferences.getBoolean(PIP_ORIGINAL_PREFERENCE, true))
+            assertTrue(preferences.getBoolean(PIP_THIRD_PREFERENCE, false))
+            assertTrue(preferences.getBoolean(PIP_TOP_PREFERENCE, false))
+        }
+        saveUiEvidence("settings-pip-captions")
     }
 
     @Test

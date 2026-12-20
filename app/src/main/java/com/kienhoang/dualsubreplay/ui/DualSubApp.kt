@@ -175,6 +175,8 @@ fun DualSubApp(
     var aiSettingsRequestId by remember { mutableLongStateOf(0L) }
     // The word card's More → Word card settings opens Settings → Word learning.
     var wordSettingsRequestId by remember { mutableLongStateOf(0L) }
+    // The gear on the Explore page opens Settings → Explore → Floating window (PiP).
+    var exploreSettingsRequestId by remember { mutableLongStateOf(0L) }
     val aiAssistantHost = LocalAiAssistant.current
     // Settings → Beta → Text on the video (off by default): off, no card offers to read the picture.
     val screenTextOn by ScreenTextSetting.enabled.collectAsStateWithLifecycle()
@@ -257,6 +259,7 @@ fun DualSubApp(
                     externalSettingsRequestId = externalSettingsRequestId,
                     aiSettingsRequestId = aiSettingsRequestId + externalAiSettingsRequestId,
                     wordSettingsRequestId = wordSettingsRequestId,
+                    exploreSettingsRequestId = exploreSettingsRequestId,
                     fullscreenLearningOverlay = fullscreenLearningOverlay,
                     onNavigationVisibilityChange = onNavigationVisibilityChange,
                     onPageChanged = viewModel::onYouTubePageChanged,
@@ -337,6 +340,7 @@ fun DualSubApp(
                 onOpenWebBrowser = { viewModel.openNewTabAt(WEB_BROWSER_HOME_URL) },
                 onTab = { viewModel.switchTab(it) },
                 onOpenLink = { viewModel.openExploreLink(it) },
+                onOpenSettings = { exploreSettingsRequestId++ },
                 onDismiss = { showExplore = false },
             )
         }
@@ -424,6 +428,38 @@ private fun SelectedWordDialog(
     }
 }
 
+private enum class PlayerPanel { NONE, SIDE, OVER_VIDEO, BUBBLE }
+
+private fun DualSubUiState.playerPanel(
+    pinned: Boolean,
+    nativeDialogVisible: Boolean,
+    tvLayout: Boolean,
+    orientation: Int,
+    mode: PlayerExperienceMode,
+): PlayerPanel {
+    if (pinned || nativeDialogVisible || activeVideoId == null) return PlayerPanel.NONE
+    if (tracksVisible() && subtitlePanelVisible) {
+        val split =
+            shouldUseLandscapeSplit(
+                splitEnabled = landscapeSplitWanted(landscapeSplitEnabled, tvLayout),
+                subtitlePanelVisible = subtitlePanelVisible,
+                hasActiveVideo = true,
+                orientation = orientation,
+            )
+        return if (split) PlayerPanel.SIDE else PlayerPanel.OVER_VIDEO
+    }
+    return if (mode == PlayerExperienceMode.TRANSCRIPT_PANEL) PlayerPanel.BUBBLE else PlayerPanel.NONE
+}
+
+@Composable
+private fun playerInsets(
+    pinned: Boolean,
+    orientation: Int,
+): WindowInsets {
+    if (pinned || orientation == Configuration.ORIENTATION_LANDSCAPE) return WindowInsets(0, 0, 0, 0)
+    return WindowInsets.safeDrawing
+}
+
 @Composable
 @Suppress("LongMethod")
 private fun DualSubExperience(
@@ -439,6 +475,7 @@ private fun DualSubExperience(
     externalSettingsRequestId: Long,
     aiSettingsRequestId: Long = 0L,
     wordSettingsRequestId: Long = 0L,
+    exploreSettingsRequestId: Long = 0L,
     fullscreenLearningOverlay: (@Composable BoxScope.() -> Unit)?,
     onNavigationVisibilityChange: (Boolean) -> Unit,
     onPageChanged: (String) -> Unit,
@@ -553,24 +590,13 @@ private fun DualSubExperience(
         }
     val nativeDialogVisible by youtubeNativeDialogVisible.collectAsStateWithLifecycle()
     val playerFrame by youtubePlayerFrame.collectAsStateWithLifecycle()
-    val tracksVisible = state.tracksVisible()
+    val pinned = LocalVideoWindow.current?.pinned == true
     // The TV layout opens on TV home and always keeps the panel beside the video.
     val tvLayout = LocalTvLayout.current
     var tvHomeShown by rememberSaveable { mutableStateOf(true) }
-    val sideBySide =
-        tracksVisible && !nativeDialogVisible &&
-            shouldUseLandscapeSplit(
-                splitEnabled = landscapeSplitWanted(state.landscapeSplitEnabled, tvLayout),
-                subtitlePanelVisible = state.subtitlePanelVisible,
-                hasActiveVideo = state.activeVideoId != null,
-                orientation = configuration.orientation,
-            )
-    val contentInsets =
-        if (configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
-            WindowInsets(0, 0, 0, 0)
-        } else {
-            WindowInsets.safeDrawing
-        }
+    val panel = state.playerPanel(pinned, nativeDialogVisible, tvLayout, configuration.orientation, effectivePlayerMode)
+    val sideBySide = panel == PlayerPanel.SIDE
+    val contentInsets = playerInsets(pinned, configuration.orientation)
     val liveCaptionCaptureEnabled = shouldCaptureCaptionsForPresentation(state, effectivePlayerMode)
 
     LaunchedEffect(externalSettingsRequestId) {
@@ -582,6 +608,10 @@ private fun DualSubExperience(
     }
     OnSettingsRequest(wordSettingsRequestId) {
         settingsJumpSection = MoreSettingsSection.WORD_LEARNING
+        showSettings = true
+    }
+    OnSettingsRequest(exploreSettingsRequestId) {
+        settingsJumpSection = MoreSettingsSection.EXPLORE_PIP
         showSettings = true
     }
     // Settings → Beta → Bilibili, first time on: Bilibili opens in a new tab at once (owner pick 2026-11-17).
@@ -603,7 +633,8 @@ private fun DualSubExperience(
         differentTabAccounts = differentTabAccounts,
         tabActions = tabActions,
     ) { menuButton ->
-        Scaffold(contentWindowInsets = contentInsets, snackbarHost = { SnackbarHost(snackbars) }, topBar = {
+        Scaffold(contentWindowInsets = contentInsets, snackbarHost = { SnackbarHost(snackbars) }, topBar = bar@{
+            if (pinned) return@bar
             // Ocean shades the top bar from its darkest colour down into the panel; other themes keep a flat bar.
             Surface(
                 modifier = Modifier.background(topBarBrush()).testTag("main_top_bar"),
@@ -719,7 +750,8 @@ private fun DualSubExperience(
                     }
                 }
 
-                if (tracksVisible && !nativeDialogVisible && !sideBySide && state.activeVideoId != null && state.subtitlePanelVisible) {
+                if (pinned) return@Box
+                if (panel == PlayerPanel.OVER_VIDEO) {
                     val panelContent: @Composable (Modifier) -> Unit = { panelModifier ->
                         SubtitlePanel(
                             state = state,
@@ -746,13 +778,9 @@ private fun DualSubExperience(
                                 .fillMaxHeight(0.60f),
                         )
                     }
-                } else if (
-                    !nativeDialogVisible && !sideBySide &&
-                    state.activeVideoId != null &&
-                    effectivePlayerMode == PlayerExperienceMode.TRANSCRIPT_PANEL
-                ) {
+                } else if (panel == PlayerPanel.BUBBLE) {
                     CompositionLocalProvider(LocalBubbleArrivalPulse provides bubbleArrivalPulse) {
-                        MovableSubtitleFab(onClick = { if (tracksVisible) onShowSubtitles() else showSettings = true })
+                        MovableSubtitleFab(onClick = { if (state.tracksVisible()) onShowSubtitles() else showSettings = true })
                     }
                 }
                 // Holiday fireworks, snow or petals for a few seconds when the app opens (HolidayEffects.kt).
@@ -771,7 +799,7 @@ private fun DualSubExperience(
                 showSettings = true
             },
     )
-    if (showQuickSettings) {
+    if (showQuickSettings && !pinned) {
         QuickLanguageSettingsDialog(
             sourcePreference = sourceChoiceSelection(state),
             targetLanguage = state.targetLanguage,

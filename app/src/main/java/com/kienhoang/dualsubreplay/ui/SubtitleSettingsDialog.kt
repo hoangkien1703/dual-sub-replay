@@ -111,6 +111,9 @@ internal enum class SettingsGroup(
     SUBTITLES(R.string.settings_group_subtitles),
     STUDY(R.string.settings_group_study),
     VIDEO(R.string.settings_group_video),
+
+    /** Explore's own settings, with "(beta)" by its name; more Explore features will add sections here (owner, 2026-12-20). */
+    EXPLORE(R.string.explore_title),
     APP(R.string.settings_group_app),
 }
 
@@ -189,10 +192,21 @@ internal enum class MoreSettingsSection(
     TABS("tabs", SettingsGroup.VIDEO, R.string.settings_section_tabs_title, Icons.Default.Tab),
 
     /** The Sleep timer, out of the gear popup unless the learner puts it back (owner pick 2026-11-16). */
-    PLAYBACK("playback", SettingsGroup.VIDEO, R.string.settings_section_playback_title, Icons.Default.Bedtime),
+    PLAYBACK("playback", SettingsGroup.VIDEO, R.string.settings_section_playback_title, Icons.Default.OndemandVideo),
 
     /** What each controller button does; listed only once a controller was used or is connected (owner pick 2026-12-12). */
     GAME_CONTROLLER("game_controller", SettingsGroup.VIDEO, R.string.settings_section_controller_title, Icons.Default.SportsEsports),
+
+    /** Automatic PiP for Explore's phone videos (never YouTube). */
+    EXPLORE_PIP(
+        "explore_pip",
+        SettingsGroup.EXPLORE,
+        R.string.settings_section_explore_pip_title,
+        Icons.Default.PictureInPicture,
+    ),
+
+    /** Which lines the floating window shows, where, and how big. */
+    EXPLORE_PIP_SUBTITLES("explore_pip_subtitles", SettingsGroup.EXPLORE, R.string.pip_captions, Icons.Default.Subtitles),
     COLORS(
         "colors",
         SettingsGroup.APP,
@@ -239,11 +253,25 @@ internal enum class MoreSettingsSection(
  * The sections the Google Play build leaves out ([IS_PLAY_BUILD]): it never skips ads, so Ads & sponsors
  * would only hold switches that do nothing. Updates & messages stays for Messages from us (Play updates the app).
  */
-private val SECTIONS_NOT_IN_PLAY_BUILD = setOf(MoreSettingsSection.ADS, MoreSettingsSection.AI_ASSISTANT)
+private val SECTIONS_NOT_IN_PLAY_BUILD =
+    setOf(
+        MoreSettingsSection.ADS,
+        MoreSettingsSection.EXPLORE_PIP,
+        MoreSettingsSection.EXPLORE_PIP_SUBTITLES,
+        MoreSettingsSection.AI_ASSISTANT,
+    )
+
+/** Explore's sections: the TV layout has no Explore video to float, so it lists none of them. */
+private val EXPLORE_SECTIONS = setOf(MoreSettingsSection.EXPLORE_PIP, MoreSettingsSection.EXPLORE_PIP_SUBTITLES)
 
 /** Whether Search settings lists the setting: only in builds with its section. */
-private fun SearchableSetting.inSearch(withAiAssistant: Boolean): Boolean =
-    (withAiAssistant || section != MoreSettingsSection.AI_ASSISTANT) && inBuild()
+private fun SearchableSetting.inSearch(
+    withAiAssistant: Boolean,
+    withExplore: Boolean,
+): Boolean =
+    (withAiAssistant || section != MoreSettingsSection.AI_ASSISTANT) &&
+        (withExplore || section !in EXPLORE_SECTIONS) &&
+        inBuild()
 
 /** Whether this build shows the section. */
 internal fun MoreSettingsSection.inBuild(playStore: Boolean = IS_PLAY_BUILD): Boolean = !playStore || this !in SECTIONS_NOT_IN_PLAY_BUILD
@@ -256,6 +284,7 @@ internal fun settingsGroupsOnPage(
     withAiAssistant: Boolean,
     playStore: Boolean = IS_PLAY_BUILD,
     withGameController: Boolean = true,
+    withExplore: Boolean = true,
 ): List<Pair<SettingsGroup, List<MoreSettingsSection>>> =
     SettingsGroup.entries
         .map { group ->
@@ -264,6 +293,7 @@ internal fun settingsGroupsOnPage(
                     section.group == group &&
                         (withAiAssistant || section != MoreSettingsSection.AI_ASSISTANT) &&
                         (withGameController || section != MoreSettingsSection.GAME_CONTROLLER) &&
+                        (withExplore || section !in EXPLORE_SECTIONS) &&
                         section.inBuild(playStore)
                 }
         }.filter { it.second.isNotEmpty() }
@@ -348,8 +378,9 @@ private fun SettingsJumpEffect(
 private fun settingsSearchEntries(withAiAssistant: Boolean): List<SettingsSearchEntry> {
     val groupTitles = SettingsGroup.entries.associateWith { stringResource(it.titleRes) }
     val sectionTitles = MoreSettingsSection.entries.associateWith { stringResource(it.titleRes) }
+    val withExplore = !LocalTvLayout.current
     val settings =
-        SearchableSetting.entries.filter { it.inSearch(withAiAssistant) }.map { setting ->
+        SearchableSetting.entries.filter { it.inSearch(withAiAssistant, withExplore) }.map { setting ->
             SettingsSearchEntry(
                 stringResource(setting.titleRes),
                 sectionTitles.getValue(setting.section),
@@ -358,7 +389,11 @@ private fun settingsSearchEntries(withAiAssistant: Boolean): List<SettingsSearch
             )
         }
     val sections =
-        settingsGroupsOnPage(withAiAssistant, withGameController = rememberGameControllerSectionShown()).flatMap { (group, groupSections) ->
+        settingsGroupsOnPage(
+            withAiAssistant,
+            withGameController = rememberGameControllerSectionShown(),
+            withExplore = withExplore,
+        ).flatMap { (group, groupSections) ->
             groupSections.map { SettingsSearchEntry(sectionTitles.getValue(it), groupTitles.getValue(group), section = it) }
         }
     return settings + sections
@@ -1146,6 +1181,8 @@ internal fun SubtitleSettingsDialog(
             },
         )
 
+    // Keep the section and scroll state while the activity shows the playing video in PiP.
+    if (LocalVideoWindow.current?.pinned == true) return
     val backAction = settingsBackAction(peek.locked, searchFocused, openSection)
     // Back closes the page (and the page shrinks with the swipe) only from the home page; otherwise it steps back.
     FullScreenPage(
@@ -1177,17 +1214,7 @@ internal fun SubtitleSettingsDialog(
                     Box(Modifier.weight(1f).onGloballyPositioned { viewportTop[0] = it.positionInRoot().y }) {
                         AnimatedContent(
                             targetState = openSection,
-                            transitionSpec = {
-                                val enteringSubpage = targetState != null
-                                val duration = SETTINGS_SUBPAGE_SLIDE_MILLIS
-                                if (enteringSubpage) {
-                                    (slideInHorizontally(tween(duration)) { it / 3 } + fadeIn(tween(duration))) togetherWith
-                                        (slideOutHorizontally(tween(duration)) { -it / 4 } + fadeOut(tween(duration / 2)))
-                                } else {
-                                    (slideInHorizontally(tween(duration)) { -it / 4 } + fadeIn(tween(duration))) togetherWith
-                                        (slideOutHorizontally(tween(duration)) { it / 3 } + fadeOut(tween(duration / 2)))
-                                }
-                            },
+                            transitionSpec = { settingsSubpageTransition(enteringSubpage = targetState != null) },
                             label = "settings_subpage",
                         ) { section ->
                             if (section == null) {
@@ -1246,6 +1273,17 @@ internal fun SubtitleSettingsDialog(
                 },
             )
         }
+    }
+}
+
+private fun settingsSubpageTransition(enteringSubpage: Boolean): androidx.compose.animation.ContentTransform {
+    val duration = SETTINGS_SUBPAGE_SLIDE_MILLIS
+    return if (enteringSubpage) {
+        (slideInHorizontally(tween(duration)) { it / 3 } + fadeIn(tween(duration))) togetherWith
+            (slideOutHorizontally(tween(duration)) { -it / 4 } + fadeOut(tween(duration / 2)))
+    } else {
+        (slideInHorizontally(tween(duration)) { -it / 4 } + fadeIn(tween(duration))) togetherWith
+            (slideOutHorizontally(tween(duration)) { it / 3 } + fadeOut(tween(duration / 2)))
     }
 }
 
@@ -1327,6 +1365,7 @@ private fun SettingsHomeBody(
             settingsGroupsOnPage(
                 withAiAssistant = withAiAssistant,
                 withGameController = rememberGameControllerSectionShown(),
+                withExplore = !LocalTvLayout.current,
             ).forEach { (group, sections) ->
                 SettingsGroupHeading(group)
                 sections.forEachIndexed { index, section ->
@@ -1471,6 +1510,7 @@ private fun ColumnScope.SectionSettings(
         MoreSettingsSection.ADS -> AdSkipSettingsSection()
         MoreSettingsSection.TABS -> YouTubeTabsSettingsSection()
         MoreSettingsSection.PLAYBACK -> PlaybackSettingsSection()
+        MoreSettingsSection.EXPLORE_PIP, MoreSettingsSection.EXPLORE_PIP_SUBTITLES -> ExploreSettingsSection(section)
         MoreSettingsSection.GAME_CONTROLLER -> GameControllerSettingsSection()
         MoreSettingsSection.COLORS -> page.colors(this)
         MoreSettingsSection.AI_ASSISTANT -> LocalAiAssistant.current?.let { AiAssistantSettingsSection(it, nested = false) }
@@ -1482,20 +1522,22 @@ private fun ColumnScope.SectionSettings(
     }
 }
 
-/** A group's name above its sections: Subtitles, Study, Video or App. */
+/** A group's name above its sections: Subtitles, Study, Video, Explore (with its "(beta)") or App. */
 @Composable
 private fun SettingsGroupHeading(group: SettingsGroup) {
-    Text(
-        stringResource(group.titleRes),
+    Row(
         // The first group sits right under Search settings; the others keep clear of the group above.
-        modifier =
-            Modifier
-                .padding(start = 4.dp, top = if (group == SettingsGroup.entries.first()) 8.dp else 20.dp, bottom = 8.dp)
-                .semantics { heading() }
-                .testTag("settings_group_${group.name.lowercase()}"),
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-    )
+        Modifier.padding(start = 4.dp, top = if (group == SettingsGroup.entries.first()) 8.dp else 20.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            stringResource(group.titleRes),
+            modifier = Modifier.semantics { heading() }.testTag("settings_group_${group.name.lowercase()}"),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        if (group == SettingsGroup.EXPLORE) ExploreBetaLabel(Modifier.padding(start = 6.dp))
+    }
 }
 
 /** The thin line between two sections of one group, on the group's card color. */

@@ -89,6 +89,12 @@
     <string name="sleep_timer_left">%1$d dəq qaldı</string>
     <string name="sleep_timer_description">Vaxt bitəndə videonu dayandırır, arxa planda və ekran sönülü olanda da.</string>
     <string name="settings_section_playback_title">Oynatma</string>
+    <string name="auto_pip">Avtomatik PiP</string>
+    <string name="pip_hint">Tətbiqdən çıxanda telefondakı videonu kiçik pəncərədə oynatmağa davam edir.</string>
+    <string name="pip_captions">PiP subtitrləri</string>
+    <string name="settings_section_explore_pip_title">Üzən pəncərə (PiP)</string>
+    <string name="pip_video_only">Yalnız video</string>
+    <string name="pip_top">Yuxarıda göstər</string>
     <string name="sleep_timer_quick_title">Sürətli ayarlarda göstər</string>
     <string name="sleep_timer_quick_description">Yuxu taymerini altyazı panelinin dişli düyməsinin açdığı kiçik menyuya əlavə edir.</string>
     <string name="settings_close_settings">Ayarları bağla</string>

@@ -89,6 +89,12 @@
     <string name="sleep_timer_left">%1$d분 남음</string>
     <string name="sleep_timer_description">시간이 되면 동영상을 일시정지합니다. 백그라운드와 화면이 꺼진 상태에서도 작동합니다.</string>
     <string name="settings_section_playback_title">재생</string>
+    <string name="auto_pip">자동 PiP</string>
+    <string name="pip_hint">앱을 나가도 휴대폰 동영상을 작은 창에서 계속 재생합니다.</string>
+    <string name="pip_captions">PiP 자막</string>
+    <string name="settings_section_explore_pip_title">플로팅 창 (PiP)</string>
+    <string name="pip_video_only">동영상만</string>
+    <string name="pip_top">위쪽에 표시</string>
     <string name="sleep_timer_quick_title">빠른 설정에 표시</string>
     <string name="sleep_timer_quick_description">자막 패널의 톱니바퀴로 여는 작은 메뉴에 취침 타이머를 추가합니다.</string>
     <string name="settings_close_settings">설정 닫기</string>

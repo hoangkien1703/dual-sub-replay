@@ -89,6 +89,12 @@
     <string name="sleep_timer_left">Quedan %1$d min</string>
     <string name="sleep_timer_description">Pausa el vídeo cuando se acaba el tiempo, también en segundo plano y con la pantalla apagada.</string>
     <string name="settings_section_playback_title">Reproducción</string>
+    <string name="auto_pip">PiP automático</string>
+    <string name="pip_hint">Sigue reproduciendo un vídeo del teléfono en una ventana pequeña al salir de la app.</string>
+    <string name="pip_captions">Subtítulos en PiP</string>
+    <string name="settings_section_explore_pip_title">Ventana flotante (PiP)</string>
+    <string name="pip_video_only">Solo vídeo</string>
+    <string name="pip_top">Mostrar arriba</string>
     <string name="sleep_timer_quick_title">Mostrar en ajustes rápidos</string>
     <string name="sleep_timer_quick_description">Añade el temporizador al menú pequeño que abre el engranaje del panel de subtítulos.</string>
     <string name="settings_close_settings">Cerrar ajustes</string>

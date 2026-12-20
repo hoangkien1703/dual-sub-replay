@@ -47,7 +47,7 @@ internal val Icons.Filled.ArrowUpward: ImageVector get() = AppIconCache.filledAr
 internal val Icons.Filled.AutoAwesome: ImageVector get() = AppIconCache.filledAutoAwesome
 internal val Icons.Filled.AutoFixHigh: ImageVector get() = AppIconCache.filledAutoFixHigh
 internal val Icons.Filled.AutoStories: ImageVector get() = AppIconCache.filledAutoStories
-internal val Icons.Filled.Bedtime: ImageVector get() = AppIconCache.filledBedtime
+internal val Icons.Filled.PictureInPicture: ImageVector get() = AppIconCache.filledPictureInPicture
 internal val Icons.Filled.BookmarkAdd: ImageVector get() = AppIconCache.filledBookmarkAdd
 internal val Icons.Filled.BookmarkAdded: ImageVector get() = AppIconCache.filledBookmarkAdded
 internal val Icons.Filled.BugReport: ImageVector get() = AppIconCache.filledBugReport
@@ -210,11 +210,11 @@ private object AppIconCache {
         )
     }
 
-    val filledBedtime: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
+    val filledPictureInPicture: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
         appIcon(
-            "Filled.Bedtime",
-            "M12.34,2.02 C6.59,1.82,2,6.42,2,12 c0,5.52,4.48,10,10,10 c3.71,0,6.93,-2.02,8.66,-5.02 " +
-                "C13.15,16.73,8.57,8.55,12.34,2.02 Z",
+            "Filled.PictureInPicture",
+            "M2,3 H22 V21 H2 Z M4,5 V19 H20 V5 Z",
+            "M11,11 H18 V17 H11 Z",
         )
     }
 

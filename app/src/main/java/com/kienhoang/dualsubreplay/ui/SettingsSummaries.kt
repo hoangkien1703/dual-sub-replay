@@ -68,6 +68,8 @@ internal data class SettingsSummaryState(
     /** The running Sleep timer, null when it is off; [sleepTimerMinutesLeft] while minutes run. */
     val sleepTimer: SleepTimerChoice? = null,
     val sleepTimerMinutesLeft: Int = 0,
+    val autoPip: Boolean = false,
+    val pipCaptions: PipCaptions = PipCaptions(),
     val sleepTimerInQuickSettings: Boolean = false,
     val wholeTranscript: Boolean = false,
     val suggestLyrics: Boolean = DEFAULT_SUGGEST_LYRICS,
@@ -127,26 +129,9 @@ internal fun settingsSectionSummary(
                 SummaryPart.Value(R.string.settings_tap_definition_title, onOff(state.tapForDefinition)),
                 SummaryPart.Value(R.string.study_known_words_title, state.study.knownWordsMode.labelRes),
             )
-        MoreSettingsSection.WORD_COLORS ->
-            if (state.wordColors) {
-                listOf(SummaryPart.Value(R.string.settings_colored_lines_title, coloredLinesLabel(state.wordColorLines)))
-            } else {
-                listOf(SummaryPart.Label(onOff(false)))
-            }
+        MoreSettingsSection.WORD_COLORS -> wordColorsSummary(state)
         MoreSettingsSection.STUDY -> listOf(SummaryPart.Value(R.string.study_play_mode_title, state.study.playMode.titleRes))
-        MoreSettingsSection.FLASHCARDS ->
-            if (state.study.ankiDroid) {
-                listOf(
-                    SummaryPart.Label(state.study.sendTo.nameRes),
-                    if (playStore) {
-                        SummaryPart.Value(R.string.study_card_word_sound_title, state.study.cardWordSound.labelRes)
-                    } else {
-                        SummaryPart.Value(R.string.study_card_sentence_sound_title, state.study.cardSentenceSound.labelRes)
-                    },
-                )
-            } else {
-                listOf(SummaryPart.Value(R.string.study_anki_title, onOff(false)))
-            }
+        MoreSettingsSection.FLASHCARDS -> flashcardsSummary(state, playStore)
         MoreSettingsSection.OVERLAY ->
             listOf(SummaryPart.Value(R.string.settings_overlay_fullscreen_title, onOff(state.overlayInFullscreen)))
         MoreSettingsSection.ADS ->
@@ -157,12 +142,8 @@ internal fun settingsSectionSummary(
         MoreSettingsSection.TABS ->
             listOf(SummaryPart.Value(R.string.tabs_different_accounts_title, onOff(state.differentTabAccounts)))
         MoreSettingsSection.PLAYBACK -> playbackSummary(state)
-        MoreSettingsSection.MUSIC ->
-            if (playStore) {
-                listOf(SummaryPart.Value(R.string.my_transcripts_title, onOff(state.myTranscripts)))
-            } else {
-                musicSummary(state)
-            }
+        MoreSettingsSection.EXPLORE_PIP, MoreSettingsSection.EXPLORE_PIP_SUBTITLES -> exploreSummary(section, state)
+        MoreSettingsSection.MUSIC -> musicSummary(state, playStore)
         MoreSettingsSection.COLORS -> listOf(SummaryPart.Label(state.appColors.labelRes))
         MoreSettingsSection.AI_ASSISTANT -> aiSummary(state.ai)
         MoreSettingsSection.UPDATES -> updatesSummary(state, playStore)
@@ -171,6 +152,17 @@ internal fun settingsSectionSummary(
         // Nothing to switch here, so the line says what the section does.
         MoreSettingsSection.BACKUP, MoreSettingsSection.GAME_CONTROLLER, MoreSettingsSection.ABOUT ->
             listOf(SummaryPart.Label(fixedSummary(section)))
+    }
+
+/** Floating window (PiP): whether it is on; PiP subtitles: the lines it shows. */
+private fun exploreSummary(
+    section: MoreSettingsSection,
+    state: SettingsSummaryState,
+): List<SummaryPart> =
+    if (section == MoreSettingsSection.EXPLORE_PIP) {
+        listOf(SummaryPart.Value(R.string.auto_pip, onOff(state.autoPip)))
+    } else {
+        pipLineNames(state.pipCaptions).map { SummaryPart.Label(it) }
     }
 
 /** Text size, then where the translation sits. */
@@ -226,12 +218,43 @@ private fun playbackSummary(state: SettingsSummaryState): List<SummaryPart> {
     return listOfNotNull(timer, quick, transcript)
 }
 
+private fun wordColorsSummary(state: SettingsSummaryState): List<SummaryPart> =
+    if (state.wordColors) {
+        listOf(SummaryPart.Value(R.string.settings_colored_lines_title, coloredLinesLabel(state.wordColorLines)))
+    } else {
+        listOf(SummaryPart.Label(onOff(false)))
+    }
+
+private fun flashcardsSummary(
+    state: SettingsSummaryState,
+    playStore: Boolean,
+): List<SummaryPart> =
+    if (state.study.ankiDroid) {
+        listOf(
+            SummaryPart.Label(state.study.sendTo.nameRes),
+            if (playStore) {
+                SummaryPart.Value(R.string.study_card_word_sound_title, state.study.cardWordSound.labelRes)
+            } else {
+                SummaryPart.Value(R.string.study_card_sentence_sound_title, state.study.cardSentenceSound.labelRes)
+            },
+        )
+    } else {
+        listOf(SummaryPart.Value(R.string.study_anki_title, onOff(false)))
+    }
+
 /** "Suggest synced lyrics: On", and "My transcripts: On" once the gear popup shows it. */
-private fun musicSummary(state: SettingsSummaryState): List<SummaryPart> =
-    listOfNotNull(
-        SummaryPart.Value(R.string.music_suggest_lyrics_title, onOff(state.suggestLyrics)),
-        SummaryPart.Value(R.string.my_transcripts_title, R.string.ai_action_on).takeIf { state.myTranscripts },
-    )
+private fun musicSummary(
+    state: SettingsSummaryState,
+    playStore: Boolean,
+): List<SummaryPart> =
+    if (playStore) {
+        listOf(SummaryPart.Value(R.string.my_transcripts_title, onOff(state.myTranscripts)))
+    } else {
+        listOfNotNull(
+            SummaryPart.Value(R.string.music_suggest_lyrics_title, onOff(state.suggestLyrics)),
+            SummaryPart.Value(R.string.my_transcripts_title, R.string.ai_action_on).takeIf { state.myTranscripts },
+        )
+    }
 
 private fun aiSummary(ai: AiSummaryState?): List<SummaryPart> =
     when {
@@ -294,6 +317,8 @@ internal fun rememberSettingsSummaryState(pageValues: SettingsSummaryState): Set
     val tvLayout by rememberTvLayout()
     val betaSites by rememberBetaSitesOn()
     val textOnTheVideo by rememberStoredSetting(BETA_SCREEN_TEXT_PREFERENCE) { it.getBoolean(BETA_SCREEN_TEXT_PREFERENCE, false) }
+    val autoPip by rememberAutoPip()
+    val pipCaptions by rememberPipCaptions()
     val sleepTimer by SleepTimer.run.collectAsState()
     val sleepTimerMinutesLeft = rememberSleepTimerMinutesLeft(sleepTimer)
     val sleepTimerInQuickSettings by rememberSleepTimerInQuickSettings()
@@ -321,6 +346,8 @@ internal fun rememberSettingsSummaryState(pageValues: SettingsSummaryState): Set
         overlayInFullscreen = overlayInFullscreen,
         ads = ads,
         differentTabAccounts = differentTabAccounts,
+        autoPip = autoPip,
+        pipCaptions = pipCaptions,
         sleepTimer = sleepTimer?.choice,
         sleepTimerMinutesLeft = sleepTimerMinutesLeft,
         sleepTimerInQuickSettings = sleepTimerInQuickSettings,

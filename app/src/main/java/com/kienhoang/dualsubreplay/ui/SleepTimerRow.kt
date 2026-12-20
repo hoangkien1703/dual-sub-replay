@@ -40,7 +40,7 @@ import kotlinx.coroutines.delay
 internal const val SLEEP_TIMER_QUICK_PREFERENCE = "sleep_timer_in_quick_settings"
 
 /** Reset by Reset all settings. */
-internal val PLAYBACK_SETTING_KEYS = listOf(SLEEP_TIMER_QUICK_PREFERENCE, WHOLE_TRANSCRIPT_PREFERENCE)
+internal val PLAYBACK_SETTING_KEYS = listOf(SLEEP_TIMER_QUICK_PREFERENCE, WHOLE_TRANSCRIPT_PREFERENCE) + PIP_KEYS
 
 @Composable
 internal fun rememberSleepTimerInQuickSettings(): State<Boolean> =

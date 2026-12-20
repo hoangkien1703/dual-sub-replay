@@ -3,6 +3,7 @@ package com.kienhoang.dualsubreplay.ui
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -71,6 +72,19 @@ class SettingsSectionsTest {
         assertEquals(listOf("privacy_policy_link", "open_source_licenses"), about)
         val language = SearchableSetting.entries.filter { it.section == MoreSettingsSection.APP_LANGUAGE }.map { it.anchor }
         assertEquals(listOf("app_language_list"), language)
+    }
+
+    @Test
+    fun exploreIsItsOwnGroupBetweenVideoAndAppAndTheTvLayoutListsNoneOfIt() {
+        val page = settingsGroupsOnPage(withAiAssistant = true)
+        val groups = page.map { it.first }
+        assertEquals(groups.indexOf(SettingsGroup.VIDEO) + 1, groups.indexOf(SettingsGroup.EXPLORE))
+        assertEquals(
+            listOf(MoreSettingsSection.EXPLORE_PIP, MoreSettingsSection.EXPLORE_PIP_SUBTITLES),
+            page.first { it.first == SettingsGroup.EXPLORE }.second,
+        )
+        val tv = settingsGroupsOnPage(withAiAssistant = true, withExplore = false)
+        assertFalse(tv.any { it.first == SettingsGroup.EXPLORE })
     }
 
     @Test

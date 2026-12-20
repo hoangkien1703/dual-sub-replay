@@ -89,6 +89,12 @@
     <string name="sleep_timer_left">还剩 %1$d 分钟</string>
     <string name="sleep_timer_description">时间到时暂停视频，在后台和熄屏时也有效。</string>
     <string name="settings_section_playback_title">播放</string>
+    <string name="auto_pip">自动画中画</string>
+    <string name="pip_hint">离开应用时，手机上的视频会在小窗口中继续播放。</string>
+    <string name="pip_captions">画中画字幕</string>
+    <string name="settings_section_explore_pip_title">悬浮窗口（画中画）</string>
+    <string name="pip_video_only">仅视频</string>
+    <string name="pip_top">在顶部显示</string>
     <string name="sleep_timer_quick_title">在快捷设置中显示</string>
     <string name="sleep_timer_quick_description">把定时关闭加到字幕面板齿轮按钮打开的小菜单里。</string>
     <string name="settings_close_settings">关闭设置</string>

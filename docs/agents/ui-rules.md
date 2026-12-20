@@ -57,6 +57,14 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   the owner decides on Play.
 - **Explore is marked beta** (owner, 2026-12-19: "add the small “(beta)“ label to it next to "Explore""). A small
   "(beta)" follows the word Explore in the side menu and on the page's title, so people know it may still change.
+- **Explore has its own group in Settings** (owner, 2026-12-20: "i want the Explore in Setting become the whole new
+  setting category, not just in "Video", because later we will have more setting for features in Explore"). The
+  Explore group sits between Video and App, carries the same small "(beta)" after its heading, and holds one row per
+  Explore feature: Floating window (PiP) and PiP subtitles today. New Explore settings go in this group as their own
+  rows, never under Video. Like Explore itself it is GitHub build only and is left out of the TV layout. The gear on
+  the Explore page opens Settings at this group (proposed in PR for the owner's OK; drop it if he says no).
+- **PiP never covers YouTube.** Automatic PiP is for Explore phone videos only. Don't force YouTube to keep playing in
+  a floating window or add background-audio tricks for it (YouTube terms and Play policy).
 - **No new permissions.** Explore uses the file picker's grant (kept with a persistable read permission) and a plain
   `VideoView` for the local file. Never add RECORD_AUDIO, screen capture, overlay or media-projection permissions for
   it, and no website streaming or live capture of other apps' sound (owner preference: as few permission prompts as

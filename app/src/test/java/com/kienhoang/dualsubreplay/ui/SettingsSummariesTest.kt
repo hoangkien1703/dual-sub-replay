@@ -67,6 +67,19 @@ class SettingsSummariesTest {
             listOf(SummaryPart.Value(name, R.string.sleep_timer_end_of_video)),
             summary(MoreSettingsSection.PLAYBACK, defaults.copy(sleepTimer = SleepTimerChoice.EndOfVideo)),
         )
+        assertEquals(listOf(SummaryPart.Value(R.string.auto_pip, R.string.ai_action_off)), summary(MoreSettingsSection.EXPLORE_PIP))
+        assertEquals(
+            listOf(SummaryPart.Value(R.string.auto_pip, R.string.ai_action_on)),
+            summary(MoreSettingsSection.EXPLORE_PIP, defaults.copy(autoPip = true)),
+        )
+        assertEquals(
+            listOf(SummaryPart.Label(R.string.settings_colored_lines_original)),
+            summary(MoreSettingsSection.EXPLORE_PIP_SUBTITLES),
+        )
+        assertEquals(
+            listOf(SummaryPart.Label(R.string.pip_video_only)),
+            summary(MoreSettingsSection.EXPLORE_PIP_SUBTITLES, defaults.copy(pipCaptions = PipCaptions(original = false))),
+        )
     }
 
     @Test

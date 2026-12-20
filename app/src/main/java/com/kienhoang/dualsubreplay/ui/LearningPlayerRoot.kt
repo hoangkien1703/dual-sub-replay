@@ -603,6 +603,7 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
         ).dp
     val subtitleBoxBackgroundColor = subtitleBoxBackgroundColor(subtitleBoxBackgroundKey, LocalAppColorTheme.current)
 
+    val videoWindow = rememberVideoWindow()
     val fullscreenLearningOverlay: @Composable BoxScope.() -> Unit = {
         HideFullscreenSystemBars()
         if (!youtubeDialogVisible && effectiveMode == PlayerExperienceMode.SCROLL_FRIENDLY_OVERLAY) {
@@ -649,6 +650,7 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
     val studySavedWords by viewModel.vocabulary.words.collectAsStateWithLifecycle()
     val studyTools = rememberStudyTools(state, studySavedWords)
     CompositionLocalProvider(
+        LocalVideoWindow provides videoWindow,
         LocalPlaybackCursor provides viewModel.playbackCursor,
         LocalPhraseSelection provides phraseSelection,
         LocalLanguageDownloads provides viewModel.languageDownloads,
@@ -671,6 +673,8 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
                 onNavigationVisibilityChange = { navigationOpen = it },
             )
 
+            // In picture-in-picture only the Explore video shows; the YouTube overlay stays out of it.
+            if (videoWindow.pinned) return@Box
             val videoOverlayShown =
                 !youtubeDialogVisible && !navigationOpen && state.onboardingCompleted &&
                     state.guideCompleted && state.dailyGoalPromptCompleted &&

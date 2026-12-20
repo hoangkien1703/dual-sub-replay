@@ -533,6 +533,14 @@ internal enum class SearchableSetting(
         "different_tab_accounts_switch",
         setOf(DIFFERENT_TAB_ACCOUNTS_PREFERENCE),
     ),
+    AUTO_PIP(R.string.auto_pip, MoreSettingsSection.EXPLORE_PIP, "auto_pip", setOf(AUTO_PIP_PREFERENCE)),
+    PIP_CAPTIONS(
+        R.string.pip_captions,
+        MoreSettingsSection.EXPLORE_PIP_SUBTITLES,
+        "pip_captions",
+        PIP_KEYS.toSet() - AUTO_PIP_PREFERENCE,
+        listOf(R.string.settings_text_size_name, R.string.settings_translation_position_title, R.string.settings_third_line_title),
+    ),
     SLEEP_TIMER(R.string.sleep_timer_title, MoreSettingsSection.PLAYBACK, "sleep_timer", emptySet()),
     SLEEP_TIMER_QUICK(
         R.string.sleep_timer_quick_title,

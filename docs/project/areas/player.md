@@ -42,3 +42,15 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
 - Screen-off playback and earphone controls (owner decision 2026-10-13): `playback/WebVideoPlaybackService.kt` is a `mediaPlayback` foreground service owning a media session and notification that only send play/pause/seek scripts to the page video; it is not a second player. The YouTube page is always told it is visible (`WEB_KEEP_PLAYING_WHEN_HIDDEN_SCRIPT`), so videos keep playing with the screen off for every account. See the [spec](../../specs/archive/2026-10-13-background-play-and-earphone-controls.md). While a loop, Repeat, a play mode other than Normal or Skip silence steers a playing video (`StudyOffScreen.steering`), the page poll and the playback request keep running off screen (about once a second), so they keep working with Home or the screen off ([spec](../../specs/archive/2026-11-13-card-sound-places-and-background-loop.md)).
 - Resume where you left (owner report 2026-11-30, [spec](../../specs/archive/2026-11-30-resume-where-you-left.md)): `playback/VideoResume.kt` keeps each video's last time (newest 1,000, own `video_positions` preferences file), saved from the 1-second media poll every 5 s of movement and at once on pause, video change and leaving the screen. A tab loads at its saved time; any other load that starts earlier jumps forward once with the `SeekTo` script. Never trust a tab address's `t=` alone: YouTube keeps a link's `t=` in the page address.
 - Main-frame navigation goes through `classifyMainFrameUrl` → `YOUTUBE_WEB` (embed) / `GOOGLE_SIGN_IN` (embed during sign-in flow; while it runs, only Google's own hosts such as country domains and gstatic stay inside, `isGoogleSignInStepUrl`, and other pages go to the browser) / `OPEN_EXTERNAL` (browser) / `BLOCK`. JS snapshot/replay scripts must keep re-verifying the executing origin (`https:` + `*.youtube.com`); including asynchronous callbacks, and `PlaybackArchitectureTest` asserts the literal script text. Sign-in pages are a distinct navigation case, not permission to run playback scripts on arbitrary origins.
+
+## Automatic picture-in-picture
+
+Settings → Explore → Floating window (PiP) offers Automatic PiP (off by default, GitHub build,
+phones only). It arms Android 12+ automatic entry or the Android 8–11 user-leave callback only
+for a playing Explore phone video (`BindLocalVideoPip` in `ui/VideoPictureInPicture.kt`).
+YouTube tabs never enter PiP: do not force YouTube to keep playing in a floating window
+(YouTube terms and Play policy). In PiP only the Explore video and the lines chosen under
+Settings → Explore → PiP subtitles show (Original only by default); the YouTube overlay and the
+Explore page header stay out. Play and Pause are the only PiP actions. The Explore video pauses
+on ON_STOP, not ON_PAUSE, so it keeps playing in the floating window and pauses when it closes.
+Website PiP (`BindWebVideoPip`) exists but is not connected yet.

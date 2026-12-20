@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
@@ -80,6 +81,7 @@ internal fun ExplorePage(
     onOpenWebBrowser: () -> Unit = {},
     onOpenLink: (String) -> Unit = {},
     onTab: (Long) -> Unit = {},
+    onOpenSettings: () -> Unit = {},
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -135,10 +137,13 @@ internal fun ExplorePage(
                             forgetVideo(context, store, removed)
                             keep(recent.filter { it.id != removed.id })
                         },
+                        onOpenSettings = onOpenSettings,
                         onClose = close,
                     )
                 } else {
-                    if (!fullscreen) ExploreHeader(video.name, onBack = { open = null })
+                    // In picture-in-picture the small window shows only the video and its line.
+                    val pinned = LocalVideoWindow.current?.pinned == true
+                    if (!fullscreen && !pinned) ExploreHeader(video.name, onBack = { open = null })
                     ExploreVideo(
                         state = state,
                         actions = actions,
@@ -164,11 +169,16 @@ private fun ExploreHome(
     onOpenWebBrowser: () -> Unit,
     onPlay: (LocalVideo) -> Unit,
     onRemove: (LocalVideo) -> Unit,
+    onOpenSettings: () -> Unit,
     onClose: () -> Unit,
 ) {
     Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.explore_title), style = MaterialTheme.typography.headlineSmall)
         ExploreBetaLabel(Modifier.padding(start = 8.dp).weight(1f))
+        // Opens Settings at the Explore group (suggested 2026-12-20; easy to drop if the owner prefers no gear here).
+        IconButton(onClick = onOpenSettings, modifier = Modifier.testTag("explore_settings")) {
+            Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.navigation_settings))
+        }
         CloseIconButton(onClose)
     }
     val pending = remember { androidx.compose.runtime.mutableStateListOf<String>() }
