@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_account">帐号与同步</string>
+    <string name="cloud_login">登录以同步</string>
+    <string name="cloud_google">使用 Google 登录</string>
+    <string name="cloud_consent">将单词（包括笔记和视频上下文）、复习记录、每日进度和学习设置与 Supabase 帐号合并。最多同步 200 个单词，其余保留在此设备上。</string>
+    <string name="cloud_logout">退出并保留本地数据</string>
+    <string name="cloud_delete">删除帐号</string>
+    <string name="cloud_confirm">永久删除帐号和云端数据吗？本地数据会保留。</string>
+    <string name="cloud_sync">立即同步</string>
+    <string name="cloud_count">已同步 %1$d/%2$d 个单词</string>
+    <string name="cloud_owner">此词库属于另一个帐号。请使用原帐号登录。</string>
+    <string name="cloud_error">未能完成操作。请检查网络连接后重试。</string>
+</resources>

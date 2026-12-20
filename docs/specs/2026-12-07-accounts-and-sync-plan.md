@@ -1,5 +1,7 @@
 # Optional accounts and sync: plan and growth steps
 
+> Superseded for implementation by [Play sync](2026-12-20-play-sync.md). Historical plan below.
+
 ## Status
 
 Draft (plan). The owner decided the direction on 2026-12-07: **Supabase, built after the v2.0.0 public

@@ -216,6 +216,7 @@ fun DualSubApp(
 
     DualSubTheme {
         val setupStep = setupStep(state.onboardingCompleted, state.guideCompleted, state.dailyGoalPromptCompleted)
+        if (CloudWelcome(setupStep == SetupStep.LANGUAGES)) return@DualSubTheme
         if (setupStep != null) {
             SetupFlow(
                 step = setupStep,

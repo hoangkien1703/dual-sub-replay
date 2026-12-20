@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_account">Cuenta y sincronización</string>
+    <string name="cloud_login">Inicia sesión para sincronizar</string>
+    <string name="cloud_google">Iniciar sesión con Google</string>
+    <string name="cloud_consent">Combina tus palabras (incluidas las notas y el contexto del vídeo), repasos, progreso diario y ajustes de estudio con tu cuenta de Supabase. Se sincronizan hasta 200 palabras. El resto se guarda en el dispositivo.</string>
+    <string name="cloud_logout">Cerrar sesión y conservar datos locales</string>
+    <string name="cloud_delete">Eliminar cuenta</string>
+    <string name="cloud_confirm">¿Eliminar para siempre la cuenta y los datos en la nube? Se conservarán los datos locales.</string>
+    <string name="cloud_sync">Sincronizar ahora</string>
+    <string name="cloud_count">%1$d de %2$d palabras sincronizadas</string>
+    <string name="cloud_owner">Esta biblioteca pertenece a otra cuenta. Usa la cuenta original.</string>
+    <string name="cloud_error">No se pudo completar. Comprueba la conexión e inténtalo de nuevo.</string>
+</resources>

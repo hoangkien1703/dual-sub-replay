@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_account">계정 및 동기화</string>
+    <string name="cloud_login">로그인하여 동기화</string>
+    <string name="cloud_google">Google로 로그인</string>
+    <string name="cloud_consent">단어(메모와 동영상 문맥 포함), 복습 기록, 일일 진도 및 학습 설정을 Supabase 계정과 병합합니다. 최대 200개 단어를 동기화하며 나머지는 기기에 저장됩니다.</string>
+    <string name="cloud_logout">로그아웃하고 기기 데이터 유지</string>
+    <string name="cloud_delete">계정 삭제</string>
+    <string name="cloud_confirm">계정 및 클라우드 데이터를 영구 삭제할까요? 기기 데이터는 유지됩니다.</string>
+    <string name="cloud_sync">지금 동기화</string>
+    <string name="cloud_count">단어 %1$d/%2$d개 동기화됨</string>
+    <string name="cloud_owner">다른 계정의 단어장입니다. 원래 계정으로 로그인하세요.</string>
+    <string name="cloud_error">완료하지 못했습니다. 연결을 확인하고 다시 시도하세요.</string>
+</resources>

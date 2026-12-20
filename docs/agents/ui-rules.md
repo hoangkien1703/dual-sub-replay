@@ -201,3 +201,5 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 - Keep the two Explore actions compact. Show the video and transcript first. Keep file and language management in the settings sheet once subtitles are present. Manual transcript scrolling suspends following until the learner returns to the current line.
 - Use one set of study controls for local and timed web captions. Keep floating, docked and transcript views available. Only start AI on an explicit request.
 - Show reader progress, empty pages, partial translations, matching languages and failures. A success indicator requires a rendered translation. Automatic reading is an explicit choice for one HTTPS host in the current browser session.
+
+- Play builds with configured sync offer a skippable welcome, an account entry in the drawer and Settings, and a dismissible Saved Words sign-in option after ten words. Keep the GitHub build offline for these features.

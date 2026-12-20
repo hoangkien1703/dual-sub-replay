@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_account">Hesab və sinxronizasiya</string>
+    <string name="cloud_login">Sinxronlaşdırmaq üçün daxil olun</string>
+    <string name="cloud_google">Google ilə daxil olun</string>
+    <string name="cloud_consent">Sözləri (qeydlər və video konteksti daxil olmaqla), təkrarları, gündəlik irəliləyişi və öyrənmə ayarlarını Supabase hesabınızla birləşdirin. Ən çox 200 söz sinxronlaşdırılır. Qalan sözlər cihazda saxlanılır.</string>
+    <string name="cloud_logout">Çıxın və yerli məlumatları saxlayın</string>
+    <string name="cloud_delete">Hesabı silin</string>
+    <string name="cloud_confirm">Hesab və bulud məlumatları həmişəlik silinsin? Yerli məlumatlar cihazda qalacaq.</string>
+    <string name="cloud_sync">İndi sinxronlaşdırın</string>
+    <string name="cloud_count">%2$d sözdən %1$d söz sinxronlaşdırılıb</string>
+    <string name="cloud_owner">Bu kitabxana başqa hesaba aiddir. İlkin hesabla daxil olun.</string>
+    <string name="cloud_error">Əməliyyat tamamlanmadı. Bağlantını yoxlayıb yenidən cəhd edin.</string>
+</resources>

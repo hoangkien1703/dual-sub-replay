@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_account">Akun dan sinkronisasi</string>
+    <string name="cloud_login">Masuk untuk menyinkronkan</string>
+    <string name="cloud_google">Masuk dengan Google</string>
+    <string name="cloud_consent">Gabungkan kata (termasuk catatan dan konteks video), latihan, progres harian, dan setelan belajar dengan akun Supabase Anda. Maksimal 200 kata disinkronkan. Sisanya disimpan di perangkat ini.</string>
+    <string name="cloud_logout">Keluar dan simpan data lokal</string>
+    <string name="cloud_delete">Hapus akun</string>
+    <string name="cloud_confirm">Hapus akun dan data cloud secara permanen? Data lokal akan tetap tersimpan.</string>
+    <string name="cloud_sync">Sinkronkan sekarang</string>
+    <string name="cloud_count">%1$d dari %2$d kata disinkronkan</string>
+    <string name="cloud_owner">Koleksi ini milik akun lain. Masuk dengan akun awal.</string>
+    <string name="cloud_error">Tidak dapat menyelesaikan proses. Periksa koneksi lalu coba lagi.</string>
+</resources>

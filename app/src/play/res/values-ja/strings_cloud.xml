@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_account">アカウントと同期</string>
+    <string name="cloud_login">ログインして同期</string>
+    <string name="cloud_google">Google でログイン</string>
+    <string name="cloud_consent">単語（メモや動画の文脈を含む）、復習状況、毎日の進捗、学習設定を Supabase アカウントと統合します。同期は最大200語で、残りはこの端末に保存されます。</string>
+    <string name="cloud_logout">ログアウトして端末のデータを保持</string>
+    <string name="cloud_delete">アカウントを削除</string>
+    <string name="cloud_confirm">アカウントとクラウドのデータを完全に削除しますか？端末のデータは残ります。</string>
+    <string name="cloud_sync">今すぐ同期</string>
+    <string name="cloud_count">%1$d / %2$d 語を同期済み</string>
+    <string name="cloud_owner">別のアカウントの単語帳です。元のアカウントでログインしてください。</string>
+    <string name="cloud_error">完了できませんでした。接続を確認して再試行してください。</string>
+</resources>

@@ -367,6 +367,9 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     // Google Play build only (owner pick 2026-12-06): Play's in-app updates download a new version in the
     // background and ask for a restart (update/AppUpdater.kt in src/play). The GitHub build never has it.
+    "playImplementation"("androidx.credentials:credentials:1.5.0")
+    "playImplementation"("androidx.credentials:credentials-play-services-auth:1.5.0")
+    "playImplementation"("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     "playImplementation"("com.google.android.play:app-update:2.1.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
