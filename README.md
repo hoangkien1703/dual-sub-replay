@@ -112,6 +112,22 @@ If DualSub Replay helps your learning, consider [starring the repository](https:
 - Live stream with no captions? Tap **Start AI live captions**: Gemini writes them in real time from the video's sound, and each sentence is translated as it ends. Uses your own free Gemini key.
 - GitHub version only (not in the Google Play version).
 
+### Explore (beta): other websites and your own videos
+
+<table align="center">
+  <tr>
+    <td align="center" width="33%"><img src="site/images/tour-explore-web-video.webp" alt="DualSub Replay Explore on a Vimeo video page: the playing English line with its French translation under the video, and Floating, Docked and Study buttons at the bottom" width="240"><br><sub>Learn from videos on other websites</sub></td>
+    <td align="center" width="33%"><img src="site/images/tour-explore-local-video.webp" alt="DualSub Replay Explore playing a video saved on the phone in Study mode, English lines with Arabic translations under it" width="240"><br><sub>Learn from your own videos</sub></td>
+    <td align="center" width="33%"><img src="site/images/tour-explore-reading-paragraph.webp" alt="DualSub Replay Explore reading an English Wikipedia article, with an Italian translation under the paragraph" width="240"><br><sub>Read any website with translations</sub></td>
+  </tr>
+</table>
+
+Open **Explore (beta)** in the side menu. GitHub version only for now (not in the Google Play version).
+
+- **Videos on other websites:** tap **Browse the web** and open a site such as Vimeo. Its video gets dual subtitles from the page's own captions, or from a subtitle file you add (.srt, .vtt or .lrc). Tap the subtitle to hear the line again, and pick **Floating**, **Docked** or **Study** for where the lines sit.
+- **Your own videos:** tap **Open local video** and pick a video saved on your phone. Add its subtitle file, or make subtitles with AI using your own free Gemini key, only when you tap. The app remembers where you stopped.
+- **Read any website:** tap the translate button at the top right of a page, and a translation appears under each heading and paragraph. **Translation only** and **Reading mode** are there too.
+
 ### Replay any sentence
 
 - Tap a subtitle line to jump back to its start and hear it again.

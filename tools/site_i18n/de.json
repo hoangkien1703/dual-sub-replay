@@ -99,6 +99,32 @@
         ]
       },
       {
+        "image": "tour-explore-web-video.webp",
+        "alt": "Explore auf einer Vimeo-Videoseite: der laufende englische Satz mit französischer Übersetzung unter dem Video, unten die Tasten Floating, Docked und Study",
+        "second_image": "tour-explore-local-video.webp",
+        "second_alt": "Explore spielt ein auf dem Handy gespeichertes Video im Study-Modus, englische Sätze mit arabischer Übersetzung darunter",
+        "title": "Lernen mit Videos von anderen Websites und vom Handy",
+        "body": "Öffne Explore (beta) im Seitenmenü. Videos auf Seiten wie Vimeo bekommen doppelte Untertitel aus den Untertiteln der Seite selbst, und Videos auf deinem Handy laufen ebenfalls mit doppelten Untertiteln.",
+        "ticks": [
+          "Füge eine Untertiteldatei hinzu (.srt, .vtt oder .lrc), oder lass Untertitel für deine eigenen Videos von KI mit deinem kostenlosen Gemini-Schlüssel schreiben.",
+          "Tippe auf einen Satz, um ihn noch einmal zu hören. Auf Websites wählst du Floating, Docked oder Study für die Untertitel.",
+          "Vorerst nur in der GitHub-Version, nicht in der Google-Play-Version."
+        ]
+      },
+      {
+        "image": "tour-explore-reading.webp",
+        "alt": "Explore liest einen englischen Wikipedia-Artikel, mit italienischer Übersetzung unter dem Titel und unter jedem Reiternamen",
+        "second_image": "tour-explore-reading-paragraph.webp",
+        "second_alt": "Explore liest einen englischen Wikipedia-Artikel, mit italienischer Übersetzung unter dem Absatz",
+        "title": "Jede Website mit Übersetzung lesen",
+        "body": "Tippe in Explore auf einer Seite auf die Übersetzen-Taste, und unter jeder Überschrift und jedem Absatz erscheint eine Übersetzung. So liest du zuerst das Original und prüfst nur, was du nicht verstanden hast.",
+        "ticks": [
+          "Wechsle zu Translation only oder Reading mode für eine ruhigere Seite.",
+          "Markiere eine Wortgruppe, um sie zu übersetzen, oder setze ein Lesezeichen für später.",
+          "Vorerst nur in der GitHub-Version, nicht in der Google-Play-Version."
+        ]
+      },
+      {
         "image": "tour-ai-help.webp",
         "alt": "KI-Assistenten-Panel mit Vorschlägen wie Was kann diese App und Aktuelle Zeile erklären",
         "title": "Optionale KI-Hilfe mit eigenem Schlüssel",

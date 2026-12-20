@@ -99,6 +99,32 @@
         ]
       },
       {
+        "image": "tour-explore-web-video.webp",
+        "alt": "Explore sur une page vidéo Vimeo : la phrase anglaise en cours avec sa traduction française sous la vidéo, et les boutons Floating, Docked et Study en bas",
+        "second_image": "tour-explore-local-video.webp",
+        "second_alt": "Explore lit une vidéo enregistrée sur le téléphone en mode Study, phrases anglaises avec leur traduction arabe en dessous",
+        "title": "Apprendre avec les vidéos d'autres sites et de votre téléphone",
+        "body": "Ouvrez Explore (beta) dans le menu latéral. Les vidéos de sites comme Vimeo ont des doubles sous-titres tirés des sous-titres de la page elle-même, et les vidéos enregistrées sur votre téléphone se lisent aussi avec des doubles sous-titres.",
+        "ticks": [
+          "Ajoutez un fichier de sous-titres (.srt, .vtt ou .lrc), ou faites créer les sous-titres de vos propres vidéos par l'IA avec votre clé Gemini gratuite.",
+          "Touchez une phrase pour la réécouter. Sur les sites, choisissez Floating, Docked ou Study pour placer les sous-titres.",
+          "Pour l'instant dans la version GitHub uniquement, pas dans la version Google Play."
+        ]
+      },
+      {
+        "image": "tour-explore-reading.webp",
+        "alt": "Explore lit un article Wikipédia en anglais, avec une traduction italienne sous le titre et sous le nom de chaque onglet",
+        "second_image": "tour-explore-reading-paragraph.webp",
+        "second_alt": "Explore lit un article Wikipédia en anglais, avec une traduction italienne sous le paragraphe",
+        "title": "Lire n'importe quel site avec la traduction",
+        "body": "Touchez le bouton de traduction sur une page dans Explore, et une traduction apparaît sous chaque titre et chaque paragraphe : vous lisez d'abord l'original, puis vérifiez ce qui vous a échappé.",
+        "ticks": [
+          "Passez à Translation only ou Reading mode pour une page plus lisible.",
+          "Sélectionnez une expression pour la traduire, ou ajoutez la page à vos favoris pour plus tard.",
+          "Pour l'instant dans la version GitHub uniquement, pas dans la version Google Play."
+        ]
+      },
+      {
         "image": "tour-ai-help.webp",
         "alt": "Panneau de l'assistant IA avec des suggestions comme Que peut faire cette app et Expliquer la phrase actuelle",
         "title": "Aide IA facultative, avec votre propre clé",

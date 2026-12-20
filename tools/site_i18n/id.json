@@ -99,6 +99,32 @@
         ]
       },
       {
+        "image": "tour-explore-web-video.webp",
+        "alt": "Jelajahi di halaman video Vimeo: kalimat bahasa Inggris yang sedang diputar dengan terjemahan bahasa Prancis di bawah video, serta tombol Mengambang, Tersemat dan Belajar di bagian bawah",
+        "second_image": "tour-explore-local-video.webp",
+        "second_alt": "Jelajahi memutar video yang tersimpan di ponsel dalam mode Belajar, kalimat bahasa Inggris dengan terjemahan bahasa Arab di bawahnya",
+        "title": "Belajar dari video di situs lain dan di ponsel",
+        "body": "Buka Jelajahi (beta) di menu samping. Video di situs seperti Vimeo mendapat subtitle ganda dari teks bawaan halamannya, dan video yang tersimpan di ponsel juga diputar dengan subtitle ganda.",
+        "ticks": [
+          "Tambahkan file subtitle (.srt, .vtt atau .lrc), atau buat subtitle untuk video sendiri dengan AI dan kunci Gemini gratis milikmu.",
+          "Ketuk kalimat untuk mendengarnya lagi. Di situs web, pilih Mengambang, Tersemat atau Belajar untuk letak subtitle.",
+          "Untuk saat ini hanya di versi GitHub, tidak di versi Google Play."
+        ]
+      },
+      {
+        "image": "tour-explore-reading.webp",
+        "alt": "Jelajahi membaca artikel Wikipedia bahasa Inggris, dengan terjemahan bahasa Italia di bawah judul dan di bawah nama tiap tab",
+        "second_image": "tour-explore-reading-paragraph.webp",
+        "second_alt": "Jelajahi membaca artikel Wikipedia bahasa Inggris, dengan terjemahan bahasa Italia di bawah paragraf",
+        "title": "Baca situs web apa pun dengan terjemahan",
+        "body": "Ketuk tombol terjemahkan di halaman dalam Jelajahi, dan terjemahan muncul di bawah setiap judul dan paragraf, jadi kamu membaca aslinya dulu lalu mengecek bagian yang terlewat.",
+        "ticks": [
+          "Beralih ke Hanya terjemahan atau Mode baca agar halaman lebih mudah dibaca.",
+          "Pilih frasa untuk menerjemahkannya, atau tandai halaman untuk nanti.",
+          "Untuk saat ini hanya di versi GitHub, tidak di versi Google Play."
+        ]
+      },
+      {
         "image": "tour-ai-help.webp",
         "alt": "Panel asisten AI dengan saran seperti Apa yang bisa dilakukan aplikasi ini dan Jelaskan kalimat saat ini",
         "title": "Bantuan AI opsional dengan kunci milikmu sendiri",

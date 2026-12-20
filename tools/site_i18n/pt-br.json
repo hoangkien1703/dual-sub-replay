@@ -99,6 +99,32 @@
         ]
       },
       {
+        "image": "tour-explore-web-video.webp",
+        "alt": "Explorar em uma página de vídeo do Vimeo: a frase em inglês tocando com a tradução em francês abaixo do vídeo, e os botões Flutuante, Fixo e Estudar embaixo",
+        "second_image": "tour-explore-local-video.webp",
+        "second_alt": "Explorar tocando um vídeo salvo no celular no modo Estudar, com frases em inglês e a tradução em árabe abaixo",
+        "title": "Aprenda com vídeos de outros sites e do seu celular",
+        "body": "Abra Explorar (beta) no menu lateral. Vídeos de sites como o Vimeo ganham legendas duplas a partir das legendas da própria página, e vídeos salvos no celular também tocam com legendas duplas.",
+        "ticks": [
+          "Adicione um arquivo de legenda (.srt, .vtt ou .lrc), ou crie legendas para seus próprios vídeos com IA e sua chave gratuita do Gemini.",
+          "Toque em uma frase para ouvi-la de novo. Nos sites, escolha Flutuante, Fixo ou Estudar para posicionar as legendas.",
+          "Por enquanto só na versão do GitHub, não na versão do Google Play."
+        ]
+      },
+      {
+        "image": "tour-explore-reading.webp",
+        "alt": "Explorar lendo um artigo da Wikipédia em inglês, com tradução em italiano abaixo do título e do nome de cada aba",
+        "second_image": "tour-explore-reading-paragraph.webp",
+        "second_alt": "Explorar lendo um artigo da Wikipédia em inglês, com tradução em italiano abaixo do parágrafo",
+        "title": "Leia qualquer site com tradução",
+        "body": "Toque no botão de traduzir em uma página do Explorar e uma tradução aparece abaixo de cada título e parágrafo: você lê o original primeiro e confere o que deixou passar.",
+        "ticks": [
+          "Mude para Só tradução ou Modo de leitura para uma página mais fácil de ler.",
+          "Selecione uma frase para traduzi-la, ou salve a página para depois.",
+          "Por enquanto só na versão do GitHub, não na versão do Google Play."
+        ]
+      },
+      {
         "image": "tour-ai-help.webp",
         "alt": "Painel do assistente de IA com sugestões como O que este app faz e Explicar a frase atual",
         "title": "Ajuda opcional de IA, com sua própria chave",
