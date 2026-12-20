@@ -158,7 +158,7 @@
       },
       {
         "title": "Privada por defecto",
-        "body": "Sin cuenta, sin rastreo, sin anuncios. Nada de lo que ves se envía a un servidor del proyecto."
+        "body": "Sin rastreo ni anuncios. No necesitas una cuenta."
       }
     ],
     "shot_alt": "Vídeo de entrevista en horizontal con subtítulos en inglés y traducción al vietnamita debajo"
@@ -184,7 +184,7 @@
     "items": [
       {
         "q": "¿DualSub Replay es gratis?",
-        "a": "Sí. DualSub Replay es gratis y de código abierto. No tiene anuncios, suscripciones ni cuentas, y no requiere clave API."
+        "a": "Sí. DualSub Replay es gratuito y de código abierto. Puedes estudiar sin cuenta ni clave de API."
       },
       {
         "q": "¿Cómo mostrar dos subtítulos a la vez en YouTube para Android?",
@@ -220,7 +220,7 @@
       },
       {
         "q": "¿La traducción envía mis subtítulos a un servidor?",
-        "a": "Por defecto, el texto de los subtítulos se envía a Google Traductor para obtener la mejor calidad. Desactiva Google Traductor (en línea) en Ajustes → Traducción y Google ML Kit traducirá directamente en tu teléfono. El proyecto no tiene servidores ni recoge analítica."
+        "a": "Por defecto, el texto de los subtítulos se envía a Google Traductor para obtener la mejor calidad. Desactiva Google Traductor (en línea) en Ajustes → Traducción y Google ML Kit traducirá directamente en tu teléfono."
       }
     ]
   },

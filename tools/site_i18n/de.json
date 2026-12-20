@@ -158,7 +158,7 @@
       },
       {
         "title": "Datenschutz ab Werk",
-        "body": "Kein Konto, kein Tracking, keine Werbung. Nichts, was du ansiehst, landet auf einem Projektserver."
+        "body": "Kein Konto erforderlich, kein Tracking, keine Werbung."
       }
     ],
     "shot_alt": "Interview-Video im Querformat mit englischen Untertiteln und vietnamesischer Übersetzung darunter"
@@ -184,7 +184,7 @@
     "items": [
       {
         "q": "Ist DualSub Replay kostenlos?",
-        "a": "Ja. DualSub Replay ist kostenlos und Open Source. Es gibt keine Werbung, kein Abo, kein Konto und keinen API-Key-Zwang."
+        "a": "Ja. DualSub Replay ist kostenlos und quelloffen. Du kannst ohne Konto und API-Schlüssel lernen."
       },
       {
         "q": "Wie zeige ich zwei Untertitel gleichzeitig bei YouTube auf Android an?",
@@ -220,7 +220,7 @@
       },
       {
         "q": "Sendet die Übersetzung meine Untertitel an einen Server?",
-        "a": "Standardmäßig gehen Untertiteltexte für beste Qualität an Google Übersetzer. Schalte Google Übersetzer (online) unter Einstellungen → Übersetzung aus, damit Google ML Kit direkt auf dem Gerät übersetzt. Das Projekt betreibt keinen eigenen Server und sammelt keine Analysedaten."
+        "a": "Standardmäßig gehen Untertiteltexte für beste Qualität an Google Übersetzer. Schalte Google Übersetzer (online) unter Einstellungen → Übersetzung aus, damit Google ML Kit direkt auf dem Gerät übersetzt."
       }
     ]
   },

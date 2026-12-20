@@ -158,7 +158,7 @@
       },
       {
         "title": "Varsayılan olaraq məxfi",
-        "body": "Hesab yoxdur, izləmə yoxdur, reklam yoxdur. İzlədiyiniz heç nə layihə serverinə göndərilmir."
+        "body": "Hesab tələb olunmur. İzləmə və reklam yoxdur."
       }
     ],
     "shot_alt": "Üfüqi müsahibə videosu, altında ingiliscə altyazı və vyetnamca tərcümə"
@@ -184,7 +184,7 @@
     "items": [
       {
         "q": "DualSub Replay pulsuzdur?",
-        "a": "Bəli. DualSub Replay pulsuz və açıq mənbəlidir. Reklam, abunəlik və hesab yoxdur, API açarı da tələb olunmur."
+        "a": "Bəli. DualSub Replay pulsuz və açıq mənbəlidir. Hesab və ya API açarı olmadan öyrənə bilərsiniz."
       },
       {
         "q": "Android üçün YouTube-da eyni anda iki altyazı necə göstərilir?",
@@ -220,7 +220,7 @@
       },
       {
         "q": "Tərcümə altyazılarımı serverə göndərir?",
-        "a": "Varsayılan olaraq ən yaxşı keyfiyyət üçün altyazı mətni Google Tərcüməyə göndərilir. Ayarlar → Tərcümə bölməsində Google Tərcümə (onlayn) seçimini söndürsəniz, Google ML Kit birbaşa telefonda tərcümə edəcək. Layihənin öz serveri və analitikası yoxdur."
+        "a": "Varsayılan olaraq ən yaxşı keyfiyyət üçün altyazı mətni Google Tərcüməyə göndərilir. Ayarlar → Tərcümə bölməsində Google Tərcümə (onlayn) seçimini söndürsəniz, Google ML Kit birbaşa telefonda tərcümə edəcək."
       }
     ]
   },
