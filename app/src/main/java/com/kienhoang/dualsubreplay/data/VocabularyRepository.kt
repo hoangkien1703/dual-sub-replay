@@ -54,6 +54,7 @@ internal class VocabularyRepository internal constructor(
     val malformedRecords = _malformedRecords.asStateFlow()
 
     internal fun close() = database.close()
+
     internal suspend fun cloudSnapshot(): Map<String, Pair<Long, SavedWord?>> =
         withContext(Dispatchers.IO) { mutex.withLock { library() } }
 
@@ -95,7 +96,6 @@ internal class VocabularyRepository internal constructor(
             publish()
         }
     }
-
 
     suspend fun refresh() = withContext(Dispatchers.IO) { mutex.withLock { publish() } }
 

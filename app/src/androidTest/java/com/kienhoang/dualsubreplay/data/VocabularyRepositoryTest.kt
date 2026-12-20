@@ -22,24 +22,30 @@ class VocabularyRepositoryTest {
             dueAt = 0, intervalMs = 0,
         )
 
-    @Test fun cloudMergePreservesTimestampsAndRejectsConcurrentChanges() = runBlocking {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val name = "vocabulary-test-${UUID.randomUUID()}.db"
-        val repo = VocabularyRepository(context, name)
-        try {
-            val word = makeWord("sample")
-            repo.applyCloud(emptyMap(), mapOf(word.id to (42L to word)))
-            val before = repo.cloudSnapshot()
-            assertEquals(42L, before.getValue(word.id).first)
-            repo.update(word.id) { it.copy(notes = "new") }
-            val deleted = mapOf(word.id to (200L to null))
-            assertTrue(runCatching { repo.applyCloud(before, deleted) }.isFailure)
-            assertEquals("new", repo.words.value.single().notes)
-            repo.applyCloud(repo.cloudSnapshot(), deleted)
-            assertTrue(repo.words.value.isEmpty())
-            assertEquals(200L, repo.deletions().getValue(word.id))
-        } finally { repo.close(); context.deleteDatabase(name) }
-    }
+    @Test
+    fun cloudMergePreservesTimestampsAndRejectsConcurrentChanges() =
+        runBlocking {
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            val name = "vocabulary-test-${UUID.randomUUID()}.db"
+            val repo = VocabularyRepository(context, name)
+            try {
+                val word = makeWord("sample")
+                repo.applyCloud(emptyMap(), mapOf(word.id to (42L to word)))
+                val before = repo.cloudSnapshot()
+                assertEquals(42L, before.getValue(word.id).first)
+                repo.update(word.id) { it.copy(notes = "new") }
+                val deleted = mapOf(word.id to (200L to null))
+                assertTrue(runCatching { repo.applyCloud(before, deleted) }.isFailure)
+                val updated = repo.words.value.single()
+                assertEquals("new", updated.notes)
+                repo.applyCloud(repo.cloudSnapshot(), deleted)
+                assertTrue(repo.words.value.isEmpty())
+                assertEquals(200L, repo.deletions().getValue(word.id))
+            } finally {
+                repo.close()
+                context.deleteDatabase(name)
+            }
+        }
 
     @Test fun duplicateSaveAndReopenPreserveReviewsAndOrder() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
