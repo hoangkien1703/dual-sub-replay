@@ -28,6 +28,7 @@ import androidx.core.util.Consumer
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.playback.WebVideoBridge
 import com.kienhoang.dualsubreplay.playback.isPlaying
+import java.util.Locale
 
 private const val DEFAULT_PIP_ASPECT_WIDTH = 16
 private const val DEFAULT_PIP_ASPECT_HEIGHT = 9
@@ -93,7 +94,11 @@ internal class PipPlayback {
 }
 
 /** True for general http/https web pages that are not YouTube (YouTube mobile web pauses PiP playback). */
-internal fun isSupportedWebPipUrl(url: String): Boolean = isWebBrowserUrl(url) && !isYouTubeWebUrl(url)
+internal fun isSupportedWebPipUrl(url: String): Boolean {
+    if (!isWebBrowserUrl(url) || isYouTubeWebUrl(url)) return false
+    val host = webBrowserDisplayHost(url).lowercase(Locale.US)
+    return host != "youtu.be" && !host.endsWith(".youtu.be")
+}
 
 /** PiP is scoped to supported non-YouTube sources; YouTube mobile web enforces pause on PiP entry. */
 internal fun canAutoPip(
@@ -119,15 +124,24 @@ internal fun canWebVideoPip(
     url: String,
 ): Boolean = enabled && !tv && hasVideo && !paused && isSupportedWebPipUrl(url)
 
-/** Clamps video dimensions to Android's valid PiP aspect ratio bounds (0.42..2.39). */
+/** Clamps video dimensions to Android's valid PiP aspect ratio bounds (0.42..2.39) as (num, den). */
+internal fun clampedPipAspectRatio(
+    width: Int,
+    height: Int,
+): Pair<Int, Int> {
+    if (width <= 0 || height <= 0) return DEFAULT_PIP_ASPECT_WIDTH to DEFAULT_PIP_ASPECT_HEIGHT
+    val ratio = width.toFloat() / height.toFloat()
+    val clamped = ratio.coerceIn(MIN_PIP_ASPECT_RATIO, MAX_PIP_ASPECT_RATIO)
+    return (clamped * ASPECT_SCALE).toInt().coerceAtLeast(1) to ASPECT_SCALE
+}
+
+/** Builds a [Rational] clamped to Android's valid PiP aspect ratio bounds (0.42..2.39). */
 internal fun pipAspectRatio(
     width: Int,
     height: Int,
 ): Rational {
-    if (width <= 0 || height <= 0) return Rational(DEFAULT_PIP_ASPECT_WIDTH, DEFAULT_PIP_ASPECT_HEIGHT)
-    val ratio = width.toFloat() / height.toFloat()
-    val clamped = ratio.coerceIn(MIN_PIP_ASPECT_RATIO, MAX_PIP_ASPECT_RATIO)
-    return Rational((clamped * ASPECT_SCALE).toInt().coerceAtLeast(1), ASPECT_SCALE)
+    val (numerator, denominator) = clampedPipAspectRatio(width, height)
+    return Rational(numerator, denominator)
 }
 
 private fun viewSourceRectHint(view: View): Rect? {

@@ -51,15 +51,13 @@ class VideoPictureInPictureTest {
 
     @Test
     fun aspectRatioClampsIntoAndroidPipBounds() {
-        val fallback = pipAspectRatio(0, 0)
-        assertEquals(16, fallback.numerator)
-        assertEquals(9, fallback.denominator)
+        assertEquals(16 to 9, clampedPipAspectRatio(0, 0))
 
-        val tall = pipAspectRatio(100, 1000)
-        assertTrue(tall.toFloat() >= 0.42f)
+        val (tallNum, tallDen) = clampedPipAspectRatio(100, 1000)
+        assertTrue(tallNum.toFloat() / tallDen.toFloat() >= 0.42f)
 
-        val wide = pipAspectRatio(4000, 1000)
-        assertTrue(wide.toFloat() <= 2.39f)
+        val (wideNum, wideDen) = clampedPipAspectRatio(4000, 1000)
+        assertTrue(wideNum.toFloat() / wideDen.toFloat() <= 2.39f)
     }
 
     @Test
