@@ -2,16 +2,14 @@
 
 ## Status
 
-Draft (plan). The owner decided the direction on 2026-12-07: **Supabase, built after the v2.0.0 public
-Play launch**. Only the first prep step is done ([saved-words sync prep](2026-12-07-saved-words-sync-prep.md)).
-Each later phase gets its own spec before coding. Full research report (backends, costs, sources):
-https://claude.ai/artifact/W9WCMkiwdueDbZZhwhU96d
+Development started before the public Play launch. The [saved-word preparation](2026-12-07-saved-words-sync-prep.md)
+is complete. [PR 510](https://github.com/hoangkien1703/dual-sub-replay/pull/510) covers the Android implementation.
+Google sign-in and cross-device sync still need verification before rollout.
 
-**Replaced on 2026-12-20 (owner: "Follow the new backend").** Where this plan and the new Play sync backend
-differ, the backend wins ([PR 510](https://github.com/hoangkien1703/dual-sub-replay/pull/510)):
+## Current plan (2026-12-20)
 
-- **Play build only.** Sign-in and cloud sync come to the Google Play build first, now, not after the v2.0.0
-  launch. The GitHub-build accounts beta (phase 3) is dropped.
+- **Play build only.** The first beta uses Supabase for sign-in and sync. The GitHub build keeps local study
+  and manual backup without an account.
 - **Google sign-in only** for the first beta. No email + password, still no phone/SMS.
 - **200 cloud words to start.** Up to 200 saved words sync; extra words stay on the phone. Local words, local
   study and manual backup stay unlimited and work with no account. The cloud limit may change after storage
@@ -19,7 +17,8 @@ differ, the backend wins ([PR 510](https://github.com/hoangkien1703/dual-sub-rep
 - **Unchanged:** accounts stay optional, "Get started" never asks for one, and no billing or paid perks are in
   this step.
 
-The rest of this page is the original 2026-12-07 plan, kept for its research and growth steps.
+The sections below preserve the original 2026-12-07 plan and its [research](https://claude.ai/artifact/W9WCMkiwdueDbZZhwhU96d).
+Where they differ, follow the current plan above.
 
 ## Decisions (owner, 2026-12-07)
 
