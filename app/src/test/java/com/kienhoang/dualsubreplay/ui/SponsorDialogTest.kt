@@ -18,7 +18,8 @@ class SponsorDialogTest {
     @Test fun tiersAreThreeFiveAndTenWithFiveSelectedFirst() {
         assertEquals(listOf(3, 5, 10), SPONSOR_TIERS_USD)
         assertEquals(5, DEFAULT_SPONSOR_TIER.amountUsd)
-        assertEquals(3, SponsorTier.entries.map { it.tierId }.toSet().size)
+        val tierIds = SponsorTier.entries.map { it.tierId }
+        assertEquals(tierIds.size, tierIds.distinct().size)
     }
 
     @Test fun giveOnceOpensTheOneTimeTab() {
