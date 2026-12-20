@@ -21,8 +21,14 @@
     <string name="settings_section_about_title">앱 정보</string>
     <string name="settings_about_summary">개인정보처리방침 및 오픈소스 라이선스</string>
     <string name="sponsor_dialog_title">DualSub Replay 후원하기</string>
-    <string name="sponsor_dialog_message">DualSub Replay를 사용해 주셔서 감사합니다! 1인 개발로 만들어지며 모두에게 무료로 제공됩니다. 학습에 도움이 된다면 GitHub에서 후원하여 프로젝트가 계속 이어지도록 도와주세요.</string>
+    <string name="sponsor_dialog_message">DualSub Replay를 사용해 주셔서 감사합니다! 1인 개발로 만들어지며 핵심 기능은 계속 무료입니다. 학습에 도움이 된다면 GitHub에서 후원하여 프로젝트가 계속 이어지도록 도와주세요.</string>
     <string name="sponsor_tier_monthly">$%1$d / 월</string>
     <string name="sponsor_dialog_later">나중에</string>
     <string name="sponsor_return_thank_you">감사합니다. 큰 힘이 됩니다 ❤️</string>
+    <string name="sponsor_tier_amount">$%1$d</string>
+    <string name="sponsor_dialog_open_tier">월 $%1$d 후원하기</string>
+    <string name="sponsor_dialog_one_time">한 번만 후원하기</string>
+    <string name="sponsor_tier_supporter_perk">작지만 꾸준한 감사의 마음입니다. GitHub에 후원자 배지가 생깁니다.</string>
+    <string name="sponsor_tier_learner_perk">AI, 서버, 스토어 수수료를 내는 데 도움이 됩니다. 후원자 배지 포함.</string>
+    <string name="sponsor_tier_champion_perk">새 기능과 iPhone 버전 개발에 도움이 되며, README 감사 목록에 이름이 올라갑니다.</string>
 </resources>

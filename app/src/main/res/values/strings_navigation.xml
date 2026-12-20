@@ -21,8 +21,19 @@
     <string name="settings_section_about_title">About</string>
     <string name="settings_about_summary">Privacy policy and open-source licenses</string>
     <string name="sponsor_dialog_title">Support DualSub Replay</string>
-    <string name="sponsor_dialog_message">Thank you for using DualSub Replay! It\'s made by one person and stays free for everyone. If it helps you learn, you can sponsor it on GitHub to keep it going.</string>
+    <string name="sponsor_dialog_message">Thank you for using DualSub Replay! It\'s made by one person, and the core features stay free. If it helps you learn, you can sponsor it on GitHub to keep it going.</string>
     <string name="sponsor_tier_monthly">$%1$d / month</string>
     <string name="sponsor_dialog_later">Maybe later</string>
     <string name="sponsor_return_thank_you">Thank you, it means a lot ❤️</string>
+    <string name="sponsor_tier_amount">$%1$d</string>
+    <string name="sponsor_dialog_open_tier">Sponsor $%1$d a month</string>
+    <string name="sponsor_dialog_one_time">Or give once</string>
+    <string name="sponsor_tier_supporter_perk">A small, steady thank-you. You get a Sponsor badge on GitHub.</string>
+    <string name="sponsor_tier_learner_perk">Helps pay for AI, servers and store fees. Sponsor badge included.</string>
+    <string name="sponsor_tier_champion_perk">Helps fund new features and the iPhone version, plus your name in the README thank-you list.</string>
+    <!-- Tier names match the tiers on GitHub Sponsors, so they stay in English. -->
+    <string name="sponsor_tier_supporter" translatable="false">Supporter</string>
+    <string name="sponsor_tier_learner" translatable="false">Learner</string>
+    <string name="sponsor_tier_champion" translatable="false">Champion</string>
+    <string name="sponsor_tier_perk_line" translatable="false">%1$s: %2$s</string>
 </resources>
