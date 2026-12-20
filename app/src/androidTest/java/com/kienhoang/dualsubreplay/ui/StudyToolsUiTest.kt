@@ -302,7 +302,7 @@ class StudyToolsUiTest {
 
     @Test
     fun pipIsOptInAndKeepsCaptionChoicesSeparate() {
-        showSettings("settings_section_playback")
+        showSettings("settings_section_explore")
         composeRule
             .onNodeWithTag("auto_pip")
             .performScrollTo()
