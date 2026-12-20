@@ -83,6 +83,7 @@ class PlayBuildTest {
         val play = settingsGroupsOnPage(withAiAssistant = true, playStore = true).flatMap { it.second }
         assertFalse(MoreSettingsSection.ADS in play)
         assertFalse(MoreSettingsSection.AI_ASSISTANT in play)
+        assertFalse(MoreSettingsSection.EXPLORE in play)
         assertTrue(MoreSettingsSection.MUSIC in play)
         // Updates & messages stays for Messages from us; its update switches don't (Play updates the app).
         assertTrue(MoreSettingsSection.UPDATES in play)
