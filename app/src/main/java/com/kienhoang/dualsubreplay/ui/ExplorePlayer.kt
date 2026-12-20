@@ -73,7 +73,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LifecycleStartEffect
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.LocalTranscriptSource
 import com.kienhoang.dualsubreplay.data.LocalVideo
@@ -147,6 +147,11 @@ internal fun ColumnScope.ExploreVideo(
             player?.pause()
         }, { player?.start() })
     }
+    // In picture-in-picture (Settings → Explore → Floating window) the video fills the small window.
+    val pinned = LocalVideoWindow.current?.pinned == true
+    val big = fullscreen || pinned
+    val pipOptions by rememberPipCaptions()
+    val shownLine = if (study.hidden) activeSegment?.copy(translatedText = null) else activeSegment
     val screen = LocalConfiguration.current
     val height =
         layout.height.takeIf {
@@ -155,12 +160,15 @@ internal fun ColumnScope.ExploreVideo(
     LocalVideoPlayer(
         layout = layout,
         video = video,
-        line = if (study.hidden) activeSegment?.copy(translatedText = null) else activeSegment,
-        fullscreen = fullscreen,
+        line = shownLine,
+        fullscreen = big,
+        pinned = pinned,
+        pipLines = localPipLines(state, shownLine, pipOptions),
+        pipOptions = pipOptions,
         loopLine = loopLine,
         onToggleLoopLine = { loopLine = !loopLine },
         modifier =
-            if (fullscreen) {
+            if (big) {
                 Modifier.weight(1f)
             } else {
                 Modifier.height(height.coerceIn(100f, (screen.screenHeightDp * .56f).coerceAtLeast(100f)).dp)
@@ -179,7 +187,7 @@ internal fun ColumnScope.ExploreVideo(
         onSave = onPosition,
         onToggleFullscreen = onToggleFullscreen,
     )
-    if (!fullscreen) {
+    if (!big) {
         PlayerDivider(layout, height, screen.screenHeightDp)
         LocalTools(session, layout, study, segments, active, seek)
         if (session.translationFailed) RetrySubtitles(session::translateMissing)
@@ -218,6 +226,9 @@ private fun LocalVideoPlayer(
     video: LocalVideo,
     line: SubtitleSegment?,
     fullscreen: Boolean,
+    pinned: Boolean,
+    pipLines: List<String>,
+    pipOptions: PipCaptions,
     loopLine: Boolean,
     onToggleLoopLine: () -> Unit,
     modifier: Modifier,
@@ -267,6 +278,8 @@ private fun LocalVideoPlayer(
             onTick(pos, dur)
         },
     )
+    // Lets Android float this video when the learner leaves the app, if they turned that on.
+    BindLocalVideoPip(view, isPlaying, layout.width, layout.videoHeight) { isPlaying = it }
     LaunchedEffect(controlsShowing, controlsNonce, isPlaying) {
         if (controlsShowing && isPlaying) {
             delay(CONTROLS_AUTO_HIDE_MS)
@@ -279,6 +292,9 @@ private fun LocalVideoPlayer(
         failed = failed,
         line = line,
         fullscreen = fullscreen,
+        pinned = pinned,
+        pipLines = pipLines,
+        pipOptions = pipOptions,
         isPlaying = isPlaying,
         positionMs = positionMs,
         durationMs = durationMs,
@@ -355,8 +371,9 @@ private fun LocalVideoLifecycle(
     val ready by rememberUpdatedState(prepared)
     val save by rememberUpdatedState(onSave)
     val saveNow = { if (ready) save(view.currentPosition.toLong(), view.duration.toLong()) }
-    LifecycleResumeEffect(view) {
-        onPauseOrDispose {
+    // On stop, not on pause: entering picture-in-picture pauses the activity, and the video must go on there.
+    LifecycleStartEffect(view) {
+        onStopOrDispose {
             saveNow()
             view.pause()
             onPaused()
@@ -392,6 +409,9 @@ private fun LocalVideoPlayerSurface(
     failed: Boolean,
     line: SubtitleSegment?,
     fullscreen: Boolean,
+    pinned: Boolean,
+    pipLines: List<String>,
+    pipOptions: PipCaptions,
     isPlaying: Boolean,
     positionMs: Long,
     durationMs: Long,
@@ -431,6 +451,11 @@ private fun LocalVideoPlayerSurface(
                 color = Color.White,
                 textAlign = TextAlign.Center,
             )
+        }
+        if (pinned) {
+            // The floating window has no buttons of its own: Android adds Play/Pause, and the lines follow PiP subtitles.
+            PipSubtitleOverlay(pipLines, pipOptions)
+            return@Box
         }
         val showOverlay = line != null && (fullscreen || showOverlayInPortrait)
         if (showOverlay && line != null) {

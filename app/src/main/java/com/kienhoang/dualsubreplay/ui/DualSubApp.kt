@@ -175,6 +175,8 @@ fun DualSubApp(
     var aiSettingsRequestId by remember { mutableLongStateOf(0L) }
     // The word card's More → Word card settings opens Settings → Word learning.
     var wordSettingsRequestId by remember { mutableLongStateOf(0L) }
+    // The gear on the Explore page opens Settings → Explore → Floating window (PiP).
+    var exploreSettingsRequestId by remember { mutableLongStateOf(0L) }
     val aiAssistantHost = LocalAiAssistant.current
     // Settings → Beta → Text on the video (off by default): off, no card offers to read the picture.
     val screenTextOn by ScreenTextSetting.enabled.collectAsStateWithLifecycle()
@@ -257,6 +259,7 @@ fun DualSubApp(
                     externalSettingsRequestId = externalSettingsRequestId,
                     aiSettingsRequestId = aiSettingsRequestId + externalAiSettingsRequestId,
                     wordSettingsRequestId = wordSettingsRequestId,
+                    exploreSettingsRequestId = exploreSettingsRequestId,
                     fullscreenLearningOverlay = fullscreenLearningOverlay,
                     onNavigationVisibilityChange = onNavigationVisibilityChange,
                     onPageChanged = viewModel::onYouTubePageChanged,
@@ -337,6 +340,7 @@ fun DualSubApp(
                 onOpenWebBrowser = { viewModel.openNewTabAt(WEB_BROWSER_HOME_URL) },
                 onTab = { viewModel.switchTab(it) },
                 onOpenLink = { viewModel.openExploreLink(it) },
+                onOpenSettings = { exploreSettingsRequestId++ },
                 onDismiss = { showExplore = false },
             )
         }
@@ -471,6 +475,7 @@ private fun DualSubExperience(
     externalSettingsRequestId: Long,
     aiSettingsRequestId: Long = 0L,
     wordSettingsRequestId: Long = 0L,
+    exploreSettingsRequestId: Long = 0L,
     fullscreenLearningOverlay: (@Composable BoxScope.() -> Unit)?,
     onNavigationVisibilityChange: (Boolean) -> Unit,
     onPageChanged: (String) -> Unit,
@@ -603,6 +608,10 @@ private fun DualSubExperience(
     }
     OnSettingsRequest(wordSettingsRequestId) {
         settingsJumpSection = MoreSettingsSection.WORD_LEARNING
+        showSettings = true
+    }
+    OnSettingsRequest(exploreSettingsRequestId) {
+        settingsJumpSection = MoreSettingsSection.EXPLORE_PIP
         showSettings = true
     }
     // Settings → Beta → Bilibili, first time on: Bilibili opens in a new tab at once (owner pick 2026-11-17).

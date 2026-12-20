@@ -301,22 +301,35 @@ class StudyToolsUiTest {
     }
 
     @Test
-    fun pipIsOptInAndKeepsCaptionChoicesSeparate() {
-        showSettings("settings_section_explore")
+    fun exploreHasItsOwnGroupWithBothPipRows() {
+        showSettings("settings_group_explore")
+        composeRule.onNodeWithTag("settings_section_explore_pip").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("settings_section_explore_pip_subtitles").performScrollTo().assertIsDisplayed()
+        saveUiEvidence("settings-explore-group")
+    }
+
+    @Test
+    fun pipIsOptIn() {
+        showSettings("settings_section_explore_pip")
         composeRule
             .onNodeWithTag("auto_pip")
             .performScrollTo()
             .assertIsOff()
             .performClick()
+        composeRule.runOnIdle { assertTrue(preferences.getBoolean(AUTO_PIP_PREFERENCE, false)) }
+        saveUiEvidence("settings-automatic-pip")
+    }
+
+    @Test
+    fun pipSubtitlesKeepTheirOwnLineChoices() {
+        showSettings("settings_section_explore_pip_subtitles")
         composeRule.onNodeWithTag("pip_original").assertIsSelected()
         composeRule.onNodeWithTag("pip_translation").assertIsNotSelected()
         composeRule.onNodeWithTag("pip_third").assertIsNotSelected()
-        saveUiEvidence("settings-automatic-pip")
         composeRule.onNodeWithTag("pip_original").performScrollTo().performClick()
         composeRule.onNodeWithTag("pip_third").performScrollTo().performClick()
         composeRule.onNodeWithTag("pip_top").performScrollTo().performClick()
         composeRule.runOnIdle {
-            assertTrue(preferences.getBoolean(AUTO_PIP_PREFERENCE, false))
             assertFalse(preferences.getBoolean(PIP_ORIGINAL_PREFERENCE, true))
             assertTrue(preferences.getBoolean(PIP_THIRD_PREFERENCE, false))
             assertTrue(preferences.getBoolean(PIP_TOP_PREFERENCE, false))

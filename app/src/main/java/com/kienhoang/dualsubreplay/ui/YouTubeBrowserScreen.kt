@@ -17,6 +17,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -499,8 +500,6 @@ internal fun SingleYouTubePage(
     val resumeKeeper = remember { VideoResumeKeeper(VideoPositionStore.get(context)) }
     // Every tab shows in this one web view: after a switch, Back must not lead into the last tab's pages.
     val tabId = LocalBrowserTabId.current
-    val pip = remember(webViewGeneration, tabId, navigationRequestId) { PipPlayback() }
-    val currentPip by rememberUpdatedState(pip)
     var shownTabId by remember { mutableStateOf(tabId) }
     var forgetHistoryOnLoad by remember { mutableStateOf(false) }
 
@@ -653,7 +652,6 @@ internal fun SingleYouTubePage(
 
                 override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
                     super.onPageStarted(view, url, favicon)
-                    currentPip.reset()
                     youtubeNativeDialogVisible.value = false
                     startPageLoad()
                     if (url != null && handleMainFrameUrl(view, url)) return
@@ -823,7 +821,7 @@ internal fun SingleYouTubePage(
     val pollNow = remember(webView) { Channel<Unit>(Channel.CONFLATED) }
     // Off screen (screen off, or the app in the background) it goes on while the play modes or the loop
     // steer a playing video, so they keep their line (25kiuo, #81, 2026-11-12); otherwise it rests.
-    LaunchedEffect(webView, fullscreenSession, initialUrl, pip) {
+    LaunchedEffect(webView, fullscreenSession, initialUrl) {
         val polling = { lifecycleStarted || (StudyOffScreen.steering && WebVideoBridge.playback.value.isPlaying()) }
         val gate = PlaybackSnapshotGate()
         val clock = CaptionPlaybackClock()
@@ -875,7 +873,6 @@ internal fun SingleYouTubePage(
                         if (lastRequest == requestedAt) pending = false
                         val snapshot = parseWebPlaybackSnapshot(rawValue) ?: return
                         if (!gate.accept(ticket, requestedUrl, webView.url, snapshot.url)) return
-                        pip.observe(snapshot)
                         latest = snapshot
                         controller.observePage(snapshot.url)
                         youtubePlayerControlsVisible.value = snapshot.controlsVisible
@@ -993,16 +990,10 @@ internal fun SingleYouTubePage(
     DisposableEffect(webView) {
         fun runCommand(command: WebVideoCommand) {
             adResume.learnerCommand(command)
-            if (command != WebVideoCommand.Play) currentPip.resume = null
             if (command == WebVideoCommand.Pause) controller.pause()
-            val pipPlay = command == WebVideoCommand.Play && currentPip.resume != null
-            if (command == WebVideoCommand.Play && (pipPlay || !lifecycleStarted)) keepPageShownOffScreen()
+            if (command == WebVideoCommand.Play && !lifecycleStarted) keepPageShownOffScreen()
             if (webView.url.orEmpty().let(::isVideoSiteUrl)) {
-                val script = if (pipPlay) pipPlayScript() else webVideoCommandScript(command)
-                webView.evaluateJavascript(script) {
-                    pollNow.trySend(Unit)
-                    refreshMediaState()
-                }
+                webView.evaluateJavascript(webVideoCommandScript(command)) { refreshMediaState() }
             }
         }
         val token = WebVideoBridge.bindCommands(::runCommand)
@@ -1118,14 +1109,7 @@ internal fun SingleYouTubePage(
 
     FullscreenVideoRotation(fullscreen = fullscreenSession != null, webView = webView)
 
-    BindAutomaticPip(webView, pip, fullscreenSession != null)
-    val videoWindow = LocalVideoWindow.current
     fullscreenSession?.let { session ->
-        DisposableEffect(videoWindow, session.view) {
-            videoWindow?.fullscreenView = session.view
-            onDispose { videoWindow?.fullscreenView = null }
-        }
-        if (videoWindow?.pinned == true) return@let
         Dialog(
             onDismissRequest = { webView.webChromeClient?.onHideCustomView() },
             properties = DialogProperties(
@@ -1141,7 +1125,21 @@ internal fun SingleYouTubePage(
             // video here: the word tap bar stayed open until its X (lion737, Discussion #81, 2026-12-04).
             val phraseSelection = rememberPhraseSelection()
             Box(Modifier.fillMaxSize().background(Color.Black).clearPhraseSelectionOnTapElsewhere(phraseSelection)) {
-                FullscreenVideoSurface(session.view)
+                AndroidView(
+                    factory = { frameContext ->
+                        (session.view.parent as? ViewGroup)?.removeView(session.view)
+                        OffScreenPlaybackFrame(frameContext) { WebVideoBridge.playback.value.isPlaying() }.apply {
+                            addView(
+                                session.view,
+                                FrameLayout.LayoutParams(
+                                    ViewGroup.LayoutParams.MATCH_PARENT,
+                                    ViewGroup.LayoutParams.MATCH_PARENT,
+                                ),
+                            )
+                        }
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                )
                 fullscreenOverlay?.invoke(this)
             }
         }

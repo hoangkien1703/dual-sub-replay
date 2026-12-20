@@ -39,9 +39,5 @@
     <string name="playback_pause">Pausar</string>
     <string name="player_loop_line">Repetir esta linha sem parar</string>
     <string name="player_stop_loop_line">Parar de repetir esta linha</string>
-    <string name="pip_audio">Ouvir em segundo plano</string>
-    <string name="pip_next">Próximo vídeo</string>
-    <string name="pip_no_next">Nenhum próximo vídeo disponível</string>
     <string name="player_pip_unavailable">O modo picture-in-picture está indisponível. Confira as configurações do Android.</string>
-    <string name="pip_resume_failed">A reprodução parou. Expanda o vídeo para continuar.</string>
 </resources>

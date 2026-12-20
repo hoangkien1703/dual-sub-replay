@@ -88,11 +88,12 @@
     <string name="sleep_timer_end_of_video">Videonun sonu</string>
     <string name="sleep_timer_left">%1$d dəq qaldı</string>
     <string name="sleep_timer_description">Vaxt bitəndə videonu dayandırır, arxa planda və ekran sönülü olanda da.</string>
-    <string name="settings_section_playback_title">Şəkil içində şəkil və oxutma</string>
+    <string name="settings_section_playback_title">Oynatma</string>
     <string name="auto_pip">Avtomatik PiP</string>
-    <string name="pip_hint">YouTube videosu oynayarkən tətbiqdən çıxın və videoya üzən pəncərədə baxın. Şaquli və tam ekran rejimlərində işləyir.</string>
+    <string name="pip_hint">Tətbiqdən çıxanda telefondakı videonu kiçik pəncərədə oynatmağa davam edir.</string>
     <string name="pip_captions">PiP subtitrləri</string>
-    <string name="pip_lines_hint">Göstəriləcək mövcud sətirləri seçin. Yalnız video üçün bütün seçimləri ləğv edin. Gizli subtitrlər gizli qalır.</string>
+    <string name="settings_section_explore_pip_title">Üzən pəncərə (PiP)</string>
+    <string name="pip_video_only">Yalnız video</string>
     <string name="pip_top">Yuxarıda göstər</string>
     <string name="sleep_timer_quick_title">Sürətli ayarlarda göstər</string>
     <string name="sleep_timer_quick_description">Yuxu taymerini altyazı panelinin dişli düyməsinin açdığı kiçik menyuya əlavə edir.</string>

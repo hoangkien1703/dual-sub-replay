@@ -64,7 +64,6 @@ internal val WEB_PLAYBACK_SNAPSHOT_INSTALL_SCRIPT: String =
             !$VIDEO_SITE_HOST_CHECK) return null;
         const videos = Array.from(document.querySelectorAll('video'));
         const video = videos.find(function(item) { return !item.paused && !item.ended; })
-          || document.querySelector('video[data-dual-sub-pip="video"]')
           || videos.find(function(item) { return item.readyState > 0; })
           || videos[0];
         let clock = window.__dualSubPlaybackClock;
@@ -171,7 +170,7 @@ internal val WEB_PLAYBACK_SNAPSHOT_INSTALL_SCRIPT: String =
           seeking: !!video && video.seeking,
           buffering: !video || video.readyState < 3 || !!(clock.state && clock.state.waiting),
           sessionId: video && clock.state ? clock.state.id : '',
-          paused: !!video && (video.paused === true || video.ended === true),
+          paused: !!video && video.paused === true,
           adShowing: !!player && (player.classList.contains('ad-showing') || player.classList.contains('ad-interrupting')),
           controlsVisible: controlsVisible,
           nativeDialogVisible: nativeDialogVisible,

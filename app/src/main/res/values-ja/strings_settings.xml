@@ -88,11 +88,12 @@
     <string name="sleep_timer_end_of_video">動画の終わり</string>
     <string name="sleep_timer_left">残り %1$d 分</string>
     <string name="sleep_timer_description">時間になると動画を一時停止します。バックグラウンドや画面オフでも動きます。</string>
-    <string name="settings_section_playback_title">ピクチャー イン ピクチャーと再生</string>
+    <string name="settings_section_playback_title">再生</string>
     <string name="auto_pip">自動 PiP</string>
-    <string name="pip_hint">YouTube 動画の再生中にアプリを離れると、小さなウィンドウで再生が続きます。縦画面でも全画面でも使えます。</string>
+    <string name="pip_hint">アプリを離れても、スマホの動画を小さなウィンドウで再生し続けます。</string>
     <string name="pip_captions">PiP の字幕</string>
-    <string name="pip_lines_hint">表示する行を選びます。すべて解除すると動画のみになります。非表示の字幕は表示されません。</string>
+    <string name="settings_section_explore_pip_title">フローティング ウィンドウ (PiP)</string>
+    <string name="pip_video_only">動画のみ</string>
     <string name="pip_top">上部に表示</string>
     <string name="sleep_timer_quick_title">クイック設定に表示</string>
     <string name="sleep_timer_quick_description">字幕パネルの歯車で開く小さなメニューにスリープタイマーを追加します。</string>

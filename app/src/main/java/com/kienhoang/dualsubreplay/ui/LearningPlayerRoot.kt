@@ -673,10 +673,8 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
                 onNavigationVisibilityChange = { navigationOpen = it },
             )
 
-            if (videoWindow.pinned) {
-                PinnedVideo(videoWindow, state)
-                return@Box
-            }
+            // In picture-in-picture only the Explore video shows; the YouTube overlay stays out of it.
+            if (videoWindow.pinned) return@Box
             val videoOverlayShown =
                 !youtubeDialogVisible && !navigationOpen && state.onboardingCompleted &&
                     state.guideCompleted && state.dailyGoalPromptCompleted &&

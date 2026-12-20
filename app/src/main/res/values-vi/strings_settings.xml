@@ -88,11 +88,12 @@
     <string name="sleep_timer_end_of_video">Hết video</string>
     <string name="sleep_timer_left">Còn %1$d phút</string>
     <string name="sleep_timer_description">Tạm dừng video khi hết giờ, kể cả khi chạy nền và tắt màn hình.</string>
-    <string name="settings_section_playback_title">Hình trong hình và phát video</string>
+    <string name="settings_section_playback_title">Phát video</string>
     <string name="auto_pip">Tự động bật PiP</string>
-    <string name="pip_hint">Rời ứng dụng khi video YouTube đang phát để xem tiếp trong cửa sổ nổi. Dùng được cả khi xem dọc và toàn màn hình.</string>
+    <string name="pip_hint">Tiếp tục phát video trên điện thoại trong một cửa sổ nhỏ khi bạn rời ứng dụng.</string>
     <string name="pip_captions">Phụ đề trong PiP</string>
-    <string name="pip_lines_hint">Chọn các dòng có sẵn để hiển thị. Bỏ chọn tất cả để chỉ xem video. Phụ đề đã ẩn vẫn được ẩn.</string>
+    <string name="settings_section_explore_pip_title">Cửa sổ nổi (PiP)</string>
+    <string name="pip_video_only">Chỉ video</string>
     <string name="pip_top">Hiện ở trên</string>
     <string name="sleep_timer_quick_title">Hiện trong cài đặt nhanh</string>
     <string name="sleep_timer_quick_description">Thêm Hẹn giờ tắt vào menu nhỏ mở từ nút bánh răng của khung phụ đề.</string>

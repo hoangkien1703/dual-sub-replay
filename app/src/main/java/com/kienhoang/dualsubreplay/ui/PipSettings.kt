@@ -64,15 +64,15 @@ internal fun rememberPipCaptions() =
         )
     }
 
+/** What one of the Settings → Explore sections shows. */
 @Composable
-internal fun ExploreSettingsSection() {
-    if (!LocalTvLayout.current) {
-        PipSettings()
-    }
+internal fun ExploreSettingsSection(section: MoreSettingsSection) {
+    if (section == MoreSettingsSection.EXPLORE_PIP) ExplorePipSettingsSection() else ExplorePipSubtitlesSettingsSection()
 }
 
+/** Settings → Explore → Floating window (PiP): the switch that lets an Explore video float when the learner leaves the app. */
 @Composable
-internal fun PipSettings() {
+private fun ExplorePipSettingsSection() {
     val context = LocalContext.current
     val prefs = remember(context) { studyPreferences(context) }
     val enabled by rememberAutoPip()
@@ -86,9 +86,14 @@ internal fun PipSettings() {
         testTag = "auto_pip",
         enabled = supported,
     )
+}
+
+/** Settings → Explore → PiP subtitles: which lines the floating window shows, where, how big and on how dark a band. */
+@Composable
+private fun ExplorePipSubtitlesSettingsSection() {
+    val context = LocalContext.current
+    val prefs = remember(context) { studyPreferences(context) }
     Column(Modifier.fillMaxWidth().settingAnchor("pip_captions")) {
-        SettingsSubheading(stringResource(R.string.pip_captions))
-        SettingsHint(stringResource(R.string.pip_lines_hint))
         val options by rememberPipCaptions()
         val normalOrder by rememberStoredSetting(TRANSLATION_POSITION_PREFERENCE) {
             storedTranslationPosition(it.getString(TRANSLATION_POSITION_PREFERENCE, null))
@@ -103,6 +108,14 @@ internal fun PipSettings() {
         }) { Text(stringResource(R.string.settings_reset)) }
     }
 }
+
+/** The line names the PiP subtitles row shows under its title, in the window's order; none means video only. */
+internal fun pipLineNames(options: PipCaptions): List<Int> =
+    listOfNotNull(
+        R.string.settings_colored_lines_original.takeIf { options.original },
+        R.string.settings_colored_lines_translation.takeIf { options.translation },
+        R.string.settings_third_line_title.takeIf { options.third },
+    ).ifEmpty { listOf(R.string.pip_video_only) }
 
 @Composable
 @OptIn(ExperimentalLayoutApi::class)

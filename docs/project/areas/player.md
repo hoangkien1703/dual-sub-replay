@@ -45,14 +45,12 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
 
 ## Automatic picture-in-picture
 
-Settings → Video → Picture-in-picture & playback offers Automatic PiP (off by default).
-The accepted playback snapshot arms Android 12+ automatic entry or the Android 8–11
-user-leave callback only for a playing YouTube video. Keep the WebView mounted.
-In fullscreen, move the Chromium custom view between the dialog and the activity.
-For inline playback, InlinePip.kt temporarily isolates the playing video on the page.
-The caption layer follows the playback cursor, with only Original selected by default.
-Native PiP actions use the page player. Background audio follows `playsOffScreen`.
-PiP Play and headphones ask the visible player to resume. A new request cancels the
-previous one. Keep the headphones action available when paused where background
-playback is supported. Confirm both page and media-session playback before moving
-the task to the background, since the lifecycle observer pauses a stopped video.
+Settings → Explore → Floating window (PiP) offers Automatic PiP (off by default, GitHub build,
+phones only). It arms Android 12+ automatic entry or the Android 8–11 user-leave callback only
+for a playing Explore phone video (`BindLocalVideoPip` in `ui/VideoPictureInPicture.kt`).
+YouTube tabs never enter PiP: do not force YouTube to keep playing in a floating window
+(YouTube terms and Play policy). In PiP only the Explore video and the lines chosen under
+Settings → Explore → PiP subtitles show (Original only by default); the YouTube overlay and the
+Explore page header stay out. Play and Pause are the only PiP actions. The Explore video pauses
+on ON_STOP, not ON_PAUSE, so it keeps playing in the floating window and pauses when it closes.
+Website PiP (`BindWebVideoPip`) exists but is not connected yet.

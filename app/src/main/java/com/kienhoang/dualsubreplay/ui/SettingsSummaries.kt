@@ -69,6 +69,7 @@ internal data class SettingsSummaryState(
     val sleepTimer: SleepTimerChoice? = null,
     val sleepTimerMinutesLeft: Int = 0,
     val autoPip: Boolean = false,
+    val pipCaptions: PipCaptions = PipCaptions(),
     val sleepTimerInQuickSettings: Boolean = false,
     val wholeTranscript: Boolean = false,
     val suggestLyrics: Boolean = DEFAULT_SUGGEST_LYRICS,
@@ -141,7 +142,7 @@ internal fun settingsSectionSummary(
         MoreSettingsSection.TABS ->
             listOf(SummaryPart.Value(R.string.tabs_different_accounts_title, onOff(state.differentTabAccounts)))
         MoreSettingsSection.PLAYBACK -> playbackSummary(state)
-        MoreSettingsSection.EXPLORE -> listOf(SummaryPart.Value(R.string.auto_pip, onOff(state.autoPip)))
+        MoreSettingsSection.EXPLORE_PIP, MoreSettingsSection.EXPLORE_PIP_SUBTITLES -> exploreSummary(section, state)
         MoreSettingsSection.MUSIC -> musicSummary(state, playStore)
         MoreSettingsSection.COLORS -> listOf(SummaryPart.Label(state.appColors.labelRes))
         MoreSettingsSection.AI_ASSISTANT -> aiSummary(state.ai)
@@ -151,6 +152,17 @@ internal fun settingsSectionSummary(
         // Nothing to switch here, so the line says what the section does.
         MoreSettingsSection.BACKUP, MoreSettingsSection.GAME_CONTROLLER, MoreSettingsSection.ABOUT ->
             listOf(SummaryPart.Label(fixedSummary(section)))
+    }
+
+/** Floating window (PiP): whether it is on; PiP subtitles: the lines it shows. */
+private fun exploreSummary(
+    section: MoreSettingsSection,
+    state: SettingsSummaryState,
+): List<SummaryPart> =
+    if (section == MoreSettingsSection.EXPLORE_PIP) {
+        listOf(SummaryPart.Value(R.string.auto_pip, onOff(state.autoPip)))
+    } else {
+        pipLineNames(state.pipCaptions).map { SummaryPart.Label(it) }
     }
 
 /** Text size, then where the translation sits. */
@@ -306,6 +318,7 @@ internal fun rememberSettingsSummaryState(pageValues: SettingsSummaryState): Set
     val betaSites by rememberBetaSitesOn()
     val textOnTheVideo by rememberStoredSetting(BETA_SCREEN_TEXT_PREFERENCE) { it.getBoolean(BETA_SCREEN_TEXT_PREFERENCE, false) }
     val autoPip by rememberAutoPip()
+    val pipCaptions by rememberPipCaptions()
     val sleepTimer by SleepTimer.run.collectAsState()
     val sleepTimerMinutesLeft = rememberSleepTimerMinutesLeft(sleepTimer)
     val sleepTimerInQuickSettings by rememberSleepTimerInQuickSettings()
@@ -334,6 +347,7 @@ internal fun rememberSettingsSummaryState(pageValues: SettingsSummaryState): Set
         ads = ads,
         differentTabAccounts = differentTabAccounts,
         autoPip = autoPip,
+        pipCaptions = pipCaptions,
         sleepTimer = sleepTimer?.choice,
         sleepTimerMinutesLeft = sleepTimerMinutesLeft,
         sleepTimerInQuickSettings = sleepTimerInQuickSettings,
