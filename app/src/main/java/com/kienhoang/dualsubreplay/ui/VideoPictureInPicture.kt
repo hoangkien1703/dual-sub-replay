@@ -2,12 +2,14 @@ package com.kienhoang.dualsubreplay.ui
 
 import android.app.PictureInPictureParams
 import android.content.pm.PackageManager
+import android.graphics.Rect
 import android.os.Build
 import android.util.Rational
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebView
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
@@ -22,11 +24,21 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.app.PictureInPictureModeChangedInfo
 import androidx.core.util.Consumer
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kienhoang.dualsubreplay.playback.WebVideoBridge
 import com.kienhoang.dualsubreplay.playback.isPlaying
 
-/** The activity and its fullscreen dialog share one Chromium custom view. */
+/** Fullscreen custom view hosted directly in MainActivity so PiP never detaches its SurfaceView. */
+internal class FullscreenHost(
+    val view: View,
+    val webView: WebView,
+    val overlay: (@Composable BoxScope.() -> Unit)?,
+    val onDismiss: () -> Unit,
+)
+
+/** Shared activity-level host state for fullscreen video and picture-in-picture mode. */
 internal class VideoWindow {
+    var fullscreen by mutableStateOf<FullscreenHost?>(null)
     var fullscreenView by mutableStateOf<View?>(null)
     var pinned by mutableStateOf(false)
 }
@@ -80,6 +92,38 @@ internal fun canAutoPip(
     url: String,
 ): Boolean = enabled && !tv && playing && isYouTubeWebUrl(url) && isPlayableVideoPage(url)
 
+private fun pipSourceRectHint(
+    webView: WebView,
+    fullscreen: Boolean,
+    playerFrame: PagePlayerFrame?,
+): Rect? {
+    if (!webView.isAttachedToWindow || webView.width <= 0 || webView.height <= 0) return null
+    val rect = Rect()
+    if (!webView.getGlobalVisibleRect(rect) || rect.isEmpty) return null
+    if (!fullscreen && playerFrame != null) {
+        val bottom = rect.top + (rect.height() * playerFrame.bottomFraction).toInt()
+        if (bottom > rect.top && bottom <= rect.bottom) rect.bottom = bottom
+    }
+    return rect.takeUnless { it.isEmpty }
+}
+
+private fun buildPipParams(
+    activity: ComponentActivity,
+    ready: Boolean,
+    playing: Boolean,
+    pinned: Boolean,
+    sourceRect: Rect?,
+): PictureInPictureParams {
+    val builder = PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9))
+    if (ready || pinned) builder.setActions(activity.remotePipActions(playing))
+    sourceRect?.let { builder.setSourceRectHint(it) }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        builder.setAutoEnterEnabled(ready)
+        builder.setSeamlessResizeEnabled(false)
+    }
+    return builder.build()
+}
+
 @Composable
 internal fun BindAutomaticPip(
     webView: WebView,
@@ -90,25 +134,38 @@ internal fun BindAutomaticPip(
     val activity = LocalContext.current.findActivity() as? ComponentActivity ?: return
     if (!remember(activity) { activity.supportsVideoPip() }) return
     val enabled by rememberAutoPip()
+    val playerFrame by youtubePlayerFrame.collectAsStateWithLifecycle()
     val ready = canAutoPip(enabled, LocalTvLayout.current, playback.playing, playback.url)
     if (window.pinned) {
         BindPipActions(activity, webView, playback)
-        ConfirmPipResume(activity, webView, playback)
+        ConfirmPipResume(activity, webView, playback, fullscreen)
+        DisposableEffect(webView, playback.session) {
+            webView.evaluateJavascript(PIP_DIAGNOSTIC_INSTALL_SCRIPT, null)
+            onDispose { }
+        }
     }
-    DisposableEffect(activity, ready, playback.playing, window.pinned) {
-        val params = PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9))
-        if (ready || window.pinned) params.setActions(activity.remotePipActions(playback.playing))
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            runCatching { activity.setPictureInPictureParams(params.setAutoEnterEnabled(ready).build()) }
-            onDispose {
-                if (ready) runCatching { activity.setPictureInPictureParams(params.setAutoEnterEnabled(false).build()) }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        LaunchedEffect(activity, ready, playback.playing, window.pinned, fullscreen, playerFrame) {
+            val sourceRect = pipSourceRectHint(webView, fullscreen, playerFrame)
+            runCatching {
+                activity.setPictureInPictureParams(buildPipParams(activity, ready, playback.playing, window.pinned, sourceRect))
             }
-        } else {
-            if (window.pinned) runCatching { activity.setPictureInPictureParams(params.build()) }
+        }
+        DisposableEffect(activity) {
+            onDispose {
+                val off = PictureInPictureParams.Builder().setAutoEnterEnabled(false).build()
+                runCatching { activity.setPictureInPictureParams(off) }
+            }
+        }
+    } else {
+        DisposableEffect(activity, ready, playback.playing, window.pinned, fullscreen, playerFrame) {
+            val sourceRect = pipSourceRectHint(webView, fullscreen, playerFrame)
+            val params = buildPipParams(activity, ready, playback.playing, window.pinned, sourceRect)
+            if (window.pinned) runCatching { activity.setPictureInPictureParams(params) }
             val leave =
                 Runnable {
                     if (ready && !activity.isInPictureInPictureMode && !activity.isFinishing) {
-                        runCatching { activity.enterPictureInPictureMode(params.build()) }
+                        runCatching { activity.enterPictureInPictureMode(params) }
                     }
                 }
             activity.addOnUserLeaveHintListener(leave)
@@ -152,21 +209,45 @@ internal fun pictureInPictureLines(
         .filter { it.isNotBlank() }
 }
 
+/**
+ * Hosts Chromium's fullscreen custom view and PiP caption overlay in MainActivity's root Box.
+ * Keeping fullscreen here instead of a Dialog avoids detaching its SurfaceView on PiP entry.
+ */
+@Composable
+internal fun FullscreenAndPipHost(
+    window: VideoWindow,
+    state: DualSubUiState,
+) {
+    val fullscreen = window.fullscreen
+    val legacyView = window.fullscreenView
+    if (fullscreen == null && !window.pinned) return
+    val options by rememberPipCaptions()
+    Box(Modifier.fillMaxSize()) {
+        if (fullscreen != null) {
+            Box(Modifier.fillMaxSize().background(Color.Black)) {
+                FullscreenVideoSurface(fullscreen.view)
+                if (!window.pinned) {
+                    BackHandler { fullscreen.onDismiss() }
+                    RemeasureFullscreenInsets(fullscreenView = fullscreen.view, webView = fullscreen.webView)
+                    fullscreen.overlay?.invoke(this)
+                }
+            }
+        } else if (window.pinned) {
+            legacyView?.let { FullscreenVideoSurface(it) }
+        }
+        if (window.pinned) {
+            val current = state.withCursor(currentPlaybackCursor(state))
+            val lines = pictureInPictureLines(current, learningOverlayContent(current), options)
+            if (lines.isNotEmpty()) PipText(lines, options)
+        }
+    }
+}
+
 @Composable
 internal fun PinnedVideo(
     window: VideoWindow,
     state: DualSubUiState,
-) {
-    if (!window.pinned) return
-    val options by rememberPipCaptions()
-    Box(Modifier.fillMaxSize()) {
-        // Inline video stays in its original AndroidView under this transparent caption layer.
-        window.fullscreenView?.let { FullscreenVideoSurface(it) }
-        val current = state.withCursor(currentPlaybackCursor(state))
-        val lines = pictureInPictureLines(current, learningOverlayContent(current), options)
-        if (lines.isNotEmpty()) PipText(lines, options)
-    }
-}
+) = FullscreenAndPipHost(window, state)
 
 @Composable
 private fun BoxScope.PipText(
