@@ -23,6 +23,7 @@ internal enum class ProblemArea(
     CAPTIONS("Captions"),
     APP_UPDATE("App update"),
     REMOTE_SWITCHES("Remote switches"),
+    PIP_PLAYBACK("PiP playback"),
 }
 
 /** One problem, [count] times in a row, the last at [timeMs]. */

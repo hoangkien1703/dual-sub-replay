@@ -1,6 +1,9 @@
 package com.kienhoang.dualsubreplay.ui
 
+import com.kienhoang.dualsubreplay.playback.WebVideoPlayback
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class VideoPictureInPictureTest {
@@ -89,5 +92,24 @@ class VideoPictureInPictureTest {
         assertEquals(listOf("Hola", "Bonjour", "Hello"), pictureInPictureLines(state, three, options))
         assertEquals(listOf("Hello"), pictureInPictureLines(state, content.copy(translatedText = null), options))
         assertEquals(emptyList<String>(), pictureInPictureLines(state, content, PipCaptions(original = false, translation = false)))
+    }
+
+    @Test
+    fun pipResumeConfirmsSustainedPlayWithoutWaitingForSlowMediaPoll() {
+        val paused = WebVideoPlayback("vid1", "Title", paused = true, positionMs = 1_000, durationMs = 60_000, playbackRate = 1f)
+        val playing = paused.copy(paused = false)
+        assertFalse(shouldConfirmPipResume(pipPlaying = true, media = paused, videoId = "vid1", audioOnly = false, stablePipTicks = 1))
+        assertTrue(shouldConfirmPipResume(pipPlaying = true, media = paused, videoId = "vid1", audioOnly = false, stablePipTicks = 2))
+        assertFalse(shouldConfirmPipResume(pipPlaying = true, media = paused, videoId = "vid1", audioOnly = true, stablePipTicks = 5))
+        assertTrue(shouldConfirmPipResume(pipPlaying = true, media = playing, videoId = "vid1", audioOnly = true, stablePipTicks = 1))
+    }
+
+    @Test
+    fun pipDiagnosticSummaryFormatsPrivacySafeFields() {
+        val summary = formatPipDiagnostic(false, false, true, false, "STARTED", "\"rs=4,p=true;play,pauseCall:ytp\"")
+        assertTrue(summary.contains("pip=false"))
+        assertTrue(summary.contains("fs=true"))
+        assertTrue(summary.contains("lc=STARTED"))
+        assertTrue(summary.contains("js=rs=4,p=true;play,pauseCall:ytp"))
     }
 }
