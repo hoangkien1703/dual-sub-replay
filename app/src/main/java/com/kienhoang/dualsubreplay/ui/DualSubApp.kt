@@ -424,6 +424,38 @@ private fun SelectedWordDialog(
     }
 }
 
+private enum class PlayerPanel { NONE, SIDE, OVER_VIDEO, BUBBLE }
+
+private fun DualSubUiState.playerPanel(
+    pinned: Boolean,
+    nativeDialogVisible: Boolean,
+    tvLayout: Boolean,
+    orientation: Int,
+    mode: PlayerExperienceMode,
+): PlayerPanel {
+    if (pinned || nativeDialogVisible || activeVideoId == null) return PlayerPanel.NONE
+    if (tracksVisible() && subtitlePanelVisible) {
+        val split =
+            shouldUseLandscapeSplit(
+                splitEnabled = landscapeSplitWanted(landscapeSplitEnabled, tvLayout),
+                subtitlePanelVisible = subtitlePanelVisible,
+                hasActiveVideo = true,
+                orientation = orientation,
+            )
+        return if (split) PlayerPanel.SIDE else PlayerPanel.OVER_VIDEO
+    }
+    return if (mode == PlayerExperienceMode.TRANSCRIPT_PANEL) PlayerPanel.BUBBLE else PlayerPanel.NONE
+}
+
+@Composable
+private fun playerInsets(
+    pinned: Boolean,
+    orientation: Int,
+): WindowInsets {
+    if (pinned || orientation == Configuration.ORIENTATION_LANDSCAPE) return WindowInsets(0, 0, 0, 0)
+    return WindowInsets.safeDrawing
+}
+
 @Composable
 @Suppress("LongMethod")
 private fun DualSubExperience(
@@ -554,24 +586,12 @@ private fun DualSubExperience(
     val nativeDialogVisible by youtubeNativeDialogVisible.collectAsStateWithLifecycle()
     val playerFrame by youtubePlayerFrame.collectAsStateWithLifecycle()
     val pinned = LocalVideoWindow.current?.pinned == true
-    val tracksVisible = state.tracksVisible() && !pinned
     // The TV layout opens on TV home and always keeps the panel beside the video.
     val tvLayout = LocalTvLayout.current
     var tvHomeShown by rememberSaveable { mutableStateOf(true) }
-    val sideBySide =
-        tracksVisible && !nativeDialogVisible &&
-            shouldUseLandscapeSplit(
-                splitEnabled = landscapeSplitWanted(state.landscapeSplitEnabled, tvLayout),
-                subtitlePanelVisible = state.subtitlePanelVisible,
-                hasActiveVideo = state.activeVideoId != null,
-                orientation = configuration.orientation,
-            )
-    val contentInsets =
-        if (pinned || configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
-            WindowInsets(0, 0, 0, 0)
-        } else {
-            WindowInsets.safeDrawing
-        }
+    val panel = state.playerPanel(pinned, nativeDialogVisible, tvLayout, configuration.orientation, effectivePlayerMode)
+    val sideBySide = panel == PlayerPanel.SIDE
+    val contentInsets = playerInsets(pinned, configuration.orientation)
     val liveCaptionCaptureEnabled = shouldCaptureCaptionsForPresentation(state, effectivePlayerMode)
 
     LaunchedEffect(externalSettingsRequestId) {
@@ -722,7 +742,7 @@ private fun DualSubExperience(
                 }
 
                 if (pinned) return@Box
-                if (tracksVisible && !nativeDialogVisible && !sideBySide && state.activeVideoId != null && state.subtitlePanelVisible) {
+                if (panel == PlayerPanel.OVER_VIDEO) {
                     val panelContent: @Composable (Modifier) -> Unit = { panelModifier ->
                         SubtitlePanel(
                             state = state,
@@ -749,13 +769,9 @@ private fun DualSubExperience(
                                 .fillMaxHeight(0.60f),
                         )
                     }
-                } else if (
-                    !nativeDialogVisible && !sideBySide &&
-                    state.activeVideoId != null &&
-                    effectivePlayerMode == PlayerExperienceMode.TRANSCRIPT_PANEL
-                ) {
+                } else if (panel == PlayerPanel.BUBBLE) {
                     CompositionLocalProvider(LocalBubbleArrivalPulse provides bubbleArrivalPulse) {
-                        MovableSubtitleFab(onClick = { if (tracksVisible) onShowSubtitles() else showSettings = true })
+                        MovableSubtitleFab(onClick = { if (state.tracksVisible()) onShowSubtitles() else showSettings = true })
                     }
                 }
                 // Holiday fireworks, snow or petals for a few seconds when the app opens (HolidayEffects.kt).
