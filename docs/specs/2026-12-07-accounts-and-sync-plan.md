@@ -2,10 +2,23 @@
 
 ## Status
 
-Draft (plan). The owner decided the direction on 2026-12-07: **Supabase, built after the v2.0.0 public
-Play launch**. Only the first prep step is done ([saved-words sync prep](2026-12-07-saved-words-sync-prep.md)).
-Each later phase gets its own spec before coding. Full research report (backends, costs, sources):
-https://claude.ai/artifact/W9WCMkiwdueDbZZhwhU96d
+Development started before the public Play launch. The [saved-word preparation](2026-12-07-saved-words-sync-prep.md)
+is complete. [PR 510](https://github.com/hoangkien1703/dual-sub-replay/pull/510) covers the Android implementation.
+Google sign-in and cross-device sync still need verification before rollout.
+
+## Current plan (2026-12-20)
+
+- **Play build only.** The first beta uses Supabase for sign-in and sync. The GitHub build keeps local study
+  and manual backup without an account.
+- **Google sign-in only** for the first beta. No email + password, still no phone/SMS.
+- **200 cloud words to start.** Up to 200 saved words sync; extra words stay on the phone. Local words, local
+  study and manual backup stay unlimited and work with no account. The cloud limit may change after storage
+  and traffic are measured.
+- **Unchanged:** accounts stay optional, "Get started" never asks for one, and no billing or paid perks are in
+  this step.
+
+The sections below preserve the original 2026-12-07 plan and its [research](https://claude.ai/artifact/W9WCMkiwdueDbZZhwhU96d).
+Where they differ, follow the current plan above.
 
 ## Decisions (owner, 2026-12-07)
 
@@ -13,11 +26,12 @@ https://claude.ai/artifact/W9WCMkiwdueDbZZhwhU96d
   word data: Cloudflare Workers + D1.
 - **Accounts are optional and free forever.** "Get started" never asks for an account. Signing in only adds
   sync and backup. Every feature works without an account.
-- **Sign-in methods:** Google (Credential Manager picker; browser flow on phones without Google Play
+- **Sign-in methods** (replaced on 2026-12-20: Google only for the first beta)**:** Google (Credential Manager picker; browser flow on phones without Google Play
   services) and email + password. **No phone/SMS sign-in**: about $0.12 per SMS to Vietnam, Vietnam blocks
   unregistered senders, and SMS sign-up pages attract SMS-pumping fraud. Passkeys later.
-- **Timing:** after v2.0.0 is public, so the launch review does not also cover accounts.
-- **Word sync is unlimited for everyone.** Saved words, Practice state and settings sync with no free/paid
+- **Timing:** after v2.0.0 is public, so the launch review does not also cover accounts. (Replaced on
+  2026-12-20: Play build sync work started before the launch.)
+- **Word sync is unlimited for everyone** (replaced on 2026-12-20: 200 cloud words to start)**.** Saved words, Practice state and settings sync with no free/paid
   difference: about 1.5 KB per word, so even 1,000 words cost about $0.0002 a month on Supabase Pro. One
   very high safety limit applies to every account alike (for example 50,000 words) to stop bots and abuse.
 - **Supporter perk: clip and picture sync.** Anki sentence clips and pictures (about 25 KB each, roughly 20
@@ -28,7 +42,7 @@ https://claude.ai/artifact/W9WCMkiwdueDbZZhwhU96d
 
 1. **Done: local prep.** `vocabulary.db` v2 keeps `updated_at` per word and `deleted_words` records.
 2. **v2.0.0 public Play launch.** No accounts in it.
-3. **Accounts (beta) in the GitHub build.** Supabase Free project; first screen; avatar button; Account
+3. **Accounts (beta) in the GitHub build.** (Dropped on 2026-12-20: sync is Play build only.) Supabase Free project; first screen; avatar button; Account
    page; sync of saved words, Practice state and shareable settings; delete account in the app and on the
    web. The Play build leaves the code out (like Bilibili) until phase 4.
 4. **Accounts in the Play build.** Update the Data safety form, privacy policy (`PRIVACY.md` + site) and
