@@ -65,6 +65,13 @@ internal fun rememberPipCaptions() =
     }
 
 @Composable
+internal fun ExploreSettingsSection() {
+    if (!LocalTvLayout.current) {
+        PipSettings()
+    }
+}
+
+@Composable
 internal fun PipSettings() {
     val context = LocalContext.current
     val prefs = remember(context) { studyPreferences(context) }
