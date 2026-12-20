@@ -1,0 +1,10 @@
+# Only for tools/apk_patch.py's format 2 patches (docs/specs/2026-12-20-finer-update-patches.md).
+# bsdiff4 1.4.4 (BSD licence, https://github.com/ilanschnell/bsdiff4), pinned by hash. Install with:
+#   python3 -m pip install --only-binary :all: --require-hashes -r tools/requirements-patches.txt
+bsdiff4==1.4.4 \
+    --hash=sha256:9af101d128acf384c8f4ee68d85a0d43228f043841f5039193496f80403910a3 \
+    --hash=sha256:d11d5cb771f2ce19bf82245106c0ee09b4e85f379f816074916bc93b20e84e71 \
+    --hash=sha256:61ef68db8fb42c084850aeedb8331b247dba60eccf3dfdc26295d6d622b2296d \
+    --hash=sha256:72c8852c5ee5af1467384f6c9367276db2a118f5a86c6d39a37e9b909591ef1b \
+    --hash=sha256:e47cf1d49818ac0a73d455eead8b73b4c5466fb7927a9306b35ac1c4bd1882f3 \
+    --hash=sha256:8fccc83b422385cc0227acb0ad2c3d86f8d32668c7c75752bff5b56700aaf28f

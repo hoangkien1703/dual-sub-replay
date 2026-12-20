@@ -3,10 +3,13 @@ import io
 import json
 from pathlib import Path
 import random
+import struct
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import zipfile
+import zlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import apk_patch
@@ -41,6 +44,27 @@ def fixture_archives():
                    ("lib/arm64-v8a/libtranslate_jni.so", library, zipfile.ZIP_DEFLATED),
                    ("assets/words.txt", data, zipfile.ZIP_STORED),
                    ("assets/new.txt", b"new file", zipfile.ZIP_STORED)])
+    return old, new
+
+
+def fine_fixture_archives():
+    """Old and new 'APKs' whose classes.dex and resources.arsc change in a few places only."""
+    noise = random.Random(11)
+    words = [bytes(noise.choice(b"abcdefghijklmnop") for _ in range(noise.randint(3, 9))) for _ in range(400)]
+    dex = b" ".join(noise.choice(words) for _ in range(9_000))
+    new_dex = dex[:5_000] + b"a new method" + dex[5_000:30_000] + dex[30_100:] + b" one more class"
+    arsc = bytes(noise.getrandbits(8) for _ in range(12_000))
+    new_arsc = arsc[:6_000] + b"new string" + arsc[6_010:]
+    # Most of an APK is files that do not change, so a format 1 patch is worth making too.
+    library = bytes(noise.getrandbits(8) for _ in range(80_000))
+    old = archive([("AndroidManifest.xml", b"<manifest version='1'/>", zipfile.ZIP_DEFLATED),
+                   ("classes.dex", dex, zipfile.ZIP_DEFLATED),
+                   ("resources.arsc", arsc, zipfile.ZIP_STORED),
+                   ("lib/arm64-v8a/libtranslate_jni.so", library, zipfile.ZIP_DEFLATED)])
+    new = archive([("AndroidManifest.xml", b"<manifest version='2'/>", zipfile.ZIP_DEFLATED),
+                   ("classes.dex", new_dex, zipfile.ZIP_DEFLATED),
+                   ("resources.arsc", new_arsc, zipfile.ZIP_STORED),
+                   ("lib/arm64-v8a/libtranslate_jni.so", library, zipfile.ZIP_DEFLATED)])
     return old, new
 
 
@@ -115,6 +139,108 @@ class ApkPatchTest(unittest.TestCase):
         self.assertGreater(sum(length for _, _, length in apk_patch.copy_plan(old, (FIXTURE / "new.zip").read_bytes())), 30_000)
 
 
+def deflate_sample():
+    """400 kB of made-up words and noise; FineUpdatePatchesTest and ApkDeflateDeviceTest make the same bytes."""
+    seed = 20261220
+
+    def next_number():
+        nonlocal seed
+        seed = (seed * 1103515245 + 12345) & 0x7FFFFFFF
+        return seed
+
+    words = [bytes(97 + next_number() % 26 for _ in range(2 + next_number() % 10)) for _ in range(500)]
+    out = bytearray()
+    while len(out) < 400_000:
+        roll = next_number()
+        if roll % 7 == 0:
+            out.extend(next_number() & 0xFF for _ in range(1 + roll % 50))
+        else:
+            out.extend(words[(roll >> 3) % 500] + b" ")
+    return bytes(out[:400_000])
+
+
+class DeflateTest(unittest.TestCase):
+    def test_this_zlib_deflates_like_the_app_expects(self):
+        # The app's tests check the same numbers with Android's and the JVM's zlib.
+        raw = deflate_sample()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), "7842984308ca1b558bf7fa88a03cb8f81daf3d2efa4d148986b189a2a4e1e2f7")
+        deflated = apk_patch.deflate(raw)
+        self.assertEqual(len(deflated), 91_474)
+        self.assertEqual(hashlib.sha256(deflated).hexdigest(), "788f324fdd76b043c4efcf6253011f9fb8af49ad36a6ebe69f1d7f610ca2b2a5")
+
+
+@unittest.skipUnless(apk_patch.fine_patches_available(), "bsdiff4 is not installed (tools/requirements-patches.txt)")
+class FinePatchTest(unittest.TestCase):
+    def setUp(self):
+        self.old, self.new = fine_fixture_archives()
+
+    def test_fine_patch_rebuilds_the_new_apk_exactly(self):
+        patch = apk_patch.make_patch(self.old, self.new, fine=True)
+        self.assertEqual(patch[8], 2)
+        self.assertEqual(apk_patch.apply_patch(self.old, patch), self.new)
+
+    def test_fine_patch_is_much_smaller_than_sending_changed_files_whole(self):
+        whole = apk_patch.make_patch(self.old, self.new)
+        fine = apk_patch.make_patch(self.old, self.new, fine=True)
+        self.assertLess(len(fine) * 3, len(whole))
+
+    def test_both_changed_files_are_patched_inside(self):
+        plan = apk_patch.fine_plan(self.old, self.new, apk_patch.copy_plan(self.old, self.new))
+        names = {name for name, (start, *_rest) in apk_patch._entry_ranges(self.new).items() if start in plan}
+        self.assertEqual(names, {"classes.dex", "resources.arsc"})
+
+    def test_a_file_this_zlib_cannot_compress_again_is_sent_whole(self):
+        # Level 9 bytes differ from what the phone makes with level 6, so that file is not patched inside.
+        old, new = (self.old, archive([("classes.dex", b"x" * 100 + bytes(range(256)) * 40, zipfile.ZIP_DEFLATED)]))
+        with zipfile.ZipFile(io.BytesIO(new)) as original:
+            raw = original.read("classes.dex")
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w") as output:
+            info = zipfile.ZipInfo("classes.dex", date_time=(1981, 1, 1, 1, 1, 2))
+            output.writestr(info, raw, compress_type=zipfile.ZIP_DEFLATED, compresslevel=1)
+        new = buffer.getvalue()
+        self.assertEqual(apk_patch.fine_plan(old, new, apk_patch.copy_plan(old, new)), {})
+        self.assertEqual(apk_patch.apply_patch(old, apk_patch.make_patch(old, new, fine=True)), new)
+
+    def test_format_1_tools_refuse_the_new_operation(self):
+        patch = bytearray(apk_patch.make_patch(self.old, self.new, fine=True))
+        patch[8] = 1
+        with self.assertRaisesRegex(ValueError, "Unknown patch operation"):
+            apk_patch.apply_patch(self.old, bytes(patch))
+
+    def test_damaged_fine_patch_is_refused(self):
+        patch = apk_patch.make_patch(self.old, self.new, fine=True)
+        ops = bytearray(zlib.decompress(patch[89:]))
+        at = ops.index(bytes([apk_patch.ENTRY]) + struct.pack(">Q", apk_patch._entry_ranges(self.old)["classes.dex"][0]))
+        ops[at + 18] = 3  # An old compression method the format does not know.
+        with self.assertRaisesRegex(ValueError, "Damaged"):
+            apk_patch.apply_patch(self.old, patch[:89] + zlib.compress(bytes(ops)))
+
+    def test_release_offers_both_formats_from_each_release(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(apk_patch, "MIN_FINE_SAVING", 0):
+            root = Path(folder)
+            (root / "new.apk").write_bytes(self.new)
+            (root / "old" / "1.8.24").mkdir(parents=True)
+            (root / "old" / "1.8.24" / "DualSub-Replay.apk").write_bytes(self.old)
+            (root / "old" / "1.8.24" / "update-info.json").write_text(json.dumps(
+                {"version": "1.8.24", "version_code": 116, "sha256": hashlib.sha256(self.old).hexdigest()}))
+            (root / "out").mkdir()
+            entries = apk_patch.make_release_patches(root / "new.apk", root / "old", root / "out")
+            self.assertEqual([entry["name"] for entry in entries],
+                             ["update-from-v1.8.24-v2.patch", "update-from-v1.8.24.patch"])
+            self.assertEqual(entries[0]["format"], 2)
+            self.assertNotIn("format", entries[1])
+            self.assertLess(entries[0]["size"], entries[1]["size"])
+            fine = (root / "out" / entries[0]["name"]).read_bytes()
+            self.assertEqual(apk_patch.apply_patch(self.old, fine), self.new)
+
+    def test_app_fine_fixture_matches_this_tool(self):
+        old = (FIXTURE / "fine-old.zip").read_bytes()
+        patch = (FIXTURE / "fine-new-from-old.patch").read_bytes()
+        self.assertEqual(patch[8], 2)
+        self.assertEqual(apk_patch.apply_patch(old, patch), (FIXTURE / "fine-new.zip").read_bytes())
+
+
 if __name__ == "__main__":
     if "--write-fixture" in sys.argv:
         old, new = fixture_archives()
@@ -122,5 +248,9 @@ if __name__ == "__main__":
         (FIXTURE / "old.zip").write_bytes(old)
         (FIXTURE / "new.zip").write_bytes(new)
         (FIXTURE / "new-from-old.patch").write_bytes(apk_patch.make_patch(old, new))
+        old, new = fine_fixture_archives()
+        (FIXTURE / "fine-old.zip").write_bytes(old)
+        (FIXTURE / "fine-new.zip").write_bytes(new)
+        (FIXTURE / "fine-new-from-old.patch").write_bytes(apk_patch.make_patch(old, new, fine=True))
     else:
         unittest.main()

@@ -96,7 +96,12 @@ jobs:
           persist-credentials: false
 
       - name: Test release and site tooling
-        run: python3 -m unittest discover -s tools/tests -p 'test_*.py' -v
+        run: |
+          set -euo pipefail
+          # bsdiff4, pinned by hash, so the format 2 update patch tests run too (docs/specs/2026-12-20-finer-update-patches.md).
+          python3 -m venv "$RUNNER_TEMP/tools-venv"
+          "$RUNNER_TEMP/tools-venv/bin/python" -m pip install --quiet --only-binary :all: --require-hashes -r tools/requirements-patches.txt
+          "$RUNNER_TEMP/tools-venv/bin/python" -m unittest discover -s tools/tests -p 'test_*.py' -v
 
       - name: Set up Java 17
         if: needs.changes.outputs.device-tests == 'true'

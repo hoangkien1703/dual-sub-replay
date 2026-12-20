@@ -118,6 +118,7 @@ Outside contributors' agents skip this page (see
   `main` runs the full checks again.
 - **Dependabot:** each month, combine the batch into one PR and merge it when CI is green.
 - **No Obtainium.** Distribute through GitHub Releases (with the app's built-in updater) and Google Play only; do not add Obtainium badges, links, or instructions (owner, 2026-12-07).
+- **Small updates through patches only.** Make GitHub updates smaller with APK patches (format 2 patches inside changed files, with format 1 and the whole APK as fallbacks); never download code or scripts outside an APK (agreed with the owner 2026-12-20, [spec](../specs/2026-12-20-finer-update-patches.md)).
 - **PRs open ready for review**, never as drafts ([AGENTS.md](../../AGENTS.md#token-efficient-reading--workflow)).
 
 ## Users and contributors
