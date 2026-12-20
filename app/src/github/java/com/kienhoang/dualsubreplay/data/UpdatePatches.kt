@@ -93,8 +93,7 @@ internal fun previewPatchesFor(
                 size,
                 format,
             )
-        }
-        .sortedByDescending { it.format }
+        }.sortedByDescending { it.format }
         .distinctBy { it.format }
 
 /** The best preview patch from build [fromBuild] to build [toBuild] of pull request [pullRequest]. */
