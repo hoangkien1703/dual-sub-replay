@@ -99,6 +99,32 @@
         ]
       },
       {
+        "image": "tour-explore-web-video.webp",
+        "alt": "Explorar en una página de vídeo de Vimeo: la frase en inglés que suena con su traducción al francés bajo el vídeo, y los botones Flotante, Fijo y Estudiar abajo",
+        "second_image": "tour-explore-local-video.webp",
+        "second_alt": "Explorar reproduce un vídeo guardado en el teléfono en modo Estudiar, con frases en inglés y su traducción al árabe debajo",
+        "title": "Aprende con vídeos de otras webs y de tu teléfono",
+        "body": "Abre Explorar (beta) en el menú lateral. Los vídeos de sitios como Vimeo tienen subtítulos dobles a partir de los subtítulos de la propia página, y los vídeos guardados en tu teléfono también se reproducen con subtítulos dobles.",
+        "ticks": [
+          "Añade un archivo de subtítulos (.srt, .vtt o .lrc), o crea subtítulos para tus propios vídeos con IA y tu clave gratuita de Gemini.",
+          "Toca una frase para volver a oírla. En las webs, elige Flotante, Fijo o Estudiar para colocar los subtítulos.",
+          "Por ahora solo en la versión de GitHub, no en la de Google Play."
+        ]
+      },
+      {
+        "image": "tour-explore-reading.webp",
+        "alt": "Explorar lee un artículo de Wikipedia en inglés, con traducción al italiano bajo el título y bajo el nombre de cada pestaña",
+        "second_image": "tour-explore-reading-paragraph.webp",
+        "second_alt": "Explorar lee un artículo de Wikipedia en inglés, con traducción al italiano bajo el párrafo",
+        "title": "Lee cualquier web con traducción",
+        "body": "Toca el botón de traducir en una página de Explorar y aparece una traducción bajo cada título y párrafo: lees primero el original y compruebas lo que se te escapó.",
+        "ticks": [
+          "Cambia a Solo traducción o Modo lectura para una página más cómoda.",
+          "Selecciona una frase para traducirla, o guarda la página para después.",
+          "Por ahora solo en la versión de GitHub, no en la de Google Play."
+        ]
+      },
+      {
         "image": "tour-ai-help.webp",
         "alt": "Panel del asistente de IA con sugerencias como Qué puede hacer esta app y Explica la frase actual",
         "title": "Ayuda opcional de IA con tu propia clave",

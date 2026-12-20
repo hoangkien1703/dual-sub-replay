@@ -99,6 +99,32 @@
         ]
       },
       {
+        "image": "tour-explore-web-video.webp",
+        "alt": "Vimeo video səhifəsində Kəşf et: videonun altında oxunan ingiliscə cümlə və fransızca tərcüməsi, aşağıda Üzən, Sabit və Öyrən düymələri",
+        "second_image": "tour-explore-local-video.webp",
+        "second_alt": "Kəşf et telefonda saxlanmış videonu Öyrən rejimində oynadır: ingiliscə cümlələr və altında ərəbcə tərcümə",
+        "title": "Başqa saytlardakı və telefonunuzdakı videolarla öyrənin",
+        "body": "Yan menyuda Kəşf et (beta) bölməsini açın. Vimeo kimi saytlardakı videolar səhifənin öz altyazılarından ikidilli altyazı alır, telefonda saxlanmış videolar da ikidilli altyazı ilə oynayır.",
+        "ticks": [
+          "Altyazı faylı (.srt, .vtt və ya .lrc) əlavə edin, ya da öz videolarınız üçün altyazını pulsuz Gemini açarınızla AI-yə yazdırın.",
+          "Cümləni yenidən eşitmək üçün ona toxunun. Saytlarda altyazının yeri üçün Üzən, Sabit və ya Öyrən seçin.",
+          "Hələlik yalnız GitHub versiyasında, Google Play versiyasında yoxdur."
+        ]
+      },
+      {
+        "image": "tour-explore-reading.webp",
+        "alt": "Kəşf et ingiliscə Vikipediya məqaləsini oxuyur: başlığın və hər sekmə adının altında italyanca tərcümə",
+        "second_image": "tour-explore-reading-paragraph.webp",
+        "second_alt": "Kəşf et ingiliscə Vikipediya məqaləsini oxuyur: abzasın altında italyanca tərcümə",
+        "title": "İstənilən saytı tərcümə ilə oxuyun",
+        "body": "Kəşf et bölməsində səhifədəki tərcümə düyməsinə toxunun, hər başlığın və abzasın altında tərcümə görünəcək. Əvvəl orijinalı oxuyun, sonra qaçırdığınız yerləri yoxlayın.",
+        "ticks": [
+          "Səhifəni daha rahat oxumaq üçün Yalnız tərcümə və ya Oxu rejiminə keçin.",
+          "Tərcümə etmək üçün ifadəni seçin, ya da səhifəni sonraya əlfəcinə əlavə edin.",
+          "Hələlik yalnız GitHub versiyasında, Google Play versiyasında yoxdur."
+        ]
+      },
+      {
         "image": "tour-ai-help.webp",
         "alt": "Bu tətbiq nə edə bilir və Hazırkı sətri izah et kimi təklifləri göstərən süni intellekt paneli",
         "title": "Öz açarınızla isteğe bağlı AI köməkçi",

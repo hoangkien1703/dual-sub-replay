@@ -99,6 +99,32 @@
         ]
       },
       {
+        "image": "tour-explore-web-video.webp",
+        "alt": "Explore on a Vimeo video page: the playing English line with its French translation under the video, and Floating, Docked and Study buttons at the bottom",
+        "second_image": "tour-explore-local-video.webp",
+        "second_alt": "Explore playing a video saved on the phone in Study mode, English lines with Arabic translations under it",
+        "title": "Learn from videos on other websites and your phone",
+        "body": "Open Explore (beta) in the side menu. Videos on sites such as Vimeo get dual subtitles from the page's own captions, and videos saved on your phone play with dual subtitles too.",
+        "ticks": [
+          "Add a subtitle file (.srt, .vtt or .lrc), or make subtitles for your own videos with AI and your free Gemini key.",
+          "Tap a line to hear it again. On websites, pick Floating, Docked or Study for the subtitles.",
+          "GitHub version only for now, not in the Google Play version."
+        ]
+      },
+      {
+        "image": "tour-explore-reading.webp",
+        "alt": "Explore reading an English Wikipedia article, with an Italian translation under the title and under each tab name",
+        "second_image": "tour-explore-reading-paragraph.webp",
+        "second_alt": "Explore reading an English Wikipedia article, with an Italian translation under the paragraph",
+        "title": "Read any website with translations",
+        "body": "Tap the translate button on a page in Explore, and a translation appears under each heading and paragraph, so you read the original first and check what you missed.",
+        "ticks": [
+          "Switch to Translation only or Reading mode for an easier page.",
+          "Select a phrase to translate it, or bookmark the page for later.",
+          "GitHub version only for now, not in the Google Play version."
+        ]
+      },
+      {
         "image": "tour-ai-help.webp",
         "alt": "The AI assistant panel with suggestions such as What can this app do and Explain the current line",
         "title": "Optional AI help, with your own key",

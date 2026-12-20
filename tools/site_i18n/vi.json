@@ -105,6 +105,32 @@
         ]
       },
       {
+        "image": "tour-explore-web-video.webp",
+        "alt": "Khám phá trên một trang video Vimeo: câu tiếng Anh đang phát kèm bản dịch tiếng Pháp dưới video, và các nút Nổi, Cố định, Học ở dưới cùng",
+        "second_image": "tour-explore-local-video.webp",
+        "second_alt": "Khám phá đang phát một video lưu trên điện thoại ở chế độ Học, các câu tiếng Anh kèm bản dịch tiếng Ả Rập bên dưới",
+        "title": "Học từ video trên các trang web khác và trên điện thoại",
+        "body": "Mở Khám phá (beta) trong menu bên. Video trên các trang như Vimeo có phụ đề song ngữ từ phụ đề của chính trang đó, và video lưu trên điện thoại cũng phát kèm phụ đề song ngữ.",
+        "ticks": [
+          "Thêm tệp phụ đề (.srt, .vtt hoặc .lrc), hoặc tạo phụ đề cho video của bạn bằng AI với khóa Gemini miễn phí của bạn.",
+          "Chạm vào một câu để nghe lại. Trên trang web, chọn Nổi, Cố định hoặc Học để đặt phụ đề.",
+          "Hiện chỉ có ở bản GitHub, không có ở bản Google Play."
+        ]
+      },
+      {
+        "image": "tour-explore-reading.webp",
+        "alt": "Khám phá đang đọc một bài Wikipedia tiếng Anh, có bản dịch tiếng Ý dưới tiêu đề và dưới tên từng thẻ",
+        "second_image": "tour-explore-reading-paragraph.webp",
+        "second_alt": "Khám phá đang đọc một bài Wikipedia tiếng Anh, có bản dịch tiếng Ý dưới đoạn văn",
+        "title": "Đọc mọi trang web kèm bản dịch",
+        "body": "Chạm nút dịch trên một trang trong Khám phá, bản dịch sẽ hiện dưới mỗi tiêu đề và đoạn văn, để bạn đọc bản gốc trước rồi kiểm tra chỗ chưa hiểu.",
+        "ticks": [
+          "Chuyển sang Chỉ bản dịch hoặc Chế độ đọc để trang dễ đọc hơn.",
+          "Chọn một cụm từ để dịch, hoặc đánh dấu trang để đọc sau.",
+          "Hiện chỉ có ở bản GitHub, không có ở bản Google Play."
+        ]
+      },
+      {
         "image": "tour-ai-help.webp",
         "alt": "Bảng trợ lý AI với các gợi ý như ứng dụng làm được gì và giải thích câu hiện tại",
         "title": "Trợ lý AI tùy chọn, dùng khóa của bạn",

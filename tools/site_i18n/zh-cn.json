@@ -99,6 +99,32 @@
         ]
       },
       {
+        "image": "tour-explore-web-video.webp",
+        "alt": "在 Vimeo 视频页面使用探索：视频下方是正在播放的英文句子和法语翻译，底部有 悬浮、固定和学习按钮",
+        "second_image": "tour-explore-local-video.webp",
+        "second_alt": "探索以学习模式播放手机里保存的视频：英文句子下方是阿拉伯语翻译",
+        "title": "用其他网站和手机里的视频学习",
+        "body": "在侧边菜单打开“探索（测试版）”。Vimeo 等网站的视频会用页面自带的字幕显示双语字幕，手机里保存的视频也能带双语字幕播放。",
+        "ticks": [
+          "添加字幕文件（.srt、.vtt 或 .lrc），或用你自己的免费 Gemini 密钥让 AI 为你的视频生成字幕。",
+          "点一句即可再听一遍。在网站上可以选择悬浮、固定或学习 来放置字幕。",
+          "目前仅限 GitHub 版，Google Play 版没有。"
+        ]
+      },
+      {
+        "image": "tour-explore-reading.webp",
+        "alt": "用探索阅读一篇英文维基百科文章：标题和每个标签名下方都有意大利语翻译",
+        "second_image": "tour-explore-reading-paragraph.webp",
+        "second_alt": "用探索阅读一篇英文维基百科文章：段落下方是意大利语翻译",
+        "title": "阅读任何网站，附带翻译",
+        "body": "在探索里点页面上的翻译按钮，每个标题和段落下方都会出现翻译。先读原文，再核对没看懂的地方。",
+        "ticks": [
+          "切换到“仅译文”或“阅读模式”，页面更好读。",
+          "选中一段文字即可翻译，也可以把页面加入书签以后再读。",
+          "目前仅限 GitHub 版，Google Play 版没有。"
+        ]
+      },
+      {
         "image": "tour-ai-help.webp",
         "alt": "AI 助手面板，展示「应用能做什么」和「解释当前句子」等快捷建议",
         "title": "可选 AI 助手，自带密钥",
