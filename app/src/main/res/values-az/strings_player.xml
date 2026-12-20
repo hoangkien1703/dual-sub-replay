@@ -43,4 +43,5 @@
     <string name="pip_next">Növbəti video</string>
     <string name="pip_no_next">Növbəti video yoxdur</string>
     <string name="player_pip_unavailable">Şəkil içində şəkil rejimi əlçatan deyil. Android ayarlarını yoxlayın.</string>
+    <string name="pip_resume_failed">Oxutma dayandı. Davam etmək üçün videonu böyüdün.</string>
 </resources>

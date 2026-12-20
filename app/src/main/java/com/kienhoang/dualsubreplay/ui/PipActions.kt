@@ -34,9 +34,9 @@ internal fun pipActions(
 ): List<PipAction> {
     val transport = if (playing) PipAction.PAUSE else PipAction.PLAY
     return buildList {
-        if (background && playing && limit >= 3) add(PipAction.AUDIO)
+        if (background && limit >= 2) add(PipAction.AUDIO)
         add(transport)
-        if (limit >= 2) add(PipAction.NEXT)
+        if (size < limit) add(PipAction.NEXT)
     }.take(limit)
 }
 
@@ -54,8 +54,9 @@ internal fun ComponentActivity.remotePipActions(playing: Boolean): List<RemoteAc
 internal fun BindPipActions(
     activity: ComponentActivity,
     webView: WebView,
+    playback: PipPlayback,
 ) {
-    DisposableEffect(activity, webView) {
+    DisposableEffect(activity, webView, playback) {
         val actions = PipAction.entries.associateBy { it.intentName(activity) }
         val filter = IntentFilter().apply { actions.keys.forEach { addAction(it) } }
         val receiver =
@@ -65,20 +66,27 @@ internal fun BindPipActions(
                     intent: Intent,
                 ) {
                     if (!activity.isInPictureInPictureMode || !isYouTubeWebUrl(webView.url.orEmpty())) return
-                    when (actions[intent.action]) {
-                        PipAction.PLAY -> WebVideoBridge.send(WebVideoCommand.Play)
+                    val action = actions[intent.action] ?: return
+                    playback.resume = null
+                    when (action) {
+                        PipAction.PLAY, PipAction.AUDIO -> {
+                            if (action == PipAction.AUDIO && !playsOffScreen()) return
+                            playback.resume = PipResume(audioOnly = action == PipAction.AUDIO)
+                            WebVideoBridge.send(WebVideoCommand.Play)
+                        }
                         PipAction.PAUSE -> WebVideoBridge.send(WebVideoCommand.Pause)
-                        PipAction.AUDIO -> if (playsOffScreen()) activity.moveTaskToBack(true)
                         PipAction.NEXT ->
                             webView.evaluateJavascript(PIP_NEXT_SCRIPT) { result ->
                                 if (result != "true") Toast.makeText(activity, R.string.pip_no_next, Toast.LENGTH_SHORT).show()
                             }
-                        null -> Unit
                     }
                 }
             }
         ContextCompat.registerReceiver(activity, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
-        onDispose { activity.unregisterReceiver(receiver) }
+        onDispose {
+            playback.resume = null
+            activity.unregisterReceiver(receiver)
+        }
     }
 }
 

@@ -43,4 +43,5 @@
     <string name="pip_next">Next video</string>
     <string name="pip_no_next">No next video available</string>
     <string name="player_pip_unavailable">Picture-in-picture is unavailable. Check your Android settings.</string>
+    <string name="pip_resume_failed">Playback stopped. Expand the video to resume.</string>
 </resources>

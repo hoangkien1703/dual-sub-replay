@@ -43,4 +43,5 @@
     <string name="pip_next">다음 동영상</string>
     <string name="pip_no_next">다음 동영상이 없습니다</string>
     <string name="player_pip_unavailable">화면 속 화면을 사용할 수 없습니다. Android 설정을 확인하세요.</string>
+    <string name="pip_resume_failed">재생이 중지되었습니다. 동영상을 확대하여 다시 재생하세요.</string>
 </resources>

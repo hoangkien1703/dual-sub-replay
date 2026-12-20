@@ -43,4 +43,5 @@
     <string name="pip_next">Próximo vídeo</string>
     <string name="pip_no_next">Nenhum próximo vídeo disponível</string>
     <string name="player_pip_unavailable">O modo picture-in-picture está indisponível. Confira as configurações do Android.</string>
+    <string name="pip_resume_failed">A reprodução parou. Expanda o vídeo para continuar.</string>
 </resources>

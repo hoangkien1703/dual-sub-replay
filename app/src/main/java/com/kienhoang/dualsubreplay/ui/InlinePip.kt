@@ -28,9 +28,9 @@ internal fun inlinePipScript(active: Boolean): String =
       style.id = id;
       style.textContent = `
         html { background: black !important; }
-        body, body * { visibility: hidden !important; }
+        body *:not([data-dual-sub-pip]) { visibility: hidden !important; }
         [data-dual-sub-pip="ancestor"] {
-          transform: none !important; perspective: none !important; filter: none !important;
+          visibility: visible !important; transform: none !important; perspective: none !important; filter: none !important;
           contain: none !important; will-change: auto !important; clip-path: none !important;
           overflow: visible !important; opacity: 1 !important; content-visibility: visible !important;
         }
