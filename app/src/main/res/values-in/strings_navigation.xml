@@ -21,8 +21,14 @@
     <string name="settings_section_about_title">Tentang</string>
     <string name="settings_about_summary">Kebijakan privasi dan lisensi sumber terbuka</string>
     <string name="sponsor_dialog_title">Dukung DualSub Replay</string>
-    <string name="sponsor_dialog_message">Terima kasih sudah menggunakan DualSub Replay! Aplikasi ini dibuat oleh satu orang dan tetap gratis untuk semua orang. Jika membantu belajarmu, kamu bisa menjadi sponsor di GitHub agar proyek ini terus berjalan.</string>
+    <string name="sponsor_dialog_message">Terima kasih sudah menggunakan DualSub Replay! Aplikasi ini dibuat oleh satu orang, dan fitur utamanya tetap gratis. Jika membantu belajarmu, kamu bisa menjadi sponsor di GitHub agar proyek ini terus berjalan.</string>
     <string name="sponsor_tier_monthly">$%1$d / bulan</string>
     <string name="sponsor_dialog_later">Mungkin nanti</string>
     <string name="sponsor_return_thank_you">Terima kasih, ini sangat berarti ❤️</string>
+    <string name="sponsor_tier_amount">$%1$d</string>
+    <string name="sponsor_dialog_open_tier">Sponsori $%1$d per bulan</string>
+    <string name="sponsor_dialog_one_time">Atau beri sekali</string>
+    <string name="sponsor_tier_supporter_perk">Ucapan terima kasih kecil yang rutin. Kamu mendapat lencana Sponsor di GitHub.</string>
+    <string name="sponsor_tier_learner_perk">Membantu membayar AI, server, dan biaya toko. Termasuk lencana Sponsor.</string>
+    <string name="sponsor_tier_champion_perk">Membantu mendanai fitur baru dan versi iPhone, plus namamu di daftar terima kasih README.</string>
 </resources>

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -101,7 +102,17 @@ class DrawerLinkBarUiTest {
             compose.onNodeWithTag("sponsor_tier_5").assertIsDisplayed()
             compose.onNodeWithTag("sponsor_tier_10").assertIsDisplayed()
             compose.onNodeWithTag("sponsor_dialog_open").assertIsDisplayed()
+            // $5 starts selected; a tier tap only selects, it never leaves the app.
+            compose.onNodeWithTag("sponsor_tier_5").assertIsSelected()
+            compose.onNodeWithText("Sponsor \$5 a month").assertIsDisplayed()
+            compose.onNodeWithTag("sponsor_dialog_one_time").assertIsDisplayed()
+            compose.onNodeWithTag(DIALOG_CLOSE_TAG).assertDoesNotExist()
             saveUiEvidence("sponsor-dialog-dark")
+            compose.onNodeWithTag("sponsor_tier_10").performClick()
+            compose.onNodeWithTag("support_sponsor_dialog").assertIsDisplayed()
+            compose.onNodeWithTag("sponsor_tier_10").assertIsSelected()
+            compose.onNodeWithText("Sponsor \$10 a month").assertIsDisplayed()
+            compose.onNodeWithText("Champion", substring = true).assertIsDisplayed()
 
             prefs.edit().putString(APP_COLOR_THEME_PREFERENCE, "light").commit()
             compose.waitForIdle()

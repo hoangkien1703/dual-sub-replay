@@ -21,8 +21,14 @@
     <string name="settings_section_about_title">Acerca de</string>
     <string name="settings_about_summary">Política de privacidad y licencias de código abierto</string>
     <string name="sponsor_dialog_title">Apoyar a DualSub Replay</string>
-    <string name="sponsor_dialog_message">¡Gracias por usar DualSub Replay! Está hecho por una sola persona y sigue siendo gratis para todos. Si te ayuda a aprender, puedes patrocinarlo en GitHub para mantenerlo activo.</string>
+    <string name="sponsor_dialog_message">¡Gracias por usar DualSub Replay! Lo hace una sola persona y las funciones principales siguen siendo gratis. Si te ayuda a aprender, puedes patrocinarlo en GitHub para mantenerlo activo.</string>
     <string name="sponsor_tier_monthly">$%1$d / mes</string>
     <string name="sponsor_dialog_later">Quizás más tarde</string>
     <string name="sponsor_return_thank_you">Muchas gracias, significa mucho ❤️</string>
+    <string name="sponsor_tier_amount">$%1$d</string>
+    <string name="sponsor_dialog_open_tier">Patrocinar con $%1$d al mes</string>
+    <string name="sponsor_dialog_one_time">O dona una vez</string>
+    <string name="sponsor_tier_supporter_perk">Un pequeño agradecimiento constante. Recibes una insignia de Sponsor en GitHub.</string>
+    <string name="sponsor_tier_learner_perk">Ayuda a pagar la IA, los servidores y las tarifas de la tienda. Incluye la insignia de Sponsor.</string>
+    <string name="sponsor_tier_champion_perk">Ayuda a financiar nuevas funciones y la versión para iPhone, y tu nombre aparece en la lista de agradecimientos del README.</string>
 </resources>

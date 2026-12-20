@@ -1,5 +1,6 @@
 package com.kienhoang.dualsubreplay.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -7,14 +8,15 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -25,9 +27,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -44,6 +49,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -59,12 +67,31 @@ import kotlin.math.exp
 import kotlin.math.pow
 import kotlin.math.sin
 
-internal val SPONSOR_TIERS_USD = listOf(3, 5, 10)
+/**
+ * The monthly tiers on github.com/sponsors/hoangkien1703 (ids read from the public Sponsors page,
+ * 2026-12-20). If a tier is retired on GitHub its id changes: update it here or the link only opens
+ * the Sponsors page.
+ */
+internal enum class SponsorTier(
+    val amountUsd: Int,
+    val tierId: Long,
+    @StringRes val nameRes: Int,
+    @StringRes val perkRes: Int,
+) {
+    SUPPORTER(3, 696682L, R.string.sponsor_tier_supporter, R.string.sponsor_tier_supporter_perk),
+    LEARNER(5, 696683L, R.string.sponsor_tier_learner, R.string.sponsor_tier_learner_perk),
+    CHAMPION(10, 696684L, R.string.sponsor_tier_champion, R.string.sponsor_tier_champion_perk),
+}
 
-// Heartbloom Burst runs at 0.35x slow-mo speed (1.50 animation-seconds over ~4.3 s real time),
+internal val SPONSOR_TIERS_USD = SponsorTier.entries.map { it.amountUsd }
+
+/** The tier that starts selected when the box opens. */
+internal val DEFAULT_SPONSOR_TIER = SponsorTier.LEARNER
+
+// Heartbloom Burst plays once at normal speed (1.5 s, owner pick 2026-12-20, was 4.3 s slow-mo),
 // then rests on the calm sculpted heart crest with zero idle looping.
 private const val HEARTBLOOM_ANIM_SECONDS = 1.50f
-private const val HEARTBLOOM_SPEED = 0.35f
+private const val HEARTBLOOM_SPEED = 1f
 private const val HEARTBLOOM_DURATION_MS = (HEARTBLOOM_ANIM_SECONDS / HEARTBLOOM_SPEED * 1000f).toInt()
 private const val HEARTBLOOM_DELAY_SEC = 0.14f
 private const val HEARTBLOOM_STAGE_HEIGHT_DP = 116
@@ -135,17 +162,23 @@ private val HEARTBLOOM_PARTICLES: List<BurstParticle> =
         }
     }
 
-/** Builds the GitHub Sponsors URL for an optional monthly [amountUsd], reusing [sponsorUrl]. */
-internal fun sponsorTierUrl(amountUsd: Int? = null): String? {
+/**
+ * Builds the GitHub Sponsors link, reusing [sponsorUrl]: with a [tier], GitHub's own checkout link for
+ * that tier (the same link as the tier's Select button on the Sponsors page); without one, the page itself.
+ */
+internal fun sponsorTierUrl(tier: SponsorTier? = null): String? {
     val base = sponsorUrl ?: return null
-    return if (amountUsd == null) base else "$base?frequency=recurring&amount=$amountUsd"
+    return if (tier == null) base else "$base/sponsorships?tier_id=${tier.tierId}"
 }
+
+/** The Sponsors page with its One-time tab open, for people who would rather give once. */
+internal fun sponsorOneTimeUrl(): String? = sponsorUrl?.let { "$it?frequency=one-time" }
 
 /**
  * GitHub-only dialog shown when the user taps the Sponsors heart in the side menu.
  * Never opens automatically; respects system "Remove animations" via [systemAnimationsOff].
+ * A tier chip only selects; the main button opens GitHub for the selected tier.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun SupportSponsorDialog(
     onDismiss: () -> Unit,
@@ -153,10 +186,13 @@ internal fun SupportSponsorDialog(
 ) {
     val context = LocalContext.current
     val animateHearts = remember(context) { !systemAnimationsOff(context) }
+    var selectedName by rememberSaveable { mutableStateOf(DEFAULT_SPONSOR_TIER.name) }
+    val selected = SponsorTier.entries.firstOrNull { it.name == selectedName } ?: DEFAULT_SPONSOR_TIER
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag("support_sponsor_dialog"),
-        title = { DialogTitle(stringResource(R.string.sponsor_dialog_title), onClose = onDismiss) },
+        // No X: "Maybe later", Back and a tap outside already close it, and the title keeps one line.
+        title = { Text(stringResource(R.string.sponsor_dialog_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 HeartbloomCrest(
@@ -169,19 +205,12 @@ internal fun SupportSponsorDialog(
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Spacer(Modifier.height(16.dp))
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                SponsorTierPicker(selected = selected, onSelect = { selectedName = it.name })
+                TextButton(
+                    onClick = { sponsorOneTimeUrl()?.let(onOpenSponsor) },
+                    modifier = Modifier.offset(x = (-12).dp).testTag("sponsor_dialog_one_time"),
                 ) {
-                    SPONSOR_TIERS_USD.forEach { amount ->
-                        FilterChip(
-                            selected = false,
-                            onClick = { sponsorTierUrl(amount)?.let(onOpenSponsor) },
-                            label = { Text(stringResource(R.string.sponsor_tier_monthly, amount)) },
-                            modifier = Modifier.testTag("sponsor_tier_$amount"),
-                        )
-                    }
+                    Text(stringResource(R.string.sponsor_dialog_one_time))
                 }
             }
         },
@@ -195,13 +224,59 @@ internal fun SupportSponsorDialog(
         },
         confirmButton = {
             Button(
-                onClick = { sponsorTierUrl()?.let(onOpenSponsor) },
+                onClick = { sponsorTierUrl(selected)?.let(onOpenSponsor) },
                 modifier = Modifier.testTag("sponsor_dialog_open"),
             ) {
-                Text(stringResource(R.string.navigation_sponsor))
+                Text(stringResource(R.string.sponsor_dialog_open_tier, selected.amountUsd))
             }
         },
     )
+}
+
+/** Three tier chips in one row; a tap only selects. The selected tier's name and perk show underneath. */
+@Composable
+private fun SponsorTierPicker(
+    selected: SponsorTier,
+    onSelect: (SponsorTier) -> Unit,
+) {
+    Column {
+        Row(
+            modifier = Modifier.fillMaxWidth().selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            SponsorTier.entries.forEach { tier ->
+                val monthly = stringResource(R.string.sponsor_tier_monthly, tier.amountUsd)
+                FilterChip(
+                    selected = tier == selected,
+                    onClick = { onSelect(tier) },
+                    label = {
+                        Text(
+                            text = stringResource(R.string.sponsor_tier_amount, tier.amountUsd),
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.Center,
+                        )
+                    },
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .semantics { contentDescription = monthly }
+                            .testTag("sponsor_tier_${tier.amountUsd}"),
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text =
+                stringResource(
+                    R.string.sponsor_tier_perk_line,
+                    stringResource(selected.nameRes),
+                    stringResource(selected.perkRes),
+                ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag("sponsor_tier_perk"),
+        )
+    }
 }
 
 @Composable

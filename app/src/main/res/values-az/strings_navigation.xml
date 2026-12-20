@@ -21,8 +21,14 @@
     <string name="settings_section_about_title">Haqqında</string>
     <string name="settings_about_summary">Məxfilik siyasəti və açıq mənbə lisenziyaları</string>
     <string name="sponsor_dialog_title">DualSub Replay-i dəstəklə</string>
-    <string name="sponsor_dialog_message">DualSub Replay istifadə etdiyiniz üçün təşəkkür edirik! Tətbiq bir nəfər tərəfindən hazırlanır və hamı üçün pulsuz qalır. Öyrənməyinizə kömək edirsə, davam etməsi üçün GitHub-da sponsor ola bilərsiniz.</string>
+    <string name="sponsor_dialog_message">DualSub Replay istifadə etdiyiniz üçün təşəkkür edirik! Tətbiqi bir nəfər hazırlayır və əsas funksiyalar pulsuz qalır. Öyrənməyinizə kömək edirsə, davam etməsi üçün GitHub-da sponsor ola bilərsiniz.</string>
     <string name="sponsor_tier_monthly">$%1$d / ay</string>
     <string name="sponsor_dialog_later">Bəlkə sonra</string>
     <string name="sponsor_return_thank_you">Təşəkkür edirik, bu çox dəyərlidir ❤️</string>
+    <string name="sponsor_tier_amount">$%1$d</string>
+    <string name="sponsor_dialog_open_tier">Ayda $%1$d sponsor ol</string>
+    <string name="sponsor_dialog_one_time">Və ya bir dəfə ver</string>
+    <string name="sponsor_tier_supporter_perk">Kiçik, daimi bir təşəkkür. GitHub-da Sponsor nişanı alırsınız.</string>
+    <string name="sponsor_tier_learner_perk">Süni intellekt, server və mağaza xərclərinə kömək edir. Sponsor nişanı daxildir.</string>
+    <string name="sponsor_tier_champion_perk">Yeni funksiyalara və iPhone versiyasına kömək edir, üstəlik adınız README təşəkkür siyahısında olur.</string>
 </resources>

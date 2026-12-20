@@ -5,12 +5,24 @@ import org.junit.Assert.assertNotNull
 import org.junit.Test
 
 class SponsorDialogTest {
-    @Test fun tierUrlsReuseSponsorUrlConstant() {
+    @Test fun tierLinksUseGitHubsOwnTierCheckoutLinks() {
         val base = sponsorUrl
         assertNotNull(base)
         assertEquals(base, sponsorTierUrl())
-        assertEquals("$base?frequency=recurring&amount=3", sponsorTierUrl(3))
-        assertEquals("$base?frequency=recurring&amount=5", sponsorTierUrl(5))
-        assertEquals("$base?frequency=recurring&amount=10", sponsorTierUrl(10))
+        // GitHub ignores an amount on the Sponsors page; its tier buttons link by tier id.
+        assertEquals("$base/sponsorships?tier_id=696682", sponsorTierUrl(SponsorTier.SUPPORTER))
+        assertEquals("$base/sponsorships?tier_id=696683", sponsorTierUrl(SponsorTier.LEARNER))
+        assertEquals("$base/sponsorships?tier_id=696684", sponsorTierUrl(SponsorTier.CHAMPION))
+    }
+
+    @Test fun tiersAreThreeFiveAndTenWithFiveSelectedFirst() {
+        assertEquals(listOf(3, 5, 10), SPONSOR_TIERS_USD)
+        assertEquals(5, DEFAULT_SPONSOR_TIER.amountUsd)
+        val tierIds = SponsorTier.entries.map { it.tierId }
+        assertEquals(tierIds.size, tierIds.distinct().size)
+    }
+
+    @Test fun giveOnceOpensTheOneTimeTab() {
+        assertEquals("$sponsorUrl?frequency=one-time", sponsorOneTimeUrl())
     }
 }
