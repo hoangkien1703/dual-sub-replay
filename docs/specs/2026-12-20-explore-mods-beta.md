@@ -23,7 +23,7 @@ Testing this exclusively in the **GitHub build** first lets us iterate on the mo
 
 * **No Play Store inclusion:** Zero mod runtime code, strings, or WebView bridge code may be compiled into the `play` bundle (must follow `docs/specs/2026-12-06-play-strip-forbidden-code.md` and pass `tools/check_play_bundle.py` and `tools/check_play_manifest.py`).
 * **No executable Android payloads:** Reject `.dex`, `.jar`, `.so`, `.apk`, `.class`, or native binaries.
-* **No Tier 3 page userscripts in v1:** Do **not** inject user/mod JavaScript into `WebBrowserScreen.kt` or `YouTubeBrowserScreen.kt`. Those WebViews share authenticated `CookieManager` sessions, so untrusted JS there could hijack accounts or exfiltrate session tokens.
+* **No Tier 3 page userscripts in v1:** Do **not** inject user/mod JavaScript into `WebBrowserScreen.kt` or `YouTubeBrowserScreen.kt`. Those WebViews share authenticated `CookieManager` sessions, so untrusted JS there could hijack accounts or exfiltrate session tokens. (See **Section 9** for the future Tier 3 architecture.)
 * **No remote mod store or auto-updater in v1:** Users import local `.dsrmod` / `.zip` files via Android's Storage Access Framework (`ActivityResultContracts.OpenDocument`).
 * **No direct API key exposure:** Mods never read or receive Gemini/OpenRouter/translation API keys.
 
@@ -35,7 +35,7 @@ Testing this exclusively in the **GitHub build** first lets us iterate on the mo
 | :--- | :--- | :--- | :--- |
 | **Tier 1: Data-only** | `manifest.json` + optional `theme.json`, `actions.json` | Custom color palettes, subtitle size/opacity presets, custom quick-action prompt chips in the AI assistant | **In scope** |
 | **Tier 2: Sandboxed Widget** | `manifest.json` + `widget/index.html`, CSS, JS | Mini quiz games, grammar/sentence visualizers, line flashcard drills, custom transcript review tools | **In scope** |
-| **Tier 3: Page Userscripts** | JS injected into websites in Explore browser | Site-specific subtitle scrapers or DOM modifications | **Out of scope (deferred)** |
+| **Tier 3: Site Adapters & Userscripts** | Declarative site rules (`site-adapter.json`) or host-scoped JS in a guest WebView | Site-specific subtitle extractors or page tweaks | **Deferred (see Section 9)** |
 
 ---
 
@@ -74,11 +74,11 @@ my-study-mod.dsrmod (ZIP)
 ```
 
 **Validation rules:**
-* `schemaVersion`: must equal `1`.
+* `schemaVersion`: must equal `1` (keep the parser version-dispatched so future `schemaVersion: 2` can add Tier 3 fields cleanly).
 * `id`: required, lowercase alphanumeric + dots/underscores/hyphens only (`^[a-z0-9][a-z0-9._-]{2,63}$`).
 * `name`: required, 1–60 chars, trimmed.
 * `version`: required, 1–24 chars (semver recommended).
-* `capabilities`: non-empty subset of `["theme", "actions", "widget"]`.
+* `capabilities`: non-empty subset of `["theme", "actions", "widget"]` in v1. Unknown or future capabilities (e.g., `site_adapter`, `userscript`) must fail closed with a clear user-facing message (e.g., *"This mod requires a newer version of DualSub Replay."*).
 * `permissions`: optional subset of `["read_subtitles", "control_playback", "ask_ai"]`. Unknown permissions must be rejected on import (fail closed).
 * `widgetEntry`: defaults to `"widget/index.html"` when `"widget"` is in `capabilities`; must be a relative path inside `widget/` with no `..`.
 
@@ -281,3 +281,30 @@ Include two minimal sample mods under `docs/examples/mods/` (plus a short `docs/
 * **Play build isolation verification:**
   * `./gradlew :app:testPlayDebugUnitTest` passes.
   * Play bundle / manifest checks (`tools/check_play_bundle.py`, `tools/check_play_manifest.py`) confirm zero mod classes, bridge symbols, or strings leak into the Play build.
+
+---
+
+## 9. Future Work: Tier 3 (Site Adapters & Isolated Userscripts)
+
+Tier 3 is intentionally deferred until Tier 1 and Tier 2 are battle-tested in the GitHub build, because injecting untrusted JavaScript into live web pages carries a much higher security surface. When we design `schemaVersion: 2`, follow this two-step path rather than opening raw JS injection on authenticated tabs:
+
+### Step 3A — Declarative Site Adapters first (`site-adapter.json`, no user JS)
+
+Most community requests for web-page mods are *"make subtitles or bilingual reading work on site X."* That can be solved safely with a **data-only JSON adapter** consumed by our own static, audited `WebBrowserScripts.kt` / `StudyWebScripts.kt`:
+* `hosts`: explicit domain allowlist (e.g., `["example-video-site.org"]`, never wildcards like `*` and never auth-sensitive Google/YouTube domains).
+* `videoSelector` / `captionContainerSelector` / `articleSelector`: CSS selectors validated before use.
+* `subtitleUrlPatterns`: regex/path patterns for `.vtt` / `.srt` / `.ttml` track interception.
+* `customCss`: optional sanitized CSS subset (layout/hiding clutter only; no `url(...)` external loads).
+
+### Step 3B — Host-Scoped Userscripts in an Isolated Guest WebView (optional, GitHub-only)
+
+If raw JS userscripts are ever added later, they must satisfy all of the following prerequisites:
+1. **Isolated WebView profile (never shared cookies):** Run only inside a separate AndroidX WebView `Profile` (`WebViewCompat.setProfile`) with its own ephemeral/guest cookie jar—completely isolated from `YouTubeBrowserScreen` and logged-in `WebBrowserScreen` sessions.
+2. **Hard denylist of authenticated / sensitive domains:** Always block injection on `google.com`, `accounts.google.com`, `youtube.com`, `m.youtube.com`, banking/auth origins, and `localhost`.
+3. **Explicit per-domain user consent:** Declare `"hosts": ["example.com"]` in `manifest.json`, show a high-visibility warning + domain list during import, and require explicit opt-in per mod and per host.
+4. **No privileged native bridge:** Userscripts get only a narrow, one-way subtitle/caption submission channel (posting parsed cues to DualSub Replay's player)—no `askAi`, no settings writes, and no `addJavascriptInterface`.
+
+### What v1 Should Do Now to Stay Ready
+* Keep `manifest.json` versioned (`schemaVersion: 1`) and parsed through a versioned reader so `schemaVersion: 2` can introduce `site_adapter` / `userscript` capabilities and `hosts` fields without breaking existing mods.
+* Keep `ModStore` keyed by `modId` with a flexible metadata/permissions record so per-host grants can be attached cleanly later.
+* Fail closed on unrecognized `capabilities` or `permissions` in v1 with a friendly *"requires a newer app version"* message instead of silently ignoring them.
