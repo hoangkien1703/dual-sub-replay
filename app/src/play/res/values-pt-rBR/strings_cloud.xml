@@ -3,7 +3,7 @@
     <string name="cloud_account">Conta e sincronização</string>
     <string name="cloud_login">Entre para sincronizar</string>
     <string name="cloud_google">Entrar com o Google</string>
-    <string name="cloud_consent">Combine palavras (incluindo notas e contexto do vídeo), revisões, progresso diário e ajustes de estudo com sua conta Supabase. Até 200 palavras são sincronizadas. As demais ficam neste dispositivo.</string>
+    <string name="cloud_consent">Combine palavras (incluindo notas e contexto do vídeo), revisões, progresso diário e ajustes de estudo com sua conta Google. Até 200 palavras são sincronizadas. As demais ficam neste dispositivo.</string>
     <string name="cloud_logout">Sair e manter dados locais</string>
     <string name="cloud_delete">Excluir conta</string>
     <string name="cloud_confirm">Excluir sua conta e os dados na nuvem para sempre? Os dados locais serão mantidos.</string>

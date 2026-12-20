@@ -3,7 +3,7 @@
     <string name="cloud_account">アカウントと同期</string>
     <string name="cloud_login">ログインして同期</string>
     <string name="cloud_google">Google でログイン</string>
-    <string name="cloud_consent">単語（メモや動画の文脈を含む）、復習状況、毎日の進捗、学習設定を Supabase アカウントと統合します。同期は最大200語で、残りはこの端末に保存されます。</string>
+    <string name="cloud_consent">単語（メモや動画の文脈を含む）、復習状況、毎日の進捗、学習設定を Google アカウントと統合します。同期は最大200語で、残りはこの端末に保存されます。</string>
     <string name="cloud_logout">ログアウトして端末のデータを保持</string>
     <string name="cloud_delete">アカウントを削除</string>
     <string name="cloud_confirm">アカウントとクラウドのデータを完全に削除しますか？端末のデータは残ります。</string>

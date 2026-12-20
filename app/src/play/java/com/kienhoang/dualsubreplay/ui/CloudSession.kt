@@ -33,6 +33,12 @@ private val http by lazy {
         .build()
 }
 
+internal class CloudHttpException(
+    val code: Int,
+    path: String,
+    detail: String,
+) : IllegalStateException("Cloud request $path failed ($code): $detail")
+
 private fun post(
     path: String,
     body: JSONObject,
@@ -46,9 +52,12 @@ private fun post(
             .apply { if (token != null) header("Authorization", "Bearer $token") }
             .post(body.toString().toRequestBody("application/json".toMediaType()))
             .build()
-    return http.newCall(request).execute().use {
-        check(it.isSuccessful)
-        JSONObject(it.body.string())
+    return http.newCall(request).execute().use { response ->
+        val text = response.body.string()
+        if (!response.isSuccessful) {
+            throw CloudHttpException(response.code, path.substringBefore('?'), text.take(200))
+        }
+        if (text.isBlank()) JSONObject() else JSONObject(text)
     }
 }
 
@@ -112,6 +121,8 @@ internal class CloudSession(
         if (delete) {
             check(post("rest/v1/rpc/replay_delete", JSONObject(), access()).getBoolean("deleted"))
             check(prefs.edit().remove("owner").commit())
+        } else {
+            runCatching { post("auth/v1/logout", JSONObject(), access()) }
         }
         session.delete()
         cache.delete()

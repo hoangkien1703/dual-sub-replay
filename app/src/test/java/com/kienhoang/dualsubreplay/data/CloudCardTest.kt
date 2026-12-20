@@ -1,6 +1,8 @@
 package com.kienhoang.dualsubreplay.data
 
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class CloudCardTest {
@@ -22,5 +24,29 @@ class CloudCardTest {
         assertEquals(expected, mergeCard(100L to edited, 60L to reviewed))
         assertEquals(expected, mergeCard(60L to reviewed, 100L to edited))
         assertEquals(expected, mergeCard(null, expected))
+    }
+
+    @Test
+    fun conflictRetryReMergesAgainstFreshServerHead() =
+        runBlocking {
+            val seenHeads = mutableListOf<Long>()
+            val merged =
+                syncWithConflictRetry(initialHead = 1L) { head ->
+                    seenHeads += head
+                    if (head == 1L) null to 2L else "ok-$head" to null
+                }
+            assertEquals("ok-2", merged)
+            assertEquals(listOf(1L, 2L), seenHeads)
+        }
+
+    @Test
+    fun conflictRetryFailsAfterMaxAttempts() {
+        assertThrows(IllegalStateException::class.java) {
+            runBlocking {
+                syncWithConflictRetry<Long, String>(initialHead = 1L, maxAttempts = 2) { head ->
+                    null to (head + 1L)
+                }
+            }
+        }
     }
 }

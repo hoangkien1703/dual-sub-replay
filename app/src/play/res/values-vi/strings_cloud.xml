@@ -3,7 +3,7 @@
     <string name="cloud_account">Tài khoản và đồng bộ</string>
     <string name="cloud_login">Đăng nhập để đồng bộ</string>
     <string name="cloud_google">Đăng nhập bằng Google</string>
-    <string name="cloud_consent">Hợp nhất từ đã lưu (gồm ghi chú và ngữ cảnh video), kết quả ôn tập, tiến độ hằng ngày và cài đặt học tập với tài khoản Supabase. Tối đa 200 từ được đồng bộ. Các từ khác chỉ lưu trên thiết bị.</string>
+    <string name="cloud_consent">Hợp nhất từ đã lưu (gồm ghi chú và ngữ cảnh video), kết quả ôn tập, tiến độ hằng ngày và cài đặt học tập với tài khoản Google của bạn. Tối đa 200 từ được đồng bộ. Các từ khác chỉ lưu trên thiết bị.</string>
     <string name="cloud_logout">Đăng xuất và giữ dữ liệu trên máy</string>
     <string name="cloud_delete">Xóa tài khoản</string>
     <string name="cloud_confirm">Xóa vĩnh viễn tài khoản và dữ liệu đám mây? Dữ liệu trên máy sẽ được giữ lại.</string>

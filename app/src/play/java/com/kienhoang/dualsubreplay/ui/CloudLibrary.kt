@@ -11,6 +11,7 @@ import com.kienhoang.dualsubreplay.data.encodeWord
 import com.kienhoang.dualsubreplay.data.exportSettings
 import com.kienhoang.dualsubreplay.data.importSettings
 import com.kienhoang.dualsubreplay.data.mergeCard
+import com.kienhoang.dualsubreplay.data.syncWithConflictRetry
 import org.json.JSONObject
 import java.time.LocalDate
 
@@ -113,22 +114,28 @@ internal class CloudLibrary(
     ): JSONObject {
         val previous = cache.optJSONObject("entries") ?: JSONObject()
         val version = cache.optLong("version", -1L)
-        val head = rpc(version, JSONObject())
-        val server = head.optJSONObject("entries") ?: previous
-        val patch = JSONObject()
-        val before = words.cloudSnapshot()
-        val updates = mergeWords(before, server, head.getInt("limit"), patch)
-        val incoming = mergeDays(server, patch)
-        val settings = portable()
-        val restore = mergeSettings(settings, previous, server, patch)
-        val result = if (patch.length() == 0) head else rpc(head.getLong("version"), patch).also { check(!it.has("entries")) }
-        if (updates.isNotEmpty()) words.applyCloud(before, updates)
-        if (head.has("entries") && incoming.isNotEmpty()) days.mergeDays(incoming)
-        if (restore.isNotEmpty()) {
-            check(portable() == settings)
-            writeSettings(context, APP_PREFERENCES_FILE, restore)
+        val initialHead = rpc(version, JSONObject())
+        return syncWithConflictRetry(initialHead) { head ->
+            val server = JSONObject((head.optJSONObject("entries") ?: previous).toString())
+            val patch = JSONObject()
+            val before = words.cloudSnapshot()
+            val updates = mergeWords(before, server, head.getInt("limit"), patch)
+            val incoming = mergeDays(server, patch)
+            val settings = portable()
+            val restore = mergeSettings(settings, previous, server, patch)
+            val reply = if (patch.length() == 0) head else rpc(head.getLong("version"), patch)
+            if (patch.length() > 0 && reply.has("entries")) {
+                null to reply
+            } else {
+                if (updates.isNotEmpty()) words.applyCloud(before, updates)
+                if (head.has("entries") && incoming.isNotEmpty()) days.mergeDays(incoming)
+                if (restore.isNotEmpty()) {
+                    check(portable() == settings)
+                    writeSettings(context, APP_PREFERENCES_FILE, restore)
+                }
+                patch.keys().forEach { key -> server.put(key, patch.get(key)) }
+                reply.put("entries", server) to null
+            }
         }
-        patch.keys().forEach { key -> server.put(key, patch.get(key)) }
-        return result.put("entries", server)
     }
 }

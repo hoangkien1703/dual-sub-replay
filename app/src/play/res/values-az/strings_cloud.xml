@@ -3,7 +3,7 @@
     <string name="cloud_account">Hesab və sinxronizasiya</string>
     <string name="cloud_login">Sinxronlaşdırmaq üçün daxil olun</string>
     <string name="cloud_google">Google ilə daxil olun</string>
-    <string name="cloud_consent">Sözləri (qeydlər və video konteksti daxil olmaqla), təkrarları, gündəlik irəliləyişi və öyrənmə ayarlarını Supabase hesabınızla birləşdirin. Ən çox 200 söz sinxronlaşdırılır. Qalan sözlər cihazda saxlanılır.</string>
+    <string name="cloud_consent">Sözləri (qeydlər və video konteksti daxil olmaqla), təkrarları, gündəlik irəliləyişi və öyrənmə ayarlarını Google hesabınızla birləşdirin. Ən çox 200 söz sinxronlaşdırılır. Qalan sözlər cihazda saxlanılır.</string>
     <string name="cloud_logout">Çıxın və yerli məlumatları saxlayın</string>
     <string name="cloud_delete">Hesabı silin</string>
     <string name="cloud_confirm">Hesab və bulud məlumatları həmişəlik silinsin? Yerli məlumatlar cihazda qalacaq.</string>

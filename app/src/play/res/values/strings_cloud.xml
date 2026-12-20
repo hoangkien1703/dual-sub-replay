@@ -3,7 +3,7 @@
     <string name="cloud_account">Account &amp; sync</string>
     <string name="cloud_login">Sign in to sync</string>
     <string name="cloud_google">Sign in with Google</string>
-    <string name="cloud_consent">Merge this device’s words (including notes and video context), practice, daily progress and study settings with your Supabase account. Up to 200 words sync. Extra words stay on this device.</string>
+    <string name="cloud_consent">Merge this device’s words (including notes and video context), practice, daily progress and study settings with your Google account. Up to 200 words sync. Extra words stay on this device.</string>
     <string name="cloud_logout">Sign out and keep local data</string>
     <string name="cloud_delete">Delete account</string>
     <string name="cloud_confirm">Permanently delete your account and cloud data? Local data will stay on this device.</string>
