@@ -189,7 +189,10 @@ internal enum class MoreSettingsSection(
     TABS("tabs", SettingsGroup.VIDEO, R.string.settings_section_tabs_title, Icons.Default.Tab),
 
     /** The Sleep timer, out of the gear popup unless the learner puts it back (owner pick 2026-11-16). */
-    PLAYBACK("playback", SettingsGroup.VIDEO, R.string.settings_section_playback_title, Icons.Default.PictureInPicture),
+    PLAYBACK("playback", SettingsGroup.VIDEO, R.string.settings_section_playback_title, Icons.Default.OndemandVideo),
+
+    /** Automatic PiP for local videos and supported websites in Explore (not YouTube). */
+    EXPLORE("explore", SettingsGroup.VIDEO, R.string.explore_title, Icons.Default.TravelExplore),
 
     /** What each controller button does; listed only once a controller was used or is connected (owner pick 2026-12-12). */
     GAME_CONTROLLER("game_controller", SettingsGroup.VIDEO, R.string.settings_section_controller_title, Icons.Default.SportsEsports),
@@ -239,7 +242,7 @@ internal enum class MoreSettingsSection(
  * The sections the Google Play build leaves out ([IS_PLAY_BUILD]): it never skips ads, so Ads & sponsors
  * would only hold switches that do nothing. Updates & messages stays for Messages from us (Play updates the app).
  */
-private val SECTIONS_NOT_IN_PLAY_BUILD = setOf(MoreSettingsSection.ADS, MoreSettingsSection.AI_ASSISTANT)
+private val SECTIONS_NOT_IN_PLAY_BUILD = setOf(MoreSettingsSection.ADS, MoreSettingsSection.EXPLORE, MoreSettingsSection.AI_ASSISTANT)
 
 /** Whether Search settings lists the setting: only in builds with its section. */
 private fun SearchableSetting.inSearch(withAiAssistant: Boolean): Boolean =
@@ -1474,6 +1477,7 @@ private fun ColumnScope.SectionSettings(
         MoreSettingsSection.ADS -> AdSkipSettingsSection()
         MoreSettingsSection.TABS -> YouTubeTabsSettingsSection()
         MoreSettingsSection.PLAYBACK -> PlaybackSettingsSection()
+        MoreSettingsSection.EXPLORE -> ExploreSettingsSection()
         MoreSettingsSection.GAME_CONTROLLER -> GameControllerSettingsSection()
         MoreSettingsSection.COLORS -> page.colors(this)
         MoreSettingsSection.AI_ASSISTANT -> LocalAiAssistant.current?.let { AiAssistantSettingsSection(it, nested = false) }
