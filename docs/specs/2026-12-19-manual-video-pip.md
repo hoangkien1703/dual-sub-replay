@@ -31,3 +31,15 @@ On tap Android provides expand, close and system settings. Add native remote act
 for play/pause, YouTube next video when available, and background audio on builds
 which support it. Route transport through the current player. Test action selection,
 origin checks and next-video dispatch with offline fixtures.
+
+## Play stops immediately on the owner's phone
+
+The owner reproduced a brief start followed by pause from both portrait and fullscreen.
+Address the shared PiP transport path. Ask the page player to resume the visible video,
+check playback after the transition and bound recovery to the same user request and video.
+Pause, Next, navigation and leaving PiP must cancel pending recovery. Never loop on pause.
+
+Keep the headphones action available when paused on background-capable builds, prioritizing
+it over Next with two slots. When tapped, resume and confirm playback before moving the
+task behind other apps. Test the paused action list, explicit cancellation, a simulated
+immediate pause and fallback in offline fixtures. Verify the phone separately.

@@ -43,4 +43,5 @@
     <string name="pip_next">Vídeo siguiente</string>
     <string name="pip_no_next">No hay otro vídeo disponible</string>
     <string name="player_pip_unavailable">El modo Imagen en imagen no está disponible. Revisa los ajustes de Android.</string>
+    <string name="pip_resume_failed">La reproducción se detuvo. Amplía el vídeo para continuar.</string>
 </resources>

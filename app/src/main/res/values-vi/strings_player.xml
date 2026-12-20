@@ -43,4 +43,5 @@
     <string name="pip_next">Video tiếp theo</string>
     <string name="pip_no_next">Không có video tiếp theo</string>
     <string name="player_pip_unavailable">Không thể mở chế độ hình trong hình. Hãy kiểm tra phần cài đặt Android.</string>
+    <string name="pip_resume_failed">Video đã dừng. Hãy mở rộng cửa sổ để phát tiếp.</string>
 </resources>

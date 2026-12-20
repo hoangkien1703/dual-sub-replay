@@ -993,10 +993,16 @@ internal fun SingleYouTubePage(
     DisposableEffect(webView) {
         fun runCommand(command: WebVideoCommand) {
             adResume.learnerCommand(command)
+            if (command != WebVideoCommand.Play) currentPip.resume = null
             if (command == WebVideoCommand.Pause) controller.pause()
-            if (command == WebVideoCommand.Play && !lifecycleStarted) keepPageShownOffScreen()
+            val pipPlay = command == WebVideoCommand.Play && currentPip.resume != null
+            if (command == WebVideoCommand.Play && (pipPlay || !lifecycleStarted)) keepPageShownOffScreen()
             if (webView.url.orEmpty().let(::isVideoSiteUrl)) {
-                webView.evaluateJavascript(webVideoCommandScript(command)) { refreshMediaState() }
+                val script = if (pipPlay) pipPlayScript() else webVideoCommandScript(command)
+                webView.evaluateJavascript(script) {
+                    pollNow.trySend(Unit)
+                    refreshMediaState()
+                }
             }
         }
         val token = WebVideoBridge.bindCommands(::runCommand)

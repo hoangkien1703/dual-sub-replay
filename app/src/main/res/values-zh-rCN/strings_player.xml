@@ -43,4 +43,5 @@
     <string name="pip_next">下一个视频</string>
     <string name="pip_no_next">没有下一个视频</string>
     <string name="player_pip_unavailable">无法使用画中画。请检查 Android 设置。</string>
+    <string name="pip_resume_failed">播放已停止。请展开视频以继续播放。</string>
 </resources>

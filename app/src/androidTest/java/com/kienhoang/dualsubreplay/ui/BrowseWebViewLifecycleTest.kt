@@ -101,7 +101,9 @@ class BrowseWebViewLifecycleTest {
         assertEquals("true", evaluateJavascript(webView, "getComputedStyle(video).position === 'fixed'"))
         assertEquals("true", evaluateJavascript(webView, "getComputedStyle(video).visibility === 'visible'"))
         assertEquals("true", evaluateJavascript(webView, "getComputedStyle(document.getElementById('details')).visibility === 'hidden'"))
+        assertEquals("true", evaluateJavascript(webView, "getComputedStyle(document.body).visibility === 'visible'"))
         assertEquals("true", evaluateJavascript(webView, inlinePipScript(false)))
+        checkInterruptedPipPlay(webView)
         assertEquals("true", evaluateJavascript(webView, "getComputedStyle(document.body).visibility === 'visible'"))
         assertEquals("false", evaluateJavascript(webView, PIP_NEXT_SCRIPT))
         evaluateJavascript(webView, "video.id = 'movie_player'; video.nextVideo = () => { window.advanced = true; }")
@@ -228,6 +230,8 @@ class BrowseWebViewLifecycleTest {
             assertTrue(loaded.await(10, TimeUnit.SECONDS))
             assertEquals("false", evaluateJavascript(view, inlinePipScript(true)))
             assertEquals("false", evaluateJavascript(view, PIP_NEXT_SCRIPT))
+            assertEquals("false", evaluateJavascript(view, pipPlayScript()))
+            assertEquals("false", evaluateJavascript(view, pipPlayScript(fallback = true)))
             assertEquals("false", evaluateJavascript(view, webLiveCaptionConfigurationScript(true)))
             assertNull(parseWebPlaybackSnapshot(evaluateJavascript(view, WEB_PLAYBACK_SNAPSHOT_SCRIPT)))
         } finally { instrumentation.runOnMainSync { view.destroySafely() } }
@@ -323,6 +327,32 @@ class BrowseWebViewLifecycleTest {
         } finally {
             instrumentation.runOnMainSync { view.destroySafely() }
         }
+    }
+
+    private fun checkInterruptedPipPlay(webView: WebView) {
+        val fixture =
+            """
+            const player = document.createElement('div');
+            player.id = 'movie_player';
+            document.body.appendChild(player);
+            player.appendChild(video);
+            window.calls = 0;
+            window.stopped = true;
+            Object.defineProperty(video, 'paused', {get: () => window.stopped, configurable: true});
+            player.playVideo = () => { window.calls++; window.stopped = false; };
+            video.setAttribute('data-dual-sub-pip', 'video');
+            const preload = document.createElement('video');
+            Object.defineProperty(preload, 'readyState', {get: () => 4});
+            document.body.prepend(preload);
+            """.trimIndent()
+        evaluateJavascript(webView, fixture)
+        assertEquals("true", evaluateJavascript(webView, pipPlayScript()))
+        assertEquals("true", evaluateJavascript(webView, "window.calls === 1 && !video.paused"))
+        evaluateJavascript(webView, "window.stopped = true")
+        assertEquals("true", evaluateJavascript(webView, pipPlayScript(fallback = true)))
+        assertEquals("true", evaluateJavascript(webView, "window.calls === 2 && !video.paused"))
+        evaluateJavascript(webView, "document.body.appendChild(video); player.remove(); preload.remove(); delete video.paused")
+        evaluateJavascript(webView, inlinePipScript(false))
     }
 
     private fun evaluateJavascript(webView: WebView, script: String): String? {

@@ -50,6 +50,7 @@ internal fun ComponentActivity.supportsVideoPip(): Boolean = packageManager.hasS
 
 /** Updated from the same validated snapshot as captions, including for videos without a transcript. */
 internal class PipPlayback {
+    var resume by mutableStateOf<PipResume?>(null)
     var url by mutableStateOf("")
         private set
     var playing by mutableStateOf(false)
@@ -58,12 +59,14 @@ internal class PipPlayback {
         private set
 
     fun reset() {
+        resume = null
         playing = false
         url = ""
         session = ""
     }
 
     fun observe(snapshot: WebPlaybackSnapshot) {
+        if (session != snapshot.sessionId || url != snapshot.url || snapshot.adShowing) resume = null
         url = snapshot.url
         playing = snapshot.currentSecond != null && !snapshot.paused && !snapshot.adShowing
         session = snapshot.sessionId
@@ -88,7 +91,10 @@ internal fun BindAutomaticPip(
     if (!remember(activity) { activity.supportsVideoPip() }) return
     val enabled by rememberAutoPip()
     val ready = canAutoPip(enabled, LocalTvLayout.current, playback.playing, playback.url)
-    if (window.pinned) BindPipActions(activity, webView)
+    if (window.pinned) {
+        BindPipActions(activity, webView, playback)
+        ConfirmPipResume(activity, webView, playback)
+    }
     DisposableEffect(activity, ready, playback.playing, window.pinned) {
         val params = PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9))
         if (ready || window.pinned) params.setActions(activity.remotePipActions(playback.playing))

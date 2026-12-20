@@ -43,4 +43,5 @@
     <string name="pip_next">Video berikutnya</string>
     <string name="pip_no_next">Tidak ada video berikutnya</string>
     <string name="player_pip_unavailable">Mode gambar dalam gambar tidak tersedia. Periksa setelan Android.</string>
+    <string name="pip_resume_failed">Pemutaran berhenti. Perbesar video untuk melanjutkan.</string>
 </resources>

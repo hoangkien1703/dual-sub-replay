@@ -38,9 +38,28 @@ class VideoPictureInPictureTest {
     @Test
     fun controlsRespectTheBuildAndSystemLimit() {
         assertEquals(listOf(PipAction.AUDIO, PipAction.PAUSE, PipAction.NEXT), pipActions(true, true, 3))
-        assertEquals(listOf(PipAction.PLAY, PipAction.NEXT), pipActions(false, true, 3))
+        assertEquals(listOf(PipAction.AUDIO, PipAction.PLAY, PipAction.NEXT), pipActions(false, true, 3))
+        assertEquals(listOf(PipAction.AUDIO, PipAction.PLAY), pipActions(false, true, 2))
+        assertEquals(listOf(PipAction.AUDIO, PipAction.PAUSE), pipActions(true, true, 2))
+        assertEquals(listOf(PipAction.PLAY, PipAction.NEXT), pipActions(false, false, 3))
         assertEquals(listOf(PipAction.PAUSE, PipAction.NEXT), pipActions(true, false, 3))
         assertEquals(listOf(PipAction.PAUSE), pipActions(true, true, 1))
+    }
+
+    @Test
+    fun aResumeCannotFollowAnotherVideoOrSession() {
+        val pip = PipPlayback()
+        val sample = WebPlaybackSnapshot("https://m.youtube.com/watch?v=testvideo01", 8f, sessionId = "one")
+        pip.observe(sample)
+        val request = PipResume(audioOnly = true)
+        pip.resume = request
+        pip.observe(sample.copy(paused = true))
+        assertEquals(request, pip.resume)
+        pip.observe(sample.copy(sessionId = "two"))
+        assertEquals(null, pip.resume)
+        pip.resume = request
+        pip.reset()
+        assertEquals(null, pip.resume)
     }
 
     @Test

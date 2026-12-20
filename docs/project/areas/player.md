@@ -52,3 +52,7 @@ In fullscreen, move the Chromium custom view between the dialog and the activity
 For inline playback, InlinePip.kt temporarily isolates the playing video on the page.
 The caption layer follows the playback cursor, with only Original selected by default.
 Native PiP actions use the page player. Background audio follows `playsOffScreen`.
+PiP Play and headphones ask the visible player to resume. A new request cancels the
+previous one. Keep the headphones action available when paused where background
+playback is supported. Confirm both page and media-session playback before moving
+the task to the background, since the lifecycle observer pauses a stopped video.
