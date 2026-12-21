@@ -314,14 +314,14 @@ private class LiveModWidgetPlayer(
     override fun currentLine(): ModCue? {
         val current = state()
         if (current.activeVideoId == null) return null
-        return current.segments.getOrNull(currentPlaybackIndex(current))?.toCue()
+        return current.segments.getOrNull(current.currentIndex)?.toCue()
     }
 
     override fun transcript(limit: Int): List<ModCue> {
         val current = state()
         if (current.activeVideoId == null) return emptyList()
         val segments = current.segments
-        val middle = currentPlaybackIndex(current).coerceIn(0, (segments.size - 1).coerceAtLeast(0))
+        val middle = current.currentIndex.coerceIn(0, (segments.size - 1).coerceAtLeast(0))
         val start = (middle - limit / 2).coerceIn(0, (segments.size - limit).coerceAtLeast(0))
         return segments.drop(start).take(limit).map { it.toCue() }
     }
