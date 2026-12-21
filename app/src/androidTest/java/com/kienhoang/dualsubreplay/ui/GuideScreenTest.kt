@@ -1,14 +1,20 @@
 package com.kienhoang.dualsubreplay.ui
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -26,6 +32,23 @@ class GuideScreenTest {
         composeRule.onNodeWithText("Dual subtitles while you watch").assertIsDisplayed()
         composeRule.onNodeWithTag("guide_skip").assertIsDisplayed()
         composeRule.onNodeWithTag("guide_next").assertIsDisplayed()
+    }
+
+    @Test
+    fun nextStaysAboveTheNavigationBar() {
+        var bottomInsetDp = 0f
+        composeRule.setContent {
+            val density = LocalDensity.current
+            bottomInsetDp = with(density) { WindowInsets.safeDrawing.getBottom(density).toDp().value }
+            DualSubTheme { GuideScreen(onFinish = {}) }
+        }
+
+        val screenBottom = composeRule.onRoot().getBoundsInRoot().bottom.value
+        val nextBottom = composeRule.onNodeWithTag("guide_next").getBoundsInRoot().bottom.value
+        assertTrue(
+            "Next ends at $nextBottom dp, under the $bottomInsetDp dp bar at the bottom of a $screenBottom dp screen",
+            nextBottom <= screenBottom - bottomInsetDp + 0.5f,
+        )
     }
 
     @Test

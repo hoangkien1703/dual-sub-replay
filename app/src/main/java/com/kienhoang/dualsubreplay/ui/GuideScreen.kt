@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -82,8 +83,10 @@ internal fun GuideScreen(
         contentColor = MaterialTheme.colorScheme.onBackground,
     ) {
         Column(
+            // The app draws edge to edge, so keep Skip and Next clear of the navigation bar (3-button bars are 48 dp).
             modifier = Modifier
                 .fillMaxSize()
+                .safeDrawingPadding()
                 .padding(horizontal = 24.dp, vertical = 28.dp),
         ) {
             Row(

@@ -5,7 +5,7 @@ People could overlook sync because the guest action looked like the only way to 
 ## Plan and acceptance
 
 - Keep the existing cold start, weekly hop and animation preferences. Reveal a bundled illustration of a whale swimming among the stars, 96 dp brand tile, short benefit and Google button in the configured Play welcome only. No network image or video player.
-- Keep the logo visible through consent, cancellation, errors and the move into language setup. Transfer the settled logo to the greeting and expand it into the first subtitle example. Respect system motion settings and allow scrolling on short screens.
+- Keep the logo visible through consent, cancellation, errors and the move into language setup. Transfer the settled logo to the greeting and expand it into the first subtitle example. Respect system motion settings and allow scrolling on short screens. The guide keeps Skip and Next clear of the navigation bar, as the language setup already does (CI's 2026-12-21 motion capture showed Next half under a 3-button bar).
 - Keep account entry elsewhere, local use, the sync limit and onboarding migration intact. GitHub and unconfigured Play keep their current flow. No provider configuration, storage migration, analytics or publishing.
 - Verify translations, both build paths, guest and Google actions, theme contrast, larger text, cancellation and the two launch variants. Use offline fixtures for UI checks and reserve real account claims for a configured Play device.
 
