@@ -12,4 +12,9 @@
     <string name="cloud_owner">Bu kitabxana başqa hesaba aiddir. İlkin hesabla daxil olun.</string>
     <string name="cloud_ended">Hesabınızdan çıxış edildi. Sinxronlaşdırmanı davam etdirmək üçün yenidən daxil olun. Sözləriniz bu cihazda qalır.</string>
     <string name="cloud_error">Əməliyyat tamamlanmadı. Bağlantını yoxlayıb yenidən cəhd edin.</string>
+    <string name="cloud_tagline">Hər səhnəni dil dərsinə çevirin.</string>
+    <string name="cloud_benefit">Sözlərinizi və irəliləyişinizi sinxronlaşdırın</string>
+    <string name="cloud_continue_google">Google ilə davam edin</string>
+    <string name="cloud_guest">Qonaq kimi davam edin</string>
+    <string name="cloud_signing_in">Hesaba daxil olunur…</string>
 </resources>

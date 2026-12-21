@@ -203,3 +203,4 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 - Show reader progress, empty pages, partial translations, matching languages and failures. A success indicator requires a rendered translation. Automatic reading is an explicit choice for one HTTPS host in the current browser session.
 
 - Play builds with configured sync offer a skippable welcome, an account entry in the drawer and Settings, and a dismissible Saved Words sign-in option after ten words. Keep the GitHub build offline for these features.
+- **First launch in configured Play builds** (owner pick C1, 2026-12-21). Keep the existing app-open animation. Use the illustrated moonlit island and star whale, 96 dp logo, Google logo and Continue with Google as the primary action. Keep Continue as guest visible. Keep this screen out of GitHub builds.

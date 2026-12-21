@@ -12,4 +12,9 @@
     <string name="cloud_owner">Esta biblioteca pertence a outra conta. Entre com a conta original.</string>
     <string name="cloud_ended">Sua sessão foi encerrada. Entre de novo para continuar sincronizando. Suas palavras continuam neste aparelho.</string>
     <string name="cloud_error">Não foi possível concluir. Verifique a conexão e tente novamente.</string>
+    <string name="cloud_tagline">Transforme cada cena em uma aula de idiomas.</string>
+    <string name="cloud_benefit">Sincronize suas palavras e seu progresso</string>
+    <string name="cloud_continue_google">Continuar com o Google</string>
+    <string name="cloud_guest">Continuar como visitante</string>
+    <string name="cloud_signing_in">Entrando…</string>
 </resources>

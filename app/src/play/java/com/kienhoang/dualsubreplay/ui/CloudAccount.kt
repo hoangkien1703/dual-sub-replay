@@ -1,12 +1,7 @@
 package com.kienhoang.dualsubreplay.ui
 
 import android.content.Context
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -15,7 +10,6 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,9 +20,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.credentials.exceptions.GetCredentialCancellationException
@@ -95,7 +87,10 @@ private object Account {
 }
 
 @Composable
-internal fun CloudWelcome(firstLaunch: Boolean): Boolean {
+internal fun CloudWelcome(
+    firstLaunch: Boolean,
+    onScene: (Int) -> Unit,
+): Boolean {
     if (!cloudEnabled) return false
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("library_owner", Context.MODE_PRIVATE) }
@@ -110,30 +105,20 @@ internal fun CloudWelcome(firstLaunch: Boolean): Boolean {
     }
     if (!welcome) return false
 
-    fun finish() {
-        prefs.edit().putBoolean("welcome", true).apply()
-        welcome = false
-    }
-    val opacity = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { opacity.animateTo(1f, tween(450)) }
-    Surface(Modifier.fillMaxSize()) {
-        Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Icon(
-                painterResource(R.drawable.ic_app_logo_mark),
-                null,
-                Modifier.size(84.dp).graphicsLayer { alpha = opacity.value },
-                tint = MaterialTheme.colorScheme.primary,
-            )
-            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
-            Text(stringResource(R.string.navigation_tagline))
-            Button(onClick = { finish() }) { Text(stringResource(R.string.onboarding_guide_get_started)) }
-            AccountEntry(stringResource(R.string.cloud_login), ::finish)
-        }
-    }
+    CinematicWelcome(
+        working = Account.working,
+        connected = Account.connected,
+        error = Account.error,
+        onConfirm = {
+            Account.run(context, if (Account.connected) Action.SYNC else Action.LOGIN)
+            Account.connected && Account.error == null
+        },
+        onFinish = {
+            prefs.edit().putBoolean("welcome", true).apply()
+            onScene(R.drawable.welcome_star_whale)
+            welcome = false
+        },
+    )
     return true
 }
 
@@ -146,10 +131,7 @@ internal fun CloudAccountButton(search: String? = null) {
 }
 
 @Composable
-private fun AccountEntry(
-    label: String?,
-    onLogin: () -> Unit = {},
-) {
+private fun AccountEntry(label: String?) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var open by remember { mutableStateOf(false) }
@@ -165,7 +147,6 @@ private fun AccountEntry(
             Account.run(context, action)
             if (action == Action.LOGIN && Account.connected) {
                 close()
-                onLogin()
             }
             if (action == Action.DELETE || action == Action.LOGOUT) deleting = false
         }

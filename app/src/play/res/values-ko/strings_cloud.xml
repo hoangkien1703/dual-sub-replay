@@ -12,4 +12,9 @@
     <string name="cloud_owner">다른 계정의 단어장입니다. 원래 계정으로 로그인하세요.</string>
     <string name="cloud_ended">로그아웃되었습니다. 계속 동기화하려면 다시 로그인하세요. 단어는 이 기기에 그대로 남아 있습니다.</string>
     <string name="cloud_error">완료하지 못했습니다. 연결을 확인하고 다시 시도하세요.</string>
+    <string name="cloud_tagline">모든 장면이 외국어 수업이 돼요.</string>
+    <string name="cloud_benefit">단어와 학습 진도 동기화</string>
+    <string name="cloud_continue_google">Google로 계속하기</string>
+    <string name="cloud_guest">게스트로 계속하기</string>
+    <string name="cloud_signing_in">로그인 중…</string>
 </resources>

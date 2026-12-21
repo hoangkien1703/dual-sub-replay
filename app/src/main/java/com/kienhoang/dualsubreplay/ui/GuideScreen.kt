@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -41,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.DEFAULT_DAILY_GOAL_MINUTES
 import com.kienhoang.dualsubreplay.ui.theme.Button
+import com.kienhoang.dualsubreplay.ui.theme.LOGO_CYAN
 import com.kienhoang.dualsubreplay.ui.theme.TextButton
 import kotlinx.coroutines.launch
 
@@ -59,9 +61,11 @@ private data class GuidePage(
  * [startOnGoal] opens on the goal page, for someone who finished the guide before the goal joined it.
  */
 @Composable
-fun GuideScreen(
+internal fun GuideScreen(
     onFinish: (goalMinutes: Int?) -> Unit,
     startOnGoal: Boolean = false,
+    scene: SetupScene? = null,
+    sceneModifier: Modifier = Modifier,
 ) {
     val pages = remember { guidePages() }
     val goalPage = pages.size
@@ -114,6 +118,8 @@ fun GuideScreen(
                 } else {
                     GuidePageContent(
                         page = pages[pageIndex],
+                        scene = scene?.takeIf { pageIndex == 0 },
+                        sceneModifier = sceneModifier,
                         modifier = Modifier.fillMaxSize().testTag("guide_page_$pageIndex"),
                     )
                 }
@@ -147,7 +153,12 @@ fun GuideScreen(
 }
 
 @Composable
-private fun GuidePageContent(page: GuidePage, modifier: Modifier = Modifier) {
+private fun GuidePageContent(
+    page: GuidePage,
+    scene: SetupScene?,
+    sceneModifier: Modifier,
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -156,22 +167,27 @@ private fun GuidePageContent(page: GuidePage, modifier: Modifier = Modifier) {
         val imageRes = page.imageRes
         val aspectRatio = page.imageAspectRatio
         if (imageRes != null && aspectRatio != null) {
-            Image(
-                painter = painterResource(imageRes),
-                contentDescription = page.imageContentDescriptionRes?.let { stringResource(it) },
-                contentScale = ContentScale.Crop,
-                alignment = if (page.imageCropFromTop) Alignment.TopCenter else Alignment.Center,
-                // A TV screen is short: the picture shrinks to the space left, so the buttons stay on screen.
-                modifier = Modifier
+            val frame =
+                Modifier
                     .then(
                         if (LocalTvLayout.current) {
                             Modifier.weight(1f, fill = false).aspectRatio(aspectRatio, matchHeightConstraintsFirst = true)
                         } else {
                             Modifier.fillMaxWidth().aspectRatio(aspectRatio)
                         },
-                    ).clip(RoundedCornerShape(20.dp))
-                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp)),
-            )
+                    ).then(if (scene != null) sceneModifier else Modifier)
+                    .clip(RoundedCornerShape(20.dp))
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp))
+            Box(frame, contentAlignment = Alignment.BottomCenter) {
+                Image(
+                    painter = painterResource(scene?.image ?: imageRes),
+                    contentDescription = page.imageContentDescriptionRes?.let { stringResource(it) },
+                    contentScale = ContentScale.Crop,
+                    alignment = if (scene != null || page.imageCropFromTop) Alignment.TopCenter else Alignment.Center,
+                    modifier = Modifier.matchParentSize(),
+                )
+                if (scene != null) SceneGreeting(scene)
+            }
             Spacer(Modifier.height(28.dp))
         }
         Text(
@@ -187,6 +203,24 @@ private fun GuidePageContent(page: GuidePage, modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
+    }
+}
+
+@Composable
+private fun SceneGreeting(scene: SetupScene) {
+    val original = welcomeGreeting(scene.learning)
+    val translation = welcomeGreeting(scene.native)
+    Column(
+        Modifier
+            .padding(12.dp)
+            .background(Color.Black.copy(alpha = .82f), RoundedCornerShape(10.dp))
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(original, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, color = Color.White)
+        if (translation != original) {
+            Text(translation, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = LOGO_CYAN)
+        }
     }
 }
 
