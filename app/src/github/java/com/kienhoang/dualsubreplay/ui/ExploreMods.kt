@@ -16,11 +16,15 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -207,11 +211,12 @@ private fun ModsPageBody() {
     val changes by ModChanges.count.collectAsState()
     var mods by remember { mutableStateOf<List<InstalledMod>>(emptyList()) }
     var result by remember { mutableStateOf<ModImportResult?>(null) }
-    var removing by remember { mutableStateOf<InstalledMod?>(null) }
-    var opened by remember { mutableStateOf<InstalledMod?>(null) }
+    val overlay = remember { ModsPageOverlay() }
     LaunchedEffect(
         changes,
     ) { mods = withContext(Dispatchers.IO) { runCatching { modStore(context).installed() }.getOrDefault(emptyList()) } }
+    // A page-script mod that was just added asks right away which of its sites it may run on.
+    LaunchedEffect(result) { overlay.sites = (result as? ModImportResult.Installed)?.mod?.takeIf { it.manifest.hosts.isNotEmpty() } }
     val change: (suspend () -> Unit) -> Unit = { work ->
         scope.launch {
             withContext(Dispatchers.IO) { runCatching { work() } }
@@ -257,10 +262,18 @@ private fun ModsPageBody() {
             ModRow(
                 mod = mod,
                 tier = tier,
-                onEnabled = { on -> change { modStore(context).setEnabled(mod.manifest.id, on) } },
-                onRemove = { removing = mod },
-                onOpen = { opened = mod }.takeIf { mod.runsWidget(tier) },
+                actions =
+                    ModRowActions(
+                        onEnabled = { on -> change { modStore(context).setEnabled(mod.manifest.id, on) } },
+                        onRemove = { overlay.removing = mod },
+                        onOpenWidget = { overlay.widget = mod }.takeIf { mod.runsWidget(tier) },
+                        onOpenSite = { overlay.browser = mod }.takeIf { mod.runsOnSites(tier) },
+                        onChooseSites = { overlay.sites = mod }.takeIf { mod.manifest.hosts.isNotEmpty() && mod.problem == null },
+                    ),
             )
+        }
+        if (mods.any { it.manifest.hosts.isNotEmpty() }) {
+            item { ModBrowserSignOut() }
         }
         if (mods.isNotEmpty()) {
             item {
@@ -278,13 +291,36 @@ private fun ModsPageBody() {
             }
         }
     }
+    ModsPageOverlays(overlay, change)
+}
+
+/** The one sheet, browser or dialog the Mods page shows over its list, if any. */
+private class ModsPageOverlay {
+    var widget by mutableStateOf<InstalledMod?>(null)
+    var browser by mutableStateOf<InstalledMod?>(null)
+    var sites by mutableStateOf<InstalledMod?>(null)
+    var removing by mutableStateOf<InstalledMod?>(null)
+}
+
+@Composable
+private fun ModsPageOverlays(
+    overlay: ModsPageOverlay,
+    change: (suspend () -> Unit) -> Unit,
+) {
+    val context = LocalContext.current
+    val folder: (InstalledMod) -> File = { File(modStore(context).dir, it.manifest.id) }
     // From the Mods page a widget has no video next to it, so its subtitle and playback answers are empty.
-    opened?.let { mod ->
-        ModWidgetSheet(mod.manifest, File(modStore(context).dir, mod.manifest.id), NoModWidgetPlayer) { opened = null }
+    overlay.widget?.let { mod -> ModWidgetSheet(mod.manifest, folder(mod), NoModWidgetPlayer) { overlay.widget = null } }
+    overlay.browser?.let { mod -> ModPageBrowser(mod, folder(mod)) { overlay.browser = null } }
+    overlay.sites?.let { mod ->
+        ModSitesDialog(mod, onDismiss = { overlay.sites = null }) { hosts ->
+            overlay.sites = null
+            change { modStore(context).setAllowedHosts(mod.manifest.id, hosts) }
+        }
     }
-    removing?.let { mod ->
-        RemoveModDialog(mod, onDismiss = { removing = null }) {
-            removing = null
+    overlay.removing?.let { mod ->
+        RemoveModDialog(mod, onDismiss = { overlay.removing = null }) {
+            overlay.removing = null
             change { modStore(context).remove(mod.manifest.id) }
         }
     }
@@ -329,9 +365,7 @@ private fun ImportMessage(result: ModImportResult) {
 private fun ModRow(
     mod: InstalledMod,
     tier: ModTier,
-    onEnabled: (Boolean) -> Unit,
-    onRemove: () -> Unit,
-    onOpen: (() -> Unit)?,
+    actions: ModRowActions,
 ) {
     val manifest = mod.manifest
     Card(Modifier.fillMaxWidth().testTag("mods_row_${manifest.id}")) {
@@ -341,7 +375,7 @@ private fun ModRow(
                 val switchLabel = stringResource(R.string.mods_use, manifest.name)
                 Switch(
                     checked = mod.enabled,
-                    onCheckedChange = onEnabled,
+                    onCheckedChange = actions.onEnabled,
                     enabled = mod.problem == null,
                     modifier = Modifier.semantics { contentDescription = switchLabel }.testTag("mods_switch_${manifest.id}"),
                 )
@@ -362,9 +396,11 @@ private fun ModRow(
             }
             FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 manifest.capabilities.sortedBy { it.ordinal }.forEach { capability ->
-                    capabilityLabel(capability)?.let {
-                        Text(stringResource(it), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                    }
+                    Text(
+                        stringResource(capabilityLabel(capability)),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
                 }
                 manifest.permissions.sortedBy { it.ordinal }.forEach { permission ->
                     Text(
@@ -388,27 +424,136 @@ private fun ModRow(
                     color = MaterialTheme.colorScheme.error,
                 )
             }
-            Row {
-                onOpen?.let {
-                    TextButton(onClick = it, modifier = Modifier.testTag("mods_open_${manifest.id}")) {
-                        Text(stringResource(R.string.mods_widget_open))
+            if (manifest.hosts.isNotEmpty()) ModSitesLine(mod)
+            ModRowButtons(mod, actions)
+        }
+    }
+}
+
+/** What the learner can do with one mod on the Mods page; a null action has no button. */
+private data class ModRowActions(
+    val onEnabled: (Boolean) -> Unit,
+    val onRemove: () -> Unit,
+    val onOpenWidget: (() -> Unit)?,
+    val onOpenSite: (() -> Unit)?,
+    val onChooseSites: (() -> Unit)?,
+)
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ModRowButtons(
+    mod: InstalledMod,
+    actions: ModRowActions,
+) {
+    val id = mod.manifest.id
+    FlowRow {
+        actions.onOpenWidget?.let {
+            TextButton(onClick = it, modifier = Modifier.testTag("mods_open_$id")) { Text(stringResource(R.string.mods_widget_open)) }
+        }
+        actions.onOpenSite?.let {
+            TextButton(onClick = it, modifier = Modifier.testTag("mods_open_site_$id")) {
+                Text(stringResource(R.string.mods_site_open, mod.allowedHosts.sorted().first()))
+            }
+        }
+        actions.onChooseSites?.let {
+            TextButton(onClick = it, modifier = Modifier.testTag("mods_sites_$id")) { Text(stringResource(R.string.mods_sites_button)) }
+        }
+        TextButton(onClick = actions.onRemove, modifier = Modifier.testTag("mods_remove_$id")) {
+            Text(stringResource(R.string.my_transcript_remove))
+        }
+    }
+}
+
+/** The sites a page-script mod names and which of them the learner allowed. */
+@Composable
+private fun ModSitesLine(mod: InstalledMod) {
+    val allowed = mod.manifest.hosts.filter { it in mod.allowedHosts }
+    Text(
+        if (allowed.isEmpty()) {
+            stringResource(R.string.mods_sites_none)
+        } else {
+            stringResource(R.string.mods_sites_allowed, allowed.joinToString(", "))
+        },
+        Modifier.padding(top = 6.dp).testTag("mods_sites_line_${mod.manifest.id}"),
+        style = MaterialTheme.typography.bodySmall,
+        color = if (allowed.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+    )
+}
+
+/**
+ * Which sites a page-script mod may run on, one checkbox each and none ticked at first: the warning and the site
+ * names come before any script runs anywhere (owner request 2026-12-21).
+ */
+@Composable
+private fun ModSitesDialog(
+    mod: InstalledMod,
+    onDismiss: () -> Unit,
+    onSave: (Set<String>) -> Unit,
+) {
+    var chosen by remember(mod) { mutableStateOf(mod.allowedHosts) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.mods_sites_title, mod.manifest.name)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(R.string.mods_sites_body))
+                mod.manifest.hosts.forEach { host ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .toggleable(
+                                value = host in chosen,
+                                role = Role.Checkbox,
+                                onValueChange = { on -> chosen = if (on) chosen + host else chosen - host },
+                            ).padding(vertical = 4.dp)
+                            .testTag("mods_site_$host"),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(checked = host in chosen, onCheckedChange = null)
+                        Text(host, Modifier.padding(start = 8.dp))
                     }
                 }
-                TextButton(onClick = onRemove, modifier = Modifier.testTag("mods_remove_${manifest.id}")) {
-                    Text(stringResource(R.string.my_transcript_remove))
-                }
             }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSave(chosen) }, modifier = Modifier.testTag("mods_sites_save")) {
+                Text(stringResource(R.string.mods_sites_save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("mods_sites_not_now")) {
+                Text(stringResource(R.string.mods_sites_not_now))
+            }
+        },
+    )
+}
+
+/** Signs out of every site in the mod browser, which never shares its sign-ins with the rest of the app. */
+@Composable
+private fun ModBrowserSignOut() {
+    var done by remember { mutableStateOf<Boolean?>(null) }
+    Column {
+        OutlinedButton(onClick = { done = clearModBrowser() }, modifier = Modifier.testTag("mods_browser_sign_out")) {
+            Text(stringResource(R.string.mods_browser_sign_out))
+        }
+        done?.let {
+            Text(
+                stringResource(if (it) R.string.mods_browser_signed_out else R.string.mods_browser_nothing_to_clear),
+                Modifier.padding(top = 6.dp),
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
     }
 }
 
 /** The short label for what a mod holds, as the Mods page lists it. */
-private fun capabilityLabel(capability: ModCapability): Int? =
+private fun capabilityLabel(capability: ModCapability): Int =
     when (capability) {
         ModCapability.THEME -> R.string.mods_badge_theme
         ModCapability.ACTIONS -> R.string.mods_badge_actions
         ModCapability.WIDGET -> R.string.mods_badge_widget
-        else -> null
+        ModCapability.SITE_ADAPTER -> R.string.mods_badge_site_adapter
+        ModCapability.USERSCRIPT -> R.string.mods_badge_userscript
     }
 
 /** What a mod's widget may do, as the Mods page lists it next to what the mod holds. */
@@ -422,3 +567,7 @@ private fun permissionLabel(permission: ModPermission): Int =
 /** The mod's widget can open now: the mod is on, read cleanly and fits the chosen level. */
 private fun InstalledMod.runsWidget(tier: ModTier): Boolean =
     enabled && problem == null && manifest.widgetEntry != null && tier.allows(manifest.tier)
+
+/** The mod's page scripts can run now: the mod is on, read cleanly, fits the level, and has an allowed site. */
+private fun InstalledMod.runsOnSites(tier: ModTier): Boolean =
+    enabled && problem == null && manifest.hosts.isNotEmpty() && allowedHosts.isNotEmpty() && tier.allows(manifest.tier)

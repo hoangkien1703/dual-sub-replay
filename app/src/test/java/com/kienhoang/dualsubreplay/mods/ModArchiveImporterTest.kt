@@ -107,7 +107,7 @@ class ModArchiveImporterTest {
     fun badManifestsFailClosed() {
         assertEquals(ModProblem.NOT_A_MOD, refused(zipOf("readme.txt" to "hi")))
         assertEquals(ModProblem.NOT_A_MOD, refused("not a zip at all".toByteArray()))
-        assertEquals(ModProblem.NEWER_APP, refused(zipOf("manifest.json" to manifestJson(capabilities = "\"userscript\""))))
+        assertEquals(ModProblem.NEWER_APP, refused(zipOf("manifest.json" to manifestJson(capabilities = "\"native_code\""))))
         assertEquals(ModProblem.NEWER_APP, refused(zipOf("manifest.json" to manifestJson(extra = ", \"minAppVersion\": 101"))))
         assertEquals(
             ModProblem.UNKNOWN_PERMISSION,

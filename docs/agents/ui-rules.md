@@ -88,9 +88,15 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   the line card, and the Mods page always offers "Use the app's own colors" and "Turn off all mods". A widget opens
   from an "Open <mod name>" chip on that card (or Open on the Mods page): the AI panel closes first and the widget
   shows in a sheet over the lower part of the screen, with the video still in view and a close button at the top.
-  The Mods page lists what each widget may do (reads subtitles, controls playback, uses your AI service). GitHub
-  build only. Code: `ui/ExploreMods.kt` (github and play), `ui/ModWidgetSheet.kt`, `ui/ModsTier.kt`, `mods/`;
-  tests `ModArchiveImporterTest`, `ModThemeValidatorTest`, `ModBridgePolicyTest`, `ModWidgetFilesTest`.
+  The Mods page lists what each widget may do (reads subtitles, controls playback, uses your AI service). A page-script
+  mod, once added, asks at once which of its sites it may run on: one checkbox per site, none ticked at first, with
+  the warning above the list. Its row says which sites it runs on and has **Sites** (change them) and **Open
+  <site>** (the mod browser). The mod browser is a full-screen page with its own sign-ins, the mod's name and site at
+  the top, and a caption bar at the bottom that shows what the mod sends; it opens only the allowed sites and says so
+  when a link leads elsewhere. "Sign out of the mod browser" on the Mods page clears its sign-ins. GitHub
+  build only. Code: `ui/ExploreMods.kt` (github and play), `ui/ModWidgetSheet.kt`, `ui/ModPageBrowser.kt`,
+  `ui/ModsTier.kt`, `mods/`; tests `ModArchiveImporterTest`, `ModThemeValidatorTest`, `ModBridgePolicyTest`,
+  `ModWidgetFilesTest`, `ModSitesTest`, `ModPageScriptsTest`.
 
 ## AI assistant panel
 

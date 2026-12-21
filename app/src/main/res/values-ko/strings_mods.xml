@@ -51,4 +51,23 @@
     <string name="mods_permission_read_subtitles">자막 읽기</string>
     <string name="mods_permission_control_playback">재생 제어</string>
     <string name="mods_permission_ask_ai">내 AI 서비스 사용</string>
+    <string name="mods_problem_bad_adapter">모드의 site-adapter.json이 없거나 앱에서 쓸 수 없는 값이 있습니다.</string>
+    <string name="mods_problem_bad_script">모드의 페이지 스크립트가 없거나 512KB보다 큽니다.</string>
+    <string name="mods_problem_blocked_site">이 모드는 YouTube, Google, 로그인 페이지, 은행처럼 모드가 절대 바꿀 수 없는 사이트에서 실행하려고 합니다.</string>
+    <string name="mods_badge_site_adapter">사이트 도우미</string>
+    <string name="mods_badge_userscript">페이지 스크립트</string>
+    <string name="mods_sites_title">%1$s을(를) 어느 사이트에서 실행할까요?</string>
+    <string name="mods_sites_body">체크한 사이트에서는 이 모드가 페이지를 읽고 바꿀 수 있으며, 입력한 내용도 포함됩니다. 모드는 로그인 정보가 따로 있는 별도의 모드 브라우저에서만 실행됩니다.</string>
+    <string name="mods_sites_save">저장</string>
+    <string name="mods_sites_not_now">나중에</string>
+    <string name="mods_sites_button">사이트</string>
+    <string name="mods_sites_allowed">%1$s에서 실행</string>
+    <string name="mods_sites_none">아직 허용한 사이트가 없어서 어디에서도 실행되지 않습니다.</string>
+    <string name="mods_site_open">%1$s 열기</string>
+    <string name="mods_browser_unsupported">모드 브라우저에는 최신 Android System WebView가 필요합니다. Play 스토어에서 업데이트한 뒤 다시 시도해 주세요.</string>
+    <string name="mods_browser_blocked">모드 브라우저는 이 모드에 허용한 사이트만 엽니다.</string>
+    <string name="mods_browser_no_caption">이 모드가 찾은 자막이 여기에 표시됩니다.</string>
+    <string name="mods_browser_sign_out">모드 브라우저에서 로그아웃</string>
+    <string name="mods_browser_signed_out">모드 브라우저의 모든 사이트에서 로그아웃했습니다.</string>
+    <string name="mods_browser_nothing_to_clear">로그아웃할 항목이 없습니다. 모드 브라우저가 열려 있으면 먼저 닫아 주세요.</string>
 </resources>

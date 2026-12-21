@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "examples.heading_captions",
+  "name": "Heading captions (test)",
+  "version": "1.0.0",
+  "author": "DualSub Replay",
+  "description": "A test site adapter: shows example.com's heading in the mod browser's caption bar and tints the page.",
+  "capabilities": ["site_adapter"],
+  "hosts": ["example.com"]
+}

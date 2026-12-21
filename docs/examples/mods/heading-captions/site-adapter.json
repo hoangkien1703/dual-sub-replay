@@ -1,0 +1,5 @@
+{
+  "captionSelector": "h1",
+  "subtitleUrlPatterns": ["*/captions/*.vtt"],
+  "customCss": "body { background: #0f2433 !important; color: #e6f2fa !important; } a { color: #7dd3fc !important; }"
+}
