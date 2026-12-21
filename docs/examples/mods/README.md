@@ -69,5 +69,5 @@ Two test mods for `example.com` show the caption bar working: `heading-captions`
 
 ## Ask an AI to make one
 
-Paste the "What a tier 1 mod can hold", "What a tier 2 widget mod can hold" or "What a tier 3 page-script mod can hold" list above into your AI chat and describe the look and questions you want.
-Check the colours it picks before you import the mod.
+Give your AI agent [MODS.md](../../../MODS.md), which lists every file, field and limit the app checks, and describe
+the mod you want. Check the colours it picks before you import the mod.
