@@ -166,6 +166,9 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 ## Text
 
 - **No explanatory hint text in the UI** (owner, 2026-11-27; details in [owner-preferences.md](owner-preferences.md)).
+- **Describe a choice by what it does, not by what it lacks** (owner, 2026-12-21): the "On this device only" translation
+  choice reads "Works offline and sends nothing online." with no "Less accurate", because in the Play build it is
+  the only choice and that word could make people feel bad about using it.
 - **No "Preparing nearby translations…" status line** (owner, 2026-12-17): once subtitles are on screen, sliding-window translation runs quietly with no status line under the panel header so it never blinks during playback. Keep status lines only for initial loading, on-device model downloads, and translation errors.
 
 ## Website
