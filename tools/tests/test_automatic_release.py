@@ -135,6 +135,12 @@ class ReleaseTests(unittest.TestCase):
         commit = next(data for path, data, _ in self.api.writes if path == "git/commits")
         self.assertEqual(commit["parents"], ["merge72"])
 
+    def test_release_notes_open_with_a_big_link_to_this_releases_apk(self):
+        self.prepare()
+        first_line = self.api.releases[-1]["body"].splitlines()[0]
+        self.assertEqual(first_line, "# [⬇️ Download DualSub Replay v1.0.5 for Android](https://github.com/"
+                         f"{self.api.repository}/releases/download/v1.0.5/DualSub-Replay.apk)")
+
     def test_one_release_ships_every_pr_merged_since_the_last_one(self):
         self.api.add_pr(make_pr(73, labels=["release:skip"], body="Thanks: @lion737"))
         self.api.add_pr(make_pr(74, body="Thanks: @25kiuo"))
@@ -386,7 +392,8 @@ class ReleaseTests(unittest.TestCase):
         self.assertTrue(security["security"])
         self.assertEqual(security["minimum_safe_version_code"], 37)
         self.assertIn('"security": true', self.api.releases[-1]["body"])
-        self.assertTrue(self.api.releases[-1]["body"].startswith(release.SECURITY_NOTE))
+        self.assertTrue(self.api.releases[-1]["body"].startswith(
+            release.download_note(self.api.repository, "1.0.6") + release.SECURITY_NOTE))
         self.assertNotIn("security problem", self.api.releases[-2]["body"])
         # A later ordinary release keeps telling older apps about the security fix.
         self.api.releases[-1]["draft"] = False

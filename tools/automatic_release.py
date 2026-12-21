@@ -40,9 +40,11 @@ SKIPPABLE_JOBS = {"lint", "build-preview-release", "build-play-bundle", "device-
 # told at once, and this stays true after later ordinary releases. Separate from release:* labels.
 SECURITY_LABEL = "security:critical"
 APK_NAME = "DualSub-Replay.apk"
-# The first lines of a security release's notes; the app's Security update dialog links to this page.
+# Right under the download link in a security release's notes; the app's Security update dialog links to this page.
 SECURITY_NOTE = ("🔒 **This release fixes a security problem.** Please update. "
                  "Older versions show a Security update message until they do.\n\n")
+# The site's own copy of the newest APK: the GitHub app's in-app browser can hang at 100% on GitHub's link.
+APK_BACKUP_URL = "https://hoangkien1703.github.io/dual-sub-replay/DualSub-Replay.apk"
 UPDATE_INFO_NAME = "update-info.json"
 # A PR's "Thanks: @login, @login" line names the people outside the project whose idea, bug
 # report or testing it ships (owner decision 2026-11-21); its release notes thank them by name.
@@ -136,6 +138,14 @@ def thanks_note(prs):
         return ""
     joined = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
     return f"🙏 Thanks to {joined} for helping shape this release.\n\n"
+
+
+def download_note(repository, version):
+    """The release notes' first lines: a big link that downloads this release's APK (owner request 2026-12-22)."""
+    url = f"https://github.com/{repository}/releases/download/v{version}/DualSub-Replay.apk"
+    return (f"# [⬇️ Download DualSub Replay v{version} for Android]({url})\n\n"
+            "Open the downloaded file to install or update the app. "
+            f"Download stuck? [Try this link instead]({APK_BACKUP_URL}) (always the newest version).\n\n")
 
 
 def security_fix(pr):
@@ -351,9 +361,8 @@ def prepare(api, target, request, actor):
         notes_request["previous_tag_name"] = max(published, key=lambda tag: version_tuple(tag[1:]))
     notes = api.api("releases/generate-notes", notes_request)["body"]
     since = f" since {previous}" if previous else ""
-    body = ((SECURITY_NOTE if meta["security"] else "")
-            + "Download **DualSub-Replay.apk** below to install or update the official app. "
-            "Preview builds install separately. The `.sha256` file verifies the download.\n\n"
+    body = (download_note(api.repository, version) + (SECURITY_NOTE if meta["security"] else "")
+            + "Preview builds install separately. The `.sha256` file under Assets verifies the download.\n\n"
             f"Built from `main` at `{target[:12]}`: {len(numbers)} merged PRs{since}.\n\n"
             + thanks_note(prs) + notes + "\n\n<!-- automatic-release-v1 " + json.dumps(meta, sort_keys=True) + " -->\n")
     # Persist before building. Drafts reserve both version numbers across failures.
