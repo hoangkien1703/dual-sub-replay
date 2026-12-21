@@ -10,5 +10,6 @@
     <string name="cloud_sync">Sync now</string>
     <string name="cloud_count">%1$d of %2$d words synced</string>
     <string name="cloud_owner">This library belongs to another account. Sign in with the original account.</string>
+    <string name="cloud_ended">You were signed out. Sign in again to keep syncing. Your words are still on this device.</string>
     <string name="cloud_error">Could not finish. Check your connection and try again.</string>
 </resources>

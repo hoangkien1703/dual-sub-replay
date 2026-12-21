@@ -10,5 +10,6 @@
     <string name="cloud_sync">Đồng bộ ngay</string>
     <string name="cloud_count">Đã đồng bộ %1$d/%2$d từ</string>
     <string name="cloud_owner">Thư viện thuộc tài khoản khác. Hãy đăng nhập bằng tài khoản ban đầu.</string>
+    <string name="cloud_ended">Bạn đã bị đăng xuất. Hãy đăng nhập lại để tiếp tục đồng bộ. Các từ của bạn vẫn còn trên thiết bị này.</string>
     <string name="cloud_error">Không thể hoàn tất. Hãy kiểm tra kết nối và thử lại.</string>
 </resources>

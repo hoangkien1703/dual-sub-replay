@@ -10,5 +10,6 @@
     <string name="cloud_sync">İndi sinxronlaşdırın</string>
     <string name="cloud_count">%2$d sözdən %1$d söz sinxronlaşdırılıb</string>
     <string name="cloud_owner">Bu kitabxana başqa hesaba aiddir. İlkin hesabla daxil olun.</string>
+    <string name="cloud_ended">Hesabınızdan çıxış edildi. Sinxronlaşdırmanı davam etdirmək üçün yenidən daxil olun. Sözləriniz bu cihazda qalır.</string>
     <string name="cloud_error">Əməliyyat tamamlanmadı. Bağlantını yoxlayıb yenidən cəhd edin.</string>
 </resources>

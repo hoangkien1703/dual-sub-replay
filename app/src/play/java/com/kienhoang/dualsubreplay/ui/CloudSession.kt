@@ -7,6 +7,9 @@ import androidx.credentials.GetCredentialRequest
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.kienhoang.dualsubreplay.assistant.KeystoreSecretCipher
+import com.kienhoang.dualsubreplay.data.cloudGoogleIdentity
+import com.kienhoang.dualsubreplay.data.cloudOwnerAllowed
+import com.kienhoang.dualsubreplay.data.cloudSessionEnded
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
@@ -74,6 +77,9 @@ private fun AtomicFile.save(bytes: ByteArray) {
 
 internal class DifferentOwner : Exception()
 
+/** The saved session can no longer be used (for example the account was deleted on another device). */
+internal class SessionEnded : Exception()
+
 internal class CloudSession(
     private val context: Context,
 ) {
@@ -85,11 +91,35 @@ internal class CloudSession(
     fun signedIn() = session.baseFile.exists()
 
     private fun store(response: JSONObject) {
-        val id = response.getJSONObject("user").getString("id")
-        if (prefs.getString("owner", id) != id) throw DifferentOwner()
-        check(prefs.edit().putString("owner", id).commit())
+        val user = response.getJSONObject("user")
+        val id = user.getString("id")
+        val google = cloudGoogleIdentity(user)
+        if (!cloudOwnerAllowed(prefs.getString("owner", null), prefs.getString("owner_google", null), id, google)) {
+            throw DifferentOwner()
+        }
+        val edit = prefs.edit().putString("owner", id)
+        if (google != null) edit.putString("owner_google", google)
+        check(edit.commit())
         session.save(cipher.encrypt(response.toString().toByteArray()))
     }
+
+    /** Forget a session the server no longer accepts. The local library and its owner stay. */
+    private fun end(): Nothing {
+        session.delete()
+        cache.delete()
+        throw SessionEnded()
+    }
+
+    private fun authorized(
+        path: String,
+        body: JSONObject,
+        token: String,
+    ): JSONObject =
+        try {
+            post(path, body, token)
+        } catch (failure: CloudHttpException) {
+            if (cloudSessionEnded(failure.code, refreshing = false)) end() else throw failure
+        }
 
     suspend fun login(activity: Context) {
         val nonce = UUID.randomUUID().toString()
@@ -110,17 +140,35 @@ internal class CloudSession(
 
     private fun access(): String {
         val auth = JSONObject(String(cipher.decrypt(session.readFully())))
-        check(auth.getJSONObject("user").getString("id") == prefs.getString("owner", null))
+        val user = auth.getJSONObject("user")
+        check(user.getString("id") == prefs.getString("owner", null))
+        // Sessions saved before the Google identity was kept: remember it now, so this Google account can
+        // sign in again here after deleting its account on another device.
+        if (!prefs.contains("owner_google")) {
+            cloudGoogleIdentity(user)?.let { prefs.edit().putString("owner_google", it).apply() }
+        }
         if (auth.optLong("expires_at") > System.currentTimeMillis() / 1000 + 90) return auth.getString("access_token")
-        val refreshed = post("auth/v1/token?grant_type=refresh_token", JSONObject().put("refresh_token", auth.getString("refresh_token")))
+        val refreshed =
+            try {
+                post("auth/v1/token?grant_type=refresh_token", JSONObject().put("refresh_token", auth.getString("refresh_token")))
+            } catch (failure: CloudHttpException) {
+                if (cloudSessionEnded(failure.code, refreshing = true)) end() else throw failure
+            }
         store(refreshed)
         return refreshed.getString("access_token")
     }
 
     fun disconnect(delete: Boolean) {
         if (delete) {
-            check(post("rest/v1/rpc/replay_delete", JSONObject(), access()).getBoolean("deleted"))
-            check(prefs.edit().remove("owner").commit())
+            val reply = authorized("rest/v1/rpc/replay_delete", JSONObject(), access())
+            check(reply.getBoolean("deleted"))
+            check(
+                prefs
+                    .edit()
+                    .remove("owner")
+                    .remove("owner_google")
+                    .commit(),
+            )
         } else {
             runCatching { post("auth/v1/logout", JSONObject(), access()) }
         }
@@ -133,7 +181,7 @@ internal class CloudSession(
         val previous = runCatching { JSONObject(String(cache.readFully())) }.getOrElse { JSONObject() }
         val result =
             CloudLibrary(context).sync(previous) { base, patch ->
-                post("rest/v1/rpc/replay_sync", JSONObject().put("base", base).put("patch", patch), token)
+                authorized("rest/v1/rpc/replay_sync", JSONObject().put("base", base).put("patch", patch), token)
             }
         cache.save(result.toString().toByteArray())
         val entries = result.getJSONObject("entries")

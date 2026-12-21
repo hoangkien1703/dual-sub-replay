@@ -80,6 +80,9 @@ private object Account {
             // The picker was dismissed. Continue as a guest.
         } catch (_: DifferentOwner) {
             error = R.string.cloud_owner
+        } catch (_: SessionEnded) {
+            usage = null
+            error = R.string.cloud_ended
         } catch (failure: Exception) {
             android.util.Log.w("CloudAccount", "Cloud $action failed: ${failure.message}")
             error = R.string.cloud_error

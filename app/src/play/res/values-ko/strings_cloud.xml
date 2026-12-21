@@ -10,5 +10,6 @@
     <string name="cloud_sync">지금 동기화</string>
     <string name="cloud_count">단어 %1$d/%2$d개 동기화됨</string>
     <string name="cloud_owner">다른 계정의 단어장입니다. 원래 계정으로 로그인하세요.</string>
+    <string name="cloud_ended">로그아웃되었습니다. 계속 동기화하려면 다시 로그인하세요. 단어는 이 기기에 그대로 남아 있습니다.</string>
     <string name="cloud_error">완료하지 못했습니다. 연결을 확인하고 다시 시도하세요.</string>
 </resources>

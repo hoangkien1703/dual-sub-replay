@@ -10,5 +10,6 @@
     <string name="cloud_sync">今すぐ同期</string>
     <string name="cloud_count">%1$d / %2$d 語を同期済み</string>
     <string name="cloud_owner">別のアカウントの単語帳です。元のアカウントでログインしてください。</string>
+    <string name="cloud_ended">サインアウトされました。同期を続けるには、もう一度サインインしてください。単語はこの端末に残っています。</string>
     <string name="cloud_error">完了できませんでした。接続を確認して再試行してください。</string>
 </resources>
