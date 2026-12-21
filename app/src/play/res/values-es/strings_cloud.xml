@@ -10,5 +10,6 @@
     <string name="cloud_sync">Sincronizar ahora</string>
     <string name="cloud_count">%1$d de %2$d palabras sincronizadas</string>
     <string name="cloud_owner">Esta biblioteca pertenece a otra cuenta. Usa la cuenta original.</string>
+    <string name="cloud_ended">Se cerró tu sesión. Vuelve a iniciar sesión para seguir sincronizando. Tus palabras siguen en este dispositivo.</string>
     <string name="cloud_error">No se pudo completar. Comprueba la conexión e inténtalo de nuevo.</string>
 </resources>

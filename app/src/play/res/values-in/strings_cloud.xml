@@ -10,5 +10,6 @@
     <string name="cloud_sync">Sinkronkan sekarang</string>
     <string name="cloud_count">%1$d dari %2$d kata disinkronkan</string>
     <string name="cloud_owner">Koleksi ini milik akun lain. Masuk dengan akun awal.</string>
+    <string name="cloud_ended">Kamu telah keluar. Masuk lagi untuk terus menyinkronkan. Kata-katamu masih ada di perangkat ini.</string>
     <string name="cloud_error">Tidak dapat menyelesaikan proses. Periksa koneksi lalu coba lagi.</string>
 </resources>
