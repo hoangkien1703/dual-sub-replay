@@ -1,7 +1,7 @@
 # Explore (beta): User Mods System (`.dsrmod`) — GitHub Build First
 
 **Date:** 2026-12-20
-**Status:** Draft specification (ready for agent implementation)
+**Status:** In progress. Owner decision 2026-12-21: build all three tiers in the GitHub build, one PR per tier (Section 8).
 **Target build:** `github` flavor only (compiled out of `play` flavor)
 
 ---
@@ -23,7 +23,7 @@ Testing this exclusively in the **GitHub build** first lets us iterate on the mo
 
 * **No Play Store inclusion:** Zero mod runtime code, strings, or WebView bridge code may be compiled into the `play` bundle (must follow `docs/specs/2026-12-06-play-strip-forbidden-code.md` and pass `tools/check_play_bundle.py` and `tools/check_play_manifest.py`).
 * **No executable Android payloads:** Reject `.dex`, `.jar`, `.so`, `.apk`, `.class`, or native binaries.
-* **No Tier 3 page userscripts in v1:** Do **not** inject user/mod JavaScript into `WebBrowserScreen.kt` or `YouTubeBrowserScreen.kt`. Those WebViews share authenticated `CookieManager` sessions, so untrusted JS there could hijack accounts or exfiltrate session tokens. (See **Section 9** for the future Tier 3 architecture.)
+* **No mod scripts in the YouTube or web browser screens:** Never inject user/mod JavaScript into `WebBrowserScreen.kt` or `YouTubeBrowserScreen.kt`. Those WebViews share authenticated `CookieManager` sessions, so untrusted JS there could hijack accounts or exfiltrate session tokens. Tier 3 page scripts run only in their own guest browser (**Section 9**).
 * **No remote mod store or auto-updater in v1:** Users import local `.dsrmod` / `.zip` files via Android's Storage Access Framework (`ActivityResultContracts.OpenDocument`).
 * **No direct API key exposure:** Mods never read or receive Gemini/OpenRouter/translation API keys.
 
@@ -35,7 +35,16 @@ Testing this exclusively in the **GitHub build** first lets us iterate on the mo
 | :--- | :--- | :--- | :--- |
 | **Tier 1: Data-only** | `manifest.json` + optional `theme.json`, `actions.json` | Custom color palettes, subtitle size/opacity presets, custom quick-action prompt chips in the AI assistant | **In scope** |
 | **Tier 2: Sandboxed Widget** | `manifest.json` + `widget/index.html`, CSS, JS | Mini quiz games, grammar/sentence visualizers, line flashcard drills, custom transcript review tools | **In scope** |
-| **Tier 3: Site Adapters & Userscripts** | Declarative site rules (`site-adapter.json`) or host-scoped JS in a guest WebView | Site-specific subtitle extractors or page tweaks | **Deferred (see Section 9)** |
+| **Tier 3: Site Adapters & Userscripts** | Declarative site rules (`site-adapter.json`) or host-scoped JS in a guest WebView | Site-specific subtitle extractors or page tweaks | **In scope (owner 2026-12-21)**, with the guards in Section 9 |
+
+### 3.1 The Mods setting (owner 2026-12-21)
+
+* **Settings → Explore (beta) → Mods** sits next to Floating window (PiP) and PiP subtitles, GitHub build only, never in the TV layout.
+* The learner picks what mods may do, one level at a time: **Off** (the default), **Themes and AI questions** (tier 1), **Widgets** (tiers 1–2) or **Page scripts** (tiers 1–3). Each level includes the ones before it. The choice (`mods_tier`) stays on the device: it is never shared or backed up.
+* Choosing **Page scripts** first shows a warning that says what page scripts can read and change, that they run only in a separate browser with its own sign-ins, and never on YouTube, Google, sign-in or banking pages. Nothing changes unless the learner taps **Turn on**.
+* Importing a mod above the chosen level is refused with a message that names the level it needs. A mod that was added before the level went down stays in the list, paused, and shows the level it needs.
+* Importing a tier 3 mod, or turning one on, shows the sites it wants to change; the learner allows each site (Section 9).
+* The Mods page (from the setting or the Explore card) imports mods, turns each one on or off, removes it, puts back the app's own colours and turns every mod off.
 
 ---
 
@@ -105,7 +114,8 @@ my-study-mod.dsrmod (ZIP)
 * **Hex validation:** Accept `#RRGGBB` (or `#AARRGGBB` where appropriate); reject malformed strings.
 * **Range clamping:** Clamp font sizes (e.g., `12f..36f` sp) and opacities (`0.25f..1.0f`) so a bad config cannot make subtitles invisible or break the overlay.
 * **WCAG contrast check:** Compute contrast ratio between `onSurface` and `surface` in Kotlin. Reject or auto-adjust pairs below `4.5:1`.
-* **Branded/Pro theme boundary:** Mod themes override standard surface/accent/subtitle values only; they must never unlock or mimic gated branded/animated themes (such as Pro monthly/yearly cosmetic themes).
+* **Built-in themes boundary:** Mod themes override standard surface/accent/subtitle values only; they must never unlock or mimic the app's built-in branded or animated themes.
+* **What v1 applies (built 2026-12-21):** the three palette colours (all three are needed; text below 4.5:1 switches to black or white, an accent below 3:1 takes the text colour) and `subtitles.boxOpacity` (clamped 25–100%). The box darkness fills in only while the learner has not set their own. Size keys are read and ignored, because the app's own Text size setting decides sizes. Only one theme mod is on at a time.
 * **One-tap Reset:** Always provide a visible **Reset mod appearance** button in the Mods UI (and when a theme mod is active) so users can revert immediately.
 
 ### 4.4 `actions.json` Schema (Tier 1)
@@ -234,12 +244,14 @@ app/src/play/java/com/kienhoang/dualsubreplay/mods/
 └── ExploreModsFeatureImpl.kt # No-op stub (isSupported = false, empty lists, empty composables)
 ```
 
+**As built (2026-12-21):** the shared seam is `mods/ModOverrides.kt` in `main` (state flows for the mod palette, box darkness and AI questions, plus the plain-text prompt filler) and `ui/ModsTier.kt` (the tier setting). `ui/ExploreMods.kt` exists in both `github` (the Mods page, card, setting and runtime) and `play` (no-op stubs with the same names, `EXPLORE_MODS_BUILT = false`), the way other GitHub-only features are split. Mod text lives in `res/values*/strings_mods.xml` like other GitHub-only features' text; the Play bundle check covers code (DEX) and classes (R8 mapping).
+
 ### 6.2 Existing Files to Wire Into
 
 * **`app/src/main/java/com/kienhoang/dualsubreplay/ui/ExplorePage.kt`**
   * When `ExploreModsFeature.isSupported` is `true`, render a **Mods (beta)** card alongside existing Explore cards (open local video, browse web) that opens `ExploreModsScreen`.
 * **`app/src/main/java/com/kienhoang/dualsubreplay/ui/AppColorTheme.kt`, `SubtitleColors.kt`, `SubtitleBoxOpacity.kt`**
-  * Read active validated `ModThemeConfig` (when enabled and not overridden by a branded Pro theme) and fall back cleanly to built-in values when disabled or reset.
+  * Read active validated `ModThemeConfig` (when enabled) and fall back cleanly to built-in values when disabled or reset.
 * **`app/src/main/java/com/kienhoang/dualsubreplay/ui/AiAssistantActionChips.kt` / `AiAssistantSuggestions.kt`**
   * Merge enabled `ModActionItem` entries into the AI assistant quick-action list with a `Mod` indicator and safe template interpolation.
 * **Playback / Subtitle State Bridge (e.g., `AppViewModel.kt` / `DualSubUiState.kt`)**
@@ -262,12 +274,12 @@ Include two minimal sample mods under `docs/examples/mods/` (plus a short `docs/
 
 ## 8. Implementation Phases & Verification Checklist
 
-### Suggested PR Breakdown (or Single Well-Scoped PR)
+### PR Breakdown (owner 2026-12-21: separate PRs, each testable alone)
 
-* **Phase 1 — Flavor seam & safe storage:** `ModModels.kt`, `ExploreModsFeature` (`github` impl + `play` no-op), `ModArchiveImporter.kt`, `ModStore.kt`, and unit tests.
-* **Phase 2 — Tier 1 mods + Explore UI:** `ModThemeValidator.kt`, `ExploreModsScreen.kt`, `ExplorePage.kt` card, `theme.json` application + reset, and `actions.json` AI chips.
-* **Phase 3 — Tier 2 sandboxed widget runner:** `ModWidgetSheet.kt`, `WebViewAssetLoader` synthetic origin + CSP, `WebViewCompat.addWebMessageListener` bridge + permission checks.
-* **Phase 4 — Sample mods & end-to-end verification:** Add `docs/examples/mods/` starter mods and verify both builds.
+* **PR A — Seam, safe storage, tier 1 and the Mods setting:** `ModOverrides` seam, `ModArchiveImporter`, `ModStore`, `ModThemeValidator`, `actions.json` AI chips, the Mods page and Explore card, and the Mods setting with its tier choice (the setting ships here because tier 1 needs it to be reachable). Sample `ocean-high-contrast` mod.
+* **PR B — Tier 2 sandboxed widget runner:** `ModWidgetSheet`, `WebViewAssetLoader` synthetic origin + CSP, `WebViewCompat.addWebMessageListener` bridge + permission checks, `ModBridgePolicyTest`, sample `line-flash-quiz` mod.
+* **PR C — Tier 3:** declarative site adapters first, then host-scoped userscripts in the guest browser, with per-site consent and the denylist (Section 9).
+* Nothing reaches the Play build: `bundlePlay` with `tools/check_play_bundle.py` and `tools/check_play_manifest.py` stays green on every PR.
 
 ### Required Automated Checks
 
@@ -284,9 +296,9 @@ Include two minimal sample mods under `docs/examples/mods/` (plus a short `docs/
 
 ---
 
-## 9. Future Work: Tier 3 (Site Adapters & Isolated Userscripts)
+## 9. Tier 3 (Site Adapters & Isolated Userscripts)
 
-Tier 3 is intentionally deferred until Tier 1 and Tier 2 are battle-tested in the GitHub build, because injecting untrusted JavaScript into live web pages carries a much higher security surface. When we design `schemaVersion: 2`, follow this two-step path rather than opening raw JS injection on authenticated tabs:
+Owner decision 2026-12-21: tier 3 is in scope for the GitHub build, behind the **Page scripts** choice (Section 3.1). Injecting untrusted JavaScript into live web pages carries a much higher security surface, so build it in this two-step order and never open raw JS injection on authenticated tabs:
 
 ### Step 3A — Declarative Site Adapters first (`site-adapter.json`, no user JS)
 
@@ -298,13 +310,13 @@ Most community requests for web-page mods are *"make subtitles or bilingual read
 
 ### Step 3B — Host-Scoped Userscripts in an Isolated Guest WebView (optional, GitHub-only)
 
-If raw JS userscripts are ever added later, they must satisfy all of the following prerequisites:
+Userscripts must meet every one of these requirements before they run:
 1. **Isolated WebView profile (never shared cookies):** Run only inside a separate AndroidX WebView `Profile` (`WebViewCompat.setProfile`) with its own ephemeral/guest cookie jar—completely isolated from `YouTubeBrowserScreen` and logged-in `WebBrowserScreen` sessions.
 2. **Hard denylist of authenticated / sensitive domains:** Always block injection on `google.com`, `accounts.google.com`, `youtube.com`, `m.youtube.com`, banking/auth origins, and `localhost`.
 3. **Explicit per-domain user consent:** Declare `"hosts": ["example.com"]` in `manifest.json`, show a high-visibility warning + domain list during import, and require explicit opt-in per mod and per host.
 4. **No privileged native bridge:** Userscripts get only a narrow, one-way subtitle/caption submission channel (posting parsed cues to DualSub Replay's player)—no `askAi`, no settings writes, and no `addJavascriptInterface`.
 
-### What v1 Should Do Now to Stay Ready
+### What PR A does to stay ready
 * Keep `manifest.json` versioned (`schemaVersion: 1`) and parsed through a versioned reader so `schemaVersion: 2` can introduce `site_adapter` / `userscript` capabilities and `hosts` fields without breaking existing mods.
 * Keep `ModStore` keyed by `modId` with a flexible metadata/permissions record so per-host grants can be attached cleanly later.
 * Fail closed on unrecognized `capabilities` or `permissions` in v1 with a friendly *"requires a newer app version"* message instead of silently ignoring them.

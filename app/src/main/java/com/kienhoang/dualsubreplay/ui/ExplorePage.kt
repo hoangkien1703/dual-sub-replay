@@ -201,6 +201,7 @@ private fun ExploreHome(
     ) {
         item { ExploreCard(onOpenFile, true) }
         item { ExploreCard(onOpenWebBrowser, false) }
+        if (EXPLORE_MODS_BUILT) item { ExploreModsCard() }
         if (recent.isNotEmpty()) {
             item {
                 Text(

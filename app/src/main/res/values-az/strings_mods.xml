@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mods_title">Modlar</string>
+    <string name="mods_card_body">Modlarla tətbiqin rənglərini dəyiş və öz AI suallarını əlavə et.</string>
+    <string name="mods_tier_title">Modlar nə edə bilər</string>
+    <string name="mods_tier_off">Söndürülüb</string>
+    <string name="mods_tier_off_body">Heç bir mod işləmir.</string>
+    <string name="mods_tier_themes">Mövzular və AI sualları</string>
+    <string name="mods_tier_themes_body">Rənglər, altyazı qutusu və AI sətir kartında əlavə suallar. Kod işləmir.</string>
+    <string name="mods_tier_widgets">Vidcetlər</string>
+    <string name="mods_tier_widgets_body">Videonun yanında kiçik panellər də. Onlar internetə və fayllarına çata bilmir.</string>
+    <string name="mods_tier_scripts">Səhifə skriptləri</string>
+    <string name="mods_tier_scripts_body">Ayrı brauzerdə başqa saytları dəyişən skriptlər də. Hər sayta sən icazə verirsən.</string>
+    <string name="mods_scripts_warning_title">Səhifə skriptlərinə icazə verilsin?</string>
+    <string name="mods_scripts_warning_body">Səhifə skriptləri icazə verdiyin saytları, orada yazdıqların da daxil, oxuya və dəyişə bilər. Onlar yalnız öz girişləri olan ayrı brauzerdə işləyir, heç vaxt YouTube, Google, giriş və ya bank səhifələrində yox. Yalnız güvəndiyin modlar üçün aç.</string>
+    <string name="mods_scripts_turn_on">Aç</string>
+    <string name="mods_open">Modları aç</string>
+    <string name="mods_import">Mod idxal et</string>
+    <string name="mods_installed">%1$s əlavə edildi.</string>
+    <string name="mods_updated">%1$s yeniləndi.</string>
+    <string name="mods_none">Hələ mod yoxdur. Əlavə etmək üçün modun .dsrmod/.zip faylını idxal et.</string>
+    <string name="mods_off_note">Modlar söndürülüb. İstifadə etmək üçün yuxarıda modların nə edə biləcəyini seç.</string>
+    <string name="mods_badge_theme">Mövzu</string>
+    <string name="mods_badge_actions">AI sualları</string>
+    <string name="mods_paused">Dayandırılıb. \u201c%1$s\u201d lazımdır.</string>
+    <string name="mods_remove_ask">%1$s silinsin?</string>
+    <string name="mods_reset_look">Tətbiqin öz rənglərindən istifadə et</string>
+    <string name="mods_turn_off_all">Bütün modları söndür</string>
+    <string name="mods_chip_badge">Mod</string>
+    <string name="mods_use">%1$s istifadə et</string>
+    <string name="mods_version">Versiya %1$s</string>
+    <string name="mods_version_by">Versiya %1$s, müəllif %2$s</string>
+    <string name="mods_problem_not_a_mod">Bu fayl mod deyil. Modun .dsrmod/.zip faylını seç.</string>
+    <string name="mods_problem_bad_manifest">Bu modun manifest.json faylı yoxdur və ya xarabdır.</string>
+    <string name="mods_problem_newer_app">Bu mod üçün DualSub Replay-in daha yeni versiyası lazımdır.</string>
+    <string name="mods_problem_unknown_permission">Bu mod DualSub Replay-in icazə vermədiyi bir şey istəyir.</string>
+    <string name="mods_problem_too_big">Bu mod çox böyükdür. Mod ən çox 5 MB və 50 fayl ola bilər.</string>
+    <string name="mods_problem_blocked_file">Bu modda icazə verilməyən fayl növü var.</string>
+    <string name="mods_problem_unsafe_path">Bu modda icazə verilməyən fayl adı var.</string>
+    <string name="mods_problem_bad_theme">Bu modun theme.json faylında tətbiqin istifadə edə biləcəyi rəng yoxdur.</string>
+    <string name="mods_problem_bad_actions">Bu modun AI sualları xarabdır.</string>
+    <string name="mods_problem_needs_tier">Bu mod üçün \u201c%1$s\u201d lazımdır. Modu əlavə etmək üçün onu yuxarıda seç.</string>
+    <string name="mods_problem_failed">Bu modu əlavə etmək alınmadı. Yenidən cəhd et.</string>
+</resources>

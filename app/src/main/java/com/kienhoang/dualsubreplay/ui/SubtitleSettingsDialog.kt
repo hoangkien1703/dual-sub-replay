@@ -207,6 +207,9 @@ internal enum class MoreSettingsSection(
 
     /** Which lines the floating window shows, where, and how big. */
     EXPLORE_PIP_SUBTITLES("explore_pip_subtitles", SettingsGroup.EXPLORE, R.string.pip_captions, Icons.Default.Subtitles),
+
+    /** Explore's Mods (beta): what mods may do, off by default, and the Mods page (owner pick 2026-12-21). */
+    EXPLORE_MODS("explore_mods", SettingsGroup.EXPLORE, R.string.mods_title, Icons.Default.Extension),
     COLORS(
         "colors",
         SettingsGroup.APP,
@@ -258,11 +261,13 @@ private val SECTIONS_NOT_IN_PLAY_BUILD =
         MoreSettingsSection.ADS,
         MoreSettingsSection.EXPLORE_PIP,
         MoreSettingsSection.EXPLORE_PIP_SUBTITLES,
+        MoreSettingsSection.EXPLORE_MODS,
         MoreSettingsSection.AI_ASSISTANT,
     )
 
 /** Explore's sections: the TV layout has no Explore video to float, so it lists none of them. */
-private val EXPLORE_SECTIONS = setOf(MoreSettingsSection.EXPLORE_PIP, MoreSettingsSection.EXPLORE_PIP_SUBTITLES)
+private val EXPLORE_SECTIONS =
+    setOf(MoreSettingsSection.EXPLORE_PIP, MoreSettingsSection.EXPLORE_PIP_SUBTITLES, MoreSettingsSection.EXPLORE_MODS)
 
 /** Whether Search settings lists the setting: only in builds with its section. */
 private fun SearchableSetting.inSearch(
@@ -1510,7 +1515,10 @@ private fun ColumnScope.SectionSettings(
         MoreSettingsSection.ADS -> AdSkipSettingsSection()
         MoreSettingsSection.TABS -> YouTubeTabsSettingsSection()
         MoreSettingsSection.PLAYBACK -> PlaybackSettingsSection()
-        MoreSettingsSection.EXPLORE_PIP, MoreSettingsSection.EXPLORE_PIP_SUBTITLES -> ExploreSettingsSection(section)
+        MoreSettingsSection.EXPLORE_PIP,
+        MoreSettingsSection.EXPLORE_PIP_SUBTITLES,
+        MoreSettingsSection.EXPLORE_MODS,
+        -> ExploreGroupSection(section)
         MoreSettingsSection.GAME_CONTROLLER -> GameControllerSettingsSection()
         MoreSettingsSection.COLORS -> page.colors(this)
         MoreSettingsSection.AI_ASSISTANT -> LocalAiAssistant.current?.let { AiAssistantSettingsSection(it, nested = false) }
@@ -1520,6 +1528,12 @@ private fun ColumnScope.SectionSettings(
         MoreSettingsSection.ABOUT -> AboutSettingsSection()
         MoreSettingsSection.BACKUP -> BackupSharingSettingsSection()
     }
+}
+
+/** The Explore group's rows: Mods has its own page; the PiP rows share one. */
+@Composable
+private fun ExploreGroupSection(section: MoreSettingsSection) {
+    if (section == MoreSettingsSection.EXPLORE_MODS) ExploreModsSettingsSection() else ExploreSettingsSection(section)
 }
 
 /** A group's name above its sections: Subtitles, Study, Video, Explore (with its "(beta)") or App. */

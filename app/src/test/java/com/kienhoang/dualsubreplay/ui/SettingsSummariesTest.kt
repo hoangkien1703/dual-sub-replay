@@ -80,6 +80,11 @@ class SettingsSummariesTest {
             listOf(SummaryPart.Label(R.string.pip_video_only)),
             summary(MoreSettingsSection.EXPLORE_PIP_SUBTITLES, defaults.copy(pipCaptions = PipCaptions(original = false))),
         )
+        assertEquals(listOf(SummaryPart.Label(R.string.mods_tier_off)), summary(MoreSettingsSection.EXPLORE_MODS))
+        assertEquals(
+            listOf(SummaryPart.Label(R.string.mods_tier_scripts)),
+            summary(MoreSettingsSection.EXPLORE_MODS, defaults.copy(modTier = ModTier.SCRIPTS)),
+        )
     }
 
     @Test

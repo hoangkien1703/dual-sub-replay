@@ -30,4 +30,11 @@ class SubtitleBoxOpacityTest {
         assertEquals(SearchableSetting.BOX_BACKGROUND, SearchableSetting.forKey(BOX_OPACITY))
         assertEquals(SearchableSetting.BOX_BACKGROUND, SearchableSetting.forKey(BOX_TEXT_SHADOW))
     }
+
+    @Test
+    fun aModsBoxDarknessFillsInOnlyWhileTheLearnersOwnIsUnset() {
+        assertEquals(OverlayContrast(80, true), withModOpacity(OverlayContrast(-1, true), 80))
+        assertEquals(OverlayContrast(40, false), withModOpacity(OverlayContrast(40, false), 80))
+        assertEquals(OverlayContrast(-1, false), withModOpacity(OverlayContrast(-1, false), null))
+    }
 }

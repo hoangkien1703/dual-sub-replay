@@ -1,6 +1,6 @@
 /*
  * Material icon vector paths extracted from androidx.compose.material:material-icons-extended:1.7.8
- * (Copyright The Android Open Source Project, Apache License 2.0). Keeping only the 79 extended
+ * (Copyright The Android Open Source Project, Apache License 2.0). Keeping only the 80 extended
  * icons this app uses avoids pulling ~11,000 unused Compose icon classes into debug builds and R8.
  */
 @file:Suppress("ktlint:standard:property-naming")
@@ -66,6 +66,7 @@ internal val Icons.Filled.EmojiEvents: ImageVector get() = AppIconCache.filledEm
 internal val Icons.Filled.ErrorOutline: ImageVector get() = AppIconCache.filledErrorOutline
 internal val Icons.Filled.ExpandLess: ImageVector get() = AppIconCache.filledExpandLess
 internal val Icons.Filled.ExpandMore: ImageVector get() = AppIconCache.filledExpandMore
+internal val Icons.Filled.Extension: ImageVector get() = AppIconCache.filledExtension
 internal val Icons.Filled.FastForward: ImageVector get() = AppIconCache.filledFastForward
 internal val Icons.Filled.Fullscreen: ImageVector get() = AppIconCache.filledFullscreen
 internal val Icons.Filled.History: ImageVector get() = AppIconCache.filledHistory
@@ -570,6 +571,16 @@ private object AppIconCache {
                 "C12.02,6.07,12.1,6,12.2,6 h1.6 c0.1,0,0.18,0.07,0.2,0.17 l0.15,1.06 " +
                 "c0.24,0.1,0.46,0.23,0.67,0.39 l1,-0.4 c0.09,-0.03,0.2,0,0.24,0.09 l0.8,1.38 " +
                 "c0.05,0.09,0.03,0.2,-0.05,0.26 l-0.85,0.66 C15.99,9.73,16,9.86,16,10 Z",
+        )
+    }
+
+    val filledExtension: ImageVector by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        appIcon(
+            "Filled.Extension",
+            "M20.5,11 H19 V7 c0,-1.1,-0.9,-2,-2,-2 h-4 V3.5 C13,2.12,11.88,1,10.5,1 S8,2.12,8,3.5 V5 H4 " +
+                "c-1.1,0,-1.99,0.9,-1.99,2 v3.8 H3.5 c1.49,0,2.7,1.21,2.7,2.7 s-1.21,2.7,-2.7,2.7 H2 V20 " +
+                "c0,1.1,0.9,2,2,2 h3.8 v-1.5 c0,-1.49,1.21,-2.7,2.7,-2.7 c1.49,0,2.7,1.21,2.7,2.7 V22 H17 " +
+                "c1.1,0,2,-0.9,2,-2 v-4 h1.5 c1.38,0,2.5,-1.12,2.5,-2.5 S21.88,11,20.5,11 Z",
         )
     }
 

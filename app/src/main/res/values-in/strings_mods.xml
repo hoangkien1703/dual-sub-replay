@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mods_title">Mod</string>
+    <string name="mods_card_body">Ubah warna aplikasi dan tambahkan pertanyaan AI-mu sendiri dengan mod.</string>
+    <string name="mods_tier_title">Yang boleh dilakukan mod</string>
+    <string name="mods_tier_off">Nonaktif</string>
+    <string name="mods_tier_off_body">Tidak ada mod yang berjalan.</string>
+    <string name="mods_tier_themes">Tema dan pertanyaan AI</string>
+    <string name="mods_tier_themes_body">Warna, kotak subtitle, dan pertanyaan tambahan di kartu baris AI. Tidak ada kode yang berjalan.</string>
+    <string name="mods_tier_widgets">Widget</string>
+    <string name="mods_tier_widgets_body">Juga panel kecil di samping video. Panel ini tidak bisa mengakses internet atau filemu.</string>
+    <string name="mods_tier_scripts">Skrip halaman</string>
+    <string name="mods_tier_scripts_body">Juga skrip yang mengubah situs lain, di browser terpisah. Kamu mengizinkan tiap situs.</string>
+    <string name="mods_scripts_warning_title">Izinkan skrip halaman?</string>
+    <string name="mods_scripts_warning_body">Skrip halaman bisa membaca dan mengubah situs yang kamu izinkan, termasuk yang kamu ketik di sana. Skrip hanya berjalan di browser terpisah dengan login sendiri, tidak pernah di YouTube, Google, halaman login, atau bank. Aktifkan hanya untuk mod yang kamu percaya.</string>
+    <string name="mods_scripts_turn_on">Aktifkan</string>
+    <string name="mods_open">Buka Mod</string>
+    <string name="mods_import">Impor mod</string>
+    <string name="mods_installed">%1$s ditambahkan.</string>
+    <string name="mods_updated">%1$s diperbarui.</string>
+    <string name="mods_none">Belum ada mod. Impor file .dsrmod/.zip mod untuk menambahkannya.</string>
+    <string name="mods_off_note">Mod nonaktif. Pilih yang boleh dilakukan mod di atas untuk memakainya.</string>
+    <string name="mods_badge_theme">Tema</string>
+    <string name="mods_badge_actions">Pertanyaan AI</string>
+    <string name="mods_paused">Dijeda. Perlu \u201c%1$s\u201d.</string>
+    <string name="mods_remove_ask">Hapus %1$s?</string>
+    <string name="mods_reset_look">Pakai warna bawaan aplikasi</string>
+    <string name="mods_turn_off_all">Nonaktifkan semua mod</string>
+    <string name="mods_chip_badge">Mod</string>
+    <string name="mods_use">Pakai %1$s</string>
+    <string name="mods_version">Versi %1$s</string>
+    <string name="mods_version_by">Versi %1$s oleh %2$s</string>
+    <string name="mods_problem_not_a_mod">File ini bukan mod. Pilih file .dsrmod/.zip mod.</string>
+    <string name="mods_problem_bad_manifest">manifest.json mod ini hilang atau rusak.</string>
+    <string name="mods_problem_newer_app">Mod ini perlu DualSub Replay versi yang lebih baru.</string>
+    <string name="mods_problem_unknown_permission">Mod ini meminta sesuatu yang tidak diizinkan DualSub Replay.</string>
+    <string name="mods_problem_too_big">Mod ini terlalu besar. Mod maksimal 5 MB dan 50 file.</string>
+    <string name="mods_problem_blocked_file">Mod ini berisi jenis file yang tidak diizinkan.</string>
+    <string name="mods_problem_unsafe_path">Mod ini berisi nama file yang tidak diizinkan.</string>
+    <string name="mods_problem_bad_theme">theme.json mod ini tidak punya warna yang bisa dipakai aplikasi.</string>
+    <string name="mods_problem_bad_actions">Pertanyaan AI mod ini rusak.</string>
+    <string name="mods_problem_needs_tier">Mod ini perlu \u201c%1$s\u201d. Pilih di atas untuk menambahkan mod.</string>
+    <string name="mods_problem_failed">Gagal menambahkan mod ini. Coba lagi.</string>
+</resources>

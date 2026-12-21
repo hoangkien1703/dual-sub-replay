@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "examples.ocean_high_contrast",
+  "name": "Ocean high contrast",
+  "version": "1.0.0",
+  "author": "DualSub Replay",
+  "description": "A deep blue page with bright text, a darker subtitle box and two extra AI questions.",
+  "minAppVersion": 1,
+  "capabilities": ["theme", "actions"],
+  "permissions": []
+}

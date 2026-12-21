@@ -34,6 +34,7 @@ import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.assistant.AiAssistantController
 import com.kienhoang.dualsubreplay.assistant.AiErrorKind
 import com.kienhoang.dualsubreplay.assistant.aiSubtitleLineContext
+import com.kienhoang.dualsubreplay.playback.WebVideoBridge
 import com.kienhoang.dualsubreplay.translation.TranslationLanguages
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 
@@ -240,16 +241,25 @@ internal fun AiAssistantOverlay(
     val currentIndex = if (panelOpen) currentPlaybackIndex(state) else -1
     val currentLine =
         state.segments.getOrNull(currentIndex)?.takeIf { state.activeVideoId != null }?.let { segment ->
+            val spokenLanguage = TranslationLanguages.displayName(state.resolvedSourceLanguage ?: state.sourcePreference)
+            val targetLanguage = TranslationLanguages.displayName(state.targetLanguage)
             AiScreenLine(
                 original = segment.originalText,
                 translation = segment.translatedText,
                 context =
                     aiSubtitleLineContext(
                         original = segment.originalText,
-                        originalLanguage = TranslationLanguages.displayName(state.resolvedSourceLanguage ?: state.sourcePreference),
+                        originalLanguage = spokenLanguage,
                         translation = segment.translatedText,
-                        translationLanguage = TranslationLanguages.displayName(state.targetLanguage),
+                        translationLanguage = targetLanguage,
                     ),
+                videoTitle =
+                    WebVideoBridge.playback.value
+                        ?.takeIf { it.videoId == state.activeVideoId }
+                        ?.title
+                        .orEmpty(),
+                spokenLanguage = spokenLanguage,
+                targetLanguage = targetLanguage,
             )
         }
     AiAssistantPanel(

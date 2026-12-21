@@ -79,6 +79,15 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   down to one letter per line). The line over the small video is smaller (two lines at most) so the video stays
   visible; in full screen the line moves up above the play controls while they show. "Remove subtitles" asks first,
   since AI subtitles take a while to make again.
+- **Mods are off until the learner picks a level** (owner, 2026-12-21: "let people choose the tier they want, and
+  warning them if they choose tier 3"; [spec](../specs/2026-12-20-explore-mods-beta.md)). Settings → Explore (beta) →
+  Mods offers Off (default), Themes and AI questions, Widgets and Page scripts; each level includes the ones before
+  it. Choosing Page scripts asks first with a warning, and a tier 3 mod names the sites it wants to change so the
+  learner allows each one. Page scripts run only in their own guest browser, never in the YouTube or web browser
+  screens and never on Google, YouTube, sign-in or banking pages. AI questions from mods carry a small "Mod" label on
+  the line card, and the Mods page always offers "Use the app's own colors" and "Turn off all mods". GitHub build only.
+  Code: `ui/ExploreMods.kt` (github and play), `ui/ModsTier.kt`, `mods/`; tests `ModArchiveImporterTest`,
+  `ModThemeValidatorTest`.
 
 ## AI assistant panel
 

@@ -70,6 +70,7 @@ internal data class SettingsSummaryState(
     val sleepTimerMinutesLeft: Int = 0,
     val autoPip: Boolean = false,
     val pipCaptions: PipCaptions = PipCaptions(),
+    val modTier: ModTier = ModTier.OFF,
     val sleepTimerInQuickSettings: Boolean = false,
     val wholeTranscript: Boolean = false,
     val suggestLyrics: Boolean = DEFAULT_SUGGEST_LYRICS,
@@ -143,6 +144,7 @@ internal fun settingsSectionSummary(
             listOf(SummaryPart.Value(R.string.tabs_different_accounts_title, onOff(state.differentTabAccounts)))
         MoreSettingsSection.PLAYBACK -> playbackSummary(state)
         MoreSettingsSection.EXPLORE_PIP, MoreSettingsSection.EXPLORE_PIP_SUBTITLES -> exploreSummary(section, state)
+        MoreSettingsSection.EXPLORE_MODS -> listOf(SummaryPart.Label(state.modTier.labelRes))
         MoreSettingsSection.MUSIC -> musicSummary(state, playStore)
         MoreSettingsSection.COLORS -> listOf(SummaryPart.Label(state.appColors.labelRes))
         MoreSettingsSection.AI_ASSISTANT -> aiSummary(state.ai)
@@ -319,6 +321,7 @@ internal fun rememberSettingsSummaryState(pageValues: SettingsSummaryState): Set
     val textOnTheVideo by rememberStoredSetting(BETA_SCREEN_TEXT_PREFERENCE) { it.getBoolean(BETA_SCREEN_TEXT_PREFERENCE, false) }
     val autoPip by rememberAutoPip()
     val pipCaptions by rememberPipCaptions()
+    val modTier by rememberModTier()
     val sleepTimer by SleepTimer.run.collectAsState()
     val sleepTimerMinutesLeft = rememberSleepTimerMinutesLeft(sleepTimer)
     val sleepTimerInQuickSettings by rememberSleepTimerInQuickSettings()
@@ -348,6 +351,7 @@ internal fun rememberSettingsSummaryState(pageValues: SettingsSummaryState): Set
         differentTabAccounts = differentTabAccounts,
         autoPip = autoPip,
         pipCaptions = pipCaptions,
+        modTier = modTier,
         sleepTimer = sleepTimer?.choice,
         sleepTimerMinutesLeft = sleepTimerMinutesLeft,
         sleepTimerInQuickSettings = sleepTimerInQuickSettings,

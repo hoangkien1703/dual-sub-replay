@@ -1,0 +1,10 @@
+{
+  "palette": {
+    "surface": "#0B1B2B",
+    "onSurface": "#F1F5F9",
+    "accent": "#38BDF8"
+  },
+  "subtitles": {
+    "boxOpacity": 0.85
+  }
+}

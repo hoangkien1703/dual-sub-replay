@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -18,6 +19,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.mods.ModOverrides
 import kotlin.math.roundToInt
 
 /** A missing override tracks the exact alpha of the selected preset, including later theme changes. */
@@ -33,8 +35,16 @@ internal fun rememberOverlayContrast(): OverlayContrast {
     val contrast by rememberStoredSetting(BOX_OPACITY, BOX_TEXT_SHADOW) {
         OverlayContrast(it.getInt(BOX_OPACITY, -1), it.getBoolean(BOX_TEXT_SHADOW, false))
     }
-    return contrast
+    // A theme mod's box darkness (GitHub build) fills in only while the learner never set their own.
+    val modOpacity by ModOverrides.boxOpacity.collectAsState()
+    return withModOpacity(contrast, modOpacity)
 }
+
+/** The learner's own box darkness wins; a mod's applies only while theirs is unset. */
+internal fun withModOpacity(
+    contrast: OverlayContrast,
+    modOpacity: Int?,
+): OverlayContrast = if (contrast.opacity < 0 && modOpacity != null) contrast.copy(opacity = modOpacity) else contrast
 
 @Composable
 internal fun OverlayContrastSettings(

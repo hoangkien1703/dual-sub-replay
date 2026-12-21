@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mods_title">模组</string>
+    <string name="mods_card_body">用模组更换应用颜色，并添加你自己的 AI 问题。</string>
+    <string name="mods_tier_title">模组可以做什么</string>
+    <string name="mods_tier_off">关闭</string>
+    <string name="mods_tier_off_body">不运行任何模组。</string>
+    <string name="mods_tier_themes">主题和 AI 问题</string>
+    <string name="mods_tier_themes_body">颜色、字幕框和 AI 句子卡片上的额外问题。不运行代码。</string>
+    <string name="mods_tier_widgets">小部件</string>
+    <string name="mods_tier_widgets_body">还可在视频旁显示小面板。它们无法访问网络或你的文件。</string>
+    <string name="mods_tier_scripts">网页脚本</string>
+    <string name="mods_tier_scripts_body">还可在单独的浏览器中运行修改其他网站的脚本。每个网站都需你允许。</string>
+    <string name="mods_scripts_warning_title">允许网页脚本？</string>
+    <string name="mods_scripts_warning_body">网页脚本可以读取和修改你允许的网站，包括你在那里输入的内容。它们只在登录信息独立的单独浏览器中运行，绝不会在 YouTube、Google、登录或银行页面上运行。请只为你信任的模组开启。</string>
+    <string name="mods_scripts_turn_on">开启</string>
+    <string name="mods_open">打开模组</string>
+    <string name="mods_import">导入模组</string>
+    <string name="mods_installed">已添加 %1$s。</string>
+    <string name="mods_updated">已更新 %1$s。</string>
+    <string name="mods_none">还没有模组。导入模组的 .dsrmod/.zip 文件即可添加。</string>
+    <string name="mods_off_note">模组已关闭。请在上方选择模组可以做什么后再使用。</string>
+    <string name="mods_badge_theme">主题</string>
+    <string name="mods_badge_actions">AI 问题</string>
+    <string name="mods_paused">已暂停。需要\u201c%1$s\u201d。</string>
+    <string name="mods_remove_ask">移除 %1$s？</string>
+    <string name="mods_reset_look">使用应用自带的颜色</string>
+    <string name="mods_turn_off_all">关闭所有模组</string>
+    <string name="mods_chip_badge">模组</string>
+    <string name="mods_use">使用 %1$s</string>
+    <string name="mods_version">版本 %1$s</string>
+    <string name="mods_version_by">版本 %1$s，作者 %2$s</string>
+    <string name="mods_problem_not_a_mod">此文件不是模组。请选择模组的 .dsrmod/.zip 文件。</string>
+    <string name="mods_problem_bad_manifest">此模组的 manifest.json 缺失或已损坏。</string>
+    <string name="mods_problem_newer_app">此模组需要更新版本的 DualSub Replay。</string>
+    <string name="mods_problem_unknown_permission">此模组请求了 DualSub Replay 不允许的内容。</string>
+    <string name="mods_problem_too_big">此模组太大。模组最多 5 MB、50 个文件。</string>
+    <string name="mods_problem_blocked_file">此模组含有不允许的文件类型。</string>
+    <string name="mods_problem_unsafe_path">此模组含有不允许的文件名。</string>
+    <string name="mods_problem_bad_theme">此模组的 theme.json 没有可用的颜色。</string>
+    <string name="mods_problem_bad_actions">此模组的 AI 问题已损坏。</string>
+    <string name="mods_problem_needs_tier">此模组需要\u201c%1$s\u201d。请先在上方选择它再添加。</string>
+    <string name="mods_problem_failed">无法添加此模组。请重试。</string>
+</resources>

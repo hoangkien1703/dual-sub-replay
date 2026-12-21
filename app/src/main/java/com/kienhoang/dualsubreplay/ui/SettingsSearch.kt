@@ -534,6 +534,7 @@ internal enum class SearchableSetting(
         setOf(DIFFERENT_TAB_ACCOUNTS_PREFERENCE),
     ),
     AUTO_PIP(R.string.auto_pip, MoreSettingsSection.EXPLORE_PIP, "auto_pip", setOf(AUTO_PIP_PREFERENCE)),
+    MODS_TIER(R.string.mods_tier_title, MoreSettingsSection.EXPLORE_MODS, "mods_tier", setOf(MODS_TIER_PREFERENCE)),
     PIP_CAPTIONS(
         R.string.pip_captions,
         MoreSettingsSection.EXPLORE_PIP_SUBTITLES,

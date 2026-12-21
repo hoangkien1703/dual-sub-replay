@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mods_title">Mods</string>
+    <string name="mods_card_body">Change the app\'s colors and add your own AI questions with mods.</string>
+    <string name="mods_tier_title">What mods can do</string>
+    <string name="mods_tier_off">Off</string>
+    <string name="mods_tier_off_body">No mods run.</string>
+    <string name="mods_tier_themes">Themes and AI questions</string>
+    <string name="mods_tier_themes_body">Colors, subtitle box and extra questions on the AI line card. No code runs.</string>
+    <string name="mods_tier_widgets">Widgets</string>
+    <string name="mods_tier_widgets_body">Also small panels next to the video. They can\'t reach the internet or your files.</string>
+    <string name="mods_tier_scripts">Page scripts</string>
+    <string name="mods_tier_scripts_body">Also scripts that change other websites, in a separate browser. You allow each site.</string>
+    <string name="mods_scripts_warning_title">Allow page scripts?</string>
+    <string name="mods_scripts_warning_body">Page scripts can read and change the websites you allow, including what you type there. They run only in a separate browser with its own sign-ins, never on YouTube, Google, sign-in or banking pages. Only turn this on for mods you trust.</string>
+    <string name="mods_scripts_turn_on">Turn on</string>
+    <string name="mods_open">Open Mods</string>
+    <string name="mods_import">Import mod</string>
+    <string name="mods_installed">Added %1$s.</string>
+    <string name="mods_updated">Updated %1$s.</string>
+    <string name="mods_none">No mods yet. Import a mod\'s .dsrmod or .zip file to add it.</string>
+    <string name="mods_off_note">Mods are off. Choose what they can do above to use them.</string>
+    <string name="mods_badge_theme">Theme</string>
+    <string name="mods_badge_actions">AI questions</string>
+    <string name="mods_paused">Paused. Needs \u201c%1$s\u201d.</string>
+    <string name="mods_remove_ask">Remove %1$s?</string>
+    <string name="mods_reset_look">Use the app\'s own colors</string>
+    <string name="mods_turn_off_all">Turn off all mods</string>
+    <string name="mods_chip_badge">Mod</string>
+    <string name="mods_use">Use %1$s</string>
+    <string name="mods_version">Version %1$s</string>
+    <string name="mods_version_by">Version %1$s by %2$s</string>
+    <string name="mods_problem_not_a_mod">This file isn\'t a mod. Choose a mod\'s .dsrmod or .zip file.</string>
+    <string name="mods_problem_bad_manifest">This mod\'s manifest.json is missing or broken.</string>
+    <string name="mods_problem_newer_app">This mod needs a newer version of DualSub Replay.</string>
+    <string name="mods_problem_unknown_permission">This mod asks for something DualSub Replay doesn\'t allow.</string>
+    <string name="mods_problem_too_big">This mod is too big. Mods can be up to 5 MB and 50 files.</string>
+    <string name="mods_problem_blocked_file">This mod has a kind of file that isn\'t allowed.</string>
+    <string name="mods_problem_unsafe_path">This mod has a file name that isn\'t allowed.</string>
+    <string name="mods_problem_bad_theme">This mod\'s theme.json has no colors the app can use.</string>
+    <string name="mods_problem_bad_actions">This mod\'s AI questions are broken.</string>
+    <string name="mods_problem_needs_tier">This mod needs \u201c%1$s\u201d. Choose it above to add the mod.</string>
+    <string name="mods_problem_failed">Couldn\'t add this mod. Try again.</string>
+</resources>
