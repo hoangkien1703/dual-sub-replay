@@ -17,7 +17,8 @@ Implemented (part 1 of 2; GitHub build only until Kien says otherwise)
   - A precomputed table of which common words split into which parts, checked so that wrong splits
     (sister = sist + er, important = in "not" + port) stay out. A word the table lacks shows nothing.
   - The word card shows the breakdown offline for an English single word.
-  - Part 2 (next PR): an "Explain roots" AI button, like the Grammar section's, for any word.
+  - No AI button here. An "Explain roots with AI" button was built (PR 517) and dropped on
+    Kien's word (2026-12-21): it makes the word card more complicated and few people would use it.
 - Non-goals: etymology from Wiktionary, kanji parts (later idea); other languages; a new setting;
   the Play build (the section is hidden there for now, the data ships in both builds).
 
