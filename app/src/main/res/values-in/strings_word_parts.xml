@@ -5,4 +5,6 @@
     <string name="word_parts_suffix">Akhiran</string>
     <string name="word_parts_root">Akar kata</string>
     <string name="word_parts_base_word">Kata dasar</string>
+    <string name="word_parts_ai_button">Jelaskan akar kata dengan AI</string>
+    <string name="word_parts_ai_question">Jelaskan bagaimana kata bahasa Inggris %1$s dibentuk: awalan, akar kata, dan akhirannya, arti dan asal setiap bagian, serta beberapa kata umum yang memakai bagian yang sama.</string>
 </resources>

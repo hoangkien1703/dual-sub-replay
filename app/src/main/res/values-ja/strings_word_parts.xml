@@ -5,4 +5,6 @@
     <string name="word_parts_suffix">接尾辞</string>
     <string name="word_parts_root">語根</string>
     <string name="word_parts_base_word">もとの単語</string>
+    <string name="word_parts_ai_button">AIで語源を説明</string>
+    <string name="word_parts_ai_question">英単語 %1$s の成り立ちを説明して。接頭辞・語根・接尾辞と、それぞれの意味と由来、同じパーツを持つよく使う単語をいくつか教えて。</string>
 </resources>

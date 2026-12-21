@@ -5,4 +5,6 @@
     <string name="word_parts_suffix">Şəkilçi</string>
     <string name="word_parts_root">Kök</string>
     <string name="word_parts_base_word">Əsas söz</string>
+    <string name="word_parts_ai_button">Kökləri AI ilə izah et</string>
+    <string name="word_parts_ai_question">İngilis dilindəki %1$s sözünün necə qurulduğunu izah et: önşəkilçisi, kökü və şəkilçisi, hər hissənin mənası və mənşəyi, və bu hissələri paylaşan bir neçə adi söz.</string>
 </resources>

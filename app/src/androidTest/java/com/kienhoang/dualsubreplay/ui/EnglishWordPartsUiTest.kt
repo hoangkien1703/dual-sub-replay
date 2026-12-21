@@ -60,7 +60,7 @@ class EnglishWordPartsUiTest {
             LearningWordSelection(AnalyzedToken("impossible", 0, 10, PartOfSpeech.ADJECTIVE), "en", "vi", null, null, false)
         val playBuild = mutableStateOf(false)
         val shown = mutableStateOf(impossible)
-        compose.setContent { DualSubTheme { Column { EnglishWordPartsSection(shown.value, playBuild.value) } } }
+        compose.setContent { DualSubTheme { Column { EnglishWordPartsSection(shown.value, playBuild = playBuild.value) } } }
         compose.onNodeWithTag("word_parts_formula").assertTextEquals("im- + possible")
         compose.onNodeWithTag("word_part_0").assertTextContains("không", substring = true)
         playBuild.value = true

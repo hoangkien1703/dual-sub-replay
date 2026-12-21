@@ -4,10 +4,15 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -21,7 +26,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.assistant.AiPendingQuestion
+import com.kienhoang.dualsubreplay.assistant.aiWordPartsContext
 import com.kienhoang.dualsubreplay.data.EnglishWordParts
 import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import com.kienhoang.dualsubreplay.data.LanguageAwareTokenizer
@@ -29,21 +37,30 @@ import com.kienhoang.dualsubreplay.data.LearningWordSelection
 import com.kienhoang.dualsubreplay.data.WordPart
 import com.kienhoang.dualsubreplay.data.WordPartKind
 import com.kienhoang.dualsubreplay.data.kanjiStoryLanguage
+import com.kienhoang.dualsubreplay.ui.theme.OutlinedButton
 
 /**
  * The word card's Word parts section for a common English word: "un- + happy + -ness", then each
  * part with what it means (spec docs/specs/2026-12-21-word-parts-on-word-card.md). Offline, from
- * bundled data; nothing for other languages, phrases, unlisted words, or in the Play build for now.
+ * bundled data. While the assistant is on, "Explain roots with AI" asks it about any English word,
+ * listed or not. Nothing for other languages, phrases, or in the Play build for now.
  */
 @Composable
 internal fun EnglishWordPartsSection(
     selection: LearningWordSelection,
+    onAskedAi: () -> Unit = {},
     playBuild: Boolean = IS_PLAY_BUILD,
 ) {
     if (playBuild || selection.isPhrase || !LanguageAwareTokenizer.isEnglishCode(selection.wordLanguage)) return
     // The parts come from bundled data that loads on first use.
     val loaded by EnglishWordParts.revision.collectAsState()
-    val parts = remember(selection, loaded) { EnglishWordParts.of(selection.token.text, selection.token.baseForm) } ?: return
+    val parts = remember(selection, loaded) { EnglishWordParts.of(selection.token.text, selection.token.baseForm) }
+    val askAi = askAiAboutWordParts(selection, parts.orEmpty(), onAskedAi)
+    if (parts == null) {
+        // A word the list lacks: the assistant, when it is on, can still explain it.
+        askAi?.let { WordPartsAiButton(it) }
+        return
+    }
     // Meanings are written in English and Vietnamese, like the kanji stories.
     val language = kanjiStoryLanguage(selection.meaningLanguage, currentInterfaceLocale().language)
     CollapsibleWordCardSection(
@@ -64,6 +81,40 @@ internal fun EnglishWordPartsSection(
                 parts.forEachIndexed { index, part -> WordPartRow(part, language, Modifier.testTag("word_part_$index")) }
             }
         }
+        askAi?.let { WordPartsAiButton(it) }
+    }
+}
+
+/**
+ * Asks the assistant how the selection's word is built, with the parts the card shows ([onAsked]
+ * then closes the card); null while the assistant is off, so the button hides.
+ */
+@Composable
+private fun askAiAboutWordParts(
+    selection: LearningWordSelection,
+    parts: List<WordPart>,
+    onAsked: () -> Unit,
+): (() -> Unit)? {
+    val host = LocalAiAssistant.current ?: return null
+    val aiState by host.controller.state.collectAsStateWithLifecycle()
+    if (!aiState.settings.enabled) return null
+    val word = selection.token.text.trim()
+    val question = stringResource(R.string.word_parts_ai_question, word)
+    return {
+        val segment = selection.segment
+        val line = (if (selection.translated) segment?.translatedText else segment?.originalText) ?: word
+        val shown = parts.map { part -> listOfNotNull(part.label, part.meaning("en")?.let { "($it)" }).joinToString(" ") }
+        host.controller.askFromApp(AiPendingQuestion(question, aiWordPartsContext(word, selection.token.baseForm, line, shown), word))
+        onAsked()
+    }
+}
+
+@Composable
+private fun WordPartsAiButton(onClick: () -> Unit) {
+    OutlinedButton(onClick = onClick, modifier = Modifier.testTag("word_parts_ask_ai")) {
+        Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(R.string.word_parts_ai_button))
     }
 }
 

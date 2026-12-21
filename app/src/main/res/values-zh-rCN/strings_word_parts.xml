@@ -5,4 +5,6 @@
     <string name="word_parts_suffix">后缀</string>
     <string name="word_parts_root">词根</string>
     <string name="word_parts_base_word">基础词</string>
+    <string name="word_parts_ai_button">用 AI 讲解词根</string>
+    <string name="word_parts_ai_question">讲解英语单词 %1$s 是怎么构成的：前缀、词根和后缀，每个部分的意思和来源，以及几个含有这些部分的常用词。</string>
 </resources>

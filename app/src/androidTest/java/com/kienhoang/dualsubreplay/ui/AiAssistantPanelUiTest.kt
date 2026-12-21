@@ -87,6 +87,7 @@ import com.kienhoang.dualsubreplay.assistant.aiActionNote
 import com.kienhoang.dualsubreplay.assistant.aiCheckedSetup
 import com.kienhoang.dualsubreplay.assistant.aiDataUrl
 import com.kienhoang.dualsubreplay.data.AnalyzedToken
+import com.kienhoang.dualsubreplay.data.EnglishWordParts
 import com.kienhoang.dualsubreplay.data.LearningWordSelection
 import com.kienhoang.dualsubreplay.data.PartOfSpeech
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
@@ -402,6 +403,61 @@ class AiAssistantPanelUiTest {
         assertTrue(sent, "Japanese: $line" in sent)
         assertTrue(sent, "The learner tapped: 休んだ" in sent)
         saveUiEvidence("grammar_ask_ai_answer")
+    }
+
+    @Test
+    fun theWordPartsButtonAsksTheAssistantHowAnEnglishWordIsBuilt() {
+        checkedGeminiKey()
+        assertTrue(EnglishWordParts.awaitReady())
+        val selection =
+            LearningWordSelection(
+                AnalyzedToken("unhappiness", 4, 15, PartOfSpeech.NOUN),
+                "en",
+                "vi",
+                null,
+                SubtitleSegment(1, 1000, 3000, "Her unhappiness showed.", null),
+                false,
+            )
+        var cardClosed by mutableStateOf(false)
+        composeRule.setContent {
+            DualSubTheme {
+                CompositionLocalProvider(LocalAiAssistant provides host) {
+                    Box(Modifier.fillMaxSize()) {
+                        AiAssistantPanel(host, emptyList(), { snapshot }, currentLine = null)
+                        if (!cardClosed) WordLearningDialog(selection, false, { "nỗi buồn" }, { _, _ -> }, {}, null, { cardClosed = true })
+                    }
+                }
+            }
+        }
+        composeRule.onNodeWithTag("word_parts_ask_ai").performScrollTo().assertTextContains("Explain roots with AI")
+        saveUiEvidence("word_parts_ask_ai_button")
+        composeRule.onNodeWithTag("word_parts_ask_ai").performClick()
+        composeRule.onNodeWithTag("ai_reply").assertIsDisplayed()
+        assertTrue(cardClosed)
+        val sent =
+            requests
+                .single()
+                .messages
+                .last()
+                .content
+        assertTrue(sent, "Explain how the English word unhappiness is built" in sent)
+        assertTrue(sent, "Word parts the app already shows: un- (not; the opposite of) + happy + -ness" in sent)
+    }
+
+    @Test
+    fun theWordPartsButtonShowsAloneForAnUnlistedWordWhileTheAssistantIsOn() {
+        checkedGeminiKey()
+        val selection = LearningWordSelection(AnalyzedToken("table", 0, 5, PartOfSpeech.NOUN), "en", "vi", null, null, false)
+        composeRule.setContent {
+            DualSubTheme {
+                CompositionLocalProvider(LocalAiAssistant provides host) {
+                    WordLearningDialog(selection, false, { "cái bàn" }, { _, _ -> }, {}, null, {})
+                }
+            }
+        }
+        composeRule.onNodeWithTag("word_parts_section").assertDoesNotExist()
+        composeRule.onNodeWithTag("word_parts_ask_ai").performScrollTo().assertIsDisplayed()
+        saveUiEvidence("word_parts_ask_ai_unlisted_word")
     }
 
     @Test

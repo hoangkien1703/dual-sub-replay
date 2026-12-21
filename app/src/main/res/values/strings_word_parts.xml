@@ -6,4 +6,6 @@
     <string name="word_parts_suffix">Suffix</string>
     <string name="word_parts_root">Root</string>
     <string name="word_parts_base_word">Base word</string>
+    <string name="word_parts_ai_button">Explain roots with AI</string>
+    <string name="word_parts_ai_question">Explain how the English word %1$s is built: its prefix, root and suffix, what each part means and where it comes from, and a few common words that share those parts.</string>
 </resources>

@@ -5,4 +5,6 @@
     <string name="word_parts_suffix">접미사</string>
     <string name="word_parts_root">어근</string>
     <string name="word_parts_base_word">기본 단어</string>
+    <string name="word_parts_ai_button">AI로 어근 설명</string>
+    <string name="word_parts_ai_question">영어 단어 %1$s가 어떻게 만들어졌는지 설명해 줘. 접두사, 어근, 접미사와 각 부분의 뜻과 유래, 그리고 같은 부분을 가진 흔한 단어 몇 개를 알려 줘.</string>
 </resources>

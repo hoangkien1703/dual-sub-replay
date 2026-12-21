@@ -5,4 +5,6 @@
     <string name="word_parts_suffix">Sufixo</string>
     <string name="word_parts_root">Raiz</string>
     <string name="word_parts_base_word">Palavra base</string>
+    <string name="word_parts_ai_button">Explicar as raízes com IA</string>
+    <string name="word_parts_ai_question">Explique como a palavra inglesa %1$s é formada: o prefixo, a raiz e o sufixo, o que cada parte significa e de onde vem, e algumas palavras comuns que têm essas partes.</string>
 </resources>

@@ -2,7 +2,7 @@
 
 ## Status
 
-Implemented (part 1 of 2; GitHub build only until Kien says otherwise)
+Implemented (parts 1 and 2; GitHub build only until Kien says otherwise)
 
 ## Context & goals
 
@@ -17,7 +17,8 @@ Implemented (part 1 of 2; GitHub build only until Kien says otherwise)
   - A precomputed table of which common words split into which parts, checked so that wrong splits
     (sister = sist + er, important = in "not" + port) stay out. A word the table lacks shows nothing.
   - The word card shows the breakdown offline for an English single word.
-  - Part 2 (next PR): an "Explain roots" AI button, like the Grammar section's, for any word.
+  - Part 2: an "Explain roots with AI" button, like the kanji page's "Another story with AI", for any
+    English single word.
 - Non-goals: etymology from Wiktionary, kanji parts (later idea); other languages; a new setting;
   the Play build (the section is hidden there for now, the data ships in both builds).
 
@@ -33,6 +34,11 @@ Implemented (part 1 of 2; GitHub build only until Kien says otherwise)
 - Meanings are Vietnamese when the meaning or interface language is Vietnamese, else English, the
   same rule as the kanji stories; the labels (Word parts, Prefix, Suffix, Root, Base word) are in all
   9 interface languages.
+- Part 2: while the assistant is on (off by default, the learner's own key), the section ends with
+  **Explain roots with AI**; a word the table lacks shows the button alone, with no section. A tap
+  asks the assistant how the word is built (prefix, root, suffix, origins, related words), sends the
+  word, its dictionary form, the line (as quoted data) and the parts the card shows, and closes the card.
+  Hidden while the assistant is off and in the Play build.
 - The open/closed state is remembered like the other word card sections and reset by Reset all
   settings (`WORD_CARD_WORD_PARTS_OPEN_PREFERENCE`).
 - Data: `app/src/main/learner-data/en-affixes.txt` (hand-written, MIT) and `en-word-parts.txt`
@@ -61,13 +67,15 @@ Implemented (part 1 of 2; GitHub build only until Kien says otherwise)
   with the Vietnamese meaning for a Vietnamese learner (device test, screenshot).
 - [x] No section in the Play build, for phrases, for other languages or for unlisted words.
 - [x] Builder tests run without downloads.
+- [x] Part 2: the button asks the assistant with the word and its parts and closes the card; it shows
+  alone for an unlisted word and hides while the assistant is off (device tests, screenshots).
 
 ## Validation plan
 
 | Check | Command / scenario & expected result | Environment |
 | --- | --- | --- |
 | Unit / tool tests | `EnglishWordPartsTest`, `SubtitleHighlightTest`; `python3 -m unittest tools/tests/test_english_word_parts.py` | CI / local |
-| CI / device tests | `EnglishWordPartsUiTest` with the `word-card-word-parts` screenshot | CI emulator |
+| CI / device tests | `EnglishWordPartsUiTest` (`word-card-word-parts`), `AiAssistantPanelUiTest` (`word_parts_ask_ai_button`, `word_parts_ask_ai_unlisted_word`) | CI emulator |
 | Manual / live YouTube | Kien taps an English word such as "unhappiness" or "inspection" on the preview APK | Kien's phone |
 
 ## Release intent

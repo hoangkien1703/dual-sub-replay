@@ -5,4 +5,6 @@
     <string name="word_parts_suffix">Hậu tố</string>
     <string name="word_parts_root">Gốc từ</string>
     <string name="word_parts_base_word">Từ cơ sở</string>
+    <string name="word_parts_ai_button">Giải thích gốc từ bằng AI</string>
+    <string name="word_parts_ai_question">Giải thích từ tiếng Anh %1$s được cấu tạo thế nào: tiền tố, gốc từ và hậu tố, nghĩa và nguồn gốc của từng phần, và vài từ thông dụng có cùng các phần đó.</string>
 </resources>

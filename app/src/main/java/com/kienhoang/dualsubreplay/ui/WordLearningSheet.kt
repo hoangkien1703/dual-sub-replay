@@ -117,7 +117,7 @@ internal fun WordLearningDialog(
                         WordMeaningSection(word, selection, enabled = !saving.saving) { saving.saved = false }
                         WordCardDetails(selection, speechMessage, onSpeechSettings)
                         CharacterSection(selection) { characterPage = it }
-                        EnglishWordPartsSection(selection)
+                        EnglishWordPartsSection(selection, onAskedAi = onDismiss)
                         GrammarExplanations(selection)
                         // The deck shows once there is more than the language's own deck to pick.
                         if (onDeckChange != null && (namedDecks.isNotEmpty() || deck != null)) {
