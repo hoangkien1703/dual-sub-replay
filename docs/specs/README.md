@@ -28,9 +28,9 @@ checkable acceptance criteria. Risk and behavior matter more than line count.
 
 ## Start and lifecycle
 
-1. Read [mission](../project/mission.md), [AGENTS.md](../../AGENTS.md), [ROADMAP.md](../../ROADMAP.md),
-   the [technical context](../project/tech-stack.md) index and only the area file(s) under
-   `docs/project/areas/` that your change touches, plus related specs and source/tests.
+1. Read what [AGENTS.md](../../AGENTS.md#token-efficient-reading--workflow) step 1 lists for your
+   change, plus related specs and source/tests. For a new feature, also check that it fits the
+   [mission](../project/mission.md) and [ROADMAP.md](../../ROADMAP.md).
    Repository documentation carries stable intent; chat history alone is insufficient.
 2. Copy [TEMPLATE.md](TEMPLATE.md) to `YYYY-MM-DD-short-change-name.md` using the creation
    date and a lowercase kebab-case name. Add a specific suffix if that name already
@@ -41,12 +41,14 @@ checkable acceptance criteria. Risk and behavior matter more than line count.
    deviations. Update lasting product/architecture/convention decisions in the relevant
    permanent docs in the same PR.
 5. Link the spec in the PR. Apply/verify release metadata, report CI/preview status,
-   and leave review and manual merge to the owner. Existing automation handles release.
+   and leave the merge to the owner, except PRs that
+   [owner-preferences.md](../agents/owner-preferences.md#releases-and-merging) lets the owner's
+   agents merge. Merging releases nothing.
 
 Lifecycle: idea → feature spec (including plan and release intent) → focused branch →
 implementation → tests/validation → PR → green final-head CI and preview review →
-owner manually merges → automatic version bump and official release (or nothing
-when skipped). Put spec changes on the feature branch too; an already-active focused
+merge → waits on `main` in the *Next release* draft → official release when the owner
+decides. Put spec changes on the feature branch too; an already-active focused
 branch can be used while drafting. Feedback can return work to earlier stages.
 
 | Status | Meaning |
