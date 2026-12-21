@@ -129,6 +129,9 @@ class DictionariesAndControllerGuideUiTest {
         saveUiEvidence("dictionaries-add-word-not-in-link")
 
         compose.onNodeWithTag("dictionary_word").performTextReplacement("בית")
+        compose.onNodeWithTag("dictionary_word").assert(hasText("בית"))
+        assertTrue(compose.onAllNodesWithTag("dictionary_problem").fetchSemanticsNodes().isEmpty())
+        compose.waitForIdle()
         saveUiEvidence("dictionaries-add-readable-link")
         compose.onNodeWithTag("dictionary_save").performClick()
         compose.onNodeWithTag("dictionary_Milog").assertIsDisplayed()
