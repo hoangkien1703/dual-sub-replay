@@ -86,6 +86,20 @@ class AppLanguageTest {
         }
     }
 
+    @Test
+    fun playSyncAndGuestChoicesStayLocalizedAndPlayOnly() {
+        val play = File("src/play/res")
+        val english = strings(File(play, "values"))
+        val actions = setOf("cloud_continue_google", "cloud_guest", "cloud_benefit", "cloud_tagline", "cloud_signing_in")
+        assertTrue(english.keys.containsAll(actions))
+        for ((tag, folder) in folders) {
+            assertEquals("$tag Play account copy", english, strings(File(play, folder)))
+        }
+        for (common in listOf(resources, File("src/github/res"))) {
+            assertTrue(strings(File(common, "values")).keys.intersect(actions).isEmpty())
+        }
+    }
+
     /** Translatable string and plural names in a values folder, each with its format placeholders. */
     private fun strings(folder: File): Map<String, Set<String>> {
         val result = mutableMapOf<String, Set<String>>()

@@ -216,10 +216,12 @@ fun DualSubApp(
 
     DualSubTheme {
         val setupStep = setupStep(state.onboardingCompleted, state.guideCompleted, state.dailyGoalPromptCompleted)
-        if (CloudWelcome(setupStep == SetupStep.LANGUAGES)) return@DualSubTheme
+        var welcomeScene by rememberSaveable { mutableStateOf<Int?>(null) }
+        if (CloudWelcome(setupStep == SetupStep.LANGUAGES) { welcomeScene = it }) return@DualSubTheme
         if (setupStep != null) {
             SetupFlow(
                 step = setupStep,
+                scene = welcomeScene?.let { SetupScene(it, state.sourcePreference, state.targetLanguage) },
                 onLanguages = viewModel::completeOnboarding,
                 onSkipLanguages = viewModel::skipOnboarding,
                 guideCompleted = state.guideCompleted,

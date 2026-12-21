@@ -12,4 +12,9 @@
     <string name="cloud_owner">Thư viện thuộc tài khoản khác. Hãy đăng nhập bằng tài khoản ban đầu.</string>
     <string name="cloud_ended">Bạn đã bị đăng xuất. Hãy đăng nhập lại để tiếp tục đồng bộ. Các từ của bạn vẫn còn trên thiết bị này.</string>
     <string name="cloud_error">Không thể hoàn tất. Hãy kiểm tra kết nối và thử lại.</string>
+    <string name="cloud_tagline">Biến mỗi cảnh phim thành một bài học ngoại ngữ.</string>
+    <string name="cloud_benefit">Đồng bộ từ vựng và tiến độ học</string>
+    <string name="cloud_continue_google">Tiếp tục với Google</string>
+    <string name="cloud_guest">Tiếp tục với tư cách khách</string>
+    <string name="cloud_signing_in">Đang đăng nhập…</string>
 </resources>

@@ -12,4 +12,9 @@
     <string name="cloud_owner">Koleksi ini milik akun lain. Masuk dengan akun awal.</string>
     <string name="cloud_ended">Kamu telah keluar. Masuk lagi untuk terus menyinkronkan. Kata-katamu masih ada di perangkat ini.</string>
     <string name="cloud_error">Tidak dapat menyelesaikan proses. Periksa koneksi lalu coba lagi.</string>
+    <string name="cloud_tagline">Belajar bahasa dari setiap adegan.</string>
+    <string name="cloud_benefit">Sinkronkan kosakata dan progresmu</string>
+    <string name="cloud_continue_google">Lanjutkan dengan Google</string>
+    <string name="cloud_guest">Lanjutkan sebagai tamu</string>
+    <string name="cloud_signing_in">Sedang masuk…</string>
 </resources>

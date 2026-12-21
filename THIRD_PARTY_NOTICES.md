@@ -198,3 +198,8 @@ The Chrome extension carries these data files (the first two are copies of the a
 - **English grammar points** (`browser-extension/data/english-grammar.js`): the Android app's catalogue and explanations,
   generated from its source (MIT). Their CEFR levels follow the CEFR-J Grammar Profile Version 20180315 (only the
   levels are used).
+
+## Play welcome artwork
+
+- The moonlit island and whale illustration was created for this welcome with OpenAI image generation.
+- The [Google G](https://developers.google.com/static/identity/images/g-logo.png) belongs to Google LLC and identifies the Google sign-in action. See the [Google Identity branding guidelines](https://developers.google.com/identity/branding-guidelines).

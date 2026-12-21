@@ -12,4 +12,10 @@
     <string name="cloud_owner">This library belongs to another account. Sign in with the original account.</string>
     <string name="cloud_ended">You were signed out. Sign in again to keep syncing. Your words are still on this device.</string>
     <string name="cloud_error">Could not finish. Check your connection and try again.</string>
+    <string name="cloud_tagline">Turn every scene into a language lesson.</string>
+    <string name="cloud_benefit">Sync your words and progress</string>
+    <string name="cloud_continue_google">Continue with Google</string>
+    <string name="cloud_guest">Continue as guest</string>
+    <string name="cloud_signing_in">Signing in…</string>
+    <string name="cloud_product" translatable="false">DualSub Replay</string>
 </resources>
