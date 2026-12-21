@@ -41,4 +41,14 @@
     <string name="mods_problem_bad_actions">Pertanyaan AI mod ini rusak.</string>
     <string name="mods_problem_needs_tier">Mod ini perlu \u201c%1$s\u201d. Pilih di atas untuk menambahkan mod.</string>
     <string name="mods_problem_failed">Gagal menambahkan mod ini. Coba lagi.</string>
+    <string name="mods_problem_bad_widget">Halaman widget mod ini tidak ada atau namanya tidak diizinkan.</string>
+    <string name="mods_badge_widget">Widget</string>
+    <string name="mods_widget_chip">Buka %1$s</string>
+    <string name="mods_widget_open">Buka</string>
+    <string name="mods_widget_close">Tutup widget</string>
+    <string name="mods_widget_unsupported">Widget memerlukan Android System WebView yang lebih baru. Perbarui dari Play Store, lalu coba lagi.</string>
+    <string name="mods_widget_stopped">Widget ini berhenti. Tutup lalu buka lagi.</string>
+    <string name="mods_permission_read_subtitles">Membaca subtitle</string>
+    <string name="mods_permission_control_playback">Mengontrol pemutaran</string>
+    <string name="mods_permission_ask_ai">Memakai layanan AI Anda</string>
 </resources>

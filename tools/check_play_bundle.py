@@ -65,6 +65,8 @@ FORBIDDEN_DEX_MARKERS = (
     ("searchParams.set('pot'", "YouTube token minting (proof-of-origin parameter)"),
     # Explore Mods (beta): mod files stay in the GitHub build (docs/specs/2026-12-20-explore-mods-beta.md)
     ("explore/mods", "Explore Mods beta (mod folder)"),
+    ("mod.dsr.local", "Explore Mods beta (widget origin)"),
+    ("dsrModBridge", "Explore Mods beta (widget bridge)"),
 )
 
 # Fully-qualified source class names (or exact prefixes before '$') that must not appear in the
@@ -98,6 +100,9 @@ FORBIDDEN_MAPPING_CLASSES = (
     "com.kienhoang.dualsubreplay.mods.ModActionsKt",
     "com.kienhoang.dualsubreplay.mods.ModLookKt",
     "com.kienhoang.dualsubreplay.mods.ModsRuntimeKt",
+    "com.kienhoang.dualsubreplay.mods.ModWidgetBridge",
+    "com.kienhoang.dualsubreplay.mods.ModWidgetFilesKt",
+    "com.kienhoang.dualsubreplay.ui.ModWidgetSheetKt",
 )
 
 

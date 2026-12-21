@@ -41,4 +41,14 @@
     <string name="mods_problem_bad_actions">이 모드의 AI 질문이 손상되었습니다.</string>
     <string name="mods_problem_needs_tier">이 모드는 \u201c%1$s\u201d이(가) 필요합니다. 위에서 고른 뒤 추가하세요.</string>
     <string name="mods_problem_failed">이 모드를 추가하지 못했습니다. 다시 시도하세요.</string>
+    <string name="mods_problem_bad_widget">이 모드의 위젯 페이지가 없거나 이름을 사용할 수 없습니다.</string>
+    <string name="mods_badge_widget">위젯</string>
+    <string name="mods_widget_chip">%1$s 열기</string>
+    <string name="mods_widget_open">열기</string>
+    <string name="mods_widget_close">위젯 닫기</string>
+    <string name="mods_widget_unsupported">위젯을 쓰려면 최신 Android System WebView가 필요합니다. Play 스토어에서 업데이트한 뒤 다시 시도하세요.</string>
+    <string name="mods_widget_stopped">이 위젯이 멈췄습니다. 닫았다가 다시 여세요.</string>
+    <string name="mods_permission_read_subtitles">자막 읽기</string>
+    <string name="mods_permission_control_playback">재생 제어</string>
+    <string name="mods_permission_ask_ai">내 AI 서비스 사용</string>
 </resources>

@@ -41,4 +41,14 @@
     <string name="mods_problem_bad_actions">Câu hỏi AI của bản mod bị lỗi.</string>
     <string name="mods_problem_needs_tier">Bản mod này cần \u201c%1$s\u201d. Chọn mục đó ở trên để thêm bản mod.</string>
     <string name="mods_problem_failed">Không thêm được bản mod này. Hãy thử lại.</string>
+    <string name="mods_problem_bad_widget">Trang widget của mod này bị thiếu hoặc có tên không hợp lệ.</string>
+    <string name="mods_badge_widget">Widget</string>
+    <string name="mods_widget_chip">Mở %1$s</string>
+    <string name="mods_widget_open">Mở</string>
+    <string name="mods_widget_close">Đóng widget</string>
+    <string name="mods_widget_unsupported">Widget cần Android System WebView mới hơn. Hãy cập nhật trên Play Store rồi thử lại.</string>
+    <string name="mods_widget_stopped">Widget này đã dừng. Hãy đóng và mở lại.</string>
+    <string name="mods_permission_read_subtitles">Đọc phụ đề</string>
+    <string name="mods_permission_control_playback">Điều khiển phát video</string>
+    <string name="mods_permission_ask_ai">Dùng dịch vụ AI của bạn</string>
 </resources>

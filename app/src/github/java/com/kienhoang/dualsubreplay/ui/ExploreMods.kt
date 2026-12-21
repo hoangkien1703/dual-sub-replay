@@ -51,7 +51,9 @@ import com.kienhoang.dualsubreplay.mods.ModCapability
 import com.kienhoang.dualsubreplay.mods.ModChanges
 import com.kienhoang.dualsubreplay.mods.ModImportResult
 import com.kienhoang.dualsubreplay.mods.ModLook
+import com.kienhoang.dualsubreplay.mods.ModPermission
 import com.kienhoang.dualsubreplay.mods.ModProblem
+import com.kienhoang.dualsubreplay.mods.NoModWidgetPlayer
 import com.kienhoang.dualsubreplay.mods.modLookFor
 import com.kienhoang.dualsubreplay.mods.modStore
 import com.kienhoang.dualsubreplay.mods.publishModLook
@@ -63,6 +65,7 @@ import com.kienhoang.dualsubreplay.ui.theme.rememberPressScale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 
 /** This build has Explore's Mods (beta); the Play build's stub says false. */
 internal const val EXPLORE_MODS_BUILT = true
@@ -205,6 +208,7 @@ private fun ModsPageBody() {
     var mods by remember { mutableStateOf<List<InstalledMod>>(emptyList()) }
     var result by remember { mutableStateOf<ModImportResult?>(null) }
     var removing by remember { mutableStateOf<InstalledMod?>(null) }
+    var opened by remember { mutableStateOf<InstalledMod?>(null) }
     LaunchedEffect(
         changes,
     ) { mods = withContext(Dispatchers.IO) { runCatching { modStore(context).installed() }.getOrDefault(emptyList()) } }
@@ -255,6 +259,7 @@ private fun ModsPageBody() {
                 tier = tier,
                 onEnabled = { on -> change { modStore(context).setEnabled(mod.manifest.id, on) } },
                 onRemove = { removing = mod },
+                onOpen = { opened = mod }.takeIf { mod.runsWidget(tier) },
             )
         }
         if (mods.isNotEmpty()) {
@@ -273,24 +278,36 @@ private fun ModsPageBody() {
             }
         }
     }
-    removing?.let { mod ->
-        AlertDialog(
-            onDismissRequest = { removing = null },
-            title = { Text(stringResource(R.string.mods_remove_ask, mod.manifest.name)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        removing = null
-                        change { modStore(context).remove(mod.manifest.id) }
-                    },
-                    modifier = Modifier.testTag("mods_remove_yes"),
-                ) { Text(stringResource(R.string.my_transcript_remove)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { removing = null }) { Text(stringResource(R.string.ai_action_cancel)) }
-            },
-        )
+    // From the Mods page a widget has no video next to it, so its subtitle and playback answers are empty.
+    opened?.let { mod ->
+        ModWidgetSheet(mod.manifest, File(modStore(context).dir, mod.manifest.id), NoModWidgetPlayer) { opened = null }
     }
+    removing?.let { mod ->
+        RemoveModDialog(mod, onDismiss = { removing = null }) {
+            removing = null
+            change { modStore(context).remove(mod.manifest.id) }
+        }
+    }
+}
+
+@Composable
+private fun RemoveModDialog(
+    mod: InstalledMod,
+    onDismiss: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.mods_remove_ask, mod.manifest.name)) },
+        confirmButton = {
+            TextButton(onClick = onRemove, modifier = Modifier.testTag("mods_remove_yes")) {
+                Text(stringResource(R.string.my_transcript_remove))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.ai_action_cancel)) }
+        },
+    )
 }
 
 @Composable
@@ -314,6 +331,7 @@ private fun ModRow(
     tier: ModTier,
     onEnabled: (Boolean) -> Unit,
     onRemove: () -> Unit,
+    onOpen: (() -> Unit)?,
 ) {
     val manifest = mod.manifest
     Card(Modifier.fillMaxWidth().testTag("mods_row_${manifest.id}")) {
@@ -348,6 +366,13 @@ private fun ModRow(
                         Text(stringResource(it), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     }
                 }
+                manifest.permissions.sortedBy { it.ordinal }.forEach { permission ->
+                    Text(
+                        stringResource(permissionLabel(permission)),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             val note =
                 when {
@@ -363,8 +388,15 @@ private fun ModRow(
                     color = MaterialTheme.colorScheme.error,
                 )
             }
-            TextButton(onClick = onRemove, modifier = Modifier.testTag("mods_remove_${manifest.id}")) {
-                Text(stringResource(R.string.my_transcript_remove))
+            Row {
+                onOpen?.let {
+                    TextButton(onClick = it, modifier = Modifier.testTag("mods_open_${manifest.id}")) {
+                        Text(stringResource(R.string.mods_widget_open))
+                    }
+                }
+                TextButton(onClick = onRemove, modifier = Modifier.testTag("mods_remove_${manifest.id}")) {
+                    Text(stringResource(R.string.my_transcript_remove))
+                }
             }
         }
     }
@@ -375,5 +407,18 @@ private fun capabilityLabel(capability: ModCapability): Int? =
     when (capability) {
         ModCapability.THEME -> R.string.mods_badge_theme
         ModCapability.ACTIONS -> R.string.mods_badge_actions
+        ModCapability.WIDGET -> R.string.mods_badge_widget
         else -> null
     }
+
+/** What a mod's widget may do, as the Mods page lists it next to what the mod holds. */
+private fun permissionLabel(permission: ModPermission): Int =
+    when (permission) {
+        ModPermission.READ_SUBTITLES -> R.string.mods_permission_read_subtitles
+        ModPermission.CONTROL_PLAYBACK -> R.string.mods_permission_control_playback
+        ModPermission.ASK_AI -> R.string.mods_permission_ask_ai
+    }
+
+/** The mod's widget can open now: the mod is on, read cleanly and fits the chosen level. */
+private fun InstalledMod.runsWidget(tier: ModTier): Boolean =
+    enabled && problem == null && manifest.widgetEntry != null && tier.allows(manifest.tier)

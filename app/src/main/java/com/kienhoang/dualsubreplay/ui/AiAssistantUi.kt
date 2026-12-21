@@ -277,4 +277,6 @@ internal fun AiAssistantOverlay(
         },
         currentLine = currentLine,
     )
+    // Explore Mods (beta): a widget the line card opened, next to the video. Nothing in the Play build.
+    ModWidgetHost(host, state)
 }

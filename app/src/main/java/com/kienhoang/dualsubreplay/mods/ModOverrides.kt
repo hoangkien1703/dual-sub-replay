@@ -16,7 +16,19 @@ internal object ModOverrides {
 
     /** Prompt chips from enabled mods, shown after the built-in ones on the AI panel's line card. */
     val actions = MutableStateFlow<List<ModActionChip>>(emptyList())
+
+    /** Widgets from enabled mods, offered on the AI panel's line card to open next to the video. */
+    val widgets = MutableStateFlow<List<ModWidgetChip>>(emptyList())
+
+    /** The mod whose widget the learner just asked to open; the player clears it once the widget shows. */
+    val openWidget = MutableStateFlow<String?>(null)
 }
+
+/** A mod's widget as the line card offers it. */
+internal data class ModWidgetChip(
+    val modId: String,
+    val label: String,
+)
 
 /** A mod's colours as ARGB ints: page background, its text, and the accent. */
 internal data class ModPalette(

@@ -41,4 +41,14 @@
     <string name="mods_problem_bad_actions">此模组的 AI 问题已损坏。</string>
     <string name="mods_problem_needs_tier">此模组需要\u201c%1$s\u201d。请先在上方选择它再添加。</string>
     <string name="mods_problem_failed">无法添加此模组。请重试。</string>
+    <string name="mods_problem_bad_widget">此模组的小组件页面缺失，或名称不被允许。</string>
+    <string name="mods_badge_widget">小组件</string>
+    <string name="mods_widget_chip">打开%1$s</string>
+    <string name="mods_widget_open">打开</string>
+    <string name="mods_widget_close">关闭小组件</string>
+    <string name="mods_widget_unsupported">小组件需要较新的 Android System WebView。请在 Play 商店更新后重试。</string>
+    <string name="mods_widget_stopped">此小组件已停止。请关闭后重新打开。</string>
+    <string name="mods_permission_read_subtitles">读取字幕</string>
+    <string name="mods_permission_control_playback">控制播放</string>
+    <string name="mods_permission_ask_ai">使用你的 AI 服务</string>
 </resources>
