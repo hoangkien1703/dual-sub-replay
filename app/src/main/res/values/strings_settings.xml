@@ -219,7 +219,7 @@
     <string name="settings_translator_ai_only">AI only</string>
     <string name="settings_translator_ai_only_description">Waits for the AI instead of showing Google first. Google steps in only if the AI fails.</string>
     <string name="settings_translator_on_device">On this device only</string>
-    <string name="settings_translator_on_device_description">Works offline and sends nothing online. Less accurate.</string>
+    <string name="settings_translator_on_device_description">Works offline and sends nothing online.</string>
     <string name="settings_ai_translation_model_same">Same as AI assistant (%1$s)</string>
     <string name="settings_ai_translation_model_description">Fast models answer sooner and have the largest free limits.</string>
     <string name="settings_ai_translation_thinking_title">AI thinking for translation</string>
