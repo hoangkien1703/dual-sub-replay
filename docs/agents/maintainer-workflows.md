@@ -60,8 +60,8 @@ Discussion, comment on one, or reply under a comment.
   Discussions on this repository, kept in the main-only `discussions` environment.
 - **Auto-reply to every addressed comment (owner decision 2026-12-06):** agents may
   reply directly to user comments and threads on GitHub Discussions and Issues without
-  asking the owner to OK the wording first (still tag every post with `[Claude]` or
-  `[Antigravity]` per [AGENTS.md](../../AGENTS.md)). Whenever you triage, start work
+  asking the owner to OK the wording first (still tag every post with your
+  agent name per [AGENTS.md](../../AGENTS.md)). Whenever you triage, start work
   on, ship, defer, or decline user requests or bug reports, reply on every thread
   where those comments were posted—including declined or deferred items—so both users
   and future agent checks can see at a glance that those comments were already handled.

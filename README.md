@@ -267,7 +267,7 @@ No account or API key is required, and the app has no analytics or advertising S
 
 Questions or ideas? See [Join the community](#join-the-community).
 
-**Support the project:** DualSub Replay is free, with no ads and no tracking, and every feature stays free. If it helps you learn, you can [sponsor us on GitHub](https://github.com/sponsors/hoangkien1703), monthly or once. Sponsorships help pay for running costs such as AI and servers.
+**Support the project:** DualSub Replay is free, with no ads and no tracking, and the core features stay free. If it helps you learn, you can [sponsor us on GitHub](https://github.com/sponsors/hoangkien1703), monthly or once. Sponsorships help pay for running costs such as AI and servers.
 
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
 [![All contributors: 16](https://img.shields.io/badge/all_contributors-16-orange.svg)](CONTRIBUTORS.md)

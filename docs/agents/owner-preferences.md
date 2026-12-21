@@ -1,6 +1,6 @@
 # Owner preferences: how the owner likes to work
 
-Written for the owner's own agents (Claude and Antigravity) so both work the same way. These are the
+Written for the owner's own agents (Claude, Antigravity, Codex and Gemini) so they all work the same way. These are the
 owner's standing decisions about product, workflow and communication. Hard repo rules live in
 [AGENTS.md](../../AGENTS.md); where a topic is already there, this page links to it instead of repeating
 it. When the owner says something different in a conversation, the newer words win: update this page in
@@ -11,7 +11,8 @@ Outside contributors' agents skip this page (see
 
 ## Product
 
-- **Free forever.** Every feature stays free. Charge only for what costs the project money to run, such as
+- **The core features stay free.** Say it that way in public text, not "every feature stays free" or "free for
+  everyone", because a paid plan may come later (owner, 2026-12-16 and 2026-12-20). Charge only for what costs the project money to run, such as
   servers or hosted AI, and only as an optional extra (owner, 2026-12-01). This covers companion apps
   under the DualSub name too; only a separate project with its own name may be a normal paid product
   (owner, 2026-12-10).
@@ -53,7 +54,7 @@ Outside contributors' agents skip this page (see
   wait for a pick before opening a PR.
 - **One PR for work going on at the same time.** When several fixes are in progress together, ship them in
   one PR, so the owner tests one preview APK. One agent owns that PR; the others push their branch and hand
-  it over (see the hand-off rules in [AGENTS.md](../../AGENTS.md#owners-two-agents-claude--antigravity)).
+  it over (see the hand-off rules in [AGENTS.md](../../AGENTS.md#owners-agents-claude-antigravity-codex--gemini)).
   When several separate PRs wait for a phone test, run **Test bundle of open PRs** (`test-bundle.yml`):
   the owner's agents may start it themselves (owner, 2026-12-11), and it builds one preview APK for all of
   them ([spec](../specs/2026-12-11-test-bundle.md)). Build it **when the owner asks** for a test build, never
@@ -77,7 +78,8 @@ Outside contributors' agents skip this page (see
 - **Patch releases only.** Start a release as `patch`, never minor or major, unless the owner
   explicitly asks (owner, 2026-11-13). The one exception so far: 2.0.0 (`major`) for the public
   Google Play launch. Docs-only PRs get `release:skip` without asking ([PR guide](pr-and-testing-guide.md#preparing-prs-for-owner-merge)).
-- **What an agent may merge without asking** (owner, 2026-11-27, widened 2026-12-11 and 2026-12-17): a PR from the
+- **What an agent may merge without asking** (owner, 2026-11-27, widened 2026-12-11 and 2026-12-17; Claude and
+  Antigravity only, in this and every merge rule below): a PR from the
   owner's agents that the owner can't test because it changes no APK, such as README, site, docs or tool
   tests, once every check on the final head is green and the agent is confident in it. This includes the
   owner's agents' own docs-only `.md` PRs—even when recording owner-agreed rules in `docs/agents/*` or
@@ -131,10 +133,12 @@ Outside contributors' agents skip this page (see
   replies, polite declines) and review comments on outside PRs without asking the owner to OK the text
   (owner, 2026-11-28 and 2026-12-06). Tag every post as in AGENTS.md. New Announcements, and emails to
   users, still need the owner's OK of the exact text.
-- **Check Gmail too when checking new comments** (owner, 2026-12-18). User problem reports and questions sent
+- **Check Gmail and Discord too when checking new comments** (owner, 2026-12-18, Discord added 2026-12-19). User problem reports and questions sent
   to `dualsubreplay.help@gmail.com` forward to the owner's Gmail. Whenever checking for new comments or
   feedback, check Gmail (filtering out GitHub notification emails so direct support messages aren't buried)
-  alongside GitHub Issues, PRs, and Discussions, and draft email replies for the owner's OK before sending.
+  alongside GitHub Issues, PRs, and Discussions, and draft email replies for the owner's OK before sending. Read the
+  Discord forums as [maintainer-workflows.md](maintainer-workflows.md#reading-the-discord-forums) says; agents never
+  post there.
 - **Support email goes out only from the help address** (owner, 2026-12-19). Every email to an app user about
   support, bugs or feedback is sent from the public help address `dualsubreplay.help@gmail.com`, never from
   the owner's personal Gmail. This holds even when the user wrote to the personal address, or earlier replies

@@ -52,8 +52,9 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 ## Explore (videos on the phone)
 
 - **Explore sits in the side menu between Practice and Progress, in the GitHub build only** (owner pick 2026-12-19,
-  "Start fresh PR" after the PR 484 review). It opens a full-screen page: an "Open a video" card that uses Android's
-  file picker, then a Recent videos list that remembers where each video stopped. Keep it in the GitHub build until
+  "Start fresh PR" after the PR 484 review). It opens a full-screen page: an "Open local video" card that uses Android's
+  file picker, a "Browse the web" card that opens Explore's own web browser tab, and a Recent videos list that remembers
+  where each video stopped. Keep it in the GitHub build until
   the owner decides on Play.
 - **Explore is marked beta** (owner, 2026-12-19: "add the small “(beta)“ label to it next to "Explore""). A small
   "(beta)" follows the word Explore in the side menu and on the page's title, so people know it may still change.
@@ -62,13 +63,14 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   Explore group sits between Video and App, carries the same small "(beta)" after its heading, and holds one row per
   Explore feature: Floating window (PiP) and PiP subtitles today. New Explore settings go in this group as their own
   rows, never under Video. Like Explore itself it is GitHub build only and is left out of the TV layout. The gear on
-  the Explore page opens Settings at this group (proposed in PR for the owner's OK; drop it if he says no).
+  the Explore page opens Settings at this group.
 - **PiP never covers YouTube.** Automatic PiP is for Explore phone videos only. Don't force YouTube to keep playing in
   a floating window or add background-audio tricks for it (YouTube terms and Play policy).
 - **No new permissions.** Explore uses the file picker's grant (kept with a persistable read permission) and a plain
   `VideoView` for the local file. Never add RECORD_AUDIO, screen capture, overlay or media-projection permissions for
-  it, and no website streaming or live capture of other apps' sound (owner preference: as few permission prompts as
-  possible).
+  it, and never capture other apps' sound (owner preference: as few permission prompts as possible). Websites open only
+  in Explore's own web browser (`ui/WebBrowserScreen.kt`, PR 493) and the mod browser below; neither needs a new
+  permission.
 - **Subtitles come from the video's own subtitle file first.** "Make subtitles with AI" sends the file's sound to
   Gemini only on that tap, a clip at a time with real times, through the same subtitle request YouTube AI subtitles
   use; it is never started by itself. Lines translate with the app's translator, and a word tap opens the usual word
