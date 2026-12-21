@@ -88,6 +88,7 @@ import com.kienhoang.dualsubreplay.assistant.aiCheckedSetup
 import com.kienhoang.dualsubreplay.assistant.aiDataUrl
 import com.kienhoang.dualsubreplay.data.AnalyzedToken
 import com.kienhoang.dualsubreplay.data.EnglishWordParts
+import com.kienhoang.dualsubreplay.data.LearnerData
 import com.kienhoang.dualsubreplay.data.LearningWordSelection
 import com.kienhoang.dualsubreplay.data.PartOfSpeech
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
@@ -408,6 +409,7 @@ class AiAssistantPanelUiTest {
     @Test
     fun theWordPartsButtonAsksTheAssistantHowAnEnglishWordIsBuilt() {
         checkedGeminiKey()
+        LearnerData.useAssets(InstrumentationRegistry.getInstrumentation().targetContext.assets)
         assertTrue(EnglishWordParts.awaitReady())
         val selection =
             LearningWordSelection(
