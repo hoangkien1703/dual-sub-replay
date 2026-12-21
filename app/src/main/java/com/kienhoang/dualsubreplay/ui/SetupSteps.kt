@@ -8,6 +8,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
@@ -82,7 +84,12 @@ internal fun SetupFlow(
             }
         }
     }
-    if (scene == null) content(null) else SharedTransitionLayout { content(this) }
+    if (scene == null) {
+        content(null)
+    } else {
+        // Keep the window behind the fading pages from flashing through during the handoff.
+        SharedTransitionLayout(Modifier.background(MaterialTheme.colorScheme.background)) { content(this) }
+    }
 }
 
 private const val SETUP_STEP_MILLIS = 280

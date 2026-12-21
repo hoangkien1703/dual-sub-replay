@@ -17,8 +17,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -116,11 +118,13 @@ internal fun GuideScreen(
                         modifier = Modifier.fillMaxSize().testTag("daily_goal_setup"),
                     )
                 } else {
+                    val scrollable = scene != null && !LocalTvLayout.current
+                    val scroll = if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier
                     GuidePageContent(
                         page = pages[pageIndex],
                         scene = scene?.takeIf { pageIndex == 0 },
                         sceneModifier = sceneModifier,
-                        modifier = Modifier.fillMaxSize().testTag("guide_page_$pageIndex"),
+                        modifier = Modifier.fillMaxSize().testTag("guide_page_$pageIndex").then(scroll),
                     )
                 }
             }
@@ -167,11 +171,15 @@ private fun GuidePageContent(
         val imageRes = page.imageRes
         val aspectRatio = page.imageAspectRatio
         if (imageRes != null && aspectRatio != null) {
+            // Let the scene grow past its usual ratio when large subtitles wrap.
+            val flexible = scene != null && !LocalTvLayout.current
             val frame =
                 Modifier
                     .then(
                         if (LocalTvLayout.current) {
                             Modifier.weight(1f, fill = false).aspectRatio(aspectRatio, matchHeightConstraintsFirst = true)
+                        } else if (flexible) {
+                            Modifier.fillMaxWidth()
                         } else {
                             Modifier.fillMaxWidth().aspectRatio(aspectRatio)
                         },
@@ -179,6 +187,7 @@ private fun GuidePageContent(
                     .clip(RoundedCornerShape(20.dp))
                     .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp))
             Box(frame, contentAlignment = Alignment.BottomCenter) {
+                if (flexible) Spacer(Modifier.fillMaxWidth().aspectRatio(aspectRatio))
                 Image(
                     painter = painterResource(scene?.image ?: imageRes),
                     contentDescription = page.imageContentDescriptionRes?.let { stringResource(it) },

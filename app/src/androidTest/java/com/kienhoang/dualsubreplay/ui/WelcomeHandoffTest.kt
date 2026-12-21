@@ -3,7 +3,9 @@ package com.kienhoang.dualsubreplay.ui
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -33,7 +35,7 @@ class WelcomeHandoffTest {
         var step by mutableStateOf(SetupStep.LANGUAGES)
         compose.setContent {
             DualSubTheme {
-                // Debug tests use the app's local artwork. The welcome photo ships only with Play.
+                // Debug tests use the app's local artwork. The welcome illustration ships only with Play.
                 SetupFlow(
                     step = step,
                     onLanguages = { _, _ -> step = SetupStep.GUIDE },
@@ -48,6 +50,7 @@ class WelcomeHandoffTest {
         val button = compose.onNodeWithTag("onboarding_continue").performScrollTo()
         saveUiMotion("welcome-to-subtitles", compose) { button.performClick() }
         compose.onNodeWithTag("guide_screen").assertIsDisplayed()
+        compose.onNodeWithTag("guide_page_0").assert(hasScrollAction())
         compose.onNodeWithText(welcomeGreeting("en")).assertIsDisplayed()
         compose.onNodeWithText(welcomeGreeting("vi")).assertIsDisplayed()
         compose.onNodeWithTag("guide_skip").performClick()

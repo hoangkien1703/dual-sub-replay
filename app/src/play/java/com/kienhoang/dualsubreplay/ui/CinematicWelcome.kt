@@ -63,7 +63,9 @@ internal fun CinematicWelcome(
     val motion = !systemAnimationsOff(LocalContext.current)
     val reveal = remember { Animatable(if (motion && !AppOpenMotion.finished) 0f else 1f) }
     val exit = remember { Animatable(0f) }
-    val scroll = rememberScrollState()
+    val posterScroll = rememberScrollState()
+    val consentScroll = rememberScrollState()
+    val scroll = if (reviewing) consentScroll else posterScroll
     val finish = rememberUpdatedState(onFinish)
     val scope = rememberCoroutineScope()
 
@@ -115,7 +117,7 @@ internal fun CinematicWelcome(
                         .widthIn(max = 480.dp)
                         .fillMaxWidth()
                         .then(fade)
-                        .verticalScroll(scroll, enabled = !leaving)
+                        .verticalScroll(if (showConsent) consentScroll else posterScroll, enabled = !leaving)
                         .heightIn(min = height),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
