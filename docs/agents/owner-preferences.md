@@ -58,6 +58,10 @@ Outside contributors' agents skip this page (see
   the owner's agents may start it themselves (owner, 2026-12-11), and it builds one preview APK for all of
   them ([spec](../specs/2026-12-11-test-bundle.md)). Build it **when the owner asks** for a test build, never
   on a schedule (owner, 2026-12-14), and send it with a short checklist: what to try for each PR in it.
+- **Always send the download link** (owner, 2026-12-21). Every report of a preview or test APK build, in
+  this repo or the private one, gives the direct download page (the release or workflow run), so the owner
+  can install it from the phone: "remember to give me the link so i can download the preview apk, even in
+  internal repo".
 - **Decisions as cards** (owner, 2026-12-14). A UI, UX, animation or core technology decision reaches the
   owner as one short question with 2 to 4 options and the agent's pick, so answering takes a tap.
 - **Screenshots before UI PRs.** Check UI changes in screenshots (Light theme too) before handing a PR over,
