@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
 import com.kienhoang.dualsubreplay.data.AnalyzedToken
 import com.kienhoang.dualsubreplay.data.EnglishWordParts
+import com.kienhoang.dualsubreplay.data.LearnerData
 import com.kienhoang.dualsubreplay.data.LearningWordSelection
 import com.kienhoang.dualsubreplay.data.PartOfSpeech
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
@@ -35,6 +36,7 @@ class EnglishWordPartsUiTest {
 
     @Test
     fun aCommonEnglishWordShowsItsPartsAndTheirMeanings() {
+        LearnerData.useAssets(InstrumentationRegistry.getInstrumentation().targetContext.assets)
         assertTrue(EnglishWordParts.awaitReady())
         val segment = SubtitleSegment(1, 1000, 3000, "Her unhappiness showed.", null)
         val unhappiness =
@@ -55,6 +57,7 @@ class EnglishWordPartsUiTest {
 
     @Test
     fun vietnameseMeaningsForVietnameseLearnersAndNoPartsInThePlayBuildOrForOtherWords() {
+        LearnerData.useAssets(InstrumentationRegistry.getInstrumentation().targetContext.assets)
         assertTrue(EnglishWordParts.awaitReady())
         val impossible =
             LearningWordSelection(AnalyzedToken("impossible", 0, 10, PartOfSpeech.ADJECTIVE), "en", "vi", null, null, false)
