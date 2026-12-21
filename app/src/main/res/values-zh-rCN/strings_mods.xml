@@ -51,4 +51,23 @@
     <string name="mods_permission_read_subtitles">读取字幕</string>
     <string name="mods_permission_control_playback">控制播放</string>
     <string name="mods_permission_ask_ai">使用你的 AI 服务</string>
+    <string name="mods_problem_bad_adapter">模组的 site-adapter.json 缺失，或包含应用无法使用的值。</string>
+    <string name="mods_problem_bad_script">模组的页面脚本缺失，或大于 512 KB。</string>
+    <string name="mods_problem_blocked_site">此模组想在模组永远不能更改的网站上运行，例如 YouTube、Google、登录页面或银行。</string>
+    <string name="mods_badge_site_adapter">网站助手</string>
+    <string name="mods_badge_userscript">页面脚本</string>
+    <string name="mods_sites_title">%1$s 可以在哪些网站上运行？</string>
+    <string name="mods_sites_body">在你勾选的网站上，此模组可以读取和更改页面，包括你在那里输入的内容。它只在单独的模组浏览器中运行，该浏览器有自己的登录信息。</string>
+    <string name="mods_sites_save">保存</string>
+    <string name="mods_sites_not_now">暂不</string>
+    <string name="mods_sites_button">网站</string>
+    <string name="mods_sites_allowed">在 %1$s 上运行</string>
+    <string name="mods_sites_none">尚未允许任何网站，所以它不会在任何地方运行。</string>
+    <string name="mods_site_open">打开 %1$s</string>
+    <string name="mods_browser_unsupported">模组浏览器需要更新的 Android System WebView。请从 Play 商店更新后再试。</string>
+    <string name="mods_browser_blocked">模组浏览器只会打开你为此模组允许的网站。</string>
+    <string name="mods_browser_no_caption">此模组找到的字幕会显示在这里。</string>
+    <string name="mods_browser_sign_out">退出模组浏览器的登录</string>
+    <string name="mods_browser_signed_out">已退出模组浏览器中所有网站的登录。</string>
+    <string name="mods_browser_nothing_to_clear">没有可退出的登录。如果模组浏览器已打开，请先关闭它。</string>
 </resources>

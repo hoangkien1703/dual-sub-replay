@@ -51,4 +51,23 @@
     <string name="mods_permission_read_subtitles">字幕を読む</string>
     <string name="mods_permission_control_playback">再生を操作する</string>
     <string name="mods_permission_ask_ai">あなたのAIサービスを使う</string>
+    <string name="mods_problem_bad_adapter">MODのsite-adapter.jsonがないか、アプリで使えない値が含まれています。</string>
+    <string name="mods_problem_bad_script">MODのページスクリプトがないか、512 KBを超えています。</string>
+    <string name="mods_problem_blocked_site">このMODは、YouTube、Google、ログインページ、銀行など、MODが決して変更できないサイトで動こうとしています。</string>
+    <string name="mods_badge_site_adapter">サイト補助</string>
+    <string name="mods_badge_userscript">ページスクリプト</string>
+    <string name="mods_sites_title">%1$sを動かすサイトを選んでください</string>
+    <string name="mods_sites_body">チェックしたサイトでは、このMODはページを読み取って変更でき、入力した内容も含まれます。MODは専用のMODブラウザでのみ動き、そのブラウザには別のログイン情報があります。</string>
+    <string name="mods_sites_save">保存</string>
+    <string name="mods_sites_not_now">今はしない</string>
+    <string name="mods_sites_button">サイト</string>
+    <string name="mods_sites_allowed">%1$sで動作</string>
+    <string name="mods_sites_none">まだ許可したサイトがないため、どこでも動きません。</string>
+    <string name="mods_site_open">%1$sを開く</string>
+    <string name="mods_browser_unsupported">MODブラウザには新しいAndroid System WebViewが必要です。Playストアで更新してから、もう一度お試しください。</string>
+    <string name="mods_browser_blocked">MODブラウザは、このMODに許可したサイトだけを開きます。</string>
+    <string name="mods_browser_no_caption">このMODが見つけた字幕がここに表示されます。</string>
+    <string name="mods_browser_sign_out">MODブラウザからログアウト</string>
+    <string name="mods_browser_signed_out">MODブラウザのすべてのサイトからログアウトしました。</string>
+    <string name="mods_browser_nothing_to_clear">ログアウトするものはありません。MODブラウザが開いている場合は、先に閉じてください。</string>
 </resources>

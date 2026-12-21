@@ -51,4 +51,23 @@
     <string name="mods_permission_read_subtitles">Membaca subtitle</string>
     <string name="mods_permission_control_playback">Mengontrol pemutaran</string>
     <string name="mods_permission_ask_ai">Memakai layanan AI Anda</string>
+    <string name="mods_problem_bad_adapter">File site-adapter.json mod tidak ada atau berisi nilai yang tidak bisa dipakai aplikasi.</string>
+    <string name="mods_problem_bad_script">Skrip halaman mod tidak ada atau lebih dari 512 KB.</string>
+    <string name="mods_problem_blocked_site">Mod ini ingin berjalan di situs yang tidak pernah boleh diubah mod, seperti YouTube, Google, halaman masuk, atau bank.</string>
+    <string name="mods_badge_site_adapter">Bantuan situs</string>
+    <string name="mods_badge_userscript">Skrip halaman</string>
+    <string name="mods_sites_title">Di situs mana saja %1$s boleh berjalan?</string>
+    <string name="mods_sites_body">Di situs yang kamu centang, mod ini bisa membaca dan mengubah halaman, termasuk yang kamu ketik di sana. Mod hanya berjalan di browser mod terpisah yang punya login sendiri.</string>
+    <string name="mods_sites_save">Simpan</string>
+    <string name="mods_sites_not_now">Nanti saja</string>
+    <string name="mods_sites_button">Situs</string>
+    <string name="mods_sites_allowed">Berjalan di %1$s</string>
+    <string name="mods_sites_none">Belum ada situs yang diizinkan, jadi mod tidak berjalan di mana pun.</string>
+    <string name="mods_site_open">Buka %1$s</string>
+    <string name="mods_browser_unsupported">Browser mod perlu Android System WebView yang lebih baru. Perbarui dari Play Store, lalu coba lagi.</string>
+    <string name="mods_browser_blocked">Browser mod hanya membuka situs yang kamu izinkan untuk mod ini.</string>
+    <string name="mods_browser_no_caption">Teks yang ditemukan mod ini muncul di sini.</string>
+    <string name="mods_browser_sign_out">Keluar dari browser mod</string>
+    <string name="mods_browser_signed_out">Sudah keluar dari semua situs di browser mod.</string>
+    <string name="mods_browser_nothing_to_clear">Tidak ada yang perlu dikeluarkan. Tutup browser mod dulu jika sedang terbuka.</string>
 </resources>

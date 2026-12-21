@@ -51,4 +51,23 @@
     <string name="mods_permission_read_subtitles">Đọc phụ đề</string>
     <string name="mods_permission_control_playback">Điều khiển phát video</string>
     <string name="mods_permission_ask_ai">Dùng dịch vụ AI của bạn</string>
+    <string name="mods_problem_bad_adapter">Tệp site-adapter.json của mod bị thiếu hoặc có giá trị mà ứng dụng không dùng được.</string>
+    <string name="mods_problem_bad_script">Tập lệnh trang của mod bị thiếu hoặc lớn hơn 512 KB.</string>
+    <string name="mods_problem_blocked_site">Mod này muốn chạy trên một trang mà mod không bao giờ được thay đổi, như YouTube, Google, trang đăng nhập hoặc ngân hàng.</string>
+    <string name="mods_badge_site_adapter">Trợ giúp trang</string>
+    <string name="mods_badge_userscript">Tập lệnh trang</string>
+    <string name="mods_sites_title">%1$s được chạy trên những trang nào?</string>
+    <string name="mods_sites_body">Trên các trang bạn đánh dấu, mod này có thể đọc và thay đổi nội dung, kể cả những gì bạn gõ ở đó. Nó chỉ chạy trong trình duyệt mod riêng, có phần đăng nhập riêng.</string>
+    <string name="mods_sites_save">Lưu</string>
+    <string name="mods_sites_not_now">Để sau</string>
+    <string name="mods_sites_button">Trang</string>
+    <string name="mods_sites_allowed">Chạy trên %1$s</string>
+    <string name="mods_sites_none">Chưa cho phép trang nào, nên mod không chạy ở đâu cả.</string>
+    <string name="mods_site_open">Mở %1$s</string>
+    <string name="mods_browser_unsupported">Trình duyệt mod cần Android System WebView mới hơn. Hãy cập nhật từ Play Store rồi thử lại.</string>
+    <string name="mods_browser_blocked">Trình duyệt mod chỉ mở các trang bạn đã cho phép cho mod này.</string>
+    <string name="mods_browser_no_caption">Phụ đề mà mod này tìm thấy sẽ hiện ở đây.</string>
+    <string name="mods_browser_sign_out">Đăng xuất khỏi trình duyệt mod</string>
+    <string name="mods_browser_signed_out">Đã đăng xuất khỏi mọi trang trong trình duyệt mod.</string>
+    <string name="mods_browser_nothing_to_clear">Không có gì để đăng xuất. Nếu trình duyệt mod đang mở, hãy đóng nó trước.</string>
 </resources>

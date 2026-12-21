@@ -47,7 +47,27 @@ and 5 MB in all. Anything else makes the import fail with a message, and nothing
 Open a widget from the AI panel's "Line on screen" card while a YouTube video plays, or with **Open** on the Mods
 page (there it has no video, so its line and playback answers are empty).
 
+## What a tier 3 page-script mod can hold
+
+Page-script mods need **Page scripts** in Settings → Explore (beta) → Mods. They run only in the separate mod
+browser, which has its own sign-ins, and only on the sites the learner ticks after adding the mod.
+
+- `hosts` in `manifest.json`: 1 to 10 exact hosts such as `"example.com"` (no `*`, no port). YouTube, Google, sign-in
+  hosts (`accounts.`, `login.`, `auth.` and the like), payment services, anything with `bank` in its name and local
+  network names are refused, and so is the whole mod.
+- `"site_adapter"` in `capabilities` with a `site-adapter.json` (data only, no code): `captionSelector` (a CSS selector
+  whose text becomes the caption line), `subtitleUrlPatterns` (up to 10 address patterns where `*` means anything,
+  such as `"*/captions/*.vtt"`; matching `.vtt`, `.srt` or `.ttml` files are read and follow the video), `customCss`
+  (layout and colour only: no `url(`, `@import`, `@font-face`, backslashes or comments) and optional `hosts` (some of
+  the manifest's). `videoSelector` and `articleSelector` need a newer app.
+- `"userscript"` in `capabilities` with a script at `userscript` (default `script/main.js`, at most 512 KB). It runs
+  after the page loads, inside the page, on the allowed sites only. It gets `window.dsrMod` with two calls and
+  nothing back: `postCaption(text)` and `postSubtitles(vttOrSrtText)`. No settings, keys, AI or other sites.
+
+Two test mods for `example.com` show the caption bar working: `heading-captions` (an adapter) and
+`page-script-captions` (a script). Zip each folder's contents, add it, tick example.com, then **Open example.com**.
+
 ## Ask an AI to make one
 
-Paste the "What a tier 1 mod can hold" or "What a tier 2 widget mod can hold" list above into your AI chat and describe the look and questions you want.
+Paste the "What a tier 1 mod can hold", "What a tier 2 widget mod can hold" or "What a tier 3 page-script mod can hold" list above into your AI chat and describe the look and questions you want.
 Check the colours it picks before you import the mod.

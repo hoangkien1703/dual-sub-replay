@@ -51,4 +51,23 @@
     <string name="mods_permission_read_subtitles">Altyazıları oxuyur</string>
     <string name="mods_permission_control_playback">Oxutmanı idarə edir</string>
     <string name="mods_permission_ask_ai">Sizin AI xidmətinizdən istifadə edir</string>
+    <string name="mods_problem_bad_adapter">Modun site-adapter.json faylı yoxdur və ya tətbiqin istifadə edə bilmədiyi dəyər var.</string>
+    <string name="mods_problem_bad_script">Modun səhifə skripti yoxdur və ya 512 KB-dan böyükdür.</string>
+    <string name="mods_problem_blocked_site">Bu mod modların heç vaxt dəyişə bilmədiyi saytda işləmək istəyir, məsələn YouTube, Google, giriş səhifəsi və ya bank.</string>
+    <string name="mods_badge_site_adapter">Sayt köməkçisi</string>
+    <string name="mods_badge_userscript">Səhifə skripti</string>
+    <string name="mods_sites_title">%1$s hansı saytlarda işləyə bilər?</string>
+    <string name="mods_sites_body">İşarələdiyiniz saytlarda bu mod səhifələri oxuya və dəyişə bilər, orada yazdıqlarınız da daxil olmaqla. O, yalnız öz girişləri olan ayrıca mod brauzerində işləyir.</string>
+    <string name="mods_sites_save">Yadda saxla</string>
+    <string name="mods_sites_not_now">İndi yox</string>
+    <string name="mods_sites_button">Saytlar</string>
+    <string name="mods_sites_allowed">%1$s üzərində işləyir</string>
+    <string name="mods_sites_none">Hələ heç bir sayta icazə verilməyib, ona görə heç yerdə işləmir.</string>
+    <string name="mods_site_open">%1$s aç</string>
+    <string name="mods_browser_unsupported">Mod brauzeri üçün daha yeni Android System WebView lazımdır. Play Store-dan yeniləyin və yenidən cəhd edin.</string>
+    <string name="mods_browser_blocked">Mod brauzeri yalnız bu mod üçün icazə verdiyiniz saytları açır.</string>
+    <string name="mods_browser_no_caption">Bu modun tapdığı altyazılar burada görünür.</string>
+    <string name="mods_browser_sign_out">Mod brauzerindən çıx</string>
+    <string name="mods_browser_signed_out">Mod brauzerindəki bütün saytlardan çıxış edildi.</string>
+    <string name="mods_browser_nothing_to_clear">Çıxılacaq heç nə yoxdur. Mod brauzeri açıqdırsa, əvvəlcə onu bağlayın.</string>
 </resources>

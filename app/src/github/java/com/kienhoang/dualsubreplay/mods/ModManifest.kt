@@ -19,7 +19,10 @@ internal enum class ModCapability(
 }
 
 /** The capabilities this build can run; a mod asking for any other one needs a newer app. */
-internal val BUILT_MOD_CAPABILITIES = setOf(ModCapability.THEME, ModCapability.ACTIONS, ModCapability.WIDGET)
+internal val BUILT_MOD_CAPABILITIES = ModCapability.entries.toSet()
+
+/** Capabilities that run on websites, so the manifest must list their `hosts`. */
+internal val SITE_MOD_CAPABILITIES = setOf(ModCapability.SITE_ADAPTER, ModCapability.USERSCRIPT)
 
 /** What a widget may ask the app for through its bridge. */
 internal enum class ModPermission(
@@ -44,6 +47,9 @@ internal enum class ModProblem(
     BAD_THEME(R.string.mods_problem_bad_theme),
     BAD_ACTIONS(R.string.mods_problem_bad_actions),
     BAD_WIDGET(R.string.mods_problem_bad_widget),
+    BAD_ADAPTER(R.string.mods_problem_bad_adapter),
+    BAD_SCRIPT(R.string.mods_problem_bad_script),
+    BLOCKED_SITE(R.string.mods_problem_blocked_site),
     NEEDS_TIER(R.string.mods_problem_needs_tier),
     FAILED(R.string.mods_problem_failed),
 }
@@ -69,6 +75,10 @@ internal data class ModManifest(
     val permissions: Set<ModPermission> = emptySet(),
     /** The widget's page inside the mod, such as `widget/index.html`; set only with [ModCapability.WIDGET]. */
     val widgetEntry: String? = null,
+    /** The sites a page-script mod may run on, each still waiting for the learner's own yes; empty for other mods. */
+    val hosts: List<String> = emptyList(),
+    /** The page script inside the mod, such as `script/main.js`; set only with [ModCapability.USERSCRIPT]. */
+    val userscript: String? = null,
 ) {
     /** The lowest Mods level that runs everything in this mod. */
     val tier: ModTier get() = capabilities.maxOfOrNull { it.tier } ?: ModTier.THEMES
@@ -111,11 +121,22 @@ internal fun parseModManifest(
         }
     val permissions = permissionNames.map { key -> ModPermission.entries.firstOrNull { it.key == key } }
     if (permissions.any { it == null }) return ModCheck.Refused(ModProblem.UNKNOWN_PERMISSION)
+    val built = capabilities.filterNotNull().toSet()
     val widgetEntry =
-        if (ModCapability.WIDGET in capabilities) {
+        if (ModCapability.WIDGET in built) {
             widgetEntryOf(json) ?: return ModCheck.Refused(ModProblem.BAD_WIDGET)
         } else {
             null
+        }
+    val hosts =
+        when (val read = hostsOf(json, built)) {
+            is ModCheck.Refused -> return read
+            is ModCheck.Ok -> read.value
+        }
+    val userscript =
+        when (val read = userscriptOf(json, built)) {
+            is ModCheck.Refused -> return read
+            is ModCheck.Ok -> read.value
         }
     return ModCheck.Ok(
         ModManifest(
@@ -124,9 +145,11 @@ internal fun parseModManifest(
             version = version,
             author = author,
             description = description,
-            capabilities = capabilities.filterNotNull().toSet(),
+            capabilities = built,
             permissions = permissions.filterNotNull().toSet(),
             widgetEntry = widgetEntry,
+            hosts = hosts,
+            userscript = userscript,
         ),
     )
 }
@@ -145,6 +168,32 @@ private fun versionProblem(
         minApp is Int && minApp > appVersion -> ModProblem.NEWER_APP
         else -> null
     }
+}
+
+/**
+ * The sites a page-script mod names. Only such a mod may name any, it must name one at least, and a site that mods
+ * may never change refuses the whole mod with [ModProblem.BLOCKED_SITE].
+ */
+private fun hostsOf(
+    json: JSONObject,
+    capabilities: Set<ModCapability>,
+): ModCheck<List<String>> {
+    val value = json.opt("hosts")
+    if (capabilities.none { it in SITE_MOD_CAPABILITIES }) {
+        return if (value == null) ModCheck.Ok(emptyList()) else ModCheck.Refused(ModProblem.BAD_MANIFEST)
+    }
+    val hosts = modHostsOf(value) ?: return ModCheck.Refused(ModProblem.BAD_MANIFEST)
+    return if (hosts.any(::isBlockedModHost)) ModCheck.Refused(ModProblem.BLOCKED_SITE) else ModCheck.Ok(hosts)
+}
+
+/** The page script's path inside `script/` for a page-script mod, null for any other mod. */
+private fun userscriptOf(
+    json: JSONObject,
+    capabilities: Set<ModCapability>,
+): ModCheck<String?> {
+    if (ModCapability.USERSCRIPT !in capabilities) return ModCheck.Ok(null)
+    val path = (json.opt("userscript") ?: DEFAULT_USERSCRIPT) as? String
+    return if (path != null && isUserscriptPath(path)) ModCheck.Ok(path) else ModCheck.Refused(ModProblem.BAD_SCRIPT)
 }
 
 /** The widget's page, or null when `widgetEntry` is not a plain `.html` path inside `widget/`. */

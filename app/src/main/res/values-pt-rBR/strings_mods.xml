@@ -51,4 +51,23 @@
     <string name="mods_permission_read_subtitles">Lê as legendas</string>
     <string name="mods_permission_control_playback">Controla a reprodução</string>
     <string name="mods_permission_ask_ai">Usa seu serviço de IA</string>
+    <string name="mods_problem_bad_adapter">O arquivo site-adapter.json do mod está faltando ou tem um valor que o app não consegue usar.</string>
+    <string name="mods_problem_bad_script">O script de página do mod está faltando ou tem mais de 512 KB.</string>
+    <string name="mods_problem_blocked_site">Este mod quer rodar em um site que mods nunca podem alterar, como YouTube, Google, uma página de login ou um banco.</string>
+    <string name="mods_badge_site_adapter">Ajuda para site</string>
+    <string name="mods_badge_userscript">Script de página</string>
+    <string name="mods_sites_title">Em quais sites %1$s pode rodar?</string>
+    <string name="mods_sites_body">Nos sites que você marcar, este mod pode ler e alterar as páginas, inclusive o que você digita nelas. Ele só roda no navegador de mods separado, que tem seus próprios logins.</string>
+    <string name="mods_sites_save">Salvar</string>
+    <string name="mods_sites_not_now">Agora não</string>
+    <string name="mods_sites_button">Sites</string>
+    <string name="mods_sites_allowed">Roda em %1$s</string>
+    <string name="mods_sites_none">Nenhum site permitido ainda, então ele não roda em lugar nenhum.</string>
+    <string name="mods_site_open">Abrir %1$s</string>
+    <string name="mods_browser_unsupported">O navegador de mods precisa de um Android System WebView mais novo. Atualize pela Play Store e tente de novo.</string>
+    <string name="mods_browser_blocked">O navegador de mods só abre os sites que você permitiu para este mod.</string>
+    <string name="mods_browser_no_caption">As legendas que este mod encontrar aparecem aqui.</string>
+    <string name="mods_browser_sign_out">Sair do navegador de mods</string>
+    <string name="mods_browser_signed_out">Você saiu de todos os sites no navegador de mods.</string>
+    <string name="mods_browser_nothing_to_clear">Não há nada para sair. Se o navegador de mods estiver aberto, feche-o primeiro.</string>
 </resources>

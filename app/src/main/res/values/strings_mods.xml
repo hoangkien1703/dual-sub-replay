@@ -51,4 +51,23 @@
     <string name="mods_permission_read_subtitles">Reads subtitles</string>
     <string name="mods_permission_control_playback">Controls playback</string>
     <string name="mods_permission_ask_ai">Uses your AI service</string>
+    <string name="mods_problem_bad_adapter">The mod\'s site-adapter.json is missing or has a value the app can\'t use.</string>
+    <string name="mods_problem_bad_script">The mod\'s page script is missing or bigger than 512 KB.</string>
+    <string name="mods_problem_blocked_site">This mod asks to run on a site that mods can never change, such as YouTube, Google, a sign-in page or a bank.</string>
+    <string name="mods_badge_site_adapter">Site helper</string>
+    <string name="mods_badge_userscript">Page script</string>
+    <string name="mods_sites_title">Which sites may %1$s run on?</string>
+    <string name="mods_sites_body">On the sites you tick, this mod can read and change the pages, including what you type there. It runs only in the separate mod browser, which has its own sign-ins.</string>
+    <string name="mods_sites_save">Save</string>
+    <string name="mods_sites_not_now">Not now</string>
+    <string name="mods_sites_button">Sites</string>
+    <string name="mods_sites_allowed">Runs on %1$s</string>
+    <string name="mods_sites_none">No sites allowed yet, so it runs nowhere.</string>
+    <string name="mods_site_open">Open %1$s</string>
+    <string name="mods_browser_unsupported">The mod browser needs a newer Android System WebView. Update it from the Play Store, then try again.</string>
+    <string name="mods_browser_blocked">The mod browser only opens the sites you allowed for this mod.</string>
+    <string name="mods_browser_no_caption">Captions this mod finds show here.</string>
+    <string name="mods_browser_sign_out">Sign out of the mod browser</string>
+    <string name="mods_browser_signed_out">Signed out of every site in the mod browser.</string>
+    <string name="mods_browser_nothing_to_clear">Nothing to sign out of. Close the mod browser first if it is open.</string>
 </resources>

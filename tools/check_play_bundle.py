@@ -67,6 +67,8 @@ FORBIDDEN_DEX_MARKERS = (
     ("explore/mods", "Explore Mods beta (mod folder)"),
     ("mod.dsr.local", "Explore Mods beta (widget origin)"),
     ("dsrModBridge", "Explore Mods beta (widget bridge)"),
+    ("dsrModPage", "Explore Mods beta (mod browser message object)"),
+    ("dsr-mod-pages", "Explore Mods beta (mod browser profile)"),
 )
 
 # Fully-qualified source class names (or exact prefixes before '$') that must not appear in the
@@ -103,6 +105,9 @@ FORBIDDEN_MAPPING_CLASSES = (
     "com.kienhoang.dualsubreplay.mods.ModWidgetBridge",
     "com.kienhoang.dualsubreplay.mods.ModWidgetFilesKt",
     "com.kienhoang.dualsubreplay.ui.ModWidgetSheetKt",
+    "com.kienhoang.dualsubreplay.mods.ModSitesKt",
+    "com.kienhoang.dualsubreplay.mods.ModPageScriptsKt",
+    "com.kienhoang.dualsubreplay.ui.ModPageBrowserKt",
 )
 
 
