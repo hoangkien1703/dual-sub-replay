@@ -35,6 +35,7 @@ import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -47,6 +48,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.mods.ModActionChip
+import com.kienhoang.dualsubreplay.mods.ModOverrides
+import com.kienhoang.dualsubreplay.mods.ModPromptValues
+import com.kienhoang.dualsubreplay.mods.fillModPrompt
 import com.kienhoang.dualsubreplay.ui.theme.FilterChip
 import com.kienhoang.dualsubreplay.ui.theme.IconButton
 import com.kienhoang.dualsubreplay.ui.theme.Motion
@@ -64,6 +69,10 @@ internal data class AiScreenLine(
     val original: String,
     val translation: String?,
     val context: String,
+    // For a mod's own questions (Explore's Mods (beta)): they may name the video and the two languages.
+    val videoTitle: String = "",
+    val spokenLanguage: String = "",
+    val targetLanguage: String = "",
 )
 
 /**
@@ -209,6 +218,7 @@ private fun AiScreenLineCard(
             R.string.ai_line_grammar to stringResource(R.string.ai_line_grammar_question),
             R.string.ai_line_quiz to stringResource(R.string.ai_line_quiz_question),
         )
+    val modActions by ModOverrides.actions.collectAsState()
     Surface(
         modifier = Modifier.fillMaxWidth().testTag("ai_line_card"),
         shape = RoundedCornerShape(20.dp),
@@ -241,9 +251,56 @@ private fun AiScreenLineCard(
                                 .testTag("ai_line_action"),
                     )
                 }
+                modActions.forEachIndexed { index, action ->
+                    ModQuestionChip(action, enabled, index + actions.size) {
+                        onAsk(AiQuickQuestion(fillModPrompt(action.promptTemplate, line.modPromptValues()), line.context, line.original))
+                    }
+                }
             }
         }
     }
+}
+
+private fun AiScreenLine.modPromptValues() =
+    ModPromptValues(
+        currentLine = original,
+        translation = translation.orEmpty(),
+        videoTitle = videoTitle,
+        spokenLanguage = spokenLanguage,
+        targetLanguage = targetLanguage,
+    )
+
+/** A question that a mod the learner turned on adds to the line card, marked so it is not taken for the app's own. */
+@Composable
+private fun ModQuestionChip(
+    action: ModActionChip,
+    enabled: Boolean,
+    index: Int,
+    onClick: () -> Unit,
+) {
+    val source = remember { MutableInteractionSource() }
+    SuggestionChip(
+        onClick = onClick,
+        enabled = enabled,
+        label = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(action.label, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Text(
+                    stringResource(R.string.mods_chip_badge),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 6.dp),
+                )
+            }
+        },
+        shape = RoundedCornerShape(16.dp),
+        interactionSource = source,
+        modifier =
+            Modifier
+                .aiStaggerIn(index)
+                .pressScaled(rememberPressScale(source, enabled))
+                .testTag("ai_line_mod_action"),
+    )
 }
 
 /**

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mods_title">Bản mod</string>
+    <string name="mods_card_body">Đổi màu ứng dụng và thêm câu hỏi AI của riêng bạn bằng bản mod.</string>
+    <string name="mods_tier_title">Bản mod được làm gì</string>
+    <string name="mods_tier_off">Tắt</string>
+    <string name="mods_tier_off_body">Không chạy bản mod nào.</string>
+    <string name="mods_tier_themes">Giao diện và câu hỏi AI</string>
+    <string name="mods_tier_themes_body">Màu sắc, khung phụ đề và câu hỏi thêm trên thẻ câu AI. Không chạy mã.</string>
+    <string name="mods_tier_widgets">Tiện ích</string>
+    <string name="mods_tier_widgets_body">Thêm các bảng nhỏ cạnh video. Chúng không vào được internet hay tệp của bạn.</string>
+    <string name="mods_tier_scripts">Mã trang web</string>
+    <string name="mods_tier_scripts_body">Thêm mã thay đổi các trang web khác, trong một trình duyệt riêng. Bạn cho phép từng trang.</string>
+    <string name="mods_scripts_warning_title">Cho phép mã trang web?</string>
+    <string name="mods_scripts_warning_body">Mã trang web có thể đọc và thay đổi các trang bạn cho phép, kể cả những gì bạn gõ ở đó. Chúng chỉ chạy trong một trình duyệt riêng với đăng nhập riêng, không bao giờ trên YouTube, Google, trang đăng nhập hay ngân hàng. Chỉ bật cho bản mod bạn tin tưởng.</string>
+    <string name="mods_scripts_turn_on">Bật</string>
+    <string name="mods_open">Mở Bản mod</string>
+    <string name="mods_import">Nhập bản mod</string>
+    <string name="mods_installed">Đã thêm %1$s.</string>
+    <string name="mods_updated">Đã cập nhật %1$s.</string>
+    <string name="mods_none">Chưa có bản mod nào. Nhập tệp .dsrmod/.zip của bản mod để thêm.</string>
+    <string name="mods_off_note">Bản mod đang tắt. Chọn việc chúng được làm ở trên để dùng.</string>
+    <string name="mods_badge_theme">Giao diện</string>
+    <string name="mods_badge_actions">Câu hỏi AI</string>
+    <string name="mods_paused">Đang dừng. Cần \u201c%1$s\u201d.</string>
+    <string name="mods_remove_ask">Xóa %1$s?</string>
+    <string name="mods_reset_look">Dùng màu riêng của ứng dụng</string>
+    <string name="mods_turn_off_all">Tắt mọi bản mod</string>
+    <string name="mods_chip_badge">Mod</string>
+    <string name="mods_use">Dùng %1$s</string>
+    <string name="mods_version">Phiên bản %1$s</string>
+    <string name="mods_version_by">Phiên bản %1$s của %2$s</string>
+    <string name="mods_problem_not_a_mod">Tệp này không phải bản mod. Hãy chọn tệp .dsrmod/.zip của bản mod.</string>
+    <string name="mods_problem_bad_manifest">Tệp manifest.json của bản mod bị thiếu hoặc hỏng.</string>
+    <string name="mods_problem_newer_app">Bản mod này cần phiên bản DualSub Replay mới hơn.</string>
+    <string name="mods_problem_unknown_permission">Bản mod này yêu cầu thứ DualSub Replay không cho phép.</string>
+    <string name="mods_problem_too_big">Bản mod quá lớn. Tối đa 5 MB và 50 tệp.</string>
+    <string name="mods_problem_blocked_file">Bản mod có loại tệp không được phép.</string>
+    <string name="mods_problem_unsafe_path">Bản mod có tên tệp không được phép.</string>
+    <string name="mods_problem_bad_theme">Tệp theme.json của bản mod không có màu nào dùng được.</string>
+    <string name="mods_problem_bad_actions">Câu hỏi AI của bản mod bị lỗi.</string>
+    <string name="mods_problem_needs_tier">Bản mod này cần \u201c%1$s\u201d. Chọn mục đó ở trên để thêm bản mod.</string>
+    <string name="mods_problem_failed">Không thêm được bản mod này. Hãy thử lại.</string>
+</resources>

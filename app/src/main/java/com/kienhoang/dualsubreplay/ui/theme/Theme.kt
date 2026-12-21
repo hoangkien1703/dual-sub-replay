@@ -10,15 +10,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import com.kienhoang.dualsubreplay.mods.ModOverrides
+import com.kienhoang.dualsubreplay.mods.ModPalette
 import com.kienhoang.dualsubreplay.ui.APP_COLOR_THEME_PREFERENCE
 import com.kienhoang.dualsubreplay.ui.APP_THEME_ACCENT_PREFERENCE
 import com.kienhoang.dualsubreplay.ui.AppColorThemeOption
@@ -205,8 +209,13 @@ fun DualSubTheme(content: @Composable () -> Unit) {
         onDispose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
-    val colors = remember(accentKey, themeKey) { dualSubColorScheme(accentKey, themeKey) }
-    val light = storedAppColorTheme(themeKey).isLight
+    // A theme mod (Explore's Mods (beta), GitHub build) paints over the chosen theme while it is on.
+    val modPalette by ModOverrides.palette.collectAsState()
+    val colors =
+        remember(accentKey, themeKey, modPalette) {
+            dualSubColorScheme(accentKey, themeKey).let { scheme -> modPalette?.let(scheme::withModPalette) ?: scheme }
+        }
+    val light = modPalette?.let { Color(it.surface).luminance() > LIGHT_SURFACE_LUMINANCE } ?: storedAppColorTheme(themeKey).isLight
     val view = LocalView.current
     if (!view.isInEditMode) {
         // Only when the theme changes: this content recomposes on every playback tick, and each
@@ -233,6 +242,52 @@ fun DualSubTheme(content: @Composable () -> Unit) {
     ) {
         MaterialTheme(colorScheme = colors, typography = contentDirectionTypography, content = content)
     }
+}
+
+private const val LIGHT_SURFACE_LUMINANCE = 0.5f
+
+/**
+ * The scheme with a mod's three colours: its page and text colours, the steps between them for cards and lines, and
+ * its accent. The mod's colours are already checked for contrast, so text stays readable on every surface.
+ */
+internal fun ColorScheme.withModPalette(palette: ModPalette): ColorScheme {
+    val surface = Color(palette.surface)
+    val text = Color(palette.onSurface)
+    val accent = Color(palette.accent)
+
+    fun step(fraction: Float) = lerp(surface, text, fraction)
+    val onAccent = if (accent.luminance() > 0.4f) Color.Black else Color.White
+    return copy(
+        primary = accent,
+        onPrimary = onAccent,
+        primaryContainer = lerp(surface, accent, 0.28f),
+        onPrimaryContainer = text,
+        secondary = accent,
+        onSecondary = onAccent,
+        secondaryContainer = lerp(surface, accent, 0.2f),
+        onSecondaryContainer = text,
+        tertiary = accent,
+        onTertiary = onAccent,
+        background = surface,
+        onBackground = text,
+        surface = surface,
+        onSurface = text,
+        surfaceVariant = step(0.12f),
+        onSurfaceVariant = step(0.78f),
+        surfaceTint = accent,
+        inverseSurface = text,
+        inverseOnSurface = surface,
+        inversePrimary = accent,
+        outline = step(0.45f),
+        outlineVariant = step(0.22f),
+        surfaceBright = step(0.16f),
+        surfaceDim = surface,
+        surfaceContainerLowest = surface,
+        surfaceContainerLow = step(0.04f),
+        surfaceContainer = step(0.07f),
+        surfaceContainerHigh = step(0.1f),
+        surfaceContainerHighest = step(0.13f),
+    )
 }
 
 /**

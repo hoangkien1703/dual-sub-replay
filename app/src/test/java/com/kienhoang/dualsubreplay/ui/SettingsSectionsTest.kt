@@ -80,7 +80,7 @@ class SettingsSectionsTest {
         val groups = page.map { it.first }
         assertEquals(groups.indexOf(SettingsGroup.VIDEO) + 1, groups.indexOf(SettingsGroup.EXPLORE))
         assertEquals(
-            listOf(MoreSettingsSection.EXPLORE_PIP, MoreSettingsSection.EXPLORE_PIP_SUBTITLES),
+            listOf(MoreSettingsSection.EXPLORE_PIP, MoreSettingsSection.EXPLORE_PIP_SUBTITLES, MoreSettingsSection.EXPLORE_MODS),
             page.first { it.first == SettingsGroup.EXPLORE }.second,
         )
         val tv = settingsGroupsOnPage(withAiAssistant = true, withExplore = false)

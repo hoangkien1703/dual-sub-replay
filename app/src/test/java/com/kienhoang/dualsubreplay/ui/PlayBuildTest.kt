@@ -85,6 +85,7 @@ class PlayBuildTest {
         assertFalse(MoreSettingsSection.AI_ASSISTANT in play)
         assertFalse(MoreSettingsSection.EXPLORE_PIP in play)
         assertFalse(MoreSettingsSection.EXPLORE_PIP_SUBTITLES in play)
+        assertFalse(MoreSettingsSection.EXPLORE_MODS in play)
         assertFalse(play.any { it.group == SettingsGroup.EXPLORE })
         assertTrue(MoreSettingsSection.MUSIC in play)
         // Updates & messages stays for Messages from us; its update switches don't (Play updates the app).

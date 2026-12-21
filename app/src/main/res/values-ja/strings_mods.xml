@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mods_title">Mod</string>
+    <string name="mods_card_body">Mod でアプリの色を変えたり、自分の AI 質問を追加したりできます。</string>
+    <string name="mods_tier_title">Mod にできること</string>
+    <string name="mods_tier_off">オフ</string>
+    <string name="mods_tier_off_body">Mod は動きません。</string>
+    <string name="mods_tier_themes">テーマと AI 質問</string>
+    <string name="mods_tier_themes_body">色、字幕ボックス、AI の行カードに追加の質問。コードは動きません。</string>
+    <string name="mods_tier_widgets">ウィジェット</string>
+    <string name="mods_tier_widgets_body">動画の横に小さなパネルも表示。インターネットやファイルにはアクセスできません。</string>
+    <string name="mods_tier_scripts">ページスクリプト</string>
+    <string name="mods_tier_scripts_body">別のブラウザで他のサイトを変えるスクリプトも動きます。サイトごとに許可します。</string>
+    <string name="mods_scripts_warning_title">ページスクリプトを許可しますか？</string>
+    <string name="mods_scripts_warning_body">ページスクリプトは、許可したサイトの内容（入力した文字を含む）を読み取って変更できます。ログイン情報が別の専用ブラウザだけで動き、YouTube、Google、ログインや銀行のページでは動きません。信頼できる Mod だけで有効にしてください。</string>
+    <string name="mods_scripts_turn_on">有効にする</string>
+    <string name="mods_open">Mod を開く</string>
+    <string name="mods_import">Mod を読み込む</string>
+    <string name="mods_installed">%1$s を追加しました。</string>
+    <string name="mods_updated">%1$s を更新しました。</string>
+    <string name="mods_none">Mod はまだありません。Mod の .dsrmod/.zip ファイルを読み込んで追加します。</string>
+    <string name="mods_off_note">Mod はオフです。使うには上で Mod にできることを選んでください。</string>
+    <string name="mods_badge_theme">テーマ</string>
+    <string name="mods_badge_actions">AI 質問</string>
+    <string name="mods_paused">一時停止中。「%1$s」が必要です。</string>
+    <string name="mods_remove_ask">%1$s を削除しますか？</string>
+    <string name="mods_reset_look">アプリ本来の色を使う</string>
+    <string name="mods_turn_off_all">すべての Mod をオフにする</string>
+    <string name="mods_chip_badge">Mod</string>
+    <string name="mods_use">%1$s を使う</string>
+    <string name="mods_version">バージョン %1$s</string>
+    <string name="mods_version_by">バージョン %1$s（%2$s）</string>
+    <string name="mods_problem_not_a_mod">このファイルは Mod ではありません。Mod の .dsrmod/.zip ファイルを選んでください。</string>
+    <string name="mods_problem_bad_manifest">この Mod の manifest.json がないか、壊れています。</string>
+    <string name="mods_problem_newer_app">この Mod には新しいバージョンの DualSub Replay が必要です。</string>
+    <string name="mods_problem_unknown_permission">この Mod は DualSub Replay で許可されていないことを求めています。</string>
+    <string name="mods_problem_too_big">この Mod は大きすぎます。上限は 5 MB、50 ファイルです。</string>
+    <string name="mods_problem_blocked_file">この Mod には許可されていない種類のファイルがあります。</string>
+    <string name="mods_problem_unsafe_path">この Mod には許可されていないファイル名があります。</string>
+    <string name="mods_problem_bad_theme">この Mod の theme.json に使える色がありません。</string>
+    <string name="mods_problem_bad_actions">この Mod の AI 質問が壊れています。</string>
+    <string name="mods_problem_needs_tier">この Mod には「%1$s」が必要です。上で選んでから追加してください。</string>
+    <string name="mods_problem_failed">この Mod を追加できませんでした。もう一度お試しください。</string>
+</resources>

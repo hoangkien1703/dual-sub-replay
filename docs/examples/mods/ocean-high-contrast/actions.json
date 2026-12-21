@@ -1,0 +1,14 @@
+{
+  "actions": [
+    {
+      "id": "nuance",
+      "label": "Grammar and nuance",
+      "promptTemplate": "Explain the grammar and natural nuance of this {{spokenLanguage}} line for a learner who speaks {{targetLanguage}}.\nLine: {{currentLine}}\nTranslation: {{translation}}"
+    },
+    {
+      "id": "say_it_differently",
+      "label": "Say it another way",
+      "promptTemplate": "Give two other natural ways to say this line in {{spokenLanguage}}, from the video \"{{videoTitle}}\", with a short note on when each fits.\nLine: {{currentLine}}"
+    }
+  ]
+}

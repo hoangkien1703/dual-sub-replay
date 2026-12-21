@@ -34,6 +34,7 @@ import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.assistant.AiAssistantController
 import com.kienhoang.dualsubreplay.assistant.AiErrorKind
 import com.kienhoang.dualsubreplay.assistant.aiSubtitleLineContext
+import com.kienhoang.dualsubreplay.playback.WebVideoBridge
 import com.kienhoang.dualsubreplay.translation.TranslationLanguages
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 
@@ -238,18 +239,26 @@ internal fun AiAssistantOverlay(
     val panelOpenFlow = remember(controllerState) { controllerState.mapState { it.panelOpen } }
     val panelOpen by panelOpenFlow.collectAsStateWithLifecycle()
     val currentIndex = if (panelOpen) currentPlaybackIndex(state) else -1
+    // Only the playing video's id and title, so position ticks do not recompose the panel.
+    val playingVideo by remember { WebVideoBridge.playback.mapState { it?.videoId to it?.title } }
+        .collectAsStateWithLifecycle()
     val currentLine =
         state.segments.getOrNull(currentIndex)?.takeIf { state.activeVideoId != null }?.let { segment ->
+            val spokenLanguage = TranslationLanguages.displayName(state.resolvedSourceLanguage ?: state.sourcePreference)
+            val targetLanguage = TranslationLanguages.displayName(state.targetLanguage)
             AiScreenLine(
                 original = segment.originalText,
                 translation = segment.translatedText,
                 context =
                     aiSubtitleLineContext(
                         original = segment.originalText,
-                        originalLanguage = TranslationLanguages.displayName(state.resolvedSourceLanguage ?: state.sourcePreference),
+                        originalLanguage = spokenLanguage,
                         translation = segment.translatedText,
-                        translationLanguage = TranslationLanguages.displayName(state.targetLanguage),
+                        translationLanguage = targetLanguage,
                     ),
+                videoTitle = playingVideo.second?.takeIf { playingVideo.first == state.activeVideoId }.orEmpty(),
+                spokenLanguage = spokenLanguage,
+                targetLanguage = targetLanguage,
             )
         }
     AiAssistantPanel(

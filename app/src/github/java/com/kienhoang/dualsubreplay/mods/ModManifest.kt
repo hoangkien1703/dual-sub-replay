@@ -1,0 +1,131 @@
+package com.kienhoang.dualsubreplay.mods
+
+import androidx.annotation.StringRes
+import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.ui.ModTier
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** What a mod may hold, and the lowest Mods level that runs it (docs/specs/2026-12-20-explore-mods-beta.md). */
+internal enum class ModCapability(
+    val key: String,
+    val tier: ModTier,
+) {
+    THEME("theme", ModTier.THEMES),
+    ACTIONS("actions", ModTier.THEMES),
+    WIDGET("widget", ModTier.WIDGETS),
+    SITE_ADAPTER("site_adapter", ModTier.SCRIPTS),
+    USERSCRIPT("userscript", ModTier.SCRIPTS),
+}
+
+/** The capabilities this build can run; a mod asking for any other one needs a newer app. */
+internal val BUILT_MOD_CAPABILITIES = setOf(ModCapability.THEME, ModCapability.ACTIONS)
+
+/** What a widget may ask the app for through its bridge. */
+internal enum class ModPermission(
+    val key: String,
+) {
+    READ_SUBTITLES("read_subtitles"),
+    CONTROL_PLAYBACK("control_playback"),
+    ASK_AI("ask_ai"),
+}
+
+/** Why a mod was not added or cannot run, as the message the Mods page shows. */
+internal enum class ModProblem(
+    @StringRes val messageRes: Int,
+) {
+    NOT_A_MOD(R.string.mods_problem_not_a_mod),
+    BAD_MANIFEST(R.string.mods_problem_bad_manifest),
+    NEWER_APP(R.string.mods_problem_newer_app),
+    UNKNOWN_PERMISSION(R.string.mods_problem_unknown_permission),
+    TOO_BIG(R.string.mods_problem_too_big),
+    BLOCKED_FILE(R.string.mods_problem_blocked_file),
+    UNSAFE_PATH(R.string.mods_problem_unsafe_path),
+    BAD_THEME(R.string.mods_problem_bad_theme),
+    BAD_ACTIONS(R.string.mods_problem_bad_actions),
+    NEEDS_TIER(R.string.mods_problem_needs_tier),
+    FAILED(R.string.mods_problem_failed),
+}
+
+/** A checked value, or the first problem found. */
+internal sealed interface ModCheck<out T> {
+    data class Ok<T>(
+        val value: T,
+    ) : ModCheck<T>
+
+    data class Refused(
+        val problem: ModProblem,
+    ) : ModCheck<Nothing>
+}
+
+internal data class ModManifest(
+    val id: String,
+    val name: String,
+    val version: String,
+    val author: String = "",
+    val description: String = "",
+    val capabilities: Set<ModCapability>,
+    val permissions: Set<ModPermission> = emptySet(),
+) {
+    /** The lowest Mods level that runs everything in this mod. */
+    val tier: ModTier get() = capabilities.maxOfOrNull { it.tier } ?: ModTier.THEMES
+}
+
+internal const val MOD_SCHEMA_VERSION = 1
+internal val MOD_ID = Regex("^[a-z0-9][a-z0-9._-]{2,63}$")
+
+/**
+ * The manifest, checked to fail closed: a newer schema, an unknown capability or a capability this build cannot run
+ * needs a newer app; an unknown permission or a bad field refuses the mod.
+ */
+internal fun parseModManifest(
+    text: String,
+    appVersion: Int,
+): ModCheck<ModManifest> {
+    val json = runCatching { JSONObject(text) }.getOrNull() ?: return ModCheck.Refused(ModProblem.BAD_MANIFEST)
+    val schema = json.opt("schemaVersion")
+    if (schema !is Int) return ModCheck.Refused(ModProblem.BAD_MANIFEST)
+    if (schema > MOD_SCHEMA_VERSION) return ModCheck.Refused(ModProblem.NEWER_APP)
+    if (schema != MOD_SCHEMA_VERSION) return ModCheck.Refused(ModProblem.BAD_MANIFEST)
+    val minApp = json.opt("minAppVersion")
+    if (minApp != null && minApp !is Int) return ModCheck.Refused(ModProblem.BAD_MANIFEST)
+    if (minApp is Int && minApp > appVersion) return ModCheck.Refused(ModProblem.NEWER_APP)
+    val id = json.optString("id")
+    val name = json.optString("name").trim()
+    val version = json.optString("version").trim()
+    val author = json.optString("author").trim()
+    val description = json.optString("description").trim()
+    val fieldsOk =
+        MOD_ID.matches(id) &&
+            name.length in 1..60 &&
+            version.length in 1..24 &&
+            author.length <= 60 &&
+            description.length <= 300
+    if (!fieldsOk) return ModCheck.Refused(ModProblem.BAD_MANIFEST)
+    val capabilityNames = json.optJSONArray("capabilities")?.strings() ?: return ModCheck.Refused(ModProblem.BAD_MANIFEST)
+    if (capabilityNames.isEmpty()) return ModCheck.Refused(ModProblem.BAD_MANIFEST)
+    val capabilities = capabilityNames.map { key -> ModCapability.entries.firstOrNull { it.key == key } }
+    if (capabilities.any { it == null || it !in BUILT_MOD_CAPABILITIES }) return ModCheck.Refused(ModProblem.NEWER_APP)
+    val permissionNames =
+        when (val value = json.opt("permissions")) {
+            null -> emptyList()
+            is JSONArray -> value.strings() ?: return ModCheck.Refused(ModProblem.BAD_MANIFEST)
+            else -> return ModCheck.Refused(ModProblem.BAD_MANIFEST)
+        }
+    val permissions = permissionNames.map { key -> ModPermission.entries.firstOrNull { it.key == key } }
+    if (permissions.any { it == null }) return ModCheck.Refused(ModProblem.UNKNOWN_PERMISSION)
+    return ModCheck.Ok(
+        ModManifest(
+            id = id,
+            name = name,
+            version = version,
+            author = author,
+            description = description,
+            capabilities = capabilities.filterNotNull().toSet(),
+            permissions = permissions.filterNotNull().toSet(),
+        ),
+    )
+}
+
+/** Every item as a string, or null when one is not a string. */
+internal fun JSONArray.strings(): List<String>? = (0 until length()).map { opt(it) as? String ?: return null }

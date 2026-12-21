@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mods_title">모드</string>
+    <string name="mods_card_body">모드로 앱 색상을 바꾸고 나만의 AI 질문을 추가하세요.</string>
+    <string name="mods_tier_title">모드가 할 수 있는 일</string>
+    <string name="mods_tier_off">끄기</string>
+    <string name="mods_tier_off_body">모드가 실행되지 않습니다.</string>
+    <string name="mods_tier_themes">테마와 AI 질문</string>
+    <string name="mods_tier_themes_body">색상, 자막 상자, AI 줄 카드의 추가 질문. 코드는 실행되지 않습니다.</string>
+    <string name="mods_tier_widgets">위젯</string>
+    <string name="mods_tier_widgets_body">영상 옆의 작은 패널도 표시합니다. 인터넷이나 파일에는 접근할 수 없습니다.</string>
+    <string name="mods_tier_scripts">페이지 스크립트</string>
+    <string name="mods_tier_scripts_body">별도 브라우저에서 다른 웹사이트를 바꾸는 스크립트도 실행합니다. 사이트마다 허용합니다.</string>
+    <string name="mods_scripts_warning_title">페이지 스크립트를 허용할까요?</string>
+    <string name="mods_scripts_warning_body">페이지 스크립트는 허용한 웹사이트의 내용과 입력한 내용을 읽고 바꿀 수 있습니다. 로그인이 따로인 별도 브라우저에서만 실행되며 YouTube, Google, 로그인, 은행 페이지에서는 실행되지 않습니다. 믿을 수 있는 모드에만 켜세요.</string>
+    <string name="mods_scripts_turn_on">켜기</string>
+    <string name="mods_open">모드 열기</string>
+    <string name="mods_import">모드 가져오기</string>
+    <string name="mods_installed">%1$s 추가됨.</string>
+    <string name="mods_updated">%1$s 업데이트됨.</string>
+    <string name="mods_none">아직 모드가 없습니다. 모드의 .dsrmod/.zip 파일을 가져와 추가하세요.</string>
+    <string name="mods_off_note">모드가 꺼져 있습니다. 사용하려면 위에서 모드가 할 수 있는 일을 고르세요.</string>
+    <string name="mods_badge_theme">테마</string>
+    <string name="mods_badge_actions">AI 질문</string>
+    <string name="mods_paused">일시 중지됨. \u201c%1$s\u201d이(가) 필요합니다.</string>
+    <string name="mods_remove_ask">%1$s을(를) 삭제할까요?</string>
+    <string name="mods_reset_look">앱 기본 색상 사용</string>
+    <string name="mods_turn_off_all">모든 모드 끄기</string>
+    <string name="mods_chip_badge">모드</string>
+    <string name="mods_use">%1$s 사용</string>
+    <string name="mods_version">버전 %1$s</string>
+    <string name="mods_version_by">버전 %1$s · %2$s</string>
+    <string name="mods_problem_not_a_mod">모드 파일이 아닙니다. 모드의 .dsrmod/.zip 파일을 고르세요.</string>
+    <string name="mods_problem_bad_manifest">이 모드의 manifest.json이 없거나 손상되었습니다.</string>
+    <string name="mods_problem_newer_app">이 모드는 최신 버전의 DualSub Replay가 필요합니다.</string>
+    <string name="mods_problem_unknown_permission">이 모드는 DualSub Replay에서 허용하지 않는 것을 요청합니다.</string>
+    <string name="mods_problem_too_big">모드가 너무 큽니다. 최대 5MB, 파일 50개입니다.</string>
+    <string name="mods_problem_blocked_file">이 모드에 허용되지 않는 종류의 파일이 있습니다.</string>
+    <string name="mods_problem_unsafe_path">이 모드에 허용되지 않는 파일 이름이 있습니다.</string>
+    <string name="mods_problem_bad_theme">이 모드의 theme.json에 사용할 수 있는 색상이 없습니다.</string>
+    <string name="mods_problem_bad_actions">이 모드의 AI 질문이 손상되었습니다.</string>
+    <string name="mods_problem_needs_tier">이 모드는 \u201c%1$s\u201d이(가) 필요합니다. 위에서 고른 뒤 추가하세요.</string>
+    <string name="mods_problem_failed">이 모드를 추가하지 못했습니다. 다시 시도하세요.</string>
+</resources>

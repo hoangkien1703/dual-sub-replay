@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mods_title">Mods</string>
+    <string name="mods_card_body">Cambia los colores de la app y añade tus propias preguntas de IA con mods.</string>
+    <string name="mods_tier_title">Qué pueden hacer los mods</string>
+    <string name="mods_tier_off">Desactivados</string>
+    <string name="mods_tier_off_body">No se ejecuta ningún mod.</string>
+    <string name="mods_tier_themes">Temas y preguntas de IA</string>
+    <string name="mods_tier_themes_body">Colores, cuadro de subtítulos y preguntas extra en la tarjeta de la línea de IA. No se ejecuta código.</string>
+    <string name="mods_tier_widgets">Widgets</string>
+    <string name="mods_tier_widgets_body">También paneles pequeños junto al video. No pueden usar internet ni tus archivos.</string>
+    <string name="mods_tier_scripts">Scripts de páginas</string>
+    <string name="mods_tier_scripts_body">También scripts que cambian otros sitios web, en un navegador aparte. Tú permites cada sitio.</string>
+    <string name="mods_scripts_warning_title">¿Permitir scripts de páginas?</string>
+    <string name="mods_scripts_warning_body">Los scripts de páginas pueden leer y cambiar los sitios que permitas, incluido lo que escribas allí. Solo se ejecutan en un navegador aparte con sus propios inicios de sesión, nunca en YouTube, Google, páginas de inicio de sesión ni de bancos. Actívalos solo para mods de confianza.</string>
+    <string name="mods_scripts_turn_on">Activar</string>
+    <string name="mods_open">Abrir Mods</string>
+    <string name="mods_import">Importar mod</string>
+    <string name="mods_installed">Se añadió %1$s.</string>
+    <string name="mods_updated">Se actualizó %1$s.</string>
+    <string name="mods_none">Aún no hay mods. Importa el archivo .dsrmod/.zip de un mod para añadirlo.</string>
+    <string name="mods_off_note">Los mods están desactivados. Elige arriba qué pueden hacer para usarlos.</string>
+    <string name="mods_badge_theme">Tema</string>
+    <string name="mods_badge_actions">Preguntas de IA</string>
+    <string name="mods_paused">En pausa. Necesita \u201c%1$s\u201d.</string>
+    <string name="mods_remove_ask">¿Quitar %1$s?</string>
+    <string name="mods_reset_look">Usar los colores de la app</string>
+    <string name="mods_turn_off_all">Desactivar todos los mods</string>
+    <string name="mods_chip_badge">Mod</string>
+    <string name="mods_use">Usar %1$s</string>
+    <string name="mods_version">Versión %1$s</string>
+    <string name="mods_version_by">Versión %1$s de %2$s</string>
+    <string name="mods_problem_not_a_mod">Este archivo no es un mod. Elige el archivo .dsrmod/.zip de un mod.</string>
+    <string name="mods_problem_bad_manifest">Falta el manifest.json de este mod o está dañado.</string>
+    <string name="mods_problem_newer_app">Este mod necesita una versión más nueva de DualSub Replay.</string>
+    <string name="mods_problem_unknown_permission">Este mod pide algo que DualSub Replay no permite.</string>
+    <string name="mods_problem_too_big">Este mod es demasiado grande. Un mod puede tener hasta 5 MB y 50 archivos.</string>
+    <string name="mods_problem_blocked_file">Este mod tiene un tipo de archivo que no se permite.</string>
+    <string name="mods_problem_unsafe_path">Este mod tiene un nombre de archivo que no se permite.</string>
+    <string name="mods_problem_bad_theme">El theme.json de este mod no tiene colores que la app pueda usar.</string>
+    <string name="mods_problem_bad_actions">Las preguntas de IA de este mod están dañadas.</string>
+    <string name="mods_problem_needs_tier">Este mod necesita \u201c%1$s\u201d. Elígelo arriba para añadir el mod.</string>
+    <string name="mods_problem_failed">No se pudo añadir este mod. Inténtalo de nuevo.</string>
+</resources>

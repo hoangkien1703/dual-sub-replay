@@ -63,6 +63,8 @@ FORBIDDEN_DEX_MARKERS = (
     ("indexOf('/js/th/')", "YouTube token minting (BotGuard interpreter)"),
     ("O43z0dpjhgX20SCx4KAo", "YouTube token minting (BotGuard request key)"),
     ("searchParams.set('pot'", "YouTube token minting (proof-of-origin parameter)"),
+    # Explore Mods (beta): mod files stay in the GitHub build (docs/specs/2026-12-20-explore-mods-beta.md)
+    ("explore/mods", "Explore Mods beta (mod folder)"),
 )
 
 # Fully-qualified source class names (or exact prefixes before '$') that must not appear in the
@@ -89,6 +91,13 @@ FORBIDDEN_MAPPING_CLASSES = (
     "com.kienhoang.dualsubreplay.data.YouTubeCaptionProvider",
     "com.kienhoang.dualsubreplay.data.YouTubePlayerClient",
     "com.kienhoang.dualsubreplay.data.CaptionLookupTimeoutException",
+    "com.kienhoang.dualsubreplay.mods.ModArchiveImporter",
+    "com.kienhoang.dualsubreplay.mods.ModStore",
+    "com.kienhoang.dualsubreplay.mods.ModManifestKt",
+    "com.kienhoang.dualsubreplay.mods.ModThemeValidatorKt",
+    "com.kienhoang.dualsubreplay.mods.ModActionsKt",
+    "com.kienhoang.dualsubreplay.mods.ModLookKt",
+    "com.kienhoang.dualsubreplay.mods.ModsRuntimeKt",
 )
 
 

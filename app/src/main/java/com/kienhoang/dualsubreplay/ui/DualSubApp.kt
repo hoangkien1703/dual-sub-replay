@@ -214,6 +214,8 @@ fun DualSubApp(
             WholeTranscriptAccess(viewModel.wholeTranscript, viewModel.transcriptExport) { viewModel.videoTitle(viewModel.state.value.activeVideoId) }
         }
 
+    // Explore's Mods (beta) in the GitHub build: keeps the mod look and chips in step from app start.
+    ExploreModsRuntime()
     DualSubTheme {
         val setupStep = setupStep(state.onboardingCompleted, state.guideCompleted, state.dailyGoalPromptCompleted)
         if (setupStep != null) {
