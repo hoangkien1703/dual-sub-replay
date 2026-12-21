@@ -41,4 +41,14 @@
     <string name="mods_problem_bad_actions">Bu modun AI sualları xarabdır.</string>
     <string name="mods_problem_needs_tier">Bu mod üçün \u201c%1$s\u201d lazımdır. Modu əlavə etmək üçün onu yuxarıda seç.</string>
     <string name="mods_problem_failed">Bu modu əlavə etmək alınmadı. Yenidən cəhd et.</string>
+    <string name="mods_problem_bad_widget">Bu modun vidjet səhifəsi yoxdur və ya adına icazə verilmir.</string>
+    <string name="mods_badge_widget">Vidjet</string>
+    <string name="mods_widget_chip">%1$s aç</string>
+    <string name="mods_widget_open">Aç</string>
+    <string name="mods_widget_close">Vidjeti bağla</string>
+    <string name="mods_widget_unsupported">Vidjetlər üçün daha yeni Android System WebView lazımdır. Play Store-dan yeniləyin və yenidən cəhd edin.</string>
+    <string name="mods_widget_stopped">Bu vidjet dayandı. Bağlayın və yenidən açın.</string>
+    <string name="mods_permission_read_subtitles">Altyazıları oxuyur</string>
+    <string name="mods_permission_control_playback">Oxutmanı idarə edir</string>
+    <string name="mods_permission_ask_ai">Sizin AI xidmətinizdən istifadə edir</string>
 </resources>

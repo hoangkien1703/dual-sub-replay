@@ -85,9 +85,12 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   it. Choosing Page scripts asks first with a warning, and a tier 3 mod names the sites it wants to change so the
   learner allows each one. Page scripts run only in their own guest browser, never in the YouTube or web browser
   screens and never on Google, YouTube, sign-in or banking pages. AI questions from mods carry a small "Mod" label on
-  the line card, and the Mods page always offers "Use the app's own colors" and "Turn off all mods". GitHub build only.
-  Code: `ui/ExploreMods.kt` (github and play), `ui/ModsTier.kt`, `mods/`; tests `ModArchiveImporterTest`,
-  `ModThemeValidatorTest`.
+  the line card, and the Mods page always offers "Use the app's own colors" and "Turn off all mods". A widget opens
+  from an "Open <mod name>" chip on that card (or Open on the Mods page): the AI panel closes first and the widget
+  shows in a sheet over the lower part of the screen, with the video still in view and a close button at the top.
+  The Mods page lists what each widget may do (reads subtitles, controls playback, uses your AI service). GitHub
+  build only. Code: `ui/ExploreMods.kt` (github and play), `ui/ModWidgetSheet.kt`, `ui/ModsTier.kt`, `mods/`;
+  tests `ModArchiveImporterTest`, `ModThemeValidatorTest`, `ModBridgePolicyTest`, `ModWidgetFilesTest`.
 
 ## AI assistant panel
 

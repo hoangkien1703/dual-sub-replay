@@ -41,4 +41,14 @@
     <string name="mods_problem_bad_actions">As perguntas de IA deste mod estão corrompidas.</string>
     <string name="mods_problem_needs_tier">Este mod precisa de \u201c%1$s\u201d. Escolha acima para adicionar o mod.</string>
     <string name="mods_problem_failed">Não foi possível adicionar este mod. Tente de novo.</string>
+    <string name="mods_problem_bad_widget">A página do widget deste mod está faltando ou o nome dela não é permitido.</string>
+    <string name="mods_badge_widget">Widget</string>
+    <string name="mods_widget_chip">Abrir %1$s</string>
+    <string name="mods_widget_open">Abrir</string>
+    <string name="mods_widget_close">Fechar widget</string>
+    <string name="mods_widget_unsupported">Os widgets precisam de uma versão mais nova do Android System WebView. Atualize pela Play Store e tente de novo.</string>
+    <string name="mods_widget_stopped">Este widget parou. Feche e abra de novo.</string>
+    <string name="mods_permission_read_subtitles">Lê as legendas</string>
+    <string name="mods_permission_control_playback">Controla a reprodução</string>
+    <string name="mods_permission_ask_ai">Usa seu serviço de IA</string>
 </resources>

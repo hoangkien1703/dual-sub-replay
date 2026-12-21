@@ -41,4 +41,14 @@
     <string name="mods_problem_bad_actions">This mod\'s AI questions are broken.</string>
     <string name="mods_problem_needs_tier">This mod needs \u201c%1$s\u201d. Choose it above to add the mod.</string>
     <string name="mods_problem_failed">Couldn\'t add this mod. Try again.</string>
+    <string name="mods_problem_bad_widget">This mod\'s widget page is missing or its name is not allowed.</string>
+    <string name="mods_badge_widget">Widget</string>
+    <string name="mods_widget_chip">Open %1$s</string>
+    <string name="mods_widget_open">Open</string>
+    <string name="mods_widget_close">Close widget</string>
+    <string name="mods_widget_unsupported">Widgets need a newer Android System WebView. Update it from the Play Store, then try again.</string>
+    <string name="mods_widget_stopped">This widget stopped. Close it and open it again.</string>
+    <string name="mods_permission_read_subtitles">Reads subtitles</string>
+    <string name="mods_permission_control_playback">Controls playback</string>
+    <string name="mods_permission_ask_ai">Uses your AI service</string>
 </resources>

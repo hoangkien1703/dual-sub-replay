@@ -5,7 +5,8 @@ Mods (beta) is a GitHub build feature under Explore (beta). The full contract is
 
 ## Try one
 
-1. In DualSub Replay, open Settings → Explore (beta) → Mods and choose **Themes and AI questions**.
+1. In DualSub Replay, open Settings → Explore (beta) → Mods and choose **Themes and AI questions** (or **Widgets**
+   for `line-flash-quiz`).
 2. Zip the files of one folder here so that `manifest.json` sits at the top of the zip (a zip with one folder
    that holds the files also works):
 
@@ -29,7 +30,24 @@ Mods (beta) is a GitHub build feature under Explore (beta). The full contract is
 Only `.json`, `.html`, `.css`, `.js`, `.svg`, `.png`, `.webp`, `.txt` and `.woff2` files are allowed, up to 50 files
 and 5 MB in all. Anything else makes the import fail with a message, and nothing is changed.
 
+## What a tier 2 widget mod can hold
+
+- `"widget"` in `capabilities`, and a page at `widgetEntry` (default `widget/index.html`). Every widget file lives in
+  `widget/`.
+- `permissions`, only the ones the widget uses: `read_subtitles` (the line on screen and the lines around it),
+  `control_playback` (seek, play and pause) and `ask_ai` (one short question at a time to the learner's own AI
+  service, at most one every 10 seconds; keys never reach the widget).
+- The widget runs in its own WebView with no network at all: it can load only its own files, and
+  `fetch`, outside scripts, frames and links to other sites are blocked.
+- It talks to the app with `window.dsrModBridge.postMessage(JSON.stringify({requestId, method, params}))` and gets
+  `{requestId, ok, data}` or `{requestId, ok: false, error}` back in `window.dsrModBridge.onmessage`. Methods:
+  `getContext`, `getCurrentLine`, `getTranscript` (`limit` 1 to 200), `seekTo` (`positionMs`), `setPlaying`
+  (`playing`) and `askAi` (`prompt`, 1,500 characters at most). See `line-flash-quiz/widget/app.js`.
+
+Open a widget from the AI panel's "Line on screen" card while a YouTube video plays, or with **Open** on the Mods
+page (there it has no video, so its line and playback answers are empty).
+
 ## Ask an AI to make one
 
-Paste the "What a tier 1 mod can hold" list above into your AI chat and describe the look and questions you want.
+Paste the "What a tier 1 mod can hold" or "What a tier 2 widget mod can hold" list above into your AI chat and describe the look and questions you want.
 Check the colours it picks before you import the mod.

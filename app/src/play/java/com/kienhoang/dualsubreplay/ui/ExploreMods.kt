@@ -13,3 +13,9 @@ internal fun ExploreModsSettingsSection() = Unit
 
 @Composable
 internal fun ExploreModsCard() = Unit
+
+@Composable
+internal fun ModWidgetHost(
+    host: AiAssistantHost,
+    state: DualSubUiState,
+) = Unit

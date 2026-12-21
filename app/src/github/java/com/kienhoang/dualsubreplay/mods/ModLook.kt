@@ -10,6 +10,7 @@ internal data class ModLook(
     val palette: ModPalette? = null,
     val boxOpacity: Int? = null,
     val actions: List<ModActionChip> = emptyList(),
+    val widgets: List<ModWidgetChip> = emptyList(),
 )
 
 /** Only mods that are on, read cleanly and fit [tier] count; the first theme mod sets the look. */
@@ -26,6 +27,11 @@ internal fun modLookFor(
             running
                 .flatMap { mod -> mod.actions.map { ModActionChip(mod.manifest.id, it.id, it.label, it.promptTemplate) } }
                 .take(MAX_MOD_CHIPS),
+        widgets =
+            running
+                .filter { it.manifest.widgetEntry != null }
+                .map { ModWidgetChip(it.manifest.id, it.manifest.name) }
+                .take(MAX_MOD_CHIPS),
     )
 }
 
@@ -34,4 +40,5 @@ internal fun publishModLook(look: ModLook) {
     ModOverrides.palette.value = look.palette
     ModOverrides.boxOpacity.value = look.boxOpacity
     ModOverrides.actions.value = look.actions
+    ModOverrides.widgets.value = look.widgets
 }

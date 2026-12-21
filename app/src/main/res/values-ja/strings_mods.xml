@@ -41,4 +41,14 @@
     <string name="mods_problem_bad_actions">この Mod の AI 質問が壊れています。</string>
     <string name="mods_problem_needs_tier">この Mod には「%1$s」が必要です。上で選んでから追加してください。</string>
     <string name="mods_problem_failed">この Mod を追加できませんでした。もう一度お試しください。</string>
+    <string name="mods_problem_bad_widget">このModのウィジェットページが見つからないか、名前が使えません。</string>
+    <string name="mods_badge_widget">ウィジェット</string>
+    <string name="mods_widget_chip">%1$sを開く</string>
+    <string name="mods_widget_open">開く</string>
+    <string name="mods_widget_close">ウィジェットを閉じる</string>
+    <string name="mods_widget_unsupported">ウィジェットには新しいAndroid System WebViewが必要です。Playストアで更新してからもう一度お試しください。</string>
+    <string name="mods_widget_stopped">このウィジェットは停止しました。閉じてからもう一度開いてください。</string>
+    <string name="mods_permission_read_subtitles">字幕を読む</string>
+    <string name="mods_permission_control_playback">再生を操作する</string>
+    <string name="mods_permission_ask_ai">あなたのAIサービスを使う</string>
 </resources>

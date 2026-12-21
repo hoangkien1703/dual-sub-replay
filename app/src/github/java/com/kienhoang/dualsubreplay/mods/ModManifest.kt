@@ -19,7 +19,7 @@ internal enum class ModCapability(
 }
 
 /** The capabilities this build can run; a mod asking for any other one needs a newer app. */
-internal val BUILT_MOD_CAPABILITIES = setOf(ModCapability.THEME, ModCapability.ACTIONS)
+internal val BUILT_MOD_CAPABILITIES = setOf(ModCapability.THEME, ModCapability.ACTIONS, ModCapability.WIDGET)
 
 /** What a widget may ask the app for through its bridge. */
 internal enum class ModPermission(
@@ -43,6 +43,7 @@ internal enum class ModProblem(
     UNSAFE_PATH(R.string.mods_problem_unsafe_path),
     BAD_THEME(R.string.mods_problem_bad_theme),
     BAD_ACTIONS(R.string.mods_problem_bad_actions),
+    BAD_WIDGET(R.string.mods_problem_bad_widget),
     NEEDS_TIER(R.string.mods_problem_needs_tier),
     FAILED(R.string.mods_problem_failed),
 }
@@ -66,6 +67,8 @@ internal data class ModManifest(
     val description: String = "",
     val capabilities: Set<ModCapability>,
     val permissions: Set<ModPermission> = emptySet(),
+    /** The widget's page inside the mod, such as `widget/index.html`; set only with [ModCapability.WIDGET]. */
+    val widgetEntry: String? = null,
 ) {
     /** The lowest Mods level that runs everything in this mod. */
     val tier: ModTier get() = capabilities.maxOfOrNull { it.tier } ?: ModTier.THEMES
@@ -83,13 +86,7 @@ internal fun parseModManifest(
     appVersion: Int,
 ): ModCheck<ModManifest> {
     val json = runCatching { JSONObject(text) }.getOrNull() ?: return ModCheck.Refused(ModProblem.BAD_MANIFEST)
-    val schema = json.opt("schemaVersion")
-    if (schema !is Int) return ModCheck.Refused(ModProblem.BAD_MANIFEST)
-    if (schema > MOD_SCHEMA_VERSION) return ModCheck.Refused(ModProblem.NEWER_APP)
-    if (schema != MOD_SCHEMA_VERSION) return ModCheck.Refused(ModProblem.BAD_MANIFEST)
-    val minApp = json.opt("minAppVersion")
-    if (minApp != null && minApp !is Int) return ModCheck.Refused(ModProblem.BAD_MANIFEST)
-    if (minApp is Int && minApp > appVersion) return ModCheck.Refused(ModProblem.NEWER_APP)
+    versionProblem(json, appVersion)?.let { return ModCheck.Refused(it) }
     val id = json.optString("id")
     val name = json.optString("name").trim()
     val version = json.optString("version").trim()
@@ -114,6 +111,12 @@ internal fun parseModManifest(
         }
     val permissions = permissionNames.map { key -> ModPermission.entries.firstOrNull { it.key == key } }
     if (permissions.any { it == null }) return ModCheck.Refused(ModProblem.UNKNOWN_PERMISSION)
+    val widgetEntry =
+        if (ModCapability.WIDGET in capabilities) {
+            widgetEntryOf(json) ?: return ModCheck.Refused(ModProblem.BAD_WIDGET)
+        } else {
+            null
+        }
     return ModCheck.Ok(
         ModManifest(
             id = id,
@@ -123,9 +126,49 @@ internal fun parseModManifest(
             description = description,
             capabilities = capabilities.filterNotNull().toSet(),
             permissions = permissions.filterNotNull().toSet(),
+            widgetEntry = widgetEntry,
         ),
     )
 }
+
+/** Why the manifest's schema or minimum app version rules it out, or null when this app can read it. */
+private fun versionProblem(
+    json: JSONObject,
+    appVersion: Int,
+): ModProblem? {
+    val schema = json.opt("schemaVersion")
+    val minApp = json.opt("minAppVersion")
+    return when {
+        schema !is Int || (minApp != null && minApp !is Int) -> ModProblem.BAD_MANIFEST
+        schema > MOD_SCHEMA_VERSION -> ModProblem.NEWER_APP
+        schema != MOD_SCHEMA_VERSION -> ModProblem.BAD_MANIFEST
+        minApp is Int && minApp > appVersion -> ModProblem.NEWER_APP
+        else -> null
+    }
+}
+
+/** The widget's page, or null when `widgetEntry` is not a plain `.html` path inside `widget/`. */
+private fun widgetEntryOf(json: JSONObject): String? {
+    val entry = json.opt("widgetEntry") ?: DEFAULT_WIDGET_ENTRY
+    return (entry as? String)?.takeIf(::isWidgetEntry)
+}
+
+internal const val WIDGET_FOLDER = "widget"
+internal const val DEFAULT_WIDGET_ENTRY = "$WIDGET_FOLDER/index.html"
+
+/** An `.html` page inside the mod's `widget/` folder, named with plain parts only. */
+internal fun isWidgetEntry(entry: String): Boolean = isWidgetPath(entry) && entry.endsWith(".html")
+
+/** A file inside the mod's `widget/` folder, named with plain parts only: no `..`, no hidden files, no odd characters. */
+internal fun isWidgetPath(path: String): Boolean {
+    val parts = path.split('/')
+    return parts.size >= 2 &&
+        parts.first() == WIDGET_FOLDER &&
+        path.length <= 200 &&
+        parts.all { it.isNotEmpty() && it != "." && it != ".." && !it.startsWith('.') && WIDGET_PART.matches(it) }
+}
+
+private val WIDGET_PART = Regex("^[A-Za-z0-9._-]+$")
 
 /** Every item as a string, or null when one is not a string. */
 internal fun JSONArray.strings(): List<String>? = (0 until length()).map { opt(it) as? String ?: return null }

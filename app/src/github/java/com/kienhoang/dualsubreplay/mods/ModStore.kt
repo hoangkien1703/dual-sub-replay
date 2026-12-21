@@ -134,5 +134,8 @@ internal fun readMod(
         } else {
             emptyList()
         }
+    manifest.widgetEntry?.let { entry ->
+        if (!File(folder, entry).isFile) return ModCheck.Refused(ModProblem.BAD_WIDGET)
+    }
     return ModCheck.Ok(InstalledMod(manifest, theme, actions))
 }

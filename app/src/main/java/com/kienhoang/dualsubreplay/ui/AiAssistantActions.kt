@@ -76,6 +76,16 @@ internal class AiPlayerControls {
         web?.replayFrom(second)
     }
 
+    /** For a mod widget (Explore Mods beta): plays the paused video. */
+    fun play() {
+        web?.play()
+    }
+
+    /** For a mod widget: moves to [second] and stays paused. */
+    fun seekPaused(second: Float) {
+        web?.seekPaused(second)
+    }
+
     /**
      * The speed the assistant set for [videoId]; YouTube's own speed menu is not seen, and a new
      * video starts at normal speed.

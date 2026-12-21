@@ -48,7 +48,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.R
-import com.kienhoang.dualsubreplay.mods.ModActionChip
 import com.kienhoang.dualsubreplay.mods.ModOverrides
 import com.kienhoang.dualsubreplay.mods.ModPromptValues
 import com.kienhoang.dualsubreplay.mods.fillModPrompt
@@ -219,6 +218,7 @@ private fun AiScreenLineCard(
             R.string.ai_line_quiz to stringResource(R.string.ai_line_quiz_question),
         )
     val modActions by ModOverrides.actions.collectAsState()
+    val modWidgets by ModOverrides.widgets.collectAsState()
     Surface(
         modifier = Modifier.fillMaxWidth().testTag("ai_line_card"),
         shape = RoundedCornerShape(20.dp),
@@ -252,9 +252,18 @@ private fun AiScreenLineCard(
                     )
                 }
                 modActions.forEachIndexed { index, action ->
-                    ModQuestionChip(action, enabled, index + actions.size) {
+                    ModChip(action.label, enabled, index + actions.size, "ai_line_mod_action") {
                         onAsk(AiQuickQuestion(fillModPrompt(action.promptTemplate, line.modPromptValues()), line.context, line.original))
                     }
+                }
+                // A widget opens next to the video; the player closes this panel once it shows.
+                modWidgets.forEachIndexed { index, widget ->
+                    ModChip(
+                        stringResource(R.string.mods_widget_chip, widget.label),
+                        enabled,
+                        index + actions.size + modActions.size,
+                        "ai_line_mod_widget",
+                    ) { ModOverrides.openWidget.value = widget.modId }
                 }
             }
         }
@@ -272,10 +281,11 @@ private fun AiScreenLine.modPromptValues() =
 
 /** A question that a mod the learner turned on adds to the line card, marked so it is not taken for the app's own. */
 @Composable
-private fun ModQuestionChip(
-    action: ModActionChip,
+private fun ModChip(
+    label: String,
     enabled: Boolean,
     index: Int,
+    tag: String,
     onClick: () -> Unit,
 ) {
     val source = remember { MutableInteractionSource() }
@@ -284,7 +294,7 @@ private fun ModQuestionChip(
         enabled = enabled,
         label = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(action.label, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 Text(
                     stringResource(R.string.mods_chip_badge),
                     style = MaterialTheme.typography.labelSmall,
@@ -299,7 +309,7 @@ private fun ModQuestionChip(
             Modifier
                 .aiStaggerIn(index)
                 .pressScaled(rememberPressScale(source, enabled))
-                .testTag("ai_line_mod_action"),
+                .testTag(tag),
     )
 }
 
