@@ -45,6 +45,9 @@ internal const val WORD_CARD_GRAMMAR_OPEN_PREFERENCE = "word_card_grammar_open"
 /** Whether the German verb conjugation tables are open; closed by default because they are long. */
 internal const val WORD_CARD_GERMAN_CONJUGATION_OPEN_PREFERENCE = "word_card_german_conjugation_open"
 
+/** Whether the word card's Word parts section (English prefixes, suffixes and roots) is open; open by default. */
+internal const val WORD_CARD_WORD_PARTS_OPEN_PREFERENCE = "word_card_word_parts_open"
+
 /** The word card's remembered open/closed sections, all reset by Reset all settings. */
 internal val WORD_CARD_SECTION_KEYS =
     listOf(
@@ -52,6 +55,7 @@ internal val WORD_CARD_SECTION_KEYS =
         WORD_CARD_HANZI_OPEN_PREFERENCE,
         WORD_CARD_GRAMMAR_OPEN_PREFERENCE,
         WORD_CARD_GERMAN_CONJUGATION_OPEN_PREFERENCE,
+        WORD_CARD_WORD_PARTS_OPEN_PREFERENCE,
     )
 
 internal fun wordCardSectionOpen(

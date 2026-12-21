@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="word_parts_title">Bagian kata</string>
+    <string name="word_parts_prefix">Awalan</string>
+    <string name="word_parts_suffix">Akhiran</string>
+    <string name="word_parts_root">Akar kata</string>
+    <string name="word_parts_base_word">Kata dasar</string>
+</resources>

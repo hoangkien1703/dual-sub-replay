@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="word_parts_title">単語の成り立ち</string>
+    <string name="word_parts_prefix">接頭辞</string>
+    <string name="word_parts_suffix">接尾辞</string>
+    <string name="word_parts_root">語根</string>
+    <string name="word_parts_base_word">もとの単語</string>
+</resources>

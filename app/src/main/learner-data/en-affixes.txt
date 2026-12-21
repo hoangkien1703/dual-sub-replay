@@ -1,0 +1,204 @@
+# English word parts (prefixes, suffixes and roots) for DualSub Replay's word card.
+# Written by the DualSub Replay project (MIT licence, like the app's code); not copied from any dictionary or list.
+# Edit this file by hand, then run tools/english/build_english_word_parts.py to rebuild en-word-parts.txt.
+# Format, one part per line, tab-separated:
+#   kind     prefix, suffix or root
+#   id       unique name, used by en-word-parts.txt (a dot tells two meanings of one spelling apart)
+#   forms    spellings, the first is the one the card shows (in,im,il,ir)
+#   pos      parts of speech of the whole word this meaning fits (n noun, v verb, a adjective, r adverb, * any)
+#   use      how the builder may use it. Prefixes: checked (before a word, when WordNet backs the split, or a root),
+#            open (the same, and also before a Greek ending such as -logy), latin (only before a root).
+#            Suffixes: word (after a word WordNet links to the whole word, or a root), open (a Greek ending,
+#            after an open prefix, a root or any word). Roots: word.
+#   meaning  in English, then in Vietnamese
+#   example  one word that uses it
+prefix	un.not	un	a,r,n	checked	not; the opposite of	không; trái với	unhappy
+prefix	un.undo	un	v	checked	undo an action	làm ngược lại một việc	unlock
+prefix	in.not	in,im,il,ir	a,r,n	checked	not	không	impossible
+prefix	in.into	in,im	*	checked	in; into; on	vào; vào trong	inspect
+prefix	dis.not	dis	a,r,n	checked	not; the opposite of	không; trái với	dishonest
+prefix	dis.undo	dis	v	checked	undo; take away; apart	làm ngược lại; bỏ đi; tách ra	disconnect
+prefix	non	non	*	open	not	không phải	nonstop
+prefix	mis	mis	*	checked	wrongly; badly	sai; tệ	misunderstand
+prefix	mal	mal	*	checked	badly; wrongly	tệ; sai	malfunction
+prefix	re	re	*	checked	again; back	lại; trở lại	rewrite
+prefix	pre	pre	*	checked	before	trước	preview
+prefix	post	post	*	checked	after	sau	postwar
+prefix	fore	fore	*	open	before; at the front	trước; phía trước	foresee
+prefix	over	over	*	open	too much; above	quá mức; ở trên	overeat
+prefix	under	under	*	open	too little; below	quá ít; ở dưới	underpay
+prefix	out	out	*	checked	more or better than; outside	hơn; ra ngoài	outrun
+prefix	up	up	*	checked	up; higher; newer	lên; cao hơn; mới hơn	update
+prefix	down	down	*	checked	down; lower	xuống; thấp hơn	download
+prefix	sub	sub	*	checked	under; below; less	dưới; kém hơn	subway
+prefix	super	super	*	open	above; more than; very	trên; vượt hơn; rất	superstar
+prefix	sur	sur	*	latin	over; above	trên; vượt	survive
+prefix	inter	inter	*	checked	between; among	giữa; với nhau	international
+prefix	intra	intra	*	open	inside; within	bên trong	intranet
+prefix	intro	intro	*	latin	inward; inside	vào trong	introduce
+prefix	trans	trans	*	checked	across; to another place	xuyên qua; sang chỗ khác	transport
+prefix	anti	anti	*	open	against	chống lại	antivirus
+prefix	counter	counter	*	open	against; the opposite	chống lại; đối lại	counterattack
+prefix	contra	contra	*	latin	against	chống lại	contradict
+prefix	pro	pro	*	latin	forward; before	về phía trước; trước	project
+prefix	co	co	*	checked	together; with	cùng nhau; cùng với	coworker
+prefix	con	con,com,col,cor	*	latin	together; with	cùng nhau; cùng với	construct
+prefix	syn	syn,sym	*	latin	together; with	cùng nhau; cùng với	sympathy
+prefix	de	de	*	checked	remove; down; reverse	bỏ đi; xuống; làm ngược lại	defrost
+prefix	ex	ex	*	latin	out; out of	ra ngoài	export
+prefix	extra	extra	*	open	beyond; outside	vượt ra ngoài	extraordinary
+prefix	ultra	ultra	*	open	beyond; very	vượt quá; cực kỳ	ultraviolet
+prefix	hyper	hyper	*	open	over; too much	quá mức	hyperactive
+prefix	en	en,em	v	checked	make; put into	làm cho; đặt vào	enlarge
+prefix	be	be	*	checked	make; all over	làm cho; khắp	befriend
+prefix	ad	ad,ac,af,ag,al,an,ap,ar,as,at	*	latin	to; toward	tới; về phía	attract
+prefix	ob	ob,op	*	latin	against; toward	chống lại; hướng tới	object
+prefix	ab	ab	*	latin	away from	rời xa	abduct
+prefix	per	per	*	latin	through; completely	xuyên suốt; hoàn toàn	permit
+prefix	circum	circum	*	latin	around	xung quanh	circumstance
+prefix	semi	semi	*	open	half; partly	một nửa; một phần	semicircle
+prefix	mono	mono	*	open	one; single	một; đơn	monologue
+prefix	uni	uni	*	open	one	một	unicycle
+prefix	bi	bi	*	open	two	hai	bicycle
+prefix	tri	tri	*	open	three	ba	triangle
+prefix	multi	multi	*	open	many	nhiều	multicolor
+prefix	poly	poly	*	open	many	nhiều	polygon
+prefix	omni	omni	*	open	all	tất cả	omnipresent
+prefix	mini	mini	*	open	small	nhỏ	minibus
+prefix	micro	micro	*	open	very small	rất nhỏ	microwave
+prefix	macro	macro	*	open	large	lớn	macroeconomics
+prefix	mega	mega	*	open	very large	rất lớn	megaphone
+prefix	kilo	kilo	*	open	a thousand	một nghìn	kilogram
+prefix	milli	milli	*	open	a thousandth	một phần nghìn	millimeter
+prefix	auto	auto	*	open	self; by itself	tự; tự động	autopilot
+prefix	tele	tele	*	open	far; at a distance	xa; từ xa	telephone
+prefix	photo	photo	*	open	light	ánh sáng	photograph
+prefix	bio	bio	*	open	life	sự sống	biology
+prefix	geo	geo	*	open	the earth	trái đất	geography
+prefix	hydro	hydro	*	open	water	nước	hydropower
+prefix	thermo	thermo	*	open	heat	nhiệt	thermometer
+prefix	psycho	psycho,psych	*	open	the mind	tâm trí	psychology
+prefix	neo	neo	*	open	new	mới	neonatal
+prefix	pseudo	pseudo	*	open	false	giả	pseudoscience
+prefix	proto	proto	*	open	first	đầu tiên	prototype
+prefix	retro	retro	*	open	backward	về phía sau	retrospect
+prefix	mid	mid	*	open	middle	giữa	midnight
+prefix	cyber	cyber	*	open	computers; the internet	máy tính; mạng	cyberspace
+prefix	eco	eco	*	open	the environment	môi trường	ecosystem
+prefix	vice	vice	*	open	deputy; next in rank	phó	vice-president
+prefix	arch	arch	*	checked	chief; main	chính; đứng đầu	archenemy
+suffix	ness	ness	n	word	the state or quality of being	trạng thái hoặc tính chất	kindness
+suffix	ity	ity,ty	n	word	the state or quality of being	trạng thái hoặc tính chất	ability
+suffix	ment	ment	n	word	the act or result of	hành động hoặc kết quả của việc	payment
+suffix	tion	tion,ion,sion,ation,ition,ution	n	word	the act or result of	hành động hoặc kết quả của việc	education
+suffix	ance	ance,ence,ancy,ency	n	word	the act or state of	hành động hoặc trạng thái	difference
+suffix	er.agent	er,or,ar	n	word	a person or thing that does	người hoặc vật làm việc đó	teacher
+suffix	eer	eer	n	word	a person who works with	người làm việc với	engineer
+suffix	ist	ist	n	word	a person who does or believes in	người làm hoặc theo	artist
+suffix	ian	ian,an	n,a	word	a person skilled in; from	người giỏi về; đến từ	musician
+suffix	ant.noun	ant,ent	n	word	a person or thing that	người hoặc vật làm việc đó	assistant
+suffix	ee	ee	n	word	a person who receives or is	người nhận hoặc được	employee
+suffix	ism	ism	n	word	a belief, practice or condition	học thuyết; thói quen; tình trạng	tourism
+suffix	hood	hood	n	word	the state or time of being	trạng thái; thời kỳ	childhood
+suffix	ship	ship	n	word	the state, skill or position of	trạng thái; kỹ năng; vị trí	friendship
+suffix	dom	dom	n	word	the state or area of	trạng thái; lãnh thổ	freedom
+suffix	age	age	n	word	the act, result or amount of	hành động; kết quả; lượng	package
+suffix	al.noun	al	n	word	the act of	hành động	arrival
+suffix	ure	ure	n	word	the act or result of	hành động hoặc kết quả	failure
+suffix	ery	ery,ry	n	word	a place, skill or group of	nơi chốn; nghề; nhóm	bakery
+suffix	acy	acy,cy	n	word	the state or quality of	trạng thái hoặc tính chất	privacy
+suffix	th	th	n	word	the state or quality of	trạng thái hoặc tính chất	growth
+suffix	ing.noun	ing	n	word	the act or result of	hành động hoặc kết quả	building
+suffix	let	let	n	word	a small	nhỏ	booklet
+suffix	ette	ette	n	word	a small	nhỏ	kitchenette
+suffix	ling	ling	n	word	a small or young	nhỏ; non	duckling
+suffix	ess	ess	n	word	a female	nữ; giống cái	actress
+suffix	ster	ster	n	word	a person who	người	gangster
+suffix	ful.noun	ful	n	word	the amount that fills	lượng vừa đầy	handful
+suffix	ics	ics	n	word	the study or skill of	môn học; kỹ năng	economics
+suffix	logy	ology,logy	n	open	the study of	môn học về	biology
+suffix	graphy	graphy	n	open	writing about; drawing	viết về; vẽ	geography
+suffix	phobia	phobia	n	open	a fear of	nỗi sợ	claustrophobia
+suffix	cracy	cracy	n	open	rule by	sự cai trị bởi	democracy
+suffix	meter	meter,metre	n	open	something that measures	dụng cụ đo	thermometer
+suffix	scope	scope	n	open	something for looking	dụng cụ để nhìn	microscope
+suffix	able	able,ible	a	word	can be; able to be	có thể được	readable
+suffix	ful	ful	a	word	full of; having	đầy; có	careful
+suffix	less	less	a	word	without	không có	careless
+suffix	ous	ous,ious,eous	a	word	full of; having	đầy; có	dangerous
+suffix	al	al,ial,ical	a	word	connected with	liên quan đến	national
+suffix	ic	ic	a	word	connected with	liên quan đến	historic
+suffix	ive	ive,ative,itive	a	word	tending to; having	có xu hướng; có tính	creative
+suffix	y	y	a	word	full of; like	có nhiều; giống như	rainy
+suffix	ish	ish	a	word	somewhat; like	hơi; giống như	childish
+suffix	ly.adj	ly	a	word	like; happening every	giống như; mỗi	friendly
+suffix	ary	ary,ory	a,n	word	connected with; a place for	liên quan đến; nơi để	revolutionary
+suffix	ant	ant,ent	a	word	having the quality of	có tính chất	pleasant
+suffix	en.adj	en	a	word	made of	làm bằng	wooden
+suffix	some	some	a	word	causing; tending to	gây ra; có xu hướng	tiresome
+suffix	like	like	a	word	like	giống như	childlike
+suffix	proof	proof	a	word	protected against	chống	waterproof
+suffix	ward	ward,wards	a,r	word	in the direction of	về hướng	homeward
+suffix	ly	ly	r	word	in a … way	một cách …	quickly
+suffix	wise	wise	r	word	in the way of; about	theo cách; về mặt	clockwise
+suffix	ize	ize,ise	v	word	to make; to become	làm cho; trở thành	modernize
+suffix	ify	ify,fy	v	word	to make	làm cho	simplify
+suffix	en	en	v	word	to make; to become	làm cho; trở nên	widen
+suffix	ate	ate	v	word	to make; to act on	làm cho; tác động lên	activate
+root	port	port	*	word	carry	mang	transport
+root	spect	spect,spic	*	word	look	nhìn	inspect
+root	vis	vis,vid	*	word	see	thấy	vision
+root	aud	aud	*	word	hear	nghe	audible
+root	dict	dict	*	word	say	nói	predict
+root	scrib	scribe,scrib,script	*	word	write	viết	describe
+root	graph	graph	*	word	write; draw	viết; vẽ	autograph
+root	gram	gram	*	word	something written or drawn	thứ được viết hoặc vẽ	telegram
+root	ject	ject	*	word	throw	ném	reject
+root	mit	mit,miss	*	word	send	gửi	transmit
+root	struct	struct	*	word	build	xây dựng	construct
+root	rupt	rupt	*	word	break	phá vỡ	interrupt
+root	tract	tract	*	word	pull	kéo	attract
+root	duct	duct,duce	*	word	lead	dẫn	produce
+root	vert	vert,vers,verse	*	word	turn	xoay; chuyển	convert
+root	pos	pose,pos	*	word	put; place	đặt	compose
+root	press	press	*	word	press; push	ép; đẩy	express
+root	cede	cede,ceed,cess	*	word	go; yield	đi; nhường	proceed
+root	fer	fer	*	word	carry; bring	mang; đem	transfer
+root	mov	mov,mot	*	word	move	di chuyển	motion
+root	voc	voc,voke	*	word	call; voice	gọi; giọng nói	provoke
+root	cept	cept,ceive	*	word	take	lấy; nhận	accept
+root	clude	clude,clus	*	word	close; shut	đóng	include
+root	sist	sist	*	word	stand	đứng	resist
+root	tain	tain	*	word	hold	giữ	contain
+root	pel	pel,puls	*	word	push; drive	đẩy	expel
+root	pend	pend,pens	*	word	hang; weigh	treo; cân	depend
+root	tend	tend,tens	*	word	stretch	kéo căng	extend
+root	vent	vent	*	word	come	đến	invent
+root	phon	phon,phone	*	word	sound	âm thanh	symphony
+root	log	logue	*	word	word; speech	lời; lời nói	dialogue
+root	path	path	*	word	feeling	cảm xúc	sympathy
+root	chron	chron	*	word	time	thời gian	synchronize
+root	cycl	cycle,cycl	*	word	circle; wheel	vòng tròn; bánh xe	recycle
+root	form	form	*	word	shape	hình dạng	inform
+root	fract	fract	*	word	break	vỡ	fraction
+root	flect	flect,flex	*	word	bend	uốn cong	reflect
+root	cred	cred	*	word	believe	tin	incredible
+root	fect	fect	*	word	make; do	làm	effect
+root	junct	junct	*	word	join	nối	conjunction
+root	ply	ply,pli	*	word	fold	gấp	reply
+root	sequ	sequ	*	word	follow	theo sau	consequence
+root	spir	spire,spir	*	word	breathe	thở	inspire
+root	viv	viv	*	word	live; life	sống; sự sống	survive
+root	volv	volve,volu	*	word	roll; turn	lăn; xoay	involve
+root	lect	lect	*	word	choose; gather	chọn; gom	collect
+root	leg	leg	*	word	law	luật	legal
+root	loc	loc	*	word	place	nơi chốn	relocate
+root	nov	nov	*	word	new	mới	renovate
+root	ped	ped	*	word	foot	chân	expedition
+root	sens	sens	*	word	feel; sense	cảm nhận	sensitive
+root	gen	gen	*	word	birth; kind	sinh ra; loại	generate
+root	terr	terr	*	word	land; earth	đất	territory
+root	mand	mand	*	word	order	ra lệnh	command
+root	quir	quire,quir,quest	*	word	ask; seek	hỏi; tìm	require
+root	demo	demo	*	word	people	người dân	democracy
+root	techn	techno,techn	*	word	skill; art	kỹ năng; nghệ thuật	technology

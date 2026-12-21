@@ -24,7 +24,7 @@ In progress. Owner asked on 2026-12-17 to bundle both follow-ups into one PR:
 
 ## Non-goals
 
-- No bundled English root/affix (etymology) dictionary (`25kiuo`'s second idea would require a vetted, licensed offline dataset; learners can already add a web root/affix dictionary in Dictionaries).
+- No bundled English root/affix (etymology) dictionary (`25kiuo`'s second idea would require a vetted, licensed offline dataset; learners can already add a web root/affix dictionary in Dictionaries). Update 2026-12-21: the project wrote its own list instead, see [word parts on the word card](2026-12-21-word-parts-on-word-card.md).
 - No explanatory hint text in the Dictionaries card (owner UI rule, 2026-11-27).
 - No change to non-homograph `-ing` verb queries (e.g. `looking` stays `looking` in quick translation).
 

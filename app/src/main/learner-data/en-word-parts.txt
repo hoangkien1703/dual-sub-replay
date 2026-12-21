@@ -1,0 +1,4636 @@
+# English word parts for DualSub Replay, made by tools/english/build_english_word_parts.py.
+# Parts from en-affixes.txt (the project's own, MIT); splits checked against WordNet 3.1 (WordNet License);
+# words limited to hermitdave/FrequencyWords en_50k (OpenSubtitles 2018, CC BY-SA 4.0).
+# This file is licensed CC BY-SA 4.0. Format: word<TAB>part part..., p:prefix s:suffix r:root:spelling w:word.
+# Do not edit: run the script.
+# en_50k.txt SHA-256 5351ff405b1126ef555791dd4d9798a48e3e9a501a9fc481a9da957752cfb458
+abandonment	w:abandon s:ment
+abbreviation	w:abbreviate s:tion:ion
+abduct	p:ab r:duct:duct
+abduction	p:ab r:duct:duct s:tion:ion
+abductor	p:ab r:duct:duct s:er.agent:or
+aberration	w:aberrate s:tion:ion
+abhorrent	w:abhor s:ant:ent
+ability	w:able s:ity
+abject	p:ab r:ject:ject
+abnormality	w:abnormal s:ity
+abnormally	w:abnormal s:ly
+abomination	w:abominate s:tion:ion
+aboriginal	w:aborigine s:al
+abortion	w:abort s:tion:ion
+abrupt	p:ab r:rupt:rupt
+abruptly	p:ab r:rupt:rupt s:ly
+absentee	w:absent s:ee
+absolutely	w:absolute s:ly
+absorbent	w:absorb s:ant.noun:ent
+abstraction	w:abstract s:tion:ion
+absurdity	w:absurd s:ity
+absurdly	w:absurd s:ly
+abundantly	w:abundant s:ly
+abuser	w:abuse s:er.agent
+abusive	w:abuse s:ive
+abysmal	w:abysm s:al
+academic	w:academy s:ic
+acceleration	w:accelerate s:tion:ion
+accelerator	w:accelerate s:er.agent:or
+accept	p:ad:ac r:cept:cept
+acceptable	p:ad:ac r:cept:cept s:able
+acceptance	p:ad:ac r:cept:cept s:ance
+access	p:ad:ac r:cede:cess
+accessible	p:ad:ac r:cede:cess s:able:ible
+accessory	p:ad:ac r:cede:cess s:ary:ory
+accidental	w:accident s:al
+accidentally	w:accident s:al s:ly
+accommodation	w:accommodate s:tion:ion
+accompaniment	w:accompany s:ment
+accomplishment	w:accomplish s:ment
+accordance	w:accord s:ance
+accountability	w:account s:able s:ity
+accountable	w:account s:able
+accountant	w:account s:ant.noun
+accumulation	w:accumulate s:tion:ion
+accurately	w:accurate s:ly
+accusation	w:accuse s:tion:ation
+accuser	w:accuse s:er.agent
+achievement	w:achieve s:ment
+achy	w:ache s:y
+acidity	w:acid s:ity
+acknowledgment	w:acknowledge s:ment
+acquaintance	w:acquaint s:ance
+acquire	p:ad:ac r:quir:quire
+acquiring	p:ad:ac r:quir:quire s:ing.noun
+acquittal	w:acquit s:al.noun
+action	w:act s:tion:ion
+actionable	w:act s:tion:ion s:able
+activation	w:activate s:tion:ion
+actively	w:active s:ly
+activity	w:active s:ity
+actor	w:act s:er.agent:or
+actuality	w:actual s:ity
+actually	w:actual s:ly
+acutely	w:acute s:ly
+adaptability	w:adapt s:able s:ity
+adaptable	w:adapt s:able
+adaptation	w:adapt s:tion:ation
+adaptive	w:adapt s:ive
+adder	w:add s:er.agent
+addict	p:ad r:dict:dict
+addiction	p:ad r:dict:dict s:tion:ion
+addictive	p:ad r:dict:dict s:ive
+addition	w:add s:tion:ition
+adequately	w:adequate s:ly
+adjective	p:ad r:ject:ject s:ive
+adjournment	w:adjourn s:ment
+adjustable	w:adjust s:able
+adjuster	w:adjust s:er.agent
+adjustment	w:adjust s:ment
+administrative	w:administrate s:ive
+administrator	w:administrate s:er.agent:or
+admiration	w:admire s:tion:ation
+admirer	w:admire s:er.agent
+admissible	p:ad r:mit:miss s:able:ible
+admission	p:ad r:mit:miss s:tion:ion
+admit	p:ad r:mit:mit
+admittance	p:ad r:mit:mit s:ance
+adolescence	w:adolesce s:ance:ence
+adolescent	w:adolesce s:ant:ent
+adoption	w:adopt s:tion:ion
+adoptive	w:adopt s:ive
+adorable	w:adore s:able
+adulterer	w:adultery s:er.agent
+adulterous	w:adultery s:ous
+adulthood	w:adult s:hood
+advancement	w:advance s:ment
+advantageous	w:advantage s:ous:eous
+advent	p:ad r:vent:vent
+adventure	p:ad r:vent:vent s:ure
+adventurer	p:ad r:vent:vent s:ure s:er.agent
+adventurous	p:ad r:vent:vent s:ure s:ous
+adversary	p:ad r:vert:vers s:ary
+adverse	p:ad r:vert:verse
+adversity	p:ad r:vert:verse s:ity
+advert	p:ad r:vert:vert
+advertise	p:ad r:vert:vert s:ize:ise
+advertisement	p:ad r:vert:vert s:ize:ise s:ment
+advertising	p:ad r:vert:vert s:ize:ise s:ing.noun
+advisable	p:ad r:vis:vis s:able
+advisement	w:advise s:ment
+adviser	p:ad r:vis:vis s:er.agent
+advisor	p:ad r:vis:vis s:er.agent:or
+advisory	p:ad r:vis:vis s:ary:ory
+advocacy	p:ad r:voc:voc s:acy
+advocate	p:ad r:voc:voc s:ate
+affect	p:ad:af r:fect:fect
+affection	p:ad:af r:fect:fect s:tion:ion
+affectionately	w:affectionate s:ly
+affiliation	w:affiliate s:tion:ion
+affinity	w:affine s:ity
+affirmation	w:affirm s:tion:ation
+affirmative	w:affirm s:ive:ative
+affliction	w:afflict s:tion:ion
+affordable	w:afford s:able
+aggravation	w:aggravate s:tion:ion
+aggression	w:aggress s:tion:ion
+aggressive	w:aggress s:ive
+aggressively	w:aggress s:ive s:ly
+aggressiveness	w:aggress s:ive s:ness
+aggressor	w:aggress s:er.agent:or
+agility	w:agile s:ity
+agitator	w:agitate s:er.agent:or
+agreeable	w:agree s:able
+agreement	w:agree s:ment
+agricultural	w:agriculture s:al
+ailment	w:ail s:ment
+aimlessly	w:aimless s:ly
+airliner	w:airline s:er.agent
+airy	w:air s:y
+alarmingly	w:alarming s:ly
+alchemist	w:alchemy s:ist
+alcoholic	w:alcohol s:ic
+alignment	w:align s:ment
+allegation	p:ad:al r:leg:leg s:tion:ation
+allegedly	w:alleged s:ly
+allegory	p:ad:al r:leg:leg s:ary:ory
+allergic	w:allergy s:ic
+alliance	w:ally s:ance
+allocate	p:ad:al r:loc:loc s:ate
+allocation	p:ad:al r:loc:loc s:ate s:tion:ion
+allotment	w:allot s:ment
+allowance	w:allow s:ance
+alphabetical	w:alphabet s:al:ical
+alphabetically	w:alphabet s:al:ical s:ly
+alteration	w:alter s:tion:ation
+alternatively	w:alternative s:ly
+altruistic	w:altruist s:ic
+amazement	w:amaze s:ment
+amazingly	w:amazing s:ly
+amendment	w:amend s:ment
+amplifier	w:amplify s:er.agent
+amputation	w:amputate s:tion:ion
+amusement	w:amuse s:ment
+analyzer	w:analyze s:er.agent
+anarchist	w:anarchy s:ist
+anatomical	w:anatomy s:al:ical
+anatomically	w:anatomy s:al:ical s:ly
+anchorage	w:anchor s:age
+anesthesiologist	w:anesthesiology s:ist
+angelic	w:angel s:ic
+angler	w:angle s:er.agent
+angrily	w:angry s:ly
+animator	w:animate s:er.agent:or
+annihilation	w:annihilate s:tion:ion
+announcement	w:announce s:ment
+announcer	w:announce s:er.agent
+annoyance	w:annoy s:ance
+annoyingly	w:annoying s:ly
+annually	w:annual s:ly
+annulment	w:annul s:ment
+anomalous	w:anomaly s:ous
+anonymously	w:anonymous s:ly
+answerable	w:answer s:able
+antagonistic	w:antagonist s:ic
+anthropological	w:anthropology s:al:ical
+anthropologist	w:anthropology s:ist
+antibody	p:anti w:body
+antichrist	p:anti w:christ
+antifreeze	p:anti w:freeze
+antihistamine	p:anti w:histamine
+antimatter	p:anti w:matter
+antiquity	w:antique s:ity
+antiseptic	p:anti w:septic
+antisocial	p:anti w:social
+anxiously	w:anxious s:ly
+apologise	w:apology s:ize:ise
+apologize	w:apology s:ize
+apparently	w:apparent s:ly
+appearance	w:appear s:ance
+appendage	p:ad:ap r:pend:pend s:age
+appliance	p:ad:ap r:ply:pli s:ance
+apply	p:ad:ap r:ply:ply
+appraisal	w:appraise s:al.noun
+appraiser	w:appraise s:er.agent
+appreciative	w:appreciate s:ive
+apprenticeship	w:apprentice s:ship
+approachable	w:approach s:able
+appropriately	w:appropriate s:ly
+approval	w:approve s:al.noun
+aptly	w:apt s:ly
+arabian	w:arab s:ian
+arbitration	w:arbitrate s:tion:ion
+archaeological	w:archaeology s:al:ical
+archaeologist	w:archaeology s:ist
+archangel	p:arch w:angel
+archbishop	p:arch w:bishop
+archdiocese	p:arch w:diocese
+archeological	w:archeology s:al:ical
+archeologist	w:archeology s:ist
+architectural	w:architecture s:al
+archivist	w:archive s:ist
+argument	w:argue s:ment
+armor	w:arm s:er.agent:or
+arousal	w:arouse s:al.noun
+arraignment	w:arraign s:ment
+arrangement	w:arrange s:ment
+arrival	w:arrive s:al.noun
+arsonist	w:arson s:ist
+arterial	w:artery s:al:ial
+artificially	w:artificial s:ly
+artist	w:art s:ist
+artistic	w:art s:ist s:ic
+arty	w:art s:y
+ascendant	w:ascend s:ant.noun
+asphyxiation	w:asphyxiate s:tion:ion
+aspiration	w:aspire s:tion:ation
+assailant	w:assail s:ant.noun
+assassinate	w:assassin s:ate
+assassination	w:assassin s:ate s:tion:ion
+assertion	w:assert s:tion:ion
+assertive	w:assert s:ive
+assessment	w:assess s:ment
+assessor	w:assess s:er.agent:or
+assignment	w:assign s:ment
+assimilation	w:assimilate s:tion:ion
+assist	p:ad:as r:sist:sist
+assistance	p:ad:as r:sist:sist s:ance
+assistant	p:ad:as r:sist:sist s:ant.noun
+association	w:associate s:tion:ion
+assortment	w:assort s:ment
+assurance	w:assure s:ance
+assuredly	w:assured s:ly
+astonishingly	w:astonishing s:ly
+astonishment	w:astonish s:ment
+astrologer	w:astrology s:er.agent
+astrological	w:astrology s:al:ical
+astronomical	w:astronomy s:al:ical
+asymmetrical	w:asymmetry s:al:ical
+athletic	w:athlete s:ic
+atmospheric	w:atmosphere s:ic
+atomic	w:atom s:ic
+atonement	w:atone s:ment
+attachment	w:attach s:ment
+attacker	w:attack s:er.agent
+attain	p:ad:at r:tain:tain
+attend	p:ad:at r:tend:tend
+attendance	p:ad:at r:tend:tend s:ance
+attendant	p:ad:at r:tend:tend s:ant.noun
+attending	p:ad:at r:tend:tend s:ing.noun
+attentively	w:attentive s:ly
+attract	p:ad:at r:tract:tract
+attraction	p:ad:at r:tract:tract s:tion:ion
+attractive	p:ad:at r:tract:tract s:ive
+attractiveness	p:ad:at r:tract:tract s:ive s:ness
+auctioneer	w:auction s:eer
+audible	r:aud:aud s:able:ible
+auditor	w:audit s:er.agent:or
+austerity	w:austere s:ity
+authentication	w:authenticate s:tion:ion
+authenticity	w:authentic s:ity
+authorisation	w:authorise s:tion:ation
+authorization	w:authorize s:tion:ation
+autobiographical	p:auto p:bio r:graph:graph s:y s:al:ical
+autobiography	p:auto p:bio r:graph:graph s:y
+autograph	p:auto r:graph:graph
+autoimmune	p:auto w:immune
+automation	w:automate s:tion:ion
+automotive	p:auto r:mov:mot s:ive
+autonomous	w:autonomy s:ous
+autopilot	p:auto w:pilot
+availability	w:avail s:able s:ity
+available	w:avail s:able
+avenger	w:avenge s:er.agent
+aviation	w:aviate s:tion:ion
+aviator	w:aviate s:er.agent:or
+avoidance	w:avoid s:ance
+awareness	w:aware s:ness
+awfully	w:awful s:ly
+awkwardly	w:awkward s:ly
+awkwardness	w:awkward s:ness
+babylonian	w:babylon s:ian
+backer	w:back s:er.agent
+badly	w:bad s:ly
+badness	w:bad s:ness
+bagger	w:bag s:er.agent
+baker	w:bake s:er.agent
+baldness	w:bald s:ness
+balmy	w:balm s:y
+balsamic	w:balsam s:ic
+banality	w:banal s:ity
+banger	w:bang s:er.agent
+banishment	w:banish s:ment
+banker	w:bank s:er.agent
+bankruptcy	w:bankrupt s:acy:cy
+barker	w:bark s:er.agent
+basal	w:base s:al
+bawdy	w:bawd s:y
+beady	w:bead s:y
+bearable	w:bear s:able
+bearer	w:bear s:er.agent
+beastly	w:beast s:ly.adj
+beater	w:beat s:er.agent
+beauteous	w:beauty s:ous:eous
+beautifully	w:beautiful s:ly
+become	p:be w:come
+beeper	w:beep s:er.agent
+befriend	p:be w:friend
+beginner	w:begin s:er.agent
+behavioral	w:behavior s:al
+behead	p:be w:head
+beheading	p:be w:head s:ing.noun
+beholder	w:behold s:er.agent
+believable	w:believe s:able
+believer	w:believe s:er.agent
+beloved	p:be w:loved
+below	p:be w:low
+bender	w:bend s:er.agent
+bequest	p:be r:quir:quest
+bereavement	w:bereave s:ment
+bestiality	w:bestial s:ity
+betrayal	w:betray s:al.noun
+betrayer	w:betray s:er.agent
+betrothal	w:betroth s:al.noun
+betterment	w:better s:ment
+biblical	w:bible s:al:ical
+bicarbonate	p:bi w:carbonate
+bicycle	p:bi r:cycl:cycle
+bidder	w:bid s:er.agent
+binder	w:bind s:er.agent
+biochemical	p:bio w:chemical
+biochemistry	p:bio w:chemist s:ery:ry
+biodiversity	p:bio w:diverse s:ity
+biographer	p:bio r:graph:graph s:y s:er.agent
+biography	p:bio r:graph:graph s:y
+biohazard	p:bio w:hazard
+biological	p:bi s:logy s:al:ical
+biologically	p:bi s:logy s:al:ical s:ly
+biologist	p:bi s:logy s:ist
+biology	p:bi s:logy
+bipolar	p:bi w:polar
+bisexual	p:bi w:sexual
+bitchy	w:bitch s:y
+biter	w:bite s:er.agent
+bitterly	w:bitter s:ly
+bitterness	w:bitter s:ness
+blabber	w:blab s:er.agent
+blackmailer	w:blackmail s:er.agent
+blackness	w:black s:ness
+blasphemer	w:blaspheme s:er.agent
+blasphemous	w:blasphemy s:ous
+blaster	w:blast s:er.agent
+blatantly	w:blatant s:ly
+bleeder	w:bleed s:er.agent
+blender	w:blend s:er.agent
+blindly	w:blind s:ly
+blindness	w:blind s:ness
+blinker	w:blink s:er.agent
+blissfully	w:blissful s:ly
+blockage	w:block s:age
+blocker	w:block s:er.agent
+bloody	w:blood s:y
+bloomer	w:bloom s:er.agent
+blotter	w:blot s:er.agent
+blower	w:blow s:er.agent
+bluntly	w:blunt s:ly
+boarder	w:board s:er.agent
+bodily	w:body s:ly
+boiler	w:boil s:er.agent
+boldly	w:bold s:ly
+boldness	w:bold s:ness
+bombardment	w:bombard s:ment
+bomber	w:bomb s:er.agent
+boney	w:bone s:y
+bony	w:bone s:y
+booker	w:book s:er.agent
+booklet	w:book s:let
+booster	w:boost s:er.agent
+bootlegger	w:bootleg s:er.agent
+boozer	w:booze s:er.agent
+boozy	w:booze s:y
+borrower	w:borrow s:er.agent
+bossy	w:boss s:y
+botanist	w:botany s:ist
+bouncer	w:bounce s:er.agent
+bouncy	w:bounce s:y
+boundary	w:bound s:ary
+bowler	w:bowl s:er.agent
+boxer	w:box s:er.agent
+boyhood	w:boy s:hood
+brainy	w:brain s:y
+bravely	w:brave s:ly
+brazilian	w:brazil s:ian
+breaker	w:break s:er.agent
+breather	w:breathe s:er.agent
+breathlessly	w:breathless s:ly
+breeder	w:breed s:er.agent
+breezy	w:breeze s:y
+brewer	w:brew s:er.agent
+brewery	w:brew s:ery
+bribery	w:bribe s:ery
+bridal	w:bride s:al
+briefly	w:brief s:ly
+brightly	w:bright s:ly
+brightness	w:bright s:ness
+brilliantly	w:brilliant s:ly
+broadcaster	w:broadcast s:er.agent
+broadly	w:broad s:ly
+brokerage	w:broker s:age
+brotherhood	w:brother s:hood
+brotherly	w:brother s:ly.adj
+browser	w:browse s:er.agent
+bruiser	w:bruise s:er.agent
+brutality	w:brutal s:ity
+bubbly	w:bubble s:y
+buffer	w:buff s:er.agent
+bugler	w:bugle s:er.agent
+builder	w:build s:er.agent
+bulky	w:bulk s:y
+bulldozer	w:bulldoze s:er.agent
+bumper	w:bump s:er.agent
+bumpy	w:bump s:y
+bunchy	w:bunch s:y
+bunter	w:bunt s:er.agent
+buoyant	w:buoy s:ant
+bureaucracy	w:bureau s:cracy
+bureaucratic	w:bureaucrat s:ic
+burglary	w:burgle s:ary
+burial	w:bury s:al.noun
+burner	w:burn s:er.agent
+bushy	w:bush s:y
+buster	w:bust s:er.agent
+busty	w:bust s:y
+buyer	w:buy s:er.agent
+buzzer	w:buzz s:er.agent
+calculation	w:calculate s:tion:ion
+calculator	w:calculate s:er.agent:or
+calibration	w:calibrate s:tion:ion
+caller	w:call s:er.agent
+calmly	w:calm s:ly
+calmness	w:calm s:ness
+camper	w:camp s:er.agent
+cancellation	w:cancel s:tion:ation
+cancerous	w:cancer s:ous
+candidly	w:candid s:ly
+cannery	w:can s:ery
+capability	w:capable s:ity
+capitalist	w:capital s:ist
+capitalize	w:capital s:ize
+capricious	w:caprice s:ous:ious
+captivity	w:captive s:ity
+cardiologist	w:cardiology s:ist
+carefully	w:careful s:ly
+carelessly	w:careless s:ly
+carelessness	w:careless s:ness
+carnivorous	w:carnivore s:ous
+carriage	w:carry s:age
+carrier	w:carry s:er.agent
+cartoonist	w:cartoon s:ist
+carver	w:carve s:er.agent
+caster	w:cast s:er.agent
+castration	w:castrate s:tion:ion
+casually	w:casual s:ly
+cataclysmic	w:cataclysm s:ic
+catcher	w:catch s:er.agent
+catchy	w:catch s:y
+categorically	w:category s:al:ical s:ly
+categorize	w:category s:ize
+caterer	w:cater s:er.agent
+catholicism	w:catholic s:ism
+catty	w:cat s:ity:ty
+cauterize	w:cautery s:ize
+cautionary	w:caution s:ary
+cautiously	w:cautious s:ly
+celebration	w:celebrate s:tion:ion
+celebratory	w:celebrate s:ary:ory
+celtic	w:celt s:ic
+censorship	w:censor s:ship
+ceremonial	w:ceremony s:al.noun
+certainly	w:certain s:ly
+certifiable	w:certify s:able
+chalky	w:chalk s:y
+challenger	w:challenge s:er.agent
+changer	w:change s:er.agent
+characterize	w:character s:ize
+charger	w:charge s:er.agent
+charitable	w:charity s:able
+charmer	w:charm s:er.agent
+charmingly	w:charming s:ly
+chaser	w:chase s:er.agent
+chastity	w:chaste s:ity
+cheaply	w:cheap s:ly
+cheater	w:cheat s:er.agent
+checker	w:check s:er.agent
+cheeky	w:cheek s:y
+cheerleader	w:cheerlead s:er.agent
+cheery	w:cheer s:y
+chemically	w:chemical s:ly
+chemistry	w:chemist s:ery:ry
+chewy	w:chew s:y
+chiefly	w:chief s:ly
+childhood	w:child s:hood
+childishness	w:childish s:ness
+chilean	w:chile s:ian:an
+chilly	w:chill s:y
+chirpy	w:chirp s:y
+chivalrous	w:chivalry s:ous
+choker	w:choke s:er.agent
+chopper	w:chop s:er.agent
+choreographer	w:choreograph s:er.agent
+christian	w:christ s:ian
+christianity	w:christ s:ian s:ity
+chronicler	w:chronicle s:er.agent
+chronological	r:chron:chron s:logy s:al:ical
+chunky	w:chunk s:y
+cinematographer	w:cinematography s:er.agent
+circulation	w:circulate s:tion:ion
+circumcision	w:circumcise s:tion:ion
+circumference	p:circum r:fer:fer s:ance:ence
+circumvent	p:circum r:vent:vent
+citation	w:cite s:tion:ation
+citizenship	w:citizen s:ship
+civilisation	w:civilise s:tion:ation
+civility	w:civil s:ity
+civilization	w:civilize s:tion:ation
+clapper	w:clap s:er.agent
+classically	w:classical s:ly
+classify	w:class s:ify
+classy	w:class s:y
+cleanliness	w:clean s:ly s:ness
+cleanly	w:clean s:ly
+cleanser	w:cleanse s:er.agent
+clearance	w:clear s:ance
+clearly	w:clear s:ly
+cleavage	w:cleave s:age
+cleaver	w:cleave s:er.agent
+cleverly	w:clever s:ly
+cleverness	w:clever s:ness
+climatic	w:climate s:ic
+climber	w:climb s:er.agent
+clincher	w:clinch s:er.agent
+clinical	w:clinic s:al
+clinically	w:clinic s:al s:ly
+clipper	w:clip s:er.agent
+closely	w:close s:ly
+closeness	w:close s:ness
+closure	w:close s:ure
+cloudy	w:cloud s:y
+clumsiness	w:clumsy s:ness
+coastal	w:coast s:al
+coaster	w:coast s:er.agent
+cobbler	w:cobble s:er.agent
+coercion	w:coerce s:tion:ion
+coexist	p:co w:exist
+coexistence	p:co w:exist s:ance:ence
+coherent	w:cohere s:ant:ent
+coincidence	w:coincide s:ance:ence
+coincidentally	w:coincidental s:ly
+coldly	w:cold s:ly
+coldness	w:cold s:ness
+collaboration	w:collaborate s:tion:ion
+collaborative	w:collaborate s:ive
+collaborator	w:collaborate s:er.agent:or
+collect	p:con:col r:lect:lect
+collectible	p:con:col r:lect:lect s:able:ible
+collecting	p:con:col r:lect:lect s:ing.noun
+collection	p:con:col r:lect:lect s:tion:ion
+collective	p:con:col r:lect:lect s:ive
+collectively	p:con:col r:lect:lect s:ive s:ly
+collector	p:con:col r:lect:lect s:er.agent:or
+collider	w:collide s:er.agent
+colonial	w:colony s:al:ial
+colonization	w:colony s:ize s:tion:ation
+colonize	w:colony s:ize
+columnist	w:column s:ist
+combatant	w:combat s:ant
+combative	w:combat s:ive
+combination	w:combine s:tion:ation
+combustion	w:combust s:tion:ion
+comer	w:come s:er.agent
+comforter	w:comfort s:er.agent
+command	p:con:com r:mand:mand
+commandant	p:con:com r:mand:mand s:ant.noun
+commandeer	p:con:com r:mand:mand s:eer
+commander	p:con:com r:mand:mand s:er.agent
+commandment	p:con:com r:mand:mand s:ment
+commemoration	w:commemorate s:tion:ion
+commencement	w:commence s:ment
+commendation	w:commend s:tion:ation
+commentary	w:comment s:ary
+commentator	w:comment s:ate s:er.agent:or
+commercial	w:commerce s:al:ial
+commercially	w:commerce s:al:ial s:ly
+commissar	p:con:com r:mit:miss s:er.agent:ar
+commissary	p:con:com r:mit:miss s:ary
+commission	p:con:com r:mit:miss s:tion:ion
+commissioner	p:con:com r:mit:miss s:tion:ion s:er.agent
+commit	p:con:com r:mit:mit
+commitment	p:con:com r:mit:mit s:ment
+committee	p:con:com r:mit:mit s:ee
+commonly	w:common s:ly
+commotion	p:con:com r:mov:mot s:tion:ion
+communal	w:commune s:al
+communication	w:communicate s:tion:ion
+communicator	w:communicate s:er.agent:or
+communion	w:commune s:tion:ion
+commuter	w:commute s:er.agent
+companionship	w:companion s:ship
+comparative	w:compare s:ive:ative
+comparatively	w:compare s:ive:ative s:ly
+compassionate	w:compassion s:ate
+compatibility	w:compatible s:ity
+compel	p:con:com r:pel:pel
+compelling	p:con:com r:pel:pel s:ling
+compensate	p:con:com r:pend:pens s:ate
+compensation	p:con:com r:pend:pens s:ate s:tion:ion
+competition	w:compete s:tion:ition
+competitive	w:compete s:ive:itive
+compilation	w:compile s:tion:ation
+complainant	w:complain s:ant.noun
+complementary	w:complement s:ary
+completely	w:complete s:ly
+completion	w:complete s:tion:ion
+complexity	w:complex s:ity
+compliance	p:con:com r:ply:ply s:ance
+compliant	p:con:com r:ply:ply s:ant
+complication	w:complicate s:tion:ion
+compliment	p:con:com r:ply:pli s:ment
+complimentary	p:con:com r:ply:pli s:ment s:ary
+comply	p:con:com r:ply:ply
+compose	p:con:com r:pos:pose
+composer	p:con:com r:pos:pose s:er.agent
+composing	p:con:com r:pos:pose s:ing.noun
+composition	p:con:com r:pos:pose s:tion:ition
+composure	p:con:com r:pos:pose s:ure
+compress	p:con:com r:press:press
+compressing	p:con:com r:press:press s:ing.noun
+compression	p:con:com r:press:press s:tion:ion
+compressor	p:con:com r:press:press s:er.agent:or
+compulsion	p:con:com r:pel:puls s:tion:ion
+compulsive	p:con:com r:pel:puls s:ive
+compulsory	p:con:com r:pel:puls s:ary:ory
+computation	w:compute s:tion:ation
+computer	w:compute s:er.agent
+concealment	w:conceal s:ment
+concede	p:con r:cede:cede
+conceive	p:con r:cept:ceive
+concentration	w:concentrate s:tion:ion
+concept	p:con r:cept:cept
+conception	p:con r:cept:cept s:tion:ion
+concession	p:con r:cede:cess s:tion:ion
+conclude	p:con r:clude:clude
+conclusion	p:con r:clude:clus s:tion:ion
+conclusive	p:con r:clude:clus s:ive
+conclusively	p:con r:clude:clus s:ive s:ly
+concoction	w:concoct s:tion:ion
+concretely	w:concrete s:ly
+concussion	w:concuss s:tion:ion
+condemnation	w:condemn s:tion:ation
+condensation	w:condense s:tion:ation
+condenser	w:condense s:er.agent
+conditioner	w:condition s:er.agent
+condolence	w:condole s:ance:ence
+conducive	p:con r:duct:duce s:ive
+conduct	p:con r:duct:duct
+conducting	p:con r:duct:duct s:ing.noun
+conductor	p:con r:duct:duct s:er.agent:or
+confederation	w:confederate s:tion:ion
+confer	p:con r:fer:fer
+conference	p:con r:fer:fer s:ance:ence
+confession	w:confess s:tion:ion
+confessor	w:confess s:er.agent:or
+confidant	w:confide s:ant.noun
+confidence	w:confide s:ance:ence
+confidentiality	w:confidential s:ity
+confidentially	w:confidential s:ly
+confidently	w:confident s:ly
+configuration	w:configure s:tion:ation
+confinement	w:confine s:ment
+confirmation	w:confirm s:tion:ation
+conform	p:con r:form:form
+conformity	p:con r:form:form s:ity
+confrontation	w:confront s:tion:ation
+confrontational	w:confront s:tion:ation s:al
+confusion	w:confuse s:tion:ion
+congenial	p:con r:gen:gen s:al:ial
+congeniality	p:con r:gen:gen s:al:ial s:ity
+congestion	w:congest s:tion:ion
+congestive	w:congest s:ive
+congratulation	w:congratulate s:tion:ion
+congregation	w:congregate s:tion:ion
+conjecture	p:con r:ject:ject s:ure
+conjunction	p:con r:junct:junct s:tion:ion
+connection	w:connect s:tion:ion
+connector	w:connect s:er.agent:or
+conqueror	w:conquer s:er.agent:or
+conquest	p:con r:quir:quest
+consciously	w:conscious s:ly
+consciousness	w:conscious s:ness
+conscription	p:con r:scrib:script s:tion:ion
+consequence	p:con r:sequ:sequ s:ance:ence
+consequently	p:con r:sequ:sequ s:ant:ent s:ly
+conservation	w:conserve s:tion:ation
+consideration	w:consider s:tion:ation
+consignment	w:consign s:ment
+consist	p:con r:sist:sist
+consistency	p:con r:sist:sist s:ance:ency
+consistent	p:con r:sist:sist s:ant:ent
+consistently	p:con r:sist:sist s:ant:ent s:ly
+consolation	w:console s:tion:ation
+conspiracy	p:con r:spir:spire s:acy
+conspire	p:con r:spir:spire
+constantly	w:constant s:ly
+constellation	w:constellate s:tion:ion
+constipation	w:constipate s:tion:ion
+constitution	w:constitute s:tion:ion
+constitutional	w:constitute s:tion:ion s:al
+constrictor	w:constrict s:er.agent:or
+construct	p:con r:struct:struct
+construction	p:con r:struct:struct s:tion:ion
+constructive	p:con r:struct:struct s:ive
+consultant	w:consult s:ant.noun
+consultation	w:consult s:tion:ation
+consumer	w:consume s:er.agent
+consummation	w:consummate s:tion:ion
+contain	p:con r:tain:tain
+container	p:con r:tain:tain s:er.agent
+containment	p:con r:tain:tain s:ment
+contamination	w:contaminate s:tion:ion
+contemplation	w:contemplate s:tion:ion
+contend	p:con r:tend:tend
+contender	p:con r:tend:tend s:er.agent
+contentment	w:content s:ment
+continental	w:continent s:al
+continually	w:continual s:ly
+continuance	w:continue s:ance
+continuation	w:continue s:tion:ation
+continuously	w:continuous s:ly
+contortionist	w:contort s:tion:ion s:ist
+contraception	p:contra r:cept:cept s:tion:ion
+contraceptive	p:contra r:cept:cept s:ive
+contract	p:con r:tract:tract
+contracting	p:con r:tract:tract s:ing.noun
+contraction	p:con r:tract:tract s:tion:ion
+contractor	p:con r:tract:tract s:er.agent:or
+contradict	p:contra r:dict:dict
+contradiction	p:contra r:dict:dict s:tion:ion
+contradictory	p:contra r:dict:dict s:ary:ory
+contribution	w:contribute s:tion:ion
+contributor	w:contribute s:er.agent:or
+controller	w:control s:er.agent
+controversial	w:controversy s:al:ial
+contusion	w:contuse s:tion:ion
+convalescent	w:convalesce s:ant.noun:ent
+conveniently	w:convenient s:ly
+convent	p:con r:vent:vent
+convention	p:con r:vent:vent s:tion:ion
+convergence	w:converge s:ance:ence
+conversation	p:con r:vert:verse s:tion:ation
+conversational	p:con r:vert:verse s:tion:ation s:al
+converse	p:con r:vert:verse
+conversely	p:con r:vert:verse s:ly
+conversion	p:con r:vert:vers s:tion:ion
+convert	p:con r:vert:vert
+converter	p:con r:vert:vert s:er.agent
+convertible	p:con r:vert:vert s:able:ible
+conveyance	w:convey s:ance
+conveyor	w:convey s:er.agent:or
+conviction	w:convict s:tion:ion
+convincingly	w:convincing s:ly
+cooker	w:cook s:er.agent
+cookery	w:cook s:ery
+coolant	w:cool s:ant.noun
+coolly	w:cool s:ly
+coolness	w:cool s:ness
+cooperation	p:co w:operate s:tion:ion
+cooperative	w:cooperate s:ive
+coordinate	p:co w:ordinate
+coordination	p:co w:ordinate s:tion:ion
+coordinator	p:co w:ordinate s:er.agent:or
+copier	w:copy s:er.agent
+copilot	p:co w:pilot
+copulation	w:copulate s:tion:ion
+cordially	w:cordial s:ly
+cordless	w:cord s:less
+corky	w:cork s:y
+corny	w:corn s:y
+coronary	w:corona s:ery:ry
+coronation	w:coronate s:tion:ion
+corporation	w:corporate s:tion:ion
+correction	w:correct s:tion:ion
+correctional	w:correct s:tion:ion s:al
+corrective	w:correct s:ive
+correctness	w:correct s:ness
+correlation	w:correlate s:tion:ion
+correspondence	w:correspond s:ance:ence
+correspondent	w:correspond s:ant.noun:ent
+corroboration	w:corroborate s:tion:ion
+corrupt	p:con:cor r:rupt:rupt
+corruption	p:con:cor r:rupt:rupt s:tion:ion
+cosmological	w:cosmology s:al:ical
+costly	w:cost s:ly.adj
+counselling	w:counsel s:ling
+counsellor	w:counsel s:er.agent:or
+counselor	w:counsel s:er.agent:or
+counteract	p:counter w:act
+counterattack	p:counter w:attack
+counterclockwise	p:counter w:clockwise
+counterfeiter	w:counterfeit s:er.agent
+counterintelligence	p:counter w:intelligence
+counterterrorism	p:counter r:terr:terr s:er.agent:or s:ism
+courageous	w:courage s:ous:eous
+courageously	w:courage s:ous:eous s:ly
+coventry	p:co r:vent:vent s:ery:ry
+coverage	w:cover s:age
+covert	p:co r:vert:vert
+covertly	p:co r:vert:vert s:ly
+cowardly	w:coward s:ly.adj
+cracker	w:crack s:er.agent
+craftsmanship	w:craftsman s:ship
+crafty	w:craft s:y
+cranky	w:crank s:y
+crapper	w:crap s:er.agent
+crasher	w:crash s:er.agent
+crawler	w:crawl s:er.agent
+crazily	w:craze s:y s:ly
+craziness	w:craze s:y s:ness
+crazy	w:craze s:y
+creaky	w:creak s:y
+creamy	w:cream s:y
+creation	w:create s:tion:ion
+creative	w:create s:ive
+creatively	w:create s:ive s:ly
+creativity	w:create s:ive s:ity
+creator	w:create s:er.agent:or
+creature	w:create s:ure
+credibility	r:cred:cred s:able:ible s:ity
+credible	r:cred:cred s:able:ible
+creditor	w:credit s:er.agent:or
+creeper	w:creep s:er.agent
+creepy	w:creep s:y
+cremation	w:cremate s:tion:ion
+cricketer	w:cricket s:er.agent
+crier	w:cry s:er.agent
+criminality	w:criminal s:ity
+criminally	w:criminal s:ly
+crispy	w:crisp s:y
+critical	w:critic s:al
+critically	w:critic s:al s:ly
+criticize	w:critic s:ize
+crooner	w:croon s:er.agent
+crucially	w:crucial s:ly
+crudely	w:crude s:ly
+cruelly	w:cruel s:ly
+cruiser	w:cruise s:er.agent
+crusader	w:crusade s:er.agent
+crusher	w:crush s:er.agent
+crusty	w:crust s:y
+cryogenic	w:cryogen s:ic
+cubic	w:cube s:ic
+cuddly	w:cuddle s:y
+culmination	w:culminate s:tion:ion
+culpability	w:culpable s:ity
+cultivation	w:cultivate s:tion:ion
+cultural	w:culture s:al
+culturally	w:culture s:al s:ly
+cumulative	w:cumulate s:ive
+curable	w:cure s:able
+curiously	w:curious s:ly
+curly	w:curl s:y
+currently	w:current s:ly
+curvy	w:curve s:y
+custodial	w:custody s:al:ial
+customary	w:custom s:ary
+cuteness	w:cute s:ness
+cutter	w:cut s:er.agent
+cyclist	w:cycle s:ist
+cynical	w:cynic s:al
+cystic	w:cyst s:ic
+daily	w:day s:ly
+dalliance	w:dally s:ance
+damnation	w:damn s:tion:ation
+dancer	w:dance s:er.agent
+dangerous	w:danger s:ous
+dangerously	w:danger s:ous s:ly
+darkly	w:dark s:ly
+darkness	w:dark s:ness
+darwinian	w:darwin s:ian
+dastardly	w:dastard s:ly.adj
+deadly	w:dead s:ly.adj
+deafness	w:deaf s:ness
+dealer	w:deal s:er.agent
+dealership	w:deal s:er.agent s:ship
+dearly	w:dear s:ly
+deathly	w:death s:ly.adj
+debatable	w:debate s:able
+debauchery	w:debauch s:ery
+decanter	w:decant s:er.agent
+deceive	p:de r:cept:ceive
+deceiver	p:de r:cept:ceive s:er.agent
+decently	w:decent s:ly
+deception	p:de r:cept:cept s:tion:ion
+deceptive	p:de r:cept:cept s:ive
+deceptively	p:de r:cept:cept s:ive s:ly
+decidedly	w:decided s:ly
+decisively	w:decisive s:ly
+declaration	w:declare s:tion:ation
+decode	p:de w:code
+decoder	p:de w:code s:er.agent
+decoding	p:de w:code s:ing.noun
+decomposition	w:decompose s:tion:ition
+decompress	p:de p:con:com r:press:press
+decompression	p:de p:con:com r:press:press s:tion:ion
+decontamination	p:de w:contaminate s:tion:ion
+decorate	w:decor s:ate
+decoration	w:decor s:ate s:tion:ion
+decorative	w:decor s:ate s:ive
+decorator	w:decor s:ate s:er.agent:or
+decryption	w:decrypt s:tion:ion
+dedication	w:dedicate s:tion:ion
+deduce	p:de r:duct:duce
+deduct	p:de r:duct:duct
+deductible	p:de r:duct:duct s:able:ible
+deduction	p:de r:duct:duce s:tion
+deductive	p:de r:duct:duct s:ive
+deeply	w:deep s:ly
+defamation	w:defame s:tion:ation
+defeatist	w:defeat s:ist
+defect	p:de r:fect:fect
+defection	p:de r:fect:fect s:tion:ion
+defective	p:de r:fect:fect s:ive
+defector	p:de r:fect:fect s:er.agent:or
+defendant	w:defend s:ant.noun
+defender	w:defend s:er.agent
+defer	p:de r:fer:fer
+deference	p:de r:fer:fer s:ance:ence
+defiance	w:defy s:ance
+defiant	w:defy s:ant
+defibrillator	p:de w:fibrillate s:er.agent:or
+definition	w:define s:tion:ition
+deflect	p:de r:flect:flect
+deflection	p:de r:flect:flect s:tion:ion
+deflector	p:de r:flect:flect s:er.agent:or
+deformed	p:de w:formed
+deformity	p:de r:form:form s:ity
+defrost	p:de w:frost
+defuse	p:de w:fuse
+degas	p:de w:gas
+degeneration	w:degenerate s:tion:ion
+degenerative	w:degenerate s:ive
+degradation	p:de w:grade s:tion:ation
+degrade	p:de w:grade
+dehydration	p:de w:hydrate s:tion:ion
+delectable	p:de r:lect:lect s:able
+delegate	p:de r:leg:leg s:ate
+delegation	p:de r:leg:leg s:ate s:tion:ion
+deliberately	w:deliberate s:ly
+deliberation	w:deliberate s:tion:ion
+delicately	w:delicate s:ly
+deliciously	w:delicious s:ly
+delightfully	w:delightful s:ly
+deliverance	w:deliver s:ance
+delusional	w:delusion s:al
+demand	p:de r:mand:mand
+democracy	r:demo:demo s:cracy
+democratic	w:democrat s:ic
+demonic	w:demon s:ic
+demonstration	w:demonstrate s:tion:ion
+demotion	p:de r:mov:mot s:tion:ion
+denial	w:deny s:al.noun
+denomination	w:denominate s:tion:ion
+densely	w:dense s:ly
+density	w:dense s:ity
+departmental	w:department s:al
+departure	w:depart s:ure
+depend	p:de r:pend:pend
+dependable	p:de r:pend:pend s:able
+dependant	p:de r:pend:pend s:ant
+dependence	p:de r:pend:pend s:ance:ence
+dependency	p:de r:pend:pend s:ance:ency
+dependent	p:de r:pend:pend s:ant:ent
+depiction	w:depict s:tion:ion
+depletion	w:deplete s:tion:ion
+deployment	w:deploy s:ment
+deport	p:de r:port:port
+deportation	p:de r:port:port s:tion:ation
+depose	p:de r:pos:pose
+deposit	p:de w:posit
+deposition	p:de r:pos:pose s:tion:ition
+depravity	w:deprave s:ity
+depress	p:de r:press:press
+depressed	p:de w:pressed
+depression	p:de r:press:press s:tion:ion
+depressive	p:de r:press:press s:ive
+deprivation	w:deprive s:tion:ation
+derail	p:de w:rail
+dermatologist	w:dermatology s:ist
+derogatory	w:derogate s:ary:ory
+descendant	w:descend s:ant.noun
+descendent	w:descend s:ant.noun:ent
+describe	p:de r:scrib:scribe
+description	p:de r:scrib:script s:tion:ion
+descriptive	p:de r:scrib:script s:ive
+desecration	w:desecrate s:tion:ion
+deserter	w:desert s:er.agent
+desertion	w:desert s:tion:ion
+designation	w:designate s:tion:ion
+designer	w:design s:er.agent
+desist	p:de r:sist:sist
+desolation	w:desolate s:tion:ion
+desperately	w:desperate s:ly
+despicable	p:de r:spect:spic s:able
+despondent	w:despond s:ant:ent
+destabilize	p:de w:stabilize
+destination	w:destine s:tion:ation
+destroyer	w:destroy s:er.agent
+destruct	p:de r:struct:struct
+destruction	p:de r:struct:struct s:tion:ion
+destructive	p:de r:struct:struct s:ive
+detachment	w:detach s:ment
+detain	p:de r:tain:tain
+detainee	p:de r:tain:tain s:ee
+detainment	p:de r:tain:tain s:ment
+detection	w:detect s:tion:ion
+detector	w:detect s:er.agent:or
+detergent	w:deterge s:ant.noun:ent
+deterioration	w:deteriorate s:tion:ion
+determination	w:determine s:tion:ation
+deterrent	p:de r:terr:terr s:ant.noun:ent
+detonation	w:detonate s:tion:ion
+detonator	w:detonate s:er.agent:or
+detrimental	w:detriment s:al
+devastation	w:devastate s:tion:ion
+developer	w:develop s:er.agent
+development	w:develop s:ment
+developmental	w:develop s:ment s:al
+deviation	w:deviate s:tion:ion
+devising	p:de r:vis:vis s:ing.noun
+devotee	w:devote s:ee
+devotion	w:devote s:tion:ion
+dewy	w:dew s:y
+diagonally	w:diagonal s:ly
+dictation	w:dictate s:tion:ion
+dictator	w:dictate s:er.agent:or
+dictatorship	w:dictate s:er.agent:or s:ship
+diction	r:dict:dict s:tion:ion
+dietary	w:diet s:ary
+dieter	w:diet s:er.agent
+difference	w:differ s:ance:ence
+different	w:differ s:ant:ent
+differently	w:differ s:ant:ent s:ly
+digestion	w:digest s:tion:ion
+digestive	w:digest s:ive
+digger	w:dig s:er.agent
+digital	w:digit s:al
+digitally	w:digit s:al s:ly
+dilation	w:dilate s:tion:ion
+diligently	w:diligent s:ly
+dimensional	w:dimension s:al
+diner	w:dine s:er.agent
+dingy	w:dinge s:y
+dipper	w:dip s:er.agent
+directional	w:direction s:al
+directly	w:direct s:ly
+director	w:direct s:er.agent:or
+dirty	w:dirt s:y
+disadvantage	p:dis.not w:advantage
+disagree	p:dis.undo w:agree
+disagreeable	p:dis.not w:agree s:able
+disagreement	p:dis.undo w:agree s:ment
+disappear	p:dis.undo w:appear
+disappearance	p:dis.undo w:appear s:ance
+disappearing	p:dis.undo w:appear s:ing.noun
+disappointment	w:disappoint s:ment
+disapproval	p:dis.undo w:approve s:al.noun
+disapprove	p:dis.undo w:approve
+disarm	p:dis.undo w:arm
+disarmament	p:dis.not w:armament
+disarming	p:dis.undo w:arm s:ing.noun
+disassemble	p:dis.undo w:assemble
+disavow	p:dis.undo w:avow
+discard	p:dis.undo w:card
+discernible	w:discern s:able:ible
+discharge	p:dis.not w:charge
+disciplinary	w:discipline s:ary
+disclosure	w:disclose s:ure
+discoloration	p:dis.undo w:color s:tion:ation
+discomfort	p:dis.not w:comfort
+disconnect	p:dis.not w:connect
+disconnected	p:dis.not w:connected
+discontent	p:dis.not w:content
+discontinue	p:dis.undo w:continue
+discontinued	p:dis.not w:continued
+discordant	w:discord s:ant
+discourage	p:dis.undo w:courage
+discreetly	w:discreet s:ly
+discretionary	w:discretion s:ary
+discrimination	w:discriminate s:tion:ion
+discussion	w:discuss s:tion:ion
+disembark	p:dis.undo w:embark
+disenfranchised	p:dis.not w:enfranchised
+disengage	p:dis.undo w:engage
+disgustingly	w:disgusting s:ly
+dishonest	p:dis.not w:honest
+dishonesty	p:dis.not w:honesty
+dishonor	p:dis.not w:honor
+dishonorable	p:dis.not w:honor s:able
+dishonorably	p:dis.not w:honorably
+disillusion	p:dis.undo w:illusion
+disinfect	p:dis.undo p:in.into r:fect:fect
+disinfectant	p:dis.undo p:in.into r:fect:fect s:ant.noun
+disintegrate	p:dis.undo w:integrate
+disintegration	p:dis.undo w:integrate s:tion:ion
+dislike	p:dis.not w:like
+disliked	p:dis.not w:liked
+dislocation	p:dis.undo r:loc:loc s:ate s:tion:ion
+dislodge	p:dis.undo w:lodge
+disloyal	p:dis.not w:loyal
+disloyalty	p:dis.not w:loyalty
+dismemberment	w:dismember s:ment
+dismiss	p:dis.undo r:mit:miss
+dismissal	p:dis.undo r:mit:miss s:al.noun
+dismissive	p:dis.undo r:mit:miss s:ive
+disobedience	p:dis.not w:obedience
+disobedient	p:dis.not w:obedient
+disobey	p:dis.undo w:obey
+disorder	p:dis.not w:order
+disorderly	p:dis.not w:orderly
+disorganized	p:dis.not w:organized
+disorientation	p:dis.undo w:orient s:tion:ation
+dispatcher	w:dispatch s:er.agent
+dispel	p:dis.undo r:pel:pel
+dispensary	w:dispense s:ary
+dispensation	w:dispense s:tion:ation
+dispenser	w:dispense s:er.agent
+dispersal	w:disperse s:al.noun
+displace	p:dis.undo w:place
+displacement	p:dis.not w:place s:ment
+displease	p:dis.undo w:please
+displeased	p:dis.not w:pleased
+displeasure	p:dis.undo w:please s:ure
+disposal	p:dis.undo r:pos:pose s:al.noun
+dispose	p:dis.undo r:pos:pose
+disposition	p:dis.undo r:pos:pose s:tion:ition
+disproportionate	p:dis.not w:proportionate
+disprove	p:dis.undo w:prove
+disqualify	p:dis.undo w:qualify
+disreputable	p:dis.not w:reputable
+disrespect	p:dis.not p:re r:spect:spect
+disrespectful	p:dis.not p:re r:spect:spect s:ful
+disrupt	p:dis.undo r:rupt:rupt
+disruption	p:dis.undo r:rupt:rupt s:tion:ion
+disruptive	p:dis.undo r:rupt:rupt s:ive
+dissatisfaction	p:dis.not w:satisfaction
+dissection	w:dissect s:tion:ion
+dissertation	w:dissertate s:tion:ion
+disservice	p:dis.not w:service
+dissimilar	p:dis.not w:similar
+dissociative	w:dissociate s:ive
+dissolve	p:dis.undo w:solve
+dissolving	p:dis.undo w:solve s:ing.noun
+distantly	w:distant s:ly
+distillery	w:distill s:ery
+distinctly	w:distinct s:ly
+distortion	w:distort s:tion:ion
+distract	p:dis.undo r:tract:tract
+distraction	p:dis.undo r:tract:tract s:tion:ion
+distribution	w:distribute s:tion:ion
+distributor	w:distribute s:er.agent:or
+distrust	p:dis.not w:trust
+distrustful	p:dis.not w:trustful
+disturbance	w:disturb s:ance
+diver	w:dive s:er.agent
+diversionary	w:diversion s:ary
+diversity	w:diverse s:ity
+divination	w:divine s:tion:ation
+divinely	w:divine s:ly
+divinity	w:divine s:ity
+divisional	w:division s:al
+divorcee	w:divorce s:ee
+dizziness	w:dizzy s:ness
+docker	w:dock s:er.agent
+doctoral	w:doctor s:al
+documentary	w:document s:ary
+documentation	w:document s:tion:ation
+dodger	w:dodge s:er.agent
+dodgy	w:dodge s:y
+domination	w:dominate s:tion:ion
+donation	w:donate s:tion:ion
+dopey	w:dope s:y
+dosage	w:dose s:age
+downfall	p:down w:fall
+downhill	p:down w:hill
+downright	p:down w:right
+downstream	p:down w:stream
+downtime	p:down w:time
+downtown	p:down w:town
+downwind	p:down w:wind
+downy	w:down s:y
+drafty	w:draft s:y
+drainage	w:drain s:age
+drawer	w:draw s:er.agent
+dreadfully	w:dreadful s:ly
+dreamer	w:dream s:er.agent
+dreamy	w:dream s:y
+dresser	w:dress s:er.agent
+dressy	w:dress s:y
+drifter	w:drift s:er.agent
+drinker	w:drink s:er.agent
+driver	w:drive s:er.agent
+droopy	w:droop s:y
+drowsy	w:drowse s:y
+drudgery	w:drudge s:ery
+druggist	w:drug s:ist
+drummer	w:drum s:er.agent
+drunkenly	w:drunken s:ly
+drunkenness	w:drunken s:ness
+duality	w:dual s:ity
+duckling	w:duck s:ling
+dumpy	w:dump s:y
+duplicitous	w:duplicity s:ous
+dusky	w:dusk s:y
+duster	w:dust s:er.agent
+dusty	w:dust s:y
+dweller	w:dwell s:er.agent
+dyer	w:dye s:er.agent
+dysfunctional	w:dysfunction s:al
+eagerly	w:eager s:ly
+eagerness	w:eager s:ness
+earner	w:earn s:er.agent
+earnestly	w:earnest s:ly
+earthling	w:earth s:ling
+earthly	w:earth s:ly.adj
+earthy	w:earth s:y
+easily	w:easy s:ly
+eater	w:eat s:er.agent
+ecological	p:eco s:logy:logy s:al:ical
+ecology	p:eco s:logy:logy
+economic	w:economy s:ic
+economical	w:economy s:al:ical
+economist	w:economy s:ist
+ecosystem	p:eco w:system
+edgy	w:edge s:y
+editor	w:edit s:er.agent:or
+editorial	w:edit s:er.agent:or s:al:ial
+education	w:educate s:tion:ion
+educational	w:educate s:tion:ion s:al
+educator	w:educate s:er.agent:or
+edwardian	w:edward s:ian
+effective	w:effect s:ive
+effectively	w:effect s:ive s:ly
+effectiveness	w:effect s:ive s:ness
+efficiently	w:efficient s:ly
+effortlessly	w:effortless s:ly
+effusion	w:effuse s:tion:ion
+egotistical	w:egotist s:al:ical
+egyptian	w:egypt s:ian
+ejaculation	w:ejaculate s:tion:ion
+ejection	w:eject s:tion:ion
+ejector	w:eject s:er.agent:or
+elasticity	w:elastic s:ity
+elation	w:elate s:tion:ion
+election	w:elect s:tion:ion
+elective	w:elect s:ive
+electoral	w:elect s:er.agent:or s:al
+electricity	w:electric s:ity
+electrocution	w:electrocute s:tion:ion
+electronic	w:electron s:ic
+elegantly	w:elegant s:ly
+elemental	w:element s:al
+elementary	w:element s:ary
+elevation	w:elevate s:tion:ion
+elevator	w:elevate s:er.agent:or
+eligibility	w:eligible s:ity
+elimination	w:eliminate s:tion:ion
+elizabethan	w:elizabeth s:ian:an
+eloquently	w:eloquent s:ly
+emancipation	w:emancipate s:tion:ion
+embankment	p:en:em w:bank s:ment
+embarrassment	w:embarrass s:ment
+embezzlement	w:embezzle s:ment
+embezzler	w:embezzle s:er.agent
+embodiment	p:en:em w:body s:ment
+embody	p:en:em w:body
+emergence	w:emerge s:ance:ence
+emergent	w:emerge s:ant:ent
+emigration	w:emigrate s:tion:ion
+eminently	w:eminent s:ly
+emitter	w:emit s:er.agent
+emotion	w:emote s:tion:ion
+emotional	w:emote s:tion:ion s:al
+emotionally	w:emote s:tion:ion s:al s:ly
+empathize	p:en:em r:path:path s:ize
+employee	w:employ s:ee
+employer	w:employ s:er.agent
+employment	w:employ s:ment
+empower	p:en:em w:power
+empowerment	p:en:em w:power s:ment
+emptiness	w:empty s:ness
+enable	p:en w:able
+enact	p:en w:act
+encampment	p:en w:camp s:ment
+enchantment	w:enchant s:ment
+encircle	p:en w:circle
+enclose	p:en w:close
+enclosure	p:en w:close s:ure
+encourage	p:en w:courage
+encouragement	p:en w:courage s:ment
+encryption	w:encrypt s:tion:ion
+endanger	p:en w:danger
+endearment	w:endear s:ment
+endlessly	w:endless s:ly
+endorsement	w:endorse s:ment
+endowment	w:endow s:ment
+endurance	w:endure s:ance
+energize	w:energy s:ize
+enforcement	w:enforce s:ment
+enforcer	w:enforce s:er.agent
+engagement	w:engage s:ment
+engineer	w:engine s:eer
+engineering	w:engine s:eer s:ing.noun
+enhancement	w:enhance s:ment
+enjoyment	w:enjoy s:ment
+enlarge	p:en w:large
+enlargement	p:en w:large s:ment
+enlightenment	w:enlighten s:ment
+enlistment	w:enlist s:ment
+enormously	w:enormous s:ly
+enquire	p:en r:quir:quire
+enquirer	p:en r:quir:quire s:er.agent
+enrich	p:en w:rich
+enrichment	p:en w:rich s:ment
+enrollment	w:enroll s:ment
+enslave	p:en w:slave
+enslavement	p:en w:slave s:ment
+entail	p:en w:tail
+entanglement	w:entangle s:ment
+entertainer	w:entertain s:er.agent
+entertainment	w:entertain s:ment
+entirely	w:entire s:ly
+entitlement	p:en w:title s:ment
+entomologist	w:entomology s:ist
+entrap	p:en w:trap
+entrapment	p:en w:trap s:ment
+entrepreneurial	w:entrepreneur s:al:ial
+entrust	p:en w:trust
+envious	w:envy s:ous:ious
+environmental	w:environment s:al
+environmentally	w:environment s:al s:ly
+equality	w:equal s:ity
+equally	w:equal s:ly
+equation	w:equate s:tion:ion
+equator	w:equate s:er.agent:or
+equatorial	w:equate s:er.agent:or s:al:ial
+equipment	w:equip s:ment
+eradication	w:eradicate s:tion:ion
+eraser	w:erase s:er.agent
+erection	w:erect s:tion:ion
+errant	w:err s:ant
+error	w:err s:er.agent:or
+eruption	w:erupt s:tion:ion
+escalation	w:escalate s:tion:ion
+escapee	w:escape s:ee
+especially	w:especial s:ly
+essentially	w:essential s:ly
+establishment	w:establish s:ment
+estimation	w:estimate s:tion:ion
+eternally	w:eternal s:ly
+ethically	w:ethical s:ly
+ethnicity	w:ethnic s:ity
+euphoric	w:euphory s:ic
+european	w:europe s:ian:an
+evacuation	w:evacuate s:tion:ion
+evaluation	w:evaluate s:tion:ion
+evangelical	w:evangel s:al:ical
+evaporation	w:evaporate s:tion:ion
+evenly	w:even s:ly
+eventually	w:eventual s:ly
+eviction	w:evict s:tion:ion
+evidently	w:evident s:ly
+evilly	w:evil s:ly
+evolutionary	w:evolution s:ary
+exactly	w:exact s:ly
+exaggeration	w:exaggerate s:tion:ion
+examination	w:examine s:tion:ation
+examiner	w:examine s:er.agent
+excavation	w:excavate s:tion:ion
+excavator	w:excavate s:er.agent:or
+exceed	p:ex r:cede:ceed
+excellence	w:excel s:ance:ence
+excellent	w:excel s:ant:ent
+excellently	w:excel s:ant:ent s:ly
+except	p:ex r:cept:cept
+exception	p:ex r:cept:cept s:tion:ion
+exceptional	p:ex r:cept:cept s:tion:ion s:al
+exceptionally	p:ex r:cept:cept s:tion:ion s:al s:ly
+excess	p:ex r:cede:cess
+excessive	p:ex r:cede:cess s:ive
+excessively	p:ex r:cede:cess s:ive s:ly
+excitedly	w:excited s:ly
+excitement	w:excite s:ment
+exclude	p:ex r:clude:clude
+exclusion	p:ex r:clude:clus s:tion:ion
+exclusive	p:ex r:clude:clus s:ive
+exclusively	p:ex r:clude:clus s:ive s:ly
+excommunication	w:excommunicate s:tion:ion
+execution	w:execute s:tion:ion
+executioner	w:execute s:tion:ion s:er.agent
+executor	w:execute s:er.agent:or
+exemplary	w:exemplar s:y
+exemption	w:exempt s:tion:ion
+exertion	w:exert s:tion:ion
+exhaustion	w:exhaust s:tion:ion
+exhibition	w:exhibit s:tion:ion
+exhilaration	w:exhilarate s:tion:ion
+exhumation	w:exhume s:tion:ation
+existence	w:exist s:ance:ence
+expectancy	w:expect s:ance:ancy
+expectant	w:expect s:ant
+expectation	w:expect s:tion:ation
+expedition	p:ex r:ped:ped s:tion:ition
+expeditionary	p:ex r:ped:ped s:tion:ition s:ary
+expel	p:ex r:pel:pel
+expelling	p:ex r:pel:pel s:ling
+expend	p:ex r:pend:pend
+expendable	p:ex r:pend:pend s:able
+expensive	p:ex r:pend:pens s:ive
+experimental	w:experiment s:al
+experimentation	w:experiment s:tion:ation
+expertly	w:expert s:ly
+expiration	w:expire s:tion:ation
+explicitly	w:explicit s:ly
+exploitation	w:exploit s:tion:ation
+exploration	w:explore s:tion:ation
+explorer	w:explore s:er.agent
+exponentially	w:exponential s:ly
+export	p:ex r:port:port
+exporting	p:ex r:port:port s:ing.noun
+expose	p:ex r:pos:pose
+exposition	p:ex r:pos:pos s:tion:ition
+exposure	p:ex r:pos:pose s:ure
+express	p:ex r:press:press
+expression	p:ex r:press:press s:tion:ion
+expressive	p:ex r:press:press s:ive
+expressly	p:ex r:press:press s:ly
+expulsion	p:ex r:pel:puls s:tion:ion
+exquisitely	w:exquisite s:ly
+extend	p:ex r:tend:tend
+extension	p:ex r:tend:tens s:tion:ion
+extensive	p:ex r:tend:tens s:ive
+extensively	p:ex r:tend:tens s:ive s:ly
+exterminator	w:exterminate s:er.agent:or
+externally	w:external s:ly
+extinguisher	w:extinguish s:er.agent
+extortion	w:extort s:tion:ion
+extract	p:ex r:tract:tract
+extraction	p:ex r:tract:tract s:tion:ion
+extractor	p:ex r:tract:tract s:er.agent:or
+extracurricular	p:extra w:curricular
+extradition	w:extradite s:tion:ion
+extraordinarily	p:extra w:ordinary s:ly
+extraordinary	p:extra w:ordinary
+extraterrestrial	p:extra w:terrestrial
+extremely	w:extreme s:ly
+extremity	w:extreme s:ity
+fabrication	w:fabricate s:tion:ion
+facilitator	w:facilitate s:er.agent:or
+facility	w:facile s:ity
+failure	w:fail s:ure
+faintly	w:faint s:ly
+fairly	w:fair s:ly
+fairness	w:fair s:ness
+faithfully	w:faithful s:ly
+faithfulness	w:faithful s:ness
+faker	w:fake s:er.agent
+falconer	w:falcon s:er.agent
+falsely	w:false s:ly
+familial	w:family s:al:ial
+familiarity	w:familiar s:ity
+famous	w:fame s:ous
+famously	w:fame s:ous s:ly
+fanatical	w:fanatic s:al
+fancier	w:fancy s:er.agent
+fantasize	w:fantasy s:ize
+farmer	w:farm s:er.agent
+fascination	w:fascinate s:tion:ion
+fatality	w:fatal s:ity
+fatally	w:fatal s:ly
+fatherly	w:father s:ly.adj
+faulty	w:fault s:y
+fearfully	w:fearful s:ly
+fearlessly	w:fearless s:ly
+federation	w:federate s:tion:ion
+feeder	w:feed s:er.agent
+fellowship	w:fellow s:ship
+felonious	w:felony s:ous:ious
+femininity	w:feminine s:ity
+fender	w:fend s:er.agent
+fermentation	w:ferment s:tion:ation
+ferociously	w:ferocious s:ly
+fertility	w:fertile s:ity
+fertilization	w:fertilize s:tion:ation
+fertilizer	w:fertilize s:er.agent
+fervently	w:fervent s:ly
+feverish	w:fever s:ish
+fictional	w:fiction s:al
+fiddler	w:fiddle s:er.agent
+fidgety	w:fidget s:y
+fielder	w:field s:er.agent
+fiercely	w:fierce s:ly
+fighter	w:fight s:er.agent
+figuratively	w:figurative s:ly
+filler	w:fill s:er.agent
+filthy	w:filth s:y
+finally	w:final s:ly
+financial	w:finance s:al:ial
+financially	w:finance s:al:ial s:ly
+finder	w:find s:er.agent
+finely	w:fine s:ly
+firmly	w:firm s:ly
+firmness	w:firm s:ness
+fiscal	w:fisc s:al
+fisher	w:fish s:er.agent
+fishy	w:fish s:y
+fitness	w:fit s:ness
+fitter	w:fit s:er.agent
+fixation	w:fixate s:tion:ion
+fixer	w:fix s:er.agent
+fizzy	w:fizz s:y
+flaky	w:flake s:y
+flasher	w:flash s:er.agent
+flashy	w:flash s:y
+flatly	w:flat s:ly
+flatterer	w:flatter s:er.agent
+flawlessly	w:flawless s:ly
+fleshy	w:flesh s:y
+flexibility	w:flex s:able:ible s:ity
+flexible	w:flex s:able:ible
+flier	w:fly s:er.agent
+flipper	w:flip s:er.agent
+flirtation	w:flirt s:tion:ation
+floater	w:float s:er.agent
+flowery	w:flower s:y
+fluctuation	w:fluctuate s:tion:ion
+fluently	w:fluent s:ly
+fluffy	w:fluff s:y
+fluorescent	w:fluoresce s:ant:ent
+flyer	w:fly s:er.agent
+folder	w:fold s:er.agent
+folksy	w:folks s:y
+follower	w:follow s:er.agent
+fondly	w:fond s:ly
+fondness	w:fond s:ness
+foolishly	w:foolish s:ly
+foolishness	w:foolish s:ness
+footballer	w:football s:er.agent
+forcefully	w:forceful s:ly
+forcible	w:force s:able:ible
+forearm	p:fore w:arm
+foreclosure	w:foreclose s:ure
+forefinger	p:fore w:finger
+forefront	p:fore w:front
+foregone	p:fore w:gone
+foreman	p:fore w:man
+foreskin	p:fore w:skin
+forestry	w:forest s:ery:ry
+foretell	p:fore w:tell
+forfeiture	w:forfeit s:ure
+forger	w:forge s:er.agent
+forgery	w:forge s:ery
+forgetfulness	w:forgetful s:ness
+formality	w:formal s:ity
+formally	w:formal s:ly
+formation	w:form s:tion:ation
+fornication	w:fornicate s:tion:ion
+fortify	w:fort s:ify
+fortunately	w:fortunate s:ly
+foundation	w:found s:tion:ation
+founder	w:found s:er.agent
+fowler	w:fowl s:er.agent
+foxy	w:fox s:y
+fraction	r:fract:fract s:tion:ion
+fragility	w:fragile s:ity
+frankly	w:frank s:ly
+frankness	w:frank s:ness
+freakishly	w:freakish s:ly
+freeloader	w:freeload s:er.agent
+freely	w:free s:ly
+freezer	w:freeze s:er.agent
+freighter	w:freight s:er.agent
+frequently	w:frequent s:ly
+freshener	w:freshen s:er.agent
+freshly	w:fresh s:ly
+freshness	w:fresh s:ness
+freudian	w:freud s:ian
+friendliness	w:friend s:ly.adj s:ness
+friendly	w:friend s:ly.adj
+friendship	w:friend s:ship
+frighteningly	w:frightening s:ly
+frilly	w:frill s:y
+frizzy	w:frizz s:y
+frontal	w:front s:al
+frosty	w:frost s:y
+frothy	w:froth s:y
+fruition	w:fruit s:tion:ion
+fruity	w:fruit s:y
+frustration	w:frustrate s:tion:ion
+fryer	w:fry s:er.agent
+fulfillment	w:fulfill s:ment
+fulfilment	w:fulfil s:ment
+fullness	w:full s:ness
+functional	w:function s:al
+fundamentally	w:fundamental s:ly
+funky	w:funk s:y
+funnily	w:funny s:ly
+furious	w:fury s:ous:ious
+furiously	w:fury s:ous:ious s:ly
+fusion	w:fuse s:tion:ion
+fussy	w:fuss s:y
+futility	w:futile s:ity
+fuzzy	w:fuzz s:y
+gaelic	w:gael s:ic
+gaily	w:gay s:ly
+gambler	w:gamble s:er.agent
+gangster	w:gang s:ster
+gardener	w:garden s:er.agent
+gaseous	w:gas s:ous:eous
+gaudy	w:gaud s:y
+gaussian	w:gauss s:ian
+generally	w:general s:ly
+generation	w:generate s:tion:ion
+generator	w:generate s:er.agent:or
+generously	w:generous s:ly
+gentlemanly	w:gentleman s:ly.adj
+gentleness	w:gentle s:ness
+genuinely	w:genuine s:ly
+geographic	p:geo r:graph:graph s:y s:ic
+geographical	p:geo r:graph:graph s:y s:al:ical
+geography	p:geo r:graph:graph s:y
+geological	p:geo s:logy:logy s:al:ical
+geologist	p:geo s:logy:logy s:ist
+geology	p:geo s:logy:logy
+geometric	w:geometry s:ic
+georgian	w:george s:ian
+geothermal	p:geo w:thermal
+germanic	w:german s:ic
+gestation	w:gestate s:tion:ion
+ghostly	w:ghost s:ly.adj
+giver	w:give s:er.agent
+gladly	w:glad s:ly
+gladness	w:glad s:ness
+glamorous	w:glamor s:ous
+glassy	w:glass s:y
+glider	w:glide s:er.agent
+global	w:globe s:al
+globalization	w:globalize s:tion:ation
+globally	w:globe s:al s:ly
+gloomy	w:gloom s:y
+glorify	w:glory s:ify
+glorious	w:glory s:ous:ious
+gloriously	w:glory s:ous:ious s:ly
+gnarly	w:gnarl s:y
+godliness	w:god s:ly.adj s:ness
+godly	w:god s:ly.adj
+golfer	w:golf s:er.agent
+goodness	w:good s:ness
+gothic	w:goth s:ic
+governance	w:govern s:ance
+government	w:govern s:ment
+governor	w:govern s:er.agent:or
+gracefully	w:graceful s:ly
+gracious	w:grace s:ous:ious
+graciously	w:grace s:ous:ious s:ly
+grader	w:grade s:er.agent
+gradually	w:gradual s:ly
+graduation	w:graduate s:tion:ion
+grainy	w:grain s:y
+graphic	w:graph s:ic
+grassy	w:grass s:y
+gratefully	w:grateful s:ly
+grater	w:grate s:er.agent
+gravely	w:grave s:ly
+gravitation	w:grave s:ity s:ate s:tion:ion
+gravitational	w:grave s:ity s:ate s:tion:ion s:al
+gravity	w:grave s:ity
+greasy	w:grease s:y
+greatly	w:great s:ly
+greatness	w:great s:ness
+greedy	w:greed s:y
+greenery	w:green s:ery
+gregorian	w:gregory s:ian
+grimy	w:grime s:y
+grinder	w:grind s:er.agent
+grossly	w:gross s:ly
+grouchy	w:grouch s:y
+grounder	w:ground s:er.agent
+grower	w:grow s:er.agent
+growth	w:grow s:th
+grumpy	w:grump s:y
+guardianship	w:guardian s:ship
+guidance	w:guide s:ance
+guilty	w:guilt s:y
+guitarist	w:guitar s:ist
+gunner	w:gun s:er.agent
+gutsy	w:guts s:y
+gynaecologist	w:gynaecology s:ist
+gynecologist	w:gynecology s:ist
+gyroscope	w:gyro s:scope
+hacker	w:hack s:er.agent
+hairy	w:hair s:y
+haitian	w:haiti s:ian:an
+hallucination	w:hallucinate s:tion:ion
+hallucinogenic	w:hallucinogen s:ic
+handler	w:handle s:er.agent
+handsomely	w:handsome s:ly
+hanger	w:hang s:er.agent
+happily	w:happy s:ly
+happiness	w:happy s:ness
+harassment	w:harass s:ment
+hardness	w:hard s:ness
+harmonic	w:harmony s:ic
+harmonious	w:harmony s:ous:ious
+harmonize	w:harmony s:ize
+harshly	w:harsh s:ly
+harshness	w:harsh s:ness
+harvester	w:harvest s:er.agent
+hastily	w:haste s:y s:ly
+hasty	w:haste s:y
+hater	w:hate s:er.agent
+hatter	w:hat s:er.agent
+hawaiian	w:hawaii s:ian:an
+hawker	w:hawk s:er.agent
+hazardous	w:hazard s:ous
+hazy	w:haze s:y
+header	w:head s:er.agent
+headliner	w:headline s:er.agent
+heady	w:head s:y
+healer	w:heal s:er.agent
+healthy	w:health s:y
+heartily	w:heart s:y s:ly
+hearty	w:heart s:y
+heater	w:heat s:er.agent
+heavenly	w:heaven s:ly.adj
+heavily	w:heavy s:ly
+heaviness	w:heavy s:ness
+heckler	w:heckle s:er.agent
+hefty	w:heft s:y
+helper	w:help s:er.agent
+helplessly	w:helpless s:ly
+helplessness	w:helpless s:ness
+hemorrhagic	w:hemorrhage s:ic
+herbal	w:herb s:al.noun
+herder	w:herd s:er.agent
+hereditary	w:heredity s:ary
+heroic	w:hero s:ic
+hesitation	w:hesitate s:tion:ion
+hibernation	w:hibernate s:tion:ion
+hideously	w:hideous s:ly
+highly	w:high s:ly
+highness	w:high s:ness
+hijacker	w:hijack s:er.agent
+hiker	w:hike s:er.agent
+hilly	w:hill s:y
+hinduism	w:hindu s:ism
+historic	w:history s:ic
+historical	w:history s:al:ical
+historically	w:history s:al:ical s:ly
+hitchhiker	w:hitchhike s:er.agent
+hitter	w:hit s:er.agent
+hoarder	w:hoard s:er.agent
+hoarsely	w:hoarse s:ly
+holder	w:hold s:er.agent
+holiness	w:holy s:ness
+holographic	w:holograph s:ic
+homelessness	w:homeless s:ness
+homely	w:home s:ly.adj
+homeopathic	w:homeopathy s:ic
+homey	w:home s:y
+homicidal	w:homicide s:al
+homophobia	w:homo s:phobia
+homosexuality	w:homosexual s:ity
+honestly	w:honest s:ly
+honorable	w:honor s:able
+honorary	w:honor s:ary
+hooker	w:hook s:er.agent
+hooter	w:hoot s:er.agent
+hopefully	w:hopeful s:ly
+hopelessly	w:hopeless s:ly
+hopelessness	w:hopeless s:ness
+hopper	w:hop s:er.agent
+horizontally	w:horizontal s:ly
+hormonal	w:hormone s:al
+horny	w:horn s:y
+hospitalization	w:hospital s:ize s:tion:ation
+hostility	w:hostile s:ity
+hotness	w:hot s:ness
+hourly	w:hour s:ly.adj
+housekeeper	w:housekeep s:er.agent
+huffy	w:huff s:y
+hugger	w:hug s:er.agent
+humanity	w:human s:ity
+humanly	w:human s:ly
+humidity	w:humid s:ity
+humiliation	w:humiliate s:tion:ion
+hummer	w:hum s:er.agent
+humorous	w:humor s:ous
+hungarian	w:hungary s:ian
+hunter	w:hunt s:er.agent
+hurriedly	w:hurried s:ly
+hustler	w:hustle s:er.agent
+hydration	w:hydrate s:tion:ion
+hydroelectric	p:hydro w:electric
+hydrogen	p:hydro r:gen:gen
+hygienic	w:hygiene s:ic
+hyperactive	p:hyper w:active
+hypertension	p:hyper r:tend:tens s:tion:ion
+hypothetically	w:hypothetical s:ly
+hysterically	w:hysterical s:ly
+iconic	w:icon s:ic
+idealism	w:ideal s:ism
+ideally	w:ideal s:ly
+identifiable	w:identify s:able
+ideological	w:ideology s:al:ical
+idiotic	w:idiot s:ic
+idleness	w:idle s:ness
+idolize	w:idol s:ize
+idyllic	w:idyll s:ic
+ignition	w:ignite s:tion:ion
+ignorance	w:ignore s:ance
+illegal	p:in.not:il w:legal
+illegally	p:in.not:il w:legal s:ly
+illegitimate	p:in.not:il w:legitimate
+illicit	p:in.not:il w:licit
+illiterate	p:in.not:il w:literate
+illness	w:ill s:ness
+illogical	p:in.not:il w:logical
+illumination	w:illuminate s:tion:ion
+illusionist	w:illusion s:ist
+illustration	w:illustrate s:tion:ion
+illustrator	w:illustrate s:er.agent:or
+imagery	w:image s:ery
+imagination	w:imagine s:tion:ation
+imaginative	w:imagine s:ive:ative
+imbalance	p:in.not:im w:balance
+imitation	w:imitate s:tion:ion
+immaterial	p:in.not:im w:material
+immature	p:in.not:im w:mature
+immeasurable	p:in.not:im w:measure s:able
+immediate	p:in.not:im w:mediate
+immediately	p:in.not:im w:mediate s:ly
+immensely	w:immense s:ly
+immensity	w:immense s:ity
+immersion	w:immerse s:tion:ion
+immigration	p:in.into:im w:migrate s:tion:ion
+immobile	p:in.not:im w:mobile
+immobilize	p:in.not:im w:mobile s:ize
+immoral	p:in.not:im w:moral
+immorality	p:in.not:im w:moral s:ity
+immortal	p:in.not:im w:mortal
+immortality	p:in.not:im w:mortal s:ity
+immovable	p:in.into:im r:mov:mov s:able
+immunity	w:immune s:ity
+immutable	p:in.not:im w:mutable
+impairment	w:impair s:ment
+impartial	p:in.not:im w:part s:al:ial
+impassable	p:in.not:im w:passable
+impatience	p:in.not:im w:patience
+impatient	p:in.not:im w:patient
+impatiently	p:in.not:im w:patient s:ly
+impeachment	w:impeach s:ment
+impenetrable	p:in.not:im w:penetrable
+imperfect	p:in.not:im p:per r:fect:fect
+imperfection	p:in.not:im p:per r:fect:fect s:tion:ion
+impersonal	p:in.not:im w:person s:al
+impersonation	w:impersonate s:tion:ion
+impersonator	w:impersonate s:er.agent:or
+impertinent	p:in.not:im w:pertinent
+impervious	p:in.not:im w:pervious
+implacable	p:in.not:im w:placable
+implant	p:in.into:im w:plant
+implanted	p:in.into:im w:planted
+implausible	p:in.not:im w:plausible
+implementation	w:implement s:tion:ation
+implication	w:implicate s:tion:ion
+implicitly	w:implicit s:ly
+imply	p:in.into:im r:ply:ply
+impolite	p:in.not:im w:polite
+import	p:in.into:im r:port:port
+importance	p:in.into:im r:port:port s:ance
+important	p:in.into:im r:port:port s:ant
+importantly	p:in.into:im r:port:port s:ant s:ly
+importer	p:in.into:im r:port:port s:er.agent
+importing	p:in.into:im r:port:port s:ing.noun
+impose	p:in.into:im r:pos:pose
+imposition	p:in.into:im r:pos:pose s:tion:ition
+impossibility	p:in.not:im w:possible s:ity
+impossible	p:in.not:im w:possible
+impossibly	p:in.not:im w:possibly
+impotence	p:in.not:im w:potence
+impotent	p:in.not:im w:potent
+impound	p:in.into:im w:pound
+impractical	p:in.not:im w:practice s:al
+impress	p:in.into:im r:press:press
+impression	p:in.into:im r:press:press s:tion:ion
+impressive	p:in.into:im r:press:press s:ive
+imprint	p:in.into:im w:print
+imprison	p:in.into:im w:prison
+imprisonment	p:in.into:im w:prison s:ment
+improbable	p:in.not:im w:probable
+improper	p:in.not:im w:proper
+improperly	p:in.not:im w:proper s:ly
+impropriety	p:in.not:im w:propriety
+improvement	w:improve s:ment
+improvisation	w:improvise s:tion:ation
+imprudent	p:in.not:im w:prudent
+impulsive	p:in.into:im r:pel:puls s:ive
+impulsively	p:in.into:im r:pel:puls s:ive s:ly
+impure	p:in.not:im w:pure
+impurity	p:in.not:im w:pure s:ity
+inability	p:in.not w:able s:ity
+inaccessible	p:in.not p:ad:ac r:cede:cess s:able:ible
+inaccurate	p:in.not w:accurate
+inaction	p:in.not w:act s:tion:ion
+inactive	p:in.not w:active
+inadequacy	p:in.not w:adequacy
+inadequate	p:in.not w:adequate
+inadmissible	p:in.not p:ad r:mit:miss s:able:ible
+inadvertently	p:in.not p:ad r:vert:vert s:ant:ent s:ly
+inanimate	p:in.not w:animate
+inappropriate	p:in.not w:appropriate
+inappropriately	p:in.not w:appropriate s:ly
+inaudible	p:in.not r:aud:aud s:able:ible
+inaudibly	p:in.not w:audibly
+inauguration	w:inaugurate s:tion:ion
+inauspicious	p:in.not w:auspicious
+incalculable	p:in.not w:calculable
+incapable	p:in.not w:capable
+incarceration	w:incarcerate s:tion:ion
+incarnation	w:incarnate s:tion:ion
+inception	p:in.into r:cept:cept s:tion:ion
+incessant	p:in.into r:cede:cess s:ant
+incessantly	p:in.into r:cede:cess s:ant s:ly
+incidentally	w:incidental s:ly
+incinerator	w:incinerate s:er.agent:or
+incision	w:incise s:tion:ion
+inclination	w:incline s:tion:ation
+include	p:in.into r:clude:clude
+inclusion	p:in.into r:clude:clus s:tion:ion
+inclusive	p:in.into r:clude:clus s:ive
+incoherent	p:in.not w:cohere s:ant:ent
+incoherently	p:in.not w:cohere s:ant:ent s:ly
+incomparable	p:in.not w:comparable
+incompatible	p:in.not w:compatible
+incompetence	p:in.not w:competence
+incompetent	p:in.not w:competent
+incomplete	p:in.not w:complete
+incomprehensible	p:in.not w:comprehensible
+inconclusive	p:in.not p:con r:clude:clus s:ive
+inconsequential	p:in.not w:consequential
+inconsiderate	p:in.not w:considerate
+inconsistency	p:in.not p:con r:sist:sist s:ance:ency
+inconsistent	p:in.not p:con r:sist:sist s:ant:ent
+inconsolable	p:in.not w:console s:able
+inconspicuous	p:in.not w:conspicuous
+incontinent	p:in.not w:continent
+inconvenience	p:in.not w:convenience
+inconvenient	p:in.not w:convenient
+incorporate	p:in.into w:corporate
+incorrect	p:in.not w:correct
+incorrectly	p:in.not w:correct s:ly
+incorrigible	p:in.not w:corrigible
+increasingly	w:increasing s:ly
+incredible	p:in.not r:cred:cred s:able:ible
+incredibly	p:in.not w:credibly
+incubation	w:incubate s:tion:ion
+incubator	w:incubate s:er.agent:or
+incurable	p:in.not w:cure s:able
+incursion	w:incur s:tion:sion
+indecency	p:in.not w:decency
+indecent	p:in.not w:decent
+indecision	p:in.not w:decision
+indecisive	p:in.not w:decisive
+indefinite	p:in.not w:definite
+indefinitely	p:in.not w:definite s:ly
+indentation	p:in.into w:dent s:tion:ation
+independent	p:in.not p:de r:pend:pend s:ant:ent
+independently	p:in.not p:de r:pend:pend s:ant:ent s:ly
+indestructible	p:in.not p:de r:struct:struct s:able:ible
+indeterminate	p:in.not w:determinate
+indication	w:indicate s:tion:ion
+indicative	w:indicate s:ive
+indicator	w:indicate s:er.agent:or
+indict	p:in.into r:dict:dict
+indictment	p:in.into r:dict:dict s:ment
+indirect	p:in.not w:direct
+indirectly	p:in.not w:direct s:ly
+indiscreet	p:in.not w:discreet
+indiscriminate	p:in.not w:discriminate
+indiscriminately	p:in.not w:discriminate s:ly
+indispensable	p:in.not w:dispensable
+indistinct	p:in.not w:distinct
+indistinctly	p:in.not w:distinct s:ly
+indistinguishable	p:in.not w:distinguishable
+individuality	w:individual s:ity
+individually	w:individual s:ly
+indivisible	p:in.not w:divisible
+indoctrination	w:indoctrinate s:tion:ion
+indoor	p:in.into w:door
+induce	p:in.into r:duct:duce
+inducing	p:in.into r:duct:duce s:ing.noun
+induction	p:in.into r:duct:duce s:tion
+indulgence	w:indulge s:ance:ence
+industrial	w:industry s:al:ial
+industrious	w:industry s:ous:ious
+inedible	p:in.not w:edible
+ineffective	p:in.not w:effect s:ive
+inefficiency	p:in.not w:efficiency
+inefficient	p:in.not w:efficient
+inequality	p:in.not w:equal s:ity
+inevitability	p:in.not w:evitable s:ity
+inevitable	p:in.not w:evitable
+inexcusable	p:in.not w:excusable
+inexhaustible	p:in.not w:exhaustible
+inexperience	p:in.not w:experience
+inexperienced	p:in.not w:experienced
+inexplicable	p:in.not w:explicable
+infallible	p:in.not w:fallible
+infamous	w:infamy s:ous
+infatuation	w:infatuate s:tion:ion
+infect	p:in.into r:fect:fect
+infection	p:in.into r:fect:fect s:tion:ion
+infectious	p:in.into r:fect:fect s:ous:ious
+infer	p:in.into r:fer:fer
+inference	p:in.into r:fer:fer s:ance:ence
+inferiority	w:inferior s:ity
+infertility	p:in.not w:fertile s:ity
+infestation	w:infest s:tion:ation
+infidelity	p:in.not w:fidelity
+infield	p:in.into w:field
+infiltration	w:infiltrate s:tion:ion
+infinite	p:in.not w:finite
+infinitely	p:in.not w:finite s:ly
+infirm	p:in.not w:firm
+inflame	p:in.into w:flame
+inflatable	w:inflate s:able
+inflation	w:inflate s:tion:ion
+inflexible	p:in.not w:flex s:able:ible
+inform	p:in.into r:form:form
+informal	p:in.into r:form:form s:al
+informally	p:in.into r:form:form s:al s:ly
+informant	p:in.into r:form:form s:ant.noun
+information	p:in.into r:form:form s:tion:ation
+informative	p:in.into r:form:form s:ive:ative
+informer	p:in.into r:form:form s:er.agent
+informing	p:in.into r:form:form s:ing.noun
+infraction	p:in.into r:fract:fract s:tion:ion
+infringement	w:infringe s:ment
+infusion	w:infuse s:tion:ion
+ingenious	p:in.into r:gen:gen s:ous:ious
+ingestion	w:ingest s:tion:ion
+ingratitude	p:in.not w:gratitude
+inhabitant	w:inhabit s:ant.noun
+inhalation	w:inhale s:tion:ation
+inherent	w:inhere s:ant:ent
+inherently	w:inhere s:ant:ent s:ly
+inheritance	w:inherit s:ance
+inhibition	w:inhibit s:tion:ion
+inhibitor	w:inhibit s:er.agent:or
+inhospitable	p:in.not w:hospitable
+inhuman	p:in.not w:human
+inhumane	p:in.not w:humane
+inhumanity	p:in.not w:human s:ity
+initially	w:initial s:ly
+initiation	w:initiate s:tion:ion
+inject	p:in.into r:ject:ject
+injection	p:in.into r:ject:ject s:tion:ion
+injector	p:in.into r:ject:ject s:er.agent:or
+injunction	p:in.into r:junct:junct s:tion:ion
+injurious	w:injury s:ous:ious
+injustice	p:in.not w:justice
+inky	w:ink s:y
+innocently	w:innocent s:ly
+innovate	p:in.into r:nov:nov s:ate
+innovation	p:in.into r:nov:nov s:ate s:tion:ion
+innovative	p:in.into r:nov:nov s:ate s:ive
+innovator	p:in.into r:nov:nov s:ate s:er.agent:or
+inoculation	w:inoculate s:tion:ion
+inoperable	p:in.not w:operable
+inopportune	p:in.not w:opportune
+inorganic	p:in.not w:organ s:ic
+inquest	p:in.into r:quir:quest
+inquire	p:in.into r:quir:quire
+inquiring	p:in.into r:quir:quir s:ing.noun
+inquiry	p:in.into r:quir:quir s:y
+insane	p:in.not w:sane
+insanely	p:in.not w:sane s:ly
+insanity	p:in.not w:sane s:ity
+inscription	p:in.into r:scrib:script s:tion:ion
+insecure	p:in.not w:secure
+insecurity	p:in.not w:secure s:ity
+insemination	w:inseminate s:tion:ion
+insensitive	p:in.not w:sense s:ive:itive
+insertion	w:insert s:tion:ion
+inside	p:in.into w:side
+insignificant	p:in.not w:significant
+insincere	p:in.not w:sincere
+insinuation	w:insinuate s:tion:ion
+insist	p:in.into r:sist:sist
+insistence	p:in.into r:sist:sist s:ance:ence
+insistent	p:in.into r:sist:sist s:ant:ent
+insisting	p:in.into r:sist:sist s:ing.noun
+inspect	p:in.into r:spect:spect
+inspection	p:in.into r:spect:spect s:tion:ion
+inspector	p:in.into r:spect:spect s:er.agent:or
+inspiration	p:in.into r:spir:spire s:tion:ation
+inspirational	p:in.into r:spir:spire s:tion:ation s:al
+inspire	p:in.into r:spir:spire
+instability	p:in.not w:stable s:ity
+installation	w:install s:tion:ation
+installing	w:instal s:ling
+installment	w:install s:ment
+instalment	w:instal s:ment
+instantaneously	w:instantaneous s:ly
+instigator	w:instigate s:er.agent:or
+instinctively	w:instinctive s:ly
+institution	w:institute s:tion:ion
+institutional	w:institute s:tion:ion s:al
+instruct	p:in.into r:struct:struct
+instruction	p:in.into r:struct:struct s:tion:ion
+instructive	p:in.into r:struct:struct s:ive
+instructor	p:in.into r:struct:struct s:er.agent:or
+instrumental	w:instrument s:al
+instrumentation	w:instrument s:tion:ation
+insubordinate	p:in.not w:subordinate
+insubordination	p:in.not w:subordinate s:tion:ion
+insufficient	p:in.not w:sufficient
+insulation	w:insulate s:tion:ion
+insurance	w:insure s:ance
+insurmountable	p:in.not w:surmountable
+intake	p:in.into w:take
+intangible	p:in.not w:tangible
+integration	w:integrate s:tion:ion
+intellectually	w:intellectual s:ly
+intelligently	w:intelligent s:ly
+intend	p:in.into r:tend:tend
+intensely	w:intense s:ly
+intensify	p:in.into r:tend:tens s:ify
+intensity	p:in.into r:tend:tens s:ity
+intensive	p:in.into r:tend:tens s:ive
+intentional	w:intention s:al
+intentionally	w:intention s:al s:ly
+intently	w:intent s:ly
+interact	p:inter w:act
+interaction	p:inter w:act s:tion:ion
+interactive	p:inter w:act s:ive
+intercede	p:inter r:cede:cede
+intercept	p:inter r:cept:cept
+interception	p:inter r:cept:cept s:tion:ion
+interceptor	p:inter r:cept:cept s:er.agent:or
+interchange	p:inter w:change
+interconnected	p:inter w:connected
+intercontinental	p:inter w:continent s:al
+interestingly	w:interesting s:ly
+interference	p:inter r:fer:fer s:ance:ence
+interject	p:inter r:ject:ject
+interlock	p:inter w:lock
+interloper	w:interlope s:er.agent
+intermediate	p:inter w:mediate
+intermission	p:inter r:mit:miss s:tion:ion
+internally	w:internal s:ly
+international	p:inter w:nation s:al
+internationally	p:inter w:nation s:al s:ly
+internment	w:intern s:ment
+internship	w:intern s:ship
+interpretation	w:interpret s:tion:ation
+interpreter	w:interpret s:er.agent
+interrogation	w:interrogate s:tion:ion
+interrogator	w:interrogate s:er.agent:or
+interrupt	p:inter r:rupt:rupt
+interruption	p:inter r:rupt:rupt s:tion:ion
+intersection	w:intersect s:tion:ion
+interstate	p:inter w:state
+intervention	p:inter r:vent:vent s:tion:ion
+interviewer	w:interview s:er.agent
+intestinal	w:intestine s:al
+intimately	w:intimate s:ly
+intimidation	w:intimidate s:tion:ion
+intolerable	p:in.not w:tolerable
+intolerance	p:in.not w:tolerance
+intolerant	p:in.not w:tolerant
+intoxication	w:intoxicate s:tion:ion
+intracranial	p:intra w:cranial
+intravenous	p:intra w:venous
+introduce	p:intro r:duct:duce
+introduction	p:intro r:duct:duce s:tion
+introductory	p:intro r:duct:duct s:ary:ory
+intruder	w:intrude s:er.agent
+intubation	w:intubate s:tion:ion
+intuition	w:intuit s:tion:ion
+intuitive	w:intuit s:ive
+invader	w:invade s:er.agent
+invalid	p:in.not w:valid
+invent	p:in.into r:vent:vent
+invention	p:in.into r:vent:vent s:tion:ion
+inventive	p:in.into r:vent:vent s:ive
+inventor	p:in.into r:vent:vent s:er.agent:or
+inventory	p:in.into r:vent:vent s:ary:ory
+inverse	p:in.into r:vert:verse
+inversion	p:in.into r:vert:vers s:tion:ion
+invest	p:in.into w:vest
+investigation	w:investigate s:tion:ion
+investigative	w:investigate s:ive
+investigator	w:investigate s:er.agent:or
+investing	p:in.into w:vest s:ing.noun
+investment	p:in.into w:vest s:ment
+investor	p:in.into w:vest s:er.agent:or
+invisibility	p:in.not r:vis:vis s:able:ible s:ity
+invisible	p:in.not r:vis:vis s:able:ible
+invitation	w:invite s:tion:ation
+invitational	w:invite s:tion:ation s:al
+invoke	p:in.into r:voc:voke
+involuntarily	p:in.not w:voluntary s:ly
+involuntary	p:in.not w:voluntary
+involve	p:in.into r:volv:volve
+involvement	p:in.into r:volv:volve s:ment
+invulnerable	p:in.not w:vulnerable
+ionic	w:ion s:ic
+iranian	w:iran s:ian
+ironic	w:irony s:ic
+ironically	w:irony s:al:ical s:ly
+irrational	p:in.not:ir w:rational
+irrationally	p:in.not:ir w:rational s:ly
+irregular	p:in.not:ir w:regular
+irregularity	p:in.not:ir w:regular s:ity
+irrelevant	p:in.not:ir w:relevant
+irreparable	p:in.not:ir w:reparable
+irreplaceable	p:in.not:ir w:replaceable
+irresistible	p:in.not:ir p:re r:sist:sist s:able:ible
+irresponsibility	p:in.not:ir w:responsible s:ity
+irresponsible	p:in.not:ir w:responsible
+irreversible	p:in.not:ir p:re r:vert:verse s:able:ible
+irrevocable	p:in.not:ir p:re r:voc:voc s:able
+irrigation	w:irrigate s:tion:ion
+irritability	w:irritable s:ity
+irritation	w:irritate s:tion:ion
+islamic	w:islam s:ic
+islamist	w:islam s:ist
+isolation	w:isolate s:tion:ion
+italian	w:italy s:ian
+itchy	w:itch s:y
+jailer	w:jail s:er.agent
+jazzy	w:jazz s:y
+jealously	w:jealous s:ly
+jeffersonian	w:jefferson s:ian
+jeopardise	w:jeopardy s:ize:ise
+jeopardize	w:jeopardy s:ize
+jerky	w:jerk s:y
+jester	w:jest s:er.agent
+jeweler	w:jewel s:er.agent
+jeweller	w:jewel s:er.agent
+jewellery	w:jewel s:ery
+jewelry	w:jewel s:ery:ry
+jewish	w:jew s:ish
+jittery	w:jitter s:y
+jogger	w:jog s:er.agent
+joiner	w:join s:er.agent
+jointly	w:joint s:ly
+joker	w:joke s:er.agent
+joyfully	w:joyful s:ly
+joyous	w:joy s:ous
+jubilation	w:jubilate s:tion:ion
+judgment	w:judge s:ment
+judgmental	w:judge s:ment s:al
+juggler	w:juggle s:er.agent
+juicy	w:juice s:y
+jumpy	w:jump s:y
+junction	r:junct:junct s:tion:ion
+juncture	r:junct:junct s:ure
+jurisdictional	w:jurisdiction s:al
+justifiable	w:justify s:able
+justly	w:just s:ly
+keenly	w:keen s:ly
+keeper	w:keep s:er.agent
+kicker	w:kick s:er.agent
+kidnapper	w:kidnap s:er.agent
+killer	w:kill s:er.agent
+kilogram	p:kilo r:gram:gram
+kilometer	p:kilo s:meter
+kilometre	p:kilo s:meter:metre
+kindly	w:kind s:ly.adj
+kindness	w:kind s:ness
+kingdom	w:king s:dom
+kingly	w:king s:ly.adj
+kingship	w:king s:ship
+kinky	w:kink s:y
+kinship	w:kin s:ship
+kisser	w:kiss s:er.agent
+knocker	w:knock s:er.agent
+knowingly	w:knowing s:ly
+kooky	w:kook s:y
+laborer	w:labor s:er.agent
+laborious	w:labor s:ous:ious
+labourer	w:labour s:er.agent
+laceration	w:lacerate s:tion:ion
+lacy	w:lace s:y
+lamentable	w:lament s:able
+lateness	w:late s:ness
+laughable	w:laugh s:able
+launcher	w:launch s:er.agent
+lavage	w:lave s:age
+lawfully	w:lawful s:ly
+lawlessness	w:lawless s:ness
+layer	w:lay s:er.agent
+laziness	w:lazy s:ness
+leader	w:lead s:er.agent
+leadership	w:lead s:er.agent s:ship
+leaflet	w:leaf s:let
+leafy	w:leaf s:y
+leakage	w:leak s:age
+leaky	w:leak s:y
+learner	w:learn s:er.agent
+leathery	w:leather s:y
+lecherous	w:lecher s:ous
+lecturer	w:lecture s:er.agent
+leery	w:leer s:y
+legality	w:legal s:ity
+legally	w:legal s:ly
+legendary	w:legend s:ary
+legible	r:leg:leg s:able:ible
+legion	r:leg:leg s:tion:ion
+legislation	w:legislate s:tion:ion
+legislative	w:legislate s:ive
+legislature	w:legislate s:ure
+legitimately	w:legitimate s:ly
+leisurely	w:leisure s:ly
+lender	w:lend s:er.agent
+lengthy	w:length s:y
+lethargic	w:lethargy s:ic
+leverage	w:lever s:age
+levitation	w:levitate s:tion:ion
+liability	w:liable s:ity
+liar	w:lie s:er.agent:ar
+liberation	w:liberate s:tion:ion
+liberator	w:liberate s:er.agent:or
+lifer	w:life s:er.agent
+ligature	w:ligate s:ure
+lightly	w:light s:ly
+lightness	w:light s:ness
+likable	w:like s:able
+likeable	w:like s:able
+likeness	w:like s:ness
+limitation	w:limit s:tion:ation
+liner	w:line s:er.agent
+linguistic	w:linguist s:ic
+linguistics	w:linguist s:ics
+linkage	w:link s:age
+liquidation	w:liquidate s:tion:ion
+liquidity	w:liquid s:ity
+listener	w:listen s:er.agent
+literally	w:literal s:ly
+litigation	w:litigate s:tion:ion
+litigator	w:litigate s:er.agent:or
+livable	w:live s:able
+lividity	w:livid s:ity
+loader	w:load s:er.agent
+loafer	w:loaf s:er.agent
+lobbyist	w:lobby s:ist
+locality	w:local s:ity
+locally	w:local s:ly
+location	w:locate s:tion:ion
+locator	w:locate s:er.agent:or
+locker	w:lock s:er.agent
+lodger	w:lodge s:er.agent
+logically	w:logical s:ly
+loneliness	w:lonely s:ness
+looker	w:look s:er.agent
+loopy	w:loop s:y
+loosely	w:loose s:ly
+lordship	w:lord s:ship
+loser	w:lose s:er.agent
+loudly	w:loud s:ly
+lousy	w:louse s:y
+lovable	w:love s:able
+loveable	w:love s:able
+loveliness	w:lovely s:ness
+lover	w:love s:er.agent
+lovingly	w:loving s:ly
+loyally	w:loyal s:ly
+lubrication	w:lubricate s:tion:ion
+lucidity	w:lucid s:ity
+luckily	w:luck s:y s:ly
+lucky	w:luck s:y
+luggage	w:lug s:age
+lumpy	w:lump s:y
+lusty	w:lust s:y
+lutheran	w:luther s:ian:an
+luxurious	w:luxury s:ous:ious
+machiavellian	w:machiavelli s:ian:an
+machinery	w:machine s:ery
+madly	w:mad s:ly
+madness	w:mad s:ness
+magical	w:magic s:al
+magically	w:magic s:al s:ly
+magician	w:magic s:ian
+magnetic	w:magnet s:ic
+magnificently	w:magnificent s:ly
+mailer	w:mail s:er.agent
+majestic	w:majesty s:ic
+majority	w:major s:ity
+maker	w:make s:er.agent
+malfunction	p:mal w:function
+malfunctioning	p:mal w:functioning
+malicious	w:malice s:ous:ious
+maliciously	w:malice s:ous:ious s:ly
+malnourished	p:mal w:nourished
+malnutrition	p:mal w:nutrition
+manageable	w:manage s:able
+management	w:manage s:ment
+manager	w:manage s:er.agent
+managerial	w:manage s:er.agent s:al:ial
+mandatory	w:mandate s:ary:ory
+mangy	w:mange s:y
+maniacal	w:maniac s:al
+maniacally	w:maniac s:al s:ly
+manicurist	w:manicure s:ist
+manifestation	w:manifest s:tion:ation
+manipulation	w:manipulate s:tion:ion
+manipulative	w:manipulate s:ive
+manipulator	w:manipulate s:er.agent:or
+manliness	w:man s:ly.adj s:ness
+manly	w:man s:ly.adj
+manually	w:manual s:ly
+manufacturer	w:manufacture s:er.agent
+marauder	w:maraud s:er.agent
+marginal	w:margin s:al
+marginally	w:margin s:al s:ly
+marian	w:mary s:ian
+marker	w:mark s:er.agent
+marksmanship	w:marksman s:ship
+marly	w:marl s:y
+marriage	w:marry s:age
+martyrdom	w:martyr s:dom
+marvellous	w:marvel s:ous
+marvelous	w:marvel s:ous
+masculinity	w:masculine s:ity
+masonic	w:mason s:ic
+massager	w:massage s:er.agent
+massively	w:massive s:ly
+masturbation	w:masturbate s:tion:ion
+matey	w:mate s:y
+mathematically	w:mathematical s:ly
+matrimonial	w:matrimony s:al:ial
+maturity	w:mature s:ity
+mayoral	w:mayor s:al
+meanness	w:mean s:ness
+measurable	w:measure s:able
+measurement	w:measure s:ment
+meaty	w:meat s:y
+mechanically	w:mechanical s:ly
+medalist	w:medal s:ist
+mediation	w:mediate s:tion:ion
+mediator	w:mediate s:er.agent:or
+medically	w:medical s:ly
+medication	w:medicate s:tion:ion
+medicinal	w:medicine s:al
+mediocrity	w:mediocre s:ity
+meditation	w:meditate s:tion:ion
+meditative	w:meditate s:ive
+megaphone	p:mega r:phon:phone
+melodic	w:melody s:ic
+melodious	w:melody s:ous:ious
+membership	w:member s:ship
+memorise	w:memory s:ize:ise
+memorize	w:memory s:ize
+menstruation	w:menstruate s:tion:ion
+mentality	w:mental s:ity
+mentally	w:mental s:ly
+mercifully	w:merciful s:ly
+mercilessly	w:merciless s:ly
+merely	w:mere s:ly
+merger	w:merge s:er.agent
+merrily	w:merry s:ly
+messy	w:mess s:y
+metallic	w:metal s:ic
+metaphorical	w:metaphor s:al:ical
+metaphorically	w:metaphor s:al:ical s:ly
+meteoric	w:meteor s:ic
+meteorological	w:meteor s:logy s:al:ical
+meteorologist	w:meteor s:logy s:ist
+methodical	w:method s:al:ical
+methodically	w:method s:al:ical s:ly
+methodology	w:method s:logy
+meticulously	w:meticulous s:ly
+microfilm	p:micro w:film
+microphone	p:micro r:phon:phone
+microscope	p:micro s:scope
+microscopic	p:micro s:scope s:ic
+microwave	p:micro w:wave
+midair	p:mid w:air
+midday	p:mid w:day
+midfield	p:mid w:field
+midnight	p:mid w:night
+midterm	p:mid w:term
+midway	p:mid w:way
+mighty	w:might s:y
+migration	w:migrate s:tion:ion
+migratory	w:migrate s:ary:ory
+mildly	w:mild s:ly
+militarily	w:military s:ly
+milky	w:milk s:y
+milligram	p:milli r:gram:gram
+millimeter	p:milli s:meter
+millimetre	p:milli s:meter:metre
+millisecond	p:milli w:second
+miner	w:mine s:er.agent
+minibus	p:mini w:bus
+miniskirt	p:mini w:skirt
+ministerial	w:minister s:al:ial
+minivan	p:mini w:van
+minority	w:minor s:ity
+minty	w:mint s:y
+miraculously	w:miraculous s:ly
+misbehave	p:mis w:behave
+miscalculation	p:mis w:calculate s:tion:ion
+miscarriage	w:miscarry s:age
+misconception	p:mis p:con r:cept:cept s:tion:ion
+misdirection	w:misdirect s:tion:ion
+miserly	w:miser s:ly.adj
+misfire	p:mis w:fire
+misinformation	p:mis p:in.into r:form:form s:tion:ation
+misinterpret	p:mis w:interpret
+misjudge	p:mis w:judge
+mislead	p:mis w:lead
+misogynist	w:misogyny s:ist
+misogynistic	w:misogyny s:ist s:ic
+misplace	p:mis w:place
+misread	p:mis w:read
+mission	r:mit:miss s:tion:ion
+missionary	r:mit:miss s:tion:ion s:ary
+mistakenly	w:mistaken s:ly
+mistreat	p:mis w:treat
+mistrial	p:mis w:try s:al.noun
+mistrust	p:mis w:trust
+misty	w:mist s:y
+misunderstanding	p:mis w:understand s:ing.noun
+misunderstood	p:mis w:understood
+misuse	p:mis w:use
+misused	p:mis w:used
+mitigation	w:mitigate s:tion:ion
+mixer	w:mix s:er.agent
+mobility	w:mobile s:ity
+mobilization	w:mobilize s:tion:ation
+mobster	w:mob s:ster
+mockery	w:mock s:ery
+mockingly	w:mocking s:ly
+modelling	w:model s:ling
+moderately	w:moderate s:ly
+moderation	w:moderate s:tion:ion
+moderator	w:moderate s:er.agent:or
+modernity	w:modern s:ity
+modestly	w:modest s:ly
+moldy	w:mold s:y
+molestation	w:molest s:tion:ation
+momentary	w:moment s:ary
+momentous	w:moment s:ous
+monogamous	w:monogamy s:ous
+monogram	p:mono r:gram:gram
+monologue	p:mono r:log:logue
+monopolize	w:monopoly s:ize
+monotone	p:mono w:tone
+monumental	w:monument s:al
+morality	w:moral s:ity
+morbidly	w:morbid s:ly
+moronic	w:moron s:ic
+mortality	w:mortal s:ity
+mostly	w:most s:ly
+motherhood	w:mother s:hood
+motherly	w:mother s:ly.adj
+motion	r:mov:mot s:tion:ion
+motivate	w:motive s:ate
+motivation	w:motive s:ate s:tion:ion
+motivational	w:motive s:ate s:tion:ion s:al
+motivator	w:motive s:ate s:er.agent:or
+motorist	w:motor s:ist
+mouldy	w:mould s:y
+mountaineer	w:mountain s:eer
+mountaineering	w:mountain s:eer s:ing.noun
+mountainous	w:mountain s:ous
+mousey	w:mouse s:y
+mousy	w:mouse s:y
+movement	w:move s:ment
+mover	w:move s:er.agent
+mower	w:mow s:er.agent
+mucky	w:muck s:y
+muffler	w:muffle s:er.agent
+mugger	w:mug s:er.agent
+multiply	p:multi r:ply:ply
+municipality	w:municipal s:ity
+murderer	w:murder s:er.agent
+murderous	w:murder s:ous
+murky	w:murk s:y
+mushy	w:mush s:y
+musical	w:music s:al
+musically	w:music s:al s:ly
+musician	w:music s:ian
+musketeer	w:musket s:eer
+musty	w:must s:y
+mutation	w:mutate s:tion:ion
+mutilation	w:mutilate s:tion:ion
+mutually	w:mutual s:ly
+mysterious	w:mystery s:ous:ious
+mysteriously	w:mystery s:ous:ious s:ly
+mystical	w:mystic s:al
+mysticism	w:mystic s:ism
+mythic	w:myth s:ic
+mythical	w:myth s:al:ical
+mythological	w:myth s:logy s:al:ical
+mythology	w:myth s:logy
+nakedness	w:naked s:ness
+napoleonic	w:napoleon s:ic
+narration	w:narrate s:tion:ion
+narrator	w:narrate s:er.agent:or
+narrowly	w:narrow s:ly
+nastiness	w:nasty s:ness
+national	w:nation s:al
+nationality	w:nation s:al s:ity
+nationally	w:nation s:al s:ly
+naturally	w:natural s:ly
+naval	w:navy s:al
+navigation	w:navigate s:tion:ion
+navigational	w:navigate s:tion:ion s:al
+navigator	w:navigate s:er.agent:or
+neatly	w:neat s:ly
+necessarily	w:necessary s:ly
+necromancer	w:necromancy s:er.agent
+needlessly	w:needless s:ly
+needy	w:need s:y
+negative	w:negate s:ive
+negatively	w:negate s:ive s:ly
+negativity	w:negate s:ive s:ity
+negotiation	w:negotiate s:tion:ion
+negotiator	w:negotiate s:er.agent:or
+neighborhood	w:neighbor s:hood
+neighborly	w:neighbor s:ly.adj
+neighbourhood	w:neighbour s:hood
+neolithic	p:neo w:lithic
+nervous	w:nerve s:ous
+nervously	w:nerve s:ous s:ly
+nervousness	w:nerve s:ous s:ness
+neurological	w:neurology s:al:ical
+neurologist	w:neurology s:ist
+neutrality	w:neutral s:ity
+nicely	w:nice s:ly
+niceness	w:nice s:ness
+nigerian	w:niger s:ian
+nightly	w:night s:ly.adj
+nipper	w:nip s:er.agent
+nitric	w:nitre s:ic
+nitrous	w:nitre s:ous
+noisily	w:noise s:y s:ly
+noisy	w:noise s:y
+nomination	w:nominate s:tion:ion
+nonexistent	p:non w:exist s:ant:ent
+nonfat	p:non w:fat
+nonprofit	p:non w:profit
+nonstop	p:non w:stop
+nonviolent	p:non w:violent
+normality	w:normal s:ity
+nosey	w:nose s:y
+nosy	w:nose s:y
+notation	w:note s:tion:ation
+noticeable	w:notice s:able
+nourishment	w:nourish s:ment
+novelist	w:novel s:ist
+nudity	w:nude s:ity
+numbness	w:numb s:ness
+nursery	w:nurse s:ery
+nutritional	w:nutrition s:al
+nutritionist	w:nutrition s:ist
+obediently	w:obedient s:ly
+obesity	w:obese s:ity
+object	p:ob r:ject:ject
+objection	p:ob r:ject:ject s:tion:ion
+objective	p:ob r:ject:ject s:ive
+objectively	p:ob r:ject:ject s:ive s:ly
+objectivity	p:ob r:ject:ject s:ive s:ity
+obligation	w:oblige s:tion:ation
+obscenity	w:obscene s:ity
+obscurity	w:obscure s:ity
+observant	w:observe s:ant
+observation	w:observe s:tion:ation
+observer	w:observe s:er.agent
+obsession	w:obsess s:tion:ion
+obsessively	w:obsessive s:ly
+obstruct	p:ob r:struct:struct
+obstruction	p:ob r:struct:struct s:tion:ion
+obtain	p:ob r:tain:tain
+obviously	w:obvious s:ly
+occasionally	w:occasional s:ly
+occupancy	w:occupy s:ance:ancy
+occupant	w:occupy s:ant.noun
+occupation	w:occupy s:tion:ation
+occupational	w:occupy s:tion:ation s:al
+oceanic	w:ocean s:ic
+oddity	w:odd s:ity
+oddly	w:odd s:ly
+offender	w:offend s:er.agent
+official	w:office s:al:ial
+officially	w:office s:al:ial s:ly
+oily	w:oil s:y
+omnipresent	p:omni w:present
+oncologist	w:oncology s:ist
+oneness	w:one s:ness
+openly	w:open s:ly
+openness	w:open s:ness
+operation	w:operate s:tion:ion
+operational	w:operate s:tion:ion s:al
+operative	w:operate s:ive
+operator	w:operate s:er.agent:or
+ophthalmologist	w:ophthalmology s:ist
+opinion	w:opine s:tion:ion
+opportunity	w:opportune s:ity
+opposable	p:ob:op r:pos:pos s:able
+oppose	p:ob:op r:pos:pose
+opposition	p:ob:op r:pos:pose s:tion:ition
+oppress	p:ob:op r:press:press
+oppression	p:ob:op r:press:press s:tion:ion
+oppressive	p:ob:op r:press:press s:ive
+oppressor	p:ob:op r:press:press s:er.agent:or
+optimization	w:optimize s:tion:ation
+option	w:opt s:tion:ion
+optometrist	w:optometry s:ist
+orally	w:oral s:ly
+orator	w:orate s:er.agent:or
+orbital	w:orbit s:al
+orbiter	w:orbit s:er.agent
+orchestration	w:orchestrate s:tion:ion
+ordinarily	w:ordinary s:ly
+organic	w:organ s:ic
+organisation	w:organise s:tion:ation
+organist	w:organ s:ist
+organization	w:organize s:tion:ation
+organizational	w:organize s:tion:ation s:al
+organizer	w:organize s:er.agent
+oriental	w:orient s:al
+originality	w:original s:ity
+originally	w:original s:ly
+originate	w:origin s:ate
+ornamental	w:ornament s:al.noun
+orphanage	w:orphan s:age
+outbid	p:out w:bid
+outburst	p:out w:burst
+outcry	p:out w:cry
+outfield	p:out w:field
+outgrow	p:out w:grow
+outlaw	p:out w:law
+outline	p:out w:line
+outlive	p:out w:live
+outlook	p:out w:look
+outnumber	p:out w:number
+outpatient	p:out w:patient
+outpost	p:out w:post
+outpouring	p:out w:pouring
+outrank	p:out w:rank
+outreach	p:out w:reach
+outrun	p:out w:run
+outshine	p:out w:shine
+outside	p:out w:side
+outwardly	w:outward s:ly
+outweigh	p:out w:weigh
+outwit	p:out w:wit
+ovarian	w:ovary s:ian
+overacting	p:over w:act s:ing.noun
+overactive	p:over w:active
+overboard	p:over w:board
+overcast	p:over w:cast
+overcoat	p:over w:coat
+overconfident	p:over w:confident
+overdose	p:over w:dose
+overdraft	p:over w:draft
+overdressed	p:over w:dressed
+overdrive	p:over w:drive
+overdue	p:over w:due
+overestimate	p:over w:estimate
+overexcited	p:over w:excited
+overflow	p:over w:flow
+overhead	p:over w:head
+overhear	p:over w:hear
+overheated	p:over w:heated
+overheating	p:over w:heat s:ing.noun
+overland	p:over w:land
+overlap	p:over w:lap
+overlapping	p:over w:lap s:ing.noun
+overlay	p:over w:lay
+overload	p:over w:load
+overloaded	p:over w:loaded
+overlook	p:over w:look
+overnight	p:over w:night
+overpopulation	p:over w:populate s:tion:ion
+overprotective	p:over w:protect s:ive
+overreaction	p:over p:re w:act s:tion:ion
+override	p:over w:ride
+overrule	p:over w:rule
+overrun	p:over w:run
+overseer	w:oversee s:er.agent
+oversleep	p:over w:sleep
+overtime	p:over w:time
+overtly	w:overt s:ly
+overturn	p:over w:turn
+overturned	p:over w:turned
+overwhelmingly	w:overwhelming s:ly
+overwork	p:over w:work
+ovulation	w:ovule s:ate s:tion:ion
+owner	w:own s:er.agent
+ownership	w:own s:er.agent s:ship
+pacer	w:pace s:er.agent
+pacifier	w:pacify s:er.agent
+package	w:pack s:age
+packaging	w:pack s:age s:ing.noun
+packer	w:pack s:er.agent
+pager	w:page s:er.agent
+painfully	w:painful s:ly
+painlessly	w:painless s:ly
+painstakingly	w:painstaking s:ly
+painter	w:paint s:er.agent
+palestinian	w:palestine s:ian
+paradoxical	w:paradox s:al:ical
+parameter	w:para s:meter
+parasitic	w:parasite s:ic
+parental	w:parent s:al
+parenthood	w:parent s:hood
+parisian	w:paris s:ian
+parliamentary	w:parliament s:ary
+parolee	w:parole s:ee
+partial	w:part s:al:ial
+partially	w:part s:al:ial s:ly
+participation	w:participate s:tion:ion
+particularly	w:particular s:ly
+partnership	w:partner s:ship
+paschal	w:pasch s:al
+passage	w:pass s:age
+passionately	w:passionate s:ly
+pastoral	w:pastor s:al
+pasty	w:paste s:y
+patchy	w:patch s:y
+patently	w:patent s:ly
+pathological	r:path:path s:logy s:al:ical
+pathologist	r:path:path s:logy s:ist
+pathology	r:path:path s:logy
+patiently	w:patient s:ly
+patriarchal	w:patriarch s:al
+patronise	w:patron s:ize:ise
+patronize	w:patron s:ize
+pavement	w:pave s:ment
+payment	w:pay s:ment
+peacefully	w:peaceful s:ly
+peachy	w:peach s:y
+peaky	w:peak s:y
+pearly	w:pearl s:y
+pecker	w:peck s:er.agent
+pedantic	w:pedant s:ic
+peddler	w:peddle s:er.agent
+peeler	w:peel s:er.agent
+peeper	w:peep s:er.agent
+penetration	w:penetrate s:tion:ion
+penmanship	w:penman s:ship
+pension	r:pend:pens s:tion:ion
+pensioner	r:pend:pens s:tion:ion s:er.agent
+pensive	r:pend:pens s:ive
+perceive	p:per r:cept:ceive
+perception	p:per r:cept:cept s:tion:ion
+perceptive	p:per r:cept:cept s:ive
+percussion	w:percuss s:tion:ion
+percussive	w:percuss s:ive
+perfect	p:per r:fect:fect
+perfection	p:per r:fect:fect s:tion:ion
+perfectionist	p:per r:fect:fect s:tion:ion s:ist
+perfectly	p:per r:fect:fect s:ly
+perform	p:per r:form:form
+performance	p:per r:form:form s:ance
+performer	p:per r:form:form s:er.agent
+performing	p:per r:form:form s:ing.noun
+perilous	w:peril s:ous
+perimeter	w:peri s:meter
+periodically	w:periodical s:ly
+peripheral	w:periphery s:al
+periscope	w:peri s:scope
+permanently	w:permanent s:ly
+permissible	p:per r:mit:miss s:able:ible
+permission	p:per r:mit:miss s:tion:ion
+permit	p:per r:mit:mit
+perpetrator	w:perpetrate s:er.agent:or
+perpetually	w:perpetual s:ly
+persecution	w:persecute s:tion:ion
+perseverance	w:persevere s:ance
+persist	p:per r:sist:sist
+persistence	p:per r:sist:sist s:ance:ence
+persistent	p:per r:sist:sist s:ant:ent
+persistently	p:per r:sist:sist s:ant:ent s:ly
+personal	w:person s:al
+personality	w:person s:al s:ity
+personally	w:person s:al s:ly
+perspective	p:per r:spect:spect s:ive
+perspiration	p:per r:spir:spire s:tion:ation
+pertain	p:per r:tain:tain
+perverse	p:per r:vert:verse
+perversion	p:per r:vert:vers s:tion:ion
+pervert	p:per r:vert:vert
+petitioner	w:petition s:er.agent
+petter	w:pet s:er.agent
+pharmacist	w:pharmacy s:ist
+philanderer	w:philander s:er.agent
+philanthropic	w:philanthropy s:ic
+philanthropist	w:philanthropy s:ist
+philosopher	w:philosophy s:er.agent
+philosophical	w:philosophy s:al:ical
+philosophically	w:philosophy s:al:ical s:ly
+photocopier	p:photo w:copy s:er.agent
+photocopy	p:photo w:copy
+photogenic	p:photo r:gen:gen s:ic
+photograph	p:photo r:graph:graph
+photographer	p:photo r:graph:graph s:y s:er.agent
+photographic	p:photo r:graph:graph s:y s:ic
+photography	p:photo r:graph:graph s:y
+photosynthesis	p:photo w:synthesis
+physicality	w:physical s:ity
+physically	w:physical s:ly
+physiological	w:physiology s:al:ical
+picker	w:pick s:er.agent
+piglet	w:pig s:let
+piper	w:pipe s:er.agent
+pisser	w:piss s:er.agent
+pitcher	w:pitch s:er.agent
+pithy	w:pith s:y
+pivotal	w:pivot s:al
+placement	w:place s:ment
+plainly	w:plain s:ly
+planetary	w:planet s:ary
+planner	w:plan s:er.agent
+planter	w:plant s:er.agent
+player	w:play s:er.agent
+playfully	w:playful s:ly
+pleasant	w:please s:ant
+pleasantly	w:please s:ant s:ly
+pleasure	w:please s:ure
+pliable	r:ply:pli s:able
+plucky	w:pluck s:y
+plunger	w:plunge s:er.agent
+poacher	w:poach s:er.agent
+podiatrist	w:podiatry s:ist
+poetic	w:poet s:ic
+pointer	w:point s:er.agent
+poisoner	w:poison s:er.agent
+poisonous	w:poison s:ous
+pokey	w:poke s:y
+polarity	w:polar s:ity
+politely	w:polite s:ly
+politeness	w:polite s:ness
+politically	w:political s:ly
+pollution	w:pollute s:tion:ion
+polyester	p:poly w:ester
+polygraph	p:poly r:graph:graph
+polytechnic	p:poly r:techn:techn s:ic
+pompous	w:pomp s:ous
+poorly	w:poor s:ly
+popper	w:pop s:er.agent
+popularity	w:popular s:ity
+population	w:populate s:tion:ion
+pornographer	w:porno s:graphy s:er.agent
+pornographic	w:porno s:graphy s:ic
+pornography	w:porno s:graphy
+porous	w:pore s:ous
+portable	r:port:port s:able
+porter	w:port s:er.agent
+portion	r:port:port s:tion:ion
+portrayal	w:portray s:al.noun
+poser	w:pose s:er.agent
+position	w:posit s:tion:ion
+positioning	w:posit s:tion:ion s:ing.noun
+positive	r:pos:pos s:ive:itive
+positively	r:pos:pos s:ive:itive s:ly
+positivity	r:pos:pos s:ive:itive s:ity
+possession	w:possess s:tion:ion
+possessive	w:possess s:ive
+possibility	w:possible s:ity
+postage	w:post s:age
+postal	w:post s:al
+poster	w:post s:er.agent
+posthumously	w:posthumous s:ly
+postponement	w:postpone s:ment
+postwar	p:post w:war
+potentially	w:potential s:ly
+pounder	w:pound s:er.agent
+powerfully	w:powerful s:ly
+practical	w:practice s:al
+practicality	w:practice s:al s:ity
+practically	w:practice s:al s:ly
+prancer	w:prance s:er.agent
+prankster	w:prank s:ster
+prayer	w:pray s:er.agent
+preacher	w:preach s:er.agent
+precaution	p:pre w:caution
+precautionary	p:pre w:caution s:ary
+precede	p:pre r:cede:cede
+precedence	p:pre r:cede:cede s:ance:ence
+precedent	p:pre r:cede:cede s:ant.noun:ent
+precipitation	w:precipitate s:tion:ion
+precisely	w:precise s:ly
+preclude	p:pre r:clude:clude
+predict	p:pre r:dict:dict
+predictable	p:pre r:dict:dict s:able
+prediction	p:pre r:dict:dict s:tion:ion
+predictive	p:pre r:dict:dict s:ive
+predisposition	p:pre p:dis.undo r:pos:pose s:tion:ition
+predominantly	w:predominant s:ly
+preemptive	w:preempt s:ive
+prefect	p:pre r:fect:fect
+prefectural	p:pre r:fect:fect s:ure s:al
+prefecture	p:pre r:fect:fect s:ure
+prefer	p:pre r:fer:fer
+preferable	p:pre r:fer:fer s:able
+preference	p:pre r:fer:fer s:ance:ence
+prefrontal	p:pre w:front s:al
+prehistoric	p:pre w:history s:ic
+prejudicial	w:prejudice s:al:ial
+premarital	p:pre w:marital
+prematurely	w:premature s:ly
+premeditation	w:premeditate s:tion:ion
+prenatal	p:pre w:natal
+preoccupation	p:pre w:occupy s:tion:ation
+prepaid	p:pre w:paid
+preparation	w:prepare s:tion:ation
+preparedness	w:prepared s:ness
+preschool	p:pre w:school
+prescribe	p:pre r:scrib:scribe
+prescription	p:pre r:scrib:script s:tion:ion
+presentation	w:present s:tion:ation
+presenter	w:present s:er.agent
+presently	w:present s:ly
+preservation	w:preserve s:tion:ation
+preserver	w:preserve s:er.agent
+president	w:preside s:ant.noun:ent
+presidential	w:preside s:ant.noun:ent s:al:ial
+pressure	w:press s:ure
+prestigious	w:prestige s:ous:ious
+pretend	p:pre r:tend:tend
+pretender	p:pre r:tend:tend s:er.agent
+pretending	p:pre r:tend:tend s:ing.noun
+prevent	p:pre r:vent:vent
+preventative	p:pre r:vent:vent s:ive:ative
+prevention	p:pre r:vent:vent s:tion:ion
+preventive	p:pre r:vent:vent s:ive
+previously	w:previous s:ly
+pricey	w:price s:y
+prickly	w:prickle s:y
+priesthood	w:priest s:hood
+priestly	w:priest s:ly.adj
+primarily	w:primary s:ly
+princely	w:prince s:ly.adj
+principally	w:principal s:ly
+printer	w:print s:er.agent
+prioritize	w:prior s:ity s:ize
+priority	w:prior s:ity
+privately	w:private s:ly
+privatization	w:privatize s:tion:ation
+probability	w:probable s:ity
+probation	w:probate s:tion:ion
+probationary	w:probate s:tion:ion s:ary
+probative	w:probate s:ive
+procedural	w:procedure s:al
+proceed	p:pro r:cede:ceed
+proceeding	p:pro r:cede:ceed s:ing.noun
+process	p:pro r:cede:cess
+processing	p:pro r:cede:cess s:ing.noun
+procession	p:pro r:cede:cess s:tion:ion
+processor	p:pro r:cede:cess s:er.agent:or
+procreation	w:procreate s:tion:ion
+proctologist	w:proctology s:ist
+procurement	w:procure s:ment
+prodigious	w:prodigy s:ous:ious
+produce	p:pro r:duct:duce
+producer	p:pro r:duct:duce s:er.agent
+product	p:pro r:duct:duct
+production	p:pro r:duct:duce s:tion
+productive	p:pro r:duct:duct s:ive
+productivity	p:pro r:duct:duct s:ive s:ity
+profanity	w:profane s:ity
+profession	w:profess s:tion:ion
+professional	w:profess s:tion:ion s:al
+professionally	w:profess s:tion:ion s:al s:ly
+profoundly	w:profound s:ly
+progeny	p:pro r:gen:gen s:y
+program	p:pro r:gram:gram
+programmer	p:pro r:gram:gram s:er.agent
+progression	w:progress s:tion:ion
+progressively	w:progressive s:ly
+prohibition	w:prohibit s:tion:ion
+project	p:pro r:ject:ject
+projection	p:pro r:ject:ject s:tion:ion
+projector	p:pro r:ject:ject s:er.agent:or
+proliferation	w:proliferate s:tion:ion
+prologue	p:pro r:log:logue
+prominently	w:prominent s:ly
+promissory	p:pro r:mit:miss s:ary:ory
+promoter	p:pro r:mov:mot s:er.agent
+promotion	p:pro r:mov:mot s:tion:ion
+promotional	p:pro r:mov:mot s:tion:ion s:al
+prompter	w:prompt s:er.agent
+promptly	w:prompt s:ly
+propagation	w:propagate s:tion:ion
+propel	p:pro r:pel:pel
+propellant	p:pro r:pel:pel s:ant.noun
+propeller	p:pro r:pel:pel s:er.agent
+propensity	p:pro r:pend:pens s:ity
+properly	w:proper s:ly
+prophetic	w:prophet s:ic
+proportion	p:pro r:port:port s:tion:ion
+proposal	p:pro r:pos:pose s:al.noun
+propose	p:pro r:pos:pose
+proposition	p:pro r:pos:pose s:tion:ition
+propulsion	p:pro r:pel:puls s:tion:ion
+prosecution	w:prosecute s:tion:ion
+prosecutor	w:prosecute s:er.agent:or
+prospect	p:pro r:spect:spect
+prospective	p:pro r:spect:spect s:ive
+prospector	p:pro r:spect:spect s:er.agent:or
+prostitution	w:prostitute s:tion:ion
+protection	w:protect s:tion:ion
+protective	w:protect s:ive
+protector	w:protect s:er.agent:or
+protestant	w:protest s:ant.noun
+protester	w:protest s:er.agent
+proudly	w:proud s:ly
+proverbial	w:proverb s:al:ial
+providence	p:pro r:vis:vid s:ance:ence
+provider	p:pro r:vis:vid s:er.agent
+provincial	w:province s:al:ial
+provision	p:pro r:vis:vis s:tion:ion
+provocation	p:pro r:voc:voc s:tion:ation
+provocative	p:pro r:voc:voc s:ive:ative
+provoke	p:pro r:voc:voke
+prowler	w:prowl s:er.agent
+psychiatric	w:psychiatry s:ic
+psychiatrist	w:psychiatry s:ist
+psychic	w:psyche s:ic
+psychological	p:psycho:psych s:logy s:al:ical
+psychologically	p:psycho:psych s:logy s:al:ical s:ly
+psychologist	p:psycho:psych s:logy s:ist
+psychology	p:psycho:psych s:logy
+psychopath	p:psycho r:path:path
+psychopathic	p:psycho r:path:path s:y s:ic
+psychotherapist	p:psycho w:therapy s:ist
+publicity	w:public s:ity
+publicly	w:public s:ly
+publisher	w:publish s:er.agent
+pudgy	w:pudge s:y
+puffer	w:puff s:er.agent
+puffy	w:puff s:y
+puller	w:pull s:er.agent
+punctuality	w:punctual s:ity
+punctuation	w:punctuate s:tion:ion
+punishment	w:punish s:ment
+punter	w:punt s:er.agent
+puppeteer	w:puppet s:eer
+puritanical	w:puritan s:al:ical
+purity	w:pure s:ity
+purposefully	w:purposeful s:ly
+pursuant	w:pursue s:ant
+pusher	w:push s:er.agent
+pushy	w:push s:y
+quarterly	w:quarter s:ly.adj
+quickly	w:quick s:ly
+quietly	w:quiet s:ly
+quirky	w:quirk s:y
+quitter	w:quit s:er.agent
+quotation	w:quote s:tion:ation
+racer	w:race s:er.agent
+racial	w:race s:al:ial
+racially	w:race s:al:ial s:ly
+racketeering	w:racket s:eer s:ing.noun
+racy	w:race s:y
+radiation	w:radiate s:tion:ion
+radiator	w:radiate s:er.agent:or
+radically	w:radical s:ly
+radioactivity	w:radioactive s:ity
+radiologist	w:radio s:logy:logy s:ist
+radiology	w:radio s:logy:logy
+raider	w:raid s:er.agent
+rainy	w:rain s:y
+rambler	w:ramble s:er.agent
+rammer	w:ram s:er.agent
+rampage	w:ramp s:age
+rampant	w:ramp s:ant
+rancher	w:ranch s:er.agent
+randomly	w:random s:ly
+rapidly	w:rapid s:ly
+rarely	w:rare s:ly
+rarity	w:rare s:ity
+rashly	w:rash s:ly
+raspy	w:rasp s:y
+rationality	w:rational s:ity
+rationally	w:rational s:ly
+rattler	w:rattle s:er.agent
+raunchy	w:raunch s:y
+react	p:re w:act
+reaction	p:re w:act s:tion:ion
+reactionary	p:re w:act s:tion:ion s:ary
+reactivate	p:re w:activate
+reactive	p:re w:act s:ive
+reader	w:read s:er.agent
+readiness	w:ready s:ness
+readjust	p:re w:adjust
+realisation	w:realise s:tion:ation
+realistic	w:realist s:ic
+reality	w:real s:ity
+realization	w:realize s:tion:ation
+really	w:real s:ly
+reaper	w:reap s:er.agent
+reappear	p:re w:appear
+rearrange	p:re w:arrange
+reassemble	p:re w:assemble
+reassess	p:re w:assess
+reassignment	p:re w:assign s:ment
+reassurance	w:reassure s:ance
+rebellion	w:rebel s:tion:ion
+rebirth	p:re w:birth
+reboot	p:re w:boot
+reborn	p:re w:born
+rebuild	p:re w:build
+rebuilding	p:re w:build s:ing.noun
+rebuttal	w:rebut s:al.noun
+recall	p:re w:call
+recapture	p:re w:capture
+recast	p:re w:cast
+recede	p:re r:cede:cede
+receding	p:re r:cede:cede s:ing.noun
+receive	p:re r:cept:ceive
+receiver	p:re r:cept:ceive s:er.agent
+recently	w:recent s:ly
+reception	p:re r:cept:cept s:tion:ion
+receptionist	p:re r:cept:cept s:tion:ion s:ist
+receptive	p:re r:cept:cept s:ive
+receptor	p:re r:cept:cept s:er.agent:or
+recess	p:re r:cede:cess
+recession	p:re r:cede:cess s:tion:ion
+recharge	p:re w:charge
+recital	w:recite s:al.noun
+recitation	w:recite s:tion:ation
+recklessly	w:reckless s:ly
+recklessness	w:reckless s:ness
+reclaim	p:re w:claim
+reclusive	p:re r:clude:clus s:ive
+recognize	p:re w:cognize
+recollection	w:recollect s:tion:ion
+recommendation	p:re w:commend s:tion:ation
+reconsider	p:re w:consider
+reconstruction	p:re p:con r:struct:struct s:tion:ion
+reconstructive	w:reconstruct s:ive
+recorder	w:record s:er.agent
+recount	p:re w:count
+recreate	p:re w:create
+recreation	p:re w:create s:tion:ion
+recreational	p:re w:create s:tion:ion s:al
+recruiter	w:recruit s:er.agent
+recruitment	w:recruit s:ment
+recurrence	w:recur s:ance:ence
+recycle	p:re r:cycl:cycle
+recycling	p:re r:cycl:cycle s:ing.noun
+redecorate	p:re w:decor s:ate
+redeemer	w:redeem s:er.agent
+redefine	p:re w:define
+redesign	p:re w:design
+redevelopment	p:re w:develop s:ment
+rediscover	p:re w:discover
+redness	w:red s:ness
+reduce	p:re r:duct:duce
+reducing	p:re r:duct:duce s:ing.noun
+reduction	p:re r:duct:duce s:tion
+reelection	p:re w:elect s:tion:ion
+reenact	p:re p:en w:act
+reenactment	p:re p:en w:act s:ment
+refer	p:re r:fer:fer
+referee	p:re r:fer:fer s:ee
+reference	p:re r:fer:fer s:ance:ence
+referral	p:re r:fer:fer s:al.noun
+refill	p:re w:fill
+refine	p:re w:fine
+refinement	p:re w:fine s:ment
+refinery	p:re w:fine s:ery
+refining	p:re w:fine s:ing.noun
+reflect	p:re r:flect:flect
+reflection	p:re r:flect:flect s:tion:ion
+reflective	p:re r:flect:flect s:ive
+reflector	p:re r:flect:flect s:er.agent:or
+reflex	p:re r:flect:flex
+refocus	p:re w:focus
+reform	p:re r:form:form
+reformation	p:re r:form:form s:tion:ation
+reformer	p:re r:form:form s:er.agent
+refresh	p:re w:fresh
+refresher	p:re w:fresh s:er.agent
+refreshment	p:re w:fresh s:ment
+refrigeration	w:refrigerate s:tion:ion
+refrigerator	w:refrigerate s:er.agent:or
+refuel	p:re w:fuel
+refueling	p:re w:fuel s:ing.noun
+refusal	w:refuse s:al.noun
+regency	p:re r:gen:gen s:acy:cy
+regeneration	w:regenerate s:tion:ion
+regimental	w:regiment s:al
+regional	w:region s:al
+regression	w:regress s:tion:ion
+regretfully	w:regretful s:ly
+regroup	p:re w:group
+regularity	w:regular s:ity
+regularly	w:regular s:ly
+regulation	w:regulate s:tion:ion
+regulator	w:regulate s:er.agent:or
+regulatory	w:regulate s:ary:ory
+rehabilitation	w:rehabilitate s:tion:ion
+rehearsal	w:rehearse s:al.noun
+reheat	p:re w:heat
+reimbursement	w:reimburse s:ment
+reincarnation	w:reincarnate s:tion:ion
+reinforcement	w:reinforce s:ment
+reinstatement	w:reinstate s:ment
+reintroduce	p:re p:intro r:duct:duce
+reject	p:re r:ject:ject
+rejection	p:re r:ject:ject s:tion:ion
+rejoin	p:re w:join
+rejuvenation	w:rejuvenate s:tion:ion
+rekindle	p:re w:kindle
+relation	w:relate s:tion:ion
+relationship	w:relate s:tion:ion s:ship
+relatively	w:relative s:ly
+relativity	w:relative s:ity
+relaxation	w:relax s:tion:ation
+relentlessly	w:relentless s:ly
+reliability	w:reliable s:ity
+reliance	w:rely s:ance
+reliant	w:rely s:ant
+religiously	w:religious s:ly
+reload	p:re w:load
+relocate	p:re r:loc:loc s:ate
+relocation	p:re r:loc:loc s:ate s:tion:ion
+reluctantly	w:reluctant s:ly
+remake	p:re w:make
+remand	p:re r:mand:mand
+remarry	p:re w:marry
+remedial	w:remedy s:al:ial
+remind	p:re w:mind
+reminder	p:re w:mind s:er.agent
+reminiscent	w:reminisce s:ant:ent
+remiss	p:re r:mit:miss
+remission	p:re r:mit:miss s:tion:ion
+remit	p:re r:mit:mit
+remodel	p:re w:model
+remotely	w:remote s:ly
+removal	p:re r:mov:mov s:al.noun
+remover	p:re r:mov:mov s:er.agent
+remuneration	w:remunerate s:tion:ion
+rename	p:re w:name
+renew	p:re w:new
+renewal	p:re w:new s:al.noun
+renovate	p:re r:nov:nov s:ate
+renovation	p:re r:nov:nov s:ate s:tion:ion
+rental	w:rent s:al.noun
+renter	w:rent s:er.agent
+reopen	p:re w:open
+reorganization	p:re w:organize s:tion:ation
+reorganize	p:re w:organize
+repaint	p:re w:paint
+repatriation	w:repatriate s:tion:ion
+repay	p:re w:pay
+repayment	p:re w:pay s:ment
+repeatedly	w:repeated s:ly
+repel	p:re r:pel:pel
+repellent	p:re r:pel:pel s:ant.noun:ent
+repentance	w:repent s:ance
+repentant	w:repent s:ant
+replace	p:re w:place
+replacement	p:re w:place s:ment
+replacing	p:re w:place s:ing.noun
+replay	p:re w:play
+replication	w:replicate s:tion:ion
+reply	p:re r:ply:ply
+report	p:re r:port:port
+reportedly	w:reported s:ly
+reporter	p:re r:port:port s:er.agent
+reporting	p:re r:port:port s:ing.noun
+repose	p:re r:pos:pose
+reposition	p:re r:pos:pos s:tion:ition
+repossess	p:re w:possess
+represent	p:re w:present
+representation	p:re w:present s:tion:ation
+repress	p:re r:press:press
+repression	p:re r:press:press s:tion:ion
+repressive	p:re r:press:press s:ive
+reproduce	p:re p:pro r:duct:duce
+reproduction	p:re p:pro r:duct:duce s:tion
+repulsion	p:re r:pel:puls s:tion:ion
+repulsive	p:re r:pel:puls s:ive
+reputation	w:repute s:tion:ation
+request	p:re r:quir:quest
+require	p:re r:quir:quire
+requirement	p:re r:quir:quire s:ment
+reread	p:re w:read
+rerun	p:re w:run
+rescuer	w:rescue s:er.agent
+research	p:re w:search
+researcher	p:re w:search s:er.agent
+resection	w:resect s:tion:ion
+resell	p:re w:sell
+resemblance	w:resemble s:ance
+resentment	w:resent s:ment
+reservation	w:reserve s:tion:ation
+reset	p:re w:set
+reshape	p:re w:shape
+residence	w:reside s:ance:ence
+residency	w:reside s:ance:ency
+resident	w:reside s:ant:ent
+residual	w:residue s:al
+resignation	w:resign s:tion:ation
+resist	p:re r:sist:sist
+resistance	p:re r:sist:sist s:ance
+resistant	p:re r:sist:sist s:ant
+resolution	p:re w:solution
+resolve	p:re w:solve
+resolved	p:re w:solved
+resolving	p:re w:solve s:ing.noun
+resound	p:re w:sound
+resource	p:re w:source
+resourcefulness	w:resourceful s:ness
+respect	p:re r:spect:spect
+respectability	p:re r:spect:spect s:able s:ity
+respectable	p:re r:spect:spect s:able
+respectful	p:re r:spect:spect s:ful
+respectfully	p:re r:spect:spect s:ful s:ly
+respective	p:re r:spect:spect s:ive
+respectively	p:re r:spect:spect s:ive s:ly
+respiration	p:re r:spir:spire s:tion:ation
+resplendent	w:resplend s:ant:ent
+respondent	w:respond s:ant.noun:ent
+responsibility	w:responsible s:ity
+responsive	w:response s:ive
+restart	p:re w:start
+restitution	w:restitute s:tion:ion
+restlessness	w:restless s:ness
+restock	p:re w:stock
+restoration	w:restore s:tion:ation
+restriction	w:restrict s:tion:ion
+restrictive	w:restrict s:ive
+restructure	p:re r:struct:struct s:ure
+resurface	p:re w:surface
+resurrection	w:resurrect s:tion:ion
+resuscitation	w:resuscitate s:tion:ion
+retailer	w:retail s:er.agent
+retain	p:re r:tain:tain
+retainer	p:re r:tain:tain s:er.agent
+retake	p:re w:take
+retaliation	w:retaliate s:tion:ion
+rethink	p:re w:think
+retirement	w:retire s:ment
+retrace	p:re w:trace
+retract	p:re r:tract:tract
+retraction	p:re r:tract:tract s:tion:ion
+retractor	p:re r:tract:tract s:er.agent:or
+retrial	p:re w:try s:al.noun
+retrieval	w:retrieve s:al.noun
+retriever	w:retrieve s:er.agent
+retrospect	p:retro r:spect:spect
+retrospective	p:retro r:spect:spect s:ive
+retrovirus	p:retro w:virus
+reunification	p:re w:unification
+reunite	p:re w:unite
+reuse	p:re w:use
+revelry	w:revel s:ery:ry
+reversal	p:re r:vert:verse s:al.noun
+reverse	p:re r:vert:verse
+reversible	p:re r:vert:verse s:able:ible
+revert	p:re r:vert:vert
+reviewer	w:review s:er.agent
+revising	p:re r:vis:vis s:ing.noun
+revision	p:re r:vis:vis s:tion:ion
+revisit	p:re w:visit
+revival	p:re r:viv:viv s:al.noun
+revoke	p:re r:voc:voke
+revolution	p:re r:volv:volu s:tion
+revolutionary	p:re r:volv:volu s:tion s:ary
+revolutionize	p:re r:volv:volu s:tion s:ize
+revolve	p:re r:volv:volve
+rewind	p:re w:wind
+rewire	p:re w:wire
+rewrite	p:re w:write
+rewriting	p:re w:write s:ing.noun
+rhetorical	w:rhetoric s:al
+rhythmic	w:rhythm s:ic
+rhythmically	w:rhythm s:al:ical s:ly
+richly	w:rich s:ly
+richness	w:rich s:ness
+riddance	w:rid s:ance
+rider	w:ride s:er.agent
+ridiculous	w:ridicule s:ous
+ridiculously	w:ridicule s:ous s:ly
+righteousness	w:righteous s:ness
+rightfully	w:rightful s:ly
+rightly	w:right s:ly
+rigidity	w:rigid s:ity
+rigorous	w:rigor s:ous
+ringer	w:ring s:er.agent
+riser	w:rise s:er.agent
+risky	w:risk s:y
+ritzy	w:ritz s:y
+rivalry	w:rival s:ery:ry
+robber	w:rob s:er.agent
+robbery	w:rob s:ery
+robotic	w:robot s:ic
+rocker	w:rock s:er.agent
+rocky	w:rock s:y
+roller	w:roll s:er.agent
+roman	w:rome s:ian:an
+romanticism	w:romantic s:ism
+roper	w:rope s:er.agent
+rosy	w:rose s:y
+rotation	w:rotate s:tion:ion
+roughly	w:rough s:ly
+roughness	w:rough s:ness
+rounder	w:round s:er.agent
+royally	w:royal s:ly
+royalty	w:royal s:ity:ty
+rubbery	w:rubber s:y
+rudely	w:rude s:ly
+rudeness	w:rude s:ness
+rudimentary	w:rudiment s:ary
+ruination	w:ruin s:tion:ation
+ruler	w:rule s:er.agent
+runner	w:run s:er.agent
+rusty	w:rust s:y
+ruthlessly	w:ruthless s:ly
+ruthlessness	w:ruthless s:ness
+sacrificial	w:sacrifice s:al:ial
+sacrilegious	w:sacrilege s:ous:ious
+sadly	w:sad s:ly
+sadness	w:sad s:ness
+sailor	w:sail s:er.agent:or
+sainthood	w:saint s:hood
+saintly	w:saint s:ly.adj
+salter	w:salt s:er.agent
+salty	w:salt s:y
+salutation	w:salute s:tion:ation
+salvation	w:salve s:tion:ation
+sampler	w:sample s:er.agent
+sanctimonious	w:sanctimony s:ous:ious
+sander	w:sand s:er.agent
+sandy	w:sand s:y
+sanitation	w:sanitate s:tion:ion
+sanity	w:sane s:ity
+sassy	w:sass s:y
+satanic	w:satan s:ic
+satirical	w:satire s:al:ical
+saturation	w:saturate s:tion:ion
+savagely	w:savage s:ly
+savagery	w:savage s:ery
+saver	w:save s:er.agent
+savoury	w:savour s:y
+scaly	w:scale s:y
+scandalous	w:scandal s:ous
+scanner	w:scan s:er.agent
+scarcely	w:scarce s:ly
+scarcity	w:scarce s:ity
+scary	w:scare s:y
+scavenger	w:scavenge s:er.agent
+scenic	w:scene s:ic
+sceptical	w:sceptic s:al
+schemer	w:scheme s:er.agent
+scholarly	w:scholar s:ly.adj
+scholarship	w:scholar s:ship
+scooter	w:scoot s:er.agent
+scorer	w:score s:er.agent
+scrambler	w:scramble s:er.agent
+scratcher	w:scratch s:er.agent
+scratchy	w:scratch s:y
+screamer	w:scream s:er.agent
+scripture	r:scrib:script s:ure
+scrubber	w:scrub s:er.agent
+sculptor	w:sculpt s:er.agent:or
+sculpture	w:sculpt s:ure
+searcher	w:search s:er.agent
+seasickness	w:seasick s:ness
+secretarial	w:secretary s:al:ial
+secretion	w:secrete s:tion:ion
+secretive	w:secrete s:ive
+secretly	w:secret s:ly
+securely	w:secure s:ly
+security	w:secure s:ity
+sedation	w:sedate s:tion:ion
+seducer	w:seduce s:er.agent
+seduction	w:seduce s:tion
+seedy	w:seed s:y
+seemingly	w:seeming s:ly
+seer	w:see s:er.agent
+segregation	w:segregate s:tion:ion
+seismic	w:seism s:ic
+seizure	w:seize s:ure
+selection	w:select s:tion:ion
+selective	w:select s:ive
+selfishly	w:selfish s:ly
+selfishness	w:selfish s:ness
+selflessly	w:selfless s:ly
+selflessness	w:selfless s:ness
+seller	w:sell s:er.agent
+semiautomatic	p:semi w:automatic
+sender	w:send s:er.agent
+senility	w:senile s:ity
+seniority	w:senior s:ity
+sensation	w:sense s:tion:ation
+sensational	w:sense s:tion:ation s:al
+sensibility	w:sense s:able:ible s:ity
+sensible	w:sense s:able:ible
+sensitive	w:sense s:ive:itive
+sensitivity	w:sense s:ive:itive s:ity
+sensor	w:sense s:er.agent:or
+sensuality	w:sensual s:ity
+sentimental	w:sentiment s:al
+sentimentality	w:sentiment s:al s:ity
+separately	w:separate s:ly
+separation	w:separate s:tion:ion
+separatist	w:separate s:ist
+seriously	w:serious s:ly
+seriousness	w:serious s:ness
+servant	w:serve s:ant.noun
+server	w:serve s:er.agent
+settlement	w:settle s:ment
+settler	w:settle s:er.agent
+severance	w:sever s:ance
+severely	w:severe s:ly
+severity	w:severe s:ity
+sexuality	w:sexual s:ity
+sexually	w:sexual s:ly
+sexy	w:sex s:y
+shadowy	w:shadow s:y
+shady	w:shade s:y
+shaker	w:shake s:er.agent
+shakespearean	w:shakespeare s:ian:an
+shakily	w:shake s:y s:ly
+shaky	w:shake s:y
+shamefully	w:shameful s:ly
+shamelessly	w:shameless s:ly
+shapely	w:shape s:ly.adj
+sharpener	w:sharpen s:er.agent
+sharply	w:sharp s:ly
+sharpness	w:sharp s:ness
+sharpshooter	w:sharpshoot s:er.agent
+shaver	w:shave s:er.agent
+shifter	w:shift s:er.agent
+shifty	w:shift s:y
+shiner	w:shine s:er.agent
+shiny	w:shine s:y
+shipment	w:ship s:ment
+shitter	w:shit s:er.agent
+shocker	w:shock s:er.agent
+shockingly	w:shocking s:ly
+shooter	w:shoot s:er.agent
+shoplifter	w:shoplift s:er.agent
+shopper	w:shop s:er.agent
+shortly	w:short s:ly
+shortness	w:short s:ness
+showy	w:show s:y
+shredder	w:shred s:er.agent
+shutter	w:shut s:er.agent
+shyness	w:shy s:ness
+sicilian	w:sicily s:ian
+sickness	w:sick s:ness
+significantly	w:significant s:ly
+signify	w:sign s:ify
+silencer	w:silence s:er.agent
+silently	w:silent s:ly
+silky	w:silk s:y
+silliness	w:silly s:ness
+silvery	w:silver s:y
+similarity	w:similar s:ity
+similarly	w:similar s:ly
+simulation	w:simulate s:tion:ion
+simulator	w:simulate s:er.agent:or
+simultaneously	w:simultaneous s:ly
+sincerely	w:sincere s:ly
+sincerity	w:sincere s:ity
+singer	w:sing s:er.agent
+singularity	w:singular s:ity
+singularly	w:singular s:ly
+sinker	w:sink s:er.agent
+sinner	w:sin s:er.agent
+sisterhood	w:sister s:hood
+sitter	w:sit s:er.agent
+situation	w:situate s:tion:ion
+skanky	w:skank s:y
+skater	w:skate s:er.agent
+skeptical	w:skeptic s:al
+sketchy	w:sketch s:y
+skier	w:ski s:er.agent
+skillfully	w:skillful s:ly
+skinner	w:skin s:er.agent
+skipper	w:skip s:er.agent
+skydiver	w:skydive s:er.agent
+slammer	w:slam s:er.agent
+slanderous	w:slander s:ous
+slapper	w:slap s:er.agent
+slasher	w:slash s:er.agent
+slavery	w:slave s:ery
+slayer	w:slay s:er.agent
+sleazy	w:sleaze s:y
+sleeper	w:sleep s:er.agent
+sleepwalker	w:sleepwalk s:er.agent
+sleepy	w:sleep s:y
+slicer	w:slice s:er.agent
+slider	w:slide s:er.agent
+slightly	w:slight s:ly
+slimy	w:slime s:y
+slowly	w:slow s:ly
+slugger	w:slug s:er.agent
+smarmy	w:smarm s:y
+smartly	w:smart s:ly
+smartness	w:smart s:ness
+smasher	w:smash s:er.agent
+smelly	w:smell s:y
+smoker	w:smoke s:er.agent
+smoky	w:smoke s:y
+smoothly	w:smooth s:ly
+smuggler	w:smuggle s:er.agent
+snapper	w:snap s:er.agent
+snatcher	w:snatch s:er.agent
+sneaky	w:sneak s:y
+sniffer	w:sniff s:er.agent
+sniper	w:snipe s:er.agent
+snooper	w:snoop s:er.agent
+snooty	w:snoot s:y
+snowy	w:snow s:y
+soapy	w:soap s:y
+socially	w:social s:ly
+societal	w:society s:al
+sociological	w:sociology s:al:ical
+sociopathic	w:sociopath s:ic
+softener	w:soften s:er.agent
+softly	w:soft s:ly
+softness	w:soft s:ness
+solely	w:sole s:ly
+solemnly	w:solemn s:ly
+solicitation	w:solicit s:tion:ation
+solicitor	w:solicit s:er.agent:or
+solidify	w:solid s:ify
+solidly	w:solid s:ly
+soloist	w:solo s:ist
+solvent	w:solve s:ant.noun:ent
+solver	w:solve s:er.agent
+sophistication	w:sophisticate s:tion:ion
+sorely	w:sore s:ly
+sounder	w:sound s:er.agent
+soundly	w:sound s:ly
+southerly	w:souther s:ly.adj
+spacious	w:space s:ous:ious
+sparkler	w:sparkle s:er.agent
+sparkly	w:sparkle s:y
+speaker	w:speak s:er.agent
+speciality	w:special s:ity
+specially	w:special s:ly
+spectacularly	w:spectacular s:ly
+spectator	w:spectate s:er.agent:or
+speculation	w:speculate s:tion:ion
+speculative	w:speculate s:ive
+speedy	w:speed s:y
+spender	w:spend s:er.agent
+spherical	w:sphere s:al:ical
+spiller	w:spill s:er.agent
+spinal	w:spine s:al.noun
+spinner	w:spin s:er.agent
+spirituality	w:spiritual s:ity
+spiritually	w:spiritual s:ly
+spitter	w:spit s:er.agent
+splatter	w:splat s:er.agent
+splattering	w:splat s:er.agent s:ing.noun
+splendidly	w:splendid s:ly
+spoiler	w:spoil s:er.agent
+spongy	w:sponge s:y
+sponsorship	w:sponsor s:ship
+spontaneously	w:spontaneous s:ly
+sportscaster	w:sportscast s:er.agent
+sportsmanship	w:sportsman s:ship
+spotter	w:spot s:er.agent
+spousal	w:spouse s:al
+spreader	w:spread s:er.agent
+sprinkler	w:sprinkle s:er.agent
+sprinter	w:sprint s:er.agent
+spunky	w:spunk s:y
+squarely	w:square s:ly
+squatter	w:squat s:er.agent
+squeaky	w:squeak s:y
+squealer	w:squeal s:er.agent
+squiggly	w:squiggle s:y
+stability	w:stable s:ity
+stabilizer	w:stabilize s:er.agent
+stalker	w:stalk s:er.agent
+stamper	w:stamp s:er.agent
+stapler	w:staple s:er.agent
+stardom	w:star s:dom
+stargazer	w:stargaze s:er.agent
+starter	w:start s:er.agent
+starvation	w:starve s:tion:ation
+statement	w:state s:ment
+statistically	w:statistical s:ly
+statuette	w:statue s:ette
+statutory	w:statute s:ary:ory
+steadily	w:steady s:ly
+stealer	w:steal s:er.agent
+stealthily	w:stealth s:y s:ly
+stealthy	w:stealth s:y
+steamer	w:steam s:er.agent
+steely	w:steel s:y
+steerage	w:steer s:age
+stenographer	w:stenography s:er.agent
+stereotypical	w:stereotype s:al:ical
+sterility	w:sterile s:ity
+sterilization	w:sterilize s:tion:ation
+sticker	w:stick s:er.agent
+stickler	w:stickle s:er.agent
+stiffness	w:stiff s:ness
+stifler	w:stifle s:er.agent
+stillness	w:still s:ness
+stimulation	w:stimulate s:tion:ion
+stinger	w:sting s:er.agent
+stinker	w:stink s:er.agent
+stinky	w:stink s:y
+stipulation	w:stipulate s:tion:ion
+stoker	w:stoke s:er.agent
+stoner	w:stone s:er.agent
+stony	w:stone s:y
+stopper	w:stop s:er.agent
+storage	w:store s:age
+stormy	w:storm s:y
+strangely	w:strange s:ly
+strangeness	w:strange s:ness
+strangler	w:strangle s:er.agent
+strangulation	w:strangulate s:tion:ion
+strategic	w:strategy s:ic
+strategist	w:strategy s:ist
+stretcher	w:stretch s:er.agent
+stretchy	w:stretch s:y
+strictly	w:strict s:ly
+striker	w:strike s:er.agent
+strikingly	w:striking s:ly
+stringer	w:string s:er.agent
+stripper	w:strip s:er.agent
+stroller	w:stroll s:er.agent
+strongly	w:strong s:ly
+structural	r:struct:struct s:ure s:al
+structurally	r:struct:struct s:ure s:al s:ly
+structure	r:struct:struct s:ure
+stubbornly	w:stubborn s:ly
+stubbornness	w:stubborn s:ness
+student	w:study s:ant.noun:ent
+studious	w:study s:ous:ious
+stunner	w:stun s:er.agent
+stunningly	w:stunning s:ly
+stupidity	w:stupid s:ity
+stupidly	w:stupid s:ly
+stylist	w:style s:ist
+subatomic	p:sub w:atom s:ic
+subcommittee	p:sub p:con:com r:mit:mit s:ee
+subconscious	p:sub w:conscious
+subconsciously	p:sub w:conscious s:ly
+subdivision	p:sub w:division
+subdural	p:sub w:dural
+subject	p:sub r:ject:ject
+subjective	p:sub r:ject:ject s:ive
+submarine	p:sub w:marine
+submission	p:sub r:mit:miss s:tion:ion
+submissive	p:sub r:mit:miss s:ive
+submit	p:sub r:mit:mit
+subscribe	p:sub r:scrib:scribe
+subscriber	p:sub r:scrib:scribe s:er.agent
+subscription	p:sub r:scrib:script s:tion:ion
+subsection	p:sub w:section
+subsequent	p:sub r:sequ:sequ s:ant:ent
+subsequently	p:sub r:sequ:sequ s:ant:ent s:ly
+subsidize	w:subsidy s:ize
+subspace	p:sub w:space
+substantially	w:substantial s:ly
+substation	p:sub w:station
+substitution	w:substitute s:tion:ion
+subtitle	p:sub w:title
+subtract	p:sub r:tract:tract
+suburban	w:suburb s:ian:an
+subversion	p:sub r:vert:vers s:tion:ion
+subversive	p:sub r:vert:vers s:ive
+subvert	p:sub r:vert:vert
+successfully	w:successful s:ly
+sucker	w:suck s:er.agent
+suddenly	w:sudden s:ly
+sufferer	w:suffer s:er.agent
+sufficiently	w:sufficient s:ly
+suffocation	w:suffocate s:tion:ion
+suffragette	w:suffrage s:ette
+suggestion	w:suggest s:tion:ion
+suggestive	w:suggest s:ive
+suicidal	w:suicide s:al
+sulfuric	w:sulfur s:ic
+sulky	w:sulk s:y
+sumerian	w:sumer s:ian
+summarize	w:summary s:ize
+summation	w:sum s:tion:ation
+superbly	w:superb s:ly
+supercharged	p:super w:charged
+supercomputer	p:super w:compute s:er.agent
+superhuman	p:super w:human
+superintendent	w:superintend s:ant.noun:ent
+superiority	w:superior s:ity
+supermodel	p:super w:model
+supernatural	p:super w:natural
+supersonic	p:super w:sonic
+supervising	p:super r:vis:vis s:ing.noun
+supervision	p:super r:vis:vis s:tion:ion
+supervisor	p:super r:vis:vis s:er.agent:or
+supervisory	p:super r:vis:vis s:er.agent:or s:y
+supplemental	w:supplement s:al
+supplementary	w:supplement s:ary
+supplier	w:supply s:er.agent
+supporter	w:support s:er.agent
+supportive	w:support s:ive
+supposition	w:suppose s:tion:ition
+suppression	w:suppress s:tion:ion
+supremely	w:supreme s:ly
+surely	w:sure s:ly
+surfer	w:surf s:er.agent
+surgically	w:surgical s:ly
+surprisingly	w:surprising s:ly
+surveyor	w:survey s:er.agent:or
+survival	p:sur r:viv:viv s:al.noun
+survivor	p:sur r:viv:viv s:er.agent:or
+suspiciously	w:suspicious s:ly
+sustainability	w:sustain s:able s:ity
+sustainable	w:sustain s:able
+swampy	w:swamp s:y
+swanky	w:swank s:y
+sweater	w:sweat s:er.agent
+sweeper	w:sweep s:er.agent
+sweetener	w:sweeten s:er.agent
+sweetly	w:sweet s:ly
+sweetness	w:sweet s:ness
+swiftly	w:swift s:ly
+swimmer	w:swim s:er.agent
+swindler	w:swindle s:er.agent
+swinger	w:swing s:er.agent
+swordsmanship	w:swordsman s:ship
+symbolic	w:symbol s:ic
+symbolize	w:symbol s:ize
+sympathise	p:syn:sym r:path:path s:y s:ize:ise
+sympathize	p:syn:sym r:path:path s:y s:ize
+sympathizer	p:syn:sym r:path:path s:y s:ize s:er.agent
+sympathy	p:syn:sym r:path:path s:y
+symphony	p:syn:sym r:phon:phon s:y
+synchronicity	p:syn r:chron:chron s:y s:ic s:ity
+synchronization	p:syn r:chron:chron s:y s:ize s:tion:ation
+synchronize	p:syn r:chron:chron s:y s:ize
+synonymous	w:synonym s:ous
+synthesizer	w:synthesize s:er.agent
+systolic	w:systole s:ic
+tactical	w:tactic s:al
+tactically	w:tactic s:al s:ly
+taker	w:take s:er.agent
+talkative	w:talk s:ive:ative
+talker	w:talk s:er.agent
+talky	w:talk s:y
+tamer	w:tame s:er.agent
+tangy	w:tang s:y
+tanner	w:tan s:er.agent
+tardiness	w:tardy s:ness
+taster	w:taste s:er.agent
+tasty	w:taste s:y
+taxation	w:tax s:tion:ation
+taxidermist	w:taxidermy s:ist
+teacher	w:teach s:er.agent
+tearfully	w:tearful s:ly
+teaser	w:tease s:er.agent
+technicality	w:technical s:ity
+technically	w:technical s:ly
+technological	r:techn:techn s:logy s:al:ical
+technologically	r:techn:techn s:logy s:al:ical s:ly
+technology	r:techn:techn s:logy
+telegram	p:tele r:gram:gram
+telegraph	p:tele r:graph:graph
+telepathic	p:tele r:path:path s:y s:ic
+telepathy	p:tele r:path:path s:y
+telephone	p:tele r:phon:phone
+teleport	p:tele r:port:port
+teleportation	p:tele r:port:port s:tion:ation
+teleprompter	p:tele w:prompt s:er.agent
+television	p:tele r:vis:vis s:tion:ion
+teller	w:tell s:er.agent
+temperamental	w:temperament s:al
+temperance	w:temper s:ance
+temporarily	w:temporary s:ly
+temptation	w:tempt s:tion:ation
+tendency	w:tend s:ance:ency
+tenderly	w:tender s:ly
+tenderness	w:tender s:ness
+tension	w:tense s:tion:ion
+terminally	w:terminal s:ly
+termination	w:terminate s:tion:ion
+territorial	w:territory s:al:ial
+terrorist	w:terror s:ist
+terrorize	w:terror s:ize
+tester	w:test s:er.agent
+testimonial	w:testimony s:al.noun
+thankfully	w:thankful s:ly
+theological	w:theology s:al:ical
+theoretically	w:theoretical s:ly
+theorist	w:theory s:ist
+therapist	w:therapy s:ist
+thermometer	p:thermo s:meter
+thermonuclear	p:thermo w:nuclear
+thickness	w:thick s:ness
+thievery	w:thieve s:ery
+thinker	w:think s:er.agent
+thinly	w:thin s:ly
+thirsty	w:thirst s:y
+thorny	w:thorn s:y
+thoroughly	w:thorough s:ly
+thoughtfully	w:thoughtful s:ly
+thready	w:thread s:y
+thrifty	w:thrift s:y
+thriller	w:thrill s:er.agent
+thrower	w:throw s:er.agent
+thruster	w:thrust s:er.agent
+thunderous	w:thunder s:ous
+tibetan	w:tibet s:ian:an
+ticker	w:tick s:er.agent
+tidal	w:tide s:al
+tightly	w:tight s:ly
+tightness	w:tight s:ness
+tiller	w:till s:er.agent
+timely	w:time s:ly.adj
+timer	w:time s:er.agent
+tipper	w:tip s:er.agent
+tiredness	w:tired s:ness
+tirelessly	w:tireless s:ly
+titanic	w:titan s:ic
+toaster	w:toast s:er.agent
+toddler	w:toddle s:er.agent
+togetherness	w:together s:ness
+toner	w:tone s:er.agent
+tonic	w:tone s:ic
+topical	w:topic s:al
+topper	w:top s:er.agent
+tormentor	w:torment s:er.agent:or
+torrential	w:torrent s:al:ial
+torturer	w:torture s:er.agent
+torturous	w:torture s:ous
+tosser	w:toss s:er.agent
+totality	w:total s:ity
+totally	w:total s:ly
+toughness	w:tough s:ness
+tourist	w:tour s:ist
+township	w:town s:ship
+toxicity	w:toxic s:ity
+toxicology	w:toxic s:logy
+tracer	w:trace s:er.agent
+tracker	w:track s:er.agent
+traction	r:tract:tract s:tion:ion
+trader	w:trade s:er.agent
+traditional	w:tradition s:al
+traditionally	w:tradition s:al s:ly
+trailer	w:trail s:er.agent
+trainee	w:train s:ee
+trainer	w:train s:er.agent
+traitorous	w:traitor s:ous
+tranquility	w:tranquil s:ity
+tranquilizer	w:tranquilize s:er.agent
+tranquillity	w:tranquil s:ity
+transaction	p:trans w:act s:tion:ion
+transatlantic	p:trans w:atlantic
+transcendence	w:transcend s:ance:ence
+transcendent	w:transcend s:ant:ent
+transcontinental	p:trans w:continent s:al
+transfer	p:trans r:fer:fer
+transference	p:trans r:fer:fer s:ance:ence
+transform	p:trans r:form:form
+transformation	p:trans r:form:form s:tion:ation
+transformer	p:trans r:form:form s:er.agent
+transfusion	w:transfuse s:tion:ion
+transgender	p:trans w:gender
+transgression	w:transgress s:tion:ion
+transition	w:transit s:tion:ion
+transitional	w:transit s:tion:ion s:al
+translation	w:translate s:tion:ion
+translator	w:translate s:er.agent:or
+transmission	p:trans r:mit:miss s:tion:ion
+transmit	p:trans r:mit:mit
+transmitter	p:trans r:mit:mit s:er.agent
+transmitting	p:trans r:mit:mit s:ing.noun
+transmutation	w:transmute s:tion:ation
+transplant	p:trans w:plant
+transplantation	p:trans w:plant s:tion:ation
+transport	p:trans r:port:port
+transportation	p:trans r:port:port s:tion:ation
+transporter	p:trans r:port:port s:er.agent
+transpose	p:trans r:pos:pose
+transsexual	p:trans w:sexual
+transverse	p:trans r:vert:verse
+trapper	w:trap s:er.agent
+trashy	w:trash s:y
+traveler	w:travel s:er.agent
+traveller	w:travel s:er.agent
+travelling	w:travel s:ling
+treacherous	w:treachery s:ous
+treasonous	w:treason s:ous
+treatment	w:treat s:ment
+tremendously	w:tremendous s:ly
+trendy	w:trend s:y
+trespasser	w:trespass s:er.agent
+trial	w:try s:al.noun
+triangle	p:tri w:angle
+triangulate	p:tri w:angulate
+triangulation	p:tri w:angulate s:tion:ion
+tribal	w:tribe s:al
+trickery	w:trick s:ery
+trickster	w:trick s:ster
+tricky	w:trick s:y
+tricycle	p:tri r:cycl:cycle
+trier	w:try s:er.agent
+trilogy	p:tri s:logy:logy
+trimmer	w:trim s:er.agent
+triumphal	w:triumph s:al
+triumphant	w:triumph s:ant
+triumphantly	w:triumph s:ant s:ly
+tropical	w:trope s:al:ical
+trotter	w:trot s:er.agent
+trucker	w:truck s:er.agent
+truly	w:true s:ly
+trumpeter	w:trumpet s:er.agent
+trustee	w:trust s:ee
+truthfully	w:truthful s:ly
+tumbler	w:tumble s:er.agent
+tuner	w:tune s:er.agent
+tunisian	w:tunis s:ian
+twister	w:twist s:er.agent
+typewriter	w:typewrite s:er.agent
+typically	w:typical s:ly
+typist	w:type s:ist
+tyrannical	w:tyranny s:al:ical
+ubiquitous	w:ubiquity s:ous
+ugliness	w:ugly s:ness
+ukrainian	w:ukraine s:ian
+ultimately	w:ultimate s:ly
+ultrasound	p:ultra w:sound
+ultraviolet	p:ultra w:violet
+unable	p:un.not w:able
+unacceptable	p:un.not p:ad:ac r:cept:cept s:able
+unaccompanied	p:un.not w:accompanied
+unaffected	p:un.not w:affected
+unafraid	p:un.not w:afraid
+unanimously	w:unanimous s:ly
+unappealing	p:un.not w:appealing
+unarmed	p:un.not w:armed
+unattached	p:un.not w:attached
+unattractive	p:un.not p:ad:at r:tract:tract s:ive
+unauthorized	p:un.not w:authorized
+unavailable	p:un.not w:avail s:able
+unaware	p:un.not w:aware
+unbalanced	p:un.not w:balanced
+unbelievably	p:un.not w:believably
+unblemished	p:un.not w:blemished
+unblock	p:un.undo w:block
+unborn	p:un.not w:born
+unbreakable	p:un.not w:breakable
+unbroken	p:un.not w:broken
+unburden	p:un.undo w:burden
+unbutton	p:un.undo w:button
+unbuttoned	p:un.not w:buttoned
+uncaring	p:un.not w:care s:ing.noun
+uncertain	p:un.not w:certain
+uncertainty	p:un.not w:certainty
+unchain	p:un.undo w:chain
+unchanged	p:un.not w:changed
+unclean	p:un.not w:clean
+unclear	p:un.not w:clear
+uncomfortable	p:un.not w:comfortable
+uncomfortably	p:un.not w:comfortably
+uncommon	p:un.not w:common
+uncommonly	p:un.not w:common s:ly
+uncomplicated	p:un.not w:complicated
+uncompromising	p:un.not w:compromising
+unconcerned	p:un.not w:concerned
+unconditional	p:un.not w:conditional
+unconditionally	p:un.not w:conditional s:ly
+unconfirmed	p:un.not w:confirmed
+unconnected	p:un.not w:connected
+unconscious	p:un.not w:conscious
+unconsciously	p:un.not w:conscious s:ly
+unconsciousness	p:un.not w:conscious s:ness
+unconstitutional	p:un.not w:constitute s:tion:ion s:al
+uncontrolled	p:un.not w:controlled
+unconventional	p:un.not w:conventional
+uncooperative	p:un.not w:cooperate s:ive
+uncover	p:un.undo w:cover
+uncovered	p:un.not w:covered
+uncut	p:un.not w:cut
+undamaged	p:un.not w:damaged
+undefeated	p:un.not w:defeated
+undeniable	p:un.not w:deniable
+underage	p:under w:age
+underbelly	p:under w:belly
+undercut	p:under w:cut
+underdeveloped	p:under w:developed
+underestimate	p:under w:estimate
+underground	p:under w:ground
+undergrowth	p:under w:grow s:th
+underhand	p:under w:hand
+underline	p:under w:line
+underpass	p:under w:pass
+underprivileged	p:under w:privileged
+undersea	p:under w:sea
+undersecretary	p:under w:secretary
+underside	p:under w:side
+understandable	w:understand s:able
+understatement	p:under w:state s:ment
+underwater	p:under w:water
+underwood	p:under w:wood
+underworld	p:under w:world
+undesirable	p:un.not w:desirable
+undetected	p:un.not w:detected
+undetermined	p:un.not w:determined
+undeveloped	p:un.not w:developed
+undignified	p:un.not w:dignified
+undiscovered	p:un.not w:discovered
+undivided	p:un.not w:divided
+undocumented	p:un.not w:documented
+undone	p:un.not w:done
+undress	p:un.not w:dress
+undressed	p:un.not w:dressed
+undue	p:un.not w:due
+unduly	p:un.not w:due s:ly
+undying	p:un.not w:dying
+uneasiness	p:un.not w:easy s:ness
+uneasy	p:un.not w:easy
+uneducated	p:un.not w:educated
+unemployed	p:un.not w:employed
+unemployment	p:un.not w:employ s:ment
+unequal	p:un.not w:equal
+unequivocal	p:un.not w:equivocal
+unequivocally	p:un.not w:equivocal s:ly
+unethical	p:un.not w:ethical
+uneven	p:un.not w:even
+uneventful	p:un.not w:eventful
+unexpected	p:un.not w:expected
+unexpectedly	p:un.not w:expected s:ly
+unfair	p:un.not w:fair
+unfairly	p:un.not w:fair s:ly
+unfaithful	p:un.not w:faithful
+unfamiliar	p:un.not w:familiar
+unfashionable	p:un.not w:fashionable
+unfathomable	p:un.not w:fathomable
+unfinished	p:un.not w:finished
+unfit	p:un.not w:fit
+unflattering	p:un.not w:flattering
+unfocused	p:un.not w:focused
+unfold	p:un.undo w:fold
+unfolding	p:un.undo w:fold s:ing.noun
+unforgettable	p:un.not w:forgettable
+unforgiving	p:un.not w:forgiving
+unfortunate	p:un.not w:fortunate
+unfortunately	p:un.not w:fortunate s:ly
+unfreeze	p:un.undo w:freeze
+unfriendly	p:un.not w:friend s:ly.adj
+ungrateful	p:un.not w:grateful
+unhand	p:un.undo w:hand
+unhappily	p:un.not w:happy s:ly
+unhappiness	p:un.not w:happy s:ness
+unhappy	p:un.not w:happy
+unhealthy	p:un.not w:health s:y
+unheard	p:un.not w:heard
+unhelpful	p:un.not w:helpful
+unholy	p:un.not w:holy
+unhook	p:un.undo w:hook
+unicycle	p:uni r:cycl:cycle
+unidentified	p:un.not w:identified
+uniform	p:uni r:form:form
+unimportant	p:un.not p:in.into:im r:port:port s:ant
+uninformed	p:un.not w:informed
+uninhabited	p:un.not w:inhabited
+uninhibited	p:un.not w:inhibited
+unintelligible	p:un.not w:intelligible
+unintended	p:un.not w:intended
+unintentionally	p:un.not w:intention s:al s:ly
+uninterested	p:un.not w:interested
+uninteresting	p:un.not w:interesting
+uniquely	w:unique s:ly
+uniqueness	w:unique s:ness
+unisex	p:uni w:sex
+universal	p:uni r:vert:verse s:al
+universe	p:uni r:vert:verse
+university	p:uni r:vert:vers s:ity
+unjust	p:un.not w:just
+unjustly	p:un.not w:just s:ly
+unkind	p:un.not w:kind
+unknowable	p:un.not w:know s:able
+unknowingly	p:un.not w:knowing s:ly
+unknown	p:un.not w:known
+unlawful	p:un.not w:lawful
+unlawfully	p:un.not w:lawful s:ly
+unleash	p:un.undo w:leash
+unlike	p:un.not w:like
+unlikely	p:un.not w:likely
+unlimited	p:un.not w:limited
+unlisted	p:un.not w:listed
+unload	p:un.undo w:load
+unloaded	p:un.not w:loaded
+unloading	p:un.undo w:load s:ing.noun
+unlock	p:un.undo w:lock
+unloved	p:un.not w:loved
+unlucky	p:un.not w:luck s:y
+unmanned	p:un.not w:manned
+unmarked	p:un.not w:marked
+unmarried	p:un.not w:married
+unmask	p:un.undo w:mask
+unmitigated	p:un.not w:mitigated
+unmoved	p:un.not w:moved
+unnatural	p:un.not w:natural
+unnecessarily	p:un.not w:necessary s:ly
+unnecessary	p:un.not w:necessary
+unnoticed	p:un.not w:noticed
+unoccupied	p:un.not w:occupied
+unofficial	p:un.not w:office s:al:ial
+unofficially	p:un.not w:office s:al:ial s:ly
+unopened	p:un.not w:opened
+unopposed	p:un.not w:opposed
+unorthodox	p:un.not w:orthodox
+unpack	p:un.undo w:pack
+unpaid	p:un.not w:paid
+unpatriotic	p:un.not w:patriotic
+unplanned	p:un.not w:planned
+unpleasant	p:un.not w:please s:ant
+unpleasantness	p:un.not w:please s:ant s:ness
+unplug	p:un.undo w:plug
+unpopular	p:un.not w:popular
+unprecedented	p:un.not w:precedented
+unpredictability	p:un.not p:pre r:dict:dict s:able s:ity
+unpredictable	p:un.not p:pre r:dict:dict s:able
+unprepared	p:un.not w:prepared
+unprofessional	p:un.not w:profess s:tion:ion s:al
+unprotected	p:un.not w:protected
+unpublished	p:un.not w:published
+unpunished	p:un.not w:punished
+unqualified	p:un.not w:qualified
+unravel	p:un.undo w:ravel
+unreal	p:un.not w:real
+unrealistic	p:un.not w:realist s:ic
+unreasonable	p:un.not w:reasonable
+unregistered	p:un.not w:registered
+unrelated	p:un.not w:related
+unreliable	p:un.not w:reliable
+unresponsive	p:un.not w:response s:ive
+unrestrained	p:un.not w:restrained
+unrestricted	p:un.not w:restricted
+unsafe	p:un.not w:safe
+unsanitary	p:un.not w:sanitary
+unsatisfactory	p:un.not w:satisfactory
+unsatisfied	p:un.not w:satisfied
+unsavory	p:un.not w:savory
+unscheduled	p:un.not w:scheduled
+unscrew	p:un.undo w:screw
+unscrupulous	p:un.not w:scrupulous
+unsealed	p:un.not w:sealed
+unselfish	p:un.not w:selfish
+unsettled	p:un.not w:settled
+unshakable	p:un.not w:shakable
+unsigned	p:un.not w:signed
+unskilled	p:un.not w:skilled
+unsolved	p:un.not w:solved
+unsound	p:un.not w:sound
+unstable	p:un.not w:stable
+unsteady	p:un.not w:steady
+unstoppable	p:un.not w:stoppable
+unstuck	p:un.not w:stuck
+unsuccessful	p:un.not w:successful
+unsuccessfully	p:un.not w:successful s:ly
+unsupervised	p:un.not w:supervised
+unsure	p:un.not w:sure
+unsympathetic	p:un.not w:sympathetic
+untalented	p:un.not w:talented
+untamed	p:un.not w:tamed
+untapped	p:un.not w:tapped
+untested	p:un.not w:tested
+unthinkable	p:un.not w:thinkable
+untidy	p:un.not w:tidy
+untie	p:un.undo w:tie
+untied	p:un.not w:tied
+untouched	p:un.not w:touched
+untraceable	p:un.not w:traceable
+untrained	p:un.not w:trained
+untreated	p:un.not w:treated
+untrue	p:un.not w:true
+untrustworthy	p:un.not w:trustworthy
+unturned	p:un.not w:turned
+unused	p:un.not w:used
+unusual	p:un.not w:usual
+unusually	p:un.not w:usual s:ly
+unveil	p:un.undo w:veil
+unveiled	p:un.not w:veiled
+unveiling	p:un.undo w:veil s:ing.noun
+unwanted	p:un.not w:wanted
+unwelcome	p:un.not w:welcome
+unwilling	p:un.not w:willing
+unwillingly	p:un.not w:willing s:ly
+unwind	p:un.undo w:wind
+unwitting	p:un.not w:witting
+unwittingly	p:un.not w:witting s:ly
+unworthy	p:un.not w:worth s:y
+unwrap	p:un.undo w:wrap
+unwrapped	p:un.not w:wrapped
+unwritten	p:un.not w:written
+unzip	p:un.undo w:zip
+upbeat	p:up w:beat
+upcoming	p:up w:come s:ing.noun
+update	p:up w:date
+updating	p:up w:date s:ing.noun
+upgrade	p:up w:grade
+upheaval	w:upheave s:al.noun
+uphill	p:up w:hill
+uplift	p:up w:lift
+uplifting	p:up w:lift s:ing.noun
+uproot	p:up w:root
+upside	p:up w:side
+upstage	p:up w:stage
+upstart	p:up w:start
+upstate	p:up w:state
+upstream	p:up w:stream
+uptake	p:up w:take
+uptown	p:up w:town
+urgency	w:urge s:ance:ency
+urgent	w:urge s:ant:ent
+urgently	w:urge s:ant:ent s:ly
+urinary	w:urine s:ary
+urinate	w:urine s:ate
+urination	w:urine s:ate s:tion:ion
+urologist	w:urology s:ist
+usable	w:use s:able
+usage	w:use s:age
+usefulness	w:useful s:ness
+user	w:use s:er.agent
+usually	w:usual s:ly
+usurper	w:usurp s:er.agent
+utility	w:utile s:ity
+utterly	w:utter s:ly
+vacation	w:vacate s:tion:ion
+vacationing	w:vacate s:tion:ion s:ing.noun
+vaccinate	w:vaccine s:ate
+vaccination	w:vaccine s:ate s:tion:ion
+vaguely	w:vague s:ly
+valiantly	w:valiant s:ly
+validation	w:validate s:tion:ion
+validity	w:valid s:ity
+valuable	w:value s:able
+valuation	w:value s:ate s:tion:ion
+vaporize	w:vapor s:ize
+variable	w:vary s:able
+variance	w:vary s:ance
+variant	w:vary s:ant.noun
+variation	w:vary s:tion:ation
+vastly	w:vast s:ly
+vastness	w:vast s:ness
+vegetation	w:vegetate s:tion:ion
+vegetative	w:vegetate s:ive
+vehemently	w:vehement s:ly
+velvety	w:velvet s:y
+vendor	w:vend s:er.agent:or
+veneration	w:venerate s:tion:ion
+venomous	w:venom s:ous
+ventilation	w:ventilate s:tion:ion
+ventilator	w:ventilate s:er.agent:or
+ventriloquist	w:ventriloquy s:ist
+venture	r:vent:vent s:ure
+verbal	w:verb s:al
+verbally	w:verb s:al s:ly
+versatility	w:versatile s:ity
+version	r:vert:vers s:tion:ion
+vertically	w:vertical s:ly
+veterinarian	w:veterinary s:ian
+viability	w:viable s:ity
+vibration	w:vibrate s:tion:ion
+vibrator	w:vibrate s:er.agent:or
+vicariously	w:vicarious s:ly
+vicious	w:vice s:ous:ious
+viciously	w:vice s:ous:ious s:ly
+victorious	w:victory s:ous:ious
+viewer	w:view s:er.agent
+vigorous	w:vigor s:ous
+vigorously	w:vigor s:ous s:ly
+villainous	w:villain s:ous
+vindication	w:vindicate s:tion:ion
+violation	w:violate s:tion:ion
+violently	w:violent s:ly
+violinist	w:violin s:ist
+virginal	w:virgin s:al
+virginity	w:virgin s:ity
+virility	w:virile s:ity
+virtually	w:virtual s:ly
+virtuous	w:virtue s:ous
+visibility	r:vis:vis s:able:ible s:ity
+visible	r:vis:vis s:able:ible
+vision	r:vis:vis s:tion:ion
+visionary	r:vis:vis s:tion:ion s:ary
+visitation	w:visit s:tion:ation
+visitor	w:visit s:er.agent:or
+visualization	w:visualize s:tion:ation
+vitality	w:vital s:ity
+vitally	w:vital s:ly
+vividly	w:vivid s:ly
+vocalizing	w:vocal s:ize s:ing.noun
+vocally	w:vocal s:ly
+vocational	w:vocation s:al
+voluntarily	w:voluntary s:ly
+voter	w:vote s:er.agent
+voucher	w:vouch s:er.agent
+voyager	w:voyage s:er.agent
+vulgarity	w:vulgar s:ity
+vulnerability	w:vulnerable s:ity
+waiter	w:wait s:er.agent
+waiver	w:waive s:er.agent
+walker	w:walk s:er.agent
+wanderer	w:wander s:er.agent
+wanker	w:wank s:er.agent
+wantonly	w:wanton s:ly
+warbler	w:warble s:er.agent
+warder	w:ward s:er.agent
+warmly	w:warm s:ly
+warner	w:warn s:er.agent
+washer	w:wash s:er.agent
+watcher	w:watch s:er.agent
+watery	w:water s:y
+wavy	w:wave s:y
+waxy	w:wax s:y
+weakly	w:weak s:ly
+weakness	w:weak s:ness
+wealthy	w:wealth s:y
+wearer	w:wear s:er.agent
+weariness	w:weary s:ness
+weaver	w:weave s:er.agent
+weightlessness	w:weightless s:ness
+weighty	w:weight s:y
+weirdly	w:weird s:ly
+weirdness	w:weird s:ness
+welder	w:weld s:er.agent
+wellness	w:well s:ness
+westerly	w:wester s:ly
+whaler	w:whale s:er.agent
+wheeler	w:wheel s:er.agent
+whimsical	w:whimsy s:al:ical
+whiner	w:whine s:er.agent
+whiny	w:whine s:y
+whisperer	w:whisper s:er.agent
+whistler	w:whistle s:er.agent
+whiteness	w:white s:ness
+wholeheartedly	w:wholehearted s:ly
+wholesaler	w:wholesale s:er.agent
+wholly	w:whole s:ly
+wickedly	w:wicked s:ly
+wickedness	w:wicked s:ness
+wiggly	w:wiggle s:y
+wildly	w:wild s:ly
+wildness	w:wild s:ness
+willfully	w:willful s:ly
+willingly	w:willing s:ly
+willingness	w:willing s:ness
+wily	w:wile s:y
+wimpy	w:wimp s:y
+windy	w:wind s:y
+winery	w:wine s:ery
+winner	w:win s:er.agent
+wiper	w:wipe s:er.agent
+wiry	w:wire s:y
+wisely	w:wise s:ly
+withdrawal	w:withdraw s:al.noun
+wobbly	w:wobble s:y
+woefully	w:woeful s:ly
+womanhood	w:woman s:hood
+womanizer	w:woman s:ize s:er.agent
+womanly	w:woman s:ly.adj
+wonderfully	w:wonderful s:ly
+woody	w:wood s:y
+woolly	w:wool s:ly.adj
+wooly	w:wool s:y
+workable	w:work s:able
+worker	w:work s:er.agent
+workmanship	w:workman s:ship
+worldly	w:world s:ly.adj
+worrier	w:worry s:er.agent
+worthy	w:worth s:y
+wrangler	w:wrangle s:er.agent
+wrapper	w:wrap s:er.agent
+wreckage	w:wreck s:age
+wrecker	w:wreck s:er.agent
+wrestler	w:wrestle s:er.agent
+wringer	w:wring s:er.agent
+writer	w:write s:er.agent
+wrongfully	w:wrongful s:ly
+wrongly	w:wrong s:ly
+yeller	w:yell s:er.agent
+zealous	w:zeal s:ous
+zipper	w:zip s:er.agent
+zoological	w:zoology s:al:ical
+zoologist	w:zoology s:ist

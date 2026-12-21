@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="word_parts_title">단어 구성</string>
+    <string name="word_parts_prefix">접두사</string>
+    <string name="word_parts_suffix">접미사</string>
+    <string name="word_parts_root">어근</string>
+    <string name="word_parts_base_word">기본 단어</string>
+</resources>
