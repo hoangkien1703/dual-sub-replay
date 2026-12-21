@@ -135,7 +135,6 @@
     },
     {
       "id": "christmas-2026",
-      "hold": true,
       "from": "2026-12-23",
       "until": "2026-12-26",
       "keep_until": "2027-01-31",
