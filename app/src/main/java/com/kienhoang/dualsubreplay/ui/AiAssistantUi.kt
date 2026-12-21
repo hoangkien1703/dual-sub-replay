@@ -239,6 +239,9 @@ internal fun AiAssistantOverlay(
     val panelOpenFlow = remember(controllerState) { controllerState.mapState { it.panelOpen } }
     val panelOpen by panelOpenFlow.collectAsStateWithLifecycle()
     val currentIndex = if (panelOpen) currentPlaybackIndex(state) else -1
+    // Only the playing video's id and title, so position ticks do not recompose the panel.
+    val playingVideo by remember { WebVideoBridge.playback.mapState { it?.videoId to it?.title } }
+        .collectAsStateWithLifecycle()
     val currentLine =
         state.segments.getOrNull(currentIndex)?.takeIf { state.activeVideoId != null }?.let { segment ->
             val spokenLanguage = TranslationLanguages.displayName(state.resolvedSourceLanguage ?: state.sourcePreference)
@@ -253,11 +256,7 @@ internal fun AiAssistantOverlay(
                         translation = segment.translatedText,
                         translationLanguage = targetLanguage,
                     ),
-                videoTitle =
-                    WebVideoBridge.playback.value
-                        ?.takeIf { it.videoId == state.activeVideoId }
-                        ?.title
-                        .orEmpty(),
+                videoTitle = playingVideo.second?.takeIf { playingVideo.first == state.activeVideoId }.orEmpty(),
                 spokenLanguage = spokenLanguage,
                 targetLanguage = targetLanguage,
             )
