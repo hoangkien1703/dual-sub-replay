@@ -9,9 +9,12 @@
     <string name="dictionaries_problem_name">名前を付けてください</string>
     <string name="dictionaries_problem_address">https:// で始まるウェブアドレスを入力してください</string>
     <string name="dictionaries_problem_word">アドレスの単語が入る場所に {word} を入れてください</string>
+    <string name="dictionaries_problem_word_not_found">その単語がアドレスに見つかりません</string>
     <string name="dictionaries_problem_room">これ以上辞書を追加できません。先に1つ削除してください。</string>
+    <string name="dictionaries_word">検索した単語</string>
     <string name="dictionaries_save">保存</string>
     <string name="dictionaries_remove">%1$s を削除</string>
+    <string name="dictionaries_more">その他</string>
     <string name="dictionaries_restore">標準の辞書を戻す</string>
     <string name="dictionaries_cannot_open">このページを開けるアプリがありません</string>
 </resources>

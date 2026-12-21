@@ -6,18 +6,24 @@ import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -48,6 +54,7 @@ import com.kienhoang.dualsubreplay.data.MAX_DICTIONARY_NAME
 import com.kienhoang.dualsubreplay.data.NewDictionaryProblem
 import com.kienhoang.dualsubreplay.data.OWN_DICTIONARIES_PREFERENCE
 import com.kienhoang.dualsubreplay.data.dictionariesFor
+import com.kienhoang.dualsubreplay.data.dictionaryAddressToSave
 import com.kienhoang.dualsubreplay.data.dictionaryLanguage
 import com.kienhoang.dualsubreplay.data.dictionaryPage
 import com.kienhoang.dualsubreplay.data.dictionarySite
@@ -57,6 +64,7 @@ import com.kienhoang.dualsubreplay.data.hasHiddenBuiltIns
 import com.kienhoang.dualsubreplay.data.newDictionaryProblem
 import com.kienhoang.dualsubreplay.data.parseHiddenDictionaries
 import com.kienhoang.dualsubreplay.data.parseOwnDictionaries
+import com.kienhoang.dualsubreplay.data.readableDictionaryAddress
 import com.kienhoang.dualsubreplay.ui.theme.Button
 import com.kienhoang.dualsubreplay.ui.theme.IconButton
 import com.kienhoang.dualsubreplay.ui.theme.TextButton
@@ -144,20 +152,24 @@ internal fun DictionaryChooserDialog(
                     )
                 }
                 if (language != null) {
-                    TextButton(onClick = { adding = true }, modifier = Modifier.testTag("dictionary_add")) {
-                        Icon(Icons.Default.Add, contentDescription = null)
-                        Text(stringResource(R.string.dictionaries_add), Modifier.padding(start = 8.dp))
-                    }
-                    if (hasHiddenBuiltIns(language, hidden)) {
+                    // Add a dictionary on its own row under the list; Restore built-in waits in the ⋯ menu
+                    // (jhonecard, Discussion #81, 2026-12-21).
+                    HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         TextButton(
-                            onClick = {
-                                removingKey = null
-                                saveHidden(hidden.filterTo(LinkedHashSet()) { it.language != language })
-                            },
-                            modifier = Modifier.testTag("dictionary_restore"),
+                            onClick = { adding = true },
+                            modifier = Modifier.weight(1f).testTag("dictionary_add"),
                         ) {
-                            Icon(Icons.Default.SettingsBackupRestore, contentDescription = null)
-                            Text(stringResource(R.string.dictionaries_restore), Modifier.padding(start = 8.dp))
+                            Icon(Icons.Default.Add, contentDescription = null)
+                            Text(stringResource(R.string.dictionaries_add), Modifier.weight(1f).padding(start = 8.dp))
+                        }
+                        if (hasHiddenBuiltIns(language, hidden)) {
+                            DictionaryMoreMenu(
+                                onRestore = {
+                                    removingKey = null
+                                    saveHidden(hidden.filterTo(LinkedHashSet()) { it.language != language })
+                                },
+                            )
                         }
                     }
                 }
@@ -165,6 +177,28 @@ internal fun DictionaryChooserDialog(
         },
         confirmButton = {},
     )
+}
+
+/** The ⋯ button beside Add a dictionary, holding the rarely used Restore built-in. */
+@Composable
+private fun DictionaryMoreMenu(onRestore: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }, modifier = Modifier.testTag("dictionary_more")) {
+            Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.dictionaries_more))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.dictionaries_restore)) },
+                leadingIcon = { Icon(Icons.Default.SettingsBackupRestore, contentDescription = null, Modifier.size(20.dp)) },
+                onClick = {
+                    open = false
+                    onRestore()
+                },
+                modifier = Modifier.testTag("dictionary_restore"),
+            )
+        }
+    }
 }
 
 private fun dictionaryRowKey(dictionary: Dictionary): String = "${dictionary.own}:${dictionary.name}:${dictionary.address}"
@@ -229,7 +263,11 @@ private fun DictionaryRow(
     }
 }
 
-/** A name and an address with {word} where the word goes, saved for [language]. */
+/**
+ * A name and an address with {word} where the word goes, saved for [language]. A pasted link shows
+ * its letters instead of %XX codes, and the word the learner searched there can stand in for {word}
+ * (jhonecard, Discussion #81, 2026-12-21).
+ */
 @Composable
 private fun AddDictionaryDialog(
     language: String,
@@ -239,15 +277,17 @@ private fun AddDictionaryDialog(
 ) {
     var name by rememberSaveable { mutableStateOf("") }
     var address by rememberSaveable { mutableStateOf("") }
+    var word by rememberSaveable { mutableStateOf("") }
     var problem by remember { mutableStateOf<NewDictionaryProblem?>(null) }
     var askDiscard by remember { mutableStateOf(false) }
-    val close = { if (name.isBlank() && address.isBlank()) onDismiss() else askDiscard = true }
+    val close = { if (name.isBlank() && address.isBlank() && word.isBlank()) onDismiss() else askDiscard = true }
     if (askDiscard) {
         DiscardChangesDialog(onDiscard = onDismiss, onKeepEditing = { askDiscard = false })
     }
     val save = {
-        problem = newDictionaryProblem(name, address, language, own)
-        if (problem == null) onSave(Dictionary(name.trim(), address.trim(), language))
+        problem = newDictionaryProblem(name, address, language, own, word)
+        val saved = dictionaryAddressToSave(address, word)
+        if (problem == null && saved != null) onSave(Dictionary(name.trim(), saved, language))
     }
     AlertDialog(
         onDismissRequest = close,
@@ -271,14 +311,25 @@ private fun AddDictionaryDialog(
                 OutlinedTextField(
                     value = address,
                     onValueChange = {
-                        address = it.take(MAX_DICTIONARY_ADDRESS)
+                        address = readableDictionaryAddress(it).take(MAX_DICTIONARY_ADDRESS)
                         problem = null
                     },
                     label = { Text(stringResource(R.string.dictionaries_address)) },
                     placeholder = { Text(stringResource(R.string.dictionaries_address_example)) },
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
                     modifier = Modifier.fillMaxWidth().testTag("dictionary_address"),
+                )
+                OutlinedTextField(
+                    value = word,
+                    onValueChange = {
+                        word = it.take(MAX_DICTIONARY_NAME)
+                        problem = null
+                    },
+                    label = { Text(stringResource(R.string.dictionaries_word)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    modifier = Modifier.fillMaxWidth().testTag("dictionary_word"),
                 )
                 problem?.let {
                     Text(
@@ -301,5 +352,6 @@ private fun NewDictionaryProblem.message(): Int =
         NewDictionaryProblem.NO_NAME -> R.string.dictionaries_problem_name
         NewDictionaryProblem.NOT_AN_ADDRESS -> R.string.dictionaries_problem_address
         NewDictionaryProblem.NO_WORD_PLACE -> R.string.dictionaries_problem_word
+        NewDictionaryProblem.WORD_NOT_FOUND -> R.string.dictionaries_problem_word_not_found
         NewDictionaryProblem.NO_ROOM -> R.string.dictionaries_problem_room
     }

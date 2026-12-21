@@ -143,6 +143,14 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   with a brief pop and one soft ring (never looping during playback), so the user always sees where to tap to reopen
   subtitles. Code: `ui/SubtitleMinimizeMotion.kt`, `ui/MovableSubtitleFab.kt`.
 
+## Dictionaries
+
+- **Rarely used actions go in a ⋯ menu** (jhonecard, Discussion #81; owner "Build both" 2026-12-21,
+  [spec](../specs/2026-12-21-readable-dictionary-links-and-tidier-card.md)): on the Dictionaries card, Add a
+  dictionary has its own row under the list, and Restore built-in sits in a ⋯ menu beside it, shown only when a
+  built-in dictionary is hidden for that language. A pasted link shows its letters, not %XX codes, and is saved
+  as plain ASCII. Code: `ui/DictionaryChooser.kt`, `data/Dictionaries.kt`.
+
 ## Text
 
 - **No explanatory hint text in the UI** (owner, 2026-11-27; details in [owner-preferences.md](owner-preferences.md)).
