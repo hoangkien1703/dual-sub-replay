@@ -179,12 +179,12 @@ private fun GuidePageContent(
             val frame =
                 Modifier
                     .then(
-                        if (LocalTvLayout.current) {
-                            Modifier.weight(1f, fill = false).aspectRatio(aspectRatio, matchHeightConstraintsFirst = true)
-                        } else if (flexible) {
+                        if (flexible) {
                             Modifier.fillMaxWidth()
                         } else {
-                            Modifier.fillMaxWidth().aspectRatio(aspectRatio)
+                            // A short screen (a TV, or a phone once the navigation bar is kept clear) shrinks the
+                            // picture to the space left, so the title and text below it stay on screen.
+                            Modifier.weight(1f, fill = false).aspectRatio(aspectRatio, matchHeightConstraintsFirst = true)
                         },
                     ).then(if (scene != null) sceneModifier else Modifier)
                     .clip(RoundedCornerShape(20.dp))
