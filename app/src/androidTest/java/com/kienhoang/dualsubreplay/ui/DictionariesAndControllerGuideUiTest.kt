@@ -1,6 +1,7 @@
 package com.kienhoang.dualsubreplay.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -97,16 +98,43 @@ class DictionariesAndControllerGuideUiTest {
         compose.onNodeWithTag("dictionary_remove_Pealim").assertIsDisplayed().performClick()
         compose.waitForIdle()
         assertTrue(compose.onAllNodesWithTag("dictionary_Pealim").fetchSemanticsNodes().isEmpty())
-        compose.onNodeWithTag("dictionary_restore").assertIsDisplayed()
+        // Restore built-in waits in the ⋯ menu beside Add a dictionary.
+        compose.onNodeWithTag("dictionary_more").assertIsDisplayed()
+        assertTrue(compose.onAllNodesWithTag("dictionary_restore").fetchSemanticsNodes().isEmpty())
         compose.runOnIdle {
             val hidden = parseHiddenDictionaries(preferences.getString(HIDDEN_DICTIONARIES_PREFERENCE, null))
             assertEquals(setOf(HiddenDictionary("he", "Pealim")), hidden)
         }
         saveUiEvidence("dictionaries-hebrew-builtin-removed")
 
+        compose.onNodeWithTag("dictionary_more").performClick()
+        compose.onNodeWithTag("dictionary_restore").assertIsDisplayed()
+        saveUiEvidence("dictionaries-more-menu")
         compose.onNodeWithTag("dictionary_restore").performClick()
         compose.onNodeWithTag("dictionary_Pealim").assertIsDisplayed()
-        assertTrue(compose.onAllNodesWithTag("dictionary_restore").fetchSemanticsNodes().isEmpty())
+        assertTrue(compose.onAllNodesWithTag("dictionary_more").fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test
+    fun aPastedLinkShowsItsLettersAndTheSearchedWordBecomesTheWordPlace() {
+        compose.setContent { DualSubTheme { DictionaryChooserDialog(DictionaryLookup("בית", "iw")) {} } }
+        compose.onNodeWithTag("dictionary_add").performClick()
+        compose.onNodeWithTag("dictionary_name").performTextInput("Milog")
+        compose.onNodeWithTag("dictionary_address").performTextInput("https://milog.co.il/search?q=%D7%91%D7%99%D7%AA")
+        compose.onNodeWithTag("dictionary_address").assert(hasText("https://milog.co.il/search?q=בית"))
+        compose.onNodeWithTag("dictionary_word").performTextInput("כלב")
+        compose.onNodeWithTag("dictionary_save").performClick()
+        compose.onNodeWithTag("dictionary_problem").assertIsDisplayed()
+        saveUiEvidence("dictionaries-add-word-not-in-link")
+
+        compose.onNodeWithTag("dictionary_word").performTextReplacement("בית")
+        saveUiEvidence("dictionaries-add-readable-link")
+        compose.onNodeWithTag("dictionary_save").performClick()
+        compose.onNodeWithTag("dictionary_Milog").assertIsDisplayed()
+        compose.runOnIdle {
+            val own = parseOwnDictionaries(preferences.getString(OWN_DICTIONARIES_PREFERENCE, null))
+            assertEquals(listOf("https://milog.co.il/search?q={word}"), own.map { it.address })
+        }
     }
 
     @Test

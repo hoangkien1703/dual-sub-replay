@@ -137,4 +137,80 @@ class DictionariesTest {
                42]"""
         assertEquals(setOf(HiddenDictionary("he", "Pealim")), parseHiddenDictionaries(stored))
     }
+
+    @Test
+    fun pastedLinksShowTheirLettersButKeepAsciiCodes() {
+        // jhonecard, Discussion #81, 2026-12-21: a pasted link showed codes instead of the word.
+        assertEquals(
+            "https://jisho.org/search/あい",
+            readableDictionaryAddress("https://jisho.org/search/%E3%81%82%E3%81%84"),
+        )
+        assertEquals(
+            "https://www.pealim.com/search/?q=שלום",
+            readableDictionaryAddress("https://www.pealim.com/search/?q=%d7%a9%d7%9c%d7%95%d7%9d"),
+        )
+        // Spaces, slashes and other ASCII codes keep their meaning.
+        assertEquals(
+            "https://a.com/q=あ%20い%2Fう",
+            readableDictionaryAddress("https://a.com/q=%E3%81%82%20%E3%81%84%2F%E3%81%86"),
+        )
+        // Broken UTF-8, a no-break space and an invisible direction mark stay as codes.
+        assertEquals("https://a.com/%E3%81", readableDictionaryAddress("https://a.com/%E3%81"))
+        assertEquals("https://a.com/%C2%A0", readableDictionaryAddress("https://a.com/%C2%A0"))
+        assertEquals("https://a.com/%E2%80%AE", readableDictionaryAddress("https://a.com/%E2%80%AE"))
+        // The host is never touched.
+        assertEquals("https://%E3%81%82.com/", readableDictionaryAddress("https://%E3%81%82.com/"))
+    }
+
+    @Test
+    fun savedAddressesAreAsciiAndReadBackTheSame() {
+        val readable = "https://jisho.org/search/あい{word}"
+        val saved = asciiDictionaryAddress(readable)
+        assertEquals("https://jisho.org/search/%E3%81%82%E3%81%84{word}", saved)
+        assertTrue(saved.all { it.code < 0x80 })
+        assertEquals(readable, readableDictionaryAddress(saved))
+        // A letter outside the Basic Multilingual Plane is one code point, four bytes.
+        assertEquals("https://a.com/%F0%9F%98%80", asciiDictionaryAddress("https://a.com/😀"))
+        // Letters in the host stay as they are.
+        assertEquals("https://例え.jp/%E3%81%82", asciiDictionaryAddress("https://例え.jp/あ"))
+    }
+
+    @Test
+    fun theSearchedWordBecomesTheWordPlace() {
+        assertEquals(
+            "https://www.pealim.com/search/?q={word}",
+            placeWordInAddress("https://www.pealim.com/search/?q=שלום", "שלום"),
+        )
+        assertEquals(
+            "https://www.spanishdict.com/translate/{word}",
+            placeWordInAddress("https://www.spanishdict.com/translate/Hola", "hola"),
+        )
+        // Every place the word fills is swapped, with + or %20 for its spaces.
+        assertEquals("https://a.com/{word}?q={word}", placeWordInAddress("https://a.com/good+day?q=good%20day", "good day"))
+        assertEquals("https://a.com/w/{word}.html", placeWordInAddress("https://a.com/w/cat.html", "cat"))
+        // Only whole parts count, and never the host.
+        assertNull(placeWordInAddress("https://www.english.com/english-german/search?query=dog", "en"))
+        assertNull(placeWordInAddress("https://cat.com/search?q=dog", "cat"))
+        assertNull(placeWordInAddress("https://a.com/search?q=dog", " "))
+    }
+
+    @Test
+    fun aNewDictionaryCanTakeTheWordYouSearched() {
+        val pasted = "https://jisho.org/search/%E3%81%82%E3%81%84"
+        assertEquals("https://jisho.org/search/{word}", dictionaryAddressToSave(pasted, "あい"))
+        assertNull(newDictionaryProblem("Jisho", pasted, "ja", emptyList(), word = "あい"))
+        assertEquals(
+            NewDictionaryProblem.WORD_NOT_FOUND,
+            newDictionaryProblem("Jisho", pasted, "ja", emptyList(), word = "猫"),
+        )
+        // Without a word, a link with no {word} still asks for one.
+        assertEquals(NewDictionaryProblem.NO_WORD_PLACE, newDictionaryProblem("Jisho", pasted, "ja", emptyList()))
+        // A {word} already in the address wins over the word box.
+        assertEquals("https://a.com/{word}/%E3%81%82", dictionaryAddressToSave("https://a.com/{word}/あ", "あ"))
+        // Not an address at all stays that problem, word or not.
+        assertEquals(NewDictionaryProblem.NOT_AN_ADDRESS, newDictionaryProblem("A", "jisho", "ja", emptyList(), word = "あ"))
+        // The saved address is the ASCII one, and it opens the word's page.
+        val saved = dictionaryAddressToSave("https://www.pealim.com/search/?q=שלום", "שלום")!!
+        assertEquals("https://www.pealim.com/search/?q=%D7%A9", dictionaryPage(saved, "ש"))
+    }
 }
