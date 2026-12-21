@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="word_parts_title">构词成分</string>
+    <string name="word_parts_prefix">前缀</string>
+    <string name="word_parts_suffix">后缀</string>
+    <string name="word_parts_root">词根</string>
+    <string name="word_parts_base_word">基础词</string>
+</resources>

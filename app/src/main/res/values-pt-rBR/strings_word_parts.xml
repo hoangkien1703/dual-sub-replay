@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="word_parts_title">Partes da palavra</string>
+    <string name="word_parts_prefix">Prefixo</string>
+    <string name="word_parts_suffix">Sufixo</string>
+    <string name="word_parts_root">Raiz</string>
+    <string name="word_parts_base_word">Palavra base</string>
+</resources>

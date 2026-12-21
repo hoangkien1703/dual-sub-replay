@@ -52,6 +52,13 @@ the end). Only the words of the English OpenSubtitles 2018 top 50,000 list of he
 (CC BY-SA 4.0) were kept, so the list is licensed under the Creative Commons Attribution-ShareAlike
 4.0 licence (https://creativecommons.org/licenses/by-sa/4.0/).
 
+English word parts on the word card (data only, not under the Apache License): the prefixes,
+suffixes and roots with their meanings (en-affixes.txt) are written for this app (MIT). Which words
+split into which parts (en-word-parts.txt) was worked out from that list and checked against WordNet
+3.1 (WordNet License, at the end), for the words of the English OpenSubtitles 2018 top 50,000 list of
+hermitdave/FrequencyWords (CC BY-SA 4.0), so that list is licensed under the Creative Commons
+Attribution-ShareAlike 4.0 licence (https://creativecommons.org/licenses/by-sa/4.0/).
+
 Kanji details on the word card use these data files (not under the Apache License):
 
 - KANJIDIC2 (database version 2026-296): Copyright James William Breen and the Electronic

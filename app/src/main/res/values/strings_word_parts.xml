@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Word card: English word parts (prefixes, suffixes and roots), 2026-12-21 -->
+    <string name="word_parts_title">Word parts</string>
+    <string name="word_parts_prefix">Prefix</string>
+    <string name="word_parts_suffix">Suffix</string>
+    <string name="word_parts_root">Root</string>
+    <string name="word_parts_base_word">Base word</string>
+</resources>
