@@ -18,6 +18,7 @@ BODY = """Download **DualSub-Replay.apk** below.
 * Mailbox: opening the inbox clears the dot by @hoangkien1703 in https://github.com/hoangkien1703/dual-sub-replay/pull/423
 * [Claude] Deep Ocean theme and a Brighter playing line switch by @hoangkien1703 in https://github.com/hoangkien1703/dual-sub-replay/pull/435
 * [Antigravity] Faster WebView startup by @dependabot[bot] in https://github.com/hoangkien1703/dual-sub-replay/pull/432
+* [Codex] Calmer welcome screen by @hoangkien1703 in https://github.com/hoangkien1703/dual-sub-replay/pull/433
 ### Website, docs and tools (not in the app)
 * Add a UI and motion guide for agents by @hoangkien1703 in https://github.com/hoangkien1703/dual-sub-replay/pull/427
 
@@ -33,6 +34,7 @@ class DiscordReleaseTest(unittest.TestCase):
         self.assertIn("• Mailbox: opening the inbox clears the dot\n", text)
         self.assertIn("• Deep Ocean theme and a Brighter playing line switch\n", text)
         self.assertIn("• Faster WebView startup\n", text)
+        self.assertIn("• Calmer welcome screen\n", text)
         self.assertNotIn("UI and motion guide", text)
         self.assertNotIn("[Claude]", text)
         self.assertNotIn("@", text)

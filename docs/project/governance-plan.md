@@ -147,7 +147,7 @@ Then their merges in their area go live without the owner (note: merging to `sit
 
 ## Funding
 
-Every feature stays free; only things that cost money to run (servers, hosted AI) may become optional paid extras
+The core features stay free; only things that cost money to run (servers, hosted AI) may become optional paid extras
 ([owner preferences](../agents/owner-preferences.md#product)). The plan is optional supporter tiers that pay for
 hosted AI credits after the public Google Play launch (see the
 [accounts and sync plan](../specs/2026-12-07-accounts-and-sync-plan.md)), plus donations and grants listed in

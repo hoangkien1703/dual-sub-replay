@@ -18,7 +18,7 @@ import sys
 MAX_ITEMS = 10
 MAX_DESCRIPTION = 3800  # Discord allows 4096 characters in an embed description.
 COLOR = 0x26C6DA  # The site's teal.
-AGENT_TAG = re.compile(r"^\[(Claude|Antigravity)\]\s*")
+AGENT_TAG = re.compile(r"^\[(Claude|Antigravity|Codex|Gemini)\]\s*")
 BY_TAIL = re.compile(r"\s+by @[\w-]+(?:\[bot\])? in https://\S+$")
 
 

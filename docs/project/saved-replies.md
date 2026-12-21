@@ -8,8 +8,8 @@ How to use them:
 
 - **People:** add each reply once at <https://github.com/settings/replies> (GitHub keeps saved replies
   per account, so every moderator adds their own). Then pick it from the ↩ button above any comment box.
-- **The owner's agents:** copy the text and start it with `[Claude]` or `[Antigravity]` as
-  [AGENTS.md](../../AGENTS.md#owners-two-agents-claude--antigravity) says.
+- **The owner's agents:** copy the text and start it with your agent tag, such as `[Claude]`, as
+  [AGENTS.md](../../AGENTS.md#owners-agents-claude-antigravity-codex--gemini) says.
 - Fill in the `<…>` parts, and adjust a sentence when the case needs it. These are starting points, not
   forms: a reply that clearly read the person's message always beats a perfect template.
 - Write as "we" ([owner preferences](../agents/owner-preferences.md#users-and-contributors)), stay
