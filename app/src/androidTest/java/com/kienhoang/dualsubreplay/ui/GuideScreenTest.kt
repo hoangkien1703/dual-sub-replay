@@ -39,12 +39,15 @@ class GuideScreenTest {
         var bottomInsetDp = 0f
         composeRule.setContent {
             val density = LocalDensity.current
-            bottomInsetDp = with(density) { WindowInsets.safeDrawing.getBottom(density).toDp().value }
+            val bottomInset = WindowInsets.safeDrawing.getBottom(density)
+            bottomInsetDp = with(density) { bottomInset.toDp() }.value
             DualSubTheme { GuideScreen(onFinish = {}) }
         }
 
-        val screenBottom = composeRule.onRoot().getBoundsInRoot().bottom.value
-        val nextBottom = composeRule.onNodeWithTag("guide_next").getBoundsInRoot().bottom.value
+        val screen = composeRule.onRoot().getBoundsInRoot()
+        val next = composeRule.onNodeWithTag("guide_next").getBoundsInRoot()
+        val screenBottom = screen.bottom.value
+        val nextBottom = next.bottom.value
         assertTrue(
             "Next ends at $nextBottom dp, under the $bottomInsetDp dp bar at the bottom of a $screenBottom dp screen",
             nextBottom <= screenBottom - bottomInsetDp + 0.5f,
