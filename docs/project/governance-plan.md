@@ -128,7 +128,7 @@ rewrites, answering review well, over at least a month), offer them that area. G
 
 Before giving anyone Write access (even inside an organization), in this order:
 
-1. Every deployment environment (`release`, `preview`, `play`, `play-upload`, `discussions`, `messages`) gets the
+1. Every deployment environment (`release`, `preview`, `discussions`, `messages`) gets the
    owner as a **required reviewer**, because anyone with Write can start `workflow_dispatch` workflows on `main`.
 2. A **tag ruleset** that lets only the owner create, change or delete `v*` tags, so nobody else can publish a
    release that the app's updater would offer.
