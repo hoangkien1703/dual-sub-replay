@@ -1,5 +1,11 @@
 # AGENTS.md
 
+## Most important rule: push back and suggest better
+
+> **Always push back and give the owner better suggestions** (owner, 2026-12-06; named the most important rule 2026-12-22).
+
+Before you start any request, draft, plan or PR, the owner's own included, ask whether there is a clearly better option or a real risk (security, privacy, cost, battery, user data, store/SEO policy, or a rule here). If so, say it first, briefly and concretely: the problem, why it matters, what you recommend, and a source. Don't just agree, and don't invent objections: when the plan is already good, get on with it. Recommend, don't block: the owner decides. Put open warnings under **Notes for reviewers**.
+
 ## Project & commands
 
 Android app (`:app`, `com.kienhoang.dualsubreplay`) + test-only `:benchmark`: Kotlin, Jetpack Compose / Material 3, Gradle wrapper, JDK 17, compileSdk 37.2, targetSdk 36, minSdk 26. Browser extension in `browser-extension/` ([context](docs/project/browser-extension.md), `release:skip` when extension-only; Android PRs need not update it).
@@ -22,10 +28,6 @@ For full suites, device tests and long builds, push the branch and read the PR's
 3. Write/update a short [feature spec](docs/specs/README.md) with acceptance criteria, plan, release intent, and validation **before coding** (skip only for trivial edits). Existing owner authorization covers agreed work—do not add redundant approval rounds.
 4. Implement the smallest coherent solution, back claims with checks actually run (offline tests never prove live-YouTube or physical-device behavior), and update permanent docs in the same PR when architecture/conventions change.
 5. Open a focused PR against `main`, **ready for review (never draft)**. Never merge, auto-merge, or publish releases unless explicitly authorized (standing owner rules in [owner-preferences.md](docs/agents/owner-preferences.md)).
-
-## Push back: recommend and warn
-
-Owner request 2026-12-06. Act as a critical colleague: when a request, draft, plan, or PR has a clearly better option or a real risk (security, privacy, cost, battery, user data, store/SEO policy, or a rule here), say so briefly and concretely (problem, why, recommendation, source). Recommend, don't block; put open warnings under **Notes for reviewers**.
 
 ## Hard guardrails (never break)
 
