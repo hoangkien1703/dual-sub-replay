@@ -225,6 +225,7 @@ class SiteTest(unittest.TestCase):
             **PAGES,
             "setup/index.html": BASE_URL + "setup/",
             "chrome-extension/index.html": BASE_URL + "chrome-extension/",
+            "mods/index.html": BASE_URL + "mods/",
         }
         for path, url in checked_pages.items():
             with self.subTest(path=path):
@@ -341,6 +342,58 @@ class SiteTest(unittest.TestCase):
                 self.assertIn(lang.code, strings)
                 self.assertEqual(keys(strings["en"]), keys(strings[lang.code]))
                 self.assertLessEqual(used, keys(strings[lang.code]))
+
+    def test_mods_guide_covers_all_languages_and_uses_the_apps_names(self):
+        html = (SITE / "mods/index.html").read_text(encoding="utf-8")
+        page = parse("mods/index.html")
+        self.assertEqual(BASE_URL + "mods/", next(
+            link["href"] for link in page.links if link.get("rel") == "canonical"
+        ))
+
+        def blocks(name):
+            script = html.split(f"var {name} = ", 1)[1].split("\n      };", 1)[0]
+            parts = re.split(r'\n        "?([a-z-]+)"?: \{', script)[1:]
+            return {
+                code: {key: json.loads(text) for key, text in re.findall(r'^\s+(\w+): (".*"),?$', body, re.M)}
+                for code, body in zip(parts[0::2], parts[1::2])
+            }
+
+        strings, labels = blocks("STRINGS"), blocks("LABELS")
+        used = set(re.findall(r'data-i18n="(\w+)"', html))
+        names = lambda text: set(re.findall(r"\{(\w+)\}", text)) - {"url"}
+        self.assertEqual({lang.code for lang in build_site.HOME_LANGUAGES}, set(strings))
+        for code, texts in strings.items():
+            with self.subTest(lang=code):
+                self.assertIn(f'value="{code}"', html)
+                self.assertEqual(set(strings["en"]), set(texts))
+                self.assertLessEqual(used, set(texts))
+                for key, text in texts.items():
+                    self.assertEqual(names(strings["en"][key]), names(text), key)
+                    self.assertLessEqual(names(text), set(labels["en"]), key)
+
+        # A renamed button in the app must be renamed in the guide too.
+        res = ROOT / "app/src/main/res"
+        folders = {"en": "values", "zh-cn": "values-zh-rCN", "pt-br": "values-pt-rBR", "id": "values-in"}
+        app_names = {
+            "settings": "navigation_settings", "levels": "mods_tier_title", "off": "mods_tier_off",
+            "mods": "mods_title", "themes": "mods_tier_themes", "widgets": "mods_tier_widgets",
+            "scripts": "mods_tier_scripts", "open": "mods_open", "import": "mods_import",
+            "line": "ai_chip_explain_line", "screen": "ai_line_on_screen", "explain": "ai_line_explain",
+            "grammar": "ai_line_grammar", "badge": "mods_chip_badge", "quiz": "mods_widget_chip",
+            "remove": "my_transcript_remove", "reset": "mods_reset_look", "offall": "mods_turn_off_all",
+        }
+        self.assertEqual({path.name for path in res.glob("values*") if (path / "strings_mods.xml").is_file()},
+                         {folders.get(code, f"values-{code}") for code in labels})
+        for code, shown in labels.items():
+            app = {
+                node.get("name"): "".join(node.itertext()).replace("\\'", "'")
+                for file in (res / folders.get(code, f"values-{code}")).glob("strings*.xml")
+                for node in ET.parse(file).getroot().iter("string")
+            }
+            with self.subTest(app_language=code):
+                for label, name in app_names.items():
+                    self.assertEqual(app[name].replace("%1$s", "Line flash quiz"), shown[label], label)
+                self.assertEqual((app["explore_title"] + app["explore_beta"]).replace(" ", ""), shown["explore"].replace(" ", ""))
 
     def test_readme_logo_and_community_order(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")

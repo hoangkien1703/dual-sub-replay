@@ -1,0 +1,1006 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to use mods · DualSub Replay</title>
+  <meta name="description" content="Add mods to DualSub Replay on Android in 4 steps: new colors, your own AI questions and small tools next to the video. Two ready-made mods to download.">
+  <link rel="canonical" href="https://hoangkien1703.github.io/dual-sub-replay/mods/">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <meta name="theme-color" content="#0b1c20">
+  <style>
+    .guide { max-width: 680px; margin: 0 auto; padding: 40px 16px 64px; }
+    .guide-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 28px; }
+    .guide-lang { padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg-raised); color: var(--text); font: 600 14px/1.3 inherit; cursor: pointer; }
+    .guide-lang:hover, .guide-lang:focus-visible { border-color: var(--accent); outline: none; }
+    .guide h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 12px; }
+    .guide h2 { font-size: 1.3rem; margin: 40px 0 12px; }
+    .guide p, .guide li { color: var(--muted); }
+    .guide b { color: var(--text); font-weight: 600; }
+    .guide .lead { font-size: 1.05rem; }
+    .guide .status { display: flex; gap: 12px; align-items: flex-start; margin: 24px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-raised); }
+    .guide .status p { margin: 0; font-size: 0.95rem; }
+    .guide .badge { flex: none; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); font-size: 0.8rem; font-weight: 700; }
+    .mod-steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+    .mod-steps > li { counter-increment: step; margin: 0 0 18px; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-raised); }
+    .mod-steps h3 { color: var(--text); display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 1.1rem; }
+    .mod-steps h3::before { content: counter(step); flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 0.95rem; }
+    .mod-steps p { margin: 0 0 12px; }
+    .mod-files { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .mod-file { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+    .mod-file h4 { color: var(--text); margin: 0; font-size: 1rem; }
+    .mod-file p { margin: 0; font-size: 0.93rem; }
+    .mod-file .button { margin-top: auto; padding: 8px 18px; font-size: 0.95rem; }
+    .prompt { margin: 0 0 12px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-raised); overflow-wrap: anywhere; }
+    .guide .prompt p { margin: 0; color: var(--text); font-size: 0.97rem; }
+    .guide .copy { background: transparent; cursor: pointer; font: 700 0.95rem/1.3 inherit; padding: 8px 18px; }
+    .guide ul { margin: 0; padding-left: 20px; }
+    .guide ul li { margin: 0 0 8px; }
+    .guide .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 40px 0 0; }
+    /* Drawings of the app's own screens, with the names the app uses in the reader's language. */
+    .app-shot { margin: 0; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: #0c1b28; color: #e3edf4; font-size: 0.95rem; line-height: 1.4; }
+    .app-shot-title { margin-bottom: 12px; font-size: 1.25rem; }
+    .app-shot-small { margin-bottom: 8px; font-size: 0.85rem; font-weight: 600; }
+    .app-shot-row { display: flex; align-items: center; gap: 12px; width: fit-content; max-width: 100%; padding: 5px 10px 5px 4px; }
+    .app-shot-row i { flex: none; display: grid; place-items: center; width: 18px; height: 18px; border: 2px solid #9fb3c2; border-radius: 50%; }
+    .app-shot-row.on i { border-color: #00c5e5; }
+    .app-shot-row.on i::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #00c5e5; }
+    .app-shot-button { display: inline-block; margin-top: 4px; padding: 9px 20px; border-radius: 999px; background: linear-gradient(90deg, #0a8fd6, #00c5e5); color: #04141f; font-weight: 600; }
+    .app-shot-line { margin: 0 0 12px; font-size: 1.15rem; }
+    .app-shot-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+    .app-shot-chips > span { padding: 6px 12px; border: 1px solid #3a5163; border-radius: 14px; font-size: 0.88rem; }
+    .app-shot-chips small { margin-left: 6px; color: #9fb3c2; font-size: 0.75rem; }
+    .hi { outline: 3px solid #f59e0b; outline-offset: 2px; border-radius: 10px; }
+    .app-shot-button.hi { border-radius: 999px; }
+    .app-shot-chips .hi { border-radius: 14px; }
+  </style>
+</head>
+<body>
+  <main class="guide">
+    <div class="guide-bar">
+      <a class="brand" data-home-link href="../"><img src="../favicon.svg" alt="" width="32" height="32">DualSub Replay</a>
+      <select id="lang-select" class="guide-lang" aria-label="Language">
+        <option value="en">English</option>
+        <option value="vi">Tiếng Việt</option>
+        <option value="zh-cn">简体中文</option>
+        <option value="zh-tw">繁體中文</option>
+        <option value="ja">日本語</option>
+        <option value="ko">한국어</option>
+        <option value="es">Español</option>
+        <option value="pt-br">Português (Brasil)</option>
+        <option value="de">Deutsch</option>
+        <option value="fr">Français</option>
+        <option value="ru">Русский</option>
+        <option value="id">Bahasa Indonesia</option>
+        <option value="az">Azərbaycan dili</option>
+      </select>
+    </div>
+
+    <h1 data-i18n="h1">How to use mods</h1>
+    <p class="lead" data-i18n="lead">Mods are small add-ons for the app. They can change its colors, add your own AI questions, or put a small tool next to the video.</p>
+    <div class="status">
+      <span class="badge" data-i18n="statusBadge">Beta</span>
+      <p data-i18n="status">Mods work in the Android app from GitHub, version 1.12.5 or newer. The Google Play version doesn't have them.</p>
+    </div>
+
+    <h2 data-i18n="stepsTitle">Add a mod in 4 steps</h2>
+    <ol class="mod-steps">
+      <li>
+        <h3 data-i18n="s1t">Get a mod file</h3>
+        <p data-i18n="s1b">Download one of these on your phone, or ask an AI to make one for you (see below).</p>
+        <div class="mod-files">
+          <div class="mod-file">
+            <h4 lang="en">Ocean high contrast</h4>
+            <p data-i18n="m1b">Deep blue colors, bright text and two more AI questions.</p>
+            <p><span data-i18n="needs">Level:</span> <b data-label="themes">Themes and AI questions</b></p>
+            <a class="button primary" href="ocean-high-contrast.dsrmod" download data-i18n="downloadBtn">Download</a>
+          </div>
+          <div class="mod-file">
+            <h4 lang="en">Line flash quiz</h4>
+            <p data-i18n="m2b">Hides the translation of the line on screen so you can guess it first.</p>
+            <p><span data-i18n="needs">Level:</span> <b data-label="widgets">Widgets</b></p>
+            <a class="button primary" href="line-flash-quiz.dsrmod" download data-i18n="downloadBtn">Download</a>
+          </div>
+        </div>
+      </li>
+      <li>
+        <h3 data-i18n="s2t">Choose what mods can do</h3>
+        <p data-i18n="s2b">In the app, open <b>Settings</b> → <b>Explore (beta)</b> → <b>Mods</b> and pick the level your mod needs. Each level includes the ones above it.</p>
+        <figure class="app-shot" aria-hidden="true">
+          <div class="app-shot-small" data-label="levels">What mods can do</div>
+          <div class="app-shot-row"><i></i><span data-label="off">Off</span></div>
+          <div class="app-shot-row on hi"><i></i><span data-label="themes">Themes and AI questions</span></div>
+          <div class="app-shot-row"><i></i><span data-label="widgets">Widgets</span></div>
+          <div class="app-shot-row"><i></i><span data-label="scripts">Page scripts</span></div>
+        </figure>
+      </li>
+      <li>
+        <h3 data-i18n="s3t">Import the file</h3>
+        <p data-i18n="s3b">Tap <b>Open Mods</b>, then <b>Import mod</b>, and choose the file you downloaded. It is usually in the Downloads folder.</p>
+        <figure class="app-shot" aria-hidden="true">
+          <div class="app-shot-title" data-label="mods">Mods</div>
+          <span class="app-shot-button hi" data-label="import">Import mod</span>
+        </figure>
+      </li>
+      <li>
+        <h3 data-i18n="s4t">Use it</h3>
+        <p data-i18n="s4theme">New colors show right away.</p>
+        <p data-i18n="s4line">For AI questions and small tools, play a video with subtitles, open the AI assistant and tap <b>Explain the current line</b>. Everything your mods add there has a small “<b>Mod</b>” label.</p>
+        <figure class="app-shot" aria-hidden="true">
+          <div class="app-shot-small" data-label="screen">On screen now</div>
+          <div class="app-shot-line" lang="en">It's never too late to learn.</div>
+          <div class="app-shot-chips">
+            <span data-label="explain">Explain</span>
+            <span data-label="grammar">Grammar</span>
+            <span class="hi">Grammar and nuance<small data-label="badge">Mod</small></span>
+            <span class="hi"><span class="plain" data-label="quiz">Open Line flash quiz</span><small data-label="badge">Mod</small></span>
+          </div>
+        </figure>
+        <p style="margin: 12px 0 0" data-i18n="s4key">That part needs the AI assistant connected with your own key. Colors work without it.</p>
+      </li>
+    </ol>
+
+    <h2 data-i18n="aiTitle">Make your own with AI</h2>
+    <p data-i18n="aiBody">Copy this text, change the wish to yours, and send it to an AI such as ChatGPT, Claude or Gemini. Then import the file it gives you.</p>
+    <div class="prompt"><p id="prompt" data-i18n="prompt">Read https://raw.githubusercontent.com/hoangkien1703/dual-sub-replay/main/MODS.md and make me a mod for DualSub Replay: a warm sepia theme, and an AI question that explains the slang in a line. Give me one .dsrmod file to download, and tell me which level it needs.</p></div>
+    <button id="copy" class="button copy" type="button" data-i18n="copyBtn">Copy</button>
+    <p data-i18n="aiNote">If the AI can't open the link, open the guide for mod makers below, copy its text and paste that too.</p>
+
+    <h2 data-i18n="safeTitle">Stay safe</h2>
+    <ul>
+      <li data-i18n="safe1">Only add mods from people you trust, and keep the lowest level your mods need.</li>
+      <li data-i18n="safe2"><b>Page scripts</b> can read and change the websites you allow, including what you type there. They run in a separate browser, never on YouTube, Google, sign-in or banking pages.</li>
+      <li data-i18n="safe3">No mod can see your AI keys, your saved words or your YouTube account.</li>
+    </ul>
+
+    <h2 data-i18n="offTitle">Turn a mod off or remove it</h2>
+    <p data-i18n="offBody">On the <b>Mods</b> page, use the switch next to the mod, or tap <b>Remove</b>. <b>Use the app's own colors</b> brings back the normal colors, and <b>Turn off all mods</b> stops every mod.</p>
+
+    <h2 data-i18n="helpTitle">If something doesn't work</h2>
+    <ul>
+      <li data-i18n="help1">The app says the mod needs another level: pick that level on the <b>Mods</b> page, then import the file again.</li>
+      <li data-i18n="help2">The app says the file isn't a mod: choose the .dsrmod or .zip file itself, not a file from inside it.</li>
+      <li data-i18n="help3">You don't see <b>Explain the current line</b>: check that a subtitle line is on screen and the AI assistant is connected.</li>
+    </ul>
+
+    <div class="actions">
+      <a class="button primary" data-home-link href="../" data-i18n="getApp">Get the Android app</a>
+      <a class="button" href="https://github.com/hoangkien1703/dual-sub-replay/blob/main/MODS.md" data-i18n="makerGuide">Guide for mod makers</a>
+    </div>
+  </main>
+  <script>
+    (function () {
+      // The app's own button names, as in app/src/main/res/values*/ (tools/tests/test_site.py compares them).
+      // The app has no German, French, Russian or Traditional Chinese, so those pages show its English names.
+      var LABELS = {
+        en: {
+          settings: "Settings",
+          explore: "Explore (beta)",
+          mods: "Mods",
+          levels: "What mods can do",
+          off: "Off",
+          themes: "Themes and AI questions",
+          widgets: "Widgets",
+          scripts: "Page scripts",
+          open: "Open Mods",
+          import: "Import mod",
+          line: "Explain the current line",
+          screen: "On screen now",
+          explain: "Explain",
+          grammar: "Grammar",
+          badge: "Mod",
+          quiz: "Open Line flash quiz",
+          remove: "Remove",
+          reset: "Use the app's own colors",
+          offall: "Turn off all mods"
+        },
+        vi: {
+          settings: "Cài đặt",
+          explore: "Khám phá (beta)",
+          mods: "Bản mod",
+          levels: "Bản mod được làm gì",
+          off: "Tắt",
+          themes: "Giao diện và câu hỏi AI",
+          widgets: "Tiện ích",
+          scripts: "Mã trang web",
+          open: "Mở Bản mod",
+          import: "Nhập bản mod",
+          line: "Giải thích dòng hiện tại",
+          screen: "Đang trên màn hình",
+          explain: "Giải thích",
+          grammar: "Ngữ pháp",
+          badge: "Mod",
+          quiz: "Mở Line flash quiz",
+          remove: "Xóa",
+          reset: "Dùng màu riêng của ứng dụng",
+          offall: "Tắt mọi bản mod"
+        },
+        "zh-cn": {
+          settings: "设置",
+          explore: "探索（测试版）",
+          mods: "模组",
+          levels: "模组可以做什么",
+          off: "关闭",
+          themes: "主题和 AI 问题",
+          widgets: "小部件",
+          scripts: "网页脚本",
+          open: "打开模组",
+          import: "导入模组",
+          line: "解释当前这一行",
+          screen: "当前画面",
+          explain: "解释",
+          grammar: "语法",
+          badge: "模组",
+          quiz: "打开Line flash quiz",
+          remove: "删除",
+          reset: "使用应用自带的颜色",
+          offall: "关闭所有模组"
+        },
+        ja: {
+          settings: "設定",
+          explore: "探索 (ベータ)",
+          mods: "Mod",
+          levels: "Mod にできること",
+          off: "オフ",
+          themes: "テーマと AI 質問",
+          widgets: "ウィジェット",
+          scripts: "ページスクリプト",
+          open: "Mod を開く",
+          import: "Mod を読み込む",
+          line: "今の行を説明して",
+          screen: "いま画面に",
+          explain: "説明",
+          grammar: "文法",
+          badge: "Mod",
+          quiz: "Line flash quizを開く",
+          remove: "削除",
+          reset: "アプリ本来の色を使う",
+          offall: "すべての Mod をオフにする"
+        },
+        ko: {
+          settings: "설정",
+          explore: "탐색 (베타)",
+          mods: "모드",
+          levels: "모드가 할 수 있는 일",
+          off: "끄기",
+          themes: "테마와 AI 질문",
+          widgets: "위젯",
+          scripts: "페이지 스크립트",
+          open: "모드 열기",
+          import: "모드 가져오기",
+          line: "지금 줄 설명해 줘",
+          screen: "지금 화면에",
+          explain: "설명",
+          grammar: "문법",
+          badge: "모드",
+          quiz: "Line flash quiz 열기",
+          remove: "삭제",
+          reset: "앱 기본 색상 사용",
+          offall: "모든 모드 끄기"
+        },
+        es: {
+          settings: "Ajustes",
+          explore: "Explorar (beta)",
+          mods: "Mods",
+          levels: "Qué pueden hacer los mods",
+          off: "Desactivados",
+          themes: "Temas y preguntas de IA",
+          widgets: "Widgets",
+          scripts: "Scripts de páginas",
+          open: "Abrir Mods",
+          import: "Importar mod",
+          line: "Explica la línea actual",
+          screen: "En pantalla ahora",
+          explain: "Explicar",
+          grammar: "Gramática",
+          badge: "Mod",
+          quiz: "Abrir Line flash quiz",
+          remove: "Quitar",
+          reset: "Usar los colores de la app",
+          offall: "Desactivar todos los mods"
+        },
+        "pt-br": {
+          settings: "Configurações",
+          explore: "Explorar (beta)",
+          mods: "Mods",
+          levels: "O que os mods podem fazer",
+          off: "Desativados",
+          themes: "Temas e perguntas de IA",
+          widgets: "Widgets",
+          scripts: "Scripts de páginas",
+          open: "Abrir Mods",
+          import: "Importar mod",
+          line: "Explique a linha atual",
+          screen: "Na tela agora",
+          explain: "Explicar",
+          grammar: "Gramática",
+          badge: "Mod",
+          quiz: "Abrir Line flash quiz",
+          remove: "Remover",
+          reset: "Usar as cores do app",
+          offall: "Desativar todos os mods"
+        },
+        id: {
+          settings: "Setelan",
+          explore: "Jelajahi (beta)",
+          mods: "Mod",
+          levels: "Yang boleh dilakukan mod",
+          off: "Nonaktif",
+          themes: "Tema dan pertanyaan AI",
+          widgets: "Widget",
+          scripts: "Skrip halaman",
+          open: "Buka Mod",
+          import: "Impor mod",
+          line: "Jelaskan baris saat ini",
+          screen: "Di layar sekarang",
+          explain: "Jelaskan",
+          grammar: "Tata bahasa",
+          badge: "Mod",
+          quiz: "Buka Line flash quiz",
+          remove: "Hapus",
+          reset: "Pakai warna bawaan aplikasi",
+          offall: "Nonaktifkan semua mod"
+        },
+        az: {
+          settings: "Ayarlar",
+          explore: "Kəşf et (beta)",
+          mods: "Modlar",
+          levels: "Modlar nə edə bilər",
+          off: "Söndürülüb",
+          themes: "Mövzular və AI sualları",
+          widgets: "Vidcetlər",
+          scripts: "Səhifə skriptləri",
+          open: "Modları aç",
+          import: "Mod idxal et",
+          line: "Cari sətri izah et",
+          screen: "İndi ekranda",
+          explain: "İzah et",
+          grammar: "Qrammatika",
+          badge: "Mod",
+          quiz: "Line flash quiz aç",
+          remove: "Sil",
+          reset: "Tətbiqin öz rənglərindən istifadə et",
+          offall: "Bütün modları söndür"
+        }
+      };
+
+      // {name} is one of LABELS, shown in bold; {url} is the guide for mod makers as plain text.
+      var STRINGS = {
+        en: {
+          htmlLang: "en",
+          statusBadge: "Beta",
+          pageTitle: "How to use mods · DualSub Replay",
+          h1: "How to use mods",
+          lead: "Mods are small add-ons for the app. They can change its colors, add your own AI questions, or put a small tool next to the video.",
+          status: "Mods work in the Android app from GitHub, version 1.12.5 or newer. The Google Play version doesn't have them.",
+          stepsTitle: "Add a mod in 4 steps",
+          s1t: "Get a mod file",
+          s1b: "Download one of these on your phone, or ask an AI to make one for you (see below).",
+          m1b: "Deep blue colors, bright text and two more AI questions.",
+          m2b: "Hides the translation of the line on screen so you can guess it first.",
+          needs: "Level:",
+          downloadBtn: "Download",
+          s2t: "Choose what mods can do",
+          s2b: "In the app, open {settings} → {explore} → {mods} and pick the level your mod needs. Each level includes the ones above it.",
+          s3t: "Import the file",
+          s3b: "Tap {open}, then {import}, and choose the file you downloaded. It is usually in the Downloads folder.",
+          s4t: "Use it",
+          s4theme: "New colors show right away.",
+          s4line: "For AI questions and small tools, play a video with subtitles, open the AI assistant and tap {line}. Everything your mods add there has a small “{badge}” label.",
+          s4key: "That part needs the AI assistant connected with your own key. Colors work without it.",
+          aiTitle: "Make your own with AI",
+          aiBody: "Copy this text, change the wish to yours, and send it to an AI such as ChatGPT, Claude or Gemini. Then import the file it gives you.",
+          prompt: "Read {url} and make me a mod for DualSub Replay: a warm sepia theme, and an AI question that explains the slang in a line. Give me one .dsrmod file to download, and tell me which level it needs.",
+          copyBtn: "Copy",
+          copiedBtn: "Copied",
+          aiNote: "If the AI can't open the link, open the guide for mod makers below, copy its text and paste that too.",
+          safeTitle: "Stay safe",
+          safe1: "Only add mods from people you trust, and keep the lowest level your mods need.",
+          safe2: "{scripts} can read and change the websites you allow, including what you type there. They run in a separate browser, never on YouTube, Google, sign-in or banking pages.",
+          safe3: "No mod can see your AI keys, your saved words or your YouTube account.",
+          offTitle: "Turn a mod off or remove it",
+          offBody: "On the {mods} page, use the switch next to the mod, or tap {remove}. {reset} brings back the normal colors, and {offall} stops every mod.",
+          helpTitle: "If something doesn't work",
+          help1: "The app says the mod needs another level: pick that level on the {mods} page, then import the file again.",
+          help2: "The app says the file isn't a mod: choose the .dsrmod or .zip file itself, not a file from inside it.",
+          help3: "You don't see {line}: check that a subtitle line is on screen and the AI assistant is connected.",
+          getApp: "Get the Android app",
+          makerGuide: "Guide for mod makers"
+        },
+        vi: {
+          htmlLang: "vi",
+          statusBadge: "Beta",
+          pageTitle: "Cách dùng bản mod · DualSub Replay",
+          h1: "Cách dùng bản mod",
+          lead: "Bản mod là những phần bổ sung nhỏ cho ứng dụng. Chúng có thể đổi màu, thêm câu hỏi AI của riêng bạn, hoặc đặt một công cụ nhỏ cạnh video.",
+          status: "Bản mod dùng được trong ứng dụng Android tải từ GitHub, phiên bản 1.12.5 trở lên. Bản trên Google Play không có tính năng này.",
+          stepsTitle: "Thêm bản mod trong 4 bước",
+          s1t: "Lấy một tệp mod",
+          s1b: "Tải một trong hai bản dưới đây về điện thoại, hoặc nhờ AI làm cho bạn (xem bên dưới).",
+          m1b: "Màu xanh đậm, chữ sáng và thêm hai câu hỏi AI.",
+          m2b: "Ẩn bản dịch của dòng trên màn hình để bạn đoán trước.",
+          needs: "Mức cần chọn:",
+          downloadBtn: "Tải về",
+          s2t: "Chọn bản mod được làm gì",
+          s2b: "Trong ứng dụng, mở {settings} → {explore} → {mods} rồi chọn mức mà bản mod cần. Mỗi mức bao gồm cả các mức ở trên nó.",
+          s3t: "Nhập tệp",
+          s3b: "Nhấn {open}, rồi {import}, và chọn tệp bạn vừa tải. Tệp thường nằm trong thư mục Download (Tải xuống).",
+          s4t: "Sử dụng",
+          s4theme: "Màu mới hiện ra ngay.",
+          s4line: "Với câu hỏi AI và công cụ nhỏ, hãy phát một video có phụ đề, mở trợ lý AI và nhấn {line}. Mọi thứ bản mod thêm vào đó đều có nhãn nhỏ “{badge}”.",
+          s4key: "Phần này cần kết nối trợ lý AI bằng khóa của riêng bạn. Đổi màu thì không cần.",
+          aiTitle: "Tự làm bản mod với AI",
+          aiBody: "Sao chép đoạn này, đổi mong muốn theo ý bạn rồi gửi cho một AI như ChatGPT, Claude hoặc Gemini. Sau đó nhập tệp mà AI đưa cho bạn.",
+          prompt: "Hãy đọc {url} và làm cho tôi một bản mod cho DualSub Replay: giao diện màu nâu ấm, và một câu hỏi AI giải thích tiếng lóng trong dòng phụ đề. Đưa cho tôi một tệp .dsrmod để tải về và cho biết bản mod cần mức nào.",
+          copyBtn: "Sao chép",
+          copiedBtn: "Đã sao chép",
+          aiNote: "Nếu AI không mở được liên kết, hãy mở hướng dẫn cho người làm mod bên dưới, sao chép nội dung và dán thêm vào.",
+          safeTitle: "Dùng an toàn",
+          safe1: "Chỉ thêm bản mod từ người bạn tin tưởng, và chọn mức thấp nhất mà bản mod cần.",
+          safe2: "{scripts} có thể đọc và thay đổi những trang web bạn cho phép, kể cả những gì bạn gõ ở đó. Chúng chạy trong một trình duyệt riêng, không bao giờ chạy trên YouTube, Google, trang đăng nhập hay ngân hàng.",
+          safe3: "Không bản mod nào xem được khóa AI, từ đã lưu hay tài khoản YouTube của bạn.",
+          offTitle: "Tắt hoặc xóa bản mod",
+          offBody: "Ở trang {mods}, dùng công tắc cạnh bản mod, hoặc nhấn {remove}. {reset} đưa màu trở lại bình thường, còn {offall} dừng tất cả.",
+          helpTitle: "Nếu có gì không chạy",
+          help1: "Ứng dụng báo bản mod cần mức khác: chọn mức đó ở trang {mods}, rồi nhập lại tệp.",
+          help2: "Ứng dụng báo tệp không phải bản mod: hãy chọn chính tệp .dsrmod hoặc .zip, không phải tệp nằm bên trong nó.",
+          help3: "Bạn không thấy {line}: hãy kiểm tra có dòng phụ đề trên màn hình và trợ lý AI đã được kết nối.",
+          getApp: "Tải ứng dụng Android",
+          makerGuide: "Hướng dẫn cho người làm mod"
+        },
+        "zh-cn": {
+          htmlLang: "zh-CN",
+          statusBadge: "测试版",
+          pageTitle: "如何使用模组 · DualSub Replay",
+          h1: "如何使用模组",
+          lead: "模组是应用的小型附加内容。它们可以更换颜色、添加你自己的 AI 问题，或在视频旁放一个小工具。",
+          status: "模组适用于从 GitHub 下载的 Android 应用，需要 1.12.5 或更高版本。Google Play 版本没有此功能。",
+          stepsTitle: "4 步添加模组",
+          s1t: "获取模组文件",
+          s1b: "在手机上下载下面的任意一个，或让 AI 为你制作一个（见下文）。",
+          m1b: "深蓝配色、明亮文字，外加两个 AI 问题。",
+          m2b: "隐藏屏幕上这一行的翻译，让你先猜一猜。",
+          needs: "所需级别：",
+          downloadBtn: "下载",
+          s2t: "选择模组可以做什么",
+          s2b: "在应用中打开 {settings} → {explore} → {mods}，选择模组所需的级别。每个级别都包含它上面的级别。",
+          s3t: "导入文件",
+          s3b: "点按 {open}，再点按 {import}，然后选择刚下载的文件。它通常在“下载”文件夹中。",
+          s4t: "开始使用",
+          s4theme: "新颜色会立即生效。",
+          s4line: "要使用 AI 问题和小工具，请播放有字幕的视频，打开 AI 助手并点按 {line}。模组添加的内容都带有“{badge}”小标签。",
+          s4key: "这部分需要先用你自己的密钥连接 AI 助手。更换颜色则不需要。",
+          aiTitle: "用 AI 制作自己的模组",
+          aiBody: "复制这段文字，把要求改成你想要的，发给 ChatGPT、Claude 或 Gemini 等 AI，然后导入它给你的文件。",
+          prompt: "请阅读 {url}，为 DualSub Replay 制作一个模组：温暖的棕褐色主题，以及一个解释字幕中俚语的 AI 问题。请给我一个可下载的 .dsrmod 文件，并告诉我它需要哪个级别。",
+          copyBtn: "复制",
+          copiedBtn: "已复制",
+          aiNote: "如果 AI 打不开链接，请打开下方的模组制作指南，复制其中的内容并一起粘贴。",
+          safeTitle: "安全使用",
+          safe1: "只添加你信任的人制作的模组，并选择够用的最低级别。",
+          safe2: "{scripts} 可以读取和更改你允许的网站，包括你在那里输入的内容。它们在单独的浏览器中运行，绝不会在 YouTube、Google、登录或银行页面上运行。",
+          safe3: "任何模组都看不到你的 AI 密钥、已保存的单词或 YouTube 账号。",
+          offTitle: "关闭或删除模组",
+          offBody: "在 {mods} 页面使用模组旁的开关，或点按 {remove}。{reset} 会恢复原来的颜色，{offall} 会停用全部模组。",
+          helpTitle: "如果遇到问题",
+          help1: "应用提示模组需要其他级别：在 {mods} 页面选择该级别，然后重新导入文件。",
+          help2: "应用提示文件不是模组：请选择 .dsrmod 或 .zip 文件本身，而不是其中的某个文件。",
+          help3: "看不到 {line}：请确认屏幕上有字幕，并且已连接 AI 助手。",
+          getApp: "获取 Android 应用",
+          makerGuide: "模组制作指南"
+        },
+        "zh-tw": {
+          htmlLang: "zh-TW",
+          statusBadge: "測試版",
+          pageTitle: "如何使用模組 · DualSub Replay",
+          h1: "如何使用模組",
+          lead: "模組是應用程式的小型附加內容。它們可以更換顏色、加入你自己的 AI 問題，或在影片旁放一個小工具。",
+          status: "模組適用於從 GitHub 下載的 Android 應用程式，需要 1.12.5 或更新版本。Google Play 版本沒有這項功能。",
+          stepsTitle: "4 個步驟加入模組",
+          s1t: "取得模組檔案",
+          s1b: "在手機上下載下面任一個，或請 AI 幫你做一個（見下文）。",
+          m1b: "深藍配色、明亮文字，再加兩個 AI 問題。",
+          m2b: "隱藏畫面上這一行的翻譯，讓你先猜猜看。",
+          needs: "所需等級：",
+          downloadBtn: "下載",
+          s2t: "選擇模組可以做什麼",
+          s2b: "在應用程式中開啟 {settings} → {explore} → {mods}，選擇模組所需的等級。每個等級都包含它上面的等級。",
+          s3t: "匯入檔案",
+          s3b: "點選 {open}，再點選 {import}，然後選擇剛下載的檔案。它通常在「下載」資料夾中。",
+          s4t: "開始使用",
+          s4theme: "新顏色會立刻生效。",
+          s4line: "要使用 AI 問題和小工具，請播放有字幕的影片，開啟 AI 助理並點選 {line}。模組加入的內容都帶有「{badge}」小標籤。",
+          s4key: "這部分需要先用你自己的金鑰連接 AI 助理。更換顏色則不需要。",
+          aiTitle: "用 AI 製作自己的模組",
+          aiBody: "複製這段文字，把需求改成你想要的，傳給 ChatGPT、Claude 或 Gemini 等 AI，然後匯入它給你的檔案。",
+          prompt: "請閱讀 {url}，為 DualSub Replay 製作一個模組：溫暖的棕褐色主題，以及一個解釋字幕中俚語的 AI 問題。請給我一個可下載的 .dsrmod 檔案，並告訴我它需要哪個等級。",
+          copyBtn: "複製",
+          copiedBtn: "已複製",
+          aiNote: "如果 AI 打不開連結，請開啟下方的模組製作指南，複製其中的內容一起貼上。",
+          safeTitle: "安全使用",
+          safe1: "只加入你信任的人製作的模組，並選擇夠用的最低等級。",
+          safe2: "{scripts} 可以讀取和更改你允許的網站，包括你在那裡輸入的內容。它們在獨立的瀏覽器中執行，絕不會在 YouTube、Google、登入或銀行頁面上執行。",
+          safe3: "任何模組都看不到你的 AI 金鑰、已儲存的單字或 YouTube 帳號。",
+          offTitle: "關閉或移除模組",
+          offBody: "在 {mods} 頁面使用模組旁的開關，或點選 {remove}。{reset} 會恢復原本的顏色，{offall} 會停用所有模組。",
+          helpTitle: "如果遇到問題",
+          help1: "應用程式提示模組需要其他等級：在 {mods} 頁面選擇該等級，然後重新匯入檔案。",
+          help2: "應用程式提示檔案不是模組：請選擇 .dsrmod 或 .zip 檔案本身，而不是裡面的某個檔案。",
+          help3: "看不到 {line}：請確認畫面上有字幕，而且已連接 AI 助理。",
+          getApp: "取得 Android 應用程式",
+          makerGuide: "模組製作指南"
+        },
+        ja: {
+          htmlLang: "ja",
+          statusBadge: "ベータ",
+          pageTitle: "Mod の使い方 · DualSub Replay",
+          h1: "Mod の使い方",
+          lead: "Mod はアプリに足せる小さな追加機能です。色を変えたり、自分用の AI 質問を加えたり、動画の横に小さなツールを置いたりできます。",
+          status: "Mod は GitHub 版の Android アプリ（バージョン 1.12.5 以降）で使えます。Google Play 版にはありません。",
+          stepsTitle: "4 ステップで Mod を追加",
+          s1t: "Mod ファイルを用意する",
+          s1b: "次のどちらかをスマートフォンにダウンロードするか、AI に作ってもらいます（下を参照）。",
+          m1b: "深い青の配色と明るい文字、さらに AI 質問が 2 つ。",
+          m2b: "画面の行の訳を隠して、先に自分で考えられます。",
+          needs: "必要なレベル：",
+          downloadBtn: "ダウンロード",
+          s2t: "Mod にできることを選ぶ",
+          s2b: "アプリで {settings} → {explore} → {mods} を開き、Mod に必要なレベルを選びます。各レベルには、その上のレベルも含まれます。",
+          s3t: "ファイルを読み込む",
+          s3b: "{open}、{import} の順にタップし、ダウンロードしたファイルを選びます。ふつうは「ダウンロード」フォルダにあります。",
+          s4t: "使う",
+          s4theme: "新しい色はすぐに反映されます。",
+          s4line: "AI 質問や小さなツールは、字幕のある動画を再生し、AI アシスタントを開いて {line} をタップすると使えます。Mod が追加したものには「{badge}」の小さなラベルが付きます。",
+          s4key: "この機能には、自分のキーで AI アシスタントを接続しておく必要があります。色の変更には不要です。",
+          aiTitle: "AI で自分の Mod を作る",
+          aiBody: "この文をコピーして希望を書き換え、ChatGPT、Claude、Gemini などの AI に送ります。受け取ったファイルをアプリに読み込んでください。",
+          prompt: "{url} を読んで、DualSub Replay 用の Mod を作ってください。内容は、温かいセピア色のテーマと、字幕の行にあるスラングを説明する AI 質問です。ダウンロードできる .dsrmod ファイルを 1 つ用意し、必要なレベルも教えてください。",
+          copyBtn: "コピー",
+          copiedBtn: "コピーしました",
+          aiNote: "AI がリンクを開けないときは、下の Mod 作者向けガイドを開き、本文をコピーして一緒に貼り付けてください。",
+          safeTitle: "安全に使うために",
+          safe1: "信頼できる人の Mod だけを追加し、レベルは必要な範囲で一番低いものにしてください。",
+          safe2: "{scripts} は、許可したサイトの内容を、そこで入力した文字も含めて読み取り、変更できます。専用の別ブラウザで動き、YouTube、Google、ログイン画面、銀行のページでは動きません。",
+          safe3: "どの Mod も、AI キー、保存した単語、YouTube アカウントを見ることはできません。",
+          offTitle: "Mod をオフにする・削除する",
+          offBody: "{mods} ページで Mod の横のスイッチを使うか、{remove} をタップします。{reset} で元の色に戻り、{offall} ですべての Mod が止まります。",
+          helpTitle: "うまくいかないとき",
+          help1: "別のレベルが必要と表示された：{mods} ページでそのレベルを選び、もう一度ファイルを読み込みます。",
+          help2: "Mod ではないと表示された：中のファイルではなく、.dsrmod または .zip ファイルそのものを選びます。",
+          help3: "{line} が出ない：画面に字幕の行が出ていて、AI アシスタントが接続済みか確認します。",
+          getApp: "Android アプリを入手",
+          makerGuide: "Mod 作者向けガイド"
+        },
+        ko: {
+          htmlLang: "ko",
+          statusBadge: "베타",
+          pageTitle: "모드 사용법 · DualSub Replay",
+          h1: "모드 사용법",
+          lead: "모드는 앱에 더하는 작은 추가 기능입니다. 색상을 바꾸거나, 나만의 AI 질문을 추가하거나, 동영상 옆에 작은 도구를 둘 수 있습니다.",
+          status: "모드는 GitHub에서 받은 Android 앱 1.12.5 이상에서 쓸 수 있습니다. Google Play 버전에는 없습니다.",
+          stepsTitle: "4단계로 모드 추가하기",
+          s1t: "모드 파일 준비하기",
+          s1b: "아래 둘 중 하나를 휴대전화에 다운로드하거나, AI에게 만들어 달라고 하세요(아래 참고).",
+          m1b: "짙은 파란색 배경과 밝은 글자, 그리고 AI 질문 두 개.",
+          m2b: "화면에 나온 줄의 번역을 숨겨서 먼저 맞혀 볼 수 있습니다.",
+          needs: "필요한 단계:",
+          downloadBtn: "다운로드",
+          s2t: "모드가 할 수 있는 일 고르기",
+          s2b: "앱에서 {settings} → {explore} → {mods}를 열고 모드에 필요한 단계를 고르세요. 각 단계에는 그 위 단계도 포함됩니다.",
+          s3t: "파일 가져오기",
+          s3b: "{open}, {import}를 차례로 누르고 다운로드한 파일을 고르세요. 보통 다운로드 폴더에 있습니다.",
+          s4t: "사용하기",
+          s4theme: "새 색상은 바로 적용됩니다.",
+          s4line: "AI 질문과 작은 도구를 쓰려면 자막이 있는 동영상을 재생하고 AI 도우미를 연 뒤 {line}를 누르세요. 모드가 추가한 항목에는 “{badge}”라는 작은 라벨이 붙습니다.",
+          s4key: "이 기능은 내 키로 AI 도우미를 연결해야 합니다. 색상은 연결 없이도 바뀝니다.",
+          aiTitle: "AI로 나만의 모드 만들기",
+          aiBody: "이 글을 복사해 원하는 내용으로 고친 뒤 ChatGPT, Claude, Gemini 같은 AI에 보내세요. 그리고 받은 파일을 앱으로 가져오세요.",
+          prompt: "{url} 문서를 읽고 DualSub Replay용 모드를 만들어 줘. 따뜻한 세피아색 테마와, 자막 줄의 속어를 설명하는 AI 질문을 넣어 줘. 다운로드할 수 있는 .dsrmod 파일 하나로 주고, 어떤 단계가 필요한지도 알려 줘.",
+          copyBtn: "복사",
+          copiedBtn: "복사됨",
+          aiNote: "AI가 링크를 열지 못하면 아래의 모드 제작 가이드를 열어 내용을 복사해 함께 붙여 넣으세요.",
+          safeTitle: "안전하게 쓰기",
+          safe1: "믿을 수 있는 사람의 모드만 추가하고, 필요한 단계 중 가장 낮은 단계를 쓰세요.",
+          safe2: "{scripts}는 허용한 웹사이트를 읽고 바꿀 수 있으며, 그곳에 입력한 내용도 포함됩니다. 별도의 브라우저에서만 실행되고 YouTube, Google, 로그인 페이지, 은행 페이지에서는 절대 실행되지 않습니다.",
+          safe3: "어떤 모드도 AI 키, 저장한 단어, YouTube 계정을 볼 수 없습니다.",
+          offTitle: "모드 끄기 또는 삭제하기",
+          offBody: "{mods} 페이지에서 모드 옆 스위치를 쓰거나 {remove}를 누르세요. {reset}을 누르면 원래 색상으로 돌아가고, {offall}를 누르면 모든 모드가 멈춥니다.",
+          helpTitle: "잘 안 될 때",
+          help1: "다른 단계가 필요하다고 나오면: {mods} 페이지에서 그 단계를 고른 뒤 파일을 다시 가져오세요.",
+          help2: "모드 파일이 아니라고 나오면: 안에 든 파일이 아니라 .dsrmod 또는 .zip 파일 자체를 고르세요.",
+          help3: "{line}가 보이지 않으면: 화면에 자막 줄이 있고 AI 도우미가 연결되어 있는지 확인하세요.",
+          getApp: "Android 앱 받기",
+          makerGuide: "모드 제작 가이드"
+        },
+        es: {
+          htmlLang: "es",
+          statusBadge: "Beta",
+          pageTitle: "Cómo usar los mods · DualSub Replay",
+          h1: "Cómo usar los mods",
+          lead: "Los mods son pequeños complementos para la app. Pueden cambiar sus colores, añadir tus propias preguntas para la IA o poner una pequeña herramienta junto al vídeo.",
+          status: "Los mods funcionan en la app de Android descargada de GitHub, versión 1.12.5 o posterior. La versión de Google Play no los tiene.",
+          stepsTitle: "Añade un mod en 4 pasos",
+          s1t: "Consigue un archivo de mod",
+          s1b: "Descarga uno de estos en tu teléfono o pídele a una IA que te haga uno (mira más abajo).",
+          m1b: "Colores azul profundo, texto claro y dos preguntas más para la IA.",
+          m2b: "Oculta la traducción de la línea en pantalla para que la adivines primero.",
+          needs: "Nivel:",
+          downloadBtn: "Descargar",
+          s2t: "Elige qué pueden hacer los mods",
+          s2b: "En la app, abre {settings} → {explore} → {mods} y elige el nivel que necesita tu mod. Cada nivel incluye los que están encima.",
+          s3t: "Importa el archivo",
+          s3b: "Toca {open}, luego {import}, y elige el archivo que descargaste. Suele estar en la carpeta Descargas.",
+          s4t: "Úsalo",
+          s4theme: "Los colores nuevos se ven al momento.",
+          s4line: "Para las preguntas de IA y las pequeñas herramientas, reproduce un vídeo con subtítulos, abre el asistente de IA y toca {line}. Todo lo que añaden tus mods lleva una pequeña etiqueta «{badge}».",
+          s4key: "Para esta parte, el asistente de IA debe estar conectado con tu propia clave. Los colores funcionan sin eso.",
+          aiTitle: "Crea el tuyo con IA",
+          aiBody: "Copia este texto, cambia el deseo por el tuyo y envíalo a una IA como ChatGPT, Claude o Gemini. Después importa el archivo que te dé.",
+          prompt: "Lee {url} y hazme un mod para DualSub Replay: un tema sepia cálido y una pregunta de IA que explique la jerga de una línea. Dame un solo archivo .dsrmod para descargar y dime qué nivel necesita.",
+          copyBtn: "Copiar",
+          copiedBtn: "Copiado",
+          aiNote: "Si la IA no puede abrir el enlace, abre la guía para creadores de mods de abajo, copia su texto y pégalo también.",
+          safeTitle: "Úsalos con seguridad",
+          safe1: "Añade solo mods de personas en las que confíes y deja el nivel más bajo que necesiten.",
+          safe2: "{scripts} pueden leer y cambiar los sitios web que permitas, incluido lo que escribas en ellos. Se ejecutan en un navegador aparte, nunca en YouTube, Google, páginas de inicio de sesión ni bancos.",
+          safe3: "Ningún mod puede ver tus claves de IA, tus palabras guardadas ni tu cuenta de YouTube.",
+          offTitle: "Desactiva o quita un mod",
+          offBody: "En la página {mods}, usa el interruptor junto al mod o toca {remove}. {reset} recupera los colores normales y {offall} detiene todos los mods.",
+          helpTitle: "Si algo no funciona",
+          help1: "La app dice que el mod necesita otro nivel: elige ese nivel en la página {mods} y vuelve a importar el archivo.",
+          help2: "La app dice que el archivo no es un mod: elige el archivo .dsrmod o .zip, no uno de los que lleva dentro.",
+          help3: "No ves {line}: comprueba que hay una línea de subtítulos en pantalla y que el asistente de IA está conectado.",
+          getApp: "Consigue la app de Android",
+          makerGuide: "Guía para creadores de mods"
+        },
+        "pt-br": {
+          htmlLang: "pt-BR",
+          statusBadge: "Beta",
+          pageTitle: "Como usar mods · DualSub Replay",
+          h1: "Como usar mods",
+          lead: "Mods são pequenos complementos para o app. Eles podem mudar as cores, adicionar suas próprias perguntas para a IA ou colocar uma pequena ferramenta ao lado do vídeo.",
+          status: "Os mods funcionam no app Android baixado do GitHub, versão 1.12.5 ou mais recente. A versão do Google Play não tem mods.",
+          stepsTitle: "Adicione um mod em 4 passos",
+          s1t: "Consiga um arquivo de mod",
+          s1b: "Baixe um destes no celular ou peça a uma IA para fazer um para você (veja abaixo).",
+          m1b: "Cores azul-escuras, texto claro e mais duas perguntas de IA.",
+          m2b: "Esconde a tradução da linha na tela para você adivinhar primeiro.",
+          needs: "Nível:",
+          downloadBtn: "Baixar",
+          s2t: "Escolha o que os mods podem fazer",
+          s2b: "No app, abra {settings} → {explore} → {mods} e escolha o nível de que o mod precisa. Cada nível inclui os que estão acima dele.",
+          s3t: "Importe o arquivo",
+          s3b: "Toque em {open}, depois em {import}, e escolha o arquivo que você baixou. Ele costuma ficar na pasta Downloads.",
+          s4t: "Use",
+          s4theme: "As novas cores aparecem na hora.",
+          s4line: "Para as perguntas de IA e as pequenas ferramentas, reproduza um vídeo com legendas, abra o assistente de IA e toque em {line}. Tudo o que os mods adicionam ali tem uma pequena etiqueta “{badge}”.",
+          s4key: "Essa parte precisa do assistente de IA conectado com a sua própria chave. As cores funcionam sem isso.",
+          aiTitle: "Crie o seu com IA",
+          aiBody: "Copie este texto, troque o pedido pelo seu e envie a uma IA como ChatGPT, Claude ou Gemini. Depois importe o arquivo que ela der.",
+          prompt: "Leia {url} e faça um mod para o DualSub Replay: um tema sépia aconchegante e uma pergunta de IA que explique as gírias de uma linha. Me dê um único arquivo .dsrmod para baixar e diga de qual nível ele precisa.",
+          copyBtn: "Copiar",
+          copiedBtn: "Copiado",
+          aiNote: "Se a IA não conseguir abrir o link, abra o guia para criadores de mods abaixo, copie o texto e cole também.",
+          safeTitle: "Use com segurança",
+          safe1: "Adicione só mods de pessoas em quem você confia e deixe o nível mais baixo de que eles precisam.",
+          safe2: "{scripts} podem ler e alterar os sites que você permitir, inclusive o que você digitar neles. Eles rodam em um navegador separado, nunca no YouTube, no Google, em páginas de login ou de bancos.",
+          safe3: "Nenhum mod consegue ver suas chaves de IA, suas palavras salvas ou sua conta do YouTube.",
+          offTitle: "Desative ou remova um mod",
+          offBody: "Na página {mods}, use o botão ao lado do mod ou toque em {remove}. {reset} traz de volta as cores normais, e {offall} para todos os mods.",
+          helpTitle: "Se algo não funcionar",
+          help1: "O app diz que o mod precisa de outro nível: escolha esse nível na página {mods} e importe o arquivo de novo.",
+          help2: "O app diz que o arquivo não é um mod: escolha o próprio arquivo .dsrmod ou .zip, não um arquivo de dentro dele.",
+          help3: "Você não vê {line}: confira se há uma linha de legenda na tela e se o assistente de IA está conectado.",
+          getApp: "Baixe o app Android",
+          makerGuide: "Guia para criadores de mods"
+        },
+        de: {
+          htmlLang: "de",
+          statusBadge: "Beta",
+          pageTitle: "So benutzt du Mods · DualSub Replay",
+          h1: "So benutzt du Mods",
+          lead: "Mods sind kleine Erweiterungen für die App. Sie können die Farben ändern, eigene KI-Fragen hinzufügen oder ein kleines Werkzeug neben das Video setzen.",
+          status: "Mods funktionieren in der Android-App von GitHub ab Version 1.12.5. Die Google-Play-Version hat sie nicht.",
+          stepsTitle: "Mod in 4 Schritten hinzufügen",
+          s1t: "Mod-Datei besorgen",
+          s1b: "Lade eine dieser beiden auf dein Handy oder lass dir von einer KI eine machen (siehe unten).",
+          m1b: "Tiefblaue Farben, heller Text und zwei weitere KI-Fragen.",
+          m2b: "Verdeckt die Übersetzung der aktuellen Zeile, damit du zuerst raten kannst.",
+          needs: "Stufe:",
+          downloadBtn: "Herunterladen",
+          s2t: "Festlegen, was Mods dürfen",
+          s2b: "Öffne in der App {settings} → {explore} → {mods} und wähle die Stufe, die dein Mod braucht. Jede Stufe enthält auch die darüber. Die App selbst gibt es nicht auf Deutsch, deshalb stehen die Namen hier auf Englisch.",
+          s3t: "Datei importieren",
+          s3b: "Tippe auf {open}, dann auf {import}, und wähle die heruntergeladene Datei. Sie liegt meist im Ordner „Downloads“.",
+          s4t: "Benutzen",
+          s4theme: "Neue Farben siehst du sofort.",
+          s4line: "Für KI-Fragen und kleine Werkzeuge spielst du ein Video mit Untertiteln ab, öffnest den KI-Assistenten und tippst auf {line}. Alles, was deine Mods dort hinzufügen, trägt das kleine Etikett „{badge}“.",
+          s4key: "Dafür muss der KI-Assistent mit deinem eigenen Schlüssel verbunden sein. Farben funktionieren auch ohne.",
+          aiTitle: "Eigenen Mod mit KI machen",
+          aiBody: "Kopiere diesen Text, setze deinen eigenen Wunsch ein und schicke ihn an eine KI wie ChatGPT, Claude oder Gemini. Importiere danach die Datei, die du bekommst.",
+          prompt: "Lies {url} und mach mir einen Mod für DualSub Replay: ein warmes Sepia-Design und eine KI-Frage, die den Slang in einer Zeile erklärt. Gib mir eine einzige .dsrmod-Datei zum Herunterladen und sag mir, welche Stufe sie braucht.",
+          copyBtn: "Kopieren",
+          copiedBtn: "Kopiert",
+          aiNote: "Kann die KI den Link nicht öffnen? Dann öffne unten die Anleitung für Mod-Macher, kopiere den Text und füge ihn mit ein.",
+          safeTitle: "Sicher bleiben",
+          safe1: "Füge nur Mods von Leuten hinzu, denen du vertraust, und nimm die niedrigste Stufe, die sie brauchen.",
+          safe2: "{scripts} können die Websites, die du erlaubst, lesen und verändern, auch das, was du dort eintippst. Sie laufen in einem eigenen Browser und nie auf YouTube, Google, Anmelde- oder Bankseiten.",
+          safe3: "Kein Mod kann deine KI-Schlüssel, deine gespeicherten Wörter oder dein YouTube-Konto sehen.",
+          offTitle: "Mod ausschalten oder entfernen",
+          offBody: "Benutze auf der Seite {mods} den Schalter neben dem Mod oder tippe auf {remove}. {reset} bringt die normalen Farben zurück, {offall} stoppt alle Mods.",
+          helpTitle: "Wenn etwas nicht klappt",
+          help1: "Die App sagt, der Mod braucht eine andere Stufe: Wähle sie auf der Seite {mods} und importiere die Datei noch einmal.",
+          help2: "Die App sagt, die Datei ist kein Mod: Wähle die .dsrmod- oder .zip-Datei selbst, nicht eine Datei daraus.",
+          help3: "Du siehst {line} nicht: Prüfe, ob eine Untertitelzeile zu sehen ist und der KI-Assistent verbunden ist.",
+          getApp: "Android-App holen",
+          makerGuide: "Anleitung für Mod-Macher"
+        },
+        fr: {
+          htmlLang: "fr",
+          statusBadge: "Bêta",
+          pageTitle: "Comment utiliser les mods · DualSub Replay",
+          h1: "Comment utiliser les mods",
+          lead: "Les mods sont de petits ajouts pour l'application. Ils peuvent changer ses couleurs, ajouter vos propres questions pour l'IA ou placer un petit outil à côté de la vidéo.",
+          status: "Les mods fonctionnent dans l'application Android téléchargée depuis GitHub, version 1.12.5 ou plus récente. La version Google Play n'en a pas.",
+          stepsTitle: "Ajouter un mod en 4 étapes",
+          s1t: "Obtenir un fichier de mod",
+          s1b: "Téléchargez l'un de ces deux mods sur votre téléphone, ou demandez à une IA de vous en créer un (voir plus bas).",
+          m1b: "Des couleurs bleu profond, un texte clair et deux questions d'IA en plus.",
+          m2b: "Cache la traduction de la ligne à l'écran pour vous laisser deviner d'abord.",
+          needs: "Niveau :",
+          downloadBtn: "Télécharger",
+          s2t: "Choisir ce que les mods peuvent faire",
+          s2b: "Dans l'application, ouvrez {settings} → {explore} → {mods} et choisissez le niveau dont votre mod a besoin. Chaque niveau comprend ceux du dessus. L'application n'existe pas en français, les noms sont donc donnés ici en anglais.",
+          s3t: "Importer le fichier",
+          s3b: "Touchez {open}, puis {import}, et choisissez le fichier téléchargé. Il se trouve en général dans le dossier Téléchargements.",
+          s4t: "L'utiliser",
+          s4theme: "Les nouvelles couleurs apparaissent tout de suite.",
+          s4line: "Pour les questions d'IA et les petits outils, lancez une vidéo sous-titrée, ouvrez l'assistant IA et touchez {line}. Tout ce que vos mods y ajoutent porte une petite étiquette « {badge} ».",
+          s4key: "Cette partie demande de connecter l'assistant IA avec votre propre clé. Les couleurs fonctionnent sans.",
+          aiTitle: "Créer le vôtre avec l'IA",
+          aiBody: "Copiez ce texte, remplacez le souhait par le vôtre et envoyez-le à une IA comme ChatGPT, Claude ou Gemini. Importez ensuite le fichier qu'elle vous donne.",
+          prompt: "Lis {url} et crée-moi un mod pour DualSub Replay : un thème sépia chaleureux et une question d'IA qui explique l'argot d'une ligne. Donne-moi un seul fichier .dsrmod à télécharger et dis-moi quel niveau il demande.",
+          copyBtn: "Copier",
+          copiedBtn: "Copié",
+          aiNote: "Si l'IA ne peut pas ouvrir le lien, ouvrez le guide des créateurs de mods ci-dessous, copiez son texte et collez-le aussi.",
+          safeTitle: "Rester en sécurité",
+          safe1: "N'ajoutez que des mods de personnes de confiance et gardez le niveau le plus bas dont ils ont besoin.",
+          safe2: "{scripts} peuvent lire et modifier les sites que vous autorisez, y compris ce que vous y tapez. Ils tournent dans un navigateur séparé, jamais sur YouTube, Google, les pages de connexion ou les banques.",
+          safe3: "Aucun mod ne peut voir vos clés d'IA, vos mots enregistrés ou votre compte YouTube.",
+          offTitle: "Désactiver ou supprimer un mod",
+          offBody: "Sur la page {mods}, utilisez l'interrupteur à côté du mod ou touchez {remove}. {reset} rétablit les couleurs normales et {offall} arrête tous les mods.",
+          helpTitle: "Si quelque chose ne marche pas",
+          help1: "L'application dit que le mod demande un autre niveau : choisissez-le sur la page {mods}, puis importez de nouveau le fichier.",
+          help2: "L'application dit que le fichier n'est pas un mod : choisissez le fichier .dsrmod ou .zip lui-même, pas un fichier qu'il contient.",
+          help3: "Vous ne voyez pas {line} : vérifiez qu'une ligne de sous-titres est à l'écran et que l'assistant IA est connecté.",
+          getApp: "Obtenir l'application Android",
+          makerGuide: "Guide des créateurs de mods"
+        },
+        ru: {
+          htmlLang: "ru",
+          statusBadge: "Бета",
+          pageTitle: "Как пользоваться модами · DualSub Replay",
+          h1: "Как пользоваться модами",
+          lead: "Моды — это небольшие дополнения к приложению. Они могут менять цвета, добавлять ваши вопросы для ИИ или размещать рядом с видео небольшой инструмент.",
+          status: "Моды работают в приложении для Android с GitHub, начиная с версии 1.12.5. В версии из Google Play их нет.",
+          stepsTitle: "Добавьте мод за 4 шага",
+          s1t: "Получите файл мода",
+          s1b: "Скачайте на телефон один из этих двух или попросите ИИ сделать мод для вас (см. ниже).",
+          m1b: "Тёмно-синие цвета, светлый текст и ещё два вопроса для ИИ.",
+          m2b: "Скрывает перевод строки на экране, чтобы вы сначала попробовали угадать.",
+          needs: "Уровень:",
+          downloadBtn: "Скачать",
+          s2t: "Выберите, что можно модам",
+          s2b: "В приложении откройте {settings} → {explore} → {mods} и выберите уровень, который нужен моду. Каждый уровень включает те, что выше него. Приложение не переведено на русский, поэтому названия здесь на английском.",
+          s3t: "Импортируйте файл",
+          s3b: "Нажмите {open}, затем {import} и выберите скачанный файл. Обычно он лежит в папке «Загрузки».",
+          s4t: "Пользуйтесь",
+          s4theme: "Новые цвета появятся сразу.",
+          s4line: "Чтобы открыть вопросы для ИИ и небольшие инструменты, включите видео с субтитрами, откройте ИИ-помощника и нажмите {line}. Всё, что добавили моды, отмечено маленькой меткой «{badge}».",
+          s4key: "Для этого ИИ-помощник должен быть подключён с вашим ключом. Цвета работают и без него.",
+          aiTitle: "Сделайте свой мод с помощью ИИ",
+          aiBody: "Скопируйте этот текст, замените пожелание своим и отправьте его ИИ, например ChatGPT, Claude или Gemini. Затем импортируйте полученный файл.",
+          prompt: "Прочитай {url} и сделай мне мод для DualSub Replay: тёплая тема в тонах сепии и вопрос для ИИ, который объясняет сленг в строке. Дай мне один файл .dsrmod для скачивания и скажи, какой уровень ему нужен.",
+          copyBtn: "Копировать",
+          copiedBtn: "Скопировано",
+          aiNote: "Если ИИ не может открыть ссылку, откройте ниже руководство для авторов модов, скопируйте его текст и вставьте тоже.",
+          safeTitle: "Безопасность",
+          safe1: "Добавляйте моды только от людей, которым доверяете, и выбирайте самый низкий уровень, которого им хватает.",
+          safe2: "{scripts} могут читать и менять сайты, которые вы разрешили, включая то, что вы там вводите. Они работают в отдельном браузере и никогда — на YouTube, в Google, на страницах входа и сайтах банков.",
+          safe3: "Ни один мод не видит ваши ключи ИИ, сохранённые слова или аккаунт YouTube.",
+          offTitle: "Как выключить или удалить мод",
+          offBody: "На странице {mods} используйте переключатель рядом с модом или нажмите {remove}. {reset} вернёт обычные цвета, а {offall} остановит все моды.",
+          helpTitle: "Если что-то не работает",
+          help1: "Приложение пишет, что моду нужен другой уровень: выберите его на странице {mods} и импортируйте файл ещё раз.",
+          help2: "Приложение пишет, что файл не является модом: выберите сам файл .dsrmod или .zip, а не файл внутри него.",
+          help3: "Не видно {line}: проверьте, что на экране есть строка субтитров и ИИ-помощник подключён.",
+          getApp: "Скачать приложение для Android",
+          makerGuide: "Руководство для авторов модов"
+        },
+        id: {
+          htmlLang: "id",
+          statusBadge: "Beta",
+          pageTitle: "Cara memakai mod · DualSub Replay",
+          h1: "Cara memakai mod",
+          lead: "Mod adalah tambahan kecil untuk aplikasi. Mod bisa mengubah warna, menambah pertanyaan AI buatanmu, atau menaruh alat kecil di samping video.",
+          status: "Mod berfungsi di aplikasi Android dari GitHub, versi 1.12.5 atau lebih baru. Versi Google Play tidak memilikinya.",
+          stepsTitle: "Tambahkan mod dalam 4 langkah",
+          s1t: "Siapkan file mod",
+          s1b: "Unduh salah satu dari ini di HP, atau minta AI membuatkannya untukmu (lihat di bawah).",
+          m1b: "Warna biru tua, teks terang, dan dua pertanyaan AI tambahan.",
+          m2b: "Menyembunyikan terjemahan baris di layar supaya kamu bisa menebak dulu.",
+          needs: "Tingkat:",
+          downloadBtn: "Unduh",
+          s2t: "Pilih yang boleh dilakukan mod",
+          s2b: "Di aplikasi, buka {settings} → {explore} → {mods} lalu pilih tingkat yang dibutuhkan mod. Setiap tingkat mencakup tingkat di atasnya.",
+          s3t: "Impor filenya",
+          s3b: "Ketuk {open}, lalu {import}, dan pilih file yang kamu unduh. Biasanya ada di folder Download.",
+          s4t: "Pakai",
+          s4theme: "Warna baru langsung terlihat.",
+          s4line: "Untuk pertanyaan AI dan alat kecil, putar video yang punya subtitle, buka asisten AI, lalu ketuk {line}. Semua yang ditambahkan mod di sana punya label kecil “{badge}”.",
+          s4key: "Bagian ini perlu asisten AI yang terhubung dengan kuncimu sendiri. Warna tetap berfungsi tanpa itu.",
+          aiTitle: "Buat sendiri dengan AI",
+          aiBody: "Salin teks ini, ganti permintaannya dengan keinginanmu, lalu kirim ke AI seperti ChatGPT, Claude, atau Gemini. Setelah itu impor file yang diberikan.",
+          prompt: "Baca {url} dan buatkan aku mod untuk DualSub Replay: tema sepia yang hangat dan satu pertanyaan AI yang menjelaskan slang dalam sebuah baris. Beri aku satu file .dsrmod untuk diunduh, dan beri tahu tingkat yang dibutuhkan.",
+          copyBtn: "Salin",
+          copiedBtn: "Tersalin",
+          aiNote: "Kalau AI tidak bisa membuka tautannya, buka panduan pembuat mod di bawah, salin teksnya, lalu tempelkan juga.",
+          safeTitle: "Tetap aman",
+          safe1: "Tambahkan mod hanya dari orang yang kamu percaya, dan pakai tingkat terendah yang dibutuhkan.",
+          safe2: "{scripts} bisa membaca dan mengubah situs yang kamu izinkan, termasuk yang kamu ketik di sana. Skrip berjalan di browser terpisah, tidak pernah di YouTube, Google, halaman masuk, atau bank.",
+          safe3: "Tidak ada mod yang bisa melihat kunci AI, kata tersimpan, atau akun YouTube milikmu.",
+          offTitle: "Nonaktifkan atau hapus mod",
+          offBody: "Di halaman {mods}, pakai tombol geser di samping mod, atau ketuk {remove}. {reset} mengembalikan warna biasa, dan {offall} menghentikan semua mod.",
+          helpTitle: "Kalau ada yang tidak berfungsi",
+          help1: "Aplikasi bilang mod perlu tingkat lain: pilih tingkat itu di halaman {mods}, lalu impor lagi filenya.",
+          help2: "Aplikasi bilang file bukan mod: pilih file .dsrmod atau .zip itu sendiri, bukan file di dalamnya.",
+          help3: "{line} tidak terlihat: pastikan ada baris subtitle di layar dan asisten AI sudah terhubung.",
+          getApp: "Unduh aplikasi Android",
+          makerGuide: "Panduan pembuat mod"
+        },
+        az: {
+          htmlLang: "az",
+          statusBadge: "Beta",
+          pageTitle: "Modlardan necə istifadə etməli · DualSub Replay",
+          h1: "Modlardan necə istifadə etməli",
+          lead: "Modlar tətbiq üçün kiçik əlavələrdir. Onlar rəngləri dəyişə, öz AI suallarınızı əlavə edə və ya videonun yanına kiçik alət qoya bilər.",
+          status: "Modlar GitHub-dan yüklənən Android tətbiqində, 1.12.5 və daha yeni versiyalarda işləyir. Google Play versiyasında modlar yoxdur.",
+          stepsTitle: "4 addımda mod əlavə edin",
+          s1t: "Mod faylı əldə edin",
+          s1b: "Bunlardan birini telefonunuza yükləyin və ya AI-dan sizin üçün mod hazırlamasını istəyin (aşağıya baxın).",
+          m1b: "Tünd mavi rənglər, parlaq mətn və daha iki AI sualı.",
+          m2b: "Ekrandakı sətrin tərcüməsini gizlədir ki, əvvəlcə özünüz tapasınız.",
+          needs: "Səviyyə:",
+          downloadBtn: "Yüklə",
+          s2t: "Modların nə edə biləcəyini seçin",
+          s2b: "Tətbiqdə {settings} → {explore} → {mods} bölməsini açın və modunuza lazım olan səviyyəni seçin. Hər səviyyə ondan yuxarıdakıları da əhatə edir.",
+          s3t: "Faylı idxal edin",
+          s3b: "{open}, sonra {import} düyməsinə toxunun və yüklədiyiniz faylı seçin. O, adətən Yükləmələr qovluğunda olur.",
+          s4t: "İstifadə edin",
+          s4theme: "Yeni rənglər dərhal görünür.",
+          s4line: "AI sualları və kiçik alətlər üçün subtitrli video açın, AI köməkçisini açın və {line} seçiminə toxunun. Modların əlavə etdiyi hər şeyin yanında kiçik “{badge}” etiketi olur.",
+          s4key: "Bu hissə üçün AI köməkçisi öz açarınızla qoşulmalıdır. Rənglər onsuz da işləyir.",
+          aiTitle: "AI ilə öz modunuzu yaradın",
+          aiBody: "Bu mətni kopyalayın, istəyi özünüzə uyğun dəyişin və ChatGPT, Claude və ya Gemini kimi bir AI-a göndərin. Sonra verdiyi faylı idxal edin.",
+          prompt: "{url} səhifəsini oxu və mənə DualSub Replay üçün mod hazırla: isti sepiya mövzusu və sətirdəki slenqi izah edən bir AI sualı. Mənə yükləmək üçün bir .dsrmod faylı ver və hansı səviyyənin lazım olduğunu de.",
+          copyBtn: "Kopyala",
+          copiedBtn: "Kopyalandı",
+          aiNote: "AI keçidi aça bilmirsə, aşağıdakı mod hazırlayanlar üçün bələdçini açın, mətnini kopyalayıb onu da yapışdırın.",
+          safeTitle: "Təhlükəsiz istifadə edin",
+          safe1: "Yalnız etibar etdiyiniz insanların modlarını əlavə edin və onlara lazım olan ən aşağı səviyyəni saxlayın.",
+          safe2: "{scripts} icazə verdiyiniz saytları, orada yazdıqlarınız da daxil olmaqla, oxuya və dəyişə bilər. Onlar ayrıca brauzerdə işləyir və YouTube, Google, giriş və ya bank səhifələrində heç vaxt işləmir.",
+          safe3: "Heç bir mod AI açarlarınızı, saxladığınız sözləri və ya YouTube hesabınızı görə bilməz.",
+          offTitle: "Modu söndürün və ya silin",
+          offBody: "{mods} səhifəsində modun yanındakı açardan istifadə edin və ya {remove} düyməsinə toxunun. {reset} adi rəngləri qaytarır, {offall} isə bütün modları dayandırır.",
+          helpTitle: "Nəsə işləmirsə",
+          help1: "Tətbiq moda başqa səviyyə lazım olduğunu yazır: {mods} səhifəsində həmin səviyyəni seçin və faylı yenidən idxal edin.",
+          help2: "Tətbiq faylın mod olmadığını yazır: içindəki faylı deyil, .dsrmod və ya .zip faylının özünü seçin.",
+          help3: "{line} görünmür: ekranda subtitr sətrinin olduğunu və AI köməkçisinin qoşulduğunu yoxlayın.",
+          getApp: "Android tətbiqini yüklə",
+          makerGuide: "Mod hazırlayanlar üçün bələdçi"
+        }
+      };
+
+      var GUIDE_TEXT_URL = "https://raw.githubusercontent.com/hoangkien1703/dual-sub-replay/main/MODS.md";
+
+      function homeHrefFor(code) {
+        switch (code) {
+          case "vi": return "../vi/";
+          case "zh-cn": return "../zh-cn/";
+          case "zh-tw": return "../zh-tw/";
+          case "ja": return "../ja/";
+          case "ko": return "../ko/";
+          case "es": return "../es/";
+          case "pt-br": return "../pt-br/";
+          case "de": return "../de/";
+          case "fr": return "../fr/";
+          case "ru": return "../ru/";
+          case "id": return "../id/";
+          case "az": return "../az/";
+          default: return "../";
+        }
+      }
+
+      function hasOwn(obj, key) {
+        return Object.prototype.hasOwnProperty.call(obj, key);
+      }
+
+      function detectLang() {
+        // The app opens this page with its own language, which can differ from the browser's.
+        var asked = (new URLSearchParams(location.search).get("lang") || "").toLowerCase();
+        if (hasOwn(STRINGS, asked)) return asked;
+        try {
+          var saved = localStorage.getItem("dualsub-site-lang") || sessionStorage.getItem("dualsub-site-lang");
+          if (saved && hasOwn(STRINGS, saved)) return saved;
+        } catch (e) {}
+        var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+        var map = { en: "en", vi: "vi", ja: "ja", ko: "ko", es: "es", pt: "pt-br", de: "de", fr: "fr", ru: "ru", id: "id", "in": "id", az: "az" };
+        for (var i = 0; i < langs.length; i++) {
+          var raw = String(langs[i] || "").toLowerCase().replace(/_/g, "-");
+          if (!raw) continue;
+          var parts = raw.split("-");
+          var primary = parts[0];
+          if (primary === "zh") {
+            var trad = parts.indexOf("hant") !== -1 || (parts.indexOf("hans") === -1 && (parts.indexOf("tw") !== -1 || parts.indexOf("hk") !== -1 || parts.indexOf("mo") !== -1));
+            return trad ? "zh-tw" : "zh-cn";
+          }
+          if (hasOwn(map, primary)) return map[primary];
+        }
+        return "en";
+      }
+
+      var currentLang = detectLang();
+      var select = document.getElementById("lang-select");
+      var copyBtn = document.getElementById("copy");
+
+      function fill(node, text, labels) {
+        node.textContent = "";
+        text.split(/(\{\w+\})/).forEach(function (part) {
+          var name = part.slice(1, -1);
+          if (part === "{url}") {
+            node.appendChild(document.createTextNode(GUIDE_TEXT_URL));
+          } else if (part.charAt(0) === "{" && hasOwn(labels, name)) {
+            var bold = document.createElement("b");
+            bold.textContent = labels[name];
+            node.appendChild(bold);
+          } else {
+            node.appendChild(document.createTextNode(part));
+          }
+        });
+      }
+
+      function applyLang(code) {
+        currentLang = hasOwn(STRINGS, code) ? code : "en";
+        var dict = STRINGS[currentLang];
+        var labels = hasOwn(LABELS, currentLang) ? LABELS[currentLang] : LABELS.en;
+        document.documentElement.lang = dict.htmlLang;
+        document.title = dict.pageTitle;
+        select.value = currentLang;
+        document.querySelectorAll("[data-i18n]").forEach(function (node) {
+          fill(node, dict[node.getAttribute("data-i18n")], labels);
+        });
+        document.querySelectorAll("[data-label]").forEach(function (node) {
+          node.textContent = labels[node.getAttribute("data-label")];
+        });
+        document.querySelectorAll("[data-home-link]").forEach(function (node) {
+          node.setAttribute("href", homeHrefFor(currentLang));
+        });
+      }
+
+      applyLang(currentLang);
+      select.addEventListener("change", function () {
+        applyLang(select.value);
+        try { localStorage.setItem("dualsub-site-lang", currentLang); } catch (e) {}
+        try { sessionStorage.setItem("dualsub-site-lang", currentLang); } catch (e) {}
+      });
+
+      copyBtn.addEventListener("click", function () {
+        navigator.clipboard.writeText(document.getElementById("prompt").textContent).then(function () {
+          copyBtn.textContent = STRINGS[currentLang].copiedBtn;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
