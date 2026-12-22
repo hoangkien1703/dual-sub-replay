@@ -578,6 +578,26 @@ class StudyPlaybackTest {
         assertFalse(runner.shadowing.waiting)
     }
 
+    // Owner report 2026-12-22: the page's time during an ad is the ad's, so the subtitles ran along with it.
+    @Test
+    fun theSubtitlesDoNotFollowAnAdsClock() {
+        val controller = YouTubeWebController().apply { bindScripts { } }
+        val runner = StudyPlaybackRunner(controller, schedule = { _, _ -> })
+        val shown = mutableListOf<Float>()
+        val ads = mutableListOf<String>()
+        val second = runner.afterSecond({ ads += it }) { _, time, _, _ -> shown += time }
+
+        second("abcdefghijk", 60f, null, "video")
+        controller.onAdShowing("abcdefghijk", true)
+        second("abcdefghijk", 0.5f, null, "ad")
+        second("abcdefghijk", 14.9f, null, "ad")
+        assertEquals("The line from before the ad stays", listOf(60f), shown)
+        assertEquals(listOf("abcdefghijk", "abcdefghijk"), ads)
+        controller.onAdShowing("abcdefghijk", false)
+        second("abcdefghijk", 60.1f, null, "video2")
+        assertEquals(listOf(60f, 60.1f), shown)
+    }
+
     @Test
     fun aSelectionHoldsThePlayModesUntilItCloses() {
         val held = mutableListOf<Boolean>()

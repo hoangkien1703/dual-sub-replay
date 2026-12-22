@@ -946,10 +946,17 @@ internal class StudyPlaybackRunner(
             onPaused(paused)
         }
 
-    /** The page's playback tick for [next] (the view model), then for the play modes. */
-    fun afterSecond(next: (String, Float, LiveCaptionSample?, String) -> Unit): (String, Float, LiveCaptionSample?, String) -> Unit =
+    /**
+     * The page's playback tick for [next] (the view model), then for the play modes. During an ad the time
+     * is the ad's, so the subtitles stay where they are and only [duringAd] hears of the video; the play
+     * modes still get the tick, to give the speed back.
+     */
+    fun afterSecond(
+        duringAd: (String) -> Unit = {},
+        next: (String, Float, LiveCaptionSample?, String) -> Unit,
+    ): (String, Float, LiveCaptionSample?, String) -> Unit =
         { videoId, second, caption, sessionId ->
-            next(videoId, second, caption, sessionId)
+            if (controller.adShowing) duringAd(videoId) else next(videoId, second, caption, sessionId)
             onSecond(videoId, second, sessionId)
         }
 

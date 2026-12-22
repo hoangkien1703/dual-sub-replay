@@ -13,7 +13,7 @@ Kotlin paths are under `app/src/main/java/com/kienhoang/dualsubreplay/` unless n
 | Main ViewModel & state controllers | `ui/AppViewModel.kt`, `ui/AppSettingsStore.kt`, `ui/BrowserTabController.kt`, `ui/WordLearningController.kt`, `ui/SubtitleTranslationPipeline.kt` |
 | Persistent WebView (`SingleYouTubePage`) | `ui/YouTubeBrowserScreen.kt`, `ui/PagePollPacing.kt`, `ui/PageWork.kt`, `ui/YouTubeTabAccounts.kt` |
 | Page JS scripts (snapshot, captions, unmute) | `ui/YouTubeWebScripts.kt`, `ui/AutoUnmuteScript.kt`, `ui/PageTranscriptReader.kt`, `ui/ScreenTextScripts.kt`, `ui/LineAudioScripts.kt` |
-| Off-screen playback & resume | `playback/WebVideoPlayback.kt`, `playback/VideoResume.kt`, `app/src/github/java/.../playback/WebVideoPlaybackService.kt` |
+| Off-screen playback & resume | `playback/WebVideoPlayback.kt`, `playback/VideoResume.kt`, `playback/AdHold.kt`, `app/src/github/java/.../playback/WebVideoPlaybackService.kt` |
 | Ad & sponsor skipping (GitHub build only) | `app/src/github/java/.../ui/AdSkipScripts.kt`, `app/src/github/java/.../data/SponsorSegments.kt` |
 
 ## Captions, translation & study (`areas/captions.md`, `areas/translation.md`, `areas/study-tools-and-anki.md`)

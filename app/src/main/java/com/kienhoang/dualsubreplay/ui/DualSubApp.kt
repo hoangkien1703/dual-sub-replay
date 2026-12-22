@@ -268,7 +268,7 @@ fun DualSubApp(
                     fullscreenLearningOverlay = fullscreenLearningOverlay,
                     onNavigationVisibilityChange = onNavigationVisibilityChange,
                     onPageChanged = viewModel::onYouTubePageChanged,
-                    onPlaybackSecond = studyRunner.afterSecond(viewModel::onWebPlaybackSecond),
+                    onPlaybackSecond = studyRunner.afterSecond(viewModel::onWebAdPlaying, viewModel::onWebPlaybackSecond),
                     onPlaybackPaused = studyRunner.afterPaused(viewModel::onWebPlaybackPaused),
                     onShowSubtitles = { viewModel.reopenSubtitles() },
                     onHideSubtitles = viewModel::closeSubtitles,
