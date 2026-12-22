@@ -267,7 +267,9 @@ internal fun webVideoCommandScript(command: WebVideoCommand): String {
             WebVideoCommand.Pause -> "video.pause();"
             is WebVideoCommand.SeekTo -> {
                 val seconds = command.positionMs.coerceAtLeast(0) / 1000.0
-                "video.__dualSubSeekTarget = $seconds; video.currentTime = $seconds;"
+                // The time belongs to the video: during an ad it would jump inside the ad.
+                AD_PLAYS_FUNCTION + "\nif (adPlays(video)) return false;\n" +
+                    "video.__dualSubSeekTarget = $seconds; video.currentTime = $seconds;"
             }
         }
     return """
