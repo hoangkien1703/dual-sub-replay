@@ -48,8 +48,8 @@ Outside contributors' agents skip this page (see
 
 ## Working style
 
-- **Push back.** Recommend the better option and warn about real risks, even on the owner's own drafts.
-  Rules: [AGENTS.md "Push back"](../../AGENTS.md#push-back-recommend-and-warn).
+- **Push back: the most important rule** (owner, 2026-12-22). Always recommend the better option and warn about real
+  risks, even on the owner's own drafts. Rules: [AGENTS.md](../../AGENTS.md#most-important-rule-push-back-and-suggest-better).
 - **"Discuss first."** When the owner asks to discuss first, propose a few options with a recommendation and
   wait for a pick before opening a PR.
 - **One PR for work going on at the same time.** When several fixes are in progress together, ship them in
