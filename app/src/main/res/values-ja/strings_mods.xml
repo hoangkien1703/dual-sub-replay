@@ -16,6 +16,7 @@
     <string name="mods_scripts_turn_on">有効にする</string>
     <string name="mods_open">Mod を開く</string>
     <string name="mods_import">Mod を読み込む</string>
+    <string name="mods_guide">Mod の使い方</string>
     <string name="mods_installed">%1$s を追加しました。</string>
     <string name="mods_updated">%1$s を更新しました。</string>
     <string name="mods_none">Mod はまだありません。Mod の .dsrmod/.zip ファイルを読み込んで追加します。</string>

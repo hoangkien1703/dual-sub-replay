@@ -16,6 +16,7 @@
     <string name="mods_scripts_turn_on">Aç</string>
     <string name="mods_open">Modları aç</string>
     <string name="mods_import">Mod idxal et</string>
+    <string name="mods_guide">Modlardan necə istifadə etməli</string>
     <string name="mods_installed">%1$s əlavə edildi.</string>
     <string name="mods_updated">%1$s yeniləndi.</string>
     <string name="mods_none">Hələ mod yoxdur. Əlavə etmək üçün modun .dsrmod/.zip faylını idxal et.</string>

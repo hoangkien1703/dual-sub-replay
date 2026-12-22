@@ -42,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -49,6 +50,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.data.PROJECT_SITE_URL
 import com.kienhoang.dualsubreplay.mods.InstalledMod
 import com.kienhoang.dualsubreplay.mods.ModArchiveImporter
 import com.kienhoang.dualsubreplay.mods.ModCapability
@@ -70,6 +72,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.Locale
 
 /** This build has Explore's Mods (beta); the Play build's stub says false. */
 internal const val EXPLORE_MODS_BUILT = true
@@ -203,6 +206,22 @@ internal fun ExploreModsPage(onDismiss: () -> Unit) {
     }
 }
 
+/** The website's guide for people who use mods, in the app's language; it also has mods to download. */
+internal fun modsGuideUrl(locale: Locale): String {
+    val language = appLanguageOptionFor(locale.toLanguageTag())?.tag
+    return PROJECT_SITE_URL + "mods/" + language?.let { "?lang=${it.lowercase(Locale.ROOT)}" }.orEmpty()
+}
+
+@Composable
+private fun ModsGuideButton() {
+    val uriHandler = LocalUriHandler.current
+    val url = modsGuideUrl(currentInterfaceLocale())
+    TextButton(onClick = { runCatching { uriHandler.openUri(url) } }, modifier = Modifier.testTag("mods_guide")) {
+        Text(stringResource(R.string.mods_guide))
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ModsPageBody() {
     val context = LocalContext.current
@@ -244,12 +263,20 @@ private fun ModsPageBody() {
     ) {
         item { ModTierChoice() }
         if (tier == ModTier.OFF) {
-            item { Text(stringResource(R.string.mods_off_note), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            item {
+                Column {
+                    Text(stringResource(R.string.mods_off_note), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    ModsGuideButton()
+                }
+            }
         } else {
             item {
                 Column {
-                    Button(onClick = { pick.launch(arrayOf("*/*")) }, modifier = Modifier.testTag("mods_import")) {
-                        Text(stringResource(R.string.mods_import))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { pick.launch(arrayOf("*/*")) }, modifier = Modifier.testTag("mods_import")) {
+                            Text(stringResource(R.string.mods_import))
+                        }
+                        ModsGuideButton()
                     }
                     result?.let { ImportMessage(it) }
                 }
