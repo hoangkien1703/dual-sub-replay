@@ -3,6 +3,7 @@ package com.kienhoang.dualsubreplay.ui
 import android.webkit.WebView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import com.kienhoang.dualsubreplay.playback.AD_PLAYS_FUNCTION
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.isActive
@@ -31,6 +32,8 @@ internal fun webSeekPausedScript(second: Float): String {
             || videos.find(function(item) { return item.readyState > 0; })
             || videos[0];
           if (!video) return false;
+          ${AD_PLAYS_FUNCTION.prependIndent("          ").trimStart()}
+          if (adPlays(video)) return false;
           clearInterval(window.__dualSubClipTimer);
           if (window.__dualSubClipUnmute) window.__dualSubClipUnmute();
           video.pause();

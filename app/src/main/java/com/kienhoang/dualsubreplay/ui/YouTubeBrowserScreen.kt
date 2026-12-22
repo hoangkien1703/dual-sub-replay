@@ -71,6 +71,7 @@ import androidx.webkit.WebViewFeature
 import com.kienhoang.dualsubreplay.BuildConfig
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.VideoKeys
+import com.kienhoang.dualsubreplay.playback.AdHold
 import com.kienhoang.dualsubreplay.playback.OffScreenAdResume
 import com.kienhoang.dualsubreplay.playback.VideoPositionStore
 import com.kienhoang.dualsubreplay.playback.VideoResumeKeeper
@@ -338,6 +339,7 @@ internal class YouTubeWebController {
         muted: Boolean = false,
     ) {
         pause()
+        seekAfterAd = null
         pendingClip = word
         pendingClipMuted = muted
     }
@@ -374,18 +376,57 @@ internal class YouTubeWebController {
         second: Float,
         byPlayMode: Boolean = false,
     ) {
-        pause()
         val target = second.takeIf { it.isFinite() }?.coerceAtLeast(0f) ?: 0f
+        if (adShowing) {
+            if (!byPlayMode) seekAfterAd = target
+            return
+        }
+        pause()
         if (!byPlayMode) learnerSeekListener?.invoke(target)
         replayAction?.invoke(target)
     }
 
     fun setPlaybackSpeed(rate: Float) {
+        if (adShowing) {
+            speedAfterAd = rate
+            return
+        }
         scriptAction?.invoke(webPlaybackSpeedScript(rate))
     }
 
-    /** True while YouTube plays an ad (the page's last playback snapshot); the play modes leave it alone. */
+    /**
+     * True while YouTube plays an ad, until the video itself is back ([AdHold]): the page's time is not the
+     * video's, so subtitles, play modes and watch time wait. The app never seeks or changes the speed of an
+     * ad; a line tapped meanwhile plays once the ad is over.
+     */
     var adShowing = false
+        private set
+
+    private var adVideoId: String? = null
+    private var seekAfterAd: Float? = null
+    private var speedAfterAd: Float? = null
+
+    /** The page's latest word on ads for [videoId]; what the learner asked for during one runs after it. */
+    fun onAdShowing(
+        videoId: String?,
+        showing: Boolean,
+    ) {
+        if (videoId != adVideoId) {
+            adVideoId = videoId
+            seekAfterAd = null
+            speedAfterAd = null
+        }
+        adShowing = showing
+        if (showing) return
+        speedAfterAd?.let { rate ->
+            speedAfterAd = null
+            setPlaybackSpeed(rate)
+        }
+        seekAfterAd?.let { second ->
+            seekAfterAd = null
+            replayFrom(second)
+        }
+    }
 
     /**
      * True while the tap bar shows a selected word or phrase: the play modes start no playback, so a
@@ -399,6 +440,7 @@ internal class YouTubeWebController {
 
     /** Pauses the video with it at [second] (Read first). */
     fun seekPaused(second: Float) {
+        if (adShowing) return
         scriptAction?.invoke(webSeekPausedScript(second))
     }
 
@@ -407,6 +449,7 @@ internal class YouTubeWebController {
         rate: Float?,
         safetyMs: Long,
     ) {
+        if (adShowing && rate != null) return
         scriptAction?.invoke(webSlowReplayScript(rate, safetyMs))
     }
 
@@ -825,6 +868,7 @@ internal fun SingleYouTubePage(
         val polling = { lifecycleStarted || (StudyOffScreen.steering && WebVideoBridge.playback.value.isPlaying()) }
         val gate = PlaybackSnapshotGate()
         val clock = CaptionPlaybackClock()
+        val adHold = AdHold()
         var pending = false
         var lastRequest = 0L
         var lastUrl: String? = null
@@ -841,8 +885,9 @@ internal fun SingleYouTubePage(
                     val now = android.os.SystemClock.elapsedRealtime()
                     val position = clock.position(now)
                     val selection = snapshot?.url?.takeIf { it == webView.url }?.let(::browseVideoSelection)
+                    val inAd = selection != null && adHold.holds(selection.videoId, snapshot.adState(), now)
+                    controller.onAdShowing(selection?.videoId, inAd)
                     if (selection != null && position != null) {
-                        controller.adShowing = snapshot.adShowing
                         currentOnPlaybackPaused(selection.videoId, snapshot.paused)
                         currentOnPlaybackSecond(
                             selection.videoId,
