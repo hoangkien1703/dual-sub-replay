@@ -87,7 +87,8 @@ lint/quality config all qualify. A change to any of those APK files keeps the pa
 Add `security:critical` as well for a security fix, and suggest a release soon after it merges.
 
 The version is chosen when the release is started (`patch` unless the owner asks for minor,
-major or an exact version), not by PR labels; `release:minor`, `release:major` and
+major or an exact version; [from v2.0.0](../releasing.md#version-numbers-from-v200) `minor` when it also
+goes to Google Play), not by PR labels; `release:minor`, `release:major` and
 `Release-Version:` lines no longer do anything. When an APK PR merges, say it will ship in
 the next release (see the *Next release* draft) rather than promising a version number. Do not
 manually edit `appVersionName` or `appVersionCode` in normal PRs.

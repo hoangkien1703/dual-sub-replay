@@ -17,7 +17,7 @@ Owner decision 2026-12-08 ([spec](specs/2026-12-08-release-when-we-decide.md)): 
 
 **Discord:** once a release is published, the **Post release to Discord** workflow ([discord-release.yml](../.github/workflows/discord-release.yml), `tools/discord_release.py`) posts its app changes to #announcements in the DualSub Replay (DR) Discord server (owner ask 2026-12-16). The webhook address is the `DISCORD_RELEASES_WEBHOOK` secret in the main-only `discord` environment; without it the job posts nothing. Running the workflow by hand with a tag posts that release again, which is public, so only the owner starts it.
 
-**To release:** *Actions → Release app → Run workflow* on `main` ([release-on-main.yml](../.github/workflows/release-on-main.yml)). The *version* input is `patch` (default), `minor`, `major` or an exact `X.Y.Z`; keep `patch` unless the owner asks otherwise. Agents start it only when the owner has said to release (for example `gh api -X POST repos/hoangkien1703/dual-sub-replay/actions/workflows/release-on-main.yml/dispatches -f ref=main -f inputs[version]=patch`). The run releases `main` as it is at that moment, so a hotfix also ships everything else already merged. It refuses to run unless:
+**To release:** *Actions → Release app → Run workflow* on `main` ([release-on-main.yml](../.github/workflows/release-on-main.yml)). The *version* input is `patch` (default), `minor`, `major` or an exact `X.Y.Z`; keep `patch` unless the owner asks otherwise or, from v2.0.0 on, the release also goes to Google Play ([version numbers](#version-numbers-from-v200)). Agents start it only when the owner has said to release (for example `gh api -X POST repos/hoangkien1703/dual-sub-replay/actions/workflows/release-on-main.yml/dispatches -f ref=main -f inputs[version]=patch`). The run releases `main` as it is at that moment, so a hotfix also ships everything else already merged. It refuses to run unless:
 
 - `hoangkien1703` started it (the account the owner's agents also use);
 - every first-parent commit on `main` since the latest `vX.Y.Z` tag came from a PR that `hoangkien1703` merged, and the latest Android CI run on each PR's final head passed, including `verify-build` and `managed-device-tests` (only `lint`, `build-preview-release`, `build-play-bundle` and `device-tests` may be skipped, for a PR that changes no file they depend on);
@@ -26,6 +26,22 @@ Owner decision 2026-12-08 ([spec](specs/2026-12-08-release-when-we-decide.md)): 
 It then builds a production-signed official APK of that commit. The release notes come from GitHub's merged-PR history between the previous release and this one, grouped by [.github/release.yml](../.github/release.yml), and include a thank-you line naming everyone in the PRs' `Thanks: @login` lines ([spec](specs/archive/2026-11-21-contributor-credits.md)). Their first line is always a big link that downloads that release's `DualSub-Replay.apk`, so nobody has to scroll to Assets (owner request 2026-12-22); under it is the website's copy of the newest APK, for phones where the GitHub app's browser hangs at 100%.
 
 Each release increments the highest existing or reserved stable version: `1.0.4 → 1.0.5` (and `1.0.9 → 1.0.10`) for `patch`, `1.1.0` for `minor`, `2.0.0` for `major`, or exactly the given `X.Y.Z`, which must exceed every existing or reserved version. It also increments Android's internal `versionCode` above all prior stable releases and reservations. Preview tags do not affect official version selection. **Do not manually bump the Gradle constants in feature PRs.** PR labels no longer choose a version: `release:skip` only marks a PR that cannot change the APK, and `security:critical` marks a security fix.
+
+### Version numbers from v2.0.0
+
+Owner decision 2026-12-22: "from v2.0.0, the GitHub build when update will jump v0.0.1, and only when we create Play build, we will jump v0.1.0 for both to synchronize". This is the only full copy of the rule; other pages link here.
+
+| Release | *version* input | Example |
+| --- | --- | --- |
+| GitHub build only | `patch` | `2.3.0 → 2.3.1`, and `2.3.9 → 2.3.10` |
+| GitHub and Google Play together | `minor` | `2.3.4 → 2.4.0`, the same number on both |
+
+- Before starting a release, know whether it also goes to Google Play. If the owner hasn't said, ask: the number can't change afterwards.
+- Make the Play bundle only from a release whose last number is 0, such as `v2.4.0`, never from a GitHub-only one such as `v2.3.4`. Play users go straight from `2.3.0` to `2.4.0`, which is fine.
+- Clarification by Claude, not the owner's words: an urgent Play fix is a Play build too, so it also goes up by 0.1.0, however small (`2.4.0 → 2.5.0`). Preview and test APKs are not releases and change no number.
+- `versionCode` needs no care: every release gets the highest earlier one plus 1, whatever the version name does.
+- **Release app** refuses to run when no app change was merged here since the last release. A fix that is only in the private Play code therefore can't get a new number by itself; ask the owner how to ship it.
+- Releases before v2.0.0 stay `patch` unless the owner asks.
 
 **Security fixes** (owner decision 2026-10-30, [spec](specs/archive/2026-10-30-scale-readiness.md)): add the separate label `security:critical` (it combines with any release label) to a PR that fixes a security problem, and suggest releasing soon after it merges. A release that includes such a PR records `"security": true` and its release notes show, right under the download link, a note that it fixes a security problem (the app's Security update dialog links to that page under What was fixed; add a short summary in general terms, without steps to exploit it, and publish full details in a GitHub security advisory once most people have updated). Every release from then on publishes `update-info.json` with that release's `versionCode` as `minimum_safe_version_code`. Installed apps read that file once a day (Settings → App updates → Tell me about new versions, on by default): an app older than the latest security release shows a Security update dialog at once (then daily for 3 days, then weekly, until it updates), even after later ordinary releases; other new versions show a small banner at most once a week.
 

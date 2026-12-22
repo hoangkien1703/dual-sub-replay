@@ -75,9 +75,11 @@ Outside contributors' agents skip this page (see
 ## Releases and merging
 
 - **Release only when we decide** (owner, 2026-12-08). Merging publishes nothing; every PR with app changes—including fork PRs once the owner approves their CI run—publishes a preview APK to the rolling `preview` release for phone tests (no `publish-preview` label needed; fork PRs keep `.forkpreview` and their CI throwaway key, owner, 2026-12-13, [spec](../specs/2026-12-13-fork-pr-auto-preview.md)). Release when the owner says so, or suggest it (about weekly when app changes are waiting, or when something worth shipping lands) and wait for a yes. A crash or security fix can go out at once as a hotfix with the owner's OK. See [releasing.md](../releasing.md#official-releases-only-when-we-decide).
-- **Patch releases only.** Start a release as `patch`, never minor or major, unless the owner
+- **Version numbers.** Before v2.0.0, start a release as `patch`, never minor or major, unless the owner
   explicitly asks (owner, 2026-11-13). The one exception so far: 2.0.0 (`major`) for the public
-  Google Play launch. Docs-only PRs get `release:skip` without asking ([PR guide](pr-and-testing-guide.md#preparing-prs-for-owner-merge)).
+  Google Play launch. **From v2.0.0** (owner, 2026-12-22), a GitHub-only release is `patch` and a release that
+  also goes to Google Play is `minor`, with the same number on both:
+  [the rule](../releasing.md#version-numbers-from-v200). Docs-only PRs get `release:skip` without asking ([PR guide](pr-and-testing-guide.md#preparing-prs-for-owner-merge)).
 - **What an agent may merge without asking** (owner, 2026-11-27, widened 2026-12-11 and 2026-12-17; Claude and
   Antigravity only, in this and every merge rule below): a PR from the
   owner's agents that the owner can't test because it changes no APK, such as README, site, docs or tool
