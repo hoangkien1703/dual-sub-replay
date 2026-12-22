@@ -16,6 +16,7 @@
     <string name="mods_scripts_turn_on">Ativar</string>
     <string name="mods_open">Abrir Mods</string>
     <string name="mods_import">Importar mod</string>
+    <string name="mods_guide">Como usar mods</string>
     <string name="mods_installed">%1$s adicionado.</string>
     <string name="mods_updated">%1$s atualizado.</string>
     <string name="mods_none">Nenhum mod ainda. Importe o arquivo .dsrmod/.zip de um mod para adicioná-lo.</string>

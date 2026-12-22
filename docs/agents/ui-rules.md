@@ -96,7 +96,8 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   <site>** (the mod browser). The mod browser is a full-screen page with its own sign-ins, the mod's name and site at
   the top, and a caption bar at the bottom that shows what the mod sends; it opens only the allowed sites and says so
   when a link leads elsewhere. "Sign out of the mod browser" on the Mods page clears its sign-ins. GitHub
-  build only. Code: `ui/ExploreMods.kt` (github and play), `ui/ModWidgetSheet.kt`, `ui/ModPageBrowser.kt`,
+  build only. **How to use mods** sits beside Import mod, and shows at Off too: it opens the website's guide
+  (`site/mods/`) in the app's language (owner ask 2026-12-22). Code: `ui/ExploreMods.kt` (github and play), `ui/ModWidgetSheet.kt`, `ui/ModPageBrowser.kt`,
   `ui/ModsTier.kt`, `mods/`; tests `ModArchiveImporterTest`, `ModThemeValidatorTest`, `ModBridgePolicyTest`,
   `ModWidgetFilesTest`, `ModSitesTest`, `ModPageScriptsTest`.
 

@@ -16,6 +16,7 @@
     <string name="mods_scripts_turn_on">켜기</string>
     <string name="mods_open">모드 열기</string>
     <string name="mods_import">모드 가져오기</string>
+    <string name="mods_guide">모드 사용법</string>
     <string name="mods_installed">%1$s 추가됨.</string>
     <string name="mods_updated">%1$s 업데이트됨.</string>
     <string name="mods_none">아직 모드가 없습니다. 모드의 .dsrmod/.zip 파일을 가져와 추가하세요.</string>

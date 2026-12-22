@@ -16,6 +16,7 @@
     <string name="mods_scripts_turn_on">开启</string>
     <string name="mods_open">打开模组</string>
     <string name="mods_import">导入模组</string>
+    <string name="mods_guide">如何使用模组</string>
     <string name="mods_installed">已添加 %1$s。</string>
     <string name="mods_updated">已更新 %1$s。</string>
     <string name="mods_none">还没有模组。导入模组的 .dsrmod/.zip 文件即可添加。</string>

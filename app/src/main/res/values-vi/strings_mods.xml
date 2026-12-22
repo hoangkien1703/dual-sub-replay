@@ -16,6 +16,7 @@
     <string name="mods_scripts_turn_on">Bật</string>
     <string name="mods_open">Mở Bản mod</string>
     <string name="mods_import">Nhập bản mod</string>
+    <string name="mods_guide">Cách dùng bản mod</string>
     <string name="mods_installed">Đã thêm %1$s.</string>
     <string name="mods_updated">Đã cập nhật %1$s.</string>
     <string name="mods_none">Chưa có bản mod nào. Nhập tệp .dsrmod/.zip của bản mod để thêm.</string>

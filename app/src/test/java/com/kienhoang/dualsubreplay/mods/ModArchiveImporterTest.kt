@@ -44,6 +44,22 @@ class ModArchiveImporterTest {
         assertTrue(leftovers().isEmpty())
     }
 
+    /** The two mods the website's guide offers, exactly as people download them. */
+    @Test
+    fun theModsOnTheWebsitesGuideImport() {
+        val downloads =
+            File("../site/mods")
+                .listFiles()
+                .orEmpty()
+                .filter { it.extension == "dsrmod" }
+                .map { (import(it.readBytes(), ModTier.WIDGETS) as ModImportResult.Installed).mod }
+        assertEquals(
+            mapOf("examples.ocean_high_contrast" to ModTier.THEMES, "examples.line_flash_quiz" to ModTier.WIDGETS),
+            downloads.associate { it.manifest.id to it.manifest.tier },
+        )
+        assertTrue(downloads.all { it.problem == null })
+    }
+
     @Test
     fun theExampleModInTheDocsImports() {
         val folder = File("../docs/examples/mods/ocean-high-contrast")

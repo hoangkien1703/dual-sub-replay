@@ -16,6 +16,7 @@
     <string name="mods_scripts_turn_on">Aktifkan</string>
     <string name="mods_open">Buka Mod</string>
     <string name="mods_import">Impor mod</string>
+    <string name="mods_guide">Cara memakai mod</string>
     <string name="mods_installed">%1$s ditambahkan.</string>
     <string name="mods_updated">%1$s diperbarui.</string>
     <string name="mods_none">Belum ada mod. Impor file .dsrmod/.zip mod untuk menambahkannya.</string>
