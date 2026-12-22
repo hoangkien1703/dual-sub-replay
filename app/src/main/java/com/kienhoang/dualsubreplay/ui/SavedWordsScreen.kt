@@ -213,6 +213,7 @@ internal fun SavedWordsScreen(
                     } else {
                         if (currentDeck == null) {
                             PracticeTransferControls(repository, words)
+                            if (words.size >= 10) CloudReminder()
                         } else {
                             DeckHeader(
                                 currentDeck,
