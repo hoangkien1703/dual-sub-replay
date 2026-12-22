@@ -1429,9 +1429,9 @@ private fun SettingsSubpageBody(
     }
 }
 
-/** A row on Settings home that opens a section's sub-page when tapped (owner pick 2026-12-06). */
+/** A row on Settings home that opens a section's sub-page (owner pick 2026-12-06), or the account in the Play build. */
 @Composable
-private fun SettingsSectionRow(
+internal fun SettingsSectionRow(
     title: String,
     summary: String,
     icon: ImageVector,

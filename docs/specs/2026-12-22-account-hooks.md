@@ -16,6 +16,7 @@ Implemented. Replaces [PR 510](https://github.com/hoangkien1703/dual-sub-replay/
 - No UI change in either build made from this repository. `CloudWelcome` returns `false`, so first launch goes
   straight to language setup. `CloudAccountButton` and `CloudReminder` draw nothing.
 - The entry points are called from first launch, the side menu, Settings (with its search text) and Saved words.
+- `SettingsSectionRow` is visible inside the module, so an account row on Settings home can match the other rows.
 - `VocabularyRepository.cloudSnapshot` / `applyCloud` read and replace the saved words in one step and stop when
   a word was saved or reviewed in between. Nothing here calls them.
 - `SetupScene` lets a welcome screen hand its picture to language setup and the guide. It is always null here.
