@@ -123,6 +123,7 @@ If DualSub Replay helps your learning, consider [starring the repository](https:
 </table>
 
 Open **Explore (beta)** in the side menu. GitHub version only for now (not in the Google Play version).
+It also has **mods**: new colors, your own AI questions and small tools next to the video. See [How to use mods](https://hoangkien1703.github.io/dual-sub-replay/mods/).
 
 - **Videos on other websites:** tap **Browse the web** and open a site such as Vimeo. Its video gets dual subtitles from the page's own captions, or from a subtitle file you add (.srt, .vtt or .lrc). Tap the subtitle to hear the line again, and pick **Floating**, **Docked** or **Study** for where the lines sit.
 - **Your own videos:** tap **Open local video** and pick a video saved on your phone. Add its subtitle file, or make subtitles with AI using your own free Gemini key, only when you tap. The app remembers where you stopped.
