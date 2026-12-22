@@ -1356,6 +1356,7 @@ private fun SettingsHomeBody(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         SettingsSearchField(searchQuery, onFocusChange = onSearchFocusChange, onQueryChange = onSearchQueryChange)
+        CloudAccountButton(searchQuery)
         Spacer(Modifier.height(SETTINGS_PAGE_GAP))
         if (searchQuery.isNotBlank()) {
             SettingsSearchResults(searchSettings(searchEntries, searchQuery), onPickSetting)

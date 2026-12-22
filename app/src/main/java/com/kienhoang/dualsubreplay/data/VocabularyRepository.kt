@@ -55,6 +55,48 @@ internal class VocabularyRepository internal constructor(
 
     internal fun close() = database.close()
 
+    internal suspend fun cloudSnapshot(): Map<String, Pair<Long, SavedWord?>> =
+        withContext(Dispatchers.IO) { mutex.withLock { library() } }
+
+    private fun library(): Map<String, Pair<Long, SavedWord?>> {
+        val times = readTimes("SELECT id, updated_at FROM words")
+        val removed = readTimes("SELECT id, deleted_at FROM deleted_words")
+        return removed.mapValues { it.value to null } +
+            readAll().associate { it.id to (times.getValue(it.id) to it) }
+    }
+
+    /** Abort if a save or review happened while the server was responding. */
+    internal suspend fun applyCloud(
+        before: Map<String, Pair<Long, SavedWord?>>,
+        updates: Map<String, Pair<Long, SavedWord?>>,
+    ) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            check(before == library())
+            val db = database.writableDatabase
+            db.beginTransaction()
+            try {
+                updates.forEach { (id, entry) ->
+                    val (time, word) = entry
+                    if (word == null) {
+                        db.delete("words", "id = ?", arrayOf(id))
+                        db.execSQL("INSERT OR REPLACE INTO deleted_words VALUES (?, ?)", arrayOf<Any>(id, time))
+                    } else {
+                        check(word.id == id)
+                        forgetDeletion(id)
+                        db.execSQL(
+                            "INSERT OR REPLACE INTO words (id, payload, updated_at) VALUES (?, ?, ?)",
+                            arrayOf<Any>(id, encodeWord(word).toString(), time),
+                        )
+                    }
+                }
+                db.setTransactionSuccessful()
+            } finally {
+                db.endTransaction()
+            }
+            publish()
+        }
+    }
+
     suspend fun refresh() = withContext(Dispatchers.IO) { mutex.withLock { publish() } }
 
     private fun getById(id: String): SavedWord? =

@@ -3,7 +3,8 @@
 ## Status
 
 Development started before the public Play launch. The [saved-word preparation](2026-12-07-saved-words-sync-prep.md)
-is complete. [PR 510](https://github.com/hoangkien1703/dual-sub-replay/pull/510) covers the Android implementation.
+is complete. This repository holds only [neutral hooks](2026-12-22-account-hooks.md); the account screens are
+Play-only and live in the private repository.
 Google sign-in and cross-device sync still need verification before rollout.
 
 ## Current plan (2026-12-20)

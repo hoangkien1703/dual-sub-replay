@@ -328,7 +328,7 @@ private fun restoreStories(
  * Writes [values] into preference [file] at once (commit, since the app restarts next). A null value
  * removes the key, which is how an undo puts back a setting that was never set.
  */
-private fun writeSettings(
+internal fun writeSettings(
     context: Context,
     file: String,
     values: Map<String, Any?>,
