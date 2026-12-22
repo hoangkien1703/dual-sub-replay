@@ -60,7 +60,7 @@ DualSub Replay is a free, open-source **dual subtitles app for YouTube on Androi
 - **Learn the words you hear.** Tap a word for its meaning, part of speech, pronunciation and, for English, Spanish, German, Japanese and Chinese, the grammar around it.
 - **Learn from songs too.** Music videos get their real synced lyrics, and a video with no captions at all can get subtitles written by AI.
 - **Remember them.** Save words with their original sentence and review them with spaced repetition.
-- **Stay private.** There is no account, no tracking, and no ads. Translation uses Google Translate by default, or turn it off and your phone translates on its own.
+- **Stay private.** No account is required. There is no tracking or advertising. Translation uses Google Translate by default, or turn it off and your phone translates on its own.
 
 I built DualSub Replay because I wanted a really good app for learning languages from YouTube, one that anyone can use for free. I also hope it raises the bar for other apps in this field: if a free, open-source app can do this, paid apps should do at least as well.
 
@@ -239,7 +239,7 @@ Facts checked in October and November 2026. See the [full comparison](https://ho
 
 - **Verified developer.** The developer, Kien Hoang, is verified through Google's [Android developer verification](https://developer.android.com/developer-verification): Google checked the developer's identity, and the app's package name (`com.kienhoang.dualsubreplay`) and signing key are registered to that account. This checks who publishes the app; it is not a review of the app itself.
 - **One signing key for every release.** Every official APK is built by [GitHub Actions](.github/workflows/release-on-main.yml) from the public code in this repository and signed with the same key. The release job refuses to publish an APK signed with any other key, and Android refuses to install an update signed with a different key over the app you already have. Each release also includes a `DualSub-Replay.apk.sha256` checksum.
-- **Open source, no ads, no tracking.** The source code is public here under the [MIT license](LICENSE). There is no account, and no ads, analytics or tracking SDKs. See [Privacy](#privacy) for what the app sends and where.
+- **Open source, no ads, no tracking.** The source code is public here under the [MIT license](LICENSE). No account is required. There are no ads, analytics or tracking SDKs. See [Privacy](#privacy) for what the app sends and where.
 
 To check that an APK is the official one, compare its signing certificate with this SHA-256 fingerprint:
 

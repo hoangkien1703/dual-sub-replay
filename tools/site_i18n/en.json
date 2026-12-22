@@ -158,7 +158,7 @@
       },
       {
         "title": "Private by default",
-        "body": "No account, no tracking, no ads. Nothing you watch is sent to a project server."
+        "body": "No account required, no tracking, no ads."
       }
     ],
     "shot_alt": "Landscape interview video with English subtitles and a Vietnamese translation shown below them"
@@ -189,7 +189,7 @@
     "items": [
       {
         "q": "Is DualSub Replay free?",
-        "a": "Yes. DualSub Replay is free and open source. There are no ads, subscriptions, or accounts, and no API key is needed."
+        "a": "Yes. DualSub Replay is free and open source. You can study without an account or an API key."
       },
       {
         "q": "How do I show two subtitles at once on YouTube for Android?",
@@ -225,7 +225,7 @@
       },
       {
         "q": "Does translation send my subtitles to a server?",
-        "a": "By default, subtitle text goes to Google Translate for the best quality. Turn off Google Translate (online) in Settings → Translation and Google ML Kit translates on your phone instead. The project runs no server and collects no analytics."
+        "a": "By default, subtitle text goes to Google Translate for the best quality. Turn off Google Translate (online) in Settings → Translation and Google ML Kit translates on your phone instead."
       }
     ]
   },
