@@ -532,6 +532,13 @@ class AppViewModel internal constructor(
 
     fun onYouTubePageChanged(url: String) = browserTabs.onPageChanged(url)
 
+    /** An ad plays before [videoId] starts: its first lines are translated meanwhile, so they are ready after it. */
+    internal fun onWebAdPlaying(videoId: String) {
+        if (playbackKnown || _state.value.activeVideoId != videoId) return
+        playbackKnown = true
+        updatePlaybackRequest()
+    }
+
     internal fun onWebPlaybackSecond(
         videoId: String,
         second: Float,

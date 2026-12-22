@@ -315,6 +315,7 @@ private fun DrawerHeader(onClose: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        CloudAccountButton()
         MailboxButton()
         IconButton(onClick = onClose, modifier = Modifier.testTag("close_navigation_menu")) {
             Icon(Icons.Default.Close, contentDescription = stringResource(R.string.navigation_close_menu))

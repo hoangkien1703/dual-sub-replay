@@ -163,6 +163,10 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   shrinks the panel or subtitle box directly to the floating DualSub logo bubble's location, and the bubble catches it
   with a brief pop and one soft ring (never looping during playback), so the user always sees where to tap to reopen
   subtitles. Code: `ui/SubtitleMinimizeMotion.kt`, `ui/MovableSubtitleFab.kt`.
+- **Subtitles wait while a YouTube ad plays** (owner report 2026-12-22,
+  [spec](../specs/2026-12-22-subtitles-wait-during-ads.md)): the line, highlight and scrolling stand still, then go on
+  at the video's own time. A line tapped during an ad plays after it. Show no notice, never cover or touch the ad, and
+  never leave the subtitles waiting once the video is back. Code: `playback/AdHold.kt`.
 
 ## Dictionaries
 

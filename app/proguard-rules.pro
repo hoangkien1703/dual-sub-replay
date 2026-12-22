@@ -8,3 +8,9 @@
 # Kuromoji is small (about 100 KB of code). Keep it whole: its dictionary is downloaded later, so a
 # shrinking mistake would only show up on a phone, after the download.
 -keep class com.atilika.kuromoji.** { *; }
+
+# Google's Credential Manager loads its Play services provider by name. The rule is the one its setup guide
+# asks for (https://developer.android.com/identity/sign-in/credential-manager#proguard) and only matches in a
+# build that includes the library, which no build made from this repository does.
+-if class androidx.credentials.CredentialManager
+-keep class androidx.credentials.playservices.** { *; }

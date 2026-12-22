@@ -7,6 +7,8 @@ import com.kienhoang.dualsubreplay.data.PageTranscriptReply
 import com.kienhoang.dualsubreplay.data.PageTranslationReply
 import com.kienhoang.dualsubreplay.data.PageTranslationTarget
 import com.kienhoang.dualsubreplay.data.VideoKeys
+import com.kienhoang.dualsubreplay.playback.AD_PLAYS_FUNCTION
+import com.kienhoang.dualsubreplay.playback.AdPageState
 import org.json.JSONObject
 import org.json.JSONTokener
 
@@ -31,7 +33,9 @@ internal data class WebPlaybackSnapshot(
     val adShowing: Boolean = false,
     val sessionId: String = "",
     val playerFrame: PagePlayerFrame? = null,
-)
+) {
+    fun adState() = AdPageState(adShowing = adShowing, sessionId = sessionId, ready = !seeking && !buffering)
+}
 
 /**
  * The pages whose `<video>` the app reads and steers: YouTube, and Bilibili (Beta). The app checks
@@ -107,6 +111,7 @@ internal val WEB_PLAYBACK_SNAPSHOT_INSTALL_SCRIPT: String =
           } catch (_) {}
         }
         const player = document.querySelector('.html5-video-player');
+        ${AD_PLAYS_FUNCTION.prependIndent("        ").trimStart()}
         const isVisible = function(element) {
           if (!element) return false;
           const style = window.getComputedStyle(element);
@@ -171,7 +176,7 @@ internal val WEB_PLAYBACK_SNAPSHOT_INSTALL_SCRIPT: String =
           buffering: !video || video.readyState < 3 || !!(clock.state && clock.state.waiting),
           sessionId: video && clock.state ? clock.state.id : '',
           paused: !!video && video.paused === true,
-          adShowing: !!player && (player.classList.contains('ad-showing') || player.classList.contains('ad-interrupting')),
+          adShowing: adPlays(video),
           controlsVisible: controlsVisible,
           nativeDialogVisible: nativeDialogVisible,
           playerFrame: playerFrame,
@@ -422,6 +427,9 @@ internal fun webReplayScript(second: Float): String {
             || videos.find(function(item) { return item.readyState > 0; })
             || videos[0];
           if (!video) return false;
+          // A seek would land in the ad and could end it early; the app sends it again after the ad.
+          ${AD_PLAYS_FUNCTION.prependIndent("          ").trimStart()}
+          if (adPlays(video)) return false;
           video.__dualSubSeekTarget = $safeSecond;
           video.currentTime = $safeSecond;
           const playRequest = video.play();

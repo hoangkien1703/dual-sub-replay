@@ -74,14 +74,14 @@ internal class WelcomeCascade(
     fun progress(step: WelcomeStep): Float = steps.getValue(step).value
 
     /** Plays every step on its own clock; the greeting lines write at a steady pace, the rest ease to a stop. */
-    suspend fun play() {
+    suspend fun play(continued: Boolean = false) {
         coroutineScope {
             WelcomeStep.entries.forEach { step ->
                 launch {
-                    delay(step.startMs.toLong())
+                    delay(step.startMs.toLong() / if (continued) 5 else 1)
                     val typing = step == WelcomeStep.FIRST_LINE || step == WelcomeStep.SECOND_LINE
                     val easing = if (typing) LinearEasing else WelcomeEasing
-                    steps.getValue(step).animateTo(1f, tween(step.durationMs, easing = easing))
+                    steps.getValue(step).animateTo(1f, tween(if (continued) 320 else step.durationMs, easing = easing))
                 }
             }
         }
@@ -93,14 +93,14 @@ private val WelcomeEasing = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
 
 /** The welcome page's intro, started once the app-open animation is over and remembered across rotation. */
 @Composable
-internal fun rememberWelcomeCascade(): WelcomeCascade {
+internal fun rememberWelcomeCascade(continued: Boolean = false): WelcomeCascade {
     val animate = !systemAnimationsOff(LocalContext.current)
     var played by rememberSaveable { mutableStateOf(!animate) }
     val cascade = remember { WelcomeCascade(shown = played) }
     LaunchedEffect(Unit) {
         if (played) return@LaunchedEffect
         snapshotFlow { AppOpenMotion.finished }.first { it }
-        cascade.play()
+        cascade.play(continued)
         played = true
     }
     return cascade
@@ -173,6 +173,7 @@ internal fun WelcomeLogoIntro(
     title: String,
     intro: String,
     cascade: WelcomeCascade = rememberWelcomeCascade(),
+    continuedLogo: Modifier? = null,
 ) {
     val learningLine = welcomeGreeting(learningLanguage)
     val nativeLine = welcomeGreeting(nativeLanguage).takeIf { it != learningLine }
@@ -183,7 +184,7 @@ internal fun WelcomeLogoIntro(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         BrandLogoTile(
-            Modifier
+            continuedLogo?.size(64.dp) ?: Modifier
                 .size(64.dp)
                 .welcomeDropIn(cascade, WelcomeStep.LOGO)
                 .graphicsLayer {
@@ -199,10 +200,10 @@ internal fun WelcomeLogoIntro(
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center,
         )
-        if (nativeLine != null) {
+        if (nativeLine != null || continuedLogo != null) {
             Spacer(Modifier.height(2.dp))
             Text(
-                text = revealed(nativeLine, cascade.progress(WelcomeStep.SECOND_LINE), primary),
+                text = revealed(nativeLine.orEmpty(), cascade.progress(WelcomeStep.SECOND_LINE), primary),
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
             )

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +44,7 @@ fun LanguageSetupScreen(
     onComplete: (nativeLanguage: String, learningLanguage: String) -> Unit,
     onSkip: (nativeLanguage: String?) -> Unit,
     initialNativeLanguage: String? = null,
+    continuedLogo: Modifier? = null,
 ) {
     var nativeLanguage by remember {
         mutableStateOf(initialNativeLanguage?.let(TranslationLanguages::targetCode)?.takeIf { TranslationLanguages.availableTarget(it) })
@@ -55,7 +57,7 @@ fun LanguageSetupScreen(
     val nativeTitle = stringResource(R.string.onboarding_language_native_title)
     val learningTitle = stringResource(R.string.onboarding_language_learning_title)
     // Everything on the page comes in top to bottom after the greeting (owner test 2026-12-15).
-    val cascade = rememberWelcomeCascade()
+    val cascade = rememberWelcomeCascade(continued = continuedLogo != null)
 
     pickerMode?.let { mode ->
         SetupLanguagePicker(
@@ -74,8 +76,9 @@ fun LanguageSetupScreen(
         )
     }
 
+    val insets = if (continuedLogo != null) Modifier.safeDrawingPadding() else Modifier
     Surface(
-        modifier = Modifier.fillMaxSize().testTag("language_setup_screen"),
+        modifier = Modifier.fillMaxSize().then(insets).testTag("language_setup_screen"),
         color = MaterialTheme.colorScheme.background,
         contentColor = MaterialTheme.colorScheme.onBackground,
     ) {
@@ -93,6 +96,7 @@ fun LanguageSetupScreen(
                 title = stringResource(R.string.onboarding_language_welcome),
                 intro = stringResource(R.string.onboarding_language_intro),
                 cascade = cascade,
+                continuedLogo = continuedLogo,
             )
             Spacer(Modifier.height(28.dp))
 
