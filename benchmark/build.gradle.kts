@@ -1,3 +1,7 @@
+import java.io.ByteArrayOutputStream
+import java.util.Base64
+import java.util.zip.GZIPOutputStream
+
 plugins {
     id("com.android.test")
 }
@@ -49,10 +53,10 @@ val labResults by tasks.registering {
     val outputs = layout.buildDirectory.dir("outputs")
     doLast {
         outputs.get().asFile.walkTopDown().filter { it.isFile && (it.extension == "json" || it.name.contains("-prof")) }.forEach { file ->
-            val packed = java.io.ByteArrayOutputStream()
-            java.util.zip.GZIPOutputStream(packed).use { it.write(file.readBytes()) }
+            val packed = ByteArrayOutputStream()
+            GZIPOutputStream(packed).use { it.write(file.readBytes()) }
             println("LABFILE ${file.name} ${file.length()}")
-            java.util.Base64.getEncoder().encodeToString(packed.toByteArray()).chunked(4000).forEach { println("LABDATA $it") }
+            Base64.getEncoder().encodeToString(packed.toByteArray()).chunked(4000).forEach { println("LABDATA $it") }
             println("LABEND")
         }
     }
