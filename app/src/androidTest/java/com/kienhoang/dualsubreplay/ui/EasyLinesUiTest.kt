@@ -109,7 +109,7 @@ class EasyLinesUiTest {
     @Test
     fun everyTranslationShowsWhileItIsOff() {
         showPanel(EasyLineLevel.OFF)
-        segments.forEach { composeRule.onNodeWithText(it.translatedText).assertIsDisplayed() }
+        segments.forEach { composeRule.onNodeWithText(it.translatedText!!).assertIsDisplayed() }
     }
 
     private companion object {
