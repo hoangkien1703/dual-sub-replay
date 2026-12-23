@@ -40,7 +40,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,7 +59,9 @@ import com.kienhoang.dualsubreplay.ui.theme.IconButton
 import com.kienhoang.dualsubreplay.ui.theme.TextButton
 import com.kienhoang.dualsubreplay.ui.theme.pressScaled
 import com.kienhoang.dualsubreplay.ui.theme.rememberPressScale
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -68,6 +69,10 @@ import java.io.File
 
 /** Where Explore keeps its recent list and subtitles: the app's own files, left out of backups. */
 internal fun exploreStore(context: Context): LocalVideoStore = LocalVideoStore(File(context.noBackupFilesDir, "explore"))
+
+/** The recent list is read and written one step at a time, in order, and a write outlives the page that asked for it. */
+private val recentListIo = Dispatchers.IO.limitedParallelism(1)
+private val recentListWrites = CoroutineScope(SupervisorJob() + recentListIo)
 
 /**
  * Explore (GitHub build, owner pick 2026-12-19): videos saved on the phone with dual subtitles, from
@@ -89,17 +94,16 @@ internal fun ExplorePage(
 ) {
     val context = LocalContext.current
     val store = remember(context) { exploreStore(context) }
-    val scope = rememberCoroutineScope()
     var recent by remember { mutableStateOf<List<LocalVideo>>(emptyList()) }
     var open by remember { mutableStateOf<LocalVideo?>(null) }
     var fullscreen by remember { mutableStateOf(false) }
     val aiPanelOpen = rememberAiPanelOpen()
-    LaunchedEffect(store) { recent = withContext(Dispatchers.IO) { store.recent() } }
+    LaunchedEffect(store) { recent = withContext(recentListIo) { store.recent() } }
     LaunchedEffect(open) { if (open == null) onCurrentLine(null) }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { onCurrentLine(null) } }
     val keep: (List<LocalVideo>) -> Unit = { videos ->
         recent = videos
-        scope.launch(Dispatchers.IO) { store.saveRecent(videos) }
+        recentListWrites.launch { store.saveRecent(videos) }
     }
     val play: (LocalVideo) -> Unit = { video ->
         val (videos, dropped) = withOpenedVideo(recent, video.copy(openedAtMs = System.currentTimeMillis()))
@@ -141,8 +145,11 @@ internal fun ExplorePage(
                             },
                             onPlay = play,
                             onRemove = { removed ->
-                                forgetVideo(context, store, removed)
-                                keep(recent.filter { it.id != removed.id })
+                                // Opened again from its file while its Undo still showed: it stays.
+                                if (removed.id != open?.id) {
+                                    forgetVideo(context, store, removed)
+                                    keep(recent.filter { it.id != removed.id })
+                                }
                             },
                             onOpenSettings = onOpenSettings,
                             onClose = close,
@@ -194,6 +201,11 @@ private fun ExploreHome(
     }
     val pending = remember { androidx.compose.runtime.mutableStateListOf<String>() }
     val latestRemove by androidx.compose.runtime.rememberUpdatedState(onRemove)
+    val latestRecent by androidx.compose.runtime.rememberUpdatedState(recent)
+    // Leaving before the Undo time is up still removes them.
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose { latestRecent.filter { it.id in pending }.forEach(latestRemove) }
+    }
     pending.toList().forEach { id ->
         androidx.compose.runtime.key(id) {
             LaunchedEffect(id) {
