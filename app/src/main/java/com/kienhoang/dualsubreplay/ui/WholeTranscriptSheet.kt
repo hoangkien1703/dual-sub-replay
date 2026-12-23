@@ -472,14 +472,14 @@ private fun TranscriptRow(
                         }
                     }
                 },
-                style = MaterialTheme.typography.bodyLarge.inLineDirection(),
+                style = MaterialTheme.typography.bodyLarge.inLineDirection().withSubtitleFont(),
                 fontWeight = if (playing) FontWeight.Bold else null,
             )
             val shown = translation ?: segment?.takeIf(::startsSentence)?.let(transcript::knownTranslation)
             shown?.let {
                 Text(
                     it,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium.withSubtitleFont(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.testTag("whole_transcript_translation_$index"),
                 )

@@ -98,6 +98,12 @@ internal enum class SearchableSetting(
         FULLSCREEN_FONT_SCALE_PREFERENCE,
         setOf(FULLSCREEN_FONT_SCALE_PREFERENCE),
     ),
+    SUBTITLE_FONT(
+        R.string.settings_subtitle_font_title,
+        MoreSettingsSection.READING,
+        SUBTITLE_FONT_PREFERENCE,
+        setOf(SUBTITLE_FONT_PREFERENCE),
+    ),
     ORIGINAL_CAPTIONS(
         R.string.settings_original_captions_name,
         MoreSettingsSection.READING,

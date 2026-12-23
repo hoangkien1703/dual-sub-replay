@@ -1115,7 +1115,7 @@ internal fun LearningSubtitleOverlay(
                             } else {
                                 Text(
                                     text = annotated,
-                                    style = LocalTextStyle.current.inLineDirection().copy(shadow = shadow),
+                                    style = LocalTextStyle.current.inLineDirection().withSubtitleFont().copy(shadow = shadow),
                                     textAlign = TextAlign.Center,
                                     fontSize = (17f * fontScale).sp,
                                     lineHeight = (21f * fontScale).sp,
@@ -1176,7 +1176,7 @@ internal fun LearningSubtitleOverlay(
                             } else {
                                 Text(
                                     text = annotated,
-                                    style = LocalTextStyle.current.inLineDirection().copy(shadow = shadow),
+                                    style = LocalTextStyle.current.inLineDirection().withSubtitleFont().copy(shadow = shadow),
                                     textAlign = TextAlign.Center,
                                     fontSize = (14f * fontScale).sp,
                                     lineHeight = (18f * fontScale).sp,

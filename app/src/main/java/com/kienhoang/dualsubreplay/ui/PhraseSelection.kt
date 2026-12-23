@@ -752,7 +752,7 @@ internal fun SelectableSubtitleText(
         BasicText(
             text = shown,
             modifier = side.selectableWords(controller, owner, tokens, { layout }, drag, ::dragTo) { currentOnBlankTap() },
-            style = style.inLineDirection().centeredIf(centered),
+            style = style.inLineDirection().withSubtitleFont().centeredIf(centered),
             maxLines = maxLines,
             overflow = overflow,
             onTextLayout = { layout = it },

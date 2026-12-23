@@ -104,6 +104,11 @@
     <string name="settings_section_reading_title">Teks subtitel</string>
     <string name="settings_text_size">Ukuran teks: %1$d%%</string>
     <string name="settings_fullscreen_text_size">Ukuran teks layar penuh: %1$d%%</string>
+    <string name="settings_subtitle_font_title">Font subtitel</string>
+    <string name="settings_subtitle_font_default">Font aplikasi</string>
+    <string name="settings_subtitle_font_choose">Pilih file font</string>
+    <string name="settings_subtitle_font_reset">Pakai font aplikasi</string>
+    <string name="settings_subtitle_font_failed">File ini tidak bisa dipakai. Pilih file font .ttf atau .otf. Jika berada dalam .zip, ekstrak dulu.</string>
     <string name="settings_highlight_spoken_words_title">Sorot kata yang diucapkan</string>
     <string name="settings_highlight_spoken_words_description">Warnai kata yang sedang diucapkan agar Anda mudah mengikutinya.</string>
     <string name="settings_group_default_view">Tampilan default</string>
