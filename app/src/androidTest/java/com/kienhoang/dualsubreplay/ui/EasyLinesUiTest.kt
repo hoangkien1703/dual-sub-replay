@@ -23,9 +23,12 @@ import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.kienhoang.dualsubreplay.data.AnkiConnectNotes
 import com.kienhoang.dualsubreplay.data.AnkiDroidNotes
+import com.kienhoang.dualsubreplay.data.EnglishMorphology
 import com.kienhoang.dualsubreplay.data.KnownWordsRepository
+import com.kienhoang.dualsubreplay.data.LearnerData
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
@@ -93,6 +96,8 @@ class EasyLinesUiTest {
 
     @Test
     fun easyLinesPlayWithoutTheirTranslationAndAPauseShowsIt() {
+        LearnerData.useAssets(context.assets)
+        assertTrue("English word levels did not load", EnglishMorphology.awaitReady())
         showPanel(EasyLineLevel.B1)
         waitUntilGone("Tôi muốn về nhà.")
         waitUntilGone("Chúng tôi không nhìn thấy ngôi nhà.")
