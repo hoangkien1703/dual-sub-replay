@@ -2,6 +2,5 @@
     <application>
         <profileable android:shell="true" />
         <activity android:name="com.kienhoang.dualsubreplay.ui.BenchmarkActivity" android:exported="true" />
-        <provider android:name="com.kienhoang.dualsubreplay.ui.LabTraceProvider" android:authorities="com.kienhoang.dualsubreplay.labtrace" android:exported="false" />
     </application>
 </manifest>

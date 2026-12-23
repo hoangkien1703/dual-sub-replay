@@ -272,9 +272,17 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             applicationIdSuffix = ".benchmark"
             isDebuggable = false
-            isMinifyEnabled = System.getenv("SHARD_FILTER")?.let { "BaselineProfile" in it || "LabTrace" in it } != true // perf-lab only
+            isMinifyEnabled = true
             isShrinkResources = isMinifyEnabled
             matchingFallbacks += "release"
+        }
+        // TEMPORARY, perf-lab only: the same app with other profiles, side by side on one emulator.
+        listOf("labnew", "labwhole", "lablayout").forEach { arm ->
+            create(arm) {
+                initWith(getByName("benchmark"))
+                applicationIdSuffix = ".$arm"
+                matchingFallbacks += "release"
+            }
         }
     }
 
@@ -284,6 +292,11 @@ android {
         // AGP 9 built-in Kotlin reads `kotlin` source directories separately from `java`.
         listOf("debug", "release", "benchmark").forEach { name ->
             getByName(name).kotlin.directories.add("src/github/java")
+        }
+        listOf("labnew", "labwhole", "lablayout").forEach { name ->
+            getByName(name).kotlin.directories.add("src/github/java")
+            getByName(name).kotlin.directories.add("src/benchmark/java")
+            getByName(name).manifest.srcFile("src/benchmark/AndroidManifest.xml")
         }
     }
 
@@ -399,13 +412,3 @@ tasks.matching { it.name == "pixel2Api36DebugAndroidTest" }.configureEach {
     onlyIf { false }
 }
 
-// TEMPORARY, perf-lab branch only: the profile this emulator measures. Whole = libraries too, Layout = Whole + DEX order.
-System.getenv("SHARD_FILTER")?.let { Regex("Lab(Old|New|Whole|Layout)").find(it)?.groupValues?.get(1) }?.let { arm ->
-    val source = if (arm == "Old") "old" else if (arm == "New") "new" else "whole"
-    file("src/main/baseline-prof.txt").writeText(file("lab/$source.txt").readText())
-    if (arm == "Layout") {
-        file("src/main/baselineProfiles").mkdirs()
-        file("src/main/baselineProfiles/startup-prof.txt").writeText(file("lab/startup.txt").readText())
-    }
-    println("LAB arm $arm: ${file("src/main/baseline-prof.txt").readLines().size} rules")
-}

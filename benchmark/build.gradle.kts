@@ -38,6 +38,20 @@ android {
     experimentalProperties["android.experimental.self-instrumenting"] = true
 }
 
+// TEMPORARY, perf-lab only: the other arms travel inside the test app, which installs them.
+val labApps by tasks.registering(Copy::class) {
+    listOf("Labnew", "Labwhole", "Lablayout").forEach { arm ->
+        dependsOn(":app:assemble$arm")
+        from(rootProject.file("app/build/outputs/apk/${arm.lowercase()}")) { include("*.apk"); rename { "${arm.lowercase()}.apk" } }
+    }
+    into(layout.buildDirectory.dir("lab-assets"))
+}
+android {
+    sourceSets.getByName("main").assets.directories.add(layout.buildDirectory.dir("lab-assets").get().asFile.path)
+    androidResources.noCompress += "apk"
+}
+tasks.matching { it.name.contains("BenchmarkAssets") || it.name.contains("BenchmarkLint") }.configureEach { dependsOn(labApps) }
+
 androidComponents {
     beforeVariants(selector().all()) { it.enable = it.buildType == "benchmark" }
 }
