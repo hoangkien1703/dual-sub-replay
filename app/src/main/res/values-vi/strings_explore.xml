@@ -2,9 +2,9 @@
 <resources>
     <string name="explore_title">Khám phá</string>
     <string name="explore_beta">(beta)</string>
-    <string name="explore_open_video">Mở video trên máy</string>
+    <string name="explore_open_video">Mở video hoặc âm thanh trên máy</string>
     <string name="explore_open_video_body">Nhập phụ đề hoặc tạo bằng AI.</string>
-    <string name="explore_recent">Video gần đây</string>
+    <string name="explore_recent">Tệp gần đây</string>
     <string name="explore_stopped_at">Dừng ở %1$s</string>
     <string name="explore_not_started">Chưa xem</string>
     <string name="explore_remove_recent">Xóa %1$s khỏi video gần đây</string>

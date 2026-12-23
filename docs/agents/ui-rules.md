@@ -62,9 +62,9 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 ## Explore (videos on the phone)
 
 - **Explore sits in the side menu between Practice and Progress, in the GitHub build only** (owner pick 2026-12-19,
-  "Start fresh PR" after the PR 484 review). It opens a full-screen page: an "Open local video" card that uses Android's
-  file picker, a "Browse the web" card that opens Explore's own web browser tab, and a Recent videos list that remembers
-  where each video stopped. Keep it in the GitHub build until
+  "Start fresh PR" after the PR 484 review). It opens a full-screen page: an "Open local video or audio" card that uses
+  Android's file picker (an audio file shows a music note where the picture would be), a "Browse the web" card that opens Explore's own web browser tab, and a Recent files list that remembers
+  where each file stopped. Keep it in the GitHub build until
   the owner decides on Play.
 - **Explore is marked beta** (owner, 2026-12-19: "add the small “(beta)“ label to it next to "Explore""). A small
   "(beta)" follows the word Explore in the side menu and on the page's title, so people know it may still change.
