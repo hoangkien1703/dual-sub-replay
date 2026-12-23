@@ -41,6 +41,20 @@ class WebBrowserSessionTest {
         }
 
     @Test
+    fun theTapBarGetsThePagesOwnLinesAndPausesItsVideo() =
+        runTest(UnconfinedTestDispatcher()) {
+            val session = WebBrowserSession(fakeActions(), this, initialSource = "en", initialTarget = "vi") {}
+            session.onVideoState(present = true, positionMs = 2_000L, durationMs = 30_000L, paused = false)
+            assertNull(session.useSubtitleText("1\n00:00:01,000 --> 00:00:04,000\nHello world", "clip.en.srt"))
+
+            val line = session.trackSegments().single()
+            assertEquals("Hello world", line.originalText)
+            assertEquals("tr:Hello world", line.translatedText)
+            assertEquals(1_000L..4_000L, line.startMs..line.endMs)
+            assertTrue(webStudyPauseScript(true).contains("__dsrStudyPause?.(true)"))
+        }
+
+    @Test
     fun rejectsPlainTextSubtitleFileWithoutTimestamps() =
         runTest(UnconfinedTestDispatcher()) {
             val session = WebBrowserSession(fakeActions(), this, initialSource = "en", initialTarget = "vi") {}

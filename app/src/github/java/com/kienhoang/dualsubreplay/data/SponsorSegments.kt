@@ -1,6 +1,10 @@
 package com.kienhoang.dualsubreplay.data
 
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
@@ -92,7 +96,7 @@ internal fun parseSponsorSegments(
         }.sortedBy { it.start }
 }
 
-/** Asks SponsorBlock for a video's sponsor parts; an empty list when it has none or cannot be reached. */
+/** Asks SponsorBlock for a video's sponsor parts; an empty list when it has none, null when it cannot be reached. */
 internal class SponsorSegmentSource(
     private val client: OkHttpClient =
         OkHttpClient
@@ -108,10 +112,10 @@ internal class SponsorSegmentSource(
             override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<SponsorSegment>>?) = size > SPONSOR_CACHE_SIZE
         }
 
-    suspend fun segments(videoId: String): List<SponsorSegment> {
+    suspend fun segments(videoId: String): List<SponsorSegment>? {
         if (!videoId.matches(VIDEO_ID)) return emptyList()
         synchronized(cache) { cache[videoId] }?.let { return it }
-        val found = withContext(Dispatchers.IO) { runCatching { download(videoId) }.getOrNull() } ?: return emptyList()
+        val found = withContext(Dispatchers.IO) { runCatching { download(videoId) }.getOrNull() } ?: return null
         synchronized(cache) { cache[videoId] = found }
         return found
     }
@@ -131,5 +135,47 @@ internal class SponsorSegmentSource(
             val body = response.body.byteStream().use { readUtf8WithLimit(it, MAX_SPONSOR_REPLY_BYTES) }
             return parseSponsorSegments(body, videoId)
         }
+    }
+}
+
+/** How long to wait before asking SponsorBlock again after a failure. */
+private val SPONSOR_RETRY_DELAYS_MS = listOf(5_000L, 30_000L, 120_000L)
+
+/**
+ * The open video's sponsor parts, loaded on the side in [scope]: a slow SponsorBlock must not hold up
+ * the page's ad check, and a failure is asked again, so a video opened on a bad connection still gets its parts.
+ */
+internal class SponsorParts(
+    private val source: SponsorSegmentSource,
+    private val scope: CoroutineScope,
+    private val retryDelaysMs: List<Long> = SPONSOR_RETRY_DELAYS_MS,
+    /** Told how many parts the video has; 0 while SponsorBlock can't be reached. */
+    private val onAnswer: (Int) -> Unit = {},
+) {
+    private var videoId: String? = null
+    private var loading: Job? = null
+
+    /** The parts of the last [open]ed video; empty until they are known. */
+    var segments: List<SponsorSegment> = emptyList()
+        private set
+
+    /** [id] is the open video now, or null for none; the same one again changes nothing. */
+    fun open(id: String?) {
+        if (id == videoId) return
+        videoId = id
+        segments = emptyList()
+        loading?.cancel()
+        loading = id?.let { scope.launch { load(it) } }
+    }
+
+    private suspend fun load(id: String) {
+        var found = source.segments(id)
+        onAnswer(found.orEmpty().size)
+        for (wait in retryDelaysMs) {
+            if (found != null) break
+            delay(wait)
+            found = source.segments(id)?.also { onAnswer(it.size) }
+        }
+        segments = found.orEmpty()
     }
 }

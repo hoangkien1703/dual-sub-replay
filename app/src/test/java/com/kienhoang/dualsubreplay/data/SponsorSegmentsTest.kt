@@ -1,5 +1,6 @@
 package com.kienhoang.dualsubreplay.data
 
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
@@ -8,6 +9,7 @@ import okhttp3.Protocol
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -63,13 +65,40 @@ class SponsorSegmentsTest {
                         code to REPLY
                     },
                 )
-            assertEquals(emptyList<SponsorSegment>(), source.segments(VIDEO))
+            assertNull(source.segments(VIDEO))
             code = 200
-            assertEquals(2, source.segments(VIDEO).size)
-            assertEquals(2, source.segments(VIDEO).size)
+            assertEquals(2, source.segments(VIDEO)?.size)
+            assertEquals(2, source.segments(VIDEO)?.size)
             assertEquals(2, asked)
             assertEquals("A bad video ID is never asked", emptyList<SponsorSegment>(), source.segments("../x"))
             assertEquals(2, asked)
+        }
+
+    @Test
+    fun aVideoOpenedOnABadConnectionStillGetsItsSponsorParts() =
+        runBlocking {
+            var asked = 0
+            val answers = mutableListOf<Int>()
+            val source =
+                SponsorSegmentSource(
+                    client {
+                        asked++
+                        val code = if (asked < 3) 500 else 200
+                        code to REPLY
+                    },
+                )
+            lateinit var parts: SponsorParts
+            coroutineScope {
+                parts = SponsorParts(source, this, listOf(1L, 1L, 1L)) { answers += it }
+                parts.open(VIDEO)
+                parts.open(VIDEO)
+                assertEquals("Asking must not hold up the page's ad check", emptyList<SponsorSegment>(), parts.segments)
+            }
+            assertEquals(2, parts.segments.size)
+            assertEquals(3, asked)
+            assertEquals(listOf(0, 2), answers)
+            parts.open(null)
+            assertEquals("Another page drops them", emptyList<SponsorSegment>(), parts.segments)
         }
 
     private fun client(reply: () -> Pair<Int, String>): OkHttpClient =

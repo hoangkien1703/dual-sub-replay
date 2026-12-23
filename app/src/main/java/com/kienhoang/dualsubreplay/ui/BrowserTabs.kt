@@ -72,6 +72,17 @@ data class BrowserTabs(
         return BrowserTabs(remaining, nextActive)
     }
 
+    /**
+     * The tabs with one open that can show the video page [url]. A website tab (Explore) has no
+     * YouTube player, so the page gets a tab of its own, or with no room left the last video tab.
+     */
+    fun readyForVideoPage(url: String): BrowserTabs {
+        if (active?.webBrowser == false) return this
+        opened(url)?.let { return it }
+        val videoTab = tabs.lastOrNull { !it.webBrowser } ?: return withActive { BrowserTab(it.id, url, account = it.account) }
+        return copy(activeId = videoTab.id).withActiveUrl(url)
+    }
+
     fun switchedTo(id: Long): BrowserTabs = if (tabs.any { it.id == id }) copy(activeId = id) else this
 
     /** Moves the tab at [fromIndex] to [toIndex], keeping the open tab as it is. */

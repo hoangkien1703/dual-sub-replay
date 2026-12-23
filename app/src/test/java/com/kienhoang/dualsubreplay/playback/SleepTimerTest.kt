@@ -86,4 +86,19 @@ class SleepTimerTest {
         assertTrue(reachedEnd(null, video("a", positionMs = 599_000)))
         assertTrue(reachedEnd("a", video("b", positionMs = 0)))
     }
+
+    @Test
+    fun theEndOfAnAdIsNotTheEndOfTheVideo() =
+        runTest {
+            val timer = timer()
+            timer.set(SleepTimerChoice.EndOfVideo)
+            runCurrent()
+            playback.value = video("a", positionMs = 14_800, durationMs = 15_000).copy(ad = true)
+            runCurrent()
+            assertEquals(0, pauses)
+            // The next video may start with an ad.
+            playback.value = video("b", positionMs = 0, durationMs = 15_000).copy(ad = true)
+            runCurrent()
+            assertEquals(1, pauses)
+        }
 }
