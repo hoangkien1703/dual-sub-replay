@@ -7,7 +7,11 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Response
+import okhttp3.ResponseBody
+import okhttp3.ResponseBody.Companion.asResponseBody
 import okhttp3.ResponseBody.Companion.toResponseBody
+import okio.buffer
+import okio.source
 import org.json.JSONArray
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -16,6 +20,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
+import java.io.InputStream
 import java.io.InterruptedIOException
 import java.net.ConnectException
 import java.net.SocketTimeoutException
@@ -253,6 +258,25 @@ class GoogleWebTranslatorTest {
                 )
             assertEquals("ok", translator.translate("ja", "en", "テスト"))
             assertEquals(listOf(GoogleEndpoint.BATCH, GoogleEndpoint.EXTENSION_BATCH), seen)
+        }
+
+    @Test fun aConnectionLostWhileReadingTheReplyCountsAsUnreachable() =
+        runBlocking {
+            val seen = mutableListOf<GoogleEndpoint>()
+            val translator =
+                GoogleWebTranslator(
+                    retryDelaysMs = emptyList(),
+                    client =
+                        fakeGoogle { endpoint, texts ->
+                            seen += endpoint
+                            if (endpoint == GoogleEndpoint.BATCH) LOST_REPLY to "" else 200 to batchReply(texts.map { "ok" })
+                        },
+                )
+            assertEquals("ok", translator.translate("ja", "en", "テスト"))
+            assertEquals(listOf(GoogleEndpoint.BATCH, GoogleEndpoint.EXTENSION_BATCH), seen)
+            // The check for a working Google answers "no" instead of failing the video's subtitles.
+            val offline = GoogleWebTranslator(retryDelaysMs = emptyList(), client = fakeGoogle { _, _ -> LOST_REPLY to "" })
+            assertFalse(offline.responds("ja", "en", "テスト"))
         }
 
     @Test fun theAddressThatWorkedIsKeptAndTriedFirstAfterARestart() =
@@ -669,12 +693,21 @@ class GoogleWebTranslatorTest {
                         .Builder()
                         .request(request)
                         .protocol(Protocol.HTTP_1_1)
-                        .code(code)
+                        .code(if (code == LOST_REPLY) 200 else code)
                         .message("test")
-                        .body(body.toResponseBody("application/json".toMediaType()))
+                        .body(if (code == LOST_REPLY) lostReplyBody() else body.toResponseBody("application/json".toMediaType()))
                         .build()
                 },
             ).build()
+
+    /** A reply whose connection is lost before its text arrives. */
+    private fun lostReplyBody(): ResponseBody {
+        val broken =
+            object : InputStream() {
+                override fun read(): Int = throw SocketTimeoutException("lost")
+            }
+        return broken.source().buffer().asResponseBody("application/json".toMediaType())
+    }
 
     private class FakeAddressMemory : GoogleAddressMemory {
         var kept: String? = null
@@ -691,5 +724,8 @@ class GoogleWebTranslatorTest {
     private companion object {
         /** A status [fakeGoogle] answers by failing to connect. */
         const val UNREACHABLE = -1
+
+        /** A status [fakeGoogle] answers with HTTP 200 and a reply that breaks off. */
+        const val LOST_REPLY = -2
     }
 }

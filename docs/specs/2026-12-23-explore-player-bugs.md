@@ -25,10 +25,14 @@ In progress. The owner asked on 2026-12-23 for bugs to be found and fixed; this 
 
   11. With an Explore website tab open, a YouTube video shared to the app, offered by the assistant or behind a saved word opened as a page in that website tab: no player controls or subtitle panel for it, while its subtitles loaded unseen.
 
-  The last two come from ads. An ad plays on the page's own video element, so the page reports the ad's time and length:
+  Two more come from ads. An ad plays on the page's own video element, so the page reports the ad's time and length:
 
   12. The sleep timer's **End of video** took the end of an ad for the end of the video and paused it early. Both builds.
   13. AI subtitles started during an ad used the ad's length as the video's: they stopped after the first 5 minutes and were saved as complete. A pasted transcript without times was squeezed into the ad's length. AI subtitles are in the GitHub build only.
+
+  The last one is in translation, in both builds:
+
+  14. When the connection was lost while Google Translate's reply was still arriving, the app did not count that as "Google can't be reached". It skipped the next address and the retries, and during the check whether Google is back, the subtitles gave way to an error message.
 - Goals: fix these with the code YouTube playback already uses, with tests.
 - Non-goals: new features, `.mp3` files, any other change to YouTube playback, a new backup format.
 
@@ -45,6 +49,7 @@ In progress. The owner asked on 2026-12-23 for bugs to be found and fixed; this 
 - A video from outside the menu opens in its own tab when a website tab is open. With all 10 tabs in use it opens in the last video tab, or in the open tab when all are websites.
 - The sleep timer's **End of video** ignores ads: it pauses at the video's own end, or when the next video starts, even with an ad.
 - While an ad plays the video's length counts as unknown. AI subtitles then go on until the video has no more parts, as they already did for an unknown length.
+- A connection lost during Google Translate's reply is handled like one that could not be opened: the next address, the retries, then the device's translation. It never replaces subtitles that already show.
 - Invariants: 1 to 8 and 11 are in the GitHub build only; the others reach both builds, except the AI subtitles in 13. No new permission or library, no new text, no new automatic AI calls.
 
 ## Plan
@@ -56,10 +61,11 @@ In progress. The owner asked on 2026-12-23 for bugs to be found and fixed; this 
 5. `reviewedLater` compares the time of the last review (or the due time minus the interval for words from before that was stored). `SUBTITLE_STYLE_CODE` is removed by both subtitle readers.
 6. `BrowserTabs.readyForVideoPage` picks the tab for `BrowserTabController.navigateToUrl`.
 7. `reachedEnd` returns false during an ad. `WebVideoPlayback.videoLengthMs` is null during an ad and replaces `durationMs` where the length is saved.
+8. `GoogleWebTranslator.readReply` turns an `IOException` into the same `GoogleTranslateException` as a failed connection.
 
 ## Acceptance criteria
 
-- [ ] `ExplorePlayerBugsTest`, `LocalVideosTest`, `WebBrowserSessionTest`, `BackupSharingTest`, `MyTranscriptsTest`, `BrowserTabsTest`, `SleepTimerTest` and `WebVideoPlaybackTest` pass; the repeat and loop tests fail with a constant session, and the restore, style code and tab tests fail with the old code.
+- [ ] `ExplorePlayerBugsTest`, `LocalVideosTest`, `WebBrowserSessionTest`, `BackupSharingTest`, `MyTranscriptsTest`, `BrowserTabsTest`, `SleepTimerTest`, `WebVideoPlaybackTest` and `GoogleWebTranslatorTest` pass; the repeat and loop tests fail with a constant session, and the restore, style code and tab tests fail with the old code.
 - [ ] CI is green, and the UI screenshots look right.
 - [ ] On a phone: the scenarios under Validation.
 
@@ -85,4 +91,4 @@ Reaches the shipped GitHub APK; no release label.
 ## Results (fill after implementation)
 
 - Implementation & deviations: as planned.
-- Validation (passed / failed / not run): the new pure tests were run outside Gradle against the same code and passed; with a constant session the repeat and loop tests failed, and with the old restore, subtitle and tab code their four new tests failed. See the pull request for CI. Not tried on a phone.
+- Validation (passed / failed / not run): the new pure tests were run outside Gradle against the same code and passed; with a constant session the repeat and loop tests failed, and with the old restore, subtitle and tab code their four new tests failed. The Google Translate test runs only in CI. See the pull request for CI. Not tried on a phone.
