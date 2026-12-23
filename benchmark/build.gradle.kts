@@ -59,6 +59,12 @@ val labResults by tasks.registering {
             Base64.getEncoder().encodeToString(packed.toByteArray()).chunked(4000).forEach { println("LABDATA $it") }
             println("LABEND")
         }
+        outputs.get().asFile.walkTopDown().filter { it.isFile && (it.extension == "xml" || it.name.startsWith("logcat")) }.forEach { file ->
+            println("LABTEXT ${file.path} ${file.length()}")
+            val lines = file.readLines()
+            if (file.extension == "xml") lines.take(60).forEach { println("LABX ${it.take(400)}") }
+            else lines.filter { Regex("AndroidRuntime|TestRunner|Benchmark|dualsub").containsMatchIn(it) }.takeLast(60).forEach { println("LABX ${it.take(300)}") }
+        }
     }
 }
 tasks.matching { it.name == "pixel2Api36BenchmarkAndroidTest" }.configureEach { finalizedBy(labResults) }
