@@ -243,6 +243,8 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "ai_news_seen" to never(I),
         // Never: this phone's state, sign-ins and one-time notices.
         "app_language" to never(S),
+        // The font file itself stays on this phone, so its name would mean nothing elsewhere.
+        "subtitle_font" to never(S),
         "guide_completed" to never(B),
         "onboarding_completed" to never(B),
         "app_open_week" to never(S),

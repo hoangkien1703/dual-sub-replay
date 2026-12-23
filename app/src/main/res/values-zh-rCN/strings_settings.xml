@@ -104,6 +104,11 @@
     <string name="settings_section_reading_title">字幕文字</string>
     <string name="settings_text_size">文字大小：%1$d%%</string>
     <string name="settings_fullscreen_text_size">全屏文字大小：%1$d%%</string>
+    <string name="settings_subtitle_font_title">字幕字体</string>
+    <string name="settings_subtitle_font_default">应用字体</string>
+    <string name="settings_subtitle_font_choose">选择字体文件</string>
+    <string name="settings_subtitle_font_reset">使用应用字体</string>
+    <string name="settings_subtitle_font_failed">无法使用此文件。请选择 .ttf 或 .otf 字体文件。如果是 .zip 压缩包，请先解压。</string>
     <string name="settings_highlight_spoken_words_title">高亮当前说出的词</string>
     <string name="settings_highlight_spoken_words_description">为正在说出的词着色，方便跟读。</string>
     <string name="settings_group_default_view">默认视图</string>

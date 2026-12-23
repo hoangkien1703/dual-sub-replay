@@ -369,7 +369,7 @@ internal fun ThirdLineText(
                     modifier
                 }
             ).testTag("third_line"),
-        style = LocalTextStyle.current.inLineDirection(),
+        style = LocalTextStyle.current.inLineDirection().withSubtitleFont(),
         textAlign = textAlign,
         fontSize = (13 * fontScale).sp,
         lineHeight = (17 * fontScale).sp,
@@ -436,7 +436,7 @@ private fun OriginalCardText(
         Text(
             text = annotatedOriginal,
             modifier = Modifier.lineSide(annotatedOriginal, LocalLayoutDirection.current),
-            style = LocalTextStyle.current.inLineDirection(),
+            style = LocalTextStyle.current.inLineDirection().withSubtitleFont(),
             fontSize = (17 * fontScale).sp,
             lineHeight = (22 * fontScale).sp,
             fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
@@ -515,7 +515,7 @@ private fun TranslatedCardText(
         Text(
             text = annotatedTrans,
             modifier = Modifier.lineSide(annotatedTrans, LocalLayoutDirection.current),
-            style = LocalTextStyle.current.inLineDirection(),
+            style = LocalTextStyle.current.inLineDirection().withSubtitleFont(),
             fontSize = (14 * fontScale).sp,
             lineHeight = (18 * fontScale).sp,
             color = translatedColor,

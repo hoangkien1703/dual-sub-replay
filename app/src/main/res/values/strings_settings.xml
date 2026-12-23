@@ -104,6 +104,11 @@
     <string name="settings_section_reading_title">Subtitle text</string>
     <string name="settings_text_size">Text size: %1$d%%</string>
     <string name="settings_fullscreen_text_size">Fullscreen text size: %1$d%%</string>
+    <string name="settings_subtitle_font_title">Subtitle font</string>
+    <string name="settings_subtitle_font_default">App font</string>
+    <string name="settings_subtitle_font_choose">Choose a font file</string>
+    <string name="settings_subtitle_font_reset">Use the app font</string>
+    <string name="settings_subtitle_font_failed">This file can’t be used. Choose a .ttf or .otf font file. If it came in a .zip, unzip it first.</string>
     <string name="settings_highlight_spoken_words_title">Highlight spoken words</string>
     <string name="settings_highlight_spoken_words_description">Tint the word being spoken so you can follow along.</string>
     <string name="settings_group_default_view">Default view</string>

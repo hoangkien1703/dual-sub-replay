@@ -104,6 +104,11 @@
     <string name="settings_section_reading_title">Texto das legendas</string>
     <string name="settings_text_size">Tamanho do texto: %1$d%%</string>
     <string name="settings_fullscreen_text_size">Tamanho do texto em tela cheia: %1$d%%</string>
+    <string name="settings_subtitle_font_title">Fonte das legendas</string>
+    <string name="settings_subtitle_font_default">Fonte do app</string>
+    <string name="settings_subtitle_font_choose">Escolher um arquivo de fonte</string>
+    <string name="settings_subtitle_font_reset">Usar a fonte do app</string>
+    <string name="settings_subtitle_font_failed">Não é possível usar este arquivo. Escolha uma fonte .ttf ou .otf. Se veio em um .zip, descompacte primeiro.</string>
     <string name="settings_highlight_spoken_words_title">Destacar palavras faladas</string>
     <string name="settings_highlight_spoken_words_description">Colore a palavra que está sendo falada para você acompanhar.</string>
     <string name="settings_group_default_view">Visualização padrão</string>
