@@ -229,6 +229,20 @@ class BackupSharingTest {
     }
 
     @Test
+    fun aWordForgottenAfterTheBackupKeepsItsNewerReview() {
+        val inBackup = word("a", intervalMs = 5_000).copy(fsrsLastReviewAt = 1_000, dueAt = 6_000)
+        val forgottenLater = word("a", intervalMs = 10).copy(fsrsLastReviewAt = 3_000, dueAt = 3_010)
+        assertTrue(planWordRestore(listOf(forgottenLater), listOf(inBackup)).words.isEmpty())
+        assertEquals(listOf(forgottenLater), planWordRestore(listOf(inBackup), listOf(forgottenLater)).words)
+
+        // Reviews from before FSRS: the time comes from the due date and the interval.
+        val older = word("b", intervalMs = 5_000).copy(dueAt = 6_000)
+        val newer = word("b", intervalMs = 10).copy(dueAt = 3_010)
+        assertTrue(planWordRestore(listOf(newer), listOf(older)).words.isEmpty())
+        assertEquals(listOf(newer), planWordRestore(listOf(older), listOf(newer)).words)
+    }
+
+    @Test
     fun restoringProgressCountsNewDaysAndNeverAddsTimeTwice() {
         val day1 = LocalDate.of(2026, 11, 9)
         val day2 = LocalDate.of(2026, 11, 10)
