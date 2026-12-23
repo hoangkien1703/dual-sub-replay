@@ -104,6 +104,11 @@
     <string name="settings_section_reading_title">Altyazı mətni</string>
     <string name="settings_text_size">Mətn ölçüsü: %1$d%%</string>
     <string name="settings_fullscreen_text_size">Tam ekranda mətn ölçüsü: %1$d%%</string>
+    <string name="settings_subtitle_font_title">Altyazı şrifti</string>
+    <string name="settings_subtitle_font_default">Tətbiqin şrifti</string>
+    <string name="settings_subtitle_font_choose">Şrift faylı seçin</string>
+    <string name="settings_subtitle_font_reset">Tətbiqin şriftini işlədin</string>
+    <string name="settings_subtitle_font_failed">Bu fayldan istifadə etmək olmur. .ttf və ya .otf şrift faylı seçin. Şrift .zip içindədirsə, əvvəlcə onu açın.</string>
     <string name="settings_highlight_spoken_words_title">Deyilən sözləri vurğula</string>
     <string name="settings_highlight_spoken_words_description">İzləyə bilməniz üçün deyilən sözü rəngləyir.</string>
     <string name="settings_group_default_view">Standart görünüş</string>

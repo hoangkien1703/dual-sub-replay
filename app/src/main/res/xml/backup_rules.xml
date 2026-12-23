@@ -4,9 +4,10 @@
     the Japanese dictionary (13 MB). Also leaves out the WebView profile (app_webview/), whose
     cookies hold the YouTube/Google sign-in, the AI assistant's encrypted keys (useless
     without this phone's Keystore), saved chats, and memories and instructions, and the sentence
-    clips and pictures recorded for Anki cards (line-audio/, about 25 KB each, and line-pictures/). Keep these paths
-    in sync with data_extraction_rules.xml and the directories AppViewModel and
-    AiAssistantViewModel create.
+    clips and pictures recorded for Anki cards (line-audio/, about 25 KB each, and line-pictures/), and
+    the learner's own subtitle font (subtitle-font/, up to 40 MB). Keep these paths in sync with
+    data_extraction_rules.xml and the directories AppViewModel, AiAssistantViewModel and SubtitleFont.kt
+    create.
 -->
 <full-backup-content>
     <exclude domain="file" path="japanese-dictionary/" />
@@ -17,4 +18,5 @@
     <exclude domain="file" path="ai-memory/" />
     <exclude domain="file" path="line-audio/" />
     <exclude domain="file" path="line-pictures/" />
+    <exclude domain="file" path="subtitle-font/" />
 </full-backup-content>

@@ -66,7 +66,7 @@ What the app does:
 - Settings, Subtitles, Captions & translation: Translate subtitles with (Google Translate, AI translation, AI only, or On this device only), Natural subtitle flow & punctuation, Hide sound cues, Load captions with a page token (beta: Automatic by default, On or Off), Preload translation models, Languages on this device.
 
 ## subtitle_text: text size, when lines show, translation above or below, highlight spoken words, caption format, third line
-- Settings, Subtitles, Subtitle text: what the words look like. Text size (80% to 200%, 120% by default), when original and translated captions show (Always, Only when paused, Never), Translation position (Below original or Above original), Highlight spoken words, caption format (Short paired phrases or Whole sentence), and Third subtitle line.
+- Settings, Subtitles, Subtitle text: what the words look like. Text size (80% to 200%, 120% by default), Subtitle font (Choose a font file: a .ttf or .otf on the phone; not on TVs), when original and translated captions show (Always, Only when paused, Never), Translation position (Below original or Above original), Highlight spoken words, caption format (Short paired phrases or Whole sentence), and Third subtitle line.
 
 ## screen_layout: panel position, transcript panel or overlay, playing line, landscape split view
 - Settings, Subtitles, Screen layout: where things sit. Portrait panel position, Default view (Transcript panel or Scroll-friendly overlay), Playing line in the transcript (Moves down or In the middle), Landscape split view.

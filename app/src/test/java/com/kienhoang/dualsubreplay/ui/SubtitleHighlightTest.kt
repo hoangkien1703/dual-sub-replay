@@ -184,6 +184,7 @@ class SubtitleWordHighlightTest {
             setOf(
                 "font_scale",
                 FULLSCREEN_FONT_SCALE_PREFERENCE,
+                SUBTITLE_FONT_PREFERENCE,
                 PORTRAIT_PANEL_OFFSET_PREFERENCE,
                 "preferred_caption_language",
                 "target_language",

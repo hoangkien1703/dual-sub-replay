@@ -104,6 +104,11 @@
     <string name="settings_section_reading_title">字幕の文字</string>
     <string name="settings_text_size">文字サイズ: %1$d%%</string>
     <string name="settings_fullscreen_text_size">全画面の文字サイズ: %1$d%%</string>
+    <string name="settings_subtitle_font_title">字幕のフォント</string>
+    <string name="settings_subtitle_font_default">アプリのフォント</string>
+    <string name="settings_subtitle_font_choose">フォントファイルを選ぶ</string>
+    <string name="settings_subtitle_font_reset">アプリのフォントを使う</string>
+    <string name="settings_subtitle_font_failed">このファイルは使えません。.ttf または .otf のフォントを選んでください。.zip の場合は、先に解凍してください。</string>
     <string name="settings_highlight_spoken_words_title">発話中の単語をハイライト</string>
     <string name="settings_highlight_spoken_words_description">話されている単語に色を付けて、聞きながら追えるようにします。</string>
     <string name="settings_group_default_view">デフォルトの表示</string>

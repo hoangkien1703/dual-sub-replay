@@ -181,6 +181,9 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   [spec](../specs/2026-12-22-subtitles-wait-during-ads.md)): the line, highlight and scrolling stand still, then go on
   at the video's own time. A line tapped during an ad plays after it. Show no notice, never cover or touch the ad, and
   never leave the subtitles waiting once the video is back. Code: `playback/AdHold.kt`.
+- **The learner's own subtitle font is for the subtitle lines only** (two learners asked,
+  2026-12-23; [spec](../specs/2026-12-23-own-subtitle-font.md)): a new place that draws a subtitle line adds
+  `withSubtitleFont()` to its text style. Menus, dialogs, the word card and Practice keep the app's font. Don't bundle fonts: each one makes the app bigger.
 
 ## Dictionaries
 
