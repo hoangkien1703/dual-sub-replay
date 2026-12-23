@@ -128,6 +128,13 @@ class WebVideoPlaybackTest {
     }
 
     @Test
+    fun anAdsLengthIsNotTheVideosLength() {
+        assertEquals(60_000L, playing.videoLengthMs)
+        assertNull(playing.copy(durationMs = 15_000, ad = true).videoLengthMs)
+        assertNull(playing.copy(durationMs = null).videoLengthMs)
+    }
+
+    @Test
     fun appPausesOnlyVideosThatAreNotPlaying() {
         assertTrue(playing.isPlaying())
         assertFalse(paused.isPlaying())

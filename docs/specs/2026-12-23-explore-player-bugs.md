@@ -24,8 +24,13 @@ In progress. The owner asked on 2026-12-23 for bugs to be found and fixed; this 
   One more, in the GitHub build only:
 
   11. With an Explore website tab open, a YouTube video shared to the app, offered by the assistant or behind a saved word opened as a page in that website tab: no player controls or subtitle panel for it, while its subtitles loaded unseen.
+
+  The last two come from ads. An ad plays on the page's own video element, so the page reports the ad's time and length:
+
+  12. The sleep timer's **End of video** took the end of an ad for the end of the video and paused it early. Both builds.
+  13. AI subtitles started during an ad used the ad's length as the video's: they stopped after the first 5 minutes and were saved as complete. A pasted transcript without times was squeezed into the ad's length. AI subtitles are in the GitHub build only.
 - Goals: fix these with the code YouTube playback already uses, with tests.
-- Non-goals: new features, `.mp3` files, any change to YouTube playback, a new backup format.
+- Non-goals: new features, `.mp3` files, any other change to YouTube playback, a new backup format.
 
 ## User-visible behavior & invariants
 
@@ -38,7 +43,9 @@ In progress. The owner asked on 2026-12-23 for bugs to be found and fixed; this 
 - **Restore** keeps whichever copy of a word was reviewed last. The interval and due time decide only when that is equal. Nothing else about a restore changes, and older backup files still work.
 - Style codes in braces that start with a backslash are not shown; other text in braces, such as `{laughs}`, stays.
 - A video from outside the menu opens in its own tab when a website tab is open. With all 10 tabs in use it opens in the last video tab, or in the open tab when all are websites.
-- Invariants: 1 to 8 and 11 are in the GitHub build only; 9 and 10 reach both builds. No new permission or library, no new text, no new automatic AI calls.
+- The sleep timer's **End of video** ignores ads: it pauses at the video's own end, or when the next video starts, even with an ad.
+- While an ad plays the video's length counts as unknown. AI subtitles then go on until the video has no more parts, as they already did for an unknown length.
+- Invariants: 1 to 8 and 11 are in the GitHub build only; the others reach both builds, except the AI subtitles in 13. No new permission or library, no new text, no new automatic AI calls.
 
 ## Plan
 
@@ -48,10 +55,11 @@ In progress. The owner asked on 2026-12-23 for bugs to be found and fixed; this 
 4. Language codes, the message and the removal.
 5. `reviewedLater` compares the time of the last review (or the due time minus the interval for words from before that was stored). `SUBTITLE_STYLE_CODE` is removed by both subtitle readers.
 6. `BrowserTabs.readyForVideoPage` picks the tab for `BrowserTabController.navigateToUrl`.
+7. `reachedEnd` returns false during an ad. `WebVideoPlayback.videoLengthMs` is null during an ad and replaces `durationMs` where the length is saved.
 
 ## Acceptance criteria
 
-- [ ] `ExplorePlayerBugsTest`, `LocalVideosTest`, `WebBrowserSessionTest`, `BackupSharingTest`, `MyTranscriptsTest` and `BrowserTabsTest` pass; the repeat and loop tests fail with a constant session, and the restore, style code and tab tests fail with the old code.
+- [ ] `ExplorePlayerBugsTest`, `LocalVideosTest`, `WebBrowserSessionTest`, `BackupSharingTest`, `MyTranscriptsTest`, `BrowserTabsTest`, `SleepTimerTest` and `WebVideoPlaybackTest` pass; the repeat and loop tests fail with a constant session, and the restore, style code and tab tests fail with the old code.
 - [ ] CI is green, and the UI screenshots look right.
 - [ ] On a phone: the scenarios under Validation.
 
@@ -67,6 +75,7 @@ In progress. The owner asked on 2026-12-23 for bugs to be found and fixed; this 
 | Seeks and loop | Tap lines and use **Loop line**: each starts at its first word | Owner's phone |
 | Repeat | Study → **Repeat each line** ×3: each line plays the same number of times | Owner's phone |
 | Shared video | Open a website from Explore, then share a YouTube video to the app: it opens in a new tab with subtitles, and the website tab is still in the menu | Owner's phone |
+| Sleep timer | Set **End of video** on a video that shows ads: it plays on after the ad and pauses at its own end | Owner's phone |
 | Web video | Tap a word under a web page's video: it pauses, and the meaning is in the page's languages | Owner's phone |
 
 ## Release intent
