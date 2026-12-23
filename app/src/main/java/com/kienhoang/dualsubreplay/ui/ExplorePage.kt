@@ -51,7 +51,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.R
-import com.kienhoang.dualsubreplay.assistant.AiScreenLine
 import com.kienhoang.dualsubreplay.data.LocalVideo
 import com.kienhoang.dualsubreplay.data.LocalVideoStore
 import com.kienhoang.dualsubreplay.data.localVideoId

@@ -79,7 +79,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.kienhoang.dualsubreplay.R
-import com.kienhoang.dualsubreplay.assistant.AiScreenLine
 import com.kienhoang.dualsubreplay.data.LocalTranscriptSource
 import com.kienhoang.dualsubreplay.data.LocalVideo
 import com.kienhoang.dualsubreplay.data.LocalVideoStore

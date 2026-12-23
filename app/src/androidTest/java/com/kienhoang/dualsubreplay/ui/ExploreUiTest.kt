@@ -1,6 +1,8 @@
 package com.kienhoang.dualsubreplay.ui
 
 import android.content.Context
+import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
@@ -150,12 +152,7 @@ class ExploreUiTest {
                 ExplorePage(
                     state = DualSubUiState(sourcePreference = "he", targetLanguage = "en"),
                     actions = actions,
-                    aiOverlay = {
-                        androidx.compose.material3.Text(
-                            "Local AI overlay",
-                            modifier = androidx.compose.ui.Modifier.testTag("explore_ai_overlay_probe"),
-                        )
-                    },
+                    aiOverlay = { Text("Local AI overlay", modifier = Modifier.testTag("explore_ai_overlay_probe")) },
                 ) {}
             }
         }

@@ -650,7 +650,7 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
     val studySavedWords by viewModel.vocabulary.words.collectAsStateWithLifecycle()
     val studyTools = rememberStudyTools(state, studySavedWords)
     var exploreOpen by remember { mutableStateOf(false) }
-    var exploreCurrentLine by remember { mutableStateOf<com.kienhoang.dualsubreplay.assistant.AiScreenLine?>(null) }
+    var exploreCurrentLine by remember { mutableStateOf<AiScreenLine?>(null) }
     CompositionLocalProvider(
         LocalVideoWindow provides videoWindow,
         LocalPlaybackCursor provides viewModel.playbackCursor,

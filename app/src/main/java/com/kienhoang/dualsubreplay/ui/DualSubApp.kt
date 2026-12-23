@@ -130,7 +130,7 @@ fun DualSubApp(
     fullscreenLearningOverlay: (@Composable BoxScope.() -> Unit)? = null,
     onNavigationVisibilityChange: (Boolean) -> Unit = {},
     onExploreVisibilityChange: (Boolean) -> Unit = {},
-    onExploreCurrentLineChange: (com.kienhoang.dualsubreplay.assistant.AiScreenLine?) -> Unit = {},
+    onExploreCurrentLineChange: (AiScreenLine?) -> Unit = {},
     exploreAiOverlay: (@Composable () -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
