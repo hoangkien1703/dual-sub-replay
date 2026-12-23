@@ -1,5 +1,6 @@
 package com.kienhoang.dualsubreplay.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PlayArrow
@@ -42,6 +44,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -52,10 +55,51 @@ import com.kienhoang.dualsubreplay.ui.theme.brandColors
 import com.kienhoang.dualsubreplay.ui.theme.brandTint
 
 /**
+ * The guide's "Dual subtitles while you watch" picture: the café as the video, with the customer's line in the app's
+ * subtitle box over it (owner, 2026-12-23: nobody real and no logo in the guide). The next page,
+ * [GuideReplayPicture], lists the same talk line by line.
+ */
+@Composable
+internal fun GuideSubtitlesPicture(
+    learning: String?,
+    native: String?,
+    modifier: Modifier = Modifier,
+) {
+    val (original, translation) = cafeLanguages(learning, native)
+    GuidePicture(R.string.onboarding_guide_dual_subtitles_image, "guide_subtitles_picture", modifier) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+            CafeScene(Modifier.fillMaxSize())
+            // The box and its colours are the ones LearningSubtitleOverlay starts with; it stays dark on every theme.
+            Column(
+                Modifier
+                    .padding(horizontal = 12.dp, vertical = 9.dp)
+                    .background(subtitleBoxBackgroundColor(DEFAULT_SUBTITLE_BOX_BACKGROUND_KEY), RoundedCornerShape(9.dp))
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    CAFE_LINES.getValue(original)[PLAYING_LINE],
+                    color = subtitleColor(DEFAULT_ORIGINAL_COLOR_KEY),
+                    fontSize = 14.sp,
+                    lineHeight = 18.sp,
+                    fontWeight = FontWeight.Medium,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    CAFE_LINES.getValue(translation)[PLAYING_LINE],
+                    color = subtitleColor(DEFAULT_TRANSLATED_COLOR_KEY),
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+}
+
+/**
  * The guide's "Replay any line instantly" picture: a café drawn for the app, with the caption panel under it and the
- * play button of the line being spoken lit up (owner, 2026-12-23: nobody real and no other app in it). The lines are
- * in the languages just chosen. It is laid out at one fixed size and scaled to its frame like a photo, so the phone's
- * text size does not break it; TalkBack reads it as one picture.
+ * play button of the line being spoken lit up (owner, 2026-12-23: nobody real and no other app in it).
  */
 @Composable
 internal fun GuideReplayPicture(
@@ -63,38 +107,56 @@ internal fun GuideReplayPicture(
     native: String?,
     modifier: Modifier = Modifier,
 ) {
-    val description = stringResource(R.string.onboarding_guide_replay_image)
     val languages = cafeLanguages(learning, native)
-    BoxWithConstraints(
-        modifier.background(MaterialTheme.colorScheme.background).clearAndSetSemantics {
-            contentDescription = description
-            role = Role.Image
-            testTag = "guide_replay_picture"
-        },
-    ) {
-        val density = Density(constraints.maxWidth / PICTURE_WIDTH, fontScale = 1f)
-        CompositionLocalProvider(LocalDensity provides density) {
-            Column(Modifier.fillMaxSize()) {
-                Image(
-                    painterResource(R.drawable.guide_cafe_scene),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f),
-                )
-                CafePanelHeader(languages)
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Column(
-                    Modifier.fillMaxWidth().weight(1f).padding(horizontal = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
-                ) {
-                    val original = CAFE_LINES.getValue(languages.first)
-                    val translation = CAFE_LINES.getValue(languages.second)
-                    original.indices.forEach { CafeLine(original[it], translation[it], playing = it == PLAYING_LINE) }
-                }
+    GuidePicture(R.string.onboarding_guide_replay_image, "guide_replay_picture", modifier) {
+        Column(Modifier.fillMaxSize()) {
+            CafeScene(Modifier.fillMaxWidth().aspectRatio(16f / 9f))
+            CafePanelHeader(languages)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Column(
+                Modifier.fillMaxWidth().weight(1f).padding(horizontal = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+            ) {
+                val original = CAFE_LINES.getValue(languages.first)
+                val translation = CAFE_LINES.getValue(languages.second)
+                original.indices.forEach { CafeLine(original[it], translation[it], playing = it == PLAYING_LINE) }
             }
         }
     }
 }
+
+/**
+ * A guide picture with lines in the languages just chosen. It is laid out at one fixed size and scaled to its frame
+ * like a photo, so the phone's text size does not break it; TalkBack reads it as one picture.
+ */
+@Composable
+private fun GuidePicture(
+    @StringRes descriptionRes: Int,
+    tag: String,
+    modifier: Modifier,
+    content: @Composable () -> Unit,
+) {
+    val description = stringResource(descriptionRes)
+    BoxWithConstraints(
+        modifier.background(MaterialTheme.colorScheme.background).clearAndSetSemantics {
+            contentDescription = description
+            role = Role.Image
+            testTag = tag
+        },
+    ) {
+        val density = Density(constraints.maxWidth / PICTURE_WIDTH, fontScale = 1f)
+        CompositionLocalProvider(LocalDensity provides density, content = content)
+    }
+}
+
+@Composable
+private fun CafeScene(modifier: Modifier) =
+    Image(
+        painterResource(R.drawable.guide_cafe_scene),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = modifier,
+    )
 
 @Composable
 private fun CafePanelHeader(languages: Pair<String, String>) {
@@ -200,7 +262,7 @@ private fun cafeLanguage(code: String?): String {
     return key.takeIf(CAFE_LINES::containsKey) ?: key.substringBefore('-').takeIf(CAFE_LINES::containsKey) ?: "en"
 }
 
-/** The picture is laid out as if it were this many dp wide. */
+/** The pictures are laid out as if they were this many dp wide. */
 private const val PICTURE_WIDTH = 300f
 private const val GLOW_REACH = 0.8f
 

@@ -26,10 +26,11 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 
 ## Welcome guide
 
-- **The guide's pictures are our own drawings** (owner, 2026-12-23): no real people, and no YouTube logo or player
-  controls. The replay page draws a café with the caption panel under it, in the languages just chosen. Code:
-  `ui/GuideReplayPicture.kt` and `drawable/guide_cafe_scene.xml`; a new guide language needs its lines in `CAFE_LINES`
-  (they must fit: at most two rows each). The first page still has an older photo.
+- **The guide's pictures are our own drawings** (owner, 2026-12-23): no real people, and no YouTube logo, player
+  controls or other brand. Both pages draw the same café in the languages just chosen: the first with the subtitle box
+  over it, the replay page with the caption panel under it. Code: `ui/GuideReplayPicture.kt` and
+  `drawable/guide_cafe_scene.xml`; a new guide language needs its lines in `CAFE_LINES` (they must fit: at most two rows
+  each).
 
 ## Side menu
 

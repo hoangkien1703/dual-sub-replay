@@ -28,7 +28,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -49,19 +48,19 @@ import com.kienhoang.dualsubreplay.ui.theme.LOGO_CYAN
 import com.kienhoang.dualsubreplay.ui.theme.TextButton
 import kotlinx.coroutines.launch
 
-private data class GuidePage(
+/** A guide page; [picture] draws its picture in the learning and native languages. */
+private class GuidePage(
     @StringRes val titleRes: Int,
     @StringRes val bodyRes: Int,
-    val imageRes: Int? = null,
-    @StringRes val imageContentDescriptionRes: Int? = null,
-    val imageAspectRatio: Float? = null,
+    val aspectRatio: Float,
+    val picture: @Composable (learning: String?, native: String?, modifier: Modifier) -> Unit,
 )
 
 /**
  * The first-launch guide. Its last page asks for a daily goal; [onFinish] receives the chosen minutes, or
  * null when the goal page's Skip is pressed. Skip on an earlier page jumps to the goal page.
  * [startOnGoal] opens on the goal page, for someone who finished the guide before the goal joined it.
- * [learning] and [native] are the languages of the lines in the replay page's picture.
+ * [learning] and [native] are the languages of the lines in the pages' pictures.
  */
 @Composable
 internal fun GuideScreen(
@@ -72,7 +71,7 @@ internal fun GuideScreen(
     learning: String? = null,
     native: String? = null,
 ) {
-    val pages = remember { guidePages() }
+    val pages = GUIDE_PAGES
     val goalPage = pages.size
     val pagerState = rememberPagerState(initialPage = if (startOnGoal) goalPage else 0, pageCount = { pages.size + 1 })
     val scope = rememberCoroutineScope()
@@ -130,7 +129,8 @@ internal fun GuideScreen(
                         scene = scene?.takeIf { pageIndex == 0 },
                         sceneModifier = sceneModifier,
                         modifier = Modifier.fillMaxSize().testTag("guide_page_$pageIndex").then(scroll),
-                        picture = { GuideReplayPicture(learning, native, it) },
+                        learning = learning,
+                        native = native,
                     )
                 }
             }
@@ -167,49 +167,46 @@ private fun GuidePageContent(
     page: GuidePage,
     scene: SetupScene?,
     sceneModifier: Modifier,
+    learning: String?,
+    native: String?,
     modifier: Modifier = Modifier,
-    picture: @Composable (Modifier) -> Unit,
 ) {
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        val imageRes = page.imageRes
-        val aspectRatio = page.imageAspectRatio
-        if (aspectRatio != null) {
-            // Let the scene grow past its usual ratio when large subtitles wrap.
-            val flexible = scene != null && !LocalTvLayout.current
-            val frame =
-                Modifier
-                    .then(
-                        if (flexible) {
-                            Modifier.fillMaxWidth()
-                        } else {
-                            // A short screen (a TV, or a phone once the navigation bar is kept clear) shrinks the
-                            // picture to the space left, so the title and text below it stay on screen.
-                            Modifier.weight(1f, fill = false).aspectRatio(aspectRatio, matchHeightConstraintsFirst = true)
-                        },
-                    ).then(if (scene != null) sceneModifier else Modifier)
-                    .clip(RoundedCornerShape(20.dp))
-                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp))
-            Box(frame, contentAlignment = Alignment.BottomCenter) {
-                if (flexible) Spacer(Modifier.fillMaxWidth().aspectRatio(aspectRatio))
-                if (imageRes == null) {
-                    picture(Modifier.matchParentSize())
-                } else {
-                    Image(
-                        painter = painterResource(scene?.image ?: imageRes),
-                        contentDescription = page.imageContentDescriptionRes?.let { stringResource(it) },
-                        contentScale = ContentScale.Crop,
-                        alignment = if (scene != null) Alignment.TopCenter else Alignment.Center,
-                        modifier = Modifier.matchParentSize(),
-                    )
-                }
-                if (scene != null) SceneGreeting(scene)
+        // Let the scene grow past its usual ratio when large subtitles wrap.
+        val flexible = scene != null && !LocalTvLayout.current
+        val frame =
+            Modifier
+                .then(
+                    if (flexible) {
+                        Modifier.fillMaxWidth()
+                    } else {
+                        // A short screen (a TV, or a phone once the navigation bar is kept clear) shrinks the
+                        // picture to the space left, so the title and text below it stay on screen.
+                        Modifier.weight(1f, fill = false).aspectRatio(page.aspectRatio, matchHeightConstraintsFirst = true)
+                    },
+                ).then(if (scene != null) sceneModifier else Modifier)
+                .clip(RoundedCornerShape(20.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp))
+        Box(frame, contentAlignment = Alignment.BottomCenter) {
+            if (flexible) Spacer(Modifier.fillMaxWidth().aspectRatio(page.aspectRatio))
+            if (scene == null) {
+                page.picture(learning, native, Modifier.matchParentSize())
+            } else {
+                Image(
+                    painter = painterResource(scene.image),
+                    contentDescription = stringResource(R.string.onboarding_guide_dual_subtitles_image),
+                    contentScale = ContentScale.Crop,
+                    alignment = Alignment.TopCenter,
+                    modifier = Modifier.matchParentSize(),
+                )
+                SceneGreeting(scene)
             }
-            Spacer(Modifier.height(28.dp))
         }
+        Spacer(Modifier.height(28.dp))
         Text(
             text = stringResource(page.titleRes),
             style = MaterialTheme.typography.headlineSmall,
@@ -272,18 +269,16 @@ private fun GuidePageIndicator(
     }
 }
 
-private fun guidePages(): List<GuidePage> = listOf(
-    GuidePage(
-        titleRes = R.string.onboarding_guide_dual_subtitles_title,
-        bodyRes = R.string.onboarding_guide_dual_subtitles_body,
-        imageRes = R.drawable.guide_dual_subtitles,
-        imageContentDescriptionRes = R.string.onboarding_guide_dual_subtitles_image,
-        imageAspectRatio = 16f / 10f,
-    ),
-    GuidePage(
-        titleRes = R.string.onboarding_guide_replay_title,
-        bodyRes = R.string.onboarding_guide_replay_body,
-        // No image: this page shows [GuideReplayPicture].
-        imageAspectRatio = 3f / 4f,
-    ),
-)
+private val GUIDE_PAGES =
+    listOf(
+        GuidePage(
+            titleRes = R.string.onboarding_guide_dual_subtitles_title,
+            bodyRes = R.string.onboarding_guide_dual_subtitles_body,
+            aspectRatio = 16f / 10f,
+        ) { learning, native, modifier -> GuideSubtitlesPicture(learning, native, modifier) },
+        GuidePage(
+            titleRes = R.string.onboarding_guide_replay_title,
+            bodyRes = R.string.onboarding_guide_replay_body,
+            aspectRatio = 3f / 4f,
+        ) { learning, native, modifier -> GuideReplayPicture(learning, native, modifier) },
+    )
