@@ -32,6 +32,7 @@ import com.kienhoang.dualsubreplay.data.CaptionLanguage
 import com.kienhoang.dualsubreplay.data.CaptionProvider
 import com.kienhoang.dualsubreplay.data.CaptionTrackResult
 import com.kienhoang.dualsubreplay.data.CrashReports
+import com.kienhoang.dualsubreplay.data.FinishCaptionLines
 import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import com.kienhoang.dualsubreplay.data.ImmersionAccumulator
 import com.kienhoang.dualsubreplay.data.ImmersionRepository
@@ -63,6 +64,7 @@ import com.kienhoang.dualsubreplay.data.VocabularyRepository
 import com.kienhoang.dualsubreplay.data.WordTap
 import com.kienhoang.dualsubreplay.data.YouTubeUrlParser
 import com.kienhoang.dualsubreplay.data.applyAiSentenceBreaks
+import com.kienhoang.dualsubreplay.data.captionLineStep
 import com.kienhoang.dualsubreplay.data.createSiteCaptionProvider
 import com.kienhoang.dualsubreplay.data.immersionLanguage
 import com.kienhoang.dualsubreplay.data.isYouTubeVideoId
@@ -1756,6 +1758,7 @@ class AppViewModel internal constructor(
         if (aiSubtitles.videoId != null && aiSubtitles.videoId != videoId) aiSubtitles.stop()
         // Fix sentence breaks with AI stops asking for a video that is no longer open.
         if (_state.value.activeVideoId != videoId) aiSentenceBreakJob?.cancel()
+        captionLineJob?.cancel()
         // Reloading the same video (language change, retry) keeps tracking the
         // current position so subtitles resume exactly where playback is.
         if (shouldResetPlaybackClock(_state.value.activeVideoId, videoId)) {
@@ -1837,6 +1840,9 @@ class AppViewModel internal constructor(
                     if (!isCurrentLoad(_state.value, videoId, generation)) return@launch
                     applyLoadedTrack(videoId, generation, track)
                     pendingAiSentenceBreaks?.takeIf { it.videoId == videoId }?.let(::startAiSentenceBreaks)
+                    finishCaptionLines?.let { finish ->
+                        captionLineJob = viewModelScope.launch { finish.run(::playbackTimeMs) { reloadForAiSentenceBreaks(videoId) } }
+                    }
                     translations.followStoredTranslation(
                         checkNotNull(rawStore),
                         videoId,
@@ -1977,6 +1983,13 @@ class AppViewModel internal constructor(
     private var aiSentenceBreakJob: Job? = null
     private var aiSentenceBreakKey: String? = null
 
+    /** This build's own step for caption lines, if it has one, and what is left of it for the loaded track. */
+    private val captionLines by lazy { captionLineStep(getApplication()) }
+
+    @Volatile
+    private var finishCaptionLines: FinishCaptionLines? = null
+    private var captionLineJob: Job? = null
+
     /** Tracks the AI was asked about in this app run, so a reload after its answer never asks again. */
     private val aiSentenceBreakTried: MutableSet<String> = Collections.synchronizedSet(mutableSetOf())
 
@@ -1990,9 +2003,14 @@ class AppViewModel internal constructor(
         cues: List<RawCaptionCue>,
     ): List<RawCaptionCue> {
         pendingAiSentenceBreaks = null
+        finishCaptionLines = null
         val videoId = _state.value.activeVideoId
         if (!_state.value.aiSentenceBreaks || videoId == null || !needsAiSentenceBreaks(track.languageCode, track.isGenerated, cues)) {
-            return cues
+            val step = captionLines ?: return cues
+            val prepared =
+                step.prepare(track.languageCode, track.isGenerated, cues, playbackTimeMs()) { _state.value.activeVideoId != videoId }
+            finishCaptionLines = prepared.finish
+            return prepared.cues
         }
         val key = aiSentenceBreakCache.keyFor(track.languageCode, cues)
         val rows = aiSentenceBreakCache.readForTrack(key, cues) ?: List(cues.size) { null }
