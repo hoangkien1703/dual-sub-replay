@@ -12,6 +12,7 @@ android {
         minSdk = 28
         targetSdk = 36
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunnerArguments["androidx.benchmark.suppressErrors"] = "EMULATOR"
     }
     buildTypes {
         create("benchmark") {
@@ -23,6 +24,12 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+    testOptions.managedDevices.localDevices.create("pixel2Api36") {
+        device = "Pixel 2"
+        apiLevel = 36
+        systemImageSource = "aosp"
+        testedAbi = "x86_64"
     }
     experimentalProperties["android.experimental.self-instrumenting"] = true
 }
@@ -36,3 +43,18 @@ dependencies {
     implementation("androidx.test.uiautomator:uiautomator:2.4.1")
     implementation("androidx.benchmark:benchmark-macro-junit4:1.4.1")
 }
+
+// TEMPORARY, perf-lab branch only: results go to the job log.
+val labResults by tasks.registering {
+    val outputs = layout.buildDirectory.dir("outputs")
+    doLast {
+        outputs.get().asFile.walkTopDown().filter { it.isFile && (it.extension == "json" || it.name.contains("-prof")) }.forEach { file ->
+            val packed = java.io.ByteArrayOutputStream()
+            java.util.zip.GZIPOutputStream(packed).use { it.write(file.readBytes()) }
+            println("LABFILE ${file.name} ${file.length()}")
+            java.util.Base64.getEncoder().encodeToString(packed.toByteArray()).chunked(4000).forEach { println("LABDATA $it") }
+            println("LABEND")
+        }
+    }
+}
+tasks.matching { it.name == "pixel2Api36BenchmarkAndroidTest" }.configureEach { finalizedBy(labResults) }

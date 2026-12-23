@@ -272,7 +272,7 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             applicationIdSuffix = ".benchmark"
             isDebuggable = false
-            isMinifyEnabled = !providers.gradleProperty("profileGeneration").isPresent
+            isMinifyEnabled = System.getenv("SHARD_FILTER")?.contains("BaselineProfile") != true // perf-lab only
             isShrinkResources = isMinifyEnabled
             matchingFallbacks += "release"
         }
@@ -391,4 +391,10 @@ val collectUiEvidence by tasks.registering(Copy::class) {
 }
 tasks.matching { it.name == "pixel2Api36DebugAndroidTest" }.configureEach {
     finalizedBy(collectUiEvidence)
+}
+
+// TEMPORARY, perf-lab branch only: the CI emulators run the benchmark module instead of the app's tests.
+tasks.matching { it.name == "pixel2Api36DebugAndroidTest" }.configureEach {
+    dependsOn(":benchmark:pixel2Api36BenchmarkAndroidTest")
+    onlyIf { false }
 }

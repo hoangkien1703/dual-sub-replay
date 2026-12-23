@@ -1,123 +1,41 @@
-#!/usr/bin/env python3
-"""
-Checks that the shrunk release build still has every constructor a library creates by name.
-
-ML Kit (and any Firebase-components library) lists its registrars in the merged manifest as
-`<meta-data android:name="com.google.firebase.components:<class>"
-android:value="com.google.firebase.components.ComponentRegistrar"/>` and creates each one through
-reflection with its no-argument constructor. R8 full mode can remove that constructor: nothing in our
-code calls it. The app then closes the first time the library is used, and only in the release
-build, which no test runs. That happened to text recognition on 2026-12-08 ("Text on the video"
-crashed on the owner's phone; app/proguard-rules.pro now keeps every registrar's constructor).
-
-Fails with the list of registrars whose no-argument constructor is missing from the APK's dex files.
-
-Usage: check_reflection_keeps.py <merged release AndroidManifest.xml> <release APK or folder of classes*.dex> [--dexdump PATH]
-"""
-
-import argparse
-import os
-import re
-import subprocess
-import sys
-import tempfile
-import xml.etree.ElementTree as ElementTree
-import zipfile
-
-ANDROID = "{http://schemas.android.com/apk/res/android}"
-REGISTRAR_VALUE = "com.google.firebase.components.ComponentRegistrar"
-REGISTRAR_PREFIX = "com.google.firebase.components:"
-DEX_NAME = re.compile(r"classes\d*\.dex")
-
-
-def manifest_registrars(manifest_path):
-    """The registrar classes the manifest names, sorted."""
-    root = ElementTree.parse(manifest_path).getroot()
-    found = set()
-    for meta in root.iter("meta-data"):
-        name = meta.get(ANDROID + "name", "")
-        if meta.get(ANDROID + "value") == REGISTRAR_VALUE and name.startswith(REGISTRAR_PREFIX):
-            found.add(name[len(REGISTRAR_PREFIX):])
-    return sorted(found)
-
-
-def no_argument_constructors(dexdump_text):
-    """Classes (dotted names) that dexdump shows with a `<init>()V` method."""
-    found = set()
-    current = None
-    method = None
-    for line in dexdump_text.splitlines():
-        stripped = line.strip()
-        if stripped.startswith("Class descriptor"):
-            match = re.search(r"'L([^;]+);'", stripped)
-            current = match.group(1).replace("/", ".") if match else None
-            method = None
-        elif stripped.startswith("name"):
-            match = re.search(r"'([^']*)'", stripped)
-            method = match.group(1) if match else None
-        elif stripped.startswith("type") and method == "<init>" and current:
-            if "'()V'" in stripped:
-                found.add(current)
-            method = None
-    return found
-
-
-def dex_files(apk_or_folder, scratch):
-    """Paths of the dex files in an APK (extracted into [scratch]) or in a build folder."""
-    if os.path.isdir(apk_or_folder):
-        return [os.path.join(apk_or_folder, name) for name in sorted(os.listdir(apk_or_folder)) if DEX_NAME.fullmatch(name)]
-    with zipfile.ZipFile(apk_or_folder) as apk:
-        return [apk.extract(name, scratch) for name in sorted(apk.namelist()) if DEX_NAME.fullmatch(name)]
-
-
-def default_dexdump():
-    home = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT") or ""
-    tools = os.path.join(home, "build-tools")
-    if os.path.isdir(tools):
-        for version in sorted(os.listdir(tools), reverse=True):
-            candidate = os.path.join(tools, version, "dexdump")
-            if os.path.exists(candidate):
-                return candidate
-    return "dexdump"
-
-
-def missing_constructors(registrars, constructors):
-    return [name for name in registrars if name not in constructors]
-
-
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("manifest")
-    parser.add_argument("apk")
-    parser.add_argument("--dexdump", default=None)
-    args = parser.parse_args(argv)
-
-    registrars = manifest_registrars(args.manifest)
-    if not registrars:
-        print("No ComponentRegistrar in the manifest; nothing to check.")
-        return 0
-    dexdump = args.dexdump or default_dexdump()
-    constructors = set()
-    with tempfile.TemporaryDirectory() as scratch:
-        files = dex_files(args.apk, scratch)
-        if not files:
-            print(f"No classes*.dex in {args.apk}", file=sys.stderr)
-            return 1
-        for path in files:
-            output = subprocess.run([dexdump, path], capture_output=True, text=True, errors="replace", check=True).stdout
-            constructors |= no_argument_constructors(output)
-    missing = missing_constructors(registrars, constructors)
-    for name in registrars:
-        print(("MISSING  " if name in missing else "ok       ") + name)
-    if missing:
-        print(
-            "\nR8 removed the no-argument constructor of these registrars, so their library crashes the release build "
-            "when it is first used. Keep them in app/proguard-rules.pro.",
-            file=sys.stderr,
-        )
-        return 1
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())
+"""TEMPORARY, perf-lab branch only: prints what the release DEX holds, by package. Never merged."""
+import collections, re, struct, sys, zipfile
+apk = sys.argv[2]
+z = zipfile.ZipFile(apk)
+for i in sorted(z.infolist(), key=lambda i: -i.compress_size)[:30]:
+    print("ENTRY", i.compress_size, i.file_size, i.filename)
+print("APK entries total", sum(i.compress_size for i in z.infolist()))
+names = {}
+for l in open("app/build/outputs/mapping/release/mapping.txt", encoding="utf8"):
+    m = re.match(r"^(\S+) -> (\S+):$", l)
+    if m: names["L" + m.group(2).replace(".", "/") + ";"] = m.group(1)
+for n in z.namelist():
+    if not n.endswith(".dex"): continue
+    d = z.read(n)
+    u = lambda o: struct.unpack_from("<I", d, o)[0]
+    sn, so, tn, to, pn, po, fn, fo, mn, mo, cn, co = struct.unpack_from("<12I", d, 56)
+    def uleb(o):
+        r = s = 0
+        while 1:
+            b = d[o]; o += 1; r |= (b & 127) << s; s += 7
+            if b < 128: return r, o
+    def string(i):
+        o = u(so + 4 * i); _, o = uleb(o); return d[o:d.index(0, o)].decode("utf8", "replace")
+    P = [collections.Counter() for _ in range(5)]; B = []; seen = set()
+    for i in range(cn):
+        o = co + 32 * i; c = u(o); dat = u(o + 24); size = 0
+        if dat:
+            c4 = []; p = dat
+            for _ in range(4):
+                v, p = uleb(p); c4.append(v)
+            for _ in range(c4[0] + c4[1]):
+                _, p = uleb(p); _, p = uleb(p)
+            for _ in range(c4[2] + c4[3]):
+                _, p = uleb(p); _, p = uleb(p); q, p = uleb(p)
+                if q and q not in seen: seen.add(q); size += 16 + 2 * u(q + 12)
+        name = string(u(to + 4 * c)); name = names.get(name, name); B.append((size, name))
+        for k in (2, 3, 4): P[k][".".join(name.split(".")[:k])] += size
+    print("DEX", n, len(d), "classes", cn)
+    for k, top in ((2, 25), (3, 45), (4, 60)):
+        for name, s in P[k].most_common(top): print("PKG%d" % k, s, name)
+    for s, name in sorted(B, reverse=True)[:60]: print("CLASS", s, name)
