@@ -472,7 +472,10 @@ private fun TranscriptRow(
                         }
                     }
                 },
-                style = MaterialTheme.typography.bodyLarge.inLineDirection().withSubtitleFont(),
+                style =
+                    MaterialTheme.typography.bodyLarge
+                        .inLineDirection()
+                        .withSubtitleFont(),
                 fontWeight = if (playing) FontWeight.Bold else null,
             )
             val shown = translation ?: segment?.takeIf(::startsSentence)?.let(transcript::knownTranslation)

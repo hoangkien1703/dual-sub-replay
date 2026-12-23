@@ -198,7 +198,7 @@ internal object SubtitleFonts {
             copy.delete()
             return false
         }
-        folder.listFiles().orEmpty().filter { it != copy }.forEach { it.delete() }
+        folder.listFiles()?.forEach { if (it != copy) it.delete() }
         loaded = picked
         preferences(context).edit().putString(SUBTITLE_FONT_PREFERENCE, picked.stored.asPreference()).apply()
         return true
