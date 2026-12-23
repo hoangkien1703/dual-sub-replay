@@ -299,8 +299,8 @@ class LearningPlayerRootTest {
 
     @Test
     fun captionSuppressionIsOriginCheckedAndReversible() {
-        val hidden = webCaptionVisibilityScript(hidden = true)
-        val restored = webCaptionVisibilityScript(hidden = false)
+        val hidden = webCaptionVisibilityScript(PageCaptions.HIDDEN)
+        val restored = webCaptionVisibilityScript(PageCaptions.SHOWN)
 
         assertTrue(hidden.contains("window.location.protocol !== 'https:'"))
         assertTrue(hidden.contains("host.endsWith('.youtube.com')"))
