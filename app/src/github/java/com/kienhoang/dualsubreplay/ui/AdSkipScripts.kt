@@ -14,6 +14,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.res.stringResource
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.RemoteSwitchState
+import com.kienhoang.dualsubreplay.data.SponsorParts
 import com.kienhoang.dualsubreplay.data.SponsorSegment
 import com.kienhoang.dualsubreplay.data.SponsorSegmentSource
 import com.kienhoang.dualsubreplay.playback.WebVideoPlayback
@@ -456,14 +457,13 @@ private suspend fun runAdSkip(
     resting: () -> Boolean,
     pageView: () -> View,
 ) {
-    var videoId: String? = null
-    var segments = emptyList<SponsorSegment>()
     val tapper = SkipTapper()
     val on = settings.skipAds || settings.skipSponsors
     val always = settings.skipSponsors && settings.alwaysSkipSponsors
     val install = if (on) WEB_AD_SKIP_SCRIPT + "\n" else ""
     // WebView calls must stay on the main thread, also after the SponsorBlock request resumes.
     withContext(Dispatchers.Main.immediate) {
+        val parts = SponsorParts(source, scope = this) { AdSkipReport.sponsorParts.value = it }
         while (isActive) {
             if (on && resting()) {
                 tapper.adGone()
@@ -473,17 +473,9 @@ private suspend fun runAdSkip(
             val url = webView.url.orEmpty()
             var status = PageAdStatus.IDLE
             if (isYouTubeWebUrl(url)) {
-                val id = browseVideoSelection(url)?.videoId?.takeIf { settings.skipSponsors }
-                if (id != videoId) {
-                    videoId = id
-                    segments = emptyList()
-                    webView.evaluate(install + webAdSkipConfigScript(settings.skipAds, id, segments, note, always))
-                    if (id != null) {
-                        segments = source.segments(id)
-                        AdSkipReport.sponsorParts.value = segments.size
-                    }
-                }
-                val config = webAdSkipConfigScript(settings.skipAds, videoId, segments, note, always)
+                val videoId = browseVideoSelection(url)?.videoId?.takeIf { settings.skipSponsors }
+                parts.open(videoId)
+                val config = webAdSkipConfigScript(settings.skipAds, videoId, parts.segments, note, always)
                 // The page keeps the installed script, so it is sent again only to a page without it.
                 var reply = webView.evaluate(config)
                 if (reply == "false" && on) reply = webView.evaluate(install + config)

@@ -647,16 +647,7 @@ class GoogleWebTranslator(
                         call: Call,
                         error: IOException,
                     ) {
-                        if (continuation.isActive) {
-                            continuation.resumeWithException(
-                                GoogleTranslateException(
-                                    "Google Translate could not be reached, ${connectionProblem(error)}.",
-                                    error,
-                                    retryable = true,
-                                    unreachable = true,
-                                ),
-                            )
-                        }
+                        if (continuation.isActive) continuation.resumeWithException(unreachableError(error))
                     }
 
                     override fun onResponse(
@@ -677,6 +668,17 @@ class GoogleWebTranslator(
             response.code to body.byteStream().use { readUtf8WithLimit(it, MAX_GOOGLE_RESPONSE_BYTES) }
         } catch (error: ResponseLimitExceededException) {
             throw GoogleTranslateException("Google Translate returned a reply larger than 1 MiB.", error)
+        } catch (error: IOException) {
+            // The connection can still be lost, or time out, while the reply is being read.
+            throw unreachableError(error)
         }
     }
+
+    private fun unreachableError(error: IOException) =
+        GoogleTranslateException(
+            "Google Translate could not be reached, ${connectionProblem(error)}.",
+            error,
+            retryable = true,
+            unreachable = true,
+        )
 }

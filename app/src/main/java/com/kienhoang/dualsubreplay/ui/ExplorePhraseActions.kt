@@ -179,12 +179,12 @@ internal fun buildLocalPhraseActions(
     )
 }
 
-/** Connects [controller] in Explore's local video player to [player], [pronouncer], and the video's own languages. */
+/** Connects [controller] in Explore's local video player or on a web page to [player], [pronouncer], and the video's own languages. */
 @Composable
 @Suppress("LongParameterList")
 internal fun BindLocalPhraseActions(
     controller: PhraseSelectionController,
-    player: VideoView?,
+    player: StudyTransport,
     playing: Boolean,
     source: String?,
     target: String,
@@ -214,9 +214,9 @@ internal fun BindLocalPhraseActions(
                 target = target,
                 segments = segments,
                 autoPronounce = autoPronounce,
-                pause = { player?.pause() },
-                play = { player?.start() },
-                isPlaying = { player?.isPlaying == true },
+                pause = player.pause,
+                play = player.play,
+                isPlaying = player.isPlaying,
                 holdPlayModes = onHoldPlayModes,
                 speak = pronouncer::speak,
                 forgetSpeechUnless = pronouncer::forgetUnless,

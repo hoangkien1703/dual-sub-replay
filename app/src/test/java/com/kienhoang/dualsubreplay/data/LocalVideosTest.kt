@@ -112,4 +112,14 @@ class LocalVideosTest {
         assertNull(subtitleFileLanguage("Movie.srt"))
         assertNull(subtitleFileLanguage("Movie.final.srt"))
     }
+
+    @Test
+    fun threeLetterCodesCoverMoreLanguagesButNotWordsOfATitle() {
+        assertEquals("ar", subtitleFileLanguage("Movie.ara.srt"))
+        assertEquals("he", subtitleFileLanguage("Movie_heb.srt"))
+        assertEquals("tr", subtitleFileLanguage("Movie.TUR.vtt"))
+        assertEquals("nl", subtitleFileLanguage("Movie.dut.srt"))
+        assertNull(subtitleFileLanguage("Big Ben.srt"))
+        assertNull(subtitleFileLanguage("Tam.srt"))
+    }
 }

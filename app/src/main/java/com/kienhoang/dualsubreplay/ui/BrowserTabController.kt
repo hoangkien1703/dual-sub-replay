@@ -137,9 +137,12 @@ internal class BrowserTabController(
         changeTabs { it.moved(fromIndex, toIndex) }
     }
 
-    /** Opens [url] in the active tab (creating one if every tab was closed) and bumps navigation id. */
+    /**
+     * Opens [url] (a shared link, the assistant, a saved word's video) in the active tab and bumps the
+     * navigation id. It gets another tab when all were closed or the active one is a website's.
+     */
     fun navigateToUrl(url: String) {
-        ensureOpenTab(url)
+        changeTabs { it.readyForVideoPage(url) }
         settings.saveLastBrowserUrl(url)
         state.update { it.copy(browserUrl = url, browserNavigationRequestId = it.browserNavigationRequestId + 1) }
     }
@@ -182,10 +185,5 @@ internal class BrowserTabController(
         state.update { it.copy(browserUrl = url, browserNavigationRequestId = it.browserNavigationRequestId + 1) }
         val videoId = browseVideoSelection(tab.url)?.videoId
         if (videoId == null) onClearVideo() else onOpenVideo(videoId)
-    }
-
-    /** A page opened from outside the menu (a shared link, the assistant) needs a tab when all were closed. */
-    private fun ensureOpenTab(url: String) {
-        if (state.value.browserTabs.active == null) changeTabs { it.opened(url) ?: it }
     }
 }

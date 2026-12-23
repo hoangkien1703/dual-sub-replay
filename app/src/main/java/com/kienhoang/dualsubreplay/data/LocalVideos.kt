@@ -197,16 +197,64 @@ private val THREE_LETTER_LANGUAGES =
     )
 
 /**
+ * More three-letter codes, read only after a dot or an underscore (`movie.ara.srt`): some are also
+ * words or names, as in "Big Ben.srt".
+ */
+private val DOTTED_LANGUAGES =
+    mapOf(
+        "ara" to "ar",
+        "ben" to "bn",
+        "bul" to "bg",
+        "ces" to "cs",
+        "cze" to "cs",
+        "dan" to "da",
+        "dut" to "nl",
+        "nld" to "nl",
+        "ell" to "el",
+        "gre" to "el",
+        "est" to "et",
+        "fas" to "fa",
+        "fil" to "tl",
+        "tgl" to "tl",
+        "fin" to "fi",
+        "heb" to "he",
+        "hin" to "hi",
+        "hrv" to "hr",
+        "hun" to "hu",
+        "lav" to "lv",
+        "lit" to "lt",
+        "msa" to "ms",
+        "nor" to "no",
+        "nob" to "no",
+        "pol" to "pl",
+        "ron" to "ro",
+        "rum" to "ro",
+        "slk" to "sk",
+        "slo" to "sk",
+        "slv" to "sl",
+        "srp" to "sr",
+        "swa" to "sw",
+        "swe" to "sv",
+        "tam" to "ta",
+        "tel" to "te",
+        "tur" to "tr",
+        "ukr" to "uk",
+        "urd" to "ur",
+    )
+
+/**
  * The language a subtitle file's name gives, such as "ja" for `movie.ja.srt`, `movie.jpn.srt` or
  * `movie.zh-Hans.vtt`; null when the name names none the app can translate.
  */
 internal fun subtitleFileLanguage(name: String): String? {
-    val parts = name.substringBeforeLast('.').split('.', '_', ' ')
+    val title = name.substringBeforeLast('.')
+    val parts = title.split('.', '_', ' ')
     if (parts.size < 2) return null
     val code = parts.last().trim()
     if (code.isEmpty() || code.length > MAX_LANGUAGE_TAG_LENGTH) return null
     val base = code.substringBefore('-').lowercase()
-    val known = THREE_LETTER_LANGUAGES[base] ?: base.takeIf { it.length == 2 }
+    val dotted = title.getOrNull(title.length - code.length - 1) != ' '
+    val known = THREE_LETTER_LANGUAGES[base] ?: DOTTED_LANGUAGES[base].takeIf { dotted } ?: base.takeIf { it.length == 2 }
     // A region or script, as in zh-Hans, stays; otherwise the two-letter code in lower case.
     val tag = if (known == base && code.contains('-')) code else known
     return tag?.takeIf(TranslationLanguages::isSupported)
