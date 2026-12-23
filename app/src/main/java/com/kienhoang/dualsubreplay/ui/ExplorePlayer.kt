@@ -47,6 +47,7 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -69,8 +70,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -80,7 +84,6 @@ import com.kienhoang.dualsubreplay.data.LocalVideo
 import com.kienhoang.dualsubreplay.data.LocalVideoStore
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.data.WordTap
-import com.kienhoang.dualsubreplay.data.learningSelection
 import com.kienhoang.dualsubreplay.data.resumePosition
 import com.kienhoang.dualsubreplay.translation.TranslationLanguages
 import com.kienhoang.dualsubreplay.ui.theme.Button
@@ -120,9 +123,14 @@ internal fun ColumnScope.ExploreVideo(
     fullscreen: Boolean,
     onToggleFullscreen: () -> Unit,
     onPosition: (positionMs: Long, durationMs: Long) -> Unit,
+    pronouncer: WordPronouncer? = null,
+    onCurrentLine: (AiScreenLine?) -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val activePronouncer = pronouncer ?: rememberWordPronouncer()
+    val phraseSelection = remember(video.id) { PhraseSelectionController() }
+    var tapBarHeld by remember(video.id) { mutableStateOf(false) }
     val learner = state.sourcePreference.takeIf { it != AUTO_LIVE_LANGUAGE && TranslationLanguages.isSupported(it) }
     val session =
         remember(video.id) {
@@ -142,7 +150,19 @@ internal fun ColumnScope.ExploreVideo(
         player?.start()
     }
     var playing by remember { mutableStateOf(false) }
-    if (!loopLine) {
+    BindLocalPhraseActions(
+        phraseSelection,
+        player,
+        playing,
+        session.spoken,
+        session.target,
+        segments,
+        state.autoPronounce,
+        actions,
+        activePronouncer,
+    ) { tapBarHeld = it }
+    BindExploreAiContext(video.id, video.name, player, activeSegment, session.spoken, session.target, onCurrentLine)
+    if (!loopLine && !tapBarHeld) {
         StudyPlaybackEffect(study, segments, shiftedPositionMs(positionMs, session.subtitleOffsetMs), !playing, seek, {
             player?.pause()
         }, { player?.start() })
@@ -153,61 +173,91 @@ internal fun ColumnScope.ExploreVideo(
     val pipOptions by rememberPipCaptions()
     val shownLine = if (study.hidden) activeSegment?.copy(translatedText = null) else activeSegment
     val screen = LocalConfiguration.current
-    val height =
-        layout.height.takeIf {
-            it > 0
-        } ?: if (layout.portrait) screen.screenHeightDp * .46f else screen.screenWidthDp / VIDEO_ASPECT
-    LocalVideoPlayer(
-        layout = layout,
-        video = video,
-        line = shownLine,
-        fullscreen = big,
-        pinned = pinned,
-        pipLines = localPipLines(state, shownLine, pipOptions),
-        pipOptions = pipOptions,
-        loopLine = loopLine,
-        onToggleLoopLine = { loopLine = !loopLine },
-        modifier =
-            if (big) {
-                Modifier.weight(1f)
-            } else {
-                Modifier.height(height.coerceIn(100f, (screen.screenHeightDp * .56f).coerceAtLeast(100f)).dp)
-            },
-        onPlayer = { player = it },
-        onTick = { position, duration ->
-            playing = player?.isPlaying == true
-            positionMs = position
-            session.positionMs = position
-            if (duration > 0) session.durationMs = duration
-            if (loopLine && activeSegment != null && shiftedPositionMs(position, session.subtitleOffsetMs) >= activeSegment.endMs) {
-                val loopStart = (activeSegment.startMs - session.subtitleOffsetMs).coerceAtLeast(0L)
-                player?.seekTo(loopStart.toInt())
-            }
-        },
-        onSave = onPosition,
-        onToggleFullscreen = onToggleFullscreen,
-    )
-    if (!big) {
-        PlayerDivider(layout, height, screen.screenHeightDp)
-        LocalTools(session, layout, study, segments, active, seek)
-        if (session.translationFailed) RetrySubtitles(session::translateMissing)
-        if (study.panel) {
-            ExploreLines(
-                state = state,
-                source = session.spoken?.let(TranslationLanguages::normalize),
-                target = session.target,
-                study = study,
-                actions = actions,
-                segments = segments,
-                active = active,
-                onSeek = seek,
-                onWord = { tap ->
-                    val source = session.spoken ?: return@ExploreLines
-                    player?.pause()
-                    actions.selectWord(learningSelection(tap, TranslationLanguages.normalize(source), session.target, videoId = null))
+    val height = localPlayerHeight(layout, screen.screenHeightDp, screen.screenWidthDp)
+    val maxHeight = (screen.screenHeightDp * .56f).coerceAtLeast(100f)
+    CompositionLocalProvider(LocalPhraseSelection provides phraseSelection) {
+        Column(Modifier.weight(1f).fillMaxWidth().clearPhraseSelectionOnTapElsewhere(phraseSelection)) {
+            LocalVideoPlayer(
+                layout = layout,
+                video = video,
+                line = shownLine,
+                fullscreen = big,
+                pinned = pinned,
+                pipLines = localPipLines(state, shownLine, pipOptions),
+                pipOptions = pipOptions,
+                loopLine = loopLine,
+                onToggleLoopLine = { loopLine = !loopLine },
+                modifier = if (big) Modifier.weight(1f) else Modifier.height(height.coerceIn(100f, maxHeight).dp),
+                onPlayer = { player = it },
+                onTick = { position, duration ->
+                    playing = player?.isPlaying == true
+                    positionMs = position
+                    session.positionMs = position
+                    if (duration > 0) session.durationMs = duration
+                    if (loopLine && activeSegment != null && shiftedPositionMs(position, session.subtitleOffsetMs) >= activeSegment.endMs) {
+                        player?.seekTo((activeSegment.startMs - session.subtitleOffsetMs).coerceAtLeast(0L).toInt())
+                    }
                 },
+                onSave = onPosition,
+                onToggleFullscreen = onToggleFullscreen,
             )
+            if (!big) {
+                ExploreVideoPanel(
+                    state,
+                    session,
+                    layout,
+                    study,
+                    actions,
+                    segments,
+                    active,
+                    height,
+                    screen.screenHeightDp,
+                    seek,
+                ) { tap ->
+                    val source = session.spoken ?: return@ExploreVideoPanel
+                    player?.pause()
+                    actions.selectWord(localWordSelection(tap, source, session.target))
+                }
+            }
         }
+    }
+}
+
+private fun localPlayerHeight(
+    layout: VideoLayout,
+    screenHeightDp: Int,
+    screenWidthDp: Int,
+): Float = layout.height.takeIf { it > 0 } ?: if (layout.portrait) screenHeightDp * .46f else screenWidthDp / VIDEO_ASPECT
+
+@Composable
+private fun ColumnScope.ExploreVideoPanel(
+    state: DualSubUiState,
+    session: ExploreSession,
+    layout: VideoLayout,
+    study: ExploreStudy,
+    actions: ExploreActions,
+    segments: List<SubtitleSegment>,
+    active: Int,
+    height: Float,
+    screenHeightDp: Int,
+    onSeek: (Long) -> Unit,
+    onWord: (WordTap) -> Unit,
+) {
+    PlayerDivider(layout, height, screenHeightDp)
+    LocalTools(session, layout, study, segments, active, onSeek)
+    if (session.translationFailed) RetrySubtitles(session::translateMissing)
+    if (study.panel) {
+        ExploreLines(
+            state = state,
+            source = session.spoken?.let(TranslationLanguages::normalize),
+            target = session.target,
+            study = study,
+            actions = actions,
+            segments = segments,
+            active = active,
+            onSeek = onSeek,
+            onWord = onWord,
+        )
     }
 }
 
@@ -484,6 +534,11 @@ private fun LocalVideoPlayerSurface(
             }
         }
         if (controlsShowing && !failed) {
+            CenterPlayPauseButton(
+                isPlaying = isPlaying,
+                onTogglePlay = onTogglePlay,
+                modifier = Modifier.align(Alignment.Center),
+            )
             LocalVideoControlsBar(
                 isPlaying = isPlaying,
                 positionMs = positionMs,
@@ -499,6 +554,40 @@ private fun LocalVideoPlayerSurface(
                 onToggleOverlay = onToggleOverlay,
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
+        }
+    }
+}
+
+@Composable
+private fun CenterPlayPauseButton(
+    isPlaying: Boolean,
+    onTogglePlay: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        shape = CircleShape,
+        color = Color.Black.copy(alpha = 0.55f),
+        modifier = modifier,
+    ) {
+        IconButton(
+            onClick = onTogglePlay,
+            modifier = Modifier.size(56.dp).testTag("explore_center_play_pause"),
+        ) {
+            if (isPlaying) {
+                PauseBarsIcon(
+                    tint = Color.White,
+                    barWidth = 5.dp,
+                    barHeight = 22.dp,
+                    gap = 5.dp,
+                )
+            } else {
+                Icon(
+                    Icons.Default.PlayArrow,
+                    stringResource(R.string.playback_play),
+                    tint = Color.White,
+                    modifier = Modifier.size(32.dp),
+                )
+            }
         }
     }
 }
@@ -597,10 +686,20 @@ private fun LocalVideoControlsBar(
 }
 
 @Composable
-private fun PauseBarsIcon(tint: Color) {
-    Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.width(3.dp).height(13.dp).background(tint, RoundedCornerShape(1.dp)))
-        Box(Modifier.width(3.dp).height(13.dp).background(tint, RoundedCornerShape(1.dp)))
+private fun PauseBarsIcon(
+    tint: Color,
+    barWidth: Dp = 3.dp,
+    barHeight: Dp = 13.dp,
+    gap: Dp = 3.dp,
+) {
+    val label = stringResource(R.string.playback_pause)
+    Row(
+        modifier = Modifier.semantics { contentDescription = label },
+        horizontalArrangement = Arrangement.spacedBy(gap),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.width(barWidth).height(barHeight).background(tint, RoundedCornerShape(1.dp)))
+        Box(Modifier.width(barWidth).height(barHeight).background(tint, RoundedCornerShape(1.dp)))
     }
 }
 

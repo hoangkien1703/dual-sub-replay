@@ -1466,6 +1466,9 @@ class AppViewModel internal constructor(
             transcribe = { wav, lengthMs -> geminiSubtitles.audioPart(wav, lengthMs) },
             translate = { source, target, lines -> translations.translateWordsForLinks(source, target, lines) },
             selectWord = { selection -> _state.update { it.copy(selectedLearningWord = selection) } },
+            translateText = translations::translateText,
+            meaningInContext = { selection, segments -> wordLearning.meaningInContext(selection, segments) },
+            saveSelection = { selection, meaning -> wordLearning.saveFromSelection(selection, meaning, videoExample = false) },
         )
 
     fun selectLearningWord(tap: WordTap?) {

@@ -172,8 +172,13 @@ internal class WordLearningController(
         tap: WordTap,
         meaning: String,
         videoExample: Boolean,
+    ): SavedWord = saveFromSelection(learningSelectionOf(tap), meaning, videoExample)
+
+    suspend fun saveFromSelection(
+        selection: LearningWordSelection,
+        meaning: String,
+        videoExample: Boolean,
     ): SavedWord {
-        val selection = learningSelectionOf(tap)
         val words = vocabulary.words.value
         val existing = words.firstOrNull { it.id == savedWordFrom(selection, "", false).id }
         val canClip = validClipRange(selection.videoId, selection.segment?.startMs ?: -1, selection.segment?.endMs ?: -1)
@@ -254,9 +259,13 @@ internal class WordLearningController(
      * The tapped word's meaning in its sentence, from the AI assistant's service, while Settings →
      * Word learning → Meaning in this sentence (AI) is on (see WordMeaningInContext.kt).
      */
-    suspend fun meaningInContext(selection: LearningWordSelection): ContextMeaning {
+    suspend fun meaningInContext(
+        selection: LearningWordSelection,
+        segments: List<SubtitleSegment>? = null,
+    ): ContextMeaning {
         if (!readMeaningInContext(application)) return ContextMeaning.None
-        val context = meaningContext(selection, state.value.segments) ?: return ContextMeaning.None
+        val contextSegments = segments ?: if (selection.videoId != null) state.value.segments else emptyList()
+        val context = meaningContext(selection, contextSegments) ?: return ContextMeaning.None
         val word = selection.token.text.trim()
         val key = contextMeaningKey(word, context, selection.wordLanguage, selection.meaningLanguage)
         contextMeanings.get(key)?.let { return ContextMeaning.Found(it) }
