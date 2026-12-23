@@ -3,6 +3,7 @@ package com.kienhoang.dualsubreplay.ui
 import android.app.Application
 import androidx.test.platform.app.InstrumentationRegistry
 import com.kienhoang.dualsubreplay.data.*
+import com.kienhoang.dualsubreplay.translation.TranslationEngine
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
 import org.junit.Assert.*
@@ -31,9 +32,12 @@ class CaptionRecoveryStateTest {
         val vm = withContext(Dispatchers.Main) { AppViewModel(application, provider) }
         val oldTarget = vm.state.value.targetLanguage
         val oldHighlight = vm.state.value.wordHighlightEnabled
+        val oldEngine = vm.state.value.translationEngine
         try {
             withContext(Dispatchers.Main) {
-                vm.setTargetLanguage("en") // Exercises ML Kit's no-download same-language path.
+                // Exercises ML Kit's no-download same-language path. Google, the default, would ask its server.
+                vm.setTranslationEngine(TranslationEngine.ON_DEVICE)
+                vm.setTargetLanguage("en")
                 vm.setWordHighlightEnabled(false)
                 vm.onYouTubePageChanged("https://m.youtube.com/watch?v=abcdefghijk")
             }
@@ -53,6 +57,7 @@ class CaptionRecoveryStateTest {
         } finally {
             withContext(Dispatchers.Main) {
                 vm.onYouTubePageChanged(YOUTUBE_HOME_URL)
+                vm.setTranslationEngine(oldEngine)
                 vm.setTargetLanguage(oldTarget)
                 vm.setWordHighlightEnabled(oldHighlight)
             }

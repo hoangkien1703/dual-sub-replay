@@ -7,8 +7,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.BufferedReader
-import java.io.StringReader
 import java.text.Normalizer
 import java.util.Locale
 
@@ -49,17 +47,6 @@ class ChineseCharactersTest {
     }
 
     @Test
-    fun strokeLinesAndCentreLinesParse() {
-        assertEquals(listOf(314 to 60, 280 to 52, 290 to 70), parseMedian("314,60 -34,-8 10,18"))
-        val reader = BufferedReader(StringReader("# header\n一\tM0 0h9|0,0 9,0\n二\tM0 0h9|0,0 9,0\tM0 9h9|0,9 9,0\n"))
-        val two = findHanziStrokes(reader, "二")!!
-        assertEquals(listOf("M0 0h9", "M0 9h9"), two.outlines)
-        assertEquals(listOf(0 to 9, 9 to 9), two.medians[1])
-        assertNull(findHanziStrokes(BufferedReader(StringReader("一\tM0 0h9|0,0 9,0\n")), "三"))
-        assertNull("A stroke needs its centre line", parseHanziStrokeLine("一\tM0 0h9"))
-    }
-
-    @Test
     fun aWordsReadingGivesEachCharacterItsPinyin() {
         assertEquals(mapOf("树" to "shù", "叶" to "yè"), pinyinInWord("树叶", "shù yè"))
         assertTrue("A reading that does not split per character is not used", pinyinInWord("树叶", "shùyè").isEmpty())
@@ -93,13 +80,9 @@ class ChineseCharactersTest {
     @Test
     fun everyHskCharacterHasStrokesAndBothStoriesFromItsOwnParts() {
         assertEquals(3000, syllabus.size)
-        val strokes =
-            LearnerData.open("zh-hanzi-strokes.txt").bufferedReader(Charsets.UTF_8).useLines { lines ->
-                lines.mapNotNull(::parseHanziStrokeLine).toMap()
-            }
         for (info in syllabus) {
             val literal = info.literal
-            val drawn = strokes[literal]
+            val drawn = HanziDictionary.strokes(literal)
             assertEquals("$literal stroke count", info.strokes, drawn?.outlines?.size)
             assertTrue("$literal centre lines", drawn!!.medians.all { it.size >= 2 })
             val allowed = info.parts.map { it.shape }.toSet() + literal
