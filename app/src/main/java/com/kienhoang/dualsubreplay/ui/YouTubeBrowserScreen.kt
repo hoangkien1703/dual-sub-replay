@@ -507,6 +507,7 @@ internal fun SingleYouTubePage(
     // (docs/specs/2026-11-30-battery-use.md): the page helpers must still stop when it leaves the screen.
     val onScreen = remember { MutableStateFlow(lifecycleStarted) }
     val pageActive = remember { MutableStateFlow(lifecycleStarted) }
+    val openWatch = VideoOpenWatch.Shared
     LaunchedEffect(Unit) {
         combine(onScreen, WebVideoBridge.playback) { shown, playback ->
             pageWorkWanted(shown, playback.isPlaying(), playsOffScreen())
@@ -837,6 +838,9 @@ internal fun SingleYouTubePage(
     LaunchedEffect(webView, liveCaptionCaptureEnabled) {
         onScreen.collect { shown ->
             if (webView.url.orEmpty().let(::isYouTubeWebUrl)) {
+                if (liveCaptionCaptureEnabled && shown) {
+                    openWatch.onStep(VideoOpenStep.CAPTIONS, android.os.SystemClock.elapsedRealtime())
+                }
                 webView.evaluateJavascript(webLiveCaptionConfigurationScript(liveCaptionCaptureEnabled && shown), null)
             }
         }
@@ -904,6 +908,7 @@ internal fun SingleYouTubePage(
             while (isActive) {
                 val now = android.os.SystemClock.elapsedRealtime()
                 val url = webView.url.orEmpty()
+                if (lifecycleStarted) openWatch.onPage(browseVideoSelection(url)?.videoId, now) else openWatch.stop()
                 val due =
                     woken || url != lastUrl ||
                         now - lastRequest >= playbackPollIntervalMs(browseVideoSelection(url) != null, latest)
@@ -916,6 +921,7 @@ internal fun SingleYouTubePage(
                     lastRequest = now
                     fun acceptSnapshot(rawValue: String?) {
                         if (lastRequest == requestedAt) pending = false
+                        openWatch.onPageAnswer(requestedAt, android.os.SystemClock.elapsedRealtime())
                         val snapshot = parseWebPlaybackSnapshot(rawValue) ?: return
                         if (!gate.accept(ticket, requestedUrl, webView.url, snapshot.url)) return
                         latest = snapshot
@@ -945,7 +951,9 @@ internal fun SingleYouTubePage(
                 // A play, pause or seek the app sent is read back at once, not after the slower wait.
                 // Off screen with nothing to steer it only waits for that.
                 val wait = if (polling()) PLAYBACK_POLL_INTERVAL_MS else OFF_SCREEN_IDLE_MS
+                val dueAt = android.os.SystemClock.elapsedRealtime() + wait
                 woken = withTimeoutOrNull(wait) { pollNow.receive() } != null
+                openWatch.onAppBack(dueAt, android.os.SystemClock.elapsedRealtime())
             }
         } finally {
             ticker.cancel()
