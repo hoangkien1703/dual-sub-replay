@@ -214,6 +214,9 @@ internal val WEB_PLAYBACK_SNAPSHOT_CALL_SCRIPT: String =
     })();
     """.trimIndent()
 
+/** The longest wait between two tries to turn on the page's captions. */
+internal const val MAX_CAPTION_TRY_GAP_MS = 15_000
+
 /**
  * Installs or removes the live-caption observer without adding a JavaScript bridge.
  * The observer records only rendered YouTube caption text and the latest presented
@@ -252,6 +255,10 @@ internal fun webLiveCaptionConfigurationScript(enabled: Boolean): String {
             captionMediaSecond: null,
             captionWasEnabled: null,
             enabledByApp: false,
+            captionPage: '',
+            captionTries: 0,
+            captionClicked: false,
+            nextCaptionTryAt: 0,
             observer: null
           };
           state.trustedOrigin = function() {
@@ -311,19 +318,41 @@ internal fun webLiveCaptionConfigurationScript(enabled: Boolean): String {
             const activeTrack = state.activeCaptionTrack(player);
             // Every snapshot poll lands here; once captions are on, skip the document-wide button search.
             if (activeTrack && state.captionWasEnabled !== null) return;
+            // YouTube's player loads its caption part a while after it is asked. Asking again on every poll
+            // made a new video press the button and load that part up to ten times a second, so wait between
+            // tries: 1 s, 1 s, 2 s, 4 s, 8 s, then $MAX_CAPTION_TRY_GAP_MS ms. A new video starts over.
+            const page = window.location.pathname +
+              (new URLSearchParams(window.location.search).get('v') || '');
+            if (page !== state.captionPage) {
+              state.captionPage = page;
+              state.captionTries = 0;
+              state.captionClicked = false;
+              state.nextCaptionTryAt = 0;
+            }
+            const now = performance.now();
+            if (now < state.nextCaptionTryAt) return;
+            state.nextCaptionTryAt = now + 1000;
             const button = state.captionButton();
             const pressed = !!button && button.getAttribute('aria-pressed') === 'true';
             if (state.captionWasEnabled === null) {
               state.captionWasEnabled = pressed || !!activeTrack;
             }
             if (pressed || activeTrack) return;
-            if (button) {
+            const track = state.availableCaptionTrack(player);
+            // Nothing to turn on yet (the player is still loading, or no captions): look again in a second.
+            if (!button && !(player && track)) return;
+            state.captionTries += 1;
+            state.nextCaptionTryAt = now +
+              Math.min($MAX_CAPTION_TRY_GAP_MS, 1000 * Math.pow(2, Math.max(0, state.captionTries - 2)));
+            // The button switches captions on and off, so a second press could undo the first; where the
+            // player takes the track itself, one press is enough.
+            if (button && !(state.captionClicked && player && track)) {
               try {
                 button.click();
+                state.captionClicked = true;
                 state.enabledByApp = true;
               } catch (_) {}
             }
-            const track = state.availableCaptionTrack(player);
             if (player && track) {
               try {
                 if (typeof player.loadModule === 'function') player.loadModule('captions');

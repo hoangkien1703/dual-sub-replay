@@ -23,6 +23,7 @@ internal enum class ProblemArea(
     CAPTIONS("Captions"),
     APP_UPDATE("App update"),
     REMOTE_SWITCHES("Remote switches"),
+    VIDEO_OPEN("Slow video open"),
 }
 
 /** One problem, [count] times in a row, the last at [timeMs]. */
