@@ -2,9 +2,9 @@
 <resources>
     <string name="explore_title">Kəşf et</string>
     <string name="explore_beta">(beta)</string>
-    <string name="explore_open_video">Yerli videonu aç</string>
+    <string name="explore_open_video">Yerli video və ya audio aç</string>
     <string name="explore_open_video_body">Altyazı əlavə edin və ya süni intellektlə yaradın.</string>
-    <string name="explore_recent">Son videolar</string>
+    <string name="explore_recent">Son fayllar</string>
     <string name="explore_stopped_at">%1$s anında dayandı</string>
     <string name="explore_not_started">Hələ başlanmayıb</string>
     <string name="explore_remove_recent">%1$s videosunu son videolardan sil</string>

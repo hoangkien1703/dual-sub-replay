@@ -78,6 +78,22 @@ internal class LocalPlaybackPlace(
 private const val END_MS = 500L
 
 /**
+ * What Explore's file picker offers: videos, and sound on its own such as an MP3 podcast (jhonecard,
+ * Discussion #81). Some phones call an Ogg sound file `application/ogg`.
+ */
+internal val LOCAL_MEDIA_TYPES = arrayOf("video/*", "audio/*", "application/ogg")
+
+/**
+ * True when the file [player] opened has no picture. A video can say 0 for its width until its first
+ * picture is there, so its tracks decide; when they can't be read, it counts as a video.
+ */
+internal fun isSoundOnly(player: MediaPlayer): Boolean =
+    player.videoWidth == 0 &&
+        runCatching {
+            player.trackInfo.none { it.trackType == MediaPlayer.TrackInfo.MEDIA_TRACK_TYPE_VIDEO }
+        }.getOrDefault(false)
+
+/**
  * Explore's local video. It goes to the exact time asked for (a plain [VideoView] goes to the last
  * key frame before it, often seconds early, in an earlier line), and it keeps its place, its speed
  * and whether it plays when Android takes the player away.

@@ -2,9 +2,9 @@
 <resources>
     <string name="explore_title">Jelajahi</string>
     <string name="explore_beta">(beta)</string>
-    <string name="explore_open_video">Buka video lokal</string>
+    <string name="explore_open_video">Buka video atau audio lokal</string>
     <string name="explore_open_video_body">Impor subtitle atau buat dengan AI.</string>
-    <string name="explore_recent">Video terbaru</string>
+    <string name="explore_recent">File terbaru</string>
     <string name="explore_stopped_at">Berhenti di %1$s</string>
     <string name="explore_not_started">Belum dimulai</string>
     <string name="explore_remove_recent">Hapus %1$s dari video terbaru</string>

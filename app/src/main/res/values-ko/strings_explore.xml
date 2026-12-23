@@ -2,9 +2,9 @@
 <resources>
     <string name="explore_title">탐색</string>
     <string name="explore_beta">(베타)</string>
-    <string name="explore_open_video">기기 동영상 열기</string>
+    <string name="explore_open_video">기기 동영상 또는 오디오 열기</string>
     <string name="explore_open_video_body">자막을 가져오거나 AI로 만드세요.</string>
-    <string name="explore_recent">최근 동영상</string>
+    <string name="explore_recent">최근 파일</string>
     <string name="explore_stopped_at">%1$s에서 멈춤</string>
     <string name="explore_not_started">아직 시작 안 함</string>
     <string name="explore_remove_recent">최근 동영상에서 %1$s 삭제</string>

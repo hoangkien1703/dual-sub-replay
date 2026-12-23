@@ -138,7 +138,7 @@ internal fun ExplorePage(
                                 onOpenLink(it)
                                 close()
                             },
-                            onOpenFile = { pick.launch(arrayOf("video/*")) },
+                            onOpenFile = { pick.launch(LOCAL_MEDIA_TYPES) },
                             onOpenWebBrowser = {
                                 onOpenWebBrowser()
                                 close()

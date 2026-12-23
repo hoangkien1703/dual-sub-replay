@@ -2,9 +2,9 @@
 <resources>
     <string name="explore_title">Explore</string>
     <string name="explore_beta">(beta)</string>
-    <string name="explore_open_video">Open local video</string>
+    <string name="explore_open_video">Open local video or audio</string>
     <string name="explore_open_video_body">Import subtitles or generate them with AI.</string>
-    <string name="explore_recent">Recent videos</string>
+    <string name="explore_recent">Recent files</string>
     <string name="explore_stopped_at">Stopped at %1$s</string>
     <string name="explore_not_started">Not started yet</string>
     <string name="explore_remove_recent">Remove %1$s from recent videos</string>
