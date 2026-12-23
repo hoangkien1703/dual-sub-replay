@@ -9,7 +9,7 @@ import java.io.File
 
 /** English IPA on the word card (25kiuo, Discussion #81; spec docs/specs/2026-11-16-instant-word-card-read-aloud-ipa-sleep-timer.md). */
 class EnglishIpaTest {
-    private val table = readEnglishIpa("# header\ngo\tɡoʊ\nread\trɛd,rid\nit's\tɪts\n\nbroken\n".byteInputStream())
+    private val table = readEnglishIpa("# header\ngo\tɡoʊ\nit's\tɪts\n\nread\trɛd,rid\nbroken\n".byteInputStream())
 
     @Test
     fun aWordShowsItsPronunciationsBetweenSlashes() {
