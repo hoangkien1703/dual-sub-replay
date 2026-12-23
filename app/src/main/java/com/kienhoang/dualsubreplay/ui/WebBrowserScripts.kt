@@ -261,6 +261,9 @@ internal val WEB_BROWSER_VIDEO_HOOK_SCRIPT =
     })();
     """.trimIndent()
 
+/** Pauses the page's video, or plays it on. */
+internal fun webStudyPauseScript(paused: Boolean): String = "window.__dsrStudyPause?.($paused)"
+
 /** Seeks the active web `<video>` to [positionMs] so tapping a subtitle overlay replays the line. */
 internal fun webSeekVideoScript(positionMs: Long): String {
     val safeMs = positionMs.coerceAtLeast(0L)

@@ -74,6 +74,13 @@ class AppLanguageTest {
     }
 
     @Test
+    fun theBuildKeepsTheTextsOfEveryInterfaceLanguage() {
+        val filters = File("build.gradle.kts").readText().substringAfter("localeFilters += setOf(").substringBefore(")")
+        val kept = Regex("\"([^\"]+)\"").findAll(filters).map { it.groupValues[1] }.toSet()
+        assertEquals(folders.values.map { it.removePrefix("values-") }.toSet() + "en", kept)
+    }
+
+    @Test
     fun everyLanguageTranslatesEveryStringWithTheSamePlaceholders() {
         val english = strings(File(resources, "values"))
         assertTrue(english.isNotEmpty())

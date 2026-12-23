@@ -1,6 +1,5 @@
 package com.kienhoang.dualsubreplay.data
 
-import java.io.BufferedReader
 import java.io.File
 
 /**
@@ -88,40 +87,6 @@ internal fun parseHanziPart(text: String): HanziPart {
     )
 }
 
-/** A line of `zh-hanzi-strokes.txt`: the character, then each stroke as `outline|x,y dx,dy …`. */
-internal fun parseHanziStrokeLine(line: String): Pair<String, HanziStrokes>? {
-    if (line.isBlank() || line.startsWith("#")) return null
-    val fields = line.split('\t')
-    if (fields.size < 2) return null
-    val strokes = fields.drop(1).map { it.split('|', limit = 2) }
-    if (strokes.any { it.size < 2 }) return null
-    return fields[0] to HanziStrokes(strokes.map { it[0] }, strokes.map { parseMedian(it[1]) })
-}
-
-/** `314,60 -34,-8` → (314, 60), (280, 52): the first point, then each step from the point before. */
-internal fun parseMedian(text: String): List<Pair<Int, Int>> {
-    var x = 0
-    var y = 0
-    return text.split(' ').filter { it.isNotBlank() }.mapIndexed { index, step ->
-        val dx = step.substringBefore(',').toInt()
-        val dy = step.substringAfter(',').toInt()
-        x = if (index == 0) dx else x + dx
-        y = if (index == 0) dy else y + dy
-        x to y
-    }
-}
-
-internal fun findHanziStrokes(
-    reader: BufferedReader,
-    literal: String,
-): HanziStrokes? {
-    val prefix = literal + "\t"
-    while (true) {
-        val line = reader.readLine() ?: return null
-        if (line.startsWith(prefix)) return parseHanziStrokeLine(line)?.second
-    }
-}
-
 private const val HANZI_FIELDS = 10
 
 /**
@@ -145,7 +110,7 @@ internal fun pinyinInWord(
 
 /**
  * The bundled Chinese character data, read on first use (call from a background thread). Stroke
- * data is looked up one character at a time so the 7 MB stroke file never sits in memory.
+ * data is looked up one character at a time so the 2 MB stroke file never sits in memory.
  */
 internal object HanziDictionary {
     private val hanzi: Map<String, HanziInfo> by lazy {
@@ -212,8 +177,10 @@ internal object HanziDictionary {
             }
         }
 
+    private val strokes = PackedStrokes { LearnerData.open("zh-hanzi-strokes.bin") }
+
     fun strokes(literal: String): HanziStrokes? =
-        LearnerData.open("zh-hanzi-strokes.txt").bufferedReader(Charsets.UTF_8).use { reader -> findHanziStrokes(reader, literal) }
+        strokes.strokes(literal)?.let { drawn -> HanziStrokes(drawn.map { it.path }, drawn.map { it.median }) }
 }
 
 /** What one part means for the parts list: a character's keyword, or a radical's name. */

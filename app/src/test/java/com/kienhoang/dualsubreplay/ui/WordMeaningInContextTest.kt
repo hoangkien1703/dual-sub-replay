@@ -138,4 +138,26 @@ class WordMeaningInContextTest {
         assertTrue(differsFromDictionary("gedirəm", "getmək"))
         assertFalse(differsFromDictionary(" ", "getmək"))
     }
+
+    // jhonecard, #81, 2026-12-22: a local video's segment id 0 must not match YouTube's segment id 0.
+    @Test
+    fun aDifferentVideosSegmentWithTheSameIdIsNotMixedIn() {
+        val localSegment = SubtitleSegment(0L, 1_000L, 4_000L, "مرحبا بالعالم", "Olá mundo")
+        val youtubeSegments =
+            listOf(
+                SubtitleSegment(0L, 0L, 2_000L, "שלום עולם", "Hello world"),
+                SubtitleSegment(1L, 2_500L, 4_000L, "איך אתה?", "How are you?"),
+            )
+        val localSelection =
+            LearningWordSelection(
+                AnalyzedToken("Olá", 0, 3, PartOfSpeech.OTHER),
+                wordLanguage = "pt",
+                meaningLanguage = "ar",
+                videoId = null,
+                segment = localSegment,
+                translated = true,
+            )
+        val context = meaningContext(localSelection, youtubeSegments)
+        assertEquals(MeaningContext("Olá mundo", "مرحبا بالعالم", before = null, after = null), context)
+    }
 }

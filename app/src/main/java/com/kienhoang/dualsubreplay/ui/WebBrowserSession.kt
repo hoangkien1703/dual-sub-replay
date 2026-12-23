@@ -487,6 +487,12 @@ internal class WebBrowserSession(
         actions.selectWord(learningSelection(tap, resolvedSourceCode(), targetLanguage, videoId = null))
     }
 
+    /** The page's or the file's subtitle lines, with the translations found so far. */
+    fun trackSegments(): List<SubtitleSegment> =
+        trackCues.mapIndexed { index, cue ->
+            SubtitleSegment(index.toLong(), cue.startMs, cue.endMs, cue.text, translations[cue.text])
+        }
+
     /** The current dual-subtitle segment to show over the web video, or null when idle. */
     fun currentOverlaySegment(): SubtitleSegment? {
         if (!hasVideo) return null

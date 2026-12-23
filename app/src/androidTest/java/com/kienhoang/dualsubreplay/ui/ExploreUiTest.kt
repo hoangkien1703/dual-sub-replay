@@ -1,6 +1,9 @@
 package com.kienhoang.dualsubreplay.ui
 
 import android.content.Context
+import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -140,5 +143,23 @@ class ExploreUiTest {
         composeRule.onNodeWithTag("explore_remove_subtitles").performClick()
         composeRule.onNodeWithTag("explore_remove_subtitles_yes").performClick()
         composeRule.onNodeWithTag("explore_no_subtitles").assertIsDisplayed()
+    }
+
+    @Test
+    fun aiOverlayRendersVisiblyAboveLocalVideoInsideExplorePage() {
+        composeRule.setContent {
+            DualSubTheme {
+                ExplorePage(
+                    state = DualSubUiState(sourcePreference = "he", targetLanguage = "en"),
+                    actions = actions,
+                    aiOverlay = { Text("Local AI overlay", modifier = Modifier.testTag("explore_ai_overlay_probe")) },
+                ) {}
+            }
+        }
+        composeRule.onNodeWithTag("explore_recent_${video.id}").performClick()
+        composeRule.waitUntil(10_000L) {
+            composeRule.onAllNodes(hasText("Hello, how are you?")).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("explore_ai_overlay_probe").assertIsDisplayed()
     }
 }

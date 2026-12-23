@@ -150,6 +150,7 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "mark_new_words" to share(B),
         "mark_learning_words" to share(B),
         "mark_looked_up_words" to share(B),
+        "easy_line_translation" to share(S),
         // Study tools and flashcards; which flashcard app and deck depends on this phone's apps.
         "study_play_mode" to share(S),
         "study_repeat_count" to share(I),
@@ -579,16 +580,25 @@ internal fun parseBackup(text: String): BackupContents {
     )
 }
 
-/** True when [candidate] is further along in its reviews than [current] (longer interval, then later due). */
-internal fun reviewedFurther(
+/** When this word was last reviewed; words from before FSRS kept only when they are due and how long that was. */
+private fun SavedWord.lastReviewedAt(): Long =
+    when {
+        fsrsLastReviewAt > 0L -> fsrsLastReviewAt
+        intervalMs > 0L -> (dueAt - intervalMs).coerceAtLeast(0L)
+        else -> 0L
+    }
+
+/**
+ * True when [candidate] was reviewed after [current]. A word just forgotten has a short interval, so
+ * the interval (then the due time) only decides between two reviews at the same moment.
+ */
+internal fun reviewedLater(
     candidate: SavedWord,
     current: SavedWord,
-): Boolean =
-    candidate.intervalMs > current.intervalMs ||
-        (candidate.intervalMs == current.intervalMs && candidate.dueAt > current.dueAt)
+): Boolean = compareValuesBy(candidate, current, { it.lastReviewedAt() }, { it.intervalMs }, { it.dueAt }) > 0
 
 internal data class WordRestore(
-    /** New words, then saved words the backup is further along in; write these with replace. */
+    /** New words, then saved words the backup reviewed later; write these with replace. */
     val words: List<SavedWord>,
     val added: Int,
     /** Words already saved on this phone; the newer review wins. */
@@ -603,7 +613,7 @@ internal fun planWordRestore(
     val byId = existing.associateBy { it.id }
     val unique = incoming.distinctBy { it.id }
     val added = unique.filter { it.id !in byId }
-    val newer = unique.filter { word -> byId[word.id]?.let { reviewedFurther(word, it) } == true }
+    val newer = unique.filter { word -> byId[word.id]?.let { reviewedLater(word, it) } == true }
     return WordRestore(added + newer, added.size, unique.size - added.size)
 }
 

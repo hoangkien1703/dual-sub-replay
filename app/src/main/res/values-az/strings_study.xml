@@ -208,6 +208,7 @@
     <string name="study_mark_learning_words_description">Məşq siyahısında saxlanılmış sözlərə altyazılarda isti rəngli fon verir.</string>
     <string name="study_mark_looked_up_words_title">Baxılmış sözləri işarələ</string>
     <string name="study_mark_looked_up_words_description">Toxunma panelində baxdığınız sözlər altyazılarda sarı ilə işarələnir, panel isə hər sözə neçə dəfə baxdığınızı göstərir.</string>
+    <string name="study_easy_lines_title">Asan sətirlərdə tərcüməni gizlət</string>
     <plurals name="study_looked_up_count">
         <item quantity="one">%1$d dəfə baxılıb</item>
         <item quantity="other">%1$d dəfə baxılıb</item>

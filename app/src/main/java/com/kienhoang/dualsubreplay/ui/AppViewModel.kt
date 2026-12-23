@@ -304,7 +304,7 @@ class AppViewModel internal constructor(
             durationOf = { videoId ->
                 WebVideoBridge.playback.value
                     ?.takeIf { it.videoId == videoId }
-                    ?.durationMs
+                    ?.videoLengthMs
             },
             onStatus = { status -> _state.update { it.copy(aiSubtitles = status) } },
             onReady = { videoId -> if (_state.value.activeVideoId == videoId) loadVideo(videoId, showPanel = true) },
@@ -1095,7 +1095,7 @@ class AppViewModel internal constructor(
         youtubeTracks: List<CaptionLanguage>,
         aiForGaps: Boolean,
     ): Boolean {
-        val duration = playing.durationMs ?: return false
+        val duration = playing.videoLengthMs ?: return false
         _state.update { it.copy(aiSubtitles = AiSubtitleStatus(videoId, working = true, lookingForLyrics = true)) }
         val ownTrack =
             current.loadedTrackId == AI_SUBTITLE_TRACK_ID ||
@@ -1201,7 +1201,7 @@ class AppViewModel internal constructor(
     ): Boolean {
         val current = _state.value
         if (!isYouTubeVideoId(videoId) || current.activeVideoId != videoId) return false
-        val duration = WebVideoBridge.playback.value?.takeIf { it.videoId == videoId }?.durationMs
+        val duration = WebVideoBridge.playback.value?.takeIf { it.videoId == videoId }?.videoLengthMs
         val parsed = parseMyTranscript(text, duration) ?: return false
         val guess = current.resolvedSourceLanguage ?: settings.learningLanguage() ?: "en"
         val track =
@@ -1468,6 +1468,9 @@ class AppViewModel internal constructor(
             transcribe = { wav, lengthMs -> geminiSubtitles.audioPart(wav, lengthMs) },
             translate = { source, target, lines -> translations.translateWordsForLinks(source, target, lines) },
             selectWord = { selection -> _state.update { it.copy(selectedLearningWord = selection) } },
+            translateText = translations::translateText,
+            meaningInContext = { selection, segments -> wordLearning.meaningInContext(selection, segments) },
+            saveSelection = { selection, meaning -> wordLearning.saveFromSelection(selection, meaning, videoExample = false) },
         )
 
     fun selectLearningWord(tap: WordTap?) {

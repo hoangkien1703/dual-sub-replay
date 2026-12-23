@@ -22,7 +22,10 @@ internal data class WebVideoPlayback(
     val music: Boolean = false,
     /** YouTube's player shows an ad (its own video, on the same page element). */
     val ad: Boolean = false,
-)
+) {
+    /** The video's own length: null while it is unknown or an ad plays, because [durationMs] is then the ad's. */
+    val videoLengthMs: Long? get() = durationMs.takeUnless { ad }
+}
 
 /**
  * With the screen off, an ad is a new video that the hidden page may not start, and the main video

@@ -64,7 +64,7 @@ private const val PICKER_START_SCALE = 0.96f
  * The subtitle line on screen while the panel is open: its words, the app's translation, and the hidden [context] that
  * goes with a question about it.
  */
-internal data class AiScreenLine(
+data class AiScreenLine(
     val original: String,
     val translation: String?,
     val context: String,

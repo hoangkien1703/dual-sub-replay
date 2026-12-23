@@ -24,8 +24,18 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
     `AppNoticesUiTest`, `StarPromptUiTest`, `OceanThemeOfferUiTest` and `HolidayEffectsUiTest`.
 - **Holiday effects wait 0.5 s after the app-open animation** on a cold start (owner ask 2026-12-15).
 
+## Welcome guide
+
+- **The guide's pictures are our own drawings** (owner, 2026-12-23): no real people, and no YouTube logo, player
+  controls or other brand. Both pages draw the same café in the languages just chosen: the first with the subtitle box
+  over it, the replay page with the caption panel under it. Code: `ui/GuideReplayPicture.kt` and
+  `drawable/guide_cafe_scene.xml`; a new guide language needs its lines in `CAFE_LINES` (they must fit: at most two rows
+  each).
+
 ## Side menu
 
+- **Nothing more goes in the menu's header** (owner, 2026-12-23): only the logo, the name, the inbox and the X, so the
+  name and tagline keep their width. Anything else gets a row of its own under it.
 - **The menu's bottom bar is pinned** outside the scrolling part, so it stays in view however many tabs are open
   (owner pick 2026-12-16). It holds Discord, GitHub and Report a problem as small round icons (owner pick "A, icon
   row"), each named for TalkBack and in a long-press tooltip. Play links to source code. Only GitHub adds a voluntary Sponsors heart. Keep the

@@ -129,6 +129,9 @@ fun DualSubApp(
     externalAiSettingsRequestId: Long = 0L,
     fullscreenLearningOverlay: (@Composable BoxScope.() -> Unit)? = null,
     onNavigationVisibilityChange: (Boolean) -> Unit = {},
+    onExploreVisibilityChange: (Boolean) -> Unit = {},
+    onExploreCurrentLineChange: (AiScreenLine?) -> Unit = {},
+    exploreAiOverlay: (@Composable () -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LifecycleStartEffect(viewModel) {
@@ -224,6 +227,8 @@ fun DualSubApp(
             SetupFlow(
                 step = setupStep,
                 scene = welcomeScene?.let { SetupScene(it, state.sourcePreference, state.targetLanguage) },
+                learning = state.sourcePreference,
+                native = state.targetLanguage,
                 onLanguages = viewModel::completeOnboarding,
                 onSkipLanguages = viewModel::skipOnboarding,
                 guideCompleted = state.guideCompleted,
@@ -338,10 +343,15 @@ fun DualSubApp(
         }
         // A setup link from the landing site or a chat asks before it changes anything.
         if (state.onboardingCompleted) PendingSetupDialog()
+        LaunchedEffect(showExplore) { onExploreVisibilityChange(showExplore) }
+        DisposableEffect(Unit) { onDispose { onExploreVisibilityChange(false) } }
         if (showExplore) {
             ExplorePage(
                 state = state,
                 actions = viewModel.exploreActions,
+                pronouncer = pronouncer,
+                aiOverlay = exploreAiOverlay,
+                onCurrentLine = onExploreCurrentLineChange,
                 onOpenWebBrowser = { viewModel.openNewTabAt(WEB_BROWSER_HOME_URL) },
                 onTab = { viewModel.switchTab(it) },
                 onOpenLink = { viewModel.openExploreLink(it) },
@@ -1341,6 +1351,7 @@ internal fun SubtitleTimeline(
     val hiding = rememberPanelLineHiding(timelineState, dictation, tvLayout)
     val showOriginal = if (hiding.active) state.originalVisibility != CaptionVisibility.NEVER else state.showOriginal()
     val showTranslation = if (hiding.active) state.translatedVisibility != CaptionVisibility.NEVER else state.showTranslation()
+    val easyLines = rememberEasyLines(state)
     val sourceLanguage = state.resolvedSourceLanguage ?: state.sourcePreference
     val activeWordIndex = if (state.wordHighlightEnabled) cursor.activeWordIndex else -1
     var tvLine by remember { mutableStateOf<SubtitleSegment?>(null) }
@@ -1364,6 +1375,7 @@ internal fun SubtitleTimeline(
                 val active = index == currentIndex
                 val hidden = hiding.hidden(segment.id)
                 val reveal = hiding.revealAction(segment.id)
+                val translated = showTranslation && segment.id !in easyLines
                 CompactSubtitleCard(
                     hiddenHint =
                         when {
@@ -1375,7 +1387,7 @@ internal fun SubtitleTimeline(
                     onHideLine = hiding.hideAction(segment.id).takeIf { !tvLayout },
                     segment = segment,
                     showOriginal = showOriginal,
-                    showTranslation = showTranslation,
+                    showTranslation = translated,
                     translationPosition = state.translationPosition,
                     active = active,
                     fontScale = fontScale,
@@ -1396,7 +1408,7 @@ internal fun SubtitleTimeline(
                     isDownloadingTranslationModel = state.isDownloadingTranslationModel,
                     translationUnavailable = state.translationError != null,
                     onWordClick = onWordClick,
-                    thirdText = if (showTranslation) state.thirdLineFor(segment) else null,
+                    thirdText = if (translated) state.thirdLineFor(segment) else null,
                     thirdLanguage = state.thirdLines.language,
                     loop =
                         lineLoop?.let { loop ->

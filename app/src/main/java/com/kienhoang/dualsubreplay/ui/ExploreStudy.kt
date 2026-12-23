@@ -1,5 +1,6 @@
 package com.kienhoang.dualsubreplay.ui
 
+import android.os.SystemClock
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -22,7 +23,9 @@ import com.kienhoang.dualsubreplay.data.WordTap
 import com.kienhoang.dualsubreplay.ui.theme.IconButton
 import com.kienhoang.dualsubreplay.ui.theme.TextButton
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 @Stable
@@ -33,6 +36,24 @@ internal class ExploreStudy {
     var scale by mutableFloatStateOf(1f)
     var selection by mutableStateOf<SubtitleSegment?>(null)
     var panel by mutableStateOf(true)
+
+    /** The line the loop button repeats. */
+    val loop = LineLoop()
+
+    /** Told where a line the learner tapped starts, while a play mode or the loop runs. */
+    var onLearnerSeek: ((Long) -> Unit)? = null
+
+    fun learnerSeek(targetMs: Long) {
+        onLearnerSeek?.invoke(targetMs)
+    }
+
+    /** Loops the line playing at [timeMs] (between two lines, the next one), or stops the loop. */
+    fun toggleLoop(
+        lines: List<SubtitleSegment>,
+        timeMs: Long,
+    ) {
+        loop.lineId = if (loop.lineId == null) loopLineAt(lines, timeMs)?.id else null
+    }
 }
 
 @Composable
@@ -88,38 +109,93 @@ internal fun StudyControls(
     }
 }
 
-/** Use YouTube's line-boundary and repeat logic. Only drive the currently visible player. */
+/** The player the study tools steer: a local video or the video on a web page. */
+@Stable
+internal class StudyTransport(
+    val pause: () -> Unit,
+    val play: () -> Unit,
+    val isPlaying: () -> Boolean,
+)
+
+/**
+ * Use YouTube's line-boundary, loop and repeat logic. Only drive the currently visible player.
+ * While [held] (a word card, the tap bar or the AI panel is open) the video is the learner's: no
+ * play mode moves it, and Shadowing's turn waits until they are done.
+ */
 @Composable
 internal fun StudyPlaybackEffect(
     study: ExploreStudy,
     lines: List<SubtitleSegment>,
     time: Long,
     paused: Boolean,
+    held: Boolean,
+    transport: StudyTransport,
     seek: (Long) -> Unit,
-    pause: () -> Unit,
-    resume: () -> Unit,
 ) {
-    if (study.mode == StudyPlayMode.NORMAL || lines.isEmpty()) return
+    if ((study.mode == StudyPlayMode.NORMAL && study.loop.lineId == null) || lines.isEmpty()) return
     val driver = remember(study.mode, study.repeats, lines.first().originalText) { StudyPlaybackDriver() }
+    val spotter = remember(driver) { SeekSpotter() }
     val scope = rememberCoroutineScope()
-    var shadow by remember(driver) { mutableStateOf<kotlinx.coroutines.Job?>(null) }
-    DisposableEffect(driver) { onDispose { shadow?.cancel() } }
-    LaunchedEffect(driver, time, paused) {
-        if (!paused) shadow?.cancel()
-        val tick = StudyTick("explore", time, "explore", paused, lines, StudySettings(playMode = study.mode, repeatCount = study.repeats))
-        when (val action = driver.tick(tick)) {
-            StudyAction.Pause -> pause()
+    val turn = remember(driver) { ShadowTurn() }
+    val nowHeld by rememberUpdatedState(held)
+    DisposableEffect(driver) {
+        val onSeek: (Long) -> Unit = { target ->
+            turn.cancel()
+            driver.learnerSeek(target)
+        }
+        study.onLearnerSeek = onSeek
+        onDispose {
+            turn.cancel()
+            if (study.onLearnerSeek === onSeek) study.onLearnerSeek = null
+        }
+    }
+    LaunchedEffect(driver, time, paused, held) {
+        turn.onPaused(paused)
+        val session = spotter.session(time, SystemClock.elapsedRealtime(), paused)
+        if (held) return@LaunchedEffect
+        val settings = StudySettings(playMode = study.mode, repeatCount = study.repeats)
+        val action = driver.tick(StudyTick("explore", time, session, paused, lines, settings, loopLineId = study.loop.lineId))
+        driver.takeLoopMove()?.let(study.loop::follow)
+        when (action) {
+            StudyAction.Pause -> transport.pause()
             is StudyAction.PlayFrom -> seek(action.ms)
             is StudyAction.Shadow -> {
-                pause()
-                shadow =
+                transport.pause()
+                turn.start(
                     scope.launch {
                         delay(action.lineMs.coerceIn(800L, 15000L))
-                        resume()
-                    }
+                        snapshotFlow { nowHeld }.first { !it }
+                        transport.play()
+                    },
+                )
             }
             else -> Unit
         }
+    }
+}
+
+/** Shadowing's wait after a line. The learner's own Play ends it; a tick from before its pause took hold does not. */
+private class ShadowTurn {
+    private var job: Job? = null
+    private var sawPause = false
+
+    fun start(wait: Job) {
+        cancel()
+        job = wait
+    }
+
+    fun onPaused(paused: Boolean) {
+        if (paused) {
+            sawPause = true
+        } else if (sawPause) {
+            cancel()
+        }
+    }
+
+    fun cancel() {
+        job?.cancel()
+        job = null
+        sawPause = false
     }
 }
 

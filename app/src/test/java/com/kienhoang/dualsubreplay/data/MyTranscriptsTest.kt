@@ -33,6 +33,13 @@ class MyTranscriptsTest {
     }
 
     @Test
+    fun styleCodesInAnSrtFileAreNotShownAsWords() {
+        val srt = "1\n00:00:01,000 --> 00:00:03,500\n{\\an8}{\\fad(200,200)}Hello {there}\n\n2\n00:00:04,000 --> 00:00:05,000\n{\\an8}\n"
+        assertEquals(listOf("Hello {there}"), parseMyTranscript(srt, durationMs = null)!!.cues.map { it.text })
+        assertEquals(listOf("Hello {there}"), parseWebSubtitleDocument(srt).map { it.text })
+    }
+
+    @Test
     fun webVttWithShortTimesAndCueSettingsIsRead() {
         val vtt = "WEBVTT\n\nNOTE made by hand\n\n00:05.000 --> 00:07.000 align:start\nShort form\n"
         val parsed = parseMyTranscript(vtt, durationMs = 60_000)!!

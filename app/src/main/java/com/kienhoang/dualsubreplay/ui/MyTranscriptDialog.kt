@@ -111,7 +111,7 @@ internal fun myTranscriptChoiceLabel(): String? {
 /** The open video's length while [videoId] is the one playing, else null. */
 internal fun playingDurationMs(videoId: String): Long? {
     val playing = WebVideoBridge.playback.value ?: return null
-    return if (playing.videoId == videoId) playing.durationMs else null
+    return if (playing.videoId == videoId) playing.videoLengthMs else null
 }
 
 /** Like [playingDurationMs], but updates the screen when the length becomes known. */
@@ -124,7 +124,7 @@ internal fun rememberPlayingDurationMs(videoId: String): Long? {
 
 private fun playingDurations(videoId: String): Flow<Long?> =
     WebVideoBridge.playback
-        .map { playing -> playing?.takeIf { it.videoId == videoId }?.durationMs }
+        .map { playing -> playing?.takeIf { it.videoId == videoId }?.videoLengthMs }
         .distinctUntilChanged()
 
 /** Steps of the timing shift's buttons, as in video players: a big step, then a fine one. */
