@@ -20,6 +20,10 @@ In progress. The owner asked on 2026-12-23 for bugs to be found and fixed; this 
 
   9. **Restore** chose between a saved word and its copy in the backup by the longer interval or the later due time. A word forgotten after the backup was made has a short interval, so the older, longer schedule won and the learner's newer review was lost.
   10. Many `.srt` files carry position codes such as `{\an8}`. They were shown, tapped and translated as words.
+
+  One more, in the GitHub build only:
+
+  11. With an Explore website tab open, a YouTube video shared to the app, offered by the assistant or behind a saved word opened as a page in that website tab: no player controls or subtitle panel for it, while its subtitles loaded unseen.
 - Goals: fix these with the code YouTube playback already uses, with tests.
 - Non-goals: new features, `.mp3` files, any change to YouTube playback, a new backup format.
 
@@ -33,7 +37,8 @@ In progress. The owner asked on 2026-12-23 for bugs to be found and fixed; this 
 - Subtitle names: `movie.ara.srt` is Arabic, but `Big Ben.srt` is not Bengali: the added codes count only after a dot or an underscore.
 - **Restore** keeps whichever copy of a word was reviewed last. The interval and due time decide only when that is equal. Nothing else about a restore changes, and older backup files still work.
 - Style codes in braces that start with a backslash are not shown; other text in braces, such as `{laughs}`, stays.
-- Invariants: 1 to 8 are in the GitHub build only; 9 and 10 reach both builds. No new permission or library, no new text, no new automatic AI calls.
+- A video from outside the menu opens in its own tab when a website tab is open. With all 10 tabs in use it opens in the last video tab, or in the open tab when all are websites.
+- Invariants: 1 to 8 and 11 are in the GitHub build only; 9 and 10 reach both builds. No new permission or library, no new text, no new automatic AI calls.
 
 ## Plan
 
@@ -42,10 +47,11 @@ In progress. The owner asked on 2026-12-23 for bugs to be found and fixed; this 
 3. `StudyTransport` lets the tap bar and play modes steer a local video or a web page's video.
 4. Language codes, the message and the removal.
 5. `reviewedLater` compares the time of the last review (or the due time minus the interval for words from before that was stored). `SUBTITLE_STYLE_CODE` is removed by both subtitle readers.
+6. `BrowserTabs.readyForVideoPage` picks the tab for `BrowserTabController.navigateToUrl`.
 
 ## Acceptance criteria
 
-- [ ] `ExplorePlayerBugsTest`, `LocalVideosTest`, `WebBrowserSessionTest`, `BackupSharingTest` and `MyTranscriptsTest` pass; the repeat and loop tests fail with a constant session, and the restore and style code tests fail with the old code.
+- [ ] `ExplorePlayerBugsTest`, `LocalVideosTest`, `WebBrowserSessionTest`, `BackupSharingTest`, `MyTranscriptsTest` and `BrowserTabsTest` pass; the repeat and loop tests fail with a constant session, and the restore, style code and tab tests fail with the old code.
 - [ ] CI is green, and the UI screenshots look right.
 - [ ] On a phone: the scenarios under Validation.
 
@@ -60,6 +66,7 @@ In progress. The owner asked on 2026-12-23 for bugs to be found and fixed; this 
 | Place | Play a local video, set 1.5x, open another app for a minute, come back: same place, same speed | Owner's phone |
 | Seeks and loop | Tap lines and use **Loop line**: each starts at its first word | Owner's phone |
 | Repeat | Study → **Repeat each line** ×3: each line plays the same number of times | Owner's phone |
+| Shared video | Open a website from Explore, then share a YouTube video to the app: it opens in a new tab with subtitles, and the website tab is still in the menu | Owner's phone |
 | Web video | Tap a word under a web page's video: it pauses, and the meaning is in the page's languages | Owner's phone |
 
 ## Release intent
@@ -69,4 +76,4 @@ Reaches the shipped GitHub APK; no release label.
 ## Results (fill after implementation)
 
 - Implementation & deviations: as planned.
-- Validation (passed / failed / not run): the new pure tests were run outside Gradle against the same code and passed; with a constant session the repeat and loop tests failed, and with the old restore and subtitle code their two new tests failed. See the pull request for CI. Not tried on a phone.
+- Validation (passed / failed / not run): the new pure tests were run outside Gradle against the same code and passed; with a constant session the repeat and loop tests failed, and with the old restore, subtitle and tab code their four new tests failed. See the pull request for CI. Not tried on a phone.
