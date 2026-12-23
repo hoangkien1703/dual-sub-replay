@@ -5,7 +5,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import java.io.File
 
-/** Word tables read in place (docs/specs/2026-12-23-faster-start.md). */
+/** Word tables read in place (docs/specs/2026-12-23-lighter-pronunciations.md). */
 class SortedLinesTest {
     @Test
     fun aKeyGivesTheRestOfItsLine() {
