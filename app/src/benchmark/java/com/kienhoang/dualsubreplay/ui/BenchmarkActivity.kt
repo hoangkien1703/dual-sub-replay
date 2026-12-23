@@ -24,7 +24,9 @@ class BenchmarkActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             MaterialTheme {
-                if (intent.getStringExtra("journey") == "translation") {
+                if (intent.getStringExtra("journey") == "player") {
+                    PlayerJourney()
+                } else if (intent.getStringExtra("journey") == "translation") {
                     var result by remember { mutableStateOf("Evaluating translations…") }
                     LaunchedEffect(Unit) { result = evaluateTranslation(this@BenchmarkActivity) }
                     androidx.compose.material3.Text(result)
