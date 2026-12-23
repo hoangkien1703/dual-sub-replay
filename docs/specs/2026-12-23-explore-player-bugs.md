@@ -30,9 +30,13 @@ In progress. The owner asked on 2026-12-23 for bugs to be found and fixed; this 
   12. The sleep timer's **End of video** took the end of an ad for the end of the video and paused it early. Both builds.
   13. AI subtitles started during an ad used the ad's length as the video's: they stopped after the first 5 minutes and were saved as complete. A pasted transcript without times was squeezed into the ad's length. AI subtitles are in the GitHub build only.
 
-  The last one is in translation, in both builds:
+  One is in translation, in both builds:
 
   14. When the connection was lost while Google Translate's reply was still arriving, the app did not count that as "Google can't be reached". It skipped the next address and the retries, and during the check whether Google is back, the subtitles gave way to an error message.
+
+  The last one is in **Skip sponsors**, in the GitHub build only:
+
+  15. When SponsorBlock could not be reached as a video opened, it was not asked again, so that video's sponsor parts all played. While it was slow to answer (up to 10 seconds), the app did not tap YouTube's Skip button on an ad.
 - Goals: fix these with the code YouTube playback already uses, with tests.
 - Non-goals: new features, `.mp3` files, any other change to YouTube playback, a new backup format.
 
@@ -50,7 +54,8 @@ In progress. The owner asked on 2026-12-23 for bugs to be found and fixed; this 
 - The sleep timer's **End of video** ignores ads: it pauses at the video's own end, or when the next video starts, even with an ad.
 - While an ad plays the video's length counts as unknown. AI subtitles then go on until the video has no more parts, as they already did for an unknown length.
 - A connection lost during Google Translate's reply is handled like one that could not be opened: the next address, the retries, then the device's translation. It never replaces subtitles that already show.
-- Invariants: 1 to 8 and 11 are in the GitHub build only; the others reach both builds, except the AI subtitles in 13. No new permission or library, no new text, no new automatic AI calls.
+- SponsorBlock is asked again 5 seconds, 30 seconds and 2 minutes after a failure, then no more for that video. The ad check never waits for it.
+- Invariants: 1 to 8, 11 and 15 are in the GitHub build only; the others reach both builds, except the AI subtitles in 13. No new permission or library, no new text, no new automatic AI calls.
 
 ## Plan
 
@@ -62,10 +67,11 @@ In progress. The owner asked on 2026-12-23 for bugs to be found and fixed; this 
 6. `BrowserTabs.readyForVideoPage` picks the tab for `BrowserTabController.navigateToUrl`.
 7. `reachedEnd` returns false during an ad. `WebVideoPlayback.videoLengthMs` is null during an ad and replaces `durationMs` where the length is saved.
 8. `GoogleWebTranslator.readReply` turns an `IOException` into the same `GoogleTranslateException` as a failed connection.
+9. `SponsorParts` loads the open video's parts beside the ad loop and asks again after a failure.
 
 ## Acceptance criteria
 
-- [ ] `ExplorePlayerBugsTest`, `LocalVideosTest`, `WebBrowserSessionTest`, `BackupSharingTest`, `MyTranscriptsTest`, `BrowserTabsTest`, `SleepTimerTest`, `WebVideoPlaybackTest` and `GoogleWebTranslatorTest` pass; the repeat and loop tests fail with a constant session, and the restore, style code and tab tests fail with the old code.
+- [ ] `ExplorePlayerBugsTest`, `LocalVideosTest`, `WebBrowserSessionTest`, `BackupSharingTest`, `MyTranscriptsTest`, `BrowserTabsTest`, `SleepTimerTest`, `WebVideoPlaybackTest`, `GoogleWebTranslatorTest` and `SponsorSegmentsTest` pass; the repeat and loop tests fail with a constant session, and the restore, style code and tab tests fail with the old code.
 - [ ] CI is green, and the UI screenshots look right.
 - [ ] On a phone: the scenarios under Validation.
 
@@ -91,4 +97,4 @@ Reaches the shipped GitHub APK; no release label.
 ## Results (fill after implementation)
 
 - Implementation & deviations: as planned.
-- Validation (passed / failed / not run): the new pure tests were run outside Gradle against the same code and passed; with a constant session the repeat and loop tests failed, and with the old restore, subtitle and tab code their four new tests failed. The Google Translate test runs only in CI. See the pull request for CI. Not tried on a phone.
+- Validation (passed / failed / not run): the new pure tests were run outside Gradle against the same code and passed; with a constant session the repeat and loop tests failed, and with the old restore, subtitle and tab code their four new tests failed. The Google Translate and SponsorBlock tests run only in CI. See the pull request for CI. Not tried on a phone.
