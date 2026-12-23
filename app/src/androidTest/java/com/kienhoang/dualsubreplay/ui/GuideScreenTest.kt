@@ -3,6 +3,7 @@ package com.kienhoang.dualsubreplay.ui
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getBoundsInRoot
@@ -78,6 +79,7 @@ class GuideScreenTest {
 
         composeRule.onNodeWithTag("guide_next").performClick()
         composeRule.onNodeWithText("Replay any line instantly").assertIsDisplayed()
+        composeRule.onNodeWithTag("guide_replay_picture").assertIsDisplayed()
 
         composeRule.onNodeWithTag("guide_next").performClick()
         composeRule.onNodeWithText("Set a daily goal").assertIsDisplayed()
@@ -92,6 +94,21 @@ class GuideScreenTest {
         composeRule.onNodeWithTag("guide_done").performClick()
 
         composeRule.runOnIdle { assertEquals(30, result) }
+    }
+
+    @Test
+    fun replayPageShowsTheCafeInTheChosenLanguages() {
+        composeRule.setContent {
+            DualSubTheme { GuideScreen(onFinish = {}, learning = "ja", native = "vi") }
+        }
+
+        composeRule.onNodeWithTag("guide_next").performClick()
+        composeRule.waitForIdle()
+        composeRule
+            .onNodeWithTag("guide_replay_picture")
+            .assertIsDisplayed()
+            .assertContentDescriptionEquals("Caption panel listing subtitle lines with replay buttons")
+        saveUiEvidence("guide-replay-picture")
     }
 
     @Test
