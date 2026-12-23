@@ -302,6 +302,7 @@ private fun LocalVideoPlayer(
                 layout.width = mp.videoWidth
                 layout.videoHeight = mp.videoHeight
                 layout.portrait = mp.videoHeight > mp.videoWidth
+                layout.soundOnly = isSoundOnly(mp)
                 failed = false
                 if (dur > 0L) durationMs = dur
                 isPlaying = plays
@@ -494,6 +495,7 @@ private fun LocalVideoPlayerSurface(
         contentAlignment = Alignment.Center,
     ) {
         VideoSurface(view, layout)
+        if (layout.soundOnly) SoundOnlyNote(covered = controlsShowing || pinned || failed)
         if (failed) {
             Text(
                 stringResource(R.string.explore_error),
@@ -556,6 +558,18 @@ private fun LocalVideoPlayerSurface(
             )
         }
     }
+}
+
+/** An audio file has no picture: a note stands in its place, unless something else is there. */
+@Composable
+private fun SoundOnlyNote(covered: Boolean) {
+    if (covered) return
+    Icon(
+        Icons.Default.MusicNote,
+        contentDescription = null,
+        tint = Color.White.copy(alpha = 0.6f),
+        modifier = Modifier.size(56.dp).testTag("explore_sound_only"),
+    )
 }
 
 @Composable
@@ -1056,6 +1070,9 @@ private class VideoLayout(
     private val prefs = context.getSharedPreferences("explore_places", 0)
     private val key = "layout_$id"
     var portrait by mutableStateOf(false)
+
+    /** The file has sound and no picture, such as an MP3. */
+    var soundOnly by mutableStateOf(false)
     var videoHeight by androidx.compose.runtime.mutableIntStateOf(0)
     var width by androidx.compose.runtime.mutableIntStateOf(0)
     var height by mutableFloatStateOf(prefs.getFloat(key, 0f))
