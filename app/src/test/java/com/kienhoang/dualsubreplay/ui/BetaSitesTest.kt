@@ -81,7 +81,7 @@ class BetaSitesTest {
         listOf(".m-nav-openapp", ".m-video-main-launchapp", ".bstar-header__openapp", ".interactive__download", ".fixed-wrapper")
             .forEach { selector -> assertTrue(selector, script.contains(selector)) }
         assertFalse(script.contains("youtube"))
-        assertTrue(webCaptionVisibilityScript(true).contains(".player-mobile-ass-subtitle"))
+        assertTrue(webCaptionVisibilityScript(PageCaptions.HIDDEN).contains(".player-mobile-ass-subtitle"))
     }
 
     @Test

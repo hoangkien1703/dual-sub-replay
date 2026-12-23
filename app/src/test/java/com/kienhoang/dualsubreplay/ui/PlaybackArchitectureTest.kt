@@ -291,8 +291,8 @@ class PlaybackArchitectureTest {
             webLiveCaptionConfigurationScript(true),
             webLiveCaptionConfigurationScript(false),
             webCaptionTrackSyncScript(CaptionTrackTarget("abcdefghijk", "ja", generated = false)),
-            webCaptionVisibilityScript(true),
-            webCaptionVisibilityScript(false),
+            webCaptionVisibilityScript(PageCaptions.HIDDEN),
+            webCaptionVisibilityScript(PageCaptions.SHOWN),
         )
         scripts.forEach { script ->
             assertFalse(script.contains("dualsub-settings-overlay"))

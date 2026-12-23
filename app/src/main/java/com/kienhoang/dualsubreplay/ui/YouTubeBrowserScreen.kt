@@ -479,7 +479,7 @@ internal fun SingleYouTubePage(
     onPlaybackSecond: (videoId: String, second: Float, liveCaption: LiveCaptionSample?, sessionId: String) -> Unit,
     onPlaybackPaused: (String, Boolean) -> Unit = { _, _ -> },
     liveCaptionCaptureEnabled: Boolean = false,
-    suppressPageCaptions: Boolean = false,
+    pageCaptions: PageCaptions = PageCaptions.SHOWN,
     captionTrackTarget: CaptionTrackTarget? = null,
     fullscreenOverlay: (@Composable BoxScope.() -> Unit)? = null,
     modifier: Modifier = Modifier,
@@ -497,7 +497,7 @@ internal fun SingleYouTubePage(
     val currentOnPlaybackSecond by rememberUpdatedState(onPlaybackSecond)
     val currentOnPlaybackPaused by rememberUpdatedState(onPlaybackPaused)
     val currentLiveCaptionCaptureEnabled by rememberUpdatedState(liveCaptionCaptureEnabled)
-    val currentSuppressPageCaptions by rememberUpdatedState(suppressPageCaptions)
+    val currentPageCaptions by rememberUpdatedState(pageCaptions)
     val currentCaptionTrackTarget by rememberUpdatedState(captionTrackTarget)
     var canGoBack by remember { mutableStateOf(false) }
     var lifecycleStarted by remember {
@@ -726,7 +726,7 @@ internal fun SingleYouTubePage(
                         // Keeps a Bilibili sign-in, whose cookies the subtitle requests send.
                         cookies.flush()
                         hideBilibiliAppOverlay(view)
-                        view.evaluateJavascript(webCaptionVisibilityScript(currentSuppressPageCaptions), null)
+                        view.evaluateJavascript(webCaptionVisibilityScript(currentPageCaptions), null)
                     }
                     if (url?.let(::isVideoSiteUrl) == true && playsOffScreen()) {
                         evaluateKeepPlayingWhenHiddenScript(view)
@@ -741,7 +741,7 @@ internal fun SingleYouTubePage(
                             null,
                         )
                         view.evaluateJavascript(
-                            webCaptionVisibilityScript(currentSuppressPageCaptions),
+                            webCaptionVisibilityScript(currentPageCaptions),
                             null,
                         )
                     }
@@ -822,9 +822,9 @@ internal fun SingleYouTubePage(
         webView.loadUrl(initialUrl)
     }
 
-    LaunchedEffect(webView, suppressPageCaptions) {
+    LaunchedEffect(webView, pageCaptions) {
         if (webView.url.orEmpty().let(::isVideoSiteUrl)) {
-            webView.evaluateJavascript(webCaptionVisibilityScript(suppressPageCaptions), null)
+            webView.evaluateJavascript(webCaptionVisibilityScript(pageCaptions), null)
         }
     }
 
