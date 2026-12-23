@@ -975,10 +975,6 @@ internal fun aiSettingValues(setting: AiSetting): String =
 /** What the settings [aiSettingValues] doesn't list take. */
 private fun otherSettingValues(setting: AiSetting): String =
     when (setting) {
-        AiSetting.EASY_LINE_TRANSLATION ->
-            choiceList(setting.choices) +
-                " (a line whose words are all easy plays without its translation, and pausing shows it; known counts only known " +
-                "words, a1 to b2 also count English words up to that CEFR level and Chinese words up to HSK 1 to 4)"
         AiSetting.BILIBILI, AiSetting.BILIBILI_TV ->
             choiceList(setting.choices) +
                 " (Settings → Beta: watch bilibili.com (bilibili) or bilibili.tv (bilibili_international) videos with dual " +
@@ -1077,6 +1073,10 @@ private fun otherSettingValues(setting: AiSetting): String =
 /** What the Word learning and other settings [otherSettingValues] doesn't list take. */
 private fun wordLearningSettingValues(setting: AiSetting): String =
     when (setting) {
+        AiSetting.EASY_LINE_TRANSLATION ->
+            choiceList(setting.choices) +
+                " (a line whose words are all easy plays without its translation, and pausing shows it; known counts only known " +
+                "words, a1 to b2 also count English words up to that CEFR level and Chinese words up to HSK 1 to 4)"
         AiSetting.PAUSE_AFTER_REPLAY ->
             choiceList(setting.choices) +
                 " (Pause after replaying a line: when the user taps a subtitle line to replay it, pause once that line " +
