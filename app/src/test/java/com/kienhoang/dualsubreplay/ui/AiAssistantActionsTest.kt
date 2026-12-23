@@ -5,6 +5,7 @@ import com.kienhoang.dualsubreplay.assistant.AI_APP_COLORS
 import com.kienhoang.dualsubreplay.assistant.AI_APP_LANGUAGES
 import com.kienhoang.dualsubreplay.assistant.AI_CARD_FRONTS
 import com.kienhoang.dualsubreplay.assistant.AI_DAILY_GOALS
+import com.kienhoang.dualsubreplay.assistant.AI_EASY_LINES
 import com.kienhoang.dualsubreplay.assistant.AI_KNOWN_WORDS_AFTER
 import com.kienhoang.dualsubreplay.assistant.AI_KNOWN_WORDS_MODES
 import com.kienhoang.dualsubreplay.assistant.AI_LISTEN_HIDDEN_PLAYS
@@ -70,6 +71,7 @@ class AiAssistantActionsTest {
         assertEquals(PageTokenMode.entries.map { it.storageValue }, AI_PAGE_TOKEN_MODES)
         assertEquals(KnownWordsMode.entries.map { it.storageValue }, AI_KNOWN_WORDS_MODES)
         assertEquals(KNOWN_WORDS_AFTER_CHOICES.map { it.toString() }, AI_KNOWN_WORDS_AFTER)
+        assertEquals(EasyLineLevel.entries.map { it.storageValue }, AI_EASY_LINES)
         assertEquals(LISTEN_HIDDEN_PLAYS_RANGE.map { it.toString() }, AI_LISTEN_HIDDEN_PLAYS)
         assertEquals(LISTEN_SHOWN_PLAYS_RANGE.map { it.toString() }, AI_LISTEN_SHOWN_PLAYS)
         assertEquals(FlashcardApp.entries.map { it.storageValue }, AI_SEND_TO_APPS)
@@ -95,6 +97,7 @@ class AiAssistantActionsTest {
                         skipSilence = SkipSilence.JUMP,
                         knownWordsMode = KnownWordsMode.MANUAL,
                         knownWordsAfter = 20,
+                        easyLines = EasyLineLevel.B1,
                         blurBox = true,
                         kanjiDetails = false,
                         pageTokenCaptions = PageTokenMode.ON,

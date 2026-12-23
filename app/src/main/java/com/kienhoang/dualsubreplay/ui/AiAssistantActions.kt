@@ -350,6 +350,7 @@ private fun aiReplaySettingValue(
         AiSetting.OVERLAY_LINE_BUTTONS -> onOff(study.overlayLineButtons)
         AiSetting.MARK_LEARNING_WORDS -> onOff(study.markLearningWords)
         AiSetting.MARK_LOOKED_UP_WORDS -> onOff(study.markLookedUpWords)
+        AiSetting.EASY_LINE_TRANSLATION -> study.easyLines.storageValue
         AiSetting.SLOW_REPLAY -> if (study.slowReplay) study.slowReplaySpeed.storageValue else "off"
         AiSetting.PAUSE_AFTER_REPLAY -> onOff(study.pauseAfterReplay)
         AiSetting.CARD_TRANSLATION -> study.cardTranslation.storageValue
@@ -858,6 +859,8 @@ internal class AppAiActions(
             AiSetting.OVERLAY_LINE_BUTTONS -> editor.putBoolean(OVERLAY_LINE_BUTTONS_PREFERENCE, value == "on")
             AiSetting.MARK_LEARNING_WORDS -> editor.putBoolean(MARK_LEARNING_WORDS_PREFERENCE, value == "on")
             AiSetting.MARK_LOOKED_UP_WORDS -> editor.putBoolean(MARK_LOOKED_UP_WORDS_PREFERENCE, value == "on")
+            AiSetting.EASY_LINE_TRANSLATION ->
+                editor.putString(EASY_LINE_TRANSLATION_PREFERENCE, storedEasyLineLevel(value).storageValue)
             AiSetting.SLOW_REPLAY -> {
                 editor.putBoolean(SLOW_REPLAY_PREFERENCE, value != "off")
                 if (value != "off") editor.putString(SLOW_REPLAY_SPEED_PREFERENCE, storedSlowReplaySpeed(value).storageValue)
@@ -1081,6 +1084,7 @@ internal class AppAiActions(
                 }
             AiSetting.MARK_LEARNING_WORDS -> switch(R.string.study_mark_learning_words_title, value)
             AiSetting.MARK_LOOKED_UP_WORDS -> switch(R.string.study_mark_looked_up_words_title, value)
+            AiSetting.EASY_LINE_TRANSLATION -> named(R.string.study_easy_lines_title, string(storedEasyLineLevel(value).labelRes))
             else -> flashcardSettingLabel(setting, value)
         }
 

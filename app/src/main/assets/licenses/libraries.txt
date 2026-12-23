@@ -68,7 +68,9 @@ Kanji details on the word card use these data files (not under the Apache Licens
 - KanjiVG r20260714 (stroke order and parts): Copyright Ulrich Apel and contributors, used under
   the Creative Commons Attribution-ShareAlike 3.0 licence (https://kanjivg.tagaini.net).
 - The app's kanji files made from them (learner-data/ja-kanji.txt and ja-kanji-strokes.txt) are
-  shared under the same licences. The memory stories and radical names are written for this app
+  shared under the same licences. The app holds the stroke paths in a packed form
+  (ja-kanji-strokes.bin, positions rounded to 1/100); the readable list is in its source code
+  (https://github.com/hoangkien1703/dual-sub-replay). The memory stories and radical names are written for this app
   and are under its MIT licence.
 
 Chinese character details use Make Me a Hanzi (stroke order under the Arphic Public License,

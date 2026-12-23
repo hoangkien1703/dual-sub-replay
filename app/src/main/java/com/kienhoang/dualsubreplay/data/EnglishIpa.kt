@@ -24,19 +24,11 @@ internal object EnglishIpa {
 }
 
 /** Reads `en-ipa.txt`: "word<TAB>ipa[,ipa]" lines, "#" comments. */
-internal fun readEnglishIpa(input: InputStream): Map<String, String> {
-    val entries = HashMap<String, String>(INITIAL_CAPACITY)
-    input.bufferedReader(Charsets.UTF_8).forEachLine { line ->
-        if (line.isEmpty() || line.startsWith("#")) return@forEachLine
-        val tab = line.indexOf('\t')
-        if (tab > 0 && tab < line.length - 1) entries[line.substring(0, tab)] = line.substring(tab + 1)
-    }
-    return entries
-}
+internal fun readEnglishIpa(input: InputStream): SortedLines = SortedLines(input.readBytes(), '\t')
 
 /** [word]'s pronunciations from [table], each between slashes; null for a word the table lacks. */
 internal fun englishIpa(
-    table: Map<String, String>,
+    table: SortedLines,
     word: String,
 ): String? {
     val key =
@@ -66,5 +58,3 @@ internal fun wordReading(selection: LearningWordSelection): String? =
         ?: selection
             .takeIf { !it.isPhrase && isEnglishLanguage(it.wordLanguage) }
             ?.let { EnglishIpa.of(it.token.text) }
-
-private const val INITIAL_CAPACITY = 65_536

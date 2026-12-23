@@ -254,6 +254,7 @@ class SubtitleWordHighlightTest {
                 MARK_NEW_WORDS_PREFERENCE,
                 MARK_LEARNING_WORDS_PREFERENCE,
                 MARK_LOOKED_UP_WORDS_PREFERENCE,
+                EASY_LINE_TRANSLATION_PREFERENCE,
                 ANKIDROID_PREFERENCE,
                 SEND_TO_APP_PREFERENCE,
                 ANKICONNECT_DECK_PREFERENCE,

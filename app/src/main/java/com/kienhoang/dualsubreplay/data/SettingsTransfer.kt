@@ -150,6 +150,7 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "mark_new_words" to share(B),
         "mark_learning_words" to share(B),
         "mark_looked_up_words" to share(B),
+        "easy_line_translation" to share(S),
         // Study tools and flashcards; which flashcard app and deck depends on this phone's apps.
         "study_play_mode" to share(S),
         "study_repeat_count" to share(I),
