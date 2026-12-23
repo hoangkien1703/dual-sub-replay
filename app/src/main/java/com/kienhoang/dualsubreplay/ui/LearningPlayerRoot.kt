@@ -789,8 +789,9 @@ private fun LearningOverlayLayer(
     }
     val noCaptionsAction = if (IS_PLAY_BUILD) null else noCaptionsOverlayAction(overlayState, keyReady, song)
     val noFreeLyricsText = stringResource(R.string.ai_transcript_no_free_lyrics)
+    val easyLines = rememberEasyLines(state)
     val content =
-        learningOverlayContent(overlayState, listeningPractice)?.let { base ->
+        learningOverlayContent(overlayState, listeningPractice)?.withoutEasyTranslation(easyLines)?.let { base ->
             val status = if (keyReady && overlayState.noFreeLyrics()) noFreeLyricsText else base.statusText
             base.copy(
                 noCaptionsAction = noCaptionsAction,
