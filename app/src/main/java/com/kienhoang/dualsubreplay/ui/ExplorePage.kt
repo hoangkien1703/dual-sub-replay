@@ -51,6 +51,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.assistant.AiScreenLine
 import com.kienhoang.dualsubreplay.data.LocalVideo
 import com.kienhoang.dualsubreplay.data.LocalVideoStore
 import com.kienhoang.dualsubreplay.data.localVideoId
@@ -78,6 +79,9 @@ internal fun exploreStore(context: Context): LocalVideoStore = LocalVideoStore(F
 internal fun ExplorePage(
     state: DualSubUiState,
     actions: ExploreActions,
+    pronouncer: WordPronouncer? = null,
+    aiOverlay: (@Composable () -> Unit)? = null,
+    onCurrentLine: (AiScreenLine?) -> Unit = {},
     onOpenWebBrowser: () -> Unit = {},
     onOpenLink: (String) -> Unit = {},
     onTab: (Long) -> Unit = {},
@@ -90,7 +94,10 @@ internal fun ExplorePage(
     var recent by remember { mutableStateOf<List<LocalVideo>>(emptyList()) }
     var open by remember { mutableStateOf<LocalVideo?>(null) }
     var fullscreen by remember { mutableStateOf(false) }
+    val aiPanelOpen = rememberAiPanelOpen()
     LaunchedEffect(store) { recent = withContext(Dispatchers.IO) { store.recent() } }
+    LaunchedEffect(open) { if (open == null) onCurrentLine(null) }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { onCurrentLine(null) } }
     val keep: (List<LocalVideo>) -> Unit = { videos ->
         recent = videos
         scope.launch(Dispatchers.IO) { store.saveRecent(videos) }
@@ -111,50 +118,55 @@ internal fun ExplorePage(
     val back = {
         if (fullscreen) fullscreen = false else open = null
     }
-    FullScreenPage(onDismiss, backClosesPage = open == null, onBackStep = back) { close ->
-        Surface(Modifier.fillMaxSize()) {
-            Column(Modifier.safeDrawingPadding()) {
-                val video = open
-                if (video == null) {
-                    ExploreHome(
-                        recent = recent,
-                        tabs = state.browserTabs.tabs,
-                        onTab = {
-                            onTab(it)
-                            close()
-                        },
-                        onOpenLink = {
-                            onOpenLink(it)
-                            close()
-                        },
-                        onOpenFile = { pick.launch(arrayOf("video/*")) },
-                        onOpenWebBrowser = {
-                            onOpenWebBrowser()
-                            close()
-                        },
-                        onPlay = play,
-                        onRemove = { removed ->
-                            forgetVideo(context, store, removed)
-                            keep(recent.filter { it.id != removed.id })
-                        },
-                        onOpenSettings = onOpenSettings,
-                        onClose = close,
-                    )
-                } else {
-                    // In picture-in-picture the small window shows only the video and its line.
-                    val pinned = LocalVideoWindow.current?.pinned == true
-                    if (!fullscreen && !pinned) ExploreHeader(video.name, onBack = { open = null })
-                    ExploreVideo(
-                        state = state,
-                        actions = actions,
-                        store = store,
-                        video = video,
-                        fullscreen = fullscreen,
-                        onToggleFullscreen = { fullscreen = !fullscreen },
-                        onPosition = { positionMs, durationMs -> keep(withVideoPosition(recent, video.id, positionMs, durationMs)) },
-                    )
+    FullScreenPage(onDismiss, backClosesPage = open == null && !aiPanelOpen, onBackStep = back) { close ->
+        Box(Modifier.fillMaxSize()) {
+            Surface(Modifier.fillMaxSize()) {
+                Column(Modifier.safeDrawingPadding()) {
+                    val video = open
+                    if (video == null) {
+                        ExploreHome(
+                            recent = recent,
+                            tabs = state.browserTabs.tabs,
+                            onTab = {
+                                onTab(it)
+                                close()
+                            },
+                            onOpenLink = {
+                                onOpenLink(it)
+                                close()
+                            },
+                            onOpenFile = { pick.launch(arrayOf("video/*")) },
+                            onOpenWebBrowser = {
+                                onOpenWebBrowser()
+                                close()
+                            },
+                            onPlay = play,
+                            onRemove = { removed ->
+                                forgetVideo(context, store, removed)
+                                keep(recent.filter { it.id != removed.id })
+                            },
+                            onOpenSettings = onOpenSettings,
+                            onClose = close,
+                        )
+                    } else {
+                        // In picture-in-picture the small window shows only the video and its line.
+                        val pinned = LocalVideoWindow.current?.pinned == true
+                        if (!fullscreen && !pinned) ExploreHeader(video.name, onBack = { open = null })
+                        ExploreVideo(
+                            state = state,
+                            actions = actions,
+                            store = store,
+                            video = video,
+                            fullscreen = fullscreen,
+                            onToggleFullscreen = { fullscreen = !fullscreen },
+                            onPosition = { positionMs, durationMs -> keep(withVideoPosition(recent, video.id, positionMs, durationMs)) },
+                            pronouncer = pronouncer,
+                            onCurrentLine = onCurrentLine,
+                        )
+                    }
                 }
             }
+            aiOverlay?.invoke()
         }
     }
 }
