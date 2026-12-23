@@ -28,6 +28,32 @@ class CaptionVisibilityTest {
         }
     }
 
+    @Test fun theOverlayKeepsYouTubeCaptionsPickedInAnotherLanguage() {
+        val state = DualSubUiState(activeVideoId = "dQw4w9WgXcQ")
+        val overlay = PlayerExperienceMode.SCROLL_FRIENDLY_OVERLAY
+        val panel = PlayerExperienceMode.TRANSCRIPT_PANEL
+        assertEquals(PageCaptions.SHOWN, pageCaptions(state, liveCapture = false, panel))
+        assertEquals(PageCaptions.HIDDEN_UNLESS_OWN_PICK, pageCaptions(state, liveCapture = false, overlay))
+        assertEquals(PageCaptions.HIDDEN_UNLESS_OWN_PICK, pageCaptions(state, liveCapture = true, panel))
+    }
+
+    @Test fun youTubeCaptionsStayHiddenWhereTheyFeedOrGiveAwayTheLine() {
+        val state = DualSubUiState(activeVideoId = "dQw4w9WgXcQ")
+        val overlay = PlayerExperienceMode.SCROLL_FRIENDLY_OVERLAY
+        listOf(
+            state.copy(liveFallback = true),
+            state.copy(originalVisibility = CaptionVisibility.PAUSED),
+            state.copy(translatedVisibility = CaptionVisibility.NEVER),
+            state.copy(studyPlayMode = StudyPlayMode.DICTATION),
+        ).forEach { assertEquals(PageCaptions.HIDDEN, pageCaptions(it, liveCapture = true, overlay)) }
+    }
+
+    @Test fun theHidingRuleLeavesOutThePageThatHoldsAnOwnPick() {
+        val unlessPicked = webCaptionVisibilityScript(PageCaptions.HIDDEN_UNLESS_OWN_PICK)
+        assertTrue(unlessPicked.contains("html:not([$OWN_PAGE_CAPTIONS_ATTRIBUTE]) .caption-window,"))
+        assertFalse(webCaptionVisibilityScript(PageCaptions.HIDDEN).contains(OWN_PAGE_CAPTIONS_ATTRIBUTE))
+    }
+
     @Test fun missingAndUnknownPreferencesPreserveBothTracks() {
         assertEquals(CaptionVisibility.ALWAYS, storedCaptionVisibility(null))
         assertEquals(CaptionVisibility.ALWAYS, storedCaptionVisibility("future"))

@@ -18,6 +18,9 @@ internal const val LIVE_CAPTION_CAPTURE_STATE_KEY = "__dualSubLiveCaptionV1"
 internal const val MAX_LIVE_CAPTION_TEXT_LENGTH = 4_096
 internal const val CAPTION_TRACK_SYNC_STATE_KEY = "__dualSubCaptionTrackV1"
 
+/** On the page's root element while YouTube shows captions the user picked in another language than the app's track. */
+internal const val OWN_PAGE_CAPTIONS_ATTRIBUTE = "data-dual-sub-own-captions"
+
 internal data class WebPlaybackSnapshot(
     val url: String,
     val currentSecond: Float?,
@@ -576,7 +579,8 @@ private val CAPTION_TRACK_SYNC_FUNCTIONS =
       } catch (_) {}
       return track;
     };
-    sync.run = function() {
+    sync.step = function() {
+      sync.ownPick = false;
       if (!sync.trustedOrigin()) return 'untrusted';
       const player = sync.player();
       if (!player) return 'pending';
@@ -594,7 +598,11 @@ private val CAPTION_TRACK_SYNC_FUNCTIONS =
         return 'matched';
       }
       // Once the page showed our choice, a different track is the user's own pick.
-      if (sync.key === choiceKey && (sync.matched || sync.attempts >= 5)) return 'kept';
+      if (sync.key === choiceKey && (sync.matched || sync.attempts >= 5)) {
+        sync.ownPick = sync.matched &&
+          (!!active.translationLanguage || sync.base(active.languageCode) !== sync.base(wanted.languageCode));
+        return 'kept';
+      }
       if (sync.key !== choiceKey) {
         sync.key = choiceKey;
         sync.matched = false;
@@ -606,6 +614,15 @@ private val CAPTION_TRACK_SYNC_FUNCTIONS =
         player.setOption('captions', 'track', sync.optionTrack(player, wanted));
       } catch (_) {}
       return 'switched';
+    };
+    sync.run = function() {
+      const result = sync.step();
+      const root = document.documentElement;
+      // Written only on a change: this runs on every poll.
+      if (root && root.hasAttribute('$OWN_PAGE_CAPTIONS_ATTRIBUTE') !== sync.ownPick) {
+        root.toggleAttribute('$OWN_PAGE_CAPTIONS_ATTRIBUTE', sync.ownPick);
+      }
+      return result;
     };
     """.trim()
 
@@ -655,13 +672,28 @@ internal val WEB_HIDE_OPEN_APP_SCRIPT: String =
     })();
     """.trimIndent()
 
+/** What happens to YouTube's own captions on the player while the app shows its subtitles. */
+internal enum class PageCaptions {
+    SHOWN,
+
+    /** Hidden, so a line never shows twice, except captions in another language the user picked on the page. */
+    HIDDEN_UNLESS_OWN_PICK,
+    HIDDEN,
+}
+
 /**
  * Hides only YouTube's rendered player captions while our bilingual learning overlay is active.
  * The user's YouTube caption preference is left untouched and becomes visible again when the style
- * element is removed.
+ * element is removed. The page marks captions the user picked in another language itself
+ * ([OWN_PAGE_CAPTIONS_ATTRIBUTE], set by [webCaptionTrackSyncScript]).
  */
-internal fun webCaptionVisibilityScript(hidden: Boolean): String {
-    val hiddenLiteral = if (hidden) "true" else "false"
+internal fun webCaptionVisibilityScript(captions: PageCaptions): String {
+    val hiddenLiteral = if (captions == PageCaptions.SHOWN) "false" else "true"
+    val scope = if (captions == PageCaptions.HIDDEN_UNLESS_OWN_PICK) "html:not([$OWN_PAGE_CAPTIONS_ATTRIBUTE]) " else ""
+    // YouTube's caption boxes, and bilibili.tv's own subtitle line (Bilibili beta).
+    val selectors =
+        listOf(".ytp-caption-window-container", ".caption-window", ".ytp-caption-segment", ".player-mobile-ass-subtitle")
+            .joinToString(", ") { scope + it }
     return """
         (function() {
           const host = window.location.hostname.toLowerCase().replace(/\.$/, '');
@@ -672,8 +704,7 @@ internal fun webCaptionVisibilityScript(hidden: Boolean): String {
           if ($hiddenLiteral) {
             const style = existing || document.createElement('style');
             style.id = styleId;
-            // YouTube's caption boxes, and bilibili.tv's own subtitle line (Bilibili beta).
-            style.textContent = '.ytp-caption-window-container, .caption-window, .ytp-caption-segment, .player-mobile-ass-subtitle { visibility: hidden !important; opacity: 0 !important; }';
+            style.textContent = '$selectors { visibility: hidden !important; opacity: 0 !important; }';
             if (!existing) (document.head || document.documentElement).appendChild(style);
           } else if (existing) {
             existing.remove();

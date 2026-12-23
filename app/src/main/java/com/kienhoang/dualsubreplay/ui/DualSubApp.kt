@@ -715,8 +715,8 @@ private fun DualSubExperience(
                                     onPlaybackSecond = onPlaybackSecond,
                                     onPlaybackPaused = onPlaybackPaused,
                                     liveCaptionCaptureEnabled = liveCaptionCaptureEnabled,
-                                    suppressPageCaptions =
-                                        shouldSuppressNativeCaptions(
+                                    pageCaptions =
+                                        pageCaptions(
                                             state,
                                             liveCaptionCaptureEnabled,
                                             effectivePlayerMode,

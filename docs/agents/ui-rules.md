@@ -173,6 +173,10 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   shrinks the panel or subtitle box directly to the floating DualSub logo bubble's location, and the bubble catches it
   with a brief pop and one soft ring (never looping during playback), so the user always sees where to tap to reopen
   subtitles. Code: `ui/SubtitleMinimizeMotion.kt`, `ui/MovableSubtitleFab.kt`.
+- **YouTube's own captions hide only where they would repeat the app's line** (issue #538, 2026-12-23,
+  [spec](../specs/2026-12-23-keep-own-youtube-captions.md)): over the video in landscape, fullscreen and the
+  scroll-friendly overlay, captions the learner picked in another language on YouTube stay visible. Live subtitles and
+  study modes that hide the lines still hide them all. No setting for it. Code: `pageCaptions` in `ui/CaptionVisibility.kt`.
 - **Subtitles wait while a YouTube ad plays** (owner report 2026-12-22,
   [spec](../specs/2026-12-22-subtitles-wait-during-ads.md)): the line, highlight and scrolling stand still, then go on
   at the video's own time. A line tapped during an ad plays after it. Show no notice, never cover or touch the ad, and
