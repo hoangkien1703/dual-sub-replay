@@ -129,7 +129,7 @@ internal fun meaningContext(
     translated: Boolean,
     segments: List<SubtitleSegment>,
 ): MeaningContext? {
-    val index = segments.indexOfFirst { it.id == segment.id }
+    val index = segments.indexOfFirst { it.id == segment.id && it.originalText == segment.originalText }
     val rows = if (index >= 0) sentenceRows(segments, index) else IntRange.EMPTY
     val rowSegments = if (index >= 0) segments.subList(rows.first, rows.last + 1) else listOf(segment)
     val original =

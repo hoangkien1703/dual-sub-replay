@@ -129,6 +129,9 @@ fun DualSubApp(
     externalAiSettingsRequestId: Long = 0L,
     fullscreenLearningOverlay: (@Composable BoxScope.() -> Unit)? = null,
     onNavigationVisibilityChange: (Boolean) -> Unit = {},
+    onExploreVisibilityChange: (Boolean) -> Unit = {},
+    onExploreCurrentLineChange: (AiScreenLine?) -> Unit = {},
+    exploreAiOverlay: (@Composable () -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LifecycleStartEffect(viewModel) {
@@ -338,10 +341,15 @@ fun DualSubApp(
         }
         // A setup link from the landing site or a chat asks before it changes anything.
         if (state.onboardingCompleted) PendingSetupDialog()
+        LaunchedEffect(showExplore) { onExploreVisibilityChange(showExplore) }
+        DisposableEffect(Unit) { onDispose { onExploreVisibilityChange(false) } }
         if (showExplore) {
             ExplorePage(
                 state = state,
                 actions = viewModel.exploreActions,
+                pronouncer = pronouncer,
+                aiOverlay = exploreAiOverlay,
+                onCurrentLine = onExploreCurrentLineChange,
                 onOpenWebBrowser = { viewModel.openNewTabAt(WEB_BROWSER_HOME_URL) },
                 onTab = { viewModel.switchTab(it) },
                 onOpenLink = { viewModel.openExploreLink(it) },

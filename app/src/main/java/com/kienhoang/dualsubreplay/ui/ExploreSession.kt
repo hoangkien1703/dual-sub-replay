@@ -43,6 +43,14 @@ internal class ExploreActions(
     /** The lines translated with the learner's translator, or null when it couldn't. */
     val translate: suspend (source: String, target: String, lines: List<String>) -> List<String?>?,
     val selectWord: (LearningWordSelection) -> Unit,
+    /** Translates one word or phrase between two explicit languages for Explore's tap bar. */
+    val translateText: suspend (source: String, target: String, text: String) -> String = { source, target, text ->
+        translate(source, target, listOf(text))?.firstOrNull().orEmpty()
+    },
+    /** Contextual AI meaning for a selection and its local subtitle list. */
+    val meaningInContext: suspend (LearningWordSelection, List<SubtitleSegment>) -> ContextMeaning = { _, _ -> ContextMeaning.None },
+    /** Saves a tap-bar selection from Explore to Practice. */
+    val saveSelection: (suspend (LearningWordSelection, String) -> com.kienhoang.dualsubreplay.data.SavedWord)? = null,
 )
 
 /** How far Gemini got with a local video's sound. */

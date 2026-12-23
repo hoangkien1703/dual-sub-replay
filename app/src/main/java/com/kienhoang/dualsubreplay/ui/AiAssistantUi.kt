@@ -229,6 +229,7 @@ internal fun AiAssistantOverlay(
     fullscreen: Boolean,
     onTryGoogleAgain: () -> Unit,
     onRetry: () -> Unit,
+    overrideCurrentLine: AiScreenLine? = null,
 ) = DualSubTheme {
     // The button is not reachable in fullscreen video, so the panel does not stay over it either.
     LaunchedEffect(fullscreen) { if (fullscreen) host.controller.closePanel() }
@@ -243,24 +244,25 @@ internal fun AiAssistantOverlay(
     val playingVideo by remember { WebVideoBridge.playback.mapState { it?.videoId to it?.title } }
         .collectAsStateWithLifecycle()
     val currentLine =
-        state.segments.getOrNull(currentIndex)?.takeIf { state.activeVideoId != null }?.let { segment ->
-            val spokenLanguage = TranslationLanguages.displayName(state.resolvedSourceLanguage ?: state.sourcePreference)
-            val targetLanguage = TranslationLanguages.displayName(state.targetLanguage)
-            AiScreenLine(
-                original = segment.originalText,
-                translation = segment.translatedText,
-                context =
-                    aiSubtitleLineContext(
-                        original = segment.originalText,
-                        originalLanguage = spokenLanguage,
-                        translation = segment.translatedText,
-                        translationLanguage = targetLanguage,
-                    ),
-                videoTitle = playingVideo.second?.takeIf { playingVideo.first == state.activeVideoId }.orEmpty(),
-                spokenLanguage = spokenLanguage,
-                targetLanguage = targetLanguage,
-            )
-        }
+        overrideCurrentLine
+            ?: state.segments.getOrNull(currentIndex)?.takeIf { state.activeVideoId != null }?.let { segment ->
+                val spokenLanguage = TranslationLanguages.displayName(state.resolvedSourceLanguage ?: state.sourcePreference)
+                val targetLanguage = TranslationLanguages.displayName(state.targetLanguage)
+                AiScreenLine(
+                    original = segment.originalText,
+                    translation = segment.translatedText,
+                    context =
+                        aiSubtitleLineContext(
+                            original = segment.originalText,
+                            originalLanguage = spokenLanguage,
+                            translation = segment.translatedText,
+                            translationLanguage = targetLanguage,
+                        ),
+                    videoTitle = playingVideo.second?.takeIf { playingVideo.first == state.activeVideoId }.orEmpty(),
+                    spokenLanguage = spokenLanguage,
+                    targetLanguage = targetLanguage,
+                )
+            }
     AiAssistantPanel(
         host = host,
         problems = appProblems(state, onTryGoogleAgain, onRetry),
