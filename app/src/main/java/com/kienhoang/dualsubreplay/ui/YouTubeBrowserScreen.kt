@@ -507,6 +507,7 @@ internal fun SingleYouTubePage(
     // (docs/specs/2026-11-30-battery-use.md): the page helpers must still stop when it leaves the screen.
     val onScreen = remember { MutableStateFlow(lifecycleStarted) }
     val pageActive = remember { MutableStateFlow(lifecycleStarted) }
+    val openWatch = VideoOpenWatch.Shared
     LaunchedEffect(Unit) {
         combine(onScreen, WebVideoBridge.playback) { shown, playback ->
             pageWorkWanted(shown, playback.isPlaying(), playsOffScreen())
@@ -822,7 +823,6 @@ internal fun SingleYouTubePage(
         webView.loadUrl(initialUrl)
     }
 
-    val openWatch = VideoOpenWatch.Shared
     LaunchedEffect(webView, suppressPageCaptions) {
         if (webView.url.orEmpty().let(::isVideoSiteUrl)) {
             webView.evaluateJavascript(webCaptionVisibilityScript(suppressPageCaptions), null)
