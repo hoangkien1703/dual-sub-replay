@@ -188,6 +188,9 @@ internal fun KnownWordsAndCharacterSettings() {
         )
         AnkiKnownWordsButton()
     }
+    EasyLineSettings(settings.easyLines) { level ->
+        preferences.edit().putString(EASY_LINE_TRANSLATION_PREFERENCE, level.storageValue).apply()
+    }
     SettingsSwitchRow(
         title = stringResource(R.string.study_mark_learning_words_title),
         description = stringResource(R.string.study_mark_learning_words_description),

@@ -1349,6 +1349,7 @@ internal fun SubtitleTimeline(
     val hiding = rememberPanelLineHiding(timelineState, dictation, tvLayout)
     val showOriginal = if (hiding.active) state.originalVisibility != CaptionVisibility.NEVER else state.showOriginal()
     val showTranslation = if (hiding.active) state.translatedVisibility != CaptionVisibility.NEVER else state.showTranslation()
+    val easyLines = rememberEasyLines(state)
     val sourceLanguage = state.resolvedSourceLanguage ?: state.sourcePreference
     val activeWordIndex = if (state.wordHighlightEnabled) cursor.activeWordIndex else -1
     var tvLine by remember { mutableStateOf<SubtitleSegment?>(null) }
@@ -1372,6 +1373,7 @@ internal fun SubtitleTimeline(
                 val active = index == currentIndex
                 val hidden = hiding.hidden(segment.id)
                 val reveal = hiding.revealAction(segment.id)
+                val translated = showTranslation && segment.id !in easyLines
                 CompactSubtitleCard(
                     hiddenHint =
                         when {
@@ -1383,7 +1385,7 @@ internal fun SubtitleTimeline(
                     onHideLine = hiding.hideAction(segment.id).takeIf { !tvLayout },
                     segment = segment,
                     showOriginal = showOriginal,
-                    showTranslation = showTranslation,
+                    showTranslation = translated,
                     translationPosition = state.translationPosition,
                     active = active,
                     fontScale = fontScale,
@@ -1404,7 +1406,7 @@ internal fun SubtitleTimeline(
                     isDownloadingTranslationModel = state.isDownloadingTranslationModel,
                     translationUnavailable = state.translationError != null,
                     onWordClick = onWordClick,
-                    thirdText = if (showTranslation) state.thirdLineFor(segment) else null,
+                    thirdText = if (translated) state.thirdLineFor(segment) else null,
                     thirdLanguage = state.thirdLines.language,
                     loop =
                         lineLoop?.let { loop ->
