@@ -55,13 +55,13 @@ private data class GuidePage(
     val imageRes: Int? = null,
     @StringRes val imageContentDescriptionRes: Int? = null,
     val imageAspectRatio: Float? = null,
-    val imageCropFromTop: Boolean = false,
 )
 
 /**
  * The first-launch guide. Its last page asks for a daily goal; [onFinish] receives the chosen minutes, or
  * null when the goal page's Skip is pressed. Skip on an earlier page jumps to the goal page.
  * [startOnGoal] opens on the goal page, for someone who finished the guide before the goal joined it.
+ * [learning] and [native] are the languages of the lines in the replay page's picture.
  */
 @Composable
 internal fun GuideScreen(
@@ -69,6 +69,8 @@ internal fun GuideScreen(
     startOnGoal: Boolean = false,
     scene: SetupScene? = null,
     sceneModifier: Modifier = Modifier,
+    learning: String? = null,
+    native: String? = null,
 ) {
     val pages = remember { guidePages() }
     val goalPage = pages.size
@@ -128,6 +130,7 @@ internal fun GuideScreen(
                         scene = scene?.takeIf { pageIndex == 0 },
                         sceneModifier = sceneModifier,
                         modifier = Modifier.fillMaxSize().testTag("guide_page_$pageIndex").then(scroll),
+                        picture = { GuideReplayPicture(learning, native, it) },
                     )
                 }
             }
@@ -165,6 +168,7 @@ private fun GuidePageContent(
     scene: SetupScene?,
     sceneModifier: Modifier,
     modifier: Modifier = Modifier,
+    picture: @Composable (Modifier) -> Unit,
 ) {
     Column(
         modifier = modifier,
@@ -173,7 +177,7 @@ private fun GuidePageContent(
     ) {
         val imageRes = page.imageRes
         val aspectRatio = page.imageAspectRatio
-        if (imageRes != null && aspectRatio != null) {
+        if (aspectRatio != null) {
             // Let the scene grow past its usual ratio when large subtitles wrap.
             val flexible = scene != null && !LocalTvLayout.current
             val frame =
@@ -191,13 +195,17 @@ private fun GuidePageContent(
                     .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp))
             Box(frame, contentAlignment = Alignment.BottomCenter) {
                 if (flexible) Spacer(Modifier.fillMaxWidth().aspectRatio(aspectRatio))
-                Image(
-                    painter = painterResource(scene?.image ?: imageRes),
-                    contentDescription = page.imageContentDescriptionRes?.let { stringResource(it) },
-                    contentScale = ContentScale.Crop,
-                    alignment = if (scene != null || page.imageCropFromTop) Alignment.TopCenter else Alignment.Center,
-                    modifier = Modifier.matchParentSize(),
-                )
+                if (imageRes == null) {
+                    picture(Modifier.matchParentSize())
+                } else {
+                    Image(
+                        painter = painterResource(scene?.image ?: imageRes),
+                        contentDescription = page.imageContentDescriptionRes?.let { stringResource(it) },
+                        contentScale = ContentScale.Crop,
+                        alignment = if (scene != null) Alignment.TopCenter else Alignment.Center,
+                        modifier = Modifier.matchParentSize(),
+                    )
+                }
                 if (scene != null) SceneGreeting(scene)
             }
             Spacer(Modifier.height(28.dp))
@@ -275,9 +283,7 @@ private fun guidePages(): List<GuidePage> = listOf(
     GuidePage(
         titleRes = R.string.onboarding_guide_replay_title,
         bodyRes = R.string.onboarding_guide_replay_body,
-        imageRes = R.drawable.guide_caption_panel,
-        imageContentDescriptionRes = R.string.onboarding_guide_replay_image,
+        // No image: this page shows [GuideReplayPicture].
         imageAspectRatio = 3f / 4f,
-        imageCropFromTop = true,
     ),
 )

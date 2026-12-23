@@ -227,6 +227,8 @@ fun DualSubApp(
             SetupFlow(
                 step = setupStep,
                 scene = welcomeScene?.let { SetupScene(it, state.sourcePreference, state.targetLanguage) },
+                learning = state.sourcePreference,
+                native = state.targetLanguage,
                 onLanguages = viewModel::completeOnboarding,
                 onSkipLanguages = viewModel::skipOnboarding,
                 guideCompleted = state.guideCompleted,
