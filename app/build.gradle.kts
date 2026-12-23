@@ -398,3 +398,14 @@ tasks.matching { it.name == "pixel2Api36DebugAndroidTest" }.configureEach {
     dependsOn(":benchmark:pixel2Api36BenchmarkAndroidTest")
     onlyIf { false }
 }
+
+// TEMPORARY, perf-lab branch only: the profile this emulator measures. Whole = libraries too, Layout = Whole + DEX order.
+System.getenv("SHARD_FILTER")?.let { Regex("Lab(Old|New|Whole|Layout)").find(it)?.groupValues?.get(1) }?.let { arm ->
+    val source = if (arm == "Old") "old" else if (arm == "New") "new" else "whole"
+    file("src/main/baseline-prof.txt").writeText(file("lab/$source.txt").readText())
+    if (arm == "Layout") {
+        file("src/main/baselineProfiles").mkdirs()
+        file("src/main/baselineProfiles/startup-prof.txt").writeText(file("lab/startup.txt").readText())
+    }
+    println("LAB arm $arm: ${file("src/main/baseline-prof.txt").readLines().size} rules")
+}

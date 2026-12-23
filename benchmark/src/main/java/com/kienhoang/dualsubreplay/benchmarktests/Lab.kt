@@ -41,6 +41,19 @@ abstract class Lab(private val mode: CompilationMode) {
         }
 }
 
-class LabNone : Lab(CompilationMode.None())
+// The app/build.gradle.kts of this branch picks the profile from the class name.
+class LabOldA : Lab(CompilationMode.Partial())
 
-class LabShipped : Lab(CompilationMode.Partial())
+class LabOldB : Lab(CompilationMode.Partial())
+
+class LabNewA : Lab(CompilationMode.Partial())
+
+class LabNewB : Lab(CompilationMode.Partial())
+
+class LabWholeA : Lab(CompilationMode.Partial())
+
+class LabWholeB : Lab(CompilationMode.Partial())
+
+class LabLayoutA : Lab(CompilationMode.Partial())
+
+class LabLayoutB : Lab(CompilationMode.Partial())

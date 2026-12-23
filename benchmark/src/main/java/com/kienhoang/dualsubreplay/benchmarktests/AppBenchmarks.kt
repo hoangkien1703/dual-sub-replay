@@ -114,9 +114,15 @@ class AppBaselineProfile {
         SystemClock.sleep(SETTLE_MS)
         device.pressBack()
         device.waitForIdle()
+        // A tap opens the small popup, a long press the whole settings page.
         onLive(By.desc("Subtitle settings")) { click() }
         SystemClock.sleep(SETTLE_MS)
-        onLive(By.scrollable(true)) { scroll(Direction.DOWN, 0.8f) }
+        device.pressBack()
+        device.waitForIdle()
+        onLive(By.desc("Subtitle settings")) { longClick() }
+        SystemClock.sleep(SETTLE_MS)
+        // A settings page that fits the screen has nothing to scroll.
+        if (device.hasObject(By.scrollable(true))) onLive(By.scrollable(true)) { scroll(Direction.DOWN, 0.8f) }
         device.waitForIdle()
     }
 
