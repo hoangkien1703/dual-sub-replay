@@ -84,7 +84,6 @@ class AppBaselineProfile {
     @Test fun generate() =
         profile.collect(
             packageName = PACKAGE,
-            filterPredicate = { it.contains("Lcom/kienhoang/dualsubreplay/") },
         ) {
             pressHome()
             startActivityAndWait()
