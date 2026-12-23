@@ -35,6 +35,9 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
 - `data/SubtitleMerger.kt` prepares readable segments; `SubtitleStore.kt` keeps
   transcript text/timing on disk and exposes bounded playback windows. Preserve
   bounded loading and cancellation when changing long-video behavior.
+  The file is in the cache, which Android empties on a full phone even during a video, so the store
+  reads through one handle kept open until `close()`; never open it again by path
+  ([spec](../../specs/2026-12-23-subtitles-survive-cache-clearing.md)).
   The Whole transcript sheet (`ui/WholeTranscript.kt`, 2026-11-17) reads the same store a page at
   a time (at most 8 pages of 50 rows), and its search, export and pre-watch Key words preview
   (`data/VideoKeyWords.kt`) stream through it; never load

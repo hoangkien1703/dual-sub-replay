@@ -1,7 +1,12 @@
 package com.kienhoang.dualsubreplay.data
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
+import org.junit.Assume.assumeTrue
 import org.junit.Test
+import java.io.IOException
 import java.nio.file.Files
 
 class SubtitleStoreTest {
@@ -80,6 +85,52 @@ class SubtitleStoreTest {
                 check(directory.listFiles()!!.size == 1)
                 store.close()
                 check(directory.listFiles()!!.isEmpty())
+            } finally {
+                directory.deleteRecursively()
+            }
+        }
+
+    /** Android empties the app's cache when the phone is low on storage, even while a video plays. */
+    @Test
+    fun subtitlesStayReadableWhenTheCacheIsClearedDuringAVideo() =
+        runBlocking {
+            val directory = Files.createTempDirectory("subtitle-cache-cleared-test").toFile()
+            try {
+                val rows = List(500) { SubtitleSegment(it.toLong(), it * 1_000L, (it + 1) * 1_000L, "Row $it") }
+                SubtitleStore.create(directory, rows).use { store ->
+                    check(store.read(0..9) == rows.subList(0, 10))
+                    // Windows refuses to delete a file that is open; Android and Linux do not.
+                    assumeTrue(directory.deleteRecursively())
+                    check(store.read(0..9) == rows.subList(0, 10))
+                    check(store.read(490..499) == rows.subList(490, 500))
+                }
+                // The next video makes the folder again.
+                SubtitleStore.create(directory, rows).use { store -> check(store.read(5..5) == rows.subList(5, 6)) }
+            } finally {
+                directory.deleteRecursively()
+            }
+        }
+
+    @Test
+    fun overlappingReadsKeepTheirOwnPlace() =
+        runBlocking {
+            val rows = List(4_000) { SubtitleSegment(it.toLong(), it * 10L, (it + 1) * 10L, "Row $it ".repeat(20)) }
+            withStore(rows) { store ->
+                List(40) { it * 100 }
+                    .map { first ->
+                        async(Dispatchers.IO) { check(store.read(first..first + 99) == rows.subList(first, first + 100)) }
+                    }.awaitAll()
+            }
+        }
+
+    @Test
+    fun readingAClosedStoreFailsLikeAMissingFile() =
+        runBlocking {
+            val directory = Files.createTempDirectory("subtitle-closed-read-test").toFile()
+            try {
+                val store = SubtitleStore.create(directory, listOf(SubtitleSegment(0, 0, 10, "Hi")))
+                store.close()
+                check(runCatching { store.read(0..0) }.exceptionOrNull() is IOException)
             } finally {
                 directory.deleteRecursively()
             }
