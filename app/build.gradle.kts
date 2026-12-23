@@ -272,7 +272,7 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             applicationIdSuffix = ".benchmark"
             isDebuggable = false
-            isMinifyEnabled = System.getenv("SHARD_FILTER")?.contains("BaselineProfile") != true // perf-lab only
+            isMinifyEnabled = System.getenv("SHARD_FILTER")?.let { "BaselineProfile" in it || "LabTrace" in it } != true // perf-lab only
             isShrinkResources = isMinifyEnabled
             matchingFallbacks += "release"
         }
