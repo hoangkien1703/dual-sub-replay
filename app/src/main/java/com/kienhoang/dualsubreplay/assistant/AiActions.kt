@@ -63,6 +63,9 @@ internal val AI_PAGE_TOKEN_MODES = listOf("auto", "on", "off")
 internal val AI_KNOWN_WORDS_MODES = listOf("auto", "manual", "off")
 internal val AI_KNOWN_WORDS_AFTER = listOf("5", "10", "20")
 
+/** The keys of `EasyLineLevel`; a test keeps them equal. */
+internal val AI_EASY_LINES = listOf("off", "known", "a1", "a2", "b1", "b2")
+
 /** Listen first's plays without and with subtitles (`LISTEN_HIDDEN_PLAYS_RANGE`, `LISTEN_SHOWN_PLAYS_RANGE`; a test keeps them equal). */
 internal val AI_LISTEN_HIDDEN_PLAYS = (1..10).map(Int::toString)
 internal val AI_LISTEN_SHOWN_PLAYS = (0..10).map(Int::toString)
@@ -168,6 +171,7 @@ internal enum class AiSetting(
     MARK_NEW_WORDS("mark_new_words"),
     MARK_LEARNING_WORDS("mark_learning_words"),
     MARK_LOOKED_UP_WORDS("mark_looked_up_words"),
+    EASY_LINE_TRANSLATION("hide_translation_on_easy_lines", AI_EASY_LINES),
     SEND_TO_ANKIDROID("send_to_ankidroid"),
     SEND_TO_APP("send_to_app", AI_SEND_TO_APPS),
 
@@ -763,6 +767,8 @@ private val SETTING_CHOICE_ALIASES by lazy {
             ),
         AiSetting.KNOWN_WORDS to
             mapOf("automatic" to "auto", "on" to "auto", "true" to "auto", "enabled" to "auto", "false" to "off", "disabled" to "off"),
+        AiSetting.EASY_LINE_TRANSLATION to
+            mapOf("known_words" to "known", "on" to "known", "true" to "known", "false" to "off", "disabled" to "off"),
         AiSetting.PAGE_TOKEN_CAPTIONS to
             mapOf(
                 "automatic" to "auto",
@@ -1067,6 +1073,10 @@ private fun otherSettingValues(setting: AiSetting): String =
 /** What the Word learning and other settings [otherSettingValues] doesn't list take. */
 private fun wordLearningSettingValues(setting: AiSetting): String =
     when (setting) {
+        AiSetting.EASY_LINE_TRANSLATION ->
+            choiceList(setting.choices) +
+                " (a line whose words are all easy plays without its translation, and pausing shows it; known counts only known " +
+                "words, a1 to b2 also count English words up to that CEFR level and Chinese words up to HSK 1 to 4)"
         AiSetting.PAUSE_AFTER_REPLAY ->
             choiceList(setting.choices) +
                 " (Pause after replaying a line: when the user taps a subtitle line to replay it, pause once that line " +
