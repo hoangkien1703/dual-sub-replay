@@ -7,8 +7,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.BufferedReader
-import java.io.StringReader
 import java.text.Normalizer
 import java.util.Locale
 
@@ -57,16 +55,13 @@ class JapaneseKanjiTest {
     }
 
     @Test
-    fun radicalStoryAndStrokeLinesParse() {
+    fun radicalAndStoryLinesParse() {
         val radical = parseRadicalLine("85\t水 氵 氺\twater\tthủy\tnước")!!
         assertEquals(85, radical.number)
         assertEquals(listOf("水", "氵", "氺"), radical.forms)
         assertEquals("nước", radical.vietnameseMeaning)
         assertEquals("葉" to KanjiStory("leaf", "Grass on a tree."), parseStoryLine("葉\tleaf\tGrass on a tree."))
         assertNull("A blank story is no story", parseStoryLine("葉\tleaf\t "))
-        val reader = BufferedReader(StringReader("# header\n一\tM10,50h90\n二\tM20,30h70\tM10,70h90\n"))
-        assertEquals(listOf("M20,30h70", "M10,70h90"), findStrokes(reader, "二"))
-        assertTrue(findStrokes(BufferedReader(StringReader("一\tM10,50h90\n")), "三").isEmpty())
     }
 
     @Test
@@ -94,13 +89,9 @@ class JapaneseKanjiTest {
     @Test
     fun everyJoyoKanjiHasStrokesPartsAndBothStories() {
         assertEquals(2136, joyo.size)
-        val strokes =
-            LearnerData.open("ja-kanji-strokes.txt").bufferedReader(Charsets.UTF_8).useLines { lines ->
-                lines.mapNotNull(::parseStrokeLine).toMap()
-            }
         for (kanji in joyo) {
             val literal = kanji.literal
-            assertEquals("$literal stroke count", kanji.strokes, strokes[literal]?.size)
+            assertEquals("$literal stroke count", kanji.strokes, KanjiDictionary.strokes(literal).size)
             assertTrue("$literal English story", KanjiDictionary.story(literal, "en")?.story?.isNotBlank() == true)
             val vietnamese = KanjiDictionary.story(literal, "vi")!!
             // Each Vietnamese story names the kanji's Hán Việt reading in capitals.

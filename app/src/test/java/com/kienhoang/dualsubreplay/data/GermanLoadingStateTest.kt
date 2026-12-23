@@ -40,7 +40,7 @@ class GermanLoadingStateTest {
     }
 
     @Test fun aLexiconWithoutTheWordsGivesNoVerbReadingTableOrAdjectiveExplanation() {
-        val tagger = LearnerData.open("de-pos.zip").use(OpenNlpPosTagger::load)
+        val tagger = LearnerData.open("de-pos.bin").use(OpenNlpPosTagger::load)
         val empty =
             ByteArrayInputStream(ByteArray(0)).use { verbs ->
                 ByteArrayInputStream(ByteArray(0)).use { loadGermanLexicon(verbs, it) }

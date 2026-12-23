@@ -5,10 +5,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Runs the bundled German model (`de-pos.zip`), not stand-in tags. */
+/** Runs the bundled German model (`de-pos.bin`), not stand-in tags. */
 class GermanMorphologyTest {
     private companion object {
-        val tagger by lazy { LearnerData.open("de-pos.zip").use(OpenNlpPosTagger::load) }
+        val tagger by lazy { LearnerData.open("de-pos.bin").use(OpenNlpPosTagger::load) }
     }
 
     private fun words(line: String) = germanWords(tagger, line)

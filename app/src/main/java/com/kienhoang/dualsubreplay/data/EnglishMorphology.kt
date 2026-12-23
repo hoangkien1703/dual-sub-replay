@@ -12,7 +12,7 @@ import java.util.Locale
 internal object EnglishMorphology {
     private val analyzer =
         BackgroundLoaded("english-analyzer") {
-            EnglishAnalyzer(LearnerData.open("en-pos.zip").use(OpenNlpPosTagger::load), loadEnglishLexicon())
+            EnglishAnalyzer(LearnerData.open("en-pos.bin").use(OpenNlpPosTagger::load), loadEnglishLexicon())
         }
 
     val revision: StateFlow<Int> get() = analyzer.revision

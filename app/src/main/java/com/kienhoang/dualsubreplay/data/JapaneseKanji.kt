@@ -1,6 +1,5 @@
 package com.kienhoang.dualsubreplay.data
 
-import java.io.BufferedReader
 import java.io.File
 import java.util.Locale
 
@@ -113,13 +112,6 @@ internal fun parseStoryLine(line: String): Pair<String, KanjiStory>? {
     return fields[0] to KanjiStory(fields[1], fields[2])
 }
 
-/** A stroke line of `ja-kanji-strokes.txt`: the kanji, then one SVG path per stroke. */
-internal fun parseStrokeLine(line: String): Pair<String, List<String>>? {
-    if (line.isBlank() || line.startsWith("#")) return null
-    val fields = line.split('\t')
-    return if (fields.size < 2) null else fields[0] to fields.drop(1)
-}
-
 private fun String.commaList(): List<String> = split(',').filter { it.isNotBlank() }
 
 private const val KANJI_FIELDS = 10
@@ -137,7 +129,7 @@ internal fun kanjiStoryLanguage(
 
 /**
  * The bundled kanji data, read on first use (call from a background thread). Stroke paths are
- * looked up one kanji at a time so the 2.6 MB stroke file never sits in memory.
+ * looked up one kanji at a time so the 1 MB stroke file never sits in memory.
  */
 internal object KanjiDictionary {
     private val kanji: Map<String, KanjiInfo> by lazy {
@@ -186,19 +178,9 @@ internal object KanjiDictionary {
             }
         }
 
-    fun strokes(literal: String): List<String> =
-        LearnerData.open("ja-kanji-strokes.txt").bufferedReader(Charsets.UTF_8).use { reader -> findStrokes(reader, literal) }
-}
+    private val strokes = PackedStrokes { LearnerData.open("ja-kanji-strokes.bin") }
 
-internal fun findStrokes(
-    reader: BufferedReader,
-    literal: String,
-): List<String> {
-    val prefix = literal + "\t"
-    while (true) {
-        val line = reader.readLine() ?: return emptyList()
-        if (line.startsWith(prefix)) return parseStrokeLine(line)?.second.orEmpty()
-    }
+    fun strokes(literal: String): List<String> = strokes.strokes(literal).orEmpty().map { it.path }
 }
 
 /** What one part means for the parts list: a radical's name, or a kanji's keyword. */
