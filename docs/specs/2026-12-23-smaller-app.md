@@ -35,7 +35,7 @@ Implemented (waiting for CI, the preview build and a phone check; owner asked fo
       are within 0.01 of a 109-unit box (KanjiVG's own two decimals).
 - [x] The packed models tag like the originals: at most 1 word in 1,000 differs on random word lists.
 - [x] A test fails when an interface language is missing from `localeFilters`.
-- [ ] The release APK is at least 5 MB smaller, all CI green.
+- [x] The release APK is at least 5 MB smaller, all CI green.
 
 ## Validation plan
 

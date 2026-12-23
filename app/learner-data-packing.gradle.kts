@@ -31,11 +31,13 @@ abstract class PackLearnerData : DefaultTask() {
         val directory = output.get().asFile
         directory.deleteRecursively()
         directory.mkdirs()
+        // The files keep the names of the models they replace, so code that opens a model needs no change.
+        // They are no longer zip files: PosModel reads them.
         val models =
             mapOf(
-                "opennlp-en-ud-ewt-pos-1.3-2.5.4.bin" to "en-pos.bin",
-                "opennlp-es-ud-gsd-pos-1.3-2.5.4.bin" to "es-pos.bin",
-                "opennlp-de-ud-gsd-pos-1.3-2.5.4.bin" to "de-pos.bin",
+                "opennlp-en-ud-ewt-pos-1.3-2.5.4.bin" to "en-pos.zip",
+                "opennlp-es-ud-gsd-pos-1.3-2.5.4.bin" to "es-pos.zip",
+                "opennlp-de-ud-gsd-pos-1.3-2.5.4.bin" to "de-pos.zip",
             )
         val packed = mutableSetOf<String>()
         artifacts.files.forEach { jar ->

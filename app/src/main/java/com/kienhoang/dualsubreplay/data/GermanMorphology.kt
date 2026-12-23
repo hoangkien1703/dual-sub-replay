@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
  * words uncolored rather than guessing with English word lists.
  */
 internal object GermanMorphology {
-    private val tagger = BackgroundLoaded("german-analyzer") { LearnerData.open("de-pos.bin").use(OpenNlpPosTagger::load) }
+    private val tagger = BackgroundLoaded("german-analyzer") { LearnerData.open("de-pos.zip").use(OpenNlpPosTagger::load) }
 
     /** Verbs, nouns and adjectives of `de-verbs.txt` and `de-words.txt`; loaded apart from the tagger so coloring never waits for it. */
     private val lexicon =

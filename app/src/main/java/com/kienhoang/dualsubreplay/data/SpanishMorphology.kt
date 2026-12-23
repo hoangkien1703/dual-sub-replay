@@ -41,7 +41,7 @@ internal class SpanishAnalyzer(
 
 internal fun loadSpanishAnalyzer(): SpanishAnalyzer =
     SpanishAnalyzer(
-        LearnerData.open("es-pos.bin").use(OpenNlpPosTagger::load),
+        LearnerData.open("es-pos.zip").use(OpenNlpPosTagger::load),
         LearnerData.open("es-verbs.txt").use(SpanishVerbs::load),
         LearnerData.open("es-words.txt").use(SpanishWords::load),
     )

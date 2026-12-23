@@ -36,7 +36,7 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
   and tone-marked pinyin per word. It loads from `LearnerData` (APK assets) on a background
   thread; until then the script-boundary heuristic is used. English (caption language `en*`)
   goes through `data/EnglishMorphology.kt`: `OpenNlpPosTagger` runs OpenNLP's model without the
-  library (same features; the build packs the model into `en-pos.bin`, `data/PosModel.kt`, so a near tie can fall the other way), `EnglishLexicon` gives dictionary forms (WordNet's
+  library (same features; the build packs the model into `en-pos.zip`, `data/PosModel.kt`, so a near tie can fall the other way), `EnglishLexicon` gives dictionary forms (WordNet's
   morphy after the app's irregular-verb table) and CEFR-J word levels, homograph verb forms
   (`felt`, `left`, `saw`, `rose`, `leaves`, etc.) set `AnalyzedToken.meaningQuery` to their base
   form so both the tap bar and word card translate the verb rather than an unrelated noun, and

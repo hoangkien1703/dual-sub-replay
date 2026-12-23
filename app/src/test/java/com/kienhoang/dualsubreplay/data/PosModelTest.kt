@@ -20,7 +20,7 @@ class PosModelTest {
 
     @Test
     fun anUnknownWordStillGetsATag() {
-        val tagger = LearnerData.open("en-pos.bin").use(OpenNlpPosTagger::load)
+        val tagger = LearnerData.open("en-pos.zip").use(OpenNlpPosTagger::load)
         assertEquals(1, tagger.tag(listOf("ẞ😀")).size)
         assertTrue(tagger.tag(emptyList()).isEmpty())
     }
@@ -39,7 +39,7 @@ class PosModelTest {
         original: String,
         words: List<String>,
     ) {
-        val packed = LearnerData.open("$language-pos.bin").use(OpenNlpPosTagger::load)
+        val packed = LearnerData.open("$language-pos.zip").use(OpenNlpPosTagger::load)
         val model = OriginalModel(original)
         val shuffled = words.shuffled(kotlin.random.Random(SEED)).take(WORDS)
         var different = 0

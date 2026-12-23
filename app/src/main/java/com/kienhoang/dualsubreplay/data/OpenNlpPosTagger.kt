@@ -34,7 +34,7 @@ internal class OpenNlpPosTagger(
         private const val AFFIX_LENGTH = 4
         private const val WINDOW = 2
 
-        /** Reads one of the app's packed models (`en-pos.bin`). */
+        /** Reads one of the app's packed models (`en-pos.zip`). */
         fun load(input: InputStream): OpenNlpPosTagger = OpenNlpPosTagger(PosModel.load(input))
 
         /** OpenNLP's features for [index]: prior, affixes, ±2-word window with sentence start, token class with word, previous tags. */

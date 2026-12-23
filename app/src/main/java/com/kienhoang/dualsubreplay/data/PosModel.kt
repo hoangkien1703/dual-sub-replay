@@ -4,9 +4,10 @@ import java.io.DataInputStream
 import java.io.InputStream
 
 /**
- * The weights of an OpenNLP part-of-speech model in flat arrays, from the app's own small file (`en-pos.bin`,
- * `es-pos.bin`, `de-pos.bin`). The build packs it from Apache OpenNLP's model package; the format is described
- * in `app/learner-data-packing.gradle.kts`, which must change together with this class.
+ * The weights of an OpenNLP part-of-speech model in flat arrays, from the app's own small file (`en-pos.zip`,
+ * `es-pos.zip`, `de-pos.zip`). The build packs it from Apache OpenNLP's model package; the format is described
+ * in `app/learner-data-packing.gradle.kts`, which must change together with this class. Not a zip file any more:
+ * it kept the name of the package it replaces.
  *
  * Weights are 16-bit whole numbers (the original times 2,048). Only the highest sum matters, so sums need
  * no exponentials; PosModelTest compares the tags with those of the original model.
