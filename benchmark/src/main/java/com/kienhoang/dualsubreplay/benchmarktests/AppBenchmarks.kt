@@ -10,7 +10,10 @@ import androidx.benchmark.macro.StartupTimingMetric
 import androidx.benchmark.macro.junit4.BaselineProfileRule
 import androidx.benchmark.macro.junit4.MacrobenchmarkRule
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.StaleObjectException
+import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import org.junit.Rule
 import org.junit.Test
@@ -103,22 +106,42 @@ class AppBaselineProfile {
         // The first lines, their translation and the word splitting come in after the panel.
         check(device.wait(Until.hasObject(By.textContains("line number")), 20_000))
         SystemClock.sleep(PLAY_MS)
-        val panel = device.findObject(SUBTITLE_PANEL)
-        panel.setGestureMargin(device.displayWidth / 5)
-        panel.scroll(Direction.DOWN, 0.8f)
+        onLive(SUBTITLE_PANEL) {
+            setGestureMargin(device.displayWidth / 5)
+            scroll(Direction.DOWN, 0.8f)
+        }
         device.waitForIdle()
-        device.findObject(By.textContains("line number"))?.click()
+        onLive(By.textContains("line number")) { click() }
         SystemClock.sleep(SETTLE_MS)
         device.pressBack()
         device.waitForIdle()
-        device.findObject(By.desc("Subtitle settings"))?.click()
+        onLive(By.desc("Subtitle settings")) { click() }
         SystemClock.sleep(SETTLE_MS)
-        device.findObject(By.scrollable(true))?.scroll(Direction.DOWN, 0.8f)
+        onLive(By.scrollable(true)) { scroll(Direction.DOWN, 0.8f) }
         device.waitForIdle()
+    }
+
+    /** The player moves while the journey runs, so an object found a moment ago can be gone: look again. */
+    private fun MacrobenchmarkScope.onLive(
+        selector: BySelector,
+        act: UiObject2.() -> Unit,
+    ) {
+        repeat(TRIES) {
+            val target = checkNotNull(device.wait(Until.findObject(selector), FIND_MS)) { "Not on screen: $selector" }
+            try {
+                return target.act()
+            } catch (_: StaleObjectException) {
+                SystemClock.sleep(RETRY_MS)
+            }
+        }
+        error("Never held still: $selector")
     }
 
     private companion object {
         const val PLAY_MS = 6_000L
         const val SETTLE_MS = 2_000L
+        const val FIND_MS = 5_000L
+        const val RETRY_MS = 200L
+        const val TRIES = 5
     }
 }
