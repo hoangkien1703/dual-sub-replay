@@ -5,6 +5,8 @@ Writes, into app/src/main/learner-data/:
   ja-kanji.txt          one line per kanji: readings, meanings, stroke count, grade, parts
   ja-kanji-strokes.txt  one line per kanji: KanjiVG's stroke paths in stroke order
 
+The app build packs ja-kanji-strokes.txt into ja-kanji-strokes.bin (app/learner-data-packing.gradle.kts).
+
 Usage:
   python3 tools/kanji/build_kanji_data.py --kanjidic kanjidic2.xml.gz --kanjivg kanjivg/kanji
 
