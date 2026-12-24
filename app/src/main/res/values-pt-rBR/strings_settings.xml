@@ -64,6 +64,9 @@
     <string name="settings_colors_undo">Desfazer</string>
     <string name="settings_app_colors_title">Cores do app</string>
     <string name="settings_app_colors_hint">Muda os fundos, cartões, menus e textos de todo o app. A sobreposição no vídeo mantém o próprio fundo.</string>
+    <string name="settings_theme_brightness_title">Brilho do tema</string>
+    <string name="settings_theme_brightness_darker">Mais escuro</string>
+    <string name="settings_theme_brightness_brighter">Mais claro</string>
     <string name="settings_section_layout_title">Layout da tela</string>
     <string name="settings_section_colors_title">Cores e tema</string>
     <string name="settings_section_word_learning_title">Aprendizado de palavras</string>

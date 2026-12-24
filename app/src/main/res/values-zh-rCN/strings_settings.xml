@@ -64,6 +64,9 @@
     <string name="settings_colors_undo">撤销</string>
     <string name="settings_app_colors_title">应用颜色</string>
     <string name="settings_app_colors_hint">更改整个应用的背景、卡片、菜单和文字颜色。视频上的叠加字幕保留自己的背景。</string>
+    <string name="settings_theme_brightness_title">主题亮度</string>
+    <string name="settings_theme_brightness_darker">更暗</string>
+    <string name="settings_theme_brightness_brighter">更亮</string>
     <string name="settings_section_layout_title">屏幕布局</string>
     <string name="settings_section_colors_title">颜色与主题</string>
     <string name="settings_section_word_learning_title">单词学习</string>

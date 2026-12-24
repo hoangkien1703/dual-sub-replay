@@ -28,18 +28,24 @@ import com.kienhoang.dualsubreplay.ui.APP_THEME_ACCENT_PREFERENCE
 import com.kienhoang.dualsubreplay.ui.AppColorThemeOption
 import com.kienhoang.dualsubreplay.ui.DEFAULT_APP_COLOR_THEME_KEY
 import com.kienhoang.dualsubreplay.ui.DEFAULT_APP_THEME_ACCENT_KEY
+import com.kienhoang.dualsubreplay.ui.DEFAULT_THEME_BRIGHTNESS
 import com.kienhoang.dualsubreplay.ui.LocalAppColorTheme
 import com.kienhoang.dualsubreplay.ui.LocalBrightPlayingLine
 import com.kienhoang.dualsubreplay.ui.LocalFlatSubtitleLines
 import com.kienhoang.dualsubreplay.ui.LocalSubtitleFont
+import com.kienhoang.dualsubreplay.ui.THEME_BRIGHTNESS_PREFERENCE
 import com.kienhoang.dualsubreplay.ui.appThemeAccentColor
 import com.kienhoang.dualsubreplay.ui.findActivity
+import com.kienhoang.dualsubreplay.ui.hasBrightness
 import com.kienhoang.dualsubreplay.ui.inLineDirection
 import com.kienhoang.dualsubreplay.ui.rememberBrightPlayingLine
 import com.kienhoang.dualsubreplay.ui.rememberFlatSubtitleLines
+import com.kienhoang.dualsubreplay.ui.rememberStoredSetting
 import com.kienhoang.dualsubreplay.ui.rememberSubtitleFont
 import com.kienhoang.dualsubreplay.ui.storedAppColorTheme
 import com.kienhoang.dualsubreplay.ui.storedAppThemeAccentKey
+import com.kienhoang.dualsubreplay.ui.storedThemeBrightness
+import com.kienhoang.dualsubreplay.ui.themeBrightnessShift
 
 /** How far the light theme darkens the accent, so buttons and links stay readable on white. */
 private const val LIGHT_ACCENT_DARKENING = 0.35f
@@ -54,9 +60,14 @@ internal val LOGO_CYAN = Color(0xFF00C5E5)
 internal fun dualSubColorScheme(
     accentKey: String,
     themeKey: String = DEFAULT_APP_COLOR_THEME_KEY,
+    brightness: Int = DEFAULT_THEME_BRIGHTNESS,
 ): ColorScheme {
     val theme = storedAppColorTheme(themeKey)
-    return if (theme.isLight) lightDualSubColorScheme(appThemeAccentColor(accentKey)) else darkDualSubColorScheme(accentKey, theme)
+    return if (theme.isLight) {
+        lightDualSubColorScheme(appThemeAccentColor(accentKey))
+    } else {
+        darkDualSubColorScheme(accentKey, theme, if (theme.hasBrightness) themeBrightnessShift(brightness) else 0f)
+    }
 }
 
 /** The accent for [theme]: the logo's cyan when the theme matches the logo and the accent is the default. */
@@ -65,17 +76,23 @@ internal fun themeAccentColor(
     theme: AppColorThemeOption,
 ): Color = if (theme.logoColors && accentKey == DEFAULT_APP_THEME_ACCENT_KEY) LOGO_CYAN else appThemeAccentColor(accentKey)
 
-/** The dark teal palette, recolored by [theme]'s hue and saturation, its dark backgrounds lifted by its lift. */
+/**
+ * The dark teal palette, recolored by [theme]'s hue and saturation, its dark backgrounds lifted by its lift and moved
+ * by [shift], the Theme brightness slider. Button labels and field outlines keep the theme's own shade.
+ */
 private fun darkDualSubColorScheme(
     accentKey: String,
     theme: AppColorThemeOption,
+    shift: Float,
 ): ColorScheme {
-    fun tint(argb: Long): Color = retint(Color(argb), theme.hue, theme.saturation, theme.lift)
+    fun tint(argb: Long): Color = retint(Color(argb), theme.hue, theme.saturation, theme.lift, shift)
+
+    fun ownTint(argb: Long): Color = retint(Color(argb), theme.hue, theme.saturation, theme.lift)
     val black = theme == AppColorThemeOption.BLACK
     val accent = themeAccentColor(accentKey, theme)
     return darkColorScheme(
         primary = accent,
-        onPrimary = tint(0xFF001F23),
+        onPrimary = ownTint(0xFF001F23),
         secondary = accent,
         tertiary = Color(0xFFFFC95C),
         background = if (black) Color.Black else tint(0xFF061416),
@@ -96,7 +113,7 @@ private fun darkDualSubColorScheme(
         surfaceContainer = tint(0xFF0E2427),
         surfaceContainerHigh = tint(0xFF132D31),
         surfaceContainerHighest = tint(0xFF1A383C),
-        outline = tint(0xFF6F8B8F),
+        outline = ownTint(0xFF6F8B8F),
         outlineVariant = tint(0xFF2A4649),
         error = Color(0xFFFFB4AB),
         // Practice's answer buttons: Again in a soft red, Hard in the amber of [tertiary].
@@ -146,15 +163,17 @@ private fun lightDualSubColorScheme(accent: Color): ColorScheme {
 /**
  * [color] with its hue replaced by [hue] (when given) and its saturation scaled. Lightness stays,
  * except that a dark color's lightness is multiplied by [lift], up to half: backgrounds get brighter
- * while text, already light, keeps its contrast.
+ * while text, already light, keeps its contrast. [shift] is then added to a dark color's lightness, so every
+ * background moves by the same amount and cards stay as far from the page as they were.
  */
 internal fun retint(
     color: Color,
     hue: Float?,
     saturationScale: Float,
     lift: Float = 1f,
+    shift: Float = 0f,
 ): Color {
-    if (hue == null && saturationScale == 1f && lift == 1f) return color
+    if (hue == null && saturationScale == 1f && lift == 1f && shift == 0f) return color
     val max = maxOf(color.red, color.green, color.blue)
     val min = minOf(color.red, color.green, color.blue)
     val lightness = (max + min) / 2f
@@ -170,7 +189,7 @@ internal fun retint(
     return Color.hsl(
         (hue ?: ownHue).mod(FULL_CIRCLE),
         (saturation * saturationScale).coerceIn(0f, 1f),
-        (if (lightness < HALF_LIGHTNESS) minOf(lightness * lift, HALF_LIGHTNESS) else lightness).coerceIn(0f, 1f),
+        if (lightness < HALF_LIGHTNESS) (lightness * lift + shift).coerceIn(0f, HALF_LIGHTNESS) else lightness.coerceAtMost(1f),
         color.alpha,
     )
 }
@@ -192,6 +211,7 @@ fun DualSubTheme(content: @Composable () -> Unit) {
     var themeKey by remember {
         mutableStateOf(storedAppColorTheme(preferences.getString(APP_COLOR_THEME_PREFERENCE, null)).key)
     }
+    val brightness by rememberStoredSetting(THEME_BRIGHTNESS_PREFERENCE, read = ::storedThemeBrightness)
 
     DisposableEffect(preferences) {
         val listener =
@@ -214,8 +234,8 @@ fun DualSubTheme(content: @Composable () -> Unit) {
     // A theme mod (Explore's Mods (beta), GitHub build) paints over the chosen theme while it is on.
     val modPalette by ModOverrides.palette.collectAsState()
     val colors =
-        remember(accentKey, themeKey, modPalette) {
-            dualSubColorScheme(accentKey, themeKey).let { scheme -> modPalette?.let(scheme::withModPalette) ?: scheme }
+        remember(accentKey, themeKey, brightness, modPalette) {
+            dualSubColorScheme(accentKey, themeKey, brightness).let { scheme -> modPalette?.let(scheme::withModPalette) ?: scheme }
         }
     val light = modPalette?.let { Color(it.surface).luminance() > LIGHT_SURFACE_LUMINANCE } ?: storedAppColorTheme(themeKey).isLight
     val view = LocalView.current

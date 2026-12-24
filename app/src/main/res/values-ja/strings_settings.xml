@@ -64,6 +64,9 @@
     <string name="settings_colors_undo">元に戻す</string>
     <string name="settings_app_colors_title">アプリの色</string>
     <string name="settings_app_colors_hint">アプリ全体の背景、カード、メニュー、文字の色を変えます。動画上のオーバーレイは独自の背景色のままです。</string>
+    <string name="settings_theme_brightness_title">テーマの明るさ</string>
+    <string name="settings_theme_brightness_darker">暗め</string>
+    <string name="settings_theme_brightness_brighter">明るめ</string>
     <string name="settings_section_layout_title">画面レイアウト</string>
     <string name="settings_section_colors_title">色とテーマ</string>
     <string name="settings_section_word_learning_title">単語学習</string>

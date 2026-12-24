@@ -64,6 +64,9 @@
     <string name="settings_colors_undo">실행 취소</string>
     <string name="settings_app_colors_title">앱 색상</string>
     <string name="settings_app_colors_hint">앱 전체의 배경, 카드, 메뉴, 글자 색을 바꿉니다. 동영상 위 오버레이는 자체 배경을 유지합니다.</string>
+    <string name="settings_theme_brightness_title">테마 밝기</string>
+    <string name="settings_theme_brightness_darker">더 어둡게</string>
+    <string name="settings_theme_brightness_brighter">더 밝게</string>
     <string name="settings_section_layout_title">화면 레이아웃</string>
     <string name="settings_section_colors_title">색상 및 테마</string>
     <string name="settings_section_word_learning_title">단어 학습</string>

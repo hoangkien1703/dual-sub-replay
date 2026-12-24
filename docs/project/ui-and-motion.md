@@ -216,6 +216,11 @@ What the owner's tests on a real phone taught us. Follow these before proposing 
   filled button) with each theme's name and a "Default" tag on Ocean, two per row; the accent dots show the colour
   the theme really uses. A theme change shows Undo for 6 s. "Reset colors to default" is last: subtitle colours,
   subtitle box, theme and accent go back (switches stay), with its own Undo. `ui/AppearanceCustomizationSettings.kt`.
+- **Theme brightness** is a slider under the theme cards (owner idea 2026-12-24, `ui/ThemeBrightness.kt`, stored as
+  `theme_brightness` from -100 to 100). It adds the same small amount of lightness, from -0.045 to +0.035, to every
+  dark background of the chosen theme, so cards stay as far from the page as before; text, accents, button labels and
+  outlines keep their colour. 0, the middle, changes nothing. The ends are where text would get too close to 4.5:1, or
+  cards would melt into the page. Black and Light have no slider, and a theme mod (Mods (beta)) ignores it.
 - **New defaults are for new installs** (owner request 2026-12-15). Changing a default colour never changes what an
   existing user sees. `keepColorsForEarlierInstall` (`ui/OceanThemeOffer.kt`, run once in `DualSubApplication`)
   stores deep teal for the theme and the subtitle box on an install that finished setup before Ocean, wherever

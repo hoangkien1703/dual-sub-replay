@@ -110,6 +110,7 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "subtitle_box_opacity" to share(I),
         "subtitle_box_shadow" to share(B),
         "app_color_theme" to share(S),
+        "theme_brightness" to share(I),
         "app_theme_accent" to share(S),
         "flat_subtitle_lines" to share(B),
         "bright_playing_line" to share(B),

@@ -156,6 +156,9 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 - **Rainbow words are kept** in the transcript panel (owner, 2026-12-15).
 - **"Brighter playing line" is on by default** (owner pick 2026-12-16); the dimmer soft fill stays as the switch's
   off setting.
+- **Theme brightness** (a slider under the theme cards, owner idea 2026-12-24) makes a dark theme's backgrounds darker
+  or brighter. The middle is always the theme's own look, and Black and Light have no slider. A new dark theme or a
+  changed background must pass `ThemeBrightnessTest` at both ends.
 
 ## README
 
