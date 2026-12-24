@@ -3,7 +3,7 @@
 Checks the videos shown in Explore and measures how fast and how hard a video is
 (docs/specs/2026-12-24-explore-video-shelves.md, GitHub build only).
 
-The list is remote-config/explore-videos.json. Phones read it from `main`, so a video is added, fixed or taken out
+The list is remote-config/explore/explore-videos.json. Phones read it from `main`, so a video is added, fixed or taken out
 with a normal PR and no new APK. The rules below mirror src/github/.../data/ExploreVideos.kt.
 
     check [FILE]                  prints every rule the list breaks; exits 1 if there is one
@@ -13,7 +13,7 @@ with a normal PR and no new APK. The rules below mirror src/github/.../data/Expl
 TRANSCRIPT is the text you copy from "Show transcript" under the video on YouTube: a time, then the words said there.
 
 Where a level comes from:
-- "maker": the channel says it (its A1..C2 playlist, "N5-N4" or "for beginners" in the title). We copy it.
+- "maker": the channel says it (its A1..C2 playlist, "HSK 3" or "for beginners" in the title). We copy it.
 - "measured": nobody says it, so `measure` works it out. English only, because it needs a word list with levels.
 Pace is always measured, never guessed.
 """
@@ -27,7 +27,7 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-LIST = ROOT / "remote-config/explore-videos.json"
+LIST = ROOT / "remote-config/explore/explore-videos.json"
 LEARNER_DATA = ROOT / "app/src/main/learner-data"
 MAX_BYTES = 256 * 1024
 MAX_VIDEOS = 1000
@@ -36,9 +36,14 @@ MAX_CHANNEL = 60
 
 LANGUAGES = ("en", "ja", "de", "fr", "es", "zh", "ko")
 CEFR = ("A1", "A2", "B1", "B2", "C1", "C2")
+# A level is one step of a scale learners know, two neighbouring steps ("A2-B1"), or the maker's own word when they
+# gave no step. We never turn one scale into another, since nobody agrees how HSK or JLPT match the CEFR.
+SCALES = (CEFR, ("N5", "N4", "N3", "N2", "N1"), ("HSK1", "HSK2", "HSK3", "HSK4", "HSK5", "HSK6"))
+SCALE_LANGUAGES = {"N": "ja", "H": "zh"}
 BANDS = ("beginner", "intermediate", "advanced")
-# A level is one CEFR step, two neighbouring steps, or the maker's own word when they gave no CEFR level.
-LEVELS = CEFR + tuple(f"{low}-{high}" for low, high in zip(CEFR, CEFR[1:])) + BANDS
+LEVELS = BANDS + tuple(
+    level for scale in SCALES for level in scale + tuple(f"{low}-{high}" for low, high in zip(scale, scale[1:]))
+)
 PACES = ("slow", "normal", "fast")
 TOPICS = ("life", "food_travel", "science", "work", "society", "culture", "stories")
 LEVEL_SOURCES = ("maker", "measured")
@@ -241,6 +246,9 @@ def list_problems(raw: bytes) -> list[str]:
                                ("pace", PACES), ("topic", TOPICS)):
             if video.get(field) not in allowed:
                 problems.append(f"{name}: {field} must be one of {', '.join(allowed)}")
+        scale_language = SCALE_LANGUAGES.get(str(video.get("level"))[:1])
+        if scale_language and video.get("language") != scale_language:
+            problems.append(f"{name}: {video['level']} is a level for {scale_language}")
         if video.get("level_from") == "measured" and video.get("language") != "en":
             problems.append(f"{name}: only English levels can be measured; use a video whose maker gives its level")
         seconds = video.get("seconds")
