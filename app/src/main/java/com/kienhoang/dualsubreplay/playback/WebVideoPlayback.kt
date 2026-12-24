@@ -22,6 +22,8 @@ internal data class WebVideoPlayback(
     val music: Boolean = false,
     /** YouTube's player shows an ad (its own video, on the same page element). */
     val ad: Boolean = false,
+    /** Tells one load of the page from the next, also of the same video; 0 when unknown. */
+    val pageId: Long = 0L,
 ) {
     /** The video's own length: null while it is unknown or an ad plays, because [durationMs] is then the ad's. */
     val videoLengthMs: Long? get() = durationMs.takeUnless { ad }
@@ -225,6 +227,7 @@ internal fun parseWebVideoPlayback(rawValue: String?): WebVideoPlayback? {
             channel = cleanChannelName(json.optString("channel")),
             music = json.optBoolean("music"),
             ad = json.optBoolean("ad"),
+            pageId = json.optLong("pageId"),
         )
     }.getOrNull()
 }
@@ -306,7 +309,8 @@ internal val WEB_VIDEO_STATE_SCRIPT: String =
         paused: video.paused || video.ended,
         currentSecond: video.currentTime,
         durationSecond: isFinite(video.duration) ? video.duration : null,
-        playbackRate: video.playbackRate
+        playbackRate: video.playbackRate,
+        pageId: Math.round(performance.timeOrigin)
       });
     })();
     """.trimIndent()
