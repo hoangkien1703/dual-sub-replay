@@ -536,6 +536,7 @@ internal fun SingleYouTubePage(
     }
 
     var fullscreenSession by remember { mutableStateOf<WebFullscreenSession?>(null) }
+    var pageLoads by remember { mutableIntStateOf(0) }
     var googleSignInInProgress by remember { mutableStateOf(false) }
     var signInStartedWithCookies by remember { mutableStateOf(false) }
     var signInEmbedUntilYouTubeLands by remember { mutableStateOf(false) }
@@ -699,6 +700,7 @@ internal fun SingleYouTubePage(
                 override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
                     super.onPageStarted(view, url, favicon)
                     youtubeNativeDialogVisible.value = false
+                    pageLoads += 1
                     startPageLoad()
                     if (url != null && handleMainFrameUrl(view, url)) return
                     reportNavigation(view, url)
@@ -861,6 +863,16 @@ internal fun SingleYouTubePage(
         pageView = { fullscreenSession?.view ?: webView },
     )
     TvPageScripts(webView, tvLayout = LocalTvLayout.current, active = pageActive)
+    BlankPageRepair(
+        webView,
+        loads = pageLoads,
+        onScreen = onScreen,
+        videoFullscreen = fullscreenSession != null,
+        onReload = {
+            resumeKeeper.expectReload()
+            webView.wakeAndReload()
+        },
+    )
     DisposableEffect(webView) {
         val focusPage: () -> Unit = { webView.requestFocus() }
         TvRemoteKeys.focusPage = focusPage

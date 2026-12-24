@@ -25,6 +25,7 @@ internal enum class ProblemArea(
     REMOTE_SWITCHES("Remote switches"),
     VIDEO_OPEN("Slow video open"),
     EARPHONE_BUTTON("Earphone button"),
+    BLANK_PAGE("Blank YouTube page"),
 }
 
 /** One problem, [count] times in a row, the last at [timeMs]. */
