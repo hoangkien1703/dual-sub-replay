@@ -35,11 +35,12 @@ class WebVideoPlaybackTest {
                     .put("paused", false)
                     .put("currentSecond", 12.5)
                     .put("durationSecond", 300.0)
-                    .put("playbackRate", 1.5),
+                    .put("playbackRate", 1.5)
+                    .put("pageId", 1_766_590_000_123L),
             )
 
         assertEquals(
-            WebVideoPlayback("dQw4w9WgXcQ", "Learn Japanese", false, 12_500, 300_000, 1.5f),
+            WebVideoPlayback("dQw4w9WgXcQ", "Learn Japanese", false, 12_500, 300_000, 1.5f, pageId = 1_766_590_000_123L),
             parseWebVideoPlayback(raw),
         )
     }
