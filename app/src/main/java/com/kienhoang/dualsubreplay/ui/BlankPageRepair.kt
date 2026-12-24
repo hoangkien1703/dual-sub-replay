@@ -22,8 +22,11 @@ private const val CHECK_INTERVAL_MS = 1_000L
 /** A loaded page that is still empty after this long on screen will not fill itself in. */
 private const val EMPTY_AFTER_LOAD_MS = 4_000L
 
-/** A page still loading gets longer: on a slow connection its scripts are on their way. */
-private const val EMPTY_WHILE_LOADING_MS = 20_000L
+/**
+ * A page still loading gets much longer: on a slow connection its scripts are on their way (25 s at
+ * 400 kbit/s on the live page, 2026-12-24), and loading it again would start that wait over.
+ */
+private const val EMPTY_WHILE_LOADING_MS = 60_000L
 
 /** A page that never says it is ready (an error page, no YouTube page) is not watched for ever. */
 private const val WATCHED_MS = 60_000L
