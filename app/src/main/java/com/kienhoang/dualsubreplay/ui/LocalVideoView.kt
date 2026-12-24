@@ -103,6 +103,7 @@ internal class LocalVideoView(
     context: Context,
     startMs: Long,
 ) : VideoView(context) {
+    var onVideoSize: (Int, Int) -> Unit = { _, _ -> }
     val place = LocalPlaybackPlace(startMs)
     private var player: MediaPlayer? = null
 
@@ -123,7 +124,11 @@ internal class LocalVideoView(
                     format: Int,
                     width: Int,
                     height: Int,
-                ) = Unit
+                ) {
+                    // VideoView owns MediaPlayer's size listener. Read decoded dimensions,
+                    // not the potentially scaled surface bounds supplied to this callback.
+                    player?.let { onVideoSize(it.videoWidth, it.videoHeight) }
+                }
 
                 // VideoView lets its player go here too.
                 override fun surfaceDestroyed(holder: SurfaceHolder) = playerGone()
@@ -134,6 +139,7 @@ internal class LocalVideoView(
     /** [mediaPlayer] can play: back to the place the video was at, playing if it was. */
     fun onPlayerReady(mediaPlayer: MediaPlayer) {
         player = mediaPlayer
+        onVideoSize(mediaPlayer.videoWidth, mediaPlayer.videoHeight)
         place.prepared(mediaPlayer.duration.toLong())
         if (place.positionMs > 0L) seekTo(place.positionMs.toInt())
         if (place.plays) start()
