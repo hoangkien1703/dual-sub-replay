@@ -42,6 +42,7 @@ import org.junit.Rule
 import org.junit.Test
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 /** The month on the Progress screen, with made-up watched time. */
@@ -58,7 +59,7 @@ class StudyCalendarUiTest {
 
     /** From October 14 on: some days off, some short, most past the goal, now and then with a second language. */
     private val history =
-        (0L..firstDay.until(LocalDate.of(2026, 12, 24)).toTotalDays()).flatMap { offset ->
+        (0L..ChronoUnit.DAYS.between(firstDay, LocalDate.of(2026, 12, 24))).flatMap { offset ->
             val date = firstDay.plusDays(offset)
             val minutes = MINUTES[offset.toInt() % MINUTES.size]
             listOfNotNull(
