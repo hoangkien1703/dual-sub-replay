@@ -58,4 +58,21 @@
     <string name="explore_fill">填充</string>
     <string name="explore_original">原始大小</string>
     <string name="explore_hide">隐藏译文</string>
+    <string name="explore_tab_videos">YouTube 视频</string>
+    <string name="explore_tab_files">文件和网页</string>
+    <string name="explore_all">全部</string>
+    <string name="explore_all_of">全部：%1$s</string>
+    <string name="explore_level_beginner">初级</string>
+    <string name="explore_level_intermediate">中级</string>
+    <string name="explore_level_advanced">高级</string>
+    <string name="explore_topic_life">日常生活</string>
+    <string name="explore_topic_food_travel">美食与旅行</string>
+    <string name="explore_topic_science">科学与技术</string>
+    <string name="explore_topic_work">工作与金钱</string>
+    <string name="explore_topic_society">新闻与社会</string>
+    <string name="explore_topic_culture">文化与历史</string>
+    <string name="explore_topic_stories">故事与趣味</string>
+    <string name="explore_pace_slow">语速慢</string>
+    <string name="explore_pace_normal">语速正常</string>
+    <string name="explore_pace_fast">语速快</string>
 </resources>

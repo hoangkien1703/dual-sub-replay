@@ -58,4 +58,21 @@
     <string name="explore_fill">Doldur</string>
     <string name="explore_original">Orijinal</string>
     <string name="explore_hide">Tərcüməni gizlət</string>
+    <string name="explore_tab_videos">YouTube videoları</string>
+    <string name="explore_tab_files">Fayllar və veb</string>
+    <string name="explore_all">Hamısı</string>
+    <string name="explore_all_of">Hamısı: %1$s</string>
+    <string name="explore_level_beginner">Başlanğıc</string>
+    <string name="explore_level_intermediate">Orta</string>
+    <string name="explore_level_advanced">İrəli</string>
+    <string name="explore_topic_life">Gündəlik həyat</string>
+    <string name="explore_topic_food_travel">Yemək və səyahət</string>
+    <string name="explore_topic_science">Elm və texnologiya</string>
+    <string name="explore_topic_work">İş və pul</string>
+    <string name="explore_topic_society">Xəbərlər və cəmiyyət</string>
+    <string name="explore_topic_culture">Mədəniyyət və tarix</string>
+    <string name="explore_topic_stories">Hekayələr və əyləncə</string>
+    <string name="explore_pace_slow">Yavaş nitq</string>
+    <string name="explore_pace_normal">Normal nitq</string>
+    <string name="explore_pace_fast">Sürətli nitq</string>
 </resources>

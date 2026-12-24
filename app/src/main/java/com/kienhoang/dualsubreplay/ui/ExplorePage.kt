@@ -88,6 +88,7 @@ internal fun ExplorePage(
     onCurrentLine: (AiScreenLine?) -> Unit = {},
     onOpenWebBrowser: () -> Unit = {},
     onOpenLink: (String) -> Unit = {},
+    onOpenVideo: (String) -> Unit = {},
     onTab: (Long) -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onDismiss: () -> Unit,
@@ -128,14 +129,18 @@ internal fun ExplorePage(
                     val video = open
                     if (video == null) {
                         ExploreHome(
+                            state = state,
                             recent = recent,
-                            tabs = state.browserTabs.tabs,
                             onTab = {
                                 onTab(it)
                                 close()
                             },
                             onOpenLink = {
                                 onOpenLink(it)
+                                close()
+                            },
+                            onOpenVideo = {
+                                onOpenVideo(it)
                                 close()
                             },
                             onOpenFile = { pick.launch(LOCAL_MEDIA_TYPES) },
@@ -179,14 +184,29 @@ internal fun ExplorePage(
 
 @Composable
 private fun ExploreHome(
+    state: DualSubUiState,
     recent: List<LocalVideo>,
-    tabs: List<BrowserTab>,
     onTab: (Long) -> Unit,
     onOpenLink: (String) -> Unit,
+    onOpenVideo: (String) -> Unit,
     onOpenFile: () -> Unit,
     onOpenWebBrowser: () -> Unit,
     onPlay: (LocalVideo) -> Unit,
     onRemove: (LocalVideo) -> Unit,
+    onOpenSettings: () -> Unit,
+    onClose: () -> Unit,
+) {
+    ExploreHomeTabs(
+        sourcePreference = state.sourcePreference,
+        targetLanguage = state.targetLanguage,
+        onOpenVideo = onOpenVideo,
+        header = { ExploreHomeHeader(onOpenSettings, onClose) },
+        files = { ExploreFilesAndWeb(recent, state.browserTabs.tabs, onTab, onOpenLink, onOpenFile, onOpenWebBrowser, onPlay, onRemove) },
+    )
+}
+
+@Composable
+private fun ExploreHomeHeader(
     onOpenSettings: () -> Unit,
     onClose: () -> Unit,
 ) {
@@ -199,6 +219,20 @@ private fun ExploreHome(
         }
         CloseIconButton(onClose)
     }
+}
+
+/** Files from the phone, Explore's web browser, mods, and where the learner left off. */
+@Composable
+private fun ExploreFilesAndWeb(
+    recent: List<LocalVideo>,
+    tabs: List<BrowserTab>,
+    onTab: (Long) -> Unit,
+    onOpenLink: (String) -> Unit,
+    onOpenFile: () -> Unit,
+    onOpenWebBrowser: () -> Unit,
+    onPlay: (LocalVideo) -> Unit,
+    onRemove: (LocalVideo) -> Unit,
+) {
     val pending = remember { androidx.compose.runtime.mutableStateListOf<String>() }
     val latestRemove by androidx.compose.runtime.rememberUpdatedState(onRemove)
     val latestRecent by androidx.compose.runtime.rememberUpdatedState(recent)

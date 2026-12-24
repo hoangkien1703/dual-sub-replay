@@ -125,7 +125,8 @@ internal object RemoteSwitchFetcher {
         )
     }
 
-    private fun fetch(
+    /** One small text file from the project's own repository; the Explore list is read the same way. */
+    internal fun fetch(
         url: String,
         maxBytes: Int,
     ): String {
@@ -143,7 +144,7 @@ internal object RemoteSwitchFetcher {
             return try {
                 body.byteStream().use { readUtf8WithLimit(it, maxBytes) }
             } catch (_: ResponseLimitExceededException) {
-                throw IOException("Reply larger than 64 KiB")
+                throw IOException("Reply too large")
             }
         }
     }

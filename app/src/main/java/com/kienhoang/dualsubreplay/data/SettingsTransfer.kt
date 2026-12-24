@@ -199,6 +199,8 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "pip_opacity" to share(I),
         // Mods can change pages and the look, so the level is never shared or restored (owner pick 2026-12-21).
         "mods_tier" to never(S),
+        "explore_files_tab" to never(B),
+        "explore_video_language" to backup(S),
         // Music.
         "suggest_song_lyrics" to share(B),
         "my_transcripts" to share(B),

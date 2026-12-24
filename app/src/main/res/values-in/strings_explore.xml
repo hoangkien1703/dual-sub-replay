@@ -58,4 +58,21 @@
     <string name="explore_fill">Isi</string>
     <string name="explore_original">Asli</string>
     <string name="explore_hide">Sembunyikan terjemahan</string>
+    <string name="explore_tab_videos">Video YouTube</string>
+    <string name="explore_tab_files">File &amp; web</string>
+    <string name="explore_all">Semua</string>
+    <string name="explore_all_of">Semua: %1$s</string>
+    <string name="explore_level_beginner">Pemula</string>
+    <string name="explore_level_intermediate">Menengah</string>
+    <string name="explore_level_advanced">Mahir</string>
+    <string name="explore_topic_life">Kehidupan sehari-hari</string>
+    <string name="explore_topic_food_travel">Makanan &amp; wisata</string>
+    <string name="explore_topic_science">Sains &amp; teknologi</string>
+    <string name="explore_topic_work">Kerja &amp; uang</string>
+    <string name="explore_topic_society">Berita &amp; masyarakat</string>
+    <string name="explore_topic_culture">Budaya &amp; sejarah</string>
+    <string name="explore_topic_stories">Cerita &amp; hiburan</string>
+    <string name="explore_pace_slow">Bicara lambat</string>
+    <string name="explore_pace_normal">Bicara normal</string>
+    <string name="explore_pace_fast">Bicara cepat</string>
 </resources>
