@@ -1,26 +1,34 @@
 package com.kienhoang.dualsubreplay.ui
 
 import android.content.Context
+import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import com.kienhoang.dualsubreplay.data.AiSubtitlePart
+import com.kienhoang.dualsubreplay.data.GEMINI_AUDIO_RATE
 import com.kienhoang.dualsubreplay.data.LocalTranscript
 import com.kienhoang.dualsubreplay.data.LocalTranscriptSource
 import com.kienhoang.dualsubreplay.data.LocalVideo
 import com.kienhoang.dualsubreplay.data.RawCaptionCue
 import com.kienhoang.dualsubreplay.data.localVideoId
+import com.kienhoang.dualsubreplay.data.wavFile
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import java.io.File
 
 /** Explore: videos saved on the phone with dual subtitles (docs/specs/2026-12-19-explore-local-video.md). */
 class ExploreUiTest {
@@ -95,7 +103,7 @@ class ExploreUiTest {
         showExplore()
         composeRule.onNodeWithTag("explore_open_video").assertIsDisplayed()
         composeRule.onNodeWithText("(beta)").assertIsDisplayed()
-        composeRule.onNodeWithText("Recent videos").assertIsDisplayed()
+        composeRule.onNodeWithText("Recent files").assertIsDisplayed()
         composeRule.onNodeWithText("Tokyo walk.mp4").assertIsDisplayed()
         composeRule.onNodeWithText("Stopped at 1:05").assertIsDisplayed()
         saveUiEvidence("explore-home-dark")
@@ -120,6 +128,38 @@ class ExploreUiTest {
         saveUiEvidence("explore-video-light")
     }
 
+    /** jhonecard, #81: an MP3 podcast opens like a video, with its lines, and a note where the picture would be. */
+    @Test
+    fun anAudioFilePlaysWithItsSubtitles() {
+        val folder = File(context.filesDir, "line-audio").apply { mkdirs() }
+        val file = File(folder, "explore-ui-test.wav").apply { writeBytes(wavFile(ShortArray(GEMINI_AUDIO_RATE * 60))) }
+        val address = FileProvider.getUriForFile(context, "${context.packageName}.cardaudio", file).toString()
+        val sound = LocalVideo(localVideoId(address), address, "Podcast.wav")
+        try {
+            store.saveRecent(listOf(sound))
+            store.saveTranscript(
+                sound.id,
+                LocalTranscript(LocalTranscriptSource.FILE, "ja", listOf(RawCaptionCue(0L, 59_000L, "こんにちは、元気ですか？"))),
+            )
+            showExplore()
+            composeRule.onNodeWithTag("explore_recent_${sound.id}").performClick()
+            // The note only shows once the file has opened, is playing, and the controls have gone.
+            composeRule.waitUntil(20_000L) {
+                composeRule.onAllNodesWithTag("explore_sound_only").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.waitUntil(10_000L) {
+                composeRule.onAllNodes(hasText("Hello, how are you?")).fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithTag("explore_error").assertDoesNotExist()
+            saveUiEvidence("explore-audio-dark")
+            light()
+            saveUiEvidence("explore-audio-light")
+        } finally {
+            store.deleteTranscript(sound.id)
+            file.delete()
+        }
+    }
+
     @Test
     fun longLanguageNamesWrapAndRemovingSubtitlesAsksFirst() {
         showExplore(target = "vi")
@@ -140,5 +180,23 @@ class ExploreUiTest {
         composeRule.onNodeWithTag("explore_remove_subtitles").performClick()
         composeRule.onNodeWithTag("explore_remove_subtitles_yes").performClick()
         composeRule.onNodeWithTag("explore_no_subtitles").assertIsDisplayed()
+    }
+
+    @Test
+    fun aiOverlayRendersVisiblyAboveLocalVideoInsideExplorePage() {
+        composeRule.setContent {
+            DualSubTheme {
+                ExplorePage(
+                    state = DualSubUiState(sourcePreference = "he", targetLanguage = "en"),
+                    actions = actions,
+                    aiOverlay = { Text("Local AI overlay", modifier = Modifier.testTag("explore_ai_overlay_probe")) },
+                ) {}
+            }
+        }
+        composeRule.onNodeWithTag("explore_recent_${video.id}").performClick()
+        composeRule.waitUntil(10_000L) {
+            composeRule.onAllNodes(hasText("Hello, how are you?")).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("explore_ai_overlay_probe").assertIsDisplayed()
     }
 }

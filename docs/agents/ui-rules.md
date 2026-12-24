@@ -24,8 +24,24 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
     `AppNoticesUiTest`, `StarPromptUiTest`, `OceanThemeOfferUiTest` and `HolidayEffectsUiTest`.
 - **Holiday effects wait 0.5 s after the app-open animation** on a cold start (owner ask 2026-12-15).
 
+## Welcome guide
+
+- **The guide's pictures are our own drawings** (owner, 2026-12-23): no real people, and no YouTube logo, player
+  controls or other brand. Both pages draw the same café in the languages just chosen: the first with the subtitle box
+  over it, the replay page with the caption panel under it. Code: `ui/GuideReplayPicture.kt` and
+  `drawable/guide_cafe_scene.xml`; a new guide language needs its lines in `CAFE_LINES` (they must fit: at most two rows
+  each).
+
 ## Side menu
 
+- **Nothing more goes in the menu's header** (owner, 2026-12-23): only the logo, the name, the inbox and the X, so the
+  name and tagline keep their width. Anything else gets a row of its own under it.
+- **Menu rows are 48 dp high** (owner pick 2026-12-24, [spec](../specs/2026-12-24-short-title-tight-menu.md)),
+  so the whole menu fits with a few tabs open. Never lower: 48 dp is Android's smallest comfortable touch size. A new
+  row uses `menuRowHeight()` (`ui/AppNavigation.kt`), which gives very large text its height back.
+- **The names on the menu's rows are 18 sp** (owner ask 2026-12-24, "Make names bigger"), a little bigger than the usual
+  16 sp; the header, the tab list and Check for updates keep their size. A new row uses `MenuRowName`, which keeps the
+  name on one line. Code: `ui/AppNavigation.kt`; test `MenuNamesUiTest`.
 - **The menu's bottom bar is pinned** outside the scrolling part, so it stays in view however many tabs are open
   (owner pick 2026-12-16). It holds Discord, GitHub and Report a problem as small round icons (owner pick "A, icon
   row"), each named for TalkBack and in a long-press tooltip. Play links to source code. Only GitHub adds a voluntary Sponsors heart. Keep the
@@ -52,9 +68,9 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 ## Explore (videos on the phone)
 
 - **Explore sits in the side menu between Practice and Progress, in the GitHub build only** (owner pick 2026-12-19,
-  "Start fresh PR" after the PR 484 review). It opens a full-screen page: an "Open local video" card that uses Android's
-  file picker, a "Browse the web" card that opens Explore's own web browser tab, and a Recent videos list that remembers
-  where each video stopped. Keep it in the GitHub build until
+  "Start fresh PR" after the PR 484 review). It opens a full-screen page: an "Open local video or audio" card that uses
+  Android's file picker (an audio file shows a music note where the picture would be), a "Browse the web" card that opens Explore's own web browser tab, and a Recent files list that remembers
+  where each file stopped. Keep it in the GitHub build until
   the owner decides on Play.
 - **Explore is marked beta** (owner, 2026-12-19: "add the small “(beta)“ label to it next to "Explore""). A small
   "(beta)" follows the word Explore in the side menu and on the page's title, so people know it may still change.
@@ -151,6 +167,10 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 
 ## Subtitles
 
+- **The highlight fades from line to line; it does not slide** (owner, 2026-12-24, after trying a sliding version on their
+  phone).
+- **The panel's title is only the two languages**, "English → Vietnamese" (owner pick 2026-12-24). The caption track's
+  country or "auto-generated" stays in the language picker. My transcript, AI subtitles and lyrics keep their label.
 - **My transcript lives in the gear popup only while Settings → Music → My transcripts is on** (owner request
   2026-12-18, off by default). Settings → Music → Suggest synced lyrics is on by default. Spec:
   [2026-12-18-my-transcripts.md](../specs/2026-12-18-my-transcripts.md).
@@ -163,10 +183,17 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   shrinks the panel or subtitle box directly to the floating DualSub logo bubble's location, and the bubble catches it
   with a brief pop and one soft ring (never looping during playback), so the user always sees where to tap to reopen
   subtitles. Code: `ui/SubtitleMinimizeMotion.kt`, `ui/MovableSubtitleFab.kt`.
+- **YouTube's own captions hide only where they would repeat the app's line** (issue #538, 2026-12-23,
+  [spec](../specs/2026-12-23-keep-own-youtube-captions.md)): over the video in landscape, fullscreen and the
+  scroll-friendly overlay, captions the learner picked in another language on YouTube stay visible. Live subtitles and
+  study modes that hide the lines still hide them all. No setting for it. Code: `pageCaptions` in `ui/CaptionVisibility.kt`.
 - **Subtitles wait while a YouTube ad plays** (owner report 2026-12-22,
   [spec](../specs/2026-12-22-subtitles-wait-during-ads.md)): the line, highlight and scrolling stand still, then go on
   at the video's own time. A line tapped during an ad plays after it. Show no notice, never cover or touch the ad, and
   never leave the subtitles waiting once the video is back. Code: `playback/AdHold.kt`.
+- **The learner's own subtitle font is for the subtitle lines only** (two learners asked,
+  2026-12-23; [spec](../specs/2026-12-23-own-subtitle-font.md)): a new place that draws a subtitle line adds
+  `withSubtitleFont()` to its text style. Menus, dialogs, the word card and Practice keep the app's font. Don't bundle fonts: each one makes the app bigger.
 
 ## Dictionaries
 

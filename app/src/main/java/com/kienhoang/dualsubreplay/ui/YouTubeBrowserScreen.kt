@@ -73,6 +73,7 @@ import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.VideoKeys
 import com.kienhoang.dualsubreplay.playback.AdHold
 import com.kienhoang.dualsubreplay.playback.OffScreenAdResume
+import com.kienhoang.dualsubreplay.playback.PlaybackGap
 import com.kienhoang.dualsubreplay.playback.VideoPositionStore
 import com.kienhoang.dualsubreplay.playback.VideoResumeKeeper
 import com.kienhoang.dualsubreplay.playback.WEB_VIDEO_STATE_SCRIPT
@@ -85,6 +86,7 @@ import com.kienhoang.dualsubreplay.playback.isPlaying
 import com.kienhoang.dualsubreplay.playback.parseWebVideoPlayback
 import com.kienhoang.dualsubreplay.playback.startPlaybackServiceIfNeeded
 import com.kienhoang.dualsubreplay.playback.watchEarphonesUnplugged
+import com.kienhoang.dualsubreplay.playback.webVideoAnswer
 import com.kienhoang.dualsubreplay.playback.webVideoCommandScript
 import java.net.URI
 import java.util.Collections
@@ -479,7 +481,7 @@ internal fun SingleYouTubePage(
     onPlaybackSecond: (videoId: String, second: Float, liveCaption: LiveCaptionSample?, sessionId: String) -> Unit,
     onPlaybackPaused: (String, Boolean) -> Unit = { _, _ -> },
     liveCaptionCaptureEnabled: Boolean = false,
-    suppressPageCaptions: Boolean = false,
+    pageCaptions: PageCaptions = PageCaptions.SHOWN,
     captionTrackTarget: CaptionTrackTarget? = null,
     fullscreenOverlay: (@Composable BoxScope.() -> Unit)? = null,
     modifier: Modifier = Modifier,
@@ -497,7 +499,7 @@ internal fun SingleYouTubePage(
     val currentOnPlaybackSecond by rememberUpdatedState(onPlaybackSecond)
     val currentOnPlaybackPaused by rememberUpdatedState(onPlaybackPaused)
     val currentLiveCaptionCaptureEnabled by rememberUpdatedState(liveCaptionCaptureEnabled)
-    val currentSuppressPageCaptions by rememberUpdatedState(suppressPageCaptions)
+    val currentPageCaptions by rememberUpdatedState(pageCaptions)
     val currentCaptionTrackTarget by rememberUpdatedState(captionTrackTarget)
     var canGoBack by remember { mutableStateOf(false) }
     var lifecycleStarted by remember {
@@ -507,6 +509,7 @@ internal fun SingleYouTubePage(
     // (docs/specs/2026-11-30-battery-use.md): the page helpers must still stop when it leaves the screen.
     val onScreen = remember { MutableStateFlow(lifecycleStarted) }
     val pageActive = remember { MutableStateFlow(lifecycleStarted) }
+    val openWatch = VideoOpenWatch.Shared
     LaunchedEffect(Unit) {
         combine(onScreen, WebVideoBridge.playback) { shown, playback ->
             pageWorkWanted(shown, playback.isPlaying(), playsOffScreen())
@@ -533,6 +536,7 @@ internal fun SingleYouTubePage(
     }
 
     var fullscreenSession by remember { mutableStateOf<WebFullscreenSession?>(null) }
+    var pageLoads by remember { mutableIntStateOf(0) }
     var googleSignInInProgress by remember { mutableStateOf(false) }
     var signInStartedWithCookies by remember { mutableStateOf(false) }
     var signInEmbedUntilYouTubeLands by remember { mutableStateOf(false) }
@@ -696,6 +700,7 @@ internal fun SingleYouTubePage(
                 override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
                     super.onPageStarted(view, url, favicon)
                     youtubeNativeDialogVisible.value = false
+                    pageLoads += 1
                     startPageLoad()
                     if (url != null && handleMainFrameUrl(view, url)) return
                     reportNavigation(view, url)
@@ -726,7 +731,7 @@ internal fun SingleYouTubePage(
                         // Keeps a Bilibili sign-in, whose cookies the subtitle requests send.
                         cookies.flush()
                         hideBilibiliAppOverlay(view)
-                        view.evaluateJavascript(webCaptionVisibilityScript(currentSuppressPageCaptions), null)
+                        view.evaluateJavascript(webCaptionVisibilityScript(currentPageCaptions), null)
                     }
                     if (url?.let(::isVideoSiteUrl) == true && playsOffScreen()) {
                         evaluateKeepPlayingWhenHiddenScript(view)
@@ -741,7 +746,7 @@ internal fun SingleYouTubePage(
                             null,
                         )
                         view.evaluateJavascript(
-                            webCaptionVisibilityScript(currentSuppressPageCaptions),
+                            webCaptionVisibilityScript(currentPageCaptions),
                             null,
                         )
                     }
@@ -822,9 +827,9 @@ internal fun SingleYouTubePage(
         webView.loadUrl(initialUrl)
     }
 
-    LaunchedEffect(webView, suppressPageCaptions) {
+    LaunchedEffect(webView, pageCaptions) {
         if (webView.url.orEmpty().let(::isVideoSiteUrl)) {
-            webView.evaluateJavascript(webCaptionVisibilityScript(suppressPageCaptions), null)
+            webView.evaluateJavascript(webCaptionVisibilityScript(pageCaptions), null)
         }
     }
 
@@ -837,6 +842,9 @@ internal fun SingleYouTubePage(
     LaunchedEffect(webView, liveCaptionCaptureEnabled) {
         onScreen.collect { shown ->
             if (webView.url.orEmpty().let(::isYouTubeWebUrl)) {
+                if (liveCaptionCaptureEnabled && shown) {
+                    openWatch.onStep(VideoOpenStep.CAPTIONS, android.os.SystemClock.elapsedRealtime())
+                }
                 webView.evaluateJavascript(webLiveCaptionConfigurationScript(liveCaptionCaptureEnabled && shown), null)
             }
         }
@@ -855,6 +863,16 @@ internal fun SingleYouTubePage(
         pageView = { fullscreenSession?.view ?: webView },
     )
     TvPageScripts(webView, tvLayout = LocalTvLayout.current, active = pageActive)
+    BlankPageRepair(
+        webView,
+        loads = pageLoads,
+        onScreen = onScreen,
+        videoFullscreen = fullscreenSession != null,
+        onReload = {
+            resumeKeeper.expectReload()
+            webView.wakeAndReload()
+        },
+    )
     DisposableEffect(webView) {
         val focusPage: () -> Unit = { webView.requestFocus() }
         TvRemoteKeys.focusPage = focusPage
@@ -904,6 +922,7 @@ internal fun SingleYouTubePage(
             while (isActive) {
                 val now = android.os.SystemClock.elapsedRealtime()
                 val url = webView.url.orEmpty()
+                if (lifecycleStarted) openWatch.onPage(browseVideoSelection(url)?.videoId, now) else openWatch.stop()
                 val due =
                     woken || url != lastUrl ||
                         now - lastRequest >= playbackPollIntervalMs(browseVideoSelection(url) != null, latest)
@@ -916,6 +935,7 @@ internal fun SingleYouTubePage(
                     lastRequest = now
                     fun acceptSnapshot(rawValue: String?) {
                         if (lastRequest == requestedAt) pending = false
+                        openWatch.onPageAnswer(requestedAt, android.os.SystemClock.elapsedRealtime())
                         val snapshot = parseWebPlaybackSnapshot(rawValue) ?: return
                         if (!gate.accept(ticket, requestedUrl, webView.url, snapshot.url)) return
                         latest = snapshot
@@ -945,7 +965,9 @@ internal fun SingleYouTubePage(
                 // A play, pause or seek the app sent is read back at once, not after the slower wait.
                 // Off screen with nothing to steer it only waits for that.
                 val wait = if (polling()) PLAYBACK_POLL_INTERVAL_MS else OFF_SCREEN_IDLE_MS
+                val dueAt = android.os.SystemClock.elapsedRealtime() + wait
                 woken = withTimeoutOrNull(wait) { pollNow.receive() } != null
+                openWatch.onAppBack(dueAt, android.os.SystemClock.elapsedRealtime())
             }
         } finally {
             ticker.cancel()
@@ -999,11 +1021,13 @@ internal fun SingleYouTubePage(
     }
 
     val adResume = remember(webView) { OffScreenAdResume() }
+    val playbackGap = remember(webView) { PlaybackGap() }
 
     fun refreshMediaState() {
         // Only a watch page's video is published, so other pages need no script run.
         val url = webView.url.orEmpty()
         if (!isPlayableVideoPage(url)) {
+            playbackGap.leftVideoPage()
             WebVideoBridge.publish(null)
             resumeKeeper.onPlayback(null, System.currentTimeMillis())
             return
@@ -1013,7 +1037,7 @@ internal fun SingleYouTubePage(
             if (synchronized(destroyedWebViews) { webView in destroyedWebViews }) return@evaluateJavascript
             val currentVideoId = browseVideoSelection(webView.url.orEmpty())?.videoId
             val playback = parseWebVideoPlayback(rawValue)?.takeIf { it.videoId == currentVideoId }
-            WebVideoBridge.publish(playback)
+            WebVideoBridge.publish(playback, playbackGap.shown(playback, android.os.SystemClock.elapsedRealtime()))
             resumeKeeper.onPlayback(playback, System.currentTimeMillis())?.let { positionMs ->
                 webView.evaluateJavascript(webVideoCommandScript(WebVideoCommand.SeekTo(positionMs)), null)
             }
@@ -1036,9 +1060,19 @@ internal fun SingleYouTubePage(
         fun runCommand(command: WebVideoCommand) {
             adResume.learnerCommand(command)
             if (command == WebVideoCommand.Pause) controller.pause()
-            if (command == WebVideoCommand.Play && !lifecycleStarted) keepPageShownOffScreen()
+            val mayPlay = command == WebVideoCommand.Play || command == WebVideoCommand.Toggle
+            if (mayPlay && !lifecycleStarted) keepPageShownOffScreen()
             if (webView.url.orEmpty().let(::isVideoSiteUrl)) {
-                webView.evaluateJavascript(webVideoCommandScript(command)) { refreshMediaState() }
+                webView.evaluateJavascript(webVideoCommandScript(command)) { answer ->
+                    webVideoAnswer(answer)?.let { done ->
+                        WebVideoBridge.lastAnswer = done
+                        if (command == WebVideoCommand.Toggle) {
+                            adResume.learnerCommand(done.toggledTo)
+                            if (done.toggledTo == WebVideoCommand.Pause) controller.pause()
+                        }
+                    }
+                    refreshMediaState()
+                }
             }
         }
         val token = WebVideoBridge.bindCommands(::runCommand)

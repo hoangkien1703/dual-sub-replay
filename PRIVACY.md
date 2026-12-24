@@ -34,14 +34,14 @@ DualSub Replay works without an account and has no analytics or advertising SDK.
 ## What the project does not do
 
 - It does not require an API key or DualSub Replay account. Only the optional AI assistant needs a key, which you get from the AI service yourself; everything else works without one.
-- It does not send subtitle text or translation requests to a server operated by this project. Subtitle text goes to Google only while Google Translate (online) is on, which is the default, and to the AI service you chose only when you ask the AI assistant about it.
+- It does not send subtitle text or translation requests to a server operated by this project, except the example lines kept with your saved words if you sign in to sync on the Google Play build. Subtitle text goes to Google only while Google Translate (online) is on, which is the default, and to the AI service you chose only when you ask the AI assistant about it.
 - It does not download video or audio from YouTube.
-- It does not intentionally collect analytics, advertising identifiers, or crash telemetry. Menu → Report a problem shows the recent problems the app noted on the phone (which step failed, Google's answer code and address; never your videos, subtitles or account) and only opens an email to the project's report address (`dualsubreplay.help@gmail.com`) or a GitHub bug report with them; you read, change and send it yourself.
+- It does not intentionally collect analytics, advertising identifiers, or crash telemetry. Menu → Report a problem shows the recent problems the app noted on the phone (which step failed, Google's answer code and address, how many seconds a slow video open took; never your videos, subtitles or account) and only opens an email to the project's report address (`dualsubreplay.help@gmail.com`) or a GitHub bug report with them; you read, change and send it yourself.
 - If the app crashes or stops responding, it saves where in its own code that happened (error names and code locations, never your videos, subtitles, words or account) in its private cache folder. The next time it opens, a card offers Send report, which opens Report a problem with that crash; nothing is sent unless you send it, and Report a problem keeps showing the crash for 7 days. On Android 11 and later the app also reads Android's own note of how it last closed, on the phone. The Google Play build is also covered by Google Play's Android vitals: if you allow your phone to share usage and diagnostics with Google, Google collects crash and freeze data for every Play app under Google's privacy policy and shows the project crash counts, phone models and code locations, not who you are.
 
 Deleting the app clears its local app data under Android's normal uninstall behavior. You can also clear the app's storage from Android Settings.
 
-This overview describes the current open-source implementation. Review the source and release notes before installing if your privacy requirements are strict.
+This overview describes the current open-source implementation and the optional sign-in of the Google Play build, whose code is not public. Review the source and release notes before installing if your privacy requirements are strict.
 
 ## Browser extension (preview)
 

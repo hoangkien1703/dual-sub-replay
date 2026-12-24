@@ -104,6 +104,11 @@
     <string name="settings_section_reading_title">Texto de subtítulos</string>
     <string name="settings_text_size">Tamaño del texto: %1$d%%</string>
     <string name="settings_fullscreen_text_size">Tamaño del texto en pantalla completa: %1$d%%</string>
+    <string name="settings_subtitle_font_title">Fuente de los subtítulos</string>
+    <string name="settings_subtitle_font_default">Fuente de la aplicación</string>
+    <string name="settings_subtitle_font_choose">Elegir un archivo de fuente</string>
+    <string name="settings_subtitle_font_reset">Usar la fuente de la aplicación</string>
+    <string name="settings_subtitle_font_failed">No se puede usar este archivo. Elige una fuente .ttf u .otf. Si vino en un .zip, descomprímelo primero.</string>
     <string name="settings_highlight_spoken_words_title">Resaltar las palabras habladas</string>
     <string name="settings_highlight_spoken_words_description">Colorea la palabra que se está diciendo para que puedas seguir el ritmo.</string>
     <string name="settings_group_default_view">Vista predeterminada</string>

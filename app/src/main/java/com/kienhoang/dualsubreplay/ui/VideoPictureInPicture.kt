@@ -11,6 +11,7 @@ import android.widget.VideoView
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -242,6 +243,7 @@ private fun BoxScope.PipText(
         lines.forEach { line ->
             Text(
                 line,
+                style = LocalTextStyle.current.withSubtitleFont(),
                 color = Color.White,
                 fontSize = size.sp,
                 lineHeight = (size + 2).sp,

@@ -2,9 +2,9 @@
 <resources>
     <string name="explore_title">Explorar</string>
     <string name="explore_beta">(beta)</string>
-    <string name="explore_open_video">Abrir vídeo local</string>
+    <string name="explore_open_video">Abrir vídeo ou áudio local</string>
     <string name="explore_open_video_body">Importe legendas ou crie com IA.</string>
-    <string name="explore_recent">Vídeos recentes</string>
+    <string name="explore_recent">Arquivos recentes</string>
     <string name="explore_stopped_at">Parou em %1$s</string>
     <string name="explore_not_started">Ainda não começou</string>
     <string name="explore_remove_recent">Remover %1$s dos vídeos recentes</string>

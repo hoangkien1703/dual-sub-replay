@@ -1,8 +1,6 @@
 package com.kienhoang.dualsubreplay.ui
 
-import android.media.MediaPlayer
 import android.net.Uri
-import android.widget.VideoView
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -13,18 +11,16 @@ import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -40,6 +36,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Slider
@@ -47,6 +44,7 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -63,14 +61,18 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -80,7 +82,6 @@ import com.kienhoang.dualsubreplay.data.LocalVideo
 import com.kienhoang.dualsubreplay.data.LocalVideoStore
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.data.WordTap
-import com.kienhoang.dualsubreplay.data.learningSelection
 import com.kienhoang.dualsubreplay.data.resumePosition
 import com.kienhoang.dualsubreplay.translation.TranslationLanguages
 import com.kienhoang.dualsubreplay.ui.theme.Button
@@ -89,6 +90,7 @@ import com.kienhoang.dualsubreplay.ui.theme.IconButton
 import com.kienhoang.dualsubreplay.ui.theme.OutlinedButton
 import com.kienhoang.dualsubreplay.ui.theme.TextButton
 import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
 
 /** How often the playing line follows the video. */
 private const val PLAYER_TICK_MS = 200L
@@ -106,7 +108,6 @@ private const val CONTROLS_AUTO_HIDE_MS = 3_500L
 private val LOCAL_SPEED_OPTIONS = listOf(0.75f, 1.0f, 1.25f)
 
 private val CONTROLS_LIFT = 64.dp
-private const val VIDEO_ASPECT = 16f / 9f
 private const val SPOKEN = "spoken"
 private const val TARGET = "target"
 
@@ -120,18 +121,22 @@ internal fun ColumnScope.ExploreVideo(
     fullscreen: Boolean,
     onToggleFullscreen: () -> Unit,
     onPosition: (positionMs: Long, durationMs: Long) -> Unit,
+    pronouncer: WordPronouncer? = null,
+    onCurrentLine: (AiScreenLine?) -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val activePronouncer = pronouncer ?: rememberWordPronouncer()
+    val phraseSelection = remember(video.id) { PhraseSelectionController() }
+    var tapBarHeld by remember(video.id) { mutableStateOf(false) }
     val learner = state.sourcePreference.takeIf { it != AUTO_LIVE_LANGUAGE && TranslationLanguages.isSupported(it) }
     val session =
         remember(video.id) {
             ExploreSession(context, video, store, actions, scope, learner, state.targetLanguage)
         }
     LaunchedEffect(session) { session.load() }
-    var player by remember { mutableStateOf<VideoView?>(null) }
+    var player by remember { mutableStateOf<LocalVideoView?>(null) }
     var positionMs by remember(video.id) { mutableLongStateOf(resumePosition(video)) }
-    var loopLine by remember(video.id) { mutableStateOf(false) }
     val segments = remember(session.transcript, session.translations) { session.segments() }
     val active = activeLine(segments, shiftedPositionMs(positionMs, session.subtitleOffsetMs))
     val activeSegment = segments.getOrNull(active)
@@ -141,73 +146,112 @@ internal fun ColumnScope.ExploreVideo(
         player?.seekTo((time - session.subtitleOffsetMs).coerceAtLeast(0).toInt())
         player?.start()
     }
-    var playing by remember { mutableStateOf(false) }
-    if (!loopLine) {
-        StudyPlaybackEffect(study, segments, shiftedPositionMs(positionMs, session.subtitleOffsetMs), !playing, seek, {
-            player?.pause()
-        }, { player?.start() })
+    val learnerSeek: (Long) -> Unit = { time ->
+        study.learnerSeek(time)
+        seek(time)
     }
+    var playing by remember { mutableStateOf(false) }
+    val transport =
+        remember(video.id) {
+            StudyTransport({ player?.pause() }, { player?.start() }, { player?.isPlaying == true })
+        }
+    BindLocalPhraseActions(
+        phraseSelection,
+        transport,
+        playing,
+        session.spoken,
+        session.target,
+        segments,
+        state.autoPronounce,
+        actions,
+        activePronouncer,
+    ) { tapBarHeld = it }
+    BindExploreAiContext(video.id, video.name, player, activeSegment, session.spoken, session.target, onCurrentLine)
+    val held = tapBarHeld || state.selectedLearningWord != null || rememberAiPanelOpen()
+    StudyPlaybackEffect(study, segments, shiftedPositionMs(positionMs, session.subtitleOffsetMs), !playing, held, transport, seek)
     // In picture-in-picture (Settings → Explore → Floating window) the video fills the small window.
     val pinned = LocalVideoWindow.current?.pinned == true
     val big = fullscreen || pinned
     val pipOptions by rememberPipCaptions()
     val shownLine = if (study.hidden) activeSegment?.copy(translatedText = null) else activeSegment
     val screen = LocalConfiguration.current
-    val height =
-        layout.height.takeIf {
-            it > 0
-        } ?: if (layout.portrait) screen.screenHeightDp * .46f else screen.screenWidthDp / VIDEO_ASPECT
-    LocalVideoPlayer(
-        layout = layout,
-        video = video,
-        line = shownLine,
-        fullscreen = big,
-        pinned = pinned,
-        pipLines = localPipLines(state, shownLine, pipOptions),
-        pipOptions = pipOptions,
-        loopLine = loopLine,
-        onToggleLoopLine = { loopLine = !loopLine },
-        modifier =
-            if (big) {
-                Modifier.weight(1f)
-            } else {
-                Modifier.height(height.coerceIn(100f, (screen.screenHeightDp * .56f).coerceAtLeast(100f)).dp)
-            },
-        onPlayer = { player = it },
-        onTick = { position, duration ->
-            playing = player?.isPlaying == true
-            positionMs = position
-            session.positionMs = position
-            if (duration > 0) session.durationMs = duration
-            if (loopLine && activeSegment != null && shiftedPositionMs(position, session.subtitleOffsetMs) >= activeSegment.endMs) {
-                val loopStart = (activeSegment.startMs - session.subtitleOffsetMs).coerceAtLeast(0L)
-                player?.seekTo(loopStart.toInt())
-            }
-        },
-        onSave = onPosition,
-        onToggleFullscreen = onToggleFullscreen,
-    )
-    if (!big) {
-        PlayerDivider(layout, height, screen.screenHeightDp)
-        LocalTools(session, layout, study, segments, active, seek)
-        if (session.translationFailed) RetrySubtitles(session::translateMissing)
-        if (study.panel) {
-            ExploreLines(
-                state = state,
-                source = session.spoken?.let(TranslationLanguages::normalize),
-                target = session.target,
-                study = study,
-                actions = actions,
-                segments = segments,
-                active = active,
-                onSeek = seek,
-                onWord = { tap ->
-                    val source = session.spoken ?: return@ExploreLines
-                    player?.pause()
-                    actions.selectWord(learningSelection(tap, TranslationLanguages.normalize(source), session.target, videoId = null))
+    val height = layout.size.playerHeight(layout.height, screen.screenHeightDp, screen.screenWidthDp)
+    val maxHeight = (screen.screenHeightDp * .56f).coerceAtLeast(100f)
+    CompositionLocalProvider(LocalPhraseSelection provides phraseSelection) {
+        Column(Modifier.weight(1f).fillMaxWidth().clearPhraseSelectionOnTapElsewhere(phraseSelection)) {
+            LocalVideoPlayer(
+                layout = layout,
+                video = video,
+                line = shownLine,
+                hasSubtitles = segments.isNotEmpty(),
+                fullscreen = big,
+                pinned = pinned,
+                pipLines = localPipLines(state, shownLine, pipOptions),
+                pipOptions = pipOptions,
+                loopLine = study.loop.lineId != null,
+                onToggleLoopLine = { study.toggleLoop(segments, shiftedPositionMs(positionMs, session.subtitleOffsetMs)) },
+                modifier = if (big) Modifier.weight(1f) else Modifier.height(height.coerceIn(100f, maxHeight).dp),
+                onPlayer = { player = it },
+                onTick = { position, duration ->
+                    playing = player?.isPlaying == true
+                    positionMs = position
+                    session.positionMs = position
+                    if (duration > 0) session.durationMs = duration
                 },
+                onSave = onPosition,
+                onToggleFullscreen = onToggleFullscreen,
             )
+            if (!big) {
+                ExploreVideoPanel(
+                    state,
+                    session,
+                    layout,
+                    study,
+                    actions,
+                    segments,
+                    active,
+                    height,
+                    screen.screenHeightDp,
+                    learnerSeek,
+                ) { tap ->
+                    val source = session.spoken ?: return@ExploreVideoPanel
+                    player?.pause()
+                    actions.selectWord(localWordSelection(tap, source, session.target))
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun ColumnScope.ExploreVideoPanel(
+    state: DualSubUiState,
+    session: ExploreSession,
+    layout: VideoLayout,
+    study: ExploreStudy,
+    actions: ExploreActions,
+    segments: List<SubtitleSegment>,
+    active: Int,
+    height: Float,
+    screenHeightDp: Int,
+    onSeek: (Long) -> Unit,
+    onWord: (WordTap) -> Unit,
+) {
+    PlayerDivider(layout, height, screenHeightDp)
+    LocalTools(session, layout, study, segments, active, onSeek)
+    if (session.translationFailed) RetrySubtitles(session::translateMissing)
+    if (study.panel) {
+        ExploreLines(
+            state = state,
+            source = session.spoken?.let(TranslationLanguages::normalize),
+            target = session.target,
+            study = study,
+            actions = actions,
+            segments = segments,
+            active = active,
+            onSeek = onSeek,
+            onWord = onWord,
+        )
     }
 }
 
@@ -225,6 +269,7 @@ private fun LocalVideoPlayer(
     layout: VideoLayout,
     video: LocalVideo,
     line: SubtitleSegment?,
+    hasSubtitles: Boolean,
     fullscreen: Boolean,
     pinned: Boolean,
     pipLines: List<String>,
@@ -232,14 +277,12 @@ private fun LocalVideoPlayer(
     loopLine: Boolean,
     onToggleLoopLine: () -> Unit,
     modifier: Modifier,
-    onPlayer: (VideoView) -> Unit,
+    onPlayer: (LocalVideoView) -> Unit,
     onTick: (positionMs: Long, durationMs: Long) -> Unit,
     onSave: (positionMs: Long, durationMs: Long) -> Unit,
     onToggleFullscreen: () -> Unit,
 ) {
     var failed by remember(video.id) { mutableStateOf(false) }
-    var prepared by remember(video.id) { mutableStateOf(false) }
-    var mediaPlayer by remember(video.id) { mutableStateOf<MediaPlayer?>(null) }
     var isPlaying by remember(video.id) { mutableStateOf(false) }
     var positionMs by remember(video.id) { mutableLongStateOf(resumePosition(video)) }
     var durationMs by remember(video.id) { mutableLongStateOf(video.durationMs) }
@@ -251,14 +294,12 @@ private fun LocalVideoPlayer(
         rememberLocalVideoView(
             video = video,
             onError = { failed = true },
-            onPrepared = { mp, dur ->
-                layout.width = mp.videoWidth
-                layout.videoHeight = mp.videoHeight
-                layout.portrait = mp.videoHeight > mp.videoWidth
-                mediaPlayer = mp
-                prepared = true
-                durationMs = dur
-                isPlaying = true
+            onSize = { width, height -> layout.size = layout.size.updated(width, height) },
+            onPrepared = { mp, dur, plays ->
+                layout.soundOnly = isSoundOnly(mp)
+                failed = false
+                if (dur > 0L) durationMs = dur
+                isPlaying = plays
             },
             onCompleted = {
                 isPlaying = false
@@ -267,7 +308,6 @@ private fun LocalVideoPlayer(
         )
     LocalVideoLifecycle(
         view = view,
-        prepared = prepared,
         onPlayer = onPlayer,
         onSave = onSave,
         onPaused = { isPlaying = false },
@@ -279,7 +319,7 @@ private fun LocalVideoPlayer(
         },
     )
     // Lets Android float this video when the learner leaves the app, if they turned that on.
-    BindLocalVideoPip(view, isPlaying, layout.width, layout.videoHeight) { isPlaying = it }
+    BindLocalVideoPip(view, isPlaying, layout.size.width, layout.size.height) { isPlaying = it }
     LaunchedEffect(controlsShowing, controlsNonce, isPlaying) {
         if (controlsShowing && isPlaying) {
             delay(CONTROLS_AUTO_HIDE_MS)
@@ -291,6 +331,7 @@ private fun LocalVideoPlayer(
         view = view,
         failed = failed,
         line = line,
+        hasSubtitles = hasSubtitles,
         fullscreen = fullscreen,
         pinned = pinned,
         pipLines = pipLines,
@@ -318,7 +359,8 @@ private fun LocalVideoPlayer(
             controlsNonce++
         },
         onCycleSpeed = {
-            speed = nextPlaybackSpeed(speed, mediaPlayer)
+            speed = nextPlaybackSpeed(speed)
+            view.speed = speed
             controlsNonce++
         },
         onToggleLoopLine = {
@@ -337,20 +379,22 @@ private fun LocalVideoPlayer(
 private fun rememberLocalVideoView(
     video: LocalVideo,
     onError: () -> Unit,
-    onPrepared: (MediaPlayer, Long) -> Unit,
+    onSize: (Int, Int) -> Unit,
+    onPrepared: (player: android.media.MediaPlayer, durationMs: Long, plays: Boolean) -> Unit,
     onCompleted: () -> Unit,
-): VideoView {
+): LocalVideoView {
     val context = LocalContext.current
     return remember(video.id) {
-        VideoView(context).apply {
+        LocalVideoView(context, resumePosition(video)).apply {
+            onVideoSize = onSize
             setOnErrorListener { _, _, _ ->
+                playerGone()
                 onError()
                 true
             }
             setOnPreparedListener { mp ->
-                resumePosition(video).takeIf { it > 0 }?.let { seekTo(it.toInt()) }
-                start()
-                onPrepared(mp, mp.duration.toLong().coerceAtLeast(0L))
+                onPlayerReady(mp)
+                onPrepared(mp, place.durationMs, place.plays)
             }
             setOnCompletionListener { onCompleted() }
             setVideoURI(Uri.parse(video.uri))
@@ -360,22 +404,24 @@ private fun rememberLocalVideoView(
 
 @Composable
 private fun LocalVideoLifecycle(
-    view: VideoView,
-    prepared: Boolean,
-    onPlayer: (VideoView) -> Unit,
+    view: LocalVideoView,
+    onPlayer: (LocalVideoView) -> Unit,
     onSave: (positionMs: Long, durationMs: Long) -> Unit,
     onPaused: () -> Unit,
     onTick: (positionMs: Long, durationMs: Long, playing: Boolean) -> Unit,
 ) {
     val tick by rememberUpdatedState(onTick)
-    val ready by rememberUpdatedState(prepared)
     val save by rememberUpdatedState(onSave)
-    val saveNow = { if (ready) save(view.currentPosition.toLong(), view.duration.toLong()) }
+    // From the place kept, not from the player: once the app is off screen the player may be gone, and its time reads 0.
+    val saveNow = {
+        view.rememberPlace()
+        view.place.placeToSave()?.let { save(it, view.place.durationMs) }
+    }
     // On stop, not on pause: entering picture-in-picture pauses the activity, and the video must go on there.
     LifecycleStartEffect(view) {
         onStopOrDispose {
+            view.leave()
             saveNow()
-            view.pause()
             onPaused()
         }
     }
@@ -386,16 +432,17 @@ private fun LocalVideoLifecycle(
             view.stopPlayback()
         }
     }
-    LaunchedEffect(view, prepared) {
-        if (!prepared) return@LaunchedEffect
+    LaunchedEffect(view) {
         var lastSaved = 0L
         while (true) {
-            val pos = view.currentPosition.toLong().coerceAtLeast(0L)
-            val dur = view.duration.toLong().coerceAtLeast(0L)
-            tick(pos, dur, view.isPlaying)
-            if (view.isPlaying && kotlin.math.abs(pos - lastSaved) >= SAVE_POSITION_EVERY_MS) {
-                lastSaved = pos
-                saveNow()
+            if (view.place.ready) {
+                view.rememberPlace()
+                val pos = view.place.positionMs
+                tick(pos, view.place.durationMs, view.isPlaying)
+                if (view.isPlaying && kotlin.math.abs(pos - lastSaved) >= SAVE_POSITION_EVERY_MS) {
+                    lastSaved = pos
+                    saveNow()
+                }
             }
             delay(PLAYER_TICK_MS)
         }
@@ -405,9 +452,10 @@ private fun LocalVideoLifecycle(
 @Composable
 private fun LocalVideoPlayerSurface(
     layout: VideoLayout,
-    view: VideoView,
+    view: LocalVideoView,
     failed: Boolean,
     line: SubtitleSegment?,
+    hasSubtitles: Boolean,
     fullscreen: Boolean,
     pinned: Boolean,
     pipLines: List<String>,
@@ -430,20 +478,24 @@ private fun LocalVideoPlayerSurface(
 ) {
     val tap by rememberUpdatedState(onTapSurface)
     val seek by rememberUpdatedState(onSeek)
-    Box(
-        modifier
-            .fillMaxWidth()
-            .clipToBounds()
-            .background(MaterialTheme.colorScheme.scrim)
-            .pointerInput(view) {
+    val showLine = !pinned && (fullscreen || showOverlayInPortrait)
+    ExploreVideoFrame(
+        modifier = modifier,
+        separateCaptions = layout.size.portrait && showLine && hasSubtitles,
+        line = line.takeIf { showLine },
+        fullscreen = fullscreen,
+        controlsShowing = controlsShowing,
+        gestures =
+            Modifier.pointerInput(view) {
                 detectTapGestures(onTap = { tap() }, onDoubleTap = { point ->
                     val jump = if (point.x < size.width / 2f) -10000L else 10000L
-                    seek((view.currentPosition + jump).coerceIn(0L, view.duration.toLong().coerceAtLeast(0)))
+                    val end = view.place.durationMs.takeIf { it > 0L } ?: Long.MAX_VALUE
+                    seek((view.place.positionMs + jump).coerceIn(0L, end))
                 })
             },
-        contentAlignment = Alignment.Center,
-    ) {
-        VideoSurface(view, layout)
+    ) { overlay ->
+        AndroidView(factory = { view }, modifier = Modifier.videoSurface(layout.size, layout.mode))
+        if (layout.soundOnly) SoundOnlyNote(covered = controlsShowing || pinned || failed)
         if (failed) {
             Text(
                 stringResource(R.string.explore_error),
@@ -455,17 +507,9 @@ private fun LocalVideoPlayerSurface(
         if (pinned) {
             // The floating window has no buttons of its own: Android adds Play/Pause, and the lines follow PiP subtitles.
             PipSubtitleOverlay(pipLines, pipOptions)
-            return@Box
+            return@ExploreVideoFrame
         }
-        val showOverlay = line != null && (fullscreen || showOverlayInPortrait)
-        if (showOverlay && line != null) {
-            val lift = if (controlsShowing) CONTROLS_LIFT else 8.dp
-            VideoLine(
-                line = line,
-                compact = !fullscreen,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(top = 44.dp, bottom = lift),
-            )
-        }
+        overlay()
         Surface(
             shape = CircleShape,
             color = Color.Black.copy(alpha = 0.45f),
@@ -484,6 +528,11 @@ private fun LocalVideoPlayerSurface(
             }
         }
         if (controlsShowing && !failed) {
+            CenterPlayPauseButton(
+                isPlaying = isPlaying,
+                onTogglePlay = onTogglePlay,
+                modifier = Modifier.align(Alignment.Center),
+            )
             LocalVideoControlsBar(
                 isPlaying = isPlaying,
                 positionMs = positionMs,
@@ -499,6 +548,106 @@ private fun LocalVideoPlayerSurface(
                 onToggleOverlay = onToggleOverlay,
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
+        }
+    }
+}
+
+/** Keep the same video view mounted through rotation, subtitle gaps and full screen. */
+@Composable
+internal fun ExploreVideoFrame(
+    modifier: Modifier,
+    separateCaptions: Boolean,
+    line: SubtitleSegment?,
+    fullscreen: Boolean,
+    controlsShowing: Boolean,
+    gestures: Modifier = Modifier,
+    picture: @Composable BoxScope.(overlay: @Composable () -> Unit) -> Unit,
+) {
+    Column(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.scrim)) {
+        Box(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .clipToBounds()
+                .then(gestures),
+            contentAlignment = Alignment.Center,
+        ) {
+            picture {
+                if (!separateCaptions && line != null) {
+                    val lift = if (controlsShowing) CONTROLS_LIFT else 8.dp
+                    VideoLine(
+                        line = line,
+                        compact = !fullscreen,
+                        modifier = Modifier.align(Alignment.BottomCenter).padding(top = 44.dp, bottom = lift),
+                    )
+                }
+            }
+        }
+        if (separateCaptions) {
+            // Reserve a stable band between cues. Cap it when the divider is dragged down to 100 dp.
+            Box(
+                Modifier.fillMaxWidth().layout { measurable, constraints ->
+                    val desired = (if (fullscreen) 156.dp else 96.dp).roundToPx()
+                    val height = minOf(desired, constraints.maxHeight * 2 / 5)
+                    val child = measurable.measure(constraints.copy(minHeight = height, maxHeight = height))
+                    layout(child.width, height) { child.place(0, 0) }
+                },
+                contentAlignment = Alignment.Center,
+            ) {
+                if (line != null) {
+                    androidx.compose.runtime.key(line.id) {
+                        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+                            VideoLine(line, !fullscreen, Modifier.verticalScroll(rememberScrollState()))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** An audio file has no picture: a note stands in its place, unless something else is there. */
+@Composable
+private fun SoundOnlyNote(covered: Boolean) {
+    if (covered) return
+    Icon(
+        Icons.Default.MusicNote,
+        contentDescription = null,
+        tint = Color.White.copy(alpha = 0.6f),
+        modifier = Modifier.size(56.dp).testTag("explore_sound_only"),
+    )
+}
+
+@Composable
+private fun CenterPlayPauseButton(
+    isPlaying: Boolean,
+    onTogglePlay: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        shape = CircleShape,
+        color = Color.Black.copy(alpha = 0.55f),
+        modifier = modifier,
+    ) {
+        IconButton(
+            onClick = onTogglePlay,
+            modifier = Modifier.size(56.dp).testTag("explore_center_play_pause"),
+        ) {
+            if (isPlaying) {
+                PauseBarsIcon(
+                    tint = Color.White,
+                    barWidth = 5.dp,
+                    barHeight = 22.dp,
+                    gap = 5.dp,
+                )
+            } else {
+                Icon(
+                    Icons.Default.PlayArrow,
+                    stringResource(R.string.playback_play),
+                    tint = Color.White,
+                    modifier = Modifier.size(32.dp),
+                )
+            }
         }
     }
 }
@@ -597,27 +746,31 @@ private fun LocalVideoControlsBar(
 }
 
 @Composable
-private fun PauseBarsIcon(tint: Color) {
-    Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.width(3.dp).height(13.dp).background(tint, RoundedCornerShape(1.dp)))
-        Box(Modifier.width(3.dp).height(13.dp).background(tint, RoundedCornerShape(1.dp)))
+private fun PauseBarsIcon(
+    tint: Color,
+    barWidth: Dp = 3.dp,
+    barHeight: Dp = 13.dp,
+    gap: Dp = 3.dp,
+) {
+    val label = stringResource(R.string.playback_pause)
+    Row(
+        modifier = Modifier.semantics { contentDescription = label },
+        horizontalArrangement = Arrangement.spacedBy(gap),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.width(barWidth).height(barHeight).background(tint, RoundedCornerShape(1.dp)))
+        Box(Modifier.width(barWidth).height(barHeight).background(tint, RoundedCornerShape(1.dp)))
     }
 }
 
-private fun nextPlaybackSpeed(
-    current: Float,
-    mediaPlayer: MediaPlayer?,
-): Float {
-    val next = LOCAL_SPEED_OPTIONS[(LOCAL_SPEED_OPTIONS.indexOf(current) + 1) % LOCAL_SPEED_OPTIONS.size]
-    runCatching { mediaPlayer?.let { mp -> mp.playbackParams = mp.playbackParams.setSpeed(next) } }
-    return next
-}
+private fun nextPlaybackSpeed(current: Float): Float =
+    LOCAL_SPEED_OPTIONS[(LOCAL_SPEED_OPTIONS.indexOf(current) + 1) % LOCAL_SPEED_OPTIONS.size]
 
 private fun formatPlaybackSpeed(speed: Float): String = if (speed == 1.0f) "1" else speed.toString()
 
 /** The playing line and its translation over the bottom of the video; [compact] on the small video, so it covers less. */
 @Composable
-private fun VideoLine(
+internal fun VideoLine(
     line: SubtitleSegment,
     compact: Boolean,
     modifier: Modifier,
@@ -632,7 +785,7 @@ private fun VideoLine(
     ) {
         Text(
             line.originalText,
-            style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleMedium,
+            style = (if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleMedium).withSubtitleFont(),
             textAlign = TextAlign.Center,
             maxLines = lines,
             overflow = TextOverflow.Ellipsis,
@@ -640,7 +793,7 @@ private fun VideoLine(
         line.translatedText?.let {
             Text(
                 it,
-                style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
+                style = (if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium).withSubtitleFont(),
                 color = MaterialTheme.colorScheme.secondary,
                 textAlign = TextAlign.Center,
                 maxLines = lines,
@@ -962,9 +1115,10 @@ private class VideoLayout(
 ) {
     private val prefs = context.getSharedPreferences("explore_places", 0)
     private val key = "layout_$id"
-    var portrait by mutableStateOf(false)
-    var videoHeight by androidx.compose.runtime.mutableIntStateOf(0)
-    var width by androidx.compose.runtime.mutableIntStateOf(0)
+    var size by mutableStateOf(ExploreVideoSize())
+
+    /** The file has sound and no picture, such as an MP3. */
+    var soundOnly by mutableStateOf(false)
     var height by mutableFloatStateOf(prefs.getFloat(key, 0f))
     var mode by androidx.compose.runtime.mutableIntStateOf(prefs.getInt(key + "mode", 0))
 
@@ -1028,7 +1182,7 @@ private fun PlayerDivider(
 ) {
     val density = LocalDensity.current.density
     Box(
-        Modifier.fillMaxWidth().height(16.dp).pointerInput(layout, layout.portrait, screenHeight) {
+        Modifier.fillMaxWidth().height(16.dp).pointerInput(layout, layout.size.portrait, screenHeight) {
             detectVerticalDragGestures(onDragEnd = { layout.save() }) { change, delta ->
                 change.consume()
                 layout.height =
@@ -1042,35 +1196,19 @@ private fun PlayerDivider(
     ) { Box(Modifier.size(44.dp, 4.dp).background(MaterialTheme.colorScheme.outline)) }
 }
 
-@Composable
-private fun VideoSurface(
-    view: VideoView,
-    layout: VideoLayout,
-) {
-    var bounds by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
-    Box(Modifier.fillMaxSize().onSizeChanged { bounds = it }, contentAlignment = Alignment.Center) {
-        val width = layout.width
-        val height = layout.videoHeight
-        val scale =
-            if (width > 0 && height > 0 && bounds.width > 0 && bounds.height > 0) {
-                val x = bounds.width.toFloat() / width
-                val y = bounds.height.toFloat() / height
-                when (layout.mode) {
-                    1 -> maxOf(x, y)
-                    2 -> 1f
-                    else -> minOf(x, y)
-                }
-            } else {
-                null
-            }
-        val size =
-            if (scale !=
-                null
-            ) {
-                with(LocalDensity.current) { Modifier.requiredSize((width * scale).toDp(), (height * scale).toDp()) }
-            } else {
-                Modifier.fillMaxSize()
-            }
-        AndroidView(factory = { view }, modifier = size)
+/** Measure in the current picture area, including on the first frame after a resize. */
+internal fun Modifier.videoSurface(
+    size: ExploreVideoSize,
+    mode: Int,
+): Modifier =
+    layout { measurable, constraints ->
+        val width = constraints.maxWidth
+        val height = constraints.maxHeight
+        val scale = size.scale(width, height, mode)
+        val pictureWidth = if (scale == null) width else (size.width * scale).roundToInt()
+        val pictureHeight = if (scale == null) height else (size.height * scale).roundToInt()
+        val picture = measurable.measure(Constraints.fixed(pictureWidth, pictureHeight))
+        layout(width, height) {
+            picture.place((width - pictureWidth) / 2, (height - pictureHeight) / 2)
+        }
     }
-}

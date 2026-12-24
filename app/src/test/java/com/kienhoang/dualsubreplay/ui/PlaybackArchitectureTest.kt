@@ -274,6 +274,17 @@ class PlaybackArchitectureTest {
     }
 
     @Test
+    fun turningCaptionsOnWaitsBetweenTriesAndPressesTheButtonOnce() {
+        val enabled = webLiveCaptionConfigurationScript(true)
+        val wait = enabled.indexOf("if (now < state.nextCaptionTryAt) return;")
+
+        assertTrue(wait >= 0)
+        assertTrue(wait < enabled.indexOf("const button = state.captionButton();"))
+        assertTrue(enabled.contains("Math.min($MAX_CAPTION_TRY_GAP_MS, "))
+        assertTrue(enabled.contains("if (button && !(state.captionClicked && player && track))"))
+    }
+
+    @Test
     fun captionTrackTargetComesOnlyFromALoadedTranscript() {
         val loaded =
             DualSubUiState(activeVideoId = "abcdefghijk", resolvedSourceLanguage = "ja", generatedCaptions = true)
@@ -291,8 +302,8 @@ class PlaybackArchitectureTest {
             webLiveCaptionConfigurationScript(true),
             webLiveCaptionConfigurationScript(false),
             webCaptionTrackSyncScript(CaptionTrackTarget("abcdefghijk", "ja", generated = false)),
-            webCaptionVisibilityScript(true),
-            webCaptionVisibilityScript(false),
+            webCaptionVisibilityScript(PageCaptions.HIDDEN),
+            webCaptionVisibilityScript(PageCaptions.SHOWN),
         )
         scripts.forEach { script ->
             assertFalse(script.contains("dualsub-settings-overlay"))

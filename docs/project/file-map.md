@@ -13,7 +13,7 @@ Kotlin paths are under `app/src/main/java/com/kienhoang/dualsubreplay/` unless n
 | Main ViewModel & state controllers | `ui/AppViewModel.kt`, `ui/AppSettingsStore.kt`, `ui/BrowserTabController.kt`, `ui/WordLearningController.kt`, `ui/SubtitleTranslationPipeline.kt` |
 | Persistent WebView (`SingleYouTubePage`) | `ui/YouTubeBrowserScreen.kt`, `ui/PagePollPacing.kt`, `ui/PageWork.kt`, `ui/YouTubeTabAccounts.kt` |
 | Page JS scripts (snapshot, captions, unmute) | `ui/YouTubeWebScripts.kt`, `ui/AutoUnmuteScript.kt`, `ui/PageTranscriptReader.kt`, `ui/ScreenTextScripts.kt`, `ui/LineAudioScripts.kt` |
-| Off-screen playback & resume | `playback/WebVideoPlayback.kt`, `playback/VideoResume.kt`, `playback/AdHold.kt`, `app/src/github/java/.../playback/WebVideoPlaybackService.kt` |
+| Off-screen playback & resume | `playback/WebVideoPlayback.kt`, `playback/VideoResume.kt`, `playback/AdHold.kt`, `app/src/github/java/.../playback/WebVideoPlaybackService.kt`, `EarphoneSessionCallback.kt` (button presses) |
 | Ad & sponsor skipping (GitHub build only) | `app/src/github/java/.../ui/AdSkipScripts.kt`, `app/src/github/java/.../data/SponsorSegments.kt` |
 
 ## Captions, translation & study (`areas/captions.md`, `areas/translation.md`, `areas/study-tools-and-anki.md`)
@@ -23,7 +23,7 @@ Kotlin paths are under `app/src/main/java/com/kienhoang/dualsubreplay/` unless n
 | Caption fetching & merging | `data/CaptionProvider.kt`, `data/YouTubeCaptionProvider.kt` (+ GitHub-only `src/github/.../data/YouTubeCaptionDownload.kt`), `data/PageFirstCaptionProvider.kt`, `data/SubtitleMerger.kt`, `data/SubtitleStore.kt` |
 | Translators | `translation/GoogleWebTranslator.kt`, `translation/OnDeviceTranslator.kt`, `translation/AiSubtitleTranslator.kt`, `translation/SubtitleTranslator.kt` |
 | Word tap, selection, Anki & Practice | `ui/PhraseSelection.kt`, `ui/WordCardActions.kt`, `ui/PracticeSession.kt`, `data/VocabularyRepository.kt`, `data/AnkiCardLayout.kt` |
-| Learner tokenizers & grammar | `data/LanguageAwareTokenizer.kt`, `data/JapaneseMorphology.kt`, `data/GermanGrammar.kt`, `data/GrammarMeaning.kt`, `app/src/main/learner-data/` |
+| Learner tokenizers & grammar | `data/LanguageAwareTokenizer.kt`, `data/JapaneseMorphology.kt`, `data/GermanGrammar.kt`, `data/GrammarMeaning.kt`, `app/src/main/learner-data/`, packed by `app/learner-data-packing.gradle.kts` (`data/PosModel.kt`, `data/PackedStrokes.kt`) |
 
 ## AI assistant, settings, theme & updates (`areas/ai.md`, `areas/settings-and-first-launch.md`, `areas/updates-and-reports.md`)
 

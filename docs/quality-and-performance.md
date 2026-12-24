@@ -59,6 +59,13 @@ not clear app data. Keep onboarding, screen, power, compilation state, and devic
 temperature comparable. This is separate from extended live-playback memory
 and subtitle timing, which require a repeatable live-device session.
 
+## App size
+
+`build-preview-release` prints the release APK's size by part (`tools/report_apk.py`) and fails above the limit. Large
+learner data is packed at build time (`app/learner-data-packing.gradle.kts`); a new interface language must also go into
+`localeFilters` in `app/build.gradle.kts`, or its library texts are left out (`AppLanguageTest` checks this). See the
+[spec](specs/2026-12-23-smaller-app.md).
+
 ## CPU use around the YouTube page
 
 `PageCpuUseTest` (managed device, part of PR CI) runs the complete player on an offline

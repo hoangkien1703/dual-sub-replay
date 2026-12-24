@@ -254,7 +254,7 @@ class BrowseWebViewLifecycleTest {
         try {
             assertTrue(loaded.await(10, TimeUnit.SECONDS))
             evaluateJavascript(view, webLiveCaptionConfigurationScript(true))
-            evaluateJavascript(view, webCaptionVisibilityScript(true))
+            evaluateJavascript(view, webCaptionVisibilityScript(PageCaptions.HIDDEN))
             evaluateJavascript(view, WEB_PLAYBACK_SNAPSHOT_SCRIPT)
             assertEquals("true", evaluateJavascript(view, """
                 (function() {
@@ -313,6 +313,64 @@ class BrowseWebViewLifecycleTest {
         }
     }
 
+    /** Issue #538: YouTube's captions in a second language vanished over the landscape subtitle box. */
+    @Test
+    fun captionsPickedInAnotherLanguageStayOverTheVideo() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val loaded = CountDownLatch(1)
+        lateinit var view: WebView
+        instrumentation.runOnMainSync {
+            view =
+                WebView(instrumentation.targetContext).apply {
+                    settings.javaScriptEnabled = true
+                    webViewClient =
+                        object : WebViewClient() {
+                            override fun onPageFinished(
+                                view: WebView,
+                                url: String?,
+                            ) {
+                                loaded.countDown()
+                            }
+                        }
+                    loadDataWithBaseURL(
+                        "https://m.youtube.com/watch?v=abcdefghijk",
+                        STICKY_CAPTION_LANGUAGE_FIXTURE,
+                        "text/html",
+                        "UTF-8",
+                        null,
+                    )
+                }
+        }
+        try {
+            assertTrue(loaded.await(10, TimeUnit.SECONDS))
+            val target = webCaptionTrackSyncScript(CaptionTrackTarget("abcdefghijk", "ja", generated = false))
+            evaluateJavascript(view, webCaptionVisibilityScript(PageCaptions.HIDDEN_UNLESS_OWN_PICK))
+            evaluateJavascript(view, target)
+            evaluateJavascript(view, target)
+            assertEquals("\"hidden\"", evaluateJavascript(view, CAPTION_BOX_VISIBILITY))
+
+            // The user picks English in YouTube's own caption menu; the next poll notices it.
+            evaluateJavascript(view, "document.getElementById('movie_player').active = {languageCode: 'en', vss_id: '.en'}")
+            evaluateJavascript(view, WEB_PLAYBACK_SNAPSHOT_SCRIPT)
+            assertEquals("\"visible\"", evaluateJavascript(view, CAPTION_BOX_VISIBILITY))
+
+            // Listening practice and the like hide every line, so nothing on the page may give it away.
+            evaluateJavascript(view, webCaptionVisibilityScript(PageCaptions.HIDDEN))
+            assertEquals("\"hidden\"", evaluateJavascript(view, CAPTION_BOX_VISIBILITY))
+            evaluateJavascript(view, webCaptionVisibilityScript(PageCaptions.HIDDEN_UNLESS_OWN_PICK))
+
+            // The auto-generated track of the app's own language would only repeat the app's line.
+            evaluateJavascript(
+                view,
+                "document.getElementById('movie_player').active = {languageCode: 'ja', kind: 'asr', vss_id: 'a.ja'}",
+            )
+            evaluateJavascript(view, WEB_PLAYBACK_SNAPSHOT_SCRIPT)
+            assertEquals("\"hidden\"", evaluateJavascript(view, CAPTION_BOX_VISIBILITY))
+        } finally {
+            instrumentation.runOnMainSync { view.destroySafely() }
+        }
+    }
+
     private fun evaluateJavascript(webView: WebView, script: String): String? {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val result = AtomicReference<String?>()
@@ -331,9 +389,11 @@ class BrowseWebViewLifecycleTest {
 private const val ACTIVE_CAPTION_VSS_ID = "document.getElementById('movie_player').active.vssId"
 
 /** A Japanese video whose audio is labelled English, opened while YouTube still shows English captions. */
+private const val CAPTION_BOX_VISIBILITY = "getComputedStyle(document.querySelector('.caption-window')).visibility"
+
 private val STICKY_CAPTION_LANGUAGE_FIXTURE =
     """
-    <html><body><div id="movie_player"><video></video></div><script>
+    <html><body><div id="movie_player"><video></video><div class="caption-window">Line</div></div><script>
       const tracks = [
         {languageCode: 'en', vssId: '.en'},
         {languageCode: 'ja', vssId: '.ja'},

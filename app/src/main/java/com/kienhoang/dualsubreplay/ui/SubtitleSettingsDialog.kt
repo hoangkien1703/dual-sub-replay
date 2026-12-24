@@ -269,13 +269,13 @@ private val SECTIONS_NOT_IN_PLAY_BUILD =
 private val EXPLORE_SECTIONS =
     setOf(MoreSettingsSection.EXPLORE_PIP, MoreSettingsSection.EXPLORE_PIP_SUBTITLES, MoreSettingsSection.EXPLORE_MODS)
 
-/** Whether Search settings lists the setting: only in builds with its section. */
+/** Whether Search settings lists the setting: only in builds with its section. The TV layout has no font file picker either. */
 private fun SearchableSetting.inSearch(
     withAiAssistant: Boolean,
     withExplore: Boolean,
 ): Boolean =
     (withAiAssistant || section != MoreSettingsSection.AI_ASSISTANT) &&
-        (withExplore || section !in EXPLORE_SECTIONS) &&
+        (withExplore || (section !in EXPLORE_SECTIONS && this != SearchableSetting.SUBTITLE_FONT)) &&
         inBuild()
 
 /** Whether this build shows the section. */
@@ -1050,6 +1050,7 @@ internal fun SubtitleSettingsDialog(
                     )
                 }
                 FullscreenTextSizeSlider(fontScale, peek)
+                SubtitleFontSetting()
                 CaptionVisibilitySettings()
                 Column(Modifier.fillMaxWidth().settingAnchor("translation_position")) {
                     TranslationPositionSettings(translationPosition, onTranslationPositionChange)

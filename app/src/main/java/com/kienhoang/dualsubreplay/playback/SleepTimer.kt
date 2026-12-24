@@ -87,13 +87,17 @@ internal class SleepTimerRunner(
     }
 }
 
-/** End of video is reached near the end of [videoId], or once another video plays. */
+/**
+ * End of video is reached near the end of [videoId], or once another video plays. An ad plays on the
+ * same page element with its own position and length, so the end of an ad is not the video's end.
+ */
 internal fun reachedEnd(
     videoId: String?,
     playback: WebVideoPlayback?,
 ): Boolean {
     if (playback == null) return false
     if (videoId != null && playback.videoId != videoId) return true
+    if (playback.ad) return false
     val duration = playback.durationMs ?: return false
     return duration > 0 && playback.positionMs >= duration - END_OF_VIDEO_MARGIN_MS
 }

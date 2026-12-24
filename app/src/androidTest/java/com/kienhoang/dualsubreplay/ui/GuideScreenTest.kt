@@ -1,8 +1,11 @@
 package com.kienhoang.dualsubreplay.ui
 
+import android.content.Context
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getBoundsInRoot
@@ -11,6 +14,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.Density
+import androidx.test.core.app.ApplicationProvider
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -78,6 +83,7 @@ class GuideScreenTest {
 
         composeRule.onNodeWithTag("guide_next").performClick()
         composeRule.onNodeWithText("Replay any line instantly").assertIsDisplayed()
+        composeRule.onNodeWithTag("guide_replay_picture").assertIsDisplayed()
 
         composeRule.onNodeWithTag("guide_next").performClick()
         composeRule.onNodeWithText("Set a daily goal").assertIsDisplayed()
@@ -92,6 +98,61 @@ class GuideScreenTest {
         composeRule.onNodeWithTag("guide_done").performClick()
 
         composeRule.runOnIdle { assertEquals(30, result) }
+    }
+
+    @Test
+    fun firstPageShowsTheCafeWithSubtitlesOnDarkAndLight() {
+        val preferences =
+            ApplicationProvider
+                .getApplicationContext<Context>()
+                .getSharedPreferences("dual_sub_preferences", Context.MODE_PRIVATE)
+        composeRule.setContent {
+            DualSubTheme { GuideScreen(onFinish = {}, learning = "en", native = "vi") }
+        }
+
+        composeRule
+            .onNodeWithTag("guide_subtitles_picture")
+            .assertIsDisplayed()
+            .assertContentDescriptionEquals("Video playing with original and translated subtitles overlaid")
+        saveUiEvidence("guide-subtitles-picture")
+        try {
+            composeRule.runOnIdle {
+                preferences.edit().putString(APP_COLOR_THEME_PREFERENCE, AppColorThemeOption.LIGHT.key).commit()
+            }
+            composeRule.waitForIdle()
+            saveUiEvidence("guide-subtitles-picture-light")
+        } finally {
+            preferences.edit().remove(APP_COLOR_THEME_PREFERENCE).commit()
+        }
+    }
+
+    @Test
+    fun firstPageFitsLongLinesAndLargeText() {
+        composeRule.setContent {
+            val density = Density(LocalDensity.current.density, fontScale = 1.5f)
+            CompositionLocalProvider(LocalDensity provides density) {
+                DualSubTheme { GuideScreen(onFinish = {}, learning = "de", native = "pt") }
+            }
+        }
+
+        composeRule.onNodeWithTag("guide_subtitles_picture").assertIsDisplayed()
+        composeRule.onNodeWithText("Dual subtitles while you watch").assertIsDisplayed()
+        saveUiEvidence("guide-subtitles-picture-large-text")
+    }
+
+    @Test
+    fun replayPageShowsTheCafeInTheChosenLanguages() {
+        composeRule.setContent {
+            DualSubTheme { GuideScreen(onFinish = {}, learning = "ja", native = "vi") }
+        }
+
+        composeRule.onNodeWithTag("guide_next").performClick()
+        composeRule.waitForIdle()
+        composeRule
+            .onNodeWithTag("guide_replay_picture")
+            .assertIsDisplayed()
+            .assertContentDescriptionEquals("Caption panel listing subtitle lines with replay buttons")
+        saveUiEvidence("guide-replay-picture")
     }
 
     @Test

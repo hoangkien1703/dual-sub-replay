@@ -45,6 +45,9 @@ internal data class MyTranscriptText(
 private val SUBTITLE_TIME_LINE =
     Regex("""^\s*((?:\d{1,2}:)?\d{1,2}:\d{1,2}(?:[.,]\d{1,3})?)\s*-->\s*((?:\d{1,2}:)?\d{1,2}:\d{1,2}(?:[.,]\d{1,3})?)""")
 private val LRC_LINE_TIME = Regex("""\[\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?]""")
+
+/** Style and position codes many SRT files carry in the text, such as `{\an8}` for "show at the top". */
+internal val SUBTITLE_STYLE_CODE = Regex("""\{\\[^}\n]{1,200}\}""")
 private val MARKUP_TAG = Regex("""<[^>\n]{1,80}>""")
 private val SPACES = Regex("""\s+""")
 
@@ -94,6 +97,7 @@ private fun parseSubtitleFile(lines: List<String>): List<RawCaptionCue> {
         val text =
             words
                 .toString()
+                .replace(SUBTITLE_STYLE_CODE, "")
                 .replace(MARKUP_TAG, "")
                 .replace(SPACES, " ")
                 .trim()

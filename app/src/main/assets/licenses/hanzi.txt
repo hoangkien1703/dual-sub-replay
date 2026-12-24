@@ -5,7 +5,10 @@ Chinese character details on the word card use these data files (not under the A
     derived from the fonts AR PL KaitiM GB and AR PL UKai, Copyright 1999 Arphic Technology Co.,
     Ltd. It is shared under the Arphic Public License below. Changed on 2026-10-24 for
     DualSub Replay: kept to the HSK 3.0 characters and their traditional forms, scaled to a
-    512-unit box and written with relative path commands.
+    512-unit box and written with relative path commands. Changed on 2026-12-23: the app holds the
+    same strokes in a packed form (learner-data/zh-hanzi-strokes.bin); the readable list and the
+    program that packs it are in the app's source code
+    (https://github.com/hoangkien1703/dual-sub-replay).
   - Character facts, parts, the meaning part and the sound part (learner-data/zh-hanzi.txt) are
     made from its dictionary.txt (derived from Unihan and CJKlib), shared under the GNU Lesser
     General Public License version 3 or later below; the GNU GPL it builds on is at

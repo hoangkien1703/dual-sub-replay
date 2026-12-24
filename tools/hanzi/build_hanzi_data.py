@@ -10,6 +10,8 @@ Writes, into app/src/main/learner-data/:
 The characters are the 3,000 of the HSK 3.0 syllabus, their traditional forms, and the parts they
 are built from (parts get facts but no strokes).
 
+The app build packs zh-hanzi-strokes.txt into zh-hanzi-strokes.bin (app/learner-data-packing.gradle.kts).
+
 Usage:
   python3 tools/hanzi/build_hanzi_data.py --makemeahanzi makemeahanzi/ --hsk hsk30-chars.csv \\
       --unihan Unihan.zip --kanjidic kanjidic2.xml.gz

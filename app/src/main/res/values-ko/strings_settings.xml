@@ -104,6 +104,11 @@
     <string name="settings_section_reading_title">자막 글자</string>
     <string name="settings_text_size">글자 크기: %1$d%%</string>
     <string name="settings_fullscreen_text_size">전체 화면 글자 크기: %1$d%%</string>
+    <string name="settings_subtitle_font_title">자막 글꼴</string>
+    <string name="settings_subtitle_font_default">앱 기본 글꼴</string>
+    <string name="settings_subtitle_font_choose">글꼴 파일 선택</string>
+    <string name="settings_subtitle_font_reset">앱 글꼴 사용</string>
+    <string name="settings_subtitle_font_failed">이 파일은 사용할 수 없습니다. .ttf 또는 .otf 글꼴 파일을 선택하세요. .zip 파일이라면 먼저 압축을 푸세요.</string>
     <string name="settings_highlight_spoken_words_title">말하는 단어 강조</string>
     <string name="settings_highlight_spoken_words_description">지금 말하는 단어에 색을 입혀 따라가기 쉽게 해요.</string>
     <string name="settings_group_default_view">기본 보기</string>

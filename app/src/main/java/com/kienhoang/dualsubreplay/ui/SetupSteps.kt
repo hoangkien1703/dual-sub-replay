@@ -43,6 +43,8 @@ internal fun SetupFlow(
     guideCompleted: Boolean,
     initialNativeLanguage: String? = null,
     scene: SetupScene? = null,
+    learning: String? = null,
+    native: String? = null,
     onGuideDone: (goalMinutes: Int?) -> Unit,
 ) {
     val content: @Composable (SharedTransitionScope?) -> Unit = { shared ->
@@ -80,6 +82,8 @@ internal fun SetupFlow(
                         startOnGoal = guideCompleted,
                         scene = scene,
                         sceneModifier = tile ?: Modifier,
+                        learning = learning,
+                        native = native,
                     )
             }
         }

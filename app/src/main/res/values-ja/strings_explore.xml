@@ -2,9 +2,9 @@
 <resources>
     <string name="explore_title">探索</string>
     <string name="explore_beta">(ベータ)</string>
-    <string name="explore_open_video">端末の動画を開く</string>
+    <string name="explore_open_video">端末の動画・音声を開く</string>
     <string name="explore_open_video_body">字幕を読み込むか、AI で作成します。</string>
-    <string name="explore_recent">最近の動画</string>
+    <string name="explore_recent">最近のファイル</string>
     <string name="explore_stopped_at">%1$s で停止</string>
     <string name="explore_not_started">未再生</string>
     <string name="explore_remove_recent">%1$s を最近の動画から削除</string>

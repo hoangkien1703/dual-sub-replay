@@ -268,4 +268,32 @@ class BrowserTabsTest {
         val afterCrash = initialBrowserTabs(encodeBrowserTabs(withWeb), lastUrl = video, afterCrash = true)
         assertEquals(WEB_BROWSER_HOME_URL, afterCrash.active?.url)
     }
+
+    @Test
+    fun aSharedVideoOpensInAVideoTabWhileAWebsiteTabIsOpen() {
+        val website = tabs(search).opened("https://example.com/", webBrowser = true)!!
+        val shared = website.readyForVideoPage(video)
+        assertEquals(listOf(search, "https://example.com/", video), shared.tabs.map { it.url })
+        assertFalse(shared.active!!.webBrowser)
+        assertEquals(video, shared.active?.url)
+        // A video tab that is already open, and a menu with every tab closed, work as before.
+        assertEquals(tabs(search), tabs(search).readyForVideoPage(video))
+        assertEquals(video, BrowserTabs().readyForVideoPage(video).active?.url)
+    }
+
+    @Test
+    fun aSharedVideoUsesTheLastVideoTabWhenNoTabIsFree() {
+        val websites = { count: Int, start: BrowserTabs ->
+            (1..count).fold(start) { state, site -> state.opened("https://example.com/$site", webBrowser = true)!! }
+        }
+        val full = websites(MAX_BROWSER_TABS - 1, tabs(search))
+        val shared = full.readyForVideoPage(video)
+        assertEquals(1L, shared.activeId)
+        assertEquals(video, shared.active?.url)
+        assertEquals(full.tabs.drop(1), shared.tabs.drop(1))
+        val onlyWebsites = websites(MAX_BROWSER_TABS, BrowserTabs()).readyForVideoPage(video)
+        assertEquals(MAX_BROWSER_TABS, onlyWebsites.tabs.size)
+        assertEquals(video, onlyWebsites.active?.url)
+        assertFalse(onlyWebsites.active!!.webBrowser)
+    }
 }

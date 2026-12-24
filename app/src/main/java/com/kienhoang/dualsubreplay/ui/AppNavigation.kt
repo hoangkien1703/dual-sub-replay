@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -156,7 +157,8 @@ private fun MenuSheet(
                     ) {
                         Column {
                             DrawerHeader(onClose = closeMenu)
-                            Spacer(Modifier.height(8.dp))
+                            // A row of its own, so the app's name keeps its width; the open-source app draws nothing.
+                            CloudAccountButton()
                             if (tabs != null) {
                                 DrawerTabsSection(
                                     tabs = tabs,
@@ -171,8 +173,9 @@ private fun MenuSheet(
                             }
                             NavigationDrawerItem(
                                 icon = { Icon(Icons.Default.School, contentDescription = null) },
-                                label = { Text(stringResource(R.string.navigation_practice)) }, selected = false,
-                                modifier = Modifier.testTag("open_saved_words"),
+                                label = { MenuRowName(stringResource(R.string.navigation_practice)) },
+                                selected = false,
+                                modifier = Modifier.menuRowHeight().testTag("open_saved_words"),
                                 onClick = {
                                     closeMenu()
                                     onPractice()
@@ -183,13 +186,10 @@ private fun MenuSheet(
                                 NavigationDrawerItem(
                                     icon = { Icon(Icons.Default.TravelExplore, contentDescription = null) },
                                     label = {
-                                        Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Text(stringResource(R.string.explore_title))
-                                            ExploreBetaLabel(Modifier.padding(start = 6.dp))
-                                        }
+                                        ExploreMenuName()
                                     },
                                     selected = false,
-                                    modifier = Modifier.testTag("open_explore"),
+                                    modifier = Modifier.menuRowHeight().testTag("open_explore"),
                                     onClick = {
                                         closeMenu()
                                         onExplore()
@@ -198,9 +198,9 @@ private fun MenuSheet(
                             }
                             NavigationDrawerItem(
                                 icon = { Icon(Icons.Default.Insights, contentDescription = null) },
-                                label = { Text(stringResource(R.string.navigation_progress)) },
+                                label = { MenuRowName(stringResource(R.string.navigation_progress)) },
                                 selected = false,
-                                modifier = Modifier.testTag("open_progress"),
+                                modifier = Modifier.menuRowHeight().testTag("open_progress"),
                                 onClick = {
                                     closeMenu()
                                     onProgress()
@@ -208,7 +208,9 @@ private fun MenuSheet(
                             )
                             NavigationDrawerItem(
                                 icon = { Icon(Icons.Default.Settings, contentDescription = null) },
-                                label = { Text(stringResource(R.string.navigation_settings)) }, selected = false,
+                                label = { MenuRowName(stringResource(R.string.navigation_settings)) },
+                                selected = false,
+                                modifier = Modifier.menuRowHeight(),
                                 onClick = {
                                     closeMenu()
                                     onSettings()
@@ -216,7 +218,7 @@ private fun MenuSheet(
                             )
                         }
                         Column(Modifier.padding(horizontal = 4.dp)) {
-                            HorizontalDivider(Modifier.padding(vertical = 16.dp))
+                            HorizontalDivider(Modifier.padding(vertical = 8.dp))
                             DrawerFooter(beforeOpen = { closeMenu() })
                         }
                     }
@@ -249,6 +251,45 @@ private object MenuMotionScheme : MotionScheme by MotionScheme.standard() {
     @Suppress("UNCHECKED_CAST")
     override fun <T> fastEffectsSpec(): FiniteAnimationSpec<T> = slide as FiniteAnimationSpec<T>
 }
+
+/**
+ * A menu row's height: 48 dp, Android's smallest comfortable touch size, instead of Material's 56 dp, so the whole menu
+ * fits with a few tabs open (owner pick 2026-12-24). With very large text the row keeps Material's height and can grow.
+ */
+@Composable
+internal fun Modifier.menuRowHeight(): Modifier = if (LocalDensity.current.fontScale <= MENU_ROW_MAX_FONT_SCALE) height(48.dp) else this
+
+private const val MENU_ROW_MAX_FONT_SCALE = 1.5f
+
+/**
+ * The name on a menu row, a little bigger than Material's 16 sp (owner, 2026-12-24). It stays on one line: with very large
+ * text a long name gets smaller instead of breaking in two, as [MenuTitle] does.
+ */
+@Composable
+internal fun MenuRowName(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    BasicText(
+        text,
+        modifier = modifier,
+        style = MaterialTheme.typography.bodyLarge.copy(color = LocalContentColor.current, fontSize = MENU_NAME_SIZE),
+        maxLines = 1,
+        autoSize = TextAutoSize.StepBased(minFontSize = MENU_NAME_MIN_SIZE, maxFontSize = MENU_NAME_SIZE),
+    )
+}
+
+/** Explore's name with its small "(beta)", both standing on the same line of text. */
+@Composable
+private fun ExploreMenuName() {
+    Row {
+        MenuRowName(stringResource(R.string.explore_title), Modifier.weight(1f, fill = false).alignByBaseline())
+        ExploreBetaLabel(Modifier.alignByBaseline().padding(start = 6.dp))
+    }
+}
+
+internal val MENU_NAME_SIZE = 18.sp
+private val MENU_NAME_MIN_SIZE = 10.sp
 
 /** The menu's widest share of the screen, as for the AI assistant panel; never wider than Material's 360 dp. */
 private const val MENU_WIDTH_FRACTION = 0.88f
@@ -315,7 +356,6 @@ private fun DrawerHeader(onClose: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        CloudAccountButton()
         MailboxButton()
         IconButton(onClick = onClose, modifier = Modifier.testTag("close_navigation_menu")) {
             Icon(Icons.Default.Close, contentDescription = stringResource(R.string.navigation_close_menu))

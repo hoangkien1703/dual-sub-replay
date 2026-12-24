@@ -180,6 +180,16 @@ class StudyToolsUiTest {
     }
 
     @Test
+    fun wordLearningHoldsTheLevelOfEasyLines() {
+        showSettings("settings_section_word_learning")
+        composeRule.onNodeWithTag("easy_lines_b1").performScrollTo().performClick()
+        composeRule.runOnIdle { assertEquals("b1", preferences.getString(EASY_LINE_TRANSLATION_PREFERENCE, null)) }
+        saveUiEvidence("word-learning-easy-lines")
+        composeRule.onNodeWithTag("easy_lines_off").performScrollTo().performClick()
+        composeRule.runOnIdle { assertEquals("off", preferences.getString(EASY_LINE_TRANSLATION_PREFERENCE, null)) }
+    }
+
+    @Test
     fun flashcardsAndAnkiHoldsSendToAndCardAudio() {
         showSettings("settings_section_flashcards")
         // Send to: AnkiDroid by default; AnkiConnect adds its deck choice.

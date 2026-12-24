@@ -144,6 +144,7 @@ private fun xmlAttribute(
 
 private fun cleanSubtitleText(raw: String): String =
     raw
+        .replace(SUBTITLE_STYLE_CODE, "")
         .replace(HTML_TAG_REGEX, "")
         .replace("&amp;", "&")
         .replace("&lt;", "<")

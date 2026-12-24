@@ -18,6 +18,9 @@ internal const val LIVE_CAPTION_CAPTURE_STATE_KEY = "__dualSubLiveCaptionV1"
 internal const val MAX_LIVE_CAPTION_TEXT_LENGTH = 4_096
 internal const val CAPTION_TRACK_SYNC_STATE_KEY = "__dualSubCaptionTrackV1"
 
+/** On the page's root element while YouTube shows captions the user picked in another language than the app's track. */
+internal const val OWN_PAGE_CAPTIONS_ATTRIBUTE = "data-dual-sub-own-captions"
+
 internal data class WebPlaybackSnapshot(
     val url: String,
     val currentSecond: Float?,
@@ -211,6 +214,9 @@ internal val WEB_PLAYBACK_SNAPSHOT_CALL_SCRIPT: String =
     })();
     """.trimIndent()
 
+/** The longest wait between two tries to turn on the page's captions. */
+internal const val MAX_CAPTION_TRY_GAP_MS = 15_000
+
 /**
  * Installs or removes the live-caption observer without adding a JavaScript bridge.
  * The observer records only rendered YouTube caption text and the latest presented
@@ -249,6 +255,11 @@ internal fun webLiveCaptionConfigurationScript(enabled: Boolean): String {
             captionMediaSecond: null,
             captionWasEnabled: null,
             enabledByApp: false,
+            captionPage: '',
+            captionTries: 0,
+            captionClicked: false,
+            nextCaptionTryAt: 0,
+            captionAd: false,
             observer: null
           };
           state.trustedOrigin = function() {
@@ -302,25 +313,55 @@ internal fun webLiveCaptionConfigurationScript(enabled: Boolean): String {
             const tracks = renderer && renderer.captionTracks;
             return Array.isArray(tracks) && tracks.length ? tracks[0] : null;
           };
+          ${AD_PLAYS_FUNCTION.prependIndent("          ").trimStart()}
           state.ensureCaptions = function() {
             if (!state.enabled || !state.trustedOrigin()) return;
             const player = state.player();
             const activeTrack = state.activeCaptionTrack(player);
             // Every snapshot poll lands here; once captions are on, skip the document-wide button search.
             if (activeTrack && state.captionWasEnabled !== null) return;
+            // YouTube's player loads its caption part a while after it is asked. Asking again on every poll
+            // made a new video press the button and load that part up to ten times a second, so wait between
+            // tries: 1 s, 1 s, 2 s, 4 s, 8 s, then $MAX_CAPTION_TRY_GAP_MS ms. A new video starts over.
+            const page = window.location.pathname +
+              (new URLSearchParams(window.location.search).get('v') || '');
+            if (page !== state.captionPage) {
+              state.captionPage = page;
+              state.captionTries = 0;
+              state.captionClicked = false;
+              state.nextCaptionTryAt = 0;
+            }
+            // Tries made while an ad played may have reached only the ad, so the video after it starts over.
+            const ad = adPlays(state.activeVideo());
+            if (state.captionAd && !ad) {
+              state.captionTries = 0;
+              state.nextCaptionTryAt = 0;
+            }
+            state.captionAd = ad;
+            const now = performance.now();
+            if (now < state.nextCaptionTryAt) return;
+            state.nextCaptionTryAt = now + 1000;
             const button = state.captionButton();
             const pressed = !!button && button.getAttribute('aria-pressed') === 'true';
             if (state.captionWasEnabled === null) {
               state.captionWasEnabled = pressed || !!activeTrack;
             }
             if (pressed || activeTrack) return;
-            if (button) {
+            const track = state.availableCaptionTrack(player);
+            // Nothing to turn on yet (the player is still loading, or no captions): look again in a second.
+            if (!button && !(player && track)) return;
+            state.captionTries += 1;
+            state.nextCaptionTryAt = now +
+              Math.min($MAX_CAPTION_TRY_GAP_MS, 1000 * Math.pow(2, Math.max(0, state.captionTries - 2)));
+            // The button switches captions on and off, so a second press could undo the first; where the
+            // player takes the track itself, one press is enough.
+            if (button && !(state.captionClicked && player && track)) {
               try {
                 button.click();
+                state.captionClicked = true;
                 state.enabledByApp = true;
               } catch (_) {}
             }
-            const track = state.availableCaptionTrack(player);
             if (player && track) {
               try {
                 if (typeof player.loadModule === 'function') player.loadModule('captions');
@@ -576,7 +617,8 @@ private val CAPTION_TRACK_SYNC_FUNCTIONS =
       } catch (_) {}
       return track;
     };
-    sync.run = function() {
+    sync.step = function() {
+      sync.ownPick = false;
       if (!sync.trustedOrigin()) return 'untrusted';
       const player = sync.player();
       if (!player) return 'pending';
@@ -594,7 +636,11 @@ private val CAPTION_TRACK_SYNC_FUNCTIONS =
         return 'matched';
       }
       // Once the page showed our choice, a different track is the user's own pick.
-      if (sync.key === choiceKey && (sync.matched || sync.attempts >= 5)) return 'kept';
+      if (sync.key === choiceKey && (sync.matched || sync.attempts >= 5)) {
+        sync.ownPick = sync.matched &&
+          (!!active.translationLanguage || sync.base(active.languageCode) !== sync.base(wanted.languageCode));
+        return 'kept';
+      }
       if (sync.key !== choiceKey) {
         sync.key = choiceKey;
         sync.matched = false;
@@ -606,6 +652,15 @@ private val CAPTION_TRACK_SYNC_FUNCTIONS =
         player.setOption('captions', 'track', sync.optionTrack(player, wanted));
       } catch (_) {}
       return 'switched';
+    };
+    sync.run = function() {
+      const result = sync.step();
+      const root = document.documentElement;
+      // Written only on a change: this runs on every poll.
+      if (root && root.hasAttribute('$OWN_PAGE_CAPTIONS_ATTRIBUTE') !== sync.ownPick) {
+        root.toggleAttribute('$OWN_PAGE_CAPTIONS_ATTRIBUTE', sync.ownPick);
+      }
+      return result;
     };
     """.trim()
 
@@ -655,13 +710,28 @@ internal val WEB_HIDE_OPEN_APP_SCRIPT: String =
     })();
     """.trimIndent()
 
+/** What happens to YouTube's own captions on the player while the app shows its subtitles. */
+internal enum class PageCaptions {
+    SHOWN,
+
+    /** Hidden, so a line never shows twice, except captions in another language the user picked on the page. */
+    HIDDEN_UNLESS_OWN_PICK,
+    HIDDEN,
+}
+
 /**
  * Hides only YouTube's rendered player captions while our bilingual learning overlay is active.
  * The user's YouTube caption preference is left untouched and becomes visible again when the style
- * element is removed.
+ * element is removed. The page marks captions the user picked in another language itself
+ * ([OWN_PAGE_CAPTIONS_ATTRIBUTE], set by [webCaptionTrackSyncScript]).
  */
-internal fun webCaptionVisibilityScript(hidden: Boolean): String {
-    val hiddenLiteral = if (hidden) "true" else "false"
+internal fun webCaptionVisibilityScript(captions: PageCaptions): String {
+    val hiddenLiteral = if (captions == PageCaptions.SHOWN) "false" else "true"
+    val scope = if (captions == PageCaptions.HIDDEN_UNLESS_OWN_PICK) "html:not([$OWN_PAGE_CAPTIONS_ATTRIBUTE]) " else ""
+    // YouTube's caption boxes, and bilibili.tv's own subtitle line (Bilibili beta).
+    val selectors =
+        listOf(".ytp-caption-window-container", ".caption-window", ".ytp-caption-segment", ".player-mobile-ass-subtitle")
+            .joinToString(", ") { scope + it }
     return """
         (function() {
           const host = window.location.hostname.toLowerCase().replace(/\.$/, '');
@@ -672,8 +742,7 @@ internal fun webCaptionVisibilityScript(hidden: Boolean): String {
           if ($hiddenLiteral) {
             const style = existing || document.createElement('style');
             style.id = styleId;
-            // YouTube's caption boxes, and bilibili.tv's own subtitle line (Bilibili beta).
-            style.textContent = '.ytp-caption-window-container, .caption-window, .ytp-caption-segment, .player-mobile-ass-subtitle { visibility: hidden !important; opacity: 0 !important; }';
+            style.textContent = '$selectors { visibility: hidden !important; opacity: 0 !important; }';
             if (!existing) (document.head || document.documentElement).appendChild(style);
           } else if (existing) {
             existing.remove();

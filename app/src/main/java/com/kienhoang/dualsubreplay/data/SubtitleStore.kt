@@ -10,8 +10,9 @@ import java.io.DataInputStream
 import java.io.DataOutput
 import java.io.DataOutputStream
 import java.io.File
-import java.io.FileInputStream
-import java.io.FileOutputStream
+import java.io.InputStream
+import java.io.OutputStream
+import java.io.RandomAccessFile
 
 internal const val SUBTITLE_LOOK_AHEAD_MS = 60_000L
 
@@ -24,9 +25,16 @@ internal const val SUBTITLE_LOOK_BEHIND_MS = 60_000L
  */
 internal const val MAX_WINDOW_SEGMENTS = 128
 
-/** Only timestamps and file offsets stay in memory; text and word timings live on disk. */
+/**
+ * Only timestamps and file offsets stay in memory; text and word timings live on disk.
+ *
+ * The file is in the app's cache, which Android empties when the phone is low on storage, even while
+ * a video plays. So the store writes and reads through one [handle] that stays open until [close]: a
+ * deleted file stays readable for as long as it is open. Never open the file again by its path.
+ */
 internal class SubtitleStore private constructor(
     private val file: File,
+    private val handle: RandomAccessFile,
     private val starts: LongArray,
     private val offsets: LongArray,
 ) : Closeable {
@@ -62,24 +70,22 @@ internal class SubtitleStore private constructor(
         return low
     }
 
-    /** Call on an IO dispatcher. Each read owns its handle so cancellation cannot leak it. */
+    /** Call on an IO dispatcher. Reads may overlap: each one keeps its own place in the file. */
     suspend fun read(indices: IntRange): List<SubtitleSegment> {
         if (indices.isEmpty()) return emptyList()
         require(indices.first >= 0 && indices.last < size) {
             "Subtitle window ${indices.first}..${indices.last} is outside 0..${size - 1}."
         }
-        return FileInputStream(file).use { source ->
-            source.channel.position(offsets[indices.first])
-            DataInputStream(BufferedInputStream(source)).use { input ->
-                indices.map {
-                    currentCoroutineContext().ensureActive()
-                    input.readSegment()
-                }
-            }
+        val input = DataInputStream(BufferedInputStream(SharedFileInput(handle, offsets[indices.first])))
+        return indices.map {
+            currentCoroutineContext().ensureActive()
+            input.readSegment()
         }
     }
 
+    /** Later reads fail with an IOException. */
     override fun close() {
+        synchronized(handle) { handle.close() }
         file.delete()
     }
 
@@ -104,10 +110,12 @@ internal class SubtitleStore private constructor(
         ): SubtitleStore {
             check(directory.isDirectory || directory.mkdirs()) { "Cannot create subtitle storage." }
             val file = File.createTempFile("transcript-", ".bin", directory)
+            var handle: RandomAccessFile? = null
             try {
+                val opened = RandomAccessFile(file, "rw").also { handle = it }
                 val starts = mutableListOf<Long>()
                 val offsets = mutableListOf<Long>()
-                DataOutputStream(BufferedOutputStream(FileOutputStream(file))).use { output ->
+                DataOutputStream(BufferedOutputStream(SharedFileOutput(opened))).use { output ->
                     writeBatches { batch ->
                         require(starts.size + batch.size <= MAX_SEGMENTS) {
                             "Caption track contains too many entries."
@@ -128,13 +136,52 @@ internal class SubtitleStore private constructor(
                         }
                     }
                 }
-                return SubtitleStore(file, starts.toLongArray(), offsets.toLongArray())
+                return SubtitleStore(file, opened, starts.toLongArray(), offsets.toLongArray())
             } catch (error: Throwable) {
+                handle?.close()
                 file.delete()
                 throw error
             }
         }
     }
+}
+
+/** Reads from its own place in a file that others read too. Closing it leaves the file open. */
+private class SharedFileInput(
+    private val file: RandomAccessFile,
+    private var position: Long,
+) : InputStream() {
+    override fun read(): Int {
+        val one = ByteArray(1)
+        return if (read(one, 0, 1) < 0) -1 else one[0].toInt() and 0xFF
+    }
+
+    override fun read(
+        bytes: ByteArray,
+        offset: Int,
+        length: Int,
+    ): Int {
+        val count =
+            synchronized(file) {
+                file.seek(position)
+                file.read(bytes, offset, length)
+            }
+        if (count > 0) position += count
+        return count
+    }
+}
+
+/** Writes on at the file's end. Closing it leaves the file open for reading. */
+private class SharedFileOutput(
+    private val file: RandomAccessFile,
+) : OutputStream() {
+    override fun write(byte: Int) = file.write(byte)
+
+    override fun write(
+        bytes: ByteArray,
+        offset: Int,
+        length: Int,
+    ) = file.write(bytes, offset, length)
 }
 
 private fun DataOutput.writeSegment(segment: SubtitleSegment) {

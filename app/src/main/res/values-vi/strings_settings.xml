@@ -104,6 +104,11 @@
     <string name="settings_section_reading_title">Chữ phụ đề</string>
     <string name="settings_text_size">Cỡ chữ: %1$d%%</string>
     <string name="settings_fullscreen_text_size">Cỡ chữ toàn màn hình: %1$d%%</string>
+    <string name="settings_subtitle_font_title">Phông chữ phụ đề</string>
+    <string name="settings_subtitle_font_default">Phông chữ của ứng dụng</string>
+    <string name="settings_subtitle_font_choose">Chọn tệp phông chữ</string>
+    <string name="settings_subtitle_font_reset">Dùng phông của ứng dụng</string>
+    <string name="settings_subtitle_font_failed">Không dùng được tệp này. Hãy chọn tệp phông chữ .ttf hoặc .otf. Nếu phông nằm trong tệp .zip, hãy giải nén trước.</string>
     <string name="settings_highlight_spoken_words_title">Tô sáng từ đang nói</string>
     <string name="settings_highlight_spoken_words_description">Tô màu từ đang được nói để bạn dễ theo dõi.</string>
     <string name="settings_group_default_view">Chế độ xem mặc định</string>

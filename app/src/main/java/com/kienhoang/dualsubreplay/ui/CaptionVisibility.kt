@@ -174,11 +174,25 @@ private fun ShowWhilePlayingChip(
     )
 }
 
-internal fun shouldSuppressNativeCaptions(
+/**
+ * YouTube's own captions while the app shows its lines. They hide wherever they would repeat the app's
+ * line; captions in another language that the user picked on YouTube stay (issue #538). They hide
+ * whatever their language when the app reads its lines from them, or when a study mode hides the lines.
+ */
+internal fun pageCaptions(
     state: DualSubUiState,
     liveCapture: Boolean,
     mode: PlayerExperienceMode,
-): Boolean =
-    liveCapture || mode == PlayerExperienceMode.SCROLL_FRIENDLY_OVERLAY ||
-        state.originalVisibility != CaptionVisibility.ALWAYS || state.translatedVisibility != CaptionVisibility.ALWAYS ||
-        state.studyPlayMode.hidesWhilePlaying
+): PageCaptions {
+    val overVideo = liveCapture || mode == PlayerExperienceMode.SCROLL_FRIENDLY_OVERLAY
+    val linesHide =
+        state.originalVisibility != CaptionVisibility.ALWAYS ||
+            state.translatedVisibility != CaptionVisibility.ALWAYS ||
+            state.studyPlayMode.hidesWhilePlaying
+    return when {
+        linesHide -> PageCaptions.HIDDEN
+        !overVideo -> PageCaptions.SHOWN
+        state.liveFallback -> PageCaptions.HIDDEN
+        else -> PageCaptions.HIDDEN_UNLESS_OWN_PICK
+    }
+}

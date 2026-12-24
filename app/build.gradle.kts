@@ -62,7 +62,7 @@ abstract class LearnerLanguageData : DefaultTask() {
     @get:InputFiles
     abstract val artifacts: ConfigurableFileCollection
 
-    /** Data kept in the repository (word levels, Spanish verbs and words, kanji and hanzi), copied as they are. */
+    /** Data kept in the repository (word levels, Spanish verbs and words, kanji and hanzi) and packed files, copied as they are. */
     @get:InputFiles
     abstract val bundled: ConfigurableFileCollection
 
@@ -77,11 +77,9 @@ abstract class LearnerLanguageData : DefaultTask() {
                 "dict.txt" to "zh-words.txt",
                 "data/dictionary/pinyin/pinyin.txt" to "zh-pinyin.txt",
                 "data/dictionary/tc/t2s.txt" to "zh-t2s.txt",
-                "opennlp-en-ud-ewt-pos-1.3-2.5.4.bin" to "en-pos.zip",
-                "opennlp-es-ud-gsd-pos-1.3-2.5.4.bin" to "es-pos.zip",
-                "opennlp-de-ud-gsd-pos-1.3-2.5.4.bin" to "de-pos.zip",
             )
         val directory = output.dir("learner-data").get().asFile
+        directory.deleteRecursively()
         directory.mkdirs()
         val found = mutableSetOf<String>()
         artifacts.files.forEach { jar ->
@@ -160,9 +158,13 @@ abstract class LearnerLanguageData : DefaultTask() {
     }
 }
 
+// Part-of-speech models and stroke lists go into the app packed (the packLearnerData task).
+apply(from = "learner-data-packing.gradle.kts")
+
 val learnerLanguageData by tasks.registering(LearnerLanguageData::class) {
     artifacts.from(learnerData)
-    bundled.from(fileTree("src/main/learner-data"))
+    bundled.from(fileTree("src/main/learner-data") { exclude("*-strokes.txt") })
+    bundled.from(files(tasks.named("packLearnerData")).asFileTree)
     output.set(layout.buildDirectory.dir("generated/learner-language-data"))
 }
 
@@ -198,6 +200,12 @@ android {
         // Holiday test dates (docs/project/holiday-effects.md): only debug builds and PR preview APKs
         // (version name ends -pr<number>-build<run>), never a release or the Play build.
         buildConfigField("boolean", "HOLIDAY_TEST_DATES", previewVersionNameSuffix.startsWith("-pr").toString())
+    }
+
+    // Libraries bring their texts in about 100 languages, which was 1 MB of the APK. Keep the ones the app
+    // itself is translated into (its values-* folders; AppLanguageTest checks that none is missing here).
+    androidResources {
+        localeFilters += setOf("en", "vi", "es", "pt-rBR", "ja", "ko", "zh-rCN", "in", "az")
     }
 
     buildFeatures {
@@ -371,6 +379,8 @@ dependencies {
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
+    // PosModelTest compares the packed part-of-speech models with these originals; tests only.
+    listOf("en", "es", "de").forEach { testImplementation("org.apache.opennlp:opennlp-models-pos-$it:1.3.0") { isTransitive = false } }
     testImplementation("org.json:json:20260814")
     // Virtual time for the AI request budget tests (minutes of pacing run in milliseconds); tests only.
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")

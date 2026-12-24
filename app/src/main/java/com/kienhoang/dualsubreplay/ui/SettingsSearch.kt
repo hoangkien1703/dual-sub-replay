@@ -98,6 +98,12 @@ internal enum class SearchableSetting(
         FULLSCREEN_FONT_SCALE_PREFERENCE,
         setOf(FULLSCREEN_FONT_SCALE_PREFERENCE),
     ),
+    SUBTITLE_FONT(
+        R.string.settings_subtitle_font_title,
+        MoreSettingsSection.READING,
+        SUBTITLE_FONT_PREFERENCE,
+        setOf(SUBTITLE_FONT_PREFERENCE),
+    ),
     ORIGINAL_CAPTIONS(
         R.string.settings_original_captions_name,
         MoreSettingsSection.READING,
@@ -359,6 +365,12 @@ internal enum class SearchableSetting(
         MoreSettingsSection.WORD_LEARNING,
         "mark_looked_up_words_switch",
         setOf(MARK_LOOKED_UP_WORDS_PREFERENCE),
+    ),
+    EASY_LINES(
+        R.string.study_easy_lines_title,
+        MoreSettingsSection.WORD_LEARNING,
+        "easy_lines",
+        setOf(EASY_LINE_TRANSLATION_PREFERENCE),
     ),
     SAVED_WORD_VIDEO_EXAMPLE(
         R.string.study_saved_word_video_example_title,

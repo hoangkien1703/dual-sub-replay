@@ -80,6 +80,17 @@ class VideoResumeTest {
     }
 
     @Test
+    fun aReloadByTheAppGoesOnWhereTheVideoWasEvenPastALinksStartTime() {
+        val memory = FakeMemory()
+        val keeper = VideoResumeKeeper(memory)
+        keeper.expectLoad("$watch&t=83s")
+        keeper.onPlayback(playback(83_000L), 0L)
+        keeper.onPlayback(playback(87_000L), 4_000L)
+        keeper.expectReload()
+        assertEquals(87_000L, keeper.onPlayback(playback(83_000L), 6_000L))
+    }
+
+    @Test
     fun anAdFirstWaitsForTheVideoItself() {
         val memory = FakeMemory().apply { positions[id] = 600_000L }
         val keeper = VideoResumeKeeper(memory)

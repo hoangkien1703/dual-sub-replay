@@ -649,6 +649,8 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
         }
     val studySavedWords by viewModel.vocabulary.words.collectAsStateWithLifecycle()
     val studyTools = rememberStudyTools(state, studySavedWords)
+    var exploreOpen by remember { mutableStateOf(false) }
+    var exploreCurrentLine by remember { mutableStateOf<AiScreenLine?>(null) }
     CompositionLocalProvider(
         LocalVideoWindow provides videoWindow,
         LocalPlaybackCursor provides viewModel.playbackCursor,
@@ -671,6 +673,27 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
                 externalAiSettingsRequestId = aiSettingsRequestId,
                 fullscreenLearningOverlay = fullscreenLearningOverlay,
                 onNavigationVisibilityChange = { navigationOpen = it },
+                onExploreVisibilityChange = { open ->
+                    exploreOpen = open
+                    if (!open) exploreCurrentLine = null
+                },
+                onExploreCurrentLineChange = { exploreCurrentLine = it },
+                exploreAiOverlay =
+                    if (!IS_PLAY_BUILD) {
+                        {
+                            AiAssistantOverlay(
+                                host = aiAssistant,
+                                state = state,
+                                playerMode = mode,
+                                fullscreen = false,
+                                onTryGoogleAgain = viewModel::tryGoogleTranslationAgain,
+                                onRetry = viewModel::retryCaptions,
+                                overrideCurrentLine = exploreCurrentLine,
+                            )
+                        }
+                    } else {
+                        null
+                    },
             )
 
             // In picture-in-picture only the Explore video shows; the YouTube overlay stays out of it.
@@ -732,16 +755,19 @@ fun LearningPlayerRoot(viewModel: AppViewModel) {
             }
 
             // Last, so the panel covers the player and the subtitle overlay.
+            // While Explore's full-screen dialog is open, Explore hosts the single overlay instance above its window.
             if (!IS_PLAY_BUILD) {
                 BindAiAppActions(aiAssistant, viewModel, mode, ::selectMode)
-                AiAssistantOverlay(
-                    host = aiAssistant,
-                    state = state,
-                    playerMode = mode,
-                    fullscreen = youtubeFullscreen,
-                    onTryGoogleAgain = viewModel::tryGoogleTranslationAgain,
-                    onRetry = viewModel::retryCaptions,
-                )
+                if (!exploreOpen) {
+                    AiAssistantOverlay(
+                        host = aiAssistant,
+                        state = state,
+                        playerMode = mode,
+                        fullscreen = youtubeFullscreen,
+                        onTryGoogleAgain = viewModel::tryGoogleTranslationAgain,
+                        onRetry = viewModel::retryCaptions,
+                    )
+                }
             }
         }
     }
@@ -789,8 +815,9 @@ private fun LearningOverlayLayer(
     }
     val noCaptionsAction = if (IS_PLAY_BUILD) null else noCaptionsOverlayAction(overlayState, keyReady, song)
     val noFreeLyricsText = stringResource(R.string.ai_transcript_no_free_lyrics)
+    val easyLines = rememberEasyLines(state)
     val content =
-        learningOverlayContent(overlayState, listeningPractice)?.let { base ->
+        learningOverlayContent(overlayState, listeningPractice)?.withoutEasyTranslation(easyLines)?.let { base ->
             val status = if (keyReady && overlayState.noFreeLyrics()) noFreeLyricsText else base.statusText
             base.copy(
                 noCaptionsAction = noCaptionsAction,
@@ -1088,7 +1115,11 @@ internal fun LearningSubtitleOverlay(
                             } else {
                                 Text(
                                     text = annotated,
-                                    style = LocalTextStyle.current.inLineDirection().copy(shadow = shadow),
+                                    style =
+                                        LocalTextStyle.current
+                                            .inLineDirection()
+                                            .withSubtitleFont()
+                                            .copy(shadow = shadow),
                                     textAlign = TextAlign.Center,
                                     fontSize = (17f * fontScale).sp,
                                     lineHeight = (21f * fontScale).sp,
@@ -1149,7 +1180,11 @@ internal fun LearningSubtitleOverlay(
                             } else {
                                 Text(
                                     text = annotated,
-                                    style = LocalTextStyle.current.inLineDirection().copy(shadow = shadow),
+                                    style =
+                                        LocalTextStyle.current
+                                            .inLineDirection()
+                                            .withSubtitleFont()
+                                            .copy(shadow = shadow),
                                     textAlign = TextAlign.Center,
                                     fontSize = (14f * fontScale).sp,
                                     lineHeight = (18f * fontScale).sp,

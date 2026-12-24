@@ -69,17 +69,21 @@ Outside contributors' agents skip this page (see
   and put them in the PR so the owner sees the change without installing it. The **UI screenshots** comment
   that CI posts shows them; the agent looks at it itself and fixes what looks wrong first ("you will look
   yourself and fix if something wrong", owner, 2026-12-11).
+- **Pictures, then merge, for look-only changes** (owner, 2026-12-24): "for UI change like this you should simply
+  send me pictures to check and then merge". When a PR changes only how something looks (sizes, colors, spacing),
+  send the owner a before and after picture, real app screenshots where possible, and no test APK. Their OK on the
+  pictures is the go to merge, with no second question, once every check on the final head is green. A change that
+  only a phone can prove, such as taps, sound or video playback, still gets a test build with its download link.
 - **Long runs on GitHub.** Full test suites, device tests and long builds run in PR CI: push the branch and
   read its checks. Locally, run only the targeted tests for what you changed (owner, 2026-11-20).
 
 ## Releases and merging
 
 - **Release only when we decide** (owner, 2026-12-08). Merging publishes nothing; every PR with app changes—including fork PRs once the owner approves their CI run—publishes a preview APK to the rolling `preview` release for phone tests (no `publish-preview` label needed; fork PRs keep `.forkpreview` and their CI throwaway key, owner, 2026-12-13, [spec](../specs/2026-12-13-fork-pr-auto-preview.md)). Release when the owner says so, or suggest it (about weekly when app changes are waiting, or when something worth shipping lands) and wait for a yes. A crash or security fix can go out at once as a hotfix with the owner's OK. See [releasing.md](../releasing.md#official-releases-only-when-we-decide).
-- **Version numbers.** Before v2.0.0, start a release as `patch`, never minor or major, unless the owner
+- **Version numbers.** Start every release as `patch`, never minor or major, unless the owner
   explicitly asks (owner, 2026-11-13). The one exception so far: 2.0.0 (`major`) for the public
-  Google Play launch. **From v2.0.0** (owner, 2026-12-22), a GitHub-only release is `patch` and a release that
-  also goes to Google Play is `minor`, with the same number on both:
-  [the rule](../releasing.md#version-numbers-from-v200). Docs-only PRs get `release:skip` without asking ([PR guide](pr-and-testing-guide.md#preparing-prs-for-owner-merge)).
+  Google Play launch. A Google Play build uses the same number as the GitHub release it is built from, with no
+  bigger jump for Play (owner, 2026-12-23, replacing the 2026-12-22 rule): [the rule](../releasing.md#version-numbers). Docs-only PRs get `release:skip` without asking ([PR guide](pr-and-testing-guide.md#preparing-prs-for-owner-merge)).
 - **What an agent may merge without asking** (owner, 2026-11-27, widened 2026-12-11 and 2026-12-17; Claude and
   Antigravity only, in this and every merge rule below): a PR from the
   owner's agents that the owner can't test because it changes no APK, such as README, site, docs or tool
@@ -90,7 +94,11 @@ Outside contributors' agents skip this page (see
   for a review by the other agent: ask the owner to have it reviewed, since neither agent sees the other's
   work until the owner says so. This is the owner's standing instruction for AGENTS.md's "unless explicitly
   authorized".
-- **Ask the owner first** for anything else: any PR that changes the APK (the owner tests it on a phone),
+  The owner's rule of 2026-12-23 confirms this and names four things it never covers: "Don't ask me before
+  this: Merge a PR that I can't test myself, when you're confident in it and it doesn't touch workflows, user
+  data, sign-in or payments". Ask before merging a PR that touches any of the four, even with no APK change.
+- **Ask the owner first** for anything else: any PR that changes the APK (the owner tests it on a phone, or
+  checks its pictures when only the look changes),
   signing or secrets, and outside contributors' PRs other than the website, docs and extension ones below.
   **Workflow and CI changes are always the owner's to
   merge**, even with no APK change: "workflow and CI are also an important too, so let me decide it"
