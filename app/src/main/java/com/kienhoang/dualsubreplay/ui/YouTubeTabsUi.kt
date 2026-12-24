@@ -160,7 +160,7 @@ internal fun DrawerTabsSection(
     val stateText = stringResource(if (open) R.string.tabs_list_shown else R.string.tabs_list_hidden)
     NavigationDrawerItem(
         icon = { Icon(Icons.Default.Tab, contentDescription = null) },
-        label = { Text(stringResource(R.string.tabs_menu_title, tabs.tabs.size)) },
+        label = { MenuRowName(stringResource(R.string.tabs_menu_title, tabs.tabs.size)) },
         badge = { Icon(if (open) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null) },
         selected = false,
         modifier = Modifier.menuRowHeight().testTag("open_tabs").semantics { stateDescription = stateText },

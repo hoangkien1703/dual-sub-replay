@@ -39,6 +39,9 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 - **Menu rows are 48 dp high** (owner pick 2026-12-24, [spec](../specs/2026-12-24-short-title-tight-menu.md)),
   so the whole menu fits with a few tabs open. Never lower: 48 dp is Android's smallest comfortable touch size. A new
   row uses `menuRowHeight()` (`ui/AppNavigation.kt`), which gives very large text its height back.
+- **The names on the menu's rows are 18 sp** (owner ask 2026-12-24, "Make names bigger"), a little bigger than the usual
+  16 sp; the header, the tab list and Check for updates keep their size. A new row uses `MenuRowName`, which keeps the
+  name on one line. Code: `ui/AppNavigation.kt`; test `MenuNamesUiTest`.
 - **The menu's bottom bar is pinned** outside the scrolling part, so it stays in view however many tabs are open
   (owner pick 2026-12-16). It holds Discord, GitHub and Report a problem as small round icons (owner pick "A, icon
   row"), each named for TalkBack and in a long-press tooltip. Play links to source code. Only GitHub adds a voluntary Sponsors heart. Keep the
