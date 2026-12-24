@@ -15,6 +15,7 @@ TRANSCRIPT is the text you copy from "Show transcript" under the video on YouTub
 Where a level comes from:
 - "maker": the channel says it (its A1..C2 playlist, "HSK 3" or "for beginners" in the title). We copy it.
 - "measured": nobody says it, so `measure` works it out. English only, because it needs a word list with levels.
+  Never below B1: these videos are made for native speakers, and the CEFR expects those from B1 on.
 Pace is always measured, never guessed.
 """
 
@@ -186,8 +187,9 @@ FILLERS = {"uh", "um", "hmm", "mm", "ah", "oh", "er", "huh", "yeah"}
 def english_level(text: str, pace_name: str) -> tuple[str, dict[str, float]] | None:
     """
     The easiest level whose words, with all easier ones, are at least 90% of the words said; C1 when even B2 is not
-    enough. Fast speech counts one step harder and is never below B2, because the CEFR expects a B1 listener to need
-    slow and clear speech. Words said once that no list has (mostly names) are left out.
+    enough. Never below B1, since only a maker can say a video is for beginners. Fast speech counts one step harder and
+    is never below B2, because the CEFR expects a B1 listener to need slow and clear speech. Words said once that no
+    list has (mostly names) are left out.
     """
     levels = english_levels()
     counts = Counter(word.lower() for word in re.findall(r"[A-Za-z]+(?:['’][A-Za-z]+)*", text))
@@ -208,6 +210,7 @@ def english_level(text: str, pace_name: str) -> tuple[str, dict[str, float]] | N
         running += by_level[level]
         coverage[level] = running / total
     step = next((CEFR.index(level) for level in CEFR[:4] if coverage[level] >= WORD_COVERAGE), CEFR.index("C1"))
+    step = max(step, CEFR.index("B1"))
     if pace_name == "fast":
         step = min(max(step + 1, CEFR.index("B2")), CEFR.index("C1"))
     return CEFR[step], coverage
