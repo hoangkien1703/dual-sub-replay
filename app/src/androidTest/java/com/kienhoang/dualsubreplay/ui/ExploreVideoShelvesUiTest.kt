@@ -16,6 +16,8 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -173,7 +175,8 @@ class ExploreVideoShelvesUiTest {
     fun aPickedLanguageAndTheFilesTabAreRemembered() {
         showShelves()
         composeRule.onNodeWithTag("explore_language_en").performClick()
-        composeRule.onNodeWithTag("explore_video_sample00009").assertIsDisplayed()
+        // It sits on its level's shelf and on its topic's, like every video here.
+        composeRule.onAllNodesWithTag("explore_video_sample00009").onFirst().assertIsDisplayed()
         composeRule.runOnIdle { assertEquals("en", preferences.getString(EXPLORE_VIDEO_LANGUAGE_PREFERENCE, null)) }
         // The studied language again: Explore follows it from now on.
         composeRule.onNodeWithTag("explore_language_ja").performClick()
