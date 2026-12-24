@@ -66,3 +66,14 @@ Rejected: stopping after a fixed number of tries (a live stream's captions can c
   whole-page searches before, 10 after. The device test's page run the same way: 26 presses and loads
   before (fails), 1 and 4 after (passes). Not tried on a phone or on live YouTube yet.
 - Trade-off: captions that load late can come on up to a second or two later than before.
+
+## Follow-up (2026-12-24): an ad before the video
+
+- Problem: the tries also ran while an ad played before the video. If YouTube's player keeps no caption track
+  during an ad, the waits had grown by the time the video started, so the word highlight and live captions
+  could begin up to 15 s into it. Before this spec's change they asked ten times a second, so they began at once.
+- Change: when an ad ends (`AD_PLAYS_FUNCTION`), the tries start over at once. Tries during the ad stay as they
+  were, and the CC button is still pressed once per video.
+- Checked: the real script on an offline page (jsdom) that takes no track during the ad. Captions came on 3 s
+  after a 5 s ad and 11 s after a 20 s ad before, at once after. `LateCaptionsTest.captionsAreAskedForAgainAsSoonAsAnAdEnds`
+  covers it on CI. **Not proved:** what YouTube's real player does with a caption request during an ad.

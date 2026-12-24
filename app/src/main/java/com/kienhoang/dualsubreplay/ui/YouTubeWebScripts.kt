@@ -259,6 +259,7 @@ internal fun webLiveCaptionConfigurationScript(enabled: Boolean): String {
             captionTries: 0,
             captionClicked: false,
             nextCaptionTryAt: 0,
+            captionAd: false,
             observer: null
           };
           state.trustedOrigin = function() {
@@ -312,6 +313,7 @@ internal fun webLiveCaptionConfigurationScript(enabled: Boolean): String {
             const tracks = renderer && renderer.captionTracks;
             return Array.isArray(tracks) && tracks.length ? tracks[0] : null;
           };
+          ${AD_PLAYS_FUNCTION.prependIndent("          ").trimStart()}
           state.ensureCaptions = function() {
             if (!state.enabled || !state.trustedOrigin()) return;
             const player = state.player();
@@ -329,6 +331,13 @@ internal fun webLiveCaptionConfigurationScript(enabled: Boolean): String {
               state.captionClicked = false;
               state.nextCaptionTryAt = 0;
             }
+            // Tries made while an ad played may have reached only the ad, so the video after it starts over.
+            const ad = adPlays(state.activeVideo());
+            if (state.captionAd && !ad) {
+              state.captionTries = 0;
+              state.nextCaptionTryAt = 0;
+            }
+            state.captionAd = ad;
             const now = performance.now();
             if (now < state.nextCaptionTryAt) return;
             state.nextCaptionTryAt = now + 1000;

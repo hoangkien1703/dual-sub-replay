@@ -16,26 +16,8 @@ import java.util.concurrent.atomic.AtomicReference
  */
 class LateCaptionsTest {
     @Test
-    fun captionsThatLoadLateAreAskedForOnlyAFewTimes() {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val loaded = CountDownLatch(1)
-        lateinit var page: WebView
-        instrumentation.runOnMainSync {
-            page = WebView(instrumentation.targetContext)
-            page.settings.javaScriptEnabled = true
-            page.webViewClient =
-                object : WebViewClient() {
-                    override fun onPageFinished(
-                        view: WebView,
-                        url: String?,
-                    ) {
-                        loaded.countDown()
-                    }
-                }
-            page.loadDataWithBaseURL("https://m.youtube.com/watch?v=abcdefghijk", LATE_CAPTIONS_FIXTURE, "text/html", "UTF-8", null)
-        }
-        try {
-            assertTrue(loaded.await(10, TimeUnit.SECONDS))
+    fun captionsThatLoadLateAreAskedForOnlyAFewTimes() =
+        withPage(LATE_CAPTIONS_FIXTURE) { page ->
             assertEquals("true", run(page, webLiveCaptionConfigurationScript(true)))
             val giveUpAt = System.currentTimeMillis() + 15_000
             while (run(page, CAPTIONS_ON) != "true" && System.currentTimeMillis() < giveUpAt) {
@@ -51,6 +33,51 @@ class LateCaptionsTest {
             run(page, "history.pushState({}, '', '/watch?v=bcdefghijkl'); player.active = {}; true")
             run(page, WEB_PLAYBACK_SNAPSHOT_SCRIPT)
             assertEquals("true", run(page, CAPTIONS_ON))
+        }
+
+    @Test
+    fun captionsAreAskedForAgainAsSoonAsAnAdEnds() =
+        withPage(AD_FIRST_FIXTURE) { page ->
+            assertEquals("true", run(page, webLiveCaptionConfigurationScript(true)))
+            // Four tries go to the ad, so the next one would be 4 seconds away.
+            val giveUpAt = System.currentTimeMillis() + 15_000
+            while (run(page, "window.loads").toInt() < 4 && System.currentTimeMillis() < giveUpAt) {
+                run(page, WEB_PLAYBACK_SNAPSHOT_SCRIPT)
+                Thread.sleep(100)
+            }
+            assertEquals("4", run(page, "window.loads"))
+            assertEquals("The ad takes no captions", "false", run(page, CAPTIONS_ON))
+
+            run(page, "player.classList.remove('ad-showing'); true")
+            run(page, WEB_PLAYBACK_SNAPSHOT_SCRIPT)
+            assertEquals("true", run(page, CAPTIONS_ON))
+            assertEquals("1", run(page, "window.presses"))
+        }
+
+    private fun withPage(
+        fixture: String,
+        check: (WebView) -> Unit,
+    ) {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val loaded = CountDownLatch(1)
+        lateinit var page: WebView
+        instrumentation.runOnMainSync {
+            page = WebView(instrumentation.targetContext)
+            page.settings.javaScriptEnabled = true
+            page.webViewClient =
+                object : WebViewClient() {
+                    override fun onPageFinished(
+                        view: WebView,
+                        url: String?,
+                    ) {
+                        loaded.countDown()
+                    }
+                }
+            page.loadDataWithBaseURL("https://m.youtube.com/watch?v=abcdefghijk", fixture, "text/html", "UTF-8", null)
+        }
+        try {
+            assertTrue(loaded.await(10, TimeUnit.SECONDS))
+            check(page)
         } finally {
             instrumentation.runOnMainSync { page.destroySafely() }
         }
@@ -97,5 +124,28 @@ private val LATE_CAPTIONS_FIXTURE =
       };
       player.setOption = function(module, option, track) { if (ready()) player.active = track; };
       window.ytInitialPlayerResponse = {captions: {playerCaptionsTracklistRenderer: {captionTracks: tracks}}};
+    </script></body></html>
+    """.trimIndent()
+
+/** A player that shows an ad first and takes a caption track only for the video after it. */
+private val AD_FIRST_FIXTURE =
+    """
+    <html><body><div id="movie_player" class="html5-video-player ad-showing"><video></video>
+    <button class="ytmClosedCaptioningButtonButton" aria-label="Captions" aria-pressed="false"></button></div><script>
+      window.loads = 0;
+      window.presses = 0;
+      const tracks = [{languageCode: 'en', kind: 'asr', vssId: 'a.en'}];
+      var player = document.getElementById('movie_player');
+      player.active = {};
+      document.querySelector('button').addEventListener('click', function() { window.presses++; });
+      player.loadModule = function() { window.loads++; };
+      player.getOption = function(module, option) { return option === 'track' ? player.active : tracks; };
+      player.setOption = function(module, option, track) {
+        if (!player.classList.contains('ad-showing')) player.active = track;
+      };
+      window.ytInitialPlayerResponse = {
+        videoDetails: {videoId: 'abcdefghijk', lengthSeconds: '600'},
+        captions: {playerCaptionsTracklistRenderer: {captionTracks: tracks}}
+      };
     </script></body></html>
     """.trimIndent()
