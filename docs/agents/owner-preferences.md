@@ -69,6 +69,11 @@ Outside contributors' agents skip this page (see
   and put them in the PR so the owner sees the change without installing it. The **UI screenshots** comment
   that CI posts shows them; the agent looks at it itself and fixes what looks wrong first ("you will look
   yourself and fix if something wrong", owner, 2026-12-11).
+- **Pictures, then merge, for look-only changes** (owner, 2026-12-24): "for UI change like this you should simply
+  send me pictures to check and then merge". When a PR changes only how something looks (sizes, colors, spacing),
+  send the owner a before and after picture, real app screenshots where possible, and no test APK. Their OK on the
+  pictures is the go to merge, with no second question, once every check on the final head is green. A change that
+  only a phone can prove, such as taps, sound or video playback, still gets a test build with its download link.
 - **Long runs on GitHub.** Full test suites, device tests and long builds run in PR CI: push the branch and
   read its checks. Locally, run only the targeted tests for what you changed (owner, 2026-11-20).
 
@@ -92,7 +97,8 @@ Outside contributors' agents skip this page (see
   The owner's rule of 2026-12-23 confirms this and names four things it never covers: "Don't ask me before
   this: Merge a PR that I can't test myself, when you're confident in it and it doesn't touch workflows, user
   data, sign-in or payments". Ask before merging a PR that touches any of the four, even with no APK change.
-- **Ask the owner first** for anything else: any PR that changes the APK (the owner tests it on a phone),
+- **Ask the owner first** for anything else: any PR that changes the APK (the owner tests it on a phone, or
+  checks its pictures when only the look changes),
   signing or secrets, and outside contributors' PRs other than the website, docs and extension ones below.
   **Workflow and CI changes are always the owner's to
   merge**, even with no APK change: "workflow and CI are also an important too, so let me decide it"
