@@ -11,18 +11,16 @@ import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -62,7 +60,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -72,6 +70,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -90,6 +89,7 @@ import com.kienhoang.dualsubreplay.ui.theme.IconButton
 import com.kienhoang.dualsubreplay.ui.theme.OutlinedButton
 import com.kienhoang.dualsubreplay.ui.theme.TextButton
 import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
 
 /** How often the playing line follows the video. */
 private const val PLAYER_TICK_MS = 200L
@@ -107,7 +107,6 @@ private const val CONTROLS_AUTO_HIDE_MS = 3_500L
 private val LOCAL_SPEED_OPTIONS = listOf(0.75f, 1.0f, 1.25f)
 
 private val CONTROLS_LIFT = 64.dp
-private const val VIDEO_ASPECT = 16f / 9f
 private const val SPOKEN = "spoken"
 private const val TARGET = "target"
 
@@ -175,7 +174,7 @@ internal fun ColumnScope.ExploreVideo(
     val pipOptions by rememberPipCaptions()
     val shownLine = if (study.hidden) activeSegment?.copy(translatedText = null) else activeSegment
     val screen = LocalConfiguration.current
-    val height = localPlayerHeight(layout, screen.screenHeightDp, screen.screenWidthDp)
+    val height = layout.size.playerHeight(layout.height, screen.screenHeightDp, screen.screenWidthDp)
     val maxHeight = (screen.screenHeightDp * .56f).coerceAtLeast(100f)
     CompositionLocalProvider(LocalPhraseSelection provides phraseSelection) {
         Column(Modifier.weight(1f).fillMaxWidth().clearPhraseSelectionOnTapElsewhere(phraseSelection)) {
@@ -183,6 +182,7 @@ internal fun ColumnScope.ExploreVideo(
                 layout = layout,
                 video = video,
                 line = shownLine,
+                hasSubtitles = segments.isNotEmpty(),
                 fullscreen = big,
                 pinned = pinned,
                 pipLines = localPipLines(state, shownLine, pipOptions),
@@ -221,12 +221,6 @@ internal fun ColumnScope.ExploreVideo(
         }
     }
 }
-
-private fun localPlayerHeight(
-    layout: VideoLayout,
-    screenHeightDp: Int,
-    screenWidthDp: Int,
-): Float = layout.height.takeIf { it > 0 } ?: if (layout.portrait) screenHeightDp * .46f else screenWidthDp / VIDEO_ASPECT
 
 @Composable
 private fun ColumnScope.ExploreVideoPanel(
@@ -274,6 +268,7 @@ private fun LocalVideoPlayer(
     layout: VideoLayout,
     video: LocalVideo,
     line: SubtitleSegment?,
+    hasSubtitles: Boolean,
     fullscreen: Boolean,
     pinned: Boolean,
     pipLines: List<String>,
@@ -298,10 +293,8 @@ private fun LocalVideoPlayer(
         rememberLocalVideoView(
             video = video,
             onError = { failed = true },
+            onSize = { width, height -> layout.size = layout.size.updated(width, height) },
             onPrepared = { mp, dur, plays ->
-                layout.width = mp.videoWidth
-                layout.videoHeight = mp.videoHeight
-                layout.portrait = mp.videoHeight > mp.videoWidth
                 layout.soundOnly = isSoundOnly(mp)
                 failed = false
                 if (dur > 0L) durationMs = dur
@@ -325,7 +318,7 @@ private fun LocalVideoPlayer(
         },
     )
     // Lets Android float this video when the learner leaves the app, if they turned that on.
-    BindLocalVideoPip(view, isPlaying, layout.width, layout.videoHeight) { isPlaying = it }
+    BindLocalVideoPip(view, isPlaying, layout.size.width, layout.size.height) { isPlaying = it }
     LaunchedEffect(controlsShowing, controlsNonce, isPlaying) {
         if (controlsShowing && isPlaying) {
             delay(CONTROLS_AUTO_HIDE_MS)
@@ -337,6 +330,7 @@ private fun LocalVideoPlayer(
         view = view,
         failed = failed,
         line = line,
+        hasSubtitles = hasSubtitles,
         fullscreen = fullscreen,
         pinned = pinned,
         pipLines = pipLines,
@@ -384,12 +378,14 @@ private fun LocalVideoPlayer(
 private fun rememberLocalVideoView(
     video: LocalVideo,
     onError: () -> Unit,
+    onSize: (Int, Int) -> Unit,
     onPrepared: (player: android.media.MediaPlayer, durationMs: Long, plays: Boolean) -> Unit,
     onCompleted: () -> Unit,
 ): LocalVideoView {
     val context = LocalContext.current
     return remember(video.id) {
         LocalVideoView(context, resumePosition(video)).apply {
+            onVideoSize = onSize
             setOnErrorListener { _, _, _ ->
                 playerGone()
                 onError()
@@ -458,6 +454,7 @@ private fun LocalVideoPlayerSurface(
     view: LocalVideoView,
     failed: Boolean,
     line: SubtitleSegment?,
+    hasSubtitles: Boolean,
     fullscreen: Boolean,
     pinned: Boolean,
     pipLines: List<String>,
@@ -480,21 +477,23 @@ private fun LocalVideoPlayerSurface(
 ) {
     val tap by rememberUpdatedState(onTapSurface)
     val seek by rememberUpdatedState(onSeek)
-    Box(
-        modifier
-            .fillMaxWidth()
-            .clipToBounds()
-            .background(MaterialTheme.colorScheme.scrim)
-            .pointerInput(view) {
+    val showLine = !pinned && (fullscreen || showOverlayInPortrait)
+    ExploreVideoFrame(
+        modifier = modifier,
+        separateCaptions = layout.size.portrait && showLine && hasSubtitles,
+        line = line.takeIf { showLine },
+        fullscreen = fullscreen,
+        controlsShowing = controlsShowing,
+        gestures =
+            Modifier.pointerInput(view) {
                 detectTapGestures(onTap = { tap() }, onDoubleTap = { point ->
                     val jump = if (point.x < size.width / 2f) -10000L else 10000L
                     val end = view.place.durationMs.takeIf { it > 0L } ?: Long.MAX_VALUE
                     seek((view.place.positionMs + jump).coerceIn(0L, end))
                 })
             },
-        contentAlignment = Alignment.Center,
-    ) {
-        VideoSurface(view, layout)
+    ) { overlay ->
+        AndroidView(factory = { view }, modifier = Modifier.videoSurface(layout.size, layout.mode))
         if (layout.soundOnly) SoundOnlyNote(covered = controlsShowing || pinned || failed)
         if (failed) {
             Text(
@@ -507,17 +506,9 @@ private fun LocalVideoPlayerSurface(
         if (pinned) {
             // The floating window has no buttons of its own: Android adds Play/Pause, and the lines follow PiP subtitles.
             PipSubtitleOverlay(pipLines, pipOptions)
-            return@Box
+            return@ExploreVideoFrame
         }
-        val showOverlay = line != null && (fullscreen || showOverlayInPortrait)
-        if (showOverlay && line != null) {
-            val lift = if (controlsShowing) CONTROLS_LIFT else 8.dp
-            VideoLine(
-                line = line,
-                compact = !fullscreen,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(top = 44.dp, bottom = lift),
-            )
-        }
+        overlay()
         Surface(
             shape = CircleShape,
             color = Color.Black.copy(alpha = 0.45f),
@@ -556,6 +547,58 @@ private fun LocalVideoPlayerSurface(
                 onToggleOverlay = onToggleOverlay,
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
+        }
+    }
+}
+
+/** Keep the same video view mounted through rotation, subtitle gaps and full screen. */
+@Composable
+internal fun ExploreVideoFrame(
+    modifier: Modifier,
+    separateCaptions: Boolean,
+    line: SubtitleSegment?,
+    fullscreen: Boolean,
+    controlsShowing: Boolean,
+    gestures: Modifier = Modifier,
+    picture: @Composable BoxScope.(overlay: @Composable () -> Unit) -> Unit,
+) {
+    Column(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.scrim)) {
+        Box(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .clipToBounds()
+                .then(gestures),
+            contentAlignment = Alignment.Center,
+        ) {
+            picture {
+                if (!separateCaptions && line != null) {
+                    val lift = if (controlsShowing) CONTROLS_LIFT else 8.dp
+                    VideoLine(
+                        line = line,
+                        compact = !fullscreen,
+                        modifier = Modifier.align(Alignment.BottomCenter).padding(top = 44.dp, bottom = lift),
+                    )
+                }
+            }
+        }
+        if (separateCaptions) {
+            // Reserve a stable band between cues. Cap it when the divider is dragged down to 100 dp.
+            Box(
+                Modifier.fillMaxWidth().layout { measurable, constraints ->
+                    val desired = (if (fullscreen) 156.dp else 96.dp).roundToPx()
+                    val height = minOf(desired, constraints.maxHeight * 2 / 5)
+                    val child = measurable.measure(constraints.copy(minHeight = height, maxHeight = height))
+                    layout(child.width, height) { child.place(0, 0) }
+                },
+                contentAlignment = Alignment.Center,
+            ) {
+                if (line != null) {
+                    androidx.compose.runtime.key(line.id) {
+                        VideoLine(line, !fullscreen, Modifier.verticalScroll(rememberScrollState()))
+                    }
+                }
+            }
         }
     }
 }
@@ -1069,12 +1112,10 @@ private class VideoLayout(
 ) {
     private val prefs = context.getSharedPreferences("explore_places", 0)
     private val key = "layout_$id"
-    var portrait by mutableStateOf(false)
+    var size by mutableStateOf(ExploreVideoSize())
 
     /** The file has sound and no picture, such as an MP3. */
     var soundOnly by mutableStateOf(false)
-    var videoHeight by androidx.compose.runtime.mutableIntStateOf(0)
-    var width by androidx.compose.runtime.mutableIntStateOf(0)
     var height by mutableFloatStateOf(prefs.getFloat(key, 0f))
     var mode by androidx.compose.runtime.mutableIntStateOf(prefs.getInt(key + "mode", 0))
 
@@ -1138,7 +1179,7 @@ private fun PlayerDivider(
 ) {
     val density = LocalDensity.current.density
     Box(
-        Modifier.fillMaxWidth().height(16.dp).pointerInput(layout, layout.portrait, screenHeight) {
+        Modifier.fillMaxWidth().height(16.dp).pointerInput(layout, layout.size.portrait, screenHeight) {
             detectVerticalDragGestures(onDragEnd = { layout.save() }) { change, delta ->
                 change.consume()
                 layout.height =
@@ -1152,35 +1193,19 @@ private fun PlayerDivider(
     ) { Box(Modifier.size(44.dp, 4.dp).background(MaterialTheme.colorScheme.outline)) }
 }
 
-@Composable
-private fun VideoSurface(
-    view: LocalVideoView,
-    layout: VideoLayout,
-) {
-    var bounds by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
-    Box(Modifier.fillMaxSize().onSizeChanged { bounds = it }, contentAlignment = Alignment.Center) {
-        val width = layout.width
-        val height = layout.videoHeight
-        val scale =
-            if (width > 0 && height > 0 && bounds.width > 0 && bounds.height > 0) {
-                val x = bounds.width.toFloat() / width
-                val y = bounds.height.toFloat() / height
-                when (layout.mode) {
-                    1 -> maxOf(x, y)
-                    2 -> 1f
-                    else -> minOf(x, y)
-                }
-            } else {
-                null
-            }
-        val size =
-            if (scale !=
-                null
-            ) {
-                with(LocalDensity.current) { Modifier.requiredSize((width * scale).toDp(), (height * scale).toDp()) }
-            } else {
-                Modifier.fillMaxSize()
-            }
-        AndroidView(factory = { view }, modifier = size)
+/** Measure in the current picture area, including on the first frame after a resize. */
+internal fun Modifier.videoSurface(
+    size: ExploreVideoSize,
+    mode: Int,
+): Modifier =
+    layout { measurable, constraints ->
+        val width = constraints.maxWidth
+        val height = constraints.maxHeight
+        val scale = size.scale(width, height, mode)
+        val pictureWidth = if (scale == null) width else (size.width * scale).roundToInt()
+        val pictureHeight = if (scale == null) height else (size.height * scale).roundToInt()
+        val picture = measurable.measure(Constraints.fixed(pictureWidth, pictureHeight))
+        layout(width, height) {
+            picture.place((width - pictureWidth) / 2, (height - pictureHeight) / 2)
+        }
     }
-}
