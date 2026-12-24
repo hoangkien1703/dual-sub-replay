@@ -64,6 +64,9 @@
     <string name="settings_colors_undo">Deshacer</string>
     <string name="settings_app_colors_title">Colores de la app</string>
     <string name="settings_app_colors_hint">Cambia los fondos, las tarjetas, los menús y el texto de toda la app. La superposición sobre el video mantiene su propio fondo.</string>
+    <string name="settings_theme_brightness_title">Brillo del tema</string>
+    <string name="settings_theme_brightness_darker">Más oscuro</string>
+    <string name="settings_theme_brightness_brighter">Más claro</string>
     <string name="settings_section_layout_title">Diseño de pantalla</string>
     <string name="settings_section_colors_title">Colores y tema</string>
     <string name="settings_section_word_learning_title">Aprendizaje de palabras</string>

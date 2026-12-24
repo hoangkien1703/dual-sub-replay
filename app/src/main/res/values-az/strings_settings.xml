@@ -64,6 +64,9 @@
     <string name="settings_colors_undo">Geri al</string>
     <string name="settings_app_colors_title">Tətbiq rəngləri</string>
     <string name="settings_app_colors_hint">Bütün tətbiqin fonlarını, kartlarını, menyularını və mətnini dəyişir. Videonun üzərindəki qat öz fonunu saxlayır.</string>
+    <string name="settings_theme_brightness_title">Mövzunun parlaqlığı</string>
+    <string name="settings_theme_brightness_darker">Daha tünd</string>
+    <string name="settings_theme_brightness_brighter">Daha açıq</string>
     <string name="settings_section_layout_title">Ekran düzülüşü</string>
     <string name="settings_section_colors_title">Rənglər və mövzu</string>
     <string name="settings_section_word_learning_title">Söz öyrənmə</string>
