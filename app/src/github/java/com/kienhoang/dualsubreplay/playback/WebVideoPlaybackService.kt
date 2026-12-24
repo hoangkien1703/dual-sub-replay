@@ -64,7 +64,7 @@ class WebVideoPlaybackService : Service() {
         createChannel()
         session =
             MediaSessionCompat(this, "DualSubReplay").apply {
-                setCallback(SessionCallback())
+                setCallback(EarphoneSessionCallback(WebVideoBridge::send))
                 setSessionActivity(openAppIntent())
                 isActive = true
             }
@@ -323,16 +323,6 @@ class WebVideoPlaybackService : Service() {
     }
 
     private fun notificationManager(): NotificationManager = getSystemService(NotificationManager::class.java)
-
-    private inner class SessionCallback : MediaSessionCompat.Callback() {
-        override fun onPlay() = WebVideoBridge.send(WebVideoCommand.Play)
-
-        override fun onPause() = WebVideoBridge.send(WebVideoCommand.Pause)
-
-        override fun onStop() = WebVideoBridge.send(WebVideoCommand.Pause)
-
-        override fun onSeekTo(pos: Long) = WebVideoBridge.send(WebVideoCommand.SeekTo(pos))
-    }
 
     companion object {
         @Volatile
