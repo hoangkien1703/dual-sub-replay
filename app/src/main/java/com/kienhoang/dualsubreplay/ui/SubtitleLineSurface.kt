@@ -15,6 +15,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -30,12 +32,17 @@ import com.kienhoang.dualsubreplay.ui.theme.brandColors
  * background to `surfaceContainerHigh` (owner pick 2026-12-15, "the soft background behind the playing line is
  * less brighter"); the Light theme keeps `surfaceContainerHigh`, and so does "Brighter playing line" in settings. The fade is read only while drawing, so the
  * row's text never recomposes for it, and it runs on Compose's animation clock, so "Remove animations" makes it instant.
+ *
+ * In the transcript, [glide] slides the highlight to the next line: while it moves over row [line], the row draws its
+ * part of the moving box instead of its own highlight.
  */
 @Composable
 internal fun Modifier.subtitleLineSurface(
     active: Boolean,
     boxed: Boolean,
     corner: Dp,
+    glide: PlayingLineGlide? = null,
+    line: Long = 0L,
 ): Modifier {
     val playing = animateFloatAsState(if (active) 1f else 0f, tween(SUBTITLE_LINE_FADE_MILLIS), label = "playing_line")
     val colors = MaterialTheme.colorScheme
@@ -48,9 +55,21 @@ internal fun Modifier.subtitleLineSurface(
             maxReachInHeights = ACTIVE_LINE_SAPPHIRE_MAX_HEIGHTS,
         )
     return drawBehind {
-        val share = playing.value
         val radius = CornerRadius(corner.toPx())
         if (rest.alpha > 0f) drawRoundRect(rest, cornerRadius = radius)
+        val slice = glide?.over(line)
+        if (slice != null) {
+            if (boxed) outline(restOutline, REST_OUTLINE_WIDTH.toPx(), corner.toPx(), 1f)
+            clipRect(top = 0f, bottom = slice.clipBottom) {
+                // The box is its own drawing area, so its gradient and corners move and stretch with it.
+                inset(left = 0f, top = slice.top, right = 0f, bottom = size.height - slice.bottom) {
+                    drawRoundRect(playingFill, cornerRadius = radius)
+                    if (boxed) outline(playingOutline, PLAYING_OUTLINE_WIDTH.toPx(), corner.toPx(), 1f)
+                }
+            }
+            return@drawBehind
+        }
+        val share = playing.value
         if (share > 0f) drawRoundRect(playingFill, cornerRadius = radius, alpha = share)
         if (boxed) {
             if (share < 1f) outline(restOutline, REST_OUTLINE_WIDTH.toPx(), corner.toPx(), 1f - share)

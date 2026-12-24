@@ -95,6 +95,8 @@ internal fun CompactSubtitleCard(
     onHideLine: (() -> Unit)? = null,
     /** Live streaming captions: character offset in original text where tentative/growing words start. */
     tentativeStart: Int? = null,
+    /** The transcript's sliding highlight; without it, the highlight fades from row to row. */
+    glide: PlayingLineGlide? = null,
 ) {
     if (hiddenHint == null && !showOriginal && !showTranslation) return
     val rowState = stringResource(if (active) R.string.player_active_subtitle else R.string.player_subtitle)
@@ -107,7 +109,7 @@ internal fun CompactSubtitleCard(
                 .semantics { stateDescription = rowState }
                 .then(focusModifier)
                 .tvFocusRing()
-                .subtitleLineSurface(active, boxed, SUBTITLE_LINE_CORNER)
+                .subtitleLineSurface(active, boxed, SUBTITLE_LINE_CORNER, glide, segment.id)
                 .clickable(enabled = replayEnabled, onClick = onReplay),
         colors = CardDefaults.cardColors(Color.Transparent, MaterialTheme.colorScheme.onSurface),
         shape = RoundedCornerShape(SUBTITLE_LINE_CORNER),

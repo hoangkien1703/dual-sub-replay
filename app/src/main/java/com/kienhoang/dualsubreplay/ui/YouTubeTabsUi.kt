@@ -163,14 +163,14 @@ internal fun DrawerTabsSection(
         label = { Text(stringResource(R.string.tabs_menu_title, tabs.tabs.size)) },
         badge = { Icon(if (open) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null) },
         selected = false,
-        modifier = Modifier.testTag("open_tabs").semantics { stateDescription = stateText },
+        modifier = Modifier.menuRowHeight().testTag("open_tabs").semantics { stateDescription = stateText },
         onClick = {
             open = !open
             preferences.edit().putBoolean(DRAWER_TABS_OPEN_PREFERENCE, open).apply()
         },
     )
     AnimatedVisibility(open) {
-        Column(Modifier.padding(start = 8.dp, bottom = 4.dp)) {
+        Column(Modifier.padding(start = 8.dp)) {
             BrowserTabList(
                 tabs = tabs,
                 differentAccounts = differentAccounts,
@@ -522,7 +522,7 @@ private fun BrowserTabRow(
                         }
                     }
                 if (actions.isNotEmpty()) customActions = actions
-            }.padding(start = 8.dp, top = 6.dp, bottom = 6.dp)
+            }.padding(start = 8.dp, top = 2.dp, bottom = 2.dp)
             .testTag("browser_tab_${tab.id}"),
         verticalAlignment = Alignment.CenterVertically,
     ) {

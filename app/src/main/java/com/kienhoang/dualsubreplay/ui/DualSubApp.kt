@@ -91,7 +91,6 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -1207,7 +1206,7 @@ internal fun shouldCollapseSidePanel(
     velocityPxPerSecond >= SIDE_PANEL_SWIPE_VELOCITY_THRESHOLD
 
 @Composable
-private fun SideSubtitlePanel(
+internal fun SideSubtitlePanel(
     state: DualSubUiState,
     modifier: Modifier,
     onHide: () -> Unit,
@@ -1327,16 +1326,11 @@ internal fun SubtitleTimeline(
     val cursor = currentPlaybackCursor(state)
     val currentIndex = cursor.currentIndex
     val timelineState = state.withCursor(cursor)
-    // When the panel is recreated after being closed, start the lazy list at the
-    // current transcript row instead of item 0. This prevents long videos from
-    // visibly walking through hundreds of rows before catching up.
-    val initialItemIndex = currentIndex
-        .coerceAtLeast(0)
-        .coerceAtMost(state.segments.lastIndex.coerceAtLeast(0))
-    val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialItemIndex)
+    val listState = rememberTranscriptListState(state.segments, currentIndex)
     val browsing = rememberLearnerBrowsing(listState)
     val centre = state.transcriptFollow == TranscriptFollow.CENTER
     FollowPlayingRow(listState, timelineState, browsing, centre)
+    val glide = rememberPlayingLineGlide(listState, state.activeVideoId, state.segments.getOrNull(currentIndex)?.id, centre)
 
     KeepActiveRowOnScreen(listState, currentIndex)
     PrepareUpcomingTokens(
@@ -1396,6 +1390,7 @@ internal fun SubtitleTimeline(
                     // Only the active row draws the spoken word. Giving the others a constant lets them
                     // skip recomposition each time the highlighted word moves.
                     activeWordIndex = if (active) activeWordIndex else -1,
+                    glide = glide,
                     originalColor = originalColor,
                     translatedColor = translatedColor,
                     highlightColor = highlightColor,
@@ -1429,6 +1424,17 @@ internal fun SubtitleTimeline(
     }
     tvLine?.let { TvLineWords(it, state.resolvedSourceLanguage ?: state.sourcePreference, onReplay, onWordClick) { tvLine = null } }
 }
+
+/**
+ * When the panel is recreated after being closed, start the lazy list at the current transcript row instead of
+ * item 0. This prevents long videos from visibly walking through hundreds of rows before catching up.
+ */
+@Composable
+private fun rememberTranscriptListState(
+    segments: List<SubtitleSegment>,
+    currentIndex: Int,
+): LazyListState =
+    rememberLazyListState(initialFirstVisibleItemIndex = currentIndex.coerceIn(0, segments.lastIndex.coerceAtLeast(0)))
 
 /**
  * Which panel rows are hidden: Dictation hides each line until Check or Show (on TV, with no box to
@@ -1912,7 +1918,6 @@ internal fun localizedLanguageLabel(
 
 @Composable
 private fun sourceDescription(state: DualSubUiState): String {
-    val resources = LocalResources.current
     val interfaceLocale = currentInterfaceLocale()
     val source = state.resolvedSourceLanguage?.let { resolved ->
         if (state.loadedTrackId == MY_TRANSCRIPT_TRACK_ID) {
@@ -1922,32 +1927,29 @@ private fun sourceDescription(state: DualSubUiState): String {
             val label = if (state.loadedLyrics) R.string.ai_transcript_lyrics_track_label else R.string.ai_subtitles_track_label
             return@let stringResource(label, languageDisplayName(resolved, interfaceLocale))
         }
-        // YouTube's own name of the loaded track already says when it is auto-generated.
-        state.availableSourceLanguages.firstOrNull { state.loadedTrackId.isNotBlank() && it.trackId == state.loadedTrackId }?.name
-            ?: run {
-                val sameLanguage = state.availableSourceLanguages.filter {
-                    TranslationLanguages.normalize(it.code) == TranslationLanguages.normalize(resolved)
-                }
-                val name =
-                    (sameLanguage.firstOrNull { it.generated == state.generatedCaptions } ?: sameLanguage.firstOrNull())?.name
-                        ?: TranslationLanguages.displayName(resolved)
-                captionTrackLabel(localizedLanguageLabel(resolved, name, interfaceLocale), state.generatedCaptions) {
-                    resources.getString(R.string.player_caption_track_auto_generated, it)
-                }
-            }
+        val tracks = state.availableSourceLanguages
+        val track =
+            tracks.firstOrNull { state.loadedTrackId.isNotBlank() && it.trackId == state.loadedTrackId }
+                ?: tracks.firstOrNull { TranslationLanguages.normalize(it.code) == TranslationLanguages.normalize(resolved) }
+        panelSourceName(resolved, track?.name, interfaceLocale)
     } ?: stringResource(R.string.player_finding_captions)
     return stringResource(R.string.player_source_to_target, source, languageDisplayName(state.targetLanguage, interfaceLocale))
 }
 
 /**
- * YouTube already names generated tracks "English (auto-generated)", so only add the marker when it is missing.
- * [markGenerated] adds it in the interface language.
+ * The video's language in the panel's title: just its name in the interface language, so "English → Vietnamese" fits
+ * (owner pick 2026-12-24). Which caption track plays, with its country or "auto-generated", is in the language picker.
+ * A language the app has no name for keeps YouTube's [trackName], without what follows in brackets.
  */
-internal fun captionTrackLabel(
-    name: String,
-    generated: Boolean,
-    markGenerated: (String) -> String,
-): String = if (generated && !name.contains("auto-generated", ignoreCase = true)) markGenerated(name) else name
+internal fun panelSourceName(
+    code: String,
+    trackName: String?,
+    interfaceLocale: Locale,
+): String {
+    val youTubeName = trackName?.substringBefore(" (")?.trim().orEmpty()
+    val unnamed = TranslationLanguages.find(code) == null
+    return if (unnamed && youTubeName.isNotEmpty()) youTubeName else languageDisplayName(code, interfaceLocale)
+}
 
 /** Lets a card sent before its line had played to the end replay that line, so its sound is recorded (see [LineAudioBridge.replayForSound]). */
 @Composable
