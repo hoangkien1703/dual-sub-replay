@@ -73,6 +73,7 @@ import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.VideoKeys
 import com.kienhoang.dualsubreplay.playback.AdHold
 import com.kienhoang.dualsubreplay.playback.OffScreenAdResume
+import com.kienhoang.dualsubreplay.playback.PlaybackGap
 import com.kienhoang.dualsubreplay.playback.VideoPositionStore
 import com.kienhoang.dualsubreplay.playback.VideoResumeKeeper
 import com.kienhoang.dualsubreplay.playback.WEB_VIDEO_STATE_SCRIPT
@@ -85,6 +86,7 @@ import com.kienhoang.dualsubreplay.playback.isPlaying
 import com.kienhoang.dualsubreplay.playback.parseWebVideoPlayback
 import com.kienhoang.dualsubreplay.playback.startPlaybackServiceIfNeeded
 import com.kienhoang.dualsubreplay.playback.watchEarphonesUnplugged
+import com.kienhoang.dualsubreplay.playback.webVideoAnswer
 import com.kienhoang.dualsubreplay.playback.webVideoCommandScript
 import java.net.URI
 import java.util.Collections
@@ -1007,11 +1009,13 @@ internal fun SingleYouTubePage(
     }
 
     val adResume = remember(webView) { OffScreenAdResume() }
+    val playbackGap = remember(webView) { PlaybackGap() }
 
     fun refreshMediaState() {
         // Only a watch page's video is published, so other pages need no script run.
         val url = webView.url.orEmpty()
         if (!isPlayableVideoPage(url)) {
+            playbackGap.leftVideoPage()
             WebVideoBridge.publish(null)
             resumeKeeper.onPlayback(null, System.currentTimeMillis())
             return
@@ -1021,7 +1025,7 @@ internal fun SingleYouTubePage(
             if (synchronized(destroyedWebViews) { webView in destroyedWebViews }) return@evaluateJavascript
             val currentVideoId = browseVideoSelection(webView.url.orEmpty())?.videoId
             val playback = parseWebVideoPlayback(rawValue)?.takeIf { it.videoId == currentVideoId }
-            WebVideoBridge.publish(playback)
+            WebVideoBridge.publish(playback, playbackGap.shown(playback, android.os.SystemClock.elapsedRealtime()))
             resumeKeeper.onPlayback(playback, System.currentTimeMillis())?.let { positionMs ->
                 webView.evaluateJavascript(webVideoCommandScript(WebVideoCommand.SeekTo(positionMs)), null)
             }
@@ -1044,9 +1048,19 @@ internal fun SingleYouTubePage(
         fun runCommand(command: WebVideoCommand) {
             adResume.learnerCommand(command)
             if (command == WebVideoCommand.Pause) controller.pause()
-            if (command == WebVideoCommand.Play && !lifecycleStarted) keepPageShownOffScreen()
+            val mayPlay = command == WebVideoCommand.Play || command == WebVideoCommand.Toggle
+            if (mayPlay && !lifecycleStarted) keepPageShownOffScreen()
             if (webView.url.orEmpty().let(::isVideoSiteUrl)) {
-                webView.evaluateJavascript(webVideoCommandScript(command)) { refreshMediaState() }
+                webView.evaluateJavascript(webVideoCommandScript(command)) { answer ->
+                    webVideoAnswer(answer)?.let { done ->
+                        WebVideoBridge.lastAnswer = done
+                        if (command == WebVideoCommand.Toggle) {
+                            adResume.learnerCommand(done.toggledTo)
+                            if (done.toggledTo == WebVideoCommand.Pause) controller.pause()
+                        }
+                    }
+                    refreshMediaState()
+                }
             }
         }
         val token = WebVideoBridge.bindCommands(::runCommand)

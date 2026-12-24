@@ -24,6 +24,7 @@ internal enum class ProblemArea(
     APP_UPDATE("App update"),
     REMOTE_SWITCHES("Remote switches"),
     VIDEO_OPEN("Slow video open"),
+    EARPHONE_BUTTON("Earphone button"),
 }
 
 /** One problem, [count] times in a row, the last at [timeMs]. */

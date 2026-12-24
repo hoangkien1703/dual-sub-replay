@@ -10,6 +10,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.graphics.Bitmap
+import android.media.AudioManager
+import android.media.AudioPlaybackConfiguration
 import android.os.Build
 import android.os.IBinder
 import android.os.SystemClock
@@ -57,14 +59,30 @@ class WebVideoPlaybackService : Service() {
     private var artwork: Bitmap? = null
     private var fetchedChannel = ""
     private var detailsJob: Job? = null
+    private var pressCheck: Job? = null
+    private var uncheckedPress: EarphonePress? = null
+    private val soundOutput = SoundOutput()
+    private val soundWatch =
+        object : AudioManager.AudioPlaybackCallback() {
+            override fun onPlaybackConfigChanged(configs: List<AudioPlaybackConfiguration>) = soundOutput.onOutputs(configs.size)
+        }
 
     override fun onCreate() {
         super.onCreate()
         running = true
         createChannel()
+        val audio = getSystemService(AudioManager::class.java)
+        soundOutput.onOutputs(audio.activePlaybackConfigurations.size)
+        audio.registerAudioPlaybackCallback(soundWatch, null)
         session =
             MediaSessionCompat(this, "DualSubReplay").apply {
-                setCallback(SessionCallback())
+                setCallback(
+                    EarphoneSessionCallback(
+                        send = WebVideoBridge::send,
+                        soundIsOpen = soundOutput::isOpen,
+                        onPress = ::watchPress,
+                    ),
+                )
                 setSessionActivity(openAppIntent())
                 isActive = true
             }
@@ -77,7 +95,7 @@ class WebVideoPlaybackService : Service() {
     ): Int {
         if (intent?.action == ACTION_TOGGLE) WebVideoBridge.toggle()
         // startForegroundService needs startForeground before anything stops the service.
-        show(WebVideoBridge.playback.value, startedAsForeground = true)
+        show(WebVideoBridge.sessionPlayback.value, startedAsForeground = true)
         if (!following) {
             following = true
             scope.launch { followPageVideo() }
@@ -86,7 +104,7 @@ class WebVideoPlaybackService : Service() {
     }
 
     private suspend fun followPageVideo() {
-        WebVideoBridge.playback.collectLatest { playback ->
+        WebVideoBridge.sessionPlayback.collectLatest { playback ->
             show(playback)
             // Re-check after the paused grace period even when nothing else changes.
             while (playback != null && playback.paused) {
@@ -106,6 +124,7 @@ class WebVideoPlaybackService : Service() {
 
     override fun onDestroy() {
         running = false
+        getSystemService(AudioManager::class.java).unregisterAudioPlaybackCallback(soundWatch)
         scope.cancel()
         session.isActive = false
         session.release()
@@ -324,14 +343,19 @@ class WebVideoPlaybackService : Service() {
 
     private fun notificationManager(): NotificationManager = getSystemService(NotificationManager::class.java)
 
-    private inner class SessionCallback : MediaSessionCompat.Callback() {
-        override fun onPlay() = WebVideoBridge.send(WebVideoCommand.Play)
-
-        override fun onPause() = WebVideoBridge.send(WebVideoCommand.Pause)
-
-        override fun onStop() = WebVideoBridge.send(WebVideoCommand.Pause)
-
-        override fun onSeekTo(pos: Long) = WebVideoBridge.send(WebVideoCommand.SeekTo(pos))
+    /** Looks a moment after an earphone press, or at the next press, whether the video did what was asked. */
+    private fun watchPress(press: EarphonePress) {
+        pressCheck?.cancel()
+        // The app's last look may be older than the unchecked press, so only the page's answer counts here.
+        uncheckedPress?.let { EarphonePressLog.Shared.onChecked(it, WebVideoBridge.lastAnswer, after = null) }
+        uncheckedPress = press
+        WebVideoBridge.lastAnswer = null
+        pressCheck =
+            scope.launch {
+                delay(EARPHONE_PRESS_CHECK_MS)
+                uncheckedPress = null
+                EarphonePressLog.Shared.onChecked(press, WebVideoBridge.lastAnswer, WebVideoBridge.playback.value)
+            }
     }
 
     companion object {
