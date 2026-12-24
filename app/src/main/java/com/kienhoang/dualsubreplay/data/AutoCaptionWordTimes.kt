@@ -93,8 +93,9 @@ internal fun borrowWordTimes(
     manual: List<RawCaptionCue>,
     auto: List<RawCaptionCue>,
 ): List<RawCaptionCue> {
-    val heard = autoCaptionSounds(auto)
-    if (heard.isEmpty()) return manual
+    val sounds = autoCaptionSounds(auto)
+    if (sounds.isEmpty()) return manual
+    val heard = HeardSounds(sounds)
     val ordered = manual.sortedBy(RawCaptionCue::startMs)
     val speechEnds = SubtitleMerger.cueSpeechEnds(ordered)
     val timed =
@@ -121,11 +122,60 @@ private fun autoCaptionSounds(auto: List<RawCaptionCue>): List<Sound> =
             letters.mapIndexed { index, letter -> Sound(letter, word.startMs + step * index) }
         }
 
+/**
+ * Finds the letters heard in a stretch of time without reading the whole video's letters again for every
+ * line, which took over a second on a three-hour video. Letters of overlapping words can be slightly out
+ * of time order, so the search uses the latest time so far and the earliest time still to come, both of
+ * which only ever rise.
+ */
+private class HeardSounds(
+    private val sounds: List<Sound>,
+) {
+    private val latestSoFar = LongArray(sounds.size)
+    private val earliestToCome = LongArray(sounds.size)
+
+    init {
+        var latest = Long.MIN_VALUE
+        for (index in sounds.indices) {
+            latest = maxOf(latest, sounds[index].at)
+            latestSoFar[index] = latest
+        }
+        var earliest = Long.MAX_VALUE
+        for (index in sounds.indices.reversed()) {
+            earliest = minOf(earliest, sounds[index].at)
+            earliestToCome[index] = earliest
+        }
+    }
+
+    fun between(
+        fromMs: Long,
+        toMs: Long,
+    ): List<Sound> {
+        val first = firstAtLeast(latestSoFar, fromMs)
+        val end = firstAtLeast(earliestToCome, toMs + 1)
+        return if (first >= end) emptyList() else sounds.subList(first, end).filter { it.at in fromMs..toMs }
+    }
+
+    /** The first index whose value is [target] or later, or the array's size. */
+    private fun firstAtLeast(
+        rising: LongArray,
+        target: Long,
+    ): Int {
+        var low = 0
+        var high = rising.size
+        while (low < high) {
+            val middle = (low + high).ushr(1)
+            if (rising[middle] < target) low = middle + 1 else high = middle
+        }
+        return low
+    }
+}
+
 /** The cue's words with borrowed start times, or empty when too few of them matched. */
 private fun borrowedCueWords(
     cue: RawCaptionCue,
     speechEndMs: Long,
-    heard: List<Sound>,
+    heard: HeardSounds,
 ): List<SubtitleWord> {
     val text =
         cue.text
@@ -135,7 +185,7 @@ private fun borrowedCueWords(
     val tokens = timingTokens(text)
     if (tokens.isEmpty() || speechEndMs <= cue.startMs) return emptyList()
     val written = comparableLetters(text).map { (letter, index) -> Sound(letter, index.toLong()) }
-    val window = heard.filter { it.at in (cue.startMs - BORROW_WINDOW_MS)..(speechEndMs + BORROW_WINDOW_MS) }
+    val window = heard.between(cue.startMs - BORROW_WINDOW_MS, speechEndMs + BORROW_WINDOW_MS)
     val letterTimes = matchLetters(written, window)
     // Each token's place in the text, as the merger finds it.
     var searchFrom = 0
