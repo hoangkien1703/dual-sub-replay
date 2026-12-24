@@ -190,9 +190,10 @@ class WebVideoPlaybackTest {
             WebVideoBridge.unbindCommands(token)
         }
         assertNull(WebVideoBridge.playback.value)
-        assertEquals(WebVideoCommand.Play, toggledTo("\"play\""))
-        assertEquals(WebVideoCommand.Pause, toggledTo("\"pause\""))
-        assertNull("The other commands answer true, and a page without a video null", toggledTo("true") ?: toggledTo("null"))
+        assertEquals(WebVideoAnswer(wasPaused = true, isPaused = false), webVideoAnswer("\"true,false\""))
+        assertEquals(WebVideoCommand.Play, webVideoAnswer("\"true,false\"")?.toggledTo)
+        assertEquals(WebVideoCommand.Pause, webVideoAnswer("\"false,true\"")?.toggledTo)
+        listOf(null, "null", "true", "false").forEach { assertNull("A seek, or a page without a video", webVideoAnswer(it)) }
     }
 
     @Test
@@ -212,20 +213,27 @@ class WebVideoPlaybackTest {
 
     @Test
     fun aPressThatDidNothingLeavesALine() {
-        assertNull(earphoneProblem(WebVideoCommand.Pause, playing, paused))
-        assertNull(earphoneProblem(WebVideoCommand.Play, paused, playing))
-        assertNull(earphoneProblem(WebVideoCommand.Toggle, playing, paused))
-        assertEquals("play while paused: still paused", earphoneProblem(WebVideoCommand.Play, paused, paused))
-        assertEquals("pause while playing: still playing", earphoneProblem(WebVideoCommand.Pause, playing, playing))
-        assertEquals("one button while paused: still paused", earphoneProblem(WebVideoCommand.Toggle, paused, paused))
-        assertEquals("pause while paused: already paused", earphoneProblem(WebVideoCommand.Pause, paused, paused))
-        assertEquals("play while playing: already playing", earphoneProblem(WebVideoCommand.Play, playing, playing))
-        assertEquals("play while no video: no video", earphoneProblem(WebVideoCommand.Play, null, null))
-        assertNull(earphoneProblem(WebVideoCommand.SeekTo(0), playing, playing))
+        val started = WebVideoAnswer(wasPaused = true, isPaused = false)
+        val stopped = WebVideoAnswer(wasPaused = false, isPaused = true)
+        val stayedPaused = WebVideoAnswer(wasPaused = true, isPaused = true)
+        val stayedPlaying = WebVideoAnswer(wasPaused = false, isPaused = false)
+        assertNull(earphoneProblem(WebVideoCommand.Pause, stopped, paused))
+        assertNull(earphoneProblem(WebVideoCommand.Play, started, playing))
+        assertNull(earphoneProblem(WebVideoCommand.Toggle, stopped, paused))
+        // The learner had just paused on screen: the app still thought it played, the page knew better.
+        assertNull(earphoneProblem(WebVideoCommand.Toggle, started, playing))
+        assertEquals("play while paused: still paused", earphoneProblem(WebVideoCommand.Play, stayedPaused, paused))
+        assertEquals("pause while playing: still playing", earphoneProblem(WebVideoCommand.Pause, stayedPlaying, playing))
+        assertEquals("one button while paused: still paused", earphoneProblem(WebVideoCommand.Toggle, stayedPaused, paused))
+        assertEquals("pause while paused: already paused", earphoneProblem(WebVideoCommand.Pause, stayedPaused, paused))
+        assertEquals("play while playing: already playing", earphoneProblem(WebVideoCommand.Play, stayedPlaying, playing))
+        assertEquals("one button while paused: worked, then paused again", earphoneProblem(WebVideoCommand.Toggle, started, paused))
+        assertEquals("play: no video", earphoneProblem(WebVideoCommand.Play, null, playing))
+        assertNull(earphoneProblem(WebVideoCommand.SeekTo(0), started, playing))
 
         val lines = mutableListOf<String>()
         val log = EarphonePressLog { lines += it }
-        repeat(9) { log.onChecked(WebVideoCommand.Play, paused, paused) }
+        repeat(9) { log.onChecked(WebVideoCommand.Play, stayedPaused, paused) }
         assertEquals(5, lines.size)
     }
 

@@ -327,12 +327,12 @@ class WebVideoPlaybackService : Service() {
 
     /** Looks a moment after an earphone press whether the video did what was asked. */
     private fun watchPress(command: WebVideoCommand) {
-        val before = WebVideoBridge.sessionPlayback.value
+        WebVideoBridge.lastAnswer = null
         pressCheck?.cancel()
         pressCheck =
             scope.launch {
                 delay(EARPHONE_PRESS_CHECK_MS)
-                EarphonePressLog.Shared.onChecked(command, before, WebVideoBridge.playback.value)
+                EarphonePressLog.Shared.onChecked(command, WebVideoBridge.lastAnswer, WebVideoBridge.playback.value)
             }
     }
 

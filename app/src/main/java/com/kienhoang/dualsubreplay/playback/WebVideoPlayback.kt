@@ -107,6 +107,10 @@ internal object WebVideoBridge {
     /** What the media session shows: [playback], and the last one while the page moves to its next video ([PlaybackGap]). */
     val sessionPlayback: StateFlow<WebVideoPlayback?> = mutableSessionPlayback.asStateFlow()
 
+    /** The page's answer to the last play, pause or toggle; whoever waits for one clears it first. */
+    @Volatile
+    var lastAnswer: WebVideoAnswer? = null
+
     private var commandHandler: ((WebVideoCommand) -> Unit)? = null
 
     fun publish(
@@ -309,20 +313,23 @@ internal val WEB_VIDEO_STATE_SCRIPT: String =
 
 private const val PLAY_PAGE_VIDEO = "const request = video.play(); if (request && request.catch) request.catch(function() {});"
 
-/** Runs [command] on the page video. A [WebVideoCommand.Toggle] answers what it did; see [toggledTo]. */
+private const val BEFORE_COMMAND = "const before = video.paused || video.ended;"
+private const val ANSWER_COMMAND = "return before + ',' + video.paused;"
+
+/** Runs [command] on the page video. Play, pause and toggle answer what the video did; see [webVideoAnswer]. */
 internal fun webVideoCommandScript(command: WebVideoCommand): String {
     val action =
         when (command) {
             WebVideoCommand.Play -> {
-                PLAY_PAGE_VIDEO
+                "$BEFORE_COMMAND $PLAY_PAGE_VIDEO $ANSWER_COMMAND"
             }
 
             WebVideoCommand.Pause -> {
-                "video.pause();"
+                "$BEFORE_COMMAND video.pause(); $ANSWER_COMMAND"
             }
 
             WebVideoCommand.Toggle -> {
-                "if (video.paused || video.ended) { $PLAY_PAGE_VIDEO return 'play'; }\nvideo.pause(); return 'pause';"
+                "$BEFORE_COMMAND if (before) { $PLAY_PAGE_VIDEO } else { video.pause(); } $ANSWER_COMMAND"
             }
 
             is WebVideoCommand.SeekTo -> {
@@ -341,13 +348,20 @@ internal fun webVideoCommandScript(command: WebVideoCommand): String {
         """.trimIndent()
 }
 
-/** What a [WebVideoCommand.Toggle] did on the page, from its script's answer; null when there was no video. */
-internal fun toggledTo(answer: String?): WebVideoCommand? =
-    when (answer) {
-        "\"play\"" -> WebVideoCommand.Play
-        "\"pause\"" -> WebVideoCommand.Pause
-        else -> null
-    }
+/** What the page's own video did just before and right after a command; the app's last look can be behind it. */
+internal data class WebVideoAnswer(
+    val wasPaused: Boolean,
+    val isPaused: Boolean,
+) {
+    /** What a [WebVideoCommand.Toggle] turned out to be. */
+    val toggledTo: WebVideoCommand get() = if (wasPaused) WebVideoCommand.Play else WebVideoCommand.Pause
+}
+
+/** Reads the answer of [webVideoCommandScript]; null when there was no video, or for a seek. */
+internal fun webVideoAnswer(answer: String?): WebVideoAnswer? {
+    val paused = answer?.trim('"')?.split(',')?.mapNotNull(String::toBooleanStrictOrNull)
+    return if (paused?.size == 2) WebVideoAnswer(wasPaused = paused[0], isPaused = paused[1]) else null
+}
 
 /** Origins document-start page scripts are injected into before the page's own scripts. */
 internal val VIDEO_SITE_DOCUMENT_START_ORIGINS =

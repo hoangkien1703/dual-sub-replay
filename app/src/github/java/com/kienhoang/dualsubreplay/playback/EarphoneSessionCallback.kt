@@ -52,35 +52,38 @@ internal const val EARPHONE_PRESS_CHECK_MS = 3_000L
 private const val MAX_LINES_PER_RUN = 5
 
 /**
- * The problem log's line for an earphone press that changed nothing (owner report 2026-12-24,
- * docs/specs/2026-12-24-earphone-button.md), or null when it worked. "Already" means the press
- * asked for what the app thought the video did: the earphones or the app's last look were behind (earphones
- * also send Pause when taken out of the ear). A press that did nothing and left no line never reached the
- * app. Never says which video.
+ * The problem log's line for an earphone press that did not do its job (owner report 2026-12-24,
+ * docs/specs/2026-12-24-earphone-button.md), or null when it worked. It goes by the page's own [answer],
+ * never by the app's last look, which can be behind. "Already" means the earphones asked for what the video
+ * did anyway (many send Pause when taken out of the ear); "again" that the press worked and something, a tap
+ * included, undid it within [EARPHONE_PRESS_CHECK_MS]. A key press that did nothing and left no line never
+ * reached the app. Never says which video.
  */
 internal fun earphoneProblem(
     command: WebVideoCommand,
-    before: WebVideoPlayback?,
+    answer: WebVideoAnswer?,
     after: WebVideoPlayback?,
 ): String? {
-    val (key, wantPaused) =
+    val key =
         when (command) {
-            WebVideoCommand.Play -> "play" to false
-            WebVideoCommand.Pause -> "pause" to true
-            WebVideoCommand.Toggle -> "one button" to (before?.paused == false)
+            WebVideoCommand.Play -> "play"
+            WebVideoCommand.Pause -> "pause"
+            WebVideoCommand.Toggle -> "one button"
             is WebVideoCommand.SeekTo -> return null
         }
+    if (answer == null) return "$key: no video"
+    val wantPaused = (if (command == WebVideoCommand.Toggle) answer.toggledTo else command) == WebVideoCommand.Pause
     val result =
         when {
-            after == null -> "no video"
-            after.paused != wantPaused -> "still ${after.word()}"
-            before?.paused == wantPaused -> "already ${after.word()}"
+            answer.isPaused != wantPaused -> "still ${word(answer.isPaused)}"
+            answer.wasPaused == wantPaused -> "already ${word(wantPaused)}"
+            after != null && after.paused != wantPaused -> "worked, then ${word(after.paused)} again"
             else -> return null
         }
-    return "$key while ${before?.word() ?: "no video"}: $result"
+    return "$key while ${word(answer.wasPaused)}: $result"
 }
 
-private fun WebVideoPlayback.word(): String = if (paused) "paused" else "playing"
+private fun word(paused: Boolean): String = if (paused) "paused" else "playing"
 
 /** Writes [earphoneProblem]'s lines, a few per app run so they never push other problems out of the log. */
 internal class EarphonePressLog(
@@ -90,11 +93,11 @@ internal class EarphonePressLog(
 
     fun onChecked(
         command: WebVideoCommand,
-        before: WebVideoPlayback?,
+        answer: WebVideoAnswer?,
         after: WebVideoPlayback?,
     ) {
         if (lines >= MAX_LINES_PER_RUN) return
-        val problem = earphoneProblem(command, before, after) ?: return
+        val problem = earphoneProblem(command, answer, after) ?: return
         lines += 1
         report(problem)
     }

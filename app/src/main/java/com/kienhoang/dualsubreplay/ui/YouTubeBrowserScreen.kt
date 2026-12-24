@@ -85,8 +85,8 @@ import com.kienhoang.dualsubreplay.playback.installKeepPlayingWhenHiddenScript
 import com.kienhoang.dualsubreplay.playback.isPlaying
 import com.kienhoang.dualsubreplay.playback.parseWebVideoPlayback
 import com.kienhoang.dualsubreplay.playback.startPlaybackServiceIfNeeded
-import com.kienhoang.dualsubreplay.playback.toggledTo
 import com.kienhoang.dualsubreplay.playback.watchEarphonesUnplugged
+import com.kienhoang.dualsubreplay.playback.webVideoAnswer
 import com.kienhoang.dualsubreplay.playback.webVideoCommandScript
 import java.net.URI
 import java.util.Collections
@@ -1052,9 +1052,12 @@ internal fun SingleYouTubePage(
             if (mayPlay && !lifecycleStarted) keepPageShownOffScreen()
             if (webView.url.orEmpty().let(::isVideoSiteUrl)) {
                 webView.evaluateJavascript(webVideoCommandScript(command)) { answer ->
-                    toggledTo(answer)?.let { done ->
-                        adResume.learnerCommand(done)
-                        if (done == WebVideoCommand.Pause) controller.pause()
+                    webVideoAnswer(answer)?.let { done ->
+                        WebVideoBridge.lastAnswer = done
+                        if (command == WebVideoCommand.Toggle) {
+                            adResume.learnerCommand(done.toggledTo)
+                            if (done.toggledTo == WebVideoCommand.Pause) controller.pause()
+                        }
                     }
                     refreshMediaState()
                 }

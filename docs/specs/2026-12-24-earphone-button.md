@@ -39,8 +39,11 @@ Implemented
 3. `PlaybackGap` keeps the last state for up to 15 s while a video page has no readable video. Only the media
    session sees it (`WebVideoBridge.sessionPlayback`); subtitles and the rest still read `playback`. Leaving
    the video page still ends the session at once.
-4. Three seconds after a press, a line in the problem log if the video did not do what was asked, or
-   already did it; at most five per app run. A failed press without a line never reached the app.
+4. Three seconds after a key press, a line in the problem log if the video did not do what was asked,
+   already did it, or was switched back since (a tap on the video counts too); at most five per app run. The
+   line goes by what the page's own video did before and right after the press, never by the app's last look.
+   A failed key press without a line never reached the app. Lock screen and notification buttons are not
+   logged: they are not earphones.
 
 Rejected: letting Pause start a video that is already paused. It would hide a confused headset, and start
 sound by surprise when an earbud is taken out.

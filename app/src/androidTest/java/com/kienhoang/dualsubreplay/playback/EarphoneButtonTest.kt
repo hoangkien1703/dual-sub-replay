@@ -9,6 +9,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.concurrent.CountDownLatch
@@ -20,10 +21,15 @@ import java.util.concurrent.TimeUnit
  * show the state from before the last tap; a press must work then too.
  */
 class EarphoneButtonTest {
+    /** The problem log's line for the last press; a press that worked must not leave one. */
+    @Volatile
+    private var problem: String? = "not answered"
+
     @Test
     fun aPressWorksWhileTheSessionStillShowsPlaying() {
         PLAY_KEYS.forEach { key ->
             assertEquals(KeyEvent.keyCodeToString(key), PLAYS, press(key, sessionPaused = false, pagePaused = true))
+            assertNull(KeyEvent.keyCodeToString(key), problem)
         }
     }
 
@@ -31,6 +37,7 @@ class EarphoneButtonTest {
     fun aPressWorksWhileTheSessionStillShowsPaused() {
         PAUSE_KEYS.forEach { key ->
             assertEquals(KeyEvent.keyCodeToString(key), PAUSED, press(key, sessionPaused = true, pagePaused = false))
+            assertNull(KeyEvent.keyCodeToString(key), problem)
         }
     }
 
@@ -38,9 +45,11 @@ class EarphoneButtonTest {
     fun aPressWorksWhenTheSessionIsRight() {
         PLAY_KEYS.forEach { key ->
             assertEquals(KeyEvent.keyCodeToString(key), PLAYS, press(key, sessionPaused = true, pagePaused = true))
+            assertNull(KeyEvent.keyCodeToString(key), problem)
         }
         PAUSE_KEYS.forEach { key ->
             assertEquals(KeyEvent.keyCodeToString(key), PAUSED, press(key, sessionPaused = false, pagePaused = false))
+            assertNull(KeyEvent.keyCodeToString(key), problem)
         }
     }
 
@@ -49,6 +58,7 @@ class EarphoneButtonTest {
     fun pauseNeverStartsAPausedVideo() {
         listOf(true, false).forEach { sessionPaused ->
             assertEquals(PAUSED, press(KeyEvent.KEYCODE_MEDIA_PAUSE, sessionPaused, pagePaused = true))
+            assertEquals("pause while paused: already paused", problem)
         }
     }
 
@@ -59,6 +69,7 @@ class EarphoneButtonTest {
     ): String {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val loaded = CountDownLatch(1)
+        problem = "not answered"
         lateinit var web: WebView
         lateinit var session: MediaSessionCompat
         instrumentation.runOnMainSync {
@@ -77,7 +88,11 @@ class EarphoneButtonTest {
             session =
                 MediaSessionCompat(instrumentation.targetContext, "EarphoneButtonTest").apply {
                     setCallback(
-                        EarphoneSessionCallback({ web.evaluateJavascript(webVideoCommandScript(it), null) }),
+                        EarphoneSessionCallback({ command ->
+                            web.evaluateJavascript(webVideoCommandScript(command)) {
+                                problem = earphoneProblem(command, webVideoAnswer(it), after = null)
+                            }
+                        }),
                         Handler(Looper.getMainLooper()),
                     )
                     setPlaybackState(
