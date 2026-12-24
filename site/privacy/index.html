@@ -20,21 +20,20 @@
   <main class="policy">
     <span class="brand"><img src="../favicon.svg" alt="" width="32" height="32">DualSub Replay</span>
     <h1>Privacy policy</h1>
-    <p class="muted">DualSub Replay: Dual Subtitles on Google Play (com.kienhoang.dualsubreplay.play). Last updated 18 December 2026.</p>
-    <p>DualSub Replay is a free, open-source app by Kien Hoang. You can use it without a DualSub Replay account. The project does not sell your data or run a server to collect it. The app has no advertising or analytics SDK. Embedded websites and optional services receive information as described below.</p>
+    <p class="muted">DualSub Replay: Dual Subtitles on Google Play (com.kienhoang.dualsubreplay.play). Last updated 24 December 2026.</p>
+    <p>DualSub Replay is a free, open-source app by Kien Hoang. You can use it without a DualSub Replay account. The project does not sell your data or run a server to collect it. The app has no advertising or analytics SDK. Google ML Kit, which translates on your phone, sends Google some technical information. Embedded websites and optional services receive information as described below.</p>
 
     <h2>What leaves your phone, and when</h2>
     <ul>
-      <li><strong>YouTube.</strong> YouTube receives browsing and playback requests and may show ads. Google's and YouTube's privacy policies apply. The Play app reads captions and transcripts from the embedded page. Version 1.11.2 may request a caption track from the page using its cookies. Older releases could also request a page token and fetch caption data directly.</li>
-      <li><strong>Google Translate (online, on by default).</strong> Subtitle text and words you translate are sent to Google Translate (<code>translate.googleapis.com</code>, or <code>clients5.google.com</code>) with the two languages. A Chinese word you ask to hear is sent to Google Translate's speech address. Turn Settings → Translation → Google Translate (online) off to translate on the phone instead with Google ML Kit, which may download the language models you choose.</li>
+      <li><strong>YouTube.</strong> YouTube receives browsing, playback and thumbnail requests and may show ads. Google's and YouTube's privacy policies apply. The app reads captions and transcripts from the embedded page.</li>
+      <li><strong>Translation.</strong> Google ML Kit translates subtitles and words on your phone, so that text is not sent to a translation service. The app downloads the language models you choose from Google.</li>
       <li><strong>Text on the video.</strong> When you choose this feature, ML Kit reads frames on your device. Frames used for text recognition stay in memory. Google Play services may download a recognition model.</li>
-      <li><strong>AI assistant (off until you add your own key).</strong> When you set up your own key, the app can contact the selected provider (such as Google Gemini, OpenRouter or OpenAI) to check the connection or list models. Optional AI translation and study tools can send text automatically when enabled. Each question then goes to that service with a short description of the app, its current settings, the app version and your interface language, plus the subtitle lines, pictures or files that question needs. That service's terms and privacy policy apply. Your key is encrypted with the Android Keystore, left out of backups and sent only to its own service. Local chat history and memory are excluded from backups. Chat history defaults to seven days. You can manage it in AI assistant settings. Your provider may keep its own copies under its policies.</li>
-      <li><strong>AI subtitles (only when you tap it, with your Gemini key).</strong> The video's YouTube address is sent to Google Gemini, which returns subtitles. No audio leaves the phone.</li>
-      <li><strong>Song lyrics.</strong> Choosing “Get real lyrics” or an AI transcript for a song can send song titles and artist information from the video title, channel or chapter list to LRCLIB (<code>lrclib.net</code>). Matching lyrics are cached on your phone.</li>
+      <li><strong>Google ML Kit's technical information.</strong> ML Kit does the translation and the text recognition above. It sends Google device information (such as the model and Android version), the app's name and version, an identifier for this installation, the languages used, performance figures and error codes. Google uses this for diagnostics and usage analytics, as <a href="https://developers.google.com/ml-kit/android-data-disclosure">Google's ML Kit page</a> explains. It does not include your subtitles, words or video frames.</li>
       <li><strong>Japanese dictionary.</strong> The first time Japanese subtitles load, the app downloads a public dictionary file from Maven Central or Google's mirror of it. No subtitle text is sent.</li>
       <li><strong>Pronunciation.</strong> A word you ask to hear goes to your phone's text-to-speech engine, which may use an online voice under its provider's settings.</li>
+      <li><strong>Links you open.</strong> When you open a dictionary link or send text to the Google Translate app, that site or app receives the word or line.</li>
       <li><strong>App notices.</strong> The app periodically requests public configuration and, when enabled, messages from GitHub (<code>raw.githubusercontent.com</code>). The requests do not include your saved words, captions or API keys.</li>
-      <li><strong>Flashcards.</strong> "Send to" gives a word card to a flashcard app on the same phone (AnkiDroid, or AnkiConnect at <code>127.0.0.1</code>). Depending on your settings in version 1.11.2, cards can include pronunciation, a recorded sentence, a video frame or a thumbnail requested from YouTube. The receiving app may sync cards according to its own settings.</li>
+      <li><strong>Flashcards.</strong> "Send to" gives a word card to a flashcard app on the same phone (AnkiDroid, or AnkiConnect at <code>127.0.0.1</code>). Depending on your settings, cards can include sound from your phone's text-to-speech engine. The receiving app may sync cards according to its own settings.</li>
     </ul>
     <p>Any website the app talks to sees your IP address, as with any browser.</p>
 
@@ -42,14 +41,25 @@
     <ul>
       <li>Saved words, meanings, example sentences, video IDs and review dates, in a local database.</li>
       <li>Progress (time watched per day and language), your daily goal and your settings.</li>
-      <li>Caption, translation and AI subtitle caches, which Android may clear at any time.</li>
+      <li>Caption and translation caches, which Android may clear at any time.</li>
       <li>Tab addresses, titles and account numbers. YouTube sign-in cookies, if you sign in to YouTube inside the app. They are left out of backups.</li>
     </ul>
     <p>Android's normal app backup may include saved words, Progress and settings. Clearing app storage or uninstalling removes local app data. Backups, exports and copies held by other services may remain.</p>
 
     <h2>Reporting a problem</h2>
-    <p>Menu → Report a problem shows the problems the app noted on the phone (which step failed and the error code, or how many seconds a slow video open took, never your videos, subtitles or account). It only opens an email or a GitHub bug report for you to read, change and send yourself. Every AI answer has Report, which opens an email in the same way.</p>
+    <p>Menu → Report a problem shows the problems the app noted on the phone (which step failed and the error code, or how many seconds a slow video open took, never your videos, subtitles or account). It only opens an email or a GitHub bug report for you to read, change and send yourself.</p>
     <p>If the app crashes or stops responding, it saves where in its own code that happened (error names and code locations, never your videos, subtitles, words or account) on the phone. The next time it opens, a card offers Send report, which opens Report a problem with that crash. Nothing is sent unless you send it. In the Google Play version, Google Play's Android vitals may also collect crash data if you let your phone share usage and diagnostics with Google, under Google's privacy policy.</p>
+
+    <h2>Older versions</h2>
+    <p>Version 1.11.2 and older from Google Play had more online features. They are not in the current Google Play version. If you still have an older version:</p>
+    <ul>
+      <li><strong>Captions.</strong> Version 1.11.2 may request a caption track from the page using its cookies. Older releases could also request a page token and fetch caption data directly.</li>
+      <li><strong>Google Translate (online, on by default).</strong> Subtitle text and words you translate are sent to Google Translate (<code>translate.googleapis.com</code>, or <code>clients5.google.com</code>) with the two languages. A Chinese word you ask to hear is sent to Google Translate's speech address. Turn Settings → Translation → Google Translate (online) off to translate on the phone instead.</li>
+      <li><strong>AI assistant (off until you add your own key).</strong> When you set up your own key, the app can contact the selected provider (such as Google Gemini, OpenRouter or OpenAI) to check the connection or list models. Optional AI translation and study tools can send text automatically when enabled. Each question then goes to that service with a short description of the app, its current settings, the app version and your interface language, plus the subtitle lines, pictures or files that question needs. That service's terms and privacy policy apply. Your key is encrypted with the Android Keystore, left out of backups and sent only to its own service. Local chat history and memory are excluded from backups. Chat history defaults to seven days. You can manage it in AI assistant settings. Your provider may keep its own copies under its policies. Every AI answer has Report, which opens an email for you to read and send yourself.</li>
+      <li><strong>AI subtitles (only when you tap it, with your Gemini key).</strong> The video's YouTube address is sent to Google Gemini, which returns subtitles. No audio leaves the phone.</li>
+      <li><strong>Song lyrics.</strong> Choosing “Get real lyrics” or an AI transcript for a song can send song titles and artist information from the video title, channel or chapter list to LRCLIB (<code>lrclib.net</code>). Matching lyrics are cached on your phone.</li>
+      <li><strong>Flashcards.</strong> Cards can also include a recorded sentence, a video frame or a thumbnail requested from YouTube.</li>
+    </ul>
 
     <h2>Children</h2>
     <p>The app is not made for children under 13 and does not knowingly collect their data.</p>
