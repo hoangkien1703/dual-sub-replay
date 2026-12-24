@@ -258,8 +258,7 @@ private object MenuMotionScheme : MotionScheme by MotionScheme.standard() {
  * fits with a few tabs open (owner pick 2026-12-24). With very large text the row keeps Material's height and can grow.
  */
 @Composable
-internal fun Modifier.menuRowHeight(): Modifier =
-    if (LocalDensity.current.fontScale <= MENU_ROW_MAX_FONT_SCALE) height(48.dp) else this
+internal fun Modifier.menuRowHeight(): Modifier = if (LocalDensity.current.fontScale <= MENU_ROW_MAX_FONT_SCALE) height(48.dp) else this
 
 private const val MENU_ROW_MAX_FONT_SCALE = 1.5f
 

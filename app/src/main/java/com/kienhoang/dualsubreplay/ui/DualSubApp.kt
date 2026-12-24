@@ -1928,10 +1928,10 @@ private fun sourceDescription(state: DualSubUiState): String {
             return@let stringResource(label, languageDisplayName(resolved, interfaceLocale))
         }
         val tracks = state.availableSourceLanguages
-        val track =
-            tracks.firstOrNull { state.loadedTrackId.isNotBlank() && it.trackId == state.loadedTrackId }
-                ?: tracks.firstOrNull { TranslationLanguages.normalize(it.code) == TranslationLanguages.normalize(resolved) }
-        panelSourceName(resolved, track?.name, interfaceLocale)
+        val loaded = tracks.firstOrNull { state.loadedTrackId.isNotBlank() && it.trackId == state.loadedTrackId }
+        val named = loaded ?: tracks.firstOrNull { TranslationLanguages.normalize(it.code) == TranslationLanguages.normalize(resolved) }
+        // The track's own code tells Traditional Chinese from Simplified.
+        panelSourceName(loaded?.code ?: resolved, named?.name, interfaceLocale)
     } ?: stringResource(R.string.player_finding_captions)
     return stringResource(R.string.player_source_to_target, source, languageDisplayName(state.targetLanguage, interfaceLocale))
 }
