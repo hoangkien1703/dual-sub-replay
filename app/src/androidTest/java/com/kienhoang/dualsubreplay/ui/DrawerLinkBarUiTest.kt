@@ -3,6 +3,7 @@ package com.kienhoang.dualsubreplay.ui
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsSelected
@@ -40,8 +41,8 @@ class DrawerLinkBarUiTest {
         studyPreferences(context).edit().remove(DRAWER_TABS_OPEN_PREFERENCE).commit()
     }
 
-    private fun tenTabs(): BrowserTabs =
-        (1..MAX_BROWSER_TABS).fold(BrowserTabs()) { tabs, i ->
+    private fun openTabs(count: Int): BrowserTabs =
+        (1..count).fold(BrowserTabs()) { tabs, i ->
             tabs.opened("https://m.youtube.com/watch?v=video$i")!!.withActive { it.copy(title = "Listening practice, part $i") }
         }
 
@@ -50,7 +51,7 @@ class DrawerLinkBarUiTest {
             DualSubTheme {
                 // A short phone: 360 x 560 dp.
                 Box(Modifier.size(360.dp, 560.dp)) {
-                    AppNavigation(onPractice = {}, onSettings = {}, tabs = tenTabs()) { menu -> menu() }
+                    AppNavigation(onPractice = {}, onSettings = {}, tabs = openTabs(MAX_BROWSER_TABS)) { menu -> menu() }
                 }
             }
         }
@@ -69,6 +70,21 @@ class DrawerLinkBarUiTest {
         // Scrolling to the end brings Check for updates up, and the bar is still there.
         compose.onNodeWithTag("check_for_updates").performScrollTo().assertIsDisplayed()
         compose.onNodeWithContentDescription("Join our Discord").assertIsDisplayed()
+    }
+
+    /** Tighter menu (owner pick 2026-12-24): 48 dp rows, so the whole menu fits with the tab list open. */
+    @Test fun theWholeMenuFitsWithTwoTabsOpen() {
+        val tabs = openTabs(2)
+        compose.setContent {
+            DualSubTheme {
+                AppNavigation(onPractice = {}, onSettings = {}, tabs = tabs) { menu -> menu() }
+            }
+        }
+        compose.onNodeWithTag("navigation_menu_button").performClick()
+        compose.waitForIdle()
+        listOf("open_tabs", "open_saved_words", "open_progress").forEach { compose.onNodeWithTag(it).assertHeightIsEqualTo(48.dp) }
+        compose.onNodeWithTag("check_for_updates").assertIsDisplayed()
+        saveUiEvidence("navigation-drawer-two-tabs")
     }
 
     @Test fun aLongPressNamesTheIcon() {

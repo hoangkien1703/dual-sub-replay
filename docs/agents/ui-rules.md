@@ -36,6 +36,9 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 
 - **Nothing more goes in the menu's header** (owner, 2026-12-23): only the logo, the name, the inbox and the X, so the
   name and tagline keep their width. Anything else gets a row of its own under it.
+- **Menu rows are 48 dp high** (owner pick 2026-12-24, [spec](../specs/2026-12-24-short-title-tight-menu.md)),
+  so the whole menu fits with a few tabs open. Never lower: 48 dp is Android's smallest comfortable touch size. A new
+  row uses `menuRowHeight()` (`ui/AppNavigation.kt`), which gives very large text its height back.
 - **The menu's bottom bar is pinned** outside the scrolling part, so it stays in view however many tabs are open
   (owner pick 2026-12-16). It holds Discord, GitHub and Report a problem as small round icons (owner pick "A, icon
   row"), each named for TalkBack and in a long-press tooltip. Play links to source code. Only GitHub adds a voluntary Sponsors heart. Keep the
@@ -161,6 +164,10 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 
 ## Subtitles
 
+- **The highlight fades from line to line; it does not slide** (owner, 2026-12-24, after trying a sliding version on their
+  phone).
+- **The panel's title is only the two languages**, "English → Vietnamese" (owner pick 2026-12-24). The caption track's
+  country or "auto-generated" stays in the language picker. My transcript, AI subtitles and lyrics keep their label.
 - **My transcript lives in the gear popup only while Settings → Music → My transcripts is on** (owner request
   2026-12-18, off by default). Settings → Music → Suggest synced lyrics is on by default. Spec:
   [2026-12-18-my-transcripts.md](../specs/2026-12-18-my-transcripts.md).

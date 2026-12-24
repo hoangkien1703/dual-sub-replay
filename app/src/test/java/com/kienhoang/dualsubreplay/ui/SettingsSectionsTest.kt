@@ -110,13 +110,4 @@ class SettingsSectionsTest {
         assertEquals(corner, alone.topStart)
         assertEquals(corner, alone.bottomEnd)
     }
-
-    @Test
-    fun captionTrackLabelDoesNotRepeatTheGeneratedMarker() {
-        val mark: (String) -> String = { "$it (auto-generated)" }
-        assertEquals("English (auto-generated)", captionTrackLabel("English (auto-generated)", generated = true, mark))
-        assertEquals("English (Auto-Generated)", captionTrackLabel("English (Auto-Generated)", generated = true, mark))
-        assertEquals("English (auto-generated)", captionTrackLabel("English", generated = true, mark))
-        assertEquals("English", captionTrackLabel("English", generated = false, mark))
-    }
 }

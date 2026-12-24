@@ -7,7 +7,6 @@
     <string name="player_loading_captions">Carregando legendas…</string>
     <string name="player_finding_captions">Procurando legendas</string>
     <string name="player_source_to_target">"%1$s  →  %2$s"</string>
-    <string name="player_caption_track_auto_generated">%1$s (geradas automaticamente)</string>
     <string name="player_video_split_state">Vídeo em %1$d por cento</string>
     <string name="player_retry_translation">Tentar traduzir novamente</string>
     <string name="player_retry_captions">Tentar legendas novamente</string>

@@ -7,7 +7,6 @@
     <string name="player_loading_captions">자막을 불러오는 중…</string>
     <string name="player_finding_captions">자막 찾는 중</string>
     <string name="player_source_to_target">"%1$s  →  %2$s"</string>
-    <string name="player_caption_track_auto_generated">%1$s(자동 생성)</string>
     <string name="player_video_split_state">동영상 %1$d퍼센트</string>
     <string name="player_retry_translation">번역 다시 시도</string>
     <string name="player_retry_captions">자막 다시 시도</string>
