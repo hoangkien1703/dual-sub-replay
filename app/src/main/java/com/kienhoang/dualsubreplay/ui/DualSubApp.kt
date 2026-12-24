@@ -1326,11 +1326,16 @@ internal fun SubtitleTimeline(
     val cursor = currentPlaybackCursor(state)
     val currentIndex = cursor.currentIndex
     val timelineState = state.withCursor(cursor)
-    val listState = rememberTranscriptListState(state.segments, currentIndex)
+    // When the panel is recreated after being closed, start the lazy list at the
+    // current transcript row instead of item 0. This prevents long videos from
+    // visibly walking through hundreds of rows before catching up.
+    val initialItemIndex = currentIndex
+        .coerceAtLeast(0)
+        .coerceAtMost(state.segments.lastIndex.coerceAtLeast(0))
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialItemIndex)
     val browsing = rememberLearnerBrowsing(listState)
     val centre = state.transcriptFollow == TranscriptFollow.CENTER
     FollowPlayingRow(listState, timelineState, browsing, centre)
-    val glide = rememberPlayingLineGlide(listState, state.activeVideoId, state.segments.getOrNull(currentIndex)?.id, centre)
 
     KeepActiveRowOnScreen(listState, currentIndex)
     PrepareUpcomingTokens(
@@ -1390,7 +1395,6 @@ internal fun SubtitleTimeline(
                     // Only the active row draws the spoken word. Giving the others a constant lets them
                     // skip recomposition each time the highlighted word moves.
                     activeWordIndex = if (active) activeWordIndex else -1,
-                    glide = glide,
                     originalColor = originalColor,
                     translatedColor = translatedColor,
                     highlightColor = highlightColor,
@@ -1424,17 +1428,6 @@ internal fun SubtitleTimeline(
     }
     tvLine?.let { TvLineWords(it, state.resolvedSourceLanguage ?: state.sourcePreference, onReplay, onWordClick) { tvLine = null } }
 }
-
-/**
- * When the panel is recreated after being closed, start the lazy list at the current transcript row instead of
- * item 0. This prevents long videos from visibly walking through hundreds of rows before catching up.
- */
-@Composable
-private fun rememberTranscriptListState(
-    segments: List<SubtitleSegment>,
-    currentIndex: Int,
-): LazyListState =
-    rememberLazyListState(initialFirstVisibleItemIndex = currentIndex.coerceIn(0, segments.lastIndex.coerceAtLeast(0)))
 
 /**
  * Which panel rows are hidden: Dictation hides each line until Check or Show (on TV, with no box to

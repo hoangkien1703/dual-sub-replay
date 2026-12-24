@@ -36,7 +36,7 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 
 - **Nothing more goes in the menu's header** (owner, 2026-12-23): only the logo, the name, the inbox and the X, so the
   name and tagline keep their width. Anything else gets a row of its own under it.
-- **Menu rows are 48 dp high** (owner pick 2026-12-24, [spec](../specs/2026-12-24-gliding-line-short-title-tight-menu.md)),
+- **Menu rows are 48 dp high** (owner pick 2026-12-24, [spec](../specs/2026-12-24-short-title-tight-menu.md)),
   so the whole menu fits with a few tabs open. Never lower: 48 dp is Android's smallest comfortable touch size. A new
   row uses `menuRowHeight()` (`ui/AppNavigation.kt`), which gives very large text its height back.
 - **The menu's bottom bar is pinned** outside the scrolling part, so it stays in view however many tabs are open
@@ -164,9 +164,8 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 
 ## Subtitles
 
-- **The highlight glides one line down** (owner pick 2026-12-24,
-  [spec](../specs/2026-12-24-gliding-line-short-title-tight-menu.md)): only to the very next line, with both on screen.
-  A jump, a line back, a page turn and the centred follow mode keep the short fade. Code: `ui/PlayingLineGlide.kt`.
+- **The highlight fades from line to line; it does not slide** (owner, 2026-12-24, after trying a sliding version on their
+  phone).
 - **The panel's title is only the two languages**, "English → Vietnamese" (owner pick 2026-12-24). The caption track's
   country or "auto-generated" stays in the language picker. My transcript, AI subtitles and lyrics keep their label.
 - **My transcript lives in the gear popup only while Settings → Music → My transcripts is on** (owner request

@@ -230,10 +230,6 @@ What the owner's tests on a real phone taught us. Follow these before proposing 
   2026-12-15, `ui/BrightPlayingLine.kt`, pref `bright_playing_line`) switches between the two. It is **on by default**
   (owner pick 2026-12-16, after Deep Ocean made the brighter line comfortable), so everyone gets the
   `surfaceContainerHigh` fill unless they turn it off for the dim one.
-- **The playing line's highlight glides to the next line** (owner pick 2026-12-24) in 260 ms, as one box that changes
-  height on the way. `ui/PlayingLineGlide.kt` keeps its place; each row draws its own part of it under its text
-  (`subtitleLineSurface`), so nothing recomposes and nothing runs between lines. Everything but one step down keeps the
-  200 ms fade. Clips `playing-line-glide-*`.
 - **The subtitle box over the video follows the theme** (owner question 2026-12-15, "did the panel in Fullscreen
   mode follow the theme?"). The box background's default is "Match app theme" (`app_theme`): each theme has its own
   see-through box shade (`themeSubtitleBoxColor` in `ui/SubtitleColors.kt`; Ocean `#E00A2133`, Light keeps the dark
