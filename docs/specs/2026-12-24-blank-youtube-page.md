@@ -34,7 +34,7 @@ Implemented
 
 1. `WEB_PAGE_SHELL_SCRIPT` says whether the shell (`ytm-header .ghost-header`, no top bar) is still there, whether
    the page finished loading, and how many frames were drawn since the first look.
-2. `BlankPageWatch` decides: 4 s empty after loading, or 20 s while loading, means one reload.
+2. `BlankPageWatch` decides: 4 s empty after loading, or 60 s while loading, means one reload.
 3. `BlankPageRepair` looks once a second after each load. Before the reload it tells WebView anew that the page is
    shown, in case Android and WebView disagree about that.
 4. `VideoResumeKeeper.expectReload` keeps the video's time, also when the address names a start time.
@@ -64,3 +64,6 @@ Implemented
 - Implementation & deviations: as planned.
 - Validation: the page check told a healthy page, one without frames and a reloaded one apart on the live site
   (test browser, 2026-12-24). CI: see the PR. Owner's phone: not run yet.
+- Follow-up 2026-12-24: the first version waited 20 s while loading. On the live page at 400 kbit/s with a slowed
+  processor, a healthy page filled in by itself after 25.5 s; reloaded at 22 s it needed 46.3 s. So 60 s now. A page
+  without frames still finishes loading, so it is still reloaded 4 s after that.
