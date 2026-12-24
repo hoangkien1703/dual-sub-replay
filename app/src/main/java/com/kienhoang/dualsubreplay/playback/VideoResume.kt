@@ -179,6 +179,14 @@ internal class VideoResumeKeeper(
         explicitStartVideoId = loadedVideo?.takeIf { YouTubeUrlParser.extractStartSeconds(url) != null }
     }
 
+    /** The app loads the shown page again by itself: its video goes on where it was, also past a link's start time. */
+    fun expectReload() {
+        flush()
+        videoId = null
+        last = null
+        explicitStartVideoId = null
+    }
+
     /**
      * The page's latest state (null on pages without a video). Returns a time to seek to, at most
      * once per video load.
