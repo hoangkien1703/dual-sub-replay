@@ -16,8 +16,8 @@ Implemented (2026-12-23); waits for the owner's phone test.
 
 - Settings → Subtitle text → **Subtitle font**, under Fullscreen text size: the name of the font in use, **Choose a font
   file** and, once a font is picked, **Use the app font**. Nothing changes for anyone who never touches it.
-- The font is used for the original, translated and third lines in the panel, the fullscreen overlay, the whole transcript
-  and the small floating window. Menus, the word card and Practice keep the app's font.
+- The font is used for the original, translated and third lines in the panel, the fullscreen overlay, the whole transcript,
+  the small floating window and the line over a phone video in Explore. Menus, the word card and Practice keep the app's font.
 - The app keeps its own copy, so the picked file can be moved or deleted. A letter the font does not have comes from the
   phone's fonts. A file that is not a font (or is over 40 MB) changes nothing and says so in place.
 - "Reset all settings" takes the font off and deletes the copy. The copy stays out of cloud backups (they are limited to
@@ -53,3 +53,5 @@ Implemented (2026-12-23); waits for the owner's phone test.
 
 - Implementation & deviations: none.
 - Validation (passed / failed / not run): see the pull request; not tried on a real phone yet.
+- Follow-up (2026-12-24): the line over a phone video in Explore (small and full screen) had been left out and kept the
+  app's font. Fixed, with `SubtitleFontUiTest.aPickedFontDrawsExploresLineOverTheVideoToo`.

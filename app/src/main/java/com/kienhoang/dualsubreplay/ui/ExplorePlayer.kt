@@ -724,7 +724,7 @@ private fun formatPlaybackSpeed(speed: Float): String = if (speed == 1.0f) "1" e
 
 /** The playing line and its translation over the bottom of the video; [compact] on the small video, so it covers less. */
 @Composable
-private fun VideoLine(
+internal fun VideoLine(
     line: SubtitleSegment,
     compact: Boolean,
     modifier: Modifier,
@@ -739,7 +739,7 @@ private fun VideoLine(
     ) {
         Text(
             line.originalText,
-            style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleMedium,
+            style = (if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleMedium).withSubtitleFont(),
             textAlign = TextAlign.Center,
             maxLines = lines,
             overflow = TextOverflow.Ellipsis,
@@ -747,7 +747,7 @@ private fun VideoLine(
         line.translatedText?.let {
             Text(
                 it,
-                style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
+                style = (if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium).withSubtitleFont(),
                 color = MaterialTheme.colorScheme.secondary,
                 textAlign = TextAlign.Center,
                 maxLines = lines,
