@@ -217,29 +217,55 @@ class WebVideoPlaybackTest {
         val stopped = WebVideoAnswer(wasPaused = false, isPaused = true)
         val stayedPaused = WebVideoAnswer(wasPaused = true, isPaused = true)
         val stayedPlaying = WebVideoAnswer(wasPaused = false, isPaused = false)
-        assertNull(earphoneProblem(WebVideoCommand.Pause, stopped, paused))
-        assertNull(earphoneProblem(WebVideoCommand.Play, started, playing))
-        assertNull(earphoneProblem(WebVideoCommand.Toggle, stopped, paused))
+        val play = EarphonePress(WebVideoCommand.Play)
+        val pause = EarphonePress(WebVideoCommand.Pause)
+        val oneButton = EarphonePress(WebVideoCommand.Toggle)
+        assertNull(earphoneProblem(pause, stopped, paused))
+        assertNull(earphoneProblem(play, started, playing))
+        assertNull(earphoneProblem(oneButton, stopped, paused))
         // The learner had just paused on screen: the app still thought it played, the page knew better.
-        assertNull(earphoneProblem(WebVideoCommand.Toggle, started, playing))
-        assertEquals("play while paused: still paused", earphoneProblem(WebVideoCommand.Play, stayedPaused, paused))
-        assertEquals("pause while playing: still playing", earphoneProblem(WebVideoCommand.Pause, stayedPlaying, playing))
-        assertEquals("one button while paused: still paused", earphoneProblem(WebVideoCommand.Toggle, stayedPaused, paused))
-        assertEquals("pause while paused: already paused", earphoneProblem(WebVideoCommand.Pause, stayedPaused, paused))
-        assertEquals("play while playing: already playing", earphoneProblem(WebVideoCommand.Play, stayedPlaying, playing))
-        assertEquals("one button while paused: worked, then paused again", earphoneProblem(WebVideoCommand.Toggle, started, paused))
-        assertEquals("play: no video", earphoneProblem(WebVideoCommand.Play, null, playing))
-        assertNull(earphoneProblem(WebVideoCommand.SeekTo(0), started, playing))
-        // Bluetooth earphones that were still told "playing" send Pause to continue.
-        val pauseKey = WebVideoCommand.Pause
-        assertNull(earphoneProblem(WebVideoCommand.Toggle, stopped, paused, pauseKey))
-        assertEquals("pause while paused: played it", earphoneProblem(WebVideoCommand.Toggle, started, playing, pauseKey))
-        assertEquals("pause while paused: still paused", earphoneProblem(WebVideoCommand.Toggle, stayedPaused, paused, pauseKey))
+        assertNull(earphoneProblem(oneButton, started, playing))
+        assertNull(earphoneProblem(EarphonePress(WebVideoCommand.SeekTo(0)), started, playing))
+        listOf(
+            earphoneProblem(play, stayedPaused, paused) to "play while paused: still paused",
+            earphoneProblem(pause, stayedPlaying, playing) to "pause while playing: still playing",
+            earphoneProblem(oneButton, stayedPaused, paused) to "one button while paused: still paused",
+            earphoneProblem(pause, stayedPaused, paused) to "pause while paused: already paused",
+            earphoneProblem(play, stayedPlaying, playing) to "play while playing: already playing",
+            earphoneProblem(oneButton, started, paused) to "one button while paused: worked, then paused again",
+            earphoneProblem(play, null, playing) to "play: no answer",
+        ).forEach { (line, expected) -> assertEquals("$expected, sound closed", line) }
+        // Bluetooth earphones that were still told "playing" send Pause to continue: no line when it does.
+        val continues = EarphonePress(WebVideoCommand.Pause, WebVideoCommand.Toggle, sinceLastMs = 2_340, soundOpen = true)
+        assertNull(earphoneProblem(continues, stopped, paused))
+        assertNull(earphoneProblem(continues, started, playing))
+        assertEquals(
+            "pause while paused: still paused, 2.3 s after the last press, sound open",
+            earphoneProblem(continues, stayedPaused, paused),
+        )
 
         val lines = mutableListOf<String>()
         val log = EarphonePressLog { lines += it }
-        repeat(9) { log.onChecked(WebVideoCommand.Play, stayedPaused, paused) }
+        repeat(9) { log.onChecked(play, stayedPaused, paused) }
         assertEquals(5, lines.size)
+    }
+
+    @Test
+    fun soundCountsAsOpenForAMomentAfterItsOutputCloses() {
+        var now = 0L
+        val sound = SoundOutput { now }
+        assertFalse(sound.isOpen())
+        sound.onOutputs(0)
+        assertFalse("Nothing played yet", sound.isOpen())
+        sound.onOutputs(1)
+        now = 60_000
+        assertTrue(sound.isOpen())
+        sound.onOutputs(0)
+        now += SOUND_CLOSING_MS - 1
+        sound.onOutputs(0)
+        assertTrue("The earphones' stream closes later", sound.isOpen())
+        now += 1
+        assertFalse(sound.isOpen())
     }
 
     @Test

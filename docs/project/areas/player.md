@@ -37,7 +37,7 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
   few seconds old, so never let it decide a button press: Play and Pause are always both offered, a
   one-button press is a `Toggle` the page decides, and `PlaybackGap` keeps the session while the page
   moves to its next video ([spec](../../specs/2026-12-24-earphone-button.md)). Only while
-  sound output is still open may a Pause key continue a paused video: Android then still tells Bluetooth
+  sound output is still open, or closed a few seconds ago (`SoundOutput`), may a Pause key continue a paused video: Android then still tells Bluetooth
   earphones "playing", so they send Pause for both. Otherwise never: they also send it when taken out of the ear.
 
 ## Invariants

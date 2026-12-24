@@ -17,36 +17,36 @@ import com.kienhoang.dualsubreplay.data.ProblemLog
  *
  * Bluetooth earphones pick Play or Pause from what Android tells them, and Android tells them "playing" for
  * as long as any sound output is open ([soundIsOpen]). WebView keeps its output open for some seconds after
- * the video pauses, so a press to continue then arrives as Pause. While sound is open a Pause is therefore a
- * one-button press; once it is closed the earphones know better, and Pause (sent when one is taken out of
- * the ear) never starts a video.
+ * the video pauses, so a press to continue then arrives as Pause (seen on the owner's phone 2026-12-24).
+ * While sound is open a Pause is therefore a one-button press; once it is closed the earphones know better,
+ * and Pause (sent when one is taken out of the ear) never starts a video.
  */
 internal class EarphoneSessionCallback(
     private val send: (WebVideoCommand) -> Unit,
     private val soundIsOpen: () -> Boolean = { false },
     private val nowMs: () -> Long = SystemClock::elapsedRealtime,
-    private val onPress: (key: WebVideoCommand, sent: WebVideoCommand) -> Unit = { _, _ -> },
+    private val onPress: (EarphonePress) -> Unit = {},
 ) : MediaSessionCompat.Callback() {
-    private var lastPauseKeyMs: Long? = null
+    private var lastPressMs: Long? = null
 
     override fun onMediaButtonEvent(mediaButtonEvent: Intent): Boolean {
         val event = IntentCompat.getParcelableExtra(mediaButtonEvent, Intent.EXTRA_KEY_EVENT, KeyEvent::class.java)
         val key = event?.let { earphoneCommand(it.keyCode) } ?: return super.onMediaButtonEvent(mediaButtonEvent)
         if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
-            val command = if (key == WebVideoCommand.Pause) pauseKey() else key
-            onPress(key, command)
+            val now = nowMs()
+            val sinceLastMs = lastPressMs?.let { now - it }
+            lastPressMs = now
+            val soundOpen = soundIsOpen()
+            val oneButton = key == WebVideoCommand.Pause && soundOpen && !isEcho(sinceLastMs)
+            val command = if (oneButton) WebVideoCommand.Toggle else key
+            onPress(EarphonePress(key, command, sinceLastMs, soundOpen))
             send(command)
         }
         return true
     }
 
-    private fun pauseKey(): WebVideoCommand {
-        val now = nowMs()
-        // Both earphones taken out one after the other send two.
-        if (lastPauseKeyMs?.let { now - it < SECOND_PAUSE_MS } == true) return WebVideoCommand.Pause
-        lastPauseKeyMs = now
-        return if (soundIsOpen()) WebVideoCommand.Toggle else WebVideoCommand.Pause
-    }
+    /** One press can arrive twice (each earphone sends its own); a person needs longer to press again. */
+    private fun isEcho(sinceLastMs: Long?): Boolean = sinceLastMs != null && sinceLastMs < PRESS_ECHO_MS
 
     override fun onPlay() = send(WebVideoCommand.Play)
 
@@ -57,8 +57,39 @@ internal class EarphoneSessionCallback(
     override fun onSeekTo(pos: Long) = send(WebVideoCommand.SeekTo(pos))
 }
 
-/** A second Pause key this soon after one never starts the video. */
-internal const val SECOND_PAUSE_MS = 1_500L
+/**
+ * A Pause key this soon after another key never starts the video. It was 1.5 s, which also swallowed a quick
+ * press to continue, so the owner had to press twice (2026-12-24).
+ */
+internal const val PRESS_ECHO_MS = 500L
+
+/** One earphone key press: the [key], what it was [sent] to the page as, and what is needed to explain it. */
+internal data class EarphonePress(
+    val key: WebVideoCommand,
+    val sent: WebVideoCommand = key,
+    val sinceLastMs: Long? = null,
+    val soundOpen: Boolean = false,
+)
+
+/**
+ * Whether the phone may still tell Bluetooth earphones "playing". Their stream closes a few seconds after the
+ * last sound output does, so the output counts as open for [SOUND_CLOSING_MS] more.
+ */
+internal class SoundOutput(
+    private val nowMs: () -> Long = SystemClock::elapsedRealtime,
+) {
+    private var open = false
+    private var closedAtMs: Long? = null
+
+    fun onOutputs(count: Int) {
+        if (open && count == 0) closedAtMs = nowMs()
+        open = count > 0
+    }
+
+    fun isOpen(): Boolean = open || closedAtMs?.let { nowMs() - it < SOUND_CLOSING_MS } == true
+}
+
+internal const val SOUND_CLOSING_MS = 5_000L
 
 /** Null for keys Android handles as before. */
 private fun earphoneCommand(keyCode: Int): WebVideoCommand? =
@@ -79,34 +110,38 @@ private const val MAX_LINES_PER_RUN = 5
  * docs/specs/2026-12-24-earphone-button.md), or null when it worked. It goes by the page's own [answer],
  * never by the app's last look, which can be behind. "Already" means the earphones asked for what the video
  * did anyway (many send Pause when taken out of the ear); "again" that the press worked and something, a tap
- * included, undid it within [EARPHONE_PRESS_CHECK_MS]. A Pause [key] sent on as a toggle that continued the
- * video leaves a line too, because it shows what the earphones had been told. A key press that did nothing
- * and left no line never reached the app. Never says which video.
+ * included, undid it within [EARPHONE_PRESS_CHECK_MS]. A key press that did nothing and left no line never
+ * reached the app. Never says which video.
  */
 internal fun earphoneProblem(
-    command: WebVideoCommand,
+    press: EarphonePress,
     answer: WebVideoAnswer?,
     after: WebVideoPlayback?,
-    key: WebVideoCommand = command,
 ): String? {
     val button =
-        when (key) {
+        when (press.key) {
             WebVideoCommand.Play -> "play"
             WebVideoCommand.Pause -> "pause"
             WebVideoCommand.Toggle -> "one button"
             is WebVideoCommand.SeekTo -> return null
         }
-    if (answer == null) return "$button: no video"
-    val wantPaused = (if (command == WebVideoCommand.Toggle) answer.toggledTo else command) == WebVideoCommand.Pause
+    val context = pressContext(press)
+    if (answer == null) return "$button: no answer$context"
+    val wantPaused = (if (press.sent == WebVideoCommand.Toggle) answer.toggledTo else press.sent) == WebVideoCommand.Pause
     val result =
         when {
             answer.isPaused != wantPaused -> "still ${word(answer.isPaused)}"
             answer.wasPaused == wantPaused -> "already ${word(wantPaused)}"
             after != null && after.paused != wantPaused -> "worked, then ${word(after.paused)} again"
-            key == WebVideoCommand.Pause && !wantPaused -> "played it"
             else -> return null
         }
-    return "$button while ${word(answer.wasPaused)}: $result"
+    return "$button while ${word(answer.wasPaused)}: $result$context"
+}
+
+/** Tells a press the app held back from one that came after the sound closed. */
+private fun pressContext(press: EarphonePress): String {
+    val gap = press.sinceLastMs?.let { ", ${it / 1_000}.${it % 1_000 / 100} s after the last press" }.orEmpty()
+    return gap + if (press.soundOpen) ", sound open" else ", sound closed"
 }
 
 private fun word(paused: Boolean): String = if (paused) "paused" else "playing"
@@ -118,13 +153,12 @@ internal class EarphonePressLog(
     private var lines = 0
 
     fun onChecked(
-        command: WebVideoCommand,
+        press: EarphonePress,
         answer: WebVideoAnswer?,
         after: WebVideoPlayback?,
-        key: WebVideoCommand = command,
     ) {
         if (lines >= MAX_LINES_PER_RUN) return
-        val problem = earphoneProblem(command, answer, after, key) ?: return
+        val problem = earphoneProblem(press, answer, after) ?: return
         lines += 1
         report(problem)
     }

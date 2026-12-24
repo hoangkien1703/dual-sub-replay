@@ -11,6 +11,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.graphics.Bitmap
 import android.media.AudioManager
+import android.media.AudioPlaybackConfiguration
 import android.os.Build
 import android.os.IBinder
 import android.os.SystemClock
@@ -59,17 +60,26 @@ class WebVideoPlaybackService : Service() {
     private var fetchedChannel = ""
     private var detailsJob: Job? = null
     private var pressCheck: Job? = null
+    private var uncheckedPress: EarphonePress? = null
+    private val soundOutput = SoundOutput()
+    private val soundWatch =
+        object : AudioManager.AudioPlaybackCallback() {
+            override fun onPlaybackConfigChanged(configs: List<AudioPlaybackConfiguration>) = soundOutput.onOutputs(configs.size)
+        }
 
     override fun onCreate() {
         super.onCreate()
         running = true
         createChannel()
+        val audio = getSystemService(AudioManager::class.java)
+        soundOutput.onOutputs(audio.activePlaybackConfigurations.size)
+        audio.registerAudioPlaybackCallback(soundWatch, null)
         session =
             MediaSessionCompat(this, "DualSubReplay").apply {
                 setCallback(
                     EarphoneSessionCallback(
                         send = WebVideoBridge::send,
-                        soundIsOpen = { getSystemService(AudioManager::class.java).activePlaybackConfigurations.isNotEmpty() },
+                        soundIsOpen = soundOutput::isOpen,
                         onPress = ::watchPress,
                     ),
                 )
@@ -114,6 +124,7 @@ class WebVideoPlaybackService : Service() {
 
     override fun onDestroy() {
         running = false
+        getSystemService(AudioManager::class.java).unregisterAudioPlaybackCallback(soundWatch)
         scope.cancel()
         session.isActive = false
         session.release()
@@ -332,17 +343,18 @@ class WebVideoPlaybackService : Service() {
 
     private fun notificationManager(): NotificationManager = getSystemService(NotificationManager::class.java)
 
-    /** Looks a moment after an earphone press whether the video did what was asked. */
-    private fun watchPress(
-        key: WebVideoCommand,
-        command: WebVideoCommand,
-    ) {
-        WebVideoBridge.lastAnswer = null
+    /** Looks a moment after an earphone press, or at the next press, whether the video did what was asked. */
+    private fun watchPress(press: EarphonePress) {
         pressCheck?.cancel()
+        // The app's last look may be older than the unchecked press, so only the page's answer counts here.
+        uncheckedPress?.let { EarphonePressLog.Shared.onChecked(it, WebVideoBridge.lastAnswer, after = null) }
+        uncheckedPress = press
+        WebVideoBridge.lastAnswer = null
         pressCheck =
             scope.launch {
                 delay(EARPHONE_PRESS_CHECK_MS)
-                EarphonePressLog.Shared.onChecked(command, WebVideoBridge.lastAnswer, WebVideoBridge.playback.value, key)
+                uncheckedPress = null
+                EarphonePressLog.Shared.onChecked(press, WebVideoBridge.lastAnswer, WebVideoBridge.playback.value)
             }
     }
 

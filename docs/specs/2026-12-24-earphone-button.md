@@ -21,8 +21,12 @@ Implemented
   session says ([source](https://android.googlesource.com/platform/packages/apps/Bluetooth/+/a07c05e%5E%21/)).
   WebView keeps its output open for some seconds after a video pauses (`EarphoneButtonTest` checks it). So a
   press soon after a pause arrives as Pause, and Pause on a paused video did nothing.
-- What is **not** proved: that this is the owner's failed press. The problem log settles it: `pause while
-  paused: played it` means yes.
+- Proved on the owner's phone (his problem report from build 1812, 11:44 UTC): his earphones do send Pause for
+  "continue", and the video then played. He still had to press twice. The first of the two left no line, because
+  the next press within 3 s replaced its check.
+- Found in the code: step 5 then ignored any Pause within 1.5 s of the last one, so a quick press to continue did
+  nothing. Likely the owner's first press, **not** proved. Also closed: the few seconds after the sound output
+  closes, when the Bluetooth stream can still run (assumed, not measured).
 - Goals: every press that reaches the app acts on the video as it is now; the next failed press leaves a
   trace.
 - Non-goals: earphone buttons for Explore's own players (they have no media session); taking the button from
@@ -46,22 +50,25 @@ Implemented
    session sees it (`WebVideoBridge.sessionPlayback`); subtitles and the rest still read `playback`. Leaving
    the video page still ends the session at once.
 4. Three seconds after a key press, a line in the problem log if the video did not do what was asked,
-   already did it, or was switched back since (a tap on the video counts too); at most five per app run. The
+   already did it, or was switched back since (a tap on the video counts too); at most five per app run. A new
+   press checks the last one at once instead of dropping its check. A line ends with the time since the last
+   press and whether sound was open. The
    line goes by what the page's own video did before and right after the press, never by the app's last look.
    A failed key press without a line never reached the app. Lock screen and notification buttons are not
    logged: they are not earphones.
-5. A Pause key while sound output is open is a one-button press (`Toggle`). A second one within 1.5 s stays a
-   Pause, for two earphones taken out one after the other.
+5. A Pause key while sound output is open, or closed less than 5 s ago (`SoundOutput`), is a one-button press
+   (`Toggle`). One within 0.5 s of the last key stays a Pause: it is the same press sent twice.
 
-Cost of step 5: an earphone taken out within those few seconds after a pause can start the video again. The
-app cannot tell it from a press. Rejected: letting every Pause start a paused video, which would do that at
+Cost of step 5: an earphone taken out within about 15 s after a pause can start the video again, and so can
+two taken out one after the other. The app cannot tell it from a press. When the earphones then disconnect,
+the video pauses (`EarphonesUnplugged`), so it does not play out loud. Rejected: letting every Pause start a paused video, which would do that at
 any time.
 
 ## Acceptance criteria
 
 - [x] Play, Pause, Play/Pause and the one-button headset key work while the session shows the old state.
 - [x] Pause on a paused video leaves it paused once sound output is closed.
-- [x] Pause soon after a pause, while sound output is open, continues the video.
+- [x] Pause soon after a pause, while sound output is open, continues the video, also when pressed quickly.
 - [x] A short gap keeps the session; leaving the video page or 15 s without a video ends it.
 
 ## Validation plan

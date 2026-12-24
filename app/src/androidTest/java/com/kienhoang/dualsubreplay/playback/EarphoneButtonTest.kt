@@ -3,6 +3,7 @@ package com.kienhoang.dualsubreplay.playback
 import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
 import android.view.KeyEvent
@@ -60,7 +61,7 @@ class EarphoneButtonTest {
     fun pauseNeverStartsAPausedVideo() {
         listOf(true, false).forEach { sessionPaused ->
             assertEquals(PAUSED, press(KeyEvent.KEYCODE_MEDIA_PAUSE, sessionPaused, pagePaused = true))
-            assertEquals("pause while paused: already paused", problem)
+            assertEquals("pause while paused: already paused, sound closed", problem)
         }
     }
 
@@ -76,12 +77,10 @@ class EarphoneButtonTest {
             Thread.sleep(2_000)
             session.sendKey(KeyEvent.KEYCODE_MEDIA_PAUSE)
             assertEquals("the first press", PAUSED, state(web))
-            Thread.sleep(SECOND_PAUSE_MS)
             assertTrue("WebView closed its sound output at once", soundIsOpen())
             session.sendKey(KeyEvent.KEYCODE_MEDIA_PAUSE)
-            assertEquals("the second press", PLAYS, state(web))
+            assertEquals("the second press, right after the first", PLAYS, state(web))
 
-            Thread.sleep(SECOND_PAUSE_MS)
             session.sendKey(KeyEvent.KEYCODE_MEDIA_PAUSE)
             assertEquals("the third press", PAUSED, state(web))
             waitUntil("the sound output never closed") { !soundIsOpen() }
@@ -90,13 +89,21 @@ class EarphoneButtonTest {
         }
     }
 
-    /** Both earphones taken out one after the other: the second Pause must not start the video. */
+    /** The owner had to press twice (2026-12-24): a quick press to continue counted as an echo of the first. */
     @Test
-    fun aSecondPauseRightAfterOneLeavesTheVideoPaused() {
-        withPage(PAGE.replace("PAUSED_AT_FIRST", "false"), sessionPaused = false, soundIsOpen = { true }) { web, session ->
+    fun aQuickSecondPressContinuesButAnEchoOfTheFirstDoesNot() {
+        var now = 0L
+        val page = PAGE.replace("PAUSED_AT_FIRST", "false")
+        withPage(page, sessionPaused = false, soundIsOpen = { true }, nowMs = { now }) { web, session ->
             session.sendKey(KeyEvent.KEYCODE_MEDIA_PAUSE)
+            now += PRESS_ECHO_MS - 1
             session.sendKey(KeyEvent.KEYCODE_MEDIA_PAUSE)
-            assertEquals(PAUSED, state(web))
+            assertEquals("each earphone sent the same press", PAUSED, state(web))
+            assertEquals("pause while paused: already paused, 0.4 s after the last press, sound open", problem)
+            now += PRESS_ECHO_MS
+            session.sendKey(KeyEvent.KEYCODE_MEDIA_PAUSE)
+            assertEquals("a person pressed again", PLAYS, state(web))
+            assertNull(problem)
         }
     }
 
@@ -157,6 +164,7 @@ class EarphoneButtonTest {
         page: String,
         sessionPaused: Boolean,
         soundIsOpen: () -> Boolean = ::soundIsOpen,
+        nowMs: () -> Long = SystemClock::elapsedRealtime,
         test: (WebView, MediaSessionCompat) -> Unit,
     ) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -164,6 +172,7 @@ class EarphoneButtonTest {
         problem = "not answered"
         lateinit var web: WebView
         lateinit var session: MediaSessionCompat
+        lateinit var press: EarphonePress
         instrumentation.runOnMainSync {
             web = WebView(instrumentation.targetContext)
             web.settings.javaScriptEnabled = true
@@ -185,10 +194,12 @@ class EarphoneButtonTest {
                         EarphoneSessionCallback(
                             send = { command ->
                                 web.evaluateJavascript(webVideoCommandScript(command)) {
-                                    problem = earphoneProblem(command, webVideoAnswer(it), after = null)
+                                    problem = earphoneProblem(press, webVideoAnswer(it), after = null)
                                 }
                             },
                             soundIsOpen = soundIsOpen,
+                            nowMs = nowMs,
+                            onPress = { press = it },
                         ),
                         Handler(Looper.getMainLooper()),
                     )
