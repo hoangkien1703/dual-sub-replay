@@ -6,8 +6,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -68,6 +71,24 @@ class ExploreVideoFrameTest {
                     .boundsInRoot
             if (portrait) assertTrue(bounds.top >= frame.bottom) else assertTrue(bounds.top < frame.bottom)
         }
-        if (portrait) saveUiEvidence(if (fullscreen) "explore-portrait-fullscreen" else "explore-portrait")
+        if (portrait) {
+            assertCaptionContrast(line.originalText)
+            saveUiEvidence(if (fullscreen) "explore-portrait-fullscreen" else "explore-portrait")
+        }
+    }
+
+    // The original can inherit black text even when the caption uses a dark surface.
+    private fun assertCaptionContrast(text: String) {
+        val pixels = compose.onNodeWithText(text).captureToImage().toPixelMap()
+        var darkest = 1f
+        var brightest = 0f
+        for (y in 0 until pixels.height) {
+            for (x in 0 until pixels.width) {
+                val light = pixels[x, y].luminance()
+                darkest = minOf(darkest, light)
+                brightest = maxOf(brightest, light)
+            }
+        }
+        assertTrue((brightest + .05f) / (darkest + .05f) >= 4.5f)
     }
 }
