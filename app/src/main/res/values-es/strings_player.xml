@@ -7,7 +7,6 @@
     <string name="player_loading_captions">Cargando subtítulos…</string>
     <string name="player_finding_captions">Buscando subtítulos</string>
     <string name="player_source_to_target">"%1$s  →  %2$s"</string>
-    <string name="player_caption_track_auto_generated">%1$s (generados automáticamente)</string>
     <string name="player_video_split_state">Video al %1$d por ciento</string>
     <string name="player_retry_translation">Reintentar traducción</string>
     <string name="player_retry_captions">Reintentar subtítulos</string>

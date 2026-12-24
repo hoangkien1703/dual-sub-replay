@@ -7,7 +7,6 @@
     <string name="player_loading_captions">Altyazılar yüklənir…</string>
     <string name="player_finding_captions">Altyazılar axtarılır</string>
     <string name="player_source_to_target">"%1$s  →  %2$s"</string>
-    <string name="player_caption_track_auto_generated">%1$s (avtomatik yaradılıb)</string>
     <string name="player_video_split_state">Video %1$d faiz</string>
     <string name="player_retry_translation">Tərcüməni yenidən cəhd et</string>
     <string name="player_retry_captions">Altyazıları yenidən cəhd et</string>
