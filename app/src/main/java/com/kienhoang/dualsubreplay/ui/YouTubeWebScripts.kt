@@ -676,7 +676,7 @@ internal val YOUTUBE_OPEN_APP_CSS: String =
  * so it works in every language while the "Sign in" button, search and menu stay. A style rule, so
  * it also covers buttons YouTube draws later. Added at document start, where the page has no root
  * element yet (so it waits for one), and again when a page finishes loading; it only adds one style
- * element.
+ * element. GitHub build only: see [hidesOpenAppButton].
  */
 internal val WEB_HIDE_OPEN_APP_SCRIPT: String =
     """

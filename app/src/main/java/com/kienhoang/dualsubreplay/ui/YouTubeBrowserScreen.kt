@@ -626,7 +626,9 @@ internal fun SingleYouTubePage(
                 }
                 // Before the page player loads, so its caption downloads are kept for the full transcript.
                 WebViewCompat.addDocumentStartJavaScript(this, WEB_CAPTION_CAPTURE_SCRIPT, VIDEO_SITE_DOCUMENT_START_ORIGINS)
-                WebViewCompat.addDocumentStartJavaScript(this, WEB_HIDE_OPEN_APP_SCRIPT, VIDEO_SITE_DOCUMENT_START_ORIGINS)
+                if (hidesOpenAppButton()) {
+                    WebViewCompat.addDocumentStartJavaScript(this, WEB_HIDE_OPEN_APP_SCRIPT, VIDEO_SITE_DOCUMENT_START_ORIGINS)
+                }
                 WebViewCompat.addDocumentStartJavaScript(this, WEB_AUTO_UNMUTE_SCRIPT, VIDEO_SITE_DOCUMENT_START_ORIGINS)
                 WebViewCompat.addDocumentStartJavaScript(this, WEB_PLAYBACK_SNAPSHOT_INSTALL_SCRIPT, VIDEO_SITE_DOCUMENT_START_ORIGINS)
             }
@@ -676,6 +678,10 @@ internal fun SingleYouTubePage(
                 ): Boolean {
                     if (!request.isForMainFrame) return false
                     val url = request.url.toString()
+                    if (opensYouTubeApp(url, request.hasGesture())) {
+                        openInYouTubeApp(context, view.url)
+                        return true
+                    }
                     if (blocksUntappedExit(view.url, classifyMainFrameUrl(url), request.hasGesture())) return true
                     return handleMainFrameUrl(view, url)
                 }
@@ -734,7 +740,7 @@ internal fun SingleYouTubePage(
                     }
                     if (url?.let(::isYouTubeWebUrl) == true) {
                         cookies.flush()
-                        view.evaluateJavascript(WEB_HIDE_OPEN_APP_SCRIPT, null)
+                        if (hidesOpenAppButton()) view.evaluateJavascript(WEB_HIDE_OPEN_APP_SCRIPT, null)
                         view.evaluateJavascript(WEB_AUTO_UNMUTE_SCRIPT, null)
                         view.evaluateJavascript(webCaptionTrackSyncScript(currentCaptionTrackTarget), null)
                         view.evaluateJavascript(
