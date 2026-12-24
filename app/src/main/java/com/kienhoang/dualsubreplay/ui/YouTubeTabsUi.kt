@@ -107,9 +107,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
-private const val THUMBNAIL_CACHE_SIZE = 24
+private const val THUMBNAIL_CACHE_SIZE = 48
 private const val THUMBNAIL_MAX_BYTES = 256 * 1024L
 private const val THUMBNAIL_TIMEOUT_MS = 8_000L
 private const val DRAG_ROW_SCALE = 1.02f
@@ -611,9 +612,10 @@ private fun TabPicture(tab: BrowserTab) {
     }
 }
 
-/** YouTube's small video pictures for the Tabs list, kept in memory only. */
+/** YouTube's small video pictures for the Tabs list and Explore's shelves, kept in memory only. */
 internal object TabThumbnails : Releasable {
     private val cache = LruCache<String, ImageBitmap>(THUMBNAIL_CACHE_SIZE)
+    private val missing = ConcurrentHashMap.newKeySet<String>()
 
     init {
         BackgroundMemory.register(this)
@@ -634,6 +636,9 @@ internal object TabThumbnails : Releasable {
 
     fun cached(url: String?): ImageBitmap? = url?.let { cache.get(it) }
 
+    /** YouTube said it has no picture at [url]: the video was taken down. Being offline never counts. */
+    fun isMissing(url: String): Boolean = url in missing
+
     @VisibleForTesting
     fun put(
         url: String,
@@ -647,6 +652,7 @@ internal object TabThumbnails : Releasable {
             if (!url.startsWith("https://i.ytimg.com/vi/")) return@withContext null
             runCatching {
                 client.newCall(Request.Builder().url(url).build()).execute().use { response ->
+                    if (response.code == 404) missing += url
                     val body = response.body
                     if (!response.isSuccessful || body.contentLength() > THUMBNAIL_MAX_BYTES) return@use null
                     val bytes = body.source().apply { request(THUMBNAIL_MAX_BYTES + 1) }.buffer

@@ -44,6 +44,7 @@ import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
@@ -67,6 +68,16 @@ class PhraseSelectionUiTest {
     private val askedInSentence = mutableListOf<WordTap>()
 
     private val ankiCards = mutableListOf<Pair<WordTap, String>>()
+
+    /**
+     * The English word analyzer loads in the background once per app process, and a line drops its
+     * selection when it arrives. The first test to show an English line must not meet that mid-tap.
+     */
+    @Before
+    fun loadTheEnglishAnalyzerFirst() {
+        LearnerData.useAssets(context.assets)
+        assertTrue("English morphology did not load", EnglishMorphology.awaitReady())
+    }
 
     private fun showCard(
         inSentence: String? = null,
@@ -621,8 +632,6 @@ class PhraseSelectionUiTest {
     /** 25kiuo (#81, 2026-12-16): tapping "felt" as a verb translates "feel" and shows "feel · Past tense" in the tap bar. */
     @Test
     fun theBarTranslatesAmbiguousEnglishVerbUsingItsBaseFormAndShowsInflection() {
-        LearnerData.useAssets(context.assets)
-        assertTrue("English morphology did not load", EnglishMorphology.awaitReady())
         val line = "I felt so happy today."
         showCard(originalLine = line)
         tapWord(line, "felt")

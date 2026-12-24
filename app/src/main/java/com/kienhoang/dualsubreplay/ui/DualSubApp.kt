@@ -354,6 +354,7 @@ fun DualSubApp(
                 onOpenWebBrowser = { viewModel.openNewTabAt(WEB_BROWSER_HOME_URL) },
                 onTab = { viewModel.switchTab(it) },
                 onOpenLink = { viewModel.openExploreLink(it) },
+                onOpenVideo = { viewModel.acceptSharedText(VideoKeys.watchUrl(it)) },
                 onOpenSettings = { exploreSettingsRequestId++ },
                 onDismiss = { showExplore = false },
             )

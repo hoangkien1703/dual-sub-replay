@@ -116,6 +116,15 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   (`site/mods/`) in the app's language (owner ask 2026-12-22). Code: `ui/ExploreMods.kt` (github and play), `ui/ModWidgetSheet.kt`, `ui/ModPageBrowser.kt`,
   `ui/ModsTier.kt`, `mods/`; tests `ModArchiveImporterTest`, `ModThemeValidatorTest`, `ModBridgePolicyTest`,
   `ModWidgetFilesTest`, `ModSitesTest`, `ModPageScriptsTest`.
+- **YouTube videos by level and topic come first in Explore** (owner, 2026-12-24: "how about do all of that now, and
+  add to Github build first, in Explore?"; [spec](../specs/2026-12-24-explore-video-shelves.md)). Explore has two tabs,
+  YouTube videos and Files & web, and reopens on the one left open. A label is only shown when we can explain it: the
+  level is the one the video's makers give, on their own scale and never converted; for English without one it is
+  measured from the words said. Pace is always measured from the captions. YouTube's picture is shown whole with
+  nothing drawn over it, and a tap opens the app's normal YouTube page, never a second player. GitHub build only until
+  the owner decides on Play. Videos are added with a PR to `remote-config/explore/`
+  ([how](../../remote-config/README.md#explores-videos)). Code: `ui/ExploreVideoShelves.kt` (github and play),
+  `data/ExploreVideos.kt`, `update/ExploreVideoList.kt`; tests `ExploreVideosTest`, `ExploreVideoShelvesUiTest`.
 
 ## AI assistant panel
 

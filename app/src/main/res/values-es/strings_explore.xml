@@ -58,4 +58,21 @@
     <string name="explore_fill">Rellenar</string>
     <string name="explore_original">Original</string>
     <string name="explore_hide">Ocultar traducción</string>
+    <string name="explore_tab_videos">Vídeos de YouTube</string>
+    <string name="explore_tab_files">Archivos y web</string>
+    <string name="explore_all">Todos</string>
+    <string name="explore_all_of">Todos: %1$s</string>
+    <string name="explore_level_beginner">Principiante</string>
+    <string name="explore_level_intermediate">Intermedio</string>
+    <string name="explore_level_advanced">Avanzado</string>
+    <string name="explore_topic_life">Vida cotidiana</string>
+    <string name="explore_topic_food_travel">Comida y viajes</string>
+    <string name="explore_topic_science">Ciencia y tecnología</string>
+    <string name="explore_topic_work">Trabajo y dinero</string>
+    <string name="explore_topic_society">Noticias y sociedad</string>
+    <string name="explore_topic_culture">Cultura e historia</string>
+    <string name="explore_topic_stories">Historias y humor</string>
+    <string name="explore_pace_slow">Habla lenta</string>
+    <string name="explore_pace_normal">Habla normal</string>
+    <string name="explore_pace_fast">Habla rápida</string>
 </resources>
