@@ -36,8 +36,9 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
   [spec](../../specs/archive/2026-10-13-background-play-and-earphone-controls.md). That state can be a
   few seconds old, so never let it decide a button press: Play and Pause are always both offered, a
   one-button press is a `Toggle` the page decides, and `PlaybackGap` keeps the session while the page
-  moves to its next video ([spec](../../specs/2026-12-24-earphone-button.md)). Never turn a Pause into a
-  play: earphones send Pause when taken out of the ear.
+  moves to its next video ([spec](../../specs/2026-12-24-earphone-button.md)). Only while
+  sound output is still open may a Pause key continue a paused video: Android then still tells Bluetooth
+  earphones "playing", so they send Pause for both. Otherwise never: they also send it when taken out of the ear.
 
 ## Invariants
 

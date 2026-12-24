@@ -230,6 +230,11 @@ class WebVideoPlaybackTest {
         assertEquals("one button while paused: worked, then paused again", earphoneProblem(WebVideoCommand.Toggle, started, paused))
         assertEquals("play: no video", earphoneProblem(WebVideoCommand.Play, null, playing))
         assertNull(earphoneProblem(WebVideoCommand.SeekTo(0), started, playing))
+        // Bluetooth earphones that were still told "playing" send Pause to continue.
+        val pauseKey = WebVideoCommand.Pause
+        assertNull(earphoneProblem(WebVideoCommand.Toggle, stopped, paused, pauseKey))
+        assertEquals("pause while paused: played it", earphoneProblem(WebVideoCommand.Toggle, started, playing, pauseKey))
+        assertEquals("pause while paused: still paused", earphoneProblem(WebVideoCommand.Toggle, stayedPaused, paused, pauseKey))
 
         val lines = mutableListOf<String>()
         val log = EarphonePressLog { lines += it }

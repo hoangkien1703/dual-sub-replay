@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.graphics.Bitmap
+import android.media.AudioManager
 import android.os.Build
 import android.os.IBinder
 import android.os.SystemClock
@@ -65,7 +66,13 @@ class WebVideoPlaybackService : Service() {
         createChannel()
         session =
             MediaSessionCompat(this, "DualSubReplay").apply {
-                setCallback(EarphoneSessionCallback(WebVideoBridge::send) { watchPress(it) })
+                setCallback(
+                    EarphoneSessionCallback(
+                        send = WebVideoBridge::send,
+                        soundIsOpen = { getSystemService(AudioManager::class.java).activePlaybackConfigurations.isNotEmpty() },
+                        onPress = ::watchPress,
+                    ),
+                )
                 setSessionActivity(openAppIntent())
                 isActive = true
             }
@@ -326,13 +333,16 @@ class WebVideoPlaybackService : Service() {
     private fun notificationManager(): NotificationManager = getSystemService(NotificationManager::class.java)
 
     /** Looks a moment after an earphone press whether the video did what was asked. */
-    private fun watchPress(command: WebVideoCommand) {
+    private fun watchPress(
+        key: WebVideoCommand,
+        command: WebVideoCommand,
+    ) {
         WebVideoBridge.lastAnswer = null
         pressCheck?.cancel()
         pressCheck =
             scope.launch {
                 delay(EARPHONE_PRESS_CHECK_MS)
-                EarphonePressLog.Shared.onChecked(command, WebVideoBridge.lastAnswer, WebVideoBridge.playback.value)
+                EarphonePressLog.Shared.onChecked(command, WebVideoBridge.lastAnswer, WebVideoBridge.playback.value, key)
             }
     }
 
