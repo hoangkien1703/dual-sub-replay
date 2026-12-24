@@ -57,13 +57,15 @@ class BlankPageWatchTest {
         watch.onPageStarted(0)
         assertEquals(BlankPageStep.DONE, look(filledIn, 1))
         watch.onPageStarted(10_000)
-        (11..30).forEach { assertEquals(BlankPageStep.LOOK_AGAIN, look(stillLoading, it)) }
-        assertEquals(BlankPageStep.DONE, look(filledIn, 31))
+        // The live page needed 25 s on slow mobile data.
+        (11..40).forEach { assertEquals(BlankPageStep.LOOK_AGAIN, look(stillLoading, it)) }
+        assertEquals(BlankPageStep.DONE, look(filledIn, 41))
         assertEquals(emptyList<String>(), lines)
         // A page whose scripts never arrive is loaded again after a longer wait.
-        watch.onPageStarted(40_000)
-        look(stillLoading, 41)
-        assertEquals(BlankPageStep.RELOAD, look(stillLoading, 61))
+        watch.onPageStarted(50_000)
+        look(stillLoading, 51)
+        assertEquals(BlankPageStep.LOOK_AGAIN, look(stillLoading, 110))
+        assertEquals(BlankPageStep.RELOAD, look(stillLoading, 111))
     }
 
     @Test
