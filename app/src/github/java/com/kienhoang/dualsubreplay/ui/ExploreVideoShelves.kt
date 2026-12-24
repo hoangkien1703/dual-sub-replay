@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Card
@@ -41,6 +42,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -378,9 +380,10 @@ private fun VideoRow(
         interactionSource = press,
         modifier = Modifier.fillMaxWidth().pressScaled(rememberPressScale(press)).testTag("explore_video_${video.id}"),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            VideoPicture(video, Modifier.width(144.dp), onGone)
-            VideoText(video, Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 8.dp), titleLines = 1)
+        // Set in from the card's edge, so a text taller than the picture leaves no odd strip above and below it.
+        Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            VideoPicture(video, Modifier.width(136.dp).clip(RoundedCornerShape(8.dp)), onGone)
+            VideoText(video, Modifier.weight(1f).padding(start = 12.dp, end = 4.dp), titleLines = 1, factsLines = 2)
         }
     }
 }
@@ -390,6 +393,7 @@ private fun VideoText(
     video: ExploreVideo,
     modifier: Modifier,
     titleLines: Int,
+    factsLines: Int = 1,
 ) {
     val level = video.level?.let(::videoLevelLabel) ?: stringResource(video.band.labelRes)
     val facts = listOf(level, clockTime(video.seconds * 1_000L), stringResource(video.pace.labelRes)).joinToString(" · ")
@@ -401,7 +405,7 @@ private fun VideoText(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        Text(facts, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(facts, style = MaterialTheme.typography.bodySmall, maxLines = factsLines, overflow = TextOverflow.Ellipsis)
         Text(
             video.channel,
             style = MaterialTheme.typography.bodySmall,

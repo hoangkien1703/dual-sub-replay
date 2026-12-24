@@ -8,8 +8,13 @@ import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Shader
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -23,6 +28,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.unit.dp
 import androidx.test.espresso.Espresso
 import androidx.test.platform.app.InstrumentationRegistry
 import com.kienhoang.dualsubreplay.data.ExploreVideo
@@ -120,14 +126,14 @@ class ExploreVideoShelvesUiTest {
     private fun showShelves(shown: List<ExploreVideo> = videos) {
         composeRule.setContent {
             DualSubTheme {
-                Surface {
-                    Column {
+                Surface(Modifier.fillMaxSize()) {
+                    Column(Modifier.systemBarsPadding()) {
                         ExploreHomeTabs(
                             videos = shown,
                             sourcePreference = "ja",
                             targetLanguage = "vi",
                             onOpenVideo = { opened += it },
-                            header = { Text("Explore") },
+                            header = { Text("Explore", Modifier.padding(16.dp), style = MaterialTheme.typography.headlineSmall) },
                             files = { Text("Files here") },
                         )
                     }
@@ -222,5 +228,7 @@ class ExploreVideoShelvesUiTest {
         composeRule.onNodeWithTag("explore_language_ja").assertIsSelected()
         composeRule.onNodeWithTag("explore_all_beginner").assertIsDisplayed()
         saveUiEvidence("explore-real-list-dark")
+        composeRule.onNodeWithTag("explore_videos").performScrollToNode(hasTestTag("explore_all_food_travel"))
+        saveUiEvidence("explore-real-list-topics-dark")
     }
 }
