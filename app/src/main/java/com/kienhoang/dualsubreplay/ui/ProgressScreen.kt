@@ -243,7 +243,7 @@ private fun PeriodSection(
                 else -> month.atDay(1)..month.atEndOfMonth()
             }
         }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ImmersionPeriod.entries.forEach { choice ->
             FilterChip(
                 selected = period == choice,
@@ -275,18 +275,20 @@ private fun PeriodSection(
             },
         )
     }
+    val pastPicked = period == ImmersionPeriod.MONTH && (pickedMonth != null || pickedDay != null)
     PeriodLanguages(
         languages = remember(days, range) { languageBreakdown(days, range) },
-        savedWordsByLanguage = savedWordsByLanguage,
+        // The count is of every word ever saved, so it doesn't belong to one day or an earlier month.
+        savedWordsByLanguage = savedWordsByLanguage.takeUnless { pastPicked },
         // A picked day or an earlier month without time needs no words: the calendar shows it.
-        saysWhenEmpty = period != ImmersionPeriod.MONTH || (pickedMonth == null && pickedDay == null),
+        saysWhenEmpty = !pastPicked,
     )
 }
 
 @Composable
 private fun PeriodLanguages(
     languages: List<LanguageTime>,
-    savedWordsByLanguage: Map<String, Int>,
+    savedWordsByLanguage: Map<String, Int>?,
     saysWhenEmpty: Boolean,
 ) {
     if (languages.isEmpty() && !saysWhenEmpty) return
@@ -306,7 +308,7 @@ private fun PeriodLanguages(
             ms = language.ms,
             share = language.ms.toFloat() / periodMs,
             videos = language.videos,
-            savedWords = savedWordsByLanguage[language.language] ?: 0,
+            savedWords = savedWordsByLanguage?.let { it[language.language] ?: 0 },
             modifier = Modifier.testTag("progress_language_${language.language}"),
         )
     }
@@ -442,7 +444,8 @@ private fun LanguageTimeRow(
     ms: Long,
     share: Float,
     videos: Int,
-    savedWords: Int,
+    /** Null leaves the words out. */
+    savedWords: Int?,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -451,12 +454,17 @@ private fun LanguageTimeRow(
             Text(immersionDurationText(ms), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
         }
         LinearProgressIndicator(progress = { share.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
+        val videosText = pluralStringResource(R.plurals.onboarding_progress_videos, videos, videos)
         Text(
-            stringResource(
-                R.string.onboarding_progress_language_counts,
-                pluralStringResource(R.plurals.onboarding_progress_videos, videos, videos),
-                pluralStringResource(R.plurals.onboarding_progress_saved_words, savedWords, savedWords),
-            ),
+            if (savedWords == null) {
+                videosText
+            } else {
+                stringResource(
+                    R.string.onboarding_progress_language_counts,
+                    videosText,
+                    pluralStringResource(R.plurals.onboarding_progress_saved_words, savedWords, savedWords),
+                )
+            },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

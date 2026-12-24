@@ -153,6 +153,9 @@ class StudyCalendarUiTest {
         summary().assertTextEquals("Wednesday, December 9, 2026: 54 min")
         compose.onNodeWithTag("progress_language_en").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("9 min").assertExists()
+        // The saved words are counted over all time, so a single day leaves them out.
+        compose.onNodeWithText("4 videos").assertExists()
+        compose.onNodeWithText("4 videos · 86 saved words").assertDoesNotExist()
         picture("study-calendar-picked-day")
         day(picked).performScrollTo().performClick().assertIsNotSelected()
         summary().assertTextEquals(month)
@@ -215,6 +218,8 @@ class StudyCalendarUiTest {
 
     @Test fun largeTextOnANarrowPhoneInAnotherLanguage() {
         compose.setContent { ProgressOn(history, NARROW_PHONE, fontScale = 2f, language = "vi", firstDayOfWeek = DayOfWeek.SUNDAY) }
+        compose.onNodeWithTag("progress_period_all").performScrollTo().assertIsDisplayed()
+        picture("study-calendar-narrow-phone-large-text-periods")
         summary().performScrollTo()
         picture("study-calendar-narrow-phone-large-text")
         compose.onNodeWithTag("study_calendar_title").performScrollTo().assertIsDisplayed()
