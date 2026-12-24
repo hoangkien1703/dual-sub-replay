@@ -69,6 +69,8 @@ FORBIDDEN_DEX_MARKERS = (
     ("dsrModBridge", "Explore Mods beta (widget bridge)"),
     ("dsrModPage", "Explore Mods beta (mod browser message object)"),
     ("dsr-mod-pages", "Explore Mods beta (mod browser profile)"),
+    # Explore's video shelves: GitHub build first (docs/specs/2026-12-24-explore-video-shelves.md)
+    ("explore-videos.json", "Explore video shelves (video list)"),
 )
 
 # Fully-qualified source class names (or exact prefixes before '$') that must not appear in the
@@ -108,6 +110,9 @@ FORBIDDEN_MAPPING_CLASSES = (
     "com.kienhoang.dualsubreplay.mods.ModSitesKt",
     "com.kienhoang.dualsubreplay.mods.ModPageScriptsKt",
     "com.kienhoang.dualsubreplay.ui.ModPageBrowserKt",
+    "com.kienhoang.dualsubreplay.data.ExploreVideosKt",
+    "com.kienhoang.dualsubreplay.data.ExploreVideo",
+    "com.kienhoang.dualsubreplay.update.ExploreVideoList",
 )
 
 

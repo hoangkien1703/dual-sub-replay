@@ -58,4 +58,21 @@
     <string name="explore_fill">画面いっぱい</string>
     <string name="explore_original">原寸</string>
     <string name="explore_hide">翻訳を隠す</string>
+    <string name="explore_tab_videos">YouTube動画</string>
+    <string name="explore_tab_files">ファイルとウェブ</string>
+    <string name="explore_all">すべて</string>
+    <string name="explore_all_of">すべて：%1$s</string>
+    <string name="explore_level_beginner">初級</string>
+    <string name="explore_level_intermediate">中級</string>
+    <string name="explore_level_advanced">上級</string>
+    <string name="explore_topic_life">日常生活</string>
+    <string name="explore_topic_food_travel">食べ物と旅行</string>
+    <string name="explore_topic_science">科学とテクノロジー</string>
+    <string name="explore_topic_work">仕事とお金</string>
+    <string name="explore_topic_society">ニュースと社会</string>
+    <string name="explore_topic_culture">文化と歴史</string>
+    <string name="explore_topic_stories">物語と娯楽</string>
+    <string name="explore_pace_slow">ゆっくり</string>
+    <string name="explore_pace_normal">ふつうの速さ</string>
+    <string name="explore_pace_fast">速い</string>
 </resources>

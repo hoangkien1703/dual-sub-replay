@@ -58,6 +58,8 @@ class ExploreUiTest {
 
     @Before
     fun seed() {
+        // The phone's files are on Explore's second tab; the first one has the video shelves (ExploreVideoShelvesUiTest).
+        preferences.edit().putBoolean(EXPLORE_FILES_TAB_PREFERENCE, true).commit()
         store.saveRecent(listOf(video))
         store.saveTranscript(
             video.id,
@@ -77,7 +79,11 @@ class ExploreUiTest {
     fun forget() {
         store.saveRecent(emptyList())
         store.deleteTranscript(video.id)
-        preferences.edit().remove(APP_COLOR_THEME_PREFERENCE).commit()
+        preferences
+            .edit()
+            .remove(APP_COLOR_THEME_PREFERENCE)
+            .remove(EXPLORE_FILES_TAB_PREFERENCE)
+            .commit()
     }
 
     private fun light() {

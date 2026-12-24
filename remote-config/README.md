@@ -90,3 +90,30 @@ it with the switches, check the signature against the key built into the app, an
 - `build`: `github` or `play`; leave it out for both. `min_version_code` / `max_version_code`: optional.
 - To take a message back after it arrived, add its id to a top-level `"withdrawn": ["id"]` list (and remove it from
   `messages`), then run Send messages: it leaves inboxes at their next check. Removing it alone only stops new arrivals.
+
+## Explore's videos
+
+[`explore/explore-videos.json`](explore/explore-videos.json) lists the YouTube videos Explore sorts by level and topic in
+the GitHub build ([spec](../docs/specs/2026-12-24-explore-video-shelves.md)). It holds only facts about each video, never
+code, captions or addresses. The APK carries a copy, so keep that folder to this one file. Phones read the newest one
+from `main` when Explore opens, at most once a day, while Tell me about new versions is on, and show it the next time
+Explore opens. An entry the app can't use is skipped; a file without any usable video changes nothing.
+
+```json
+{ "id": "abcdefghijk", "language": "ja", "level": "N5-N4", "level_from": "maker", "pace": "slow",
+  "seconds": 372, "topic": "life", "title": "Morning at home", "channel": "Example Channel" }
+```
+
+To add a video:
+
+1. Watch some of it. It should be made by the channel that shows it, be fine for every age, and have captions in its
+   own language.
+2. `level`: copy what its makers say (title, playlist or channel): `A1`..`C2`, `N5`..`N1`, `HSK1`..`HSK6`, two
+   neighbouring steps such as `A2-B1`, or `beginner`, `intermediate`, `advanced`. Never turn one scale into another.
+   `level_from` is `maker`. Nobody gives a level? Leave the video out, or for English measure it (`measured`).
+3. `pace`: open Show transcript under the video, copy it to a text file outside the repository, and run
+   `python3 tools/explore_videos.py measure ja transcript.txt`. Never commit the transcript.
+4. `topic`: `life`, `food_travel`, `science`, `work`, `society`, `culture` or `stories`.
+5. Run `python3 tools/explore_videos.py check`.
+
+To take a video out, delete its entry. A PR that changes only the list can have `release:skip`.
