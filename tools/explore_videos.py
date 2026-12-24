@@ -50,8 +50,8 @@ FIELDS = {"id", "language", "level", "level_from", "pace", "seconds", "topic", "
 # about 125 to 170 words a minute and conversation faster (Tauroza & Allison 1990). The other rows are set the same
 # way and checked on this list's own easiest and hardest videos.
 PACE_LIMITS = {
-    "en": (120, 165),
-    "de": (105, 145),
+    "en": (120, 170),
+    "de": (110, 155),
     "fr": (125, 175),
     "es": (120, 170),
     "ja": (230, 340),
@@ -60,8 +60,10 @@ PACE_LIMITS = {
 }
 # Quiet stretches longer than this after a caption line starts are not speech, so music and pictures don't slow a video.
 LONGEST_LINE_SECONDS = 12
-# Share of the words said that must be within a level before we call the video that level (Laufer 1989: 95%).
-WORD_COVERAGE = 0.95
+# Share of the words said that must be within a level before we call the video that level. People follow spoken
+# stories well when they know 90 to 95% of the words (van Zeeland & Schmitt 2013), and at 90% the result agrees best
+# with the levels BBC Learning English and Easy English give their own videos.
+WORD_COVERAGE = 0.90
 FEWEST_WORDS = 150
 
 CLOCK = re.compile(r"^(?:(\d+):)?(\d{1,2}):(\d{2})")
@@ -178,8 +180,9 @@ FILLERS = {"uh", "um", "hmm", "mm", "ah", "oh", "er", "huh", "yeah"}
 
 def english_level(text: str, pace_name: str) -> tuple[str, dict[str, float]] | None:
     """
-    The easiest level whose words, with all easier ones, are at least 95% of the words said; C1 when even B2 is
-    not enough. Fast speech counts one step harder. Words said once that no list has (mostly names) are left out.
+    The easiest level whose words, with all easier ones, are at least 90% of the words said; C1 when even B2 is not
+    enough. Fast speech counts one step harder and is never below B2, because the CEFR expects a B1 listener to need
+    slow and clear speech. Words said once that no list has (mostly names) are left out.
     """
     levels = english_levels()
     counts = Counter(word.lower() for word in re.findall(r"[A-Za-z]+(?:['’][A-Za-z]+)*", text))
@@ -201,7 +204,7 @@ def english_level(text: str, pace_name: str) -> tuple[str, dict[str, float]] | N
         coverage[level] = running / total
     step = next((CEFR.index(level) for level in CEFR[:4] if coverage[level] >= WORD_COVERAGE), CEFR.index("C1"))
     if pace_name == "fast":
-        step = min(step + 1, CEFR.index("C1"))
+        step = min(max(step + 1, CEFR.index("B2")), CEFR.index("C1"))
     return CEFR[step], coverage
 
 
