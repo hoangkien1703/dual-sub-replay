@@ -25,7 +25,9 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
   every new write path must set both the same way;
   `PracticeTransfer.kt` handles JSON/Anki TSV transfer. `data/ImmersionRepository.kt` keeps
   watched time per local day and language in a separate SQLite database; `ImmersionStats.kt`
-  holds the testable tracking, batching and aggregation used by `ui/ProgressScreen.kt`, which also lists known words per language (`KnownWordsRepository.allKnown`). App preferences use Android
+  holds the testable tracking, batching and aggregation used by `ui/ProgressScreen.kt`, which also lists known words per language (`KnownWordsRepository.allKnown`).
+  Its month is a calendar ([spec](../../specs/2026-12-24-study-calendar.md)): `data/StudyCalendar.kt` works out the days,
+  `ui/StudyCalendar.kt` draws them. Days before the first saved day are shown as unknown, never as missed. App preferences use Android
   SharedPreferences. `ui/WordPronouncer.kt` manages Android speech-engine fallback; Japanese words
   are spoken from their kana reading (`spokenText` in `ui/Pronunciation.kt`), not the kanji.
   `ui/PhraseSelection.kt` owns word/phrase selection in subtitle lines and its Copy /

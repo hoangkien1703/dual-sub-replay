@@ -45,6 +45,11 @@
     <string name="onboarding_progress_period_year">Tahun</string>
     <string name="onboarding_progress_period_all">Semua</string>
     <string name="onboarding_progress_bar_description">%1$s: %2$s</string>
+    <string name="study_calendar_previous_month">Bulan sebelumnya</string>
+    <string name="study_calendar_next_month">Bulan berikutnya</string>
+    <plurals name="study_calendar_days">
+        <item quantity="other">%1$d hari</item>
+    </plurals>
     <string name="onboarding_progress_languages">Bahasa</string>
     <string name="onboarding_progress_no_time_in_period">Belum ada waktu pada periode ini.</string>
     <string name="onboarding_progress_language_counts">%1$s · %2$s</string>

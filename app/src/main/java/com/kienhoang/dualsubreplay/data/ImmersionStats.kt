@@ -180,19 +180,24 @@ internal fun languageBreakdown(
     period: ImmersionPeriod,
     today: LocalDate,
     firstDayOfWeek: DayOfWeek,
-): List<LanguageTime> {
-    val range = periodRange(period, today, firstDayOfWeek)
-    return days
+): List<LanguageTime> = languageBreakdown(days, periodRange(period, today, firstDayOfWeek))
+
+/** Languages practiced in [range], or ever when it is null, most time first. */
+internal fun languageBreakdown(
+    days: List<ImmersionDay>,
+    range: ClosedRange<LocalDate>?,
+): List<LanguageTime> =
+    days
         .filter { range == null || it.day in range }
         .groupBy { it.language }
         .map { (language, rows) -> LanguageTime(language, rows.sumOf { it.ms }, rows.sumOf { it.videos }) }
         .filter { it.ms > 0 }
         .sortedWith(compareByDescending<LanguageTime> { it.ms }.thenBy { it.language })
-}
 
 /**
- * Chart buckets: week days, month days, year months, or one bar per year since the first record.
- * Week days and months are labeled with their narrow names in [locale] ("M", "T", ... in English).
+ * Chart buckets: week days, year months, or one bar per year since the first record. A month has no bars: the
+ * study calendar shows it ([studyMonth]). Week days and months are labeled with their narrow names in [locale]
+ * ("M", "T", ... in English).
  */
 internal fun periodBars(
     days: List<ImmersionDay>,
@@ -210,11 +215,7 @@ internal fun periodBars(
                 ImmersionBar(day.dayOfWeek.getDisplayName(TextStyle.NARROW, locale), byDay[day] ?: 0L, day == today)
             }
         }
-        ImmersionPeriod.MONTH ->
-            (1..today.lengthOfMonth()).map { dayOfMonth ->
-                val day = today.withDayOfMonth(dayOfMonth)
-                ImmersionBar(dayOfMonth.toString(), byDay[day] ?: 0L, day == today)
-            }
+        ImmersionPeriod.MONTH -> emptyList()
         ImmersionPeriod.YEAR ->
             (1..12).map { month ->
                 val ms = byDay.filterKeys { it.year == today.year && it.monthValue == month }.values.sum()

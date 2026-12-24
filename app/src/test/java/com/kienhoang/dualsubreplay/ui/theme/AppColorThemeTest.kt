@@ -3,12 +3,15 @@ package com.kienhoang.dualsubreplay.ui.theme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
+import com.kienhoang.dualsubreplay.data.StudyDayLevel
 import com.kienhoang.dualsubreplay.ui.APP_COLOR_THEME_PREFERENCE
 import com.kienhoang.dualsubreplay.ui.AppColorThemeOption
+import com.kienhoang.dualsubreplay.ui.AppThemeAccentOption
 import com.kienhoang.dualsubreplay.ui.DEFAULT_APP_COLOR_THEME_KEY
 import com.kienhoang.dualsubreplay.ui.DEFAULT_APP_THEME_ACCENT_KEY
 import com.kienhoang.dualsubreplay.ui.RESETTABLE_SETTING_KEYS
 import com.kienhoang.dualsubreplay.ui.storedAppColorTheme
+import com.kienhoang.dualsubreplay.ui.studyDayColors
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -67,6 +70,25 @@ class AppColorThemeTest {
         assertTrue(contrast(light.onSurface, light.surface) >= 7f)
         assertTrue(contrast(light.onSurfaceVariant, light.surfaceContainer) >= 4.5f)
         assertTrue(contrast(light.primary, light.surface) >= 3f)
+    }
+
+    @Test
+    fun calendarDaysAreReadableAndTellTheLevelsApartInEveryThemeAndAccent() {
+        for (theme in AppColorThemeOption.entries) {
+            for (accent in AppThemeAccentOption.entries) {
+                val colors = dualSubColorScheme(accent.key, theme.key)
+                val fills =
+                    StudyDayLevel.entries.map { level ->
+                        val (fill, text) = studyDayColors(level, colors)
+                        val behind = if (level == StudyDayLevel.NONE) colors.background else fill
+                        assertTrue("${theme.key} ${accent.key} $level", contrast(text, behind) >= 4.5f)
+                        behind
+                    }
+                fills.zipWithNext().forEach { (less, more) ->
+                    assertTrue("${theme.key} ${accent.key}", contrast(less, more) >= 1.25f)
+                }
+            }
+        }
     }
 
     @Test
