@@ -47,12 +47,18 @@ internal fun sessionPlaybackState(playback: WebVideoPlayback?): Int =
         else -> PlaybackStateCompat.STATE_PLAYING
     }
 
+/**
+ * Play and Pause are both always offered: Android drops a press of the one that is not, and the app may
+ * learn up to a few seconds late that the page's video paused or plays. Sending Pause to a paused video
+ * does nothing, so offering both is safe.
+ */
 internal fun sessionActions(playback: WebVideoPlayback?): Long {
     if (playback == null) return 0L
-    val toggle = PlaybackStateCompat.ACTION_PLAY_PAUSE or PlaybackStateCompat.ACTION_STOP
-    val playOrPause = if (playback.paused) PlaybackStateCompat.ACTION_PLAY else PlaybackStateCompat.ACTION_PAUSE
+    val buttons =
+        PlaybackStateCompat.ACTION_PLAY or PlaybackStateCompat.ACTION_PAUSE or
+            PlaybackStateCompat.ACTION_PLAY_PAUSE or PlaybackStateCompat.ACTION_STOP
     val seek = if (playback.durationMs != null) PlaybackStateCompat.ACTION_SEEK_TO else 0L
-    return toggle or playOrPause or seek
+    return buttons or seek
 }
 
 /**

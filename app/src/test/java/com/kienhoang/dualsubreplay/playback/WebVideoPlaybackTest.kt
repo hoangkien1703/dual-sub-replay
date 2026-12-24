@@ -116,7 +116,9 @@ class WebVideoPlaybackTest {
         assertTrue(playingActions and PlaybackStateCompat.ACTION_PAUSE != 0L)
         assertTrue(playingActions and PlaybackStateCompat.ACTION_PLAY_PAUSE != 0L)
         assertTrue(playingActions and PlaybackStateCompat.ACTION_SEEK_TO != 0L)
-        assertTrue(sessionActions(paused) and PlaybackStateCompat.ACTION_PLAY != 0L)
+        // The page may have changed since the last look: a press of either must still arrive.
+        assertEquals(playingActions, sessionActions(paused))
+        assertTrue(playingActions and PlaybackStateCompat.ACTION_PLAY != 0L)
     }
 
     @Test
@@ -160,6 +162,7 @@ class WebVideoPlaybackTest {
                 WEB_VIDEO_STATE_SCRIPT,
                 webVideoCommandScript(WebVideoCommand.Play),
                 webVideoCommandScript(WebVideoCommand.Pause),
+                webVideoCommandScript(WebVideoCommand.Toggle),
                 webVideoCommandScript(WebVideoCommand.SeekTo(5_000)),
                 WEB_KEEP_PLAYING_WHEN_HIDDEN_SCRIPT,
             )
@@ -172,19 +175,58 @@ class WebVideoPlaybackTest {
     }
 
     @Test
-    fun earphoneToggleSendsTheOppositeCommand() {
+    fun theToggleButtonLetsThePageDecide() {
         val sent = mutableListOf<WebVideoCommand>()
         val token = WebVideoBridge.bindCommands { sent += it }
         try {
+            WebVideoBridge.toggle()
+            assertEquals("No video, nothing to press", emptyList<WebVideoCommand>(), sent)
             WebVideoBridge.publish(playing)
             WebVideoBridge.toggle()
-            WebVideoBridge.publish(paused)
+            WebVideoBridge.publish(null, sessionPlayback = paused)
             WebVideoBridge.toggle()
-            assertEquals(listOf(WebVideoCommand.Pause, WebVideoCommand.Play), sent)
+            assertEquals("Also between two videos", listOf(WebVideoCommand.Toggle, WebVideoCommand.Toggle), sent)
         } finally {
             WebVideoBridge.unbindCommands(token)
         }
         assertNull(WebVideoBridge.playback.value)
+        assertEquals(WebVideoCommand.Play, toggledTo("\"play\""))
+        assertEquals(WebVideoCommand.Pause, toggledTo("\"pause\""))
+        assertNull("The other commands answer true, and a page without a video null", toggledTo("true") ?: toggledTo("null"))
+    }
+
+    @Test
+    fun aMomentWithoutAnAnswerKeepsTheMediaSession() {
+        val gap = PlaybackGap()
+        assertNull(gap.shown(null, 0))
+        assertEquals(paused, gap.shown(paused, 1_000))
+        assertEquals("The next video is loading", paused, gap.shown(null, 6_000))
+        val next = playing.copy(videoId = "abcdefghijk")
+        assertEquals(next, gap.shown(next, 11_000))
+        assertEquals(next, gap.shown(null, 11_000 + PLAYBACK_GAP_MS))
+        assertNull(gap.shown(null, 11_001 + PLAYBACK_GAP_MS))
+        gap.shown(playing, 60_000)
+        gap.leftVideoPage()
+        assertNull("Back on the home page the session ends at once", gap.shown(null, 60_500))
+    }
+
+    @Test
+    fun aPressThatDidNothingLeavesALine() {
+        assertNull(earphoneProblem(WebVideoCommand.Pause, playing, paused))
+        assertNull(earphoneProblem(WebVideoCommand.Play, paused, playing))
+        assertNull(earphoneProblem(WebVideoCommand.Toggle, playing, paused))
+        assertEquals("play while paused: still paused", earphoneProblem(WebVideoCommand.Play, paused, paused))
+        assertEquals("pause while playing: still playing", earphoneProblem(WebVideoCommand.Pause, playing, playing))
+        assertEquals("one button while paused: still paused", earphoneProblem(WebVideoCommand.Toggle, paused, paused))
+        assertEquals("pause while paused: already paused", earphoneProblem(WebVideoCommand.Pause, paused, paused))
+        assertEquals("play while playing: already playing", earphoneProblem(WebVideoCommand.Play, playing, playing))
+        assertEquals("play while no video: no video", earphoneProblem(WebVideoCommand.Play, null, null))
+        assertNull(earphoneProblem(WebVideoCommand.SeekTo(0), playing, playing))
+
+        val lines = mutableListOf<String>()
+        val log = EarphonePressLog { lines += it }
+        repeat(9) { log.onChecked(WebVideoCommand.Play, paused, paused) }
+        assertEquals(5, lines.size)
     }
 
     @Test

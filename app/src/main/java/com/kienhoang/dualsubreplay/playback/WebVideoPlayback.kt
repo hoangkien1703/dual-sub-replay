@@ -42,8 +42,11 @@ internal class OffScreenAdResume {
     fun learnerCommand(command: WebVideoCommand) {
         when (command) {
             WebVideoCommand.Pause -> learnerPaused = true
+
             WebVideoCommand.Play -> learnerPaused = false
-            is WebVideoCommand.SeekTo -> Unit
+
+            // The page answers a toggle with Play or Pause, which then comes here.
+            WebVideoCommand.Toggle, is WebVideoCommand.SeekTo -> Unit
         }
     }
 
@@ -82,6 +85,9 @@ internal sealed interface WebVideoCommand {
 
     data object Pause : WebVideoCommand
 
+    /** One button for both: pauses a playing video and plays a paused one, as the page has it at that moment. */
+    data object Toggle : WebVideoCommand
+
     data class SeekTo(
         val positionMs: Long,
     ) : WebVideoCommand
@@ -96,10 +102,19 @@ internal object WebVideoBridge {
     private val mutablePlayback = MutableStateFlow<WebVideoPlayback?>(null)
     val playback: StateFlow<WebVideoPlayback?> = mutablePlayback.asStateFlow()
 
+    private val mutableSessionPlayback = MutableStateFlow<WebVideoPlayback?>(null)
+
+    /** What the media session shows: [playback], and the last one while the page moves to its next video ([PlaybackGap]). */
+    val sessionPlayback: StateFlow<WebVideoPlayback?> = mutableSessionPlayback.asStateFlow()
+
     private var commandHandler: ((WebVideoCommand) -> Unit)? = null
 
-    fun publish(playback: WebVideoPlayback?) {
+    fun publish(
+        playback: WebVideoPlayback?,
+        sessionPlayback: WebVideoPlayback? = playback,
+    ) {
         mutablePlayback.value = playback
+        mutableSessionPlayback.value = sessionPlayback
     }
 
     fun bindCommands(handler: (WebVideoCommand) -> Unit): Any {
@@ -110,7 +125,7 @@ internal object WebVideoBridge {
     fun unbindCommands(token: Any) {
         if (commandHandler !== token) return
         commandHandler = null
-        mutablePlayback.value = null
+        publish(null)
     }
 
     fun send(command: WebVideoCommand) {
@@ -119,8 +134,38 @@ internal object WebVideoBridge {
 
     /** Earphone touch and the notification button: pause a playing video, resume a paused one. */
     fun toggle() {
-        val current = playback.value ?: return
-        send(if (current.paused) WebVideoCommand.Play else WebVideoCommand.Pause)
+        if (sessionPlayback.value != null) send(WebVideoCommand.Toggle)
+    }
+}
+
+/** How long a video page may go without a readable video before its media session ends. */
+internal const val PLAYBACK_GAP_MS = 15_000L
+
+/**
+ * While the page moves to its next video, its state is unreadable for a moment. Ending the media session
+ * then would leave the earphone button without an app: off screen Android does not let it start again.
+ * So the last state stays for up to [PLAYBACK_GAP_MS]; leaving the video page ends it at once.
+ */
+internal class PlaybackGap {
+    private var last: WebVideoPlayback? = null
+    private var lastAtMs = 0L
+
+    /** What the session shows after a look at a video page that found [read]. */
+    fun shown(
+        read: WebVideoPlayback?,
+        nowMs: Long,
+    ): WebVideoPlayback? {
+        if (read != null) {
+            last = read
+            lastAtMs = nowMs
+        } else if (nowMs - lastAtMs > PLAYBACK_GAP_MS) {
+            last = null
+        }
+        return last
+    }
+
+    fun leftVideoPage() {
+        last = null
     }
 }
 
@@ -262,12 +307,24 @@ internal val WEB_VIDEO_STATE_SCRIPT: String =
     })();
     """.trimIndent()
 
+private const val PLAY_PAGE_VIDEO = "const request = video.play(); if (request && request.catch) request.catch(function() {});"
+
+/** Runs [command] on the page video. A [WebVideoCommand.Toggle] answers what it did; see [toggledTo]. */
 internal fun webVideoCommandScript(command: WebVideoCommand): String {
     val action =
         when (command) {
-            WebVideoCommand.Play ->
-                "const request = video.play(); if (request && request.catch) request.catch(function() {});"
-            WebVideoCommand.Pause -> "video.pause();"
+            WebVideoCommand.Play -> {
+                PLAY_PAGE_VIDEO
+            }
+
+            WebVideoCommand.Pause -> {
+                "video.pause();"
+            }
+
+            WebVideoCommand.Toggle -> {
+                "if (video.paused || video.ended) { $PLAY_PAGE_VIDEO return 'play'; }\nvideo.pause(); return 'pause';"
+            }
+
             is WebVideoCommand.SeekTo -> {
                 val seconds = command.positionMs.coerceAtLeast(0) / 1000.0
                 // The time belongs to the video: during an ad it would jump inside the ad.
@@ -283,6 +340,14 @@ internal fun webVideoCommandScript(command: WebVideoCommand): String {
         })();
         """.trimIndent()
 }
+
+/** What a [WebVideoCommand.Toggle] did on the page, from its script's answer; null when there was no video. */
+internal fun toggledTo(answer: String?): WebVideoCommand? =
+    when (answer) {
+        "\"play\"" -> WebVideoCommand.Play
+        "\"pause\"" -> WebVideoCommand.Pause
+        else -> null
+    }
 
 /** Origins document-start page scripts are injected into before the page's own scripts. */
 internal val VIDEO_SITE_DOCUMENT_START_ORIGINS =

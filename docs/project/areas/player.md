@@ -33,7 +33,11 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
   sends play/pause/seek back as page scripts. A playing video is not paused when the app leaves
   the screen, and `WEB_KEEP_PLAYING_WHEN_HIDDEN_SCRIPT` always tells YouTube's page it is visible
   so it keeps playing without Premium too (owner decision 2026-10-13). See the
-  [spec](../../specs/archive/2026-10-13-background-play-and-earphone-controls.md).
+  [spec](../../specs/archive/2026-10-13-background-play-and-earphone-controls.md). That state can be a
+  few seconds old, so never let it decide a button press: Play and Pause are always both offered, a
+  one-button press is a `Toggle` the page decides, and `PlaybackGap` keeps the session while the page
+  moves to its next video ([spec](../../specs/2026-12-24-earphone-button.md)). Never turn a Pause into a
+  play: earphones send Pause when taken out of the ear.
 
 ## Invariants
 

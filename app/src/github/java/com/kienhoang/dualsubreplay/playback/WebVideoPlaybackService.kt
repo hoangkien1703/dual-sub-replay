@@ -57,6 +57,7 @@ class WebVideoPlaybackService : Service() {
     private var artwork: Bitmap? = null
     private var fetchedChannel = ""
     private var detailsJob: Job? = null
+    private var pressCheck: Job? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -64,7 +65,7 @@ class WebVideoPlaybackService : Service() {
         createChannel()
         session =
             MediaSessionCompat(this, "DualSubReplay").apply {
-                setCallback(EarphoneSessionCallback(WebVideoBridge::send))
+                setCallback(EarphoneSessionCallback(WebVideoBridge::send) { watchPress(it) })
                 setSessionActivity(openAppIntent())
                 isActive = true
             }
@@ -77,7 +78,7 @@ class WebVideoPlaybackService : Service() {
     ): Int {
         if (intent?.action == ACTION_TOGGLE) WebVideoBridge.toggle()
         // startForegroundService needs startForeground before anything stops the service.
-        show(WebVideoBridge.playback.value, startedAsForeground = true)
+        show(WebVideoBridge.sessionPlayback.value, startedAsForeground = true)
         if (!following) {
             following = true
             scope.launch { followPageVideo() }
@@ -86,7 +87,7 @@ class WebVideoPlaybackService : Service() {
     }
 
     private suspend fun followPageVideo() {
-        WebVideoBridge.playback.collectLatest { playback ->
+        WebVideoBridge.sessionPlayback.collectLatest { playback ->
             show(playback)
             // Re-check after the paused grace period even when nothing else changes.
             while (playback != null && playback.paused) {
@@ -323,6 +324,17 @@ class WebVideoPlaybackService : Service() {
     }
 
     private fun notificationManager(): NotificationManager = getSystemService(NotificationManager::class.java)
+
+    /** Looks a moment after an earphone press whether the video did what was asked. */
+    private fun watchPress(command: WebVideoCommand) {
+        val before = WebVideoBridge.sessionPlayback.value
+        pressCheck?.cancel()
+        pressCheck =
+            scope.launch {
+                delay(EARPHONE_PRESS_CHECK_MS)
+                EarphonePressLog.Shared.onChecked(command, before, WebVideoBridge.playback.value)
+            }
+    }
 
     companion object {
         @Volatile
