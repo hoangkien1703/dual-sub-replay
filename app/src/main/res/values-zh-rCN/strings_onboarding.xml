@@ -45,6 +45,11 @@
     <string name="onboarding_progress_period_year">年</string>
     <string name="onboarding_progress_period_all">全部</string>
     <string name="onboarding_progress_bar_description">%1$s：%2$s</string>
+    <string name="study_calendar_previous_month">上个月</string>
+    <string name="study_calendar_next_month">下个月</string>
+    <plurals name="study_calendar_days">
+        <item quantity="other">%1$d 天</item>
+    </plurals>
     <string name="onboarding_progress_languages">语言</string>
     <string name="onboarding_progress_no_time_in_period">此期间还没有记录。</string>
     <string name="onboarding_progress_language_counts">%1$s · %2$s</string>

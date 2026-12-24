@@ -45,6 +45,11 @@
     <string name="onboarding_progress_period_year">연</string>
     <string name="onboarding_progress_period_all">전체</string>
     <string name="onboarding_progress_bar_description">%1$s: %2$s</string>
+    <string name="study_calendar_previous_month">이전 달</string>
+    <string name="study_calendar_next_month">다음 달</string>
+    <plurals name="study_calendar_days">
+        <item quantity="other">%1$d일</item>
+    </plurals>
     <string name="onboarding_progress_languages">언어</string>
     <string name="onboarding_progress_no_time_in_period">이 기간에는 아직 기록이 없어요.</string>
     <string name="onboarding_progress_language_counts">%1$s · %2$s</string>

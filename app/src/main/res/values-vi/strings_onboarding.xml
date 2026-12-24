@@ -45,6 +45,11 @@
     <string name="onboarding_progress_period_year">Năm</string>
     <string name="onboarding_progress_period_all">Tất cả</string>
     <string name="onboarding_progress_bar_description">%1$s: %2$s</string>
+    <string name="study_calendar_previous_month">Tháng trước</string>
+    <string name="study_calendar_next_month">Tháng sau</string>
+    <plurals name="study_calendar_days">
+        <item quantity="other">%1$d ngày</item>
+    </plurals>
     <string name="onboarding_progress_languages">Ngôn ngữ</string>
     <string name="onboarding_progress_no_time_in_period">Chưa có thời gian xem trong khoảng này.</string>
     <string name="onboarding_progress_language_counts">%1$s · %2$s</string>

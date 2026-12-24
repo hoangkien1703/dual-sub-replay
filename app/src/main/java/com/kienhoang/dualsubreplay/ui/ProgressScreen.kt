@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.DAILY_GOAL_CHOICES
@@ -50,6 +51,7 @@ import com.kienhoang.dualsubreplay.data.ImmersionDurationStyle
 import com.kienhoang.dualsubreplay.data.ImmersionPeriod
 import com.kienhoang.dualsubreplay.data.ImmersionRepository
 import com.kienhoang.dualsubreplay.data.KnownWordsRepository
+import com.kienhoang.dualsubreplay.data.LanguageTime
 import com.kienhoang.dualsubreplay.data.SavedWord
 import com.kienhoang.dualsubreplay.data.currentStreak
 import com.kienhoang.dualsubreplay.data.goalProgress
@@ -57,12 +59,14 @@ import com.kienhoang.dualsubreplay.data.immersionDuration
 import com.kienhoang.dualsubreplay.data.immersionTotals
 import com.kienhoang.dualsubreplay.data.languageBreakdown
 import com.kienhoang.dualsubreplay.data.periodBars
+import com.kienhoang.dualsubreplay.data.periodRange
 import com.kienhoang.dualsubreplay.translation.TranslationLanguages
 import com.kienhoang.dualsubreplay.ui.theme.FilterChip
 import com.kienhoang.dualsubreplay.ui.theme.TextButton
 import kotlinx.coroutines.CancellationException
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.temporal.WeekFields
 
 @Composable
@@ -87,6 +91,12 @@ internal fun ProgressScreen(
                 emptyList()
             }
     }
+    // Asked again on every return to the app: the day, or the time zone, may have changed meanwhile.
+    var today by remember { mutableStateOf(LocalDate.now()) }
+    LifecycleStartEffect(Unit) {
+        today = LocalDate.now()
+        onStopOrDispose {}
+    }
     LaunchedEffect(Unit) {
         try {
             repository.refresh()
@@ -108,7 +118,7 @@ internal fun ProgressScreen(
                     savedWordsByLanguage = remember(savedWords) { savedWordsByLanguage(savedWords) },
                     knownWords = knownWords,
                     goalMinutes = goalMinutes,
-                    today = LocalDate.now(),
+                    today = today,
                     firstDayOfWeek = WeekFields.of(LocalConfiguration.current.locales[0]).firstDayOfWeek,
                     error = if (loadFailed) stringResource(R.string.onboarding_progress_load_error) else null,
                     onGoalChange = onGoalChange,
@@ -144,16 +154,10 @@ internal fun ProgressContent(
     onGoalChange: (Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var period by remember { mutableStateOf(ImmersionPeriod.WEEK) }
     var editingGoal by remember { mutableStateOf(false) }
     val totals = remember(days, today, firstDayOfWeek) { immersionTotals(days, today, firstDayOfWeek) }
     val streak = remember(days, today, goalMinutes) { currentStreak(days, today, goalMinutes) }
     val interfaceLocale = currentInterfaceLocale()
-    val bars =
-        remember(days, period, today, firstDayOfWeek, interfaceLocale) {
-            periodBars(days, period, today, firstDayOfWeek, interfaceLocale)
-        }
-    val languages = remember(days, period, today, firstDayOfWeek) { languageBreakdown(days, period, today, firstDayOfWeek) }
 
     Column(
         Modifier.padding(16.dp).verticalScroll(rememberScrollState()).testTag("progress_screen"),
@@ -187,36 +191,7 @@ internal fun ProgressContent(
             StatTile(stringResource(R.string.onboarding_progress_total), totals.totalMs, Modifier.weight(1f).testTag("progress_total"))
         }
         MilestoneBadges(totals.totalMs)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ImmersionPeriod.entries.forEach { choice ->
-                FilterChip(
-                    selected = period == choice,
-                    onClick = { period = choice },
-                    label = { Text(stringResource(periodLabelRes(choice))) },
-                    modifier = Modifier.testTag("progress_period_${choice.name.lowercase()}"),
-                )
-            }
-        }
-        ImmersionBarChart(bars)
-        Text(stringResource(R.string.onboarding_progress_languages), style = MaterialTheme.typography.titleMedium)
-        if (languages.isEmpty()) {
-            Text(
-                stringResource(R.string.onboarding_progress_no_time_in_period),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        val periodMs = languages.sumOf { it.ms }.coerceAtLeast(1L)
-        languages.forEach { language ->
-            LanguageTimeRow(
-                name = languageDisplayName(language.language, interfaceLocale),
-                ms = language.ms,
-                share = language.ms.toFloat() / periodMs,
-                videos = language.videos,
-                savedWords = savedWordsByLanguage[language.language] ?: 0,
-                modifier = Modifier.testTag("progress_language_${language.language}"),
-            )
-        }
+        PeriodSection(days, savedWordsByLanguage, goalMinutes, today, firstDayOfWeek)
         if (knownWords.isNotEmpty()) {
             Text(stringResource(R.string.study_known_words_title), style = MaterialTheme.typography.titleMedium)
             knownWords.forEach { (language, count) ->
@@ -241,6 +216,98 @@ internal fun ProgressContent(
                 editingGoal = false
             },
             onDismiss = { editingGoal = false },
+        )
+    }
+}
+
+/** The watched time of one week, month, year or ever: its chart or calendar, then its languages. */
+@Composable
+private fun PeriodSection(
+    days: List<ImmersionDay>,
+    savedWordsByLanguage: Map<String, Int>,
+    goalMinutes: Int,
+    today: LocalDate,
+    firstDayOfWeek: DayOfWeek,
+) {
+    var period by remember { mutableStateOf(ImmersionPeriod.MONTH) }
+    // Null is the current month, so the calendar moves on with it.
+    var pickedMonth by remember { mutableStateOf<YearMonth?>(null) }
+    var pickedDay by remember { mutableStateOf<LocalDate?>(null) }
+    val month = pickedMonth ?: YearMonth.from(today)
+    val range =
+        remember(period, month, pickedDay, today, firstDayOfWeek) {
+            val day = pickedDay
+            when {
+                period != ImmersionPeriod.MONTH -> periodRange(period, today, firstDayOfWeek)
+                day != null -> day..day
+                else -> month.atDay(1)..month.atEndOfMonth()
+            }
+        }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ImmersionPeriod.entries.forEach { choice ->
+            FilterChip(
+                selected = period == choice,
+                onClick = { period = choice },
+                label = { Text(stringResource(periodLabelRes(choice))) },
+                modifier = Modifier.testTag("progress_period_${choice.name.lowercase()}"),
+            )
+        }
+    }
+    if (period == ImmersionPeriod.MONTH) {
+        StudyCalendar(
+            days = days,
+            month = month,
+            selectedDay = pickedDay,
+            today = today,
+            firstDayOfWeek = firstDayOfWeek,
+            goalMinutes = goalMinutes,
+            onMonthChange = {
+                pickedMonth = it.takeUnless { picked -> picked == YearMonth.from(today) }
+                pickedDay = null
+            },
+            onDaySelect = { pickedDay = it },
+        )
+    } else {
+        val interfaceLocale = currentInterfaceLocale()
+        ImmersionBarChart(
+            remember(days, period, today, firstDayOfWeek, interfaceLocale) {
+                periodBars(days, period, today, firstDayOfWeek, interfaceLocale)
+            },
+        )
+    }
+    PeriodLanguages(
+        languages = remember(days, range) { languageBreakdown(days, range) },
+        savedWordsByLanguage = savedWordsByLanguage,
+        // A picked day or an earlier month without time needs no words: the calendar shows it.
+        saysWhenEmpty = period != ImmersionPeriod.MONTH || (pickedMonth == null && pickedDay == null),
+    )
+}
+
+@Composable
+private fun PeriodLanguages(
+    languages: List<LanguageTime>,
+    savedWordsByLanguage: Map<String, Int>,
+    saysWhenEmpty: Boolean,
+) {
+    if (languages.isEmpty() && !saysWhenEmpty) return
+    val interfaceLocale = currentInterfaceLocale()
+    Text(stringResource(R.string.onboarding_progress_languages), style = MaterialTheme.typography.titleMedium)
+    if (languages.isEmpty()) {
+        Text(
+            stringResource(R.string.onboarding_progress_no_time_in_period),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    val periodMs = languages.sumOf { it.ms }.coerceAtLeast(1L)
+    languages.forEach { language ->
+        LanguageTimeRow(
+            name = languageDisplayName(language.language, interfaceLocale),
+            ms = language.ms,
+            share = language.ms.toFloat() / periodMs,
+            videos = language.videos,
+            savedWords = savedWordsByLanguage[language.language] ?: 0,
+            modifier = Modifier.testTag("progress_language_${language.language}"),
         )
     }
 }
@@ -332,12 +399,10 @@ private fun StatTile(
 @Composable
 private fun ImmersionBarChart(bars: List<ImmersionBar>) {
     val maxMs = bars.maxOfOrNull { it.ms }?.coerceAtLeast(1L) ?: 1L
-    // Thirty-one day labels do not fit on a phone; label every seventh bar and the current one.
-    val sparseLabels = bars.size > 12
     Column(Modifier.fillMaxWidth().testTag("progress_chart")) {
         Row(
             Modifier.fillMaxWidth().height(120.dp),
-            horizontalArrangement = Arrangement.spacedBy(if (sparseLabels) 2.dp else 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.Bottom,
         ) {
             bars.forEach { bar ->
@@ -356,10 +421,10 @@ private fun ImmersionBarChart(bars: List<ImmersionBar>) {
             }
         }
         Spacer(Modifier.height(4.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (sparseLabels) 2.dp else 6.dp)) {
-            bars.forEachIndexed { index, bar ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            bars.forEach { bar ->
                 Text(
-                    if (!sparseLabels || index % 7 == 0 || bar.current) bar.label else "",
+                    bar.label,
                     style = MaterialTheme.typography.labelSmall,
                     color = if (bar.current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

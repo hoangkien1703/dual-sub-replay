@@ -152,7 +152,8 @@ class ImmersionStatsTest {
         assertEquals(listOf("M", "T", "W", "T", "F", "S", "S"), week.map { it.label })
         assertEquals(15 * 60_000L, week[2].ms)
         assertTrue(week[2].current)
-        assertEquals(30, periodBars(days, ImmersionPeriod.MONTH, today, monday, Locale.ENGLISH).size)
+        // The study calendar shows the month.
+        assertEquals(emptyList<ImmersionBar>(), periodBars(days, ImmersionPeriod.MONTH, today, monday, Locale.ENGLISH))
         val year = periodBars(days, ImmersionPeriod.YEAR, today, monday, Locale.ENGLISH)
         assertEquals(12, year.size)
         assertEquals(listOf("J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"), year.map { it.label })
