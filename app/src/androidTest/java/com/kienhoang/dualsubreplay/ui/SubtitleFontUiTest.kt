@@ -91,9 +91,9 @@ class SubtitleFontUiTest {
         composeRule.waitForIdle()
     }
 
-    private fun lineWidth(): Float =
+    private fun lineWidth(text: String = "Little by little, will win"): Float =
         composeRule
-            .onNodeWithText("Little by little, will win", useUnmergedTree = true)
+            .onNodeWithText(text, useUnmergedTree = true)
             .fetchSemanticsNode()
             .size.width
             .toFloat()
@@ -116,6 +116,30 @@ class SubtitleFontUiTest {
         preferences.edit().remove(SUBTITLE_FONT_PREFERENCE).commit()
         composeRule.waitUntil(5_000) { lineWidth() == withTheAppFont }
         composeRule.waitUntil(5_000) { !fontFolder.exists() }
+    }
+
+    /** Explore draws its own line over a phone video, small on the page and larger in full screen. */
+    @Test
+    fun aPickedFontDrawsExploresLineOverTheVideoToo() {
+        val small = SubtitleSegment(1, 0, 2_000, "Little by little, will win", "Từng chút một, rồi sẽ thắng")
+        val fullScreen = SubtitleSegment(2, 2_000, 4_000, "Practice makes perfect", "Có công mài sắt, có ngày nên kim")
+        composeRule.setContent {
+            DualSubTheme {
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    Column(Modifier.padding(6.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        VideoLine(small, compact = true, modifier = Modifier)
+                        VideoLine(fullScreen, compact = false, modifier = Modifier)
+                    }
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        val texts = listOf(small, fullScreen).flatMap { listOf(it.originalText, checkNotNull(it.translatedText)) }
+        val withTheAppFont = texts.map(::lineWidth)
+
+        assertTrue(pickAFont())
+        composeRule.waitUntil(5_000) { texts.map(::lineWidth).zip(withTheAppFont).all { (own, app) -> own != app } }
+        saveUiEvidence("subtitle-font-own-explore", composeRule.onRoot().captureToImage())
     }
 
     @Test
