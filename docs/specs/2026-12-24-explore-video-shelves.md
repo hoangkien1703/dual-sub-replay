@@ -2,7 +2,7 @@
 
 ## Status
 
-Implemented (GitHub build only); waits for the owner's phone test before it merges.
+Implemented (GitHub build only) in PR #569, merged 2026-12-25 after the owner tried the test build.
 
 ## Context & goals
 
@@ -81,4 +81,4 @@ Reaches the APK, no label. Later PRs that change only the list can use `release:
 
 - Implementation & deviations: 187 videos in 7 languages (English, Japanese, Chinese, Korean, Spanish, French,
   German). Each was opened, and has captions in its own language, on 2026-12-24.
-- Validation (passed / failed / not run): see the PR.
+- Validation (passed / failed / not run): see PR #569.
