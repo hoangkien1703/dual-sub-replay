@@ -1,6 +1,6 @@
 # Privacy overview
 
-DualSub Replay works without an account and has no analytics or advertising SDK. On supported Google Play builds, optional Google sign-in uses Supabase in Singapore to merge saved words (including notes, translations and video context), review state, daily totals and shareable settings. The service processes your Google account ID, name, email, profile picture link and session details for sign-in and keeps deletion records to prevent old words returning. See [account deletion and retention](site/privacy/index.html#delete-account). Signing out stops sync and leaves local data intact.
+DualSub Replay works without an account and has no analytics or advertising SDK. On supported Google Play builds, optional Google sign-in uses Supabase in Singapore to merge saved words (including notes, translations and video context), review state, daily totals and shareable settings. The service processes your Google account ID, name, email, profile picture link and session details for sign-in and keeps deletion records to prevent old words returning. See [account deletion and retention](site/privacy/index.html#delete-account). Signing out stops sync and leaves local data intact. "Use another account" puts the first account's words aside on the phone, where they stay until you sign in with that account again or clear app storage.
 
 ## Information handled by the app
 
