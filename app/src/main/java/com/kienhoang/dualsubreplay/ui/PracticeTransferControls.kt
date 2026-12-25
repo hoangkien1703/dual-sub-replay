@@ -168,7 +168,7 @@ internal fun PracticeTransferControls(
             onExport = { backup ->
                 exportChoice = false
                 exportBackupFormat = backup
-                exporter.launch(if (backup) "DualSub-Practice.json" else "DualSub-Anki.tsv")
+                exporter.launch(if (backup) "Linami-Practice.json" else "Linami-Anki.tsv")
             },
             sendToAnki = {
                 AnkiSendAllButton(words) { result ->

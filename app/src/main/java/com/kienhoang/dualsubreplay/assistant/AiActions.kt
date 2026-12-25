@@ -1093,7 +1093,7 @@ private fun wordLearningSettingValues(setting: AiSetting): String =
                 "the phone; off by default)"
         AiSetting.MESSAGES_FROM_US ->
             choiceList(setting.choices) +
-                " (Messages from us: news, calls for testers and holiday letters from the DualSub Replay team in the menu's " +
+                " (Messages from us: news, calls for testers and holiday letters from the Linami team in the menu's " +
                 "Messages; on by default; off, no new message arrives, nothing shows as new, and the app stops asking " +
                 "GitHub for messages, while messages already there stay until deleted)"
         AiSetting.HOLIDAY_EFFECTS ->

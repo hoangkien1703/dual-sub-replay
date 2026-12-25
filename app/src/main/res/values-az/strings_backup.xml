@@ -39,7 +39,7 @@
     <string name="paste_setup_label">Ayar keçidi</string>
     <string name="paste_setup_continue">Davam et</string>
     <string name="setup_link_invalid">Bu ayar keçidi deyil və ya onun bir hissəsi çatışmır.</string>
-    <string name="share_setup_text">Dual Sub Replay ayarlarım: %1$s</string>
+    <string name="share_setup_text">Linami ayarlarım: %1$s</string>
     <string name="backup_failed">Tamamlamaq mümkün olmadı: %1$s</string>
     <string name="backup_open_failed">Faylı açmaq mümkün olmadı.</string>
     <plurals name="backup_part_words_detail">

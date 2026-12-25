@@ -185,7 +185,7 @@ class AppNoticesUiTest {
                 "    at com.kienhoang.dualsubreplay.ui.AppViewModel.open(AppViewModel.kt:10)"
         CrashReports.showForTest(CrashRecord(System.currentTimeMillis(), CrashKind.CRASH, "1.9.40", details))
         composeRule.setContent { DualSubTheme { AppNoticesHost() } }
-        composeRule.onNodeWithText("DualSub Replay closed unexpectedly last time.").assertIsDisplayed()
+        composeRule.onNodeWithText("Linami closed unexpectedly last time.").assertIsDisplayed()
         composeRule.onNodeWithTag("crash_notice_not_now").assertIsDisplayed()
         // The card itself: the CI emulator's own "isn't responding" dialog can cover a whole-screen shot.
         saveUiEvidence("crash-notice", composeRule.onNodeWithTag("crash_notice").captureToImage())
@@ -204,7 +204,7 @@ class AppNoticesUiTest {
     fun aFreezeCardCanBeClosedWithNotNow() {
         CrashReports.showForTest(CrashRecord(System.currentTimeMillis(), CrashKind.FREEZE, "1.9.40", "\"main\" prio=5 tid=1 Blocked"))
         composeRule.setContent { DualSubTheme { AppNoticesHost() } }
-        composeRule.onNodeWithText("DualSub Replay stopped responding last time.").assertIsDisplayed()
+        composeRule.onNodeWithText("Linami stopped responding last time.").assertIsDisplayed()
         composeRule.onNodeWithTag("crash_notice_not_now").performClick()
         composeRule.waitUntil(5_000) { composeRule.onAllNodes(hasTestTag("crash_notice")).fetchSemanticsNodes().isEmpty() }
         composeRule.onNodeWithTag("problem_report_text").assertDoesNotExist()

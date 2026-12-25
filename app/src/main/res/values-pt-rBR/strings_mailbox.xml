@@ -21,8 +21,8 @@
     <string name="mailbox_restore">Restaurar</string>
     <string name="mailbox_delete_forever">Excluir para sempre</string>
     <string name="mailbox_trash_emptied">Lixeira esvaziada</string>
-    <string name="message_play_testers_title">Ajude a testar o DualSub Replay no Google Play</string>
-    <string name="message_play_testers_body">O DualSub Replay está chegando ao Google Play, e o Google pede testadores primeiro. Entre no grupo de testadores, depois entre no teste e instale a versão do Play. Mantenha-a instalada por 14 dias, por favor. Ela é instalada ao lado deste app, então você pode ficar com os dois.</string>
+    <string name="message_play_testers_title">Ajude a testar o Linami no Google Play</string>
+    <string name="message_play_testers_body">O Linami está chegando ao Google Play, e o Google pede testadores primeiro. Entre no grupo de testadores, depois entre no teste e instale a versão do Play. Mantenha-a instalada por 14 dias, por favor. Ela é instalada ao lado deste app, então você pode ficar com os dois.</string>
     <string name="message_play_testers_group">Entrar no grupo</string>
     <string name="message_play_testers_join">Entrar no teste</string>
     <string name="message_play_testers_discuss">Conversar no GitHub</string>

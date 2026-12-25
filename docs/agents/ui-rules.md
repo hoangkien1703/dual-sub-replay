@@ -7,6 +7,13 @@ reads this file first. The longer reasoning lives in [ui-and-motion.md](../proje
 **Keep this file current.** When the owner agrees a new UI rule, or changes one, add or edit it here in the same PR
 as the work (owner request 2026-12-16: "remember to automatically write to .md when we have new rule").
 
+## Name
+
+- **The app is called Linami** (owner decision 2026-12-23, logo final 2026-12-24). Say "Linami" in everything people
+  read. Names that phones, links and Anki rely on keep the old name for good: the GitHub repository, the website
+  address, `DualSub-Replay.apk`, the package name, saved-data names, backup formats and the "DualSub Replay" Anki deck.
+  Changing one loses people's words or breaks their updates; `tools/tests/test_app_names.py` checks them.
+
 ## Where things show
 
 - **Celebrations, effects, banners and notifications show only on the YouTube home page** (owner rule 2026-12-16,

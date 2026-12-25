@@ -143,7 +143,7 @@ def thanks_note(prs):
 def download_note(repository, version):
     """The release notes' first lines: a big link that downloads this release's APK (owner request 2026-12-22)."""
     url = f"https://github.com/{repository}/releases/download/v{version}/DualSub-Replay.apk"
-    return (f"# [⬇️ Download DualSub Replay v{version} for Android]({url})\n\n"
+    return (f"# [⬇️ Download Linami v{version} for Android]({url})\n\n"
             "Open the downloaded file to install or update the app. "
             f"Download stuck? [Try this link instead]({APK_BACKUP_URL}) (always the newest version).\n\n")
 
@@ -367,7 +367,7 @@ def prepare(api, target, request, actor):
             + thanks_note(prs) + notes + "\n\n<!-- automatic-release-v1 " + json.dumps(meta, sort_keys=True) + " -->\n")
     # Persist before building. Drafts reserve both version numbers across failures.
     release = api.api("releases", {"tag_name": "v" + version, "target_commitish": commit["sha"],
-                                   "name": f"DualSub Replay v{version}", "body": body,
+                                   "name": f"Linami v{version}", "body": body,
                                    "draft": True, "prerelease": False})
     return dict(meta, eligible=True, release_needed=True, release_id=release["id"], source_sha=commit["sha"],
                 minimum_safe_version_code=minimum_safe_version_code(releases, meta))

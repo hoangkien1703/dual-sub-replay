@@ -33,8 +33,8 @@
     <string name="mods_version_by">バージョン %1$s（%2$s）</string>
     <string name="mods_problem_not_a_mod">このファイルは Mod ではありません。Mod の .dsrmod/.zip ファイルを選んでください。</string>
     <string name="mods_problem_bad_manifest">この Mod の manifest.json がないか、壊れています。</string>
-    <string name="mods_problem_newer_app">この Mod には新しいバージョンの DualSub Replay が必要です。</string>
-    <string name="mods_problem_unknown_permission">この Mod は DualSub Replay で許可されていないことを求めています。</string>
+    <string name="mods_problem_newer_app">この Mod には新しいバージョンの Linami が必要です。</string>
+    <string name="mods_problem_unknown_permission">この Mod は Linami で許可されていないことを求めています。</string>
     <string name="mods_problem_too_big">この Mod は大きすぎます。上限は 5 MB、50 ファイルです。</string>
     <string name="mods_problem_blocked_file">この Mod には許可されていない種類のファイルがあります。</string>
     <string name="mods_problem_unsafe_path">この Mod には許可されていないファイル名があります。</string>

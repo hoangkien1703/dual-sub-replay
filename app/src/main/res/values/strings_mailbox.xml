@@ -21,8 +21,8 @@
     <string name="mailbox_restore">Restore</string>
     <string name="mailbox_delete_forever">Delete forever</string>
     <string name="mailbox_trash_emptied">Trash emptied</string>
-    <string name="message_play_testers_title">Help test DualSub Replay on Google Play</string>
-    <string name="message_play_testers_body">DualSub Replay is coming to Google Play, and Google asks for testers first. Join the testers group, then join the test and install the Play version. Please keep it installed for 14 days. It installs next to this app, so you can keep both.</string>
+    <string name="message_play_testers_title">Help test Linami on Google Play</string>
+    <string name="message_play_testers_body">Linami is coming to Google Play, and Google asks for testers first. Join the testers group, then join the test and install the Play version. Please keep it installed for 14 days. It installs next to this app, so you can keep both.</string>
     <string name="message_play_testers_group">Join the group</string>
     <string name="message_play_testers_join">Join the test</string>
     <string name="message_play_testers_discuss">Discuss on GitHub</string>

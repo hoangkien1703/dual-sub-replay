@@ -17,11 +17,11 @@
     <string name="navigation_discord">加入我们的 Discord</string>
     <string name="navigation_privacy_policy">隐私政策</string>
     <string name="navigation_loading_license">正在加载许可…</string>
-    <string name="navigation_license_summary">DualSub Replay © 2026 Hoang Trung Kien。本应用是依据 MIT 许可证发布的自由软件，不提供任何担保。下方列出了所含库的许可证；完整列表位于 GitHub 仓库的 THIRD_PARTY_NOTICES.md 中。</string>
+    <string name="navigation_license_summary">Linami © 2026 Hoang Trung Kien。本应用是依据 MIT 许可证发布的自由软件，不提供任何担保。下方列出了所含库的许可证；完整列表位于 GitHub 仓库的 THIRD_PARTY_NOTICES.md 中。</string>
     <string name="settings_section_about_title">关于</string>
     <string name="settings_about_summary">隐私政策和开源许可</string>
-    <string name="sponsor_dialog_title">支持 DualSub Replay</string>
-    <string name="sponsor_dialog_message">感谢你使用 DualSub Replay！这款应用由独立开发者维护，核心功能始终免费。如果它对你的学习有帮助，可以在 GitHub 上赞助支持它继续发展。</string>
+    <string name="sponsor_dialog_title">支持 Linami</string>
+    <string name="sponsor_dialog_message">感谢你使用 Linami！这款应用由独立开发者维护，核心功能始终免费。如果它对你的学习有帮助，可以在 GitHub 上赞助支持它继续发展。</string>
     <string name="sponsor_tier_monthly">$%1$d / 月</string>
     <string name="sponsor_dialog_later">以后再说</string>
     <string name="sponsor_return_thank_you">非常感谢，这对我意义重大 ❤️</string>
