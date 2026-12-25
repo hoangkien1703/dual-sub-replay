@@ -47,6 +47,15 @@ class VocabularyRepositoryTest {
             }
         }
 
+    @Test
+    fun savedWordsAndWatchedTimeKeepTheirFiles() =
+        runBlocking {
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            assertEquals("vocabulary.db", VocabularyRepository.get(context).databaseName)
+            assertEquals("immersion.db", ImmersionRepository.get(context).databaseName)
+            assertEquals(emptyList<SavedWord>(), setAsideWords(context))
+        }
+
     @Test fun duplicateSaveAndReopenPreserveReviewsAndOrder() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val name = "vocabulary-test-${UUID.randomUUID()}.db"
