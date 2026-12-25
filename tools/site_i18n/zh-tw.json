@@ -1,9 +1,9 @@
 {
-  "title": "DualSub Replay：開源免費的 Android YouTube 雙語字幕",
+  "title": "Linami：開源免費的 Android YouTube 雙語字幕",
   "description": "免費開源的 Android YouTube 雙語字幕應用：同時顯示原文字幕與繁體中文翻譯，點擊句子立即重播、查單字學文法、間隔重複複習，支援 102 種語言。無廣告、免帳號或金鑰。",
-  "og_title": "DualSub Replay：Android YouTube 雙語字幕與點句重播",
+  "og_title": "Linami：Android YouTube 雙語字幕與點句重播",
   "og_description": "在 YouTube 同時觀看原文字幕與中文翻譯，點擊任何一句即可重播，點單字查釋義與文法。免費、開源、無廣告。",
-  "og_image_alt": "DualSub Replay 在 Android 手機上同時顯示 YouTube 原文字幕與翻譯字幕",
+  "og_image_alt": "Linami 在 Android 手機上同時顯示 YouTube 原文字幕與翻譯字幕",
   "app_description": "免費開源的 Android 應用，在觀看 YouTube 影片時同時顯示原文字幕與翻譯字幕，輕點任何一句即可重播。翻譯預設使用線上 Google 翻譯，也可切換為本機 Google ML Kit 離線翻譯。",
   "operating_system": "Android 8.0 以上",
   "price_currency": "TWD",
@@ -15,7 +15,7 @@
     "pill": "即將上架 Google Play：歡迎加入測試",
     "h1_before": "YouTube 雙語字幕，",
     "h1_accent": "輕點就能重播任何句子。",
-    "lead_before": "DualSub Replay 是一款",
+    "lead_before": "Linami 是一款",
     "lead_hl": "免費開源",
     "lead_after": "的 Android 語言學習應用。看 YouTube 影片時同時顯示原文字幕與翻譯，點擊任何一句立刻重聽。",
     "cta_download": "下載 APK",
@@ -26,13 +26,13 @@
     "download_suffix": " 次下載。",
     "fineprint": "支援 Android 8.0 以上。免帳號、無廣告、不需要 API 金鑰。",
     "phone_alts": [
-      "Android 手機上的 DualSub Replay：日語 YouTube 影片下方同時顯示日文字幕與英文翻譯，播放中句子的單字依詞性著色",
-      "Android 手機上的 DualSub Replay：英語 YouTube 影片下方同時顯示英文字幕與越南文翻譯，播放中句子的單字依詞性著色"
+      "Android 手機上的 Linami：日語 YouTube 影片下方同時顯示日文字幕與英文翻譯，播放中句子的單字依詞性著色",
+      "Android 手機上的 Linami：英語 YouTube 影片下方同時顯示英文字幕與越南文翻譯，播放中句子的單字依詞性著色"
     ]
   },
   "tester": {
-    "title": "DualSub Replay 即將上架 Google Play",
-    "body": "Google 規定需要 12 位測試人員保留測試版 14 天才能公開發布。加入只需 2 分鐘。",
+    "title": "Linami 即將上架 Google Play",
+    "body": "想比別人更早試用嗎？加入只需 2 分鐘。",
     "label": "目前已達 {n}/{goal} 位測試者",
     "label_left": "{n} 位測試者。Google 14 天測試還剩 {days} 天",
     "label_done": "{n} 位測試者撐完了全部 14 天，謝謝大家！",
@@ -79,7 +79,7 @@
         "image": "tour-songs.webp",
         "alt": "一支音樂影片，下方是英文歌詞與中文翻譯，正在播放的句子依詞性上色",
         "title": "歌曲也有字幕，沒有字幕的影片也可以",
-        "body": "音樂影片常常沒有字幕，或只有聽錯歌詞的自動字幕。DualSub Replay 會免費找到這首歌真正的同步歌詞；找不到時，AI 會聆聽影片並產生字幕。",
+        "body": "音樂影片常常沒有字幕，或只有聽錯歌詞的自動字幕。Linami 會免費找到這首歌真正的同步歌詞；找不到時，AI 會聆聽影片並產生字幕。",
         "ticks": [
           "同步歌詞免費來自 LRCLIB，不需要金鑰。",
           "完全沒有字幕？填入免費的 Gemini 金鑰，任何影片都能用 AI 產生字幕。",
@@ -91,7 +91,7 @@
         "alt": "新聞直播：AI 寫的英文即時字幕和日文翻譯，正在播放的詞依詞性上色，下方是附重播按鈕的前幾句",
         "second_image": "tour-live-captions-earlier.webp",
         "second_alt": "沒有字幕的 YouTube 直播：AI 寫的英文即時字幕和日文翻譯，下方是附重播按鈕的前幾句",
-        "title": "DualSub real-time Livestream",
+        "title": "Linami real-time Livestream",
         "body": "直播沒有字幕？點按 Start AI live captions，Gemini 會根據影片聲音即時寫出字幕，每句話一結束就翻譯。",
         "ticks": [
           "使用你自己的免費 Gemini 金鑰。",
@@ -168,7 +168,7 @@
     "steps_first_before": "下載 ",
     "steps_first_after": " 並開啟安裝。若 Android 詢問，請允許瀏覽器安裝未知應用程式。",
     "steps_rest": [
-      "開啟 DualSub Replay，選擇你的語言，像平常一樣搜尋 YouTube。",
+      "開啟 Linami，選擇你的語言，像平常一樣搜尋 YouTube。",
       "點選有字幕的影片，原文字幕與翻譯會顯示在影片下方（橫向時顯示在右側）。",
       "輕點任何字幕段落即可重播該句；滑開字幕面板即可看留言與其他影片。"
     ],
@@ -177,22 +177,22 @@
   "android_tv": {
     "title": "支援 Android TV 雙語字幕（測試版）",
     "body": "同一支 APK 也能在 Android TV 與 Google TV 上使用。用遙控器搜尋 YouTube，按 ◀ ▶ 切換句子，按 ▲ 重播當前句，在字幕列按 OK 就能選詞看解釋。",
-    "shot_alt": "Android TV 上的 DualSub Replay：日語 YouTube 影片旁顯示帶詞性著色與英文翻譯的字幕面板"
+    "shot_alt": "Android TV 上的 Linami：日語 YouTube 影片旁顯示帶詞性著色與英文翻譯的字幕面板"
   },
   "faq": {
     "title": "常見問題",
     "items": [
       {
-        "q": "DualSub Replay 是免費的嗎？",
-        "a": "是的。DualSub Replay 免費且開源，沒有廣告、沒有訂閱制、免帳號，也不需要 API 金鑰。"
+        "q": "Linami 是免費的嗎？",
+        "a": "是的。Linami 免費且開源，沒有廣告、沒有訂閱制、免帳號，也不需要 API 金鑰。"
       },
       {
         "q": "如何在 Android 的 YouTube 同時顯示兩種字幕？",
-        "a": "安裝 DualSub Replay，開啟一支有字幕的 YouTube 影片，並選擇想要搭配顯示的翻譯語言。應用會在影片下方同時呈現原文字幕與翻譯。"
+        "a": "安裝 Linami，開啟一支有字幕的 YouTube 影片，並選擇想要搭配顯示的翻譯語言。應用會在影片下方同時呈現原文字幕與翻譯。"
       },
       {
         "q": "它像手機版的 Language Reactor 嗎？",
-        "a": "Language Reactor 等瀏覽器擴充功能只能在桌面版 Chrome 執行，無法用在 Android YouTube。DualSub Replay 是獨立的 Android 應用，提供類似的雙語字幕介面，加上點句重播與單字庫，與 Language Reactor 無關。"
+        "a": "Language Reactor 等瀏覽器擴充功能只能在桌面版 Chrome 執行，無法用在 Android YouTube。Linami 是獨立的 Android 應用，提供類似的雙語字幕介面，加上點句重播與單字庫，與 Language Reactor 無關。"
       },
       {
         "q": "支援哪些語言？",
@@ -200,22 +200,22 @@
       },
       {
         "q": "音樂影片和沒有字幕的影片也能用嗎？",
-        "a": "可以。歌曲方面，DualSub Replay 會從 LRCLIB 免費查找真正的同步歌詞，不需要金鑰。完全沒有字幕的影片，AI 可以用你自己的免費 Gemini 金鑰聆聽影片並產生字幕。之後照常翻譯、重播和儲存單字。"
+        "a": "可以。歌曲方面，Linami 會從 LRCLIB 免費查找真正的同步歌詞，不需要金鑰。完全沒有字幕的影片，AI 可以用你自己的免費 Gemini 金鑰聆聽影片並產生字幕。之後照常翻譯、重播和儲存單字。"
       },
       {
-        "q": "可以用 DualSub Replay 學日語或英語嗎？",
+        "q": "可以用 Linami 學日語或英語嗎？",
         "a": "可以。點擊日語單字即可查看讀音、意思、詞性與周圍文法（例如後接助詞或 〜てくれました 等結尾變化），英語、德語、西班牙語與中文也有離線文法與等級說明，並支援發音與收藏。"
       },
       {
-        "q": "DualSub Replay 跟 Dualsub 瀏覽器擴充功能是同一個嗎？",
-        "a": "不是。DualSub Replay 是 Kien Hoang 在 GitHub 發布的開源 Android 應用；Dualsub 是 Dualsub Studio 推出的 Chrome 與 Firefox 擴充功能，兩者沒有關聯。"
+        "q": "Linami 和 DualSub Replay 是同一個 App 嗎？",
+        "a": "是的。Linami 是 DualSub Replay 的新名字，仍是 Kien Hoang 開發的同一款開源 Android 應用，照常更新，您儲存的單字和設定都會保留。它與 Dualsub Studio 的 Dualsub 瀏覽器擴充功能無關。"
       },
       {
-        "q": "DualSub Replay 有在 Google Play 上架嗎？",
+        "q": "Linami 有在 Google Play 上架嗎？",
         "a": "即將上架。目前在 Google Play 進行封閉測試，任何人都能加入測試。在此之前，請先從 GitHub 發布頁下載官方 APK；首次安裝時 Android 可能會詢問是否允許瀏覽器安裝。"
       },
       {
-        "q": "安裝 DualSub Replay 安全嗎？",
+        "q": "安裝 Linami 安全嗎？",
         "a": "開發者已通過 Google 的 Android 開發者驗證：Google 已核驗開發者身分，並將應用程式套件名稱與簽署金鑰登記於該帳號（此驗證用於確認發布者身分，並非對應用程式的審核）。每個官方版本都由 GitHub 開源程式碼建置並以相同金鑰簽署，SHA-256 指紋為 F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C。無廣告、無分析追蹤。"
       },
       {
@@ -243,7 +243,7 @@
       { "slug": "dual-subtitles-youtube-android/", "label": "Android 雙語字幕 6 種方式 (EN)" },
       { "slug": "language-reactor-alternative/", "label": "Language Reactor 替代方案 (EN)" }
     ],
-    "license_before": "DualSub Replay 採用 MIT 授權開源：",
+    "license_before": "Linami 採用 MIT 授權開源：",
     "license_link": "可自由重用程式碼",
     "license_after": "，但請為你的應用另取名稱。",
     "privacy_label": "隱私權政策",

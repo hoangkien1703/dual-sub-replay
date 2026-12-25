@@ -37,7 +37,7 @@ never set or change them.
 
 > Thanks for reporting this! To find the cause we need a few more details:
 >
-> - App version (Android Settings → Apps → DualSub Replay shows it) and where you installed it from
+> - App version (Android Settings → Apps → Linami shows it) and where you installed it from
 > - Phone model and Android version
 > - The video link, if it's OK to share, and the two subtitle languages
 > - The steps that make it happen, and what you expected instead

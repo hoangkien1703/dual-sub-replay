@@ -420,8 +420,8 @@ def render_home(lang, data, translation_languages):
     app_ld = {
         "@context": "https://schema.org",
         "@type": "MobileApplication",
-        "name": "DualSub Replay",
-        "alternateName": "Dual Sub Replay",
+        "name": "Linami",
+        "alternateName": "DualSub Replay",
         "description": data["app_description"],
         "url": url,
         "applicationCategory": "EducationalApplication",
@@ -475,7 +475,7 @@ def render_home(lang, data, translation_languages):
     if lang.code == "en":
         lesson = """
       <div class="sample" id="lesson">
-        <iframe title="Try DualSub Replay with a coastal travel clip" src="sample/index.html" allow="autoplay"></iframe>
+        <iframe title="Try Linami with a coastal travel clip" src="sample/index.html" allow="autoplay"></iframe>
         <button id="listen" type="button">Try a listening challenge</button>
       </div>"""
 
@@ -602,7 +602,7 @@ def render_home(lang, data, translation_languages):
   <meta name="description" content="{esc(data['description'])}">
   <link rel="canonical" href="{url}">
 {chr(10).join(hreflangs)}
-  <link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="{root}favicon-tiny.svg" type="image/svg+xml">
   <link rel="preload" href="{root}fonts/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{root}styles.css">
   <link rel="stylesheet" href="{root}home.css">
@@ -610,7 +610,7 @@ def render_home(lang, data, translation_languages):
   <script>document.documentElement.classList.add('js')</script>
   <meta name="theme-color" content="#030a11">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="DualSub Replay">
+  <meta property="og:site_name" content="Linami">
   <meta property="og:title" content="{esc(data['og_title'])}">
   <meta property="og:description" content="{esc(data['og_description'])}">
   <meta property="og:url" content="{url}">
@@ -628,7 +628,7 @@ def render_home(lang, data, translation_languages):
   <canvas id="ocean" class="ocean-bg" aria-hidden="true"></canvas>
   <div class="read-progress" aria-hidden="true"></div>
   <header class="nav2 topbar" id="nav">
-    <a class="brand" href="./"><img src="{root}favicon.svg" alt="" width="32" height="32">DualSub Replay</a>
+    <a class="brand" href="./"><img src="{root}favicon.svg" alt="" width="32" height="32">Linami</a>
     <nav aria-label="{esc(data['nav_label'])}">
       <a class="optional" href="#{features_id}">{esc(data['nav_features'])}</a>
       <a class="optional" href="#{faq_id}">{esc(data['nav_faq'])}</a>
@@ -760,7 +760,7 @@ def render_home(lang, data, translation_languages):
   </footer>
   <div class="dl-bar" id="dl-bar" aria-hidden="true">
     <img src="{root}favicon.svg" width="30" height="30" alt="">
-    <b>DualSub Replay</b>
+    <b>Linami</b>
     <a class="btn" href="{APK_URL}" tabindex="-1"><span>{esc(hero['cta_download'])}</span></a>
   </div>
   <script src="{root}downloads.js" defer></script>
@@ -800,7 +800,7 @@ def render_guide_page(lang, data, translations):
     app_ld = {
         "@context": "https://schema.org",
         "@type": "MobileApplication",
-        "name": "DualSub Replay",
+        "name": "Linami",
         "description": data["app_description"],
         "url": home_url,
         "applicationCategory": "EducationalApplication",
@@ -939,11 +939,11 @@ def render_guide_page(lang, data, translations):
   <meta name="description" content="{esc(data['description'])}">
   <link rel="canonical" href="{url}">
 {chr(10).join(hreflangs)}
-  <link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="{root}favicon-tiny.svg" type="image/svg+xml">
   <link rel="stylesheet" href="{root}styles.css">
   <meta name="theme-color" content="#0b1c20">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="DualSub Replay">
+  <meta property="og:site_name" content="Linami">
   <meta property="og:title" content="{esc(data['og_title'])}">
   <meta property="og:description" content="{esc(data['og_description'])}">
   <meta property="og:url" content="{url}">
@@ -961,7 +961,7 @@ def render_guide_page(lang, data, translations):
 </head>
 <body>
   <header class="wrap topbar">
-    <a class="brand" href="../"><img src="{root}favicon.svg" alt="" width="32" height="32">DualSub Replay</a>
+    <a class="brand" href="../"><img src="{root}favicon.svg" alt="" width="32" height="32">Linami</a>
     <nav aria-label="{esc(data['nav_label'])}">
       <a class="optional" href="#faq">{esc(data['nav_faq'])}</a>
 {picker_html}

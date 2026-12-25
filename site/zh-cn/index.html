@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DualSub Replay：开源免费的安卓 YouTube 双语字幕应用</title>
+  <title>Linami：开源免费的安卓 YouTube 双语字幕应用</title>
   <meta name="description" content="免费开源的 Android YouTube 双语字幕应用：同时显示原文字幕与中文翻译，点句复读、点词查义学语法、间隔重复复习，支持 102 种语言翻译。无广告、无需账号或 API 密钥。">
   <link rel="canonical" href="https://hoangkien1703.github.io/dual-sub-replay/zh-cn/">
   <link rel="alternate" hreflang="en" href="https://hoangkien1703.github.io/dual-sub-replay/">
@@ -20,7 +20,7 @@
   <link rel="alternate" hreflang="id" href="https://hoangkien1703.github.io/dual-sub-replay/id/">
   <link rel="alternate" hreflang="az" href="https://hoangkien1703.github.io/dual-sub-replay/az/">
   <link rel="alternate" hreflang="x-default" href="https://hoangkien1703.github.io/dual-sub-replay/">
-  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-tiny.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../home.css">
@@ -28,14 +28,14 @@
   <script>document.documentElement.classList.add('js')</script>
   <meta name="theme-color" content="#030a11">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="DualSub Replay">
-  <meta property="og:title" content="DualSub Replay：安卓 YouTube 双语字幕与点句复读">
+  <meta property="og:site_name" content="Linami">
+  <meta property="og:title" content="Linami：安卓 YouTube 双语字幕与点句复读">
   <meta property="og:description" content="用 YouTube 看原文字幕和中文翻译，点一下句子立即复读，点词看释义与语法。免费、开源、无广告。">
   <meta property="og:url" content="https://hoangkien1703.github.io/dual-sub-replay/zh-cn/">
   <meta property="og:image" content="https://hoangkien1703.github.io/dual-sub-replay/images/dualsub-replay-social-preview.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
-  <meta property="og:image:alt" content="DualSub Replay 在安卓手机上同时显示 YouTube 原文字幕和翻译字幕">
+  <meta property="og:image:alt" content="Linami 在安卓手机上同时显示 YouTube 原文字幕和翻译字幕">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:locale:alternate" content="vi_VN">
@@ -54,8 +54,8 @@
   {
     "@context": "https://schema.org",
     "@type": "MobileApplication",
-    "name": "DualSub Replay",
-    "alternateName": "Dual Sub Replay",
+    "name": "Linami",
+    "alternateName": "DualSub Replay",
     "description": "免费开源的 Android 应用，可在观看 YouTube 视频时同时显示原文字幕和翻译字幕，轻点任意句子即可复读。翻译默认使用在线 Google 翻译，也可切换为本地 Google ML Kit 离线翻译。",
     "url": "https://hoangkien1703.github.io/dual-sub-replay/zh-cn/",
     "applicationCategory": "EducationalApplication",
@@ -90,10 +90,10 @@
     "mainEntity": [
       {
         "@type": "Question",
-        "name": "DualSub Replay 是免费的吗？",
+        "name": "Linami 是免费的吗？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "是的。DualSub Replay 完全免费且开源，没有广告、没有订阅付费、无需注册账号，也无需填写 API 密钥。"
+          "text": "是的。Linami 完全免费且开源，没有广告、没有订阅付费、无需注册账号，也无需填写 API 密钥。"
         }
       },
       {
@@ -101,7 +101,7 @@
         "name": "如何在安卓版 YouTube 上同时显示双语字幕？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "安装 DualSub Replay，打开任意带有字幕的 YouTube 视频，并选择你想要的翻译语言。应用会在视频下方同时显示原文字幕和翻译字幕。"
+          "text": "安装 Linami，打开任意带有字幕的 YouTube 视频，并选择你想要的翻译语言。应用会在视频下方同时显示原文字幕和翻译字幕。"
         }
       },
       {
@@ -109,7 +109,7 @@
         "name": "它像手机版的 Language Reactor 吗？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Language Reactor 等浏览器插件运行在桌面端 Chrome 中，无法用于安卓 YouTube。DualSub Replay 是一款独立的安卓应用，提供类似的双语字幕视图，并支持点句复读和生词本，与 Language Reactor 无关。"
+          "text": "Language Reactor 等浏览器插件运行在桌面端 Chrome 中，无法用于安卓 YouTube。Linami 是一款独立的安卓应用，提供类似的双语字幕视图，并支持点句复读和生词本，与 Language Reactor 无关。"
         }
       },
       {
@@ -125,12 +125,12 @@
         "name": "音乐视频和没有字幕的视频也能用吗？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "可以。对于歌曲，DualSub Replay 会从 LRCLIB 免费查找真正的同步歌词，无需密钥。对于完全没有字幕的视频，AI 可以用你自己的免费 Gemini 密钥听视频并生成字幕。之后照常翻译、重播和收藏生词。"
+          "text": "可以。对于歌曲，Linami 会从 LRCLIB 免费查找真正的同步歌词，无需密钥。对于完全没有字幕的视频，AI 可以用你自己的免费 Gemini 密钥听视频并生成字幕。之后照常翻译、重播和收藏生词。"
         }
       },
       {
         "@type": "Question",
-        "name": "可以用 DualSub Replay 学日语或英语吗？",
+        "name": "可以用 Linami 学日语或英语吗？",
         "acceptedAnswer": {
           "@type": "Answer",
           "text": "可以。点击日语单词即可查看读音、释义、词性以及周边语法（例如助词或 〜てくれました 等句尾用法），英语、德语、西班牙语和中文同样提供离线语法与分级说明，并可发音和收藏。"
@@ -138,10 +138,10 @@
       },
       {
         "@type": "Question",
-        "name": "DualSub Replay 和 Dualsub 浏览器插件是同一个项目吗？",
+        "name": "Linami 和 DualSub Replay 是同一个应用吗？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "不是。DualSub Replay 是 Kien Hoang 在 GitHub 发布的开源安卓应用；Dualsub 是 Dualsub Studio 开发的 Chrome/Firefox 浏览器插件，两个项目互无关联。"
+          "text": "是的。Linami 是 DualSub Replay 的新名字，仍是 Kien Hoang 开发的同一款开源安卓应用，照常更新，您保存的单词和设置都会保留。它与 Dualsub Studio 的 Dualsub 浏览器插件无关。"
         }
       },
       {
@@ -154,7 +154,7 @@
       },
       {
         "@type": "Question",
-        "name": "安装 DualSub Replay 安全吗？",
+        "name": "安装 Linami 安全吗？",
         "acceptedAnswer": {
           "@type": "Answer",
           "text": "开发者已通过 Google 的 Android 开发者身份验证：Google 核验了开发者身份，并将应用包名与签名密钥登记在该账号下（此项验证确认发布者身份，并非对应用内容的人工审核）。每个官方版本均由 GitHub 开源代码构建并以同一密钥签名，SHA-256 指纹为 F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C。无广告、无数据统计。"
@@ -176,7 +176,7 @@
   <canvas id="ocean" class="ocean-bg" aria-hidden="true"></canvas>
   <div class="read-progress" aria-hidden="true"></div>
   <header class="nav2 topbar" id="nav">
-    <a class="brand" href="./"><img src="../favicon.svg" alt="" width="32" height="32">DualSub Replay</a>
+    <a class="brand" href="./"><img src="../favicon.svg" alt="" width="32" height="32">Linami</a>
     <nav aria-label="主导航">
       <a class="optional" href="#features">功能</a>
       <a class="optional" href="#faq">常见问题</a>
@@ -209,7 +209,7 @@
       <div class="hero-copy">
         <a class="eyebrow" href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259"><span class="dot" aria-hidden="true"></span>即将上架 Google Play：欢迎加入内测</a>
         <h1>YouTube 双语字幕，<span class="grad">点一下就能复读任意句子。</span></h1>
-        <p class="lead">DualSub Replay 是一款<mark class="hl">免费开源</mark>的 Android 语言学习应用。观看 YouTube 视频时同时显示原文字幕和中文翻译，点击任意一句立即重听。</p>
+        <p class="lead">Linami 是一款<mark class="hl">免费开源</mark>的 Android 语言学习应用。观看 YouTube 视频时同时显示原文字幕和中文翻译，点击任意一句立即重听。</p>
         <div class="cta2">
           <a class="btn magnet" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><span>下载 APK</span></a>
         </div>
@@ -243,8 +243,8 @@
     <div class="wrap2 tester-wrap">
       <aside class="tester reveal" aria-labelledby="tester-title">
         <div>
-          <h2 id="tester-title">DualSub Replay 即将登陆 Google Play</h2>
-          <p>Google 要求 12 名测试者保留测试版 14 天后才能公开发布。只需 2 分钟即可加入帮助我们。</p>
+          <h2 id="tester-title">Linami 即将登陆 Google Play</h2>
+          <p>想比别人更早试用吗？只需 2 分钟即可加入。</p>
           <div class="tester-meter" data-testers data-testers-src="../testers.json" data-label="已有 {n}/{goal} 位测试者" data-label-left="{n} 位测试者。Google 14 天测试还剩 {days} 天" data-label-done="{n} 位测试者坚持了全部 14 天，谢谢大家！" hidden>
             <div class="bar" role="presentation"><span></span></div>
             <p class="fineprint"></p>
@@ -294,7 +294,7 @@
           <article class="story-step" data-step="3">
             <p class="num">04</p>
             <h3>歌曲也有字幕，没有字幕的视频也行</h3>
-            <p>音乐视频经常没有字幕，或者只有听错歌词的自动字幕。DualSub Replay 会免费找到这首歌真正的同步歌词；找不到时，AI 会听视频并生成字幕。</p>
+            <p>音乐视频经常没有字幕，或者只有听错歌词的自动字幕。Linami 会免费找到这首歌真正的同步歌词；找不到时，AI 会听视频并生成字幕。</p>
             <ul class="ticks">
               <li>同步歌词免费来自 LRCLIB，无需密钥。</li>
               <li>完全没有字幕？填写免费的 Gemini 密钥，任何视频都能用 AI 生成字幕。</li>
@@ -304,7 +304,7 @@
           </article>
           <article class="story-step" data-step="4">
             <p class="num">05</p>
-            <h3>DualSub real-time Livestream</h3>
+            <h3>Linami real-time Livestream</h3>
             <p>直播没有字幕？点按“开始 AI 直播字幕”，Gemini 会根据视频声音实时写出字幕，每句话一结束就翻译。</p>
             <ul class="ticks">
               <li>使用你自己的免费 Gemini 密钥。</li>
@@ -378,7 +378,7 @@
             <p>浏览、搜索并导出整段视频的全部字幕，或挑选重点句子集中学习。</p>
           </div>
           <div class="card2 glow tv reveal" id="android-tv">
-            <img src="../images/dualsub-replay-android-tv.webp" width="1193" height="663" loading="lazy" alt="Android TV 上的 DualSub Replay：日语 YouTube 视频旁显示带词性着色与英语翻译的字幕面板">
+            <img src="../images/dualsub-replay-android-tv.webp" width="1193" height="663" loading="lazy" alt="Android TV 上的 Linami：日语 YouTube 视频旁显示带词性着色与英语翻译的字幕面板">
             <div>
               <h3>支持 Android TV 双语字幕（测试版）</h3>
               <p>同一个 APK 也可在 Android TV 和 Google TV 上运行。用遥控器搜索 YouTube，按 ◀ ▶ 切换句子，按 ▲ 复读当前句，在字幕行按确定键即可选词查义。</p>
@@ -415,7 +415,7 @@
         <svg class="path" viewBox="0 0 1200 110" preserveAspectRatio="none" aria-hidden="true"><path id="pathline" d="M40 70 C 300 -10, 450 110, 600 55 S 900 -10, 1160 60"/></svg>
         <ol class="three">
           <li class="reveal">下载 <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk">DualSub-Replay.apk</a> 并打开安装。如系统提示，请允许浏览器安装未知来源应用。</li>
-          <li class="reveal">打开 DualSub Replay，选择你的翻译语言，像平时一样搜索 YouTube 视频。</li>
+          <li class="reveal">打开 Linami，选择你的翻译语言，像平时一样搜索 YouTube 视频。</li>
           <li class="reveal">打开任意带字幕的视频，原文字幕与翻译会显示在视频下方（横屏时显示在右侧）。</li>
           <li class="reveal">轻点任意字幕即可复读该句；侧滑字幕面板可查看评论和推荐视频。</li>
         </ol>
@@ -427,16 +427,16 @@
       <div class="wrap2 faq2">
         <h2 class="sec">常见问题</h2>
         <details>
-          <summary>DualSub Replay 是免费的吗？</summary>
-          <p>是的。DualSub Replay 完全免费且开源，没有广告、没有订阅付费、无需注册账号，也无需填写 API 密钥。</p>
+          <summary>Linami 是免费的吗？</summary>
+          <p>是的。Linami 完全免费且开源，没有广告、没有订阅付费、无需注册账号，也无需填写 API 密钥。</p>
         </details>
         <details>
           <summary>如何在安卓版 YouTube 上同时显示双语字幕？</summary>
-          <p>安装 DualSub Replay，打开任意带有字幕的 YouTube 视频，并选择你想要的翻译语言。应用会在视频下方同时显示原文字幕和翻译字幕。</p>
+          <p>安装 Linami，打开任意带有字幕的 YouTube 视频，并选择你想要的翻译语言。应用会在视频下方同时显示原文字幕和翻译字幕。</p>
         </details>
         <details>
           <summary>它像手机版的 Language Reactor 吗？</summary>
-          <p>Language Reactor 等浏览器插件运行在桌面端 Chrome 中，无法用于安卓 YouTube。DualSub Replay 是一款独立的安卓应用，提供类似的双语字幕视图，并支持点句复读和生词本，与 Language Reactor 无关。</p>
+          <p>Language Reactor 等浏览器插件运行在桌面端 Chrome 中，无法用于安卓 YouTube。Linami 是一款独立的安卓应用，提供类似的双语字幕视图，并支持点句复读和生词本，与 Language Reactor 无关。</p>
         </details>
         <details>
           <summary>支持哪些语言？</summary>
@@ -444,22 +444,22 @@
         </details>
         <details>
           <summary>音乐视频和没有字幕的视频也能用吗？</summary>
-          <p>可以。对于歌曲，DualSub Replay 会从 LRCLIB 免费查找真正的同步歌词，无需密钥。对于完全没有字幕的视频，AI 可以用你自己的免费 Gemini 密钥听视频并生成字幕。之后照常翻译、重播和收藏生词。</p>
+          <p>可以。对于歌曲，Linami 会从 LRCLIB 免费查找真正的同步歌词，无需密钥。对于完全没有字幕的视频，AI 可以用你自己的免费 Gemini 密钥听视频并生成字幕。之后照常翻译、重播和收藏生词。</p>
         </details>
         <details>
-          <summary>可以用 DualSub Replay 学日语或英语吗？</summary>
+          <summary>可以用 Linami 学日语或英语吗？</summary>
           <p>可以。点击日语单词即可查看读音、释义、词性以及周边语法（例如助词或 〜てくれました 等句尾用法），英语、德语、西班牙语和中文同样提供离线语法与分级说明，并可发音和收藏。</p>
         </details>
         <details>
-          <summary>DualSub Replay 和 Dualsub 浏览器插件是同一个项目吗？</summary>
-          <p>不是。DualSub Replay 是 Kien Hoang 在 GitHub 发布的开源安卓应用；Dualsub 是 Dualsub Studio 开发的 Chrome/Firefox 浏览器插件，两个项目互无关联。</p>
+          <summary>Linami 和 DualSub Replay 是同一个应用吗？</summary>
+          <p>是的。Linami 是 DualSub Replay 的新名字，仍是 Kien Hoang 开发的同一款开源安卓应用，照常更新，您保存的单词和设置都会保留。它与 Dualsub Studio 的 Dualsub 浏览器插件无关。</p>
         </details>
         <details>
           <summary>应用会上架 Google Play 吗？</summary>
           <p>即将上架。目前正在 Google Play 封闭测试阶段，任何人都可加入成为测试者。在此之前，你可以直接从 GitHub 发布页下载官方 APK；首次安装时系统可能会询问是否允许浏览器安装应用。</p>
         </details>
         <details>
-          <summary>安装 DualSub Replay 安全吗？</summary>
+          <summary>安装 Linami 安全吗？</summary>
           <p>开发者已通过 Google 的 Android 开发者身份验证：Google 核验了开发者身份，并将应用包名与签名密钥登记在该账号下（此项验证确认发布者身份，并非对应用内容的人工审核）。每个官方版本均由 GitHub 开源代码构建并以同一密钥签名，SHA-256 指纹为 F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C。无广告、无数据统计。</p>
         </details>
         <details>
@@ -491,14 +491,14 @@
   <footer>
     <div class="wrap">
       <p>英语学习指南：<a href="../learn-english/">用 YouTube 学英语 (EN)</a> · <a href="../learn-spanish/">用 YouTube 学西班牙语 (EN)</a> · <a href="../learn-german/">用 YouTube 学德语 (EN)</a> · <a href="../learn-japanese/">用 YouTube 学日语 (EN)</a> · <a href="../learn-chinese/">用 YouTube 学中文 (EN)</a> · <a href="../learn-with-songs/">通过歌曲学语言</a> · <a href="../best-android-apps-learn-languages-youtube/">安卓 YouTube 学外语应用对比 (EN)</a> · <a href="../dual-subtitles-youtube-android/">安卓 YouTube 双语字幕 6 种方案 (EN)</a> · <a href="../language-reactor-alternative/">Language Reactor 安卓替代方案 (EN)</a></p>
-      <p>DualSub Replay 基于 MIT 协议开源：<a href="https://github.com/hoangkien1703/dual-sub-replay#license-reuse-and-the-name">可自由复用代码</a>，但请为你的应用使用独立名称。<a href="https://github.com/hoangkien1703/dual-sub-replay/blob/main/PRIVACY.md">隐私政策</a> · <a href="https://github.com/hoangkien1703/dual-sub-replay/issues">反馈问题</a> · <a href="https://discord.gg/qgcYvwvEw6">Discord</a> · <a href="mailto:dualsubreplay.help@gmail.com">dualsubreplay.help@gmail.com</a></p>
+      <p>Linami 基于 MIT 协议开源：<a href="https://github.com/hoangkien1703/dual-sub-replay#license-reuse-and-the-name">可自由复用代码</a>，但请为你的应用使用独立名称。<a href="https://github.com/hoangkien1703/dual-sub-replay/blob/main/PRIVACY.md">隐私政策</a> · <a href="https://github.com/hoangkien1703/dual-sub-replay/issues">反馈问题</a> · <a href="https://discord.gg/qgcYvwvEw6">Discord</a> · <a href="mailto:dualsubreplay.help@gmail.com">dualsubreplay.help@gmail.com</a></p>
       <p>本应用与 YouTube、Google 或 Language Reactor 无关。字幕获取依赖 YouTube 公开网页，如 YouTube 页面改版可能暂时失效。</p>
       <p class="kien-note" lang="en">the last thing AI could replace is the connection between human with human. therefore I believe that learning languages will be one of the most important and beautiful things we should do<br>— Kien</p>
     </div>
   </footer>
   <div class="dl-bar" id="dl-bar" aria-hidden="true">
     <img src="../favicon.svg" width="30" height="30" alt="">
-    <b>DualSub Replay</b>
+    <b>Linami</b>
     <a class="btn" href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk" tabindex="-1"><span>下载 APK</span></a>
   </div>
   <script src="../downloads.js" defer></script>

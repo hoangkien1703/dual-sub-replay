@@ -1,4 +1,4 @@
-# Contributing to DualSub Replay
+# Contributing to Linami
 
 Thank you for helping make language learning on Android more accessible.
 

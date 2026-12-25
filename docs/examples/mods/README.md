@@ -9,7 +9,7 @@ Mods (beta) is a GitHub build feature under Explore (beta). The full contract is
 
 ## Try one
 
-1. In DualSub Replay, open Settings → Explore (beta) → Mods and choose **Themes and AI questions** (or **Widgets**
+1. In Linami, open Settings → Explore (beta) → Mods and choose **Themes and AI questions** (or **Widgets**
    for `line-flash-quiz`).
 2. Zip the files of one folder here so that `manifest.json` sits at the top of the zip (a zip with one folder
    that holds the files also works):

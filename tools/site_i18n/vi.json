@@ -1,9 +1,9 @@
 {
-  "title": "DualSub Replay: Phụ đề song ngữ YouTube mã nguồn mở trên Android",
+  "title": "Linami: Phụ đề song ngữ YouTube mã nguồn mở trên Android",
   "description": "Ứng dụng Android miễn phí, mã nguồn mở: xem YouTube với hai phụ đề cùng lúc, chạm vào câu để nghe lại. Không quảng cáo, không cần tài khoản.",
-  "og_title": "DualSub Replay: Phụ đề song ngữ YouTube trên Android",
+  "og_title": "Linami: Phụ đề song ngữ YouTube trên Android",
   "og_description": "Xem YouTube với phụ đề gốc và bản dịch cùng lúc, chạm vào câu bất kỳ để nghe lại. Miễn phí và mã nguồn mở.",
-  "og_image_alt": "DualSub Replay hiển thị phụ đề YouTube gốc và bản dịch trên điện thoại Android",
+  "og_image_alt": "Linami hiển thị phụ đề YouTube gốc và bản dịch trên điện thoại Android",
   "app_description": "Ứng dụng Android miễn phí, mã nguồn mở hiển thị phụ đề YouTube gốc và bản dịch cùng lúc, chạm một lần để nghe lại từng câu. Bản dịch dùng Google Dịch trực tuyến, hoặc Google ML Kit ngay trên điện thoại.",
   "operating_system": "Android 8.0 trở lên",
   "price_currency": "VND",
@@ -21,7 +21,7 @@
     "pill": "Sắp có trên Google Play: tham gia thử nghiệm",
     "h1_before": "Phụ đề song ngữ cho YouTube. ",
     "h1_accent": "Chạm để nghe lại từng câu.",
-    "lead_before": "DualSub Replay là ứng dụng Android ",
+    "lead_before": "Linami là ứng dụng Android ",
     "lead_hl": "miễn phí, mã nguồn mở",
     "lead_after": " giúp bạn học ngoại ngữ qua YouTube. Xem phụ đề gốc và bản dịch cùng lúc, rồi chạm vào câu bất kỳ để nghe lại.",
     "cta_download": "Tải APK",
@@ -32,13 +32,13 @@
     "download_suffix": " lượt tải. ",
     "fineprint": "Android 8.0 trở lên. Không cần tài khoản, không quảng cáo, không cần API key.",
     "phone_alts": [
-      "DualSub Replay trên điện thoại Android: video YouTube tiếng Nhật với phụ đề tiếng Nhật và bản dịch tiếng Anh ở dưới, các từ trong câu đang phát được tô màu theo từ loại",
-      "DualSub Replay trên điện thoại Android: video YouTube tiếng Anh với phụ đề tiếng Anh và bản dịch tiếng Việt ở dưới, các từ trong câu đang phát được tô màu theo từ loại"
+      "Linami trên điện thoại Android: video YouTube tiếng Nhật với phụ đề tiếng Nhật và bản dịch tiếng Anh ở dưới, các từ trong câu đang phát được tô màu theo từ loại",
+      "Linami trên điện thoại Android: video YouTube tiếng Anh với phụ đề tiếng Anh và bản dịch tiếng Việt ở dưới, các từ trong câu đang phát được tô màu theo từ loại"
     ]
   },
   "tester": {
-    "title": "DualSub Replay sắp có trên Google Play",
-    "body": "Google cần 12 người thử nghiệm giữ ứng dụng thử trong 14 ngày thì ứng dụng mới được phát hành công khai. Đăng ký chỉ mất 2 phút.",
+    "title": "Linami sắp có trên Google Play",
+    "body": "Bạn muốn dùng thử trước mọi người? Đăng ký chỉ mất 2 phút.",
     "label": "Đã có {n}/{goal} người thử nghiệm",
     "label_left": "{n} người thử nghiệm. Còn {days} ngày nữa là xong 14 ngày thử nghiệm của Google",
     "label_done": "{n} người thử nghiệm đã ở lại đủ 14 ngày. Cảm ơn các bạn!",
@@ -85,7 +85,7 @@
         "image": "tour-songs.webp",
         "alt": "Video ca nhạc với lời bài hát tiếng Anh và bản dịch tiếng Trung bên dưới; các từ của câu đang phát được tô màu theo từ loại",
         "title": "Phụ đề cho bài hát, kể cả khi video không có phụ đề",
-        "body": "Video ca nhạc thường không có phụ đề, hoặc chỉ có phụ đề tự động hay nghe sai lời. DualSub Replay tìm lời bài hát thật, khớp theo thời gian, hoàn toàn miễn phí. Nếu không có, AI sẽ nghe video và viết phụ đề.",
+        "body": "Video ca nhạc thường không có phụ đề, hoặc chỉ có phụ đề tự động hay nghe sai lời. Linami tìm lời bài hát thật, khớp theo thời gian, hoàn toàn miễn phí. Nếu không có, AI sẽ nghe video và viết phụ đề.",
         "ticks": [
           "Lời bài hát khớp thời gian lấy miễn phí từ LRCLIB, không cần khóa.",
           "Video không có phụ đề nào? Phụ đề AI dùng được cho mọi video với khóa Gemini miễn phí.",
@@ -97,7 +97,7 @@
         "alt": "Một buổi phát trực tiếp tin tức: phụ đề trực tiếp tiếng Anh do AI viết, kèm bản dịch tiếng Nhật, các từ đang phát được tô màu theo từ loại, và các câu trước đó bên dưới có nút phát lại",
         "second_image": "tour-live-captions-earlier.webp",
         "second_alt": "Buổi phát trực tiếp trên YouTube không có phụ đề: phụ đề trực tiếp tiếng Anh do AI viết, kèm bản dịch tiếng Nhật, và các câu trước đó bên dưới có nút phát lại",
-        "title": "DualSub real-time Livestream",
+        "title": "Linami real-time Livestream",
         "body": "Buổi phát trực tiếp không có phụ đề? Chạm “Bắt đầu phụ đề trực tiếp bằng AI”, Gemini sẽ viết phụ đề theo thời gian thực từ âm thanh của video và dịch từng câu ngay khi câu kết thúc.",
         "ticks": [
           "Dùng khóa Gemini miễn phí của riêng bạn.",
@@ -174,7 +174,7 @@
     "steps_first_before": "Tải ",
     "steps_first_after": " và mở tệp. Nếu Android hỏi, hãy cho phép trình duyệt cài ứng dụng không rõ nguồn.",
     "steps_rest": [
-      "Mở DualSub Replay, chọn ngôn ngữ và tìm video trên YouTube như bình thường.",
+      "Mở Linami, chọn ngôn ngữ và tìm video trên YouTube như bình thường.",
       "Chọn video có phụ đề. Phụ đề gốc và bản dịch hiện dưới video, hoặc bên cạnh khi xoay ngang.",
       "Chạm vào đoạn phụ đề để nghe lại câu đó. Vuốt bảng phụ đề sang bên để xem bình luận và video khác."
     ]
@@ -182,42 +182,42 @@
   "android_tv": {
     "title": "Phụ đề song ngữ trên Android TV (beta)",
     "body": "Cùng một tệp APK chạy được trên Android TV và Google TV. Tìm video YouTube bằng điều khiển từ xa, dùng ◀ ▶ để chuyển câu, ▲ để nghe lại, và nhấn OK trên một dòng phụ đề để chọn từ và xem nghĩa.",
-    "shot_alt": "DualSub Replay trên Android TV: video YouTube tiếng Nhật với bảng phụ đề bên cạnh, câu tiếng Nhật tô màu theo từ loại kèm bản dịch tiếng Anh"
+    "shot_alt": "Linami trên Android TV: video YouTube tiếng Nhật với bảng phụ đề bên cạnh, câu tiếng Nhật tô màu theo từ loại kèm bản dịch tiếng Anh"
   },
   "faq": {
     "title": "Câu hỏi thường gặp",
-    "intro_html": "Đang học tiếng Anh? Xem <a href=\"learn-english/\">cách học tiếng Anh qua YouTube</a>. Đang học tiếng Đức? Xem <a href=\"learn-german/\">cách DualSub Replay giải thích ngữ pháp tiếng Đức</a>. Đang học tiếng Nhật? Xem <a href=\"learn-japanese/\">cách DualSub Replay giải thích ngữ pháp tiếng Nhật</a>. Đang so sánh ứng dụng? Đọc <a href=\"best-android-apps-learn-languages-youtube/\">các ứng dụng Android học ngoại ngữ qua YouTube tốt nhất</a> hoặc <a href=\"dual-subtitles-youtube-android/\">sáu cách xem phụ đề song ngữ trên Android</a>.",
+    "intro_html": "Đang học tiếng Anh? Xem <a href=\"learn-english/\">cách học tiếng Anh qua YouTube</a>. Đang học tiếng Đức? Xem <a href=\"learn-german/\">cách Linami giải thích ngữ pháp tiếng Đức</a>. Đang học tiếng Nhật? Xem <a href=\"learn-japanese/\">cách Linami giải thích ngữ pháp tiếng Nhật</a>. Đang so sánh ứng dụng? Đọc <a href=\"best-android-apps-learn-languages-youtube/\">các ứng dụng Android học ngoại ngữ qua YouTube tốt nhất</a> hoặc <a href=\"dual-subtitles-youtube-android/\">sáu cách xem phụ đề song ngữ trên Android</a>.",
     "items": [
       {
-        "q": "DualSub Replay có miễn phí không?",
-        "a": "Có. DualSub Replay miễn phí và mã nguồn mở. Không quảng cáo, không thuê bao, không cần tài khoản hay API key."
+        "q": "Linami có miễn phí không?",
+        "a": "Có. Linami miễn phí và mã nguồn mở. Không quảng cáo, không thuê bao, không cần tài khoản hay API key."
       },
       {
         "q": "Làm sao để xem YouTube với hai phụ đề cùng lúc trên Android?",
-        "a": "Cài DualSub Replay, mở một video YouTube có phụ đề và chọn ngôn ngữ bạn muốn dịch sang. Ứng dụng hiển thị phụ đề gốc và bản dịch cùng nhau ngay dưới video."
+        "a": "Cài Linami, mở một video YouTube có phụ đề và chọn ngôn ngữ bạn muốn dịch sang. Ứng dụng hiển thị phụ đề gốc và bản dịch cùng nhau ngay dưới video."
       },
       {
         "q": "Ứng dụng hỗ trợ những ngôn ngữ nào?",
         "a": "Phụ đề gốc có thể là bất kỳ ngôn ngữ nào video cung cấp. Bản dịch hỗ trợ 102 ngôn ngữ, gồm tiếng Việt, tiếng Anh, tiếng Nhật, tiếng Hàn, tiếng Trung, tiếng Pháp và tiếng Đức; 59 ngôn ngữ trong đó còn dịch được không cần mạng nhờ Google ML Kit."
       },
       {
-        "q": "Có học tiếng Nhật bằng DualSub Replay được không?",
+        "q": "Có học tiếng Nhật bằng Linami được không?",
         "a": "Được. Chạm vào một từ tiếng Nhật để xem cách đọc, nghĩa, từ loại và ngữ pháp xung quanh nó, như trợ từ đứng sau hay đuôi câu 〜てくれました. Bạn có thể nghe phát âm và lưu từ kèm câu gốc."
       },
       {
         "q": "Ứng dụng có dùng được với video ca nhạc và video không có phụ đề không?",
-        "a": "Có. Với bài hát, DualSub Replay tìm lời bài hát thật khớp theo thời gian từ LRCLIB, miễn phí và không cần khóa. Với video hoàn toàn không có phụ đề, AI có thể nghe video và viết phụ đề bằng khóa Gemini miễn phí của bạn. Sau đó bạn dịch, nghe lại và lưu từ như bình thường."
+        "a": "Có. Với bài hát, Linami tìm lời bài hát thật khớp theo thời gian từ LRCLIB, miễn phí và không cần khóa. Với video hoàn toàn không có phụ đề, AI có thể nghe video và viết phụ đề bằng khóa Gemini miễn phí của bạn. Sau đó bạn dịch, nghe lại và lưu từ như bình thường."
       },
       {
-        "q": "DualSub Replay có phải là tiện ích trình duyệt Dualsub không?",
-        "a": "Không. DualSub Replay là ứng dụng Android mã nguồn mở của Kien Hoang, phát hành trên GitHub. Dualsub là một tiện ích trình duyệt khác cho Chrome và Firefox của Dualsub Studio. Hai dự án không liên quan đến nhau."
+        "q": "Linami có phải là DualSub Replay không?",
+        "a": "Đúng vậy. Linami là tên mới của DualSub Replay. Vẫn là ứng dụng Android mã nguồn mở của Kien Hoang, cập nhật như bình thường, giữ nguyên từ đã lưu và cài đặt của bạn. Linami không liên quan đến tiện ích trình duyệt Dualsub của Dualsub Studio."
       },
       {
-        "q": "DualSub Replay có trên Google Play không?",
+        "q": "Linami có trên Google Play không?",
         "a": "Sắp có. Ứng dụng đang thử nghiệm kín trên Google Play và ai cũng có thể tham gia thử nghiệm. Trong lúc chờ, bạn tải tệp APK chính thức từ trang phát hành trên GitHub. Lần đầu cài, Android có thể hỏi bạn cho phép trình duyệt cài ứng dụng."
       },
       {
-        "q": "DualSub Replay có an toàn không?",
+        "q": "Linami có an toàn không?",
         "a": "Nhà phát triển đã được xác minh qua chương trình xác minh nhà phát triển Android của Google: Google đã kiểm tra danh tính, và tên gói cùng khóa ký của ứng dụng được đăng ký với tài khoản đó. Đây là xác minh người phát hành, không phải Google kiểm duyệt ứng dụng. Mọi bản phát hành chính thức được build từ mã nguồn mở trên GitHub và ký bằng cùng một khóa, có dấu vân tay SHA-256 F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C. Không quảng cáo, không thu thập dữ liệu phân tích."
       },
       {
@@ -244,7 +244,7 @@
       { "slug": "dual-subtitles-youtube-android/", "label": "Phụ đề song ngữ trên Android: 6 cách" },
       { "slug": "language-reactor-alternative/", "label": "Thay thế Language Reactor" }
     ],
-    "license_before": "DualSub Replay là phần mềm mã nguồn mở theo giấy phép MIT: ",
+    "license_before": "Linami là phần mềm mã nguồn mở theo giấy phép MIT: ",
     "license_link": "bạn được tự do dùng lại mã nguồn",
     "license_after": ", nhưng hãy đặt tên riêng cho ứng dụng của bạn. ",
     "privacy_label": "Quyền riêng tư",

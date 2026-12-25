@@ -1,6 +1,6 @@
 # UI and motion guide
 
-How DualSub Replay should look, move and feel, for people and agents. Read this before any UI change, together with
+How Linami should look, move and feel, for people and agents. Read this before any UI change, together with
 [UI conventions](../agents/pr-and-testing-guide.md#ui-conventions) (the hard rules: theme, colors, strings, dialogs,
 screenshots) and the owner's standing [UI rules](../agents/ui-rules.md) (where cards and effects show, themes). This
 page is the *taste* layer on top of those rules: what good motion is here, which tools to use, and
@@ -12,7 +12,7 @@ panel loads. Earlier record: [motion and Practice polish spec](../specs/2026-12-
 
 ## What "top 1" means for this app
 
-People open DualSub Replay to watch a video and read two lines of subtitles. The best apps in this space feel fast and
+People open Linami to watch a video and read two lines of subtitles. The best apps in this space feel fast and
 calm, not busy. So:
 
 1. **Motion explains, it doesn't decorate.** Every animation answers a question: where did this come from, what did my

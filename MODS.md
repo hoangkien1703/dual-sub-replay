@@ -1,6 +1,6 @@
-# Making mods for DualSub Replay
+# Making mods for Linami
 
-This page is for people and for AI agents who want to build a mod for DualSub Replay. It lists every file, field and
+This page is for people and for AI agents who want to build a mod for Linami. It lists every file, field and
 limit the app checks, so a mod written from it imports on the first try.
 
 Only want to use mods? See [How to use mods](https://hoangkien1703.github.io/dual-sub-replay/mods/), with two ready-made
@@ -178,7 +178,7 @@ Errors: `BAD_REQUEST`, `PERMISSION_DENIED` (the permission is not in the manifes
 
 ## Tier 3: page scripts
 
-Page-script mods change other websites so their text or subtitles show in DualSub Replay's caption bar. They run only
+Page-script mods change other websites so their text or subtitles show in Linami's caption bar. They run only
 in the **mod browser**, a separate browser with its own cookies and sign-ins, never in the app's YouTube or web
 browser screens.
 
@@ -258,8 +258,8 @@ To try it: add the mod, tick the site under **Sites**, then tap **Open** with th
 | --- | --- |
 | This file isn't a mod | No `manifest.json` at the top of the zip (or in its one folder), or the file is not a zip. |
 | manifest.json is missing or broken | Invalid JSON, a missing or too long field, a bad `id`, `hosts` on a non-page-script mod. |
-| Needs a newer version of DualSub Replay | `schemaVersion` above 1, an unknown capability, `minAppVersion` too high, or an adapter key this build can't read. |
-| Asks for something DualSub Replay doesn't allow | An unknown permission. |
+| Needs a newer version of Linami | `schemaVersion` above 1, an unknown capability, `minAppVersion` too high, or an adapter key this build can't read. |
+| Asks for something Linami doesn't allow | An unknown permission. |
 | Too big | More than 50 files, a file over 2 MB, or over 5 MB in all. |
 | A kind of file that isn't allowed | A file type outside the list. |
 | A file name that isn't allowed | A hidden file, `..`, `\`, `:` or a leading `/` in a path. |
