@@ -26,6 +26,7 @@ internal enum class ProblemArea(
     VIDEO_OPEN("Slow video open"),
     EARPHONE_BUTTON("Earphone button"),
     BLANK_PAGE("Blank YouTube page"),
+    ROW_SWIPE("Video row swipe"),
 }
 
 /** One problem, [count] times in a row, the last at [timeMs]. */
