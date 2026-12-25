@@ -34,6 +34,7 @@ import com.kienhoang.dualsubreplay.data.parseLinePcm
 import com.kienhoang.dualsubreplay.data.parseLinePicture
 import com.kienhoang.dualsubreplay.data.pictureLineOf
 import com.kienhoang.dualsubreplay.data.readAloudTexts
+import com.kienhoang.dualsubreplay.data.setAsideWords
 import com.kienhoang.dualsubreplay.data.videoThumbnailUrl
 import com.kienhoang.dualsubreplay.playback.WebVideoBridge
 import kotlinx.coroutines.CancellationException
@@ -273,7 +274,7 @@ internal fun LineAudioPageScripts(
 
 /** One check of [LineAudioPageScripts]: clips and stills of saved words' lines, waiting cards, and old files. */
 private class PageCardMedia(
-    context: Context,
+    private val context: Context,
     private val webView: WebView,
     private val audio: Boolean,
     private val picture: Boolean,
@@ -317,8 +318,10 @@ private class PageCardMedia(
             lastPrune = now
             val wall = System.currentTimeMillis()
             withContext(Dispatchers.IO) {
-                if (audio) clips.prune((words.mapNotNull(::audioLineOf) + waiting.map { it.line }).toSet(), wall)
-                if (picture) pictures.prune(words.mapNotNull(::pictureLineOf).toSet(), wall)
+                // Words kept outside the open library still need their clips; if they can't be read, nothing is removed.
+                val needed = setAsideWords(context)?.plus(words) ?: return@withContext
+                if (audio) clips.prune((needed.mapNotNull(::audioLineOf) + waiting.map { it.line }).toSet(), wall)
+                if (picture) pictures.prune(needed.mapNotNull(::pictureLineOf).toSet(), wall)
             }
         }
     }

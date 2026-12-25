@@ -217,6 +217,7 @@ class SubtitleWordHighlightTest {
                 BOX_TEXT_SHADOW,
                 APP_THEME_ACCENT_PREFERENCE,
                 APP_COLOR_THEME_PREFERENCE,
+                THEME_BRIGHTNESS_PREFERENCE,
                 FLAT_SUBTITLE_LINES_PREFERENCE,
                 BRIGHT_PLAYING_LINE_PREFERENCE,
                 WORD_HIGHLIGHT_ENABLED_PREFERENCE,

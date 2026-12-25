@@ -45,6 +45,12 @@
     <string name="onboarding_progress_period_year">Year</string>
     <string name="onboarding_progress_period_all">All</string>
     <string name="onboarding_progress_bar_description">%1$s: %2$s</string>
+    <string name="study_calendar_previous_month">Previous month</string>
+    <string name="study_calendar_next_month">Next month</string>
+    <plurals name="study_calendar_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
     <string name="onboarding_progress_languages">Languages</string>
     <string name="onboarding_progress_no_time_in_period">No time in this period yet.</string>
     <string name="onboarding_progress_language_counts">%1$s · %2$s</string>

@@ -102,6 +102,7 @@ class PlayBundleTests(unittest.TestCase):
             "url.hostname === 'www.google.com' && url.pathname.indexOf('/js/th/') === 0",
             "O43z0dpjhgX20SCx4KAo",
             "url.searchParams.set('pot', token);",
+            "https://raw.githubusercontent.com/hoangkien1703/dual-sub-replay/main/remote-config/explore/explore-videos.json",
         ]
         for sample in samples:
             with self.subTest(sample=sample):
@@ -119,9 +120,10 @@ class PlayBundleTests(unittest.TestCase):
             "com.kienhoang.dualsubreplay.ui.LiveAudioCaptionReaderKt -> x.e:\n"
             "com.kienhoang.dualsubreplay.data.YouTubeCaptionProvider$fetch$1 -> x.f:\n"
             "com.kienhoang.dualsubreplay.data.YouTubePlayerClient -> x.g:\n"
+            "com.kienhoang.dualsubreplay.update.ExploreVideoList$load$2 -> x.h:\n"
         )
         found = check_play_bundle.mapping_problems(mapping)
-        self.assertEqual(6, len(found), found)
+        self.assertEqual(7, len(found), found)
 
     def test_page_captions_the_play_build_keeps_pass(self):
         # The Play build still reads the captions YouTube's own player loads, and opens YouTube's results page.

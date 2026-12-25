@@ -83,6 +83,28 @@ class AutoCaptionWordTimesTest {
     }
 
     @Test
+    fun everyLineOfALongVideoFindsTheSameWordsAsOnItsOwn() {
+        val spoken = List(400) { line -> listOf("word", "number", "say${'a' + line % 26}${'a' + line / 26}") }
+        val manual = spoken.mapIndexed { line, words -> RawCaptionCue(line * 3_000L, line * 3_000L + 3_000L, words.joinToString(" ")) }
+        val auto =
+            spoken.mapIndexed { line, words ->
+                val at = line * 3_000L
+                // The words' letters run past the next word's start, so the heard letters are not in time order.
+                val timed = words.mapIndexed { index, word -> SubtitleWord(word, at + 300L * index, at + 300L * index + 2_000L) }
+                RawCaptionCue(at, at + 3_000L, words.joinToString(" "), timed)
+            }
+
+        val together = borrowWordTimes(manual, auto)
+
+        manual.forEachIndexed { line, cue ->
+            // Only the lines right around it can lend words: 2.5 s to each side.
+            val near = auto.subList(maxOf(0, line - 3), minOf(auto.size, line + 4))
+            assertEquals("line $line", borrowWordTimes(listOf(cue), near).single(), together[line])
+            assertEquals("line $line", 3, together[line].words.size)
+        }
+    }
+
+    @Test
     fun theMergerKeepsTheBorrowedTimes() {
         val manual = listOf(RawCaptionCue(1_000, 5_000, "So, I went to the store."))
         val auto =

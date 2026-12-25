@@ -58,4 +58,21 @@
     <string name="explore_fill">Fill</string>
     <string name="explore_original">Original</string>
     <string name="explore_hide">Hide translation</string>
+    <string name="explore_tab_videos">YouTube videos</string>
+    <string name="explore_tab_files">Files &amp; web</string>
+    <string name="explore_all">All</string>
+    <string name="explore_all_of">All: %1$s</string>
+    <string name="explore_level_beginner">Beginner</string>
+    <string name="explore_level_intermediate">Intermediate</string>
+    <string name="explore_level_advanced">Advanced</string>
+    <string name="explore_topic_life">Everyday life</string>
+    <string name="explore_topic_food_travel">Food &amp; travel</string>
+    <string name="explore_topic_science">Science &amp; tech</string>
+    <string name="explore_topic_work">Work &amp; money</string>
+    <string name="explore_topic_society">News &amp; society</string>
+    <string name="explore_topic_culture">Culture &amp; history</string>
+    <string name="explore_topic_stories">Stories &amp; fun</string>
+    <string name="explore_pace_slow">Slow speech</string>
+    <string name="explore_pace_normal">Normal speech</string>
+    <string name="explore_pace_fast">Fast speech</string>
 </resources>

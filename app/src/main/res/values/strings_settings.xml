@@ -64,6 +64,9 @@
     <string name="settings_colors_undo">Undo</string>
     <string name="settings_app_colors_title">App colors</string>
     <string name="settings_app_colors_hint">Changes the backgrounds, cards, menus and text of the whole app. The overlay on the video keeps its own background.</string>
+    <string name="settings_theme_brightness_title">Theme brightness</string>
+    <string name="settings_theme_brightness_darker">Darker</string>
+    <string name="settings_theme_brightness_brighter">Brighter</string>
     <string name="settings_section_layout_title">Screen layout</string>
     <string name="settings_section_colors_title">Colors &amp; theme</string>
     <string name="settings_section_word_learning_title">Word learning</string>

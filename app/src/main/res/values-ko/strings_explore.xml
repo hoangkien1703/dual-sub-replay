@@ -58,4 +58,21 @@
     <string name="explore_fill">채우기</string>
     <string name="explore_original">원본</string>
     <string name="explore_hide">번역 숨기기</string>
+    <string name="explore_tab_videos">YouTube 동영상</string>
+    <string name="explore_tab_files">파일 및 웹</string>
+    <string name="explore_all">전체</string>
+    <string name="explore_all_of">전체: %1$s</string>
+    <string name="explore_level_beginner">초급</string>
+    <string name="explore_level_intermediate">중급</string>
+    <string name="explore_level_advanced">고급</string>
+    <string name="explore_topic_life">일상생활</string>
+    <string name="explore_topic_food_travel">음식과 여행</string>
+    <string name="explore_topic_science">과학과 기술</string>
+    <string name="explore_topic_work">일과 돈</string>
+    <string name="explore_topic_society">뉴스와 사회</string>
+    <string name="explore_topic_culture">문화와 역사</string>
+    <string name="explore_topic_stories">이야기와 재미</string>
+    <string name="explore_pace_slow">느린 말</string>
+    <string name="explore_pace_normal">보통 속도</string>
+    <string name="explore_pace_fast">빠른 말</string>
 </resources>

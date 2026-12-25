@@ -173,7 +173,7 @@ It also has **mods**: new colors, your own AI questions and small tools next to 
 
 ### Track your progress
 
-- **Progress** in the menu shows today's watch time against a daily goal, your streak, totals for the week, month, year and all time, and the time spent in each language.
+- **Progress** in the menu shows today's watch time against a daily goal, your streak, totals for the week, month, year and all time, and the time spent in each language. A calendar shows which days you studied and for how long.
 - Time counts only while a captioned video plays, and it is stored only on your device.
 
 ### Watch on Android TV (beta)

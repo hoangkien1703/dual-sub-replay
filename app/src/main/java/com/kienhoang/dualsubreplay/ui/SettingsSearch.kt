@@ -522,8 +522,14 @@ internal enum class SearchableSetting(
         R.string.settings_app_theme_title,
         MoreSettingsSection.COLORS,
         "app_colors",
-        setOf(APP_COLOR_THEME_PREFERENCE),
-        alsoFinds = listOf(R.string.settings_app_colors_title) + AppColorThemeOption.entries.map { it.labelRes },
+        setOf(APP_COLOR_THEME_PREFERENCE, THEME_BRIGHTNESS_PREFERENCE),
+        alsoFinds =
+            listOf(
+                R.string.settings_app_colors_title,
+                R.string.settings_theme_brightness_title,
+                R.string.settings_theme_brightness_darker,
+                R.string.settings_theme_brightness_brighter,
+            ) + AppColorThemeOption.entries.map { it.labelRes },
     ),
     ACCENT_COLOR(R.string.settings_accent_color_title, MoreSettingsSection.COLORS, "theme_accent", setOf(APP_THEME_ACCENT_PREFERENCE)),
     FLAT_SUBTITLE_LINES(

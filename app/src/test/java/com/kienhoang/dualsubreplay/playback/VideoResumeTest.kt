@@ -36,7 +36,8 @@ class VideoResumeTest {
         durationMs: Long? = hour,
         ad: Boolean = false,
         videoId: String = id,
-    ) = WebVideoPlayback(videoId, "Title", paused, positionMs, durationMs, 1f, ad = ad)
+        pageId: Long = 0L,
+    ) = WebVideoPlayback(videoId, "Title", paused, positionMs, durationMs, 1f, ad = ad, pageId = pageId)
 
     @Test
     fun resumeTargetJumpsOnlyForwardToALaterSavedTime() {
@@ -88,6 +89,43 @@ class VideoResumeTest {
         keeper.onPlayback(playback(87_000L), 4_000L)
         keeper.expectReload()
         assertEquals(87_000L, keeper.onPlayback(playback(83_000L), 6_000L))
+    }
+
+    @Test
+    fun aReloadGoesOnWhereTheVideoWasWhenTheOldPageStillAnswers() {
+        val memory = FakeMemory()
+        val keeper = VideoResumeKeeper(memory)
+        keeper.expectLoad(watch)
+        keeper.onPlayback(playback(600_000L, pageId = 1L), 0L)
+        keeper.expectReload()
+        // The page's state is read once a second, and the old page stays until the new one arrives.
+        assertNull(keeper.onPlayback(playback(601_000L, pageId = 1L), 1_000L))
+        assertNull(keeper.onPlayback(null, 2_000L))
+        assertEquals(601_000L, keeper.onPlayback(playback(0L, pageId = 2L), 3_000L))
+        assertEquals(601_000L, memory.positions[id])
+    }
+
+    @Test
+    fun aLinksStartTimeIsKeptWhenTheLastPageStillAnswers() {
+        val memory = FakeMemory().apply { positions[id] = 2_960_000L }
+        val keeper = VideoResumeKeeper(memory)
+        keeper.onPlayback(playback(10_000L, videoId = "otherVideo1", pageId = 1L), 0L)
+        keeper.expectLoad("$watch&t=83s")
+        assertNull(keeper.onPlayback(playback(11_000L, videoId = "otherVideo1", pageId = 1L), 1_000L))
+        assertNull(keeper.onPlayback(playback(83_000L, pageId = 2L), 2_000L))
+        assertEquals(83_000L, memory.positions[id])
+    }
+
+    @Test
+    fun anyOtherReloadGoesOnWhereTheVideoWasToo() {
+        val memory = FakeMemory()
+        val keeper = VideoResumeKeeper(memory)
+        keeper.onPlayback(playback(600_000L, pageId = 1L), 0L)
+        assertEquals(600_000L, keeper.onPlayback(playback(0L, pageId = 2L), 3_000L))
+        // Going back within the same page is the learner's choice.
+        assertNull(keeper.onPlayback(playback(600_000L, pageId = 2L), 6_000L))
+        assertNull(keeper.onPlayback(playback(20_000L, pageId = 2L), 7_000L))
+        assertEquals(20_000L, memory.positions[id])
     }
 
     @Test

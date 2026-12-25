@@ -64,6 +64,9 @@
     <string name="settings_colors_undo">Urungkan</string>
     <string name="settings_app_colors_title">Warna aplikasi</string>
     <string name="settings_app_colors_hint">Mengubah latar, kartu, menu, dan teks di seluruh aplikasi. Overlay di atas video tetap memakai latarnya sendiri.</string>
+    <string name="settings_theme_brightness_title">Kecerahan tema</string>
+    <string name="settings_theme_brightness_darker">Lebih gelap</string>
+    <string name="settings_theme_brightness_brighter">Lebih terang</string>
     <string name="settings_section_layout_title">Tata letak layar</string>
     <string name="settings_section_colors_title">Warna dan tema</string>
     <string name="settings_section_word_learning_title">Belajar kata</string>

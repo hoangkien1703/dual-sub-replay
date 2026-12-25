@@ -24,7 +24,7 @@ import org.json.JSONObject
  */
 internal class VocabularyRepository internal constructor(
     context: Context,
-    databaseName: String = "vocabulary.db",
+    internal val databaseName: String = VOCABULARY_DATABASE,
     private val now: () -> Long = System::currentTimeMillis,
 ) {
     private val database =
@@ -370,10 +370,14 @@ internal class VocabularyRepository internal constructor(
 
         fun get(context: Context): VocabularyRepository =
             instance ?: synchronized(this) {
-                instance ?: VocabularyRepository(context.applicationContext).also { instance = it }
+                instance ?: context.applicationContext
+                    .let { VocabularyRepository(it, libraryDatabase(it, VOCABULARY_DATABASE)) }
+                    .also { instance = it }
             }
     }
 }
+
+internal const val VOCABULARY_DATABASE = "vocabulary.db"
 
 internal const val VOCABULARY_DB_VERSION = 2
 

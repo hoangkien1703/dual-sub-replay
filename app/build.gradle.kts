@@ -291,7 +291,11 @@ android {
         // Bilibili beta) compile only into non-Play builds; src/play/java holds no-op stubs.
         // AGP 9 built-in Kotlin reads `kotlin` source directories separately from `java`.
         listOf("debug", "release", "benchmark").forEach { name ->
-            getByName(name).kotlin.directories.add("src/github/java")
+            getByName(name).apply {
+                kotlin.directories.add("src/github/java")
+                // Explore's list of videos, so the shelves work offline; phones read newer ones from `main`.
+                assets.directories.add("../remote-config/explore")
+            }
         }
     }
 

@@ -116,6 +116,15 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   (`site/mods/`) in the app's language (owner ask 2026-12-22). Code: `ui/ExploreMods.kt` (github and play), `ui/ModWidgetSheet.kt`, `ui/ModPageBrowser.kt`,
   `ui/ModsTier.kt`, `mods/`; tests `ModArchiveImporterTest`, `ModThemeValidatorTest`, `ModBridgePolicyTest`,
   `ModWidgetFilesTest`, `ModSitesTest`, `ModPageScriptsTest`.
+- **YouTube videos by level and topic come first in Explore** (owner, 2026-12-24: "how about do all of that now, and
+  add to Github build first, in Explore?"; [spec](../specs/2026-12-24-explore-video-shelves.md)). Explore has two tabs,
+  YouTube videos and Files & web, and reopens on the one left open. A label is only shown when we can explain it: the
+  level is the one the video's makers give, on their own scale and never converted; for English without one it is
+  measured from the words said. Pace is always measured from the captions. YouTube's picture is shown whole with
+  nothing drawn over it, and a tap opens the app's normal YouTube page, never a second player. GitHub build only until
+  the owner decides on Play. Videos are added with a PR to `remote-config/explore/`
+  ([how](../../remote-config/README.md#explores-videos)). Code: `ui/ExploreVideoShelves.kt` (github and play),
+  `data/ExploreVideos.kt`, `update/ExploreVideoList.kt`; tests `ExploreVideosTest`, `ExploreVideoShelvesUiTest`.
 
 ## AI assistant panel
 
@@ -156,6 +165,9 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 - **Rainbow words are kept** in the transcript panel (owner, 2026-12-15).
 - **"Brighter playing line" is on by default** (owner pick 2026-12-16); the dimmer soft fill stays as the switch's
   off setting.
+- **Theme brightness** (a slider under the theme cards, owner idea 2026-12-24) makes a dark theme's backgrounds darker
+  or brighter. The middle is always the theme's own look, and Black and Light have no slider. A new dark theme or a
+  changed background must pass `ThemeBrightnessTest` at both ends.
 
 ## README
 

@@ -58,4 +58,21 @@
     <string name="explore_fill">Lấp đầy</string>
     <string name="explore_original">Gốc</string>
     <string name="explore_hide">Ẩn bản dịch</string>
+    <string name="explore_tab_videos">Video YouTube</string>
+    <string name="explore_tab_files">Tệp &amp; web</string>
+    <string name="explore_all">Tất cả</string>
+    <string name="explore_all_of">Tất cả: %1$s</string>
+    <string name="explore_level_beginner">Cơ bản</string>
+    <string name="explore_level_intermediate">Trung cấp</string>
+    <string name="explore_level_advanced">Nâng cao</string>
+    <string name="explore_topic_life">Đời sống</string>
+    <string name="explore_topic_food_travel">Ẩm thực &amp; du lịch</string>
+    <string name="explore_topic_science">Khoa học &amp; công nghệ</string>
+    <string name="explore_topic_work">Công việc &amp; tiền bạc</string>
+    <string name="explore_topic_society">Tin tức &amp; xã hội</string>
+    <string name="explore_topic_culture">Văn hóa &amp; lịch sử</string>
+    <string name="explore_topic_stories">Truyện &amp; giải trí</string>
+    <string name="explore_pace_slow">Nói chậm</string>
+    <string name="explore_pace_normal">Nói vừa</string>
+    <string name="explore_pace_fast">Nói nhanh</string>
 </resources>

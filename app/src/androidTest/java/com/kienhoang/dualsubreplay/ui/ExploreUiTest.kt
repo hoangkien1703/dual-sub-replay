@@ -58,6 +58,8 @@ class ExploreUiTest {
 
     @Before
     fun seed() {
+        // The phone's files are on Explore's second tab; the first one has the video shelves (ExploreVideoShelvesUiTest).
+        preferences.edit().putBoolean(EXPLORE_FILES_TAB_PREFERENCE, true).commit()
         store.saveRecent(listOf(video))
         store.saveTranscript(
             video.id,
@@ -77,7 +79,11 @@ class ExploreUiTest {
     fun forget() {
         store.saveRecent(emptyList())
         store.deleteTranscript(video.id)
-        preferences.edit().remove(APP_COLOR_THEME_PREFERENCE).commit()
+        preferences
+            .edit()
+            .remove(APP_COLOR_THEME_PREFERENCE)
+            .remove(EXPLORE_FILES_TAB_PREFERENCE)
+            .commit()
     }
 
     private fun light() {
@@ -98,9 +104,21 @@ class ExploreUiTest {
         }
     }
 
+    /** The page reads its recent list off the main thread, which the test rule doesn't wait for by itself. */
+    private fun waitForRecent(video: LocalVideo) =
+        composeRule.waitUntil(10_000L) {
+            composeRule.onAllNodesWithTag("explore_recent_${video.id}").fetchSemanticsNodes().isNotEmpty()
+        }
+
+    private fun openRecent(video: LocalVideo) {
+        waitForRecent(video)
+        composeRule.onNodeWithTag("explore_recent_${video.id}").performClick()
+    }
+
     @Test
     fun homeOffersAVideoFromThePhoneAndRemembersWhereYouStopped() {
         showExplore()
+        waitForRecent(video)
         composeRule.onNodeWithTag("explore_open_video").assertIsDisplayed()
         composeRule.onNodeWithText("(beta)").assertIsDisplayed()
         composeRule.onNodeWithText("Recent files").assertIsDisplayed()
@@ -114,7 +132,7 @@ class ExploreUiTest {
     @Test
     fun aRecentVideoOpensWithItsSubtitlesTranslated() {
         showExplore()
-        composeRule.onNodeWithTag("explore_recent_${video.id}").performClick()
+        openRecent(video)
         composeRule.waitUntil(10_000L) {
             composeRule.onAllNodes(hasText("Hello, how are you?")).fetchSemanticsNodes().isNotEmpty()
         }
@@ -142,7 +160,7 @@ class ExploreUiTest {
                 LocalTranscript(LocalTranscriptSource.FILE, "ja", listOf(RawCaptionCue(0L, 59_000L, "こんにちは、元気ですか？"))),
             )
             showExplore()
-            composeRule.onNodeWithTag("explore_recent_${sound.id}").performClick()
+            openRecent(sound)
             // The note only shows once the file has opened, is playing, and the controls have gone.
             composeRule.waitUntil(20_000L) {
                 composeRule.onAllNodesWithTag("explore_sound_only").fetchSemanticsNodes().isNotEmpty()
@@ -163,7 +181,7 @@ class ExploreUiTest {
     @Test
     fun longLanguageNamesWrapAndRemovingSubtitlesAsksFirst() {
         showExplore(target = "vi")
-        composeRule.onNodeWithTag("explore_recent_${video.id}").performClick()
+        openRecent(video)
         composeRule.waitUntil(10_000L) {
             composeRule.onAllNodes(hasText("Hello, how are you?")).fetchSemanticsNodes().isNotEmpty()
         }
@@ -193,7 +211,7 @@ class ExploreUiTest {
                 ) {}
             }
         }
-        composeRule.onNodeWithTag("explore_recent_${video.id}").performClick()
+        openRecent(video)
         composeRule.waitUntil(10_000L) {
             composeRule.onAllNodes(hasText("Hello, how are you?")).fetchSemanticsNodes().isNotEmpty()
         }

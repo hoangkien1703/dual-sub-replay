@@ -110,6 +110,7 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "subtitle_box_opacity" to share(I),
         "subtitle_box_shadow" to share(B),
         "app_color_theme" to share(S),
+        "theme_brightness" to share(I),
         "app_theme_accent" to share(S),
         "flat_subtitle_lines" to share(B),
         "bright_playing_line" to share(B),
@@ -199,6 +200,8 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "pip_opacity" to share(I),
         // Mods can change pages and the look, so the level is never shared or restored (owner pick 2026-12-21).
         "mods_tier" to never(S),
+        "explore_files_tab" to never(B),
+        "explore_video_language" to backup(S),
         // Music.
         "suggest_song_lyrics" to share(B),
         "my_transcripts" to share(B),

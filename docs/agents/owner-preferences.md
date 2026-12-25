@@ -76,6 +76,10 @@ Outside contributors' agents skip this page (see
   only a phone can prove, such as taps, sound or video playback, still gets a test build with its download link.
 - **Long runs on GitHub.** Full test suites, device tests and long builds run in PR CI: push the branch and
   read its checks. Locally, run only the targeted tests for what you changed (owner, 2026-11-20).
+- **At most 3 review rounds** (owner, 2026-12-25). When agents review their own or each other's work, stop after the
+  third round and sum up for the owner what is still open.
+- **A number before speed, size or memory work** (owner, 2026-12-25). Measure today's number first and name the number
+  to reach; stop when you reach it.
 
 ## Releases and merging
 

@@ -96,6 +96,7 @@ internal fun AppThemeSettings() {
     val accentKey by rememberStoredSetting(APP_THEME_ACCENT_PREFERENCE) {
         storedAppThemeAccentKey(it.getString(APP_THEME_ACCENT_PREFERENCE, DEFAULT_APP_THEME_ACCENT_KEY))
     }
+    val brightness by rememberStoredSetting(THEME_BRIGHTNESS_PREFERENCE, read = ::storedThemeBrightness)
     // The theme before the last tap and the one tapped, while Undo shows.
     var undoChange by remember { mutableStateOf<Pair<AppColorThemeOption, AppColorThemeOption>?>(null) }
 
@@ -116,6 +117,7 @@ internal fun AppThemeSettings() {
                     ThemeCard(
                         option = option,
                         accentKey = accentKey,
+                        brightness = brightness,
                         selected = option == theme,
                         modifier = Modifier.weight(1f),
                     ) {
@@ -137,6 +139,7 @@ internal fun AppThemeSettings() {
             },
             onTimeout = { undoChange = null },
         )
+        if (theme.hasBrightness) ThemeBrightnessSetting(preferences, brightness)
     }
     Spacer(Modifier.height(10.dp))
     ColorChoiceSetting(
@@ -190,7 +193,13 @@ internal val DEFAULT_SUBTITLE_COLOR_KEYS =
 
 /** The stored color settings that "Reset colors to default" puts back; switches stay as they are. */
 internal val RESETTABLE_COLOR_PREFERENCES =
-    listOf(APP_COLOR_THEME_PREFERENCE, APP_THEME_ACCENT_PREFERENCE, SUBTITLE_BOX_BACKGROUND_PREFERENCE, BOX_OPACITY)
+    listOf(
+        APP_COLOR_THEME_PREFERENCE,
+        THEME_BRIGHTNESS_PREFERENCE,
+        APP_THEME_ACCENT_PREFERENCE,
+        SUBTITLE_BOX_BACKGROUND_PREFERENCE,
+        BOX_OPACITY,
+    )
 
 /** "Reset colors to default" at the end of "Colors & theme", with Undo. */
 @Composable
@@ -252,11 +261,12 @@ internal fun ResetColorsSetting(
 private fun ThemeCard(
     option: AppColorThemeOption,
     accentKey: String,
+    brightness: Int,
     selected: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val colors = remember(option, accentKey) { dualSubColorScheme(accentKey, option.key) }
+    val colors = remember(option, accentKey, brightness) { dualSubColorScheme(accentKey, option.key, brightness) }
     val logoButton = option.logoColors && accentKey == DEFAULT_APP_THEME_ACCENT_KEY
     val label = stringResource(option.labelRes)
     val isDefault = option.key == DEFAULT_APP_COLOR_THEME_KEY

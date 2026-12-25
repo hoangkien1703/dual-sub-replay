@@ -162,6 +162,10 @@ internal class VideoResumeKeeper(
     private val memory: VideoPositionMemory,
 ) {
     private var videoId: String? = null
+    private var pageId = 0L
+
+    /** The page that was shown when the app asked for a new load; it answers until the new page is there. */
+    private var leavingPageId = 0L
     private var checking = false
     private var checkSinceMs = 0L
     private var explicitStartVideoId: String? = null
@@ -172,19 +176,22 @@ internal class VideoResumeKeeper(
 
     /** The app loads [url] in the page: its video is checked again, unless the address names a start time. */
     fun expectLoad(url: String) {
-        flush()
-        videoId = null
-        last = null
+        leavePage()
         val loadedVideo = browseVideoSelection(url)?.videoId
         explicitStartVideoId = loadedVideo?.takeIf { YouTubeUrlParser.extractStartSeconds(url) != null }
     }
 
     /** The app loads the shown page again by itself: its video goes on where it was, also past a link's start time. */
     fun expectReload() {
+        leavePage()
+        explicitStartVideoId = null
+    }
+
+    private fun leavePage() {
         flush()
         videoId = null
         last = null
-        explicitStartVideoId = null
+        leavingPageId = pageId
     }
 
     /**
@@ -200,11 +207,14 @@ internal class VideoResumeKeeper(
             last = null
             return null
         }
-        if (playback.videoId != videoId) {
+        if (playback.videoId != videoId || playback.pageId != pageId) {
             flush()
             videoId = playback.videoId
-            checking = playback.videoId != explicitStartVideoId
-            explicitStartVideoId = null
+            pageId = playback.pageId
+            // The old page still answers until the new one is there, and must not use up the link's start time.
+            val leaving = pageId != 0L && pageId == leavingPageId
+            checking = leaving || playback.videoId != explicitStartVideoId
+            if (!leaving) explicitStartVideoId = null
             checkSinceMs = nowMs
             last = null
             savedPositionMs = null
