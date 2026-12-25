@@ -50,6 +50,15 @@ internal fun TranslationCredit(
     )
 }
 
+/** The credit under a word's meaning, once there is one that the phone's translator made. */
+@Composable
+internal fun MeaningCredit(
+    shown: Boolean,
+    color: Color,
+) {
+    if (shown && LocalOnDeviceMeaning.current) TranslationCredit(Modifier.padding(top = 4.dp), color)
+}
+
 /**
  * The small line under the subtitle panel's title: what is happening (loading, a problem), else the
  * credit once translated lines are there. The header keeps its height, so the lines never move.
