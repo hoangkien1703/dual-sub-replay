@@ -17,12 +17,9 @@ class RemoteSwitchesTest {
     ) = parseRemoteSwitches("""{"schema":$schema,"rules":[$rules]}""", versionCode, addresses)
 
     @Test
-    fun theCommittedFileOnlyListsMailboxMessages() {
+    fun theCommittedFileChangesNothing() {
         val committed = listOf(File("remote-config/switches.json"), File("../remote-config/switches.json")).first { it.exists() }
-        assertEquals(
-            RemoteSwitches(messages = listOf(AppMessage.PLAY_TESTERS)),
-            parseRemoteSwitches(committed.readText(), 50, addresses),
-        )
+        assertEquals(RemoteSwitches(), parseRemoteSwitches(committed.readText(), 50, addresses))
     }
 
     @Test
