@@ -1,5 +1,8 @@
 # Live Google Play test status in the inbox, and a "Messages from us" switch
 
+> **Both messages ended 2026-12-25** (owner): Google approved the app, so `play-test-status` and `play-test-invite` are
+> listed under `withdrawn`. The daily run has nothing to refresh until a new `"live": "play-test"` message is sent.
+
 Owner requests 2026-12-09 (thread "Prepare testers for Play production review"):
 
 1. Show the Google Play closed test's status (testers, days left) live in the in-app mail, and ask testers for one piece of feedback before we apply for production on 23 Dec.
