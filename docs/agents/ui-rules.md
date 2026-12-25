@@ -219,8 +219,18 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 
 - **No explanatory hint text in the UI** (owner, 2026-11-27; details in [owner-preferences.md](owner-preferences.md)).
 - **Describe a choice by what it does, not by what it lacks** (owner, 2026-12-21): the "On this device only" translation
-  choice reads "Works offline and sends nothing online." with no "Less accurate", because in the Play build it is
+  choice reads "Works offline. Your subtitles stay on your phone." (not "sends nothing online": ML Kit sends Google
+  some usage numbers, and downloads the languages) with no "Less accurate", because in the Play build it is
   the only choice and that word could make people feel bad about using it.
+- **Translations made on the phone say "Translated by Google"** (ML Kit's terms follow Google's
+  [attribution rules](https://docs.cloud.google.com/translate/attribution), 2026-12-25): small, in the subtitle panel's
+  header under the title, and under the meaning on the word card; Settings → Translation shows "Powered by Google
+  Translate", with Google's long disclaimer closed behind "Show more" (owner: no "wall of texts"). Google's words stay in
+  English. Never draw or change Google's logo or badge. A new
+  place that shows such a translation uses `TranslationCredit()` (`ui/TranslationCredit.kt`).
+- **No Android TV in the Google Play build** (same terms: phones, tablets and computers only, 2026-12-25): the TV home
+  screen entry is in `app/src/github/AndroidManifest.xml`, and `isTelevisionDevice()` is always false there. Don't turn
+  on Android TV in Play Console.
 - **No "Preparing nearby translations…" status line** (owner, 2026-12-17): once subtitles are on screen, sliding-window translation runs quietly with no status line under the panel header so it never blinks during playback. Keep status lines only for initial loading, on-device model downloads, and translation errors.
 
 ## Website

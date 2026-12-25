@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import kotlin.math.roundToInt
 
 // Settings → Android TV (beta) (owner request 2026-10-29/30, spec 2026-10-30-android-tv-layout.md):
@@ -63,7 +64,15 @@ internal fun isTelevision(
     fireTv: Boolean,
 ): Boolean = televisionUiMode || leanback || fireTv
 
-internal fun isTelevisionDevice(context: Context): Boolean {
+/**
+ * Never in the Google Play build: ML Kit's terms allow its translation on phones, tablets and computers
+ * only, so that build has no TV layout and no TV home screen entry (src/github/AndroidManifest.xml has it).
+ */
+internal fun isTelevisionDevice(
+    context: Context,
+    playStore: Boolean = IS_PLAY_BUILD,
+): Boolean {
+    if (playStore) return false
     val uiMode = context.getSystemService(UiModeManager::class.java)?.currentModeType
     val packages = context.packageManager
     return isTelevision(

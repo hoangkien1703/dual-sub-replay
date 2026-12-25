@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Google Play build only (docs/specs/2026-11-21-google-play-build.md): Play updates the app and its
      rules forbid screen-off YouTube playback, so the installer permission, the update receiver, the
-     media playback service and its foreground permissions are removed from the merged manifest.
+     media playback service and its foreground permissions are removed from the merged manifest. The TV
+     home screen entry never gets here: it is in src/github/AndroidManifest.xml.
      tools/check_play_manifest.py fails CI if any of them comes back. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">

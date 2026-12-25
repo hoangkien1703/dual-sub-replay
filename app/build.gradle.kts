@@ -295,7 +295,12 @@ android {
                 kotlin.directories.add("src/github/java")
                 // Explore's list of videos, so the shelves work offline; phones read newer ones from `main`.
                 assets.directories.add("../remote-config/explore")
+                assets.directories.add("src/github/assets")
             }
+        }
+        // The TV home screen entry (benchmark has a manifest of its own and needs none).
+        listOf("debug", "release").forEach { name ->
+            getByName(name).manifest.srcFile("src/github/AndroidManifest.xml")
         }
     }
 

@@ -227,7 +227,7 @@
     <string name="settings_translator_ai_only">Chỉ AI</string>
     <string name="settings_translator_ai_only_description">Chờ bản dịch của AI thay vì hiện Google trước. Google chỉ dịch khi AI lỗi.</string>
     <string name="settings_translator_on_device">Chỉ trên thiết bị này</string>
-    <string name="settings_translator_on_device_description">Hoạt động ngoại tuyến và không gửi gì lên mạng.</string>
+    <string name="settings_translator_on_device_description">Hoạt động ngoại tuyến. Phụ đề của bạn ở lại trên điện thoại.</string>
     <string name="settings_ai_translation_model_same">Giống Trợ lý AI (%1$s)</string>
     <string name="settings_ai_translation_model_description">Mô hình nhanh trả lời sớm hơn và có hạn mức miễn phí lớn nhất.</string>
     <string name="settings_ai_translation_thinking_title">Mức suy nghĩ của AI khi dịch</string>

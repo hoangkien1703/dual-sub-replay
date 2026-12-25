@@ -414,32 +414,34 @@ private fun SelectedWordDialog(
                 if (existingWord != null) existingWord.deck else rememberedDeck(context, selection.wordLanguage)?.takeIf { it in namedDecks },
             )
         }
-        WordLearningDialog(
-            selection = selection,
-            existingWord = existingWord,
-            deck = deck,
-            namedDecks = namedDecks,
-            onDeckChange = { deck = it },
-            autoPronounce = state.autoPronounce,
-            onTranslateWord = { viewModel.translateSelection(selection) },
-            onMeaningInContext = { viewModel.meaningInContext(selection) },
-            onSave = { meaning, online ->
-                viewModel.saveWord(selection, meaning, online, deck)
-                rememberDeck(context, selection.wordLanguage, deck)
-            },
-            onSpeak = {
-                webController.pause()
-                pronouncer.speak(spokenText(selection.token.text, selection.token.startIndex, selection.parts), selection.wordLanguage)
-            },
-            speechMessage = pronouncer.message,
-            onSpeechSettings = if (pronouncer.showSpeechSettings) pronouncer::openSpeechSettings else null,
-            onDismiss = { viewModel.selectLearningWord(null) },
-            onOpenSettings = onOpenSettings,
-            onSpeakPart = { part ->
-                webController.pause()
-                pronouncer.speak(spokenWord(part.text, part.reading), selection.wordLanguage)
-            },
-        )
+        CompositionLocalProvider(LocalOnDeviceMeaning provides !state.translatesWithGoogle()) {
+            WordLearningDialog(
+                selection = selection,
+                existingWord = existingWord,
+                deck = deck,
+                namedDecks = namedDecks,
+                onDeckChange = { deck = it },
+                autoPronounce = state.autoPronounce,
+                onTranslateWord = { viewModel.translateSelection(selection) },
+                onMeaningInContext = { viewModel.meaningInContext(selection) },
+                onSave = { meaning, online ->
+                    viewModel.saveWord(selection, meaning, online, deck)
+                    rememberDeck(context, selection.wordLanguage, deck)
+                },
+                onSpeak = {
+                    webController.pause()
+                    pronouncer.speak(spokenText(selection.token.text, selection.token.startIndex, selection.parts), selection.wordLanguage)
+                },
+                speechMessage = pronouncer.message,
+                onSpeechSettings = if (pronouncer.showSpeechSettings) pronouncer::openSpeechSettings else null,
+                onDismiss = { viewModel.selectLearningWord(null) },
+                onOpenSettings = onOpenSettings,
+                onSpeakPart = { part ->
+                    webController.pause()
+                    pronouncer.speak(spokenWord(part.text, part.reading), selection.wordLanguage)
+                },
+            )
+        }
     }
 }
 
@@ -1072,15 +1074,7 @@ private fun SubtitlePanel(
                             overflow = TextOverflow.Ellipsis,
                         )
                         // Only while something is happening (loading, a problem): no note once the lines are ready.
-                        state.statusMessage?.let { status ->
-                            Text(
-                                text = status,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
+                        PanelTitleNote(state)
                     }
                     ComprehensionChip()
                     PanelSettingsButton(onClick = onSettings, onLongClick = onLongPressSettings, size = 48.dp, iconSize = 24.dp)
@@ -1273,15 +1267,7 @@ internal fun SideSubtitlePanel(
                             overflow = TextOverflow.Ellipsis,
                         )
                         // Only while something is happening (loading, a problem): no note once the lines are ready.
-                        state.statusMessage?.let { status ->
-                            Text(
-                                text = status,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
+                        PanelTitleNote(state)
                     }
                     ComprehensionChip()
                     PanelSettingsButton(onClick = onSettings, onLongClick = onLongPressSettings, size = 36.dp, iconSize = 20.dp)

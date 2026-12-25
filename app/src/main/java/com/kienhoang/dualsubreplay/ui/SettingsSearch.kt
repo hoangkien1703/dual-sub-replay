@@ -717,6 +717,8 @@ private val SETTINGS_NOT_IN_PLAY_BUILD =
         SearchableSetting.CARD_PICTURE,
         SearchableSetting.CARD_SOUND_FIRST,
         SearchableSetting.CARD_SENTENCE_SOUND,
+        SearchableSetting.TV_LAYOUT,
+        SearchableSetting.PHONE_VOICE,
     )
 
 /**

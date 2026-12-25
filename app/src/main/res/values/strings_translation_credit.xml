@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Google's own wording for ML Kit translations (https://docs.cloud.google.com/translate/attribution), so it isn't translated. -->
+<resources>
+    <string name="translation_credit" translatable="false">Translated by Google</string>
+    <string name="translation_credit_powered" translatable="false">Powered by Google Translate</string>
+    <string name="translation_credit_disclaimer" translatable="false">THIS SERVICE MAY CONTAIN TRANSLATIONS POWERED BY GOOGLE. GOOGLE DISCLAIMS ALL WARRANTIES RELATED TO THE TRANSLATIONS, EXPRESS OR IMPLIED, INCLUDING ANY WARRANTIES OF ACCURACY, RELIABILITY, AND ANY IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.</string>
+</resources>

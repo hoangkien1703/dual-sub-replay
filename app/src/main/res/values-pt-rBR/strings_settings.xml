@@ -227,7 +227,7 @@
     <string name="settings_translator_ai_only">Só IA</string>
     <string name="settings_translator_ai_only_description">Espera pela IA em vez de mostrar o Google primeiro. O Google só entra se a IA falhar.</string>
     <string name="settings_translator_on_device">Só neste dispositivo</string>
-    <string name="settings_translator_on_device_description">Funciona offline e não envia nada online.</string>
+    <string name="settings_translator_on_device_description">Funciona offline. Suas legendas ficam no seu celular.</string>
     <string name="settings_ai_translation_model_same">Igual ao Assistente de IA (%1$s)</string>
     <string name="settings_ai_translation_model_description">Modelos rápidos respondem antes e têm os maiores limites gratuitos.</string>
     <string name="settings_ai_translation_thinking_title">Raciocínio da IA ao traduzir</string>

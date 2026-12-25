@@ -4,7 +4,8 @@ Checks the Google Play build's merged manifest (docs/specs/2026-11-21-google-pla
 
 Play's rules forbid an app to install its own updates and to play YouTube with the screen off, so the
 Play build must not ask for the installer or foreground service permissions, and must not declare the
-media playback service or the update receiver. It must also have its own package (owner pick
+media playback service or the update receiver. ML Kit's terms allow its translation on phones, tablets and
+computers only, so it must have no Android TV entry either. It must also have its own package (owner pick
 2026-12-01), so it installs beside the GitHub build. Fails with the list of what came back.
 
 Usage: check_play_manifest.py app/build/intermediates/merged_manifest/play/processPlayMainManifest/AndroidManifest.xml
@@ -29,6 +30,10 @@ FORBIDDEN_COMPONENTS = {
 }
 
 
+TV_FEATURE = "android.software.leanback"
+TV_LAUNCHER = "android.intent.category.LEANBACK_LAUNCHER"
+
+
 def problems(manifest_xml: str) -> list:
     root = ElementTree.fromstring(manifest_xml)
     package = root.get("package", "")
@@ -39,8 +44,14 @@ def problems(manifest_xml: str) -> list:
         name = element.get(ANDROID + "name", "")
         if name in FORBIDDEN_PERMISSIONS or name.startswith("android.permission.FOREGROUND_SERVICE_"):
             found.append(f"permission {name}")
+    if any(element.get(ANDROID + "name") == TV_FEATURE for element in root.iter("uses-feature")):
+        found.append(f"Android TV feature {TV_FEATURE}")
+    if any(element.get(ANDROID + "name") == TV_LAUNCHER for element in root.iter("category")):
+        found.append(f"Android TV home screen entry {TV_LAUNCHER}")
     application = root.find("application")
     if application is not None:
+        if application.get(ANDROID + "banner"):
+            found.append("Android TV banner")
         for element in application:
             name = element.get(ANDROID + "name", "")
             full = NAMESPACE + name if name.startswith(".") else name
@@ -58,7 +69,7 @@ def main() -> int:
     if found:
         print("The Google Play build must not have:", *found, sep="\n- ")
         return 1
-    print(f"Play manifest OK: package {PLAY_PACKAGE}, no installer or foreground service permission, no playback service or update receiver.")
+    print(f"Play manifest OK: package {PLAY_PACKAGE}, no installer or foreground service permission, no playback service or update receiver, no Android TV entry.")
     return 0
 
 
