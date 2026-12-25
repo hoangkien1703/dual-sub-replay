@@ -213,8 +213,8 @@ class StuckRowSwipeWebViewTest {
         return spot[0] + view.width / 2f to spot[1] + middle.toFloat() * density
     }
 
-    /** Where the row's first video starts, in the page's px. */
-    private fun left(row: String): Int = javascript("Math.round(document.querySelector('#$row a').getBoundingClientRect().left)").toInt()
+    /** Where the row's first video starts, in the page's px; `0 +` turns JavaScript's "-0" into "0". */
+    private fun left(row: String): Int = javascript("0 + Math.round(document.querySelector('#$row a').getBoundingClientRect().left)").toInt()
 
     private fun notes(): List<String> =
         ProblemLog.entries.value
