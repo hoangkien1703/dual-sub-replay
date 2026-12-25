@@ -20,8 +20,8 @@
   <main class="policy">
     <span class="brand"><img src="../favicon.svg" alt="" width="32" height="32">Linami</span>
     <h1>Privacy policy</h1>
-    <p class="muted">Linami: Dual Subtitles on Google Play (com.kienhoang.dualsubreplay.play). Last updated 24 December 2026.</p>
-    <p>Linami is a free, open-source app by Kien Hoang. You can use it without a Linami account. The project does not sell your data or run a server to collect it. The app has no advertising or analytics SDK. Google ML Kit, which translates on your phone, sends Google some technical information. Embedded websites and optional services receive information as described below.</p>
+    <p class="muted">Linami: Dual Subtitles on Google Play (com.kienhoang.dualsubreplay.play). Last updated 25 December 2026.</p>
+    <p>Linami is a free app by Kien Hoang. Its core is open source; the optional sign-in of the Google Play version is not part of the public code. You can use it without a Linami account. The project does not sell your data. The app has no advertising or analytics SDK. Google ML Kit, which translates on your phone, sends Google some technical information. Embedded websites and optional services receive information as described below.</p>
 
     <h2>What leaves your phone, and when</h2>
     <ul>
@@ -37,7 +37,7 @@
     </ul>
     <p>Any website the app talks to sees your IP address, as with any browser.</p>
 
-    <h2>What stays on your phone</h2>
+    <h2>What is stored on your phone</h2>
     <ul>
       <li>Saved words, meanings, example sentences, video IDs and review dates, in a local database.</li>
       <li>Progress (time watched per day and language), your daily goal and your settings.</li>
@@ -45,6 +45,14 @@
       <li>Tab addresses, titles and account numbers. YouTube sign-in cookies, if you sign in to YouTube inside the app. They are left out of backups.</li>
     </ul>
     <p>Android's normal app backup may include saved words, Progress and settings. Clearing app storage or uninstalling removes local app data. Backups, exports and copies held by other services may remain.</p>
+
+    <h2>Optional Google Play sync</h2>
+    <p>Where available, choosing Sign in with Google creates a Linami account hosted by Supabase in Singapore. It holds your Google account ID, name, email address and profile picture link, as Google sends them. They are used only to sign you in and keep your data yours. This is separate from YouTube sign-in. Supabase processes your IP address and session details for authentication and security.</p>
+    <p>Sync merges up to 200 saved words with their translations, notes, subtitle examples, video IDs, titles and times, review schedules, daily learning totals and shareable study settings across your devices. It keeps deletion records to prevent removed words from returning. API keys, YouTube cookies and media files are excluded. Data travels over an encrypted connection. Guests do not use this service.</p>
+    <h2 id="delete-account">Delete your Linami account</h2>
+    <p>Open Settings → Account &amp; sync → Manage account → Delete account and confirm. This removes your sign-in account, cloud library and sync records from the active service. Signing out keeps the cloud copy until you delete the account. Both actions keep local data. If you choose “Use another account”, the words of the first account are put aside on the phone and come back when you sign in with that account again. If you also choose to copy them, they go to the new account's cloud copy too. Clear app storage to remove every local copy.</p>
+    <p>Without the app, <a href="mailto:dualsubreplay.help@gmail.com?subject=Delete%20Linami%20account">request account deletion by email</a> from the address you signed in with. We verify ownership before deleting the account. Never send passwords or codes. Provider logs may remain for the provider’s retention period.</p>
+    <p>We keep encrypted daily backup copies, stored with GitHub, so that data lost by mistake can be restored. Each copy is normally deleted after 30 days, so a deleted account can remain in a copy until then.</p>
 
     <h2>Reporting a problem</h2>
     <p>Menu → Report a problem shows the problems the app noted on the phone (which step failed and the error code, or how many seconds a slow video open took, never your videos, subtitles or account). It only opens an email or a GitHub bug report for you to read, change and send yourself.</p>
@@ -65,7 +73,7 @@
     <p>The app is not made for children under 13 and does not knowingly collect their data.</p>
 
     <h2>Contact</h2>
-    <p>Questions: <a href="mailto:dualsubreplay.help@gmail.com">dualsubreplay.help@gmail.com</a>. The full source code is on <a href="https://github.com/hoangkien1703/dual-sub-replay/tree/main/app/src">GitHub</a>.</p>
+    <p>Questions: <a href="mailto:dualsubreplay.help@gmail.com">dualsubreplay.help@gmail.com</a>. The source code of the core app is on <a href="https://github.com/hoangkien1703/dual-sub-replay/tree/main/app/src">GitHub</a>.</p>
   </main>
 </body>
 </html>

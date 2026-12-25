@@ -158,7 +158,7 @@
       },
       {
         "title": "Privat sejak awal",
-        "body": "Tanpa akun, tanpa pelacakan, tanpa iklan. Tidak ada tontonanmu yang dikirim ke server proyek."
+        "body": "Tidak perlu akun, tanpa pelacakan dan tanpa iklan."
       }
     ],
     "shot_alt": "Video wawancara lanskap dengan subtitle Inggris dan terjemahan Vietnam di bawahnya"
@@ -184,7 +184,7 @@
     "items": [
       {
         "q": "Apakah Linami gratis?",
-        "a": "Ya. Linami gratis dan open-source. Tidak ada iklan, langganan, atau akun, dan tidak perlu kunci API."
+        "a": "Ya. Linami gratis dan bersumber terbuka. Anda dapat belajar tanpa akun atau kunci API."
       },
       {
         "q": "Bagaimana cara menampilkan dua subtitle sekaligus di YouTube Android?",
@@ -220,7 +220,7 @@
       },
       {
         "q": "Apakah terjemahan mengirim subtitle saya ke server?",
-        "a": "Secara bawaan, teks subtitle dikirim ke Google Terjemahan demi kualitas terbaik. Matikan Google Terjemahan (online) di Pengaturan → Terjemahan agar Google ML Kit menerjemahkan langsung di ponselmu. Proyek ini tidak menjalankan server sendiri dan tidak mengumpulkan analitik."
+        "a": "Secara bawaan, teks subtitle dikirim ke Google Terjemahan demi kualitas terbaik. Matikan Google Terjemahan (online) di Pengaturan → Terjemahan agar Google ML Kit menerjemahkan langsung di ponselmu."
       }
     ]
   },
