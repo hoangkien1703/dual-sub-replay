@@ -666,7 +666,7 @@ private val CAPTION_TRACK_SYNC_FUNCTIONS =
 
 // Links that hand the video to the YouTube app: an Android intent for its package, its own
 // vnd.youtube scheme, or the web fallback tagged with the "open app" feature names.
-private val YOUTUBE_APP_LINKS = listOf(
+internal val YOUTUBE_APP_LINKS = listOf(
     "a[href^='intent:'][href*='com.google.android.youtube']",
     "a[href^='vnd.youtube:']",
     "a[href*='mweb_c3_open_app']",

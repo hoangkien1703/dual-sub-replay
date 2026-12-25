@@ -631,6 +631,7 @@ internal fun SingleYouTubePage(
                 WebViewCompat.addDocumentStartJavaScript(this, WEB_CAPTION_CAPTURE_SCRIPT, VIDEO_SITE_DOCUMENT_START_ORIGINS)
                 if (hidesOpenAppButton()) {
                     WebViewCompat.addDocumentStartJavaScript(this, WEB_HIDE_OPEN_APP_SCRIPT, VIDEO_SITE_DOCUMENT_START_ORIGINS)
+                    WebViewCompat.addDocumentStartJavaScript(this, WEB_CLOSE_APP_POPUP_SCRIPT, VIDEO_SITE_DOCUMENT_START_ORIGINS)
                 }
                 WebViewCompat.addDocumentStartJavaScript(this, WEB_AUTO_UNMUTE_SCRIPT, VIDEO_SITE_DOCUMENT_START_ORIGINS)
                 WebViewCompat.addDocumentStartJavaScript(this, WEB_PLAYBACK_SNAPSHOT_INSTALL_SCRIPT, VIDEO_SITE_DOCUMENT_START_ORIGINS)
@@ -744,7 +745,10 @@ internal fun SingleYouTubePage(
                     }
                     if (url?.let(::isYouTubeWebUrl) == true) {
                         cookies.flush()
-                        if (hidesOpenAppButton()) view.evaluateJavascript(WEB_HIDE_OPEN_APP_SCRIPT, null)
+                        if (hidesOpenAppButton()) {
+                            view.evaluateJavascript(WEB_HIDE_OPEN_APP_SCRIPT, null)
+                            view.evaluateJavascript(WEB_CLOSE_APP_POPUP_SCRIPT, null)
+                        }
                         view.evaluateJavascript(WEB_AUTO_UNMUTE_SCRIPT, null)
                         view.evaluateJavascript(webCaptionTrackSyncScript(currentCaptionTrackTarget), null)
                         view.evaluateJavascript(
