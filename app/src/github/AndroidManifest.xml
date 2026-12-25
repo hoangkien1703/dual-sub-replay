@@ -5,6 +5,8 @@
      tools/check_play_manifest.py fails CI if it comes back there. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Also in src/main: lint checks this file on its own. -->
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
 
     <application android:banner="@drawable/tv_banner">
