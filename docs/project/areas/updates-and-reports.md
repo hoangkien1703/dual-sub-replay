@@ -70,7 +70,7 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
   Updates & messages → **Messages from us** (both builds, on by default) stops new messages and the unread number.
 - Problem log (owner decision 2026-10-30, no server): `data/ProblemLog.kt` keeps the last 50 failed
   steps (Google statuses and addresses, caption step names, update problems, how many seconds
-  a slow video open held up the page or the app; never video IDs, titles or text) in the cache folder. Menu → Report a problem shows them and opens a prefilled
+  a slow video open held up the page or the app, what kept a row of videos still; never video IDs, titles or text) in the cache folder. Menu → Report a problem shows them and opens a prefilled
   GitHub bug report the person sends themselves. Background translation pauses double while Google
   refuses (3 s to 60 s) and failed background steps rest 2 to 16 minutes (`PlaybackTranslation.kt`).
 - Crash reports (owner pick 2026-12-08, [spec](../../specs/2026-12-08-crash-reports.md), no library, no

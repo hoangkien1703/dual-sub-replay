@@ -2,6 +2,7 @@ package com.kienhoang.dualsubreplay.ui
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.view.MotionEvent
 import android.view.View
 import android.webkit.WebView
 import android.widget.FrameLayout
@@ -18,6 +19,14 @@ internal class OffScreenPlaybackWebView(
     context: Context,
     private val keepPlaying: () -> Boolean,
 ) : WebView(context) {
+    /** Sees every touch on its way to the page and changes none (StuckRowSwipe.kt). */
+    var touchWatch: ((MotionEvent) -> Unit)? = null
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        touchWatch?.invoke(event)
+        return super.dispatchTouchEvent(event)
+    }
+
     override fun onWindowVisibilityChanged(visibility: Int) {
         super.onWindowVisibilityChanged(windowVisibilityForPage(visibility, keepPlaying()))
     }
