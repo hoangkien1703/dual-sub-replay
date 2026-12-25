@@ -98,9 +98,10 @@ class TranslationCreditUiTest {
     @Test
     fun translationSettingsOpenGooglesDisclaimerWithoutPressingTheOption() {
         var chosen = 0
+        val actions = TranslationEngineActions(select = {}, selectTranslator = { chosen++ })
         compose.setContent {
             DualSubTheme {
-                CompositionLocalProvider(LocalTranslationEngineActions provides TranslationEngineActions(select = {}, selectTranslator = { chosen++ })) {
+                CompositionLocalProvider(LocalTranslationEngineActions provides actions) {
                     SubtitleSettingsDialog(
                         sourcePreference = "ja",
                         targetLanguage = "en",
