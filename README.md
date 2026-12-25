@@ -5,13 +5,14 @@
 
 <h1 align="center">Linami</h1>
 
+<p align="center"><b>Formerly DualSub Replay</b></p>
+
 <p align="center">
   <a href="https://hoangkien1703.github.io/dual-sub-replay/"><img src="site/favicon.svg" alt="Linami logo. Opens the website" width="180" height="180"></a>
 </p>
 
 <p align="center">
-  <b>Learn a language with YouTube.</b> Watch with two subtitles, replay any sentence and tap a word to see its meaning.<br>
-  <sub>Formerly DualSub Replay. Same app, same updates.</sub>
+  <b>Learn a language with YouTube.</b> Watch with two subtitles, replay any sentence and tap a word to see its meaning.
 </p>
 
 <p align="center">
