@@ -47,7 +47,7 @@ Rules apply in order to apps whose version code is within `min_version_code`..`m
 | `holiday_effects` | `"off"` or `"default"` | `"off"`: no holiday effects for anyone (New Year fireworks, Christmas snow, Lunar New Year, the Christmas logo hat), whatever the user chose; `"default"` gives it back to their Holiday effects setting. See [docs/project/holiday-effects.md](../docs/project/holiday-effects.md). |
 | `notice` | `youtube_changed`, `google_translate_limited`, `update_recommended` | Shows that notice (its text is in the app's strings, in every interface language). An unknown name shows nothing. |
 | `notice_key` | Up to 40 letters, digits, `.`, `_` or `-` | Tells one incident apart from an earlier one with the same notice, so a notice closed before shows again. |
-| `messages` | A list of ids from `AppMessage` in `data/Mailbox.kt`: `play_testers` | Puts those built-in messages in the menu's mailbox (their text and links are in the app; new messages go in [signed messages](#messages-signed) instead). A newly listed one shows as unread; one no longer listed stays in the mailbox for 180 days after it arrived. Unknown ids are ignored; `[]` clears the list set by an earlier rule. `play_testers` shows only in the GitHub build. |
+| `messages` | A list of ids from `AppMessage` in `data/Mailbox.kt`: `play_testers` | Puts those built-in messages in the menu's mailbox (their text and links are in the app; new messages go in [signed messages](#messages-signed) instead). A newly listed one shows as unread; one no longer listed leaves every inbox at the next check (versions up to 1.13.2 keep it for 180 days after it arrived). Unknown ids are ignored; `[]` clears the list set by an earlier rule. `play_testers` shows only in the GitHub build. |
 
 A rule with `"notice": ""` clears a notice set by an earlier rule.
 
@@ -90,6 +90,8 @@ it with the switches, check the signature against the key built into the app, an
 - `build`: `github` or `play`; leave it out for both. `min_version_code` / `max_version_code`: optional.
 - To take a message back after it arrived, add its id to a top-level `"withdrawn": ["id"]` list (and remove it from
   `messages`), then run Send messages: it leaves inboxes at their next check. Removing it alone only stops new arrivals.
+- To correct a message after it arrived, change its text and keep its `id`: phones that have it show the new text, with
+  no second alert.
 
 ## Explore's videos
 

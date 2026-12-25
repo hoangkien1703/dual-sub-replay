@@ -12,6 +12,7 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.test.platform.app.InstrumentationRegistry
 import com.kienhoang.dualsubreplay.data.AppMessage
+import com.kienhoang.dualsubreplay.data.MailboxEntry
 import com.kienhoang.dualsubreplay.data.MailboxState
 import com.kienhoang.dualsubreplay.data.REMOTE_ID_PREFIX
 import com.kienhoang.dualsubreplay.data.RemoteLink
@@ -20,7 +21,9 @@ import com.kienhoang.dualsubreplay.data.RemoteMessageState
 import com.kienhoang.dualsubreplay.data.RemoteSwitchState
 import com.kienhoang.dualsubreplay.data.RemoteSwitches
 import com.kienhoang.dualsubreplay.data.SignedMessages
+import com.kienhoang.dualsubreplay.data.parseRemoteMessage
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -271,6 +274,67 @@ class MailboxUiTest {
             MailboxState.mailbox.value.entries
                 .isEmpty(),
         )
+    }
+
+    @Test
+    fun aRewrittenMessageReplacesItsOldTextWithoutCountingAsNew() {
+        val now = System.currentTimeMillis()
+        val day = 24L * 60 * 60 * 1000
+        val id = REMOTE_ID_PREFIX + "new-name"
+        MailboxState.update(context, listOf(id), listOf(newName("The old letter.")), nowMs = now - day)
+        MailboxState.markSeen(context)
+        MailboxState.setRead(context, id)
+
+        val rewritten = newName("The new letter.")
+        MailboxState.update(context, listOf(id), listOf(rewritten), nowMs = now)
+        val mailbox = MailboxState.mailbox.value
+        assertEquals(listOf(MailboxEntry(id, now - day)), mailbox.entries)
+        assertEquals(emptySet<String>(), mailbox.unreadIds)
+        assertEquals(0, mailbox.newCount)
+
+        // The new text is what the phone keeps, also once the message is no longer sent.
+        MailboxState.update(context, emptyList(), nowMs = now)
+        RemoteMessageState.set(SignedMessages(1, listOf(rewritten)))
+        openInbox()
+        compose.onNodeWithTag("mailbox_message_$id").performClick()
+        compose.onNodeWithTag("mailbox_reader").assertIsDisplayed()
+        compose.onNodeWithText("The new letter.", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithText("The old letter.", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun aRewrittenMessageThatWasDeletedStaysGone() {
+        val id = REMOTE_ID_PREFIX + "new-name"
+        MailboxState.update(context, listOf(id), listOf(newName("The old letter.")))
+        MailboxState.setTrashed(context, id, true)
+        MailboxState.deleteForever(context, setOf(id))
+        MailboxState.update(context, listOf(id), listOf(newName("The new letter.")))
+        assertEquals(emptyList<MailboxEntry>(), MailboxState.mailbox.value.entries)
+    }
+
+    /** As the app reads it from the signed file, so its text is saved on the phone. */
+    private fun newName(body: String): RemoteMessage =
+        requireNotNull(
+            parseRemoteMessage(
+                JSONObject()
+                    .put("id", "new-name")
+                    .put("title", JSONObject().put("en", "A new name"))
+                    .put("body", JSONObject().put("en", body)),
+            ),
+        )
+
+    @Test
+    fun aBuiltInMessageLeavesTheInboxWhenTheSwitchesStopListingIt() {
+        RemoteSwitchState.set(RemoteSwitches(messages = listOf(AppMessage.PLAY_TESTERS)))
+        RemoteMessageState.set(SignedMessages(1, listOf(CHRISTMAS)))
+        openInbox()
+        compose.onNodeWithTag("mailbox_message_play_testers").assertIsDisplayed()
+
+        RemoteSwitchState.set(RemoteSwitches())
+        settle()
+        compose.onNodeWithTag("mailbox_message_play_testers").assertDoesNotExist()
+        compose.onNodeWithTag("mailbox_message_$CHRISTMAS_ID").assertIsDisplayed()
+        saveUiEvidence("mailbox-inbox-built-in-withdrawn")
     }
 
     @Test
