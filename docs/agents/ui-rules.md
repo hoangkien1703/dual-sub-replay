@@ -225,7 +225,8 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 - **Translations made on the phone say "Translated by Google"** (ML Kit's terms follow Google's
   [attribution rules](https://docs.cloud.google.com/translate/attribution), 2026-12-25): small, in the subtitle panel's
   header under the title, and under the meaning on the word card; Settings → Translation shows "Powered by Google
-  Translate" and Google's disclaimer. Google's words stay in English. Never draw or change Google's logo or badge. A new
+  Translate", with Google's long disclaimer closed behind "Show more" (owner: no "wall of texts"). Google's words stay in
+  English. Never draw or change Google's logo or badge. A new
   place that shows such a translation uses `TranslationCredit()` (`ui/TranslationCredit.kt`).
 - **No Android TV in the Google Play build** (same terms: phones, tablets and computers only, 2026-12-25): the TV home
   screen entry is in `app/src/github/AndroidManifest.xml`, and `isTelevisionDevice()` is always false there. Don't turn
