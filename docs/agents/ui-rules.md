@@ -7,6 +7,13 @@ reads this file first. The longer reasoning lives in [ui-and-motion.md](../proje
 **Keep this file current.** When the owner agrees a new UI rule, or changes one, add or edit it here in the same PR
 as the work (owner request 2026-12-16: "remember to automatically write to .md when we have new rule").
 
+## Name
+
+- **The app is called Linami** (owner decision 2026-12-23, logo final 2026-12-24). Say "Linami" in everything people
+  read. Names that phones, links and Anki rely on keep the old name for good: the GitHub repository, the website
+  address, `DualSub-Replay.apk`, the package name, saved-data names, backup formats and the "DualSub Replay" Anki deck.
+  Changing one loses people's words or breaks their updates; `tools/tests/test_app_names.py` checks them.
+
 ## Where things show
 
 - **Celebrations, effects, banners and notifications show only on the YouTube home page** (owner rule 2026-12-16,
@@ -48,7 +55,7 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   bar short: only Check for updates scrolls with the menu. App language lives in Settings > App, near the end, with
   the language in use on its line (owner pick 2026-12-16: rarely changed, but easy to find there, not the first row),
   and Privacy policy and Open-source licenses live in Settings > About. Code: `DrawerLinkBar` in `ui/DrawerFooter.kt`; test `DrawerLinkBarUiTest`.
-- **The Sponsors heart opens a small "Support DualSub Replay" box, GitHub build only** (owner ask 2026-12-19,
+- **The Sponsors heart opens a small "Support Linami" box, GitHub build only** (owner ask 2026-12-19,
   [spec](../specs/2026-12-19-support-sponsor-dialog.md); polish picked 2026-12-20, "All six"). It never opens
   automatically or nags—only on an explicit tap of the heart, closing the drawer first like Report a problem. On open
   it plays the "Heartbloom Burst" animation once at normal speed (about 1.5 s, zero idle loop), resting on the calm
@@ -219,8 +226,18 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 
 - **No explanatory hint text in the UI** (owner, 2026-11-27; details in [owner-preferences.md](owner-preferences.md)).
 - **Describe a choice by what it does, not by what it lacks** (owner, 2026-12-21): the "On this device only" translation
-  choice reads "Works offline and sends nothing online." with no "Less accurate", because in the Play build it is
+  choice reads "Works offline. Your subtitles stay on your phone." (not "sends nothing online": ML Kit sends Google
+  some usage numbers, and downloads the languages) with no "Less accurate", because in the Play build it is
   the only choice and that word could make people feel bad about using it.
+- **Translations made on the phone say "Translated by Google"** (ML Kit's terms follow Google's
+  [attribution rules](https://docs.cloud.google.com/translate/attribution), 2026-12-25): small, in the subtitle panel's
+  header under the title, and under the meaning on the word card; Settings → Translation shows "Powered by Google
+  Translate", with Google's long disclaimer closed behind "Show more" (owner: no "wall of texts"). Google's words stay in
+  English. Never draw or change Google's logo or badge. A new
+  place that shows such a translation uses `TranslationCredit()` (`ui/TranslationCredit.kt`).
+- **No Android TV in the Google Play build** (same terms: phones, tablets and computers only, 2026-12-25): the TV home
+  screen entry is in `app/src/github/AndroidManifest.xml`, and `isTelevisionDevice()` is always false there. Don't turn
+  on Android TV in Play Console.
 - **No "Preparing nearby translations…" status line** (owner, 2026-12-17): once subtitles are on screen, sliding-window translation runs quietly with no status line under the panel header so it never blinks during playback. Keep status lines only for initial loading, on-device model downloads, and translation errors.
 
 ## Website

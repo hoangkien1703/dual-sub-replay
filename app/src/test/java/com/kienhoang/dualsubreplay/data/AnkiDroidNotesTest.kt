@@ -39,7 +39,7 @@ class AnkiDroidNotesTest {
                 "<b>猫</b>が好き &amp; 犬も",
                 "I like cats<br>and dogs",
                 "<a href=\"intent://www.youtube.com/watch?v=abcdefghijk&amp;t=83s#Intent;scheme=https;" +
-                    "package=${BuildConfig.APPLICATION_ID};end\">DualSub Replay 1:23</a><a style=\"margin-left:12px\" " +
+                    "package=${BuildConfig.APPLICATION_ID};end\">Linami 1:23</a><a style=\"margin-left:12px\" " +
                     "href=\"https://www.youtube.com/watch?v=abcdefghijk&amp;t=83s\">YouTube</a>",
                 "",
                 "",
@@ -94,7 +94,7 @@ class AnkiDroidNotesTest {
         assertEquals("", ankiSourceLink("\"><script>", 0))
         assertEquals(
             "<a href=\"intent://www.youtube.com/watch?v=abcdefghijk&amp;t=0s#Intent;scheme=https;package=com.example.app;end\">" +
-                "DualSub Replay 0:00</a><a style=\"margin-left:12px\" " +
+                "Linami 0:00</a><a style=\"margin-left:12px\" " +
                 "href=\"https://www.youtube.com/watch?v=abcdefghijk&amp;t=0s\">YouTube</a>",
             ankiSourceLink("abcdefghijk", -5, appPackage = "com.example.app"),
         )

@@ -9,7 +9,7 @@
     <string name="onboarding_guide_replay_title">Putar ulang baris mana pun seketika</string>
     <string name="onboarding_guide_replay_body">Setiap kalimat yang diucapkan ditampilkan beserta terjemahannya. Ketuk tombol putar pada sebuah baris untuk mengembalikan video ke momen itu, dan gunakan ikon roda gigi untuk mengubah bahasa atau ukuran teks.</string>
     <string name="onboarding_guide_replay_image">Panel subtitel berisi daftar baris subtitel dengan tombol putar ulang</string>
-    <string name="onboarding_language_welcome">Selamat datang di DualSub Replay</string>
+    <string name="onboarding_language_welcome">Selamat datang di Linami</string>
     <string name="onboarding_language_intro">Pilih bahasa Anda sekali saja. Anda dapat mengubahnya nanti di setelan subtitel.</string>
     <string name="onboarding_language_native_title">Bahasa ibu Anda</string>
     <string name="onboarding_language_native_helper">Ditampilkan sebagai subtitel terjemahan berukuran kecil.</string>

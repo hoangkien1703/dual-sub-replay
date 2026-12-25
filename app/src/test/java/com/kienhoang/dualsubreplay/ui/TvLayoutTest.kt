@@ -1,5 +1,6 @@
 package com.kienhoang.dualsubreplay.ui
 
+import android.content.ContextWrapper
 import android.view.KeyEvent
 import com.kienhoang.dualsubreplay.data.AnalyzedToken
 import com.kienhoang.dualsubreplay.data.PartOfSpeech
@@ -17,6 +18,11 @@ class TvLayoutTest {
         assertTrue(isTelevision(televisionUiMode = false, leanback = true, fireTv = false))
         assertTrue(isTelevision(televisionUiMode = false, leanback = false, fireTv = true))
         assertFalse(isTelevision(televisionUiMode = false, leanback = false, fireTv = false))
+    }
+
+    @Test
+    fun thePlayBuildIsNeverATv() {
+        assertFalse(isTelevisionDevice(ContextWrapper(null), playStore = true))
     }
 
     @Test

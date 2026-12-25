@@ -207,7 +207,7 @@ function answer(text) {
   $('#answer').textContent = text;
 }
 function menu() {
-  openPanel('<h3>DualSub Replay</h3>', 'left');
+  openPanel('<h3>Linami</h3>', 'left');
   option('Vocabulary · ' + saved.size, () => {
     openPanel(
       '<h3>Vocabulary</h3><p>' +

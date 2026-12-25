@@ -39,8 +39,11 @@ internal val LICENSE_ASSETS =
 /** The Google Play build also carries Google's Play In-App Updates library; its terms come last there. */
 internal const val PLAY_LICENSE_ASSET = "licenses/google-play.txt"
 
+/** Skip sponsors is only in the GitHub build, so only that build credits SponsorBlock. */
+internal const val GITHUB_LICENSE_ASSET = "licenses/sponsorblock.txt"
+
 internal fun licenseAssets(playBuild: Boolean = IS_PLAY_BUILD): List<String> =
-    if (playBuild) LICENSE_ASSETS + PLAY_LICENSE_ASSET else LICENSE_ASSETS
+    LICENSE_ASSETS + if (playBuild) PLAY_LICENSE_ASSET else GITHUB_LICENSE_ASSET
 
 internal const val PROJECT_REPOSITORY_URL = "https://github.com/hoangkien1703/dual-sub-replay"
 

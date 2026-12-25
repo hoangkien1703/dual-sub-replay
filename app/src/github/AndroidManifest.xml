@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GitHub build only (debug and release, app/build.gradle.kts): the same APK runs on Android TV with a
+     remote and shows on the TV home screen (docs/specs/archive/2026-10-30-android-tv-layout.md). The Google
+     Play build leaves this out: ML Kit's terms allow its translation on phones, tablets and computers only.
+     tools/check_play_manifest.py fails CI if it comes back there. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Also in src/main: lint checks this file on its own. -->
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+
+    <application android:banner="@drawable/tv_banner">
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

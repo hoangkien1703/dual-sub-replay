@@ -3,18 +3,19 @@
 [![Android developer: verified](https://img.shields.io/badge/Android_developer-verified-brightgreen)](#is-it-safe)
 [![Discord](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv10%2Finvites%2FqgcYvwvEw6%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&suffix=%20members&label=Discord&logo=discord&logoColor=white&color=5865F2)](https://discord.gg/qgcYvwvEw6)
 
-<h1 align="center">DualSub Replay</h1>
+<h1 align="center">Linami</h1>
 
 <p align="center">
-  <a href="https://hoangkien1703.github.io/dual-sub-replay/"><img src="site/favicon.svg" alt="DualSub Replay logo. Opens the website" width="180" height="180"></a>
+  <a href="https://hoangkien1703.github.io/dual-sub-replay/"><img src="site/favicon.svg" alt="Linami logo. Opens the website" width="180" height="180"></a>
 </p>
 
 <p align="center">
-  <b>Learn a language with YouTube.</b> Watch with two subtitles, replay any sentence and tap a word to see its meaning.
+  <b>Learn a language with YouTube.</b> Watch with two subtitles, replay any sentence and tap a word to see its meaning.<br>
+  <sub>Formerly DualSub Replay. Same app, same updates.</sub>
 </p>
 
 <p align="center">
-  <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><img src="docs/images/download-for-android.svg" alt="Download DualSub Replay for Android, free" width="300" height="72"></a>
+  <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><img src="docs/images/download-for-android.svg" alt="Download Linami for Android, free" width="300" height="72"></a>
 </p>
 
 <p align="center">
@@ -24,16 +25,16 @@
 
 <p align="center">
   <a href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fhoangkien1703.github.io%2Fdual-sub-replay%2Ftesters.json" alt="Google Play testers so far. Opens the tester guide"></a><br>
-  <b>DualSub Replay is coming to Google Play.</b> <a href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259">Become a tester</a>: it takes 2 minutes, and Google needs 12 of us to keep the test app for 14 days before it can go public.
+  <b>Linami is coming to Google Play.</b> Want to try it first? <a href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259">Become a tester</a>: it takes 2 minutes.
 </p>
 
 ## See it in action
 
-<a href="https://hoangkien1703.github.io/dual-sub-replay/"><img src="docs/images/ocean-light.webp" alt="DualSub Replay — Dual subtitles for YouTube. Open the website." width="100%"></a>
+<a href="https://hoangkien1703.github.io/dual-sub-replay/"><img src="docs/images/ocean-light.webp" alt="Linami — Dual subtitles for YouTube. Open the website." width="100%"></a>
 
 <p align="center">
   <a href="docs/media/dualsub-replay-demo.mp4">
-    <img src="docs/images/dualsub-replay-demo-loop.gif" alt="DualSub Replay in the Deep Ocean theme: English and Chinese subtitle lines follow a travel video, a tap on a line replays it, and a tap on a word opens its meaning" width="400">
+    <img src="docs/images/dualsub-replay-demo-loop.gif" alt="Linami in the Deep Ocean theme: English and Chinese subtitle lines follow a travel video, a tap on a line replays it, and a tap on a word opens its meaning" width="400">
   </a>
 </p>
 
@@ -49,11 +50,11 @@ Android may show a warning because the app comes from GitHub instead of Google P
 
 **Updating:** open the menu at the top left and tap **Check for updates**. To get new versions without asking, turn on **Settings → Updates & messages → Update automatically**.
 
-> **About preview builds:** they install as a separate app called **DualSub Replay Preview**, so you can keep both. Your saved words do not move between them automatically; use **Saved words → Export** and **Import** to copy them.
+> **About preview builds:** they install as a separate app called **Linami Preview**, so you can keep both. Your saved words do not move between them automatically; use **Saved words → Export** and **Import** to copy them.
 
-## Why DualSub Replay?
+## Why Linami?
 
-DualSub Replay is a free, open-source **dual subtitles app for YouTube on Android**. It shows bilingual captions (the original and a translation into any of 102 languages), replays a sentence with one tap, explains words and English, Spanish, German, Japanese and Chinese grammar, and saves words for spaced-repetition practice. [Website](https://hoangkien1703.github.io/dual-sub-replay/)
+Linami is a free, open-source **dual subtitles app for YouTube on Android**. It shows bilingual captions (the original and a translation into any of 102 languages), replays a sentence with one tap, explains words and English, Spanish, German, Japanese and Chinese grammar, and saves words for spaced-repetition practice. [Website](https://hoangkien1703.github.io/dual-sub-replay/)
 
 - **See every meaning.** The original caption and its translation stay together while you watch.
 - **Repeat without scrubbing.** Tap a subtitle line and the video jumps back to that exact moment.
@@ -62,22 +63,22 @@ DualSub Replay is a free, open-source **dual subtitles app for YouTube on Androi
 - **Remember them.** Save words with their original sentence and review them with spaced repetition.
 - **Stay private.** No account is required. There is no tracking or advertising. Translation uses Google Translate by default, or turn it off and your phone translates on its own.
 
-I built DualSub Replay because I wanted a really good app for learning languages from YouTube, one that anyone can use for free. I also hope it raises the bar for other apps in this field: if a free, open-source app can do this, paid apps should do at least as well.
+I built Linami because I wanted a really good app for learning languages from YouTube, one that anyone can use for free. I also hope it raises the bar for other apps in this field: if a free, open-source app can do this, paid apps should do at least as well.
 
-If DualSub Replay helps your learning, consider [starring the repository](https://github.com/hoangkien1703/dual-sub-replay). It helps other language learners discover the project.
+If Linami helps your learning, consider [starring the repository](https://github.com/hoangkien1703/dual-sub-replay). It helps other language learners discover the project.
 
 <p align="center">
-  <img src="docs/images/dualsub-replay-japanese-english.webp" alt="DualSub Replay with Japanese subtitles and English translations under a YouTube video, the playing line's words colored by part of speech" width="280">
+  <img src="docs/images/dualsub-replay-japanese-english.webp" alt="Linami with Japanese subtitles and English translations under a YouTube video, the playing line's words colored by part of speech" width="280">
   &nbsp;
-  <img src="site/images/tour-translate.webp" alt="DualSub Replay with English subtitles and Chinese translations under a YouTube talk, the playing line's words colored by part of speech" width="280">
+  <img src="site/images/tour-translate.webp" alt="Linami with English subtitles and Chinese translations under a YouTube talk, the playing line's words colored by part of speech" width="280">
 </p>
 
 <p align="center">
-  <img src="docs/images/dualsub-replay-full-hd.jpg" alt="DualSub Replay showing bilingual English and Vietnamese subtitles over a landscape interview video" width="900">
+  <img src="docs/images/dualsub-replay-full-hd.jpg" alt="Linami showing bilingual English and Vietnamese subtitles over a landscape interview video" width="900">
 </p>
 
 <p align="center">
-  <img src="site/images/dualsub-replay-landscape.webp" alt="DualSub Replay in landscape with the YouTube video on the left and replayable English subtitles with Italian translations on the right" width="900">
+  <img src="site/images/dualsub-replay-landscape.webp" alt="Linami in landscape with the YouTube video on the left and replayable English subtitles with Italian translations on the right" width="900">
 </p>
 
 ## Features
@@ -86,7 +87,7 @@ If DualSub Replay helps your learning, consider [starring the repository](https:
 
 ### Watch with dual subtitles
 
-- Browse and search the real mobile YouTube site inside the app, or share a YouTube link (watch, Shorts, live, embed, or `youtu.be`) to DualSub Replay.
+- Browse and search the real mobile YouTube site inside the app, or share a YouTube link (watch, Shorts, live, embed, or `youtu.be`) to Linami.
 - Captions load automatically, manual or auto-generated, in any language the video offers.
 - No captions, but subtitles burned into the picture? Tap **Read the text on the video** and the phone reads them as the video plays, so you can translate them and tap their words like normal captions. On videos whose automatic captions are worse, pick **Text on the video** in the Original language list. It runs on the device with Google ML Kit (needs Google Play services).
 - Translations go into any of 102 languages. The 59 that Google ML Kit supports can also translate offline: download their models ahead of time in **Settings → Translation → Languages on this device**. The rest, such as Azerbaijani, Kazakh, Uzbek, Armenian and Burmese, translate online with Google Translate or AI.
@@ -96,17 +97,17 @@ If DualSub Replay helps your learning, consider [starring the repository](https:
 ### Songs and videos without captions
 
 <p align="center">
-  <img src="site/images/tour-songs.webp" alt="DualSub Replay on a music video: English song lyrics with Chinese translations, the playing line's words colored by part of speech" width="280">
+  <img src="site/images/tour-songs.webp" alt="Linami on a music video: English song lyrics with Chinese translations, the playing line's words colored by part of speech" width="280">
 </p>
 
 - **Get real lyrics:** songs get their synced lyrics free from [LRCLIB](https://lrclib.net), no key needed.
 - **Make subtitles with AI:** any video with no captions, using your own free Gemini key. Runs only when you tap.
 - Guide: [Learn a language with songs](https://hoangkien1703.github.io/dual-sub-replay/learn-with-songs/).
 
-### DualSub real-time Livestream
+### Linami real-time Livestream
 
 <p align="center">
-  <img src="site/images/tour-live-captions.webp" alt="DualSub Replay on a news live stream: AI live captions in English with Japanese translations, the playing words colored by part of speech, and earlier sentences listed below with a replay button" width="280">
+  <img src="site/images/tour-live-captions.webp" alt="Linami on a news live stream: AI live captions in English with Japanese translations, the playing words colored by part of speech, and earlier sentences listed below with a replay button" width="280">
 </p>
 
 - Live stream with no captions? Tap **Start AI live captions**: Gemini writes them in real time from the video's sound, and each sentence is translated as it ends. Uses your own free Gemini key.
@@ -116,9 +117,9 @@ If DualSub Replay helps your learning, consider [starring the repository](https:
 
 <table align="center">
   <tr>
-    <td align="center" width="33%"><img src="site/images/tour-explore-web-video.webp" alt="DualSub Replay Explore on a Vimeo video page: the playing English line with its French translation under the video, and Floating, Docked and Study buttons at the bottom" width="240"><br><sub>Learn from videos on other websites</sub></td>
-    <td align="center" width="33%"><img src="site/images/tour-explore-local-video.webp" alt="DualSub Replay Explore playing a video saved on the phone in Study mode, English lines with Arabic translations under it" width="240"><br><sub>Learn from your own videos</sub></td>
-    <td align="center" width="33%"><img src="site/images/tour-explore-reading-paragraph.webp" alt="DualSub Replay Explore reading an English Wikipedia article, with an Italian translation under the paragraph" width="240"><br><sub>Read any website with translations</sub></td>
+    <td align="center" width="33%"><img src="site/images/tour-explore-web-video.webp" alt="Linami Explore on a Vimeo video page: the playing English line with its French translation under the video, and Floating, Docked and Study buttons at the bottom" width="240"><br><sub>Learn from videos on other websites</sub></td>
+    <td align="center" width="33%"><img src="site/images/tour-explore-local-video.webp" alt="Linami Explore playing a video saved on the phone in Study mode, English lines with Arabic translations under it" width="240"><br><sub>Learn from your own videos</sub></td>
+    <td align="center" width="33%"><img src="site/images/tour-explore-reading-paragraph.webp" alt="Linami Explore reading an English Wikipedia article, with an Italian translation under the paragraph" width="240"><br><sub>Read any website with translations</sub></td>
   </tr>
 </table>
 
@@ -138,7 +139,7 @@ It also has **mods**: new colors, your own AI questions and small tools next to 
 ### Look up words and grammar
 
 <p align="center">
-  <img src="site/images/tour-word-card.webp" alt="DualSub Replay word card for the Chinese word 珍珠: meaning pearl, noun, pinyin zhēnzhū, each character with its meaning and strokes, and Save to Practice, Ask AI and Anki buttons" width="280">
+  <img src="site/images/tour-word-card.webp" alt="Linami word card for the Chinese word 珍珠: meaning pearl, noun, pinyin zhēnzhū, each character with its meaning and strokes, and Save to Practice, Ask AI and Anki buttons" width="280">
 </p>
 
 - Tap a word in either subtitle line; tap another word in the same line to select the whole phrase. A small bar shows the translation right away, with **Copy**, **Translate** and **Pronounce**.
@@ -162,7 +163,7 @@ It also has **mods**: new colors, your own AI questions and small tools next to 
 ### Ask the AI assistant
 
 <p align="center">
-  <img src="site/images/tour-ai-help.webp" alt="DualSub Replay AI assistant panel with suggestions such as What can this app do, How do I make subtitles bigger and Explain the current line" width="280">
+  <img src="site/images/tour-ai-help.webp" alt="Linami AI assistant panel with suggestions such as What can this app do, How do I make subtitles bigger and Explain the current line" width="280">
 </p>
 
 - The ✨ button at the top right opens an assistant from the right side. Ask where a setting is, what a word or sentence means, or tap **Explain the current line**.
@@ -183,7 +184,7 @@ It also has **mods**: new colors, your own AI questions and small tools next to 
 - **Settings → Android TV (beta)** turns the TV layout off. Phones and tablets never use it.
 
 <p align="center">
-  <img src="docs/images/dualsub-replay-android-tv.webp" alt="DualSub Replay on Android TV: a Japanese YouTube video with the subtitle panel beside it, Japanese lines colored by part of speech with English translations" width="900">
+  <img src="docs/images/dualsub-replay-android-tv.webp" alt="Linami on Android TV: a Japanese YouTube video with the subtitle panel beside it, Japanese lines colored by part of speech with English translations" width="900">
 </p>
 
 ### Use the app in your language
@@ -193,10 +194,10 @@ The interface is available in English, Tiếng Việt, Español, Português (Bra
 ## Join the community
 
 <p align="center">
-  <a href="https://discord.gg/qgcYvwvEw6"><img src="https://img.shields.io/badge/Join_our_Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the DualSub Replay Discord" height="48"></a>
+  <a href="https://discord.gg/qgcYvwvEw6"><img src="https://img.shields.io/badge/Join_our_Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the Linami Discord" height="48"></a>
 </p>
 
-Share your experience using DualSub Replay, talk about language learning, and connect with other learners:
+Share your experience using Linami, talk about language learning, and connect with other learners:
 
 - **#general:** say hi, share what you're learning, swap tips and videos, and ask questions.
 - **#new-ideas:** suggest features you would like to see.
@@ -205,7 +206,7 @@ Share your experience using DualSub Replay, talk about language learning, and co
 
 ## Quick start
 
-1. Open DualSub Replay, choose your native language and the language you are learning, and skim the short guide.
+1. Open Linami, choose your native language and the language you are learning, and skim the short guide.
 2. Search YouTube and pick a video with captions.
 3. Read the original and translated subtitles below the video, or beside it in landscape.
 4. Tap a subtitle line to replay it, or tap a word to learn it.
@@ -213,7 +214,7 @@ Share your experience using DualSub Replay, talk about language learning, and co
 
 ## How it compares
 
-- **DualSub Replay**: free, open source, no ads. An Android app with YouTube inside: tap-to-replay, word lookup, grammar help and saved-word practice, with translations into 102 languages.
+- **Linami**: free, open source, no ads. An Android app with YouTube inside: tap-to-replay, word lookup, grammar help and saved-word practice, with translations into 102 languages.
 - **Trancy**: an app and a browser extension, with a free plan and Premium from about $3.49 a month. Bilingual subtitles; its AI tools need Premium, and the free plan saves up to 100 words.
 - **LingoTube**: an app on Google Play, free with ads. Dual captions with A-B repeat.
 - **Language Reactor**: free with a paid Pro plan, but only in desktop Chrome, with no Android app. Good for YouTube and Netflix on a computer.
@@ -223,11 +224,11 @@ Facts checked in October and November 2026. See the [full comparison](https://ho
 
 ## FAQ
 
-**How do I watch YouTube with two subtitles at once on Android?** Install DualSub Replay, open a captioned video, and pick your language. The original caption and its translation appear together under the video, or beside it in landscape.
+**How do I watch YouTube with two subtitles at once on Android?** Install Linami, open a captioned video, and pick your language. The original caption and its translation appear together under the video, or beside it in landscape.
 
 **Which languages can I learn?** The original can be any caption language a video offers, including auto-generated captions. Translations go into 102 languages, such as English, Spanish, Japanese, Korean, Chinese, French, German, Vietnamese and Azerbaijani. For the 59 that Google ML Kit supports, **Settings → Translation → Languages on this device** shows which are downloaded and lets you download or remove each one so translation works offline.
 
-**Is there a Language Reactor-style tool for Android?** Browser extensions such as Language Reactor run in desktop Chrome, not in the Android YouTube app. DualSub Replay is a separate, unaffiliated Android app with a similar two-language view, plus tap-to-replay, word lookup, and saved-word practice.
+**Is there a Language Reactor-style tool for Android?** Browser extensions such as Language Reactor run in desktop Chrome, not in the Android YouTube app. Linami is a separate, unaffiliated Android app with a similar two-language view, plus tap-to-replay, word lookup, and saved-word practice.
 
 **Can I sign in to YouTube?** Experimentally. The Google sign-in flow stays inside the app and returns to your video afterwards, but Google does not officially support signing in from embedded WebViews and may reject it with a "browser or app may not be secure" message. The app never pretends to be another browser or copies cookies. (On Android TV it only adds "Mobile" to the WebView's own user agent when it is missing, so YouTube sends its phone site.)
 
@@ -257,7 +258,7 @@ No account or API key is required, and the app has no analytics or advertising S
 
 ## Limitations
 
-- YouTube's official Data API does not let ordinary viewers download captions from arbitrary public videos, so DualSub Replay reads them through YouTube's undocumented internal interfaces. They can change without notice, and their use may be restricted by YouTube's terms. That code is isolated in `YouTubeCaptionProvider` so it can be replaced.
+- YouTube's official Data API does not let ordinary viewers download captions from arbitrary public videos, so Linami reads them through YouTube's undocumented internal interfaces. They can change without notice, and their use may be restricted by YouTube's terms. That code is isolated in `YouTubeCaptionProvider` so it can be replaced.
 - Videos play in YouTube's own mobile webpage player; the app does not download video. Spoken-word highlighting depends on YouTube's page and may be unavailable or less precise on some videos and phones, in which case it falls back to sentence timing.
 
 ## Thanks and support
@@ -268,7 +269,7 @@ No account or API key is required, and the app has no analytics or advertising S
 
 Questions or ideas? See [Join the community](#join-the-community).
 
-**Support the project:** DualSub Replay is free, with no ads and no tracking, and the core features stay free. If it helps you learn, you can [sponsor us on GitHub](https://github.com/sponsors/hoangkien1703), monthly or once. Sponsorships help pay for running costs such as AI and servers.
+**Support the project:** Linami is free, with no ads and no tracking, and the core features stay free. If it helps you learn, you can [sponsor us on GitHub](https://github.com/sponsors/hoangkien1703), monthly or once. Sponsorships help pay for running costs such as AI and servers.
 
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
 [![All contributors: 16](https://img.shields.io/badge/all_contributors-16-orange.svg)](CONTRIBUTORS.md)
@@ -279,7 +280,7 @@ Many features started as someone's idea, bug report or test in Discussions and I
 <a href="https://star-history.com/#hoangkien1703/dual-sub-replay&Date">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=hoangkien1703/dual-sub-replay&type=Date&theme=dark">
-    <img src="https://api.star-history.com/svg?repos=hoangkien1703/dual-sub-replay&type=Date" alt="Star history of DualSub Replay on GitHub" width="600">
+    <img src="https://api.star-history.com/svg?repos=hoangkien1703/dual-sub-replay&type=Date" alt="Star history of Linami on GitHub" width="600">
   </picture>
 </a>
 
@@ -332,7 +333,7 @@ The code is released under the [MIT license](LICENSE). You may copy it, change i
 
 The app you download (the APK) is distributed under GPL-3.0, because it includes GPL-3.0 libraries such as youtubedl-android. The source stays MIT.
 
-The MIT license covers the code, not the name. Please don't call your app "DualSub Replay", use its logo, or present your app as made, approved or supported by this project without written permission. A fork should use its own name, icon and Android package name (not `com.kienhoang.dualsubreplay`). Saying "based on DualSub Replay" with a link here is welcome.
+The MIT license covers the code, not the name. Please don't call your app "Linami" or "DualSub Replay", use its logo, or present your app as made, approved or supported by this project without written permission. A fork should use its own name, icon and Android package name (not `com.kienhoang.dualsubreplay`). Saying "based on Linami" with a link here is welcome.
 
 This project is independently implemented and is not affiliated with 1Letters, YouTube, or Google.
 
@@ -342,7 +343,7 @@ Our logo brings two gemstone colors together, **sapphire blue and aquamarine**. 
 
 We carried those colors from the app’s Deep Ocean theme into the [website](https://hoangkien1703.github.io/dual-sub-replay/). As you scroll from sunlit water to the gems among the rocks, you’ll find the words you saved in the demo. Sometimes a whole video gives you just one new word. That’s a discovery worth keeping.
 
-<a href="https://hoangkien1703.github.io/dual-sub-replay/#download"><img src="docs/images/sapphire-core.webp" width="100%" alt="Every word is a discovery. Get DualSub Replay."></a>
+<a href="https://hoangkien1703.github.io/dual-sub-replay/#download"><img src="docs/images/sapphire-core.webp" width="100%" alt="Every word is a discovery. Get Linami."></a>
 
 ---
 

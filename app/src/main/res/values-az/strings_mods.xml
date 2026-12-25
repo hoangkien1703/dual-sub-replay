@@ -33,8 +33,8 @@
     <string name="mods_version_by">Versiya %1$s, müəllif %2$s</string>
     <string name="mods_problem_not_a_mod">Bu fayl mod deyil. Modun .dsrmod/.zip faylını seç.</string>
     <string name="mods_problem_bad_manifest">Bu modun manifest.json faylı yoxdur və ya xarabdır.</string>
-    <string name="mods_problem_newer_app">Bu mod üçün DualSub Replay-in daha yeni versiyası lazımdır.</string>
-    <string name="mods_problem_unknown_permission">Bu mod DualSub Replay-in icazə vermədiyi bir şey istəyir.</string>
+    <string name="mods_problem_newer_app">Bu mod üçün Linami-nin daha yeni versiyası lazımdır.</string>
+    <string name="mods_problem_unknown_permission">Bu mod Linami-nin icazə vermədiyi bir şey istəyir.</string>
     <string name="mods_problem_too_big">Bu mod çox böyükdür. Mod ən çox 5 MB və 50 fayl ola bilər.</string>
     <string name="mods_problem_blocked_file">Bu modda icazə verilməyən fayl növü var.</string>
     <string name="mods_problem_unsafe_path">Bu modda icazə verilməyən fayl adı var.</string>

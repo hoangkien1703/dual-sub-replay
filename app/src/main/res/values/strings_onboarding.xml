@@ -9,7 +9,7 @@
     <string name="onboarding_guide_replay_title">Replay any line instantly</string>
     <string name="onboarding_guide_replay_body">Every spoken line is listed with its translation. Tap the play button on a line to jump the video back to that moment, and use the gear to change languages or text size.</string>
     <string name="onboarding_guide_replay_image">Caption panel listing subtitle lines with replay buttons</string>
-    <string name="onboarding_language_welcome">Welcome to DualSub Replay</string>
+    <string name="onboarding_language_welcome">Welcome to Linami</string>
     <string name="onboarding_language_intro">Choose your languages once. You can change them later in subtitle settings.</string>
     <string name="onboarding_language_native_title">Your native language</string>
     <string name="onboarding_language_native_helper">Shown as the small translated subtitle.</string>

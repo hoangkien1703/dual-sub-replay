@@ -1,6 +1,6 @@
 # Privacy overview
 
-DualSub Replay works without an account and has no analytics or advertising SDK. On supported Google Play builds, optional Google sign-in uses Supabase in Singapore to merge saved words (including notes, translations and video context), review state, daily totals and shareable settings. The service processes your Google account ID, name, email, profile picture link and session details for sign-in and keeps deletion records to prevent old words returning. See [account deletion and retention](site/privacy/index.html#delete-account). Signing out stops sync and leaves local data intact. "Use another account" puts the first account's words aside on the phone, where they stay until you sign in with that account again or clear app storage.
+Linami works without an account and has no analytics or advertising SDK. On supported Google Play builds, optional Google sign-in uses Supabase in Singapore to merge saved words (including notes, translations and video context), review state, daily totals and shareable settings. The service processes your Google account ID, name, email, profile picture link and session details for sign-in and keeps deletion records to prevent old words returning. See [account deletion and retention](site/privacy/index.html#delete-account). Signing out stops sync and leaves local data intact. "Use another account" puts the first account's words aside on the phone, where they stay until you sign in with that account again or clear app storage.
 
 ## Information handled by the app
 
@@ -33,7 +33,7 @@ DualSub Replay works without an account and has no analytics or advertising SDK.
 
 ## What the project does not do
 
-- It does not require an API key or DualSub Replay account. Only the optional AI assistant needs a key, which you get from the AI service yourself; everything else works without one.
+- It does not require an API key or Linami account. Only the optional AI assistant needs a key, which you get from the AI service yourself; everything else works without one.
 - It does not send subtitle text or translation requests to a server operated by this project, except the example lines kept with your saved words if you sign in to sync on the Google Play build. Subtitle text goes to Google only while Google Translate (online) is on, which is the default, and to the AI service you chose only when you ask the AI assistant about it.
 - It does not download video or audio from YouTube.
 - It does not intentionally collect analytics, advertising identifiers, or crash telemetry. Menu → Report a problem shows the recent problems the app noted on the phone (which step failed, Google's answer code and address, how many seconds a slow video open took; never your videos, subtitles or account) and only opens an email to the project's report address (`dualsubreplay.help@gmail.com`) or a GitHub bug report with them; you read, change and send it yourself.

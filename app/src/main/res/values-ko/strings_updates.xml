@@ -7,7 +7,7 @@
     <string name="updates_checking">업데이트를 확인하는 중…</string>
     <string name="updates_up_to_date">최신 버전(%1$s)을 사용 중입니다.</string>
     <string name="updates_available">버전 %1$s을(를) 사용할 수 있습니다. 현재 버전은 %2$s입니다.</string>
-    <string name="updates_first_time_note">처음에는 Android가 DualSub Replay의 앱 설치를 허용할지 묻습니다. 저장한 단어와 설정은 그대로 유지됩니다.</string>
+    <string name="updates_first_time_note">처음에는 Android가 Linami의 앱 설치를 허용할지 묻습니다. 저장한 단어와 설정은 그대로 유지됩니다.</string>
     <string name="updates_whats_new">새로운 기능</string>
     <string name="updates_update">업데이트</string>
     <string name="updates_not_now">나중에</string>

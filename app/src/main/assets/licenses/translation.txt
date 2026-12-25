@@ -2,7 +2,10 @@ TRANSLATION
 
 On-device translation uses Google ML Kit Translate, which is provided under the ML Kit Terms of
 Service (https://developers.google.com/ml-kit/terms) and the Google APIs Terms of Service
-(https://developers.google.com/terms).
+(https://developers.google.com/terms). These translations are powered by Google Translate
+(https://translate.google.com).
+
+THIS SERVICE MAY CONTAIN TRANSLATIONS POWERED BY GOOGLE. GOOGLE DISCLAIMS ALL WARRANTIES RELATED TO THE TRANSLATIONS, EXPRESS OR IMPLIED, INCLUDING ANY WARRANTIES OF ACCURACY, RELIABILITY, AND ANY IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
 
 Read the text on the video uses Google ML Kit text recognition through Google Play services,
 under the same ML Kit Terms of Service and Google APIs Terms of Service.

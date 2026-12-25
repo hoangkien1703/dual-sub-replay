@@ -227,7 +227,7 @@
     <string name="settings_translator_ai_only">Yalnız Sİ</string>
     <string name="settings_translator_ai_only_description">Əvvəlcə Google-u göstərmək əvəzinə Sİ-ni gözləyir. Google yalnız Sİ alınmasa işə qoşulur.</string>
     <string name="settings_translator_on_device">Yalnız bu cihazda</string>
-    <string name="settings_translator_on_device_description">İnternetsiz işləyir və heç nəyi onlayn göndərmir.</string>
+    <string name="settings_translator_on_device_description">İnternetsiz işləyir. Subtitrləriniz telefonunuzda qalır.</string>
     <string name="settings_ai_translation_model_same">Sİ köməkçisindəki kimi (%1$s)</string>
     <string name="settings_ai_translation_model_description">Sürətli modellər daha tez cavab verir və ən böyük pulsuz limitlərə malikdir.</string>
     <string name="settings_ai_translation_thinking_title">Tərcümə üçün Sİ düşünməsi</string>

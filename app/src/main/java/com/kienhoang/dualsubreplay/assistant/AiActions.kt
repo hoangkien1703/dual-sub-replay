@@ -249,6 +249,9 @@ private val AI_SETTINGS_NOT_IN_PLAY_BUILD =
         AiSetting.BILIBILI_TV,
         // It makes YouTube's proof-of-origin token (docs/specs/2026-12-17-play-page-captions-only.md).
         AiSetting.PAGE_TOKEN_CAPTIONS,
+        AiSetting.TV_LAYOUT,
+        // Words are always spoken by the phone's voice there: Google's online voice comes with its online translation.
+        AiSetting.PHONE_VOICE,
     )
 
 /** The settings the assistant may change in this build. */
@@ -1093,7 +1096,7 @@ private fun wordLearningSettingValues(setting: AiSetting): String =
                 "the phone; off by default)"
         AiSetting.MESSAGES_FROM_US ->
             choiceList(setting.choices) +
-                " (Messages from us: news, calls for testers and holiday letters from the DualSub Replay team in the menu's " +
+                " (Messages from us: news, calls for testers and holiday letters from the Linami team in the menu's " +
                 "Messages; on by default; off, no new message arrives, nothing shows as new, and the app stops asking " +
                 "GitHub for messages, while messages already there stay until deleted)"
         AiSetting.HOLIDAY_EFFECTS ->

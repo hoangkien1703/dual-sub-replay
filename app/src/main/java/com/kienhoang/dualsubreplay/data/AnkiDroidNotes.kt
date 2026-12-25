@@ -81,7 +81,7 @@ internal fun ankiSourceLink(
     if (VideoKeys.isBilibili(videoId)) return "<a href=\"${VideoKeys.watchUrl(videoId, seconds).replace("&", "&amp;")}\">Bilibili</a>"
     val label = String.format(Locale.ROOT, "%d:%02d", seconds / SECONDS_PER_MINUTE, seconds % SECONDS_PER_MINUTE)
     val watch = "www.youtube.com/watch?v=$videoId&amp;t=${seconds}s"
-    val app = "<a href=\"intent://$watch#Intent;scheme=https;package=$appPackage;end\">DualSub Replay $label</a>"
+    val app = "<a href=\"intent://$watch#Intent;scheme=https;package=$appPackage;end\">Linami $label</a>"
     return "$app<a style=\"margin-left:12px\" href=\"https://$watch\">YouTube</a>"
 }
 

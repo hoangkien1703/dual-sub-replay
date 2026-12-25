@@ -39,7 +39,7 @@
     <string name="paste_setup_label">设置链接</string>
     <string name="paste_setup_continue">继续</string>
     <string name="setup_link_invalid">这不是设置链接，或者链接缺了一部分。</string>
-    <string name="share_setup_text">我的 Dual Sub Replay 设置：%1$s</string>
+    <string name="share_setup_text">我的 Linami 设置：%1$s</string>
     <string name="backup_failed">无法完成：%1$s</string>
     <string name="backup_open_failed">无法打开文件。</string>
     <plurals name="backup_part_words_detail">

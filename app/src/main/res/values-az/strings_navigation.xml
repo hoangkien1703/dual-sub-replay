@@ -17,11 +17,11 @@
     <string name="navigation_discord">Discord serverimizə qoşulun</string>
     <string name="navigation_privacy_policy">Məxfilik siyasəti</string>
     <string name="navigation_loading_license">Lisenziya yüklənir…</string>
-    <string name="navigation_license_summary">DualSub Replay © 2026 Hoang Trung Kien. Tətbiq MIT Lisenziyası ilə yayılan pulsuz proqramdır və heç bir zəmanət vermir. Daxil etdiyi kitabxanaların lisenziyaları aşağıdadır; tam siyahı GitHub reposundakı THIRD_PARTY_NOTICES.md faylındadır.</string>
+    <string name="navigation_license_summary">Linami © 2026 Hoang Trung Kien. Tətbiq MIT Lisenziyası ilə yayılan pulsuz proqramdır və heç bir zəmanət vermir. Daxil etdiyi kitabxanaların lisenziyaları aşağıdadır; tam siyahı GitHub reposundakı THIRD_PARTY_NOTICES.md faylındadır.</string>
     <string name="settings_section_about_title">Haqqında</string>
     <string name="settings_about_summary">Məxfilik siyasəti və açıq mənbə lisenziyaları</string>
-    <string name="sponsor_dialog_title">DualSub Replay-i dəstəklə</string>
-    <string name="sponsor_dialog_message">DualSub Replay istifadə etdiyiniz üçün təşəkkür edirik! Tətbiqi bir nəfər hazırlayır və əsas funksiyalar pulsuz qalır. Öyrənməyinizə kömək edirsə, davam etməsi üçün GitHub-da sponsor ola bilərsiniz.</string>
+    <string name="sponsor_dialog_title">Linami-ni dəstəklə</string>
+    <string name="sponsor_dialog_message">Linami istifadə etdiyiniz üçün təşəkkür edirik! Tətbiqi bir nəfər hazırlayır və əsas funksiyalar pulsuz qalır. Öyrənməyinizə kömək edirsə, davam etməsi üçün GitHub-da sponsor ola bilərsiniz.</string>
     <string name="sponsor_tier_monthly">$%1$d / ay</string>
     <string name="sponsor_dialog_later">Bəlkə sonra</string>
     <string name="sponsor_return_thank_you">Təşəkkür edirik, bu çox dəyərlidir ❤️</string>

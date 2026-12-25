@@ -39,7 +39,7 @@
     <string name="paste_setup_label">Tautan pengaturan</string>
     <string name="paste_setup_continue">Lanjut</string>
     <string name="setup_link_invalid">Ini bukan tautan pengaturan, atau sebagian tautannya hilang.</string>
-    <string name="share_setup_text">Pengaturan Dual Sub Replay-ku: %1$s</string>
+    <string name="share_setup_text">Pengaturan Linami-ku: %1$s</string>
     <string name="backup_failed">Tidak bisa selesai: %1$s</string>
     <string name="backup_open_failed">Tidak bisa membuka file.</string>
     <plurals name="backup_part_words_detail">

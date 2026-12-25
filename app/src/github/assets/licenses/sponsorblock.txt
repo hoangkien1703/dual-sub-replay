@@ -1,0 +1,5 @@
+SPONSORBLOCK
+
+Skip sponsors uses SponsorBlock data (https://sponsor.ajay.app), asked for while a video plays and
+not stored, under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 licence
+(https://creativecommons.org/licenses/by-nc-sa/4.0/).

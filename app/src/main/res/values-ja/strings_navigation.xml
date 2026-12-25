@@ -17,11 +17,11 @@
     <string name="navigation_discord">Discordに参加する</string>
     <string name="navigation_privacy_policy">プライバシーポリシー</string>
     <string name="navigation_loading_license">ライセンスを読み込んでいます…</string>
-    <string name="navigation_license_summary">DualSub Replay © 2026 Hoang Trung Kien. このアプリは MIT ライセンスのフリーソフトウェアで、無保証で提供されています。同梱ライブラリのライセンスを以下に示します。完全な一覧は GitHub リポジトリの THIRD_PARTY_NOTICES.md にあります。</string>
+    <string name="navigation_license_summary">Linami © 2026 Hoang Trung Kien. このアプリは MIT ライセンスのフリーソフトウェアで、無保証で提供されています。同梱ライブラリのライセンスを以下に示します。完全な一覧は GitHub リポジトリの THIRD_PARTY_NOTICES.md にあります。</string>
     <string name="settings_section_about_title">このアプリについて</string>
     <string name="settings_about_summary">プライバシーポリシーとオープンソースライセンス</string>
-    <string name="sponsor_dialog_title">DualSub Replay を支援する</string>
-    <string name="sponsor_dialog_message">DualSub Replay をご利用いただきありがとうございます！個人で開発しており、主な機能は無料のままです。学習に役立っていれば、GitHub でスポンサーになって開発を応援できます。</string>
+    <string name="sponsor_dialog_title">Linami を支援する</string>
+    <string name="sponsor_dialog_message">Linami をご利用いただきありがとうございます！個人で開発しており、主な機能は無料のままです。学習に役立っていれば、GitHub でスポンサーになって開発を応援できます。</string>
     <string name="sponsor_tier_monthly">$%1$d / 月</string>
     <string name="sponsor_dialog_later">また今度</string>
     <string name="sponsor_return_thank_you">ありがとうございます、とても励みになります ❤️</string>

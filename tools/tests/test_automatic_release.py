@@ -138,7 +138,7 @@ class ReleaseTests(unittest.TestCase):
     def test_release_notes_open_with_a_big_link_to_this_releases_apk(self):
         self.prepare()
         first_line = self.api.releases[-1]["body"].splitlines()[0]
-        self.assertEqual(first_line, "# [⬇️ Download DualSub Replay v1.0.5 for Android](https://github.com/"
+        self.assertEqual(first_line, "# [⬇️ Download Linami v1.0.5 for Android](https://github.com/"
                          f"{self.api.repository}/releases/download/v1.0.5/DualSub-Replay.apk)")
 
     def test_one_release_ships_every_pr_merged_since_the_last_one(self):

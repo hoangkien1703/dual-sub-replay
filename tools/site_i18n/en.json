@@ -1,9 +1,9 @@
 {
-  "title": "DualSub Replay: Open-Source Dual Subtitles for YouTube on Android",
+  "title": "Linami: Open-Source Dual Subtitles for YouTube on Android",
   "description": "Free, open-source Android app that shows two YouTube subtitle languages at once. Tap any sentence to replay it. No account or API key needed.",
-  "og_title": "DualSub Replay: Dual Subtitles for YouTube on Android",
+  "og_title": "Linami: Dual Subtitles for YouTube on Android",
   "og_description": "Watch YouTube with original and translated subtitles together, then tap any sentence to replay it. Free and open source.",
-  "og_image_alt": "DualSub Replay showing original and translated YouTube subtitles on an Android phone",
+  "og_image_alt": "Linami showing original and translated YouTube subtitles on an Android phone",
   "app_description": "Free, open-source Android app that shows original and translated YouTube subtitles together and replays any sentence with one tap. Translation uses Google Translate online, or Google ML Kit on the phone.",
   "operating_system": "Android 8.0 or newer",
   "price_currency": "USD",
@@ -26,13 +26,13 @@
     "download_suffix": " GitHub downloads · ",
     "fineprint": "No ads · Android 8.0+",
     "phone_alts": [
-      "DualSub Replay on an Android phone: a Japanese YouTube video with Japanese subtitles and English translations below, the playing line's words colored by part of speech",
-      "DualSub Replay on an Android phone: an English YouTube video with English subtitles and Vietnamese translations below, the playing line's words colored by part of speech"
+      "Linami on an Android phone: a Japanese YouTube video with Japanese subtitles and English translations below, the playing line's words colored by part of speech",
+      "Linami on an Android phone: an English YouTube video with English subtitles and Vietnamese translations below, the playing line's words colored by part of speech"
     ]
   },
   "tester": {
-    "title": "DualSub Replay is coming to Google Play",
-    "body": "Google needs 12 testers to keep the test app for 14 days before it can go public. Joining takes 2 minutes.",
+    "title": "Linami is coming to Google Play",
+    "body": "Want to try it before everyone else? Joining takes 2 minutes.",
     "label": "{n} of {goal} testers so far",
     "label_left": "{n} testers. Days left in Google's 14-day test: {days}",
     "label_done": "{n} testers stayed all 14 days. Thank you!",
@@ -79,7 +79,7 @@
         "image": "tour-songs.webp",
         "alt": "A music video with English song lyrics and Chinese translations under it; the playing line's words are colored by part of speech",
         "title": "Subtitles for songs, even with no captions",
-        "body": "Music videos often have no captions, or automatic ones that get the lyrics wrong. DualSub Replay finds the song's real synced lyrics for free. If there are none, AI listens to the video and writes the subtitles.",
+        "body": "Music videos often have no captions, or automatic ones that get the lyrics wrong. Linami finds the song's real synced lyrics for free. If there are none, AI listens to the video and writes the subtitles.",
         "ticks": [
           "Synced lyrics come free from LRCLIB, with no key needed.",
           "No captions at all? AI subtitles work on any video with a free Gemini key.",
@@ -91,7 +91,7 @@
         "alt": "A news live stream: AI live captions in English with Japanese translations, the playing words colored by part of speech, and earlier sentences below with a replay button",
         "second_image": "tour-live-captions-earlier.webp",
         "second_alt": "A YouTube live stream with no captions: AI live captions in English with Japanese translations, and earlier sentences below with a replay button",
-        "title": "DualSub real-time Livestream",
+        "title": "Linami real-time Livestream",
         "body": "Live stream with no captions? Tap Start AI live captions and Gemini writes them in real time from the video's sound, with each sentence translated as it ends.",
         "ticks": [
           "Uses your own free Gemini key.",
@@ -168,7 +168,7 @@
     "steps_first_before": "Download ",
     "steps_first_after": " and open it. If Android asks, allow your browser to install unknown apps.",
     "steps_rest": [
-      "Open DualSub Replay, pick your language, and search YouTube as usual.",
+      "Open Linami, pick your language, and search YouTube as usual.",
       "Choose a video with captions. The original and translated subtitles appear under the video, or beside it in landscape.",
       "Tap any subtitle paragraph to replay that sentence. Swipe the panel away to see comments and other videos."
     ],
@@ -177,7 +177,7 @@
   "android_tv": {
     "title": "Dual subtitles on Android TV (beta)",
     "body": "The same APK works on Android TV and Google TV. Search YouTube with your remote, then use ◀ ▶ to move between lines, ▲ to replay one, and OK on a subtitle line to pick a word and see its meaning.",
-    "shot_alt": "DualSub Replay on Android TV: a Japanese YouTube video with the subtitle panel beside it, Japanese lines colored by part of speech with English translations"
+    "shot_alt": "Linami on Android TV: a Japanese YouTube video with the subtitle panel beside it, Japanese lines colored by part of speech with English translations"
   },
   "languages_section": {
     "title": "Learn English, Japanese, Korean, Spanish, Chinese and 50+ more",
@@ -185,19 +185,19 @@
   },
   "faq": {
     "title": "Frequently asked questions",
-    "intro_html": "Learning English? See <a href=\"learn-english/\">how to learn English with YouTube</a>. Learning German? See <a href=\"learn-german/\">how DualSub Replay explains German grammar</a>. Learning Japanese? See <a href=\"learn-japanese/\">how DualSub Replay explains Japanese grammar</a>. Comparing apps? Read <a href=\"best-android-apps-learn-languages-youtube/\">the best Android apps for learning languages with YouTube</a> or <a href=\"dual-subtitles-youtube-android/\">six ways to get dual subtitles on Android</a>.",
+    "intro_html": "Learning English? See <a href=\"learn-english/\">how to learn English with YouTube</a>. Learning German? See <a href=\"learn-german/\">how Linami explains German grammar</a>. Learning Japanese? See <a href=\"learn-japanese/\">how Linami explains Japanese grammar</a>. Comparing apps? Read <a href=\"best-android-apps-learn-languages-youtube/\">the best Android apps for learning languages with YouTube</a> or <a href=\"dual-subtitles-youtube-android/\">six ways to get dual subtitles on Android</a>.",
     "items": [
       {
-        "q": "Is DualSub Replay free?",
-        "a": "Yes. DualSub Replay is free and open source. You can study without an account or an API key."
+        "q": "Is Linami free?",
+        "a": "Yes. Linami is free and open source. You can study without an account or an API key."
       },
       {
         "q": "How do I show two subtitles at once on YouTube for Android?",
-        "a": "Install DualSub Replay, open a YouTube video that has captions, and choose the language you want next to the original. The app shows the original caption and its translation together under the video."
+        "a": "Install Linami, open a YouTube video that has captions, and choose the language you want next to the original. The app shows the original caption and its translation together under the video."
       },
       {
         "q": "Does it work like Language Reactor on Android?",
-        "a": "Browser extensions such as Language Reactor run in desktop Chrome, not in the Android YouTube app. DualSub Replay is a separate Android app that gives a similar two-language subtitle view for YouTube, plus tap-to-replay and saved words. It is not affiliated with Language Reactor."
+        "a": "Browser extensions such as Language Reactor run in desktop Chrome, not in the Android YouTube app. Linami is a separate Android app that gives a similar two-language subtitle view for YouTube, plus tap-to-replay and saved words. It is not affiliated with Language Reactor."
       },
       {
         "q": "Which languages are supported?",
@@ -205,22 +205,22 @@
       },
       {
         "q": "Does it work on music videos and videos without subtitles?",
-        "a": "Yes. For songs, DualSub Replay looks up the real synced lyrics from LRCLIB, free and with no key. For a video with no captions at all, AI can listen to it and write the subtitles with your own free Gemini key. Then translate, replay and save words as usual."
+        "a": "Yes. For songs, Linami looks up the real synced lyrics from LRCLIB, free and with no key. For a video with no captions at all, AI can listen to it and write the subtitles with your own free Gemini key. Then translate, replay and save words as usual."
       },
       {
-        "q": "Can I learn Japanese with DualSub Replay?",
+        "q": "Can I learn Japanese with Linami?",
         "a": "Yes. Tap a Japanese word to see its reading, meaning and part of speech, plus the grammar around it, such as the particle after it or an ending like 〜てくれました. You can hear it pronounced and save it with its sentence."
       },
       {
-        "q": "Is DualSub Replay the same as the Dualsub browser extension?",
-        "a": "No. DualSub Replay is an open-source Android app by Kien Hoang, published on GitHub. Dualsub is a separate browser extension for Chrome and Firefox by Dualsub Studio. The two projects are not related."
+        "q": "Is Linami the same app as DualSub Replay?",
+        "a": "Yes. Linami is the new name of DualSub Replay. It is the same open-source Android app by Kien Hoang, and it updates as usual with your words and settings in place. It is not related to the Dualsub browser extension by Dualsub Studio."
       },
       {
-        "q": "Is DualSub Replay on Google Play?",
+        "q": "Is Linami on Google Play?",
         "a": "Soon. It is in a closed test on Google Play now, and anyone can join as a tester. Until then, download the official APK from the GitHub releases page. Android may ask you to allow installs from your browser the first time."
       },
       {
-        "q": "Is DualSub Replay safe to install?",
+        "q": "Is Linami safe to install?",
         "a": "The developer is verified through Google's Android developer verification: Google checked the developer's identity, and the app's package name and signing key are registered to that account. This checks who publishes the app; it is not a review of the app. Every official release is built from the open-source code on GitHub and signed with the same key, with SHA-256 fingerprint F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C. There are no ads and no analytics."
       },
       {
@@ -248,7 +248,7 @@
       { "slug": "dual-subtitles-youtube-android/", "label": "Dual subtitles on Android: 6 options" },
       { "slug": "language-reactor-alternative/", "label": "Language Reactor alternative" }
     ],
-    "license_before": "DualSub Replay is open source under the MIT license: ",
+    "license_before": "Linami is open source under the MIT license: ",
     "license_link": "reuse the code freely",
     "license_after": ", but please give your app its own name. ",
     "privacy_label": "Privacy",

@@ -7,7 +7,7 @@
     <string name="updates_checking">Yeniləmələr yoxlanılır…</string>
     <string name="updates_up_to_date">Sizdə ən son versiya var (%1$s).</string>
     <string name="updates_available">Versiya %1$s mövcuddur. Sizdəki: %2$s.</string>
-    <string name="updates_first_time_note">İlk dəfə Android sizdən DualSub Replay-dən tətbiq quraşdırmağa icazə istəyəcək. Saxlanmış sözləriniz və ayarlarınız qalır.</string>
+    <string name="updates_first_time_note">İlk dəfə Android sizdən Linami-dən tətbiq quraşdırmağa icazə istəyəcək. Saxlanmış sözləriniz və ayarlarınız qalır.</string>
     <string name="updates_whats_new">Nə yenidir</string>
     <string name="updates_update">Yenilə</string>
     <string name="updates_not_now">İndi yox</string>

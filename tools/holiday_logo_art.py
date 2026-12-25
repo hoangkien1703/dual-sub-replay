@@ -239,16 +239,11 @@ def svg_body(shapes):
 
 # The website logo (site/favicon.svg) on the 4..94 canvas, like site/holiday-logo.svg.
 SITE_LOGO = (
-    '<defs><radialGradient id="s" cx="18" cy="90" r="63" gradientUnits="userSpaceOnUse">'
-    '<stop offset="0" stop-color="#0F52BA"/><stop offset="0.38" stop-color="#0F52BA" stop-opacity="0.85"/>'
-    '<stop offset="1" stop-color="#0F52BA" stop-opacity="0"/></radialGradient></defs>'
-    '<rect x="18" y="18" width="72" height="72" rx="16" fill="#00C5E5"/>'
-    '<rect x="18" y="18" width="72" height="72" rx="16" fill="url(#s)"/>'
+    '<defs><radialGradient id="ocean" gradientUnits="userSpaceOnUse" cx="99" cy="1150" r="1080"><stop offset="0" stop-color="#1056b5"/><stop offset="0.24" stop-color="#0e64bf"/><stop offset="0.48" stop-color="#088bd2"/><stop offset="0.72" stop-color="#02b0df"/><stop offset="0.93" stop-color="#00c4df"/><stop offset="1" stop-color="#00c6de"/></radialGradient></defs>'
+    '<g transform="translate(17.2353 17.2353) scale(0.0588235)"><rect x="13" y="13" width="1224" height="1224" rx="272" fill="url(#ocean)"/></g>'
 )
 SITE_PLATE = (
-    '<path fill="#0B1C20" d="M40,37 H68 C73.5,37 78,41.5 78,47 V61 C78,66.5 73.5,71 68,71 H40 C34.5,71 30,66.5 30,61 '
-    'V47 C30,41.5 34.5,37 40,37 Z"/><path fill="#00C5E5" d="M49,46 C49,44.8 50.3,44.1 51.3,44.7 L62.5,52.7 '
-    'C63.5,53.3 63.5,54.7 62.5,55.3 L51.3,63.3 C50.3,63.9 49,63.2 49,62.0 Z"/>'
+    '<g transform="translate(17.2353 17.2353) scale(0.0588235)"><path fill="#091c1e" fill-rule="evenodd" d="M384 344 H866 A169 169 0 0 1 1035 513 V737 A169 169 0 0 1 866 906 H384 A169 169 0 0 1 215 737 V513 A169 169 0 0 1 384 344 Z M468 586 V494 C468 444 518 411 563 435 L750 548 C780 565 761 614 711 614 C652 614 587 539 535 539 C504 539 484 561 468 586 Z M772 561 C816 602 802 647 751 674 L563 788 C518 814 463 779 463 728 V664 C463 602 512 558 575 586 C619 606 661 647 706 647 C760 647 794 607 772 561 Z"/></g>'
 )
 
 

@@ -9,7 +9,7 @@
     <string name="onboarding_guide_replay_title">Phát lại bất kỳ câu nào ngay lập tức</string>
     <string name="onboarding_guide_replay_body">Mọi câu thoại đều được liệt kê kèm bản dịch. Nhấn nút phát trên một câu để đưa video về đúng thời điểm đó, và dùng biểu tượng bánh răng để đổi ngôn ngữ hoặc cỡ chữ.</string>
     <string name="onboarding_guide_replay_image">Bảng phụ đề liệt kê các câu phụ đề kèm nút phát lại</string>
-    <string name="onboarding_language_welcome">Chào mừng bạn đến với DualSub Replay</string>
+    <string name="onboarding_language_welcome">Chào mừng bạn đến với Linami</string>
     <string name="onboarding_language_intro">Chỉ cần chọn ngôn ngữ một lần. Bạn có thể đổi lại sau trong cài đặt phụ đề.</string>
     <string name="onboarding_language_native_title">Ngôn ngữ mẹ đẻ của bạn</string>
     <string name="onboarding_language_native_helper">Hiển thị dưới dạng phụ đề dịch cỡ nhỏ.</string>

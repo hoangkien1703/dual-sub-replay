@@ -1,9 +1,9 @@
 {
-  "title": "DualSub Replay: Android üçün YouTube İkili Altyazı Tətbiqi",
+  "title": "Linami: Android üçün YouTube İkili Altyazı Tətbiqi",
   "description": "YouTube-da eyni anda iki altyazı göstərən pulsuz və açıq mənbəli Android tətbiqi. İstənilən cümləyə toxunub təkrar dinləyin. Hesabsız, reklamsız, API açarsız.",
-  "og_title": "DualSub Replay: Android üçün YouTube İkili Altyazılar",
+  "og_title": "Linami: Android üçün YouTube İkili Altyazılar",
   "og_description": "YouTube videolarını orijinal və tərcümə altyazılarla birlikdə izləyin, istənilən cümləyə toxunaraq təkrar dinləyin. Pulsuz və açıq mənbəli.",
-  "og_image_alt": "Android telefonda orijinal və tərcümə edilmiş YouTube altyazılarını göstərən DualSub Replay",
+  "og_image_alt": "Android telefonda orijinal və tərcümə edilmiş YouTube altyazılarını göstərən Linami",
   "app_description": "YouTube videolarında orijinal və tərcümə altyazıları birlikdə göstərən və bir toxunuşla istənilən cümləni təkrar oxudan pulsuz, açıq mənbəli Android tətbiqi. Tərcümə onlayn Google Tərcümə və ya cihazda Google ML Kit ilə işləyir.",
   "operating_system": "Android 8.0 və ya daha yeni",
   "price_currency": "AZN",
@@ -15,7 +15,7 @@
     "pill": "Tezliklə Google Play-də: test iştirakçısı olun",
     "h1_before": "YouTube üçün ikili altyazı. ",
     "h1_accent": "İstənilən cümləni təkrar dinləyin.",
-    "lead_before": "DualSub Replay YouTube ilə dil öyrənmək üçün ",
+    "lead_before": "Linami YouTube ilə dil öyrənmək üçün ",
     "lead_hl": "pulsuz, açıq mənbəli",
     "lead_after": " Android tətbiqidir. Orijinal altyazı və tərcüməni birlikdə görün, yenidən dinləmək üçün istənilən sətrə toxunun.",
     "cta_download": "APK yüklə",
@@ -26,13 +26,13 @@
     "download_suffix": " yükləmə. ",
     "fineprint": "Android 8.0 və ya daha yeni. Hesabsız, reklamsız, API açarı tələb etmir.",
     "phone_alts": [
-      "Android telefonda DualSub Replay: Yapon dilində YouTube videosu, altında yaponca altyazı və ingiliscə tərcümə, sözlər nitq hissələrinə görə rənglənib",
-      "Android telefonda DualSub Replay: İngilis dilində YouTube videosu, altında ingiliscə altyazı və vyetnamca tərcümə, sözlər nitq hissələrinə görə rənglənib"
+      "Android telefonda Linami: Yapon dilində YouTube videosu, altında yaponca altyazı və ingiliscə tərcümə, sözlər nitq hissələrinə görə rənglənib",
+      "Android telefonda Linami: İngilis dilində YouTube videosu, altında ingiliscə altyazı və vyetnamca tərcümə, sözlər nitq hissələrinə görə rənglənib"
     ]
   },
   "tester": {
-    "title": "DualSub Replay tezliklə Google Play-də olacaq",
-    "body": "Google tətbiqin ictimai yayımlanması üçün 12 testçinin tətbiqi 14 gün saxlamasını tələb edir. Qoşulmaq cəmi 2 dəqiqə çəkir.",
+    "title": "Linami tezliklə Google Play-də olacaq",
+    "body": "Hamıdan əvvəl sınamaq istəyirsiniz? Qoşulmaq cəmi 2 dəqiqə çəkir.",
     "label": "İndiyədək {n}/{goal} testçi",
     "label_left": "{n} testçi. Google-un 14 günlük testinin bitməsinə qalan gün: {days}",
     "label_done": "{n} testçi 14 günün hamısında qaldı. Təşəkkür edirik!",
@@ -79,7 +79,7 @@
         "image": "tour-songs.webp",
         "alt": "İngiliscə mahnı sözləri və altında Çin dilinə tərcüməsi olan musiqi klipi; oxunan sətrin sözləri nitq hissələrinə görə rənglənib",
         "title": "Mahnılar üçün altyazı, hətta altyazısız videolarda da",
-        "body": "Musiqi kliplərində çox vaxt altyazı olmur və ya yalnız sözləri səhv eşidən avtomatik altyazılar olur. DualSub Replay mahnının əsl sinxron sözlərini pulsuz tapır. Tapılmasa, AI videonu dinləyib altyazı yazır.",
+        "body": "Musiqi kliplərində çox vaxt altyazı olmur və ya yalnız sözləri səhv eşidən avtomatik altyazılar olur. Linami mahnının əsl sinxron sözlərini pulsuz tapır. Tapılmasa, AI videonu dinləyib altyazı yazır.",
         "ticks": [
           "Sinxron mahnı sözləri LRCLIB-dən pulsuz gəlir, açar lazım deyil.",
           "Heç bir altyazı yoxdur? Pulsuz Gemini açarı ilə AI altyazıları istənilən videoda işləyir.",
@@ -91,7 +91,7 @@
         "alt": "Xəbər canlı yayımı: süni intellektin yazdığı ingiliscə canlı altyazılar yapon dilinə tərcüməsi ilə, oxunan sözlər nitq hissələrinə görə rənglənib, aşağıda isə təkrar düyməsi olan əvvəlki cümlələr",
         "second_image": "tour-live-captions-earlier.webp",
         "second_alt": "Altyazısız YouTube canlı yayımı: süni intellektin yazdığı ingiliscə canlı altyazılar yapon dilinə tərcüməsi ilə, aşağıda isə təkrar düyməsi olan əvvəlki cümlələr",
-        "title": "DualSub real-time Livestream",
+        "title": "Linami real-time Livestream",
         "body": "Altyazısız canlı yayım? AI canlı altyazılarını başlat düyməsinə toxunun, Gemini videonun səsindən altyazıları real vaxtda yazır və hər cümləni bitən kimi tərcümə edir.",
         "ticks": [
           "Öz pulsuz Gemini açarınızdan istifadə edir.",
@@ -168,7 +168,7 @@
     "steps_first_before": "",
     "steps_first_after": " faylını yükləyib açın. Android soruşsa, brauzerinizə naməlum tətbiqləri quraşdırmağa icazə verin.",
     "steps_rest": [
-      "DualSub Replay tətbiqini açın, dilinizi seçin və YouTube-da həmişəki kimi axtarış edin.",
+      "Linami tətbiqini açın, dilinizi seçin və YouTube-da həmişəki kimi axtarış edin.",
       "Altyazılı video seçin. Orijinal və tərcümə altyazıları videonun altında, üfüqi rejimdə isə yanında görünəcək.",
       "Həmin cümləni təkrar dinləmək üçün istənilən altyazı blokuna toxunun. Şərhləri görmək üçün paneli sürüşdürün."
     ],
@@ -177,22 +177,22 @@
   "android_tv": {
     "title": "Android TV-də ikili altyazılar (beta)",
     "body": "Eyni APK Android TV və Google TV-də də işləyir. Pultla YouTube axtarın, sətirlər arası keçid üçün ◀ ▶, təkrar üçün ▲, söz seçib mənasını görmək üçün isə sətir üzərində OK düyməsini basın.",
-    "shot_alt": "Android TV-də DualSub Replay: yanında nitq hissələrinə görə rənglənmiş yaponca altyazı və ingiliscə tərcümə paneli olan video"
+    "shot_alt": "Android TV-də Linami: yanında nitq hissələrinə görə rənglənmiş yaponca altyazı və ingiliscə tərcümə paneli olan video"
   },
   "faq": {
     "title": "Tez-tez verilən suallar",
     "items": [
       {
-        "q": "DualSub Replay pulsuzdur?",
-        "a": "Bəli. DualSub Replay pulsuz və açıq mənbəlidir. Hesab və ya API açarı olmadan öyrənə bilərsiniz."
+        "q": "Linami pulsuzdur?",
+        "a": "Bəli. Linami pulsuz və açıq mənbəlidir. Hesab və ya API açarı olmadan öyrənə bilərsiniz."
       },
       {
         "q": "Android üçün YouTube-da eyni anda iki altyazı necə göstərilir?",
-        "a": "DualSub Replay-i quraşdırın, altyazılı YouTube videosu açın və orijinalın yanında görmək istədiyiniz dili seçin. Tətbiq orijinal altyazı və tərcüməni videonun altında birlikdə göstərir."
+        "a": "Linami-ni quraşdırın, altyazılı YouTube videosu açın və orijinalın yanında görmək istədiyiniz dili seçin. Tətbiq orijinal altyazı və tərcüməni videonun altında birlikdə göstərir."
       },
       {
         "q": "Android-də Language Reactor kimi işləyir?",
-        "a": "Language Reactor kimi brauzer genişləndirmələri kompüterdəki Chrome-da işləyir, Android YouTube tətbiqində yox. DualSub Replay oxşar ikili altyazı, toxunub təkrarlama və söz yaddaşı təqdim edən ayrıca Android tətbiqidir. Language Reactor ilə əlaqəsi yoxdur."
+        "a": "Language Reactor kimi brauzer genişləndirmələri kompüterdəki Chrome-da işləyir, Android YouTube tətbiqində yox. Linami oxşar ikili altyazı, toxunub təkrarlama və söz yaddaşı təqdim edən ayrıca Android tətbiqidir. Language Reactor ilə əlaqəsi yoxdur."
       },
       {
         "q": "Hansı dillər dəstəklənir?",
@@ -200,22 +200,22 @@
       },
       {
         "q": "Musiqi klipləri və altyazısız videolarla işləyirmi?",
-        "a": "Bəli. Mahnılar üçün DualSub Replay əsl sinxron sözləri LRCLIB-dən pulsuz və açarsız tapır. Heç altyazısı olmayan video üçün AI öz pulsuz Gemini açarınızla onu dinləyib altyazı yaza bilər. Sonra həmişəki kimi tərcümə edin, təkrar dinləyin və sözləri yadda saxlayın."
+        "a": "Bəli. Mahnılar üçün Linami əsl sinxron sözləri LRCLIB-dən pulsuz və açarsız tapır. Heç altyazısı olmayan video üçün AI öz pulsuz Gemini açarınızla onu dinləyib altyazı yaza bilər. Sonra həmişəki kimi tərcümə edin, təkrar dinləyin və sözləri yadda saxlayın."
       },
       {
-        "q": "DualSub Replay ilə ingilis və ya yapon dili öyrənmək olar?",
+        "q": "Linami ilə ingilis və ya yapon dili öyrənmək olar?",
         "a": "Bəli. Sözə toxunaraq onun mənasını, tələffüzünü, nitq hissəsini və qrammatika qeydlərini (yapon dilində oxunuş, ədatlar və 〜てくれました kimi sonluqlar daxil) görə və cümləsi ilə saxlaya bilərsiniz."
       },
       {
-        "q": "DualSub Replay ilə Dualsub brauzer genişləndirməsi eynidir?",
-        "a": "Xeyr. DualSub Replay Kien Hoang tərəfindən GitHub-da dərc edilən açıq mənbəli Android tətbiqidir. Dualsub isə Dualsub Studio-nun Chrome və Firefox genişləndirməsidir. İki layihə bir-biri ilə əlaqəli deyil."
+        "q": "Linami DualSub Replay ilə eyni tətbiqdir?",
+        "a": "Bəli. Linami DualSub Replay-in yeni adıdır. Bu, Kien Hoang tərəfindən hazırlanan eyni açıq mənbəli Android tətbiqidir və həmişəki kimi yenilənir, sözləriniz və ayarlarınız yerində qalır. Dualsub Studio-nun Dualsub brauzer genişləndirməsi ilə əlaqəsi yoxdur."
       },
       {
-        "q": "DualSub Replay Google Play-də var?",
+        "q": "Linami Google Play-də var?",
         "a": "Tezliklə. Hazırda Google Play-də qapalı test mərhələsindədir və hər kəs testçi kimi qoşula bilər. O vaxtadək rəsmi APK faylını GitHub buraxılış səhifəsindən yükləyin."
       },
       {
-        "q": "DualSub Replay-i quraşdırmaq təhlükəsizdir?",
+        "q": "Linami-ni quraşdırmaq təhlükəsizdir?",
         "a": "Tərtibatçı Google-un Android tərtibatçı yoxlamasından keçib: Google şəxsiyyəti təsdiqləyib və tətbiqin paket adı ilə imza açarını həmin hesaba bağlayıb (bu, yayımçını təsdiqləyir, tətbiqin yoxlanması deyil). Hər rəsmi buraxılış GitHub-dakı açıq koddan yığılır və eyni açarla imzalanır, SHA-256 barmaq izi: F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C. Reklam və analitika yoxdur."
       },
       {
@@ -243,7 +243,7 @@
       { "slug": "dual-subtitles-youtube-android/", "label": "Android-də ikili altyazı: 6 üsul (EN)" },
       { "slug": "language-reactor-alternative/", "label": "Language Reactor alternativi (EN)" }
     ],
-    "license_before": "DualSub Replay MIT lisenziyası ilə açıq mənbəlidir: ",
+    "license_before": "Linami MIT lisenziyası ilə açıq mənbəlidir: ",
     "license_link": "koddan sərbəst istifadə edin",
     "license_after": ", amma tətbiqinizə öz adınızı verin. ",
     "privacy_label": "Məxfilik",

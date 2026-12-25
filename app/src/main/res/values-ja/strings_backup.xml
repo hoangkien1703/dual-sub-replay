@@ -39,7 +39,7 @@
     <string name="paste_setup_label">設定のリンク</string>
     <string name="paste_setup_continue">次へ</string>
     <string name="setup_link_invalid">設定のリンクではないか、リンクの一部が欠けています。</string>
-    <string name="share_setup_text">私の Dual Sub Replay の設定: %1$s</string>
+    <string name="share_setup_text">私の Linami の設定: %1$s</string>
     <string name="backup_failed">完了できませんでした: %1$s</string>
     <string name="backup_open_failed">ファイルを開けませんでした。</string>
     <plurals name="backup_part_words_detail">

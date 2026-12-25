@@ -227,7 +227,7 @@
     <string name="settings_translator_ai_only">仅 AI</string>
     <string name="settings_translator_ai_only_description">等待 AI 的译文，而不先显示 Google。只有 AI 出错时才由 Google 翻译。</string>
     <string name="settings_translator_on_device">仅在此设备上</string>
-    <string name="settings_translator_on_device_description">离线可用，不会在线发送任何内容。</string>
+    <string name="settings_translator_on_device_description">离线可用。字幕只留在你的手机上。</string>
     <string name="settings_ai_translation_model_same">与 AI 助手相同（%1$s）</string>
     <string name="settings_ai_translation_model_description">快速模型回复更快，免费额度也最大。</string>
     <string name="settings_ai_translation_thinking_title">翻译时的 AI 思考</string>

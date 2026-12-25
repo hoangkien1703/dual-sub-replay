@@ -39,7 +39,7 @@
     <string name="paste_setup_label">Setup link</string>
     <string name="paste_setup_continue">Continue</string>
     <string name="setup_link_invalid">This isn\'t a setup link, or part of it is missing.</string>
-    <string name="share_setup_text">My Dual Sub Replay setup: %1$s</string>
+    <string name="share_setup_text">My Linami setup: %1$s</string>
     <string name="backup_failed">Couldn\'t finish: %1$s</string>
     <string name="backup_open_failed">Couldn\'t open the file.</string>
     <plurals name="backup_part_words_detail">

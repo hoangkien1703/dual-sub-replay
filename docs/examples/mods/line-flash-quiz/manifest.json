@@ -3,7 +3,7 @@
   "id": "examples.line_flash_quiz",
   "name": "Line flash quiz",
   "version": "1.0.0",
-  "author": "DualSub Replay",
+  "author": "Linami",
   "description": "Hides the translation of the line on screen so you can guess it, then replays the line.",
   "minAppVersion": 1,
   "capabilities": ["widget"],

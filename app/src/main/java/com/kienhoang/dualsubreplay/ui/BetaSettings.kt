@@ -72,7 +72,7 @@ internal enum class BetaSite(
 
 /**
  * The Beta sites this build offers: none in the Google Play build ([IS_PLAY_BUILD]), which keeps to
- * YouTube; there the TV layout is the only Beta setting.
+ * YouTube; there Text on the video is the only Beta setting.
  */
 internal fun betaSitesInBuild(playStore: Boolean = IS_PLAY_BUILD): List<BetaSite> = if (playStore) emptyList() else BetaSite.entries
 
@@ -168,14 +168,14 @@ internal fun rememberBetaSitesOn(): State<List<BetaSite>> =
 
 /**
  * Settings → Beta (owner pick 2026-11-17): Bilibili, Bilibili International, Text on the video (both
- * builds, 2026-12-09), then the TV layout.
+ * builds, 2026-12-09), then the TV layout (GitHub build only: [isTelevisionDevice]).
  */
 @Composable
 internal fun BetaSettingsSection() {
     val context = LocalContext.current
     val preferences = remember(context) { studyPreferences(context) }
     val on by rememberBetaSitesOn()
-    // The Play build offers no Beta sites: only the TV layout is left.
+    // The Play build offers no Beta sites: only Text on the video is left.
     if (betaSitesInBuild().isNotEmpty()) {
         SettingsHint(stringResource(R.string.beta_section_hint))
         SettingsSwitchRow(
@@ -201,7 +201,7 @@ internal fun BetaSettingsSection() {
         onCheckedChange = { preferences.edit().putBoolean(BETA_SCREEN_TEXT_PREFERENCE, it).apply() },
         testTag = "beta_screen_text_switch",
     )
-    TvLayoutSettingsSection()
+    if (!IS_PLAY_BUILD) TvLayoutSettingsSection()
 }
 
 /**

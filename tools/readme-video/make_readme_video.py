@@ -111,7 +111,7 @@ def intro_frame(t):
     a1, a2, a3 = ease(t / 0.6), ease((t - 0.35) / 0.6), ease((t - 0.9) / 0.6)
     centered(d, 470 + int(30 * (1 - a1)), "Dual subtitles.", f_title, mix(TEXT, a1))
     centered(d, 560 + int(30 * (1 - a2)), "Tap to replay.", f_title, mix(ACCENT, a2))
-    centered(d, 700 + int(20 * (1 - a3)), "DualSub Replay for YouTube", f_small, mix(MUTED, a3))
+    centered(d, 700 + int(20 * (1 - a3)), "Linami for YouTube", f_small, mix(MUTED, a3))
     return img
 
 
@@ -119,7 +119,7 @@ def outro_frame(t):
     img = BGIMG.copy()
     d = ImageDraw.Draw(img)
     a1, a2 = ease(t / 0.6), ease((t - 0.4) / 0.6)
-    centered(d, 500 + int(30 * (1 - a1)), "DualSub Replay", f_title, mix(TEXT, a1))
+    centered(d, 500 + int(30 * (1 - a1)), "Linami", f_title, mix(TEXT, a1))
     bw, bh = 420, 84
     bx, by = (W - bw) // 2, 640 + int(20 * (1 - a2))
     d.rounded_rectangle((bx, by, bx + bw, by + bh), 42, fill=mix(ACCENT, a2))

@@ -9,7 +9,7 @@
     <string name="onboarding_guide_replay_title">どのセリフもすぐにリプレイ</string>
     <string name="onboarding_guide_replay_body">話されたセリフはすべて翻訳付きで一覧表示されます。セリフの再生ボタンをタップすると動画がその場面に戻り、歯車アイコンで言語や文字サイズを変更できます。</string>
     <string name="onboarding_guide_replay_image">字幕の行とリプレイボタンが並ぶ字幕パネル</string>
-    <string name="onboarding_language_welcome">DualSub Replay へようこそ</string>
+    <string name="onboarding_language_welcome">Linami へようこそ</string>
     <string name="onboarding_language_intro">言語は一度選ぶだけです。あとで字幕の設定から変更できます。</string>
     <string name="onboarding_language_native_title">あなたの母語</string>
     <string name="onboarding_language_native_helper">小さい翻訳字幕として表示されます。</string>

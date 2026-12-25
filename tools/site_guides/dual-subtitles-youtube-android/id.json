@@ -3,14 +3,14 @@
   "lang": "id",
   "status": "published",
   "source_lang": "en",
-  "source_sha256": "090f3b83462a22a9",
+  "source_sha256": "641634b491bee937",
   "date_modified": "2026-12-19",
   "title": "Dual Subtitle YouTube di HP Android: 6 Cara Dibandingkan",
-  "description": "Cara memunculkan dua subtitle di YouTube HP Android. Kami membandingkan DualSub Replay, Trancy, LingoTube, Migaku, Dualsub Firefox, dan Language Reactor.",
+  "description": "Cara memunculkan dua subtitle di YouTube HP Android. Kami membandingkan Linami, Trancy, LingoTube, Migaku, Dualsub Firefox, dan Language Reactor.",
   "og_title": "Dual subtitle YouTube di Android: 6 opsi dibandingkan",
   "og_description": "Enam cara menampilkan subtitle dua bahasa di YouTube pada HP Android, lengkap dengan harga, kelebihan, dan keterbatasannya.",
-  "og_image_alt": "DualSub Replay menampilkan dual subtitle YouTube asli dan terjemahan di HP Android",
-  "app_description": "Perbandingan enam cara menampilkan dua subtitle di YouTube Android, termasuk aplikasi gratis dan open source DualSub Replay.",
+  "og_image_alt": "Linami menampilkan dual subtitle YouTube asli dan terjemahan di HP Android",
+  "app_description": "Perbandingan enam cara menampilkan dua subtitle di YouTube Android, termasuk aplikasi gratis dan open source Linami.",
   "operating_system": "Android 8.0 atau lebih baru",
   "price_currency": "IDR",
   "nav_label": "Navigasi utama",
@@ -33,13 +33,13 @@
       "src": "dualsub-replay-japanese-english.webp",
       "width": 560,
       "height": 1196,
-      "alt": "DualSub Replay di Android: subtitle Jepang dan terjemahan Inggris tampil bersamaan di bawah video YouTube"
+      "alt": "Linami di Android: subtitle Jepang dan terjemahan Inggris tampil bersamaan di bawah video YouTube"
     },
     {
       "src": "dualsub-replay-english-vietnamese.webp",
       "width": 560,
       "height": 1196,
-      "alt": "DualSub Replay di Android: subtitle bahasa Inggris dengan terjemahan di bawahnya untuk latihan listening"
+      "alt": "Linami di Android: subtitle bahasa Inggris dengan terjemahan di bawahnya untuk latihan listening"
     }
   ],
   "sections": [
@@ -48,14 +48,14 @@
       "heading": "Enam opsi dalam satu tabel",
       "headers": ["Opsi", "Cara kerja di Android", "Harga", "Cocok untuk", "Catatan penting"],
       "rows": [
-        ["DualSub Replay", "Aplikasi Android (APK resmi GitHub) dengan YouTube di dalamnya", "Gratis & open source", "Ulang per kalimat, kamus instan, tata bahasa offline (EN/ES/DE/JA/ZH), dan ekspor ke Anki", "Khusus YouTube. Masih tahap uji tertutup di Google Play. Bergantung pada halaman publik YouTube."],
+        ["Linami", "Aplikasi Android (APK resmi GitHub) dengan YouTube di dalamnya", "Gratis & open source", "Ulang per kalimat, kamus instan, tata bahasa offline (EN/ES/DE/JA/ZH), dan ekspor ke Anki", "Khusus YouTube. Masih tahap uji tertutup di Google Play. Bergantung pada halaman publik YouTube."],
         ["Trancy", "Aplikasi Android/iPhone + extension browser", "Ada paket gratis; Premium mulai ~US$3,49/bulan (tergantung wilayah)", "Subtitle dua bahasa dengan fitur AI (tata bahasa dan latihan bicara di Premium)", "Paket gratis membatasi penyimpanan kata; fitur AI butuh langganan Premium."],
         ["LingoTube", "Aplikasi Android di Google Play untuk YouTube & file video", "Gratis, dengan iklan", "Subtitle ganda dengan pengulangan A-B dan mode dengar-tirukan", "Berisi iklan; pencarian kamus perlu aplikasi lain."],
         ["Migaku", "Aplikasi Android di Google Play + extension browser PC", "Berbayar (bulanan, tahunan, atau seumur hidup) setelah trial gratis", "Pelajar serius yang rutin membuat flashcard SRS dari video", "Wajib akun dan bayar di awal. Di HP fokus mengulas kartu yang dibuat dari komputer."],
         ["Dualsub", "Add-on Firefox Android di situs mobile YouTube", "Mode sederhana gratis; terjemahan AI berbayar dengan kuota", "Menampilkan dua baris subtitle langsung di browser Firefox", "Jalan di Firefox, bukan aplikasi YouTube. Tanpa kamus bawaan atau ekspor Anki."],
         ["Language Reactor", "Tidak ada aplikasi Android; hanya extension Chrome desktop", "Gratis, dengan paket Pro berbayar", "Belajar dari YouTube dan Netflix di komputer", "Tim resminya mengonfirmasi Maret 2026 bahwa tidak ada aplikasi HP."]
       ],
-      "sources_html": "Sumber: halaman resmi <a href=\"https://www.trancy.org/pricing\">Trancy</a>, <a href=\"https://play.google.com/store/apps/details?id=com.springwalk.lingotube&amp;hl=id\">LingoTube</a>, <a href=\"https://play.google.com/store/apps/details?id=com.migaku.android\">Migaku</a>, <a href=\"https://addons.mozilla.org/firefox/addon/dualsub/\">Dualsub di Firefox</a>, dan <a href=\"https://www.languagereactor.com/help/free-and-pro\">Language Reactor</a> (<a href=\"https://forum.languagelearningwithnetflix.com/t/phone-app/38590\">forum resmi</a>). DualSub Replay tidak berafiliasi dengan produk-produk tersebut."
+      "sources_html": "Sumber: halaman resmi <a href=\"https://www.trancy.org/pricing\">Trancy</a>, <a href=\"https://play.google.com/store/apps/details?id=com.springwalk.lingotube&amp;hl=id\">LingoTube</a>, <a href=\"https://play.google.com/store/apps/details?id=com.migaku.android\">Migaku</a>, <a href=\"https://addons.mozilla.org/firefox/addon/dualsub/\">Dualsub di Firefox</a>, dan <a href=\"https://www.languagereactor.com/help/free-and-pro\">Language Reactor</a> (<a href=\"https://forum.languagelearningwithnetflix.com/t/phone-app/38590\">forum resmi</a>). Linami tidak berafiliasi dengan produk-produk tersebut."
     },
     {
       "type": "cards",
@@ -63,11 +63,11 @@
       "cards": [
         {
           "title": "Belajar gratis, putar ulang per kalimat",
-          "body": "DualSub Replay gratis tanpa iklan dan tanpa batas simpan kata. Ketuk baris untuk mengulang, ketuk kata untuk melihat artinya."
+          "body": "Linami gratis tanpa iklan dan tanpa batas simpan kata. Ketuk baris untuk mengulang, ketuk kata untuk melihat artinya."
         },
         {
           "title": "Butuh tutor AI bawaan",
-          "body": "Trancy Premium menyediakan analisis tata bahasa dan latihan bicara AI. Di DualSub Replay, AI bersifat opsional dengan API key Anda sendiri."
+          "body": "Trancy Premium menyediakan analisis tata bahasa dan latihan bicara AI. Di Linami, AI bersifat opsional dengan API key Anda sendiri."
         },
         {
           "title": "Sudah biasa membuka YouTube di Firefox",
@@ -75,11 +75,11 @@
         },
         {
           "title": "Hanya ingin pasang dari Google Play sekarang",
-          "body": "LingoTube tersedia langsung di Google Play (dengan iklan). DualSub Replay sedang uji tertutup di Play Store; sementara ini APK resmi ada di GitHub."
+          "body": "LingoTube tersedia langsung di Google Play (dengan iklan). Linami sedang uji tertutup di Play Store; sementara ini APK resmi ada di GitHub."
         },
         {
           "title": "Fokus membuat flashcard untuk Anki",
-          "body": "Migaku sangat kuat untuk SRS, tetapi berbayar dalam USD. DualSub Replay menyimpan kalimat gratis dan mengirimkannya ke AnkiDroid."
+          "body": "Migaku sangat kuat untuk SRS, tetapi berbayar dalam USD. Linami menyimpan kalimat gratis dan mengirimkannya ke AnkiDroid."
         },
         {
           "title": "Lebih sering belajar di laptop",
@@ -89,18 +89,18 @@
     },
     {
       "type": "steps",
-      "heading": "Cara memunculkan dua subtitle dengan DualSub Replay",
+      "heading": "Cara memunculkan dua subtitle dengan Linami",
       "steps_html": [
         "Unduh <a href=\"https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk\">DualSub-Replay.apk</a> dari GitHub lalu buka filenya. Izinkan instalasi dari browser jika Android meminta.",
         "Pilih Bahasa Indonesia sebagai bahasa utama dan bahasa target yang ingin dipelajari.",
-        "Cari video YouTube di dalam aplikasi, atau bagikan link dari aplikasi YouTube resmi ke DualSub Replay.",
+        "Cari video YouTube di dalam aplikasi, atau bagikan link dari aplikasi YouTube resmi ke Linami.",
         "Tonton dengan dua subtitle sekaligus, ketuk kalimat untuk mengulang, dan ketuk kata untuk menyimpannya."
       ],
       "image": {
         "src": "dualsub-replay-full-hd.jpg",
         "width": 1920,
         "height": 1080,
-        "alt": "Tampilan video landscape dengan dual subtitle di DualSub Replay Android"
+        "alt": "Tampilan video landscape dengan dual subtitle di Linami Android"
       }
     }
   ],
@@ -113,14 +113,14 @@
       },
       {
         "q": "Apa cara gratis terbaik untuk dual subtitle YouTube di Android?",
-        "a": "DualSub Replay gratis sepenuhnya dan open source, dengan ulang per kalimat, kamus, dan penyimpanan kata tanpa batas. Alternatif lain adalah paket gratis Trancy (terbatas) atau mode sederhana Dualsub di Firefox."
+        "a": "Linami gratis sepenuhnya dan open source, dengan ulang per kalimat, kamus, dan penyimpanan kata tanpa batas. Alternatif lain adalah paket gratis Trancy (terbatas) atau mode sederhana Dualsub di Firefox."
       },
       {
         "q": "Apakah ada aplikasi open source untuk dual subtitle YouTube?",
-        "a": "Ya. DualSub Replay berlisensi MIT, kodenya terbuka di GitHub, tanpa iklan, dan tanpa perlu membuat akun."
+        "a": "Ya. Linami berlisensi MIT, kodenya terbuka di GitHub, tanpa iklan, dan tanpa perlu membuat akun."
       },
       {
-        "q": "Apakah DualSub Replay sudah tersedia di Google Play?",
+        "q": "Apakah Linami sudah tersedia di Google Play?",
         "a": "Saat ini masih dalam tahap uji tertutup di Google Play dan siapa pun bisa bergabung sebagai penguji. Sampai rilis publik, unduh APK resmi dari halaman Releases GitHub."
       }
     ]
@@ -134,7 +134,7 @@
   },
   "footer": {
     "guides_label": "Panduan: ",
-    "license_before": "DualSub Replay adalah proyek open source berlisensi MIT: ",
+    "license_before": "Linami adalah proyek open source berlisensi MIT: ",
     "license_link": "gunakan kodenya dengan bebas",
     "license_after": ", tetapi gunakan nama aplikasi sendiri. ",
     "privacy_label": "Privasi",

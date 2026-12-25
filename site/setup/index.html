@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Open a shared setup · DualSub Replay</title>
-  <meta name="description" content="Open settings a friend shared from DualSub Replay in the app on your Android phone.">
+  <title>Open a shared setup · Linami</title>
+  <meta name="description" content="Open settings a friend shared from Linami in the app on your Android phone.">
   <!-- A shared setup lives after # in the address, which browsers never send to a server. -->
   <meta name="robots" content="noindex">
-  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-tiny.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../styles.css">
   <meta name="theme-color" content="#0b1c20">
   <style>
@@ -25,7 +25,7 @@
 <body>
   <main class="setup">
     <div class="setup-bar">
-      <a class="brand" data-home-link href="../"><img src="../favicon.svg" alt="" width="32" height="32">DualSub Replay</a>
+      <a class="brand" data-home-link href="../"><img src="../favicon.svg" alt="" width="32" height="32">Linami</a>
       <select id="lang-select" class="setup-lang" aria-label="Language">
         <option value="en">English</option>
         <option value="vi">Tiếng Việt</option>
@@ -43,20 +43,20 @@
       </select>
     </div>
     <section id="ok" hidden>
-      <h1 data-i18n="okTitle">A friend shared their DualSub Replay setup</h1>
+      <h1 data-i18n="okTitle">A friend shared their Linami setup</h1>
       <p data-i18n="okBody">Open it in the app. The app shows which settings will change and asks before using them. Your words, progress, AI settings and keys never change.</p>
       <div class="actions">
-        <a id="open" class="button primary" href="#" data-i18n="openBtn">Open in DualSub Replay</a>
+        <a id="open" class="button primary" href="#" data-i18n="openBtn">Open in Linami</a>
         <button id="copy" class="button" type="button" data-i18n="copyBtn">Copy link</button>
       </div>
       <p class="note" data-i18n="note">Nothing happens? Copy the link, then in the app open Settings, Backup &amp; sharing, Use a setup, and paste it.</p>
       <p data-i18n="noApp">Don't have the app yet?</p>
-      <a class="button" data-home-link href="../" data-i18n="getApp">Get DualSub Replay</a>
+      <a class="button" data-home-link href="../" data-i18n="getApp">Get Linami</a>
     </section>
     <section id="broken" hidden>
       <h1 data-i18n="brokenTitle">This setup link is incomplete</h1>
       <p data-i18n="brokenBody">Ask your friend to share it again from Settings, Backup &amp; sharing, Share link.</p>
-      <a class="button" data-home-link href="../" data-i18n="aboutApp">About DualSub Replay</a>
+      <a class="button" data-home-link href="../" data-i18n="aboutApp">About Linami</a>
     </section>
   </main>
   <script>
@@ -64,185 +64,185 @@
       var STRINGS = {
         en: {
           htmlLang: "en",
-          okTitle: "A friend shared their DualSub Replay setup",
+          okTitle: "A friend shared their Linami setup",
           okBody: "Open it in the app. The app shows which settings will change and asks before using them. Your words, progress, AI settings and keys never change.",
-          openBtn: "Open in DualSub Replay",
+          openBtn: "Open in Linami",
           copyBtn: "Copy link",
           copiedBtn: "Copied",
           note: "Nothing happens? Copy the link, then in the app open Settings, Backup & sharing, Use a setup, and paste it.",
           noApp: "Don't have the app yet?",
-          getApp: "Get DualSub Replay",
+          getApp: "Get Linami",
           brokenTitle: "This setup link is incomplete",
           brokenBody: "Ask your friend to share it again from Settings, Backup & sharing, Share link.",
-          aboutApp: "About DualSub Replay"
+          aboutApp: "About Linami"
         },
         vi: {
           htmlLang: "vi",
-          okTitle: "Bạn bè đã chia sẻ cài đặt DualSub Replay",
+          okTitle: "Bạn bè đã chia sẻ cài đặt Linami",
           okBody: "Mở trong ứng dụng. Ứng dụng sẽ cho bạn xem những cài đặt nào thay đổi và hỏi trước khi dùng. Từ, tiến độ, cài đặt AI và khóa của bạn không bao giờ bị thay đổi.",
-          openBtn: "Mở trong DualSub Replay",
+          openBtn: "Mở trong Linami",
           copyBtn: "Sao chép link",
           copiedBtn: "Đã sao chép",
           note: "Không có gì xảy ra? Sao chép link, rồi trong ứng dụng mở Cài đặt, Sao lưu & chia sẻ, Dùng cài đặt và dán vào.",
           noApp: "Chưa có ứng dụng?",
-          getApp: "Tải DualSub Replay",
+          getApp: "Tải Linami",
           brokenTitle: "Link cài đặt này bị thiếu",
           brokenBody: "Hãy nhờ bạn bè chia sẻ lại từ Cài đặt, Sao lưu & chia sẻ, Chia sẻ link.",
-          aboutApp: "Về DualSub Replay"
+          aboutApp: "Về Linami"
         },
         "zh-cn": {
           htmlLang: "zh-CN",
-          okTitle: "好友分享了 DualSub Replay 设置方案",
+          okTitle: "好友分享了 Linami 设置方案",
           okBody: "在应用中打开它。应用会先展示将更改哪些设置并征得你同意。你的生词、学习进度、AI 设置和密钥永远不会被修改。",
-          openBtn: "在 DualSub Replay 中打开",
+          openBtn: "在 Linami 中打开",
           copyBtn: "复制链接",
           copiedBtn: "已复制",
           note: "没有反应？复制此链接，然后在应用中打开「设置 → 备份与分享 → 使用设置方案」并粘贴。",
           noApp: "还没有安装应用？",
-          getApp: "获取 DualSub Replay",
+          getApp: "获取 Linami",
           brokenTitle: "此设置链接不完整",
           brokenBody: "请让好友从「设置 → 备份与分享 → 分享链接」重新分享。",
-          aboutApp: "了解 DualSub Replay"
+          aboutApp: "了解 Linami"
         },
         "zh-tw": {
           htmlLang: "zh-TW",
-          okTitle: "朋友分享了 DualSub Replay 設定方案",
+          okTitle: "朋友分享了 Linami 設定方案",
           okBody: "在應用中開啟它。應用會先顯示哪些設定會變更並詢問是否套用。你的單字、進度、AI 設定與金鑰絕不會被更改。",
-          openBtn: "在 DualSub Replay 中開啟",
+          openBtn: "在 Linami 中開啟",
           copyBtn: "複製連結",
           copiedBtn: "已複製",
           note: "沒有反應？複製連結後，在應用中打開「設定 → 備份與分享 → 使用設定方案」並貼上。",
           noApp: "還沒有安裝應用？",
-          getApp: "取得 DualSub Replay",
+          getApp: "取得 Linami",
           brokenTitle: "這個設定連結不完整",
           brokenBody: "請朋友從「設定 → 備份與分享 → 分享連結」重新分享一次。",
-          aboutApp: "關於 DualSub Replay"
+          aboutApp: "關於 Linami"
         },
         ja: {
           htmlLang: "ja",
-          okTitle: "友達が DualSub Replay の設定を共有しました",
+          okTitle: "友達が Linami の設定を共有しました",
           okBody: "アプリで開いてください。変更される設定が一覧で表示され、適用前に確認できます。保存した単語、進捗、AI 設定やキーは一切変わりません。",
-          openBtn: "DualSub Replay で開く",
+          openBtn: "Linami で開く",
           copyBtn: "リンクをコピー",
           copiedBtn: "コピーしました",
           note: "開かない場合はリンクをコピーし、アプリの「設定 → バックアップと共有 → 設定を使う」に貼り付けてください。",
           noApp: "まだアプリをお持ちではありませんか？",
-          getApp: "DualSub Replay を入手",
+          getApp: "Linami を入手",
           brokenTitle: "この設定リンクは不完全です",
           brokenBody: "友達に「設定 → バックアップと共有 → リンクを共有」からもう一度送ってもらってください。",
-          aboutApp: "DualSub Replay について"
+          aboutApp: "Linami について"
         },
         ko: {
           htmlLang: "ko",
-          okTitle: "친구가 DualSub Replay 설정을 공유했습니다",
+          okTitle: "친구가 Linami 설정을 공유했습니다",
           okBody: "앱에서 열어 보세요. 어떤 설정이 바뀌는지 먼저 보여주고 적용 전에 확인합니다. 저장한 단어, 학습 기록, AI 설정과 키는 절대 바뀌지 않습니다.",
-          openBtn: "DualSub Replay에서 열기",
+          openBtn: "Linami에서 열기",
           copyBtn: "링크 복사",
           copiedBtn: "복사됨",
           note: "열리지 않나요? 링크를 복사한 뒤 앱에서 설정 → 백업 및 공유 → 설정 사용으로 들어가 붙여 넣으세요.",
           noApp: "아직 앱이 없나요?",
-          getApp: "DualSub Replay 받기",
+          getApp: "Linami 받기",
           brokenTitle: "이 설정 링크가 완전하지 않습니다",
           brokenBody: "친구에게 설정 → 백업 및 공유 → 링크 공유에서 다시 보내 달라고 요청하세요.",
-          aboutApp: "DualSub Replay 알아보기"
+          aboutApp: "Linami 알아보기"
         },
         es: {
           htmlLang: "es",
-          okTitle: "Un amigo compartió su configuración de DualSub Replay",
+          okTitle: "Un amigo compartió su configuración de Linami",
           okBody: "Ábrela en la app. Te mostrará qué ajustes cambiarán y te pedirá confirmación antes de aplicarlos. Tus palabras, progreso, ajustes de IA y claves nunca cambian.",
-          openBtn: "Abrir en DualSub Replay",
+          openBtn: "Abrir en Linami",
           copyBtn: "Copiar enlace",
           copiedBtn: "Copiado",
           note: "¿No ocurre nada? Copia el enlace, abre en la app Ajustes, Copia y compartir, Usar una configuración y pégalo.",
           noApp: "¿Aún no tienes la app?",
-          getApp: "Descargar DualSub Replay",
+          getApp: "Descargar Linami",
           brokenTitle: "Este enlace de configuración está incompleto",
           brokenBody: "Pide a tu amigo que lo comparta de nuevo desde Ajustes, Copia y compartir, Compartir enlace.",
-          aboutApp: "Acerca de DualSub Replay"
+          aboutApp: "Acerca de Linami"
         },
         "pt-br": {
           htmlLang: "pt-BR",
-          okTitle: "Um amigo compartilhou a configuração do DualSub Replay",
+          okTitle: "Um amigo compartilhou a configuração do Linami",
           okBody: "Abra no aplicativo. O app mostra quais ajustes vão mudar e pede confirmação antes de aplicar. Suas palavras, progresso, ajustes de IA e chaves nunca mudam.",
-          openBtn: "Abrir no DualSub Replay",
+          openBtn: "Abrir no Linami",
           copyBtn: "Copiar link",
           copiedBtn: "Copiado",
           note: "Nada aconteceu? Copie o link e no app abra Configurações, Backup e compartilhamento, Usar uma configuração e cole.",
           noApp: "Ainda não tem o app?",
-          getApp: "Baixar DualSub Replay",
+          getApp: "Baixar Linami",
           brokenTitle: "Este link de configuração está incompleto",
           brokenBody: "Peça ao seu amigo para compartilhar novamente em Configurações, Backup e compartilhamento, Compartilhar link.",
-          aboutApp: "Sobre o DualSub Replay"
+          aboutApp: "Sobre o Linami"
         },
         de: {
           htmlLang: "de",
           okTitle: "Ein Freund hat seine DualSub-Replay-Konfiguration geteilt",
           okBody: "Öffne sie in der App. Die App zeigt, welche Einstellungen sich ändern, und fragt vor der Übernahme. Deine Wörter, dein Fortschritt, KI-Einstellungen und Schlüssel bleiben unberührt.",
-          openBtn: "In DualSub Replay öffnen",
+          openBtn: "In Linami öffnen",
           copyBtn: "Link kopieren",
           copiedBtn: "Kopiert",
           note: "Passiert nichts? Kopiere den Link, öffne in der App Einstellungen, Backup & Teilen, Konfiguration verwenden und füge ihn ein.",
           noApp: "Noch keine App installiert?",
-          getApp: "DualSub Replay herunterladen",
+          getApp: "Linami herunterladen",
           brokenTitle: "Dieser Konfigurationslink ist unvollständig",
           brokenBody: "Bitte deinen Freund, ihn erneut unter Einstellungen, Backup & Teilen, Link teilen zu senden.",
-          aboutApp: "Über DualSub Replay"
+          aboutApp: "Über Linami"
         },
         fr: {
           htmlLang: "fr",
-          okTitle: "Un ami a partagé sa configuration DualSub Replay",
+          okTitle: "Un ami a partagé sa configuration Linami",
           okBody: "Ouvrez-la dans l'app. L'app affiche les réglages qui changeront et demande confirmation avant de les appliquer. Vos mots, progrès, réglages IA et clés ne changent jamais.",
-          openBtn: "Ouvrir dans DualSub Replay",
+          openBtn: "Ouvrir dans Linami",
           copyBtn: "Copier le lien",
           copiedBtn: "Copié",
           note: "Rien ne se passe ? Copiez le lien, puis dans l'app ouvrez Paramètres, Sauvegarde et partage, Utiliser une configuration et collez-le.",
           noApp: "Vous n'avez pas encore l'app ?",
-          getApp: "Télécharger DualSub Replay",
+          getApp: "Télécharger Linami",
           brokenTitle: "Ce lien de configuration est incomplet",
           brokenBody: "Demandez à votre ami de le partager à nouveau depuis Paramètres, Sauvegarde et partage, Partager le lien.",
-          aboutApp: "À propos de DualSub Replay"
+          aboutApp: "À propos de Linami"
         },
         ru: {
           htmlLang: "ru",
-          okTitle: "Друг поделился настройками DualSub Replay",
+          okTitle: "Друг поделился настройками Linami",
           okBody: "Откройте их в приложении. Оно покажет, какие настройки изменятся, и спросит подтверждение. Ваши слова, прогресс, настройки ИИ и ключи не изменятся.",
-          openBtn: "Открыть в DualSub Replay",
+          openBtn: "Открыть в Linami",
           copyBtn: "Скопировать ссылку",
           copiedBtn: "Скопировано",
           note: "Ничего не происходит? Скопируйте ссылку, откройте в приложении Настройки, Резервное копирование и обмен, Использовать настройки и вставьте её.",
           noApp: "Ещё нет приложения?",
-          getApp: "Скачать DualSub Replay",
+          getApp: "Скачать Linami",
           brokenTitle: "Эта ссылка с настройками неполная",
           brokenBody: "Попросите друга отправить её снова через Настройки, Резервное копирование и обмен, Поделиться ссылкой.",
-          aboutApp: "О DualSub Replay"
+          aboutApp: "О Linami"
         },
         id: {
           htmlLang: "id",
-          okTitle: "Teman membagikan pengaturan DualSub Replay miliknya",
+          okTitle: "Teman membagikan pengaturan Linami miliknya",
           okBody: "Buka di aplikasi. Aplikasi akan menampilkan pengaturan apa saja yang berubah dan meminta persetujuanmu. Kata tersimpan, progres, pengaturan AI, dan kuncimu tidak pernah berubah.",
-          openBtn: "Buka di DualSub Replay",
+          openBtn: "Buka di Linami",
           copyBtn: "Salin tautan",
           copiedBtn: "Tersalin",
           note: "Tidak terjadi apa-apa? Salin tautan, lalu di aplikasi buka Pengaturan, Pencadangan & berbagi, Gunakan pengaturan, lalu tempel.",
           noApp: "Belum punya aplikasinya?",
-          getApp: "Dapatkan DualSub Replay",
+          getApp: "Dapatkan Linami",
           brokenTitle: "Tautan pengaturan ini tidak lengkap",
           brokenBody: "Minta temanmu membagikannya lagi dari Pengaturan, Pencadangan & berbagi, Bagikan tautan.",
-          aboutApp: "Tentang DualSub Replay"
+          aboutApp: "Tentang Linami"
         },
         az: {
           htmlLang: "az",
-          okTitle: "Dostunuz DualSub Replay ayarlarını paylaşdı",
+          okTitle: "Dostunuz Linami ayarlarını paylaşdı",
           okBody: "Tətbiqdə açın. Tətbiq hansı ayarların dəyişəcəyini göstərəcək və tətbiq etməzdən əvvəl soruşacaq. Sözləriniz, irəliləyişiniz, AI ayarlarınız və açarlarınız dəyişmir.",
-          openBtn: "DualSub Replay-də aç",
+          openBtn: "Linami-də aç",
           copyBtn: "Keçidi kopyala",
           copiedBtn: "Kopyalandı",
           note: "Heç nə baş vermir? Keçidi kopyalayın, sonra tətbiqdə Ayarlar, Ehtiyat nüsxə və paylaşım, Ayarlardan istifadə et bölməsinə yapışdırın.",
           noApp: "Hələ tətbiqiniz yoxdur?",
-          getApp: "DualSub Replay yüklə",
+          getApp: "Linami yüklə",
           brokenTitle: "Bu ayar keçidi natamamdır",
           brokenBody: "Dostunuzdan Ayarlar, Ehtiyat nüsxə və paylaşım, Keçidi paylaş bölməsindən yenidən göndərməsini xahiş edin.",
-          aboutApp: "DualSub Replay haqqında"
+          aboutApp: "Linami haqqında"
         }
       };
 

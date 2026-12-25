@@ -9,7 +9,7 @@ says who may do what.
 
 ## Why
 
-DualSub Replay is run by one owner with two coding agents. Outside pull requests are growing (8 opened in the week
+Linami is run by one owner with two coding agents. Outside pull requests are growing (8 opened in the week
 to 2026-12-14, 9 merged so far from 3 contributors), while new issues stay low (about 1 or 2 a week; most feedback
 arrives in Discussions). The goal is to get ready for many more contributors **before** review and triage take
 over the owner's time, without giving anyone more access than their work needs.

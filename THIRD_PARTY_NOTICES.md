@@ -1,6 +1,6 @@
 # Distribution and source notices
 
-DualSub Replay copyright (c) 2026 Hoang Trung Kien. Original repository source is released under the [MIT License](LICENSE).
+Linami copyright (c) 2026 Hoang Trung Kien. Original repository source is released under the [MIT License](LICENSE).
 
 Offline video downloading (`yt-dlp`, `FFmpeg`), local media playback (`Media3`), and `WorkManager` were removed to simplify the app and drastically reduce APK size.
 
@@ -18,7 +18,7 @@ Current releases bundle only:
 - AndroidX / Jetpack Compose libraries: Apache-2.0.
 - Google ML Kit Translate: Google APIs Terms of Service / Apache-2.0.
 - Google ML Kit text recognition through Google Play services (`com.google.android.gms:play-services-mlkit-text-recognition*`; the model is downloaded by Play services, not bundled): ML Kit Terms of Service / Google APIs Terms of Service.
-- Square OkHttp: Apache-2.0.
+- Square OkHttp: Apache-2.0. It includes the [Public Suffix List](https://publicsuffix.org), under the [Mozilla Public License 2.0](https://mozilla.org/MPL/2.0/).
 - Google Play In-App Updates (`com.google.android.play:app-update`, Google Play build only): Play Core Software Development Kit Terms of Service ([terms](https://developer.android.com/guide/playcore#license)).
 - Kotlin / Coroutines: Apache-2.0.
 - Kuromoji 0.9.0 (`com.atilika.kuromoji:kuromoji-ipadic`, code only): Apache-2.0, copyright 2010-2015 Atilika Inc. and contributors. Its license and notice files are kept in the APK under `META-INF/`.
@@ -63,7 +63,7 @@ The app's licence screen (Settings → Licenses) shows the MIT licence, the libr
 
 ## SponsorBlock segments (asked for while a video plays)
 
-Settings → Ads & sponsors → Skip sponsors uses sponsor segments from [SponsorBlock](https://sponsor.ajay.app) by Ajay Ramachandran and contributors. The app asks SponsorBlock's public API for the open video's segments, keeps them in memory only, and does not include or redistribute the database. SponsorBlock's data is licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/); no SponsorBlock code is used.
+Settings → Ads & sponsors → Skip sponsors (GitHub build only) uses sponsor segments from [SponsorBlock](https://sponsor.ajay.app) by Ajay Ramachandran and contributors. The app asks SponsorBlock's public API for the open video's segments, keeps them in memory only, and does not include or redistribute the database. SponsorBlock's data is licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/); no SponsorBlock code is used.
 
 ## Japanese dictionary (downloaded on first use)
 

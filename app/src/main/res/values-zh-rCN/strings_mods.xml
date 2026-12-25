@@ -33,8 +33,8 @@
     <string name="mods_version_by">版本 %1$s，作者 %2$s</string>
     <string name="mods_problem_not_a_mod">此文件不是模组。请选择模组的 .dsrmod/.zip 文件。</string>
     <string name="mods_problem_bad_manifest">此模组的 manifest.json 缺失或已损坏。</string>
-    <string name="mods_problem_newer_app">此模组需要更新版本的 DualSub Replay。</string>
-    <string name="mods_problem_unknown_permission">此模组请求了 DualSub Replay 不允许的内容。</string>
+    <string name="mods_problem_newer_app">此模组需要更新版本的 Linami。</string>
+    <string name="mods_problem_unknown_permission">此模组请求了 Linami 不允许的内容。</string>
     <string name="mods_problem_too_big">此模组太大。模组最多 5 MB、50 个文件。</string>
     <string name="mods_problem_blocked_file">此模组含有不允许的文件类型。</string>
     <string name="mods_problem_unsafe_path">此模组含有不允许的文件名。</string>

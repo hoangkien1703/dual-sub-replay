@@ -1,9 +1,9 @@
 {
-  "title": "DualSub Replay：开源免费的安卓 YouTube 双语字幕应用",
+  "title": "Linami：开源免费的安卓 YouTube 双语字幕应用",
   "description": "免费开源的 Android YouTube 双语字幕应用：同时显示原文字幕与中文翻译，点句复读、点词查义学语法、间隔重复复习，支持 102 种语言翻译。无广告、无需账号或 API 密钥。",
-  "og_title": "DualSub Replay：安卓 YouTube 双语字幕与点句复读",
+  "og_title": "Linami：安卓 YouTube 双语字幕与点句复读",
   "og_description": "用 YouTube 看原文字幕和中文翻译，点一下句子立即复读，点词看释义与语法。免费、开源、无广告。",
-  "og_image_alt": "DualSub Replay 在安卓手机上同时显示 YouTube 原文字幕和翻译字幕",
+  "og_image_alt": "Linami 在安卓手机上同时显示 YouTube 原文字幕和翻译字幕",
   "app_description": "免费开源的 Android 应用，可在观看 YouTube 视频时同时显示原文字幕和翻译字幕，轻点任意句子即可复读。翻译默认使用在线 Google 翻译，也可切换为本地 Google ML Kit 离线翻译。",
   "operating_system": "Android 8.0 及以上",
   "price_currency": "CNY",
@@ -15,7 +15,7 @@
     "pill": "即将上架 Google Play：欢迎加入内测",
     "h1_before": "YouTube 双语字幕，",
     "h1_accent": "点一下就能复读任意句子。",
-    "lead_before": "DualSub Replay 是一款",
+    "lead_before": "Linami 是一款",
     "lead_hl": "免费开源",
     "lead_after": "的 Android 语言学习应用。观看 YouTube 视频时同时显示原文字幕和中文翻译，点击任意一句立即重听。",
     "cta_download": "下载 APK",
@@ -26,13 +26,13 @@
     "download_suffix": " 次下载。",
     "fineprint": "支持 Android 8.0 及以上。无需账号、无广告、无需 API 密钥。",
     "phone_alts": [
-      "安卓手机上的 DualSub Replay：日语 YouTube 视频下方同时显示日语字幕和英语翻译，当前句单词按词性着色",
-      "安卓手机上的 DualSub Replay：英语 YouTube 视频下方同时显示英语字幕和越南语翻译，当前句单词按词性着色"
+      "安卓手机上的 Linami：日语 YouTube 视频下方同时显示日语字幕和英语翻译，当前句单词按词性着色",
+      "安卓手机上的 Linami：英语 YouTube 视频下方同时显示英语字幕和越南语翻译，当前句单词按词性着色"
     ]
   },
   "tester": {
-    "title": "DualSub Replay 即将登陆 Google Play",
-    "body": "Google 要求 12 名测试者保留测试版 14 天后才能公开发布。只需 2 分钟即可加入帮助我们。",
+    "title": "Linami 即将登陆 Google Play",
+    "body": "想比别人更早试用吗？只需 2 分钟即可加入。",
     "label": "已有 {n}/{goal} 位测试者",
     "label_left": "{n} 位测试者。Google 14 天测试还剩 {days} 天",
     "label_done": "{n} 位测试者坚持了全部 14 天，谢谢大家！",
@@ -79,7 +79,7 @@
         "image": "tour-songs.webp",
         "alt": "一个音乐视频，下方是英文歌词和中文翻译，正在播放的句子按词性着色",
         "title": "歌曲也有字幕，没有字幕的视频也行",
-        "body": "音乐视频经常没有字幕，或者只有听错歌词的自动字幕。DualSub Replay 会免费找到这首歌真正的同步歌词；找不到时，AI 会听视频并生成字幕。",
+        "body": "音乐视频经常没有字幕，或者只有听错歌词的自动字幕。Linami 会免费找到这首歌真正的同步歌词；找不到时，AI 会听视频并生成字幕。",
         "ticks": [
           "同步歌词免费来自 LRCLIB，无需密钥。",
           "完全没有字幕？填写免费的 Gemini 密钥，任何视频都能用 AI 生成字幕。",
@@ -91,7 +91,7 @@
         "alt": "新闻直播：AI 写的英文实时字幕和日语翻译，正在播放的词按词性着色，下方是带重播按钮的前几句",
         "second_image": "tour-live-captions-earlier.webp",
         "second_alt": "没有字幕的 YouTube 直播：AI 写的英文实时字幕和日语翻译，下方是带重播按钮的前几句",
-        "title": "DualSub real-time Livestream",
+        "title": "Linami real-time Livestream",
         "body": "直播没有字幕？点按“开始 AI 直播字幕”，Gemini 会根据视频声音实时写出字幕，每句话一结束就翻译。",
         "ticks": [
           "使用你自己的免费 Gemini 密钥。",
@@ -168,7 +168,7 @@
     "steps_first_before": "下载 ",
     "steps_first_after": " 并打开安装。如系统提示，请允许浏览器安装未知来源应用。",
     "steps_rest": [
-      "打开 DualSub Replay，选择你的翻译语言，像平时一样搜索 YouTube 视频。",
+      "打开 Linami，选择你的翻译语言，像平时一样搜索 YouTube 视频。",
       "打开任意带字幕的视频，原文字幕与翻译会显示在视频下方（横屏时显示在右侧）。",
       "轻点任意字幕即可复读该句；侧滑字幕面板可查看评论和推荐视频。"
     ],
@@ -177,22 +177,22 @@
   "android_tv": {
     "title": "支持 Android TV 双语字幕（测试版）",
     "body": "同一个 APK 也可在 Android TV 和 Google TV 上运行。用遥控器搜索 YouTube，按 ◀ ▶ 切换句子，按 ▲ 复读当前句，在字幕行按确定键即可选词查义。",
-    "shot_alt": "Android TV 上的 DualSub Replay：日语 YouTube 视频旁显示带词性着色与英语翻译的字幕面板"
+    "shot_alt": "Android TV 上的 Linami：日语 YouTube 视频旁显示带词性着色与英语翻译的字幕面板"
   },
   "faq": {
     "title": "常见问题",
     "items": [
       {
-        "q": "DualSub Replay 是免费的吗？",
-        "a": "是的。DualSub Replay 免费且开源，无需账号或 API 密钥即可学习。"
+        "q": "Linami 是免费的吗？",
+        "a": "是的。Linami 免费且开源，无需账号或 API 密钥即可学习。"
       },
       {
         "q": "如何在安卓版 YouTube 上同时显示双语字幕？",
-        "a": "安装 DualSub Replay，打开任意带有字幕的 YouTube 视频，并选择你想要的翻译语言。应用会在视频下方同时显示原文字幕和翻译字幕。"
+        "a": "安装 Linami，打开任意带有字幕的 YouTube 视频，并选择你想要的翻译语言。应用会在视频下方同时显示原文字幕和翻译字幕。"
       },
       {
         "q": "它像手机版的 Language Reactor 吗？",
-        "a": "Language Reactor 等浏览器插件运行在桌面端 Chrome 中，无法用于安卓 YouTube。DualSub Replay 是一款独立的安卓应用，提供类似的双语字幕视图，并支持点句复读和生词本，与 Language Reactor 无关。"
+        "a": "Language Reactor 等浏览器插件运行在桌面端 Chrome 中，无法用于安卓 YouTube。Linami 是一款独立的安卓应用，提供类似的双语字幕视图，并支持点句复读和生词本，与 Language Reactor 无关。"
       },
       {
         "q": "支持哪些语言？",
@@ -200,22 +200,22 @@
       },
       {
         "q": "音乐视频和没有字幕的视频也能用吗？",
-        "a": "可以。对于歌曲，DualSub Replay 会从 LRCLIB 免费查找真正的同步歌词，无需密钥。对于完全没有字幕的视频，AI 可以用你自己的免费 Gemini 密钥听视频并生成字幕。之后照常翻译、重播和收藏生词。"
+        "a": "可以。对于歌曲，Linami 会从 LRCLIB 免费查找真正的同步歌词，无需密钥。对于完全没有字幕的视频，AI 可以用你自己的免费 Gemini 密钥听视频并生成字幕。之后照常翻译、重播和收藏生词。"
       },
       {
-        "q": "可以用 DualSub Replay 学日语或英语吗？",
+        "q": "可以用 Linami 学日语或英语吗？",
         "a": "可以。点击日语单词即可查看读音、释义、词性以及周边语法（例如助词或 〜てくれました 等句尾用法），英语、德语、西班牙语和中文同样提供离线语法与分级说明，并可发音和收藏。"
       },
       {
-        "q": "DualSub Replay 和 Dualsub 浏览器插件是同一个项目吗？",
-        "a": "不是。DualSub Replay 是 Kien Hoang 在 GitHub 发布的开源安卓应用；Dualsub 是 Dualsub Studio 开发的 Chrome/Firefox 浏览器插件，两个项目互无关联。"
+        "q": "Linami 和 DualSub Replay 是同一个应用吗？",
+        "a": "是的。Linami 是 DualSub Replay 的新名字，仍是 Kien Hoang 开发的同一款开源安卓应用，照常更新，您保存的单词和设置都会保留。它与 Dualsub Studio 的 Dualsub 浏览器插件无关。"
       },
       {
         "q": "应用会上架 Google Play 吗？",
         "a": "即将上架。目前正在 Google Play 封闭测试阶段，任何人都可加入成为测试者。在此之前，你可以直接从 GitHub 发布页下载官方 APK；首次安装时系统可能会询问是否允许浏览器安装应用。"
       },
       {
-        "q": "安装 DualSub Replay 安全吗？",
+        "q": "安装 Linami 安全吗？",
         "a": "开发者已通过 Google 的 Android 开发者身份验证：Google 核验了开发者身份，并将应用包名与签名密钥登记在该账号下（此项验证确认发布者身份，并非对应用内容的人工审核）。每个官方版本均由 GitHub 开源代码构建并以同一密钥签名，SHA-256 指纹为 F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C。无广告、无数据统计。"
       },
       {
@@ -243,7 +243,7 @@
       { "slug": "dual-subtitles-youtube-android/", "label": "安卓 YouTube 双语字幕 6 种方案 (EN)" },
       { "slug": "language-reactor-alternative/", "label": "Language Reactor 安卓替代方案 (EN)" }
     ],
-    "license_before": "DualSub Replay 基于 MIT 协议开源：",
+    "license_before": "Linami 基于 MIT 协议开源：",
     "license_link": "可自由复用代码",
     "license_after": "，但请为你的应用使用独立名称。",
     "privacy_label": "隐私政策",
