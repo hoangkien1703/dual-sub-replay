@@ -1,8 +1,8 @@
-# DualSub Replay for Chrome (preview)
+# Linami for Chrome (preview)
 
 Maintainer: @parastouh
 
-Learn a language with YouTube on a computer: a Chrome extension that brings DualSub Replay's learning to the desktop.
+Learn a language with YouTube on a computer: a Chrome extension that brings Linami's learning to the desktop.
 
 - **Two subtitle lines over the video:** the original line and its translation.
 - **Clickable transcript** beside the video. Click a line, here or on the video, to hear it again.

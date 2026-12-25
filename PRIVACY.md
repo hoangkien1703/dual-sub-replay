@@ -1,6 +1,6 @@
 # Privacy overview
 
-DualSub Replay is designed without an application account, analytics SDK, advertising SDK, or project-operated server.
+Linami is designed without an application account, analytics SDK, advertising SDK, or project-operated server.
 
 ## Information handled by the app
 
@@ -33,7 +33,7 @@ DualSub Replay is designed without an application account, analytics SDK, advert
 
 ## What the project does not do
 
-- It does not require an API key or DualSub Replay account. Only the optional AI assistant needs a key, which you get from the AI service yourself; everything else works without one.
+- It does not require an API key or Linami account. Only the optional AI assistant needs a key, which you get from the AI service yourself; everything else works without one.
 - It does not send subtitle text or translation requests to a server operated by this project. Subtitle text goes to Google only while Google Translate (online) is on, which is the default, and to the AI service you chose only when you ask the AI assistant about it.
 - It does not download video or audio from YouTube.
 - It does not intentionally collect analytics, advertising identifiers, or crash telemetry. Menu → Report a problem shows the recent problems the app noted on the phone (which step failed, Google's answer code and address, how many seconds a slow video open took; never your videos, subtitles or account) and only opens an email to the project's report address (`dualsubreplay.help@gmail.com`) or a GitHub bug report with them; you read, change and send it yourself.

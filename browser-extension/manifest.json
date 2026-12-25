@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "DualSub Replay: Dual Subtitles for YouTube",
-  "short_name": "DualSub Replay",
+  "name": "Linami: Dual Subtitles for YouTube",
+  "short_name": "Linami",
   "version": "0.9.0",
   "description": "Dual subtitles on YouTube: original line, its translation, click a line to hear it again.",
   "icons": {
@@ -27,7 +27,7 @@
     "service_worker": "background.js"
   },
   "action": {
-    "default_title": "DualSub Replay",
+    "default_title": "Linami",
     "default_popup": "ui/popup.html",
     "default_icon": {
       "16": "icons/icon16.png",

@@ -299,7 +299,7 @@ function status(text, link) {
 
 // "Japanese → English", or "English captions" when the captions are already in the language picked.
 function headerTitle() {
-  if (!state.lang) return 'DualSub Replay';
+  if (!state.lang) return 'Linami';
   const from = DualSub.languageName(state.lang);
   return DualSub.targetCode(state.lang) === target ? `${from} captions` : `${from} → ${DualSub.languageName(target)}`;
 }
@@ -317,12 +317,12 @@ function renderPanel() {
   const settings = iconButton('dualsub-icon dualsub-settings-button', 'tune', 'Settings');
   settings.setAttribute('aria-expanded', String(settingsOpen));
   settings.onclick = () => toggleSettings();
-  const guide = iconButton('dualsub-icon', 'help', 'Guide: how to use DualSub Replay and AI translation');
+  const guide = iconButton('dualsub-icon', 'help', 'Guide: how to use Linami and AI translation');
   guide.onclick = () => ask({ type: 'openGuide' });
   const logo = document.createElement('img');
   logo.className = 'dualsub-logo';
   logo.src = chrome.runtime.getURL('icons/icon32.png');
-  logo.alt = 'DualSub Replay';
+  logo.alt = 'Linami';
   head.append(logo, text, settings, guide);
 
   const list = el('ol', 'dualsub-list');

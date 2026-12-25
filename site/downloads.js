@@ -97,19 +97,19 @@
   var REPO_URL = 'https://github.com/hoangkien1703/dual-sub-replay';
   var TOAST_DISMISSED_KEY = 'dualsub-star-toast-dismissed';
   var STAR_TOAST_TEXT = {
-    'en': 'Downloading DualSub Replay… Enjoying it? Support the project on GitHub.',
-    'vi': 'Đang tải DualSub Replay… Thấy hữu ích? Hãy tặng 1 sao trên GitHub để ủng hộ nhé.',
-    'zh-cn': '正在下载 DualSub Replay… 觉得好用？欢迎在 GitHub 点个 Star 支持我们。',
-    'zh-tw': '正在下載 DualSub Replay… 覺得好用嗎？歡迎在 GitHub 給顆星支持我們。',
-    'ja': 'DualSub Replay をダウンロード中… 気に入ったら GitHub でスターをお願いします。',
-    'ko': 'DualSub Replay 다운로드 중… 마음에 드셨다면 GitHub 스타로 응원해 주세요.',
-    'es': 'Descargando DualSub Replay… ¿Te gusta? Apoya el proyecto con una estrella en GitHub.',
-    'pt-br': 'Baixando o DualSub Replay… Gostou? Apoie o projeto com uma estrela no GitHub.',
-    'de': 'DualSub Replay wird heruntergeladen… Gefällt es dir? Unterstütze das Projekt mit einem Stern auf GitHub.',
-    'fr': 'Téléchargement de DualSub Replay… Vous aimez ? Soutenez le projet avec une étoile sur GitHub.',
-    'ru': 'Скачивание DualSub Replay… Нравится? Поддержите проект звездой на GitHub.',
-    'id': 'Mengunduh DualSub Replay… Suka aplikasinya? Dukung proyek ini dengan bintang di GitHub.',
-    'az': 'DualSub Replay yüklənir… Bəyəndiniz? Layihəni GitHub-da ulduzla dəstəkləyin.'
+    'en': 'Downloading Linami… Enjoying it? Support the project on GitHub.',
+    'vi': 'Đang tải Linami… Thấy hữu ích? Hãy tặng 1 sao trên GitHub để ủng hộ nhé.',
+    'zh-cn': '正在下载 Linami… 觉得好用？欢迎在 GitHub 点个 Star 支持我们。',
+    'zh-tw': '正在下載 Linami… 覺得好用嗎？歡迎在 GitHub 給顆星支持我們。',
+    'ja': 'Linami をダウンロード中… 気に入ったら GitHub でスターをお願いします。',
+    'ko': 'Linami 다운로드 중… 마음에 드셨다면 GitHub 스타로 응원해 주세요.',
+    'es': 'Descargando Linami… ¿Te gusta? Apoya el proyecto con una estrella en GitHub.',
+    'pt-br': 'Baixando o Linami… Gostou? Apoie o projeto com uma estrela no GitHub.',
+    'de': 'Linami wird heruntergeladen… Gefällt es dir? Unterstütze das Projekt mit einem Stern auf GitHub.',
+    'fr': 'Téléchargement de Linami… Vous aimez ? Soutenez le projet avec une étoile sur GitHub.',
+    'ru': 'Скачивание Linami… Нравится? Поддержите проект звездой на GitHub.',
+    'id': 'Mengunduh Linami… Suka aplikasinya? Dukung proyek ini dengan bintang di GitHub.',
+    'az': 'Linami yüklənir… Bəyəndiniz? Layihəni GitHub-da ulduzla dəstəkləyin.'
   };
 
   var finalStarBtn = document.querySelector('.final a[href="' + REPO_URL + '"]');

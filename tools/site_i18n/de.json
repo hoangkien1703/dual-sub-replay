@@ -1,9 +1,9 @@
 {
-  "title": "DualSub Replay: Doppelte YouTube-Untertitel für Android",
+  "title": "Linami: Doppelte YouTube-Untertitel für Android",
   "description": "Kostenlose Open-Source-Android-App für zwei YouTube-Untertitel gleichzeitig. Tippe einen Satz an, um ihn zu wiederholen. Ohne Konto, Werbung oder API-Key.",
-  "og_title": "DualSub Replay: Doppelte Untertitel für YouTube auf Android",
+  "og_title": "Linami: Doppelte Untertitel für YouTube auf Android",
   "og_description": "YouTube mit Original- und übersetzten Untertiteln ansehen und jeden Satz per Tipp wiederholen. Kostenlos und Open Source.",
-  "og_image_alt": "DualSub Replay zeigt Original- und übersetzte YouTube-Untertitel auf einem Android-Smartphone",
+  "og_image_alt": "Linami zeigt Original- und übersetzte YouTube-Untertitel auf einem Android-Smartphone",
   "app_description": "Kostenlose Open-Source-Android-App, die Original- und übersetzte YouTube-Untertitel gleichzeitig anzeigt und jeden Satz per Tipp wiederholt. Übersetzung über Google Übersetzer online oder Google ML Kit auf dem Gerät.",
   "operating_system": "Android 8.0 oder neuer",
   "price_currency": "EUR",
@@ -15,7 +15,7 @@
     "pill": "Bald bei Google Play: Werde Tester",
     "h1_before": "Doppelte Untertitel für YouTube. ",
     "h1_accent": "Jeden Satz wiederholen.",
-    "lead_before": "DualSub Replay ist eine ",
+    "lead_before": "Linami ist eine ",
     "lead_hl": "kostenlose Open-Source-",
     "lead_after": "Android-App zum Sprachenlernen mit YouTube. Sieh Original-Untertitel und Übersetzung zusammen und tippe jede Zeile an, um sie erneut zu hören.",
     "cta_download": "APK herunterladen",
@@ -26,13 +26,13 @@
     "download_suffix": " Downloads. ",
     "fineprint": "Android 8.0 oder neuer. Kein Konto, keine Werbung, kein API-Key.",
     "phone_alts": [
-      "DualSub Replay auf einem Android-Smartphone: Japanisches YouTube-Video mit japanischen Untertiteln und englischer Übersetzung, Wörter nach Wortart gefärbt",
-      "DualSub Replay auf einem Android-Smartphone: Englisches YouTube-Video mit englischen Untertiteln und vietnamesischer Übersetzung, Wörter nach Wortart gefärbt"
+      "Linami auf einem Android-Smartphone: Japanisches YouTube-Video mit japanischen Untertiteln und englischer Übersetzung, Wörter nach Wortart gefärbt",
+      "Linami auf einem Android-Smartphone: Englisches YouTube-Video mit englischen Untertiteln und vietnamesischer Übersetzung, Wörter nach Wortart gefärbt"
     ]
   },
   "tester": {
-    "title": "DualSub Replay kommt bald zu Google Play",
-    "body": "Google verlangt 12 Tester, die die Test-App 14 Tage lang behalten, bevor sie öffentlich erscheinen darf. Die Teilnahme dauert 2 Minuten.",
+    "title": "Linami kommt bald zu Google Play",
+    "body": "Möchtest du die App vor allen anderen ausprobieren? Die Teilnahme dauert 2 Minuten.",
     "label": "Bisher {n} von {goal} Testern",
     "label_left": "{n} Tester. Verbleibende Tage im 14-Tage-Test von Google: {days}",
     "label_done": "{n} Tester sind alle 14 Tage geblieben. Danke!",
@@ -79,7 +79,7 @@
         "image": "tour-songs.webp",
         "alt": "Ein Musikvideo mit englischem Songtext und chinesischer Übersetzung darunter; die Wörter der laufenden Zeile sind nach Wortart eingefärbt",
         "title": "Untertitel für Songs, auch ohne Untertitel",
-        "body": "Musikvideos haben oft keine Untertitel oder nur automatische, die den Text falsch verstehen. DualSub Replay findet kostenlos den echten, synchronisierten Songtext. Gibt es keinen, hört die KI das Video an und schreibt die Untertitel.",
+        "body": "Musikvideos haben oft keine Untertitel oder nur automatische, die den Text falsch verstehen. Linami findet kostenlos den echten, synchronisierten Songtext. Gibt es keinen, hört die KI das Video an und schreibt die Untertitel.",
         "ticks": [
           "Synchronisierte Songtexte kommen kostenlos von LRCLIB, ganz ohne Key.",
           "Gar keine Untertitel? KI-Untertitel funktionieren bei jedem Video mit einem kostenlosen Gemini-Key.",
@@ -91,7 +91,7 @@
         "alt": "Ein Nachrichten-Livestream: KI-Live-Untertitel auf Englisch mit japanischer Übersetzung, die laufenden Wörter nach Wortart eingefärbt, darunter frühere Sätze mit einer Wiedergabetaste",
         "second_image": "tour-live-captions-earlier.webp",
         "second_alt": "Ein YouTube-Livestream ohne Untertitel: KI-Live-Untertitel auf Englisch mit japanischer Übersetzung, darunter frühere Sätze mit einer Wiedergabetaste",
-        "title": "DualSub real-time Livestream",
+        "title": "Linami real-time Livestream",
         "body": "Ein Livestream ohne Untertitel? Tippe auf Start AI live captions, und Gemini schreibt sie in Echtzeit aus dem Ton des Videos und übersetzt jeden Satz, sobald er endet.",
         "ticks": [
           "Nutzt deinen eigenen kostenlosen Gemini-Schlüssel.",
@@ -168,7 +168,7 @@
     "steps_first_before": "Lade ",
     "steps_first_after": " herunter und öffne die Datei. Erlaube dem Browser bei Bedarf die Installation aus unbekannten Quellen.",
     "steps_rest": [
-      "Öffne DualSub Replay, wähle deine Sprache und suche wie gewohnt auf YouTube.",
+      "Öffne Linami, wähle deine Sprache und suche wie gewohnt auf YouTube.",
       "Wähle ein Video mit Untertiteln. Original und Übersetzung erscheinen unter dem Video oder im Querformat daneben.",
       "Tippe auf einen Untertitel-Abschnitt, um den Satz zu wiederholen. Wische das Panel weg für Kommentare und weitere Videos."
     ],
@@ -177,22 +177,22 @@
   "android_tv": {
     "title": "Doppelte Untertitel auf Android TV (Beta)",
     "body": "Dieselbe APK läuft auf Android TV und Google TV. Suche YouTube mit der Fernbedienung, wechsle Zeilen mit ◀ ▶, wiederhole mit ▲ und drücke OK auf einer Zeile, um ein Wort nachzuschlagen.",
-    "shot_alt": "DualSub Replay auf Android TV: Japanisches YouTube-Video mit Untertitel-Panel daneben, farbig markierten Wörtern und englischer Übersetzung"
+    "shot_alt": "Linami auf Android TV: Japanisches YouTube-Video mit Untertitel-Panel daneben, farbig markierten Wörtern und englischer Übersetzung"
   },
   "faq": {
     "title": "Häufig gestellte Fragen",
     "items": [
       {
-        "q": "Ist DualSub Replay kostenlos?",
-        "a": "Ja. DualSub Replay ist kostenlos und Open Source. Es gibt keine Werbung, kein Abo, kein Konto und keinen API-Key-Zwang."
+        "q": "Ist Linami kostenlos?",
+        "a": "Ja. Linami ist kostenlos und Open Source. Es gibt keine Werbung, kein Abo, kein Konto und keinen API-Key-Zwang."
       },
       {
         "q": "Wie zeige ich zwei Untertitel gleichzeitig bei YouTube auf Android an?",
-        "a": "Installiere DualSub Replay, öffne ein YouTube-Video mit Untertiteln und wähle die gewünschte Zielsprache neben dem Original. Die App zeigt Original und Übersetzung gemeinsam unter dem Video."
+        "a": "Installiere Linami, öffne ein YouTube-Video mit Untertiteln und wähle die gewünschte Zielsprache neben dem Original. Die App zeigt Original und Übersetzung gemeinsam unter dem Video."
       },
       {
         "q": "Funktioniert es wie Language Reactor auf Android?",
-        "a": "Browser-Erweiterungen wie Language Reactor laufen in Desktop-Chrome, nicht in der Android-YouTube-App. DualSub Replay ist eine eigenständige Android-App mit zweisprachigen Untertiteln, Satz-Wiederholung per Tipp und Wortliste. Keine Verbindung zu Language Reactor."
+        "a": "Browser-Erweiterungen wie Language Reactor laufen in Desktop-Chrome, nicht in der Android-YouTube-App. Linami ist eine eigenständige Android-App mit zweisprachigen Untertiteln, Satz-Wiederholung per Tipp und Wortliste. Keine Verbindung zu Language Reactor."
       },
       {
         "q": "Welche Sprachen werden unterstützt?",
@@ -200,22 +200,22 @@
       },
       {
         "q": "Funktioniert es mit Musikvideos und Videos ohne Untertitel?",
-        "a": "Ja. Für Songs sucht DualSub Replay den echten, synchronisierten Songtext bei LRCLIB, kostenlos und ohne Key. Bei einem Video ganz ohne Untertitel kann die KI es anhören und mit deinem eigenen kostenlosen Gemini-Key Untertitel schreiben. Danach übersetzt, wiederholst und speicherst du Wörter wie gewohnt."
+        "a": "Ja. Für Songs sucht Linami den echten, synchronisierten Songtext bei LRCLIB, kostenlos und ohne Key. Bei einem Video ganz ohne Untertitel kann die KI es anhören und mit deinem eigenen kostenlosen Gemini-Key Untertitel schreiben. Danach übersetzt, wiederholst und speicherst du Wörter wie gewohnt."
       },
       {
-        "q": "Kann ich mit DualSub Replay Englisch, Deutsch oder Japanisch lernen?",
+        "q": "Kann ich mit Linami Englisch, Deutsch oder Japanisch lernen?",
         "a": "Ja. Tippe auf ein Wort für Bedeutung, Aussprache, Wortart und Grammatikhinweise – im Japanischen inklusive Lesung, Partikeln und Endungen wie 〜てくれました – und speichere es mit dem Satz."
       },
       {
-        "q": "Ist DualSub Replay dasselbe wie die Dualsub-Browser-Erweiterung?",
-        "a": "Nein. DualSub Replay ist eine Open-Source-Android-App von Kien Hoang auf GitHub. Dualsub ist eine separate Chrome- und Firefox-Erweiterung von Dualsub Studio. Beide Projekte gehören nicht zusammen."
+        "q": "Ist Linami dieselbe App wie DualSub Replay?",
+        "a": "Ja. Linami ist der neue Name von DualSub Replay. Es ist dieselbe Open-Source-Android-App von Kien Hoang und wird wie gewohnt aktualisiert. Deine Wörter und Einstellungen bleiben erhalten. Mit der Browser-Erweiterung Dualsub von Dualsub Studio hat sie nichts zu tun."
       },
       {
-        "q": "Gibt es DualSub Replay im Google Play Store?",
+        "q": "Gibt es Linami im Google Play Store?",
         "a": "Bald. Die App befindet sich im geschlossenen Google-Play-Test und jeder kann als Tester mitmachen. Bis dahin gibt es die offizielle APK auf der GitHub-Release-Seite."
       },
       {
-        "q": "Ist die Installation von DualSub Replay sicher?",
+        "q": "Ist die Installation von Linami sicher?",
         "a": "Der Entwickler ist über Googles Android-Entwicklerverifizierung geprüft: Google hat die Identität bestätigt und Paketname sowie Signaturschlüssel diesem Konto zugeordnet (das prüft den Herausgeber, ist aber keine App-Prüfung). Jedes offizielle Release wird aus dem offenen GitHub-Code gebaut und mit demselben Schlüssel signiert, SHA-256-Fingerabdruck F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C. Keine Werbung, keine Analyse-SDKs."
       },
       {
@@ -243,7 +243,7 @@
       { "slug": "dual-subtitles-youtube-android/", "label": "Doppelte Untertitel auf Android: 6 Wege (EN)" },
       { "slug": "language-reactor-alternative/", "label": "Language-Reactor-Alternative (EN)" }
     ],
-    "license_before": "DualSub Replay ist Open Source unter der MIT-Lizenz: ",
+    "license_before": "Linami ist Open Source unter der MIT-Lizenz: ",
     "license_link": "Code frei wiederverwenden",
     "license_after": ", aber bitte gib deiner App einen eigenen Namen. ",
     "privacy_label": "Datenschutz",

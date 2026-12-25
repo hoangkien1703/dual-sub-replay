@@ -3,7 +3,7 @@
   "id": "examples.page_script_captions",
   "name": "Page script captions (test)",
   "version": "1.0.0",
-  "author": "DualSub Replay",
+  "author": "Linami",
   "description": "A test page script: sends each paragraph of example.com to the caption bar, one every three seconds.",
   "capabilities": ["userscript"],
   "hosts": ["example.com"],

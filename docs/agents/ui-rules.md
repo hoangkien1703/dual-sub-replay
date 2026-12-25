@@ -48,7 +48,7 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   bar short: only Check for updates scrolls with the menu. App language lives in Settings > App, near the end, with
   the language in use on its line (owner pick 2026-12-16: rarely changed, but easy to find there, not the first row),
   and Privacy policy and Open-source licenses live in Settings > About. Code: `DrawerLinkBar` in `ui/DrawerFooter.kt`; test `DrawerLinkBarUiTest`.
-- **The Sponsors heart opens a small "Support DualSub Replay" box, GitHub build only** (owner ask 2026-12-19,
+- **The Sponsors heart opens a small "Support Linami" box, GitHub build only** (owner ask 2026-12-19,
   [spec](../specs/2026-12-19-support-sponsor-dialog.md); polish picked 2026-12-20, "All six"). It never opens
   automatically or nags—only on an explicit tap of the heart, closing the drawer first like Report a problem. On open
   it plays the "Heartbloom Burst" animation once at normal speed (about 1.5 s, zero idle loop), resting on the calm

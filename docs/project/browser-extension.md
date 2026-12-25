@@ -8,7 +8,7 @@ behavior from the app rather than inventing it, and say so in a spec. Android PR
 it follows the app when its maintainer (@parastouh, named in `browser-extension/README.md`) ports a change. Core PR and
 safety rules are in [AGENTS.md](../../AGENTS.md).
 
-Bring DualSub Replay's way of learning from YouTube to the computer: watch real videos with the original subtitle
+Bring Linami's way of learning from YouTube to the computer: watch real videos with the original subtitle
 and its translation together, hear any line again with one click, understand every word, and keep the words worth
 remembering.
 

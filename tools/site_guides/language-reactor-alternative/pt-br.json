@@ -3,13 +3,13 @@
   "lang": "pt-br",
   "status": "published",
   "source_lang": "en",
-  "source_sha256": "b883f36b585ecf84",
+  "source_sha256": "0d85b1e26eccacd0",
   "date_modified": "2026-12-19",
-  "title": "Alternativa ao Language Reactor no Android | DualSub Replay",
-  "description": "O Language Reactor não tem app para Android. O DualSub Replay traz legendas duplas no YouTube, repetição por frase e dicionário grátis no celular.",
-  "og_title": "Alternativa ao Language Reactor para Android | DualSub Replay",
+  "title": "Alternativa ao Language Reactor no Android | Linami",
+  "description": "O Language Reactor não tem app para Android. O Linami traz legendas duplas no YouTube, repetição por frase e dicionário grátis no celular.",
+  "og_title": "Alternativa ao Language Reactor para Android | Linami",
   "og_description": "Legendas duplas no YouTube, repetição de frase com um toque e vocabulário salvo no Android. Grátis e de código aberto, sem vínculo com o Language Reactor.",
-  "og_image_alt": "DualSub Replay exibindo legendas originais e traduzidas do YouTube em um celular Android",
+  "og_image_alt": "Linami exibindo legendas originais e traduzidas do YouTube em um celular Android",
   "app_description": "Alternativa gratuita e de código aberto ao Language Reactor para Android: legendas duplas no YouTube, repetição por frase e dicionário com um toque.",
   "operating_system": "Android 8.0 ou superior",
   "price_currency": "BRL",
@@ -20,7 +20,7 @@
   "hero": {
     "h1_before": "Legendas duplas no celular Android. ",
     "h1_accent": "Uma alternativa grátis ao Language Reactor.",
-    "lead": "O Language Reactor é uma extensão de navegador para computador, por isso não funciona no app do YouTube no celular. O DualSub Replay é um aplicativo Android independente e gratuito que mostra duas legendas ao mesmo tempo no YouTube e repete qualquer frase com um toque.",
+    "lead": "O Language Reactor é uma extensão de navegador para computador, por isso não funciona no app do YouTube no celular. O Linami é um aplicativo Android independente e gratuito que mostra duas legendas ao mesmo tempo no YouTube e repete qualquer frase com um toque.",
     "cta_download": "Baixar o APK",
     "cta_star": "★ Dar estrela no GitHub",
     "backup_before": "O download não iniciou? ",
@@ -33,13 +33,13 @@
       "src": "dualsub-replay-japanese-english.webp",
       "width": 560,
       "height": 1196,
-      "alt": "DualSub Replay em um celular Android: vídeo japonês do YouTube com legenda em japonês e tradução em inglês logo abaixo, com palavras coloridas por classe gramatical"
+      "alt": "Linami em um celular Android: vídeo japonês do YouTube com legenda em japonês e tradução em inglês logo abaixo, com palavras coloridas por classe gramatical"
     },
     {
       "src": "dualsub-replay-english-vietnamese.webp",
       "width": 560,
       "height": 1196,
-      "alt": "DualSub Replay em um celular Android: vídeo em inglês no YouTube com legenda original e tradução abaixo, facilitando a leitura linha por linha"
+      "alt": "Linami em um celular Android: vídeo em inglês no YouTube com legenda original e tradução abaixo, facilitando a leitura linha por linha"
     }
   ],
   "sections": [
@@ -48,7 +48,7 @@
       "heading": "Por que tantos estudantes buscam uma alternativa no Android",
       "paragraphs_html": [
         "O Language Reactor funciona muito bem no Chrome em computadores e notebooks. Em março de 2026, a própria equipe confirmou no <a href=\"https://forum.languagelearningwithnetflix.com/t/phone-app/38590\">fórum oficial</a> que não existe aplicativo oficial para Android ou iPhone.",
-        "Muita gente tentou usar a extensão no celular com o Kiwi Browser, mas usuários relatam no fórum oficial que o navegador deixou de receber manutenção e foi removido da Google Play. O DualSub Replay é um projeto independente e de código aberto focado em YouTube no Android — não é afiliado ao Language Reactor e não funciona com Netflix."
+        "Muita gente tentou usar a extensão no celular com o Kiwi Browser, mas usuários relatam no fórum oficial que o navegador deixou de receber manutenção e foi removido da Google Play. O Linami é um projeto independente e de código aberto focado em YouTube no Android — não é afiliado ao Language Reactor e não funciona com Netflix."
       ],
       "cards": [
         {
@@ -83,7 +83,7 @@
       "steps_html": [
         "Baixe o <a href=\"https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk\">DualSub-Replay.apk</a> oficial no GitHub e abra o arquivo. Se o Android pedir, permita instalar apps pelo navegador.",
         "Escolha o seu idioma (português) e o idioma que você está estudando — inglês, japonês, chinês, coreano, espanhol e outros.",
-        "Pesquise vídeos do YouTube direto no aplicativo ou toque em Compartilhar no app do YouTube e escolha DualSub Replay.",
+        "Pesquise vídeos do YouTube direto no aplicativo ou toque em Compartilhar no app do YouTube e escolha Linami.",
         "Assista com legendas duplas, toque em uma linha para repetir a frase e salve vocabulário para revisar depois."
       ],
       "image": {
@@ -99,32 +99,32 @@
     "items": [
       {
         "q": "Existe aplicativo oficial do Language Reactor para Android?",
-        "a": "Não. O Language Reactor é uma extensão do Chrome para computador e notebook, e a equipe confirmou que não existe app oficial para celular. O DualSub Replay é um aplicativo Android independente que oferece experiência semelhante de legenda dupla no YouTube."
+        "a": "Não. O Language Reactor é uma extensão do Chrome para computador e notebook, e a equipe confirmou que não existe app oficial para celular. O Linami é um aplicativo Android independente que oferece experiência semelhante de legenda dupla no YouTube."
       },
       {
-        "q": "O DualSub Replay funciona com a Netflix?",
-        "a": "Não. O DualSub Replay foi feito para vídeos do YouTube que tenham legendas (manuais ou automáticas), além de letras sincronizadas em músicas via LRCLIB."
+        "q": "O Linami funciona com a Netflix?",
+        "a": "Não. O Linami foi feito para vídeos do YouTube que tenham legendas (manuais ou automáticas), além de letras sincronizadas em músicas via LRCLIB."
       },
       {
         "q": "Posso continuar usando o Language Reactor no computador?",
-        "a": "Sim. Os dois projetos são independentes: você pode usar o Language Reactor no PC e o DualSub Replay no celular. As palavras salvas não sincronizam automaticamente entre eles, mas o DualSub Replay exporta para o Anki."
+        "a": "Sim. Os dois projetos são independentes: você pode usar o Language Reactor no PC e o Linami no celular. As palavras salvas não sincronizam automaticamente entre eles, mas o Linami exporta para o Anki."
       },
       {
-        "q": "O DualSub Replay é realmente gratuito e seguro?",
+        "q": "O Linami é realmente gratuito e seguro?",
         "a": "Sim. O código é aberto sob licença MIT no GitHub, sem anúncios, sem conta e sem rastreamento. Enquanto o teste fechado na Google Play é concluído, baixe apenas o APK oficial das Releases do GitHub."
       }
     ]
   },
   "closing": {
     "heading": "Estude com legendas duplas no seu celular",
-    "body": "Se o DualSub Replay ajudar nos seus estudos, uma estrela no GitHub ajuda outros estudantes a encontrarem o projeto.",
+    "body": "Se o Linami ajudar nos seus estudos, uma estrela no GitHub ajuda outros estudantes a encontrarem o projeto.",
     "cta_download": "Baixar o APK",
     "cta_star": "★ Dar estrela no GitHub",
     "cta_home": "Mais sobre o aplicativo"
   },
   "footer": {
     "guides_label": "Guias: ",
-    "license_before": "O DualSub Replay é open source sob licença MIT: ",
+    "license_before": "O Linami é open source sob licença MIT: ",
     "license_link": "reutilize o código livremente",
     "license_after": ", mas dê um nome próprio ao seu app. ",
     "privacy_label": "Privacidade",
