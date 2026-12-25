@@ -19,8 +19,9 @@ A check of the Google Play build against ML Kit's terms found three gaps:
 - "Translated by Google", small, under the subtitle panel's title and under the meaning on the word card, only for
   translations the phone's translator made. The header keeps its height, so no subtitle line moves. A loading or
   problem note takes its place while it shows.
-- Settings → Translation → On this device only: "Powered by Google Translate" and Google's disclaimer. The
-  disclaimer is also in Licenses.
+- Settings → Translation → On this device only: "Powered by Google Translate", with Google's disclaimer
+  closed behind "Show more" (owner request 2026-12-25). Google asks for it to be "available on your web site or within
+  your app", not to be open. The disclaimer is also in Licenses.
 - Both builds: the GitHub build has the same translator as a choice and as the stand-in for Google's site.
 - The TV home screen entry moved to `app/src/github/AndroidManifest.xml`; `isTelevisionDevice()` is always false in
   the Play build. `tools/check_play_manifest.py` fails if the entry comes back. The GitHub build keeps its TV layout.

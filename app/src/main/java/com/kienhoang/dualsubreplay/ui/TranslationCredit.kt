@@ -1,12 +1,18 @@
 package com.kienhoang.dualsubreplay.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -88,11 +94,21 @@ internal fun PanelTitleNote(state: DualSubUiState) {
     if (credited) TranslationCredit()
 }
 
-/** Settings → Translation → On this device only: who makes the translations, and Google's disclaimer. */
+/**
+ * Settings → Translation → On this device only: who makes the translations, and Google's disclaimer
+ * behind "Show more" (owner request 2026-12-25). Google asks for the disclaimer to be available in the
+ * app, not to be open. The note takes its own taps, so opening it doesn't press the option around it.
+ */
 @Composable
 internal fun TranslationCreditNote() {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val toggle = stringResource(if (expanded) R.string.problem_detail_show_less else R.string.problem_detail_show_more)
     Column(
-        Modifier.padding(top = 6.dp).testTag("translation_credit_note"),
+        Modifier
+            .fillMaxWidth()
+            .testTag("translation_credit_note")
+            .clickable(onClickLabel = toggle) { expanded = !expanded }
+            .padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Text(
@@ -100,10 +116,14 @@ internal fun TranslationCreditNote() {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Text(
-            stringResource(R.string.translation_credit_disclaimer),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        if (expanded) {
+            Text(
+                stringResource(R.string.translation_credit_disclaimer),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("translation_credit_disclaimer"),
+            )
+        }
+        Text(toggle, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
     }
 }

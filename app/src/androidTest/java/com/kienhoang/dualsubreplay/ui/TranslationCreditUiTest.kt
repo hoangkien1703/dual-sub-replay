@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.kienhoang.dualsubreplay.data.AnalyzedToken
@@ -16,6 +17,7 @@ import com.kienhoang.dualsubreplay.data.PartOfSpeech
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.translation.TranslationEngine
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
@@ -94,10 +96,11 @@ class TranslationCreditUiTest {
     }
 
     @Test
-    fun translationSettingsShowGooglesDisclaimer() {
+    fun translationSettingsOpenGooglesDisclaimerWithoutPressingTheOption() {
+        var chosen = 0
         compose.setContent {
             DualSubTheme {
-                CompositionLocalProvider(LocalTranslationEngineActions provides TranslationEngineActions(select = {})) {
+                CompositionLocalProvider(LocalTranslationEngineActions provides TranslationEngineActions(select = {}, selectTranslator = { chosen++ })) {
                     SubtitleSettingsDialog(
                         sourcePreference = "ja",
                         targetLanguage = "en",
@@ -115,7 +118,18 @@ class TranslationCreditUiTest {
             }
         }
         compose.onNodeWithTag("settings_section_translation").performScrollTo().performClick()
-        compose.onNodeWithTag("translation_credit_note", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("translation_credit_note").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Powered by Google Translate", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithTag("translation_credit_disclaimer", useUnmergedTree = true).assertDoesNotExist()
         saveUiEvidence("translation-credit-settings")
+
+        compose.onNodeWithText("Show more", useUnmergedTree = true).performClick()
+        compose.onNodeWithTag("translation_credit_disclaimer", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Powered by Google Translate", useUnmergedTree = true).assertExists()
+        saveUiEvidence("translation-credit-settings-open")
+
+        compose.onNodeWithText("Show less", useUnmergedTree = true).performScrollTo().performClick()
+        compose.onNodeWithTag("translation_credit_disclaimer", useUnmergedTree = true).assertDoesNotExist()
+        assertEquals("Opening the note must not press the option around it", 0, chosen)
     }
 }
