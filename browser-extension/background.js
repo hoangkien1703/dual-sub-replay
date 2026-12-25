@@ -65,7 +65,7 @@ async function anki(action, params = {}) {
 // shortcut: uses the stock "Basic" note type (Front/Back); add a note-type setting if a user's Anki names it differently.
 async function addToAnki(card) {
   const { permission } = await anki('requestPermission');
-  if (permission !== 'granted') throw new Error('Anki did not allow DualSub.');
+  if (permission !== 'granted') throw new Error('Anki did not allow Linami.');
   await anki('createDeck', { deck: 'DualSub' });
   const front = `${escape(card.word)}<br><small>${escape(card.sentence)}</small>`;
   const back = [card.translation, ...card.meanings.map((m) => `${m.pos}: ${m.defs.join('; ')}`), card.sentenceTr]
