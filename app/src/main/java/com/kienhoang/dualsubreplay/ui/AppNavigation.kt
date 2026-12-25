@@ -373,7 +373,7 @@ private val DRAWER_LOGO_MARK_SIZE = 26.dp
 private fun MenuTitle() {
     val style = MaterialTheme.typography.titleLarge
     BasicText(
-        "DualSub Replay",
+        "Linami",
         modifier = Modifier.testTag("navigation_menu_title"),
         style = style.copy(color = style.color.takeOrElse { LocalContentColor.current }),
         maxLines = 1,

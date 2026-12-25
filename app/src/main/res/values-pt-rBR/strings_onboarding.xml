@@ -9,7 +9,7 @@
     <string name="onboarding_guide_replay_title">Repita qualquer fala na hora</string>
     <string name="onboarding_guide_replay_body">Cada fala aparece listada com a tradução. Toque no botão de reproduzir de uma fala para voltar o vídeo até aquele momento e use a engrenagem para mudar os idiomas ou o tamanho do texto.</string>
     <string name="onboarding_guide_replay_image">Painel de legendas com a lista de falas e botões para repetir</string>
-    <string name="onboarding_language_welcome">Boas-vindas ao DualSub Replay</string>
+    <string name="onboarding_language_welcome">Boas-vindas ao Linami</string>
     <string name="onboarding_language_intro">Escolha seus idiomas uma vez. Você pode alterá-los depois nas configurações de legendas.</string>
     <string name="onboarding_language_native_title">Seu idioma nativo</string>
     <string name="onboarding_language_native_helper">Aparece como a legenda traduzida menor.</string>

@@ -114,7 +114,7 @@ internal const val LOGO_CORNER_SHARE = 0.24f
 private val FALLBACK_LOGO_SIZE = 112.dp
 
 /** The splash's cyan (launcher_background, set as windowSplashScreenBackground in themes.xml). */
-internal val SplashColor = Color(0xFF00C5E5)
+internal val SplashColor = Color(0xFF00C6DE)
 
 /** A long, soft stop for the slide. */
 internal val SlideEasing = CubicBezierEasing(0.3f, 0f, 0.1f, 1f)

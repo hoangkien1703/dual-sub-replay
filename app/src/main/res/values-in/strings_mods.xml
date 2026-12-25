@@ -33,8 +33,8 @@
     <string name="mods_version_by">Versi %1$s oleh %2$s</string>
     <string name="mods_problem_not_a_mod">File ini bukan mod. Pilih file .dsrmod/.zip mod.</string>
     <string name="mods_problem_bad_manifest">manifest.json mod ini hilang atau rusak.</string>
-    <string name="mods_problem_newer_app">Mod ini perlu DualSub Replay versi yang lebih baru.</string>
-    <string name="mods_problem_unknown_permission">Mod ini meminta sesuatu yang tidak diizinkan DualSub Replay.</string>
+    <string name="mods_problem_newer_app">Mod ini perlu Linami versi yang lebih baru.</string>
+    <string name="mods_problem_unknown_permission">Mod ini meminta sesuatu yang tidak diizinkan Linami.</string>
     <string name="mods_problem_too_big">Mod ini terlalu besar. Mod maksimal 5 MB dan 50 file.</string>
     <string name="mods_problem_blocked_file">Mod ini berisi jenis file yang tidak diizinkan.</string>
     <string name="mods_problem_unsafe_path">Mod ini berisi nama file yang tidak diizinkan.</string>

@@ -55,7 +55,7 @@ def payload(release):
     tag = release["tag_name"]
     url = release["html_url"]
     return {
-        "content": f"**DualSub Replay {tag} is out!** Update from the app, or download it from GitHub.",
+        "content": f"**Linami {tag} is out!** Update from the app, or download it from GitHub.",
         "embeds": [
             {
                 "title": f"What's new in {tag}",

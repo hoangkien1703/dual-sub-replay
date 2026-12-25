@@ -133,7 +133,7 @@ internal fun problemEmailUri(
 ): String = "mailto:$PROBLEM_REPORT_EMAIL?subject=${urlEncoded(problemEmailSubject(appVersion))}&body=${urlEncoded(report)}"
 
 /** English, like the report: it is for the project, not the person sending it. */
-internal fun problemEmailSubject(appVersion: String): String = "DualSub Replay problem report ($appVersion)"
+internal fun problemEmailSubject(appVersion: String): String = "Linami problem report ($appVersion)"
 
 /**
  * Report this answer (Google Play's rules for AI apps, owner pick 2026-11-21): the AI answer the person
@@ -148,7 +148,7 @@ internal fun aiAnswerReportBody(
     return "Reason: $reason\nApp version: $appVersion\n\nAI answer:\n$shown"
 }
 
-internal fun aiAnswerReportSubject(appVersion: String): String = "DualSub Replay AI answer report ($appVersion)"
+internal fun aiAnswerReportSubject(appVersion: String): String = "Linami AI answer report ($appVersion)"
 
 /** A `mailto:` address for an AI answer report, for mail apps that ignore the intent's extras. */
 internal fun aiAnswerReportEmailUri(

@@ -521,7 +521,7 @@ internal fun readBackupText(input: InputStream): String {
 internal fun parseBackup(text: String): BackupContents {
     require(text.toByteArray(Charsets.UTF_8).size <= MAX_BACKUP_BYTES) { "Backup is larger than 24 MiB." }
     val json = JSONObject(text.removePrefix("\uFEFF"))
-    require(json.optString("format") == BACKUP_FORMAT) { "This is not a Dual Sub Replay backup." }
+    require(json.optString("format") == BACKUP_FORMAT) { "This is not a Linami backup." }
     require(json.optInt("version") == BACKUP_VERSION) { "This backup is from a newer app version. Update the app first." }
     val settings =
         json.optJSONObject("settings")?.let { files ->

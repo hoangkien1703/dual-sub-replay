@@ -39,7 +39,7 @@
     <string name="paste_setup_label">설정 링크</string>
     <string name="paste_setup_continue">계속</string>
     <string name="setup_link_invalid">설정 링크가 아니거나 링크 일부가 빠졌어요.</string>
-    <string name="share_setup_text">내 Dual Sub Replay 설정: %1$s</string>
+    <string name="share_setup_text">내 Linami 설정: %1$s</string>
     <string name="backup_failed">끝내지 못했어요: %1$s</string>
     <string name="backup_open_failed">파일을 열 수 없어요.</string>
     <plurals name="backup_part_words_detail">

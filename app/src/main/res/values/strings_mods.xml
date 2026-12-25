@@ -33,8 +33,8 @@
     <string name="mods_version_by">Version %1$s by %2$s</string>
     <string name="mods_problem_not_a_mod">This file isn\'t a mod. Choose a mod\'s .dsrmod or .zip file.</string>
     <string name="mods_problem_bad_manifest">This mod\'s manifest.json is missing or broken.</string>
-    <string name="mods_problem_newer_app">This mod needs a newer version of DualSub Replay.</string>
-    <string name="mods_problem_unknown_permission">This mod asks for something DualSub Replay doesn\'t allow.</string>
+    <string name="mods_problem_newer_app">This mod needs a newer version of Linami.</string>
+    <string name="mods_problem_unknown_permission">This mod asks for something Linami doesn\'t allow.</string>
     <string name="mods_problem_too_big">This mod is too big. Mods can be up to 5 MB and 50 files.</string>
     <string name="mods_problem_blocked_file">This mod has a kind of file that isn\'t allowed.</string>
     <string name="mods_problem_unsafe_path">This mod has a file name that isn\'t allowed.</string>

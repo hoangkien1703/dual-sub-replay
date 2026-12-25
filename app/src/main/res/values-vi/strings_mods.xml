@@ -33,8 +33,8 @@
     <string name="mods_version_by">Phiên bản %1$s của %2$s</string>
     <string name="mods_problem_not_a_mod">Tệp này không phải bản mod. Hãy chọn tệp .dsrmod/.zip của bản mod.</string>
     <string name="mods_problem_bad_manifest">Tệp manifest.json của bản mod bị thiếu hoặc hỏng.</string>
-    <string name="mods_problem_newer_app">Bản mod này cần phiên bản DualSub Replay mới hơn.</string>
-    <string name="mods_problem_unknown_permission">Bản mod này yêu cầu thứ DualSub Replay không cho phép.</string>
+    <string name="mods_problem_newer_app">Bản mod này cần phiên bản Linami mới hơn.</string>
+    <string name="mods_problem_unknown_permission">Bản mod này yêu cầu thứ Linami không cho phép.</string>
     <string name="mods_problem_too_big">Bản mod quá lớn. Tối đa 5 MB và 50 tệp.</string>
     <string name="mods_problem_blocked_file">Bản mod có loại tệp không được phép.</string>
     <string name="mods_problem_unsafe_path">Bản mod có tên tệp không được phép.</string>

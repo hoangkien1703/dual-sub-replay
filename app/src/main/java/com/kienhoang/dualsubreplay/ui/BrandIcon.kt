@@ -16,53 +16,63 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.PathParser
 
 /*
- * The launcher icon (owner pick 2026-11-21, logo "G") drawn in Compose from the same paths as
- * res/drawable/ic_launcher_background.xml and ic_launcher_foreground.xml, so brand motion can move its parts: the
- * play triangle can pop and a light can pass over it. Units are the icon's 108-unit canvas; a launcher and the
- * system splash show the middle 72. Change the XML and these paths together.
+ * The launcher icon (the Linami logo) drawn in Compose from the same paths as res/drawable/ic_launcher_background.xml
+ * and ic_launcher_foreground.xml, so brand motion can move its parts: the play sign can pop and a light can pass over
+ * it. Units are the icon's 108-unit canvas; a launcher and the system splash show the middle 72. The paths keep the
+ * logo file's own numbers, where that middle is a square of 1224 from (13, 13). Change the XML and these together.
  */
 
 internal const val BRAND_ICON_UNITS = 108f
 internal const val BRAND_ICON_VISIBLE_UNITS = 72f
 private const val BRAND_ICON_CENTER = 54f
 
-private val BrandCyan = Color(0xFF00C5E5)
-private val BrandPlate = Color(0xFF0B1C20)
-private val BrandSapphire = Color(0xFF0F52BA)
+/** One unit of the logo file in icon units, and the icon-unit place of the logo file's (0, 0). */
+private const val LOGO_UNIT = BRAND_ICON_VISIBLE_UNITS / 1224f
+private const val LOGO_START = 18f - 13f * LOGO_UNIT
+
+private val BrandPlate = Color(0xFF091C1E)
 
 private val PlatePath: Path by lazy {
     PathParser()
         .parsePathString(
-            "M40,37 H68 C73.5,37 78,41.5 78,47 V61 C78,66.5 73.5,71 68,71 H40 C34.5,71 30,66.5 30,61 V47 " +
-                "C30,41.5 34.5,37 40,37 Z",
+            "M384 344 H866 A169 169 0 0 1 1035 513 V737 A169 169 0 0 1 866 906 " +
+                "H384 A169 169 0 0 1 215 737 V513 A169 169 0 0 1 384 344 Z",
         ).toPath()
 }
 
-private val TrianglePath: Path by lazy {
+/** The play sign: two waves, one over the other. */
+private val SignPath: Path by lazy {
     PathParser()
         .parsePathString(
-            "M49,46 C49,44.8 50.3,44.1 51.3,44.7 L62.5,52.7 C63.5,53.3 63.5,54.7 62.5,55.3 L51.3,63.3 " +
-                "C50.3,63.9 49,63.2 49,62.0 Z",
+            "M468 586 V494 C468 444 518 411 563 435 L750 548 C780 565 761 614 711 614 C652 614 " +
+                "587 539 535 539 C504 539 484 561 468 586 Z M772 561 C816 602 802 647 751 674 L563 " +
+                "788 C518 814 463 779 463 728 V664 C463 602 512 558 575 586 C619 606 661 647 706 647 " +
+                "C760 647 794 607 772 561 Z",
         ).toPath()
 }
 
-/** The triangle's own centre, so it pops in place. */
-private val IconCanvas = Size(BRAND_ICON_UNITS, BRAND_ICON_UNITS)
+/** The whole 108-unit canvas in the logo file's units. */
+private val LogoCanvasStart = Offset(-LOGO_START / LOGO_UNIT, -LOGO_START / LOGO_UNIT)
+private val LogoCanvas = Size(BRAND_ICON_UNITS / LOGO_UNIT, BRAND_ICON_UNITS / LOGO_UNIT)
 
-private val TrianglePivot = Offset(55.5f, 54f)
+/** The play sign's own centre, so it pops in place. */
+private val SignPivot = Offset(625f, 617f)
 
-private val SapphireGlow =
+private val OceanGlow =
     Brush.radialGradient(
-        0f to BrandSapphire,
-        0.38f to BrandSapphire.copy(alpha = 0.85f),
-        1f to BrandSapphire.copy(alpha = 0f),
-        center = Offset(18f, 90f),
-        radius = 63f,
+        0f to Color(0xFF1056B5),
+        0.24f to Color(0xFF0E64BF),
+        0.48f to Color(0xFF088BD2),
+        0.72f to Color(0xFF02B0DF),
+        0.93f to Color(0xFF00C4DF),
+        1f to Color(0xFF00C6DE),
+        center = Offset(99f, 1150f),
+        radius = 1080f,
     )
 
 /**
  * Draws the icon so that its visible middle is [visibleSize] wide, centred on [center]. Nothing is clipped: clip to
- * a circle or rounded square around it first. [triangleScale] grows or shrinks the play triangle in place.
+ * a circle or rounded square around it first. [triangleScale] grows or shrinks the play sign in place.
  */
 internal fun DrawScope.drawBrandIcon(
     center: Offset,
@@ -73,11 +83,12 @@ internal fun DrawScope.drawBrandIcon(
     withTransform({
         translate(left = center.x - BRAND_ICON_CENTER * unit, top = center.y - BRAND_ICON_CENTER * unit)
         scale(scaleX = unit, scaleY = unit, pivot = Offset.Zero)
+        translate(left = LOGO_START, top = LOGO_START)
+        scale(scaleX = LOGO_UNIT, scaleY = LOGO_UNIT, pivot = Offset.Zero)
     }) {
-        drawRect(BrandCyan, size = IconCanvas)
-        drawRect(SapphireGlow, size = IconCanvas)
+        drawRect(OceanGlow, topLeft = LogoCanvasStart, size = LogoCanvas)
         drawPath(PlatePath, BrandPlate)
-        scale(triangleScale, pivot = TrianglePivot) { drawPath(TrianglePath, BrandCyan) }
+        scale(triangleScale, pivot = SignPivot) { drawPath(SignPath, OceanGlow) }
     }
 }
 

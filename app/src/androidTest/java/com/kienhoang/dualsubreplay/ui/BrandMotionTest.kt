@@ -41,7 +41,7 @@ class BrandMotionTest {
                             WelcomeLogoIntro(
                                 learningLanguage = "en",
                                 nativeLanguage = "vi",
-                                title = "Welcome to DualSub Replay",
+                                title = "Welcome to Linami",
                                 intro = "Pick your languages to start.",
                             )
                         }
@@ -52,7 +52,7 @@ class BrandMotionTest {
         saveUiMotion("welcome-logo-intro", compose, durationMs = 3000) { shown = true }
         compose.onNodeWithText("Hello, nice to meet you").assertIsDisplayed()
         compose.onNodeWithText("Xin chào, rất vui được gặp bạn").assertIsDisplayed()
-        compose.onNodeWithText("Welcome to DualSub Replay").assertIsDisplayed()
+        compose.onNodeWithText("Welcome to Linami").assertIsDisplayed()
     }
 
     @Test fun appOpenGrowsTheSapphireThenSlidesTheAppDownAndLeavesItUsable() {

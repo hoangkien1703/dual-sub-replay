@@ -172,7 +172,7 @@ class PlayBuildTest {
         assertTrue(body.endsWith("a…"))
         assertTrue(body.length < MAX_REPORTED_ANSWER_CHARS + 100)
         val uri = aiAnswerReportEmailUri(aiAnswerReportBody("Something else", "Hi & bye", "1.9.16"), "1.9.16")
-        assertTrue(uri, uri.startsWith("mailto:dualsubreplay.help@gmail.com?subject=DualSub%20Replay%20AI%20answer%20report"))
+        assertTrue(uri, uri.startsWith("mailto:dualsubreplay.help@gmail.com?subject=Linami%20AI%20answer%20report"))
         assertTrue(uri, "Hi%20%26%20bye" in uri)
     }
 }

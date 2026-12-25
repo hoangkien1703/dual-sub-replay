@@ -39,7 +39,7 @@
     <string name="paste_setup_label">Link cài đặt</string>
     <string name="paste_setup_continue">Tiếp tục</string>
     <string name="setup_link_invalid">Đây không phải link cài đặt, hoặc link bị thiếu một phần.</string>
-    <string name="share_setup_text">Cài đặt Dual Sub Replay của mình: %1$s</string>
+    <string name="share_setup_text">Cài đặt Linami của mình: %1$s</string>
     <string name="backup_failed">Không thể hoàn tất: %1$s</string>
     <string name="backup_open_failed">Không mở được tệp.</string>
     <plurals name="backup_part_words_detail">

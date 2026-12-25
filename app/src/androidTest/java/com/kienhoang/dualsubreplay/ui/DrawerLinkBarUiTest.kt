@@ -113,7 +113,7 @@ class DrawerLinkBarUiTest {
             compose.onNodeWithTag("navigation_menu_button").performClick()
             compose.onNodeWithTag("sponsor_link").performClick()
             compose.onNodeWithTag("support_sponsor_dialog").assertIsDisplayed()
-            compose.onNodeWithText("Support DualSub Replay").assertIsDisplayed()
+            compose.onNodeWithText("Support Linami").assertIsDisplayed()
             compose.onNodeWithTag("sponsor_tier_3").assertIsDisplayed()
             compose.onNodeWithTag("sponsor_tier_5").assertIsDisplayed()
             compose.onNodeWithTag("sponsor_tier_10").assertIsDisplayed()

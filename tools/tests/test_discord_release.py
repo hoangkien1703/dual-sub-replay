@@ -48,7 +48,7 @@ class DiscordReleaseTest(unittest.TestCase):
 
     def test_names_the_version(self):
         post = self.post()
-        self.assertEqual("**DualSub Replay v1.11.0 is out!** Update from the app, or download it from GitHub.", post["content"])
+        self.assertEqual("**Linami v1.11.0 is out!** Update from the app, or download it from GitHub.", post["content"])
         self.assertEqual("What's new in v1.11.0", post["embeds"][0]["title"])
         self.assertEqual(URL, post["embeds"][0]["url"])
 

@@ -1,15 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The dark player frame; the play sign is a hole that shows the background. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Dark rounded player plate -->
-    <path
-        android:fillColor="#0B1C20"
-        android:pathData="M40,37 H68 C73.5,37 78,41.5 78,47 V61 C78,66.5 73.5,71 68,71 H40 C34.5,71 30,66.5 30,61 V47 C30,41.5 34.5,37 40,37 Z" />
-    <!-- Cyan play triangle centered in the plate -->
-    <path
-        android:fillColor="#00C5E5"
-        android:pathData="M49,46 C49,44.8 50.3,44.1 51.3,44.7 L62.5,52.7 C63.5,53.3 63.5,54.7 62.5,55.3 L51.3,63.3 C50.3,63.9 49,63.2 49,62.0 Z" />
+    <group
+        android:scaleX="0.058824"
+        android:scaleY="0.058824"
+        android:translateX="17.2353"
+        android:translateY="17.2353">
+        <path
+            android:fillColor="#FF091C1E"
+            android:fillType="evenOdd"
+            android:pathData="M384 344 H866 A169 169 0 0 1 1035 513 V737 A169 169 0 0 1 866 906 H384 A169 169 0 0 1 215 737 V513 A169 169 0 0 1 384 344 Z M468 586 V494 C468 444 518 411 563 435 L750 548 C780 565 761 614 711 614 C652 614 587 539 535 539 C504 539 484 561 468 586 Z M772 561 C816 602 802 647 751 674 L563 788 C518 814 463 779 463 728 V664 C463 602 512 558 575 586 C619 606 661 647 706 647 C760 647 794 607 772 561 Z" />
+    </group>
 </vector>
