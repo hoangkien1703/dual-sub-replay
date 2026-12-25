@@ -15,10 +15,12 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
+internal const val IMMERSION_DATABASE = "immersion.db"
+
 /** Local per-day, per-language watched time. Rows are small: one per day and language. */
 internal class ImmersionRepository internal constructor(
     context: Context,
-    databaseName: String = "immersion.db",
+    internal val databaseName: String = IMMERSION_DATABASE,
 ) {
     private val database =
         object : SQLiteOpenHelper(context, databaseName, null, 1) {
@@ -146,7 +148,9 @@ internal class ImmersionRepository internal constructor(
 
         fun get(context: Context): ImmersionRepository =
             instance ?: synchronized(this) {
-                instance ?: ImmersionRepository(context.applicationContext).also { instance = it }
+                instance ?: context.applicationContext
+                    .let { ImmersionRepository(it, libraryDatabase(it, IMMERSION_DATABASE)) }
+                    .also { instance = it }
             }
     }
 }
