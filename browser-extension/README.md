@@ -27,7 +27,7 @@ No account, no server, no key.
 The guide (the panel's **?** or the menu's **Guide & AI setup**) shows how to set up AI translation with a free
 Gemini key or another service.
 
-**Send to Anki** needs Anki open with the [AnkiConnect](https://ankiweb.net/shared/info/2055492159) add-on. Anki asks once to allow DualSub.
+**Send to Anki** needs Anki open with the [AnkiConnect](https://ankiweb.net/shared/info/2055492159) add-on. Anki asks once to allow Linami. Cards go to the DualSub deck, as before.
 
 ## For contributors
 

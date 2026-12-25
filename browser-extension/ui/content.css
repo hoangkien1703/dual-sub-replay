@@ -1,4 +1,4 @@
-/* DualSub on the watch page, in the Android app's dark teal look (ui/SubtitleColors.kt defaults: ice white original,
+/* Linami on the watch page, in the Android app's dark teal look (ui/SubtitleColors.kt defaults: ice white original,
    sky blue translation, mint highlight, deep teal box, cyan accent). Always dark, whatever YouTube's theme. */
 :root {
   --ds-bg: #0a1d20;
