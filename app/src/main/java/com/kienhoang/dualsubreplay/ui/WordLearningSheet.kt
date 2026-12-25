@@ -341,6 +341,9 @@ internal fun MeaningPanel(
                         modifier = Modifier.padding(top = 4.dp, end = 14.dp).testTag("meaning_in_context_loading"),
                     )
                 }
+                if (LocalOnDeviceMeaning.current && !loading && !editing && meaning.isNotBlank()) {
+                    TranslationCredit(Modifier.padding(top = 4.dp), colors.onPrimaryContainer)
+                }
             }
             if (editable) {
                 IconButton(onClick = {

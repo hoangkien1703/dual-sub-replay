@@ -90,7 +90,7 @@ class PlayBuildTest {
         assertTrue(MoreSettingsSection.MUSIC in play)
         // Updates & messages stays for Messages from us; its update switches don't (Play updates the app).
         assertTrue(MoreSettingsSection.UPDATES in play)
-        // The TV layout is still a Beta setting.
+        // Text on the video is still a Beta setting.
         assertTrue(MoreSettingsSection.BETA in play)
         val github = settingsGroupsOnPage(withAiAssistant = true, playStore = false).flatMap { it.second }
         assertEquals(MoreSettingsSection.entries.toList(), github)
@@ -111,20 +111,27 @@ class PlayBuildTest {
             SearchableSetting.TRANSLATE_AGAIN,
             SearchableSetting.AI_WORD_MATCHING,
             SearchableSetting.MEANING_IN_CONTEXT,
+            SearchableSetting.TV_LAYOUT,
+            SearchableSetting.PHONE_VOICE,
         ).forEach {
             assertFalse(it.name, it.inBuild(playStore = true))
             assertTrue(it.name, it.inBuild(playStore = false))
         }
-        assertTrue(SearchableSetting.TV_LAYOUT.inBuild(playStore = true))
         listOf(SearchableSetting.UPDATE_REMINDERS, SearchableSetting.AUTO_UPDATE).forEach {
             assertFalse(it.name, it.inBuild(playStore = true))
             assertTrue(it.name, it.inBuild(playStore = false))
         }
         assertTrue(SearchableSetting.MESSAGES_FROM_US.inBuild(playStore = true))
         val play = aiSettingsInBuild(playStore = true)
-        listOf(AiSetting.SKIP_ADS, AiSetting.SKIP_SPONSORS, AiSetting.APP_AUTO_UPDATE, AiSetting.UPDATE_REMINDERS, AiSetting.BILIBILI)
-            .forEach { assertFalse(it.key, it in play) }
-        assertTrue(AiSetting.TV_LAYOUT in play)
+        listOf(
+            AiSetting.SKIP_ADS,
+            AiSetting.SKIP_SPONSORS,
+            AiSetting.APP_AUTO_UPDATE,
+            AiSetting.UPDATE_REMINDERS,
+            AiSetting.BILIBILI,
+            AiSetting.TV_LAYOUT,
+            AiSetting.PHONE_VOICE,
+        ).forEach { assertFalse(it.key, it in play) }
         assertTrue(AiSetting.MESSAGES_FROM_US in play)
         assertEquals(AiSetting.entries.toList(), aiSettingsInBuild(playStore = false))
     }

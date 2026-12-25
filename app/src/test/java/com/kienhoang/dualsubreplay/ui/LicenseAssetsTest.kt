@@ -19,15 +19,29 @@ class LicenseAssetsTest {
 
     @Test
     fun onlyThePlayBuildListsThePlayCoreTerms() {
-        assertEquals(LICENSE_ASSETS, licenseAssets(playBuild = false))
+        assertEquals(LICENSE_ASSETS + GITHUB_LICENSE_ASSET, licenseAssets(playBuild = false))
         assertEquals(LICENSE_ASSETS + PLAY_LICENSE_ASSET, licenseAssets(playBuild = true))
         assertTrue("Play Core" in File("src/play/assets/$PLAY_LICENSE_ASSET").readText())
         assertFalse(File("src/main/assets/$PLAY_LICENSE_ASSET").exists())
     }
 
     @Test
-    fun theTranslationNoticeNamesMlKit() {
-        assertTrue("ML Kit" in File("src/main/assets/licenses/translation.txt").readText())
+    fun onlyTheGitHubBuildCreditsSponsorBlock() {
+        assertTrue("SponsorBlock" in File("src/github/assets/$GITHUB_LICENSE_ASSET").readText())
+        for (name in LICENSE_ASSETS) assertFalse(name, "SponsorBlock" in File("src/main/assets/$name").readText())
+    }
+
+    @Test
+    fun theLibrariesNoticeNamesOkHttpsPublicSuffixList() {
+        val text = File("src/main/assets/licenses/libraries.txt").readText()
+        assertTrue("https://publicsuffix.org" in text && "Mozilla Public License 2.0" in text)
+    }
+
+    @Test
+    fun theTranslationNoticeNamesMlKitAndHasGooglesDisclaimer() {
+        val text = File("src/main/assets/licenses/translation.txt").readText()
+        assertTrue("ML Kit" in text)
+        assertTrue("GOOGLE DISCLAIMS ALL WARRANTIES RELATED TO THE TRANSLATIONS" in text)
     }
 
     @Test

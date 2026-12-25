@@ -1650,7 +1650,8 @@ private fun WordLearningSettings(
         testTag = "auto_pronounce_switch",
     )
     PronunciationVolumeSetting()
-    PhoneVoiceSetting()
+    // The Play build has no online voice, so the phone's own is the only one.
+    if (!IS_PLAY_BUILD) PhoneVoiceSetting()
     TapBarReadingSetting()
     LinkedWordsSetting()
     TapBarButtonsSetting()
@@ -1989,6 +1990,7 @@ private fun TranslatorOptionRow(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (option == SubtitleTranslator.ON_DEVICE && selected == option) TranslationCreditNote()
         }
     }
 }

@@ -249,6 +249,9 @@ private val AI_SETTINGS_NOT_IN_PLAY_BUILD =
         AiSetting.BILIBILI_TV,
         // It makes YouTube's proof-of-origin token (docs/specs/2026-12-17-play-page-captions-only.md).
         AiSetting.PAGE_TOKEN_CAPTIONS,
+        AiSetting.TV_LAYOUT,
+        // Words are always spoken by the phone's voice there: Google's online voice comes with its online translation.
+        AiSetting.PHONE_VOICE,
     )
 
 /** The settings the assistant may change in this build. */
