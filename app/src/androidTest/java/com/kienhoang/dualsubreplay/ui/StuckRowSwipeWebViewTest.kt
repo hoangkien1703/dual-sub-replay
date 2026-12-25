@@ -206,10 +206,11 @@ class StuckRowSwipeWebViewTest {
 
     private fun middleOf(row: String): Pair<Float, Float> {
         val spot = IntArray(2)
-        instrumentation.runOnMainSync { page.get().getLocationOnScreen(spot) }
-        val density = page.get().resources.displayMetrics.density
+        val view = page.get()
+        instrumentation.runOnMainSync { view.getLocationOnScreen(spot) }
+        val density = view.resources.displayMetrics.density
         val middle = javascript("(function(){var b=document.getElementById('$row').getBoundingClientRect();return b.top+b.height/2})()")
-        return spot[0] + page.get().width / 2f to spot[1] + middle.toFloat() * density
+        return spot[0] + view.width / 2f to spot[1] + middle.toFloat() * density
     }
 
     /** Where the row's first video starts, in the page's px. */

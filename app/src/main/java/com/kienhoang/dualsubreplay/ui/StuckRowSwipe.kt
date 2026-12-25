@@ -262,9 +262,7 @@ internal fun stuckRowProblem(
 }
 
 /** Notes rows that did not follow a sideways swipe in the problem log, a few times at most per page view. */
-internal fun OffScreenPlaybackWebView.noteStuckRows(
-    report: (String) -> Unit = { ProblemLog.record(ProblemArea.ROW_SWIPE, it) },
-) {
+internal fun OffScreenPlaybackWebView.noteStuckRows(report: (String) -> Unit = { ProblemLog.record(ProblemArea.ROW_SWIPE, it) }) {
     val density = resources.displayMetrics.density
     val watch = SidewaysSwipeWatch(SWIPE_DP * density, TAKEN_SWIPE_DP * density)
     var reports = 0
