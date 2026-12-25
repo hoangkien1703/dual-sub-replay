@@ -70,7 +70,7 @@ internal fun messagesForBuild(
  * Built-in messages the switches no longer list: they leave every inbox, the ones that already arrived too (owner
  * request 2026-12-25), as a signed one does once a later file lists it under `withdrawn`.
  */
-internal fun withdrawnBuiltIn(listed: List<AppMessage>): Set<String> = AppMessage.entries.filter { it !in listed }.map { it.id }.toSet()
+internal fun withdrawnBuiltIn(listed: List<AppMessage>): Set<String> = (AppMessage.entries - listed.toSet()).mapTo(mutableSetOf()) { it.id }
 
 internal fun builtInMessage(id: String): AppMessage? = AppMessage.entries.firstOrNull { it.id == id }
 
