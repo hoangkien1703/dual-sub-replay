@@ -1,12 +1,12 @@
 [![Latest release](https://img.shields.io/github/v/release/hoangkien1703/dual-sub-replay?label=latest)](https://github.com/hoangkien1703/dual-sub-replay/releases/latest)
-[![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fhoangkien1703.github.io%2Fdual-sub-replay%2Fdownloads.json)](https://github.com/hoangkien1703/dual-sub-replay/releases)
+[![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Flinamiapp.com%2Fdownloads.json)](https://github.com/hoangkien1703/dual-sub-replay/releases)
 [![Android developer: verified](https://img.shields.io/badge/Android_developer-verified-brightgreen)](#is-it-safe)
 [![Discord](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv10%2Finvites%2FqgcYvwvEw6%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&suffix=%20members&label=Discord&logo=discord&logoColor=white&color=5865F2)](https://discord.gg/qgcYvwvEw6)
 
 <h1 align="center">Linami</h1>
 
 <p align="center">
-  <a href="https://hoangkien1703.github.io/dual-sub-replay/"><img src="site/favicon.svg" alt="Linami logo. Opens the website" width="180" height="180"></a>
+  <a href="https://linamiapp.com/"><img src="site/favicon.svg" alt="Linami logo. Opens the website" width="180" height="180"></a>
 </p>
 
 <p align="center">
@@ -20,17 +20,17 @@
 
 <p align="center">
   Android 8.0 or newer · No account · No ads<br>
-  Also try: <a href="https://hoangkien1703.github.io/dual-sub-replay/chrome-extension/">Chrome extension</a> · <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/tag/preview">Preview builds</a> (less stable)
+  Also try: <a href="https://linamiapp.com/chrome-extension/">Chrome extension</a> · <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/tag/preview">Preview builds</a> (less stable)
 </p>
 
 <p align="center">
-  <a href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fhoangkien1703.github.io%2Fdual-sub-replay%2Ftesters.json" alt="Google Play testers so far. Opens the tester guide"></a><br>
+  <a href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Flinamiapp.com%2Ftesters.json" alt="Google Play testers so far. Opens the tester guide"></a><br>
   <b>Linami is coming to Google Play.</b> Want to try it first? <a href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259">Become a tester</a>: it takes 2 minutes.
 </p>
 
 ## See it in action
 
-<a href="https://hoangkien1703.github.io/dual-sub-replay/"><img src="docs/images/ocean-light.webp" alt="Linami — Dual subtitles for YouTube. Open the website." width="100%"></a>
+<a href="https://linamiapp.com/"><img src="docs/images/ocean-light.webp" alt="Linami — Dual subtitles for YouTube. Open the website." width="100%"></a>
 
 <p align="center">
   <a href="docs/media/dualsub-replay-demo.mp4">
@@ -54,7 +54,7 @@ Android may show a warning because the app comes from GitHub instead of Google P
 
 ## Why Linami?
 
-Linami is a free, open-source **dual subtitles app for YouTube on Android**. It shows bilingual captions (the original and a translation into any of 102 languages), replays a sentence with one tap, explains words and English, Spanish, German, Japanese and Chinese grammar, and saves words for spaced-repetition practice. [Website](https://hoangkien1703.github.io/dual-sub-replay/)
+Linami is a free, open-source **dual subtitles app for YouTube on Android**. It shows bilingual captions (the original and a translation into any of 102 languages), replays a sentence with one tap, explains words and English, Spanish, German, Japanese and Chinese grammar, and saves words for spaced-repetition practice. [Website](https://linamiapp.com/)
 
 - **See every meaning.** The original caption and its translation stay together while you watch.
 - **Repeat without scrubbing.** Tap a subtitle line and the video jumps back to that exact moment.
@@ -102,7 +102,7 @@ If Linami helps your learning, consider [starring the repository](https://github
 
 - **Get real lyrics:** songs get their synced lyrics free from [LRCLIB](https://lrclib.net), no key needed.
 - **Make subtitles with AI:** any video with no captions, using your own free Gemini key. Runs only when you tap.
-- Guide: [Learn a language with songs](https://hoangkien1703.github.io/dual-sub-replay/learn-with-songs/).
+- Guide: [Learn a language with songs](https://linamiapp.com/learn-with-songs/).
 
 ### Linami real-time Livestream
 
@@ -124,7 +124,7 @@ If Linami helps your learning, consider [starring the repository](https://github
 </table>
 
 Open **Explore (beta)** in the side menu. GitHub version only for now (not in the Google Play version).
-It also has **mods**: new colors, your own AI questions and small tools next to the video. See [How to use mods](https://hoangkien1703.github.io/dual-sub-replay/mods/).
+It also has **mods**: new colors, your own AI questions and small tools next to the video. See [How to use mods](https://linamiapp.com/mods/).
 
 - **Videos on other websites:** tap **Browse the web** and open a site such as Vimeo. Its video gets dual subtitles from the page's own captions, or from a subtitle file you add (.srt, .vtt or .lrc). Tap the subtitle to hear the line again, and pick **Floating**, **Docked** or **Study** for where the lines sit.
 - **Your own videos:** tap **Open local video or audio** and pick a video, or a sound file such as an MP3, saved on your phone. Add its subtitle file, or make subtitles with AI using your own free Gemini key, only when you tap. The app remembers where you stopped.
@@ -220,7 +220,7 @@ Share your experience using Linami, talk about language learning, and connect wi
 - **Language Reactor**: free with a paid Pro plan, but only in desktop Chrome, with no Android app. Good for YouTube and Netflix on a computer.
 - **Fushi**: free and open source, for Android and computers. A deep Japanese-first immersion suite (Yomitan dictionaries, one-tap Anki cards, books and manga) that does not translate subtitles.
 
-Facts checked in October and November 2026. See the [full comparison](https://hoangkien1703.github.io/dual-sub-replay/dual-subtitles-youtube-android/) for Migaku, Dualsub and more.
+Facts checked in October and November 2026. See the [full comparison](https://linamiapp.com/dual-subtitles-youtube-android/) for Migaku, Dualsub and more.
 
 ## FAQ
 
@@ -291,7 +291,7 @@ computer: two subtitle lines, replay any sentence, word cards with English gramm
 key, and saved-word practice that imports and exports this app's backups. Download
 [DualSub-Chrome-extension.zip](https://github.com/hoangkien1703/dual-sub-replay/releases/download/extension-preview/DualSub-Chrome-extension.zip), unzip it, then in Chrome open
 `chrome://extensions` → Developer mode → Load unpacked → the unzipped `browser-extension` folder.
-The [install guide](https://hoangkien1703.github.io/dual-sub-replay/chrome-extension/) shows each step with pictures.
+The [install guide](https://linamiapp.com/chrome-extension/) shows each step with pictures.
 
 ## For developers
 
@@ -341,9 +341,9 @@ This project is independently implemented and is not affiliated with 1Letters, Y
 
 Our logo brings two gemstone colors together, **sapphire blue and aquamarine**. They stand for the two subtitle lines you see on screen, the original words and their translation. The play button in the middle takes you back to the moment you heard them.
 
-We carried those colors from the app’s Deep Ocean theme into the [website](https://hoangkien1703.github.io/dual-sub-replay/). As you scroll from sunlit water to the gems among the rocks, you’ll find the words you saved in the demo. Sometimes a whole video gives you just one new word. That’s a discovery worth keeping.
+We carried those colors from the app’s Deep Ocean theme into the [website](https://linamiapp.com/). As you scroll from sunlit water to the gems among the rocks, you’ll find the words you saved in the demo. Sometimes a whole video gives you just one new word. That’s a discovery worth keeping.
 
-<a href="https://hoangkien1703.github.io/dual-sub-replay/#download"><img src="docs/images/sapphire-core.webp" width="100%" alt="Every word is a discovery. Get Linami."></a>
+<a href="https://linamiapp.com/#download"><img src="docs/images/sapphire-core.webp" width="100%" alt="Every word is a discovery. Get Linami."></a>
 
 ---
 

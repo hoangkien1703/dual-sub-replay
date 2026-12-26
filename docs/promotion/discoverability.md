@@ -6,7 +6,7 @@ community posts. The repository carries the landing page (`site/`), README wordi
 and structured data. The steps below need the owner's GitHub or Google account.
 Tracking issue: [#53](https://github.com/hoangkien1703/dual-sub-replay/issues/53). Prioritized checklist: [growth plan](growth-plan.md).
 
-Website: https://hoangkien1703.github.io/dual-sub-replay/ (English, default) plus localized
+Website: https://linamiapp.com/ (English, default) plus localized
 home pages in 12 more languages (`/vi/`, `/zh-cn/`, `/zh-tw/`, `/ja/`, `/ko/`, `/es/`,
 `/pt-br/`, `/de/`, `/fr/`, `/ru/`, `/id/`, `/az/`).
 
@@ -16,7 +16,7 @@ home pages in 12 more languages (`/vi/`, `/zh-cn/`, `/zh-tw/`, `/ja/`, `/ko/`, `
    **GitHub Actions**. The **Publish website** workflow deploys on the next `main`
    change to `site/`; to publish immediately, use Actions → Publish website → Run workflow.
 2. **Point the repository at the website.** On the repository page, About (gear icon) →
-   Website: `https://hoangkien1703.github.io/dual-sub-replay/`. Keep all 20 GitHub topic
+   Website: `https://linamiapp.com/`. Keep all 20 GitHub topic
    slots filled (see [growth plan](growth-plan.md)).
 3. **Set the social preview.** Settings → General → Social preview → upload
    `docs/images/dualsub-replay-social-preview.png` so shared repository links show

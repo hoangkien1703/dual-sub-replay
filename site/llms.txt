@@ -18,46 +18,46 @@ Key facts:
 
 ## Website
 
-- [Home](https://hoangkien1703.github.io/dual-sub-replay/): features, supported languages, FAQ
-- [Best Android apps to learn languages with YouTube (2026)](https://hoangkien1703.github.io/dual-sub-replay/best-android-apps-learn-languages-youtube/): Linami, 4You, LingQ, LingoLingo, Video Lingo, LingoTube, Trancy, Migaku, Lingopie and jidoujisho compared, with sources
-- [Dual subtitles on YouTube for Android: 6 options](https://hoangkien1703.github.io/dual-sub-replay/dual-subtitles-youtube-android/): Linami, Trancy, LingoTube, Migaku, Dualsub for Firefox and Language Reactor
-- [Language Reactor alternative for Android](https://hoangkien1703.github.io/dual-sub-replay/language-reactor-alternative/)
-- [Learn English with YouTube on Android](https://hoangkien1703.github.io/dual-sub-replay/learn-english/)
-- [Learn Spanish with YouTube on Android](https://hoangkien1703.github.io/dual-sub-replay/learn-spanish/)
-- [Learn German with YouTube on Android](https://hoangkien1703.github.io/dual-sub-replay/learn-german/)
-- [Learn Japanese with YouTube on Android](https://hoangkien1703.github.io/dual-sub-replay/learn-japanese/)
-- [Learn Chinese with YouTube on Android](https://hoangkien1703.github.io/dual-sub-replay/learn-chinese/)
-- [Learn a language with songs on YouTube](https://hoangkien1703.github.io/dual-sub-replay/learn-with-songs/): synced lyrics (LRCLIB) with a translation under each line, AI subtitles for music videos without captions, tips
-- [How to use mods](https://hoangkien1703.github.io/dual-sub-replay/mods/): add mods (beta, GitHub APK only) in 4 steps, two ready-made mods, and how to make one with an AI
+- [Home](https://linamiapp.com/): features, supported languages, FAQ
+- [Best Android apps to learn languages with YouTube (2026)](https://linamiapp.com/best-android-apps-learn-languages-youtube/): Linami, 4You, LingQ, LingoLingo, Video Lingo, LingoTube, Trancy, Migaku, Lingopie and jidoujisho compared, with sources
+- [Dual subtitles on YouTube for Android: 6 options](https://linamiapp.com/dual-subtitles-youtube-android/): Linami, Trancy, LingoTube, Migaku, Dualsub for Firefox and Language Reactor
+- [Language Reactor alternative for Android](https://linamiapp.com/language-reactor-alternative/)
+- [Learn English with YouTube on Android](https://linamiapp.com/learn-english/)
+- [Learn Spanish with YouTube on Android](https://linamiapp.com/learn-spanish/)
+- [Learn German with YouTube on Android](https://linamiapp.com/learn-german/)
+- [Learn Japanese with YouTube on Android](https://linamiapp.com/learn-japanese/)
+- [Learn Chinese with YouTube on Android](https://linamiapp.com/learn-chinese/)
+- [Learn a language with songs on YouTube](https://linamiapp.com/learn-with-songs/): synced lyrics (LRCLIB) with a translation under each line, AI subtitles for music videos without captions, tips
+- [How to use mods](https://linamiapp.com/mods/): add mods (beta, GitHub APK only) in 4 steps, two ready-made mods, and how to make one with an AI
 - Website languages:
-  - [English](https://hoangkien1703.github.io/dual-sub-replay/)
-  - [Tiếng Việt (Vietnamese)](https://hoangkien1703.github.io/dual-sub-replay/vi/)
-  - [简体中文 (Simplified Chinese)](https://hoangkien1703.github.io/dual-sub-replay/zh-cn/)
-  - [繁體中文 (Traditional Chinese)](https://hoangkien1703.github.io/dual-sub-replay/zh-tw/)
-  - [日本語 (Japanese)](https://hoangkien1703.github.io/dual-sub-replay/ja/)
-  - [한국어 (Korean)](https://hoangkien1703.github.io/dual-sub-replay/ko/)
-  - [Español (Spanish)](https://hoangkien1703.github.io/dual-sub-replay/es/)
-  - [Português (Brasil) (Portuguese)](https://hoangkien1703.github.io/dual-sub-replay/pt-br/)
-  - [Deutsch (German)](https://hoangkien1703.github.io/dual-sub-replay/de/)
-  - [Français (French)](https://hoangkien1703.github.io/dual-sub-replay/fr/)
-  - [Русский (Russian)](https://hoangkien1703.github.io/dual-sub-replay/ru/)
-  - [Bahasa Indonesia (Indonesian)](https://hoangkien1703.github.io/dual-sub-replay/id/)
-  - [Azərbaycan dili (Azerbaijani)](https://hoangkien1703.github.io/dual-sub-replay/az/)
+  - [English](https://linamiapp.com/)
+  - [Tiếng Việt (Vietnamese)](https://linamiapp.com/vi/)
+  - [简体中文 (Simplified Chinese)](https://linamiapp.com/zh-cn/)
+  - [繁體中文 (Traditional Chinese)](https://linamiapp.com/zh-tw/)
+  - [日本語 (Japanese)](https://linamiapp.com/ja/)
+  - [한국어 (Korean)](https://linamiapp.com/ko/)
+  - [Español (Spanish)](https://linamiapp.com/es/)
+  - [Português (Brasil) (Portuguese)](https://linamiapp.com/pt-br/)
+  - [Deutsch (German)](https://linamiapp.com/de/)
+  - [Français (French)](https://linamiapp.com/fr/)
+  - [Русский (Russian)](https://linamiapp.com/ru/)
+  - [Bahasa Indonesia (Indonesian)](https://linamiapp.com/id/)
+  - [Azərbaycan dili (Azerbaijani)](https://linamiapp.com/az/)
 
 ## Localized guides (Português, Bahasa Indonesia, Español)
 
 - Português (Brasil):
-  - [Alternativa ao Language Reactor no Android](https://hoangkien1703.github.io/dual-sub-replay/pt-br/language-reactor-alternative/)
-  - [Legendas duplas no YouTube para Android: 6 opções](https://hoangkien1703.github.io/dual-sub-replay/pt-br/dual-subtitles-youtube-android/)
-  - [Melhores apps Android para aprender idiomas com YouTube](https://hoangkien1703.github.io/dual-sub-replay/pt-br/best-android-apps-learn-languages-youtube/)
+  - [Alternativa ao Language Reactor no Android](https://linamiapp.com/pt-br/language-reactor-alternative/)
+  - [Legendas duplas no YouTube para Android: 6 opções](https://linamiapp.com/pt-br/dual-subtitles-youtube-android/)
+  - [Melhores apps Android para aprender idiomas com YouTube](https://linamiapp.com/pt-br/best-android-apps-learn-languages-youtube/)
 - Bahasa Indonesia:
-  - [Alternatif Language Reactor di Android](https://hoangkien1703.github.io/dual-sub-replay/id/language-reactor-alternative/)
-  - [Dual subtitle YouTube di HP Android: 6 cara](https://hoangkien1703.github.io/dual-sub-replay/id/dual-subtitles-youtube-android/)
-  - [10 aplikasi Android terbaik belajar bahasa lewat YouTube](https://hoangkien1703.github.io/dual-sub-replay/id/best-android-apps-learn-languages-youtube/)
+  - [Alternatif Language Reactor di Android](https://linamiapp.com/id/language-reactor-alternative/)
+  - [Dual subtitle YouTube di HP Android: 6 cara](https://linamiapp.com/id/dual-subtitles-youtube-android/)
+  - [10 aplikasi Android terbaik belajar bahasa lewat YouTube](https://linamiapp.com/id/best-android-apps-learn-languages-youtube/)
 - Español:
-  - [Alternativa a Language Reactor para Android](https://hoangkien1703.github.io/dual-sub-replay/es/language-reactor-alternative/)
-  - [Subtítulos dobles en YouTube para Android: 6 opciones](https://hoangkien1703.github.io/dual-sub-replay/es/dual-subtitles-youtube-android/)
-  - [Mejores apps Android para aprender idiomas con YouTube](https://hoangkien1703.github.io/dual-sub-replay/es/best-android-apps-learn-languages-youtube/)
+  - [Alternativa a Language Reactor para Android](https://linamiapp.com/es/language-reactor-alternative/)
+  - [Subtítulos dobles en YouTube para Android: 6 opciones](https://linamiapp.com/es/dual-subtitles-youtube-android/)
+  - [Mejores apps Android para aprender idiomas con YouTube](https://linamiapp.com/es/best-android-apps-learn-languages-youtube/)
 
 ## Download and source
 

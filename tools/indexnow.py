@@ -26,8 +26,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
-BASE_URL = "https://hoangkien1703.github.io/dual-sub-replay/"
-HOST = "hoangkien1703.github.io"
+BASE_URL = "https://linamiapp.com/"
+HOST = "linamiapp.com"
 ENDPOINT = "https://api.indexnow.org/indexnow"
 KEY_NAME = re.compile(r"^[0-9a-f]{32}\.txt$")
 # Text files that are not pages but are worth indexing; AI crawlers read llms.txt.

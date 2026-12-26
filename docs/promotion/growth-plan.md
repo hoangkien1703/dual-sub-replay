@@ -26,10 +26,10 @@ Related docs: [discoverability.md](discoverability.md) · [outreach.md](outreach
   - 3–5 neutral "Language Reactor alternative Android" / "dual subtitles YouTube Android" blog authors (skip competitor blogs).
   - Log every sent item in [outreach.md](outreach.md#log) so nobody is contacted twice.
 - [ ] **Submit new site URLs to Brave Search** (manual — captcha form at https://search.brave.com/submit-url, after the PR adding the Spanish/Chinese guides merges):
-  - `https://hoangkien1703.github.io/dual-sub-replay/learn-spanish/`
-  - `https://hoangkien1703.github.io/dual-sub-replay/vi/learn-spanish/`
-  - `https://hoangkien1703.github.io/dual-sub-replay/learn-chinese/`
-  - `https://hoangkien1703.github.io/dual-sub-replay/vi/learn-chinese/`
+  - `https://linamiapp.com/learn-spanish/`
+  - `https://linamiapp.com/vi/learn-spanish/`
+  - `https://linamiapp.com/learn-chinese/`
+  - `https://linamiapp.com/vi/learn-chinese/`
 - [x] Move the demo GIF above **How to install** in `README.md`.
 - [x] Add English + Vietnamese guide pages for Spanish (`learn-spanish/`) and Chinese (`learn-chinese/`) to `site/`.
 - [x] Refresh outdated feature counts/drafts in `docs/promotion/` (102 languages, 5 grammar languages, FSRS, Android TV, third subtitle line).
