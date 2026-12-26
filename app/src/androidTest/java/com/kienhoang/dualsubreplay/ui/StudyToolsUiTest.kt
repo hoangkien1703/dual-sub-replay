@@ -35,9 +35,11 @@ import com.kienhoang.dualsubreplay.data.AnkiDroidNotes
 import com.kienhoang.dualsubreplay.data.KnownWordsRepository
 import com.kienhoang.dualsubreplay.data.LearningWordSelection
 import com.kienhoang.dualsubreplay.data.PartOfSpeech
+import com.kienhoang.dualsubreplay.data.SentWords
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.data.VideoComprehension
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -45,6 +47,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
+import java.net.ConnectException
 
 class StudyToolsUiTest {
     @get:Rule
@@ -415,6 +418,7 @@ class StudyToolsUiTest {
     @Composable
     private fun studyTools(
         folder: String,
+        ankiConnect: AnkiConnectNotes? = null,
         setUp: StudyTools.() -> Unit,
     ): StudyTools {
         val scope = rememberCoroutineScope()
@@ -422,7 +426,7 @@ class StudyToolsUiTest {
             StudyTools(
                 KnownWordsRepository(File(context.cacheDir, folder)),
                 AnkiDroidNotes(context),
-                AnkiConnectNotes.create(context),
+                ankiConnect ?: AnkiConnectNotes.create(context),
                 scope,
             ).apply(setUp)
         }
@@ -471,13 +475,27 @@ class StudyToolsUiTest {
 
     @Test
     fun theAnkiButtonSendsToTheAppPickedInSettings() {
+        // Exercise the real send and error handling without depending on the emulator's port 8765.
+        val requests = mutableListOf<String>()
+        val offline =
+            AnkiConnectNotes(
+                sentWords =
+                    object : SentWords {
+                        override fun wasSent(id: String) = false
+
+                        override fun markSent(id: String) = error("An offline send cannot succeed")
+                    },
+                post = { body ->
+                    requests += JSONObject(body).getString("action")
+                    throw ConnectException("Connection refused")
+                },
+            )
         val selection =
             LearningWordSelection(AnalyzedToken("cats", 7, 11, PartOfSpeech.NOUN), "en", "vi", null, null, translated = false)
         composeRule.setContent {
             val tools =
-                studyTools("known-words-send-to-test") {
+                studyTools("known-words-send-to-test", offline) {
                     ankiInstalled = true
-                    // Nothing serves AnkiConnect on the test phone, so the card says so.
                     settings = StudySettings(sendTo = FlashcardApp.ANKICONNECT)
                 }
             CompositionLocalProvider(LocalStudyTools provides tools) {
@@ -496,6 +514,7 @@ class StudyToolsUiTest {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodes(hasText("Nothing answered", substring = true)).fetchSemanticsNodes().isNotEmpty()
         }
+        composeRule.runOnIdle { assertEquals(listOf("deckNames"), requests) }
         saveUiEvidence("study-send-to-ankiconnect")
     }
 
