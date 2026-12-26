@@ -31,64 +31,6 @@ import java.util.concurrent.atomic.AtomicReference
  * player itself downloads.
  */
 class PageTranscriptWebViewTest {
-    // Temporary CI samples. Each gets its own JUnit fixture and independently reported result.
-    @Test
-    fun sampleA02() = theTranscriptComesFromThePagePlayersOwnDownloadWhenTheAppsIsRefused()
-
-    @Test
-    fun sampleA03() = theTranscriptComesFromThePagePlayersOwnDownloadWhenTheAppsIsRefused()
-
-    @Test
-    fun sampleA04() = theTranscriptComesFromThePagePlayersOwnDownloadWhenTheAppsIsRefused()
-
-    @Test
-    fun sampleA05() = theTranscriptComesFromThePagePlayersOwnDownloadWhenTheAppsIsRefused()
-
-    @Test
-    fun sampleA06() = theTranscriptComesFromThePagePlayersOwnDownloadWhenTheAppsIsRefused()
-
-    @Test
-    fun sampleA07() = theTranscriptComesFromThePagePlayersOwnDownloadWhenTheAppsIsRefused()
-
-    @Test
-    fun sampleA08() = theTranscriptComesFromThePagePlayersOwnDownloadWhenTheAppsIsRefused()
-
-    @Test
-    fun sampleA09() = theTranscriptComesFromThePagePlayersOwnDownloadWhenTheAppsIsRefused()
-
-    @Test
-    fun sampleA10() = theTranscriptComesFromThePagePlayersOwnDownloadWhenTheAppsIsRefused()
-
-    @Test
-    fun sampleA11() = theTranscriptComesFromThePagePlayersOwnDownloadWhenTheAppsIsRefused()
-
-    @Test
-    fun sampleA12() = theTranscriptComesFromThePagePlayersOwnDownloadWhenTheAppsIsRefused()
-
-    @Test
-    fun sampleA13() = theTranscriptComesFromThePagePlayersOwnDownloadWhenTheAppsIsRefused()
-
-    @Test
-    fun sampleA14() = theTranscriptComesFromThePagePlayersOwnDownloadWhenTheAppsIsRefused()
-
-    @Test
-    fun sampleA15() = theTranscriptComesFromThePagePlayersOwnDownloadWhenTheAppsIsRefused()
-
-    @Test
-    fun sampleA16() = theTranscriptComesFromThePagePlayersOwnDownloadWhenTheAppsIsRefused()
-
-    @Test
-    fun sampleA17() = theTranscriptComesFromThePagePlayersOwnDownloadWhenTheAppsIsRefused()
-
-    @Test
-    fun sampleA18() = theTranscriptComesFromThePagePlayersOwnDownloadWhenTheAppsIsRefused()
-
-    @Test
-    fun sampleA19() = theTranscriptComesFromThePagePlayersOwnDownloadWhenTheAppsIsRefused()
-
-    @Test
-    fun sampleA20() = theTranscriptComesFromThePagePlayersOwnDownloadWhenTheAppsIsRefused()
-
     @get:Rule val compose = createComposeRule()
 
     @Test
