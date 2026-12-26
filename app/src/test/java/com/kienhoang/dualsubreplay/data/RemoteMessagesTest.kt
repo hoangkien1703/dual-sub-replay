@@ -24,7 +24,17 @@ class RemoteMessagesTest {
         val releases = "https://github.com/$UPDATE_REPOSITORY/releases"
         assertEquals(releases, messageDestination(releases, false))
         assertEquals(COMMUNITY_INVITE, messageDestination("${PROJECT_SITE_URL}discord/", true))
-        for (url in listOf(PLAY_STORE_PAGE_URL, PLAY_SOURCE_URL, PLAY_PRIVACY_URL, PLAY_TEST_DISCUSSION_URL, COMMUNITY_INVITE)) {
+        assertEquals(COMMUNITY_INVITE, messageDestination("https://linamiapp.com/discord/", true))
+        val reviewed =
+            listOf(
+                PLAY_STORE_PAGE_URL,
+                PLAY_SOURCE_URL,
+                PLAY_PRIVACY_URL,
+                PLAY_PRIVACY_DOMAIN_URL,
+                PLAY_TEST_DISCUSSION_URL,
+                COMMUNITY_INVITE,
+            )
+        for (url in reviewed) {
             assertTrue(isAllowedMessageLink(url))
             assertEquals(url, messageDestination(url, true))
         }
@@ -115,6 +125,11 @@ class RemoteMessagesTest {
     fun linksMayOnlyOpenTheProjectsOwnPages() {
         assertTrue(isAllowedMessageLink("https://github.com/hoangkien1703/dual-sub-replay/releases"))
         assertTrue(isAllowedMessageLink("https://hoangkien1703.github.io/dual-sub-replay/"))
+        assertTrue(isAllowedMessageLink("https://linamiapp.com/"))
+        assertTrue(isAllowedMessageLink("https://linamiapp.com/vi/"))
+        assertFalse(isAllowedMessageLink("http://linamiapp.com/"))
+        assertFalse(isAllowedMessageLink("https://linamiapp.com.example.com/"))
+        assertFalse(isAllowedMessageLink("https://user@linamiapp.com/"))
         assertTrue(isAllowedMessageLink("https://play.google.com/store/apps/details?id=com.kienhoang.dualsubreplay.play"))
         assertTrue(isAllowedMessageLink("https://play.google.com/apps/testing/com.kienhoang.dualsubreplay.play"))
         assertTrue(isAllowedMessageLink("https://groups.google.com/g/dualsub-replay-testers"))
