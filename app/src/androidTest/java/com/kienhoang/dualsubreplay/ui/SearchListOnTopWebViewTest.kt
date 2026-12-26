@@ -36,7 +36,10 @@ class SearchListOnTopWebViewTest {
                         settings.javaScriptEnabled = true
                         webViewClient =
                             object : WebViewClient() {
-                                override fun onPageFinished(view: WebView, url: String?) = loaded.countDown()
+                                override fun onPageFinished(
+                                    view: WebView,
+                                    url: String?,
+                                ) = loaded.countDown()
                             }
                         loadDataWithBaseURL("https://m.youtube.com/watch?v=abcdefghijk", PAGE, "text/html", "utf-8", null)
                     }
@@ -63,8 +66,7 @@ class SearchListOnTopWebViewTest {
         assertEquals("1", javascript("document.querySelectorAll('#$YOUTUBE_SEARCH_ON_TOP_STYLE_ID').length"))
     }
 
-    private fun setMode(mode: String) =
-        javascript("document.querySelector('.mobile-topbar-header').dataset.mode = '$mode'")
+    private fun setMode(mode: String) = javascript("document.querySelector('.mobile-topbar-header').dataset.mode = '$mode'")
 
     private fun onTop() = javascript("document.elementFromPoint(20, 60).id")
 
