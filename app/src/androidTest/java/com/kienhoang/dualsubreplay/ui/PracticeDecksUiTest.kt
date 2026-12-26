@@ -36,6 +36,121 @@ import java.util.UUID
 
 /** Decks in Practice and on the word card (owner decision 2026-11-02, issue #184). */
 class PracticeDecksUiTest {
+    // Temporary CI samples. Each gets its own JUnit fixture and independently reported result.
+    @Test
+    fun sampleA02() = wordCardPicksANewDeckBeforeSaving()
+
+    @Test
+    fun sampleA03() = wordCardPicksANewDeckBeforeSaving()
+
+    @Test
+    fun sampleA04() = wordCardPicksANewDeckBeforeSaving()
+
+    @Test
+    fun sampleA05() = wordCardPicksANewDeckBeforeSaving()
+
+    @Test
+    fun sampleA06() = wordCardPicksANewDeckBeforeSaving()
+
+    @Test
+    fun sampleA07() = wordCardPicksANewDeckBeforeSaving()
+
+    @Test
+    fun sampleA08() = wordCardPicksANewDeckBeforeSaving()
+
+    @Test
+    fun sampleA09() = wordCardPicksANewDeckBeforeSaving()
+
+    @Test
+    fun sampleA10() = wordCardPicksANewDeckBeforeSaving()
+
+    @Test
+    fun sampleA11() = wordCardPicksANewDeckBeforeSaving()
+
+    @Test
+    fun sampleA12() = wordCardPicksANewDeckBeforeSaving()
+
+    @Test
+    fun sampleA13() = wordCardPicksANewDeckBeforeSaving()
+
+    @Test
+    fun sampleA14() = wordCardPicksANewDeckBeforeSaving()
+
+    @Test
+    fun sampleA15() = wordCardPicksANewDeckBeforeSaving()
+
+    @Test
+    fun sampleA16() = wordCardPicksANewDeckBeforeSaving()
+
+    @Test
+    fun sampleA17() = wordCardPicksANewDeckBeforeSaving()
+
+    @Test
+    fun sampleA18() = wordCardPicksANewDeckBeforeSaving()
+
+    @Test
+    fun sampleA19() = wordCardPicksANewDeckBeforeSaving()
+
+    @Test
+    fun sampleA20() = wordCardPicksANewDeckBeforeSaving()
+
+    @Test
+    fun sampleB02() = practiceOpensOnDecksAndRenamesAndDeletesANamedDeck()
+
+    @Test
+    fun sampleB03() = practiceOpensOnDecksAndRenamesAndDeletesANamedDeck()
+
+    @Test
+    fun sampleB04() = practiceOpensOnDecksAndRenamesAndDeletesANamedDeck()
+
+    @Test
+    fun sampleB05() = practiceOpensOnDecksAndRenamesAndDeletesANamedDeck()
+
+    @Test
+    fun sampleB06() = practiceOpensOnDecksAndRenamesAndDeletesANamedDeck()
+
+    @Test
+    fun sampleB07() = practiceOpensOnDecksAndRenamesAndDeletesANamedDeck()
+
+    @Test
+    fun sampleB08() = practiceOpensOnDecksAndRenamesAndDeletesANamedDeck()
+
+    @Test
+    fun sampleB09() = practiceOpensOnDecksAndRenamesAndDeletesANamedDeck()
+
+    @Test
+    fun sampleB10() = practiceOpensOnDecksAndRenamesAndDeletesANamedDeck()
+
+    @Test
+    fun sampleB11() = practiceOpensOnDecksAndRenamesAndDeletesANamedDeck()
+
+    @Test
+    fun sampleB12() = practiceOpensOnDecksAndRenamesAndDeletesANamedDeck()
+
+    @Test
+    fun sampleB13() = practiceOpensOnDecksAndRenamesAndDeletesANamedDeck()
+
+    @Test
+    fun sampleB14() = practiceOpensOnDecksAndRenamesAndDeletesANamedDeck()
+
+    @Test
+    fun sampleB15() = practiceOpensOnDecksAndRenamesAndDeletesANamedDeck()
+
+    @Test
+    fun sampleB16() = practiceOpensOnDecksAndRenamesAndDeletesANamedDeck()
+
+    @Test
+    fun sampleB17() = practiceOpensOnDecksAndRenamesAndDeletesANamedDeck()
+
+    @Test
+    fun sampleB18() = practiceOpensOnDecksAndRenamesAndDeletesANamedDeck()
+
+    @Test
+    fun sampleB19() = practiceOpensOnDecksAndRenamesAndDeletesANamedDeck()
+
+    @Test
+    fun sampleB20() = practiceOpensOnDecksAndRenamesAndDeletesANamedDeck()
+
     @get:Rule val compose = createComposeRule()
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
 

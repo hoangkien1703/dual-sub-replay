@@ -50,6 +50,64 @@ import java.io.File
 import java.net.ConnectException
 
 class StudyToolsUiTest {
+    // Temporary CI samples. Each gets its own JUnit fixture and independently reported result.
+    @Test
+    fun sampleA02() = theAnkiButtonSendsToTheAppPickedInSettings()
+
+    @Test
+    fun sampleA03() = theAnkiButtonSendsToTheAppPickedInSettings()
+
+    @Test
+    fun sampleA04() = theAnkiButtonSendsToTheAppPickedInSettings()
+
+    @Test
+    fun sampleA05() = theAnkiButtonSendsToTheAppPickedInSettings()
+
+    @Test
+    fun sampleA06() = theAnkiButtonSendsToTheAppPickedInSettings()
+
+    @Test
+    fun sampleA07() = theAnkiButtonSendsToTheAppPickedInSettings()
+
+    @Test
+    fun sampleA08() = theAnkiButtonSendsToTheAppPickedInSettings()
+
+    @Test
+    fun sampleA09() = theAnkiButtonSendsToTheAppPickedInSettings()
+
+    @Test
+    fun sampleA10() = theAnkiButtonSendsToTheAppPickedInSettings()
+
+    @Test
+    fun sampleA11() = theAnkiButtonSendsToTheAppPickedInSettings()
+
+    @Test
+    fun sampleA12() = theAnkiButtonSendsToTheAppPickedInSettings()
+
+    @Test
+    fun sampleA13() = theAnkiButtonSendsToTheAppPickedInSettings()
+
+    @Test
+    fun sampleA14() = theAnkiButtonSendsToTheAppPickedInSettings()
+
+    @Test
+    fun sampleA15() = theAnkiButtonSendsToTheAppPickedInSettings()
+
+    @Test
+    fun sampleA16() = theAnkiButtonSendsToTheAppPickedInSettings()
+
+    @Test
+    fun sampleA17() = theAnkiButtonSendsToTheAppPickedInSettings()
+
+    @Test
+    fun sampleA18() = theAnkiButtonSendsToTheAppPickedInSettings()
+
+    @Test
+    fun sampleA19() = theAnkiButtonSendsToTheAppPickedInSettings()
+
+    @Test
+    fun sampleA20() = theAnkiButtonSendsToTheAppPickedInSettings()
+
     @get:Rule
     val composeRule = createComposeRule()
 
