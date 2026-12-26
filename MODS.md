@@ -3,7 +3,7 @@
 This page is for people and for AI agents who want to build a mod for Linami. It lists every file, field and
 limit the app checks, so a mod written from it imports on the first try.
 
-Only want to use mods? See [How to use mods](https://hoangkien1703.github.io/dual-sub-replay/mods/), with two ready-made
+Only want to use mods? See [How to use mods](https://linamiapp.com/mods/), with two ready-made
 mods to download.
 
 To ask an agent for a mod, give it this page and say what you want, for example:

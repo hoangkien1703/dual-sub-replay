@@ -27,7 +27,7 @@ GUIDES_DIR = ROOT / "tools" / "site_guides"
 LANGUAGES_SOURCE = (
     ROOT / "app/src/main/java/com/kienhoang/dualsubreplay/translation/TranslationLanguages.kt"
 )
-BASE_URL = "https://hoangkien1703.github.io/dual-sub-replay/"
+BASE_URL = "https://linamiapp.com/"
 REPO_URL = "https://github.com/hoangkien1703/dual-sub-replay"
 APK_URL = f"{REPO_URL}/releases/latest/download/DualSub-Replay.apk"
 BACKUP_APK_URL = f"{BASE_URL}DualSub-Replay.apk"

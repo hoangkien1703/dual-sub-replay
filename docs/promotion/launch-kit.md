@@ -32,7 +32,7 @@ I built DualSub Replay, a free and open-source Android app for learning language
 The app is still evolving, especially because YouTube's caption interfaces can change. I would value honest feedback from language learners: what would make this useful in your daily study?
 
 Repository: https://github.com/hoangkien1703/dual-sub-replay
-Website: https://hoangkien1703.github.io/dual-sub-replay/
+Website: https://linamiapp.com/
 
 ### Vietnamese
 
@@ -41,7 +41,7 @@ Mình vừa làm DualSub Replay, một ứng dụng Android miễn phí và mã 
 Ứng dụng vẫn đang được hoàn thiện, đặc biệt vì giao diện phụ đề nội bộ của YouTube có thể thay đổi. Mình rất mong nhận góp ý thật từ người học ngoại ngữ: điều gì sẽ giúp ứng dụng hữu ích hơn trong việc học hằng ngày của bạn?
 
 Mã nguồn: https://github.com/hoangkien1703/dual-sub-replay
-Trang web: https://hoangkien1703.github.io/dual-sub-replay/vi/
+Trang web: https://linamiapp.com/vi/
 
 Guidance: choose a relevant language-learning or Android group, read its self-promotion rules, use one short demo, and respond to every substantive question. Avoid asking only for stars.
 
