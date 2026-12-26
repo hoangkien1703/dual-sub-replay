@@ -1,6 +1,7 @@
 package com.kienhoang.dualsubreplay.ui
 
 import android.content.Context
+import android.graphics.Typeface
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,6 +29,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -158,6 +160,20 @@ class SubtitleFontUiTest {
         assertFalse(SubtitleFonts.pick(context, Uri.fromFile(picked)))
         assertFalse(SubtitleFonts.pick(context, Uri.fromFile(File(context.cacheDir, "missing.ttf"))))
         assertEquals(before, preferences.getString(SUBTITLE_FONT_PREFERENCE, null))
+        assertEquals(1, fontFolder.listFiles().orEmpty().size)
+    }
+
+    @Test
+    fun aBadFilePickedInTheSameMillisecondKeepsTheActiveFont() {
+        assertTrue(pickAFont())
+        val before = checkNotNull(preferences.getString(SUBTITLE_FONT_PREFERENCE, null))
+        val activeId = checkNotNull(storedSubtitleFont(before)).id
+        picked.writeText("This is not a font.")
+        assertFalse(SubtitleFonts.pick(context, Uri.fromFile(picked), nowMs = activeId.toLong()))
+        assertEquals(before, preferences.getString(SUBTITLE_FONT_PREFERENCE, null))
+        val activeCopy = File(fontFolder, activeId)
+        assertTrue(activeCopy.isFile)
+        assertNotNull(Typeface.Builder(activeCopy).build())
         assertEquals(1, fontFolder.listFiles().orEmpty().size)
     }
 

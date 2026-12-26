@@ -1,5 +1,6 @@
 package com.kienhoang.dualsubreplay.ui
 
+import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.SharedPreferences
@@ -149,6 +150,36 @@ private object PickedFontLoader : AndroidFont.TypefaceLoader {
     ): Typeface? = loadBlocking(context, font)
 }
 
+/**
+ * A fresh numeric file id in [folder], never matching an existing copy (even within the same
+ * millisecond or after a clock step), so a failed pick can never overwrite or delete the active font.
+ */
+internal fun nextSubtitleFontId(
+    folder: File,
+    nowMs: Long = System.currentTimeMillis(),
+): String {
+    var candidate = nowMs.coerceAtLeast(1L)
+    while (File(folder, candidate.toString()).exists()) candidate++
+    return candidate.toString()
+}
+
+/**
+ * Deletes older font copies only after [savePreference] has persisted the new choice; if saving
+ * fails, removes [newCopy] and leaves the previous copy intact.
+ */
+internal fun commitSubtitleFontCopy(
+    folder: File,
+    newCopy: File,
+    savePreference: () -> Boolean,
+): Boolean {
+    if (!savePreference()) {
+        newCopy.delete()
+        return false
+    }
+    folder.listFiles()?.forEach { if (it != newCopy) it.delete() }
+    return true
+}
+
 /** The learner's font file. [load] and [pick] read or write storage: call them off the main thread. */
 internal object SubtitleFonts {
     @Volatile
@@ -177,9 +208,17 @@ internal object SubtitleFonts {
     fun pick(
         context: Context,
         uri: Uri,
+    ): Boolean = pick(context, uri, System.currentTimeMillis())
+
+    @Synchronized
+    @SuppressLint("ApplySharedPref")
+    fun pick(
+        context: Context,
+        uri: Uri,
+        nowMs: Long,
     ): Boolean {
         val folder = folder(context)
-        val id = System.currentTimeMillis().toString()
+        val id = nextSubtitleFontId(folder, nowMs)
         val copy = File(folder, id)
         var font: SubtitleFont? = null
         try {
@@ -198,9 +237,12 @@ internal object SubtitleFonts {
             copy.delete()
             return false
         }
-        folder.listFiles()?.forEach { if (it != copy) it.delete() }
+        val saved =
+            commitSubtitleFontCopy(folder, copy) {
+                preferences(context).edit().putString(SUBTITLE_FONT_PREFERENCE, picked.stored.asPreference()).commit()
+            }
+        if (!saved) return false
         loaded = picked
-        preferences(context).edit().putString(SUBTITLE_FONT_PREFERENCE, picked.stored.asPreference()).apply()
         return true
     }
 

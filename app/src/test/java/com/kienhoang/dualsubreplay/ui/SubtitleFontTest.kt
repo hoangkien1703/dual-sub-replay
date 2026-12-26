@@ -7,6 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.io.File
 
 /** Settings → Subtitle text → Subtitle font: what is stored for the learner's own font file. */
 class SubtitleFontTest {
@@ -43,5 +44,45 @@ class SubtitleFontTest {
         assertEquals(20_000L, copy.length())
         assertFalse(ByteArray(20_001).inputStream().copyFontTo(copy, maxBytes = 20_000))
         assertTrue(copy.length() <= 20_000)
+    }
+
+    @Test
+    fun aFreshFontIdNeverCollidesWithAnExistingCopy() {
+        val dir = folder.newFolder("subtitle-font")
+        File(dir, "1766500000000").writeBytes(byteArrayOf(1))
+        val next = nextSubtitleFontId(dir, nowMs = 1766500000000L)
+        assertEquals("1766500000001", next)
+        assertEquals(StoredSubtitleFont(next, "Font"), storedSubtitleFont("$next/Font"))
+        assertEquals("1", nextSubtitleFontId(dir, nowMs = 0L))
+    }
+
+    @Test
+    fun thePreviousFontCopyStaysUntilTheNewPreferenceIsSaved() {
+        val dir = folder.newFolder("subtitle-font")
+        val oldCopy = File(dir, "100").apply { writeBytes(byteArrayOf(1)) }
+        val newCopy = File(dir, "200").apply { writeBytes(byteArrayOf(2)) }
+
+        var oldExistedDuringSave = false
+        assertFalse(
+            commitSubtitleFontCopy(dir, newCopy) {
+                oldExistedDuringSave = oldCopy.exists()
+                false
+            },
+        )
+        assertTrue(oldExistedDuringSave)
+        assertTrue(oldCopy.exists())
+        assertFalse(newCopy.exists())
+
+        newCopy.writeBytes(byteArrayOf(2))
+        oldExistedDuringSave = false
+        assertTrue(
+            commitSubtitleFontCopy(dir, newCopy) {
+                oldExistedDuringSave = oldCopy.exists()
+                true
+            },
+        )
+        assertTrue(oldExistedDuringSave)
+        assertFalse(oldCopy.exists())
+        assertTrue(newCopy.exists())
     }
 }
