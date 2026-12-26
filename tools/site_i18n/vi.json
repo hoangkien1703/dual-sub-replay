@@ -217,6 +217,10 @@
         "a": "Sắp có. Ứng dụng đang thử nghiệm kín trên Google Play và ai cũng có thể tham gia thử nghiệm. Trong lúc chờ, bạn tải tệp APK chính thức từ trang phát hành trên GitHub. Lần đầu cài, Android có thể hỏi bạn cho phép trình duyệt cài ứng dụng."
       },
       {
+        "q": "Vì sao Linami có mục Đăng nhập bằng Google?",
+        "a": "Mục này không bắt buộc và chỉ có trong bản trên Google Play. Nếu bạn chọn, Linami nhận tên, địa chỉ email, ảnh đại diện và mã tài khoản Google của bạn. Linami chỉ dùng chúng để đăng nhập và đồng bộ từ đã lưu, tiến độ và cài đặt giữa các thiết bị của bạn. Linami không nhận dữ liệu nào khác từ lần đăng nhập này và không bao giờ bán dữ liệu của bạn. Bản trên GitHub không có mục này. Đăng nhập YouTube là việc riêng."
+      },
+      {
         "q": "Linami có an toàn không?",
         "a": "Nhà phát triển đã được xác minh qua chương trình xác minh nhà phát triển Android của Google: Google đã kiểm tra danh tính, và tên gói cùng khóa ký của ứng dụng được đăng ký với tài khoản đó. Đây là xác minh người phát hành, không phải Google kiểm duyệt ứng dụng. Mọi bản phát hành chính thức được build từ mã nguồn mở trên GitHub và ký bằng cùng một khóa, có dấu vân tay SHA-256 F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C. Không quảng cáo, không thu thập dữ liệu phân tích."
       },

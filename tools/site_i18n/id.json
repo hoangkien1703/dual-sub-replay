@@ -215,6 +215,10 @@
         "a": "Segera. Saat ini sedang dalam uji tertutup di Google Play dan siapa saja dapat bergabung sebagai penguji. Sementara itu, unduh APK resmi dari halaman rilis GitHub."
       },
       {
+        "q": "Mengapa Linami menyediakan Login dengan Google?",
+        "a": "Ini opsional dan hanya ada di versi Google Play. Jika Anda memilihnya, Linami menerima nama, alamat email, foto profil, dan ID akun Google Anda. Data itu hanya dipakai untuk login dan menyinkronkan kata tersimpan, progres, dan pengaturan antarperangkat Anda. Linami tidak menerima data lain dari login ini, dan kami tidak pernah menjual data Anda. Versi GitHub tidak memilikinya. Login ke YouTube adalah hal terpisah."
+      },
+      {
         "q": "Apakah Linami aman dipasang?",
         "a": "Pengembang telah terverifikasi melalui verifikasi pengembang Android Google: Google memeriksa identitas pengembang serta mendaftarkan nama paket dan kunci penandatanganan aplikasi ke akun tersebut (ini memverifikasi penerbit, bukan peninjauan isi aplikasi). Setiap rilis resmi dibangun dari kode open-source di GitHub dan ditandatangani dengan kunci yang sama, sidik jari SHA-256 F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C. Tanpa iklan dan tanpa analitik."
       },

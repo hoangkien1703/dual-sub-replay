@@ -215,6 +215,10 @@
         "a": "Bientôt. L'app est en test fermé sur Google Play et tout le monde peut devenir testeur. En attendant, téléchargez l'APK officiel depuis la page des versions sur GitHub."
       },
       {
+        "q": "Pourquoi Linami propose-t-il Se connecter avec Google ?",
+        "a": "C'est facultatif et réservé à la version Google Play. Si vous le choisissez, Linami reçoit votre nom, votre adresse e-mail, votre photo de profil et votre identifiant de compte Google. Ils servent seulement à vous connecter et à synchroniser vos mots enregistrés, vos progrès et vos réglages entre vos appareils. Linami ne reçoit aucune autre donnée par cette connexion et nous ne vendons jamais les vôtres. La version GitHub ne l'a pas. La connexion à YouTube est distincte."
+      },
+      {
         "q": "Linami est-il sûr à installer ?",
         "a": "Le développeur est vérifié via la vérification des développeurs Android de Google : Google a vérifié son identité et enregistré le nom du package et la clé de signature sur ce compte (cela vérifie qui publie l'app, pas le contenu de l'app). Chaque version officielle est compilée depuis le code open source sur GitHub et signée avec la même clé, empreinte SHA-256 F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C. Sans publicité ni analytique."
       },

@@ -215,6 +215,10 @@
         "a": "Bald. Die App befindet sich im geschlossenen Google-Play-Test und jeder kann als Tester mitmachen. Bis dahin gibt es die offizielle APK auf der GitHub-Release-Seite."
       },
       {
+        "q": "Warum bietet Linami „Über Google anmelden“ an?",
+        "a": "Das ist freiwillig und nur in der Google-Play-Version enthalten. Wenn du es wählst, erhält Linami deinen Google-Namen, deine E-Mail-Adresse, dein Profilbild und deine Konto-ID. Sie dienen nur dazu, dich anzumelden und deine gespeicherten Wörter, deinen Fortschritt und deine Einstellungen zwischen deinen Geräten abzugleichen. Weitere Daten erhält Linami durch diese Anmeldung nicht, und wir verkaufen deine Daten nie. Die GitHub-Version hat sie nicht. Die Anmeldung bei YouTube ist davon getrennt."
+      },
+      {
         "q": "Ist die Installation von Linami sicher?",
         "a": "Der Entwickler ist über Googles Android-Entwicklerverifizierung geprüft: Google hat die Identität bestätigt und Paketname sowie Signaturschlüssel diesem Konto zugeordnet (das prüft den Herausgeber, ist aber keine App-Prüfung). Jedes offizielle Release wird aus dem offenen GitHub-Code gebaut und mit demselben Schlüssel signiert, SHA-256-Fingerabdruck F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C. Keine Werbung, keine Analyse-SDKs."
       },
