@@ -325,7 +325,9 @@
       document.getElementById("open").href =
         "intent://setup?d=" + code + "#Intent;scheme=dualsubreplay;S.browser_fallback_url=" + fallback + ";end";
       copyBtn.addEventListener("click", function () {
-        navigator.clipboard.writeText(location.href).then(function () {
+        // Installed app versions accept a pasted link only at this address, wherever this page is served.
+        var pasteLink = "https://hoangkien1703.github.io/dual-sub-replay/setup/" + location.search + "#" + code;
+        navigator.clipboard.writeText(pasteLink).then(function () {
           copyBtn.textContent = STRINGS[currentLang].copiedBtn;
         });
       });

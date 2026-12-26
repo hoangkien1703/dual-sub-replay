@@ -300,6 +300,9 @@ private val KEY_SUFFIX = Regex("[a-z0-9_-]{1,32}")
 
 /** The address a shared setup opens: the landing site's page, which offers "Open in app". */
 internal const val SETUP_PAGE_URL = "https://hoangkien1703.github.io/dual-sub-replay/setup/"
+
+/** The same page on the project's own domain, which the old address forwards to after the website moves. */
+internal const val SETUP_PAGE_DOMAIN_URL = "https://linamiapp.com/setup/"
 internal const val SETUP_APP_SCHEME = "dualsubreplay"
 internal const val SETUP_APP_HOST = "setup"
 
@@ -685,7 +688,8 @@ internal fun setupCodeIn(text: String): String? {
                     .split('&')
                     .firstOrNull { it.startsWith("d=") }
                     ?.removePrefix("d=")
-            SETUP_PAGE_URL.removeSuffix("/") in trimmed && '#' in trimmed -> trimmed.substringAfter('#').substringBefore(' ')
+            '#' in trimmed && listOf(SETUP_PAGE_URL, SETUP_PAGE_DOMAIN_URL).any { it.removeSuffix("/") in trimmed } ->
+                trimmed.substringAfter('#').substringBefore(' ')
             else -> trimmed
         } ?: return null
     return code.takeIf { it.matches(Regex("$SETUP_LINK_VERSION\\.[A-Za-z0-9_-]{8,}")) }

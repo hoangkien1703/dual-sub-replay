@@ -67,6 +67,7 @@ class MessagesTest(unittest.TestCase):
 
     def test_links_only_open_the_projects_pages(self):
         self.assertTrue(messages.allowed_link("https://hoangkien1703.github.io/dual-sub-replay/"))
+        self.assertFalse(messages.allowed_link("https://linamiapp.com/"))  # installed versions would drop it
         self.assertTrue(messages.allowed_link("https://play.google.com/store/apps/details?id=com.kienhoang.dualsubreplay.play"))
         self.assertTrue(messages.allowed_link("https://groups.google.com/g/dualsub-replay-testers"))
         self.assertTrue(messages.allowed_link("https://discord.gg/qgcYvwvEw6"))

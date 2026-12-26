@@ -99,6 +99,7 @@ def allowed_link(url):
 
     if host == "github.com":
         return under("/" + REPOSITORY)
+    # Not linamiapp.com: versions up to v1.13.2 drop a message that links there; this address forwards.
     if host == "hoangkien1703.github.io":
         return under("/dual-sub-replay")
     if host == "play.google.com":

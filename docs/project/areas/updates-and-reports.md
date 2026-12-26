@@ -89,5 +89,8 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
 
 The Play drawer links to source and Discord. GitHub alone has the Sponsors URL and a star request.
 Keep the Play inbox destinations in CommunityLinks.kt and tools/messages.py aligned, including messages for both builds.
+The app also accepts `linamiapp.com` (setup links and message buttons), but `tools/messages.py` refuses it on purpose:
+versions up to v1.13.2 drop a message with that address, and the old address forwards to the new one.
+The setup page's Copy link always gives the `github.io` address, the only one those versions accept when pasted.
 Play setup links use ?play before the private fragment so the web fallback opens Google Play.
 See [acceptance criteria](../../specs/2026-12-18-play-community-links.md).
