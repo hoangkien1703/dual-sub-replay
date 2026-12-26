@@ -107,6 +107,40 @@ class EarphoneButtonTest {
         }
     }
 
+    /** Removal and a deliberate second press can both send Pause. Preserve one-press resume in that case. */
+    @Test
+    fun theSamePauseKeyCanResumeUntilTheSoundGracePeriodEnds() {
+        val page = PAGE.replace("PAUSED_AT_FIRST", "false")
+        for ((delayAfterClose, expected) in listOf(2_000L to PLAYS, SOUND_CLOSING_MS to PAUSED)) {
+            var now = 0L
+            val sound = SoundOutput { now }
+            sound.onOutputs(1)
+            withPage(page, sessionPaused = false, soundIsOpen = sound::isOpen, nowMs = { now }) { web, session ->
+                session.sendKey(KeyEvent.KEYCODE_MEDIA_PAUSE)
+                assertEquals(PAUSED, state(web))
+
+                now = 10_000L
+                sound.onOutputs(0)
+                now += delayAfterClose
+                session.sendKey(KeyEvent.KEYCODE_MEDIA_PAUSE)
+                assertEquals("Pause at $now ms", expected, state(web))
+            }
+        }
+    }
+
+    @Test
+    fun oneButtonPausesAndResumesWithOnePressEachWhileSoundIsOpen() {
+        val page = PAGE.replace("PAUSED_AT_FIRST", "false")
+        for (key in listOf(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK)) {
+            withPage(page, sessionPaused = false, soundIsOpen = { true }) { web, session ->
+                session.sendKey(key)
+                assertEquals(KeyEvent.keyCodeToString(key), PAUSED, state(web))
+                session.sendKey(key)
+                assertEquals(KeyEvent.keyCodeToString(key), PLAYS, state(web))
+            }
+        }
+    }
+
     private fun press(
         key: Int,
         sessionPaused: Boolean,
