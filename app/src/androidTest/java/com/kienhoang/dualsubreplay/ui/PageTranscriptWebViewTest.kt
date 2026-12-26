@@ -35,7 +35,12 @@ class PageTranscriptWebViewTest {
 
     @Test
     fun theTranscriptComesFromThePagePlayersOwnDownloadWhenTheAppsIsRefused() =
-        withOfflinePage(OFFLINE_PAGE, PageFirstCaptionProvider(PageTranscriptSource.Shared, RefusedDownload())) { model, page, requests ->
+        withOfflinePage(
+            OFFLINE_PAGE,
+            PageFirstCaptionProvider(PageTranscriptSource.Shared, RefusedDownload()),
+            // Word highlighting deliberately turns generated captions back on after the download.
+            wordHighlightEnabled = false,
+        ) { model, page, requests ->
             compose.waitUntil(30_000) { model.state.value.resolvedSourceLanguage == "zh-Hans" }
             val state = model.state.value
             assertFalse("The full transcript loaded, so live subtitles are not needed", state.liveFallback)
@@ -99,6 +104,7 @@ class PageTranscriptWebViewTest {
     private fun withOfflinePage(
         offlinePage: String,
         provider: CaptionProvider,
+        wordHighlightEnabled: Boolean = true,
         block: (AppViewModel, WebView, List<String>) -> Unit,
     ) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -110,6 +116,7 @@ class PageTranscriptWebViewTest {
             .putBoolean("onboarding_completed", true)
             .putBoolean(GUIDE_COMPLETED_PREFERENCE, true)
             .putBoolean(PRELOAD_MODELS_ENABLED_PREFERENCE, false)
+            .putBoolean(WORD_HIGHLIGHT_ENABLED_PREFERENCE, wordHighlightEnabled)
             .putString(PLAYER_EXPERIENCE_MODE_PREFERENCE, PlayerExperienceMode.TRANSCRIPT_PANEL.storageValue)
             .putString("last_browser_url", "https://m.youtube.com/watch?v=abcdefghijk")
             .putString("preferred_caption_language", "auto")

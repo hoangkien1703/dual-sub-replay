@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -16,6 +17,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.platform.app.InstrumentationRegistry
 import com.kienhoang.dualsubreplay.data.AnalyzedToken
+import com.kienhoang.dualsubreplay.data.EnglishIpa
+import com.kienhoang.dualsubreplay.data.LearnerData
 import com.kienhoang.dualsubreplay.data.LearningWordSelection
 import com.kienhoang.dualsubreplay.data.PartOfSpeech
 import com.kienhoang.dualsubreplay.data.SavedWord
@@ -25,6 +28,7 @@ import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -108,6 +112,8 @@ class PracticeDecksUiTest {
             compose.onNodeWithTag("deck_delete_confirm").performClick()
             compose.waitUntil(5_000) { repository.words.value.all { it.deck == null } }
             // Back on the deck list: Arabic now holds both Arabic words, and Japanese stays apart.
+            // updateWhere publishes the words before the screen returns to the list.
+            compose.waitUntil(5_000) { compose.onNodeWithTag("deck_1").isDisplayed() }
             compose.onNodeWithTag("deck_1").assertIsDisplayed()
             compose.onNodeWithTag("deck_2").assertDoesNotExist()
             assertEquals(3, repository.words.value.size)
@@ -143,6 +149,9 @@ class PracticeDecksUiTest {
     }
 
     @Test fun wordCardPicksANewDeckBeforeSaving() {
+        // The IPA line appears above the chip and can move it between scrolling and tapping.
+        LearnerData.useAssets(context.assets)
+        assertTrue("English IPA did not load", EnglishIpa.awaitReady())
         val selection =
             LearningWordSelection(
                 AnalyzedToken("word", 0, 4, PartOfSpeech.NOUN),
@@ -172,6 +181,7 @@ class PracticeDecksUiTest {
         }
         compose.onNodeWithTag("deck_chip").performScrollTo().assertTextContains("English", substring = true)
         compose.onNodeWithTag("deck_chip").performClick()
+        compose.waitUntil(5_000) { compose.onNodeWithTag("deck_option_new").isDisplayed() }
         compose.onNodeWithTag("deck_option_new").performClick()
         compose.onNodeWithTag("deck_name_field").performTextReplacement("  phrasal   VERBS ")
         compose.onNodeWithTag("deck_name_confirm").performClick()
@@ -183,6 +193,7 @@ class PracticeDecksUiTest {
         compose.runOnIdle { assertEquals("Phrasal verbs", savedDeck) }
 
         compose.onNodeWithTag("deck_chip").performScrollTo().performClick()
+        compose.waitUntil(5_000) { compose.onNodeWithTag("deck_option_language").isDisplayed() }
         compose.onNodeWithTag("deck_option_language").performClick()
         compose.runOnIdle { assertNull(deck) }
     }
