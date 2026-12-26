@@ -215,6 +215,10 @@
         "a": "Tezliklə. Hazırda Google Play-də qapalı test mərhələsindədir və hər kəs testçi kimi qoşula bilər. O vaxtadək rəsmi APK faylını GitHub buraxılış səhifəsindən yükləyin."
       },
       {
+        "q": "Linami niyə Google ilə daxil olmağı təklif edir?",
+        "a": "Bu istəyə bağlıdır və yalnız Google Play versiyasında var. Bunu seçsəniz, Linami Google adınızı, e-poçt ünvanınızı, profil şəklinizi və hesab ID-nizi alır. Onlar yalnız hesabınıza daxil olmaq və saxladığınız sözləri, irəliləyişinizi və ayarlarınızı cihazlarınız arasında sinxronlaşdırmaq üçün istifadə olunur. Linami bu girişdən başqa məlumat almır və biz məlumatlarınızı heç vaxt satmırıq. GitHub versiyasında bu yoxdur. YouTube-a daxil olmaq ayrıca bir şeydir."
+      },
+      {
         "q": "Linami-ni quraşdırmaq təhlükəsizdir?",
         "a": "Tərtibatçı Google-un Android tərtibatçı yoxlamasından keçib: Google şəxsiyyəti təsdiqləyib və tətbiqin paket adı ilə imza açarını həmin hesaba bağlayıb (bu, yayımçını təsdiqləyir, tətbiqin yoxlanması deyil). Hər rəsmi buraxılış GitHub-dakı açıq koddan yığılır və eyni açarla imzalanır, SHA-256 barmaq izi: F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C. Reklam və analitika yoxdur."
       },
