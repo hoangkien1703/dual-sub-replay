@@ -50,7 +50,7 @@ PACES = ("slow", "normal", "fast")
 TOPICS = ("life", "food_travel", "science", "work", "society", "culture", "stories")
 LEVEL_SOURCES = ("maker", "measured")
 VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}")
-PUBLISHED = re.compile(r"20\d\d(-(0[1-9]|1[0-2]))?")
+PUBLISHED = re.compile(r"20[0-9]{2}(-(0[1-9]|1[0-2]))?")
 FIELDS = {"id", "language", "level", "level_from", "pace", "seconds", "published", "topic", "title", "channel"}
 
 # Slow below the first number, fast from the second one, in words a minute while somebody speaks. Languages written

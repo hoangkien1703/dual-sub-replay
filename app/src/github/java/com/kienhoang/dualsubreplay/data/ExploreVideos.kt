@@ -118,6 +118,9 @@ internal data class VideoFilter(
             (channel == null || video.channel == channel)
 }
 
+/** This filter, or none at all when nothing in [videos] fits it any more: YouTube took the last one down. */
+internal fun VideoFilter.whileItFinds(videos: List<ExploreVideo>): VideoFilter = if (videos.any(::matches)) this else VideoFilter()
+
 internal data class VideoShelf(
     val filter: VideoFilter,
     val videos: List<ExploreVideo>,
@@ -246,7 +249,10 @@ internal fun shelfOrder(videos: List<ExploreVideo>): List<ExploreVideo> =
         .values
         .flatMap(::channelsTakeTurns)
 
-/** Newest on YouTube first; videos of the same month or year stay easiest first, and undated ones come last. */
+/**
+ * Newest on YouTube first; videos of the same month or year stay easiest first. A video with only a year comes after
+ * the ones of that year with a month, and undated ones come last.
+ */
 internal fun newestFirst(videos: List<ExploreVideo>): List<ExploreVideo> = shelfOrder(videos).sortedByDescending { it.published.orEmpty() }
 
 private fun channelsTakeTurns(videos: List<ExploreVideo>): List<ExploreVideo> {

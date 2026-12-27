@@ -2,6 +2,7 @@ package com.kienhoang.dualsubreplay.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -22,6 +23,8 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -48,8 +51,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -57,6 +63,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import com.kienhoang.dualsubreplay.R
@@ -77,6 +84,7 @@ import com.kienhoang.dualsubreplay.data.videoLanguages
 import com.kienhoang.dualsubreplay.data.videoLevelLabel
 import com.kienhoang.dualsubreplay.data.videoShelves
 import com.kienhoang.dualsubreplay.data.videoSteps
+import com.kienhoang.dualsubreplay.data.whileItFinds
 import com.kienhoang.dualsubreplay.ui.theme.FilterChip
 import com.kienhoang.dualsubreplay.ui.theme.IconButton
 import com.kienhoang.dualsubreplay.ui.theme.TextButton
@@ -153,7 +161,10 @@ internal fun ExploreHomeTabs(
     header: @Composable () -> Unit,
     files: @Composable () -> Unit,
 ) {
-    if (videos.isEmpty()) {
+    // Videos YouTube has taken down leave Explore as soon as their picture is gone.
+    val gone = remember { mutableStateListOf<String>() }
+    val available = videos.filter { it.id !in gone }
+    if (available.isEmpty()) {
         header()
         files()
         return
@@ -165,15 +176,14 @@ internal fun ExploreHomeTabs(
     val learning =
         videoLanguageOf(sourcePreference)
             ?: videoLanguageOf(storedLearningLanguage(preferences.getString(LEARNING_LANGUAGE_PREFERENCE, null), null))
-    // Videos YouTube has taken down leave the shelves as soon as their picture is gone.
-    val gone = remember { mutableStateListOf<String>() }
-    val languages = remember(videos, learning) { videoLanguages(videos, learning) }
+    val languages = remember(available, learning) { videoLanguages(available, learning) }
     val language = startVideoLanguage(languages, picked, learning, videoLanguageOf(targetLanguage).orEmpty())
-    val shown = videos.filter { it.language == language && it.id !in gone }
+    val shown = available.filter { it.language == language }
     val onGone: (String) -> Unit = { if (it !in gone) gone += it }
     val shelvesState = rememberLazyListState()
-    var all by remember { mutableStateOf<VideoFilter?>(null) }
-    val filter = all
+    // A language without videos left gives way to another one, on its shelves.
+    var all by remember(language) { mutableStateOf<VideoFilter?>(null) }
+    val filter = all?.whileItFinds(shown)
     if (filter != null) {
         AllVideos(language.orEmpty(), shown, filter, { all = it }, onOpenVideo, onGone, onBack = { all = null })
         return
@@ -454,7 +464,8 @@ private class MenuChoice(
     val onPick: () -> Unit,
 )
 
-/** A chip that shows what is picked and opens the other [choices]. */
+/** A chip that shows what is picked and opens the other [choices]. A pick that makes it wider scrolls it into view. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun MenuChip(
     tag: String,
@@ -463,7 +474,13 @@ private fun MenuChip(
     choices: List<MenuChoice>,
 ) {
     var open by remember { mutableStateOf(false) }
-    Box {
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    val view = remember { BringIntoViewRequester() }
+    val margin = with(LocalDensity.current) { 16.dp.toPx() }
+    LaunchedEffect(label, size) {
+        if (selected && size.width > 0) view.bringIntoView(Rect(-margin, 0f, size.width + margin, size.height.toFloat()))
+    }
+    Box(Modifier.bringIntoViewRequester(view).onSizeChanged { size = it }) {
         FilterChip(
             selected = selected,
             onClick = { open = true },
@@ -607,7 +624,7 @@ private fun VideoPicture(
     val picture by produceState(TabThumbnails.cached(url), url) {
         value = TabThumbnails.cached(url)
         if (value == null && url != null) {
-            value = TabThumbnails.load(url)
+            if (!TabThumbnails.isMissing(url)) value = TabThumbnails.load(url)
             if (TabThumbnails.isMissing(url)) onGone()
         }
     }

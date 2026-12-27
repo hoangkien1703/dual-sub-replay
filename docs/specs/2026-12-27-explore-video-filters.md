@@ -19,11 +19,15 @@ In review (GitHub build only).
   topic, length, channel.
 - One level choice at a time. A video between two steps ("A2-B1") is found under both. A video whose maker says only
   "beginner" has no step, so it is found under Beginner alone; we never guess a step.
-- Length: under 5, 5 to 10, 10 to 20, over 20 minutes. Channel: the ones with the most videos first; not shown when
-  the language has one channel.
+- Length: under 5, 5 to 10, 10 to 20, 20 minutes or more; a 10:00 video is in the 10 to 20 group. Channel: the
+  ones with the most videos first; not shown when the language has one channel.
 - Order: easiest first (as before) or newest first. Newest means newest on YouTube, not newest in our list; each row
-  shows the year so the order explains itself. The same month or year stays easiest first.
-- Choices work together. One that would show nothing is grey, so the list is never empty.
+  shows the year so the order explains itself. The same month or year stays easiest first, and a video with only a year
+  comes after the ones of that year with a month.
+- Choices work together. One that would show nothing is grey, so the list is never empty. When YouTube takes
+  down the last video a choice finds, the choices are cleared and the order stays; when it was the last of its
+  language, Explore goes back to the shelves of another language.
+- A menu chip shows what is picked, and the row scrolls so the whole chip is on screen.
 - Invariants: shelves, language chips and tapping a video work as before; no new requests or permissions; Explore's
   list stays out of the Play build.
 

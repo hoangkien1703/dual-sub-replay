@@ -88,6 +88,44 @@ class ExploreVideosTest {
     }
 
     @Test
+    fun aYearAloneComesAfterTheMonthsOfThatYear() {
+        val videos =
+            listOf(
+                video(1, "A1", published = "2024"),
+                video(2, "A1", published = "2024-01"),
+                video(3, "C1", published = "2024-05"),
+                video(4, "A1", published = "2023-12"),
+                video(5, "A2", published = "2024-05"),
+            )
+        assertEquals(listOf(5, 3, 2, 1, 4).map { "video%06d".format(it) }, newestFirst(videos).map { it.id })
+    }
+
+    @Test
+    fun everyLengthIsInOneChoiceAndTheLongestStartsAtTwentyMinutes() {
+        val expected =
+            mapOf(
+                299 to VideoLength.UNDER_5,
+                300 to VideoLength.FROM_5,
+                599 to VideoLength.FROM_5,
+                600 to VideoLength.FROM_10,
+                1199 to VideoLength.FROM_10,
+                1200 to VideoLength.FROM_20,
+                1201 to VideoLength.FROM_20,
+            )
+        expected.forEach { (seconds, length) ->
+            assertEquals("$seconds seconds", listOf(length), VideoLength.entries.filter { it.holds(seconds) })
+        }
+    }
+
+    @Test
+    fun aFilterThatFindsNothingAnyMoreIsCleared() {
+        val videos = listOf(video(1, "A1", "Channel A"), video(2, "C2", "Channel B"))
+        val hardest = VideoFilter(step = "C2", channel = "Channel B")
+        assertEquals(hardest, hardest.whileItFinds(videos))
+        assertEquals("its last video is gone", VideoFilter(), hardest.whileItFinds(videos.take(1)))
+    }
+
+    @Test
     fun everyChoiceNarrowsTheListTogether() {
         val videos =
             listOf(

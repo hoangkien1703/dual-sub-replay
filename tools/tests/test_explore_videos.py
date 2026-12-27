@@ -61,6 +61,7 @@ class ExploreVideoListTests(unittest.TestCase):
         self.assertTrue(problems(title="See https://example.org"))
         self.assertTrue(problems(note="not a field"))
         self.assertTrue(problems(published=2024))
+        self.assertTrue(problems(published="20２４"), "the app reads plain digits only")
         self.assertEqual([], problems(published="2024"))
         twice = {"schema": 1, "videos": [VIDEO, VIDEO]}
         self.assertTrue(any("twice" in problem for problem in list_problems(twice)))

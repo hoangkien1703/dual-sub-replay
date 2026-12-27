@@ -20,6 +20,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -222,6 +223,10 @@ class ExploreVideoShelvesUiTest {
         pick("explore_channel", "0", greyed = "1", evidence = "explore-filters-channel-light")
         composeRule.onNodeWithTag("explore_video_sample00003").assertIsDisplayed()
         composeRule.onNodeWithTag("explore_video_sample00005").assertDoesNotExist()
+        // The chip grew with the channel's name, and the row moved so all of it shows.
+        val screen = composeRule.onNodeWithTag("explore_all_videos").getUnclippedBoundsInRoot()
+        val chip = composeRule.onNodeWithTag("explore_channel").getUnclippedBoundsInRoot()
+        assertTrue("$chip is inside $screen", chip.left >= screen.left && chip.right <= screen.right)
         saveUiEvidence("explore-filters-light")
         pick("explore_channel", "all")
         composeRule.onNodeWithTag("explore_video_sample00005").assertIsDisplayed()
@@ -235,6 +240,41 @@ class ExploreVideoShelvesUiTest {
         composeRule.onNodeWithTag("explore_step_A1").assertExists()
         composeRule.onNodeWithTag("explore_length").assertExists()
         composeRule.onNodeWithTag("explore_channel").assertDoesNotExist()
+    }
+
+    @Test
+    fun whenTheLastVideoOfAChoiceIsTakenDownTheOthersComeBack() {
+        showShelves()
+        composeRule.onNodeWithTag("explore_all_beginner").performClick()
+        pick("explore_sort", "newest")
+        // Both N3 videos are gone from YouTube, which shows once their rows ask for a picture.
+        takenDown(4, 5)
+        composeRule.onNodeWithTag("explore_step_N3").performScrollTo().performClick()
+        composeRule.waitUntil(10_000L) {
+            composeRule.onAllNodesWithTag("explore_step_N3").fetchSemanticsNodes().isEmpty()
+        }
+        composeRule.onNodeWithTag("explore_video_sample00004").assertDoesNotExist()
+        composeRule.onNodeWithTag("explore_level_beginner").assertIsNotSelected()
+        composeRule.onNodeWithTag("explore_video_sample00007").assertIsDisplayed()
+        composeRule.onNodeWithTag("explore_sort").assertIsSelected()
+        saveUiEvidence("explore-filters-cleared-dark")
+    }
+
+    @Test
+    fun aLanguageWhoseLastVideoIsTakenDownGivesWayToAnother() {
+        showShelves()
+        composeRule.onNodeWithTag("explore_language_en").performClick()
+        takenDown(8, 9)
+        composeRule.onNodeWithTag("explore_all_beginner").performClick()
+        composeRule.waitUntil(10_000L) {
+            composeRule.onAllNodesWithTag("explore_video_sample00001").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("explore_videos").assertIsDisplayed()
+        composeRule.onNodeWithTag("explore_all_videos").assertDoesNotExist()
+    }
+
+    private fun takenDown(vararg numbers: Int) {
+        numbers.forEach { number -> TabThumbnails.putMissing(pictureUrl(videos[number - 1])) }
     }
 
     @Test
