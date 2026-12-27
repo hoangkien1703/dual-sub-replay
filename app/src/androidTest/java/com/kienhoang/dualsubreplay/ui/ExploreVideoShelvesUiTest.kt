@@ -211,7 +211,8 @@ class ExploreVideoShelvesUiTest {
 
         pick("explore_sort", "newest", evidence = "explore-filters-sort-dark")
         composeRule.onNodeWithTag("explore_video_sample00007").assertIsDisplayed()
-        composeRule.onNodeWithText("N1 · 11:09 · Normal speech · 2022", useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithText("N1 · 11:09 · Normal speech", useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithText(" · 2022", useUnmergedTree = true).assertIsDisplayed()
         saveUiEvidence("explore-filters-newest-dark")
 
         pick("explore_length", "5_10", greyed = "over_20", evidence = "explore-filters-length-dark")
@@ -290,6 +291,8 @@ class ExploreVideoShelvesUiTest {
         composeRule.onNodeWithTag("explore_videos").performScrollToNode(hasTestTag("explore_all_food_travel"))
         saveUiEvidence("explore-real-list-topics-dark")
         composeRule.onNodeWithTag("explore_all_food_travel").performClick()
+        composeRule.onNodeWithTag("explore_sort").assertIsDisplayed()
+        composeRule.onNodeWithTag("explore_topic").assertIsSelected()
         saveUiEvidence("explore-real-list-all-dark")
     }
 }

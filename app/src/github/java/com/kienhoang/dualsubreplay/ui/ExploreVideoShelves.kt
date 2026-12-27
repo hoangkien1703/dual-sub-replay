@@ -570,7 +570,7 @@ private fun VideoText(
 ) {
     val level = video.level?.let(::videoLevelLabel) ?: stringResource(video.band.labelRes)
     val length = clockTime(video.seconds * 1_000L)
-    val facts = listOfNotNull(level, length, stringResource(video.pace.labelRes), year).joinToString(" · ")
+    val facts = listOfNotNull(level, length, stringResource(video.pace.labelRes)).joinToString(" · ")
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
             video.title,
@@ -580,13 +580,19 @@ private fun VideoText(
             overflow = TextOverflow.Ellipsis,
         )
         Text(facts, style = MaterialTheme.typography.bodySmall, maxLines = factsLines, overflow = TextOverflow.Ellipsis)
-        Text(
-            video.channel,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        val quiet = MaterialTheme.colorScheme.onSurfaceVariant
+        Row {
+            // A long channel name is cut before the year is.
+            Text(
+                video.channel,
+                Modifier.weight(1f, fill = false),
+                style = MaterialTheme.typography.bodySmall,
+                color = quiet,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            year?.let { Text(" · $it", style = MaterialTheme.typography.bodySmall, color = quiet, maxLines = 1) }
+        }
     }
 }
 
