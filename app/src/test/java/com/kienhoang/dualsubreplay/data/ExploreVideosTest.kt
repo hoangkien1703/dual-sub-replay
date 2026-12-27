@@ -23,6 +23,7 @@ class ExploreVideosTest {
             .put("level_from", "maker")
             .put("pace", "slow")
             .put("seconds", 372)
+            .put("published", "2026-11")
             .put("topic", "life")
             .put("title", "Morning $number")
             .put("channel", "Channel A")
@@ -36,6 +37,8 @@ class ExploreVideosTest {
         channel: String = "Channel A",
         topic: String = "life",
         language: String = "en",
+        seconds: Int = 372,
+        published: String = "2026-11",
     ): ExploreVideo =
         parseExploreVideos(
             list(
@@ -44,6 +47,8 @@ class ExploreVideosTest {
                     put("channel", channel)
                     put("topic", topic)
                     put("language", language)
+                    put("seconds", seconds)
+                    put("published", published)
                 },
             ),
         ).single()
@@ -57,6 +62,52 @@ class ExploreVideosTest {
         assertEquals(VideoPace.SLOW, video.pace)
         assertEquals(VideoTopic.LIFE, video.topic)
         assertEquals(372, video.seconds)
+        assertEquals("2026", video.publishedYear)
+    }
+
+    @Test
+    fun aVideoWithoutAUsableDateStaysAndComesLastUnderNewest() {
+        val undated =
+            listOf<JSONObject.() -> Unit>({ remove("published") }, { put("published", "2026-13") }, { put("published", "soon") })
+                .map { parseExploreVideos(list(entry(1, it))).single() }
+        undated.forEach { assertNull(it.publishedYear) }
+        val videos =
+            listOf(
+                undated.first(),
+                video(2, "B1", published = "2024"),
+                video(3, "C1", published = "2026-02"),
+                video(4, "A1", published = "2026-11"),
+                video(5, "B2", published = "2024"),
+                video(6, "A2", published = "2024"),
+            )
+        assertEquals(
+            "the same year stays easiest first",
+            listOf(4, 3, 6, 2, 5, 1).map { "video%06d".format(it) },
+            newestFirst(videos).map { it.id },
+        )
+    }
+
+    @Test
+    fun everyChoiceNarrowsTheListTogether() {
+        val videos =
+            listOf(
+                video(1, "A2-B1", "Channel B", seconds = 299),
+                video(2, "B1", "Channel A", seconds = 300),
+                video(3, "intermediate", "Channel A", seconds = 599),
+                video(4, "C1", "Channel A", seconds = 1200),
+            )
+
+        fun found(filter: VideoFilter) = videos.filter(filter::matches).map { it.id.last().digitToInt() }
+        assertEquals("a video between two steps is on both", listOf(1), found(VideoFilter(step = "A2")))
+        assertEquals("a maker's word is no step", listOf(1, 2), found(VideoFilter(step = "B1")))
+        assertEquals(listOf(1, 2, 3), found(VideoFilter(band = VideoBand.INTERMEDIATE)))
+        assertEquals(listOf(1), found(VideoFilter(length = VideoLength.UNDER_5)))
+        assertEquals(listOf(2, 3), found(VideoFilter(length = VideoLength.FROM_5)))
+        assertEquals(listOf(4), found(VideoFilter(length = VideoLength.FROM_20)))
+        assertEquals(listOf(2), found(VideoFilter(step = "B1", channel = "Channel A")))
+        assertEquals(listOf("A2", "B1", "C1"), videoSteps(videos))
+        assertEquals(listOf("Channel A", "Channel B"), videoChannels(videos))
+        assertEquals("HSK 3", videoLevelLabel("HSK3"))
     }
 
     @Test
@@ -86,6 +137,7 @@ class ExploreVideosTest {
         val json = File("../remote-config/explore/explore-videos.json").readText()
         val videos = parseExploreVideos(json)
         assertEquals(JSONObject(json).getJSONArray("videos").length(), videos.size)
+        assertTrue("Newest first needs a date for each", videos.all { it.published != null })
         videos.groupBy { it.language }.forEach { (language, own) ->
             assertTrue("$language needs shelves", videoShelves(own).size >= 2)
         }

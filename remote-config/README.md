@@ -105,7 +105,7 @@ Explore opens. An entry the app can't use is skipped; a file without any usable 
 
 ```json
 { "id": "abcdefghijk", "language": "ja", "level": "N5-N4", "level_from": "maker", "pace": "slow",
-  "seconds": 372, "topic": "life", "title": "Morning at home", "channel": "Example Channel" }
+  "seconds": 372, "published": "2026-11", "topic": "life", "title": "Morning at home", "channel": "Example Channel" }
 ```
 
 To add a video:
@@ -118,6 +118,9 @@ To add a video:
 3. `pace`: open Show transcript under the video, copy it to a text file outside the repository, and run
    `python3 tools/explore_videos.py measure ja transcript.txt`. Never commit the transcript.
 4. `topic`: `life`, `food_travel`, `science`, `work`, `society`, `culture` or `stories`.
-5. Run `python3 tools/explore_videos.py check`.
+5. `published`: the year and month YouTube shows under the video (`2026-11`), or only the year when that is all you
+   have (`2024`). Newest first sorts by it and the app shows the year
+   ([spec](../docs/specs/2026-12-27-explore-video-filters.md)).
+6. Run `python3 tools/explore_videos.py check`.
 
 To take a video out, delete its entry. A PR that changes only the list can have `release:skip`.
