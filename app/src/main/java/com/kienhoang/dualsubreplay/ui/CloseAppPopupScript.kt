@@ -13,6 +13,8 @@ internal const val APP_POPUP_MAX_PRESSES = 3
  * where its buttons go, in every language: apart from the X, every button must open the YouTube app. A box
  * with any other choice, and every other dialog (sign in, share, settings, errors), stays. The check runs
  * when YouTube adds the box, before it is drawn. GitHub build only: see [hidesOpenAppButton].
+ *
+ * Test build of main, 2026-12-27: this line only makes CI build a preview. Do not merge it.
  */
 internal val WEB_CLOSE_APP_POPUP_SCRIPT: String =
     """
