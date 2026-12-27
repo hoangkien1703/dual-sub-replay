@@ -83,7 +83,7 @@ languages and lets me replay one sentence at a time, so I built one.
 
 It's free, MIT-licensed, with no ads and no account. Feedback on phones where it misbehaves is very welcome.
 
-https://hoangkien1703.github.io/dual-sub-replay/
+https://linamiapp.com/
 
 ### r/opensource or r/coolgithubprojects (hold for `v2.0.0` Play launch)
 
@@ -112,7 +112,7 @@ Sharing here because several recent updates came directly from Anki users:
 
 Free, MIT-licensed, no ads or account. Happy to hear what would make the Anki workflow smoother.
 
-https://hoangkien1703.github.io/dual-sub-replay/
+https://linamiapp.com/
 
 ### r/AndroidTV
 
@@ -137,7 +137,7 @@ Check r/German's self-promotion rules first. Highlight: dual subtitles in 102 la
 tap a line to replay fast spoken German, tap any word for dictionary form, noun gender and
 plural, case in the noun phrase, verb conjugation with auxiliary (`haben`/`sein`) and
 separable prefix, and offline CEFR A1–C1 grammar notes. Link:
-https://hoangkien1703.github.io/dual-sub-replay/learn-german/
+https://linamiapp.com/learn-german/
 
 ### r/LearnJapanese
 
@@ -155,7 +155,7 @@ levels (1–6 and 7–9), and speaks a word when you tap it. It's free and open 
 no ads. I'm the developer, so please tell me where the word splitting, pinyin or grammar
 is wrong.
 
-https://hoangkien1703.github.io/dual-sub-replay/learn-chinese/
+https://linamiapp.com/learn-chinese/
 
 ### r/EnglishLearning
 
@@ -167,7 +167,7 @@ meaning, IPA pronunciation, part of speech and CEFR level, and save it for FSRS 
 It's free, open source and has no ads. Android only for now. I'm the developer and would
 like to know which features help your listening most.
 
-https://hoangkien1703.github.io/dual-sub-replay/learn-english/
+https://linamiapp.com/learn-english/
 
 ### r/languagelearning
 
@@ -183,7 +183,7 @@ their question.
 > shows YouTube subtitles in two languages (102 languages, 59 offline), replays a sentence
 > with one tap, and lets you tap words for meanings, offline grammar (English, Spanish,
 > German, Japanese, Chinese), FSRS review and AnkiDroid export:
-> https://hoangkien1703.github.io/dual-sub-replay/
+> https://linamiapp.com/
 >
 > If you'd rather try other options, LingoTube (free with ads) and Trancy (free plan,
 > paid Premium) are the other Android apps I know of.
@@ -202,7 +202,7 @@ https://alternativeto.net (Add application), then mark it as an alternative to L
 Reactor, Trancy, LingoTube and Migaku.
 
 - **Name:** DualSub Replay
-- **Website:** https://hoangkien1703.github.io/dual-sub-replay/
+- **Website:** https://linamiapp.com/
 - **Platforms:** Android, Android TV
 - **License:** Free, open source (MIT)
 - **Short description:** Learn a language with YouTube on your Android phone or TV. Watch

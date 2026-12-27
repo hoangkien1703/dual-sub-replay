@@ -38,7 +38,7 @@ GOAL = 12
 TEST_DAYS = 14
 BADGE_IMAGE = (
     "https://img.shields.io/endpoint?url="
-    "https%3A%2F%2Fhoangkien1703.github.io%2Fdual-sub-replay%2Ftesters.json"
+    "https%3A%2F%2Flinamiapp.com%2Ftesters.json"
 )
 START = "<!-- tester-count:start (the Update Play tester count workflow writes this part) -->"
 END = "<!-- tester-count:end -->"
