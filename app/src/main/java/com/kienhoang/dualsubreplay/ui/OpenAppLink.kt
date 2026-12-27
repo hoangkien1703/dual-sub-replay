@@ -11,7 +11,8 @@ private const val YOUTUBE_APP_STORE_PAGE = "https://play.google.com/store/apps/d
 
 /**
  * YouTube's own "Open App" button stays on the page in the Play build ([IS_PLAY_BUILD]), and a tap on it
- * opens the YouTube app. The GitHub build hides the button ([WEB_HIDE_OPEN_APP_SCRIPT]).
+ * opens the YouTube app. The GitHub build hides the button ([WEB_HIDE_OPEN_APP_SCRIPT]) and closes the
+ * "Watch in YouTube app" pop-up ([WEB_CLOSE_APP_POPUP_SCRIPT]); the Play build leaves both alone.
  */
 internal fun hidesOpenAppButton(playStore: Boolean = IS_PLAY_BUILD): Boolean = !playStore
 
