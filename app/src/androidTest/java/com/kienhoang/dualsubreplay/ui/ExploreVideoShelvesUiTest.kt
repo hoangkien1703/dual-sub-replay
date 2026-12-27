@@ -264,6 +264,8 @@ class ExploreVideoShelvesUiTest {
     fun aLanguageWhoseLastVideoIsTakenDownGivesWayToAnother() {
         showShelves()
         composeRule.onNodeWithTag("explore_language_en").performClick()
+        // The English shelves are on screen with their pictures first, so the videos go on the page behind All.
+        composeRule.onAllNodesWithTag("explore_video_sample00009").onFirst().assertIsDisplayed()
         takenDown(8, 9)
         composeRule.onNodeWithTag("explore_all_beginner").performClick()
         composeRule.waitUntil(10_000L) {
