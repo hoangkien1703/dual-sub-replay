@@ -10,6 +10,18 @@ class ProblemLogTest {
     private val time = 1_800_000_000_000L
 
     @Test
+    fun captionDownloadProblemsUseStableCategoriesWithoutPrivateDetails() {
+        val missing = object : NoPublicCaptionsException("private title", java.io.IOException()) {}
+        assertEquals("NO_PUBLIC_CAPTIONS", CaptionUnavailableException("wrapped", missing).captionDownloadProblem())
+        assertEquals("TIMEOUT", CaptionUnavailableException("private URL", java.net.SocketTimeoutException()).captionDownloadProblem())
+        assertEquals("DNS", java.net.UnknownHostException("private host").captionDownloadProblem())
+        assertEquals("IO_ERROR", java.io.IOException("private path").captionDownloadProblem())
+        assertEquals("RESPONSE_TOO_LARGE", ResponseLimitExceededException("private URL").captionDownloadProblem())
+        assertEquals("CAPTIONS_UNAVAILABLE", CaptionUnavailableException("private title").captionDownloadProblem())
+        assertEquals("UNKNOWN", IllegalStateException("private text").captionDownloadProblem())
+    }
+
+    @Test
     fun repeatsCountUpAndTheLogKeepsFifty() {
         var entries = emptyList<ProblemEntry>()
         entries = withProblem(entries, ProblemArea.GOOGLE_TRANSLATE, "a: HTTP 429", time)

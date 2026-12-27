@@ -365,13 +365,16 @@ class GoogleWebTranslator(
         sourceLanguageCode: String,
         targetLanguageCode: String,
         text: String,
-    ): String? =
-        translateAll(sourceLanguageCode, targetLanguageCode, listOf(text)).single()
-            ?: askOtherAddresses(
-                TranslationLanguages.targetCode(sourceLanguageCode),
-                TranslationLanguages.targetCode(targetLanguageCode),
-                text,
-            )
+    ): String? {
+        val source = TranslationLanguages.targetCode(sourceLanguageCode)
+        val target = TranslationLanguages.targetCode(targetLanguageCode)
+        if (text.isBlank()) return text
+        cached(source, target, text)?.let { return it }
+        val first = requestWithRetry(googleSourceCode(source, target, text), googleLanguageCode(target), listOf(text))
+        val translated = first.lines.single() ?: askOtherAddresses(source, target, text, first.hadEcho) ?: return null
+        remember(source, target, listOf(text), listOf(translated))
+        return translated
+    }
 
     /**
      * Translates [texts] in as few requests as possible; cached and repeated texts are not sent again.
@@ -429,11 +432,11 @@ class GoogleWebTranslator(
         source: String,
         target: String,
         texts: List<String>,
-        send: suspend (sourceCode: String, texts: List<String>) -> List<String?>,
+        send: suspend (sourceCode: String, texts: List<String>) -> GoogleReply,
     ): List<String?> {
         val answers = arrayOfNulls<String>(texts.size)
         texts.indices.groupBy { googleSourceCode(source, target, texts[it]) }.forEach { (code, indices) ->
-            indices.zip(send(code, indices.map(texts::get))).forEach { (index, answer) -> answers[index] = answer }
+            indices.zip(send(code, indices.map(texts::get)).lines).forEach { (index, answer) -> answers[index] = answer }
         }
         return answers.toList()
     }
@@ -443,20 +446,23 @@ class GoogleWebTranslator(
         source: String,
         target: String,
         text: String,
+        firstWasEcho: Boolean,
     ): String? {
         val endpoints = addresses()
+        var hadEcho = firstWasEcho
         for (index in googleClientOrder(startIndex(endpoints), endpoints.size).drop(1)) {
-            val translated =
+            // A mislabeled line can share the track's script. Let Google detect it on the next attempt.
+            val code = if (hadEcho) "auto" else googleSourceCode(source, target, text)
+            val reply =
                 try {
-                    sendAll(endpoints[index], googleSourceCode(source, target, text), googleLanguageCode(target), listOf(text)).single()
+                    sendAll(endpoints[index], code, googleLanguageCode(target), listOf(text))
                 } catch (_: GoogleTranslateException) {
-                    null
+                    continue
                 }
-            if (translated != null) {
-                remember(source, target, listOf(text), listOf(translated))
-                return translated
-            }
+            reply.lines.single()?.let { return it }
+            hadEcho = hadEcho || reply.hadEcho
         }
+        if (hadEcho) ProblemLog.record(ProblemArea.GOOGLE_TRANSLATE, "Line still untranslated after Google retries")
         return null
     }
 
@@ -482,7 +488,7 @@ class GoogleWebTranslator(
         val target = TranslationLanguages.targetCode(targetLanguageCode)
         if (text.isBlank()) return true
         return try {
-            val translated = request(googleSourceCode(source, target, text), googleLanguageCode(target), listOf(text))
+            val translated = request(googleSourceCode(source, target, text), googleLanguageCode(target), listOf(text)).lines
             remember(source, target, listOf(text), translated)
             translated.single() != null
         } catch (_: GoogleTranslateException) {
@@ -513,11 +519,16 @@ class GoogleWebTranslator(
                 ?: withContext(Dispatchers.IO) { diskCache?.get(source, target, text) }?.also { cache.put(source, target, text, it) }
         )?.takeUnless { isSourceEcho(text, it, target) } // kept by versions before 1.9.34
 
+    private data class GoogleReply(
+        val lines: List<String?>,
+        val hadEcho: Boolean,
+    )
+
     private suspend fun requestWithRetry(
         source: String,
         target: String,
         texts: List<String>,
-    ): List<String?> {
+    ): GoogleReply {
         var attempt = 0
         while (true) {
             try {
@@ -533,7 +544,7 @@ class GoogleWebTranslator(
         source: String,
         target: String,
         texts: List<String>,
-    ): List<String?> {
+    ): GoogleReply {
         if (IS_PLAY_BUILD) throw GoogleTranslateException("Web translation unavailable in this build")
         val refusals = mutableListOf<Pair<GoogleEndpoint, GoogleTranslateException>>()
         val endpoints = addresses()
@@ -589,7 +600,7 @@ class GoogleWebTranslator(
         source: String,
         target: String,
         texts: List<String>,
-    ): List<String?> {
+    ): GoogleReply {
         val translated =
             try {
                 if (endpoint.batch) {
@@ -604,11 +615,9 @@ class GoogleWebTranslator(
         if (texts.size > 1 && translated.all { it == null }) {
             throw GoogleTranslateException("Google Translate answered with only blank lines (${endpoint.label}).", blocked = true)
         }
-        // A line sent back untranslated counts as blank: it is asked again elsewhere, then on the device.
-        val echoes = translated.indices.count { translated[it]?.let { line -> isSourceEcho(texts[it], line, target) } == true }
-        if (echoes == 0) return translated
-        ProblemLog.record(ProblemArea.GOOGLE_TRANSLATE, "${endpoint.label} sent back $echoes of ${texts.size} lines untranslated")
-        return translated.mapIndexed { index, line -> line?.takeUnless { isSourceEcho(texts[index], it, target) } }
+        // Keep echoes out of the cache. Only report a line once its individual retries run out.
+        val lines = translated.mapIndexed { index, line -> line?.takeUnless { isSourceEcho(texts[index], it, target) } }
+        return GoogleReply(lines, hadEcho = lines != translated)
     }
 
     /** The reply body; a refusal throws a [GoogleTranslateException] marked [GoogleTranslateException.blocked]. */
