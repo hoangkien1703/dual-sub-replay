@@ -2,7 +2,8 @@
 
 ## Status
 
-Implemented. Checked on the live page in a desktop-hosted browser; waiting for CI and the owner's phone.
+Implemented. Checked on the live page in a desktop-hosted browser. The owner chose to merge it on 2026-12-27 before
+trying it on a phone, so check it on a phone before the next release.
 
 ## Context & goals
 
