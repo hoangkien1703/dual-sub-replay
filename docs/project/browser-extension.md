@@ -12,7 +12,7 @@ Bring Linami's way of learning from YouTube to the computer: watch real videos w
 and its translation together, hear any line again with one click, understand every word, and keep the words worth
 remembering.
 
-Like the Android app, DualSub stays free and open source. It has no account, no ads, no tracking, no project server
+Like the Android app, Linami stays free and open source. It has no account, no ads, no tracking, no project server
 and no required key. Learners on slow or filtered networks are first-class users: features must still work when a
 service is slow or blocked, and must say so plainly when one fails.
 
@@ -103,7 +103,7 @@ The YouTube page player's own caption download is the only source. `page/hook.js
 document start, wraps `XMLHttpRequest` and `fetch`, and copies replies from `/api/timedtext` that have no `tlang`
 (YouTube's own translations are skipped) and are up to 8 MiB. Those requests already carry the page's cookies and
 proof-of-origin token, which YouTube now demands. The player only downloads captions while CC is on, so
-`ui/content.js` presses CC once per video if it is off, and hides YouTube's own caption window while DualSub's
+`ui/content.js` presses CC once per video if it is off, and hides YouTube's own caption window while Linami's
 overlay shows. Only json3, the format the desktop player asks for, is parsed.
 
 Found testing in a real Chrome (2026-11-23 to 25, [spec](../specs/archive/2026-11-23-browser-extension-review-changes.md)):

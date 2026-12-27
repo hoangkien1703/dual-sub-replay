@@ -181,6 +181,7 @@ internal fun isAllowedMessageLink(url: String): Boolean {
     return when (uri.host) {
         "github.com" -> path == "/$UPDATE_REPOSITORY" || path.startsWith("/$UPDATE_REPOSITORY/")
         "hoangkien1703.github.io" -> path == "/dual-sub-replay" || path.startsWith("/dual-sub-replay/")
+        "linamiapp.com" -> true
         "play.google.com" -> url == PLAY_STORE_PAGE_URL || url == PLAY_TEST_JOIN_URL
         "groups.google.com" -> path == "/g/dualsub-replay-testers" || path.startsWith("/g/dualsub-replay-testers/")
         "discord.gg" -> path == "/qgcYvwvEw6" && uri.rawQuery == null && uri.rawFragment == null

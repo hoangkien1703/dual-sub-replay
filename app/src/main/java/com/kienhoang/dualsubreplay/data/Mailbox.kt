@@ -66,6 +66,12 @@ internal fun messagesForBuild(
     playBuild: Boolean = IS_PLAY_BUILD,
 ): List<AppMessage> = messages.filter { !(playBuild && it.gitHubBuildOnly) }
 
+/**
+ * Built-in messages the switches no longer list: they leave every inbox, the ones that already arrived too (owner
+ * request 2026-12-25), as a signed one does once a later file lists it under `withdrawn`.
+ */
+internal fun withdrawnBuiltIn(listed: List<AppMessage>): Set<String> = (AppMessage.entries - listed.toSet()).mapTo(mutableSetOf()) { it.id }
+
 internal fun builtInMessage(id: String): AppMessage? = AppMessage.entries.firstOrNull { it.id == id }
 
 private val SAVED_ID = Regex("^[A-Za-z0-9_.-]{1,48}$")
@@ -85,8 +91,8 @@ internal fun encodeMailbox(entries: List<MailboxEntry>): String = entries.joinTo
 
 /**
  * The mailbox when [current] are the messages on offer at [nowMs]: a new one arrives now, one still on offer
- * keeps its arrival time, one no longer on offer (its arrival days are over, or the switches stopped listing it)
- * stays for [MAILBOX_KEEP_MS] after it arrived while its text is known ([hasText]), and a [deleted] one never
+ * keeps its arrival time, one no longer on offer (its arrival days are over, or Messages from us is off) stays for
+ * [MAILBOX_KEEP_MS] after it arrived while its text is known ([hasText]), and a [deleted] or withdrawn one never
  * shows. Newest first.
  */
 internal fun updatedMailbox(
@@ -186,7 +192,8 @@ internal object MailboxState {
     /**
      * [current] are the ids on offer now: built-in ids and [REMOTE_ID_PREFIX] + the id of each signed message in
      * [offered]. The text of a signed message is saved when it arrives, so it stays after its days end;
-     * [withdrawn] signed ids leave every inbox, and so does a signed message after its `keep_until` day.
+     * [withdrawn] signed ids and [withdrawnBuiltIn] ids leave every inbox, and so does a signed message after its
+     * `keep_until` day.
      */
     @Synchronized
     fun update(
@@ -194,6 +201,7 @@ internal object MailboxState {
         current: List<String>,
         offered: List<RemoteMessage> = emptyList(),
         withdrawn: Set<String> = emptySet(),
+        withdrawnBuiltIn: Set<String> = emptySet(),
         nowMs: Long = System.currentTimeMillis(),
     ) {
         val preferences = preferences(context)
@@ -211,7 +219,7 @@ internal object MailboxState {
         val signed = savedSigned(preferences.getString(MAILBOX_SIGNED_KEY, null)) + offered.associateBy { REMOTE_ID_PREFIX + it.id }
         val today = LocalDate.now()
         val ended = signed.filterValues { it.keptPast(today) }.keys
-        val gone = deleted.map { it.id }.toSet() + withdrawn.map { REMOTE_ID_PREFIX + it } + ended
+        val gone = deleted.map { it.id }.toSet() + withdrawn.map { REMOTE_ID_PREFIX + it } + withdrawnBuiltIn + ended
         val entries =
             updatedMailbox(decodeMailbox(saved), current, gone, nowMs) { id ->
                 builtInMessage(id) != null || id in signed

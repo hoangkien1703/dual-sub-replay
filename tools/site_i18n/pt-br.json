@@ -158,7 +158,7 @@
       },
       {
         "title": "Privado por padrão",
-        "body": "Sem conta, sem rastreamento, sem anúncios. Nada do que você assiste é enviado a servidores do projeto."
+        "body": "Sem rastreamento ou anúncios. Não é preciso ter conta."
       }
     ],
     "shot_alt": "Vídeo de entrevista na horizontal com legendas em inglês e tradução em vietnamita abaixo"
@@ -184,7 +184,7 @@
     "items": [
       {
         "q": "O Linami é gratuito?",
-        "a": "Sim. O Linami é gratuito e de código aberto. Não há anúncios, assinaturas ou contas, e nenhuma chave de API é necessária."
+        "a": "Sim. O Linami é gratuito e de código aberto. Você pode estudar sem conta ou chave de API."
       },
       {
         "q": "Como mostrar duas legendas ao mesmo tempo no YouTube para Android?",
@@ -220,7 +220,7 @@
       },
       {
         "q": "A tradução envia minhas legendas para um servidor?",
-        "a": "Por padrão, o texto das legendas vai para o Google Tradutor para oferecer a melhor qualidade. Desative Google Tradutor (online) em Configurações → Tradução e o Google ML Kit traduz no próprio celular. O projeto não opera servidores nem coleta análises."
+        "a": "Por padrão, o texto das legendas vai para o Google Tradutor para oferecer a melhor qualidade. Desative Google Tradutor (online) em Configurações → Tradução e o Google ML Kit traduz no próprio celular."
       }
     ]
   },

@@ -2,138 +2,6 @@
   "schema": 1,
   "messages": [
     {
-      "id": "play-test-status",
-      "live": "play-test",
-      "build": "play",
-      "until": "2027-01-31",
-      "keep_until": "2027-01-31",
-      "title": {
-        "en": "Google Play test: {status_title}",
-        "vi": "Thử nghiệm Google Play: {status_title}",
-        "es": "Prueba de Google Play: {status_title}",
-        "pt-BR": "Teste do Google Play: {status_title}",
-        "id": "Uji Google Play: {status_title}",
-        "ja": "Google Play テスト：{status_title}",
-        "ko": "Google Play 테스트: {status_title}",
-        "zh-CN": "Google Play 测试：{status_title}",
-        "az": "Google Play testi: {status_title}"
-      },
-      "body": {
-        "en": "Hi, and thank you for testing DualSub Replay on Google Play!\n\n{status_lines}\n\nGoogle asks every new app to run a 14-day test with at least 12 testers before it can go public. Please keep the test app installed until the end. Using it now and then helps too.\n\nOne small favor: tell us one thing about the app. A bug, an idea, or just \"it works for me\" all help, because Google asks us what our testers told us.\n\nThank you for helping us get there!\nThe DualSub Replay Team",
-        "vi": "Chào bạn, cảm ơn bạn đã thử nghiệm DualSub Replay trên Google Play!\n\n{status_lines}\n\nGoogle yêu cầu mọi ứng dụng mới chạy thử nghiệm 14 ngày với ít nhất 12 người trước khi được phát hành công khai. Bạn hãy giữ ứng dụng thử nghiệm đến hết đợt nhé. Thỉnh thoảng mở ứng dụng ra dùng cũng giúp ích nhiều.\n\nNhờ bạn một việc nhỏ: hãy nói cho chúng mình một điều về ứng dụng. Một lỗi, một ý tưởng, hay chỉ là \"mình dùng ổn\" đều có ích, vì Google sẽ hỏi chúng mình người thử nghiệm đã góp ý những gì.\n\nCảm ơn bạn đã giúp chúng mình đi đến đích!\nĐội ngũ DualSub Replay",
-        "es": "¡Hola, y gracias por probar DualSub Replay en Google Play!\n\n{status_lines}\n\nGoogle pide que toda app nueva haga una prueba de 14 días con al menos 12 probadores antes de publicarse. Mantén instalada la app de prueba hasta el final. Usarla de vez en cuando también ayuda.\n\nUn pequeño favor: cuéntanos una cosa sobre la app. Un error, una idea o simplemente \"me funciona bien\" sirven, porque Google nos pregunta qué nos dijeron nuestros probadores.\n\n¡Gracias por ayudarnos a llegar!\nEl equipo de DualSub Replay",
-        "pt-BR": "Olá, e obrigado por testar o DualSub Replay no Google Play!\n\n{status_lines}\n\nO Google pede que todo app novo faça um teste de 14 dias com pelo menos 12 testadores antes de ser publicado. Mantenha o app de teste instalado até o fim. Usá-lo de vez em quando também ajuda.\n\nUm pequeno favor: conte para nós uma coisa sobre o app. Um bug, uma ideia ou só \"funciona para mim\" já ajudam, porque o Google pergunta o que nossos testadores nos disseram.\n\nObrigado por nos ajudar a chegar lá!\nEquipe DualSub Replay",
-        "id": "Halo, terima kasih sudah menguji DualSub Replay di Google Play!\n\n{status_lines}\n\nGoogle meminta setiap aplikasi baru menjalani uji coba 14 hari dengan setidaknya 12 penguji sebelum bisa dirilis untuk umum. Tolong biarkan aplikasi uji coba tetap terpasang sampai selesai. Sesekali memakainya juga membantu.\n\nSatu permintaan kecil: ceritakan satu hal tentang aplikasi ini. Bug, ide, atau sekadar \"berjalan lancar\" semuanya membantu, karena Google menanyakan apa kata para penguji kami.\n\nTerima kasih sudah membantu kami sampai ke sana!\nTim DualSub Replay",
-        "ja": "こんにちは。Google Play で DualSub Replay をテストしてくださり、ありがとうございます！\n\n{status_lines}\n\nGoogle は新しいアプリを一般公開する前に、12 人以上のテスターによる 14 日間のテストを求めています。最後までテスト版アプリをインストールしたままにしてください。ときどき使っていただけるとさらに助かります。\n\nひとつお願いがあります。アプリについて何かひとつ教えてください。バグでも、アイデアでも、「問題なく使えています」だけでも大丈夫です。Google から、テスターにどんな意見をもらったか聞かれるからです。\n\nご協力ありがとうございます！\nDualSub Replay チーム",
-        "ko": "안녕하세요, Google Play에서 DualSub Replay를 테스트해 주셔서 감사합니다!\n\n{status_lines}\n\nGoogle은 새 앱이 정식 출시되기 전에 12명 이상의 테스터와 14일 동안 테스트하도록 요구해요. 끝날 때까지 테스트 앱을 지우지 말아 주세요. 가끔 사용해 주시면 더 큰 도움이 돼요.\n\n작은 부탁이 있어요. 앱에 대해 한 가지만 알려 주세요. 버그, 아이디어, 또는 \"잘 돼요\"라는 한마디도 좋아요. Google이 테스터들에게 어떤 의견을 받았는지 물어보거든요.\n\n도와주셔서 감사합니다!\nDualSub Replay 팀",
-        "zh-CN": "你好，感谢你在 Google Play 上测试 DualSub Replay！\n\n{status_lines}\n\nGoogle 要求每个新应用在公开发布前，先由至少 12 位测试者进行 14 天的测试。请在测试结束前保留测试版应用。平时偶尔打开用一用，也很有帮助。\n\n有个小小的请求：告诉我们一件关于这个应用的事。一个问题、一个想法，或者只是一句“我用着没问题”都很有用，因为 Google 会问我们测试者反馈了什么。\n\n谢谢你帮助我们走到这一步！\nDualSub Replay 团队",
-        "az": "Salam, DualSub Replay-i Google Play-də test etdiyiniz üçün təşəkkür edirik!\n\n{status_lines}\n\nGoogle hər yeni tətbiqdən hamı üçün açılmazdan əvvəl ən azı 12 test iştirakçısı ilə 14 günlük test tələb edir. Xahiş edirik, test tətbiqini sona qədər silməyin. Arabir istifadə etmək də kömək edir.\n\nKiçik bir xahişimiz var: tətbiq haqqında bizə bir şey deyin. Bir xəta, bir ideya və ya sadəcə \"mənim üçün işləyir\" yazmaq da kömək edir, çünki Google test iştirakçılarımızın nə dediyini soruşur.\n\nBizə kömək etdiyiniz üçün təşəkkür edirik!\nDualSub Replay komandası"
-      },
-      "links": [
-        {
-          "label": {
-            "en": "Write on Google Play",
-            "vi": "Viết trên Google Play",
-            "es": "Escribir en Google Play",
-            "pt-BR": "Escrever no Google Play",
-            "id": "Tulis di Google Play",
-            "ja": "Google Play に書く",
-            "ko": "Google Play에 남기기",
-            "zh-CN": "在 Google Play 留言",
-            "az": "Google Play-də yazın"
-          },
-          "url": "https://play.google.com/store/apps/details?id=com.kienhoang.dualsubreplay.play"
-        },
-        {
-          "label": {
-            "en": "Write on GitHub",
-            "vi": "Viết trên GitHub",
-            "es": "Escribir en GitHub",
-            "pt-BR": "Escrever no GitHub",
-            "id": "Tulis di GitHub",
-            "ja": "GitHub に書く",
-            "ko": "GitHub에 남기기",
-            "zh-CN": "在 GitHub 留言",
-            "az": "GitHub-da yazın"
-          },
-          "url": "https://github.com/hoangkien1703/dual-sub-replay/discussions/259"
-        }
-      ]
-    },
-    {
-      "id": "play-test-invite",
-      "live": "play-test",
-      "build": "github",
-      "until": "2027-01-31",
-      "keep_until": "2027-01-31",
-      "title": {
-        "en": "Google Play test: {status_title}",
-        "vi": "Thử nghiệm Google Play: {status_title}",
-        "es": "Prueba de Google Play: {status_title}",
-        "pt-BR": "Teste do Google Play: {status_title}",
-        "id": "Uji Google Play: {status_title}",
-        "ja": "Google Play テスト：{status_title}",
-        "ko": "Google Play 테스트: {status_title}",
-        "zh-CN": "Google Play 测试：{status_title}",
-        "az": "Google Play testi: {status_title}"
-      },
-      "body": {
-        "en": "DualSub Replay is on its way to Google Play!\n\n{status_lines}\n\nGoogle asks every new app to run a 14-day test with at least 12 testers before it can go public. Thank you to everyone who joined! More testers are still welcome, in case someone leaves before the end. The Play version installs next to this one, so you can keep both.\n\nThe DualSub Replay Team",
-        "vi": "DualSub Replay sắp có mặt trên Google Play!\n\n{status_lines}\n\nGoogle yêu cầu mọi ứng dụng mới chạy thử nghiệm 14 ngày với ít nhất 12 người trước khi được phát hành công khai. Cảm ơn tất cả các bạn đã tham gia! Chúng mình vẫn chào đón thêm người thử nghiệm, phòng khi có ai rời đi trước khi kết thúc. Bản Play cài song song với bản này, nên bạn có thể giữ cả hai.\n\nĐội ngũ DualSub Replay",
-        "es": "¡DualSub Replay está en camino a Google Play!\n\n{status_lines}\n\nGoogle pide que toda app nueva haga una prueba de 14 días con al menos 12 probadores antes de publicarse. ¡Gracias a todos los que se unieron! Todavía son bienvenidos más probadores, por si alguien se va antes del final. La versión de Play se instala junto a esta, así que puedes tener ambas.\n\nEl equipo de DualSub Replay",
-        "pt-BR": "O DualSub Replay está a caminho do Google Play!\n\n{status_lines}\n\nO Google pede que todo app novo faça um teste de 14 dias com pelo menos 12 testadores antes de ser publicado. Obrigado a todos que entraram! Mais testadores ainda são bem-vindos, caso alguém saia antes do fim. A versão do Play é instalada ao lado desta, então você pode ficar com as duas.\n\nEquipe DualSub Replay",
-        "id": "DualSub Replay sedang menuju Google Play!\n\n{status_lines}\n\nGoogle meminta setiap aplikasi baru menjalani uji coba 14 hari dengan setidaknya 12 penguji sebelum bisa dirilis untuk umum. Terima kasih untuk semua yang sudah bergabung! Penguji tambahan masih sangat diterima, untuk berjaga-jaga jika ada yang keluar sebelum selesai. Versi Play terpasang berdampingan dengan versi ini, jadi kamu bisa memakai keduanya.\n\nTim DualSub Replay",
-        "ja": "DualSub Replay がまもなく Google Play に登場します！\n\n{status_lines}\n\nGoogle は新しいアプリを一般公開する前に、12 人以上のテスターによる 14 日間のテストを求めています。参加してくださった皆さん、ありがとうございます！途中で抜ける人がいても大丈夫なように、テスターはまだ募集中です。Play 版はこのアプリと別にインストールされるので、両方使えます。\n\nDualSub Replay チーム",
-        "ko": "DualSub Replay가 곧 Google Play에 나와요!\n\n{status_lines}\n\nGoogle은 새 앱이 정식 출시되기 전에 12명 이상의 테스터와 14일 동안 테스트하도록 요구해요. 참여해 주신 모든 분께 감사드려요! 중간에 나가는 분이 있을 수 있어서 테스터는 계속 환영이에요. Play 버전은 이 앱과 따로 설치되니 둘 다 사용할 수 있어요.\n\nDualSub Replay 팀",
-        "zh-CN": "DualSub Replay 即将登陆 Google Play！\n\n{status_lines}\n\nGoogle 要求每个新应用在公开发布前，先由至少 12 位测试者进行 14 天的测试。感谢每一位加入的朋友！我们仍然欢迎更多测试者，以防有人中途退出。Play 版会和这个版本并存安装，你可以两个都保留。\n\nDualSub Replay 团队",
-        "az": "DualSub Replay Google Play-ə yola çıxır!\n\n{status_lines}\n\nGoogle hər yeni tətbiqdən hamı üçün açılmazdan əvvəl ən azı 12 test iştirakçısı ilə 14 günlük test tələb edir. Qoşulan hər kəsə təşəkkür edirik! Kimsə sona qədər qalmasa deyə, yeni test iştirakçılarını hələ də gözləyirik. Play versiyası bu versiyanın yanında quraşdırılır, ona görə hər ikisini saxlaya bilərsiniz.\n\nDualSub Replay komandası"
-      },
-      "links": [
-        {
-          "label": {
-            "en": "Join the group",
-            "vi": "Tham gia nhóm",
-            "es": "Unirse al grupo",
-            "pt-BR": "Entrar no grupo",
-            "id": "Gabung ke grup",
-            "ja": "グループに参加",
-            "ko": "그룹 가입",
-            "zh-CN": "加入群组",
-            "az": "Qrupa qoşul"
-          },
-          "url": "https://groups.google.com/g/dualsub-replay-testers"
-        },
-        {
-          "label": {
-            "en": "Join the test",
-            "vi": "Tham gia thử",
-            "es": "Unirse a la prueba",
-            "pt-BR": "Entrar no teste",
-            "id": "Gabung ke pengujian",
-            "ja": "テストに参加",
-            "ko": "테스트 참여",
-            "zh-CN": "加入测试",
-            "az": "Sınağa qoşul"
-          },
-          "url": "https://play.google.com/apps/testing/com.kienhoang.dualsubreplay.play"
-        },
-        {
-          "label": {
-            "en": "Talk on GitHub",
-            "vi": "Thảo luận trên GitHub",
-            "es": "Comentar en GitHub",
-            "pt-BR": "Conversar no GitHub",
-            "id": "Diskusi di GitHub",
-            "ja": "GitHub で話し合う",
-            "ko": "GitHub에서 토론",
-            "zh-CN": "在 GitHub 上讨论",
-            "az": "GitHub-da müzakirə et"
-          },
-          "url": "https://github.com/hoangkien1703/dual-sub-replay/discussions/259"
-        }
-      ]
-    },
-    {
       "id": "christmas-2026",
       "from": "2026-12-23",
       "until": "2026-12-26",
@@ -202,6 +70,80 @@
           "url": "https://hoangkien1703.github.io/dual-sub-replay/discord/"
         }
       ]
+    },
+    {
+      "id": "linami-name",
+      "build": "github",
+      "until": "2027-01-31",
+      "title": {
+        "en": "DualSub Replay is becoming Linami",
+        "vi": "DualSub Replay sắp đổi tên thành Linami",
+        "es": "DualSub Replay pasa a llamarse Linami",
+        "pt-BR": "O DualSub Replay vai se chamar Linami",
+        "id": "DualSub Replay akan menjadi Linami",
+        "ja": "DualSub Replay は Linami に変わります",
+        "ko": "DualSub Replay가 Linami로 바뀌어요",
+        "zh-CN": "DualSub Replay 即将更名为 Linami",
+        "az": "DualSub Replay Linami olur"
+      },
+      "body": {
+        "en": "Hi everyone,\n\nWe have two big updates to share with you today.\n\nFirst, DualSub Replay is getting a new name and logo. With version 1.13.2, the app officially becomes Linami, a fresh identity built for where we're headed next. It's still the same app from the same people. The update will install right over your current version, and all of your saved words and settings will stay safely in place.\n\nSecond, we've been approved to publish on Google Play! The app isn't public on the Play Store just yet. We're getting the Linami release ready first, and we'll let you know as soon as you can download it.\n\nA huge thank you to every tester who joined and kept the app installed, and to everyone who reported a bug, shared an idea, or told a friend. You truly made this happen.\n\nWarmly,\nThe Linami team (formerly DualSub Replay)",
+        "vi": "Chào mọi người,\n\nHôm nay chúng mình có hai tin lớn muốn chia sẻ với các bạn.\n\nThứ nhất, DualSub Replay có tên và logo mới. Từ phiên bản 1.13.2, ứng dụng chính thức trở thành Linami, một diện mạo mới cho hành trình phía trước của chúng mình. Vẫn là ứng dụng ấy, vẫn những người ấy làm ra. Bản cập nhật sẽ cài đè ngay lên phiên bản bạn đang dùng, còn toàn bộ từ đã lưu và cài đặt của bạn vẫn được giữ nguyên an toàn.\n\nThứ hai, chúng mình đã được chấp thuận phát hành trên Google Play! Hiện ứng dụng chưa được mở công khai trên Play Store. Chúng mình đang chuẩn bị bản phát hành Linami trước, và sẽ báo cho bạn ngay khi có thể tải về.\n\nCảm ơn thật nhiều đến từng người thử nghiệm đã tham gia và giữ ứng dụng trên máy, cùng tất cả những ai đã báo lỗi, chia sẻ ý tưởng hay giới thiệu cho bạn bè. Chính các bạn đã làm nên điều này.\n\nThân mến,\nĐội ngũ Linami (trước đây là DualSub Replay)",
+        "es": "Hola a todos:\n\nHoy tenemos dos grandes novedades para compartir con ustedes.\n\nLa primera: DualSub Replay estrena nombre y logo. Con la versión 1.13.2, la app pasa a ser oficialmente Linami, una identidad renovada, pensada para lo que viene. Sigue siendo la misma app, hecha por las mismas personas. La actualización se instalará directamente sobre la versión que ya tienes, y todas tus palabras guardadas y tus ajustes seguirán a salvo en su lugar.\n\nLa segunda: ¡ya tenemos la aprobación para publicar en Google Play! La app todavía no está disponible para todo el mundo en Play Store. Primero estamos preparando el lanzamiento de Linami, y te avisaremos en cuanto puedas descargarla.\n\nMuchísimas gracias a cada persona que se unió a la prueba y mantuvo la app instalada, y a todos los que informaron de un error, compartieron una idea o le hablaron de la app a un amigo. De verdad, ustedes lo hicieron posible.\n\nCon cariño,\nEl equipo de Linami (antes DualSub Replay)",
+        "pt-BR": "Olá a todos,\n\nHoje temos duas grandes novidades para contar a vocês.\n\nA primeira: o DualSub Replay está ganhando um novo nome e um novo logo. Com a versão 1.13.2, o app passa a ser oficialmente o Linami, uma identidade nova, feita para o que vem pela frente. É o mesmo app, feito pelas mesmas pessoas. A atualização será instalada direto por cima da sua versão atual, e todas as suas palavras salvas e configurações continuarão guardadas com segurança.\n\nA segunda: fomos aprovados para publicar no Google Play! O app ainda não está disponível para todos na Play Store. Primeiro estamos preparando o lançamento do Linami, e avisaremos assim que você puder baixá-lo.\n\nUm enorme obrigado a cada pessoa que entrou no teste e manteve o app instalado, e a todos que relataram um bug, compartilharam uma ideia ou falaram do app para um amigo. Vocês realmente tornaram isso possível.\n\nCom carinho,\nEquipe Linami (antes DualSub Replay)",
+        "id": "Halo semuanya,\n\nHari ini kami punya dua kabar besar untuk kalian.\n\nPertama, DualSub Replay mendapat nama dan logo baru. Dengan versi 1.13.2, aplikasi ini resmi menjadi Linami, identitas baru untuk langkah kami selanjutnya. Ini tetap aplikasi yang sama, dari orang-orang yang sama. Pembaruan akan langsung dipasang menimpa versimu saat ini, dan semua kata tersimpan serta setelanmu tetap aman di tempatnya.\n\nKedua, kami sudah disetujui untuk merilis aplikasi di Google Play! Aplikasinya belum dibuka untuk umum di Play Store. Kami sedang menyiapkan rilis Linami lebih dulu, dan kami akan memberi tahu begitu kamu bisa mengunduhnya.\n\nTerima kasih banyak untuk setiap penguji yang bergabung dan tetap memasang aplikasinya, dan untuk semua yang melaporkan bug, berbagi ide, atau memberi tahu teman. Semua ini benar-benar terwujud berkat kalian.\n\nSalam hangat,\nTim Linami (dulu DualSub Replay)",
+        "ja": "皆さん、こんにちは。\n\n今日は、大きなお知らせが 2 つあります。\n\n1 つ目は、DualSub Replay の名前とロゴが新しくなることです。バージョン 1.13.2 で、アプリは正式に Linami になります。これからの歩みに向けた、新しい姿です。これまでと同じメンバーが作る、同じアプリです。アップデートは今お使いのバージョンにそのまま上書きでインストールされ、保存した単語や設定はすべて安全に残ります。\n\n2 つ目は、Google Play での公開が承認されたことです！Play ストアでの一般公開はまだです。先に Linami のリリースを準備しているところで、ダウンロードできるようになったらすぐにお知らせします。\n\nテストに参加し、アプリをインストールしたままにしてくださったテスターの皆さん、そして問題の報告やアイデアの共有、お友だちへの紹介をしてくださった皆さん、本当にありがとうございます。皆さんのおかげで実現しました。\n\n心を込めて\nLinami チーム（旧 DualSub Replay）",
+        "ko": "여러분, 안녕하세요.\n\n오늘은 두 가지 큰 소식을 전해 드리려고 해요.\n\n첫째, DualSub Replay의 이름과 로고가 새로워져요. 1.13.2 버전부터 앱 이름이 정식으로 Linami가 돼요. 앞으로 나아갈 길에 맞춘 새로운 모습이에요. 같은 사람들이 만드는 같은 앱이에요. 업데이트는 지금 쓰시는 버전 위에 바로 설치되고, 저장한 단어와 설정은 모두 안전하게 그대로 남아요.\n\n둘째, Google Play에 앱을 출시해도 된다는 승인을 받았어요! 아직 Play 스토어에 모두에게 공개된 것은 아니에요. 먼저 Linami 출시를 준비하고 있고, 다운로드할 수 있게 되면 바로 알려 드릴게요.\n\n테스트에 참여하고 앱을 계속 설치해 두신 모든 테스터분들, 그리고 버그를 알려 주시거나 아이디어를 나눠 주시거나 친구에게 소개해 주신 모든 분께 진심으로 감사드려요. 정말 여러분 덕분에 이룰 수 있었어요.\n\n따뜻한 마음을 담아,\nLinami 팀 (구 DualSub Replay)",
+        "zh-CN": "大家好：\n\n今天我们有两个重大消息要和大家分享。\n\n第一，DualSub Replay 有了新名字和新图标。从 1.13.2 版本起，应用正式更名为 Linami，以全新的形象迎接我们接下来的旅程。它还是原来的应用，还是原来的团队。更新会直接覆盖安装到你现有的版本上，你保存的所有单词和设置都会安全保留。\n\n第二，我们已获准在 Google Play 上发布应用！目前它还没有在 Play 商店公开上架。我们正在优先准备 Linami 的发布，一旦可以下载，就会第一时间告诉你。\n\n衷心感谢每一位加入测试并一直保留应用的测试者，也感谢每一位反馈问题、分享想法或把应用推荐给朋友的人。是你们真正让这一切成为现实。\n\n致以温暖的问候，\nLinami 团队（原 DualSub Replay）",
+        "az": "Hamıya salam,\n\nBu gün sizinlə bölüşmək istədiyimiz iki böyük xəbərimiz var.\n\nBirincisi, DualSub Replay-in yeni adı və loqosu olur. 1.13.2 versiyası ilə tətbiq rəsmi olaraq Linami olur: bu, qarşıdakı yolumuz üçün yaradılmış yeni simadır. Bu, eyni insanların hazırladığı eyni tətbiqdir. Yeniləmə birbaşa sizdəki versiyanın üzərinə quraşdırılacaq, bütün saxlanmış sözləriniz və ayarlarınız etibarlı şəkildə yerində qalacaq.\n\nİkincisi, tətbiqi Google Play-də dərc etməyimiz təsdiqləndi! Tətbiq Play Store-da hələ hamı üçün açıq deyil. Əvvəlcə Linami buraxılışını hazırlayırıq və onu endirmək mümkün olan kimi sizə xəbər verəcəyik.\n\nTestə qoşulan və tətbiqi silməyən hər bir test iştirakçısına, həmçinin xəta bildirən, ideya bölüşən və ya tətbiqi dostuna tövsiyə edən hər kəsə çox təşəkkür edirik. Bunu həqiqətən siz mümkün etdiniz.\n\nHörmətlə,\nLinami komandası (əvvəlki DualSub Replay)"
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Read it on GitHub",
+            "vi": "Đọc trên GitHub",
+            "es": "Leer en GitHub",
+            "pt-BR": "Ler no GitHub",
+            "id": "Baca di GitHub",
+            "ja": "GitHub で読む",
+            "ko": "GitHub에서 읽기",
+            "zh-CN": "在 GitHub 上阅读",
+            "az": "GitHub-da oxuyun"
+          },
+          "url": "https://github.com/hoangkien1703/dual-sub-replay/discussions/582"
+        }
+      ]
+    },
+    {
+      "id": "linami-name-play",
+      "build": "play",
+      "until": "2027-01-31",
+      "title": {
+        "en": "DualSub Replay is becoming Linami",
+        "vi": "DualSub Replay sắp đổi tên thành Linami",
+        "es": "DualSub Replay pasa a llamarse Linami",
+        "pt-BR": "O DualSub Replay vai se chamar Linami",
+        "id": "DualSub Replay akan menjadi Linami",
+        "ja": "DualSub Replay は Linami に変わります",
+        "ko": "DualSub Replay가 Linami로 바뀌어요",
+        "zh-CN": "DualSub Replay 即将更名为 Linami",
+        "az": "DualSub Replay Linami olur"
+      },
+      "body": {
+        "en": "Hi everyone,\n\nWe have two big updates to share with you today.\n\nFirst, DualSub Replay is getting a new name and logo. In an upcoming update, the app will officially become Linami, a fresh identity built for where we're headed next. It's still the same app from the same people. The update will install right over your current version, and all of your saved words and settings will stay safely in place.\n\nSecond, we've been approved to publish on Google Play! The app isn't public on the Play Store just yet. We're getting the Linami release ready first, and we'll let you know as soon as you can download it.\n\nA huge thank you to every tester who joined and kept the app installed, and to everyone who reported a bug, shared an idea, or told a friend. You truly made this happen.\n\nWarmly,\nThe Linami team (formerly DualSub Replay)",
+        "vi": "Chào mọi người,\n\nHôm nay chúng mình có hai tin lớn muốn chia sẻ với các bạn.\n\nThứ nhất, DualSub Replay có tên và logo mới. Trong một bản cập nhật sắp tới, ứng dụng sẽ chính thức trở thành Linami, một diện mạo mới cho hành trình phía trước của chúng mình. Vẫn là ứng dụng ấy, vẫn những người ấy làm ra. Bản cập nhật sẽ cài đè ngay lên phiên bản bạn đang dùng, còn toàn bộ từ đã lưu và cài đặt của bạn vẫn được giữ nguyên an toàn.\n\nThứ hai, chúng mình đã được chấp thuận phát hành trên Google Play! Hiện ứng dụng chưa được mở công khai trên Play Store. Chúng mình đang chuẩn bị bản phát hành Linami trước, và sẽ báo cho bạn ngay khi có thể tải về.\n\nCảm ơn thật nhiều đến từng người thử nghiệm đã tham gia và giữ ứng dụng trên máy, cùng tất cả những ai đã báo lỗi, chia sẻ ý tưởng hay giới thiệu cho bạn bè. Chính các bạn đã làm nên điều này.\n\nThân mến,\nĐội ngũ Linami (trước đây là DualSub Replay)",
+        "es": "Hola a todos:\n\nHoy tenemos dos grandes novedades para compartir con ustedes.\n\nLa primera: DualSub Replay estrena nombre y logo. En una próxima actualización, la app pasará a ser oficialmente Linami, una identidad renovada, pensada para lo que viene. Sigue siendo la misma app, hecha por las mismas personas. La actualización se instalará directamente sobre la versión que ya tienes, y todas tus palabras guardadas y tus ajustes seguirán a salvo en su lugar.\n\nLa segunda: ¡ya tenemos la aprobación para publicar en Google Play! La app todavía no está disponible para todo el mundo en Play Store. Primero estamos preparando el lanzamiento de Linami, y te avisaremos en cuanto puedas descargarla.\n\nMuchísimas gracias a cada persona que se unió a la prueba y mantuvo la app instalada, y a todos los que informaron de un error, compartieron una idea o le hablaron de la app a un amigo. De verdad, ustedes lo hicieron posible.\n\nCon cariño,\nEl equipo de Linami (antes DualSub Replay)",
+        "pt-BR": "Olá a todos,\n\nHoje temos duas grandes novidades para contar a vocês.\n\nA primeira: o DualSub Replay está ganhando um novo nome e um novo logo. Em uma próxima atualização, o app vai passar a ser oficialmente o Linami, uma identidade nova, feita para o que vem pela frente. É o mesmo app, feito pelas mesmas pessoas. A atualização será instalada direto por cima da sua versão atual, e todas as suas palavras salvas e configurações continuarão guardadas com segurança.\n\nA segunda: fomos aprovados para publicar no Google Play! O app ainda não está disponível para todos na Play Store. Primeiro estamos preparando o lançamento do Linami, e avisaremos assim que você puder baixá-lo.\n\nUm enorme obrigado a cada pessoa que entrou no teste e manteve o app instalado, e a todos que relataram um bug, compartilharam uma ideia ou falaram do app para um amigo. Vocês realmente tornaram isso possível.\n\nCom carinho,\nEquipe Linami (antes DualSub Replay)",
+        "id": "Halo semuanya,\n\nHari ini kami punya dua kabar besar untuk kalian.\n\nPertama, DualSub Replay mendapat nama dan logo baru. Dalam pembaruan mendatang, aplikasi ini akan resmi menjadi Linami, identitas baru untuk langkah kami selanjutnya. Ini tetap aplikasi yang sama, dari orang-orang yang sama. Pembaruan akan langsung dipasang menimpa versimu saat ini, dan semua kata tersimpan serta setelanmu tetap aman di tempatnya.\n\nKedua, kami sudah disetujui untuk merilis aplikasi di Google Play! Aplikasinya belum dibuka untuk umum di Play Store. Kami sedang menyiapkan rilis Linami lebih dulu, dan kami akan memberi tahu begitu kamu bisa mengunduhnya.\n\nTerima kasih banyak untuk setiap penguji yang bergabung dan tetap memasang aplikasinya, dan untuk semua yang melaporkan bug, berbagi ide, atau memberi tahu teman. Semua ini benar-benar terwujud berkat kalian.\n\nSalam hangat,\nTim Linami (dulu DualSub Replay)",
+        "ja": "皆さん、こんにちは。\n\n今日は、大きなお知らせが 2 つあります。\n\n1 つ目は、DualSub Replay の名前とロゴが新しくなることです。今後のアップデートで、アプリは正式に Linami になります。これからの歩みに向けた、新しい姿です。これまでと同じメンバーが作る、同じアプリです。アップデートは今お使いのバージョンにそのまま上書きでインストールされ、保存した単語や設定はすべて安全に残ります。\n\n2 つ目は、Google Play での公開が承認されたことです！Play ストアでの一般公開はまだです。先に Linami のリリースを準備しているところで、ダウンロードできるようになったらすぐにお知らせします。\n\nテストに参加し、アプリをインストールしたままにしてくださったテスターの皆さん、そして問題の報告やアイデアの共有、お友だちへの紹介をしてくださった皆さん、本当にありがとうございます。皆さんのおかげで実現しました。\n\n心を込めて\nLinami チーム（旧 DualSub Replay）",
+        "ko": "여러분, 안녕하세요.\n\n오늘은 두 가지 큰 소식을 전해 드리려고 해요.\n\n첫째, DualSub Replay의 이름과 로고가 새로워져요. 다가오는 업데이트에서 앱 이름이 정식으로 Linami가 돼요. 앞으로 나아갈 길에 맞춘 새로운 모습이에요. 같은 사람들이 만드는 같은 앱이에요. 업데이트는 지금 쓰시는 버전 위에 바로 설치되고, 저장한 단어와 설정은 모두 안전하게 그대로 남아요.\n\n둘째, Google Play에 앱을 출시해도 된다는 승인을 받았어요! 아직 Play 스토어에 모두에게 공개된 것은 아니에요. 먼저 Linami 출시를 준비하고 있고, 다운로드할 수 있게 되면 바로 알려 드릴게요.\n\n테스트에 참여하고 앱을 계속 설치해 두신 모든 테스터분들, 그리고 버그를 알려 주시거나 아이디어를 나눠 주시거나 친구에게 소개해 주신 모든 분께 진심으로 감사드려요. 정말 여러분 덕분에 이룰 수 있었어요.\n\n따뜻한 마음을 담아,\nLinami 팀 (구 DualSub Replay)",
+        "zh-CN": "大家好：\n\n今天我们有两个重大消息要和大家分享。\n\n第一，DualSub Replay 有了新名字和新图标。在即将到来的更新中，应用将正式更名为 Linami，以全新的形象迎接我们接下来的旅程。它还是原来的应用，还是原来的团队。更新会直接覆盖安装到你现有的版本上，你保存的所有单词和设置都会安全保留。\n\n第二，我们已获准在 Google Play 上发布应用！目前它还没有在 Play 商店公开上架。我们正在优先准备 Linami 的发布，一旦可以下载，就会第一时间告诉你。\n\n衷心感谢每一位加入测试并一直保留应用的测试者，也感谢每一位反馈问题、分享想法或把应用推荐给朋友的人。是你们真正让这一切成为现实。\n\n致以温暖的问候，\nLinami 团队（原 DualSub Replay）",
+        "az": "Hamıya salam,\n\nBu gün sizinlə bölüşmək istədiyimiz iki böyük xəbərimiz var.\n\nBirincisi, DualSub Replay-in yeni adı və loqosu olur. Qarşıdakı yeniləmələrdən birində tətbiq rəsmi olaraq Linami olacaq: bu, qarşıdakı yolumuz üçün yaradılmış yeni simadır. Bu, eyni insanların hazırladığı eyni tətbiqdir. Yeniləmə birbaşa sizdəki versiyanın üzərinə quraşdırılacaq, bütün saxlanmış sözləriniz və ayarlarınız etibarlı şəkildə yerində qalacaq.\n\nİkincisi, tətbiqi Google Play-də dərc etməyimiz təsdiqləndi! Tətbiq Play Store-da hələ hamı üçün açıq deyil. Əvvəlcə Linami buraxılışını hazırlayırıq və onu endirmək mümkün olan kimi sizə xəbər verəcəyik.\n\nTestə qoşulan və tətbiqi silməyən hər bir test iştirakçısına, həmçinin xəta bildirən, ideya bölüşən və ya tətbiqi dostuna tövsiyə edən hər kəsə çox təşəkkür edirik. Bunu həqiqətən siz mümkün etdiniz.\n\nHörmətlə,\nLinami komandası (əvvəlki DualSub Replay)"
+      }
     }
+  ],
+  "withdrawn": [
+    "play-test-status",
+    "play-test-invite"
   ]
 }

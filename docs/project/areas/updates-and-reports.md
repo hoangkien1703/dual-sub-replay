@@ -56,7 +56,8 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
   in Trash (Restore, Delete forever, Empty Trash), then go for good ([spec](../../specs/2026-12-10-inbox-long-press-and-trash.md)).
   The envelope's number and the ☰ dot count only unread messages that came after the inbox was last opened (a look at
   the list clears them; rows stay bold until opened), and the inbox's ✓✓ icon marks all read after a confirm
-  ([spec](../../specs/2026-12-14-mailbox-seen-and-mark-all-read.md)). Its messages are built-in ones the switches turn on, and **signed messages**
+  ([spec](../../specs/2026-12-14-mailbox-seen-and-mark-all-read.md)). Its messages are built-in ones the switches turn on (and take back: one no longer listed leaves every
+  inbox, owner request 2026-12-25), and **signed messages**
   (`data/RemoteMessages.kt`): `remote-config/messages.json`, signed by the hand-run `send-messages.yml` with the
   key in the main-only `messages` environment, read from the `messages` branch with the switches (and every hour
   while the app is open). The app shows only text its built-in public key signed, as plain text, with links only to
@@ -69,7 +70,7 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
   Updates & messages → **Messages from us** (both builds, on by default) stops new messages and the unread number.
 - Problem log (owner decision 2026-10-30, no server): `data/ProblemLog.kt` keeps the last 50 failed
   steps (Google statuses and addresses, caption step names, update problems, how many seconds
-  a slow video open held up the page or the app; never video IDs, titles or text) in the cache folder. Menu → Report a problem shows them and opens a prefilled
+  a slow video open held up the page or the app, what kept a row of videos still; never video IDs, titles or text) in the cache folder. Menu → Report a problem shows them and opens a prefilled
   GitHub bug report the person sends themselves. Background translation pauses double while Google
   refuses (3 s to 60 s) and failed background steps rest 2 to 16 minutes (`PlaybackTranslation.kt`).
 - Crash reports (owner pick 2026-12-08, [spec](../../specs/2026-12-08-crash-reports.md), no library, no
@@ -88,5 +89,8 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
 
 The Play drawer links to source and Discord. GitHub alone has the Sponsors URL and a star request.
 Keep the Play inbox destinations in CommunityLinks.kt and tools/messages.py aligned, including messages for both builds.
+The app also accepts `linamiapp.com` (setup links and message buttons), but `tools/messages.py` refuses it on purpose:
+versions up to v1.13.2 drop a message with that address, and the old address forwards to the new one.
+The setup page's Copy link always gives the `github.io` address, the only one those versions accept when pasted.
 Play setup links use ?play before the private fragment so the web fallback opens Google Play.
 See [acceptance criteria](../../specs/2026-12-18-play-community-links.md).

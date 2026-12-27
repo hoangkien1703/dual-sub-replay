@@ -162,7 +162,10 @@ internal val WEB_PLAYBACK_SNAPSHOT_INSTALL_SCRIPT: String =
                 .some(isVisible);
             });
         }
-        const controlsVisible = !!player && (
+        // YouTube's mobile page draws its buttons in its own layer, which has `fadein` exactly while they show.
+        // The older player under it keeps other classes then, so it answers only where that layer is missing.
+        const mobileControls = document.getElementById('player-control-overlay');
+        const controlsVisible = mobileControls ? mobileControls.classList.contains('fadein') : !!player && (
           player.classList.contains('ytp-paused') ||
           player.classList.contains('ytp-scrubbing') ||
           !player.classList.contains('ytp-autohide') ||
