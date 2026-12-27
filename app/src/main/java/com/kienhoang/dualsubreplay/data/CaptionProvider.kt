@@ -41,3 +41,17 @@ internal fun meansNoCaptionsAtAll(
     downloadError: Throwable,
     pageProblem: PageTranscriptProblem?,
 ): Boolean = pageProblem == PageTranscriptProblem.NO_TRACKS || downloadError.meansNoPublicCaptions()
+
+/** Release builds rename exception classes. Keep reports readable without including error messages or URLs. */
+internal fun Throwable.captionDownloadProblem(): String {
+    if (meansNoPublicCaptions()) return "NO_PUBLIC_CAPTIONS"
+    val causes = generateSequence(this) { it.cause }.take(8).toList()
+    return when {
+        causes.any { it is java.net.SocketTimeoutException } -> "TIMEOUT"
+        causes.any { it is java.net.UnknownHostException } -> "DNS"
+        causes.any { it is ResponseLimitExceededException } -> "RESPONSE_TOO_LARGE"
+        causes.any { it is java.io.IOException } -> "IO_ERROR"
+        causes.any { it is CaptionUnavailableException } -> "CAPTIONS_UNAVAILABLE"
+        else -> "UNKNOWN"
+    }
+}

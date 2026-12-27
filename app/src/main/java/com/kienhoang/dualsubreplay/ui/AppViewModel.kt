@@ -64,6 +64,7 @@ import com.kienhoang.dualsubreplay.data.VocabularyRepository
 import com.kienhoang.dualsubreplay.data.WordTap
 import com.kienhoang.dualsubreplay.data.YouTubeUrlParser
 import com.kienhoang.dualsubreplay.data.applyAiSentenceBreaks
+import com.kienhoang.dualsubreplay.data.captionDownloadProblem
 import com.kienhoang.dualsubreplay.data.captionLineStep
 import com.kienhoang.dualsubreplay.data.createSiteCaptionProvider
 import com.kienhoang.dualsubreplay.data.immersionLanguage
@@ -2111,7 +2112,7 @@ class AppViewModel internal constructor(
     ): String {
         val pageProblem = pageTranscripts.problem(videoId)
         // Only the step names and the error's kind: never the video, its title or its captions.
-        ProblemLog.record(ProblemArea.CAPTIONS, "page ${pageProblem?.name ?: "none"}; download ${downloadError.javaClass.simpleName}")
+        ProblemLog.record(ProblemArea.CAPTIONS, "page ${pageProblem?.name ?: "none"}; download ${downloadError.captionDownloadProblem()}")
         val page =
             when (pageProblem) {
                 PageTranscriptProblem.NO_ANSWER -> text(R.string.status_transcript_page_no_answer)

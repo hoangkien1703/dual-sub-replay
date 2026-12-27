@@ -11,3 +11,9 @@ Keep filtering unchanged foreign script from batches, probes and caches. When a 
 Include in the next Android release. Exercise recovery, exhausted addresses and cache behavior with offline GoogleWebTranslatorTest fixtures. The report lacks the original line and language pair, so the exact device case remains unverified.
 
 Both new regression tests failed on the original translator. All 41 translator tests passed after the fix in a standalone JVM run with Android preferences, build settings and unrelated app dependencies stubbed. Ktlint passed on both Kotlin files. Gradle could not retrieve its toolchain locally.
+
+## Follow-up from the full report
+
+Release builds also logged obfuscated exception names for failed caption downloads. Replace those names with fixed categories based on the exception and its causes. Verify that missing tracks, timeouts and unknown errors stay distinguishable without including exception text. This changes future reports only and ships with the same patch.
+
+All 48 GoogleWebTranslatorTest and ProblemLogTest cases passed in the standalone JVM harness. Ktlint found the same eight existing AppViewModel issues before and after the change.
