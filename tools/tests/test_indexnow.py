@@ -24,7 +24,7 @@ class IndexNowTest(unittest.TestCase):
         body = indexnow.payload("0" * 32, indexnow.sitemap_urls())
         folder = body["keyLocation"].rsplit("/", 1)[0] + "/"
         self.assertEqual(folder, BASE)
-        self.assertEqual(body["host"], "hoangkien1703.github.io")
+        self.assertEqual(body["host"], "linamiapp.com")
         for url in body["urlList"]:
             self.assertTrue(url.startswith(folder), url)
 

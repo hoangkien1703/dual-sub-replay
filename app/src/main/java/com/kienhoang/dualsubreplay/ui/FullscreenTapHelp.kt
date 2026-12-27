@@ -1,12 +1,7 @@
 package com.kienhoang.dualsubreplay.ui
 
-import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
-
 /** How far, in the page's px, a finger may slide on the full-screen player and still count as a tap. */
 internal const val FULLSCREEN_TAP_SLIDE_PX = 10
-
-/** The Play build leaves YouTube's touches alone. */
-internal fun steadiesFullscreenTaps(playStore: Boolean = IS_PLAY_BUILD): Boolean = !playStore
 
 /**
  * In full screen YouTube hides its buttons on the smallest finger movement, because it may be the start of its own
@@ -15,7 +10,7 @@ internal fun steadiesFullscreenTaps(playStore: Boolean = IS_PLAY_BUILD): Boolean
  * player's own empty areas does not reach YouTube. A longer one does, whole; buttons, the seek bar, two fingers and
  * everything outside full screen are left alone, and no tap is ever stopped or made up.
  *
- * GitHub build only: see [steadiesFullscreenTaps].
+ * Both builds (decided 2026-12-27).
  */
 internal val WEB_FULLSCREEN_TAP_SCRIPT: String =
     """

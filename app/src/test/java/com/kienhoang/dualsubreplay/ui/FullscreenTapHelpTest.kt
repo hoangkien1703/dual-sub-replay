@@ -6,12 +6,6 @@ import org.junit.Test
 
 class FullscreenTapHelpTest {
     @Test
-    fun onlyTheGitHubBuildSteadiesTaps() {
-        assertTrue(steadiesFullscreenTaps(playStore = false))
-        assertFalse(steadiesFullscreenTaps(playStore = true))
-    }
-
-    @Test
     fun theScriptRunsOnceOnYouTubeAndNeverStopsOrMakesATap() {
         assertTrue(WEB_FULLSCREEN_TAP_SCRIPT.contains("window.location.protocol !== 'https:'"))
         assertTrue(WEB_FULLSCREEN_TAP_SCRIPT.contains("host.endsWith('.youtube.com')"))

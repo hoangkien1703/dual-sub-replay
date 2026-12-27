@@ -2,7 +2,8 @@
 
 ## Status
 
-Implemented (owner report with a recording, 2026-12-26). The tap part waits for the owner's phone test.
+Implemented (owner report with a recording, 2026-12-26). The owner
+tried build 1911 on a phone on 2026-12-27: both parts work.
 
 ## Context & goals
 
@@ -27,7 +28,7 @@ Implemented (owner report with a recording, 2026-12-26). The tap part waits for 
 
 - Both builds: the snapshot's `controlsVisible` follows `fadein` where that layer exists. Shorts and other pages
   without it keep the older checks. The box still moves up for the buttons and goes back after them.
-- GitHub build only (`steadiesFullscreenTaps`), until the owner decides about Play: in full screen, a one-finger slide
+- Both builds (Play added 2026-12-27; the owner left that choice to Claude): in full screen, a one-finger slide
   under 10 px on the player's empty areas does not reach YouTube. A longer one reaches it from there on. Buttons, the
   seek bar, two fingers and everything outside full screen are untouched, and no tap is stopped or made up.
 
@@ -40,7 +41,7 @@ Implemented (owner report with a recording, 2026-12-26). The tap part waits for 
 
 - [ ] `controlsVisible` is true exactly while the buttons show, whatever the older player's classes say.
 - [ ] A tap that slides a little hides the buttons for good; a long pull, buttons and portrait work as before.
-- [ ] On the owner's phone: tap to hide the buttons in full screen, then drag the box to the bottom edge.
+- [x] On the owner's phone: tap to hide the buttons in full screen, then drag the box to the bottom edge.
 
 ## Validation plan
 
@@ -60,4 +61,5 @@ Implemented (owner report with a recording, 2026-12-26). The tap part waits for 
 - Validation: on the live signed-out page in a test browser (2026-12-26), full screen: a tap with a 0.3 to 6 px slide hid the
   buttons for good 4 of 4 times (before: back 4 of 4). Plain taps, double tap to seek, a tap while paused, and portrait
   taps worked, and long pulls gave the page the same result with and without the script. `fadein` matched the visible
-  buttons each time. Owner's phone: not run yet.
+  buttons each time. Owner's phone, GitHub build 1911 (2026-12-27): both work.
+  The Play build was not tried on a phone.
