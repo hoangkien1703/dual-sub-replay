@@ -16,7 +16,7 @@
     {
       "guid": "dual-sub-replay",
       "name": "Linami",
-      "description": "Learn a language with YouTube on Android: subtitles in two languages, tap a sentence to hear it again, tap a word to see its meaning, grammar and reading, and save words for practice or Anki. Free forever, no account, no ads, no tracking. Works offline for translation through on-device models, and every AI feature is optional and off by default. Over 9,600 downloads from GitHub releases, about 300 phones open it each day (counted from update checks, not tracking), and a Google Play release is in closed testing. Website: https://hoangkien1703.github.io/dual-sub-replay/",
+      "description": "Learn a language with YouTube on Android: subtitles in two languages, tap a sentence to hear it again, tap a word to see its meaning, grammar and reading, and save words for practice or Anki. Free forever, no account, no ads, no tracking. Works offline for translation through on-device models, and every AI feature is optional and off by default. Over 9,600 downloads from GitHub releases, about 300 phones open it each day (counted from update checks, not tracking), and a Google Play release is in closed testing. Website: https://linamiapp.com/",
       "webpageUrl": {
         "url": "https://github.com/hoangkien1703/dual-sub-replay",
         "wellKnown": "https://github.com/hoangkien1703/dual-sub-replay/blob/main/.well-known/funding-manifest-urls"

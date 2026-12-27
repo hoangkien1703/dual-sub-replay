@@ -4,7 +4,7 @@ Mods (beta) is a GitHub build feature under Explore (beta). The full contract is
 [the spec](../../specs/2026-12-20-explore-mods-beta.md).
 
 `ocean-high-contrast` and `line-flash-quiz` are also ready to download from the
-[mods guide](https://hoangkien1703.github.io/dual-sub-replay/mods/). After changing one of them, run
+[mods guide](https://linamiapp.com/mods/). After changing one of them, run
 `python3 tools/build_example_mods.py` to pack it again.
 
 ## Try one

@@ -1,6 +1,6 @@
 # Multilingual SEO Architecture & Operations
 
-Guide for maintaining and expanding DualSub Replay's multilingual landing pages and SEO guides on GitHub Pages (`https://hoangkien1703.github.io/dual-sub-replay/`).
+Guide for maintaining and expanding DualSub Replay's multilingual landing pages and SEO guides on GitHub Pages (`https://linamiapp.com/`).
 
 ## Architecture
 
@@ -46,9 +46,9 @@ When English `<main>...</main>` content changes in `site/<slug>/index.html`, `py
 
 ## Search Console, Bing Webmaster Tools & GitHub Pages Notes
 
-- **Google Search Console (URL-prefix property):** Already verified via HTML file `site/googlea6eec9334d18b877.html` (and `.github/workflows/pages.yml` supports `GOOGLE_SITE_VERIFICATION` meta tag as well). Do **not** delete `googlea6eec9334d18b877.html`. Submit `https://hoangkien1703.github.io/dual-sub-replay/sitemap.xml`. Monitor the Performance report by country, query, CTR, and Search AI features reporting (launched Dec 2026).
+- **Google Search Console:** Use a **Domain property** for `linamiapp.com` (DNS TXT record); Google's sign-in check needs it. The older URL-prefix property for the `github.io` address is verified via HTML file `site/googlea6eec9334d18b877.html` (and `.github/workflows/pages.yml` supports `GOOGLE_SITE_VERIFICATION` meta tag as well). Do **not** delete `googlea6eec9334d18b877.html`. Submit `https://linamiapp.com/sitemap.xml`. Monitor the Performance report by country, query, CTR, and Search AI features reporting (launched Dec 2026).
 - **Bing Webmaster Tools (feeds Bing & Copilot):** Sign in at `https://www.bing.com/webmasters` → **Import from Google Search Console** (optionally add a backup `msvalidate.01` meta tag). IndexNow is already automated via `tools/indexnow.py` and `.github/workflows/pages.yml` using `site/39fe23bc9d21e76045b16197ed851bdd.txt`.
-- **GitHub Pages `robots.txt` limitation:** Under RFC 9309, crawlers only read `robots.txt` from the host root (`https://hoangkien1703.github.io/robots.txt`). A file at `/dual-sub-replay/robots.txt` is ignored. To serve a valid `robots.txt`, place it in the user-site repository (`hoangkien1703.github.io`).
+- **`robots.txt`:** Crawlers only read it from the host root. The site has none, which allows everything; since the move to `linamiapp.com`, a `site/robots.txt` would work if one is ever needed.
 - **`llms.txt` status:** Kept updated in `site/llms.txt`, but treated as experimental. Google officially confirmed in May 2026 that Search and AI Overviews do not use `llms.txt`; prioritize crawlable HTML, accurate comparisons, clean structured data, and authoritative backlinks.
 
 ## Expansion Priority Roadmap (Remaining 45/54 Pages)
