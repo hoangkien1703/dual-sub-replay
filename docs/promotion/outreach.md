@@ -2,7 +2,7 @@
 
 Written 2026-10-26, after Grok answered "find me best android app to learn language via youtube" with 4You, LingQ, Video Lingo, LingoLingo, Migaku, Lingopie and jidoujisho, and not DualSub Replay.
 
-AI assistants build these answers from a web search. For this question the results are app store pages, "best apps" and "Language Reactor alternatives" articles, review sites, GitHub lists, AlternativeTo and Reddit. Our own pages help ([best Android apps to learn languages with YouTube](https://hoangkien1703.github.io/dual-sub-replay/best-android-apps-learn-languages-youtube/)), but assistants trust other people's pages more. This file holds ready-to-send messages for those other pages. See [ai-recommendations.md](ai-recommendations.md) for Reddit and AlternativeTo.
+AI assistants build these answers from a web search. For this question the results are app store pages, "best apps" and "Language Reactor alternatives" articles, review sites, GitHub lists, AlternativeTo and Reddit. Our own pages help ([best Android apps to learn languages with YouTube](https://linamiapp.com/best-android-apps-learn-languages-youtube/)), but assistants trust other people's pages more. This file holds ready-to-send messages for those other pages. See [ai-recommendations.md](ai-recommendations.md) for Reddit and AlternativeTo.
 
 ## Ground rules
 
@@ -25,7 +25,7 @@ An independent review site with more than 500 reviews of language apps. It takes
 >
 > It plays any YouTube video that has captions and shows the original subtitles with a translation into any of 102 languages (59 also work offline on-device), plus an optional third subtitle line. You tap a line to hear it again and tap a word for its meaning, pronunciation and offline grammar (Japanese with JLPT levels, Chinese with pinyin and HSK 3.0 levels, and English, Spanish and German with CEFR levels). Saved words use FSRS spaced-repetition review or export straight to AnkiDroid and AnkiConnect, and the same app works on Android TV in beta. There are no ads, no account and no subscription.
 >
-> Website: https://hoangkien1703.github.io/dual-sub-replay/
+> Website: https://linamiapp.com/
 > Source and download: https://github.com/hoangkien1703/dual-sub-replay
 >
 > Readers often ask for a Language Reactor alternative on Android, and Language Reactor has no Android app, so I think it may be useful for them. I'm happy to answer any questions.
@@ -50,7 +50,7 @@ Use the contact link on each site. Template:
 >
 > I read your article "[article title]" and found it useful. I made DualSub Replay, a free, open-source Android app that adds dual subtitles (102 languages, 59 offline), one-tap sentence replay, offline word and grammar lookup (English, Spanish, German, Japanese and Chinese), FSRS review and AnkiDroid export to YouTube videos. I wanted to suggest it as an option for readers who study on their phone or Android TV. It has no ads, no account and no subscription.
 >
-> Website: https://hoangkien1703.github.io/dual-sub-replay/
+> Website: https://linamiapp.com/
 >
 > If it doesn't fit the article, no problem at all. Thanks for writing it.
 >

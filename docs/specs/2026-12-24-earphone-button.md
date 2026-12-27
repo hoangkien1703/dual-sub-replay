@@ -36,7 +36,7 @@ Implemented
 
 - Before / after: no UI change. Report a problem can show a line such as
   `Earphone button: play while paused: still paused`.
-- Invariants kept: once sound output is closed, Pause never starts a video (many earphones send it when taken
+- Invariants kept: once the sound output grace period ends, Pause never starts a video (many earphones send it when taken
   out of the ear); only one page video and no second player; the log holds no video ID or title and is only
   sent by the person.
 - A one-button press acts at once instead of after Android's wait for a second tap, which did nothing here.
@@ -64,10 +64,24 @@ two taken out one after the other. The app cannot tell it from a press. When the
 the video pauses (`EarphonesUnplugged`), so it does not play out loud. Rejected: letting every Pause start a paused video, which would do that at
 any time.
 
+### Earphone removal after a button pause
+
+Keep one-press resume when a Bluetooth button sends Pause twice. The media session can receive the same
+key when an earphone is removed without disconnecting. With the same timing and sound state, the
+callback cannot tell those actions apart. Extending the echo cutoff would also block deliberate presses.
+
+The window depends on how long audio stays open. If output stays open for 10 s after pausing, a Pause at
+12 s still toggles playback. At 15 s the 5 s grace period has expired and Pause leaves the video paused.
+Other active audio can extend the window. The unrelated 15 s in `PlaybackGap` covers missing video.
+
+The test-only follow-up (`release:skip`) uses a fake clock and the real `SoundOutput` in
+`EarphoneButtonTest` to check both outcomes on an offline page. It also checks one-press pause and resume
+with both dedicated toggle keys. Playback stays unchanged.
+
 ## Acceptance criteria
 
 - [x] Play, Pause, Play/Pause and the one-button headset key work while the session shows the old state.
-- [x] Pause on a paused video leaves it paused once sound output is closed.
+- [x] Pause on a paused video leaves it paused once the sound output grace period ends.
 - [x] Pause soon after a pause, while sound output is open, continues the video, also when pressed quickly.
 - [x] A short gap keeps the session; leaving the video page or 15 s without a video ends it.
 
@@ -87,3 +101,5 @@ any time.
 
 - Implementation & deviations: as planned.
 - Validation: see the PR.
+- Removal follow-up: all eight assertions passed in a local Kotlin harness using the callback and
+  simulated Android events and page state. Android execution remains for CI.

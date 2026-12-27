@@ -6,6 +6,7 @@ import com.kienhoang.dualsubreplay.data.BackupContents
 import com.kienhoang.dualsubreplay.data.DECK_PREFERENCES_FILE
 import com.kienhoang.dualsubreplay.data.ImmersionDay
 import com.kienhoang.dualsubreplay.data.SETTING_SPECS
+import com.kienhoang.dualsubreplay.data.SETUP_PAGE_DOMAIN_URL
 import com.kienhoang.dualsubreplay.data.SETUP_PAGE_URL
 import com.kienhoang.dualsubreplay.data.SavedWord
 import com.kienhoang.dualsubreplay.data.SettingScope
@@ -265,6 +266,7 @@ class BackupSharingTest {
         assertEquals(mapOf("font_scale" to 1.25f, "skip_ads" to false), decodeSetupCode(code))
         assertEquals(code, setupCodeIn("dualsubreplay://setup?d=$code"))
         assertEquals(code, setupCodeIn(code))
+        assertEquals("the website's own domain works too", code, setupCodeIn("$SETUP_PAGE_DOMAIN_URL?play#$code"))
     }
 
     @Test

@@ -306,6 +306,8 @@ class SiteTest(unittest.TestCase):
     def test_setup_page_stays_noindex_and_covers_all_languages(self):
         setup_html = (SITE / "setup/index.html").read_text(encoding="utf-8")
         page = parse("setup/index.html")
+        # Installed versions accept a pasted setup link only at this address.
+        self.assertIn('"https://hoangkien1703.github.io/dual-sub-replay/setup/" + location.search + "#" + code', setup_html)
         self.assertEqual("noindex", page.meta.get("robots"))
         for lang in build_site.HOME_LANGUAGES:
             self.assertIn(f'value="{lang.code}"', setup_html)

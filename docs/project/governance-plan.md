@@ -109,8 +109,8 @@ and every collaborator can push, merge pull requests and create releases
 The Triage role exists only in organizations (free). So before the first moderator, move the repository to a free
 organization, and do it as one planned change:
 
-- Move the landing site to its own domain first (the site is at `hoangkien1703.github.io/dual-sub-replay`, which
-  would change and lose its search ranking and links).
+- The landing site has its own domain, `linamiapp.com`, so its address stays. Old `hoangkien1703.github.io/dual-sub-replay`
+  links forward only while the repository keeps this owner and name: check them again before any move.
 - GitHub redirects the old repository, release and API addresses after a transfer; check that the app's updater and
   release links still work from an installed app, and never create a new repository at the old name.
 - Recreate tokens tied to the owner's account (for example the Discussions token) and check every workflow and

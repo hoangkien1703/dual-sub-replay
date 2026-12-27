@@ -16,6 +16,12 @@ class MailboxTest {
     }
 
     @Test
+    fun aBuiltInMessageTheSwitchesNoLongerListIsWithdrawn() {
+        assertEquals(setOf("play_testers"), withdrawnBuiltIn(emptyList()))
+        assertEquals(emptySet<String>(), withdrawnBuiltIn(listOf(AppMessage.PLAY_TESTERS)))
+    }
+
+    @Test
     fun withMessagesFromUsOffNothingNewArrivesAndNothingCountsAsNew() {
         val saved = listOf(MailboxEntry("play_testers", 1 * day))
         // Off, the mailbox is updated with nothing on offer: what is there stays, nothing arrives.
@@ -64,7 +70,7 @@ class MailboxTest {
     }
 
     @Test
-    fun anUnlistedBuiltInMessageStaysForHalfAYearAfterItArrived() {
+    fun aMessageNotOnOfferStaysForHalfAYearAfterItArrived() {
         val saved = listOf(MailboxEntry("play_testers", 0L))
         assertEquals(saved, updatedMailbox(saved, emptyList(), emptySet(), nowMs = 179 * day))
         assertEquals(emptyList<MailboxEntry>(), updatedMailbox(saved, emptyList(), emptySet(), nowMs = 180 * day))

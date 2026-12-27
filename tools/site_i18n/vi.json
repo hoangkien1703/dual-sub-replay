@@ -164,7 +164,7 @@
       },
       {
         "title": "Riêng tư ngay từ đầu",
-        "body": "Không tài khoản, không theo dõi, không quảng cáo. Nội dung bạn xem không bị gửi lên máy chủ của dự án."
+        "body": "Không cần tài khoản, không theo dõi, không quảng cáo."
       }
     ],
     "shot_alt": "Video phỏng vấn nằm ngang với phụ đề tiếng Anh và bản dịch tiếng Việt bên dưới"
@@ -190,7 +190,7 @@
     "items": [
       {
         "q": "Linami có miễn phí không?",
-        "a": "Có. Linami miễn phí và mã nguồn mở. Không quảng cáo, không thuê bao, không cần tài khoản hay API key."
+        "a": "Có. Linami miễn phí và có mã nguồn mở. Bạn có thể học mà không cần tài khoản hay khóa API."
       },
       {
         "q": "Làm sao để xem YouTube với hai phụ đề cùng lúc trên Android?",
@@ -222,7 +222,7 @@
       },
       {
         "q": "Phụ đề của tôi có bị gửi lên máy chủ để dịch không?",
-        "a": "Mặc định, nội dung phụ đề được gửi tới Google Dịch để có bản dịch tốt nhất. Tắt Google Dịch (trực tuyến) trong Cài đặt → Dịch thì Google ML Kit sẽ dịch ngay trên điện thoại. Dự án không vận hành máy chủ và không thu thập dữ liệu phân tích."
+        "a": "Mặc định, nội dung phụ đề được gửi tới Google Dịch để có bản dịch tốt nhất. Tắt Google Dịch (trực tuyến) trong Cài đặt → Dịch thì Google ML Kit sẽ dịch ngay trên điện thoại."
       }
     ]
   },

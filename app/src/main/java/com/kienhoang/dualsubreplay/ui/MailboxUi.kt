@@ -80,6 +80,7 @@ import com.kienhoang.dualsubreplay.data.builtInMessage
 import com.kienhoang.dualsubreplay.data.forLocale
 import com.kienhoang.dualsubreplay.data.messageDestination
 import com.kienhoang.dualsubreplay.data.messagesForBuild
+import com.kienhoang.dualsubreplay.data.withdrawnBuiltIn
 import com.kienhoang.dualsubreplay.ui.theme.IconButton
 import com.kienhoang.dualsubreplay.ui.theme.OutlinedButton
 import com.kienhoang.dualsubreplay.ui.theme.TextButton
@@ -153,15 +154,22 @@ internal fun MailboxUpdates() {
         MailboxState.setMuted(!messagesOn)
         val signed = remote ?: return@LaunchedEffect
         while (true) {
-            // Off, nothing new arrives; what is already in the inbox stays.
-            val builtIn = if (messagesOn) messagesForBuild(switches.messages).map { it.id } else emptyList()
+            // Off, nothing new arrives; what is already in the inbox stays, unless it was taken back.
+            val listed = messagesForBuild(switches.messages)
+            val builtIn = if (messagesOn) listed.map { it.id } else emptyList()
             val offered =
                 if (messagesOn) {
                     availableRemoteMessages(signed.messages, LocalDate.now(), BuildConfig.VERSION_CODE.toLong())
                 } else {
                     emptyList()
                 }
-            MailboxState.update(context, offered.map { REMOTE_ID_PREFIX + it.id } + builtIn, offered, signed.withdrawn)
+            MailboxState.update(
+                context,
+                offered.map { REMOTE_ID_PREFIX + it.id } + builtIn,
+                offered,
+                signed.withdrawn,
+                withdrawnBuiltIn(listed),
+            )
             delay(MAILBOX_RECHECK_MS)
         }
     }

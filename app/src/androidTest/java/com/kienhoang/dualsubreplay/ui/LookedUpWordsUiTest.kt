@@ -19,11 +19,14 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.AnkiConnectNotes
 import com.kienhoang.dualsubreplay.data.AnkiDroidNotes
+import com.kienhoang.dualsubreplay.data.EnglishMorphology
 import com.kienhoang.dualsubreplay.data.KnownWordsRepository
+import com.kienhoang.dualsubreplay.data.LearnerData
 import com.kienhoang.dualsubreplay.data.LookedUpWordsRepository
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
@@ -41,6 +44,9 @@ class LookedUpWordsUiTest {
     private val lookups = LookedUpWordsRepository(directory)
 
     private fun show(markLookedUp: Boolean) {
+        // SelectableSubtitleText clears the selection when the analyzer finishes loading.
+        LearnerData.useAssets(context.assets)
+        assertTrue("English morphology did not load", EnglishMorphology.awaitReady())
         val controller = PhraseSelectionController()
         controller.actions = PhraseActions(translate = { text, _ -> "nghĩa của $text" })
         compose.setContent {
@@ -119,7 +125,9 @@ class LookedUpWordsUiTest {
     fun nothingIsCountedWhileTheSettingIsOff() {
         show(markLookedUp = false)
         tapWord("understand")
-        Thread.sleep(LOOK_UP_COUNT_DELAY_MS * 3)
+        compose.onNodeWithTag("phrase_action_bar").assertIsDisplayed()
+        // LookedUpCount delays in a LaunchedEffect, on the Compose clock.
+        compose.mainClock.advanceTimeBy(LOOK_UP_COUNT_DELAY_MS * 3)
         compose.waitForIdle()
         compose.onNodeWithTag("phrase_action_bar").assertIsDisplayed()
         assertEquals(0, compose.onAllNodesWithTag("phrase_looked_up_count").fetchSemanticsNodes().size)
