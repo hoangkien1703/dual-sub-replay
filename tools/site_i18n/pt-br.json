@@ -215,6 +215,10 @@
         "a": "Em breve. Agora está em teste fechado no Google Play e qualquer pessoa pode participar como testador. Até lá, baixe o APK oficial na página de lançamentos no GitHub."
       },
       {
+        "q": "Por que o Linami oferece Fazer login com o Google?",
+        "a": "É opcional e só existe na versão do Google Play. Se você escolher essa opção, o Linami recebe seu nome, e-mail, foto de perfil e ID da conta do Google. Eles são usados só para fazer seu login e sincronizar suas palavras salvas, progresso e configurações entre seus aparelhos. O Linami não recebe nenhum outro dado com esse login, e nunca vendemos os seus. A versão do GitHub não tem essa opção. O login no YouTube é separado."
+      },
+      {
         "q": "É seguro instalar o Linami?",
         "a": "O desenvolvedor foi verificado pela verificação de desenvolvedores Android do Google: o Google confirmou a identidade do desenvolvedor e registrou o nome do pacote e a chave de assinatura nessa conta (verifica quem publica o app, não é uma revisão do app). Cada versão oficial é compilada do código aberto no GitHub e assinada com a mesma chave, impressão digital SHA-256 F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C. Sem anúncios e sem telemetria."
       },

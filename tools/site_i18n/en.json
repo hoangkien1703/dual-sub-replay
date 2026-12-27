@@ -220,6 +220,10 @@
         "a": "Soon. It is in a closed test on Google Play now, and anyone can join as a tester. Until then, download the official APK from the GitHub releases page. Android may ask you to allow installs from your browser the first time."
       },
       {
+        "q": "Why does Linami offer Sign in with Google?",
+        "a": "It is optional and only in the Google Play version. If you choose it, Linami receives your Google name, email address, profile picture and account ID. It uses them only to sign you in and to keep your saved words, progress and settings in sync between your devices. Linami gets no other data from this sign-in, and we never sell yours. The GitHub version does not have it. Signing in to YouTube is separate."
+      },
+      {
         "q": "Is Linami safe to install?",
         "a": "The developer is verified through Google's Android developer verification: Google checked the developer's identity, and the app's package name and signing key are registered to that account. This checks who publishes the app; it is not a review of the app. Every official release is built from the open-source code on GitHub and signed with the same key, with SHA-256 fingerprint F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C. There are no ads and no analytics."
       },

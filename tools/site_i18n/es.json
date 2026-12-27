@@ -215,6 +215,10 @@
         "a": "Pronto. Ahora está en prueba cerrada en Google Play y cualquiera puede unirse como tester. Mientras tanto, descarga el APK oficial desde la página de lanzamientos en GitHub."
       },
       {
+        "q": "¿Por qué Linami ofrece Iniciar sesión con Google?",
+        "a": "Es opcional y solo está en la versión de Google Play. Si lo eliges, Linami recibe tu nombre, correo, foto de perfil e ID de cuenta de Google. Los usa solo para iniciar tu sesión y sincronizar tus palabras guardadas, tu progreso y tus ajustes entre tus dispositivos. No recibe ningún otro dato con este inicio de sesión y nunca vendemos los tuyos. La versión de GitHub no lo tiene. Iniciar sesión en YouTube es algo aparte."
+      },
+      {
         "q": "¿Es seguro instalar Linami?",
         "a": "El desarrollador está verificado mediante la verificación de desarrolladores de Android de Google: Google comprobó su identidad y registró el paquete y la clave de firma de la app en esa cuenta (verifica quién publica la app, no es una revisión de la app). Cada versión oficial se compila desde el código abierto en GitHub y se firma con la misma clave, huella SHA-256 F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C. Sin anuncios ni analítica."
       },
