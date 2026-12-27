@@ -2,7 +2,7 @@
 
 ## Status
 
-In review (GitHub build only).
+Implemented (GitHub build only) in PR #602, merged 2026-12-27 after the owner tried build 1927 on a phone.
 
 ## Context & goals
 
