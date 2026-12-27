@@ -17,6 +17,7 @@ VIDEO = {
     "level_from": "maker",
     "pace": "slow",
     "seconds": 372,
+    "published": "2026-11",
     "topic": "life",
     "title": "Morning at home",
     "channel": "Example Channel",
@@ -49,6 +50,7 @@ class ExploreVideoListTests(unittest.TestCase):
             "level_from": "measured",
             "pace": "quick",
             "seconds": 5,
+            "published": "2026-13",
             "topic": "cats",
             "title": "Two\nlines",
             "channel": " ",
@@ -58,6 +60,9 @@ class ExploreVideoListTests(unittest.TestCase):
                 self.assertTrue(problems(**{field: value}), field)
         self.assertTrue(problems(title="See https://example.org"))
         self.assertTrue(problems(note="not a field"))
+        self.assertTrue(problems(published=2024))
+        self.assertTrue(problems(published="20２４"), "the app reads plain digits only")
+        self.assertEqual([], problems(published="2024"))
         twice = {"schema": 1, "videos": [VIDEO, VIDEO]}
         self.assertTrue(any("twice" in problem for problem in list_problems(twice)))
 

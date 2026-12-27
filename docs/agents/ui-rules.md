@@ -132,6 +132,13 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   the owner decides on Play. Videos are added with a PR to `remote-config/explore/`
   ([how](../../remote-config/README.md#explores-videos)). Code: `ui/ExploreVideoShelves.kt` (github and play),
   `data/ExploreVideos.kt`, `update/ExploreVideoList.kt`; tests `ExploreVideosTest`, `ExploreVideoShelvesUiTest`.
+- **Explore's filters are level buttons and one row of menus** (owner, 2026-12-27: "Build the filters";
+  [spec](../specs/2026-12-27-explore-video-filters.md)). Levels are buttons, never an A1 to C1 slider: each language
+  keeps its own steps (A1, N4, HSK 3), because the scales don't convert. Order, topic, length and channel are menu
+  chips on the row below, so the page stays two rows high; a chip shows what is picked. A choice that would show
+  nothing is grey, and a menu with nothing to choose is not there. A menu chip that changes size scrolls into view. If the
+  last matching video is taken down, the choices clear and the order stays. Newest first means newest on YouTube, so each row
+  shows the year.
 
 ## AI assistant panel
 

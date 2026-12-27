@@ -75,4 +75,12 @@
     <string name="explore_pace_slow">语速慢</string>
     <string name="explore_pace_normal">语速正常</string>
     <string name="explore_pace_fast">语速快</string>
+    <string name="explore_sort_easiest">从易到难</string>
+    <string name="explore_sort_newest">最新优先</string>
+    <string name="explore_filter_topic">主题</string>
+    <string name="explore_filter_length">时长</string>
+    <string name="explore_filter_channel">频道</string>
+    <string name="explore_length_under">不到 %1$d 分钟</string>
+    <string name="explore_length_between">%1$d–%2$d 分钟</string>
+    <string name="explore_length_over">%1$d 分钟以上</string>
 </resources>

@@ -75,4 +75,12 @@
     <string name="explore_pace_slow">Habla lenta</string>
     <string name="explore_pace_normal">Habla normal</string>
     <string name="explore_pace_fast">Habla rápida</string>
+    <string name="explore_sort_easiest">Más fáciles primero</string>
+    <string name="explore_sort_newest">Más recientes primero</string>
+    <string name="explore_filter_topic">Tema</string>
+    <string name="explore_filter_length">Duración</string>
+    <string name="explore_filter_channel">Canal</string>
+    <string name="explore_length_under">Menos de %1$d min</string>
+    <string name="explore_length_between">%1$d–%2$d min</string>
+    <string name="explore_length_over">%1$d min o más</string>
 </resources>

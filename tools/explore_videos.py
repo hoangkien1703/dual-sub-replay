@@ -17,6 +17,7 @@ Where a level comes from:
 - "measured": nobody says it, so `measure` works it out. English only, because it needs a word list with levels.
   Never below B1: these videos are made for native speakers, and the CEFR expects those from B1 on.
 Pace is always measured, never guessed.
+"published" is the year and month YouTube shows under the video, or only the year; "Newest first" sorts by it.
 """
 
 import argparse
@@ -49,7 +50,8 @@ PACES = ("slow", "normal", "fast")
 TOPICS = ("life", "food_travel", "science", "work", "society", "culture", "stories")
 LEVEL_SOURCES = ("maker", "measured")
 VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}")
-FIELDS = {"id", "language", "level", "level_from", "pace", "seconds", "topic", "title", "channel"}
+PUBLISHED = re.compile(r"20[0-9]{2}(-(0[1-9]|1[0-2]))?")
+FIELDS = {"id", "language", "level", "level_from", "pace", "seconds", "published", "topic", "title", "channel"}
 
 # Slow below the first number, fast from the second one, in words a minute while somebody speaks. Languages written
 # without spaces count characters (Japanese, Chinese) or syllable blocks (Korean). English: lectures and radio run at
@@ -257,6 +259,9 @@ def list_problems(raw: bytes) -> list[str]:
         seconds = video.get("seconds")
         if type(seconds) is not int or not 30 <= seconds <= 4 * 3600:
             problems.append(f"{name}: seconds must be a whole number from 30 to 14400")
+        published = video.get("published")
+        if not isinstance(published, str) or not PUBLISHED.fullmatch(published):
+            problems.append(f"{name}: published must be the year, or the year and month, such as 2024 or 2026-11")
         for field, longest in (("title", MAX_TITLE), ("channel", MAX_CHANNEL)):
             text = video.get(field)
             if not isinstance(text, str) or not text.strip() or text != text.strip() or len(text) > longest:

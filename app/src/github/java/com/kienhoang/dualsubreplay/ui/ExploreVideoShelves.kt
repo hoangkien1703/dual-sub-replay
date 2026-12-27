@@ -2,6 +2,7 @@ package com.kienhoang.dualsubreplay.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -16,16 +17,23 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Card
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -43,14 +51,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import com.kienhoang.dualsubreplay.R
@@ -58,15 +71,20 @@ import com.kienhoang.dualsubreplay.data.ExploreVideo
 import com.kienhoang.dualsubreplay.data.VideoBand
 import com.kienhoang.dualsubreplay.data.VideoFilter
 import com.kienhoang.dualsubreplay.data.VideoKeys
+import com.kienhoang.dualsubreplay.data.VideoLength
 import com.kienhoang.dualsubreplay.data.VideoPace
 import com.kienhoang.dualsubreplay.data.VideoShelf
 import com.kienhoang.dualsubreplay.data.VideoTopic
+import com.kienhoang.dualsubreplay.data.newestFirst
 import com.kienhoang.dualsubreplay.data.shelfOrder
 import com.kienhoang.dualsubreplay.data.startVideoLanguage
+import com.kienhoang.dualsubreplay.data.videoChannels
 import com.kienhoang.dualsubreplay.data.videoLanguageOf
 import com.kienhoang.dualsubreplay.data.videoLanguages
 import com.kienhoang.dualsubreplay.data.videoLevelLabel
 import com.kienhoang.dualsubreplay.data.videoShelves
+import com.kienhoang.dualsubreplay.data.videoSteps
+import com.kienhoang.dualsubreplay.data.whileItFinds
 import com.kienhoang.dualsubreplay.ui.theme.FilterChip
 import com.kienhoang.dualsubreplay.ui.theme.IconButton
 import com.kienhoang.dualsubreplay.ui.theme.TextButton
@@ -143,7 +161,10 @@ internal fun ExploreHomeTabs(
     header: @Composable () -> Unit,
     files: @Composable () -> Unit,
 ) {
-    if (videos.isEmpty()) {
+    // Videos YouTube has taken down leave Explore as soon as their picture is gone.
+    val gone = remember { mutableStateListOf<String>() }
+    val available = videos.filter { it.id !in gone }
+    if (available.isEmpty()) {
         header()
         files()
         return
@@ -155,15 +176,14 @@ internal fun ExploreHomeTabs(
     val learning =
         videoLanguageOf(sourcePreference)
             ?: videoLanguageOf(storedLearningLanguage(preferences.getString(LEARNING_LANGUAGE_PREFERENCE, null), null))
-    // Videos YouTube has taken down leave the shelves as soon as their picture is gone.
-    val gone = remember { mutableStateListOf<String>() }
-    val languages = remember(videos, learning) { videoLanguages(videos, learning) }
+    val languages = remember(available, learning) { videoLanguages(available, learning) }
     val language = startVideoLanguage(languages, picked, learning, videoLanguageOf(targetLanguage).orEmpty())
-    val shown = videos.filter { it.language == language && it.id !in gone }
+    val shown = available.filter { it.language == language }
     val onGone: (String) -> Unit = { if (it !in gone) gone += it }
     val shelvesState = rememberLazyListState()
-    var all by remember { mutableStateOf<VideoFilter?>(null) }
-    val filter = all
+    // A language without videos left gives way to another one, on its shelves.
+    var all by remember(language) { mutableStateOf<VideoFilter?>(null) }
+    val filter = all?.whileItFinds(shown)
     if (filter != null) {
         AllVideos(language.orEmpty(), shown, filter, { all = it }, onOpenVideo, onGone, onBack = { all = null })
         return
@@ -258,7 +278,10 @@ private fun VideoShelves(
     }
 }
 
-/** Every video of a language, narrowed by level and topic; it opens with the tapped shelf's own choice. */
+/**
+ * Every video of a language, narrowed by level, topic, length and channel, easiest or newest first
+ * (docs/specs/2026-12-27-explore-video-filters.md); it opens with the tapped shelf's own choice.
+ */
 @Composable
 private fun AllVideos(
     language: String,
@@ -282,34 +305,19 @@ private fun AllVideos(
             overflow = TextOverflow.Ellipsis,
         )
     }
-    val ordered = remember(videos) { shelfOrder(videos) }
-    // A chip that would show nothing is grey, so the list below is never empty.
+    var newest by remember { mutableStateOf(false) }
+    val ordered = remember(videos, newest) { if (newest) newestFirst(videos) else shelfOrder(videos) }
+    // A choice that would show nothing is grey, so the list below is never empty.
+    val finds: (VideoFilter) -> Boolean = { ordered.any(it::matches) }
+    LevelChips(videos, filter, finds, onFilter)
     ChipRow {
-        VideoBand.entries.forEach { band ->
-            val next = filter.copy(band = band.takeIf { filter.band != it })
-            FilterChip(
-                selected = filter.band == band,
-                onClick = { onFilter(next) },
-                label = { Text(stringResource(band.labelRes)) },
-                enabled = ordered.any(next::matches),
-                modifier = Modifier.testTag("explore_level_${band.key}"),
-            )
-        }
-    }
-    ChipRow {
-        VideoTopic.entries.forEach { topic ->
-            val next = filter.copy(topic = topic.takeIf { filter.topic != it })
-            FilterChip(
-                selected = filter.topic == topic,
-                onClick = { onFilter(next) },
-                label = { Text(stringResource(topic.labelRes)) },
-                enabled = ordered.any(next::matches),
-                modifier = Modifier.testTag("explore_topic_${topic.key}"),
-            )
-        }
+        SortMenu(newest) { newest = it }
+        TopicMenu(filter, finds, onFilter)
+        LengthMenu(filter, finds, onFilter)
+        ChannelMenu(videos, filter, finds, onFilter)
     }
     val state = rememberLazyListState()
-    LaunchedEffect(filter) { state.scrollToItem(0) }
+    LaunchedEffect(filter, newest) { state.scrollToItem(0) }
     LazyColumn(
         Modifier.fillMaxSize().testTag("explore_all_videos"),
         state = state,
@@ -318,6 +326,181 @@ private fun AllVideos(
     ) {
         items(ordered.filter(filter::matches), key = { it.id }) { video ->
             VideoRow(video, { onOpenVideo(video.id) }, { onGone(video.id) })
+        }
+    }
+}
+
+/** The three shelf levels, then the steps this language's videos have on their own scale; one choice at a time. */
+@Composable
+private fun LevelChips(
+    videos: List<ExploreVideo>,
+    filter: VideoFilter,
+    finds: (VideoFilter) -> Boolean,
+    onFilter: (VideoFilter) -> Unit,
+) {
+    val steps = remember(videos) { videoSteps(videos) }
+    ChipRow {
+        VideoBand.entries.forEach { band ->
+            val next = filter.copy(band = band.takeIf { filter.band != it }, step = null)
+            FilterChip(
+                selected = filter.band == band,
+                onClick = { onFilter(next) },
+                label = { Text(stringResource(band.labelRes)) },
+                enabled = finds(next),
+                modifier = Modifier.testTag("explore_level_${band.key}"),
+            )
+        }
+        steps.forEach { step ->
+            val next = filter.copy(band = null, step = step.takeIf { filter.step != it })
+            FilterChip(
+                selected = filter.step == step,
+                onClick = { onFilter(next) },
+                label = { Text(videoLevelLabel(step)) },
+                enabled = finds(next),
+                modifier = Modifier.testTag("explore_step_$step"),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SortMenu(
+    newest: Boolean,
+    onNewest: (Boolean) -> Unit,
+) {
+    val easiestLabel = stringResource(R.string.explore_sort_easiest)
+    val newestLabel = stringResource(R.string.explore_sort_newest)
+    MenuChip(
+        tag = "explore_sort",
+        label = if (newest) newestLabel else easiestLabel,
+        selected = newest,
+        choices =
+            listOf(
+                MenuChoice("easiest", easiestLabel, !newest) { onNewest(false) },
+                MenuChoice("newest", newestLabel, newest) { onNewest(true) },
+            ),
+    )
+}
+
+@Composable
+private fun TopicMenu(
+    filter: VideoFilter,
+    finds: (VideoFilter) -> Boolean,
+    onFilter: (VideoFilter) -> Unit,
+) {
+    val all = filter.copy(topic = null)
+    MenuChip(
+        tag = "explore_topic",
+        label = stringResource(filter.topic?.labelRes ?: R.string.explore_filter_topic),
+        selected = filter.topic != null,
+        choices =
+            listOf(MenuChoice("all", stringResource(R.string.explore_all), filter.topic == null) { onFilter(all) }) +
+                VideoTopic.entries.map { topic ->
+                    val next = filter.copy(topic = topic)
+                    MenuChoice(topic.key, stringResource(topic.labelRes), filter.topic == topic, finds(next)) { onFilter(next) }
+                },
+    )
+}
+
+@Composable
+private fun LengthMenu(
+    filter: VideoFilter,
+    finds: (VideoFilter) -> Boolean,
+    onFilter: (VideoFilter) -> Unit,
+) {
+    val all = filter.copy(length = null)
+    MenuChip(
+        tag = "explore_length",
+        label = filter.length?.let { lengthLabel(it) } ?: stringResource(R.string.explore_filter_length),
+        selected = filter.length != null,
+        choices =
+            listOf(MenuChoice("all", stringResource(R.string.explore_all), filter.length == null) { onFilter(all) }) +
+                VideoLength.entries.map { length ->
+                    val next = filter.copy(length = length)
+                    MenuChoice(length.key, lengthLabel(length), filter.length == length, finds(next)) { onFilter(next) }
+                },
+    )
+}
+
+/** Not there for a language whose videos all come from one channel. */
+@Composable
+private fun ChannelMenu(
+    videos: List<ExploreVideo>,
+    filter: VideoFilter,
+    finds: (VideoFilter) -> Boolean,
+    onFilter: (VideoFilter) -> Unit,
+) {
+    val channels = remember(videos) { videoChannels(videos) }
+    if (channels.size < 2) return
+    val all = filter.copy(channel = null)
+    MenuChip(
+        tag = "explore_channel",
+        label = filter.channel ?: stringResource(R.string.explore_filter_channel),
+        selected = filter.channel != null,
+        choices =
+            listOf(MenuChoice("all", stringResource(R.string.explore_all), filter.channel == null) { onFilter(all) }) +
+                channels.mapIndexed { index, channel ->
+                    val next = filter.copy(channel = channel)
+                    MenuChoice("$index", channel, filter.channel == channel, finds(next)) { onFilter(next) }
+                },
+    )
+}
+
+@Composable
+private fun lengthLabel(length: VideoLength): String {
+    val end = length.toMinutes
+    return when {
+        end == null -> stringResource(R.string.explore_length_over, length.fromMinutes)
+        length.fromMinutes == 0 -> stringResource(R.string.explore_length_under, end)
+        else -> stringResource(R.string.explore_length_between, length.fromMinutes, end)
+    }
+}
+
+private class MenuChoice(
+    val key: String,
+    val label: String,
+    val selected: Boolean,
+    val enabled: Boolean = true,
+    val onPick: () -> Unit,
+)
+
+/** A chip that shows what is picked and opens the other [choices]. A pick that makes it wider scrolls it into view. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun MenuChip(
+    tag: String,
+    label: String,
+    selected: Boolean,
+    choices: List<MenuChoice>,
+) {
+    var open by remember { mutableStateOf(false) }
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    val view = remember { BringIntoViewRequester() }
+    val margin = with(LocalDensity.current) { 16.dp.toPx() }
+    LaunchedEffect(label, size) {
+        if (selected && size.width > 0) view.bringIntoView(Rect(-margin, 0f, size.width + margin, size.height.toFloat()))
+    }
+    Box(Modifier.bringIntoViewRequester(view).onSizeChanged { size = it }) {
+        FilterChip(
+            selected = selected,
+            onClick = { open = true },
+            label = { Text(label, Modifier.widthIn(max = 200.dp), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            trailingIcon = { Icon(Icons.Default.ArrowDropDown, contentDescription = null) },
+            modifier = Modifier.testTag(tag),
+        )
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            choices.forEach { choice ->
+                DropdownMenuItem(
+                    text = { Text(choice.label, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                    onClick = {
+                        open = false
+                        choice.onPick()
+                    },
+                    trailingIcon = { if (choice.selected) Icon(Icons.Default.Check, contentDescription = null) },
+                    enabled = choice.enabled || choice.selected,
+                    modifier = Modifier.testTag("${tag}_${choice.key}").semantics { this.selected = choice.selected },
+                )
+            }
         }
     }
 }
@@ -383,7 +566,13 @@ private fun VideoRow(
         // Set in from the card's edge, so a text taller than the picture leaves no odd strip above and below it.
         Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             VideoPicture(video, Modifier.width(136.dp).clip(RoundedCornerShape(8.dp)), onGone)
-            VideoText(video, Modifier.weight(1f).padding(start = 12.dp, end = 4.dp), titleLines = 1, factsLines = 2)
+            VideoText(
+                video,
+                Modifier.weight(1f).padding(start = 12.dp, end = 4.dp),
+                titleLines = 1,
+                factsLines = 2,
+                year = video.publishedYear,
+            )
         }
     }
 }
@@ -394,9 +583,11 @@ private fun VideoText(
     modifier: Modifier,
     titleLines: Int,
     factsLines: Int = 1,
+    year: String? = null,
 ) {
     val level = video.level?.let(::videoLevelLabel) ?: stringResource(video.band.labelRes)
-    val facts = listOf(level, clockTime(video.seconds * 1_000L), stringResource(video.pace.labelRes)).joinToString(" · ")
+    val length = clockTime(video.seconds * 1_000L)
+    val facts = listOfNotNull(level, length, stringResource(video.pace.labelRes)).joinToString(" · ")
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
             video.title,
@@ -406,13 +597,19 @@ private fun VideoText(
             overflow = TextOverflow.Ellipsis,
         )
         Text(facts, style = MaterialTheme.typography.bodySmall, maxLines = factsLines, overflow = TextOverflow.Ellipsis)
-        Text(
-            video.channel,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        val quiet = MaterialTheme.colorScheme.onSurfaceVariant
+        Row {
+            // A long channel name is cut before the year is.
+            Text(
+                video.channel,
+                Modifier.weight(1f, fill = false),
+                style = MaterialTheme.typography.bodySmall,
+                color = quiet,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            year?.let { Text(" · $it", style = MaterialTheme.typography.bodySmall, color = quiet, maxLines = 1) }
+        }
     }
 }
 
@@ -427,7 +624,7 @@ private fun VideoPicture(
     val picture by produceState(TabThumbnails.cached(url), url) {
         value = TabThumbnails.cached(url)
         if (value == null && url != null) {
-            value = TabThumbnails.load(url)
+            if (!TabThumbnails.isMissing(url)) value = TabThumbnails.load(url)
             if (TabThumbnails.isMissing(url)) onGone()
         }
     }

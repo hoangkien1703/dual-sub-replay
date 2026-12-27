@@ -75,4 +75,12 @@
     <string name="explore_pace_slow">Bicara lambat</string>
     <string name="explore_pace_normal">Bicara normal</string>
     <string name="explore_pace_fast">Bicara cepat</string>
+    <string name="explore_sort_easiest">Termudah dulu</string>
+    <string name="explore_sort_newest">Terbaru dulu</string>
+    <string name="explore_filter_topic">Topik</string>
+    <string name="explore_filter_length">Durasi</string>
+    <string name="explore_filter_channel">Channel</string>
+    <string name="explore_length_under">Di bawah %1$d mnt</string>
+    <string name="explore_length_between">%1$d–%2$d mnt</string>
+    <string name="explore_length_over">%1$d mnt atau lebih</string>
 </resources>

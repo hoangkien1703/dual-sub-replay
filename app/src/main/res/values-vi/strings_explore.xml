@@ -75,4 +75,12 @@
     <string name="explore_pace_slow">Nói chậm</string>
     <string name="explore_pace_normal">Nói vừa</string>
     <string name="explore_pace_fast">Nói nhanh</string>
+    <string name="explore_sort_easiest">Dễ nhất trước</string>
+    <string name="explore_sort_newest">Mới nhất trước</string>
+    <string name="explore_filter_topic">Chủ đề</string>
+    <string name="explore_filter_length">Thời lượng</string>
+    <string name="explore_filter_channel">Kênh</string>
+    <string name="explore_length_under">Dưới %1$d phút</string>
+    <string name="explore_length_between">%1$d–%2$d phút</string>
+    <string name="explore_length_over">Từ %1$d phút trở lên</string>
 </resources>

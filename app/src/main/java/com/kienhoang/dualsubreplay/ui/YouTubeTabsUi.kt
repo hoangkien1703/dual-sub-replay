@@ -644,7 +644,15 @@ internal object TabThumbnails : Releasable {
         url: String,
         picture: ImageBitmap,
     ) {
+        missing -= url
         cache.put(url, picture)
+    }
+
+    /** As if YouTube had just answered that it has no picture at [url]. */
+    @VisibleForTesting
+    fun putMissing(url: String) {
+        cache.remove(url)
+        missing += url
     }
 
     suspend fun load(url: String): ImageBitmap? =

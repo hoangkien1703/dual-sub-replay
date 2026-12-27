@@ -18,7 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -67,7 +69,11 @@ class ExploreVideoShelvesUiTest {
     ): ExploreVideo {
         val (band, rank) = checkNotNull(videoLevel(level, language))
         val shown = level.takeIf { it.first().isUpperCase() }
-        return ExploreVideo("sample%05d".format(number), language, shown, band, rank, pace, 200 + number * 67, topic, title, channel)
+        val id = "sample%05d".format(number)
+        val seconds = 200 + number * 67
+        // Higher numbers are newer, so "Newest first" turns the easiest-first order around.
+        val published = "${2015 + number}"
+        return ExploreVideo(id, language, shown, band, rank, pace, seconds, topic, title, channel, published)
     }
 
     private val videos =
@@ -160,14 +166,13 @@ class ExploreVideoShelvesUiTest {
         showShelves()
         composeRule.onNodeWithTag("explore_all_beginner").performClick()
         composeRule.onNodeWithTag("explore_level_beginner").assertIsSelected()
-        composeRule.onNodeWithTag("explore_topic_society").performScrollTo().assertIsNotEnabled()
-        composeRule.onNodeWithTag("explore_topic_food_travel").performScrollTo().performClick()
+        pick("explore_topic", "food_travel", greyed = "society")
         composeRule.onNodeWithTag("explore_video_sample00001").assertDoesNotExist()
         composeRule.onNodeWithTag("explore_video_sample00002").assertIsDisplayed()
         saveUiEvidence("explore-all-dark")
         light()
+        pick("explore_topic", "all")
         // The same chip again takes the choice away.
-        composeRule.onNodeWithTag("explore_topic_food_travel").performClick()
         composeRule.onNodeWithTag("explore_level_beginner").performClick()
         composeRule.onNodeWithTag("explore_all_videos").performScrollToNode(hasTestTag("explore_video_sample00007"))
         composeRule.onNodeWithTag("explore_all_videos").performScrollToNode(hasTestTag("explore_video_sample00001"))
@@ -175,6 +180,103 @@ class ExploreVideoShelvesUiTest {
         closeSystemDialogs()
         Espresso.pressBack()
         composeRule.onNodeWithTag("explore_videos").assertIsDisplayed()
+    }
+
+    /** Opens a menu chip and taps one of its choices; [greyed] is one that would show nothing. */
+    private fun pick(
+        menu: String,
+        choice: String,
+        greyed: String? = null,
+        evidence: String? = null,
+    ) {
+        composeRule.onNodeWithTag(menu).performScrollTo().performClick()
+        greyed?.let { composeRule.onNodeWithTag("${menu}_$it").assertIsNotEnabled() }
+        composeRule.onNodeWithTag("${menu}_$choice").assertIsDisplayed()
+        evidence?.let(::saveUiEvidence)
+        composeRule.onNodeWithTag("${menu}_$choice").performClick()
+        composeRule.waitForIdle()
+    }
+
+    @Test
+    fun stepsLengthChannelAndNewestNarrowAndOrderTheList() {
+        showShelves()
+        composeRule.onNodeWithTag("explore_all_beginner").performClick()
+        // A step takes the place of the shelf's level, and a video between two steps is on both.
+        composeRule.onNodeWithTag("explore_step_N4").performScrollTo().performClick()
+        composeRule.onNodeWithTag("explore_step_N4").assertIsSelected()
+        composeRule.onNodeWithTag("explore_level_beginner").assertIsNotSelected()
+        composeRule.onNodeWithTag("explore_video_sample00002").assertIsDisplayed()
+        composeRule.onNodeWithTag("explore_video_sample00001").assertDoesNotExist()
+        composeRule.onNodeWithTag("explore_step_A1").assertDoesNotExist()
+        composeRule.onNodeWithTag("explore_step_N4").performClick()
+
+        pick("explore_sort", "newest", evidence = "explore-filters-sort-dark")
+        composeRule.onNodeWithTag("explore_video_sample00007").assertIsDisplayed()
+        composeRule.onNodeWithText("N1 · 11:09 · Normal speech", useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithText(" · 2022", useUnmergedTree = true).assertIsDisplayed()
+        saveUiEvidence("explore-filters-newest-dark")
+
+        pick("explore_length", "5_10", greyed = "over_20", evidence = "explore-filters-length-dark")
+        composeRule.onNodeWithTag("explore_video_sample00007").assertDoesNotExist()
+        light()
+        // Channels come with the most videos first: Slow Japanese Room, then City Stories, whose videos are too long here.
+        pick("explore_channel", "0", greyed = "1", evidence = "explore-filters-channel-light")
+        composeRule.onNodeWithTag("explore_video_sample00003").assertIsDisplayed()
+        composeRule.onNodeWithTag("explore_video_sample00005").assertDoesNotExist()
+        // The chip grew with the channel's name, and the row moved so all of it shows.
+        val screen = composeRule.onNodeWithTag("explore_all_videos").getUnclippedBoundsInRoot()
+        val chip = composeRule.onNodeWithTag("explore_channel").getUnclippedBoundsInRoot()
+        assertTrue("$chip is inside $screen", chip.left >= screen.left && chip.right <= screen.right)
+        saveUiEvidence("explore-filters-light")
+        pick("explore_channel", "all")
+        composeRule.onNodeWithTag("explore_video_sample00005").assertIsDisplayed()
+    }
+
+    @Test
+    fun aLanguageWithOneChannelHasNoChannelChoice() {
+        showShelves()
+        composeRule.onNodeWithTag("explore_language_en").performClick()
+        composeRule.onNodeWithTag("explore_all_beginner").performClick()
+        composeRule.onNodeWithTag("explore_step_A1").assertExists()
+        composeRule.onNodeWithTag("explore_length").assertExists()
+        composeRule.onNodeWithTag("explore_channel").assertDoesNotExist()
+    }
+
+    @Test
+    fun whenTheLastVideoOfAChoiceIsTakenDownTheOthersComeBack() {
+        showShelves()
+        composeRule.onNodeWithTag("explore_all_beginner").performClick()
+        pick("explore_sort", "newest")
+        // Both N3 videos are gone from YouTube, which shows once their rows ask for a picture.
+        takenDown(4, 5)
+        composeRule.onNodeWithTag("explore_step_N3").performScrollTo().performClick()
+        composeRule.waitUntil(10_000L) {
+            composeRule.onAllNodesWithTag("explore_step_N3").fetchSemanticsNodes().isEmpty()
+        }
+        composeRule.onNodeWithTag("explore_video_sample00004").assertDoesNotExist()
+        composeRule.onNodeWithTag("explore_level_beginner").assertIsNotSelected()
+        composeRule.onNodeWithTag("explore_video_sample00007").assertIsDisplayed()
+        composeRule.onNodeWithTag("explore_sort").assertIsSelected()
+        saveUiEvidence("explore-filters-cleared-dark")
+    }
+
+    @Test
+    fun aLanguageWhoseLastVideoIsTakenDownGivesWayToAnother() {
+        showShelves()
+        composeRule.onNodeWithTag("explore_language_en").performClick()
+        // The English shelves are on screen with their pictures first, so the videos go on the page behind All.
+        composeRule.onAllNodesWithTag("explore_video_sample00009").onFirst().assertIsDisplayed()
+        takenDown(8, 9)
+        composeRule.onNodeWithTag("explore_all_beginner").performClick()
+        composeRule.waitUntil(10_000L) {
+            composeRule.onAllNodesWithTag("explore_video_sample00001").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("explore_videos").assertIsDisplayed()
+        composeRule.onNodeWithTag("explore_all_videos").assertDoesNotExist()
+    }
+
+    private fun takenDown(vararg numbers: Int) {
+        numbers.forEach { number -> TabThumbnails.putMissing(pictureUrl(videos[number - 1])) }
     }
 
     @Test
@@ -230,5 +332,9 @@ class ExploreVideoShelvesUiTest {
         saveUiEvidence("explore-real-list-dark")
         composeRule.onNodeWithTag("explore_videos").performScrollToNode(hasTestTag("explore_all_food_travel"))
         saveUiEvidence("explore-real-list-topics-dark")
+        composeRule.onNodeWithTag("explore_all_food_travel").performClick()
+        composeRule.onNodeWithTag("explore_sort").assertIsDisplayed()
+        composeRule.onNodeWithTag("explore_topic").assertIsSelected()
+        saveUiEvidence("explore-real-list-all-dark")
     }
 }

@@ -72,8 +72,8 @@ Reaches the APK, no label. Later PRs that change only the list can use `release:
 
 ## Later
 
-- lion737's other wishes: a level slider from A1 to C1; filters by length, newest, most viewed and channel; more
-  languages, such as Russian.
+- lion737's other wishes: level steps, length, newest and channel came with
+  [the filters](2026-12-27-explore-video-filters.md); still open are most viewed and more languages, such as Russian.
 - Sorting by "Known %", the share of words you already know; playlists; videos suggested by people who use the app.
 - The Play build, after the launch and on the owner's word.
 

@@ -75,4 +75,12 @@
     <string name="explore_pace_slow">Slow speech</string>
     <string name="explore_pace_normal">Normal speech</string>
     <string name="explore_pace_fast">Fast speech</string>
+    <string name="explore_sort_easiest">Easiest first</string>
+    <string name="explore_sort_newest">Newest first</string>
+    <string name="explore_filter_topic">Topic</string>
+    <string name="explore_filter_length">Length</string>
+    <string name="explore_filter_channel">Channel</string>
+    <string name="explore_length_under">Under %1$d min</string>
+    <string name="explore_length_between">%1$d–%2$d min</string>
+    <string name="explore_length_over">%1$d min or more</string>
 </resources>

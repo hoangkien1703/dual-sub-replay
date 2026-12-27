@@ -75,4 +75,12 @@
     <string name="explore_pace_slow">ゆっくり</string>
     <string name="explore_pace_normal">ふつうの速さ</string>
     <string name="explore_pace_fast">速い</string>
+    <string name="explore_sort_easiest">やさしい順</string>
+    <string name="explore_sort_newest">新しい順</string>
+    <string name="explore_filter_topic">テーマ</string>
+    <string name="explore_filter_length">長さ</string>
+    <string name="explore_filter_channel">チャンネル</string>
+    <string name="explore_length_under">%1$d分未満</string>
+    <string name="explore_length_between">%1$d～%2$d分</string>
+    <string name="explore_length_over">%1$d分以上</string>
 </resources>

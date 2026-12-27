@@ -75,4 +75,12 @@
     <string name="explore_pace_slow">느린 말</string>
     <string name="explore_pace_normal">보통 속도</string>
     <string name="explore_pace_fast">빠른 말</string>
+    <string name="explore_sort_easiest">쉬운 순</string>
+    <string name="explore_sort_newest">최신순</string>
+    <string name="explore_filter_topic">주제</string>
+    <string name="explore_filter_length">길이</string>
+    <string name="explore_filter_channel">채널</string>
+    <string name="explore_length_under">%1$d분 미만</string>
+    <string name="explore_length_between">%1$d~%2$d분</string>
+    <string name="explore_length_over">%1$d분 이상</string>
 </resources>

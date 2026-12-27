@@ -20,6 +20,7 @@ private const val MAX_TITLE = 120
 private const val MAX_CHANNEL = 60
 private val VIDEO_ID = Regex("[A-Za-z0-9_-]{11}")
 private val VIDEO_SECONDS = 30..14_400
+private val VIDEO_PUBLISHED = Regex("20[0-9]{2}(-(0[1-9]|1[0-2]))?")
 
 /** Fewer videos than this look like a mistake, not a shelf; "All" still finds them. */
 private const val SMALLEST_SHELF = 2
@@ -59,9 +60,25 @@ internal enum class VideoTopic(
     STORIES("stories"),
 }
 
+/** The length choices, in whole minutes: from [fromMinutes] up to, but not with, [toMinutes]; no end for the longest. */
+internal enum class VideoLength(
+    val key: String,
+    val fromMinutes: Int,
+    val toMinutes: Int?,
+) {
+    UNDER_5("under_5", 0, 5),
+    FROM_5("5_10", 5, 10),
+    FROM_10("10_20", 10, 20),
+    FROM_20("over_20", 20, null),
+    ;
+
+    fun holds(seconds: Int): Boolean = seconds >= fromMinutes * 60 && (toMinutes == null || seconds < toMinutes * 60)
+}
+
 /**
  * One video of the list. [level] is a step such as "A2", "N5-N4" or "HSK1", or null when the maker says only
- * beginner, intermediate or advanced; [rank] puts easier videos first.
+ * beginner, intermediate or advanced; [rank] puts easier videos first. [published] is when it went up on YouTube, a
+ * year or a year and month ("2024", "2026-11"), or null when the list doesn't say.
  */
 internal data class ExploreVideo(
     val id: String,
@@ -74,15 +91,35 @@ internal data class ExploreVideo(
     val topic: VideoTopic,
     val title: String,
     val channel: String,
-)
+    val published: String? = null,
+) {
+    /** The steps of [level]: "A2-B1" is both an A2 and a B1 video. */
+    val steps: List<String> get() = level?.split('-').orEmpty()
 
-/** What a shelf, or the page behind its All button, shows: a level, a topic, both or everything. */
+    val publishedYear: String? get() = published?.substringBefore('-')
+}
+
+/**
+ * What a shelf, or the page behind its All button, shows: every choice that is made, together. [step] is one step of
+ * the language's own scale ("A2", "N4", "HSK3"), so a video whose maker says only "beginner" is found by [band].
+ */
 internal data class VideoFilter(
     val band: VideoBand? = null,
     val topic: VideoTopic? = null,
+    val step: String? = null,
+    val length: VideoLength? = null,
+    val channel: String? = null,
 ) {
-    fun matches(video: ExploreVideo): Boolean = (band == null || video.band == band) && (topic == null || video.topic == topic)
+    fun matches(video: ExploreVideo): Boolean =
+        (band == null || video.band == band) &&
+            (topic == null || video.topic == topic) &&
+            (step == null || step in video.steps) &&
+            (length == null || length.holds(video.seconds)) &&
+            (channel == null || video.channel == channel)
 }
+
+/** This filter, or none at all when nothing in [videos] fits it any more: YouTube took the last one down. */
+internal fun VideoFilter.whileItFinds(videos: List<ExploreVideo>): VideoFilter = if (videos.any(::matches)) this else VideoFilter()
 
 internal data class VideoShelf(
     val filter: VideoFilter,
@@ -114,7 +151,9 @@ private fun exploreVideo(entry: JSONObject): ExploreVideo? {
     val title = plainLine(entry.optString("title"), MAX_TITLE) ?: return null
     val channel = plainLine(entry.optString("channel"), MAX_CHANNEL) ?: return null
     val level = entry.optString("level").takeIf { word -> VideoBand.entries.none { it.key == word } }
-    return ExploreVideo(id, language, level, band, rank, pace, seconds, topic, title, channel)
+    // A missing or odd date only puts the video last under "Newest first".
+    val published = entry.optString("published").takeIf(VIDEO_PUBLISHED::matches)
+    return ExploreVideo(id, language, level, band, rank, pace, seconds, topic, title, channel, published)
 }
 
 private fun plainLine(
@@ -153,6 +192,21 @@ internal fun videoLevel(
 
 /** A step as learners write it: "HSK1-HSK2" shows as "HSK 1-2", the others stay as they are. */
 internal fun videoLevelLabel(level: String): String = if (level.startsWith("HSK")) "HSK " + level.replace("HSK", "") else level
+
+/** The steps [videos] have, easiest first. */
+internal fun videoSteps(videos: List<ExploreVideo>): List<String> {
+    val used = videos.flatMapTo(mutableSetOf()) { it.steps }
+    return (CEFR + JLPT + HSK).filter { it in used }
+}
+
+/** The channels of [videos], the one with the most videos first. */
+internal fun videoChannels(videos: List<ExploreVideo>): List<String> =
+    videos
+        .groupingBy { it.channel }
+        .eachCount()
+        .entries
+        .sortedByDescending { it.value }
+        .map { it.key }
 
 /** The languages the list has videos in, the learner's own first. */
 internal fun videoLanguages(
@@ -194,6 +248,12 @@ internal fun shelfOrder(videos: List<ExploreVideo>): List<ExploreVideo> =
         .toSortedMap()
         .values
         .flatMap(::channelsTakeTurns)
+
+/**
+ * Newest on YouTube first; videos of the same month or year stay easiest first. A video with only a year comes after
+ * the ones of that year with a month, and undated ones come last.
+ */
+internal fun newestFirst(videos: List<ExploreVideo>): List<ExploreVideo> = shelfOrder(videos).sortedByDescending { it.published.orEmpty() }
 
 private fun channelsTakeTurns(videos: List<ExploreVideo>): List<ExploreVideo> {
     val channels = videos.groupBy { it.channel }.values
