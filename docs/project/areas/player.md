@@ -54,6 +54,11 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
 - The search list stays above YouTube's "All / Related" bar on a video page (both builds, owner report 2026-12-26,
   [spec](../../specs/2026-12-26-search-list-on-top.md)): `ui/SearchListOnTop.kt` gives the open search YouTube's own
   layer and hides nothing.
+- Fullscreen buttons (owner report 2026-12-26, [spec](../../specs/2026-12-26-fullscreen-taps-and-box.md)): whether
+  YouTube's buttons show comes from `fadein` on `#player-control-overlay`; the older `ytp-` classes are wrong there and
+  answer only on pages without that layer, such as Shorts. The subtitle box moves up by it. In the GitHub build
+  `ui/FullscreenTapHelp.kt` keeps finger slides under 10 px from YouTube in full screen, so a tap that hides the
+  buttons does not bring them back. It never stops a tap, a longer pull or a touch on a button.
 - Ads have their own clock (owner report 2026-12-22, [spec](../../specs/2026-12-22-subtitles-wait-during-ads.md)): YouTube plays an ad in the same `<video>`, so the page's time is not the video's. `playback/AdHold.kt` says when, and `YouTubeWebController.adShowing` carries it: nothing that follows the video's time (subtitles, word highlight, watch time, play modes) may use a tick while it is true. Every script that seeks the page video returns first when `adPlays(video)` (`AD_PLAYS_FUNCTION`), so the app never moves an ad.
 - Main-frame navigation goes through `classifyMainFrameUrl` → `YOUTUBE_WEB` (embed) / `GOOGLE_SIGN_IN` (embed during sign-in flow; while it runs, only Google's own hosts such as country domains and gstatic stay inside, `isGoogleSignInStepUrl`, and other pages go to the browser) / `OPEN_EXTERNAL` (browser) / `BLOCK`. JS snapshot/replay scripts must keep re-verifying the executing origin (`https:` + `*.youtube.com`); including asynchronous callbacks, and `PlaybackArchitectureTest` asserts the literal script text. Sign-in pages are a distinct navigation case, not permission to run playback scripts on arbitrary origins.
 
