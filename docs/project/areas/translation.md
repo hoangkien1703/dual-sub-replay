@@ -20,7 +20,10 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
   (`translatePlaybackWindow`'s `prefetch`) and retrying short outages; `AppViewModel.translateText` routes every
   translation through the chosen engine. `prefetchInBackground` translates minutes 2 to 5 one request
   at a time while the video plays; the window itself (the next minute) is translated also while paused. A line Google leaves blank is asked again alone and, if still blank, translated on the
-  device by itself. A failure moves that video off Google (`DualSubUiState.onDeviceFallback`): the
+  device by itself. If Google repeats a line in a foreign script, the remaining individual attempts
+  use automatic source detection. Only an unresolved line adds an echo warning to the problem log
+  ([recovery spec](../../specs/2026-12-27-google-echo-recovery.md)).
+  A failure moves that video off Google (`DualSubUiState.onDeviceFallback`): the
   page fetches YouTube's own translation of the caption track (`data/PageTranslationSource.kt`,
   `webPageTranslationScript`, matched to rows by `ui/YouTubeTranslation.kt`; see the
   [YouTube translation spec](../../specs/archive/2026-10-19-youtube-translation-fallback.md)) and rows it does

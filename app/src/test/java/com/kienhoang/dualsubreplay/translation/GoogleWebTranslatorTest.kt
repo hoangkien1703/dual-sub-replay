@@ -1,5 +1,6 @@
 package com.kienhoang.dualsubreplay.translation
 
+import com.kienhoang.dualsubreplay.data.ProblemLog
 import kotlinx.coroutines.runBlocking
 import okhttp3.FormBody
 import okhttp3.Interceptor
@@ -561,6 +562,45 @@ class GoogleWebTranslatorTest {
             assertNull(translator.cachedTranslation("zh-CN", "en", echoed))
             assertEquals("en:$echoed", translator.translate("zh-CN", "en", echoed))
             assertEquals(listOf("gtx:你好, $echoed", "gtx:$echoed", "dict-chrome-ex:$echoed"), seen)
+        }
+
+    @Test fun anEchoRetriesWithDetectionAndCachesTheRecoveredLine() =
+        runBlocking {
+            ProblemLog.clear()
+            val sources = mutableListOf<String?>()
+            val translator =
+                GoogleWebTranslator(
+                    client =
+                        fakeGoogle(sources) { _, texts ->
+                            200 to batchReply(if (sources.last() == "auto") listOf("Hello") else texts)
+                        },
+                    addressNames = { listOf("BATCH", "EXTENSION_BATCH") },
+                )
+            // Russian in a Ukrainian track uses the same script, so the initial script check cannot tell.
+            assertEquals("Hello", translator.translate("uk", "en", "Привет"))
+            assertEquals(listOf("uk", "auto"), sources)
+            assertEquals("Hello", translator.cachedTranslation("uk", "en", "Привет"))
+            assertTrue(ProblemLog.entries.value.isEmpty())
+        }
+
+    @Test fun persistentEchoesLeaveOneProblemAndNoCachedTranslation() =
+        runBlocking {
+            ProblemLog.clear()
+            val sources = mutableListOf<String?>()
+            val translator =
+                GoogleWebTranslator(
+                    client = fakeGoogle(sources) { _, texts -> 200 to batchReply(texts) },
+                    addressNames = { listOf("BATCH", "EXTENSION_BATCH", "WEB_BATCH") },
+                )
+            assertNull(translator.translateAll("zh", "en", listOf("你好")).single())
+            assertTrue(ProblemLog.entries.value.isEmpty())
+            assertNull(translator.translate("zh", "en", "你好"))
+            assertNull(translator.cachedTranslation("zh", "en", "你好"))
+            assertEquals(4, sources.size)
+            val problem = ProblemLog.entries.value.single()
+            assertEquals(1, problem.count)
+            assertFalse(problem.code.contains("你好"))
+            ProblemLog.clear()
         }
 
     @Test fun echoesAreLinesStillInTheSourceWriting() {
