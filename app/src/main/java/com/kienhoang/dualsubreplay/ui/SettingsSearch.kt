@@ -29,8 +29,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -38,6 +40,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -919,7 +923,13 @@ internal fun Modifier.settingAnchor(tag: String): Modifier =
         DisposableEffect(anchors, tag) { onDispose { anchors.tops.remove(tag) } }
         val glow by animateFloatAsState(if (anchors.flashing == tag) 1f else 0f, tween(SETTINGS_GLOW_FADE_MILLIS), label = "setting_glow")
         val color = MaterialTheme.colorScheme.primary
+        // A remote or keyboard goes on from the setting the jump landed on, not from the top of the page.
+        val landed = anchors.flashing == tag
+        val byKeys = LocalInputModeManager.current.inputMode == InputMode.Keyboard
+        val focus = remember { FocusRequester() }
+        LaunchedEffect(landed) { if (landed && byKeys) runCatching { focus.requestFocus() } }
         Modifier
+            .focusRequester(focus)
             .onGloballyPositioned { anchors.tops[tag] = it.positionInRoot().y }
             .drawBehind {
                 if (glow > 0f) {

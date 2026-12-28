@@ -29,12 +29,14 @@ Implemented. Owner go-ahead 2026-12-28 ("Start both") on a user report. Not trie
   the TV layout is on. ◀ and ▶ still move a slider.
 - Often changed stays while the remote is on it.
 - Back leaves the search field, then closes Settings.
+- A search result opens its page with the remote on that setting, not at the top of the page.
 - Touch: nothing moves focus by itself. The one difference is that Back now leaves a tapped search field, as intended.
 
 ## Plan
 
 1. `arrowsLeave()` (was `tvArrowsLeave()`) no longer asks for the TV layout; used on the three search fields too.
 2. `SettingsHomeFocus`, `rememberKeyStartFocus`, `LeaveSettingsSearchOnBack`.
+3. `settingAnchor` takes focus when a search jump lands on it and keys are in use.
 
 ## Acceptance criteria
 
@@ -55,4 +57,5 @@ Implemented. Owner go-ahead 2026-12-28 ("Start both") on a user report. Not trie
 
 ## Results (fill after implementation)
 
-- Validation: see the PR.
+- Without the fix (first commit of PR 608) all 8 `SettingsRemoteControlUiTest` tests failed, retry included: the remote
+  stayed in or went back to Search settings. With it: see the PR.

@@ -172,7 +172,8 @@ class SettingsRemoteControlUiTest {
         composeRule.onNodeWithTag("settings_search").performTextInput("loop")
         pressUntilFocused(KeyEvent.KEYCODE_DPAD_DOWN, "settings_search_result_LOOP_BUTTON")
         press(KeyEvent.KEYCODE_DPAD_CENTER)
-        composeRule.waitUntil(WAIT_MILLIS) { composeRule.onAllNodesWithTag("loop_button_switch").fetchSemanticsNodes().isNotEmpty() }
+        // The jump waits for the page to slide in, then scrolls to the setting and puts the remote on it.
+        composeRule.waitUntil(WAIT_MILLIS) { focused("loop_button_switch") }
         composeRule.onNodeWithTag("loop_button_switch").assertIsDisplayed()
     }
 
