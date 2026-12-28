@@ -1083,7 +1083,7 @@ private fun wordLearningSettingValues(setting: AiSetting): String =
         AiSetting.SUBTITLE_READING_GUIDES ->
             choiceList(setting.choices) +
                 " (Reading guides: shows Japanese furigana over kanji and Chinese pinyin over hanzi in original subtitle " +
-                "lines; on by default)"
+                "lines; off by default)"
         AiSetting.EASY_LINE_TRANSLATION ->
             choiceList(setting.choices) +
                 " (a line whose words are all easy plays without its translation, and pausing shows it; known counts only known " +

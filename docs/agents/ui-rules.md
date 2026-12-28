@@ -216,8 +216,8 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   visible. They stay until the panel has lines (loading, or a failed load), and closing the panel brings them back;
   live subtitles and study modes that hide the lines still hide them all. No setting for it. Code: `pageCaptions` in `ui/CaptionVisibility.kt`.
 - **Reading guides (Furigana / Pinyin) sit above Japanese kanji and Chinese hanzi** (owner pick 2026-12-28,
-  [spec](../specs/2026-12-28-better-dual-subtitles.md)): on by default in original subtitle lines (kanji-only
-  okurigana alignment via Kuromoji for Japanese; tone-marked pinyin via bundled HanLP data for Chinese; zero extra
+  [spec](../specs/2026-12-28-better-dual-subtitles.md)): off by default (owner, 2026-12-29:
+  "Off by default"); on, they show in original subtitle lines (kanji-only okurigana alignment via Kuromoji for Japanese; tone-marked pinyin via bundled HanLP data for Chinese; zero extra
   APK data), toggleable in Settings → Subtitle text (`subtitle_reading_guides`). Code: `data/SubtitleReadingGuides.kt`,
   `ui/SubtitleReadingGuides.kt`.
 - **Caption format sits in the gear popup** under Show while playing (owner pick 2026-12-28): Short paired phrases and

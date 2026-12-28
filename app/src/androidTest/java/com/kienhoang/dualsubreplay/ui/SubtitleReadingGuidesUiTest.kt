@@ -55,6 +55,7 @@ class SubtitleReadingGuidesUiTest {
 
     @Test
     fun japaneseFuriganaRendersInDarkAndLightAndHidesWhenDisabled() {
+        preferences.edit().putBoolean(SUBTITLE_READING_GUIDES_PREFERENCE, true).commit()
         val rows =
             listOf(
                 SubtitleSegment(
@@ -173,6 +174,7 @@ class SubtitleReadingGuidesUiTest {
 
     @Test
     fun chinesePinyinRendersFromBundledDictionary() {
+        preferences.edit().putBoolean(SUBTITLE_READING_GUIDES_PREFERENCE, true).commit()
         assertTrue(ChineseMorphology.awaitReady())
         val rows =
             listOf(
@@ -244,7 +246,7 @@ class SubtitleReadingGuidesUiTest {
 
     @Test
     fun readingGuidesSwitchUpdatesPreference() {
-        assertTrue(readSubtitleReadingGuides(context))
+        assertFalse(readSubtitleReadingGuides(context))
         composeRule.setContent {
             DualSubTheme {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -254,11 +256,11 @@ class SubtitleReadingGuidesUiTest {
         }
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("subtitle_reading_guides_switch").performClick()
-        composeRule.waitUntil(5_000) { !readSubtitleReadingGuides(context) }
-        assertFalse(readSubtitleReadingGuides(context))
-
-        composeRule.onNodeWithTag("subtitle_reading_guides_switch").performClick()
         composeRule.waitUntil(5_000) { readSubtitleReadingGuides(context) }
         assertTrue(readSubtitleReadingGuides(context))
+
+        composeRule.onNodeWithTag("subtitle_reading_guides_switch").performClick()
+        composeRule.waitUntil(5_000) { !readSubtitleReadingGuides(context) }
+        assertFalse(readSubtitleReadingGuides(context))
     }
 }

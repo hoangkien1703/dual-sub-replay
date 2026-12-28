@@ -28,12 +28,12 @@ import com.kienhoang.dualsubreplay.data.SubtitleReadingGuides
 
 /**
  * Settings → Subtitle text → Reading guides (Furigana / Pinyin) (owner pick 2026-12-28).
- * On by default: shows kanji-aligned Furigana above Japanese subtitles and tone-marked Pinyin
- * above Chinese subtitles using the app's offline analyzers. Other languages stay untouched.
+ * Off by default (owner, 2026-12-29). On, it shows kanji-aligned Furigana above Japanese subtitles and
+ * tone-marked Pinyin above Chinese subtitles using the app's offline analyzers. Other languages stay untouched.
  */
 internal const val SUBTITLE_READING_GUIDES_PREFERENCE = "subtitle_reading_guides"
 
-internal const val SUBTITLE_READING_GUIDES_DEFAULT = true
+internal const val SUBTITLE_READING_GUIDES_DEFAULT = false
 
 internal fun readSubtitleReadingGuides(context: Context): Boolean =
     context
