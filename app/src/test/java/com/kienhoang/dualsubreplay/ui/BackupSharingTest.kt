@@ -255,6 +255,46 @@ class BackupSharingTest {
     }
 
     @Test
+    fun theDailyGoalTravelsWithProgressEvenBeforeTheFirstStudyDay() {
+        val goal = mapOf(DAILY_GOAL_MINUTES_PREFERENCE to 20)
+        val settings = mapOf("font_scale" to 1.25f)
+        val files = mapOf(APP_PREFERENCES_FILE to settings + goal, AI_PREFERENCES_FILE to mapOf("ai_enabled" to false))
+        val progressOnly = BackupParts(settings = false, words = false)
+        val settingsOnly = BackupParts(words = false, progress = false)
+        val full = BackupContents(1L, "1.0", files, words = null, progress = emptyList())
+        val old = parseBackup(encodeBackup(full))
+        assertEquals(BackupParts(words = false), RestorePlan(old, null, null).available)
+        assertEquals(files + (APP_PREFERENCES_FILE to settings), settingsOnly.selectedSettings(old.settings.orEmpty()))
+        val saved = full.copy(settings = progressOnly.selectedSettings(files))
+        val read = parseBackup(encodeBackup(saved))
+        assertEquals(progressOnly, RestorePlan(read, null, null).available)
+        assertEquals(mapOf(APP_PREFERENCES_FILE to goal), read.settings)
+        assertTrue(settingsOnly.selectedSettings(read.settings.orEmpty()).isEmpty())
+    }
+
+    @Test
+    fun practiceCanBeRestoredWithoutAnySavedCards() {
+        val empty = BackupContents(1L, "1.0", settings = null, words = emptyList(), progress = null)
+        assertFalse(RestorePlan(empty, null, null).available.any)
+        for (backup in listOf(
+            empty.copy(knownWords = mapOf("en" to setOf("hello"))),
+            empty.copy(ignoredWords = mapOf("en" to setOf("name"))),
+            empty.copy(stories = mapOf("zh" to mapOf("月" to "moon"))),
+        )) {
+            val read = parseBackup(encodeBackup(backup))
+            assertEquals(BackupParts(settings = false, progress = false), RestorePlan(read, null, null).available)
+        }
+    }
+
+    @Test
+    fun duplicateProgressRowsKeepTheHighestTimeAndVideoCountSeparately() {
+        val row = ImmersionDay(LocalDate.of(2026, 11, 9), "ja", 100, 1)
+        val other = row.copy(language = "en")
+        val incoming = listOf(row, row.copy(ms = 50, videos = 3), other)
+        assertEquals(listOf(row.copy(videos = 3), other), planProgressRestore(emptyList(), incoming).days)
+    }
+
+    @Test
     fun aSetupLinkCarriesOnlySharedSettings() {
         val playLink = encodeSetupLink(mapOf("font_scale" to 1.25f), playBuild = true)
         assertTrue(playLink.startsWith("$SETUP_PAGE_URL?play#1."))

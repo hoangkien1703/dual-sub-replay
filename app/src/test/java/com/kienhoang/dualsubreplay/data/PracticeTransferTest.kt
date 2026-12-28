@@ -64,6 +64,18 @@ class PracticeTransferTest {
         assertEquals(listOf(emptyOptionals), parseTransfer(exportBackup(listOf(emptyOptionals))).backup)
     }
 
+    @Test fun practiceKeepsSupportedVideoKeysAndRejectsUnknownSources() {
+        for (key in listOf("bili-BV1234567890-p2", "bilitv-ss123-ep456", "bilitv-av123456")) {
+            val saved = word.copy(videoId = key)
+            assertEquals(listOf(saved), parseTransfer(exportBackup(listOf(saved))).backup)
+            val document = parseTransfer(exportAnkiTsv(listOf(saved)))
+            val imported = previewImport(document, defaultTransferMapping(document), "en", "vi", emptyList())
+            assertEquals(key, imported.words.single().videoId)
+        }
+        val unsupported = word.copy(videoId = "other-site/example", online = false)
+        assertEquals(1, parseTransfer(exportBackup(listOf(unsupported))).invalid)
+    }
+
     @Test fun ankiTextRoundTripPreservesUnicodeQuotesAndMultilineFields() {
         val document = parseTransfer(exportAnkiTsv(listOf(word)))
 

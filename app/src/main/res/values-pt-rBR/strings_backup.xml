@@ -26,6 +26,7 @@
     <string name="restore_dialog_title">Restaurar este backup?</string>
     <string name="restore_from">De %1$s, versão do app %2$s</string>
     <string name="restore_settings_detail">Substitui suas configurações atuais</string>
+    <string name="restore_word_lists_detail">Palavras conhecidas, palavras ignoradas ou histórias pessoais</string>
     <string name="restore_keys_note">Depois de restaurar, adicione suas chaves de IA de novo se você usa o assistente de IA.</string>
     <string name="restore_restart_note">O app reinicia para terminar.</string>
     <string name="restore_nothing">Este backup não tem nada para restaurar.</string>
