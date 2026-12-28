@@ -17,7 +17,7 @@
     "h1_accent": "点一下就能复读任意句子。",
     "lead_before": "Linami 是一款",
     "lead_hl": "免费开源",
-    "lead_after": "的 Android 语言学习应用。观看 YouTube 视频时同时显示原文字幕和中文翻译，点击任意一句立即重听。",
+    "lead_after": "的 Android 应用，帮助你通过 YouTube 视频学习语言。它同时显示两种语言的字幕，点按单词即可查看释义。",
     "cta_download": "下载 APK",
     "cta_star": "★ 在 GitHub 点赞 Star",
     "backup_before": "无法下载？",
@@ -28,6 +28,24 @@
     "phone_alts": [
       "安卓手机上的 Linami：日语 YouTube 视频下方同时显示日语字幕和英语翻译，当前句单词按词性着色",
       "安卓手机上的 Linami：英语 YouTube 视频下方同时显示英语字幕和越南语翻译，当前句单词按词性着色"
+    ]
+  },
+  "purpose": {
+    "title": "Linami 有什么用",
+    "items": [
+      {
+        "title": "看懂真实视频",
+        "body": "播放 YouTube 视频时，Linami 会同时显示原文字幕和翻译。"
+      },
+      {
+        "title": "从每一句中学习",
+        "body": "重播任意一句，点按单词查看释义，并收藏单词以便日后复习。"
+      },
+      {
+        "title": "为什么可以用 Google 账号登录？",
+        "body": "这是可选功能，仅 Google Play 版提供。Linami 仅将你的 Google 账号信息用于登录，以及在你的设备之间同步已保存的单词、学习进度和设置。",
+        "link": "隐私政策"
+      }
     ]
   },
   "tester": {

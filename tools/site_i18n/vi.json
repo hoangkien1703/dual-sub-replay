@@ -23,7 +23,7 @@
     "h1_accent": "Chạm để nghe lại từng câu.",
     "lead_before": "Linami là ứng dụng Android ",
     "lead_hl": "miễn phí, mã nguồn mở",
-    "lead_after": " giúp bạn học ngoại ngữ qua YouTube. Xem phụ đề gốc và bản dịch cùng lúc, rồi chạm vào câu bất kỳ để nghe lại.",
+    "lead_after": " giúp bạn học ngoại ngữ qua video YouTube. Ứng dụng hiện phụ đề bằng hai ngôn ngữ cùng lúc. Chạm vào một từ để xem nghĩa.",
     "cta_download": "Tải APK",
     "cta_star": "★ Gắn sao trên GitHub",
     "backup_before": "Không tải được? ",
@@ -34,6 +34,24 @@
     "phone_alts": [
       "Linami trên điện thoại Android: video YouTube tiếng Nhật với phụ đề tiếng Nhật và bản dịch tiếng Anh ở dưới, các từ trong câu đang phát được tô màu theo từ loại",
       "Linami trên điện thoại Android: video YouTube tiếng Anh với phụ đề tiếng Anh và bản dịch tiếng Việt ở dưới, các từ trong câu đang phát được tô màu theo từ loại"
+    ]
+  },
+  "purpose": {
+    "title": "Linami dùng để làm gì",
+    "items": [
+      {
+        "title": "Hiểu video thật",
+        "body": "Linami hiện phụ đề gốc và bản dịch cùng lúc khi video YouTube đang phát."
+      },
+      {
+        "title": "Học từ từng câu",
+        "body": "Nghe lại câu bất kỳ, chạm vào một từ để xem nghĩa và lưu từ để ôn lại sau."
+      },
+      {
+        "title": "Vì sao có đăng nhập Google?",
+        "body": "Mục này không bắt buộc và chỉ có trong bản trên Google Play. Linami chỉ dùng thông tin tài khoản Google của bạn để đăng nhập và đồng bộ từ đã lưu, tiến độ và cài đặt giữa các thiết bị của bạn.",
+        "link": "Chính sách quyền riêng tư"
+      }
     ]
   },
   "tester": {

@@ -17,7 +17,7 @@
     "h1_accent": "Repite cualquier frase.",
     "lead_before": "Linami es una app Android ",
     "lead_hl": "gratis y de código abierto",
-    "lead_after": " para aprender idiomas con YouTube. Ve los subtítulos originales y su traducción juntos, y toca cualquier línea para volver a escucharla.",
+    "lead_after": " para aprender idiomas con videos de YouTube. Muestra subtítulos en dos idiomas a la vez. Toca una palabra para ver qué significa.",
     "cta_download": "Descargar APK",
     "cta_star": "★ Estrella en GitHub",
     "backup_before": "¿No puedes descargar? ",
@@ -28,6 +28,24 @@
     "phone_alts": [
       "Linami en un teléfono Android: vídeo de YouTube en japonés con subtítulos en japonés y traducción al inglés, con palabras coloreadas por categoría gramatical",
       "Linami en un teléfono Android: vídeo de YouTube en inglés con subtítulos en inglés y traducción al vietnamita, con palabras coloreadas por categoría gramatical"
+    ]
+  },
+  "purpose": {
+    "title": "Para qué sirve Linami",
+    "items": [
+      {
+        "title": "Entiende videos reales",
+        "body": "Linami muestra los subtítulos originales y una traducción juntos mientras se reproduce un video de YouTube."
+      },
+      {
+        "title": "Aprende de cada línea",
+        "body": "Repite cualquier frase, toca una palabra para ver su significado y guarda palabras para repasarlas después."
+      },
+      {
+        "title": "¿Por qué iniciar sesión con Google?",
+        "body": "Es opcional y solo está en la versión de Google Play. Linami usa los datos de tu cuenta de Google solo para iniciar tu sesión y sincronizar tus palabras guardadas, tu progreso y tus ajustes entre tus dispositivos.",
+        "link": "Política de privacidad"
+      }
     ]
   },
   "tester": {
