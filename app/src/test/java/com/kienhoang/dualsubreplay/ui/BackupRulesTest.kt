@@ -18,9 +18,11 @@ import javax.xml.parsers.DocumentBuilderFactory
  */
 class BackupRulesTest {
     private val regenerable = setOf("japanese-dictionary/")
+    private val personalFiles = setOf("file:my-transcripts/")
     private val aiPrivate =
         setOf("sharedpref:$AI_KEYS_PREFERENCES.xml", "file:$AI_CHATS_DIRECTORY/", "file:$AI_MEMORY_DIRECTORY/")
-    private val excluded = regenerable.map { "file:$it" }.toSet() + "root:app_webview/" + aiPrivate + "sharedpref:explore_places.xml"
+    private val excluded =
+        regenerable.map { "file:$it" }.toSet() + "root:app_webview/" + aiPrivate + personalFiles + "sharedpref:explore_places.xml"
 
     /**
      * The sentence clips and pictures for Anki cards and the learner's own font file stay out of cloud backups (size); a

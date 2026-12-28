@@ -26,6 +26,7 @@
     <string name="restore_dialog_title">このバックアップを復元しますか？</string>
     <string name="restore_from">%1$s、アプリのバージョン %2$s</string>
     <string name="restore_settings_detail">今の設定を置き換えます</string>
+    <string name="restore_word_lists_detail">既知の単語、無視した単語、または自分のストーリー</string>
     <string name="restore_keys_note">AI アシスタントを使う場合は、復元後に AI のキーをもう一度追加してください。</string>
     <string name="restore_restart_note">完了するためにアプリが再起動します。</string>
     <string name="restore_nothing">このバックアップには復元できるものがありません。</string>

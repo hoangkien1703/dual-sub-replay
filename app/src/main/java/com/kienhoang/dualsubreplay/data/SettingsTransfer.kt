@@ -642,7 +642,7 @@ internal fun planProgressRestore(
     val merged =
         incoming
             .groupBy { it.day to it.language }
-            .map { (_, rows) -> rows.maxBy { it.ms } }
+            .map { (_, rows) -> rows.maxBy { it.ms }.copy(videos = rows.maxOf { it.videos }) }
     return ProgressRestore(merged, merged.map { it.day }.toSet().count { it !in known })
 }
 

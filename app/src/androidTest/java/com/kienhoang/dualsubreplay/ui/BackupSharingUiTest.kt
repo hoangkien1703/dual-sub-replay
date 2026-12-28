@@ -5,8 +5,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -104,6 +107,29 @@ class BackupSharingUiTest {
         assertNull(SetupLinkInbox.pendingCode)
     }
 
+    @Test fun restoreOffersWordListsEvenWithoutSavedCards() {
+        val contents =
+            BackupContents(
+                1L,
+                "1.0",
+                settings = null,
+                words = emptyList(),
+                ignoredWords = mapOf("en" to setOf("name")),
+                progress = null,
+            )
+        val plan = RestorePlan(contents, WordRestore(emptyList(), 0, 0), null)
+        val parts = mutableStateOf(plan.available)
+        compose.setContent {
+            DualSubTheme { RestoreDialog(plan, parts.value, onPartsChange = { parts.value = it }, onDismiss = {}, onRestore = {}) }
+        }
+        compose.onNodeWithTag("restore_part_words").assertIsOn()
+        compose.onNodeWithTag("restore_part_settings").assertDoesNotExist()
+        compose.onNodeWithTag("restore_part_progress").assertDoesNotExist()
+        saveUiEvidence("backup_restore_word_lists")
+        compose.onNodeWithTag("restore_part_words").performClick()
+        compose.onNodeWithTag("restore_confirm").assertIsNotEnabled()
+    }
+
     @Test fun restoreShowsWhatTheBackupAdds() {
         val words = List(3) { SavedWord("w$it", "word$it", null, "ja", "vi", "m", "s", null, null, 0, 0, false, false) }
         val plan =
@@ -111,7 +137,7 @@ class BackupSharingUiTest {
                 BackupContents(
                     createdAtMs = 1_762_819_200_000,
                     appVersion = "1.8.33",
-                    settings = mapOf(APP_PREFERENCES_FILE to mapOf("font_scale" to 1.2f)),
+                    settings = mapOf(APP_PREFERENCES_FILE to mapOf("font_scale" to 1.2f, DAILY_GOAL_MINUTES_PREFERENCE to 20)),
                     words = words,
                     progress = listOf(ImmersionDay(LocalDate.of(2026, 11, 10), "ja", 3_600_000, 2)),
                 ),
@@ -125,6 +151,7 @@ class BackupSharingUiTest {
         compose.onNodeWithText("Adds 3 new words", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Adds 61 study days", substring = true).assertIsDisplayed()
         compose.onNodeWithTag("restore_confirm").assertIsDisplayed()
+        compose.onNodeWithText("Daily goal: 20 min", substring = true).assertIsDisplayed()
         saveUiEvidence("backup_sharing_restore")
     }
 }
