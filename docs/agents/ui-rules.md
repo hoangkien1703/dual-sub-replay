@@ -213,8 +213,8 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   [spec](../specs/2026-12-23-keep-own-youtube-captions.md); extended to portrait panel 2026-12-28): over the video in
   landscape, fullscreen, the scroll-friendly overlay, and while the dual-subtitle panel is open on a video with
   captions, same-language YouTube captions hide while captions the learner picked in another language on YouTube stay
-  visible. Closing the panel brings YouTube's captions back; live subtitles and study modes that hide the lines still
-  hide them all. No setting for it. Code: `pageCaptions` in `ui/CaptionVisibility.kt`.
+  visible. They stay until the panel has lines (loading, or a failed load), and closing the panel brings them back;
+  live subtitles and study modes that hide the lines still hide them all. No setting for it. Code: `pageCaptions` in `ui/CaptionVisibility.kt`.
 - **Reading guides (Furigana / Pinyin) sit above Japanese kanji and Chinese hanzi** (owner pick 2026-12-28,
   [spec](../specs/2026-12-28-better-dual-subtitles.md)): on by default in original subtitle lines (kanji-only
   okurigana alignment via Kuromoji for Japanese; tone-marked pinyin via bundled HanLP data for Chinese; zero extra

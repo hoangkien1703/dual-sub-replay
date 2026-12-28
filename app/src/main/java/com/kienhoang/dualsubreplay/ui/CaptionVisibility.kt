@@ -176,7 +176,7 @@ private fun ShowWhilePlayingChip(
 
 /**
  * YouTube's own captions while the app shows its lines. They hide wherever they would repeat the app's
- * line (over the video or while the dual-subtitle panel is open); captions in another language that
+ * line (over the video or while the dual-subtitle panel shows lines); captions in another language that
  * the user picked on YouTube stay (issue #538). Closing the panel brings YouTube's captions back.
  * They hide whatever their language when the app reads its lines from them, or when a study mode
  * hides the lines.
@@ -187,7 +187,9 @@ internal fun pageCaptions(
     mode: PlayerExperienceMode,
 ): PageCaptions {
     val overVideo = liveCapture || mode == PlayerExperienceMode.SCROLL_FRIENDLY_OVERLAY
-    val panelShowing = state.subtitlePanelVisible && state.activeVideoId != null && !state.showsNoCaptions()
+    // Only once the panel has lines: while they load, or when they can't load, YouTube's captions are all there is.
+    val panelShowing =
+        state.subtitlePanelVisible && state.activeVideoId != null && state.segments.isNotEmpty() && !state.showsNoCaptions()
     val linesHide =
         state.originalVisibility != CaptionVisibility.ALWAYS ||
             state.translatedVisibility != CaptionVisibility.ALWAYS ||

@@ -29,7 +29,8 @@ class CaptionVisibilityTest {
     }
 
     @Test fun thePanelAndOverlayKeepYouTubeCaptionsPickedInAnotherLanguage() {
-        val state = DualSubUiState(activeVideoId = "dQw4w9WgXcQ")
+        val lines = listOf(SubtitleSegment(0, 0, 1_000, "Hello", "Xin chào"))
+        val state = DualSubUiState(activeVideoId = "dQw4w9WgXcQ", segments = lines)
         val overlay = PlayerExperienceMode.SCROLL_FRIENDLY_OVERLAY
         val panel = PlayerExperienceMode.TRANSCRIPT_PANEL
         // Open panel and overlay both hide duplicate same-language YouTube captions while keeping other-language picks.
@@ -43,6 +44,14 @@ class CaptionVisibilityTest {
             PageCaptions.SHOWN,
             pageCaptions(state.copy(liveFallback = true, noCaptions = true), liveCapture = false, panel),
         )
+    }
+
+    @Test fun youTubeCaptionsStayUntilThePanelHasLines() {
+        val panel = PlayerExperienceMode.TRANSCRIPT_PANEL
+        val loading = DualSubUiState(activeVideoId = "dQw4w9WgXcQ")
+        assertEquals(PageCaptions.SHOWN, pageCaptions(loading, liveCapture = false, panel))
+        val failed = loading.copy(stage = LoadStage.ERROR, errorMessage = "No connection")
+        assertEquals(PageCaptions.SHOWN, pageCaptions(failed, liveCapture = false, panel))
     }
 
     @Test fun youTubeCaptionsStayHiddenWhereTheyFeedOrGiveAwayTheLine() {
