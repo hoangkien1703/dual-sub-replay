@@ -26,6 +26,7 @@
     <string name="restore_dialog_title">Pulihkan cadangan ini?</string>
     <string name="restore_from">Dari %1$s, versi aplikasi %2$s</string>
     <string name="restore_settings_detail">Mengganti pengaturanmu sekarang</string>
+    <string name="restore_word_lists_detail">Kata yang diketahui, kata yang diabaikan, atau cerita pribadi</string>
     <string name="restore_keys_note">Setelah memulihkan, tambahkan lagi kunci AI jika kamu memakai asisten AI.</string>
     <string name="restore_restart_note">Aplikasi dimulai ulang untuk menyelesaikan.</string>
     <string name="restore_nothing">Cadangan ini tidak berisi apa pun untuk dipulihkan.</string>

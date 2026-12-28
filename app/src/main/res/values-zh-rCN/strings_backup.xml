@@ -26,6 +26,7 @@
     <string name="restore_dialog_title">恢复这个备份？</string>
     <string name="restore_from">来自 %1$s，应用版本 %2$s</string>
     <string name="restore_settings_detail">替换你当前的设置</string>
+    <string name="restore_word_lists_detail">已掌握的单词、已忽略的单词或自己的故事</string>
     <string name="restore_keys_note">如果你使用 AI 助手，恢复后请重新添加 AI 密钥。</string>
     <string name="restore_restart_note">应用会重新启动以完成恢复。</string>
     <string name="restore_nothing">这个备份中没有可恢复的内容。</string>

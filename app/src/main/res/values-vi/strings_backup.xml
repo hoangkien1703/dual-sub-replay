@@ -26,6 +26,7 @@
     <string name="restore_dialog_title">Khôi phục bản sao lưu này?</string>
     <string name="restore_from">Từ %1$s, phiên bản ứng dụng %2$s</string>
     <string name="restore_settings_detail">Thay thế cài đặt hiện tại của bạn</string>
+    <string name="restore_word_lists_detail">Từ đã biết, từ đã bỏ qua hoặc câu chuyện của riêng bạn</string>
     <string name="restore_keys_note">Sau khi khôi phục, hãy thêm lại khóa AI nếu bạn dùng trợ lý AI.</string>
     <string name="restore_restart_note">Ứng dụng sẽ khởi động lại để hoàn tất.</string>
     <string name="restore_nothing">Bản sao lưu này không có gì để khôi phục.</string>

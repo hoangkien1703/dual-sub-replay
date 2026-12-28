@@ -26,6 +26,7 @@
     <string name="restore_dialog_title">Bu ehtiyat nüsxə bərpa edilsin?</string>
     <string name="restore_from">%1$s, tətbiq versiyası %2$s</string>
     <string name="restore_settings_detail">Hazırkı ayarlarınızı əvəz edir</string>
+    <string name="restore_word_lists_detail">Bildiyiniz sözlər, nəzərə alınmayan sözlər və ya şəxsi hekayələr</string>
     <string name="restore_keys_note">AI köməkçisindən istifadə edirsinizsə, bərpadan sonra AI açarlarını yenidən əlavə edin.</string>
     <string name="restore_restart_note">Tamamlamaq üçün tətbiq yenidən başlayır.</string>
     <string name="restore_nothing">Bu ehtiyat nüsxədə bərpa ediləcək heç nə yoxdur.</string>
