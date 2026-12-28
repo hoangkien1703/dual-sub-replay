@@ -523,7 +523,7 @@ internal fun BindPhraseActions(
                     selectSpoken(text, language, singleWord, autoPronounce, webController, pronouncer)
                 },
                 translateFrom = translateFrom,
-                otherMeanings = otherMeanings,
+                otherMeanings = otherMeanings.takeIf { readOtherMeanings(context) },
                 translateAgain =
                     translateAgain?.takeIf { readTranslateAgain(context) }?.let { ask ->
                         askAgainWithNotes(context, scope, ask)

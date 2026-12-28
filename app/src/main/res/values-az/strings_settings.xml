@@ -166,6 +166,8 @@
     <string name="settings_translate_again_description">Toxunma panelinin ▾ siyahısına Yenidən tərcümə əlavə edir. Bir sətrin tərcüməsi səhv görünəndə həmin sətirdə bir söz seçin və Yenidən tərcümə seçin: Ayarlar → Sİ köməkçisi bölməsindəki Sİ ətrafdakı sətirlərə baxaraq bütün cümləni yenidən tərcümə edir. Açarınız yalnız bunu seçəndə istifadə olunur.</string>
     <string name="settings_tap_bar_reading_title">Toxunma panelində tələffüz</string>
     <string name="settings_tap_bar_reading_description">Bir sözə toxunanda yuxarıdakı panel onun necə oxunduğunu da göstərir: ingilis dili üçün IPA, yapon dili üçün kana, çin dili üçün pinyin.</string>
+    <string name="settings_other_meanings_title">Toxunma panelində digər mənalar</string>
+    <string name="settings_other_meanings_description">Bir sözə toxunanda mənasının altında Google-dan ən çoxu 3 başqa məna görünür.</string>
     <string name="settings_linked_words_title">Uyğun sözləri işıqlandır</string>
     <string name="settings_linked_words_description">Bir sözə toxunduqda digər sətirdə eyni mənalı sözlər də işıqlanır.</string>
     <string name="settings_tap_bar_buttons_title">Toxunma panelinin düymələri</string>
