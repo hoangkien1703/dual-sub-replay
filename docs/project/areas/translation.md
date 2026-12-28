@@ -40,6 +40,10 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
   (`googleSourceCode`), so lines in another language, such as an English clip in a Vietnamese video, are
   translated and the rest come back unchanged (owner request 2026-12-09,
   [spec](../../specs/2026-12-09-translate-other-language-lines-in-same-language-videos.md)).
+- Other meanings of a tapped word (`GoogleWebTranslator.otherMeanings`, `translation/GoogleOtherMeanings.kt`, owner
+  "Build it" 2026-12-28, [spec](../../specs/2026-12-28-other-meanings-in-word-popup.md)) are one extra request to the
+  single-text address, without retries, only while its setting is on (off by default) and for a video on Google, and
+  never count as a Google failure.
 
 ## Invariants
 

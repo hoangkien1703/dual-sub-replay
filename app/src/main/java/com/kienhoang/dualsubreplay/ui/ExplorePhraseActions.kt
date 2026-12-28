@@ -108,6 +108,7 @@ internal fun buildLocalPhraseActions(
     meaningInSentenceFirst: Boolean = true,
     meaningWithDictionary: Boolean = true,
     readingInBar: Boolean = false,
+    wordFormInBar: Boolean = DEFAULT_TAP_BAR_WORD_FORM,
     linkedWords: Boolean = false,
     buttons: Set<TapBarButton> = TapBarButton.entries.filterTo(LinkedHashSet()) { it.inBarByDefault },
     pickedFromList: (TapBarButton) -> Boolean = { false },
@@ -159,6 +160,7 @@ internal fun buildLocalPhraseActions(
         meaningInSentenceFirst = meaningInSentenceFirst,
         meaningWithDictionary = meaningWithDictionary,
         readingInBar = readingInBar,
+        wordFormInBar = wordFormInBar,
         linkedWords = linkedWords,
         buttons = buttons,
         ankiCard =
@@ -238,6 +240,7 @@ internal fun BindLocalPhraseActions(
                 meaningInSentenceFirst = readMeaningInContextFirst(context),
                 meaningWithDictionary = readDictionaryMeaningShown(context),
                 readingInBar = readTapBarReading(context),
+                wordFormInBar = readTapBarWordForm(context),
                 linkedWords = readLinkedWords(context),
                 buttons = readTapBarButtons(context),
                 pickedFromList = { button -> countPickedFromList(context.getSharedPreferences("dual_sub_preferences", 0), button) },

@@ -148,6 +148,7 @@ fun DualSubApp(
         meaningInSentence = { tap -> viewModel.meaningInContext(tap) },
         ankiCard = viewModel::ankiCard,
         translateFrom = viewModel::translateLineText,
+        otherMeanings = viewModel::otherMeanings,
         translateAgain = viewModel::translateLineAgain,
         saveToPractice = rememberTapBarSave(viewModel),
     )

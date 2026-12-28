@@ -166,6 +166,10 @@
     <string name="settings_translate_again_description">Añade Traducir de nuevo a la lista ▾ de la barra al tocar. Cuando la traducción de una línea parezca incorrecta, selecciona una palabra de esa línea y elige Traducir de nuevo: la IA de Ajustes → Asistente de IA vuelve a traducir toda la frase usando las líneas de alrededor. Tu clave solo se usa cuando lo eliges.</string>
     <string name="settings_tap_bar_reading_title">Pronunciación en la barra al tocar</string>
     <string name="settings_tap_bar_reading_description">Al tocar una palabra, la barra de arriba también muestra cómo se dice: AFI para inglés, kana para japonés y pinyin para chino.</string>
+    <string name="settings_tap_bar_word_form_title">Forma de la palabra en la barra al tocar</string>
+    <string name="settings_tap_bar_word_form_description">Al tocar una palabra conjugada o en plural, como «felt», debajo de su significado aparecen su forma de diccionario y su forma: feel · Pasado.</string>
+    <string name="settings_other_meanings_title">Otros significados en la barra al tocar</string>
+    <string name="settings_other_meanings_description">Al tocar una palabra, debajo de su significado aparecen hasta 3 significados más de Google.</string>
     <string name="settings_linked_words_title">Resaltar palabras equivalentes</string>
     <string name="settings_linked_words_description">Al tocar una palabra, las palabras con el mismo significado en la otra línea también se iluminan.</string>
     <string name="settings_tap_bar_buttons_title">Botones de la barra al tocar</string>

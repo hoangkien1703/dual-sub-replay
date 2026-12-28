@@ -51,6 +51,7 @@ internal class WordLearningController(
     private val aiTransport: () -> AiHttpTransport,
     private val translateText: suspend (source: String, target: String, text: String) -> String,
     private val translateWordsForLinks: suspend (source: String, target: String, words: List<String>) -> List<String?>?,
+    private val askOtherMeanings: suspend (source: String, target: String, word: String) -> List<String>,
     private val videoTitle: (String?) -> String?,
 ) {
     private val wordLinks =
@@ -213,6 +214,24 @@ internal class WordLearningController(
         text: String,
         language: String,
     ): String = translateText(language, state.value.targetLanguage, text)
+
+    /**
+     * Google's other meanings of a tapped [word], into the language [translateSubtitleText] or, for a
+     * line in [lineLanguage] of its own, [translateLineText] translates it.
+     */
+    suspend fun otherMeanings(
+        word: String,
+        translated: Boolean,
+        lineLanguage: String?,
+    ): List<String> {
+        val current = state.value
+        val source = lineLanguage ?: learningSourceLanguage(current.resolvedSourceLanguage, current.sourcePreference)
+        return if (translated && lineLanguage == null) {
+            askOtherMeanings(current.targetLanguage, source, word)
+        } else {
+            askOtherMeanings(source, current.targetLanguage, word)
+        }
+    }
 
     /**
      * Translate again (Settings → Word learning → Translate again with AI, off by default): asks the

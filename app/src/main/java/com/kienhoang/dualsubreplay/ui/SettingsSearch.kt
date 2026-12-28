@@ -254,6 +254,18 @@ internal enum class SearchableSetting(
         "tap_bar_reading_switch",
         setOf(TAP_BAR_READING_PREFERENCE),
     ),
+    TAP_BAR_WORD_FORM(
+        R.string.settings_tap_bar_word_form_title,
+        MoreSettingsSection.WORD_LEARNING,
+        "tap_bar_word_form_switch",
+        setOf(TAP_BAR_WORD_FORM_PREFERENCE),
+    ),
+    OTHER_MEANINGS(
+        R.string.settings_other_meanings_title,
+        MoreSettingsSection.WORD_LEARNING,
+        "other_meanings_switch",
+        setOf(OTHER_MEANINGS_PREFERENCE),
+    ),
     LINKED_WORDS(
         R.string.settings_linked_words_title,
         MoreSettingsSection.WORD_LEARNING,
@@ -722,6 +734,7 @@ private val SETTINGS_NOT_IN_PLAY_BUILD =
         SearchableSetting.MEANING_IN_CONTEXT,
         SearchableSetting.PREPARE_MEANINGS,
         SearchableSetting.TRANSLATE_AGAIN,
+        SearchableSetting.OTHER_MEANINGS,
         SearchableSetting.CARD_PICTURE,
         SearchableSetting.CARD_SOUND_FIRST,
         SearchableSetting.CARD_SENTENCE_SOUND,

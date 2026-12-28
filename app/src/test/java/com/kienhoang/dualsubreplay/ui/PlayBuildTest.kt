@@ -109,6 +109,7 @@ class PlayBuildTest {
             SearchableSetting.SUGGEST_LYRICS,
             SearchableSetting.GOOGLE_WAIT,
             SearchableSetting.TRANSLATE_AGAIN,
+            SearchableSetting.OTHER_MEANINGS,
             SearchableSetting.AI_WORD_MATCHING,
             SearchableSetting.MEANING_IN_CONTEXT,
             SearchableSetting.TV_LAYOUT,
