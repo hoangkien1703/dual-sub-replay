@@ -95,4 +95,60 @@ class TranslationSlicingTest {
             sentences,
         )
     }
+
+    @Test fun runawayPrefixTranslationDoesNotStrandProperNameTail() {
+        val full = "Trong cuốn sách này, Fumi giới thiệu nhiều địa điểm tham quan tuyệt vời ở Nhật Bản."
+        // Japanese prefix often translates to as many words as the whole Vietnamese sentence.
+        val runawayPrefix = "Trong cuốn sách này, Fumi giới thiệu nhiều địa điểm tham quan tuyệt vời ở Nhật Bản"
+        val slices =
+            translationSlices(
+                translated = full,
+                sourceLength = 38,
+                cuts = listOf(17),
+                prefixTranslations = listOf(runawayPrefix),
+            )
+        assertEquals(2, slices.size)
+        assertEquals(full, slices.joinToString(" "))
+        assertTrue("Proper name Nhật Bản must stay intact, got $slices", slices[1].contains("Nhật Bản."))
+        assertTrue("Second slice must not be a 1-word orphan, got $slices", slices[1].split(" ").size >= 4)
+    }
+
+    @Test fun clauseStarterIsPreferredOverMidPhraseCut() {
+        val full = "Nó cũng giới thiệu những từ tiếng Nhật mà bạn có thể sử dụng khi thực sự đến địa điểm này."
+        val slices =
+            translationSlices(
+                translated = full,
+                sourceLength = 34,
+                cuts = listOf(17),
+            )
+        assertEquals(
+            listOf(
+                "Nó cũng giới thiệu những từ tiếng Nhật",
+                "mà bạn có thể sử dụng khi thực sự đến địa điểm này.",
+            ),
+            slices,
+        )
+    }
+
+    @Test fun capitalizedProperNameIsNotSplitAcrossRows() {
+        val full = "Chúng ta sẽ bay sang Nhật Bản sớm thôi."
+        // Cut right around the space between Nhật and Bản.
+        val cutNearName = (full.indexOf("Bản") * 20) / full.length
+        val slices = translationSlices(full, 20, listOf(cutNearName))
+        assertEquals(full, slices.joinToString(" "))
+        assertTrue("Expected Nhật Bản together, got $slices", slices.any { it.contains("Nhật Bản") })
+    }
+
+    @Test fun danglingPrepositionStaysWithItsObject() {
+        val full = "We walked slowly into the old museum."
+        val cutAfterInto = (full.indexOf("the") * 30) / full.length
+        val slices = translationSlices(full, 30, listOf(cutAfterInto))
+        assertEquals(full, slices.joinToString(" "))
+        assertTrue("Row should not end with dangling preposition, got $slices", !slices[0].endsWith(" into"))
+    }
+
+    @Test fun japaneseTargetPrefersParticleBoundaryOverMidKanji() {
+        val slices = translationSlices("この砂浜に初めて来ました。", 40, listOf(20))
+        assertEquals(listOf("この砂浜に", "初めて来ました。"), slices)
+    }
 }

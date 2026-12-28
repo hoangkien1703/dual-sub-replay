@@ -113,27 +113,32 @@ internal fun CompactSubtitleCard(
         shape = RoundedCornerShape(SUBTITLE_LINE_CORNER),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (replayEnabled) ReplayCircle(active, boxed)
-            if (replayEnabled) Spacer(Modifier.size(9.dp))
+            if (replayEnabled) Spacer(Modifier.size(10.dp))
             if (hiddenHint != null) {
                 HiddenLineText(hiddenHint, fontScale, Modifier.weight(1f), onRevealHidden)
             } else {
+                val rowOriginalColor =
+                    if (active) originalColor else originalColor.copy(alpha = originalColor.alpha * INACTIVE_ORIGINAL_ALPHA)
+                val rowTranslatedColor =
+                    if (active) translatedColor else translatedColor.copy(alpha = translatedColor.alpha * INACTIVE_TRANSLATED_ALPHA)
                 Column(Modifier.weight(1f)) {
                     val isSentenceEligibleForPos = !wordLearningActiveOnly || active
                     // true marks the translation line.
                     val lines = subtitleLineOrder(false.takeIf { showOriginal }, true.takeIf { showTranslation }, translationPosition)
-                    lines.forEach { translated ->
+                    lines.forEachIndexed { index, translated ->
+                        if (index > 0) Spacer(Modifier.height(4.dp))
                         if (translated) {
                             TranslatedCardText(
                                 segment,
                                 active,
                                 activeWordIndex,
                                 fontScale,
-                                originalColor,
-                                translatedColor,
+                                rowOriginalColor,
+                                rowTranslatedColor,
                                 highlightColor,
                                 wordLearningEnabled,
                                 wordLearningTarget,
@@ -151,8 +156,8 @@ internal fun CompactSubtitleCard(
                                 active,
                                 activeWordIndex,
                                 fontScale,
-                                originalColor,
-                                translatedColor,
+                                rowOriginalColor,
+                                rowTranslatedColor,
                                 highlightColor,
                                 wordLearningEnabled,
                                 wordLearningTarget,
@@ -174,13 +179,13 @@ internal fun CompactSubtitleCard(
                                 thirdLanguage,
                                 segment,
                                 fontScale,
-                                translatedColor,
+                                rowTranslatedColor,
                                 highlightColor,
                                 onWordClick,
                                 onReplay,
                             )
                         } else {
-                            ThirdLineText(third, fontScale, translatedColor, Modifier.padding(top = 2.dp))
+                            ThirdLineText(third, fontScale, rowTranslatedColor, Modifier.padding(top = 3.dp))
                         }
                     }
                 }
@@ -342,7 +347,7 @@ private fun TappableThirdLineText(
         highlightColor = highlightColor,
         onWordClick = onWordClick,
         onBlankTap = onReplay,
-        modifier = Modifier.padding(top = 2.dp).testTag("third_line"),
+        modifier = Modifier.padding(top = 3.dp).testTag("third_line"),
         lineLanguage = language,
     )
 }
@@ -379,6 +384,10 @@ internal fun ThirdLineText(
 
 /** The third line is a touch lighter than the translation, so the eye still reads the first two first. */
 private const val THIRD_LINE_ALPHA = 0.85f
+
+/** Inactive rows step back gently so the playing line stands out immediately while staying readable (> 7:1). */
+private const val INACTIVE_ORIGINAL_ALPHA = 0.84f
+private const val INACTIVE_TRANSLATED_ALPHA = 0.82f
 
 @Composable
 private fun OriginalCardText(
@@ -421,7 +430,7 @@ private fun OriginalCardText(
             style =
                 TextStyle(
                     fontSize = (17 * fontScale).sp,
-                    lineHeight = (22 * fontScale).sp,
+                    lineHeight = (24 * fontScale).sp,
                     fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
                     color = originalColor,
                 ),
@@ -438,12 +447,11 @@ private fun OriginalCardText(
             modifier = Modifier.lineSide(annotatedOriginal, LocalLayoutDirection.current),
             style = LocalTextStyle.current.inLineDirection().withSubtitleFont(),
             fontSize = (17 * fontScale).sp,
-            lineHeight = (22 * fontScale).sp,
+            lineHeight = (24 * fontScale).sp,
             fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
             color = originalColor,
         )
     }
-    Spacer(Modifier.height(2.dp))
 }
 
 @Composable
@@ -500,7 +508,7 @@ private fun TranslatedCardText(
             style =
                 TextStyle(
                     fontSize = (14 * fontScale).sp,
-                    lineHeight = (18 * fontScale).sp,
+                    lineHeight = (19.5f * fontScale).sp,
                     color = translatedColor,
                 ),
             languageCode = targetLanguage,
@@ -517,7 +525,7 @@ private fun TranslatedCardText(
             modifier = Modifier.lineSide(annotatedTrans, LocalLayoutDirection.current),
             style = LocalTextStyle.current.inLineDirection().withSubtitleFont(),
             fontSize = (14 * fontScale).sp,
-            lineHeight = (18 * fontScale).sp,
+            lineHeight = (19.5f * fontScale).sp,
             color = translatedColor,
         )
     }

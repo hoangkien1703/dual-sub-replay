@@ -395,18 +395,95 @@ object SubtitleMerger {
         clause: String,
         max: Int,
     ): List<String> {
+        if (clause.length <= max) return listOf(clause)
+        val n = clause.length
+        val rowCount = (n + max - 1) / max
+        val target = n.toFloat() / rowCount
+        val costs = IntArray(n + 1)
+        val next = IntArray(n)
+        for (i in n - 1 downTo 0) {
+            if (Character.isLowSurrogate(clause[i])) {
+                costs[i] = CJK_INVALID_CUT
+                continue
+            }
+            val edge = if (i == 0) 0 else cjkCutCost(clause, i)
+            var best = CJK_INVALID_CUT
+            var bestEnd = minOf(n, i + max)
+            for (end in i + 1..minOf(n, i + max)) {
+                if (end < n && Character.isLowSurrogate(clause[end])) continue
+                val tail = costs[end]
+                if (tail >= CJK_INVALID_CUT) continue
+                val width = end - i
+                val diff = kotlin.math.abs(width - target)
+                val tiny = if (width < max / 3) CJK_TINY_ROW_PENALTY else 0
+                val score = tail + edge + CJK_ROW_COST + tiny + (diff * diff * 2).toInt()
+                if (score < best) {
+                    best = score
+                    bestEnd = end
+                }
+            }
+            costs[i] = best
+            next[i] = bestEnd
+        }
         val pieces = mutableListOf<String>()
         var start = 0
-        while (clause.length - start > max) {
-            val cut =
-                (start + max downTo start + max / 2 + 1).firstOrNull { startsCjkWord(clause, it) }
-                    ?: (start + max)
-            pieces += clause.substring(start, cut)
-            start = cut
+        while (start < n) {
+            val end = next[start].coerceIn(start + 1, n)
+            pieces += clause.substring(start, end)
+            start = end
         }
-        pieces += clause.substring(start)
         return pieces
     }
+
+    /** Scores starting a new CJK row at [index]: clause particles beat modifier-noun and mid-word cuts. */
+    private fun cjkCutCost(
+        text: String,
+        index: Int,
+    ): Int {
+        if (index <= 0 || index >= text.length) return CJK_MID_WORD_COST
+        val before = text[index - 1]
+        val after = text[index]
+        if (before.isWhitespace() && !after.isWhitespace()) return 0
+        if (after in CJK_NO_START_CHARS || after in KATAKANA_CONTINUATIONS) return CJK_FORBIDDEN_START_COST
+        if (startsCjkWord(text, index)) return japaneseBoundaryCost(text, index)
+        val beforeScript = Character.UnicodeScript.of(before.code)
+        val afterScript = Character.UnicodeScript.of(after.code)
+        val scriptSwitch =
+            (beforeScript == Character.UnicodeScript.HAN && afterScript == Character.UnicodeScript.KATAKANA) ||
+                (beforeScript == Character.UnicodeScript.KATAKANA && afterScript == Character.UnicodeScript.HAN)
+        if (scriptSwitch) return CJK_SCRIPT_SWITCH_COST
+        if (beforeScript == Character.UnicodeScript.HAN && afterScript == Character.UnicodeScript.HAN) {
+            return chineseBoundaryCost(before, after)
+        }
+        return CJK_MID_WORD_COST
+    }
+
+    /** After a Japanese hiragana ending before kanji/katakana: clause particles score best, modifiers penalize. */
+    private fun japaneseBoundaryCost(
+        text: String,
+        index: Int,
+    ): Int {
+        val prev2 = if (index >= 2) text.substring(index - 2, index) else ""
+        val prev1 = text[index - 1]
+        return when {
+            prev2 in JAPANESE_CLAUSE_PARTICLES_2 -> 0
+            prev1 in JAPANESE_CLAUSE_PARTICLES_1 -> 0
+            prev1 == 'を' -> CJK_OBJECT_PARTICLE_COST
+            prev1 in JAPANESE_MODIFIER_ENDINGS -> CJK_MODIFIER_BREAK_COST
+            else -> CJK_WORD_START_COST
+        }
+    }
+
+    /** In pure Han text without commas, lightly prefer natural clause markers and avoid breaking after 的/地/得. */
+    private fun chineseBoundaryCost(
+        before: Char,
+        after: Char,
+    ): Int =
+        when {
+            before in CHINESE_MODIFIER_MARKERS -> CJK_CHINESE_MODIFIER_COST
+            before in CHINESE_CLAUSE_END_CHARS || after in CHINESE_CLAUSE_START_CHARS -> CJK_CHINESE_CLAUSE_COST
+            else -> CJK_MID_WORD_COST
+        }
 
     /** A kanji or katakana word after hiragana (a particle or verb ending) is a natural place to cut. */
     private fun startsCjkWord(
@@ -589,6 +666,40 @@ private const val CJK_SENTENCE_ENDS = "。！？!?"
 
 /** Long-vowel marks and small katakana continue the previous sound, so a row never starts with one. */
 private const val KATAKANA_CONTINUATIONS = "ーァィゥェォッャュョヮヵヶ"
+
+/** Small hiragana and closing punctuation never begin a new CJK row when another cut exists. */
+private const val CJK_NO_START_CHARS = "ぁぃぅぇぉっゃゅょゎ」』）)】》、，。！？!?…・"
+
+/** Japanese two-character clause particles and conjunctions that make clean phrase endings. */
+private val JAPANESE_CLAUSE_PARTICLES_2 =
+    setOf("とか", "ので", "のに", "から", "けど", "まで", "より", "ても", "でも", "って", "ため")
+
+/** Japanese single-character particles marking topic, subject, location, or time boundaries. */
+private const val JAPANESE_CLAUSE_PARTICLES_1 = "はがでにともへや"
+
+/** Hiragana endings that attach directly to the following noun (素敵な場所, 日本の観光地, 行った時). */
+private const val JAPANESE_MODIFIER_ENDINGS = "のないただっんる"
+
+/** Chinese structural particles that modify the following word and should not dangle at a row end. */
+private const val CHINESE_MODIFIER_MARKERS = "的地得"
+
+/** Chinese aspect/modal particles that commonly end a clause. */
+private const val CHINESE_CLAUSE_END_CHARS = "了着过吗呢吧"
+
+/** Chinese conjunctions and prepositions that commonly start a clause. */
+private const val CHINESE_CLAUSE_START_CHARS = "但而并却就才都也还在把被给和与"
+
+private const val CJK_INVALID_CUT = 100_000_000
+private const val CJK_ROW_COST = 400
+private const val CJK_TINY_ROW_PENALTY = 140
+private const val CJK_OBJECT_PARTICLE_COST = 25
+private const val CJK_WORD_START_COST = 35
+private const val CJK_MODIFIER_BREAK_COST = 75
+private const val CJK_SCRIPT_SWITCH_COST = 90
+private const val CJK_CHINESE_CLAUSE_COST = 180
+private const val CJK_MID_WORD_COST = 250
+private const val CJK_CHINESE_MODIFIER_COST = 290
+private const val CJK_FORBIDDEN_START_COST = 600
 
 /** A row may end after 、，。 and similar marks; the mark stays with the text before it. */
 private val cjkClauseBreak = Regex("(?<=[、，,；;：:。！？!?])")
