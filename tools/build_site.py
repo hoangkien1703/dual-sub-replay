@@ -566,6 +566,25 @@ def render_home(lang, data, translation_languages):
     </section>
 """
 
+    # What the app does and what Google sign-in is for, in plain words near the top: Google's check
+    # of the sign-in page reads it here.
+    purpose_block = ""
+    if purpose := data.get("purpose"):
+        purpose_cards = "\n".join(
+            f'        <div class="card2"><h3>{esc(item["title"])}</h3><p>{esc(item["body"])}'
+            + (f' <a href="{root}privacy/">{esc(item["link"])}</a>' if item.get("link") else "")
+            + "</p></div>"
+            for item in purpose["items"]
+        )
+        purpose_block = f"""    <div class="wrap2 purpose">
+      <h2>{esc(purpose['title'])}</h2>
+      <div class="purpose-cards">
+{purpose_cards}
+      </div>
+    </div>
+
+"""
+
     faq_intro_block = ""
     if faq.get("intro_html"):
         faq_intro_block = f"\n        <p>{faq['intro_html']}</p>"
@@ -675,7 +694,7 @@ def render_home(lang, data, translation_languages):
       </div>
     </div>
 
-    <div class="wrap2 tester-wrap">
+{purpose_block}    <div class="wrap2 tester-wrap">
       <aside class="tester reveal" aria-labelledby="tester-title">
         <div>
           <h2 id="tester-title">{esc(tester['title'])}</h2>

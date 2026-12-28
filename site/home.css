@@ -752,6 +752,24 @@ html:not(.js) .nojs-shot {
   color: #fff;
 }
 
+/* What the app is for: shown from the first paint, no reveal */
+.purpose {
+  padding-bottom: 40px;
+}
+
+.purpose h2 {
+  margin: 0 0 20px;
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.purpose-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 16px;
+}
+
 /* Language marquee */
 .marquee .track-row {
   overflow: hidden;
