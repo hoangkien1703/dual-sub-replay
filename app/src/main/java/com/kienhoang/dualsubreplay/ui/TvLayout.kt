@@ -30,6 +30,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -37,6 +38,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.R
@@ -164,6 +166,22 @@ internal fun Modifier.tvStartFocus(): Modifier =
         Modifier.focusRequester(focus)
     }
 
+/**
+ * Where focus starts on a page used with a remote or a keyboard, instead of on the page's first item: when
+ * that is a search field, focus alone opens the on-screen keyboard. Give the result to the item to start on.
+ * It acts only once keys are in use, so touch never moves focus, and [keep] says when focus must stay put
+ * (the person tapped the search field themselves).
+ */
+@Composable
+internal fun rememberKeyStartFocus(keep: () -> Boolean): FocusRequester {
+    val inputMode = LocalInputModeManager.current.inputMode
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(inputMode) {
+        if (inputMode == InputMode.Keyboard && !keep()) runCatching { focus.requestFocus() }
+    }
+    return focus
+}
+
 /** Text size moves 5% a press on a TV remote, so it can land on 100% again; 0 (smooth) elsewhere. */
 internal fun fontScaleSteps(tvLayout: Boolean): Int =
     if (tvLayout) ((MAX_FONT_SCALE - MIN_FONT_SCALE) / TV_FONT_SCALE_STEP).roundToInt() - 1 else 0
@@ -171,12 +189,13 @@ internal fun fontScaleSteps(tvLayout: Boolean): Int =
 private const val TV_FONT_SCALE_STEP = 0.05f
 
 /**
- * ▲ and ▼ leave a slider or a text field in the TV layout, instead of changing the value or moving
- * the cursor, so the remote can reach what is above and below it.
+ * ▲ and ▼ leave a slider or a one-line text field, instead of changing the value or moving the cursor,
+ * so a remote can reach what is above and below it. Not only in the TV layout: many TV boxes call
+ * themselves a phone or tablet, and Compose itself lets go of a text field only for some remotes.
+ * Touch and the on-screen keyboard's letters are untouched.
  */
-internal fun Modifier.tvArrowsLeave(): Modifier =
+internal fun Modifier.arrowsLeave(): Modifier =
     composed {
-        if (!LocalTvLayout.current) return@composed Modifier
         val focusManager = LocalFocusManager.current
         Modifier.onPreviewKeyEvent { event ->
             val direction =

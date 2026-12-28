@@ -41,6 +41,12 @@ internal fun settingsBackAction(
         else -> SettingsBackAction.CLOSE_DIALOG
     }
 
+/** The row a remote starts on when Settings home shows: the section opened last, or else the first one. */
+internal fun startSection(
+    onPage: List<MoreSettingsSection>,
+    lastOpened: MoreSettingsSection?,
+): MoreSettingsSection? = lastOpened?.takeIf { it in onPage } ?: onPage.firstOrNull()
+
 /**
  * Remembers [SettingsPagePlace] between openings of the settings page, so a user who closes it to
  * check the video comes back to the same sub-page and scroll position. It lives in memory only

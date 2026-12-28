@@ -29,6 +29,28 @@ class SettingsSectionsTest {
     }
 
     @Test
+    fun aRemoteStartsOnTheSectionOpenedLastOrElseTheFirstRow() {
+        val onPage = listOf(MoreSettingsSection.LANGUAGES, MoreSettingsSection.LAYOUT)
+        assertEquals(MoreSettingsSection.LANGUAGES, startSection(onPage, lastOpened = null))
+        assertEquals(MoreSettingsSection.LAYOUT, startSection(onPage, lastOpened = MoreSettingsSection.LAYOUT))
+        // A section that is not on this page, as Explore on a TV, falls back to the first row.
+        assertEquals(MoreSettingsSection.LANGUAGES, startSection(onPage, lastOpened = MoreSettingsSection.BACKUP))
+        assertEquals(null, startSection(emptyList(), lastOpened = null))
+    }
+
+    @Test
+    fun oftenChangedStaysWhileTheRemoteIsOnIt() {
+        val focus = SettingsHomeFocus(openedSection = null)
+        focus.searchFocusChanged(focused = true, byTouch = false)
+        assertTrue(focus.showsOftenChanged)
+        focus.searchFocusChanged(focused = false, byTouch = false)
+        focus.onOftenChanged = true
+        assertTrue(focus.showsOftenChanged)
+        focus.leaveHome()
+        assertFalse(focus.showsOftenChanged)
+    }
+
+    @Test
     fun sectionKeysAreUniqueForTestTags() {
         val keys = MoreSettingsSection.entries.map { it.key }
         assertEquals(keys.size, keys.toSet().size)

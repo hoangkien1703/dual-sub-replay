@@ -233,7 +233,12 @@ internal fun SavedWordsScreen(
                         Button(enabled = due.isNotEmpty(), modifier = Modifier.testTag("practice_words"), onClick = {
                             queue = due.map { it.id }; tally = PracticeTally(total = queue.size); practice = true
                         }) { Text(stringResource(R.string.practice_due_words_button)) }
-                        OutlinedTextField(search, { search = it }, label = { Text(searchLabel) }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(
+                            search,
+                            { search = it },
+                            label = { Text(searchLabel) },
+                            modifier = Modifier.fillMaxWidth().arrowsLeave(),
+                        )
                         if (videos.isNotEmpty()) VideoFilterChip(videos, shownVideo) { videoFilter = it }
                         if (due.isEmpty()) shown.minOfOrNull { it.dueAt }?.let {
                             val next = DateFormat.getDateTimeInstance(DateFormat.DEFAULT, DateFormat.DEFAULT, locale).format(Date(it))

@@ -245,6 +245,10 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 - **No Android TV in the Google Play build** (same terms: phones, tablets and computers only, 2026-12-25): the TV home
   screen entry is in `app/src/github/AndroidManifest.xml`, and `isTelevisionDevice()` is always false there. Don't turn
   on Android TV in Play Console.
+- **Every page works with a remote** (2026-12-28, [spec](../specs/2026-12-28-settings-with-a-remote.md)): a search field or
+  slider gets `Modifier.arrowsLeave()` so ▲/▼ leave it, a page that begins with a search field starts key focus on an
+  item (`rememberKeyStartFocus`), and nothing may disappear while focus is on it. Many TV boxes call themselves a phone,
+  so don't tie this to `LocalTvLayout`. Inside a dialog or `FullScreenPage`, take `LocalFocusManager` from its content.
 - **No "Preparing nearby translations…" status line** (owner, 2026-12-17): once subtitles are on screen, sliding-window translation runs quietly with no status line under the panel header so it never blinks during playback. Keep status lines only for initial loading, on-device model downloads, and translation errors.
 
 ## Website

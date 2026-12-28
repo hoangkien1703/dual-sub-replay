@@ -77,7 +77,7 @@ internal fun ThemeBrightnessSetting(
         modifier =
             Modifier
                 .semantics { contentDescription = title }
-                .tvArrowsLeave()
+                .arrowsLeave()
                 .testTag(THEME_BRIGHTNESS_PREFERENCE),
         track = { SliderDefaults.CenteredTrack(it) },
     )

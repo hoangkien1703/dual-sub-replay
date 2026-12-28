@@ -2,6 +2,7 @@ package com.kienhoang.dualsubreplay.ui
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -28,21 +29,28 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -915,7 +923,13 @@ internal fun Modifier.settingAnchor(tag: String): Modifier =
         DisposableEffect(anchors, tag) { onDispose { anchors.tops.remove(tag) } }
         val glow by animateFloatAsState(if (anchors.flashing == tag) 1f else 0f, tween(SETTINGS_GLOW_FADE_MILLIS), label = "setting_glow")
         val color = MaterialTheme.colorScheme.primary
+        // A remote or keyboard goes on from the setting the jump landed on, not from the top of the page.
+        val landed = anchors.flashing == tag
+        val byKeys = LocalInputModeManager.current.inputMode == InputMode.Keyboard
+        val focus = remember { FocusRequester() }
+        LaunchedEffect(landed) { if (landed && byKeys) runCatching { focus.requestFocus() } }
         Modifier
+            .focusRequester(focus)
             .onGloballyPositioned { anchors.tops[tag] = it.positionInRoot().y }
             .drawBehind {
                 if (glow > 0f) {
@@ -935,6 +949,57 @@ private const val SETTINGS_GLOW_ALPHA = 0.18f
 private val SETTINGS_GLOW_OUTSET = 8.dp
 private val SETTINGS_GLOW_CORNER = 12.dp
 
+/** Where focus is around Search settings on Settings home, and which row a remote starts on there. */
+internal class SettingsHomeFocus(
+    openedSection: MoreSettingsSection?,
+) {
+    var onSearch by mutableStateOf(false)
+        private set
+
+    /** On a row of Often changed, which must stay on the page then: a row that goes away drops the focus. */
+    var onOftenChanged by mutableStateOf(false)
+
+    /** The search field was tapped or clicked, not reached with keys. */
+    var searchTapped = false
+        private set
+
+    /** The section opened last: coming back from it, a remote is on its row again. */
+    var lastSection = openedSection
+
+    /** Often changed shows while Search settings or the list itself is in use. */
+    val showsOftenChanged: Boolean get() = onSearch || onOftenChanged
+
+    fun searchFocusChanged(
+        focused: Boolean,
+        byTouch: Boolean,
+    ) {
+        onSearch = focused
+        searchTapped = focused && byTouch
+    }
+
+    fun leaveHome() {
+        searchFocusChanged(focused = false, byTouch = false)
+        onOftenChanged = false
+    }
+}
+
+/**
+ * Back while Search settings has focus leaves the field. It has to sit inside the settings page: the page
+ * is a window of its own, with its own focus. With a remote Android would hand cleared focus straight back
+ * to the field, so there it moves on to the next item instead.
+ */
+@Composable
+internal fun LeaveSettingsSearchOnBack(enabled: Boolean) {
+    val focusManager = LocalFocusManager.current
+    val inputModes = LocalInputModeManager.current
+    BackHandler(enabled) {
+        val moved =
+            inputModes.inputMode == InputMode.Keyboard &&
+                (focusManager.moveFocus(FocusDirection.Down) || focusManager.moveFocus(FocusDirection.Up))
+        if (!moved) focusManager.clearFocus()
+    }
+}
+
 /** The search field at the very top of the settings page. */
 @Composable
 internal fun SettingsSearchField(
@@ -946,7 +1011,12 @@ internal fun SettingsSearchField(
     OutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
-        modifier = Modifier.fillMaxWidth().onFocusChanged { onFocusChange(it.isFocused) }.testTag("settings_search"),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .arrowsLeave()
+                .onFocusChanged { onFocusChange(it.isFocused) }
+                .testTag("settings_search"),
         placeholder = { Text(stringResource(R.string.settings_search_hint)) },
         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
         trailingIcon = {

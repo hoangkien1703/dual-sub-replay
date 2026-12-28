@@ -195,7 +195,7 @@ internal fun PortraitPanelPositionSettings(
             Modifier
                 .fillMaxWidth()
                 .peekWhileHeld(peekSlider, positionLabel, normalizedOffset, positionRange, PORTRAIT_PANEL_OFFSET_STEPS)
-                .tvArrowsLeave()
+                .arrowsLeave()
                 .semantics { contentDescription = positionTitle }
                 .testTag("portrait_panel_position_slider"),
     )

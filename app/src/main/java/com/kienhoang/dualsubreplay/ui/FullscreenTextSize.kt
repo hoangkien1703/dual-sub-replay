@@ -62,7 +62,7 @@ internal fun FullscreenTextSizeSlider(
             },
             modifier =
                 Modifier
-                    .tvArrowsLeave()
+                    .arrowsLeave()
                     .peekWhileHeld(peek.fullscreenFontScaleSlider, label, value, range, steps)
                     .testTag("fullscreen_font_scale_slider"),
             interactionSource = peek.fullscreenFontScaleSlider.interaction,
