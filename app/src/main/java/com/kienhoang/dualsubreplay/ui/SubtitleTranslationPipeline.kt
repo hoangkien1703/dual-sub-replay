@@ -184,8 +184,7 @@ internal class SubtitleTranslationPipeline(
         source: String,
         target: String,
         word: String,
-    ): List<String> =
-        if (state.value.translatesWithGoogle()) googleTranslator.otherMeanings(source, target, word) else emptyList()
+    ): List<String> = if (state.value.translatesWithGoogle()) googleTranslator.otherMeanings(source, target, word) else emptyList()
 
     /**
      * [words] one by one through the translator the learner picked, in one request; null when it
