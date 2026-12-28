@@ -26,6 +26,7 @@
     <string name="restore_dialog_title">¿Restaurar esta copia?</string>
     <string name="restore_from">Del %1$s, versión de la app %2$s</string>
     <string name="restore_settings_detail">Reemplaza tus ajustes actuales</string>
+    <string name="restore_word_lists_detail">Palabras conocidas, palabras ignoradas o historias personales</string>
     <string name="restore_keys_note">Después de restaurar, vuelve a añadir tus claves de IA si usas el asistente de IA.</string>
     <string name="restore_restart_note">La app se reinicia para terminar.</string>
     <string name="restore_nothing">Esta copia no tiene nada que restaurar.</string>

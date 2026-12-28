@@ -65,6 +65,7 @@ import com.kienhoang.dualsubreplay.data.planProgressRestore
 import com.kienhoang.dualsubreplay.data.planWordRestore
 import com.kienhoang.dualsubreplay.data.readBackupText
 import com.kienhoang.dualsubreplay.data.setupCodeIn
+import com.kienhoang.dualsubreplay.data.storedDailyGoalMinutes
 import com.kienhoang.dualsubreplay.ui.theme.Button
 import com.kienhoang.dualsubreplay.ui.theme.OutlinedButton
 import com.kienhoang.dualsubreplay.ui.theme.TextButton
@@ -99,14 +100,35 @@ internal data class BackupParts(
     val settings: Boolean = true,
     val words: Boolean = true,
     val progress: Boolean = true,
-)
+) {
+    val any: Boolean get() = settings || words || progress
+
+    /** Version 1 stores the daily goal in app preferences, but the user chooses it under Progress. */
+    fun selectedSettings(files: Map<String, Map<String, Any>>): Map<String, Map<String, Any>> =
+        files
+            .mapValues { (file, values) ->
+                values.filterKeys { key ->
+                    if (file == APP_PREFERENCES_FILE && key == DAILY_GOAL_MINUTES_PREFERENCE) progress else settings
+                }
+            }.filterValues { it.isNotEmpty() }
+}
 
 /** A backup file read and checked, with what restoring it would do. */
 internal data class RestorePlan(
     val contents: BackupContents,
     val words: WordRestore?,
     val progress: ProgressRestore?,
-)
+) {
+    val goalMinutes = contents.settings?.get(APP_PREFERENCES_FILE)?.get(DAILY_GOAL_MINUTES_PREFERENCE) as? Int
+    val available =
+        BackupParts(
+            settings = BackupParts(progress = false).selectedSettings(contents.settings.orEmpty()).isNotEmpty(),
+            words =
+                !contents.words.isNullOrEmpty() || contents.knownWords.isNotEmpty() ||
+                    contents.ignoredWords.isNotEmpty() || contents.stories.isNotEmpty(),
+            progress = !contents.progress.isNullOrEmpty() || goalMinutes != null,
+        )
+}
 
 /** A shared setup ready to use: its values and the keys it changes. */
 internal data class SetupPlan(
@@ -190,18 +212,23 @@ private class BackupController(
                         } else {
                             null
                         }
+                    val files =
+                        if (chosen.settings) {
+                            listOf(APP_PREFERENCES_FILE, AI_PREFERENCES_FILE, DECK_PREFERENCES_FILE)
+                        } else if (chosen.progress) {
+                            listOf(APP_PREFERENCES_FILE)
+                        } else {
+                            emptyList()
+                        }
+                    val preferences =
+                        files.associateWith { file ->
+                            exportSettings(file, context.preferenceMap(file), shared = false)
+                        }
                     val contents =
                         BackupContents(
                             createdAtMs = System.currentTimeMillis(),
                             appVersion = BuildConfig.VERSION_NAME,
-                            settings =
-                                if (chosen.settings) {
-                                    listOf(APP_PREFERENCES_FILE, AI_PREFERENCES_FILE, DECK_PREFERENCES_FILE).associateWith { file ->
-                                        exportSettings(file, context.preferenceMap(file), shared = false)
-                                    }
-                                } else {
-                                    null
-                                },
+                            settings = chosen.selectedSettings(preferences).ifEmpty { null },
                             words = words,
                             knownWords = if (chosen.words) KnownWordsRepository.get(context).allKnown() else emptyMap(),
                             ignoredWords = if (chosen.words) KnownWordsRepository.get(context).allIgnored() else emptyMap(),
@@ -251,15 +278,10 @@ private class BackupController(
                 }
             val progress = contents.progress?.let { planProgressRestore(ImmersionRepository.get(context).allDays(), it) }
             val plan = RestorePlan(contents, words, progress)
-            if (contents.settings.isNullOrEmpty() && contents.words.isNullOrEmpty() && contents.progress.isNullOrEmpty()) {
+            if (!plan.available.any) {
                 message = resources.getString(R.string.restore_nothing)
             } else {
-                restoreParts =
-                    BackupParts(
-                        settings = !contents.settings.isNullOrEmpty(),
-                        words = !contents.words.isNullOrEmpty(),
-                        progress = !contents.progress.isNullOrEmpty(),
-                    )
+                restoreParts = plan.available
                 restore = plan
             }
         }
@@ -270,7 +292,8 @@ private class BackupController(
             val chosen = restoreParts
             restore = null
             if (chosen.words) {
-                plan.words?.let { VocabularyRepository.get(context).importWords(it.words, replace = true) }
+                val cards = plan.words?.words.orEmpty()
+                if (cards.isNotEmpty()) VocabularyRepository.get(context).importWords(cards, replace = true)
                 val known = KnownWordsRepository.get(context)
                 plan.contents.knownWords.forEach { (language, keys) -> known.setKnown(language, keys, known = true) }
                 plan.contents.ignoredWords.forEach { (language, keys) -> known.setIgnored(language, keys, ignored = true) }
@@ -280,11 +303,9 @@ private class BackupController(
                 }
             }
             if (chosen.progress) plan.progress?.let { ImmersionRepository.get(context).mergeDays(it.days) }
-            if (chosen.settings) {
-                withContext(Dispatchers.IO) {
-                    plan.contents.settings?.forEach { (file, values) ->
-                        writeSettings(context, file, values)
-                    }
+            withContext(Dispatchers.IO) {
+                chosen.selectedSettings(plan.contents.settings.orEmpty()).forEach { (file, values) ->
+                    writeSettings(context, file, values)
                 }
             }
             restartApp(context)
@@ -575,7 +596,7 @@ private fun BackupChoiceDialog(
         confirmButton = {
             TextButton(
                 onClick = onSave,
-                enabled = parts.settings || parts.words || parts.progress,
+                enabled = parts.any,
                 modifier = Modifier.testTag("backup_save"),
             ) { Text(stringResource(R.string.backup_save)) }
         },
@@ -608,7 +629,7 @@ internal fun RestoreDialog(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                if (!contents.settings.isNullOrEmpty()) {
+                if (plan.available.settings) {
                     PartRow(
                         stringResource(R.string.backup_part_settings),
                         stringResource(R.string.restore_settings_detail),
@@ -617,19 +638,24 @@ internal fun RestoreDialog(
                         tag = "restore_part_settings",
                     )
                 }
-                plan.words?.takeIf { !contents.words.isNullOrEmpty() }?.let { words ->
+                if (plan.available.words) {
+                    val added = plan.words?.added ?: 0
                     PartRow(
                         stringResource(R.string.backup_part_words),
-                        pluralStringResource(R.plurals.restore_words_detail, words.added, words.added),
+                        if (contents.words.isNullOrEmpty()) {
+                            stringResource(R.string.restore_word_lists_detail)
+                        } else {
+                            pluralStringResource(R.plurals.restore_words_detail, added, added)
+                        },
                         parts.words,
                         onCheckedChange = { onPartsChange(parts.copy(words = it)) },
                         tag = "restore_part_words",
                     )
                 }
-                plan.progress?.takeIf { !contents.progress.isNullOrEmpty() }?.let { progress ->
+                if (plan.available.progress) {
                     PartRow(
                         stringResource(R.string.backup_part_progress),
-                        pluralStringResource(R.plurals.restore_progress_detail, progress.newDays, progress.newDays),
+                        restoreProgressDetail(plan),
                         parts.progress,
                         onCheckedChange = { onPartsChange(parts.copy(progress = it)) },
                         tag = "restore_part_progress",
@@ -641,12 +667,33 @@ internal fun RestoreDialog(
         confirmButton = {
             TextButton(
                 onClick = onRestore,
-                enabled = parts.settings || parts.words || parts.progress,
+                enabled = parts.any,
                 modifier = Modifier.testTag("restore_confirm"),
             ) { Text(stringResource(R.string.restore_button)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.backup_cancel)) } },
     )
+}
+
+@Composable
+private fun restoreProgressDetail(plan: RestorePlan): String {
+    val days = plan.progress?.newDays ?: 0
+    val study =
+        if (!plan.contents.progress.isNullOrEmpty()) {
+            pluralStringResource(R.plurals.restore_progress_detail, days, days)
+        } else {
+            null
+        }
+    val goal =
+        plan.goalMinutes?.let { value ->
+            val minutes = storedDailyGoalMinutes(value)
+            if (minutes == 0) {
+                stringResource(R.string.onboarding_progress_no_goal)
+            } else {
+                stringResource(R.string.onboarding_progress_goal, minutes)
+            }
+        }
+    return listOfNotNull(study, goal).joinToString("\n")
 }
 
 @Composable

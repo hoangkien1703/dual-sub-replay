@@ -26,6 +26,7 @@
     <string name="restore_dialog_title">이 백업을 복원할까요?</string>
     <string name="restore_from">%1$s, 앱 버전 %2$s</string>
     <string name="restore_settings_detail">지금 설정을 바꿔요</string>
+    <string name="restore_word_lists_detail">아는 단어, 무시한 단어 또는 나만의 이야기</string>
     <string name="restore_keys_note">AI 도우미를 쓴다면 복원한 뒤 AI 키를 다시 추가하세요.</string>
     <string name="restore_restart_note">마무리하려고 앱이 다시 시작돼요.</string>
     <string name="restore_nothing">이 백업에는 복원할 것이 없어요.</string>
