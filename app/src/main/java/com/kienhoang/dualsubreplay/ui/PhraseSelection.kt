@@ -313,7 +313,9 @@ internal class PhraseActions(
 
 /** Holds the one selection shared by every subtitle line on screen. */
 @Stable
-internal class PhraseSelectionController {
+internal class PhraseSelectionController(
+    private val clockMs: () -> Long = { System.nanoTime() / NANOS_PER_MS },
+) {
     var selection by mutableStateOf<PhraseSelection?>(null)
         private set
     var actions: PhraseActions = PhraseActions()
@@ -323,6 +325,9 @@ internal class PhraseSelectionController {
 
     /** True while the selection is open and its first word paused a playing video. */
     private var pausedPlayback = false
+
+    /** When the selection asked the video to pause. */
+    private var pausedAtMs = 0L
 
     /** The selection, as the other line of its subtitle reads it to light up the words that carry it. */
     var linked by mutableStateOf<LinkedTap?>(null)
@@ -388,6 +393,7 @@ internal class PhraseSelectionController {
             // A word in another line keeps what the first one found: the video is already paused by then.
             if (current == null) pausedPlayback = actions.isPlaying()
             actions.pause()
+            pausedAtMs = clockMs()
         }
         selection = PhraseSelection(owner, words)
         linked = null
@@ -409,6 +415,22 @@ internal class PhraseSelectionController {
     /** Drops any selection, for example when the video starts playing again. */
     fun clearAll() {
         selection?.let { clear(it.owner) }
+    }
+
+    /**
+     * The page reports the video playing: closes the selection. Right after a tap the report can be from before the
+     * pause that tap asked for (the learner had only just pressed play), so it first waits for the page to say paused,
+     * which cancels this call.
+     */
+    suspend fun videoPlays() {
+        if (selection == null) return
+        val wait = pausedAtMs + PAUSE_REPORT_MS - clockMs()
+        if (wait > 0) {
+            // It did play when the word was tapped, so closing the selection plays it on.
+            pausedPlayback = true
+            delay(wait)
+        }
+        clearAll()
     }
 
     /** Picks the next (+1) or previous (-1) word of the line on the video: a game controller's X / Y (lion737, #81, 2026-12-08). */
@@ -433,6 +455,11 @@ internal class PhraseSelectionController {
         if (resume) actions.play()
     }
 }
+
+private const val NANOS_PER_MS = 1_000_000L
+
+/** How long the page may take to report a pause the app asked for. */
+private const val PAUSE_REPORT_MS = 1_000L
 
 internal val LocalPhraseSelection = staticCompositionLocalOf<PhraseSelectionController?> { null }
 
@@ -484,7 +511,7 @@ internal fun BindPhraseActions(
     val target = state.targetLanguage
     // Playing the video again closes the bar; selecting pauses it, so this only fires on resume.
     LaunchedEffect(controller, state.playbackPaused) {
-        if (!state.playbackPaused) controller.clearAll()
+        if (!state.playbackPaused) controller.videoPlays()
     }
     // Without this screen no selection can close, so the play modes must not stay held.
     DisposableEffect(webController) { onDispose { webController.playModesHeld = false } }
@@ -703,7 +730,9 @@ internal fun SelectableSubtitleText(
     controllerWords: Boolean = false,
 ) {
     val controller = rememberPhraseSelection()
-    val owner = remember { Any() }
+    val hold = LocalTappedLineHold.current
+    val followScroll = LocalFollowScroll.current
+    val owner = remember(hold, followScroll) { SubtitleLineOwner(hold, followScroll) }
     val revision = tokenizerRevision()
     val tokens =
         remember(text, languageCode, alignedOriginalTokens, revision) {
@@ -897,24 +926,33 @@ private fun controllerSkip(languageCode: String?): (AnalyzedToken) -> Boolean {
  */
 private fun Modifier.selectableWords(
     controller: PhraseSelectionController,
-    owner: Any,
+    owner: SubtitleLineOwner,
     tokens: List<AnalyzedToken>,
     layout: () -> TextLayoutResult?,
     drag: SelectionDrag,
     dragTo: (Offset) -> Unit,
     onBlankTap: () -> Unit,
-): Modifier =
-    pointerInput(owner, tokens) {
+): Modifier {
+    val tapAt = { position: Offset ->
+        val index = layout()?.let { wordAt(tokens, it.characterAt(position)) } ?: -1
+        when {
+            index >= 0 -> controller.tap(owner, index)
+            controller.selection?.owner === owner -> controller.clear(owner)
+            else -> onBlankTap()
+        }
+    }
+    return pointerInput(owner, tokens) {
         detectTapGestures(
-            onPress = { controller.pressedSubtitle = true },
-            onTap = { position ->
-                val index = layout()?.let { wordAt(tokens, it.characterAt(position)) } ?: -1
-                when {
-                    index >= 0 -> controller.tap(owner, index)
-                    controller.selection?.owner === owner -> controller.clear(owner)
-                    else -> onBlankTap()
+            onPress = {
+                controller.pressedSubtitle = true
+                owner.hold?.pressed = true
+                try {
+                    tryAwaitRelease()
+                } finally {
+                    owner.hold?.pressed = false
                 }
             },
+            onTap = tapAt,
         )
     }
         // Inside the tap detector, so a long press's lift reaches it first and is never a tap.
@@ -931,7 +969,9 @@ private fun Modifier.selectableWords(
                 onDragEnd = drag::stop,
                 onDragCancel = drag::stop,
             )
-        }.magnifier(sourceCenter = { drag.magnifier }, zoom = 1.25f)
+        }.tapsDuringFollowScroll(owner, tokens, onPress = { controller.pressedSubtitle = true }, onTap = tapAt)
+        .magnifier(sourceCenter = { drag.magnifier }, zoom = 1.25f)
+}
 
 /** The two handles at the ends of the selection [words], from character [start] to [end]. */
 @Composable

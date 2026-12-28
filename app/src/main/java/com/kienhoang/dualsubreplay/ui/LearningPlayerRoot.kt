@@ -798,7 +798,8 @@ private fun LearningOverlayLayer(
     showClosedBubble: Boolean = true,
 ) {
     val cursor by viewModel.playbackCursor.collectAsStateWithLifecycle()
-    val overlayState = state.withCursor(cursor)
+    val lineHold = remember { TappedLineHold() }
+    val overlayState = heldOverlayState(state, cursor, lineHold)
     var bubbleArrivalPulse by remember { mutableIntStateOf(0) }
     if (overlayState.subtitlesClosedByUser) {
         if (shouldShowClosedOverlayBubble(overlayState.subtitlesClosedByUser, isFullscreen, showClosedBubble)) {
@@ -851,38 +852,40 @@ private fun LearningOverlayLayer(
         } else {
             null
         }
-    LearningSubtitleOverlay(
-        content = content,
-        fontScale = if (isFullscreen) overlayState.fullscreenTextScale() else overlayState.fontScale,
-        position = verticalPosition,
-        orientation = orientation,
-        movableEnabled = movableEnabled,
-        horizontalPosition = horizontalPosition,
-        isFullscreen = isFullscreen,
-        originalColor = effectiveOriginalColor(overlayState),
-        translatedColor = effectiveTranslatedColor(overlayState),
-        highlightColor = effectiveHighlightColor(overlayState),
-        backgroundColor = backgroundColor,
-        wordLearningEnabled = overlayState.wordLearningEnabled,
-        wordLearningTarget = overlayState.wordLearningTarget,
-        tapToLearnEnabled = overlayState.tapToLearnEnabled,
-        originalLanguageCode = overlayState.resolvedSourceLanguage ?: overlayState.sourcePreference,
-        targetLanguageCode = overlayState.targetLanguage,
-        lockToVideo = overlayState.lockOverlayToVideo,
-        translationPosition = overlayState.translationPosition,
-        onWordClick = viewModel::selectLearningWord,
-        modifier = overlayModifier,
-        onPositionChange = onPositionChange,
-        onHorizontalPositionChange = onHorizontalPositionChange,
-        onPositionChangeFinished = onPositionChangeFinished,
-        onRetryTranscript = overlayButton,
-        lineButtons = lineButtons,
-        onSettings = onSettings,
-        onClose = {
-            bubbleArrivalPulse += 1
-            viewModel.closeSubtitles()
-        },
-    )
+    CompositionLocalProvider(LocalTappedLineHold provides lineHold) {
+        LearningSubtitleOverlay(
+            content = content,
+            fontScale = if (isFullscreen) overlayState.fullscreenTextScale() else overlayState.fontScale,
+            position = verticalPosition,
+            orientation = orientation,
+            movableEnabled = movableEnabled,
+            horizontalPosition = horizontalPosition,
+            isFullscreen = isFullscreen,
+            originalColor = effectiveOriginalColor(overlayState),
+            translatedColor = effectiveTranslatedColor(overlayState),
+            highlightColor = effectiveHighlightColor(overlayState),
+            backgroundColor = backgroundColor,
+            wordLearningEnabled = overlayState.wordLearningEnabled,
+            wordLearningTarget = overlayState.wordLearningTarget,
+            tapToLearnEnabled = overlayState.tapToLearnEnabled,
+            originalLanguageCode = overlayState.resolvedSourceLanguage ?: overlayState.sourcePreference,
+            targetLanguageCode = overlayState.targetLanguage,
+            lockToVideo = overlayState.lockOverlayToVideo,
+            translationPosition = overlayState.translationPosition,
+            onWordClick = viewModel::selectLearningWord,
+            modifier = overlayModifier,
+            onPositionChange = onPositionChange,
+            onHorizontalPositionChange = onHorizontalPositionChange,
+            onPositionChangeFinished = onPositionChangeFinished,
+            onRetryTranscript = overlayButton,
+            lineButtons = lineButtons,
+            onSettings = onSettings,
+            onClose = {
+                bubbleArrivalPulse += 1
+                viewModel.closeSubtitles()
+            },
+        )
+    }
 }
 
 private fun overlayLineButtons(
