@@ -28,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -42,6 +43,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -423,6 +425,7 @@ private fun OriginalCardText(
             markNewWords = true,
             tentativeStart = tentativeStart,
         )
+    val readingGuides = rememberSubtitleReadingGuides(segment.originalText, resolvedSourceLanguage)
     if (tapToLearnEnabled) {
         SelectableSubtitleText(
             text = segment.originalText,
@@ -440,16 +443,28 @@ private fun OriginalCardText(
             highlightColor = highlightColor,
             onWordClick = onWordClick,
             onBlankTap = onReplay,
+            readingGuides = readingGuides,
         )
     } else {
+        var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
+        val textStyle =
+            LocalTextStyle.current
+                .inLineDirection()
+                .withSubtitleFont()
+                .copy(
+                    fontSize = (17 * fontScale).sp,
+                    lineHeight = (24 * fontScale).sp,
+                    fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+                    color = originalColor,
+                ).withRubyLineHeight(readingGuides.isNotEmpty())
         Text(
             text = annotatedOriginal,
-            modifier = Modifier.lineSide(annotatedOriginal, LocalLayoutDirection.current),
-            style = LocalTextStyle.current.inLineDirection().withSubtitleFont(),
-            fontSize = (17 * fontScale).sp,
-            lineHeight = (24 * fontScale).sp,
-            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
-            color = originalColor,
+            modifier =
+                Modifier
+                    .lineSide(annotatedOriginal, LocalLayoutDirection.current)
+                    .drawSubtitleReadingGuides(readingGuides, textLayout, textStyle),
+            style = textStyle,
+            onTextLayout = { textLayout = it },
         )
     }
 }

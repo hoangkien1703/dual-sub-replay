@@ -55,6 +55,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -1093,6 +1094,7 @@ internal fun LearningSubtitleOverlay(
                                     markNewWords = true,
                                     tentativeStart = content.tentativeStart,
                                 )
+                            val readingGuides = rememberSubtitleReadingGuides(original, originalLanguageCode)
                             if (tapToLearnEnabled) {
                                 SelectableSubtitleText(
                                     text = original,
@@ -1114,22 +1116,29 @@ internal fun LearningSubtitleOverlay(
                                     overflow = TextOverflow.Ellipsis,
                                     centered = true,
                                     controllerWords = true,
+                                    readingGuides = readingGuides,
                                 )
                             } else {
+                                var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
+                                val textStyle =
+                                    LocalTextStyle.current
+                                        .inLineDirection()
+                                        .withSubtitleFont()
+                                        .copy(
+                                            shadow = shadow,
+                                            fontSize = (17f * fontScale).sp,
+                                            lineHeight = (21f * fontScale).sp,
+                                            fontWeight = FontWeight.Medium,
+                                            color = originalColor,
+                                        ).withRubyLineHeight(readingGuides.isNotEmpty())
                                 Text(
                                     text = annotated,
-                                    style =
-                                        LocalTextStyle.current
-                                            .inLineDirection()
-                                            .withSubtitleFont()
-                                            .copy(shadow = shadow),
+                                    modifier = Modifier.drawSubtitleReadingGuides(readingGuides, textLayout, textStyle),
+                                    style = textStyle,
                                     textAlign = TextAlign.Center,
-                                    fontSize = (17f * fontScale).sp,
-                                    lineHeight = (21f * fontScale).sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = originalColor,
                                     maxLines = Int.MAX_VALUE,
                                     overflow = TextOverflow.Ellipsis,
+                                    onTextLayout = { textLayout = it },
                                 )
                             }
                         }

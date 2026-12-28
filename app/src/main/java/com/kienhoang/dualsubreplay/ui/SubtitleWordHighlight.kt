@@ -14,6 +14,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import com.kienhoang.dualsubreplay.data.AnalyzedToken
 import com.kienhoang.dualsubreplay.data.LanguageAwareTokenizer
 import com.kienhoang.dualsubreplay.data.PartOfSpeech
+import com.kienhoang.dualsubreplay.data.SubtitleReadingGuides
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.data.SubtitleWord
 import com.kienhoang.dualsubreplay.data.TokenizerRevisions
@@ -201,6 +202,7 @@ private const val UPCOMING_TOKEN_ROWS = 12
 /**
  * While word learning is on, splits the rows about to play on a background thread, so the screen
  * thread finds them in [LanguageAwareTokenizer]'s cache instead of running the analyzer itself.
+ * The same rows' Furigana or Pinyin are worked out here too while reading guides are on.
  */
 @Composable
 internal fun PrepareUpcomingTokens(
@@ -210,12 +212,16 @@ internal fun PrepareUpcomingTokens(
     enabled: Boolean,
 ) {
     val revision = tokenizerRevision()
-    LaunchedEffect(segments, currentIndex, languageCode, enabled, revision) {
-        if (!enabled || segments.isEmpty()) return@LaunchedEffect
+    val readingGuides = LocalSubtitleReadingGuides.current
+    LaunchedEffect(segments, currentIndex, languageCode, enabled, readingGuides, revision) {
+        if ((!enabled && !readingGuides) || segments.isEmpty()) return@LaunchedEffect
         val first = currentIndex.coerceIn(0, segments.lastIndex)
         val texts = segments.subList(first, minOf(segments.size, first + UPCOMING_TOKEN_ROWS)).map { it.originalText }
         withContext(Dispatchers.Default) {
-            texts.forEach { LanguageAwareTokenizer.tokenize(it, languageCode) }
+            texts.forEach { text ->
+                if (enabled) LanguageAwareTokenizer.tokenize(text, languageCode)
+                if (readingGuides) SubtitleReadingGuides.guides(text, languageCode)
+            }
         }
     }
 }

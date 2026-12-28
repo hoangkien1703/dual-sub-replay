@@ -114,6 +114,8 @@
     <string name="settings_subtitle_font_failed">No se puede usar este archivo. Elige una fuente .ttf u .otf. Si vino en un .zip, descomprímelo primero.</string>
     <string name="settings_highlight_spoken_words_title">Resaltar las palabras habladas</string>
     <string name="settings_highlight_spoken_words_description">Colorea la palabra que se está diciendo para que puedas seguir el ritmo.</string>
+    <string name="settings_reading_guides_title">Guías de lectura (Furigana / Pinyin)</string>
+    <string name="settings_reading_guides_description">Muestra furigana en japonés y pinyin en chino sobre las palabras de los subtítulos.</string>
     <string name="settings_group_default_view">Vista predeterminada</string>
     <string name="settings_transcript_panel_title">Panel de transcripción</string>
     <string name="settings_transcript_panel_description">Línea de tiempo completa de subtítulos dobles con repetición por párrafos.</string>

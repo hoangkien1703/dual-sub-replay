@@ -93,6 +93,7 @@ import com.kienhoang.dualsubreplay.data.JapaneseDictionaryStatus
 import com.kienhoang.dualsubreplay.data.JapaneseMorphology
 import com.kienhoang.dualsubreplay.data.LanguageAwareTokenizer
 import com.kienhoang.dualsubreplay.data.PartOfSpeech
+import com.kienhoang.dualsubreplay.data.RubyGuide
 import com.kienhoang.dualsubreplay.data.SavedWord
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.data.WordTap
@@ -746,6 +747,8 @@ internal fun SelectableSubtitleText(
     lineLanguage: String? = null,
     /** This line takes a game controller's previous / next word buttons ([PhraseSelectionController.stepWord]). */
     controllerWords: Boolean = false,
+    /** Inline Furigana / Pinyin reading guides drawn above kanji/hanzi spans. */
+    readingGuides: List<RubyGuide> = emptyList(),
 ) {
     val controller = rememberPhraseSelection()
     val hold = LocalTappedLineHold.current
@@ -795,11 +798,20 @@ internal fun SelectableSubtitleText(
 
     val currentOnBlankTap by rememberUpdatedState(onBlankTap)
     val side = lineSideUnlessCentered(text, centered)
+    val effectiveStyle =
+        style
+            .inLineDirection()
+            .withSubtitleFont()
+            .centeredIf(centered)
+            .withRubyLineHeight(readingGuides.isNotEmpty())
     Box(modifier.then(side).onGloballyPositioned { place = it }) {
         BasicText(
             text = shown,
-            modifier = side.selectableWords(controller, owner, tokens, { layout }, drag, ::dragTo) { currentOnBlankTap() },
-            style = style.inLineDirection().withSubtitleFont().centeredIf(centered),
+            modifier =
+                side
+                    .drawSubtitleReadingGuides(readingGuides, layout, effectiveStyle)
+                    .selectableWords(controller, owner, tokens, { layout }, drag, ::dragTo) { currentOnBlankTap() },
+            style = effectiveStyle,
             maxLines = maxLines,
             overflow = overflow,
             onTextLayout = { layout = it },

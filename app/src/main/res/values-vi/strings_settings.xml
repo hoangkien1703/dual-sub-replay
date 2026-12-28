@@ -114,6 +114,8 @@
     <string name="settings_subtitle_font_failed">Không dùng được tệp này. Hãy chọn tệp phông chữ .ttf hoặc .otf. Nếu phông nằm trong tệp .zip, hãy giải nén trước.</string>
     <string name="settings_highlight_spoken_words_title">Tô sáng từ đang nói</string>
     <string name="settings_highlight_spoken_words_description">Tô màu từ đang được nói để bạn dễ theo dõi.</string>
+    <string name="settings_reading_guides_title">Hướng dẫn cách đọc (Furigana / Pinyin)</string>
+    <string name="settings_reading_guides_description">Hiện furigana tiếng Nhật và phiên âm pinyin tiếng Trung phía trên từ trong phụ đề.</string>
     <string name="settings_group_default_view">Chế độ xem mặc định</string>
     <string name="settings_transcript_panel_title">Bảng chép lời</string>
     <string name="settings_transcript_panel_description">Toàn bộ dòng thời gian phụ đề kép, có phát lại theo đoạn.</string>

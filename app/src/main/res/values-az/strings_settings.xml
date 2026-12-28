@@ -114,6 +114,8 @@
     <string name="settings_subtitle_font_failed">Bu fayldan istifadə etmək olmur. .ttf və ya .otf şrift faylı seçin. Şrift .zip içindədirsə, əvvəlcə onu açın.</string>
     <string name="settings_highlight_spoken_words_title">Deyilən sözləri vurğula</string>
     <string name="settings_highlight_spoken_words_description">İzləyə bilməniz üçün deyilən sözü rəngləyir.</string>
+    <string name="settings_reading_guides_title">Oxuma bələdçiləri (Furigana / Pinyin)</string>
+    <string name="settings_reading_guides_description">Altyazı sözlərinin üzərində yapon furigana və çin pinyin oxunuşunu göstərir.</string>
     <string name="settings_group_default_view">Standart görünüş</string>
     <string name="settings_transcript_panel_title">Mətn paneli</string>
     <string name="settings_transcript_panel_description">Abzası təkrar oynatma imkanı ilə tam ikidilli altyazı xətti.</string>

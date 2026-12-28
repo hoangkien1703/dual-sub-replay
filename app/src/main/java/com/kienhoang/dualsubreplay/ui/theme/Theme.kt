@@ -33,6 +33,7 @@ import com.kienhoang.dualsubreplay.ui.LocalAppColorTheme
 import com.kienhoang.dualsubreplay.ui.LocalBrightPlayingLine
 import com.kienhoang.dualsubreplay.ui.LocalFlatSubtitleLines
 import com.kienhoang.dualsubreplay.ui.LocalSubtitleFont
+import com.kienhoang.dualsubreplay.ui.LocalSubtitleReadingGuides
 import com.kienhoang.dualsubreplay.ui.THEME_BRIGHTNESS_PREFERENCE
 import com.kienhoang.dualsubreplay.ui.appThemeAccentColor
 import com.kienhoang.dualsubreplay.ui.findActivity
@@ -42,6 +43,7 @@ import com.kienhoang.dualsubreplay.ui.rememberBrightPlayingLine
 import com.kienhoang.dualsubreplay.ui.rememberFlatSubtitleLines
 import com.kienhoang.dualsubreplay.ui.rememberStoredSetting
 import com.kienhoang.dualsubreplay.ui.rememberSubtitleFont
+import com.kienhoang.dualsubreplay.ui.rememberSubtitleReadingGuides
 import com.kienhoang.dualsubreplay.ui.storedAppColorTheme
 import com.kienhoang.dualsubreplay.ui.storedAppThemeAccentKey
 import com.kienhoang.dualsubreplay.ui.storedThemeBrightness
@@ -262,6 +264,7 @@ fun DualSubTheme(content: @Composable () -> Unit) {
         LocalBrightPlayingLine provides rememberBrightPlayingLine(),
         LocalAppColorTheme provides storedAppColorTheme(themeKey),
         LocalSubtitleFont provides rememberSubtitleFont(),
+        LocalSubtitleReadingGuides provides rememberSubtitleReadingGuides(),
     ) {
         MaterialTheme(colorScheme = colors, typography = contentDirectionTypography, content = content)
     }
