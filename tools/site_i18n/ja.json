@@ -15,9 +15,9 @@
     "pill": "Google Play 公開準備中：テスター募集中",
     "h1_before": "YouTube に二重字幕。",
     "h1_accent": "どの文もタップでリピート。",
-    "lead_before": "Linami は YouTube で語学学習するための",
+    "lead_before": "Linami は YouTube 動画で語学学習するための",
     "lead_hl": "無料・オープンソース",
-    "lead_after": " Android アプリです。原文字幕と翻訳を同時に見ながら、気になった文をタップして何度でも聞き直せます。",
+    "lead_after": " Android アプリです。2つの言語の字幕を同時に表示します。単語をタップすると意味がわかります。",
     "cta_download": "APK をダウンロード",
     "cta_star": "★ GitHub でスターする",
     "backup_before": "ダウンロードできない場合は",
@@ -28,6 +28,24 @@
     "phone_alts": [
       "Android スマホ上の Linami：日本語の YouTube 動画の下に日本語字幕と英語訳が表示され、再生中の文の単語が品詞別に色分けされている画面",
       "Android スマホ上の Linami：英語の YouTube 動画の下に英語字幕とベトナム語訳が表示され、再生中の文の単語が品詞別に色分けされている画面"
+    ]
+  },
+  "purpose": {
+    "title": "Linami でできること",
+    "items": [
+      {
+        "title": "本物の動画を理解する",
+        "body": "YouTube 動画の再生中に、原文字幕と翻訳を一緒に表示します。"
+      },
+      {
+        "title": "一文ずつ学ぶ",
+        "body": "どの文でも聞き直せます。単語をタップして意味を確認し、保存してあとで復習できます。"
+      },
+      {
+        "title": "Google でログインする理由",
+        "body": "任意の機能で、Google Play 版だけにあります。Linami は Google アカウントの情報を、ログインと、保存した単語・進捗・設定を端末間で同期するためだけに使います。",
+        "link": "プライバシーポリシー"
+      }
     ]
   },
   "tester": {

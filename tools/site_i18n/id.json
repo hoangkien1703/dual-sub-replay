@@ -17,7 +17,7 @@
     "h1_accent": "Ulangi kalimat mana pun.",
     "lead_before": "Linami adalah aplikasi Android ",
     "lead_hl": "gratis dan open-source",
-    "lead_after": " untuk belajar bahasa lewat YouTube. Lihat subtitle asli dan terjemahannya bersamaan, lalu ketuk baris mana saja untuk mendengarnya lagi.",
+    "lead_after": " untuk belajar bahasa lewat video YouTube. Linami menampilkan subtitle dalam dua bahasa sekaligus. Ketuk sebuah kata untuk melihat artinya.",
     "cta_download": "Unduh APK",
     "cta_star": "★ Beri Bintang di GitHub",
     "backup_before": "Tidak bisa mengunduh? ",
@@ -28,6 +28,24 @@
     "phone_alts": [
       "Linami di ponsel Android: video YouTube berbahasa Jepang dengan subtitle Jepang dan terjemahan Inggris di bawahnya, kata-kata diwarnai menurut kelas kata",
       "Linami di ponsel Android: video YouTube berbahasa Inggris dengan subtitle Inggris dan terjemahan Vietnam di bawahnya, kata-kata diwarnai menurut kelas kata"
+    ]
+  },
+  "purpose": {
+    "title": "Untuk apa Linami",
+    "items": [
+      {
+        "title": "Pahami video asli",
+        "body": "Linami menampilkan subtitle asli dan terjemahannya bersamaan saat video YouTube diputar."
+      },
+      {
+        "title": "Belajar dari setiap baris",
+        "body": "Putar ulang kalimat mana pun, ketuk kata untuk melihat artinya, dan simpan kata untuk diulang nanti."
+      },
+      {
+        "title": "Mengapa login dengan Google?",
+        "body": "Ini opsional dan hanya ada di versi Google Play. Linami memakai data akun Google Anda hanya untuk login dan menyinkronkan kata tersimpan, progres, dan pengaturan antarperangkat Anda.",
+        "link": "Kebijakan privasi"
+      }
     ]
   },
   "tester": {

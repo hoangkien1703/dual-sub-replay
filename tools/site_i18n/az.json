@@ -15,9 +15,9 @@
     "pill": "Tezliklə Google Play-də: test iştirakçısı olun",
     "h1_before": "YouTube üçün ikili altyazı. ",
     "h1_accent": "İstənilən cümləni təkrar dinləyin.",
-    "lead_before": "Linami YouTube ilə dil öyrənmək üçün ",
+    "lead_before": "Linami YouTube videoları ilə dil öyrənmək üçün ",
     "lead_hl": "pulsuz, açıq mənbəli",
-    "lead_after": " Android tətbiqidir. Orijinal altyazı və tərcüməni birlikdə görün, yenidən dinləmək üçün istənilən sətrə toxunun.",
+    "lead_after": " Android tətbiqidir. O, altyazıları eyni anda iki dildə göstərir. Mənasını görmək üçün sözə toxunun.",
     "cta_download": "APK yüklə",
     "cta_star": "★ GitHub-da ulduz ver",
     "backup_before": "Yüklənmir? ",
@@ -28,6 +28,24 @@
     "phone_alts": [
       "Android telefonda Linami: Yapon dilində YouTube videosu, altında yaponca altyazı və ingiliscə tərcümə, sözlər nitq hissələrinə görə rənglənib",
       "Android telefonda Linami: İngilis dilində YouTube videosu, altında ingiliscə altyazı və vyetnamca tərcümə, sözlər nitq hissələrinə görə rənglənib"
+    ]
+  },
+  "purpose": {
+    "title": "Linami nə üçündür",
+    "items": [
+      {
+        "title": "Real videoları anlayın",
+        "body": "YouTube videosu oynayarkən Linami orijinal altyazını və tərcüməni birlikdə göstərir."
+      },
+      {
+        "title": "Hər sətirdən öyrənin",
+        "body": "İstənilən cümləni yenidən dinləyin, mənasını görmək üçün sözə toxunun və sonra təkrarlamaq üçün sözləri saxlayın."
+      },
+      {
+        "title": "Niyə Google ilə giriş?",
+        "body": "Bu istəyə bağlıdır və yalnız Google Play versiyasında var. Linami Google hesab məlumatlarınızdan yalnız hesabınıza daxil olmaq və saxladığınız sözləri, irəliləyişinizi və ayarlarınızı cihazlarınız arasında sinxronlaşdırmaq üçün istifadə edir.",
+        "link": "Məxfilik siyasəti"
+      }
     ]
   },
   "tester": {

@@ -15,9 +15,9 @@
     "pill": "Coming to Google Play: become a tester",
     "h1_before": "Dual subtitles for YouTube. ",
     "h1_accent": "Replay any sentence.",
-    "lead_before": "Learn languages with this ",
+    "lead_before": "Linami is a ",
     "lead_hl": "free, open-source",
-    "lead_after": " Android app. Tap a word to see what it means.",
+    "lead_after": " Android app for learning languages with YouTube videos. It shows subtitles in two languages at once. Tap a word to see what it means.",
     "cta_download": "Download for Android",
     "cta_star": "★ Star on GitHub",
     "backup_before": "Can't download? ",
@@ -28,6 +28,24 @@
     "phone_alts": [
       "Linami on an Android phone: a Japanese YouTube video with Japanese subtitles and English translations below, the playing line's words colored by part of speech",
       "Linami on an Android phone: an English YouTube video with English subtitles and Vietnamese translations below, the playing line's words colored by part of speech"
+    ]
+  },
+  "purpose": {
+    "title": "What Linami is for",
+    "items": [
+      {
+        "title": "Understand real videos",
+        "body": "Linami shows the original subtitles and a translation together while a YouTube video plays."
+      },
+      {
+        "title": "Learn from every line",
+        "body": "Replay any sentence, tap a word to see its meaning, and save words to review later."
+      },
+      {
+        "title": "Why Google sign-in?",
+        "body": "It is optional and only in the Google Play version. Linami uses your Google account details only to sign you in and keep your saved words, progress and settings in sync between your devices.",
+        "link": "Privacy policy"
+      }
     ]
   },
   "tester": {
