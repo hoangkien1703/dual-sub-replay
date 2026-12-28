@@ -1653,7 +1653,7 @@ private fun WordLearningSettings(
     // The Play build has no online voice, so the phone's own is the only one.
     if (!IS_PLAY_BUILD) PhoneVoiceSetting()
     TapBarReadingSetting()
-    OtherMeaningsSetting()
+    TapBarLineSettings()
     LinkedWordsSetting()
     TapBarButtonsSetting()
     MeaningInContextSetting()

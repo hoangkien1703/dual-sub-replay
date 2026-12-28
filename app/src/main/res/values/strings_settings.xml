@@ -166,6 +166,8 @@
     <string name="settings_translate_again_description">Adds Translate again to the tap bar\'s ▾ list. When a line\'s translation looks wrong, select a word in it and pick Translate again: the AI from Settings → AI assistant translates the whole sentence again, using the lines around it. Your key is used only when you pick it.</string>
     <string name="settings_tap_bar_reading_title">Pronunciation in the tap bar</string>
     <string name="settings_tap_bar_reading_description">When you tap one word, the bar above it also shows how to say it: IPA for English, kana for Japanese, pinyin for Chinese.</string>
+    <string name="settings_tap_bar_word_form_title">Word form in the tap bar</string>
+    <string name="settings_tap_bar_word_form_description">When you tap a changed word such as \"felt\", its dictionary form and form show under its meaning: feel · Past tense.</string>
     <string name="settings_other_meanings_title">Other meanings in the tap bar</string>
     <string name="settings_other_meanings_description">When you tap one word, up to 3 other meanings from Google show under its meaning.</string>
     <string name="settings_linked_words_title">Light up matching words</string>

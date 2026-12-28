@@ -85,6 +85,7 @@ class PhraseSelectionUiTest {
         inSentence: String? = null,
         inSentenceFirst: Boolean = true,
         readingInBar: Boolean = false,
+        wordFormInBar: Boolean = true,
         buttons: Set<TapBarButton> = TapBarButton.entries.filterTo(LinkedHashSet()) { it.inBarByDefault },
         anki: Boolean = false,
         pickedFromList: (TapBarButton) -> Boolean = { false },
@@ -114,6 +115,7 @@ class PhraseSelectionUiTest {
                     },
                 meaningInSentenceFirst = inSentenceFirst,
                 readingInBar = readingInBar,
+                wordFormInBar = wordFormInBar,
                 buttons = buttons,
                 pickedFromList = pickedFromList,
                 translateAgain = translateAgain,
@@ -678,6 +680,16 @@ class PhraseSelectionUiTest {
         compose.onNodeWithTag("phrase_anki").assertDoesNotExist()
         compose.onNodeWithTag("phrase_all_actions").performClick()
         compose.onNodeWithTag("phrase_menu_anki").assertDoesNotExist()
+    }
+
+    @Test
+    fun theWordFormHidesWhileItsSettingIsOff() {
+        val line = "I felt so happy today."
+        showCard(originalLine = line, wordFormInBar = false)
+        tapWord(line, "felt")
+        compose.onNodeWithTag("phrase_quick_translation").assertTextEquals("nghĩa của feel")
+        compose.onNodeWithTag("phrase_base_form").assertDoesNotExist()
+        saveUiEvidence("phrase-action-bar-word-form-off")
     }
 
     /** 25kiuo (#81, 2026-12-16): tapping "felt" as a verb translates "feel" and shows "feel · Past tense" in the tap bar. */

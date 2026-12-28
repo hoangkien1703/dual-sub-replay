@@ -238,6 +238,7 @@ internal fun BindLocalPhraseActions(
                 meaningInSentenceFirst = readMeaningInContextFirst(context),
                 meaningWithDictionary = readDictionaryMeaningShown(context),
                 readingInBar = readTapBarReading(context),
+                wordFormInBar = readTapBarWordForm(context),
                 linkedWords = readLinkedWords(context),
                 buttons = readTapBarButtons(context),
                 pickedFromList = { button -> countPickedFromList(context.getSharedPreferences("dual_sub_preferences", 0), button) },

@@ -284,6 +284,8 @@ internal class PhraseActions(
     val openDictionaries: (text: String, translated: Boolean, lineLanguage: String?) -> Unit = { _, _, _ -> },
     /** Settings → Word learning → Pronunciation in the tap bar (off by default): a single word's reading shows in the bar. */
     val readingInBar: Boolean = false,
+    /** Settings → Word learning → Word form in the tap bar (on by default): a word's dictionary form shows under its meaning. */
+    val wordFormInBar: Boolean = DEFAULT_TAP_BAR_WORD_FORM,
     /** Settings → Word learning → Light up matching words (off by default): the other line's matching words glow. */
     val linkedWords: Boolean = false,
     /** Settings → Word learning → Tap bar buttons: the actions that show as icons in the bar. */
@@ -535,6 +537,7 @@ internal fun BindPhraseActions(
                 meaningInSentenceFirst = readMeaningInContextFirst(context),
                 meaningWithDictionary = readDictionaryMeaningShown(context),
                 readingInBar = readTapBarReading(context),
+                wordFormInBar = readTapBarWordForm(context),
                 linkedWords = readLinkedWords(context),
                 buttons = readTapBarButtons(context),
                 ankiCard = ankiCard,
@@ -829,7 +832,8 @@ private fun SubtitlePhraseBar(
         avoid = controller.glowBounds?.second,
         copyText = copiedPhrase(text, tokens, words),
         reading = rememberBarReading(tokens, words, languageCode, controller.actions.readingInBar),
-        baseFormNote = rememberTapBarBaseForm(text, tokens, words, lineLanguage ?: languageCode),
+        baseFormNote =
+            if (controller.actions.wordFormInBar) rememberTapBarBaseForm(text, tokens, words, lineLanguage ?: languageCode) else null,
         speechMessage = controller.actions.speechMessage(),
         dictionaryNote = japaneseDictionaryNote(dictionaryStatus).takeIf { LanguageAwareTokenizer.isJapanese(text, languageCode) },
         quickTranslate =

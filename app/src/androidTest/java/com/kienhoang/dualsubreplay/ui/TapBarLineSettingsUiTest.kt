@@ -23,8 +23,8 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
-/** Settings → Word learning → Other meanings in the tap bar (owner, 2026-12-28: off by default). */
-class OtherMeaningsSettingUiTest {
+/** Settings → Word learning: Word form (on by default) and Other meanings (off by default) in the tap bar (owner, 2026-12-28). */
+class TapBarLineSettingsUiTest {
     @get:Rule
     val compose = createComposeRule()
 
@@ -34,11 +34,15 @@ class OtherMeaningsSettingUiTest {
     @Before
     @After
     fun forget() {
-        preferences.edit().remove(OTHER_MEANINGS_PREFERENCE).commit()
+        preferences
+            .edit()
+            .remove(OTHER_MEANINGS_PREFERENCE)
+            .remove(TAP_BAR_WORD_FORM_PREFERENCE)
+            .commit()
     }
 
     @Test
-    fun theSwitchIsInWordLearningAndOffByDefault() {
+    fun theSwitchesAreInWordLearningWithTheirDefaults() {
         compose.setContent {
             DualSubTheme {
                 SubtitleSettingsDialog(
@@ -58,15 +62,18 @@ class OtherMeaningsSettingUiTest {
         assertFalse(readOtherMeanings(context))
         compose.onNodeWithTag("settings_section_word_learning").performScrollTo().performClick()
         compose.onNodeWithTag("other_meanings_switch").performScrollTo().assertIsOff()
-        saveUiEvidence("other-meanings-setting-off")
+        compose.onNodeWithTag("tap_bar_word_form_switch").assertIsOn()
+        saveUiEvidence("tap-bar-line-settings")
         compose.onNodeWithTag("other_meanings_switch").performClick()
         compose.onNodeWithTag("other_meanings_switch").assertIsOn()
         compose.runOnIdle { assertTrue(readOtherMeanings(context)) }
+        compose.onNodeWithTag("tap_bar_word_form_switch").performScrollTo().performClick()
+        compose.runOnIdle { assertFalse(readTapBarWordForm(context)) }
     }
 
     /** Off, the bar gets nothing to ask Google with; on, it does from the next change of the screen. */
     @Test
-    fun theBarCanAskOnlyWhileTheSettingIsOn() {
+    fun theBarFollowsTheSettings() {
         val controller = PhraseSelectionController()
         var state by mutableStateOf(DualSubUiState())
         compose.setContent {
@@ -80,10 +87,20 @@ class OtherMeaningsSettingUiTest {
                 )
             }
         }
-        compose.runOnIdle { assertNull(controller.actions.otherMeanings) }
+        compose.runOnIdle {
+            assertNull(controller.actions.otherMeanings)
+            assertTrue(controller.actions.wordFormInBar)
+        }
 
-        preferences.edit().putBoolean(OTHER_MEANINGS_PREFERENCE, true).commit()
+        preferences
+            .edit()
+            .putBoolean(OTHER_MEANINGS_PREFERENCE, true)
+            .putBoolean(TAP_BAR_WORD_FORM_PREFERENCE, false)
+            .commit()
         compose.runOnIdle { state = state.copy(targetLanguage = "ja") }
-        compose.runOnIdle { assertNotNull(controller.actions.otherMeanings) }
+        compose.runOnIdle {
+            assertNotNull(controller.actions.otherMeanings)
+            assertFalse(controller.actions.wordFormInBar)
+        }
     }
 }

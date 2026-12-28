@@ -1,12 +1,9 @@
 package com.kienhoang.dualsubreplay.ui
 
-import android.content.Context
-import android.content.SharedPreferences
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,51 +15,12 @@ import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.LayoutModifier
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasureScope
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.R
-import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
-
-/**
- * Settings → Word learning → Other meanings in the tap bar (owner, 2026-12-28: off by default, so the
- * bar stays short). While it is off, Google is not asked. The Play build has no Google translation.
- */
-internal const val OTHER_MEANINGS_PREFERENCE = "other_meanings"
-
-internal fun readOtherMeanings(context: Context): Boolean =
-    !IS_PLAY_BUILD && context.getSharedPreferences("dual_sub_preferences", 0).getBoolean(OTHER_MEANINGS_PREFERENCE, false)
-
-/** Settings → Word learning → Other meanings in the tap bar, after Pronunciation in the tap bar. */
-@Composable
-internal fun OtherMeaningsSetting() {
-    if (IS_PLAY_BUILD) return
-    val context = LocalContext.current
-    val preferences = remember(context) { context.getSharedPreferences("dual_sub_preferences", 0) }
-    var enabled by remember { mutableStateOf(readOtherMeanings(context)) }
-    DisposableEffect(preferences) {
-        // "Reset all settings" and the AI assistant change the key while this section is open.
-        val listener =
-            SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-                if (key == OTHER_MEANINGS_PREFERENCE || key == null) enabled = readOtherMeanings(context)
-            }
-        preferences.registerOnSharedPreferenceChangeListener(listener)
-        onDispose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
-    }
-    SettingsSwitchRow(
-        title = stringResource(R.string.settings_other_meanings_title),
-        description = stringResource(R.string.settings_other_meanings_description),
-        checked = enabled,
-        onCheckedChange = {
-            enabled = it
-            preferences.edit().putBoolean(OTHER_MEANINGS_PREFERENCE, it).apply()
-        },
-        testTag = "other_meanings_switch",
-    )
-}
 
 /** More than this many other meanings is a list to read, not a glance. */
 internal const val MAX_OTHER_MEANINGS = 3

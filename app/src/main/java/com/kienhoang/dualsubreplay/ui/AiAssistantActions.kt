@@ -161,6 +161,7 @@ internal data class AiStoredSettings(
     val aiWordMatching: Boolean = false,
     val translateAgain: Boolean = false,
     val tapBarReading: Boolean = false,
+    val tapBarWordForm: Boolean = DEFAULT_TAP_BAR_WORD_FORM,
     val otherMeanings: Boolean = false,
     val linkedWords: Boolean = false,
     val overlayInFullscreen: Boolean = true,
@@ -198,6 +199,7 @@ private val STORED_SWITCHES =
         AiSetting.ALWAYS_SKIP_SPONSORS to ALWAYS_SKIP_SPONSORS_PREFERENCE,
         AiSetting.DIFFERENT_TAB_ACCOUNTS to DIFFERENT_TAB_ACCOUNTS_PREFERENCE,
         AiSetting.SLEEP_TIMER_QUICK to SLEEP_TIMER_QUICK_PREFERENCE,
+        AiSetting.TAP_BAR_WORD_FORM to TAP_BAR_WORD_FORM_PREFERENCE,
         AiSetting.OTHER_MEANINGS to OTHER_MEANINGS_PREFERENCE,
         AiSetting.WHOLE_TRANSCRIPT to WHOLE_TRANSCRIPT_PREFERENCE,
         AiSetting.TV_LAYOUT to TV_LAYOUT_PREFERENCE,
@@ -221,6 +223,7 @@ internal fun readAiStoredSettings(context: Context): AiStoredSettings {
         aiWordMatching = preferences.getBoolean(AI_WORD_MATCHING_PREFERENCE, false),
         translateAgain = preferences.getBoolean(TRANSLATE_AGAIN_PREFERENCE, false),
         tapBarReading = preferences.getBoolean(TAP_BAR_READING_PREFERENCE, false),
+        tapBarWordForm = readTapBarWordForm(context),
         otherMeanings = preferences.getBoolean(OTHER_MEANINGS_PREFERENCE, false),
         linkedWords = preferences.getBoolean(LINKED_WORDS_PREFERENCE, false),
         overlayInFullscreen = preferences.getBoolean(AUTO_OVERLAY_FULLSCREEN_PREFERENCE, true),
@@ -300,6 +303,7 @@ private fun aiWordSettingValue(
         AiSetting.AI_WORD_MATCHING -> onOff(stored.aiWordMatching)
         AiSetting.TRANSLATE_AGAIN -> onOff(stored.translateAgain)
         AiSetting.TAP_BAR_READING -> onOff(stored.tapBarReading)
+        AiSetting.TAP_BAR_WORD_FORM -> onOff(stored.tapBarWordForm)
         AiSetting.OTHER_MEANINGS -> onOff(stored.otherMeanings)
         AiSetting.LINKED_WORDS -> onOff(stored.linkedWords)
         AiSetting.SLEEP_TIMER_QUICK -> onOff(stored.sleepTimerInQuickSettings)
@@ -1212,6 +1216,7 @@ private val SETTING_SWITCH_TITLES =
         AiSetting.AI_WORD_MATCHING to R.string.settings_ai_word_matching_title,
         AiSetting.TRANSLATE_AGAIN to R.string.settings_translate_again_title,
         AiSetting.TAP_BAR_READING to R.string.settings_tap_bar_reading_title,
+        AiSetting.TAP_BAR_WORD_FORM to R.string.settings_tap_bar_word_form_title,
         AiSetting.OTHER_MEANINGS to R.string.settings_other_meanings_title,
         AiSetting.LINKED_WORDS to R.string.settings_linked_words_title,
         AiSetting.FLAT_SUBTITLE_LINES to R.string.settings_flat_subtitle_lines_title,

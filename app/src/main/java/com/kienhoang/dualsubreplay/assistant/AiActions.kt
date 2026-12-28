@@ -135,6 +135,7 @@ internal enum class AiSetting(
     PREPARE_MEANINGS("prepare_meanings_ahead"),
     TRANSLATE_AGAIN("translate_line_again"),
     TAP_BAR_READING("tap_bar_reading"),
+    TAP_BAR_WORD_FORM("tap_bar_word_form"),
     OTHER_MEANINGS("other_meanings"),
     LINKED_WORDS("linked_word_glow"),
     WORD_LEARNING_MODE("word_learning_mode"),
@@ -1087,6 +1088,10 @@ private fun wordLearningSettingValues(setting: AiSetting): String =
                 " (Pause after replaying a line: when the user taps a subtitle line to replay it, pause once that line " +
                 "finishes instead of playing on; off by default)"
         AiSetting.WORD_LEARNING_MODE -> choiceList(setting.choices) + " (colors the words of subtitle lines by part of speech)"
+        AiSetting.TAP_BAR_WORD_FORM ->
+            choiceList(setting.choices) +
+                " (Word form in the tap bar: under a tapped word's meaning, its dictionary form and form, such as " +
+                "feel, Past tense for felt; on by default)"
         AiSetting.OTHER_MEANINGS ->
             choiceList(setting.choices) +
                 " (Other meanings in the tap bar: under a tapped word's meaning, a line lists up to 3 of Google's other " +
