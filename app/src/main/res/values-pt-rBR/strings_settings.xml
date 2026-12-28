@@ -114,6 +114,8 @@
     <string name="settings_subtitle_font_failed">Não é possível usar este arquivo. Escolha uma fonte .ttf ou .otf. Se veio em um .zip, descompacte primeiro.</string>
     <string name="settings_highlight_spoken_words_title">Destacar palavras faladas</string>
     <string name="settings_highlight_spoken_words_description">Colore a palavra que está sendo falada para você acompanhar.</string>
+    <string name="settings_reading_guides_title">Guias de leitura (Furigana / Pinyin)</string>
+    <string name="settings_reading_guides_description">Mostra furigana em japonês e pinyin em chinês acima das palavras da legenda.</string>
     <string name="settings_group_default_view">Visualização padrão</string>
     <string name="settings_transcript_panel_title">Painel de transcrição</string>
     <string name="settings_transcript_panel_description">Linha do tempo completa de legendas duplas com repetição por parágrafo.</string>

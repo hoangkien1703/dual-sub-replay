@@ -114,6 +114,8 @@
     <string name="settings_subtitle_font_failed">File ini tidak bisa dipakai. Pilih file font .ttf atau .otf. Jika berada dalam .zip, ekstrak dulu.</string>
     <string name="settings_highlight_spoken_words_title">Sorot kata yang diucapkan</string>
     <string name="settings_highlight_spoken_words_description">Warnai kata yang sedang diucapkan agar Anda mudah mengikutinya.</string>
+    <string name="settings_reading_guides_title">Panduan baca (Furigana / Pinyin)</string>
+    <string name="settings_reading_guides_description">Tampilkan furigana Jepang dan pinyin Mandarin di atas kata-kata subtitel.</string>
     <string name="settings_group_default_view">Tampilan default</string>
     <string name="settings_transcript_panel_title">Panel transkrip</string>
     <string name="settings_transcript_panel_description">Linimasa subtitel ganda lengkap dengan putar ulang per paragraf.</string>

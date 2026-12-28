@@ -114,6 +114,8 @@
     <string name="settings_subtitle_font_failed">This file can’t be used. Choose a .ttf or .otf font file. If it came in a .zip, unzip it first.</string>
     <string name="settings_highlight_spoken_words_title">Highlight spoken words</string>
     <string name="settings_highlight_spoken_words_description">Tint the word being spoken so you can follow along.</string>
+    <string name="settings_reading_guides_title">Reading guides (Furigana / Pinyin)</string>
+    <string name="settings_reading_guides_description">Show Japanese furigana and Chinese pinyin above subtitle words.</string>
     <string name="settings_group_default_view">Default view</string>
     <string name="settings_transcript_panel_title">Transcript panel</string>
     <string name="settings_transcript_panel_description">Full dual-subtitle timeline with paragraph replay.</string>

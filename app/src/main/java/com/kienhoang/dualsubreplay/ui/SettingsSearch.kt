@@ -143,6 +143,12 @@ internal enum class SearchableSetting(
         "word_highlight_switch",
         setOf(WORD_HIGHLIGHT_ENABLED_PREFERENCE),
     ),
+    SUBTITLE_READING_GUIDES(
+        R.string.settings_reading_guides_title,
+        MoreSettingsSection.READING,
+        "subtitle_reading_guides_switch",
+        setOf(SUBTITLE_READING_GUIDES_PREFERENCE),
+    ),
     DEFAULT_VIEW(
         R.string.settings_group_default_view,
         MoreSettingsSection.LAYOUT,

@@ -114,6 +114,8 @@
     <string name="settings_subtitle_font_failed">无法使用此文件。请选择 .ttf 或 .otf 字体文件。如果是 .zip 压缩包，请先解压。</string>
     <string name="settings_highlight_spoken_words_title">高亮当前说出的词</string>
     <string name="settings_highlight_spoken_words_description">为正在说出的词着色，方便跟读。</string>
+    <string name="settings_reading_guides_title">读音标注（假名 / 拼音）</string>
+    <string name="settings_reading_guides_description">在字幕词语上方显示日语假名和汉语拼音。</string>
     <string name="settings_group_default_view">默认视图</string>
     <string name="settings_transcript_panel_title">字幕文稿面板</string>
     <string name="settings_transcript_panel_description">完整的双语字幕时间线，支持按段落重播。</string>

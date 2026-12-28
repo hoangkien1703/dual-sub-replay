@@ -81,6 +81,7 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "original_caption_visibility" to share(S),
         "translated_caption_visibility" to share(S),
         "highlight_spoken_words_enabled" to share(B),
+        "subtitle_reading_guides" to share(B),
         "split_long_sentences" to share(B),
         "translation_engine" to share(S),
         "google_wait" to share(S),

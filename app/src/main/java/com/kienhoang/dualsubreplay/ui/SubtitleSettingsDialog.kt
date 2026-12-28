@@ -679,6 +679,8 @@ internal fun QuickLanguageSettingsDialog(
     originalVisibility: CaptionVisibility = CaptionVisibility.ALWAYS,
     translatedVisibility: CaptionVisibility = CaptionVisibility.ALWAYS,
     onCaptionVisibilityChange: (original: Boolean, visibility: CaptionVisibility) -> Unit = { _, _ -> },
+    captionFormat: CaptionFormat = CaptionFormat.SHORT_PHRASES,
+    onCaptionFormatChange: (CaptionFormat) -> Unit = {},
     onOpenWholeTranscript: (() -> Unit)? = null,
     onOpenMyTranscript: (() -> Unit)? = null,
     onDismiss: () -> Unit,
@@ -721,7 +723,12 @@ internal fun QuickLanguageSettingsDialog(
             color = AlertDialogDefaults.containerColor,
             tonalElevation = AlertDialogDefaults.TonalElevation,
         ) {
-            Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 12.dp).testTag("quick_language_settings")) {
+            Column(
+                Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 12.dp)
+                    .testTag("quick_language_settings"),
+            ) {
                 ProvideTextStyle(MaterialTheme.typography.headlineSmall) {
                     DialogTitle(stringResource(R.string.settings_quick_subtitles), onClose = onDismiss)
                 }
@@ -735,54 +742,65 @@ internal fun QuickLanguageSettingsDialog(
                 )
                 Spacer(Modifier.height(16.dp))
                 ShowWhilePlayingRow(originalVisibility, translatedVisibility, onCaptionVisibilityChange)
+                Spacer(Modifier.height(12.dp))
+                QuickCaptionFormatRow(captionFormat, onCaptionFormatChange)
                 val sleepTimerHere by rememberSleepTimerInQuickSettings()
                 if (sleepTimerHere) SleepTimerRow()
-                HorizontalDivider(
-                    modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                )
-                onOpenWholeTranscript?.let { open ->
-                    QuickPopupLink(
-                        icon = Icons.AutoMirrored.Filled.Subject,
-                        label = stringResource(R.string.whole_transcript_title),
-                        tag = "open_whole_transcript",
-                        onClick = open,
-                    )
-                }
-                onOpenMyTranscript?.let { open ->
-                    QuickPopupLink(
-                        icon = Icons.Default.Edit,
-                        label = stringResource(R.string.my_transcript_title),
-                        tag = "open_my_transcript",
-                        onClick = open,
-                    )
-                }
-                Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable(role = Role.Button, onClick = onOpenAllSettings)
-                            .testTag("open_all_settings")
-                            .padding(vertical = 10.dp, horizontal = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(Icons.Default.Settings, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.width(12.dp))
-                    Text(
-                        stringResource(R.string.navigation_settings),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Icon(
-                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                QuickPopupFooterLinks(onOpenWholeTranscript, onOpenMyTranscript, onOpenAllSettings)
             }
         }
+    }
+}
+
+@Composable
+private fun QuickPopupFooterLinks(
+    onOpenWholeTranscript: (() -> Unit)?,
+    onOpenMyTranscript: (() -> Unit)?,
+    onOpenAllSettings: () -> Unit,
+) {
+    HorizontalDivider(
+        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
+        color = MaterialTheme.colorScheme.outlineVariant,
+    )
+    onOpenWholeTranscript?.let { open ->
+        QuickPopupLink(
+            icon = Icons.AutoMirrored.Filled.Subject,
+            label = stringResource(R.string.whole_transcript_title),
+            tag = "open_whole_transcript",
+            onClick = open,
+        )
+    }
+    onOpenMyTranscript?.let { open ->
+        QuickPopupLink(
+            icon = Icons.Default.Edit,
+            label = stringResource(R.string.my_transcript_title),
+            tag = "open_my_transcript",
+            onClick = open,
+        )
+    }
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .clickable(role = Role.Button, onClick = onOpenAllSettings)
+                .testTag("open_all_settings")
+                .padding(vertical = 10.dp, horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Default.Settings, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.width(12.dp))
+        Text(
+            stringResource(R.string.navigation_settings),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(
+            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -1065,6 +1083,7 @@ internal fun SubtitleSettingsDialog(
                     onCheckedChange = onWordHighlightChange,
                     testTag = "word_highlight_switch",
                 )
+                SubtitleReadingGuidesSetting()
                 SettingsSectionDivider()
                 Column(Modifier.fillMaxWidth().settingAnchor("caption_format")) {
                     CaptionFormatSettings(captionFormat, onCaptionFormatChange)

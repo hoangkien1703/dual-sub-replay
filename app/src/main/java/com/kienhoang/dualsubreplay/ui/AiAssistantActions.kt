@@ -153,6 +153,7 @@ internal data class AiStoredSettings(
     val appColors: String = DEFAULT_APP_COLOR_THEME_KEY,
     val accentColor: String = DEFAULT_APP_THEME_ACCENT_KEY,
     val flatSubtitleLines: Boolean = false,
+    val subtitleReadingGuides: Boolean = SUBTITLE_READING_GUIDES_DEFAULT,
     val pronunciationVolume: Float = DEFAULT_PRONUNCIATION_VOLUME,
     val phoneVoice: Boolean = false,
     val meaningInContext: Boolean = false,
@@ -190,6 +191,7 @@ internal data class AiStoredSettings(
 /** On/off settings the assistant writes straight to their preference, as their settings pages do. */
 private val STORED_SWITCHES =
     mapOf(
+        AiSetting.SUBTITLE_READING_GUIDES to SUBTITLE_READING_GUIDES_PREFERENCE,
         AiSetting.UPDATE_REMINDERS to UPDATE_REMINDERS_PREFERENCE,
         AiSetting.APP_AUTO_UPDATE to APP_AUTO_UPDATE_PREFERENCE,
         AiSetting.MESSAGES_FROM_US to MESSAGES_FROM_US_PREFERENCE,
@@ -215,6 +217,7 @@ internal fun readAiStoredSettings(context: Context): AiStoredSettings {
         appColors = storedAppColorTheme(preferences.getString(APP_COLOR_THEME_PREFERENCE, null)).key,
         accentColor = storedAppThemeAccentKey(preferences.getString(APP_THEME_ACCENT_PREFERENCE, null)),
         flatSubtitleLines = preferences.getBoolean(FLAT_SUBTITLE_LINES_PREFERENCE, false),
+        subtitleReadingGuides = readSubtitleReadingGuides(context),
         pronunciationVolume = readPronunciationVolume(context),
         phoneVoice = preferences.getBoolean(PHONE_VOICE_PREFERENCE, false),
         meaningInContext = preferences.getBoolean(MEANING_IN_CONTEXT_PREFERENCE, false),
@@ -270,6 +273,7 @@ private fun aiStoredSettingValue(
         AiSetting.APP_COLORS -> stored.appColors
         AiSetting.ACCENT_COLOR -> stored.accentColor
         AiSetting.FLAT_SUBTITLE_LINES -> onOff(stored.flatSubtitleLines)
+        AiSetting.SUBTITLE_READING_GUIDES -> onOff(stored.subtitleReadingGuides)
         AiSetting.OVERLAY_IN_FULLSCREEN -> onOff(stored.overlayInFullscreen)
         AiSetting.OVERLAY_WHEN_ROTATED -> onOff(stored.overlayWhenRotated)
         AiSetting.OVERLAY_ON_SHORTS -> onOff(stored.overlayOnShorts)
@@ -1220,6 +1224,7 @@ private val SETTING_SWITCH_TITLES =
         AiSetting.OTHER_MEANINGS to R.string.settings_other_meanings_title,
         AiSetting.LINKED_WORDS to R.string.settings_linked_words_title,
         AiSetting.FLAT_SUBTITLE_LINES to R.string.settings_flat_subtitle_lines_title,
+        AiSetting.SUBTITLE_READING_GUIDES to R.string.settings_reading_guides_title,
         AiSetting.OVERLAY_IN_FULLSCREEN to R.string.settings_overlay_fullscreen_title,
         AiSetting.OVERLAY_WHEN_ROTATED to R.string.settings_overlay_landscape_title,
         AiSetting.OVERLAY_ON_SHORTS to R.string.settings_overlay_shorts_title,

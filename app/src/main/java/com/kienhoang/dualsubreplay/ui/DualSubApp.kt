@@ -830,6 +830,8 @@ private fun DualSubExperience(
             originalVisibility = state.originalVisibility,
             translatedVisibility = state.translatedVisibility,
             onCaptionVisibilityChange = onCaptionVisibilityChange,
+            captionFormat = state.captionFormat,
+            onCaptionFormatChange = onCaptionFormatChange,
             onOpenAllSettings = {
                 showQuickSettings = false
                 showSettings = true

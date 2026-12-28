@@ -115,6 +115,7 @@ internal enum class AiSetting(
     TRANSLATION_POSITION("translation_position", listOf("below", "above")),
     TRANSCRIPT_FOLLOW("transcript_follow", listOf("page", "center")),
     HIGHLIGHT_SPOKEN_WORDS("highlight_spoken_words"),
+    SUBTITLE_READING_GUIDES("subtitle_reading_guides"),
     DEFAULT_VIEW("default_view", listOf("transcript_panel", "overlay")),
     PORTRAIT_PANEL_POSITION("portrait_panel_position", emptyList(), -20f..20f),
     CAPTION_FORMAT("caption_format", listOf("short_phrases", "whole_sentence")),
@@ -1079,6 +1080,10 @@ private fun otherSettingValues(setting: AiSetting): String =
 /** What the Word learning and other settings [otherSettingValues] doesn't list take. */
 private fun wordLearningSettingValues(setting: AiSetting): String =
     when (setting) {
+        AiSetting.SUBTITLE_READING_GUIDES ->
+            choiceList(setting.choices) +
+                " (Reading guides: shows Japanese furigana over kanji and Chinese pinyin over hanzi in original subtitle " +
+                "lines; on by default)"
         AiSetting.EASY_LINE_TRANSLATION ->
             choiceList(setting.choices) +
                 " (a line whose words are all easy plays without its translation, and pausing shows it; known counts only known " +

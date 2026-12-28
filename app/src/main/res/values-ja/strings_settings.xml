@@ -114,6 +114,8 @@
     <string name="settings_subtitle_font_failed">このファイルは使えません。.ttf または .otf のフォントを選んでください。.zip の場合は、先に解凍してください。</string>
     <string name="settings_highlight_spoken_words_title">発話中の単語をハイライト</string>
     <string name="settings_highlight_spoken_words_description">話されている単語に色を付けて、聞きながら追えるようにします。</string>
+    <string name="settings_reading_guides_title">読み方ガイド（ふりがな / ピンイン）</string>
+    <string name="settings_reading_guides_description">日本語のふりがなや中国語のピンインを字幕の単語の上に表示します。</string>
     <string name="settings_group_default_view">デフォルトの表示</string>
     <string name="settings_transcript_panel_title">トランスクリプトパネル</string>
     <string name="settings_transcript_panel_description">段落リプレイ付きの2言語字幕タイムライン全体を表示します。</string>

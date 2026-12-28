@@ -210,9 +210,18 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   with a brief pop and one soft ring (never looping during playback), so the user always sees where to tap to reopen
   subtitles. Code: `ui/SubtitleMinimizeMotion.kt`, `ui/MovableSubtitleFab.kt`.
 - **YouTube's own captions hide only where they would repeat the app's line** (issue #538, 2026-12-23,
-  [spec](../specs/2026-12-23-keep-own-youtube-captions.md)): over the video in landscape, fullscreen and the
-  scroll-friendly overlay, captions the learner picked in another language on YouTube stay visible. Live subtitles and
-  study modes that hide the lines still hide them all. No setting for it. Code: `pageCaptions` in `ui/CaptionVisibility.kt`.
+  [spec](../specs/2026-12-23-keep-own-youtube-captions.md); extended to portrait panel 2026-12-28): over the video in
+  landscape, fullscreen, the scroll-friendly overlay, and while the dual-subtitle panel is open on a video with
+  captions, same-language YouTube captions hide while captions the learner picked in another language on YouTube stay
+  visible. Closing the panel brings YouTube's captions back; live subtitles and study modes that hide the lines still
+  hide them all. No setting for it. Code: `pageCaptions` in `ui/CaptionVisibility.kt`.
+- **Reading guides (Furigana / Pinyin) sit above Japanese kanji and Chinese hanzi** (owner pick 2026-12-28,
+  [spec](../specs/2026-12-28-better-dual-subtitles.md)): on by default in original subtitle lines (kanji-only
+  okurigana alignment via Kuromoji for Japanese; tone-marked pinyin via bundled HanLP data for Chinese; zero extra
+  APK data), toggleable in Settings → Subtitle text (`subtitle_reading_guides`). Code: `data/SubtitleReadingGuides.kt`,
+  `ui/SubtitleReadingGuides.kt`.
+- **Caption format sits in the gear popup** under Show while playing (owner pick 2026-12-28): Short paired phrases and
+  Whole sentence chips let learners switch in one tap without opening full Settings (no hint text under the chips).
 - **Subtitles wait while a YouTube ad plays** (owner report 2026-12-22,
   [spec](../specs/2026-12-22-subtitles-wait-during-ads.md)): the line, highlight and scrolling stand still, then go on
   at the video's own time. A line tapped during an ad plays after it. Show no notice, never cover or touch the ad, and

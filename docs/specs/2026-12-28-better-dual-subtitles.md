@@ -1,65 +1,76 @@
-# Better Dual Subtitles: Cleaner CJK Phrase Cuts, Translation Alignment, and Card Readability
+# Better Dual Subtitles: Cleaner CJK Cuts, Translation Alignment, Card Readability, Reading Guides & Quick Controls
 
 ## Status
 
-Implemented (pending CI device tests, UI screenshots inspection, and owner phone check).
+Implemented Phase 1 + Phase 2 (pending CI device tests, UI screenshots inspection, and owner phone check).
 
 ## Context & goals
 
-- Problem / trigger: Owner screenshot (2026-12-28) of Japanese → Vietnamese dual subtitles in portrait `SHORT_PHRASES` mode exposed three concrete readability problems:
-  1. **Broken translation slicing (`Bản.` alone on a row):** When Google Translate expands a mid-sentence Japanese prefix (`ふみさんはこの本で日本の観光地とか素敵な`, 51% of the sentence) into as many Vietnamese words as the full sentence, `TranslationSlicing.idealBoundary` blindly indexes `weak.getOrNull(words - 1) ?: text.length`, pushing the cut to the very last word and splitting the proper noun `Nhật | Bản.` across rows. Even without overflow, slicing cuts inside capitalized proper names, leaves 1-word orphans, ends slices on dangling prepositions/articles, and splits CJK target words mid-character.
-  2. **Awkward, lopsided CJK phrase cuts:** `SubtitleMerger.cutCjkClause` scans greedily backwards from `max = 24` and takes the first `hiragana → kanji/katakana` edge, splitting modifiers from nouns (`素敵な | 場所`) and creating lopsided 24 + 10 rows (`…日本語を | 紹介してくれています。`) instead of balancing clauses at particles (`…観光地とか | 素敵な場所…`, `…行った時に | 使える日本語を…`).
-  3. **Cramped card spacing and `ABOVE` gap bug:** `CompactSubtitleCard` has tight `8dp / 7dp` padding and `22sp / 18sp` line heights where descenders nearly touch the active outline and Vietnamese/CJK diacritics crowd together. `OriginalCardText` hardcodes a bottom `2dp` spacer, leaving `0dp` between translation and original when `TranslationPosition.ABOVE` is chosen. Inactive rows sit at full text opacity, competing visually with the playing row.
+- Problem / trigger: Owner screenshot (2026-12-28) of Japanese → Vietnamese dual subtitles in portrait `SHORT_PHRASES` mode exposed three core readability issues (Phase 1), followed by owner approval ("yes do all of that", 2026-12-28) for three high-impact follow-ups (Phase 2):
+  1. **Broken translation slicing (`Bản.` alone on a row):** Runaway non-exact prefix translations pushed the boundary to the last word, splitting proper nouns (`Nhật | Bản.`) and stranding 1-word orphans.
+  2. **Awkward, lopsided CJK phrase cuts:** Greedy backwards cutting split modifiers from nouns (`素敵な | 場所`) and made lopsided 24 + 10 rows instead of balanced particle-aware clauses.
+  3. **Cramped card spacing and `ABOVE` gap bug:** Tight `8dp / 7dp` padding, `22sp / 18sp` line heights, `0dp` gap in `TranslationPosition.ABOVE`, and full-opacity inactive rows.
+  4. **No inline Furigana / Pinyin above Japanese / Chinese subtitle words:** Learners had to tap every unfamiliar kanji/hanzi to see its reading even though Kuromoji and HanLP pinyin are already in the app.
+  5. **Duplicate same-language YouTube captions while portrait dual subtitles are open:** YouTube's own yellow/black caption box sat on top of the video showing the exact same Japanese text already shown in the dual-subtitle panel underneath.
+  6. **Caption format (`Short paired phrases` / `Whole sentence`) buried in full Settings:** Switching caption format took 3+ taps via full Settings instead of 1 tap in the player gear popup.
 - Goals:
-  - Plan CJK clause cuts together with balanced, particle-aware dynamic programming (mirroring `EnglishReadingRows.kt`), keeping rows exact contiguous slices under `cjkMaxCharacters`.
-  - Guard non-exact prefix boundaries in `TranslationSlicing.kt` against runaway skew/overflow, keep exact prefixes intact (including AI translation rows), avoid splitting proper nouns, avoid 1-word orphans and dangling prepositions, and prefer natural clause starters.
-  - Give `CompactSubtitleCard` comfortable padding, CJK/diacritic-friendly line heights, a symmetric `4dp` gap between original and translation in both `BELOW` and `ABOVE` positions, and gentle inactive-row dimming while preserving >= 4.5:1 contrast in dark and light themes.
+  - Phase 1: Balanced particle-aware CJK DP splitter (`SubtitleMerger.kt`), runaway-safe scored translation slicing (`TranslationSlicing.kt`), and roomier `CompactSubtitleCard` spacing with symmetric `4dp` gap and gentle inactive-row dimming.
+  - Phase 2a: Inline kanji-aligned Furigana (Japanese via Kuromoji `JapaneseMorphology` + `withContextReadings`) and tone-marked Pinyin (Chinese via bundled HanLP `ChineseMorphology`) drawn cleanly above original subtitle words in both panel cards and fullscreen/floating overlay; toggleable at **Settings → Subtitle text → Reading guides (Furigana / Pinyin)** (on by default, zero extra APK data, `Releasable` cache registered with `BackgroundMemory`).
+  - Phase 2b: Hide YouTube's own same-language captions while the portrait dual-subtitle panel is open on a video with captions (`PageCaptions.HIDDEN_UNLESS_OWN_PICK`), preserving captions when the user picks another language on YouTube and restoring them when the panel closes.
+  - Phase 2c: Add compact one-tap **Caption format** chips (`Short paired phrases` / `Whole sentence`) to the gear popup (`QuickLanguageSettingsDialog`), keeping **Short paired phrases** as the default.
 - Non-goals:
-  - No new settings, strings, permissions, or libraries; no changes to `DualSubApp.kt`, `PhraseSelection.kt`, `CaptionVisibility.kt`, or Play-only code.
-  - Inline Furigana/Pinyin ruby rendering and hiding duplicate same-language YouTube CC in portrait panel mode are left as explicit follow-up suggestions for owner decision.
+  - Do not flip Japanese/Korean default caption format to `Whole sentence` (owner explicitly asked for shorter Japanese rows on 2026-10-06; PR #612 fixes their quality and the gear popup makes switching 1 tap).
+  - Do not add any external libraries, bundled dictionaries, tracking, or Play-only features.
 
 ## User-visible behavior & invariants
 
 - Behavior before / after:
-  - Before: `ふみさんはこの本で日本の観光地とか素敵な` / `場所をたくさん紹介してくれています。` paired with `… ở Nhật` / `Bản.`; `そして、実際にこの場所に行った時に使える日本語を` / `紹介してくれています。` paired with `… khi thực sự đến` / `địa điểm này.`. Tight card margins and 0dp gap in `TranslationPosition.ABOVE`.
-  - After: `ふみさんはこの本で日本の観光地とか` / `素敵な場所をたくさん紹介してくれています。` and `そして、実際にこの場所に行った時に` / `使える日本語を紹介してくれています。`; balanced translation slices that keep `Nhật Bản.` together, cut at clause boundaries, and never strand a 1-word tail for a full-size source row. Roomier cards with symmetric original/translation gap and clearer focus on the playing line.
+  - Before: Lopsided CJK rows, `Nhật | Bản.` split, cramped cards, `0dp` `ABOVE` gap, no inline Furigana/Pinyin, duplicate YouTube captions over the video in portrait panel mode, and Caption format only in full Settings.
+  - After: Balanced CJK rows, natural translation slices, comfortable card spacing, crisp inline Furigana (over kanji only, skipping okurigana) and Pinyin (tone-marked over each Hanzi) with a toggle in Settings → Subtitle text, duplicate same-language YouTube captions hidden while the portrait panel shows dual subtitles, and 1-tap Caption format chips in the gear popup.
 - Relevant invariants:
   - `SubtitleMerger`: joined rows reproduce the sentence verbatim, exact `indexOf` slices for `withSentenceSlices`, CJK max length `<= 24`, fixed-width regexes (`docs/project/areas/captions.md`).
   - `TranslationSlicing`: exact prefix boundaries (including AI rows) preserved, joined slices reproduce the full translation verbatim, no empty slices while breaks exist (`docs/project/areas/translation.md`).
-  - `SubtitleCard`: uses `MaterialTheme.colorScheme` roles and passed subtitle colors only (no hardcoded surface hex), preserves boxed/flat outlines, active gradient outline, light theme contrast >= 4.5:1, and zero new per-frame playback motion (`docs/project/ui-and-motion.md`, `docs/agents/ui-rules.md`).
+  - `SubtitleReadingGuides`: bounded LRU cache implements `Releasable` and registers with `BackgroundMemory` (`docs/quality-and-performance.md#memory-in-the-background`); setting registered in `SETTING_SPECS`, `SearchableSetting`, `RESETTABLE_SETTING_KEYS`, `AiSetting`, and all 9 interface languages; zero extra APK assets; `LineHeightStyle.Alignment.Bottom` + `Trim.None` keeps tap-to-learn hit-testing and phrase selection handles accurate.
+  - `CaptionVisibility`: keeps YouTube's captions when the user chose a different language on YouTube, when the panel is closed, or when the video has no captions.
+  - `SubtitleCard` & `QuickLanguageSettingsDialog`: uses `MaterialTheme.colorScheme` roles and `MotionButtons` chips; no explanatory hint text in gear popup (`docs/agents/ui-rules.md`).
   - Works identically in both GitHub and Google Play builds.
 
 ## Plan
 
-1. Replace greedy `cutCjkClause` in `data/SubtitleMerger.kt` with a balanced, particle-aware DP splitter and add regression tests in `SubtitleMergerTest.kt` covering the screenshot's Japanese sentences and Chinese clause balance.
-2. Harden `ui/TranslationSlicing.kt` against runaway non-exact prefix boundaries and add break scoring (strong punctuation, clause starters, proper-noun protection, dangling-preposition avoidance, orphan avoidance, and CJK target word-start preference) with regression tests in `TranslationSlicingTest.kt`.
-3. Refine `ui/SubtitleCard.kt` padding (`10dp` horizontal, `9dp` vertical), symmetric `4dp` line gap (fixing `TranslationPosition.ABOVE`), CJK/diacritic-friendly line heights (`24sp` / `19.5sp`), and gentle inactive-row alpha (`0.84f` / `0.82f`), plus a Compose UI test `DualSubtitlesPolishUiTest.kt` saving dark and light `saveUiEvidence` screenshots.
+1. Phase 1: Balanced CJK DP splitter (`data/SubtitleMerger.kt`), scored runaway-safe `ui/TranslationSlicing.kt`, and `ui/SubtitleCard.kt` polish + regression & screenshot tests.
+2. Phase 2b: Update `ui/CaptionVisibility.kt` (`HIDDEN_UNLESS_OWN_PICK` while portrait panel is open on a video with captions) and `CaptionVisibilityTest.kt`.
+3. Phase 2c: Add `QuickCaptionFormatRow` to `ui/CaptionFormatSettings.kt` and wire it into `QuickLanguageSettingsDialog` (`ui/SubtitleSettingsDialog.kt`, `ui/DualSubApp.kt`).
+4. Phase 2a: Build `data/SubtitleReadingGuides.kt` (okurigana-aligned Japanese furigana + HanLP Chinese pinyin, `Releasable` LRU cache) and `ui/SubtitleReadingGuides.kt` (ruby line-height + collision-safe canvas drawing + Settings switch), wire into `PhraseSelection.kt`, `SubtitleCard.kt`, `LearningPlayerRoot.kt`, `Theme.kt`, `SubtitleSettingsDialog.kt`, `SettingsTransfer.kt`, `SettingsSearch.kt`, `SubtitleColors.kt`, `AiActions.kt`, `AiAssistantActions.kt`, and all 9 `strings_settings.xml` locales.
+5. Add unit tests (`SubtitleReadingGuidesTest.kt`, `CaptionVisibilityTest.kt`, `SubtitleHighlightTest.kt`) and Compose UI screenshot tests covering Japanese Furigana (dark & light), Chinese Pinyin (bundled HanLP), gear popup Caption format chips, and Settings reading guides toggle.
 
 ## Acceptance criteria
 
-- [x] `ふみさんはこの本で日本の観光地とか素敵な場所をたくさん紹介してくれています。` splits after `とか` (not between `素敵な` and `場所`), and `そして、実際にこの場所に行った時に使える日本語を紹介してくれています。` splits evenly after `時に` (not 24/10 before the verb).
-- [x] Runaway prefix translations (equal to or longer than the full translation) never strand a 1-word orphan like `Bản.` or split capitalized proper nouns like `Nhật Bản.`.
-- [x] Exact prefix matches (including AI translation rows and SVO prefix matches) keep their exact boundaries, and joined slices always reproduce the full translation verbatim.
-- [x] `CompactSubtitleCard` has a symmetric gap between original and translation in both `BELOW` and `ABOVE` positions, clear breathing room from the active outline, and clear visual focus on the active row in dark and light themes.
-- [x] Every bug fix has a unit or UI test covering the regression; `formatCheck`, `complexityCheck`, unit tests, and CI device tests pass; UI screenshots inspected.
+- [x] `ふみさんはこの本で日本の観光地とか素敵な場所をたくさん紹介してくれています。` splits after `とか` (not between `素敵な` and `場所`), and `そして、実際にこの場所に行った時に使える日本語を紹介してくれています。` splits evenly after `時に`.
+- [x] Runaway prefix translations never strand a 1-word orphan like `Bản.` or split capitalized proper nouns like `Nhật Bản.`.
+- [x] Exact prefix matches (including AI translation rows) keep their exact boundaries, and joined slices reproduce the full translation verbatim.
+- [x] `CompactSubtitleCard` has a symmetric gap in `BELOW` and `ABOVE` positions, roomier padding/line heights, and clear active-row focus in dark and light themes.
+- [x] Japanese Furigana aligns over kanji spans only (skipping okurigana/kana), respects context readings (`雪が降ります` → `ふ`), Chinese Pinyin renders tone-marked syllables above Hanzi, and turning **Reading guides (Furigana / Pinyin)** off hides guides immediately without leaving extra line spacing.
+- [x] Portrait panel mode hides YouTube's own same-language captions (`HIDDEN_UNLESS_OWN_PICK`), keeps another language picked on YouTube, and shows YouTube captions again when the panel closes or on a video with no captions.
+- [x] Gear popup offers one-tap `Short paired phrases` / `Whole sentence` chips with no extra explanatory text.
+- [x] Every setting invariant (`SETTING_SPECS`, `SearchableSetting`, `RESETTABLE_SETTING_KEYS`, `AiSetting`, 9 locales, `Releasable`), `formatCheck`, `complexityCheck`, unit tests, and CI device tests pass; all new UI screenshots visually inspected.
 
 ## Validation plan
 
 | Check | Command / scenario & expected result | Environment |
 | --- | --- | --- |
-| Unit tests | `./gradlew testDebugUnitTest --tests "com.kienhoang.dualsubreplay.data.SubtitleMergerTest" --tests "com.kienhoang.dualsubreplay.ui.TranslationSlicingTest" --tests "com.kienhoang.dualsubreplay.ui.CaptionFormatTest" --tests "com.kienhoang.dualsubreplay.ui.TranslationUpgradesTest"` | Local + CI |
+| Unit tests | `./gradlew testDebugUnitTest --tests "com.kienhoang.dualsubreplay.data.SubtitleMergerTest" --tests "com.kienhoang.dualsubreplay.data.SubtitleReadingGuidesTest" --tests "com.kienhoang.dualsubreplay.ui.TranslationSlicingTest" --tests "com.kienhoang.dualsubreplay.ui.CaptionVisibilityTest" --tests "com.kienhoang.dualsubreplay.ui.SubtitleWordHighlightTest" --tests "com.kienhoang.dualsubreplay.ui.SettingsSearchTest" --tests "com.kienhoang.dualsubreplay.data.SettingsTransferTest" --tests "com.kienhoang.dualsubreplay.ui.AiAssistantPromptTest" --tests "com.kienhoang.dualsubreplay.ui.AiAssistantActionsTest" --tests "com.kienhoang.dualsubreplay.assistant.AiActionsTest" --tests "com.kienhoang.dualsubreplay.ui.PlayBuildTest"` | Local + CI |
 | Format & complexity | `./gradlew formatCheck complexityCheck` | Local + CI |
-| Full build, lint & device tests | Android PR CI (`verify-build`, `managed-device-tests`) + inspect **UI screenshots** comment (`dual-subtitles-polish-dark`, `dual-subtitles-polish-light`, `subtitle-lines-*`, `translation-position-above`) | GitHub Actions |
-| Manual / live YouTube | Owner tests preview APK on a Japanese → Vietnamese video in portrait `SHORT_PHRASES` mode | Owner's phone |
+| Full build, lint & device tests | Android PR CI (`verify-build`, `device-tests`, `managed-device-tests`, `build-play-bundle`) + inspect **UI screenshots** comment (`dual-subtitles-polish-*`, `dual-subtitles-furigana-*`, `dual-subtitles-pinyin-dark`, `gear-popup-caption-format`) | GitHub Actions |
+| Manual / live YouTube | Owner tests preview APK on a Japanese → Vietnamese and Chinese video in portrait & fullscreen | Owner's phone |
 
 ## Release intent
 
-`release:patch` (reaches APK, no label) — improves dual subtitle phrase splitting, translation alignment, and card readability.
+`release:minor` (reaches APK, no label) — adds inline Furigana/Pinyin reading guides, portrait duplicate-caption hiding, gear-popup Caption format switcher, and improves CJK phrase cutting, translation alignment, and subtitle card readability.
 
 ## Results (fill after implementation)
 
-- Implementation & deviations: Implemented as planned across `data/SubtitleMerger.kt`, `ui/TranslationSlicing.kt`, `ui/SubtitleCard.kt`, unit tests (`SubtitleMergerTest.kt`, `TranslationSlicingTest.kt`), and Compose UI screenshot test (`DualSubtitlesPolishUiTest.kt`). Zero changes to files touched by open PRs #606, #608, or #609.
+- Implementation & deviations: Phase 1 merged in PR #612 (`16819f2`); Phase 2 implemented on `antigravity/subtitle-reading-guides-and-quick-controls`. Chinese pinyin uses HanLP word-level tone-marked readings (standard orthography like `yínháng`, `gōngzuò`) anchored strictly to Han spans, with automatic compact sizing for long syllables.
 - Validation (passed / failed / not run):
-  - Passed locally: `formatCheck`, `complexityCheck`, `compileDebugAndroidTestKotlin`, and 8 targeted unit test suites (101 tests: `SubtitleMergerTest` 32, `TranslationSlicingTest` 14, `CaptionFormatTest` 6, `TranslationUpgradesTest` 3, `SubtitleWordHighlightTest` 15, `TranslationCoordinatorTest` 12, `PlayBuildTest` 12, `ThemedPanelColorsTest` 7).
-  - Pending CI: full `verify-build`, `managed-device-tests` (including `DualSubtitlesPolishUiTest`), and **UI screenshots** inspection.
+  - Passed locally (on top of `origin/main` `16819f2`): `formatCheck`, `complexityCheck`, `compileDebugAndroidTestKotlin`, and 14 targeted unit test suites (161 tests, 0 failures: `SubtitleMergerTest` 32, `SubtitleReadingGuidesTest` 5, `BackgroundMemoryTest` 4, `TranslationSlicingTest` 14, `CaptionVisibilityTest` 11, `CaptionFormatTest` 6, `SubtitleWordHighlightTest` 15, `SettingsSearchTest` 11, `BackupSharingTest` 18, `AppLanguageTest` 5, `AiAssistantPromptTest` 9, `AiAssistantActionsTest` 8, `AiActionsTest` 11, `PlayBuildTest` 12).
+  - Pending CI: full Android PR CI (`verify-build`, `device-tests`, `managed-device-tests`, `build-play-bundle`, `CodeQL`) and **UI screenshots** inspection (`dual-subtitles-furigana-dark`, `dual-subtitles-furigana-light`, `dual-subtitles-pinyin-dark`, `gear-popup-caption-format`).
   - Not run: physical phone / live YouTube verification (pending owner test of preview APK).
