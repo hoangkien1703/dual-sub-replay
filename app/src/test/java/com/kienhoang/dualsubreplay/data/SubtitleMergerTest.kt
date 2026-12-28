@@ -412,4 +412,39 @@ class SubtitleMergerTest {
             )
         assertEquals(listOf(2_000L, 2_000L, 3_000L, 4_500L), ends)
     }
+
+    @Test fun japanesePrefersClauseParticlesOverSplittingModifierFromNoun() {
+        val text = "ふみさんはこの本で日本の観光地とか素敵な場所をたくさん紹介してくれています。"
+        val split = SubtitleMerger.splitSentenceChunks(text, SPLIT_SENTENCE_MAX_CHARACTERS)
+        assertEquals(
+            listOf(
+                "ふみさんはこの本で日本の観光地とか",
+                "素敵な場所をたくさん紹介してくれています。",
+            ),
+            split,
+        )
+        assertEquals(text, split.joinToString(""))
+    }
+
+    @Test fun japaneseBalancesRowsInsteadOfStrandingAShortVerbTail() {
+        val text = "そして、実際にこの場所に行った時に使える日本語を紹介してくれています。"
+        val split = SubtitleMerger.splitSentenceChunks(text, SPLIT_SENTENCE_MAX_CHARACTERS)
+        assertEquals(
+            listOf(
+                "そして、実際にこの場所に行った時に",
+                "使える日本語を紹介してくれています。",
+            ),
+            split,
+        )
+        assertEquals(text, split.joinToString(""))
+    }
+
+    @Test fun chineseWithoutCommasBalancesRowLengthsAndAvoidsTinyTail() {
+        val text = "这是一段特别长的中文句子需要被切成更短的片段方便学习者跟读理解每一个部分的含义并且不会丢失任何原始的时间信息与内容"
+        val split = SubtitleMerger.splitSentenceChunks(text, SPLIT_SENTENCE_MAX_CHARACTERS)
+        assertEquals(3, split.size)
+        assertTrue(split.all { it.length in 14..cjkMaxCharacters(SPLIT_SENTENCE_MAX_CHARACTERS) })
+        assertTrue("Expected cut before 并且, got $split", split.last().startsWith("并且"))
+        assertEquals(text, split.joinToString(""))
+    }
 }
