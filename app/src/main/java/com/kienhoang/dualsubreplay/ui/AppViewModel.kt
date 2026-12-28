@@ -294,6 +294,7 @@ class AppViewModel internal constructor(
             aiTransport = { aiTransport },
             translateText = translations::translateText,
             translateWordsForLinks = translations::translateWordsForLinks,
+            askOtherMeanings = translations::otherMeanings,
             videoTitle = ::videoTitle,
         )
 
@@ -1505,6 +1506,12 @@ class AppViewModel internal constructor(
         text: String,
         language: String,
     ): String = wordLearning.translateLineText(text, language)
+
+    internal suspend fun otherMeanings(
+        word: String,
+        translated: Boolean,
+        lineLanguage: String?,
+    ): List<String> = wordLearning.otherMeanings(word, translated, lineLanguage)
 
     internal suspend fun translateLineAgain(segment: SubtitleSegment): TranslateAgainResult = wordLearning.translateLineAgain(segment)
 

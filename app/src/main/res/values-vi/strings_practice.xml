@@ -34,6 +34,7 @@
     <string name="practice_meaning_label">Nghĩa (%1$s)</string>
     <string name="practice_meaning_in_sentence_label">Trong câu này (%1$s)</string>
     <string name="practice_meaning_dictionary">Từ điển: %1$s</string>
+    <string name="practice_other_meanings">Nghĩa khác: %1$s</string>
     <string name="practice_meaning_in_sentence_under">Trong câu này: %1$s</string>
     <string name="practice_meaning_in_sentence_loading">Đang hỏi AI nghĩa trong câu này…</string>
     <string name="practice_meaning_in_sentence_no_key">Nghĩa trong câu này cần khóa AI: Cài đặt → Trợ lý AI.</string>

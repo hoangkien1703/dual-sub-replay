@@ -179,6 +179,14 @@ internal class SubtitleTranslationPipeline(
         return translated ?: if (onDevice) translator.translateSingle(source, target, text) else ""
     }
 
+    /** Google's other meanings of [word]; none while the video translates on the device. */
+    suspend fun otherMeanings(
+        source: String,
+        target: String,
+        word: String,
+    ): List<String> =
+        if (state.value.translatesWithGoogle()) googleTranslator.otherMeanings(source, target, word) else emptyList()
+
     /**
      * [words] one by one through the translator the learner picked, in one request; null when it
      * cannot. A failure here never moves the video off Google: the words just stay without links.

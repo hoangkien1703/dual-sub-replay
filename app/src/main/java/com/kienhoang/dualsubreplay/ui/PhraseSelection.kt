@@ -302,6 +302,8 @@ internal class PhraseActions(
     val pronounceIn: (text: String, language: String) -> Unit = { _, _ -> },
     val selectIn: (text: String, language: String, singleWord: Boolean) -> Unit = { _, _, _ -> },
     val translateFrom: (suspend (text: String, language: String) -> String)? = null,
+    /** Google's other meanings of a word in the original, the translation or a line in [lineLanguage]; null shows none. */
+    val otherMeanings: (suspend (word: String, translated: Boolean, lineLanguage: String?) -> List<String>)? = null,
     /**
      * Translate again with AI for the selected line's sentence, while Settings → Word learning →
      * Translate again with AI is on (off by default, owner pick 2026-11-26); null hides it.
@@ -475,6 +477,7 @@ internal fun BindPhraseActions(
     meaningInSentence: suspend (WordTap) -> ContextMeaning = { ContextMeaning.None },
     ankiCard: ((WordTap, String) -> SavedWord)? = null,
     translateFrom: (suspend (text: String, language: String) -> String)? = null,
+    otherMeanings: (suspend (word: String, translated: Boolean, lineLanguage: String?) -> List<String>)? = null,
     translateAgain: (suspend (SubtitleSegment) -> TranslateAgainResult)? = null,
     saveToPractice: (suspend (WordTap, String) -> Unit)? = null,
 ) {
@@ -520,6 +523,7 @@ internal fun BindPhraseActions(
                     selectSpoken(text, language, singleWord, autoPronounce, webController, pronouncer)
                 },
                 translateFrom = translateFrom,
+                otherMeanings = otherMeanings,
                 translateAgain =
                     translateAgain?.takeIf { readTranslateAgain(context) }?.let { ask ->
                         askAgainWithNotes(context, scope, ask)
@@ -663,6 +667,17 @@ private fun PhraseActions.quickTranslateOf(
         translateFrom?.let { translate -> { translate(phrase, lineLanguage) } }
     } else {
         translate?.let { translate -> { translate(phrase, translated).also(onAnswer) } }
+    }
+
+/** Google's other meanings of a single word ([query]); null for a phrase and while the bar leaves out the dictionary meaning. */
+private fun PhraseActions.otherMeaningsOf(
+    query: String,
+    words: IntRange,
+    translated: Boolean,
+    lineLanguage: String?,
+): (suspend () -> List<String>)? =
+    otherMeanings?.takeIf { words.first == words.last && (meaningWithDictionary || meaningInSentence == null) }?.let { ask ->
+        { ask(query, translated, lineLanguage) }
     }
 
 /** The bar's Meaning in this sentence for the selection [tap] makes, also handing a found meaning to [onAnswer]; null while it is off. */
@@ -825,6 +840,7 @@ private fun SubtitlePhraseBar(
             controller.actions.meaningInSentenceOf({ phraseTap(text, tokens, words, segment, translated, lineLanguage) }) {
                 controller.answered(owner, phrase, it)
             },
+        otherMeanings = controller.actions.otherMeaningsOf(quickQuery, words, translated, lineLanguage),
         meaningInSentenceFirst = controller.actions.meaningInSentenceFirst,
         withDictionary = controller.actions.meaningWithDictionary,
         onTranslate = {
@@ -1171,6 +1187,7 @@ private fun PhraseActionBar(
     lookUp: LookUp? = null,
     quickQuery: String = phrase,
     baseFormNote: String? = null,
+    otherMeanings: (suspend () -> List<String>)? = null,
 ) {
     // The third pick of an action from the ▾ list in a day puts its icon in this bar too, not only the next one.
     var shown by remember(buttons) { mutableStateOf(buttons) }
@@ -1234,6 +1251,7 @@ private fun PhraseActionBar(
                 PhraseBarReading(reading)
                 quickTranslate?.let {
                     QuickTranslation(phrase, meaning, it, meaningInSentence, meaningInSentenceFirst, withDictionary, quickQuery)
+                    OtherMeaningsLine(quickQuery, meaning, otherMeanings)
                 }
                 PhraseBaseFormNote(baseFormNote)
                 // After Add to Anki: what stopped a send, when the card's sound comes, Send again.

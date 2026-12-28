@@ -31,6 +31,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.test.platform.app.InstrumentationRegistry
+import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.AnkiConnectNotes
 import com.kienhoang.dualsubreplay.data.AnkiDroidNotes
 import com.kienhoang.dualsubreplay.data.EnglishIpa
@@ -41,6 +42,7 @@ import com.kienhoang.dualsubreplay.data.SavedWord
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.data.WordTap
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
+import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -88,6 +90,7 @@ class PhraseSelectionUiTest {
         pickedFromList: (TapBarButton) -> Boolean = { false },
         translateAgain: ((SubtitleSegment) -> Unit)? = null,
         originalLine: String = original,
+        otherMeanings: (suspend (String, Boolean, String?) -> List<String>)? = null,
     ) {
         val controller = PhraseSelectionController()
         controller.actions =
@@ -114,6 +117,7 @@ class PhraseSelectionUiTest {
                 buttons = buttons,
                 pickedFromList = pickedFromList,
                 translateAgain = translateAgain,
+                otherMeanings = otherMeanings,
                 ankiCard =
                     if (anki) {
                         { tap, meaning ->
@@ -188,6 +192,53 @@ class PhraseSelectionUiTest {
         text: String,
         word: String,
     ) = tapCharacter(text, text.indexOf(word) + 1)
+
+    @Test
+    fun otherMeaningsComeAfterTheMainOneWithoutMovingTheButtons() {
+        val answer = CompletableDeferred<List<String>>()
+        val asked = mutableListOf<Triple<String, Boolean, String?>>()
+        showCard(
+            otherMeanings = { word, isTranslated, lineLanguage ->
+                asked += Triple(word, isTranslated, lineLanguage)
+                answer.await()
+            },
+        )
+        tapWord(original, "looking")
+        // The main meaning shows while Google still works on the others.
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("nghĩa của looking").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(5_000) { asked.isNotEmpty() }
+        assertEquals(listOf(Triple("looking", false, null)), asked)
+        val width = barWidth()
+
+        answer.complete(listOf("nghĩa của looking", "nhìn", "Looking", "trông có vẻ", "tìm kiếm", "xem"))
+        val also = context.getString(R.string.practice_other_meanings, "nhìn, trông có vẻ, tìm kiếm")
+        compose.waitUntil(5_000) { compose.onAllNodesWithText(also).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals("The bar changed its width", width, barWidth())
+        saveUiEvidence("phrase-action-bar-other-meanings")
+    }
+
+    @Test
+    fun aPhraseAsksForNoOtherMeanings() {
+        val asked = mutableListOf<String>()
+        showCard(
+            otherMeanings = { word, _, _ ->
+                asked += word
+                emptyList()
+            },
+        )
+        tapWord(original, "looking")
+        compose.waitUntil(5_000) { asked.isNotEmpty() }
+        // A word with no other meanings leaves no empty line behind.
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("phrase_other_meanings").fetchSemanticsNodes().isEmpty() }
+        dragEndHandle(original, "looking", "forward")
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("nghĩa của looking forward").fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(listOf("looking"), asked)
+    }
+
+    private fun barWidth(): Int {
+        val bar = compose.onNodeWithTag("phrase_action_bar").fetchSemanticsNode()
+        return bar.size.width
+    }
 
     private fun layoutOf(text: String): TextLayoutResult {
         val layouts = mutableListOf<TextLayoutResult>()

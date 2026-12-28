@@ -313,6 +313,8 @@ internal fun googleTranslateUrl(
     endpoint: GoogleEndpoint,
     source: String,
     target: String,
+    // What a single-text reply holds: t the translation, at alternatives, bd the dictionary.
+    parts: List<String> = listOf("t"),
 ): HttpUrl =
     endpoint.url
         .toHttpUrl()
@@ -320,7 +322,7 @@ internal fun googleTranslateUrl(
         .addQueryParameter("client", endpoint.client)
         .addQueryParameter("sl", source)
         .addQueryParameter("tl", target)
-        .apply { if (!endpoint.batch) addQueryParameter("dt", "t") }
+        .apply { if (!endpoint.batch) parts.forEach { addQueryParameter("dt", it) } }
         .build()
 
 class GoogleWebTranslator(
@@ -345,6 +347,9 @@ class GoogleWebTranslator(
 
     // Five minutes ahead, with row prefixes, is a few hundred texts; keep them all in memory.
     private val cache = TranslationCache(maxEntries = 1_024, maxCharacters = 256_000)
+
+    // Answers of [otherMeanings] by languages and word, so tapping a word again sends nothing.
+    private val otherMeanings = TranslationCache(maxEntries = 200, maxCharacters = 32_000)
 
     @Volatile private var preferredEndpoint = rememberedAddress(addressMemory, GoogleEndpoint.entries)
 
@@ -478,6 +483,28 @@ class GoogleWebTranslator(
         return cached(source, target, text)
     }
 
+    /**
+     * Google's meanings of [word], best first, its usual translation among them (see
+     * [parseGoogleOtherMeanings]). An extra under the translation: one request to one address, none while
+     * Google is refusing requests, and a failure is only an empty list, kept out of [refusalStreak].
+     */
+    suspend fun otherMeanings(
+        sourceLanguageCode: String,
+        targetLanguageCode: String,
+        word: String,
+    ): List<String> {
+        if (IS_PLAY_BUILD || word.isBlank() || refusalStreak > 0 || GoogleEndpoint.SINGLE !in addresses()) return emptyList()
+        val source = googleSourceCode(sourceLanguageCode, targetLanguageCode, word)
+        val target = googleLanguageCode(targetLanguageCode)
+        otherMeanings.get(source, target, word)?.let { return it.lines().filter(String::isNotEmpty) }
+        return try {
+            val url = googleTranslateUrl(GoogleEndpoint.SINGLE, source, target, listOf("at", "bd"))
+            parseGoogleOtherMeanings(send(url, listOf(word))).also { otherMeanings.put(source, target, word, it.joinToString("\n")) }
+        } catch (_: GoogleTranslateException) {
+            emptyList()
+        }
+    }
+
     /** Sends [text] once, past the cache and without retries: whether Google translates again. */
     suspend fun responds(
         sourceLanguageCode: String,
@@ -601,12 +628,13 @@ class GoogleWebTranslator(
         target: String,
         texts: List<String>,
     ): GoogleReply {
+        val url = googleTranslateUrl(endpoint, source, target)
         val translated =
             try {
                 if (endpoint.batch) {
-                    parseGoogleBatchTranslation(send(endpoint, source, target, texts), texts.size)
+                    parseGoogleBatchTranslation(send(url, texts), texts.size)
                 } else {
-                    texts.map { text -> parseGoogleTranslation(send(endpoint, source, target, listOf(text))) }
+                    texts.map { text -> parseGoogleTranslation(send(url, listOf(text))) }
                 }
             } catch (error: GoogleTranslateException) {
                 throw error.at(endpoint)
@@ -622,16 +650,14 @@ class GoogleWebTranslator(
 
     /** The reply body; a refusal throws a [GoogleTranslateException] marked [GoogleTranslateException.blocked]. */
     private suspend fun send(
-        endpoint: GoogleEndpoint,
-        source: String,
-        target: String,
+        url: HttpUrl,
         texts: List<String>,
     ): String {
         val form = FormBody.Builder().apply { texts.forEach { add("q", it) } }.build()
         val request =
             Request
                 .Builder()
-                .url(googleTranslateUrl(endpoint, source, target))
+                .url(url)
                 .post(form)
                 .build()
         val (code, body) = execute(request)
