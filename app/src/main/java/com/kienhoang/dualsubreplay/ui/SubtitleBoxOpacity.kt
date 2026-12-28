@@ -67,7 +67,7 @@ internal fun OverlayContrastSettings(
         modifier =
             Modifier
                 .semantics { contentDescription = label }
-                .tvArrowsLeave()
+                .arrowsLeave()
                 .peekWhileHeld(peek, label, value.toFloat(), range, 0)
                 .testTag(BOX_OPACITY),
         interactionSource = peek?.interaction ?: remember { MutableInteractionSource() },

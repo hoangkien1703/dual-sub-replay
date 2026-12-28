@@ -1853,7 +1853,7 @@ internal fun LanguagePickerDialog(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = onSearchQueryChange,
-                    modifier = Modifier.fillMaxWidth().tvArrowsLeave().testTag("language_search"),
+                    modifier = Modifier.fillMaxWidth().arrowsLeave().testTag("language_search"),
                     label = { Text(stringResource(R.string.player_search_languages)) },
                     singleLine = true,
                 )

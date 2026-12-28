@@ -565,7 +565,7 @@ private fun TvSearchDialog(
                     Modifier
                         .fillMaxWidth()
                         .focusRequester(field)
-                        .tvArrowsLeave()
+                        .arrowsLeave()
                         .testTag("tv_search_field"),
                 label = { Text(stringResource(R.string.tv_home_search_label)) },
                 singleLine = true,

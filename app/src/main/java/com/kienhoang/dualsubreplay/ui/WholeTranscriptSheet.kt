@@ -319,7 +319,12 @@ private fun TranscriptTabBody(
         OutlinedTextField(
             value = query,
             onValueChange = onQueryChange,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag("whole_transcript_search"),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .arrowsLeave()
+                    .testTag("whole_transcript_search"),
             singleLine = true,
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
             placeholder = { Text(stringResource(R.string.whole_transcript_search)) },

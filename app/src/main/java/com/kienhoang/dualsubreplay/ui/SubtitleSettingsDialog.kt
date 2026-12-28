@@ -66,15 +66,18 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -894,14 +897,15 @@ internal fun SubtitleSettingsDialog(
     val scrollStateFor: (MoreSettingsSection) -> ScrollState = { section ->
         subpageScrolls.getOrPut(section) { ScrollState(0) }
     }
+    val homeFocus = remember { SettingsHomeFocus(restoredPlace.openSection) }
     val openSubpage: (MoreSettingsSection) -> Unit = { section ->
         if (openSection != section) {
             subpageScrolls[section] = ScrollState(0)
             openSection = section
+            homeFocus.lastSection = section
         }
     }
     val context = LocalContext.current
-    val focusManager = LocalFocusManager.current
     // Search settings and Often changed (owner request 2026-11-06).
     val anchors = remember { SettingsAnchors() }
     val usage = remember(context) { SettingsUsage(context) }
@@ -909,14 +913,13 @@ internal fun SubtitleSettingsDialog(
     var searchQuery by remember { mutableStateOf("") }
     // Often changed shows under Search settings while it is tapped and empty (owner request 2026-11-06),
     // read afresh each time, so the list does not move while the user changes things.
-    var searchFocused by remember { mutableStateOf(false) }
-    val oftenChanged = remember(usage, searchFocused) { if (searchFocused) usage.oftenChanged() else emptyList() }
+    val showsOftenChanged = homeFocus.showsOftenChanged
+    val oftenChanged = remember(usage, showsOftenChanged) { if (showsOftenChanged) usage.oftenChanged() else emptyList() }
     var jump by remember { mutableStateOf<SettingsSearchEntry?>(null) }
     // The scrolling page's top on the screen, where a jumped-to setting lines up.
     val viewportTop = remember { FloatArray(1) }
     SettingsJumpEffect(jump, scrollStateFor, anchors, viewportTop, onOpenSection = openSubpage) { jump = null }
     val pickSetting: (SettingsSearchEntry) -> Unit = { entry ->
-        focusManager.clearFocus()
         searchQuery = ""
         jump = entry
     }
@@ -1036,7 +1039,7 @@ internal fun SubtitleSettingsDialog(
                         onValueChange = onFontScaleChange,
                         modifier =
                             Modifier
-                                .tvArrowsLeave()
+                                .arrowsLeave()
                                 .peekWhileHeld(
                                     peek.fontScaleSlider,
                                     fontScaleLabel,
@@ -1189,7 +1192,7 @@ internal fun SubtitleSettingsDialog(
 
     // Keep the section and scroll state while the activity shows the playing video in PiP.
     if (LocalVideoWindow.current?.pinned == true) return
-    val backAction = settingsBackAction(peek.locked, searchFocused, openSection)
+    val backAction = settingsBackAction(peek.locked, homeFocus.onSearch, openSection)
     // Back closes the page (and the page shrinks with the swipe) only from the home page; otherwise it steps back.
     FullScreenPage(
         onDismiss = onDismiss,
@@ -1197,13 +1200,15 @@ internal fun SubtitleSettingsDialog(
         onBackStep = {
             when (backAction) {
                 SettingsBackAction.UNPEEK -> peek.locked = false
-                SettingsBackAction.CLEAR_SEARCH_FOCUS -> focusManager.clearFocus()
+                // LeaveSettingsSearchOnBack, inside the page, takes this one.
+                SettingsBackAction.CLEAR_SEARCH_FOCUS -> Unit
                 SettingsBackAction.BACK_TO_HOME -> openSection = null
                 SettingsBackAction.CLOSE_DIALOG -> Unit
             }
         },
     ) { close ->
         SeeThroughDialogWindow()
+        LeaveSettingsSearchOnBack(enabled = backAction == SettingsBackAction.CLEAR_SEARCH_FOCUS)
         Surface(
             modifier = Modifier.fillMaxSize().graphicsLayer { alpha = pageAlpha },
             color = MaterialTheme.colorScheme.background,
@@ -1228,8 +1233,7 @@ internal fun SubtitleSettingsDialog(
                                     scrollState = homeScrollState,
                                     searchQuery = searchQuery,
                                     onSearchQueryChange = { searchQuery = it },
-                                    searchFocused = searchFocused,
-                                    onSearchFocusChange = { searchFocused = it },
+                                    focus = homeFocus,
                                     searchEntries = searchEntries,
                                     oftenChanged = oftenChanged,
                                     onPickSetting = pickSetting,
@@ -1339,8 +1343,7 @@ private fun SettingsHomeBody(
     scrollState: ScrollState,
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
-    searchFocused: Boolean,
-    onSearchFocusChange: (Boolean) -> Unit,
+    focus: SettingsHomeFocus,
     searchEntries: List<SettingsSearchEntry>,
     oftenChanged: List<SearchableSetting>,
     onPickSetting: (SettingsSearchEntry) -> Unit,
@@ -1349,6 +1352,9 @@ private fun SettingsHomeBody(
     onOpenSection: (MoreSettingsSection) -> Unit,
     onRequestReset: () -> Unit,
 ) {
+    val inputModes = LocalInputModeManager.current
+    val startFocus = rememberKeyStartFocus(keep = { focus.searchTapped })
+    DisposableEffect(focus) { onDispose { focus.leaveHome() } }
     Column(
         modifier =
             Modifier
@@ -1356,35 +1362,46 @@ private fun SettingsHomeBody(
                 .verticalScroll(scrollState)
                 .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
-        SettingsSearchField(searchQuery, onFocusChange = onSearchFocusChange, onQueryChange = onSearchQueryChange)
+        SettingsSearchField(
+            searchQuery,
+            onFocusChange = { focus.searchFocusChanged(it, byTouch = inputModes.inputMode == InputMode.Touch) },
+            onQueryChange = onSearchQueryChange,
+        )
         CloudAccountButton(searchQuery)
         Spacer(Modifier.height(SETTINGS_PAGE_GAP))
         if (searchQuery.isNotBlank()) {
             SettingsSearchResults(searchSettings(searchEntries, searchQuery), onPickSetting)
         } else {
-            if (searchFocused) {
-                OftenChangedSettings(
-                    oftenChanged.mapNotNull { setting -> searchEntries.firstOrNull { it.setting == setting } },
-                    onPickSetting,
-                )
+            if (focus.showsOftenChanged) {
+                Box(Modifier.onFocusChanged { focus.onOftenChanged = it.hasFocus }) {
+                    OftenChangedSettings(
+                        oftenChanged.mapNotNull { setting -> searchEntries.firstOrNull { it.setting == setting } },
+                        onPickSetting,
+                    )
+                }
                 Spacer(Modifier.height(SETTINGS_PAGE_GAP))
             }
-            settingsGroupsOnPage(
-                withAiAssistant = withAiAssistant,
-                withGameController = rememberGameControllerSectionShown(),
-                withExplore = !LocalTvLayout.current,
-            ).forEach { (group, sections) ->
+            val groups =
+                settingsGroupsOnPage(
+                    withAiAssistant = withAiAssistant,
+                    withGameController = rememberGameControllerSectionShown(),
+                    withExplore = !LocalTvLayout.current,
+                )
+            val startRow = remember { startSection(groups.flatMap { it.second }, focus.lastSection) }
+            groups.forEach { (group, sections) ->
                 SettingsGroupHeading(group)
                 sections.forEachIndexed { index, section ->
                     if (index > 0) SettingsSectionSeparator()
-                    SettingsSectionRow(
-                        title = stringResource(section.titleRes),
-                        summary = settingsSummaryText(settingsSectionSummary(section, summaries)),
-                        icon = section.icon,
-                        shape = settingsSectionShape(index, sections.size),
-                        testTag = "settings_section_${section.key}",
-                        onClick = { onOpenSection(section) },
-                    )
+                    Box(if (section == startRow) Modifier.focusRequester(startFocus) else Modifier) {
+                        SettingsSectionRow(
+                            title = stringResource(section.titleRes),
+                            summary = settingsSummaryText(settingsSectionSummary(section, summaries)),
+                            icon = section.icon,
+                            shape = settingsSectionShape(index, sections.size),
+                            testTag = "settings_section_${section.key}",
+                            onClick = { onOpenSection(section) },
+                        )
+                    }
                 }
             }
             OutlinedButton(
@@ -1694,7 +1711,7 @@ private fun PronunciationVolumeSetting() {
             onValueChangeFinished = { preferences.edit().putFloat(PRONUNCIATION_VOLUME_PREFERENCE, volume).apply() },
             valueRange = MIN_PRONUNCIATION_VOLUME..MAX_PRONUNCIATION_VOLUME,
             steps = PRONUNCIATION_VOLUME_STEPS,
-            modifier = Modifier.tvArrowsLeave().testTag("pronunciation_volume_slider"),
+            modifier = Modifier.arrowsLeave().testTag("pronunciation_volume_slider"),
         )
     }
 }
