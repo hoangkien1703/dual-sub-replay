@@ -18,23 +18,28 @@ import javax.xml.parsers.DocumentBuilderFactory
  */
 class BackupRulesTest {
     private val regenerable = setOf("japanese-dictionary/")
-    private val personalFiles = setOf("file:my-transcripts/")
     private val aiPrivate =
         setOf("sharedpref:$AI_KEYS_PREFERENCES.xml", "file:$AI_CHATS_DIRECTORY/", "file:$AI_MEMORY_DIRECTORY/")
     private val excluded =
-        regenerable.map { "file:$it" }.toSet() + "root:app_webview/" + aiPrivate + personalFiles + "sharedpref:explore_places.xml"
+        regenerable.map { "file:$it" }.toSet() + "root:app_webview/" + aiPrivate + "sharedpref:explore_places.xml"
 
     /**
-     * The sentence clips and pictures for Anki cards and the learner's own font file stay out of cloud backups (size); a
-     * phone-to-phone transfer keeps them.
+     * The sentence clips and pictures for Anki cards and the learner's own font file (size), and the transcripts they
+     * pasted (private), stay out of cloud backups; a phone-to-phone transfer keeps them, or a new phone would lose them.
      */
-    private val clips = setOf("file:$LINE_AUDIO_DIRECTORY/", "file:$LINE_PICTURE_DIRECTORY/", "file:$SUBTITLE_FONT_DIRECTORY/")
+    private val transferOnly =
+        setOf(
+            "file:$LINE_AUDIO_DIRECTORY/",
+            "file:$LINE_PICTURE_DIRECTORY/",
+            "file:$SUBTITLE_FONT_DIRECTORY/",
+            "file:my-transcripts/",
+        )
 
     @Test
     fun everyBackupPathLeavesOutTheDownloadsTheWebViewProfileAndAiData() {
-        assertEquals(excluded + clips, excludedPaths(rules("backup_rules.xml")))
+        assertEquals(excluded + transferOnly, excludedPaths(rules("backup_rules.xml")))
         val extraction = rules("data_extraction_rules.xml")
-        for ((section, expected) in listOf("cloud-backup" to excluded + clips, "device-transfer" to excluded)) {
+        for ((section, expected) in listOf("cloud-backup" to excluded + transferOnly, "device-transfer" to excluded)) {
             val element = extraction.getElementsByTagName(section).item(0) as Element
             assertEquals(section, expected, excludedPaths(element))
         }

@@ -12,7 +12,8 @@ a section has no rows. Android also needs to respect the [local transcript rule]
 
 ## Plan and acceptance criteria
 
-- [x] Exclude My transcripts from legacy Android backups, cloud backups and device transfers.
+- [x] Exclude My transcripts from legacy Android backups and cloud backups. A phone-to-phone transfer
+  keeps them, because the app's own backup file leaves them out and a new phone would lose them (owner, 2026-12-28).
   Keep the local files and the shareable switch unchanged.
 - [x] Use the same selection rules for writing a file, offering each restore choice and applying it.
   Preserve the version 1 preference keys. A daily goal can travel without other settings or study days.
