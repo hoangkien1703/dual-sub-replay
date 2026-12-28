@@ -1316,13 +1316,12 @@ internal fun SubtitleTimeline(
     // When the panel is recreated after being closed, start the lazy list at the
     // current transcript row instead of item 0. This prevents long videos from
     // visibly walking through hundreds of rows before catching up.
-    val initialItemIndex = currentIndex
-        .coerceAtLeast(0)
-        .coerceAtMost(state.segments.lastIndex.coerceAtLeast(0))
+    val initialItemIndex = currentIndex.coerceIn(0, state.segments.lastIndex.coerceAtLeast(0))
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialItemIndex)
     val browsing = rememberLearnerBrowsing(listState)
     val centre = state.transcriptFollow == TranscriptFollow.CENTER
-    FollowPlayingRow(listState, timelineState, browsing, centre)
+    val followScroll = remember { FollowScroll() }
+    FollowPlayingRow(listState, timelineState, browsing, centre, followScroll)
 
     KeepActiveRowOnScreen(listState, currentIndex)
     PrepareUpcomingTokens(
@@ -1351,57 +1350,59 @@ internal fun SubtitleTimeline(
     val translatedColor = effectiveTranslatedColor(state, onLight)
     val highlightColor = effectiveHighlightColor(state, onLight)
     Box(Modifier.fillMaxSize().onFocusChanged { if (tvLayout) TvRemoteKeys.panelFocused = it.hasFocus }) {
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(6.dp),
-            verticalArrangement = Arrangement.spacedBy(5.dp),
-        ) {
-            itemsIndexed(state.segments, key = { _, segment -> segment.id }) { index, segment ->
-                val active = index == currentIndex
-                val hidden = hiding.hidden(segment.id)
-                val reveal = hiding.revealAction(segment.id)
-                val translated = showTranslation && segment.id !in easyLines
-                CompactSubtitleCard(
-                    hiddenHint =
-                        when {
-                            !hidden -> null
-                            hiding.hinted(segment.id) -> DictationCheck.hintText(segment.originalText, sourceLanguage)
-                            else -> DictationCheck.hiddenDots(segment.originalText, sourceLanguage)
-                        },
-                    onRevealHidden = reveal.takeIf { !tvLayout },
-                    onHideLine = hiding.hideAction(segment.id).takeIf { !tvLayout },
-                    segment = segment,
-                    showOriginal = showOriginal,
-                    showTranslation = translated,
-                    translationPosition = state.translationPosition,
-                    active = active,
-                    fontScale = fontScale,
-                    onReplay = panelRowTap(tvLayout, reveal, openTvWords = { tvLine = segment }, replay = { onReplay(segment) }),
-                    focusModifier = if (active) Modifier.focusRequester(activeRowFocus) else Modifier,
-                    // Only the active row draws the spoken word. Giving the others a constant lets them
-                    // skip recomposition each time the highlighted word moves.
-                    activeWordIndex = if (active) activeWordIndex else -1,
-                    originalColor = originalColor,
-                    translatedColor = translatedColor,
-                    highlightColor = highlightColor,
-                    wordLearningEnabled = state.wordLearningEnabled,
-                    wordLearningTarget = state.wordLearningTarget,
-                    wordLearningActiveOnly = state.wordLearningActiveOnly,
-                    tapToLearnEnabled = state.tapToLearnEnabled,
-                    resolvedSourceLanguage = sourceLanguage,
-                    targetLanguage = state.targetLanguage,
-                    isDownloadingTranslationModel = state.isDownloadingTranslationModel,
-                    translationUnavailable = state.translationError != null,
-                    onWordClick = onWordClick,
-                    thirdText = if (translated) state.thirdLineFor(segment) else null,
-                    thirdLanguage = state.thirdLines.language,
-                    loop =
-                        lineLoop?.let { loop ->
-                            val looping = loop.lineId == segment.id
-                            if (active || looping) LineLoopButton(looping) { loop.toggle(segment.id) } else null
-                        },
-                )
+        CompositionLocalProvider(LocalFollowScroll provides followScroll) {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(6.dp),
+                verticalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                itemsIndexed(state.segments, key = { _, segment -> segment.id }) { index, segment ->
+                    val active = index == currentIndex
+                    val hidden = hiding.hidden(segment.id)
+                    val reveal = hiding.revealAction(segment.id)
+                    val translated = showTranslation && segment.id !in easyLines
+                    CompactSubtitleCard(
+                        hiddenHint =
+                            when {
+                                !hidden -> null
+                                hiding.hinted(segment.id) -> DictationCheck.hintText(segment.originalText, sourceLanguage)
+                                else -> DictationCheck.hiddenDots(segment.originalText, sourceLanguage)
+                            },
+                        onRevealHidden = reveal.takeIf { !tvLayout },
+                        onHideLine = hiding.hideAction(segment.id).takeIf { !tvLayout },
+                        segment = segment,
+                        showOriginal = showOriginal,
+                        showTranslation = translated,
+                        translationPosition = state.translationPosition,
+                        active = active,
+                        fontScale = fontScale,
+                        onReplay = panelRowTap(tvLayout, reveal, openTvWords = { tvLine = segment }, replay = { onReplay(segment) }),
+                        focusModifier = if (active) Modifier.focusRequester(activeRowFocus) else Modifier,
+                        // Only the active row draws the spoken word. Giving the others a constant lets them
+                        // skip recomposition each time the highlighted word moves.
+                        activeWordIndex = if (active) activeWordIndex else -1,
+                        originalColor = originalColor,
+                        translatedColor = translatedColor,
+                        highlightColor = highlightColor,
+                        wordLearningEnabled = state.wordLearningEnabled,
+                        wordLearningTarget = state.wordLearningTarget,
+                        wordLearningActiveOnly = state.wordLearningActiveOnly,
+                        tapToLearnEnabled = state.tapToLearnEnabled,
+                        resolvedSourceLanguage = sourceLanguage,
+                        targetLanguage = state.targetLanguage,
+                        isDownloadingTranslationModel = state.isDownloadingTranslationModel,
+                        translationUnavailable = state.translationError != null,
+                        onWordClick = onWordClick,
+                        thirdText = if (translated) state.thirdLineFor(segment) else null,
+                        thirdLanguage = state.thirdLines.language,
+                        loop =
+                            lineLoop?.let { loop ->
+                                val looping = loop.lineId == segment.id
+                                if (active || looping) LineLoopButton(looping) { loop.toggle(segment.id) } else null
+                            },
+                    )
+                }
             }
         }
         JumpBackPill(
@@ -1483,6 +1484,7 @@ private fun FollowPlayingRow(
     state: DualSubUiState,
     browsing: MutableState<Boolean>,
     centre: Boolean,
+    followScroll: FollowScroll,
 ) {
     val previousIndex = remember(state.activeVideoId) { mutableIntStateOf(-1) }
     val seek = state.pausedSeek.takeIf { state.playbackPaused }
@@ -1529,20 +1531,21 @@ private fun FollowPlayingRow(
             // Lyrics style: the playing line stays in the middle, except while the learner browses.
             centre -> {
                 if (!browsing.value) {
-                    listState.centreRow(target, animate = abs(globalIndex - lastIndex) <= SUBTITLE_INSTANT_SCROLL_DISTANCE)
+                    val animate = abs(globalIndex - lastIndex) <= SUBTITLE_INSTANT_SCROLL_DISTANCE
+                    followScroll.during { listState.centreRow(target, animate) }
                 }
             }
             shouldFollowPlaybackSeek(lastIndex, globalIndex) -> {
                 if (abs(globalIndex - lastIndex) > SUBTITLE_INSTANT_SCROLL_DISTANCE) {
                     listState.scrollToItem(target)
                 } else {
-                    listState.animateScrollToItem(target)
+                    followScroll.during { listState.animateScrollToItem(target) }
                 }
             }
             // Give a manual look back the same grace period as the Now playing pill. A seek
             // still wins above. Let the next line turn the page, never the timer itself.
             !browsing.value && shouldPromoteActiveSubtitle(target, visibleItemIndices) -> {
-                listState.animateScrollToItem(target)
+                followScroll.during { listState.animateScrollToItem(target) }
             }
         }
     }

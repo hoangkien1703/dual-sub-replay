@@ -1060,6 +1060,7 @@ internal fun ColumnScope.ExploreLines(
 ) {
     study.selection?.let { line -> StudySelection(line, source, target, onWord) { study.selection = null } }
     val list = rememberLazyListState()
+    val followScroll = remember { FollowScroll() }
     var follow by remember { mutableStateOf(true) }
     LaunchedEffect(list) { list.interactionSource.interactions.collect { if (it is DragInteraction.Start) follow = false } }
     if (!follow) {
@@ -1068,7 +1069,7 @@ internal fun ColumnScope.ExploreLines(
         }, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text(stringResource(R.string.explore_follow)) }
     }
     LaunchedEffect(active, follow) {
-        if (active >= 0 && follow) list.animateScrollToItem((active - 1).coerceAtLeast(0))
+        if (active >= 0 && follow) followScroll.during { list.animateScrollToItem((active - 1).coerceAtLeast(0)) }
     }
     if (segments.isEmpty()) {
         Text(
@@ -1080,31 +1081,33 @@ internal fun ColumnScope.ExploreLines(
         return
     }
     val third = thirdStudyLines(state, source, target, segments, active, actions)
-    LazyColumn(
-        Modifier.weight(1f).fillMaxWidth().testTag("explore_lines"),
-        state = list,
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-    ) {
-        itemsIndexed(segments, key = { index, _ -> index }) { index, segment ->
-            CompactSubtitleCard(
-                segment = segment,
-                active = index == active,
-                fontScale = state.fontScale * study.scale,
-                showTranslation = !study.hidden,
-                originalColor = subtitleColor(state.originalColorKey, appThemeIsLight()),
-                translatedColor = subtitleColor(state.translatedColorKey, appThemeIsLight()),
-                highlightColor = subtitleColor(state.highlightColorKey, appThemeIsLight()),
-                thirdText = if (study.hidden) null else third[segment.originalText],
-                thirdLanguage = state.thirdLanguage,
-                onReplay = { onSeek(segment.startMs) },
-                wordLearningEnabled = state.wordLearningEnabled && source != null,
-                wordLearningTarget = state.wordLearningTarget,
-                tapToLearnEnabled = state.tapToLearnEnabled && source != null,
-                resolvedSourceLanguage = source,
-                targetLanguage = target,
-                onWordClick = onWord,
-                translationPosition = state.translationPosition,
-            )
+    CompositionLocalProvider(LocalFollowScroll provides followScroll) {
+        LazyColumn(
+            Modifier.weight(1f).fillMaxWidth().testTag("explore_lines"),
+            state = list,
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+        ) {
+            itemsIndexed(segments, key = { index, _ -> index }) { index, segment ->
+                CompactSubtitleCard(
+                    segment = segment,
+                    active = index == active,
+                    fontScale = state.fontScale * study.scale,
+                    showTranslation = !study.hidden,
+                    originalColor = subtitleColor(state.originalColorKey, appThemeIsLight()),
+                    translatedColor = subtitleColor(state.translatedColorKey, appThemeIsLight()),
+                    highlightColor = subtitleColor(state.highlightColorKey, appThemeIsLight()),
+                    thirdText = if (study.hidden) null else third[segment.originalText],
+                    thirdLanguage = state.thirdLanguage,
+                    onReplay = { onSeek(segment.startMs) },
+                    wordLearningEnabled = state.wordLearningEnabled && source != null,
+                    wordLearningTarget = state.wordLearningTarget,
+                    tapToLearnEnabled = state.tapToLearnEnabled && source != null,
+                    resolvedSourceLanguage = source,
+                    targetLanguage = target,
+                    onWordClick = onWord,
+                    translationPosition = state.translationPosition,
+                )
+            }
         }
     }
 }
