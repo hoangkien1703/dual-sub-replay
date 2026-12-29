@@ -163,7 +163,7 @@ internal val PAGE_TRANSCRIPT_REQUEST_FUNCTIONS =
           panel: true
         });
       }, function(error) {
-        job.request = String((error && error.message) || 'failed').toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 40);
+        job.request = String((error && error.message) || 'no-answer').toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 40);
       });
       return true;
     };
