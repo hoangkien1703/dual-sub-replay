@@ -31,7 +31,10 @@ Implemented; a phone check is still open.
 ## Plan
 
 1. `PageTranscriptRequestScript.kt` (GitHub flavor; the Play stub never asks): `POST /youtubei/v1/get_panel`
-   for `PAmodern_transcript_view`, the wanted track picked by name from the panel's language menu.
+   for `PAmodern_transcript_view`. The reply names no track; YouTube gives the one in the request's
+   interface language, so the wanted language is sent as that (46 languages seen to work). When two
+   listed tracks are forms of one language (zh-CN, zh-TW) or creator tracks of the same one, or the language is not on that list, and
+   the video has several languages, the page doesn't ask, because it could get another track.
 2. The page job asks before it presses anything for the panel, and waits at most 8 seconds.
 3. The page counts how YouTube answered caption requests; the problem's details and the mailed
    report (`captionProblemCode`) carry the failing step and those counts.

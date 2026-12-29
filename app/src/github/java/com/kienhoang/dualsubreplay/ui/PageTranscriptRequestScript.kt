@@ -11,17 +11,23 @@ internal const val PAGE_TRANSCRIPT_REQUEST_STATE_KEY = "__dualSubTranscriptReque
 internal const val PAGE_TRANSCRIPT_REQUEST_WAIT_MS = 8_000
 
 /**
- * Installs `window.__dualSubTranscriptRequestV1.ask(videoId, track, only)` on a YouTube page: the
+ * Languages the request reliably gets by naming them as its interface language, each seen on
+ * YouTube's phone page (2026-12-29). For others YouTube answers with an error, or could show the
+ * video's default track instead.
+ */
+private const val PAGE_TRANSCRIPT_REQUEST_LANGUAGES =
+    "ar bg bn ca cs da de el en es et fa fi fil fr gl he hi hr hu hy id it iw ja ko lt lv mn mr my ne nl pl pt ro ru sl sr sv " +
+        "th tr uk ur uz vi zh"
+
+/**
+ * Installs `window.__dualSubTranscriptRequestV1.ask(videoId, language)` on a YouTube page: the
  * lines of YouTube's transcript panel, asked for by the page itself with the request its desktop
  * "Show transcript" button sends (`/youtubei/v1/get_panel`). It needs no caption address and no
  * proof-of-origin token, so it can work when YouTube answers every caption request with nothing
  * (docs/specs/2026-12-29-transcript-when-captions-come-back-empty.md).
  *
- * YouTube first gives the track it prefers. `track` is the wanted track's name as the page's player
- * lists it; when the panel's language menu has another one selected, the wanted one is asked for
- * with the menu's own continuation. The menu and the player name tracks alike, in the page's
- * language. With `only` (the player lists a single track), or without a name, the first answer is
- * taken when the menu can't tell. Never gives another track's lines: it fails with a short code.
+ * The reply doesn't name its track. YouTube shows the one in the interface language of the request,
+ * else the video's default, so `language` is sent as that. Fails with a short code.
  */
 internal val WEB_PAGE_TRANSCRIPT_REQUEST_SCRIPT: String =
     """
@@ -43,45 +49,6 @@ internal val WEB_PAGE_TRANSCRIPT_REQUEST_SCRIPT: String =
         if (!value || typeof value !== 'object') return '';
         if (Array.isArray(value.runs)) return value.runs.map(function(run) { return (run && run.text) || ''; }).join('');
         return String(value.simpleText || value.content || '');
-      };
-      const visit = function(node, depth, seen) {
-        if (!node || typeof node !== 'object' || depth > 60 || seen(node) === false) return;
-        Object.keys(node).forEach(function(name) { visit(node[name], depth + 1, seen); });
-      };
-      const send = function(request) {
-        const context = config('INNERTUBE_CONTEXT');
-        if (!context) return Promise.reject(new Error('no-context'));
-        const headers = { 'content-type': 'application/json' };
-        const visitor = config('VISITOR_DATA');
-        if (visitor) headers['x-goog-visitor-id'] = String(visitor);
-        return fetch('/youtubei/v1/get_panel?prettyPrint=false', {
-          method: 'POST',
-          credentials: 'include',
-          headers: headers,
-          body: JSON.stringify(Object.assign({ context: context }, request))
-        }).then(function(response) {
-          if (!response.ok) throw new Error('http-' + response.status);
-          return response.text();
-        }).then(function(text) {
-          if (text.length > $MAX_PAGE_TRANSCRIPT_LENGTH) throw new Error('too-large');
-          return JSON.parse(text);
-        });
-      };
-      // The panel's language menu: each track's name, whether it is the one shown, and how to ask for it.
-      const menu = function(reply) {
-        const items = [];
-        visit(reply && reply.content, 0, function(node) {
-          const item = node.listItemViewModel;
-          if (!item || typeof item.isSelected !== 'boolean') return;
-          let continuation = null;
-          visit(item, 0, function(part) {
-            const data = part.reloadContinuationData;
-            if (data && typeof data.continuation === 'string') continuation = data.continuation;
-          });
-          items.push({ name: textOf(item.title).trim(), selected: item.isSelected, continuation: continuation });
-          return false;
-        });
-        return items;
       };
       const stamp = function(value) {
         const parts = String(value || '').trim().split(/[:.]/).map(Number);
@@ -108,25 +75,31 @@ internal val WEB_PAGE_TRANSCRIPT_REQUEST_SCRIPT: String =
         if (!found.length) throw new Error('empty');
         return found;
       };
-      state.ask = function(videoId, track, only) {
+      state.ask = function(videoId, language) {
         if (typeof videoId !== 'string' || !/^[A-Za-z0-9_-]{11}$/.test(videoId)) return Promise.reject(new Error('bad-video'));
+        const context = config('INNERTUBE_CONTEXT');
+        if (!context) return Promise.reject(new Error('no-context'));
+        const client = Object.assign({}, context.client, language ? { hl: language } : {});
+        const headers = { 'content-type': 'application/json' };
+        const visitor = config('VISITOR_DATA');
+        if (visitor) headers['x-goog-visitor-id'] = String(visitor);
         // YouTube's own request, as its page writes it: field 149 holds the video id and the panel's kind.
         const params = btoa('\xaa\x09\x0f\x0a\x0b' + videoId + '\x18\x04');
-        return send({ panelId: 'PAmodern_transcript_view', params: params }).then(function(reply) {
-          const items = menu(reply);
-          const wanted = track ? items.find(function(item) { return item.name === track; }) : null;
-          if (wanted && !wanted.selected) {
-            if (!wanted.continuation) throw new Error('no-track');
-            return send({ continuation: wanted.continuation }).then(function(other) {
-              // Asked for by name: another track shown instead is no answer.
-              const shown = menu(other).find(function(item) { return item.selected; });
-              if (shown && shown.name !== track) throw new Error('other-track');
-              return lines(other);
-            });
-          }
-          const found = lines(reply);
-          if (!wanted && track && !(only && items.length < 2)) throw new Error('no-track');
-          return found;
+        return fetch('/youtubei/v1/get_panel?prettyPrint=false', {
+          method: 'POST',
+          credentials: 'include',
+          headers: headers,
+          body: JSON.stringify({
+            context: Object.assign({}, context, { client: client }),
+            panelId: 'PAmodern_transcript_view',
+            params: params
+          })
+        }).then(function(response) {
+          if (!response.ok) throw new Error('http-' + response.status);
+          return response.text();
+        }).then(function(text) {
+          if (text.length > $MAX_PAGE_TRANSCRIPT_LENGTH) throw new Error('too-large');
+          return lines(JSON.parse(text));
         });
       };
       return true;
@@ -140,28 +113,28 @@ internal val WEB_PAGE_TRANSCRIPT_REQUEST_SCRIPT: String =
  */
 internal val PAGE_TRANSCRIPT_REQUEST_FUNCTIONS =
     """
-    state.trackName = function(target) {
+    // The language to ask for, '' for the video's only one, or null when the answer could be another track's.
+    state.requestLanguage = function(target) {
+      if (target.panelOnly) return '';
       const player = document.getElementById('movie_player');
       const responses = [];
       try { if (player && typeof player.getPlayerResponse === 'function') responses.push(player.getPlayerResponse()); } catch (_) {}
       responses.push(window.ytInitialPlayerResponse || null);
-      for (let index = 0; index < responses.length; index++) {
-        const response = responses[index];
-        if (!response || !response.videoDetails || response.videoDetails.videoId !== target.videoId) continue;
-        const renderer = response.captions && response.captions.playerCaptionsTracklistRenderer;
-        const tracks = renderer && Array.isArray(renderer.captionTracks) ? renderer.captionTracks : [];
-        const same = tracks.filter(function(track) {
-          return track && track.languageCode === target.languageCode && (track.kind === 'asr') === target.generated;
-        });
-        const track = same.find(function(item) {
-          try { return new URL(String(item.baseUrl), window.location.href).toString() === target.baseUrl; } catch (_) { return false; }
-        }) || same[0];
-        if (!track) continue;
-        const name = track.name || {};
-        const text = Array.isArray(name.runs) ? name.runs.map(function(run) { return (run && run.text) || ''; }).join('') : name.simpleText;
-        return { name: String(text || '').trim(), only: tracks.length === 1 };
-      }
-      return null;
+      const response = responses.find(function(item) {
+        return item && item.captions && item.videoDetails && item.videoDetails.videoId === target.videoId;
+      });
+      const renderer = response && response.captions.playerCaptionsTracklistRenderer;
+      const tracks = renderer && Array.isArray(renderer.captionTracks) ? renderer.captionTracks : [];
+      const codes = tracks.map(function(track) { return String((track && track.languageCode) || ''); });
+      if (codes.indexOf(target.languageCode) < 0) return null;
+      // Several creator-written tracks of one language (one can be romanized): the answer could be any of them.
+      if (tracks.filter(function(track, index) { return codes[index] === target.languageCode && track.kind !== 'asr'; }).length > 1) return null;
+      const others = codes.filter(function(code) { return code !== target.languageCode; });
+      if (!others.length) return '';
+      // Two forms of one language (zh-CN and zh-TW) can't be told apart: YouTube gives one of them for both.
+      const base = target.languageCode.split('-')[0];
+      if (others.some(function(code) { return code.split('-')[0] === base; })) return null;
+      return '$PAGE_TRANSCRIPT_REQUEST_LANGUAGES'.split(' ').indexOf(base) < 0 ? null : target.languageCode;
     };
     state.askTranscript = function(job, target) {
       if (job.status !== 'working') return false;
@@ -171,16 +144,15 @@ internal val PAGE_TRANSCRIPT_REQUEST_FUNCTIONS =
         job.request = 'not-ready';
         return false;
       }
-      // Without the wanted track's name, its lines could be another language's.
-      const track = target.panelOnly ? { name: '', only: true } : state.trackName(target);
-      if (!track || (!track.name && !track.only)) {
-        job.request = 'no-name';
+      const language = state.requestLanguage(target);
+      if (language === null) {
+        job.request = 'unsure-language';
         return false;
       }
       job.request = 'asked';
       job.requested = Date.now();
       job.step = 'transcript-request';
-      page.ask(target.videoId, track.name, track.only).then(function(lines) {
+      page.ask(target.videoId, language).then(function(lines) {
         if (job.status !== 'working') return;
         job.request = 'worked';
         state.closePanel(job);

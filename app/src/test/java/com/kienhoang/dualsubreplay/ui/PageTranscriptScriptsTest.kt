@@ -131,9 +131,9 @@ class PageTranscriptScriptsTest {
         val ask = script.indexOf("if (state.askTranscript(job, target)) return;")
         assertTrue(ask > 0)
         assertTrue("Asked before the panel's button is looked for", ask < script.indexOf("button.click();"))
-        // One request per attempt, and never lines whose track is unknown.
+        // One request per attempt, and never lines whose language is unknown.
         assertTrue(script.contains("if (job.request) return job.request === 'asked'"))
-        assertTrue(script.contains("job.request = 'no-name';"))
+        assertTrue(script.contains("job.request = 'unsure-language';"))
         assertTrue(script.contains("request: job.request || null,"))
     }
 
