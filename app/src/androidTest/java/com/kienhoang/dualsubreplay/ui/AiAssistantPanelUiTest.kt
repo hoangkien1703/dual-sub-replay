@@ -105,6 +105,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.io.ByteArrayOutputStream
+import java.security.GeneralSecurityException
 
 /** The top-right assistant button, its right-side panel, and the AI section on the settings page; no network. */
 class AiAssistantPanelUiTest {
@@ -138,9 +139,15 @@ class AiAssistantPanelUiTest {
                 names.forEach(secrets::remove)
             }
         }
+
+    /** The phone's Keystore refuses to lock a key, as in issue #616. */
+    private var keystoreRefuses = false
     private val secretCipher =
         object : SecretCipher {
-            override fun encrypt(plain: ByteArray) = plain.reversedArray()
+            override fun encrypt(plain: ByteArray): ByteArray {
+                if (keystoreRefuses) throw GeneralSecurityException("refused")
+                return plain.reversedArray()
+            }
 
             override fun decrypt(sealed: ByteArray) = sealed.reversedArray()
         }
@@ -890,6 +897,44 @@ class AiAssistantPanelUiTest {
             .performClick()
         assertFalse(settings.enabled)
         composeRule.onNodeWithTag("ai_key_field").assertDoesNotExist()
+    }
+
+    /** Issue #616: this closed the app before. */
+    @Test
+    fun aKeyThePhoneCannotLockSaysWhatToDoAndCanBeAddedAgain() {
+        val preferences = InstrumentationRegistry.getInstrumentation().targetContext.getSharedPreferences("dual_sub_preferences", 0)
+        try {
+            keystoreRefuses = true
+            showTopBarAndPanel(DualSubUiState())
+            composeRule.runOnIdle {
+                controller.openPanel()
+                controller.showPage(AiPanelPage.SETTINGS)
+            }
+            composeRule.onNodeWithTag("ai_key_field").performScrollTo().performTextInput("AIza-FAKE-test-key-for-unit-tests-rstu")
+            composeRule.onNodeWithTag("ai_save_key").performScrollTo().performClick()
+            composeRule
+                .onNodeWithTag("ai_key_not_saved")
+                .performScrollTo()
+                .assertTextEquals(
+                    "This phone couldn't lock the key safely, so it wasn't saved. Restart the phone, then paste the key again.",
+                )
+            composeRule.onNodeWithTag("ai_key_saved").assertDoesNotExist()
+            assertTrue(secrets.isEmpty())
+            assertTrue(requests.isEmpty())
+            saveUiEvidence("ai_key_not_saved")
+
+            preferences.edit().putString(APP_COLOR_THEME_PREFERENCE, AppColorThemeOption.LIGHT.key).commit()
+            composeRule.onNodeWithTag("ai_back_button").performClick()
+            composeRule.onNodeWithTag("ai_key_not_saved").performScrollTo().assertIsDisplayed()
+            saveUiEvidence("ai_key_not_saved_panel_light")
+
+            keystoreRefuses = false
+            composeRule.runOnIdle { controller.saveKey("AIza-FAKE-test-key-for-unit-tests-rstu") }
+            composeRule.onNodeWithTag("ai_key_not_saved").assertDoesNotExist()
+            composeRule.onNodeWithTag("ai_input").assertIsDisplayed()
+        } finally {
+            preferences.edit().remove(APP_COLOR_THEME_PREFERENCE).commit()
+        }
     }
 
     @Test

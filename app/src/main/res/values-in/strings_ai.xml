@@ -66,6 +66,7 @@
     <string name="ai_key_not_a_key">Ini sepertinya bukan kunci yang lengkap. Salin lagi.</string>
     <string name="ai_error_no_key">Tambahkan kunci AI (API key) terlebih dahulu.</string>
     <string name="ai_error_key_unreadable">Kunci yang disimpan tidak bisa dibuka lagi di ponsel ini. Tempel lagi.</string>
+    <string name="ai_error_key_not_saved">Ponsel ini tidak bisa mengunci kunci dengan aman, jadi kunci tidak disimpan. Mulai ulang ponsel, lalu tempel kunci lagi.</string>
     <string name="ai_error_bad_address">Alamat layanan harus diawali dengan https://.</string>
     <string name="ai_error_invalid_key">Layanan AI menolak kunci ini. Pastikan Anda menyalin seluruh kuncinya.</string>
     <string name="ai_error_no_credit">Layanan AI menyebut batas Anda sudah habis. Batas gratis akan pulih setelah beberapa saat; akun berbayar perlu kredit.</string>

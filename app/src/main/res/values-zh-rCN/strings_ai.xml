@@ -66,6 +66,7 @@
     <string name="ai_key_not_a_key">这看起来不是完整的密钥。请重新复制。</string>
     <string name="ai_error_no_key">请先添加 AI 密钥（API key）。</string>
     <string name="ai_error_key_unreadable">已保存的密钥无法再在这台手机上解锁。请重新粘贴。</string>
+    <string name="ai_error_key_not_saved">这台手机无法安全地加密密钥，因此密钥没有保存。请重启手机，然后重新粘贴密钥。</string>
     <string name="ai_error_bad_address">服务地址必须以 https:// 开头。</string>
     <string name="ai_error_invalid_key">AI 服务拒绝了这个密钥。请确认复制了完整的密钥。</string>
     <string name="ai_error_no_credit">AI 服务提示你的额度已用完。免费额度过一段时间会恢复；付费帐号需要充值。</string>

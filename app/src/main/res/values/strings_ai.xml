@@ -66,6 +66,7 @@
     <string name="ai_key_not_a_key">This doesn\'t look like a complete key. Copy it again.</string>
     <string name="ai_error_no_key">Add an AI key (API key) first.</string>
     <string name="ai_error_key_unreadable">The saved key can\'t be unlocked on this phone anymore. Paste it again.</string>
+    <string name="ai_error_key_not_saved">This phone couldn\'t lock the key safely, so it wasn\'t saved. Restart the phone, then paste the key again.</string>
     <string name="ai_error_bad_address">The service address must start with https://.</string>
     <string name="ai_error_invalid_key">The AI service rejected the key. Check that you copied all of it.</string>
     <string name="ai_error_no_credit">The AI service says your limit is used up. Free limits reset after a while; paid accounts need credit.</string>

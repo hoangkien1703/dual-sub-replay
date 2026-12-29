@@ -202,6 +202,8 @@ internal data class AiAssistantUiState(
     /** Why the last question got no answer; cleared by the next one. */
     val failure: AiFailure? = null,
     val connectionTest: AiConnectionTest = AiConnectionTest.Idle,
+    /** The phone could not lock the last key given, so it was not saved; cleared by the next one. */
+    val keyNotSaved: Boolean = false,
     val modelCheck: AiModelCheck? = null,
     val modelList: AiModelList = AiModelList.Idle,
     /** Pictures and files chosen for the next question. */
@@ -416,7 +418,15 @@ internal class AiAssistantController(
         stopTests()
         modelJob?.cancel()
         updateSettings { it.copy(provider = provider) }
-        _state.update { it.copy(connectionTest = AiConnectionTest.Idle, keyTests = emptyMap(), failure = null, modelCheck = null) }
+        _state.update {
+            it.copy(
+                connectionTest = AiConnectionTest.Idle,
+                keyTests = emptyMap(),
+                failure = null,
+                modelCheck = null,
+                keyNotSaved = false,
+            )
+        }
     }
 
     /** Off by default: on, the assistant may also change its own settings, keys, saved words and reset settings. */
@@ -434,15 +444,22 @@ internal class AiAssistantController(
 
     /**
      * Saves a pasted or typed Tavily key, encrypted, in place of the one before, and turns Tavily
-     * search on. False when the text is not a Tavily key.
+     * search on. False when the text is not a Tavily key. When the phone can't lock the key, everything
+     * goes back to how it was and the state says so ([AiAssistantUiState.keyNotSaved]).
      */
     fun saveTavilyKey(text: String): Boolean {
         val store = searchKeys ?: return false
         if (!looksLikeTavilyKey(text)) return false
         val key = text.trim()
-        _state.update { it.copy(tavilyKeyHint = key.takeLast(AI_KEY_ENDING_LENGTH)) }
+        val modeBefore = _state.value.settings.webSearch
+        _state.update { it.copy(tavilyKeyHint = key.takeLast(AI_KEY_ENDING_LENGTH), keyNotSaved = false) }
         updateSettings { it.copy(webSearch = AiWebSearchMode.TAVILY) }
-        scope.launch { withContext(io) { store.save(key) } }
+        scope.launch {
+            val (saved, hint) = withContext(io) { store.save(key) to store.hint() }
+            if (saved) return@launch
+            _state.update { it.copy(tavilyKeyHint = hint, keyNotSaved = true) }
+            if (_state.value.settings.webSearch == AiWebSearchMode.TAVILY) updateSettings { it.copy(webSearch = modeBefore) }
+        }
         return true
     }
 
@@ -560,11 +577,14 @@ internal class AiAssistantController(
         keyGeneration++
         selectProvider(provider)
         stopTests()
-        _state.update { it.copy(connectionTest = AiConnectionTest.Testing, failure = null) }
+        _state.update { it.copy(connectionTest = AiConnectionTest.Testing, failure = null, keyNotSaved = false) }
         return provider
     }
 
-    /** Saves [key] and checks it; a service that already has [MAX_AI_KEYS_PER_SERVICE] keys keeps them. */
+    /**
+     * Saves [key] and checks it; a service that already has [MAX_AI_KEYS_PER_SERVICE] keys keeps them, and a key the
+     * phone can't lock is not saved.
+     */
     private suspend fun storeKey(
         provider: AiProvider,
         key: String,
@@ -575,6 +595,7 @@ internal class AiAssistantController(
         when (added) {
             is AiKeyAdded.Saved -> testKeys(added.id)
             AiKeyAdded.Full -> _state.update { it.copy(connectionTest = AiConnectionTest.Idle) }
+            AiKeyAdded.NotSaved -> _state.update { it.copy(connectionTest = AiConnectionTest.Idle, keyNotSaved = true) }
         }
         return added
     }

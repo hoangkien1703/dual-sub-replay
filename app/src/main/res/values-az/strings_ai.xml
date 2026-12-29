@@ -66,6 +66,7 @@
     <string name="ai_key_not_a_key">Bu tam açara oxşamır. Onu yenidən kopyalayın.</string>
     <string name="ai_error_no_key">Əvvəlcə Sİ açarı (API açarı) əlavə edin.</string>
     <string name="ai_error_key_unreadable">Saxlanmış açarı bu telefonda artıq açmaq mümkün deyil. Onu yenidən yapışdırın.</string>
+    <string name="ai_error_key_not_saved">Bu telefon açarı təhlükəsiz kilidləyə bilmədi, ona görə açar saxlanmadı. Telefonu yenidən başladın, sonra açarı yenidən yapışdırın.</string>
     <string name="ai_error_bad_address">Xidmətin ünvanı https:// ilə başlamalıdır.</string>
     <string name="ai_error_invalid_key">Sİ xidməti açarı rədd etdi. Onu tam kopyaladığınızı yoxlayın.</string>
     <string name="ai_error_no_credit">Sİ xidməti limitinizin bitdiyini deyir. Pulsuz limitlər bir müddətdən sonra yenilənir; ödənişli hesablara balans lazımdır.</string>

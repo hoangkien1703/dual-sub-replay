@@ -201,6 +201,7 @@ private fun AiTavilyKey(
         enabled = typed.isNotBlank(),
         modifier = Modifier.testTag("ai_save_tavily_key"),
     ) { Text(stringResource(R.string.ai_settings_save_key)) }
+    if (aiState.keyNotSaved) AiKeyNotSaved()
     notice?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
 }
 
