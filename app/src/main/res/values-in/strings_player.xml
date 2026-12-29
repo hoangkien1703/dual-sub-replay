@@ -12,6 +12,7 @@
     <string name="player_retry_captions">Coba muat subtitel lagi</string>
     <string name="player_retry_full_transcript">Coba lagi transkrip lengkap</string>
     <string name="player_search_languages">Cari bahasa</string>
+    <string name="player_no_languages_found">Bahasa tidak ditemukan</string>
     <string name="player_language_selected">Dipilih</string>
     <string name="player_recent_languages">Terbaru</string>
     <string name="player_all_languages">Semua bahasa</string>

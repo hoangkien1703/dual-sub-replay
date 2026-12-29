@@ -8,10 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
@@ -23,6 +19,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
+import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.CaptionLanguage
 import com.kienhoang.dualsubreplay.data.ChineseMorphology
 import com.kienhoang.dualsubreplay.data.RubyGuide
@@ -30,7 +27,6 @@ import com.kienhoang.dualsubreplay.data.SubtitleReadingGuides
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import org.junit.After
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -210,13 +206,12 @@ class SubtitleReadingGuidesUiTest {
         saveUiEvidence("dual-subtitles-pinyin-dark", composeRule.onRoot().captureToImage())
     }
 
+    /** Owner, 2026-12-29: Caption format stays in full Settings, because people rarely change it. */
     @Test
-    fun gearPopupShowsOneTapCaptionFormatChips() {
-        var picked = CaptionFormat.SHORT_PHRASES
+    fun gearPopupLeavesCaptionFormatToSettings() {
         composeRule.setContent {
             DualSubTheme {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    var format by remember { mutableStateOf(CaptionFormat.SHORT_PHRASES) }
                     QuickLanguageSettingsDialog(
                         sourcePreference = "ja",
                         targetLanguage = "vi",
@@ -224,24 +219,14 @@ class SubtitleReadingGuidesUiTest {
                         onSourceChange = {},
                         onTargetChange = {},
                         onOpenAllSettings = {},
-                        captionFormat = format,
-                        onCaptionFormatChange = {
-                            format = it
-                            picked = it
-                        },
                         onDismiss = {},
                     )
                 }
             }
         }
-        composeRule.waitForIdle()
-        composeRule.onNodeWithTag("quick_caption_format_short_phrases").assertIsDisplayed()
-        composeRule.onNodeWithTag("quick_caption_format_whole_sentence").assertIsDisplayed()
-        saveUiEvidence("gear-popup-caption-format")
-
-        composeRule.onNodeWithTag("quick_caption_format_whole_sentence").performClick()
-        composeRule.waitForIdle()
-        assertEquals(CaptionFormat.WHOLE_SENTENCE, picked)
+        composeRule.onNodeWithTag("quick_language_settings").assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.settings_caption_format_title)).assertDoesNotExist()
+        saveUiEvidence("gear-popup-without-caption-format")
     }
 
     @Test

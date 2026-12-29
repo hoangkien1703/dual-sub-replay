@@ -20,6 +20,7 @@ Implemented (GitHub build only) in PR #569, merged 2026-12-25 after the owner tr
   and **Files & web** (the page as it was). The tab left open last time opens next time.
 - YouTube videos starts in the language you study; chips switch to another one. Shelves come by level (Beginner,
   Intermediate, Advanced), then by topic. "All" opens every video of that language, with level and topic chips.
+- A search button at the right edge of the language buttons finds a language by typing (owner, 2026-12-29).
 - A card shows YouTube's own picture, whole and unchanged, the title, the level, the length, how fast people speak
   and the channel. A tap opens the normal YouTube page of the app.
 - A video YouTube has taken down leaves the shelves when its picture is gone (404). Being offline hides nothing.

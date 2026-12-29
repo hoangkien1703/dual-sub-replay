@@ -94,6 +94,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
@@ -830,8 +832,6 @@ private fun DualSubExperience(
             originalVisibility = state.originalVisibility,
             translatedVisibility = state.translatedVisibility,
             onCaptionVisibilityChange = onCaptionVisibilityChange,
-            captionFormat = state.captionFormat,
-            onCaptionFormatChange = onCaptionFormatChange,
             onOpenAllSettings = {
                 showQuickSettings = false
                 showSettings = true
@@ -1875,6 +1875,15 @@ internal fun LanguagePickerDialog(
                     }
                     itemsIndexed(filteredChoices, key = { _, item -> item.first.code }) { index, (choice, shown) ->
                         ChoiceRow(choice, shown, "language_option_${testTagPrefix}_${choice.code}", first = index == 0 && recentChoices.isEmpty())
+                    }
+                    if (filteredChoices.isEmpty()) {
+                        item(key = "no_match") {
+                            Text(
+                                stringResource(R.string.player_no_languages_found),
+                                Modifier.padding(horizontal = 8.dp, vertical = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
             }
