@@ -243,7 +243,8 @@ class PageTranscriptWebViewTest {
         private fun transcriptPanel(vararg lines: String): String {
             val items =
                 lines.withIndex().joinToString(",") { (index, text) ->
-                    """{"macroMarkersPanelItemViewModel":{"onTap":{"innertubeCommand":{"watchEndpoint":{"startTimeSeconds":${index * 2}}}},""" +
+                    """{"macroMarkersPanelItemViewModel":{"onTap":{"innertubeCommand":""" +
+                        """{"watchEndpoint":{"startTimeSeconds":${index * 2}}}},""" +
                         """"item":{"timelineItemViewModel":{"contentItems":[{"transcriptSegmentViewModel":{"simpleText":"$text"}}]}}}}"""
                 }
             return """{"content":{"engagementPanelSectionListRenderer":{"content":{"contents":[$items]}}}}"""
