@@ -12,6 +12,7 @@
     <string name="player_retry_captions">Tentar legendas novamente</string>
     <string name="player_retry_full_transcript">Tentar transcrição completa novamente</string>
     <string name="player_search_languages">Pesquisar idiomas</string>
+    <string name="player_no_languages_found">Nenhum idioma encontrado</string>
     <string name="player_language_selected">Selecionado</string>
     <string name="player_recent_languages">Recentes</string>
     <string name="player_all_languages">Todos os idiomas</string>

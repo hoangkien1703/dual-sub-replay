@@ -12,6 +12,7 @@
     <string name="player_retry_captions">重试字幕</string>
     <string name="player_retry_full_transcript">重试完整字幕</string>
     <string name="player_search_languages">搜索语言</string>
+    <string name="player_no_languages_found">未找到语言</string>
     <string name="player_language_selected">已选择</string>
     <string name="player_recent_languages">最近使用</string>
     <string name="player_all_languages">所有语言</string>

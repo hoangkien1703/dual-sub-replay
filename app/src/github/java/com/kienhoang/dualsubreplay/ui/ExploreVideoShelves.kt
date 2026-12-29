@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +32,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -48,6 +50,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -91,6 +94,8 @@ import com.kienhoang.dualsubreplay.ui.theme.TextButton
 import com.kienhoang.dualsubreplay.ui.theme.pressScaled
 import com.kienhoang.dualsubreplay.ui.theme.rememberPressScale
 import com.kienhoang.dualsubreplay.update.ExploreVideoList
+import kotlinx.coroutines.flow.first
+import java.text.Collator
 import java.util.Locale
 
 /** The Explore tab left open last time: files and web instead of videos. */
@@ -505,6 +510,7 @@ private fun MenuChip(
     }
 }
 
+/** The languages that have videos, and at the right edge a search that stays put while the row scrolls (owner, 2026-12-29). */
 @Composable
 private fun VideoLanguageChips(
     languages: List<String>,
@@ -513,16 +519,76 @@ private fun VideoLanguageChips(
 ) {
     if (languages.size < 2) return
     val locale = currentInterfaceLocale()
-    ChipRow {
-        languages.forEach { code ->
-            FilterChip(
-                selected = code == selected,
-                onClick = { onPick(code) },
-                label = { Text(videoLanguageName(code, locale)) },
-                modifier = Modifier.testTag("explore_language_$code"),
-            )
+    var searching by remember { mutableStateOf(false) }
+    val row = rememberLazyListState()
+    LaunchedEffect(selected) { row.showWhole(languages.indexOf(selected)) }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        LazyRow(
+            Modifier.weight(1f).testTag("explore_languages"),
+            state = row,
+            contentPadding = PaddingValues(start = 16.dp, end = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            items(languages, key = { it }) { code ->
+                FilterChip(
+                    selected = code == selected,
+                    onClick = { onPick(code) },
+                    label = { Text(videoLanguageName(code, locale)) },
+                    modifier = Modifier.testTag("explore_language_$code"),
+                )
+            }
+        }
+        IconButton(onClick = { searching = true }, modifier = Modifier.padding(end = 4.dp).testTag("explore_language_search")) {
+            Icon(Icons.Default.Search, stringResource(R.string.player_search_languages))
         }
     }
+    if (searching) {
+        VideoLanguageSearch(languages, selected, onPick = {
+            searching = false
+            onPick(it)
+        }, onDismiss = { searching = false })
+    }
+}
+
+@Composable
+private fun VideoLanguageSearch(
+    languages: List<String>,
+    selected: String?,
+    onPick: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val locale = currentInterfaceLocale()
+    var query by remember { mutableStateOf("") }
+    val choices =
+        remember(languages, locale) {
+            languages
+                .map { LanguageChoice(it, videoLanguageName(it, locale)) }
+                .sortedWith(compareBy(Collator.getInstance(locale)) { it.label })
+        }
+    LanguagePickerDialog(
+        title = stringResource(R.string.settings_third_line_choose),
+        choices = choices,
+        selectedCode = selected.orEmpty(),
+        searchQuery = query,
+        onSearchQueryChange = { query = it },
+        onChoice = { onPick(it.code) },
+        onDismiss = onDismiss,
+        testTagPrefix = "explore_video",
+    )
+}
+
+/** Scrolls just enough to show the whole item at [index]; one that is out of sight comes to the start. */
+private suspend fun LazyListState.showWhole(index: Int) {
+    if (index < 0) return
+    val layout = snapshotFlow { layoutInfo }.first { it.visibleItemsInfo.isNotEmpty() }
+    val item = layout.visibleItemsInfo.find { it.index == index }
+    if (item == null) {
+        scrollToItem(index)
+        return
+    }
+    val pastEnd = item.offset + item.size - (layout.viewportEndOffset - layout.afterContentPadding)
+    val overflow = if (item.offset < 0) item.offset else pastEnd.coerceAtLeast(0)
+    if (overflow != 0) animateScrollBy(overflow.toFloat())
 }
 
 @Composable

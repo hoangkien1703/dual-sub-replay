@@ -4,6 +4,9 @@
 
 Implemented Phase 1 + Phase 2 (pending CI device tests, UI screenshots inspection, and owner phone check).
 
+**Changed 2026-12-29:** the owner took Caption format out of the gear popup again after trying it ("people don't change it
+regularly"). It is only in full Settings, so every gear popup line about it below (6, Phase 2c, Plan 3) is history.
+
 ## Context & goals
 
 - Problem / trigger: Owner screenshot (2026-12-28) of Japanese → Vietnamese dual subtitles in portrait `SHORT_PHRASES` mode exposed three core readability issues (Phase 1), followed by owner approval ("yes do all of that", 2026-12-28) for three high-impact follow-ups (Phase 2):
@@ -51,7 +54,7 @@ Implemented Phase 1 + Phase 2 (pending CI device tests, UI screenshots inspectio
 - [x] `CompactSubtitleCard` has a symmetric gap in `BELOW` and `ABOVE` positions, roomier padding/line heights, and clear active-row focus in dark and light themes.
 - [x] Japanese Furigana aligns over kanji spans only (skipping okurigana/kana), respects context readings (`雪が降ります` → `ふ`), Chinese Pinyin renders tone-marked syllables above Hanzi, and turning **Reading guides (Furigana / Pinyin)** off hides guides immediately without leaving extra line spacing.
 - [x] Portrait panel mode hides YouTube's own same-language captions (`HIDDEN_UNLESS_OWN_PICK`), keeps another language picked on YouTube, and shows YouTube captions again when the panel closes or on a video with no captions.
-- [x] Gear popup offers one-tap `Short paired phrases` / `Whole sentence` chips with no extra explanatory text.
+- [x] Gear popup offered one-tap `Short paired phrases` / `Whole sentence` chips (removed 2026-12-29, owner).
 - [x] Every setting invariant (`SETTING_SPECS`, `SearchableSetting`, `RESETTABLE_SETTING_KEYS`, `AiSetting`, 9 locales, `Releasable`), `formatCheck`, `complexityCheck`, unit tests, and CI device tests pass; all new UI screenshots visually inspected.
 
 ## Validation plan
@@ -60,7 +63,7 @@ Implemented Phase 1 + Phase 2 (pending CI device tests, UI screenshots inspectio
 | --- | --- | --- |
 | Unit tests | `./gradlew testDebugUnitTest --tests "com.kienhoang.dualsubreplay.data.SubtitleMergerTest" --tests "com.kienhoang.dualsubreplay.data.SubtitleReadingGuidesTest" --tests "com.kienhoang.dualsubreplay.ui.TranslationSlicingTest" --tests "com.kienhoang.dualsubreplay.ui.CaptionVisibilityTest" --tests "com.kienhoang.dualsubreplay.ui.SubtitleWordHighlightTest" --tests "com.kienhoang.dualsubreplay.ui.SettingsSearchTest" --tests "com.kienhoang.dualsubreplay.data.SettingsTransferTest" --tests "com.kienhoang.dualsubreplay.ui.AiAssistantPromptTest" --tests "com.kienhoang.dualsubreplay.ui.AiAssistantActionsTest" --tests "com.kienhoang.dualsubreplay.assistant.AiActionsTest" --tests "com.kienhoang.dualsubreplay.ui.PlayBuildTest"` | Local + CI |
 | Format & complexity | `./gradlew formatCheck complexityCheck` | Local + CI |
-| Full build, lint & device tests | Android PR CI (`verify-build`, `device-tests`, `managed-device-tests`, `build-play-bundle`) + inspect **UI screenshots** comment (`dual-subtitles-polish-*`, `dual-subtitles-furigana-*`, `dual-subtitles-pinyin-dark`, `gear-popup-caption-format`) | GitHub Actions |
+| Full build, lint & device tests | Android PR CI (`verify-build`, `device-tests`, `managed-device-tests`, `build-play-bundle`) + inspect **UI screenshots** comment (`dual-subtitles-polish-*`, `dual-subtitles-furigana-*`, `dual-subtitles-pinyin-dark`) | GitHub Actions |
 | Manual / live YouTube | Owner tests preview APK on a Japanese → Vietnamese and Chinese video in portrait & fullscreen | Owner's phone |
 
 ## Release intent
@@ -72,5 +75,5 @@ Implemented Phase 1 + Phase 2 (pending CI device tests, UI screenshots inspectio
 - Implementation & deviations: Phase 1 merged in PR #612 (`16819f2`); Phase 2 implemented on `antigravity/subtitle-reading-guides-and-quick-controls`. Chinese pinyin uses HanLP word-level tone-marked readings (standard orthography like `yínháng`, `gōngzuò`) anchored strictly to Han spans, with automatic compact sizing for long syllables.
 - Validation (passed / failed / not run):
   - Passed locally (on top of `origin/main` `16819f2`): `formatCheck`, `complexityCheck`, `compileDebugAndroidTestKotlin`, and 14 targeted unit test suites (161 tests, 0 failures: `SubtitleMergerTest` 32, `SubtitleReadingGuidesTest` 5, `BackgroundMemoryTest` 4, `TranslationSlicingTest` 14, `CaptionVisibilityTest` 11, `CaptionFormatTest` 6, `SubtitleWordHighlightTest` 15, `SettingsSearchTest` 11, `BackupSharingTest` 18, `AppLanguageTest` 5, `AiAssistantPromptTest` 9, `AiAssistantActionsTest` 8, `AiActionsTest` 11, `PlayBuildTest` 12).
-  - Pending CI: full Android PR CI (`verify-build`, `device-tests`, `managed-device-tests`, `build-play-bundle`, `CodeQL`) and **UI screenshots** inspection (`dual-subtitles-furigana-dark`, `dual-subtitles-furigana-light`, `dual-subtitles-pinyin-dark`, `gear-popup-caption-format`).
+  - Pending CI: full Android PR CI (`verify-build`, `device-tests`, `managed-device-tests`, `build-play-bundle`, `CodeQL`) and **UI screenshots** inspection (`dual-subtitles-furigana-dark`, `dual-subtitles-furigana-light`, `dual-subtitles-pinyin-dark`).
   - Not run: physical phone / live YouTube verification (pending owner test of preview APK).

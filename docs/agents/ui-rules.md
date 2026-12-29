@@ -139,6 +139,10 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   nothing is grey, and a menu with nothing to choose is not there. A menu chip that changes size scrolls into view. If the
   last matching video is taken down, the choices clear and the order stays. Newest first means newest on YouTube, so each row
   shows the year.
+- **A search button stays at the right edge of Explore's language buttons** (owner, 2026-12-29: "when people want to find
+  language to watch they can find it easily just by text it instead of wipe to find"). The buttons scroll beside it, so it
+  never has to be swiped to. It opens the app's normal language picker with only the languages that have videos, A to Z;
+  the picked language's button scrolls into view.
 
 ## AI assistant panel
 
@@ -220,8 +224,8 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   "Off by default"); on, they show in original subtitle lines (kanji-only okurigana alignment via Kuromoji for Japanese; tone-marked pinyin via bundled HanLP data for Chinese; zero extra
   APK data), toggleable in Settings → Subtitle text (`subtitle_reading_guides`). Code: `data/SubtitleReadingGuides.kt`,
   `ui/SubtitleReadingGuides.kt`.
-- **Caption format sits in the gear popup** under Show while playing (owner pick 2026-12-28): Short paired phrases and
-  Whole sentence chips let learners switch in one tap without opening full Settings (no hint text under the chips).
+- **Caption format is only in full Settings** (Subtitle text), never in the gear popup (owner, 2026-12-29: "people don't
+  change it regularly"; this replaces the owner's pick of 2026-12-28). The popup is for what changes from video to video.
 - **Subtitles wait while a YouTube ad plays** (owner report 2026-12-22,
   [spec](../specs/2026-12-22-subtitles-wait-during-ads.md)): the line, highlight and scrolling stand still, then go on
   at the video's own time. A line tapped during an ad plays after it. Show no notice, never cover or touch the ad, and

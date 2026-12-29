@@ -12,6 +12,7 @@
     <string name="player_retry_captions">字幕を再試行</string>
     <string name="player_retry_full_transcript">全文字幕を再試行</string>
     <string name="player_search_languages">言語を検索</string>
+    <string name="player_no_languages_found">言語が見つかりません</string>
     <string name="player_language_selected">選択中</string>
     <string name="player_recent_languages">最近使った言語</string>
     <string name="player_all_languages">すべての言語</string>

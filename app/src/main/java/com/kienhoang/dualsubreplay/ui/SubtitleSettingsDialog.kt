@@ -679,8 +679,6 @@ internal fun QuickLanguageSettingsDialog(
     originalVisibility: CaptionVisibility = CaptionVisibility.ALWAYS,
     translatedVisibility: CaptionVisibility = CaptionVisibility.ALWAYS,
     onCaptionVisibilityChange: (original: Boolean, visibility: CaptionVisibility) -> Unit = { _, _ -> },
-    captionFormat: CaptionFormat = CaptionFormat.SHORT_PHRASES,
-    onCaptionFormatChange: (CaptionFormat) -> Unit = {},
     onOpenWholeTranscript: (() -> Unit)? = null,
     onOpenMyTranscript: (() -> Unit)? = null,
     onDismiss: () -> Unit,
@@ -742,8 +740,6 @@ internal fun QuickLanguageSettingsDialog(
                 )
                 Spacer(Modifier.height(16.dp))
                 ShowWhilePlayingRow(originalVisibility, translatedVisibility, onCaptionVisibilityChange)
-                Spacer(Modifier.height(12.dp))
-                QuickCaptionFormatRow(captionFormat, onCaptionFormatChange)
                 val sleepTimerHere by rememberSleepTimerInQuickSettings()
                 if (sleepTimerHere) SleepTimerRow()
                 QuickPopupFooterLinks(onOpenWholeTranscript, onOpenMyTranscript, onOpenAllSettings)

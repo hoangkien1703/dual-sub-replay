@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Shader
+import android.view.KeyEvent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -17,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -25,18 +27,24 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
 import androidx.test.espresso.Espresso
 import androidx.test.platform.app.InstrumentationRegistry
+import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.ExploreVideo
 import com.kienhoang.dualsubreplay.data.VideoKeys
 import com.kienhoang.dualsubreplay.data.VideoPace
 import com.kienhoang.dualsubreplay.data.VideoTopic
+import com.kienhoang.dualsubreplay.data.videoLanguages
 import com.kienhoang.dualsubreplay.data.videoLevel
 import com.kienhoang.dualsubreplay.data.videoShelves
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
@@ -292,6 +300,56 @@ class ExploreVideoShelvesUiTest {
         composeRule.onNodeWithTag("explore_tab_files").performClick()
         composeRule.onNodeWithText("Files here").assertIsDisplayed()
         composeRule.runOnIdle { assertTrue(preferences.getBoolean(EXPLORE_FILES_TAB_PREFERENCE, false)) }
+    }
+
+    private val manyLanguages =
+        videos +
+            listOf("fr", "de", "es", "it", "pt", "ko", "ru").mapIndexed { index, language ->
+                video(20 + index, "A1", "Hello", "Room $language", VideoTopic.LIFE, VideoPace.SLOW, language = language)
+            }
+
+    /** The search stays at the edge, finds a language by typing, and the picked language's button comes into view. */
+    @Test
+    fun aLanguageOutOfSightIsFoundByTyping() {
+        showShelves(manyLanguages)
+        val search = composeRule.onNodeWithContentDescription(context.getString(R.string.player_search_languages))
+        search.assertIsDisplayed()
+        saveUiEvidence("explore-language-row-dark")
+        val last = videoLanguages(manyLanguages, "ja").last()
+        composeRule.onNodeWithTag("explore_language_$last").assertDoesNotExist()
+        search.performClick()
+        saveUiEvidence("explore-language-search-dark")
+        val field = composeRule.onNodeWithTag("language_search")
+        field.performTextInput("zzz")
+        composeRule.onNodeWithText(context.getString(R.string.player_no_languages_found)).assertIsDisplayed()
+        field.performTextReplacement(last)
+        composeRule.onNodeWithTag("language_option_explore_video_$last").performClick()
+        composeRule.onNodeWithTag("language_search").assertDoesNotExist()
+        composeRule.onNodeWithTag("explore_language_$last").assertIsDisplayed().assertIsSelected()
+        search.assertIsDisplayed()
+        saveUiEvidence("explore-language-picked-dark")
+        // The last button is whole: it ends before the search begins.
+        val button = composeRule.onNodeWithTag("explore_language_$last").getUnclippedBoundsInRoot()
+        assertTrue(button.right <= composeRule.onNodeWithTag("explore_language_search").getUnclippedBoundsInRoot().left)
+        composeRule.runOnIdle { assertEquals(last, preferences.getString(EXPLORE_VIDEO_LANGUAGE_PREFERENCE, null)) }
+        light()
+        saveUiEvidence("explore-language-picked-light")
+    }
+
+    /** A TV remote walks along the language buttons to the search and opens it. */
+    @Test
+    fun aRemoteReachesTheLanguageSearch() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        instrumentation.setInTouchMode(false)
+        showShelves(manyLanguages)
+        composeRule.onNodeWithTag("explore_language_ja").requestFocus()
+        repeat(videoLanguages(manyLanguages, "ja").size) {
+            instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_RIGHT)
+            composeRule.waitForIdle()
+        }
+        composeRule.onNodeWithTag("explore_language_search").assertIsFocused()
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_CENTER)
+        composeRule.onNodeWithTag("language_search").assertIsDisplayed()
     }
 
     @Test

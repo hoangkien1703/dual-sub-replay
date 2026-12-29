@@ -12,6 +12,7 @@
     <string name="player_retry_captions">Reintentar subtítulos</string>
     <string name="player_retry_full_transcript">Reintentar transcripción completa</string>
     <string name="player_search_languages">Buscar idiomas</string>
+    <string name="player_no_languages_found">No se encontraron idiomas</string>
     <string name="player_language_selected">Seleccionado</string>
     <string name="player_recent_languages">Recientes</string>
     <string name="player_all_languages">Todos los idiomas</string>

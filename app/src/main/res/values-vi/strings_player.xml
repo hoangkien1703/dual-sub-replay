@@ -12,6 +12,7 @@
     <string name="player_retry_captions">Thử tải lại phụ đề</string>
     <string name="player_retry_full_transcript">Thử lại bản chép lời đầy đủ</string>
     <string name="player_search_languages">Tìm ngôn ngữ</string>
+    <string name="player_no_languages_found">Không tìm thấy ngôn ngữ nào</string>
     <string name="player_language_selected">Đã chọn</string>
     <string name="player_recent_languages">Gần đây</string>
     <string name="player_all_languages">Tất cả ngôn ngữ</string>
