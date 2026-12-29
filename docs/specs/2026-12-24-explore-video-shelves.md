@@ -73,7 +73,8 @@ Reaches the APK, no label. Later PRs that change only the list can use `release:
 ## Later
 
 - lion737's other wishes: level steps, length, newest and channel came with
-  [the filters](2026-12-27-explore-video-filters.md); still open are most viewed and more languages, such as Russian.
+  [the filters](2026-12-27-explore-video-filters.md); Russian came on 2026-12-29 (see
+  Results); still open are most viewed and more languages.
 - Sorting by "Known %", the share of words you already know; playlists; videos suggested by people who use the app.
 - The Play build, after the launch and on the owner's word.
 
@@ -82,3 +83,8 @@ Reaches the APK, no label. Later PRs that change only the list can use `release:
 - Implementation & deviations: 187 videos in 7 languages (English, Japanese, Chinese, Korean, Spanish, French,
   German). Each was opened, and has captions in its own language, on 2026-12-24.
 - Validation (passed / failed / not run): see PR #569.
+- Russian, asked for by lion737 in Discussion #81: 36 videos from 8 channels, A1 to C1, every level the makers' own.
+  Each one played signed out and offered Russian captions on 2026-12-28; pace is measured from those captions. Left
+  out: talks that touch on war, politics, drugs or suicide, and levels off our steps, such as "B1+". Versions that
+  already have the shelves (v1.13.2 and later) show the new language without an update: their code accepts it, not
+  tried on a phone.

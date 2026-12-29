@@ -36,7 +36,7 @@ MAX_VIDEOS = 1000
 MAX_TITLE = 120
 MAX_CHANNEL = 60
 
-LANGUAGES = ("en", "ja", "de", "fr", "es", "zh", "ko")
+LANGUAGES = ("en", "ja", "de", "fr", "es", "zh", "ko", "ru")
 CEFR = ("A1", "A2", "B1", "B2", "C1", "C2")
 # A level is one step of a scale learners know, two neighbouring steps ("A2-B1"), or the maker's own word when they
 # gave no step. We never turn one scale into another, since nobody agrees how HSK or JLPT match the CEFR.
@@ -56,12 +56,14 @@ FIELDS = {"id", "language", "level", "level_from", "pace", "seconds", "published
 # Slow below the first number, fast from the second one, in words a minute while somebody speaks. Languages written
 # without spaces count characters (Japanese, Chinese) or syllable blocks (Korean). English: lectures and radio run at
 # about 125 to 170 words a minute and conversation faster (Tauroza & Allison 1990). The other rows are set the same
-# way and checked on this list's own easiest and hardest videos.
+# way and checked on this list's own easiest and hardest videos. Russian: what makers call "slow Russian" runs up to
+# about 105 words a minute, and a talk its makers call "fast" (iPCCcBAVpC8, not in the list) at 151.
 PACE_LIMITS = {
     "en": (120, 170),
     "de": (110, 155),
     "fr": (125, 175),
     "es": (120, 170),
+    "ru": (110, 150),
     "ja": (230, 340),
     "zh": (170, 250),
     "ko": (200, 300),
