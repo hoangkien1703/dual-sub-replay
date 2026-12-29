@@ -112,7 +112,7 @@ class ExploreVideoShelvesUiTest {
     @Before
     fun seed() {
         forget()
-        videos.forEachIndexed { index, video ->
+        manyLanguages.forEachIndexed { index, video ->
             TabThumbnails.put(pictureUrl(video), picture(index + 1).asImageBitmap())
         }
     }
@@ -304,8 +304,11 @@ class ExploreVideoShelvesUiTest {
 
     private val manyLanguages =
         videos +
-            listOf("fr", "de", "es", "it", "pt", "ko", "ru").mapIndexed { index, language ->
-                video(20 + index, "A1", "Hello", "Room $language", VideoTopic.LIFE, VideoPace.SLOW, language = language)
+            listOf("fr", "de", "es", "it", "pt", "ko", "ru").flatMapIndexed { index, language ->
+                // Two each, the smallest shelf.
+                listOf("A first walk in the city", "Breakfast with friends").mapIndexed { turn, title ->
+                    video(10 + index * 2 + turn, "A1", title, "Slow Stories", VideoTopic.LIFE, VideoPace.SLOW, language = language)
+                }
             }
 
     /** The search stays at the edge, finds a language by typing, and the picked language's button comes into view. */
@@ -318,11 +321,14 @@ class ExploreVideoShelvesUiTest {
         val last = videoLanguages(manyLanguages, "ja").last()
         composeRule.onNodeWithTag("explore_language_$last").assertDoesNotExist()
         search.performClick()
-        saveUiEvidence("explore-language-search-dark")
         val field = composeRule.onNodeWithTag("language_search")
+        field.assertIsDisplayed()
+        saveUiEvidence("explore-language-search-dark")
         field.performTextInput("zzz")
         composeRule.onNodeWithText(context.getString(R.string.player_no_languages_found)).assertIsDisplayed()
-        field.performTextReplacement(last)
+        field.performTextReplacement("rus")
+        composeRule.onNodeWithTag("language_option_explore_video_$last").assertIsDisplayed()
+        saveUiEvidence("explore-language-typed-dark")
         composeRule.onNodeWithTag("language_option_explore_video_$last").performClick()
         composeRule.onNodeWithTag("language_search").assertDoesNotExist()
         composeRule.onNodeWithTag("explore_language_$last").assertIsDisplayed().assertIsSelected()
