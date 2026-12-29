@@ -126,6 +126,48 @@ class PageTranscriptScriptsTest {
     }
 
     @Test
+    fun theTranscriptIsAskedForBeforeAnythingOnThePageIsPressed() {
+        val script = webPageTranscriptScript(target)
+        val ask = script.indexOf("if (state.askTranscript(job, target)) return;")
+        assertTrue(ask > 0)
+        assertTrue("Asked before the panel's button is looked for", ask < script.indexOf("button.click();"))
+        // One request per attempt, and never lines whose track is unknown.
+        assertTrue(script.contains("if (job.request) return job.request === 'asked'"))
+        assertTrue(script.contains("job.request = 'no-name';"))
+        assertTrue(script.contains("request: job.request || null,"))
+    }
+
+    @Test
+    fun theTranscriptRequestStaysOnYouTubeAndNeedsNoCaptionAddress() {
+        val script = WEB_PAGE_TRANSCRIPT_REQUEST_SCRIPT
+        assertTrue(script.contains("window.location.protocol !== 'https:'"))
+        assertTrue(script.contains("host.endsWith('.youtube.com')"))
+        val fetched = Regex("fetch\\(([^,]+),").findAll(script).map { it.groupValues[1] }.toList()
+        assertEquals(listOf("'/youtubei/v1/get_panel?prettyPrint=false'"), fetched)
+        assertFalse(script.contains("timedtext"))
+        assertFalse(script.contains("XMLHttpRequest"))
+        assertTrue(script.contains("text.length > $MAX_PAGE_TRANSCRIPT_LENGTH"))
+    }
+
+    @Test
+    fun aWorkingReplySaysHowYouTubeAnswered() {
+        fun raw(json: String) = JSONObject.quote(json)
+        assertEquals(
+            PageTranscriptReply.Working("panel-missing", "empty", "http-403", "empty 8, http-429 1"),
+            parsePageTranscriptReply(
+                raw(
+                    """{"status":"working","step":"panel-missing","token":"empty","request":"http-403",""" +
+                        """"answers":{"http-429":1,"empty":8,"<b>":3}}""",
+                ),
+            ),
+        )
+        assertEquals(PageTranscriptReply.Working(), parsePageTranscriptReply(raw("""{"status":"working","request":"A b","answers":{}}""")))
+        // Refused and empty answers are counted, never their text.
+        assertTrue(WEB_CAPTION_CAPTURE_SCRIPT.contains("capture.note(entry, 200, typeof text !== 'string' || !text.trim());"))
+        assertTrue(WEB_CAPTION_CAPTURE_SCRIPT.contains("capture.note(url, response.status, true);"))
+    }
+
+    @Test
     fun theJobAlsoTriesTheTrackAddressAsYouTubeGaveIt() {
         val script = webPageTranscriptScript(target)
         assertTrue(script.contains("state.download(target.baseUrl, target, false)"))

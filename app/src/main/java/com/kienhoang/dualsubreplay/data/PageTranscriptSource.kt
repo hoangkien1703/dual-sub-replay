@@ -87,11 +87,15 @@ internal fun learnedTokenFirst(
 internal sealed interface PageTranscriptReply {
     /**
      * Still working; [step] is `page-address`, `no-player` or `waiting-for-captions`. [token] says how
-     * the page's own proof-of-origin token went (`minting`, `sent`, `empty`, or what failed), when used.
+     * the page's own proof-of-origin token went (`minting`, `sent`, `empty`, or what failed), when used;
+     * [request] how its transcript request went (`asked`, `empty`, `http-403` and so on); [answers] how
+     * YouTube answered the page's caption requests ("empty 6, http-429 1").
      */
     data class Working(
         val step: String? = null,
         val token: String? = null,
+        val request: String? = null,
+        val answers: String? = null,
     ) : PageTranscriptReply
 
     /**
@@ -175,6 +179,12 @@ class PageTranscriptSource(
 
         /** How the page's own proof-of-origin token went, for the problem's detail. */
         @Volatile internal var token: String? = null
+
+        /** How the page's own transcript request went, for the problem's detail. */
+        @Volatile internal var transcriptRequest: String? = null
+
+        /** How YouTube answered the page's caption requests, for the problem's detail. */
+        @Volatile internal var answers: String? = null
     }
 
     internal class PageDocument(
@@ -381,6 +391,8 @@ class PageTranscriptSource(
             is PageTranscriptReply.Working -> {
                 reply.step?.let { request.step = it }
                 reply.token?.let { request.token = it }
+                reply.request?.let { request.transcriptRequest = it }
+                reply.answers?.let { request.answers = it }
             }
             is PageTranscriptReply.Done -> {
                 if (reply.text.length > MAX_PAGE_TRANSCRIPT_LENGTH) return
@@ -440,8 +452,13 @@ class PageTranscriptSource(
         reason: PageTranscriptProblem,
     ) {
         problemDetail =
-            listOfNotNull(request.found, request.step?.let { "step $it" }, request.token?.let { "page token $it" })
-                .joinToString(", ")
+            listOfNotNull(
+                request.found,
+                request.step?.let { "step $it" },
+                request.token?.let { "page token $it" },
+                request.transcriptRequest?.let { "transcript request $it" },
+                request.answers?.let { "caption answers $it" },
+            ).joinToString(", ")
                 .ifBlank { null }
         problem = request.videoId to reason
         // Fixed categories only, like the provider's: never page text or addresses in logcat.

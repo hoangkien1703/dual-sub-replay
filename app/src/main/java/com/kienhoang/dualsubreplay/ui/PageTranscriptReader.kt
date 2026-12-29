@@ -4,6 +4,7 @@ import android.os.SystemClock
 import android.webkit.WebView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import com.kienhoang.dualsubreplay.data.PageTranscriptSource
 import com.kienhoang.dualsubreplay.data.PageTranslationSource
 import kotlinx.coroutines.delay
@@ -52,6 +53,8 @@ internal fun PageTranscriptReader(
                     VideoOpenWatch.Shared.onStep(VideoOpenStep.PAGE_TOKEN, now)
                     webView.evaluateJavascript(WEB_PAGE_TOKEN_SCRIPT, null)
                 }
+                // The page's own transcript request, for when captions come back empty (GitHub builds; once per page).
+                if (target != null && !IS_PLAY_BUILD) webView.evaluateJavascript(WEB_PAGE_TRANSCRIPT_REQUEST_SCRIPT, null)
                 webView.evaluateJavascript(script) { rawValue ->
                     if (runningSince == started) runningSince = 0L
                     if (target == null) {

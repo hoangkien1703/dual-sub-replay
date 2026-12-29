@@ -990,7 +990,7 @@ internal val WEB_CAPTION_CAPTURE_SCRIPT: String =
           !(host === 'youtube.com' || host.endsWith('.youtube.com'))) return;
       const key = '$CAPTION_CAPTURE_STATE_KEY';
       if (window[key]) return;
-      const capture = window[key] = { tracks: {}, order: [], transcripts: {}, transcriptOrder: [], translations: {}, translationOrder: [] };
+      const capture = window[key] = { answers: {}, tracks: {}, order: [], transcripts: {}, transcriptOrder: [], translations: {}, translationOrder: [] };
       capture.pageVideo = function() {
         try {
           const address = new URL(window.location.href);
@@ -1029,7 +1029,17 @@ internal val WEB_CAPTION_CAPTURE_SCRIPT: String =
           return null;
         }
       };
+      // Counts how YouTube answered this video's caption requests, for the app's diagnostics only.
+      capture.note = function(entry, status, empty) {
+        if (entry.panel) return;
+        const videoId = entry.url.searchParams.get('v');
+        if (!capture.answers[videoId]) capture.answers = { [videoId]: {} };
+        const counts = capture.answers[videoId];
+        const code = status < 200 || status >= 300 ? 'http-' + Number(status) : empty ? 'empty' : 'full';
+        counts[code] = Math.min((counts[code] || 0) + 1, 99);
+      };
       capture.keep = function(entry, text) {
+        capture.note(entry, 200, typeof text !== 'string' || !text.trim());
         if (typeof text !== 'string' || !text.trim() || text.length > $MAX_PAGE_TRANSCRIPT_LENGTH) return;
         if (entry.panel) {
           if (!capture.transcripts[entry.panel]) capture.transcriptOrder.push(entry.panel);
@@ -1071,11 +1081,14 @@ internal val WEB_CAPTION_CAPTURE_SCRIPT: String =
           if (url) {
             request.addEventListener('load', function() {
               try {
-                if (request.status < 200 || request.status >= 300) return;
+                if (request.status < 200 || request.status >= 300) {
+                  capture.note(url, request.status, true);
+                  return;
+                }
                 const type = request.responseType;
                 if (type === '' || type === 'text') capture.keep(url, request.responseText);
-                else if (type === 'json' && request.response) capture.keep(url, JSON.stringify(request.response));
-                else if (type === 'arraybuffer' && request.response) capture.keep(url, new TextDecoder().decode(request.response));
+                else if (type === 'json') capture.keep(url, request.response ? JSON.stringify(request.response) : '');
+                else if (type === 'arraybuffer') capture.keep(url, request.response ? new TextDecoder().decode(request.response) : '');
               } catch (_) {}
             });
           }
@@ -1092,6 +1105,7 @@ internal val WEB_CAPTION_CAPTURE_SCRIPT: String =
               if (url) {
                 reply.then(function(response) {
                   if (response && response.ok) response.clone().text().then(function(text) { capture.keep(url, text); }, function() {});
+                  else if (response) capture.note(url, response.status, true);
                 }, function() {});
               }
             } catch (_) {}
@@ -1211,7 +1225,8 @@ internal const val PAGE_CAPTION_SWITCH_MS = 15_000
  * [PAGE_CAPTION_SWITCH_MS] it switches the page's captions to that track so the player does so, and
  * switches them back if nobody changed them since. After that it keeps watching, so captions the
  * player loads later (when the video plays, or live subtitles turn them on) still finish the job,
- * and, as the last resort, opens YouTube's own transcript panel (unfolding the description first
+ * and, as the last resort, asks for the lines of YouTube's own transcript panel (GitHub builds, see
+ * [WEB_PAGE_TRANSCRIPT_REQUEST_SCRIPT]) or opens that panel (unfolding the description first
  * when its button is hidden there) and takes the panel's reply or its shown lines. A
  * [PageCaptionTarget.panelOnly] target, for a page that listed no track, goes to the panel at once.
  */
@@ -1233,6 +1248,7 @@ internal fun webPageTranscriptScript(target: PageCaptionTarget): String {
           const key = '$PAGE_TRANSCRIPT_STATE_KEY';
           const state = window[key] || (window[key] = { jobs: {} });
           $PAGE_TRANSCRIPT_FUNCTIONS
+          $PAGE_TRANSCRIPT_REQUEST_FUNCTIONS
           $PAGE_TRANSCRIPT_PANEL_FUNCTIONS
           Object.keys(state.jobs).forEach(function(id) {
             if (id === target.attempt) return;
@@ -1253,7 +1269,9 @@ internal fun webPageTranscriptScript(target: PageCaptionTarget): String {
             generated: !!job.generated,
             panel: !!job.panel,
             token: job.token || null,
-            via: job.via || null
+            via: job.via || null,
+            request: job.request || null,
+            answers: capture.answers[target.videoId] || null
           });
         })();
         """.trimIndent()
@@ -1466,6 +1484,8 @@ private val PAGE_TRANSCRIPT_PANEL_FUNCTIONS =
         job.step = 'panel-reading';
         return;
       }
+      // GitHub builds ask for the panel's lines first: YouTube's mobile page may have no button for it.
+      if (state.askTranscript(job, target)) return;
       const now = Date.now();
       if ((job.panelTries || 0) >= $PANEL_OPEN_TRIES) {
         job.step = 'panel-missing';
@@ -1657,7 +1677,10 @@ internal fun parsePageTranscriptReply(rawValue: String?): PageTranscriptReply {
     // Android's org.json reads a JSON null as "null" through optString.
     val token = (json.opt("token") as? String)?.takeIf { it.matches(Regex("[a-z0-9-]{1,40}")) }
     val text = json.optString("text")
-    if (json.optString("status") != "done" || text.isBlank()) return PageTranscriptReply.Working(step, token)
+    if (json.optString("status") != "done" || text.isBlank()) {
+        val request = (json.opt("request") as? String)?.takeIf { it.matches(Regex("[a-z0-9-]{1,40}")) }
+        return PageTranscriptReply.Working(step, token, request, captionAnswers(json.optJSONObject("answers")))
+    }
     return PageTranscriptReply.Done(
         text,
         json.optString("languageCode").takeIf { it.matches(Regex("[a-zA-Z]{2,3}(-[a-zA-Z0-9]+)*")) },
@@ -1666,6 +1689,17 @@ internal fun parsePageTranscriptReply(rawValue: String?): PageTranscriptReply {
         via = (json.opt("via") as? String)?.takeIf { it in PAGE_TRANSCRIPT_VIAS },
     )
 }
+
+/** How YouTube answered the page's caption requests, as in "empty 6, http-429 1"; fixed codes and counts only. */
+private fun captionAnswers(counts: JSONObject?): String? =
+    counts
+        ?.keys()
+        ?.asSequence()
+        ?.filter { it.matches(Regex("full|empty|http-[0-9]{1,3}")) }
+        ?.sorted()
+        ?.take(4)
+        ?.joinToString(", ") { "$it ${counts.optInt(it).coerceIn(0, 99)}" }
+        ?.ifEmpty { null }
 
 /** How [webPageTranscriptScript] may say it got the document. */
 private val PAGE_TRANSCRIPT_VIAS = setOf("address", "token", "player", "panel")

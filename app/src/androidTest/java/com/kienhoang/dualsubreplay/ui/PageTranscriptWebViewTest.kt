@@ -22,6 +22,7 @@ import java.io.ByteArrayInputStream
 import java.util.Collections
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 
 /**
@@ -101,6 +102,26 @@ class PageTranscriptWebViewTest {
             assertTrue("The description was unfolded, then the transcript opened: $clicks", clicks.startsWith("more,transcript"))
         }
 
+    @Test
+    fun thePageAsksForTheTranscriptWhenEveryCaptionAnswerIsEmpty() =
+        withOfflinePage(
+            // A report of 2026-12-29: two tracks are listed, every caption request comes back
+            // empty (the player's own too), and YouTube's mobile page has no transcript button.
+            OFFLINE_PAGE
+                .replace("pot=TOKEN", "pot=REFUSED")
+                .replace("var currentTrack = {};", "var currentTrack = {}; " + PAGE_CONFIG),
+            PageFirstCaptionProvider(PageTranscriptSource.Shared, RefusedDownload()),
+        ) { model, _, _ ->
+            compose.waitUntil(60_000) { model.state.value.resolvedSourceLanguage == "zh-Hans" && !model.state.value.liveFallback }
+            assertEquals(null, model.state.value.fullTranscriptProblem)
+            // YouTube first shows another track (English): the wanted one is picked from the panel's own menu.
+            val lines =
+                model.state.value.segments
+                    .joinToString(" ") { it.originalText }
+            assertTrue("The wanted track's lines: $lines", lines.contains("你好") && lines.contains("再见"))
+            assertFalse("Never the other track's: $lines", lines.contains("Hello"))
+        }
+
     private fun withOfflinePage(
         offlinePage: String,
         provider: CaptionProvider,
@@ -125,6 +146,7 @@ class PageTranscriptWebViewTest {
         lateinit var model: AppViewModel
         instrumentation.runOnMainSync { model = AppViewModel(application, provider) }
         val page = AtomicReference<WebView>()
+        val panelRequests = AtomicInteger()
         val captionRequests = Collections.synchronizedList(mutableListOf<String>())
         try {
             compose.setContent {
@@ -133,6 +155,11 @@ class PageTranscriptWebViewTest {
                         page.compareAndSet(null, view)
                         val url = request.url
                         when {
+                            // YouTube shows the track it prefers first; the second request names the wanted one.
+                            url.path == "/youtubei/v1/get_panel" -> {
+                                val reply = if (panelRequests.getAndIncrement() == 0) OTHER_TRACK_PANEL else WANTED_TRACK_PANEL
+                                WebResourceResponse("application/json", "UTF-8", ByteArrayInputStream(reply.toByteArray()))
+                            }
                             url.path == "/youtubei/v1/get_transcript" ->
                                 WebResourceResponse("application/json", "UTF-8", ByteArrayInputStream(PANEL_REPLY.toByteArray()))
                             url.path == "/api/timedtext" -> {
@@ -202,6 +229,30 @@ class PageTranscriptWebViewTest {
                 """{"body":{"transcriptSegmentListRenderer":{"initialSegments":[""" +
                 """{"transcriptSegmentRenderer":{"startMs":"0","endMs":"1500","snippet":{"runs":[{"text":"你好"}]}}},""" +
                 """{"transcriptSegmentRenderer":{"startMs":"2000","endMs":"3500","snippet":{"runs":[{"text":"再见"}]}}}]}}}}}}}}]}"""
+
+        private const val PAGE_CONFIG =
+            "window.ytcfg = {get: function(name) { return name === 'INNERTUBE_CONTEXT' ? {client: {hl: 'en'}} : undefined; }};"
+
+        private val OTHER_TRACK_PANEL = transcriptPanel(selected = "English", 0.08 to "Hello", 2.0 to "Goodbye")
+        private val WANTED_TRACK_PANEL = transcriptPanel(selected = "Chinese (auto-generated)", 0.08 to "你好", 2.0 to "再见")
+
+        /** The reply of YouTube's transcript panel, December 2026: a language menu, then timed lines. */
+        private fun transcriptPanel(
+            selected: String,
+            vararg lines: Pair<Double, String>,
+        ): String {
+            val menu =
+                listOf("English", "Chinese (auto-generated)").joinToString(",") { name ->
+                    """{"listItemViewModel":{"title":{"content":"$name"},"isSelected":${name == selected},"onTap":""" +
+                        """{"refreshPanelEndpoint":{"reloadContinuationData":{"continuation":"next-${name.length}"}}}}}"""
+                }
+            val items =
+                lines.joinToString(",") { (start, text) ->
+                    """{"macroMarkersPanelItemViewModel":{"onTap":{"innertubeCommand":{"watchEndpoint":{"startTimeSeconds":$start}}},""" +
+                        """"item":{"timelineItemViewModel":{"contentItems":[{"transcriptSegmentViewModel":{"simpleText":"$text"}}]}}}}"""
+                }
+            return """{"content":{"engagementPanelSectionListRenderer":{"header":{"listItems":[$menu]},"content":{"contents":[$items]}}}}"""
+        }
 
         /** A folded description whose transcript button opens YouTube's transcript panel. */
         private val PANEL_PAGE_PART =
