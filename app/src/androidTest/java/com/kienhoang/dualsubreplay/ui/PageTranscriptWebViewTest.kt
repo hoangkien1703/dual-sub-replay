@@ -233,7 +233,7 @@ class PageTranscriptWebViewTest {
             "{baseUrl: 'https://www.youtube.com/api/timedtext?v=abcdefghijk&lang=fr&exp=xpe', " +
                 "languageCode: 'fr', vssId: '.fr', name: {simpleText: 'French'}}"
 
-        /** YouTube's page settings; the language of a transcript request joins its address for the interceptor, which can't see bodies. */
+        /** The page's settings. A transcript request's language joins its address, as the interceptor can't see bodies. */
         private const val PAGE_CONFIG =
             "window.ytcfg = {get: function(name) { return name === 'INNERTUBE_CONTEXT' ? {client: {hl: 'en'}} : undefined; }}; " +
                 "const send = window.fetch; window.fetch = function(url, options) { return send.call(window, " +

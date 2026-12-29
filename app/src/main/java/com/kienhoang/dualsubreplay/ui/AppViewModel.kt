@@ -66,6 +66,7 @@ import com.kienhoang.dualsubreplay.data.YouTubeUrlParser
 import com.kienhoang.dualsubreplay.data.applyAiSentenceBreaks
 import com.kienhoang.dualsubreplay.data.captionDownloadProblem
 import com.kienhoang.dualsubreplay.data.captionLineStep
+import com.kienhoang.dualsubreplay.data.captionProblemCode
 import com.kienhoang.dualsubreplay.data.createSiteCaptionProvider
 import com.kienhoang.dualsubreplay.data.immersionLanguage
 import com.kienhoang.dualsubreplay.data.isYouTubeVideoId
