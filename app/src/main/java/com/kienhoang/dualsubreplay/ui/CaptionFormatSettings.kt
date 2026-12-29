@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.ui.theme.FilterChip
 
+/** The caption format choice in full Settings, with its one-line hint. */
 @Composable
 internal fun CaptionFormatSettings(
     format: CaptionFormat,
