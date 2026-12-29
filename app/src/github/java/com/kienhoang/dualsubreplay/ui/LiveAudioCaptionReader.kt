@@ -29,13 +29,13 @@ import com.kienhoang.dualsubreplay.assistant.AiLiveTranscriber
 import com.kienhoang.dualsubreplay.assistant.AiProvider
 import com.kienhoang.dualsubreplay.assistant.AiSubtitleException
 import com.kienhoang.dualsubreplay.assistant.AiSubtitleProblem
-import com.kienhoang.dualsubreplay.assistant.KeystoreSecretCipher
 import com.kienhoang.dualsubreplay.assistant.LIVE_TRANSCRIBE_MODELS
 import com.kienhoang.dualsubreplay.assistant.LIVE_TRANSCRIBE_SESSION_MS
 import com.kienhoang.dualsubreplay.assistant.LiveTranscriptEvent
 import com.kienhoang.dualsubreplay.assistant.LiveTranscriptSession
 import com.kienhoang.dualsubreplay.assistant.SharedPreferencesSecretStorage
 import com.kienhoang.dualsubreplay.assistant.StoredGeminiKeys
+import com.kienhoang.dualsubreplay.assistant.aiKeyCipher
 import com.kienhoang.dualsubreplay.data.HybridVadDetector
 import com.kienhoang.dualsubreplay.data.LIVE_AUDIO_SEND_RATE
 import com.kienhoang.dualsubreplay.data.LiveAudioDrain
@@ -134,7 +134,7 @@ private class LiveAudioWork(
 ) {
     val keys =
         StoredGeminiKeys(
-            AiKeyStore(SharedPreferencesSecretStorage(context.getSharedPreferences(AI_KEYS_PREFERENCES, 0)), KeystoreSecretCipher()),
+            AiKeyStore(SharedPreferencesSecretStorage(context.getSharedPreferences(AI_KEYS_PREFERENCES, 0)), aiKeyCipher()),
         )
     val transcriber by lazy { AiLiveTranscriber() }
     val videoId: String get() = request.videoId

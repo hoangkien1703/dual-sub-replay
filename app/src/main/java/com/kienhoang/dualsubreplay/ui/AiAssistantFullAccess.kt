@@ -198,6 +198,7 @@ internal class AiFullAccessActions(
         val service = string(provider.labelRes)
         return when (added) {
             AiKeyAdded.Full -> AiActionOutcome.Refused("${provider.key} already has $MAX_AI_KEYS_PER_SERVICE keys.")
+            AiKeyAdded.NotSaved -> AiActionOutcome.Refused("This phone couldn't lock the key safely, so it was not saved.")
             is AiKeyAdded.Saved ->
                 if (added.existing) {
                     AiActionOutcome.Done(

@@ -17,9 +17,9 @@ import com.kienhoang.dualsubreplay.assistant.AiKeyStore
 import com.kienhoang.dualsubreplay.assistant.AiSubtitleProblem
 import com.kienhoang.dualsubreplay.assistant.AiTranslationThinking
 import com.kienhoang.dualsubreplay.assistant.AiVideoSubtitleMaker
-import com.kienhoang.dualsubreplay.assistant.KeystoreSecretCipher
 import com.kienhoang.dualsubreplay.assistant.SharedPreferencesSecretStorage
 import com.kienhoang.dualsubreplay.assistant.StoredGeminiKeys
+import com.kienhoang.dualsubreplay.assistant.aiKeyCipher
 import com.kienhoang.dualsubreplay.assistant.aiTranslationModel
 import com.kienhoang.dualsubreplay.data.AI_SENTENCE_BREAKS_PREFERENCE
 import com.kienhoang.dualsubreplay.data.AI_SENTENCE_BREAK_TIMEOUT_MS
@@ -153,7 +153,7 @@ class AppViewModel internal constructor(
             StoredGeminiKeys(
                 AiKeyStore(
                     SharedPreferencesSecretStorage(application.getSharedPreferences(AI_KEYS_PREFERENCES, 0)),
-                    KeystoreSecretCipher(),
+                    aiKeyCipher(),
                 ),
             ),
             aiTransport,

@@ -4,9 +4,12 @@ import android.content.SharedPreferences
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import androidx.core.content.edit
+import java.io.IOException
 import java.security.GeneralSecurityException
 import java.security.KeyStore
+import java.security.ProviderException
 import java.util.Base64
+import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -23,12 +26,23 @@ private const val HINT_PREFIX = "hint_"
 private const val CHECKED_PREFIX = "checked_"
 private const val HINT_LENGTH = 4
 
-/** Locks and unlocks small secrets. The app uses [KeystoreSecretCipher]; tests use a stand-in. */
+/**
+ * Locks and unlocks small secrets. The app uses [KeystoreSecretCipher]; tests use a stand-in. Both calls throw only a
+ * [GeneralSecurityException] when they fail.
+ */
 internal interface SecretCipher {
     fun encrypt(plain: ByteArray): ByteArray
 
     fun decrypt(sealed: ByteArray): ByteArray
 }
+
+/**
+ * The phone's Keystore refused to work, which says nothing about the stored secret: it may open again after a restart,
+ * so nobody may delete it because of this.
+ */
+internal class KeystoreRefusedException(
+    cause: Exception,
+) : GeneralSecurityException("The phone's Keystore refused.", cause)
 
 /** A small key-value file; SharedPreferences in the app, a map in tests. */
 internal interface SecretStorage {
@@ -57,27 +71,35 @@ internal class SharedPreferencesSecretStorage(
 /**
  * AES-256-GCM with a key generated inside the Android Keystore. The app can ask the Keystore to
  * encrypt and decrypt, but the key itself can never be read out, copied or backed up. The stored
- * form is the 12-byte IV followed by the ciphertext and tag.
+ * form is the 12-byte IV followed by the ciphertext and tag. A Keystore that refuses gives a
+ * [KeystoreRefusedException]; any other failure means the secret can never be opened again.
  */
 internal class KeystoreSecretCipher(
     private val alias: String = "dualsub_ai_api_keys",
 ) : SecretCipher {
-    override fun encrypt(plain: ByteArray): ByteArray {
-        val cipher = Cipher.getInstance(TRANSFORMATION)
-        cipher.init(Cipher.ENCRYPT_MODE, key())
-        return cipher.iv + cipher.doFinal(plain)
-    }
+    override fun encrypt(plain: ByteArray): ByteArray =
+        askKeystore {
+            val cipher = Cipher.getInstance(TRANSFORMATION)
+            cipher.init(Cipher.ENCRYPT_MODE, savedKey() ?: newKey())
+            cipher.iv + cipher.doFinal(plain)
+        }
 
     override fun decrypt(sealed: ByteArray): ByteArray {
         if (sealed.size <= IV_BYTES) throw GeneralSecurityException("The stored key is too short.")
-        val cipher = Cipher.getInstance(TRANSFORMATION)
-        cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(TAG_BITS, sealed, 0, IV_BYTES))
-        return cipher.doFinal(sealed, IV_BYTES, sealed.size - IV_BYTES)
+        val key = askKeystore { savedKey() } ?: throw GeneralSecurityException("The key that locked this is gone.")
+        return askKeystore {
+            val cipher = Cipher.getInstance(TRANSFORMATION)
+            cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(TAG_BITS, sealed, 0, IV_BYTES))
+            cipher.doFinal(sealed, IV_BYTES, sealed.size - IV_BYTES)
+        }
     }
 
-    private fun key(): SecretKey {
+    private fun savedKey(): SecretKey? {
         val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
-        (keyStore.getKey(alias, null) as? SecretKey)?.let { return it }
+        return keyStore.getKey(alias, null) as? SecretKey
+    }
+
+    private fun newKey(): SecretKey {
         val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE)
         generator.init(
             KeyGenParameterSpec
@@ -99,6 +121,53 @@ internal class KeystoreSecretCipher(
     }
 }
 
+/**
+ * Some phones' Keystores fail with exceptions of other kinds, which would close the app (issue #616), so every kind they
+ * use becomes a [KeystoreRefusedException]. A wrong tag stays as it is: the Keystore worked, the stored text is not ours.
+ */
+internal inline fun <T> askKeystore(work: () -> T): T =
+    try {
+        work()
+    } catch (wrongTag: AEADBadTagException) {
+        throw wrongTag
+    } catch (error: GeneralSecurityException) {
+        throw KeystoreRefusedException(error)
+    } catch (error: ProviderException) {
+        throw KeystoreRefusedException(error)
+    } catch (error: IllegalStateException) {
+        throw KeystoreRefusedException(error)
+    } catch (error: IOException) {
+        throw KeystoreRefusedException(error)
+    }
+
+/**
+ * Locks with [main]; when the phone refuses that key, with [spare], a second key of its own. A phone whose first
+ * Keystore key broke could otherwise never save anything again, and replacing that key would lose everything it locked.
+ */
+internal class SpareKeyCipher(
+    private val main: SecretCipher,
+    private val spare: SecretCipher,
+) : SecretCipher {
+    override fun encrypt(plain: ByteArray): ByteArray = withSpare { it.encrypt(plain) }
+
+    override fun decrypt(sealed: ByteArray): ByteArray = withSpare { it.decrypt(sealed) }
+
+    /** When both fail, a refusal wins: as long as one key could not be asked, the secret may still open later. */
+    private inline fun withSpare(work: (SecretCipher) -> ByteArray): ByteArray =
+        try {
+            work(main)
+        } catch (first: GeneralSecurityException) {
+            try {
+                work(spare)
+            } catch (second: GeneralSecurityException) {
+                throw if (first !is KeystoreRefusedException && second is KeystoreRefusedException) second else first
+            }
+        }
+}
+
+/** The cipher for the user's AI and search keys. */
+internal fun aiKeyCipher(): SecretCipher = SpareKeyCipher(KeystoreSecretCipher(), KeystoreSecretCipher("dualsub_ai_api_keys_spare"))
+
 /** What reading a saved key gave: the key, nothing saved, or a key this phone can no longer unlock. */
 internal sealed interface StoredAiKey {
     data class Found(
@@ -107,7 +176,10 @@ internal sealed interface StoredAiKey {
 
     data object Missing : StoredAiKey
 
-    /** The Keystore lost its key (for example after a security reset); the user pastes the key again. */
+    /**
+     * The Keystore lost its key (for example after a security reset) or refuses to use it; the user pastes the key again.
+     * Only a key that can never be opened again is removed.
+     */
     data object Unreadable : StoredAiKey
 }
 
@@ -124,7 +196,7 @@ internal data class AiSavedKey(
     val checkedSetup: String? = null,
 )
 
-/** What adding a key gave: its id (a key saved before keeps its own), or [Full]. */
+/** What adding a key gave: its id (a key saved before keeps its own), or why it was not saved. */
 internal sealed interface AiKeyAdded {
     data class Saved(
         val id: String,
@@ -133,6 +205,9 @@ internal sealed interface AiKeyAdded {
     ) : AiKeyAdded
 
     data object Full : AiKeyAdded
+
+    /** The phone could not lock the key, and a key is never stored unlocked; the other keys are untouched. */
+    data object NotSaved : AiKeyAdded
 }
 
 /**
@@ -163,23 +238,27 @@ internal class AiKeyStore(
             }
         }
 
-    /** Saves [apiKey] after the service's other keys; the same key saved again keeps its place. */
+    /**
+     * Saves [apiKey] after the service's other keys; the same key saved again keeps its place. Pasted again because the
+     * phone refuses to open it, it takes the place of the one that stays locked.
+     */
     fun add(
         provider: AiProvider,
         apiKey: String,
     ): AiKeyAdded {
         val trimmed = apiKey.trim()
         require(trimmed.isNotEmpty())
-        keys(provider)
-            .filter { it.hint == trimmed.takeLast(HINT_LENGTH) }
-            .firstOrNull { (load(provider, it.id) as? StoredAiKey.Found)?.key == trimmed }
-            ?.let { return AiKeyAdded.Saved(it.id, existing = true) }
-        // Read again: a saved key the phone could no longer unlock was just removed.
+        val sameEnding = keys(provider).filter { it.hint == trimmed.takeLast(HINT_LENGTH) }.associate { it.id to load(provider, it.id) }
+        sameEnding.entries
+            .firstOrNull { (_, stored) -> stored == StoredAiKey.Found(trimmed) }
+            ?.let { return AiKeyAdded.Saved(it.key, existing = true) }
+        // Read again: a saved key that can never be opened was just removed.
         val current = keys(provider)
-        if (current.size >= MAX_AI_KEYS_PER_SERVICE) return AiKeyAdded.Full
+        val locked = current.map { it.id }.filter { sameEnding[it] == StoredAiKey.Unreadable }
+        if (current.size - locked.size >= MAX_AI_KEYS_PER_SERVICE) return AiKeyAdded.Full
         val taken = current.map { it.id }.toSet() + LEGACY_KEY_ID
         val id = if (current.isEmpty()) LEGACY_KEY_ID else generateSequence(newId).first { it !in taken }
-        val sealed = Base64.getEncoder().encodeToString(cipher.encrypt(trimmed.toByteArray(Charsets.UTF_8)))
+        val sealed = cipher.seal(trimmed) ?: return AiKeyAdded.NotSaved
         storage.put(
             mapOf(
                 name(KEY_PREFIX, provider, id) to sealed,
@@ -188,6 +267,7 @@ internal class AiKeyStore(
                 ORDER_PREFIX + provider.key to (current.map { it.id } + id).joinToString(ORDER_SEPARATOR),
             ),
         )
+        locked.forEach { remove(provider, it) }
         return AiKeyAdded.Saved(id, existing = false)
     }
 
@@ -198,6 +278,8 @@ internal class AiKeyStore(
         val sealed = storage.get(name(KEY_PREFIX, provider, id)) ?: return StoredAiKey.Missing
         return try {
             StoredAiKey.Found(String(cipher.decrypt(Base64.getDecoder().decode(sealed)), Charsets.UTF_8))
+        } catch (_: KeystoreRefusedException) {
+            StoredAiKey.Unreadable
         } catch (_: GeneralSecurityException) {
             remove(provider, id)
             StoredAiKey.Unreadable
@@ -270,6 +352,14 @@ internal class AiKeyStore(
     }
 }
 
+/** [text] locked for storage, or null when the phone could not lock it. */
+private fun SecretCipher.seal(text: String): String? =
+    try {
+        Base64.getEncoder().encodeToString(encrypt(text.toByteArray(Charsets.UTF_8)))
+    } catch (_: GeneralSecurityException) {
+        null
+    }
+
 /**
  * The Tavily search key, encrypted like the AI keys in the same file, so backups leave it out too.
  * One key; saving another replaces it.
@@ -281,17 +371,21 @@ internal class AiSearchKeyStore(
     /** The last 4 characters of the saved key, or null when none is saved. */
     fun hint(): String? = storage.get(TAVILY_KEY)?.let { storage.get(TAVILY_HINT).orEmpty() }
 
-    fun save(key: String) {
+    /** False when the phone could not lock the key; the key saved before then stays. */
+    fun save(key: String): Boolean {
         val trimmed = key.trim()
         require(trimmed.isNotEmpty())
-        val sealed = Base64.getEncoder().encodeToString(cipher.encrypt(trimmed.toByteArray(Charsets.UTF_8)))
+        val sealed = cipher.seal(trimmed) ?: return false
         storage.put(mapOf(TAVILY_KEY to sealed, TAVILY_HINT to trimmed.takeLast(HINT_LENGTH)))
+        return true
     }
 
     fun load(): StoredAiKey {
         val sealed = storage.get(TAVILY_KEY) ?: return StoredAiKey.Missing
         return try {
             StoredAiKey.Found(String(cipher.decrypt(Base64.getDecoder().decode(sealed)), Charsets.UTF_8))
+        } catch (_: KeystoreRefusedException) {
+            StoredAiKey.Unreadable
         } catch (_: GeneralSecurityException) {
             remove()
             StoredAiKey.Unreadable

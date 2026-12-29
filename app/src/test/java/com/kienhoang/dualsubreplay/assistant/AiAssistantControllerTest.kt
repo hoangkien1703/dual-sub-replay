@@ -89,7 +89,8 @@ class AiAssistantControllerTest {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     private val transport = FakeTransport()
     private val secrets = MapStorage()
-    private val keyStore = AiKeyStore(secrets, FakeCipher())
+    private val cipher = FakeCipher()
+    private val keyStore = AiKeyStore(secrets, cipher)
     private val settings = MemorySettings()
     private val history = MemoryHistory()
     private val memoryStore = InMemoryAiMemoryStorage()
@@ -117,6 +118,7 @@ class AiAssistantControllerTest {
             },
             busyRetryDelaysMs = busyRetries,
             memoryStorage = memoryStore,
+            searchKeys = AiSearchKeyStore(secrets, cipher),
         )
 
     private fun savedChat(
@@ -655,6 +657,47 @@ class AiAssistantControllerTest {
         assertEquals(AiConnectionTest.Passed, state.connectionTest)
         assertTrue(state.ready)
         assertEquals(second, state.keyInUse(AiProvider.GEMINI))
+    }
+
+    /** Issue #616: an OPPO phone's Keystore refused, and saving a key closed the app. */
+    @Test
+    fun aKeyThePhoneCannotLockSaysSoAndCanBeAddedAgain() {
+        checkedGeminiKey()
+        val controller = controller()
+        cipher.refuses = true
+        controller.saveKey(secondGeminiKey)
+        assertTrue(controller.state.value.keyNotSaved)
+        assertEquals(AiConnectionTest.Idle, controller.state.value.connectionTest)
+        assertEquals(
+            listOf("rstu"),
+            controller.state.value.currentKeys
+                .map { it.hint },
+        )
+        assertTrue(transport.requests.isEmpty())
+        cipher.refuses = false
+        assertTrue(controller.state.value.ready)
+        controller.saveKey(secondGeminiKey)
+        assertFalse(controller.state.value.keyNotSaved)
+        assertEquals(
+            listOf("rstu", "wxyz"),
+            controller.state.value.currentKeys
+                .map { it.hint },
+        )
+    }
+
+    @Test
+    fun aTavilyKeyThePhoneCannotLockPutsTheSearchBack() {
+        val controller = controller()
+        cipher.refuses = true
+        assertTrue(controller.saveTavilyKey("tvly-dev-abcdefghijkl9876"))
+        assertTrue(controller.state.value.keyNotSaved)
+        assertNull(controller.state.value.tavilyKeyHint)
+        assertEquals(AiWebSearchMode.OFF, settings.value.webSearch)
+        cipher.refuses = false
+        assertTrue(controller.saveTavilyKey("tvly-dev-abcdefghijkl9876"))
+        assertFalse(controller.state.value.keyNotSaved)
+        assertEquals("9876", controller.state.value.tavilyKeyHint)
+        assertEquals(AiWebSearchMode.TAVILY, settings.value.webSearch)
     }
 
     @Test

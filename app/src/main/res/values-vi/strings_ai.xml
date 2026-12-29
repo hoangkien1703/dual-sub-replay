@@ -66,6 +66,7 @@
     <string name="ai_key_not_a_key">Đây có vẻ không phải là một khóa đầy đủ. Hãy sao chép lại.</string>
     <string name="ai_error_no_key">Hãy thêm khóa AI (API key) trước.</string>
     <string name="ai_error_key_unreadable">Không thể mở khóa đã lưu trên điện thoại này nữa. Hãy dán lại khóa.</string>
+    <string name="ai_error_key_not_saved">Điện thoại này không mã hóa được khóa một cách an toàn nên khóa chưa được lưu. Hãy khởi động lại điện thoại rồi dán lại khóa.</string>
     <string name="ai_error_bad_address">Địa chỉ dịch vụ phải bắt đầu bằng https://.</string>
     <string name="ai_error_invalid_key">Dịch vụ AI đã từ chối khóa. Hãy kiểm tra xem bạn đã sao chép đủ khóa chưa.</string>
     <string name="ai_error_no_credit">Dịch vụ AI báo bạn đã dùng hết hạn mức. Hạn mức miễn phí sẽ được làm mới sau một lúc; tài khoản trả phí cần nạp thêm tín dụng.</string>

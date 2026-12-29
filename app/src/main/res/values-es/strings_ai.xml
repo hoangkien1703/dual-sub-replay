@@ -66,6 +66,7 @@
     <string name="ai_key_not_a_key">Esto no parece una clave completa. Vuelve a copiarla.</string>
     <string name="ai_error_no_key">Primero añade una clave de IA (API key).</string>
     <string name="ai_error_key_unreadable">La clave guardada ya no se puede desbloquear en este teléfono. Vuelve a pegarla.</string>
+    <string name="ai_error_key_not_saved">Este teléfono no pudo proteger la clave, así que no se guardó. Reinicia el teléfono y vuelve a pegar la clave.</string>
     <string name="ai_error_bad_address">La dirección del servicio debe empezar por https://.</string>
     <string name="ai_error_invalid_key">El servicio de IA rechazó la clave. Comprueba que la copiaste entera.</string>
     <string name="ai_error_no_credit">El servicio de IA dice que agotaste tu límite. Los límites gratuitos se renuevan al cabo de un rato; las cuentas de pago necesitan saldo.</string>

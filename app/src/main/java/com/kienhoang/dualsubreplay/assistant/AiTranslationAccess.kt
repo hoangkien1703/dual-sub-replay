@@ -196,7 +196,7 @@ internal fun Context.aiTranslationModel(
     aiTranslationModel(
         readAiAssistantSettings(getSharedPreferences(AI_SETTINGS_PREFERENCES, 0)),
         chosenModel,
-        AiKeyStore(SharedPreferencesSecretStorage(getSharedPreferences(AI_KEYS_PREFERENCES, 0)), KeystoreSecretCipher()),
+        AiKeyStore(SharedPreferencesSecretStorage(getSharedPreferences(AI_KEYS_PREFERENCES, 0)), aiKeyCipher()),
         transport,
         thinking = thinking,
         urgent = urgent,

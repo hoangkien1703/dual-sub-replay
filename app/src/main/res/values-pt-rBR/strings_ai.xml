@@ -66,6 +66,7 @@
     <string name="ai_key_not_a_key">Isso não parece uma chave completa. Copie de novo.</string>
     <string name="ai_error_no_key">Adicione uma chave de IA (API key) primeiro.</string>
     <string name="ai_error_key_unreadable">A chave salva não pode mais ser desbloqueada neste celular. Cole-a de novo.</string>
+    <string name="ai_error_key_not_saved">Este celular não conseguiu proteger a chave, então ela não foi salva. Reinicie o celular e cole a chave de novo.</string>
     <string name="ai_error_bad_address">O endereço do serviço precisa começar com https://.</string>
     <string name="ai_error_invalid_key">O serviço de IA recusou a chave. Confira se você copiou a chave inteira.</string>
     <string name="ai_error_no_credit">O serviço de IA diz que seu limite acabou. Limites gratuitos se renovam depois de um tempo; contas pagas precisam de créditos.</string>

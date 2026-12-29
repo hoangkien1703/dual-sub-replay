@@ -31,7 +31,7 @@ class AiAssistantViewModel(
         AiAssistantController(
             scope = viewModelScope,
             transport = transport,
-            keyStore = AiKeyStore(secrets, KeystoreSecretCipher()),
+            keyStore = AiKeyStore(secrets, aiKeyCipher()),
             settingsStorage =
                 object : AiSettingsStorage {
                     override fun load() = readAiAssistantSettings(settingsPreferences)
@@ -53,7 +53,7 @@ class AiAssistantViewModel(
 
                     override fun save(data: AiMemoryData) = memory.save(data)
                 },
-            searchKeys = AiSearchKeyStore(secrets, KeystoreSecretCipher()),
+            searchKeys = AiSearchKeyStore(secrets, aiKeyCipher()),
             poster = transport,
             guide = { parsedGuide },
         )

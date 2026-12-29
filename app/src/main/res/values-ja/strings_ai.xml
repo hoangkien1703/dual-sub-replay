@@ -66,6 +66,7 @@
     <string name="ai_key_not_a_key">完全なキーではないようです。もう一度コピーしてください。</string>
     <string name="ai_error_no_key">先に AI キー (API キー) を追加してください。</string>
     <string name="ai_error_key_unreadable">保存したキーをこのスマートフォンで復号できなくなりました。もう一度貼り付けてください。</string>
+    <string name="ai_error_key_not_saved">このスマートフォンでキーを安全に暗号化できなかったため、保存しませんでした。スマートフォンを再起動してから、もう一度キーを貼り付けてください。</string>
     <string name="ai_error_bad_address">サービスのアドレスは https:// で始まる必要があります。</string>
     <string name="ai_error_invalid_key">AI サービスがキーを拒否しました。キー全体をコピーしたか確認してください。</string>
     <string name="ai_error_no_credit">AI サービスの利用上限に達しました。無料枠はしばらくすると戻ります。有料アカウントはクレジットが必要です。</string>

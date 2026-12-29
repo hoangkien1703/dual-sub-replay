@@ -187,12 +187,25 @@ class AiWebSearchTest {
         val store = AiSearchKeyStore(storage, FakeCipher())
         assertNull(store.hint())
         assertEquals(StoredAiKey.Missing, store.load())
-        store.save(" tvly-dev-secret1234 ")
+        assertTrue(store.save(" tvly-dev-secret1234 "))
         assertEquals("1234", store.hint())
         assertEquals(StoredAiKey.Found("tvly-dev-secret1234"), store.load())
         assertFalse(storage.values.values.any { "secret1234" in it })
         store.remove()
         assertNull(store.hint())
+    }
+
+    @Test
+    fun aTavilyKeyThePhoneCannotLockLeavesTheOneBefore() {
+        val cipher = FakeCipher()
+        val store = AiSearchKeyStore(MapStorage(), cipher)
+        assertTrue(store.save("tvly-dev-secret1234"))
+        cipher.refuses = true
+        assertFalse(store.save("tvly-dev-secret5678"))
+        assertEquals(StoredAiKey.Unreadable, store.load())
+        cipher.refuses = false
+        assertEquals("1234", store.hint())
+        assertEquals(StoredAiKey.Found("tvly-dev-secret1234"), store.load())
     }
 
     @Test

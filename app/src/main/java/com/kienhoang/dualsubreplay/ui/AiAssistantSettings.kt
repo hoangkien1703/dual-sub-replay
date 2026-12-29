@@ -126,7 +126,7 @@ private fun AiSetupSteps(
         .forEachIndexed { index, step ->
             Text("${index + 1}. " + stringResource(step), style = MaterialTheme.typography.bodyMedium)
         }
-    AiKeyButtons(provider, controller)
+    AiKeyButtons(provider, aiState.keyNotSaved, controller)
     if (provider.freeLimitsTip) AiFreeLimitsTip()
     Text(
         stringResource(R.string.ai_settings_key_note),
@@ -217,7 +217,7 @@ private fun AiKeyCheck(
             Button(onClick = controller::testConnection, modifier = Modifier.testTag("ai_check_key")) {
                 Text(stringResource(R.string.ai_retry))
             }
-            AiKeyButtons(aiState.settings.provider, controller)
+            AiKeyButtons(aiState.settings.provider, aiState.keyNotSaved, controller)
         }
         AiConnectionTest.Idle, AiConnectionTest.Passed -> {
             Text(stringResource(R.string.ai_check_title), style = MaterialTheme.typography.titleMedium)
@@ -225,8 +225,21 @@ private fun AiKeyCheck(
             Button(onClick = controller::testConnection, modifier = Modifier.testTag("ai_check_key")) {
                 Text(stringResource(R.string.ai_check_key))
             }
+            // Another key was pasted after this one failed its check, and that screen is gone now.
+            if (aiState.keyNotSaved) AiKeyNotSaved()
         }
     }
+}
+
+/** The phone's Keystore refused to lock a key (issue #616): what happened and what to do. */
+@Composable
+internal fun AiKeyNotSaved() {
+    Text(
+        stringResource(R.string.ai_error_key_not_saved),
+        color = MaterialTheme.colorScheme.error,
+        style = MaterialTheme.typography.bodySmall,
+        modifier = Modifier.testTag("ai_key_not_saved"),
+    )
 }
 
 /** "Get a free key" and "Paste key". Pasting recognizes the service from the key. */
@@ -234,6 +247,7 @@ private fun AiKeyCheck(
 @Composable
 internal fun AiKeyButtons(
     provider: AiProvider,
+    keyNotSaved: Boolean,
     controller: AiAssistantController,
 ) {
     val context = LocalContext.current
@@ -269,7 +283,8 @@ internal fun AiKeyButtons(
             modifier = Modifier.testTag("ai_paste_key"),
         ) { Text(stringResource(R.string.ai_paste_key)) }
     }
-    notice?.let {
+    if (keyNotSaved) AiKeyNotSaved()
+    notice?.takeUnless { keyNotSaved && it == R.string.ai_search_tavily_saved }?.let {
         val color = if (it == R.string.ai_search_tavily_saved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
         Text(stringResource(it), color = color, style = MaterialTheme.typography.bodySmall)
     }
@@ -549,7 +564,7 @@ private fun AiKeySettings(
         else -> {
             Text(stringResource(R.string.ai_settings_add_key), style = MaterialTheme.typography.titleSmall)
             Spacer(Modifier.height(6.dp))
-            AiKeyButtons(provider, controller)
+            AiKeyButtons(provider, aiState.keyNotSaved, controller)
             AiTypedKeyField(controller)
         }
     }

@@ -3,19 +3,53 @@ package com.kienhoang.dualsubreplay.assistant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.IOException
 import java.security.GeneralSecurityException
+import java.security.InvalidKeyException
+import java.security.ProviderException
+import javax.crypto.AEADBadTagException
 
 /** Stands in for the Keystore: reversible, but the stored bytes never contain the key. */
 internal class FakeCipher : SecretCipher {
     var broken = false
 
-    override fun encrypt(plain: ByteArray) = plain.map { (it.toInt() xor 0x5A).toByte() }.toByteArray().reversedArray()
+    /** As on the phone in issue #616: the Keystore refuses to lock or unlock anything. */
+    var refuses = false
+
+    override fun encrypt(plain: ByteArray): ByteArray {
+        if (refuses) throw KeystoreRefusedException(InvalidKeyException())
+        return plain.map { (it.toInt() xor 0x5A).toByte() }.toByteArray().reversedArray()
+    }
 
     override fun decrypt(sealed: ByteArray): ByteArray {
+        if (refuses) throw KeystoreRefusedException(InvalidKeyException())
         if (broken) throw GeneralSecurityException("Keystore key is gone")
         return sealed.reversedArray().map { (it.toInt() xor 0x5A).toByte() }.toByteArray()
+    }
+}
+
+/** One of two Keystore keys: it opens only what it locked itself. */
+private class MarkedCipher(
+    private val mark: Byte,
+) : SecretCipher {
+    var refuses = false
+    var gone = false
+    var locked = 0
+
+    override fun encrypt(plain: ByteArray): ByteArray {
+        if (refuses) throw KeystoreRefusedException(InvalidKeyException())
+        locked++
+        return byteArrayOf(mark) + plain.reversedArray()
+    }
+
+    override fun decrypt(sealed: ByteArray): ByteArray {
+        if (refuses) throw KeystoreRefusedException(InvalidKeyException())
+        if (gone || sealed.first() != mark) throw AEADBadTagException()
+        return sealed.drop(1).toByteArray().reversedArray()
     }
 }
 
@@ -150,6 +184,90 @@ class AiKeyStoreTest {
         assertEquals(StoredAiKey.Unreadable, store.load(AiProvider.GEMINI, id))
         assertTrue(storage.values.isEmpty())
         assertTrue(store.keys(AiProvider.GEMINI).isEmpty())
+    }
+
+    @Test
+    fun aKeyThePhoneCannotLockIsNotSavedAndTheOthersStay() {
+        val storage = MapStorage()
+        val cipher = FakeCipher()
+        val store = AiKeyStore(storage, cipher)
+        val id = store.addId(AiProvider.GEMINI, key)
+        val before = storage.values.toMap()
+        cipher.refuses = true
+        assertEquals(AiKeyAdded.NotSaved, store.add(AiProvider.GEMINI, secondKey))
+        assertEquals(AiKeyAdded.NotSaved, store.add(AiProvider.OPENAI, "sk-proj-abcdefghijklmnop1234"))
+        assertEquals(before, storage.values)
+        cipher.refuses = false
+        assertEquals(StoredAiKey.Found(key), store.load(AiProvider.GEMINI, id))
+        store.addId(AiProvider.GEMINI, secondKey)
+        assertEquals(listOf("rstu", "wxyz"), store.keys(AiProvider.GEMINI).map { it.hint })
+    }
+
+    @Test
+    fun aKeyThePhoneRefusesToOpenIsKeptForLater() {
+        val cipher = FakeCipher()
+        val store = AiKeyStore(MapStorage(), cipher)
+        val id = store.addId(AiProvider.GEMINI, key)
+        cipher.refuses = true
+        assertEquals(StoredAiKey.Unreadable, store.load(AiProvider.GEMINI, id))
+        cipher.refuses = false
+        assertEquals(StoredAiKey.Found(key), store.load(AiProvider.GEMINI, id))
+    }
+
+    @Test
+    fun pastingAKeyThePhoneRefusesToOpenReplacesItWithoutACopy() {
+        var next = 0
+        val main = MarkedCipher(1)
+        val store = AiKeyStore(MapStorage(), SpareKeyCipher(main, MarkedCipher(2))) { "id${++next}" }
+        val locked = store.addId(AiProvider.GEMINI, key)
+        val other = store.addId(AiProvider.GEMINI, secondKey)
+        store.setInUse(AiProvider.GEMINI, locked)
+        main.refuses = true
+        val again = store.addId(AiProvider.GEMINI, key)
+        assertEquals(listOf(other, again), store.keys(AiProvider.GEMINI).map { it.id })
+        assertEquals(StoredAiKey.Found(key), store.load(AiProvider.GEMINI, again))
+        assertNull(store.inUse(AiProvider.GEMINI))
+        main.refuses = false
+        assertEquals(StoredAiKey.Found(secondKey), store.load(AiProvider.GEMINI, other))
+        assertEquals(StoredAiKey.Found(key), store.load(AiProvider.GEMINI, again))
+    }
+
+    @Test
+    fun theSpareKeyIsUsedOnlyWhenThePhoneRefusesTheFirstOne() {
+        val main = MarkedCipher(1)
+        val spare = MarkedCipher(2)
+        val cipher = SpareKeyCipher(main, spare)
+        val plain = "secret".toByteArray()
+        val first = cipher.encrypt(plain)
+        assertEquals(0, spare.locked)
+        main.refuses = true
+        val second = cipher.encrypt(plain)
+        assertEquals(1, spare.locked)
+        assertEquals("secret", String(cipher.decrypt(second)))
+        // Locked with the first key, which cannot be asked now: not lost, so it must not be deleted.
+        assertThrows(KeystoreRefusedException::class.java) { cipher.decrypt(first) }
+        main.refuses = false
+        assertEquals("secret", String(cipher.decrypt(first)))
+        // The first key is gone for good and the spare never locked this: really lost.
+        main.gone = true
+        val lost = assertThrows(GeneralSecurityException::class.java) { cipher.decrypt(first) }
+        assertFalse(lost is KeystoreRefusedException)
+        spare.refuses = true
+        assertThrows(KeystoreRefusedException::class.java) { cipher.decrypt(second) }
+        main.refuses = true
+        assertThrows(KeystoreRefusedException::class.java) { cipher.encrypt(plain) }
+    }
+
+    @Test
+    fun everyKindOfKeystoreFailureBecomesARefusal() {
+        val failures = listOf(InvalidKeyException(), ProviderException(), IllegalStateException(), IOException())
+        failures.forEach { failure ->
+            val refused = assertThrows(KeystoreRefusedException::class.java) { askKeystore<Unit> { throw failure } }
+            assertSame(failure, refused.cause)
+        }
+        val wrongTag = AEADBadTagException()
+        assertSame(wrongTag, assertThrows(AEADBadTagException::class.java) { askKeystore<Unit> { throw wrongTag } })
+        assertEquals("locked", askKeystore { "locked" })
     }
 
     @Test
