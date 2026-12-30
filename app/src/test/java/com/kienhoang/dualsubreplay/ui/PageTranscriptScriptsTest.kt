@@ -137,7 +137,8 @@ class PageTranscriptScriptsTest {
             ),
         )
         listOf("worked", "unreadable", "no-times", "no-track", "http-429").forEach {
-            assertEquals(PageTranscriptReply.Working(null, null, it), parsePageTranscriptReply(raw("""{"status":"working","request":"$it"}""")))
+            val reply = parsePageTranscriptReply(raw("""{"status":"working","request":"$it"}"""))
+            assertEquals(PageTranscriptReply.Working(null, null, it), reply)
         }
         listOf(WEB_PAGE_TOKEN_SCRIPT, webPageTranscriptScript(target)).forEach {
             assertFalse("No raw error message", it.contains(".toLowerCase().replace(/[^a-z0-9-]/g"))
@@ -181,7 +182,8 @@ class PageTranscriptScriptsTest {
                 ),
             ),
         )
-        assertEquals(PageTranscriptReply.Working(null, null, "other"), parsePageTranscriptReply(raw("""{"status":"working","request":"A b","answers":{}}""")))
+        val unknown = parsePageTranscriptReply(raw("""{"status":"working","request":"A b","answers":{}}"""))
+        assertEquals(PageTranscriptReply.Working(null, null, "other"), unknown)
         // Refused and empty answers are counted, never their text.
         assertTrue(WEB_CAPTION_CAPTURE_SCRIPT.contains("capture.note(entry, 200, typeof text !== 'string' || !text.trim());"))
         assertTrue(WEB_CAPTION_CAPTURE_SCRIPT.contains("capture.note(url, response.status, true);"))

@@ -134,12 +134,11 @@ class PageTranscriptWebViewTest {
             compose.waitUntil(30_000) { javascript(page, "typeof (window.$REQUEST_STATE || {}).ask") == "function" }
 
             fun ask(track: String): String {
-                javascript(
-                    page,
-                    "window.asked = ''; $REQUEST_STATE.ask('abcdefghijk', '$track').then(" +
-                        "function(lines) { window.asked = lines.map(function(line) { return line.startMs + ' ' + line.text; }).join(', '); }, " +
-                        "function(error) { window.asked = 'code ' + error.message; }); ''",
-                )
+                val request =
+                    "window.asked = ''; $REQUEST_STATE.ask('abcdefghijk', '$track').then(function(lines) { " +
+                        "window.asked = lines.map(function(line) { return line.startMs + ' ' + line.text; }).join(', '); " +
+                        "}, function(error) { window.asked = 'code ' + error.message; }); ''"
+                javascript(page, request)
                 compose.waitUntil(10_000) { javascript(page, "window.asked").isNotEmpty() }
                 return javascript(page, "window.asked")
             }
@@ -192,8 +191,8 @@ class PageTranscriptWebViewTest {
                                         ".zh-Hans" -> transcriptPanel("你好", "再见")
                                         "a.zh-Hans" -> transcriptPanel("自动一", "自动二")
                                         ".broken" -> "Hello private text"
-                                        ".some-untimed" -> transcriptPanel("a", "b", "timed").replace(":0}", ":\"\"}").replace(":2}", ":null}")
-                                        ".untimed" -> transcriptPanel("a").replace("\"startTimeSeconds\":0", "")
+                                        ".some-untimed" -> SOME_UNTIMED
+                                        ".untimed" -> UNTIMED
                                         else -> transcriptPanel("Bonjour", "Au revoir")
                                     }
                                 WebResourceResponse("application/json", "UTF-8", ByteArrayInputStream(reply.toByteArray()))
@@ -286,7 +285,8 @@ class PageTranscriptWebViewTest {
         private const val PAGE_CONFIG =
             "window.ytcfg = {get: function(name) { return name === 'INNERTUBE_CONTEXT' ? {client: {hl: 'en'}} : undefined; }}; " +
                 "const send = window.fetch; window.fetch = function(url, options) { return send.call(window, " +
-                "String(url).includes('get_panel') ? url + '&test-track=' + encodeURIComponent(atob(JSON.parse(options.body).params).slice(20)) : url, options); };"
+                "String(url).includes('get_panel') ? url + '&test-track=' + " +
+                "encodeURIComponent(atob(JSON.parse(options.body).params).slice(20)) : url, options); };"
 
         /** The reply of YouTube's transcript panel on its phone page, December 2026: timed lines, no track name. */
         private fun transcriptPanel(vararg lines: String): String {
@@ -298,6 +298,13 @@ class PageTranscriptWebViewTest {
                 }
             return """{"content":{"engagementPanelSectionListRenderer":{"content":{"contents":[$items]}}}}"""
         }
+
+        /** Two lines without a time (blank and null) before a timed one, and a reply without any time. */
+        private val SOME_UNTIMED =
+            transcriptPanel("a", "b", "timed")
+                .replace(":0}", ":\"\"}")
+                .replace(":2}", ":null}")
+        private val UNTIMED = transcriptPanel("a").replace("\"startTimeSeconds\":0", "")
 
         /** A folded description whose transcript button opens YouTube's transcript panel. */
         private val PANEL_PAGE_PART =
