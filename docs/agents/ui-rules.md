@@ -219,8 +219,12 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   captions, same-language YouTube captions hide while captions the learner picked in another language on YouTube stay
   visible. They stay until the panel has lines (loading, or a failed load), and closing the panel brings them back;
   live subtitles and study modes that hide the lines still hide them all. No setting for it. Code: `pageCaptions` in `ui/CaptionVisibility.kt`.
-  In fullscreen with the subtitle box off they show, because the panel is behind the video there
+  In fullscreen without the subtitle box and without the panel beside the video, they show
   (2026-12-30, [spec](../specs/2026-12-30-fullscreen-captions-and-corner-camera.md)).
+- **Fullscreen with the subtitle box off keeps the panel beside the video** (owner pick 2026-12-30: "Yes, add it",
+  [spec](../specs/2026-12-30-side-panel-in-fullscreen.md)): the same panel, divider and width as in landscape, no
+  setting of its own. Its X gives the video the whole screen and leaves the dimmed bubble. Held upright, with
+  **Landscape split view** off, or on a TV, fullscreen stays the video alone. Code: `ui/FullscreenSidePanel.kt`.
 - **The top bar's two buttons stay on one line** (2026-12-30, same spec): a camera hole over one corner moves both
   down by the same amount. Code: `topBarRoom` and `TopBarCorners` in `ui/CornerCutout.kt`.
 - **Reading guides (Furigana / Pinyin) sit above Japanese kanji and Chinese hanzi** (owner pick 2026-12-28,

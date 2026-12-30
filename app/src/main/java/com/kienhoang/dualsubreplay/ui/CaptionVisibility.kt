@@ -178,7 +178,7 @@ private fun ShowWhilePlayingChip(
  * YouTube's own captions while the app shows its lines. They hide wherever they would repeat the app's
  * line (over the video or while the dual-subtitle panel shows lines); captions in another language that
  * the user picked on YouTube stay (issue #538). Closing the panel brings YouTube's captions back, and so does
- * [fullscreen] without the subtitle box, where the video covers the panel.
+ * [fullscreen] with neither the subtitle box nor the panel on it, where the video covers the panel.
  * They hide whatever their language when the app reads its lines from them, or when a study mode
  * hides the lines.
  */
@@ -198,7 +198,7 @@ internal fun pageCaptions(
             state.studyPlayMode.hidesWhilePlaying
     return when {
         linesHide -> PageCaptions.HIDDEN
-        // Fullscreen covers the panel: with the box off there, YouTube's captions are all there is.
+        // Fullscreen covers the app window's panel: without the box there, YouTube's captions are all there is.
         fullscreen && mode == PlayerExperienceMode.TRANSCRIPT_PANEL -> PageCaptions.SHOWN
         !overVideo && !panelShowing -> PageCaptions.SHOWN
         state.liveFallback -> PageCaptions.HIDDEN
