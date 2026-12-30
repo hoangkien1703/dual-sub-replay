@@ -50,3 +50,26 @@ Vietnamese as the target. Check Docked and Study after seeking.
   content was saved. This does not exercise the Android bridge or translation.
 - Local Gradle could not resolve the Android plugin. Android CI and the physical
   phone check remain outstanding.
+
+## Owner-approved follow-up — languages and controls
+
+The first preview could use the last track fetched and treat the page language
+as its source. The owner also wants the video area back. This extends the scope
+above to the Explore web UI. The default patch release intent still applies.
+
+1. Use track metadata and subtitle filenames to identify detected languages.
+   Keep a bounded selection per page and honor the saved source and target.
+   An explicit file still wins. Keep article reader choices independent.
+2. Default to Floating. Tapping the background opens the shared Quick settings
+   dialog. Keep word selection, replay and drag distinct. Put layout, sync, file
+   and optional AI actions inside the dialog with a link to full settings.
+   Keep a small captions button when the panel is unavailable.
+3. Verify with session tests for arrival order, immediate language changes and
+   reader isolation, a browser fixture for embedded tracks and Compose tests for
+   the floating panel, replay, settings, layout and empty state in dark and light.
+   Run PR CI and inspect the resulting screenshots. Manual phone checks should
+   include switching source and target without reloading the player.
+
+The browser fixture also verifies that replay and pause reach a direct HTTPS
+player frame. The updated fixture passed locally. The real player exposed
+`eng` and `vie` filename tags when both tracks were enabled.

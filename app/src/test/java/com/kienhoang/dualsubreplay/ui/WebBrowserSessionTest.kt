@@ -20,6 +20,64 @@ class WebBrowserSessionTest {
         )
 
     @Test
+    fun savedLanguagesWinInEitherArrivalOrderAndChangingThemReusesCachedTracks() =
+        runTest(UnconfinedTestDispatcher()) {
+            val actions = fakeActions { src, dst, lines -> lines.map { "$src-$dst:$it" } }
+            val session = WebBrowserSession(actions, this, "en", "vi") {}
+            val cue = "WEBVTT\n\n00:00.000 --> 00:04.000\n"
+            val english = "https://example.test/track_eng_3.ass?token=xyz"
+            val vietnamese = "https://example.test/track_vie_18.ass"
+            session.onVideoState(true, 1000, 5000, false)
+            session.onSubtitlePayload("", cue + "Xin chào", vietnamese)
+            assertEquals(WebSubtitleTier.NONE, session.tier)
+            session.onSubtitlePayload("", cue + "Hello", english)
+            session.onSubtitlePayload("", cue + "Xin chào", vietnamese)
+            session.onActiveCue("Xin chào", "vi")
+            assertEquals("en-vi:Hello", session.currentOverlaySegment()?.translatedText)
+
+            session.updateLanguages("vi", "ja")
+            assertEquals("vi-ja:Xin chào", session.currentOverlaySegment()?.translatedText)
+            session.updateLanguages("vi", "fr")
+            assertEquals("vi-fr:Xin chào", session.currentOverlaySegment()?.translatedText)
+            session.updateLanguages("de", "fr")
+            assertNull(session.currentOverlaySegment())
+            session.onPageNavigated()
+            session.updateLanguages("en", "vi")
+            assertTrue(session.trackCues.isEmpty())
+        }
+
+    @Test
+    fun articleControlsAndPageLanguageAreIndependentOfVideoLanguages() =
+        runTest(UnconfinedTestDispatcher()) {
+            val session = WebBrowserSession(fakeActions(), this, "en", "vi") {}
+            session.onTextTrackCues("en-US", """[{"s":0,"e":2000,"t":"Hello"}]""")
+            session.onTextTrackCues("vi", """[{"s":0,"e":2000,"t":"Xin chào"}]""")
+            session.chooseSourceLanguage("de")
+            session.chooseTargetLanguage("fr")
+            session.setBilingualRead(true)
+            session.onBilingualBlocks(session.readerRun, "es", """[{"id":"${session.readerRun}_1_0","text":"Text"}]""")
+            assertEquals("de", session.readerSource)
+            assertEquals("fr", session.readerTarget)
+            assertEquals("en", session.resolvedSourceCode())
+            assertEquals("vi", session.targetLanguage)
+            assertEquals("tr:Hello", session.trackSegments().single().translatedText)
+        }
+
+    @Test
+    fun trackLabelsWinOverFileHintsAndAutoPrefersAnotherLanguageThanTheTarget() =
+        runTest(UnconfinedTestDispatcher()) {
+            assertEquals("ko", webTrackLanguage("ko-KR", "movie.en.vtt"))
+            assertEquals("fr", webTrackLanguage("", "https://files.test/track?lang=fra"))
+            assertEquals("ja", webTrackLanguage("", "movie.jpn.srt"))
+            assertEquals("es", webTrackLanguage("Spanish"))
+            val session = WebBrowserSession(fakeActions(), this, "auto", "vi") {}
+            session.onTextTrackCues("vi", """[{"s":0,"e":2000,"t":"Xin chào"}]""")
+            session.onTextTrackCues("ja", """[{"s":0,"e":2000,"t":"こんにちは"}]""")
+            assertEquals("ja", session.resolvedSourceCode())
+            assertEquals("tr:こんにちは", session.trackSegments().single().translatedText)
+        }
+
+    @Test
     fun attachesLocalSubtitleFileAndTranslatesWithoutAi() =
         runTest(UnconfinedTestDispatcher()) {
             val session = WebBrowserSession(fakeActions(), this, initialSource = "en", initialTarget = "vi") {}

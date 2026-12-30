@@ -744,6 +744,14 @@ class AppViewModel internal constructor(
      * A track is kept for this video only; its language becomes the preference for later videos.
      */
     fun setSourcePreference(language: String) {
+        // A web tab has its own player. Do not validate against or reload the previous YouTube video.
+        val tab = _state.value.browserTabs.active
+        if (tab?.webBrowser == true) {
+            if (language != "auto" && !TranslationLanguages.isSupported(language)) return
+            settings.putString("preferred_caption_language", language)
+            _state.update { it.copy(sourcePreference = language, pickedTrack = null) }
+            return
+        }
         // Any pick in the list ends "Text on the video" and live AI captions; picking the same captions again just brings them back.
         leaveScreenText()
         leaveLiveAudio()

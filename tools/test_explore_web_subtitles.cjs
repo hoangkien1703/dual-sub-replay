@@ -22,10 +22,10 @@ const script = '[Script Info]\n[Events]\nDialogue: 0,0:00:01.00,0:00:03.00,Defau
             return route.fulfill({ contentType, body: script });
         });
         await page.addInitScript({ content: `
-            window.files = [];
+            window.files = []; window.languages = [];
             window.DualSubWebBridge = {
-                onSubtitlePayload: (url, lang, text) => files.push(text),
-                onTextTrackCues: (lang, json) => window.cues = JSON.parse(json),
+                onSubtitlePayload: (url, lang, text) => { files.push(text); languages.push(lang); },
+                onTextTrackCues: (lang, json) => { window.cues = JSON.parse(json); window.trackLanguage = lang; },
                 onActiveCue: (s, e, text) => window.active = [s, e, text]
             };
             ${hook}
@@ -33,9 +33,13 @@ const script = '[Script Info]\n[Events]\nDialogue: 0,0:00:01.00,0:00:03.00,Defau
         await page.goto('https://site.test/');
         const frame = page.frame({ url: 'https://player.test/' });
         const responses = await frame.evaluate(async () => {
+            document.documentElement.lang = 'vi';
+            const video = document.querySelector('video');
+            video.play = async () => { window.played = true; };
+            video.pause = () => { window.played = false; };
             const sprite = { text: 'sprite.webp#xywh=0,0,160,90', startTime: 0, endTime: 5 };
             const cues = [sprite, { text: 'Hello', startTime: 1, endTime: 3 }];
-            const track = { kind: 'subtitles', mode: 'showing', cues, activeCues: cues };
+            const track = { kind: 'subtitles', language: 'en', mode: 'showing', cues, activeCues: cues };
             Object.defineProperty(document.querySelector('video'), 'textTracks', { value: [track] });
             const xhr = new Promise(resolve => {
                 const request = new XMLHttpRequest();
@@ -51,7 +55,14 @@ const script = '[Script Info]\n[Events]\nDialogue: 0,0:00:01.00,0:00:03.00,Defau
         assert.deepEqual(await frame.evaluate(() => files), responses);
         assert.deepEqual(await frame.evaluate(() => window.cues), [{ s: 1000, e: 3000, t: 'Hello' }]);
         assert.deepEqual(await frame.evaluate(() => window.active), [1000, 3000, 'Hello']);
-        console.log('Embedded fetch, XHR and text tracks passed');
+        assert.equal(await frame.evaluate(() => window.trackLanguage), 'en');
+        assert.deepEqual(await frame.evaluate(() => languages), ['', '', '']);
+        await page.evaluate(() => window.__dsrSeekVideo(1250));
+        await frame.waitForFunction(() => window.played, null, { timeout: 2000 });
+        assert.equal(await frame.evaluate(() => document.querySelector('video').currentTime), 1.25);
+        await page.evaluate(() => window.__dsrStudyPause(true));
+        await frame.waitForFunction(() => !window.played, null, { timeout: 2000 });
+        console.log('Embedded fetch, XHR, language metadata, text tracks and replay passed');
     } finally {
         await browser.close();
     }

@@ -66,3 +66,10 @@ check the embedded player bridge offline.
 The browser reader uses a run number to discard old results. WebBrowserScripts observes visible text, new nodes and open shadow roots. WebBrowserSession bounds concurrent translation batches and retries missing results once. The browser acknowledges rendered passages separately from translation requests. A page or language change starts a new run. Reader requests use the existing Explore translator. Automatic reading is opt-in for the current HTTPS host and session. Embedded documents, canvas and image text can be inaccessible.
 
 The fixture in tools/test_explore_reader.cjs runs with Playwright and Chromium. Set CHROMIUM to a local Chromium executable if needed. WebBrowserSessionTest covers retries and reader feedback. ExploreStudy shares timed practice with StudyPlaybackDriver. ExplorePlaces stores explicit bookmarks and local video layout preferences outside Android backups. The Continue learning section uses existing browser tabs without retaining a second browsing log.
+
+Explore matches the saved source to track metadata, a language query parameter
+or a subtitle filename. Up to 20 detected tracks stay in memory per page for
+switching languages. Unlabeled tracks can supply a fallback. The page reader has
+separate language choices. The video panel opens the shared Quick settings dialog.
+When the page has no accessible video, replay and pause can reach a direct HTTPS
+player frame that announced a video. Only playback commands cross that boundary.

@@ -1057,6 +1057,8 @@ internal fun ColumnScope.ExploreLines(
     active: Int,
     onSeek: (Long) -> Unit,
     onWord: (WordTap) -> Unit,
+    showOriginal: Boolean = true,
+    showTranslation: Boolean = true,
 ) {
     study.selection?.let { line -> StudySelection(line, source, target, onWord) { study.selection = null } }
     val list = rememberLazyListState()
@@ -1092,7 +1094,8 @@ internal fun ColumnScope.ExploreLines(
                     segment = segment,
                     active = index == active,
                     fontScale = state.fontScale * study.scale,
-                    showTranslation = !study.hidden,
+                    showOriginal = showOriginal,
+                    showTranslation = showTranslation && !study.hidden,
                     originalColor = subtitleColor(state.originalColorKey, appThemeIsLight()),
                     translatedColor = subtitleColor(state.translatedColorKey, appThemeIsLight()),
                     highlightColor = subtitleColor(state.highlightColorKey, appThemeIsLight()),

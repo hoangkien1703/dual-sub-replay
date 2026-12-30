@@ -741,6 +741,13 @@ private fun DualSubExperience(
                             tabActions = tabActions,
                             exploreActions = exploreActions,
                             onWebBrowserPageChanged = onWebBrowserPageChanged,
+                            webSettings =
+                                WebVideoSettings(
+                                    onSourceChange,
+                                    onTargetChange,
+                                    onCaptionVisibilityChange,
+                                    onOpenAll = { showSettings = true },
+                                ),
                             modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
                     } else {
@@ -884,10 +891,12 @@ private fun DualSubExperience(
         }
     }
     if (showSettings) {
+        val webVideo = state.browserTabs.active?.webBrowser == true
         SubtitleSettingsDialog(
+            webVideo = webVideo,
             autoPronounce = state.autoPronounce,
             onAutoPronounceChange = onAutoPronounceChange,
-            sourcePreference = sourceChoiceSelection(state),
+            sourcePreference = if (webVideo) state.sourcePreference else sourceChoiceSelection(state),
             targetLanguage = state.targetLanguage,
             recentTargetLanguages = state.recentTargetLanguages,
             availableSourceLanguages = state.availableSourceLanguages,
@@ -967,6 +976,7 @@ private fun NonYouTubeTabPane(
     tabActions: BrowserTabActions,
     exploreActions: ExploreActions?,
     onWebBrowserPageChanged: (String) -> Unit,
+    webSettings: WebVideoSettings,
     modifier: Modifier = Modifier,
 ) {
     if (activeTab == null || exploreActions == null) {
@@ -985,6 +995,7 @@ private fun NonYouTubeTabPane(
                 account = account,
                 onPageChanged = onWebBrowserPageChanged,
                 onPageTitle = tabActions.pageTitle,
+                settings = webSettings,
                 modifier = modifier,
             )
         }

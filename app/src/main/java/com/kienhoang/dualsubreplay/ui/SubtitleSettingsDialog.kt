@@ -543,6 +543,28 @@ private fun showLanguagePickerIfOpen(
     return true
 }
 
+@Composable
+private fun dialogSourceChoices(
+    availableSourceLanguages: List<CaptionLanguage>,
+    autoLabel: String,
+    webVideo: Boolean,
+): List<LanguageChoice> {
+    if (webVideo) {
+        val locale = currentInterfaceLocale()
+        return listOf(LanguageChoice("auto", autoLabel)) +
+            TranslationLanguages.choices().map { LanguageChoice(it.code, languageDisplayName(it.code, locale)) }
+    }
+    return sourceLanguageChoices(
+        availableSourceLanguages,
+        autoLabel,
+        aiTranscriptChoiceLabel(),
+        songLyricsChoiceLabel(),
+        screenTextLabel = screenTextChoiceLabel(),
+        liveAiChoices = liveAiCaptionChoices(),
+        myTranscriptLabel = myTranscriptChoiceLabel(),
+    )
+}
+
 /** The third line's "Off" entry in its language list. */
 private const val THIRD_LINE_OFF = "off"
 
@@ -681,6 +703,8 @@ internal fun QuickLanguageSettingsDialog(
     onCaptionVisibilityChange: (original: Boolean, visibility: CaptionVisibility) -> Unit = { _, _ -> },
     onOpenWholeTranscript: (() -> Unit)? = null,
     onOpenMyTranscript: (() -> Unit)? = null,
+    webVideo: Boolean = false,
+    webControls: (@Composable () -> Unit)? = null,
     onDismiss: () -> Unit,
 ) {
     val languagePicker = remember { LanguagePickerState() }
@@ -690,16 +714,7 @@ internal fun QuickLanguageSettingsDialog(
     val autoLabel = stringResource(R.string.settings_source_language_auto)
     val shortAutoLabel = stringResource(R.string.settings_source_language_auto_short)
     val interfaceLocale = currentInterfaceLocale()
-    val sourceChoices =
-        sourceLanguageChoices(
-            availableSourceLanguages,
-            autoLabel,
-            aiTranscriptChoiceLabel(),
-            songLyricsChoiceLabel(),
-            screenTextChoiceLabel(),
-            liveAiCaptionChoices(),
-            myTranscriptChoiceLabel(),
-        )
+    val sourceChoices = dialogSourceChoices(availableSourceLanguages, autoLabel, webVideo)
     val pickerOpen =
         showLanguagePickerIfOpen(
             picker = languagePicker,
@@ -740,6 +755,7 @@ internal fun QuickLanguageSettingsDialog(
                 )
                 Spacer(Modifier.height(16.dp))
                 ShowWhilePlayingRow(originalVisibility, translatedVisibility, onCaptionVisibilityChange)
+                webControls?.invoke()
                 val sleepTimerHere by rememberSleepTimerInQuickSettings()
                 if (sleepTimerHere) SleepTimerRow()
                 QuickPopupFooterLinks(onOpenWholeTranscript, onOpenMyTranscript, onOpenAllSettings)
@@ -894,6 +910,7 @@ internal fun SubtitleSettingsDialog(
     onAutoPronounceChange: (Boolean) -> Unit = {},
     pageMemory: SettingsPageMemory = remember { SettingsPageMemory() },
     jumpToSection: MoreSettingsSection? = null,
+    webVideo: Boolean = false,
     onDismiss: () -> Unit,
 ) {
     val languagePicker = remember { LanguagePickerState() }
@@ -955,16 +972,7 @@ internal fun SubtitleSettingsDialog(
     val translationEngineActions = LocalTranslationEngineActions.current
     var showLanguageDownloads by remember { mutableStateOf(false) }
     val autoLabel = stringResource(R.string.settings_source_language_auto)
-    val sourceChoices =
-        sourceLanguageChoices(
-            availableSourceLanguages,
-            autoLabel,
-            aiTranscriptChoiceLabel(),
-            songLyricsChoiceLabel(),
-            screenTextChoiceLabel(),
-            liveAiCaptionChoices(),
-            myTranscriptChoiceLabel(),
-        )
+    val sourceChoices = dialogSourceChoices(availableSourceLanguages, autoLabel, webVideo)
     val pickerOpen =
         showLanguagePickerIfOpen(
             picker = languagePicker,
