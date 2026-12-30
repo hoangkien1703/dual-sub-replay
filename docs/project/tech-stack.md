@@ -42,7 +42,7 @@ See [areas/player.md](areas/player.md) — `SingleYouTubePage`, `DualSubApp`, `A
 
 ### Captions
 
-See [areas/captions.md](areas/captions.md) — `CaptionProvider`, `PageFirstCaptionProvider`, `PageTokenScript`, `SubtitleMerger`, `SubtitleStore`, `WholeTranscript`, auto-caption word times, live streams.
+See [areas/captions.md](areas/captions.md) — `CaptionProvider`, `PageFirstCaptionProvider`, `PageTokenScript`, `PageTranscriptRequestScript`, `SubtitleMerger`, `SubtitleStore`, `WholeTranscript`, auto-caption word times, live streams.
 
 ### Translation
 

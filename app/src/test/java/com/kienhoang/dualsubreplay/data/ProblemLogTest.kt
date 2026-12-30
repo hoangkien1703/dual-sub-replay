@@ -35,8 +35,20 @@ class ProblemLogTest {
     @Test
     fun aCodeKeepsOnlyTechnicalCharacters() {
         assertEquals("caf_ _b_x_/b_ _=", problemCode("café <b>x</b> <="))
-        assertEquals(160, problemCode("x".repeat(500)).length)
+        assertEquals(280, problemCode("x".repeat(500)).length)
         assertFalse(problemCode("line\nbreak\ttab").contains('\n'))
+    }
+
+    @Test
+    fun aCaptionProblemSaysWhichStepFailed() {
+        // A report by email without a screenshot used to say only "page WAITING_FOR_CAPTIONS" (2026-12-29).
+        val detail =
+            "player details 2 tracks, captions menu 2, downloaded 0, step panel-missing, page token empty, " +
+                "transcript request http-403, caption answers empty 8, http-429 1"
+        val code = captionProblemCode(PageTranscriptProblem.WAITING_FOR_CAPTIONS, detail, "CAPTIONS_UNAVAILABLE")
+        assertEquals("page WAITING_FOR_CAPTIONS; download CAPTIONS_UNAVAILABLE; $detail", code)
+        assertEquals("The log keeps it whole", code, problemCode(code))
+        assertEquals("page none; download TIMEOUT", captionProblemCode(null, null, "TIMEOUT"))
     }
 
     @Test

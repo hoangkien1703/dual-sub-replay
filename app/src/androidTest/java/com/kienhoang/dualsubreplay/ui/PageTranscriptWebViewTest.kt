@@ -101,6 +101,58 @@ class PageTranscriptWebViewTest {
             assertTrue("The description was unfolded, then the transcript opened: $clicks", clicks.startsWith("more,transcript"))
         }
 
+    @Test
+    fun thePageAsksForTheTranscriptWhenEveryCaptionAnswerIsEmpty() =
+        withOfflinePage(
+            // A report of 2026-12-29: every caption request comes back empty (the player's own too), and
+            // YouTube's mobile page has no transcript button. The video lists the wanted language twice, creator-written
+            // and auto-generated, and another language too.
+            OFFLINE_PAGE
+                .replace("pot=TOKEN", "pot=REFUSED")
+                .replace("captionTracks: [{", "captionTracks: [$FRENCH_TRACK, $CREATOR_TRACK, {")
+                .replace("var currentTrack = {};", "var currentTrack = {}; $PAGE_CONFIG"),
+            PageFirstCaptionProvider(PageTranscriptSource.Shared, RefusedDownload()),
+        ) { model, _, _ ->
+            compose.waitUntil(60_000) { model.state.value.resolvedSourceLanguage == "zh-Hans" && !model.state.value.liveFallback }
+            assertEquals(null, model.state.value.fullTranscriptProblem)
+            assertFalse("Labelled as the creator's own", model.state.value.generatedCaptions)
+            // YouTube answers with its default track (French here) unless the request names another by its id.
+            val lines =
+                model.state.value.segments
+                    .joinToString(" ") { it.originalText }
+            assertTrue("The wanted track's lines: $lines", lines.contains("你好") && lines.contains("再见"))
+            assertFalse("Never the auto-generated ones: $lines", lines.contains("自动"))
+            assertFalse("Never the other language's: $lines", lines.contains("Bonjour"))
+        }
+
+    @Test
+    fun aTranscriptAnswerIsTheNamedTrackOrAFixedCode() =
+        withOfflinePage(
+            OFFLINE_PAGE.replace("var currentTrack = {};", "var currentTrack = {}; $PAGE_CONFIG"),
+            PageFirstCaptionProvider(PageTranscriptSource.Shared, RefusedDownload()),
+        ) { _, page, _ ->
+            compose.waitUntil(30_000) { javascript(page, "typeof (window.$REQUEST_STATE || {}).ask") == "function" }
+
+            fun ask(track: String): String {
+                val request =
+                    "window.asked = ''; $REQUEST_STATE.ask('abcdefghijk', '$track').then(function(lines) { " +
+                        "window.asked = lines.map(function(line) { return line.startMs + ' ' + line.text; }).join(', '); " +
+                        "}, function(error) { window.asked = 'code ' + error.message; }); ''"
+                javascript(page, request)
+                compose.waitUntil(10_000) { javascript(page, "window.asked").isNotEmpty() }
+                return javascript(page, "window.asked")
+            }
+            assertEquals("0 你好, 2000 再见", ask(".zh-Hans"))
+            assertEquals("0 自动一, 2000 自动二", ask("a.zh-Hans"))
+            // An answer that isn't JSON: a fixed word, where the browser's own message quotes the text.
+            assertEquals("code unreadable", ask(".broken"))
+            // Lines without a time are left out, never placed at the video's start.
+            assertEquals("4000 timed", ask(".some-untimed"))
+            assertEquals("code no-times", ask(".untimed"))
+            // Named by nothing: YouTube's default track.
+            assertEquals("0 Bonjour, 2000 Au revoir", ask(""))
+        }
+
     private fun withOfflinePage(
         offlinePage: String,
         provider: CaptionProvider,
@@ -133,6 +185,18 @@ class PageTranscriptWebViewTest {
                         page.compareAndSet(null, view)
                         val url = request.url
                         when {
+                            url.path == "/youtubei/v1/get_panel" -> {
+                                val reply =
+                                    when (url.getQueryParameter("test-track")) {
+                                        ".zh-Hans" -> transcriptPanel("你好", "再见")
+                                        "a.zh-Hans" -> transcriptPanel("自动一", "自动二")
+                                        ".broken" -> "Hello private text"
+                                        ".some-untimed" -> SOME_UNTIMED
+                                        ".untimed" -> UNTIMED
+                                        else -> transcriptPanel("Bonjour", "Au revoir")
+                                    }
+                                WebResourceResponse("application/json", "UTF-8", ByteArrayInputStream(reply.toByteArray()))
+                            }
                             url.path == "/youtubei/v1/get_transcript" ->
                                 WebResourceResponse("application/json", "UTF-8", ByteArrayInputStream(PANEL_REPLY.toByteArray()))
                             url.path == "/api/timedtext" -> {
@@ -202,6 +266,45 @@ class PageTranscriptWebViewTest {
                 """{"body":{"transcriptSegmentListRenderer":{"initialSegments":[""" +
                 """{"transcriptSegmentRenderer":{"startMs":"0","endMs":"1500","snippet":{"runs":[{"text":"你好"}]}}},""" +
                 """{"transcriptSegmentRenderer":{"startMs":"2000","endMs":"3500","snippet":{"runs":[{"text":"再见"}]}}}]}}}}}}}}]}"""
+
+        private const val FRENCH_TRACK =
+            "{baseUrl: 'https://www.youtube.com/api/timedtext?v=abcdefghijk&lang=fr&exp=xpe', " +
+                "languageCode: 'fr', vssId: '.fr', name: {simpleText: 'French'}}"
+
+        /** Where the page's transcript request lives (GitHub builds only). */
+        private const val REQUEST_STATE = "__dualSubTranscriptRequestV1"
+
+        private const val CREATOR_TRACK =
+            "{baseUrl: 'https://www.youtube.com/api/timedtext?v=abcdefghijk&lang=zh-Hans&exp=xpe', " +
+                "languageCode: 'zh-Hans', vssId: '.zh-Hans', name: {simpleText: 'Chinese'}}"
+
+        /**
+         * The page's settings. The track a transcript request names (from the 21st byte of its `params`)
+         * joins its address, as the interceptor can't see bodies.
+         */
+        private const val PAGE_CONFIG =
+            "window.ytcfg = {get: function(name) { return name === 'INNERTUBE_CONTEXT' ? {client: {hl: 'en'}} : undefined; }}; " +
+                "const send = window.fetch; window.fetch = function(url, options) { return send.call(window, " +
+                "String(url).includes('get_panel') ? url + '&test-track=' + " +
+                "encodeURIComponent(atob(JSON.parse(options.body).params).slice(20)) : url, options); };"
+
+        /** The reply of YouTube's transcript panel on its phone page, December 2026: timed lines, no track name. */
+        private fun transcriptPanel(vararg lines: String): String {
+            val items =
+                lines.withIndex().joinToString(",") { (index, text) ->
+                    """{"macroMarkersPanelItemViewModel":{"onTap":{"innertubeCommand":""" +
+                        """{"watchEndpoint":{"startTimeSeconds":${index * 2}}}},""" +
+                        """"item":{"timelineItemViewModel":{"contentItems":[{"transcriptSegmentViewModel":{"simpleText":"$text"}}]}}}}"""
+                }
+            return """{"content":{"engagementPanelSectionListRenderer":{"content":{"contents":[$items]}}}}"""
+        }
+
+        /** Two lines without a time (blank and null) before a timed one, and a reply without any time. */
+        private val SOME_UNTIMED =
+            transcriptPanel("a", "b", "timed")
+                .replace(":0}", ":\"\"}")
+                .replace(":2}", ":null}")
+        private val UNTIMED = transcriptPanel("a").replace("\"startTimeSeconds\":0", "")
 
         /** A folded description whose transcript button opens YouTube's transcript panel. */
         private val PANEL_PAGE_PART =

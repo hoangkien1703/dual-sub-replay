@@ -62,6 +62,9 @@ FORBIDDEN_DEX_MARKERS = (
     ("/api/jnn/v1/GenerateIT", "YouTube token minting (integrity token)"),
     ("indexOf('/js/th/')", "YouTube token minting (BotGuard interpreter)"),
     ("O43z0dpjhgX20SCx4KAo", "YouTube token minting (BotGuard request key)"),
+    ("youtubei/v1/get_panel", "YouTube private endpoint (transcript request)"),
+    ("PAmodern_transcript_view", "YouTube private endpoint (transcript request)"),
+    ("__dualSubTranscriptRequestV1", "YouTube private endpoint (transcript request script)"),
     ("searchParams.set('pot'", "YouTube token minting (proof-of-origin parameter)"),
     # Explore Mods (beta): mod files stay in the GitHub build (docs/specs/2026-12-20-explore-mods-beta.md)
     ("explore/mods", "Explore Mods beta (mod folder)"),

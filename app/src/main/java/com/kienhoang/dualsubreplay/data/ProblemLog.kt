@@ -38,7 +38,7 @@ internal data class ProblemEntry(
 )
 
 internal const val MAX_PROBLEM_ENTRIES = 50
-private const val MAX_PROBLEM_CODE_CHARS = 160
+private const val MAX_PROBLEM_CODE_CHARS = 280
 
 /** Report a problem's GitHub address stays well under what browsers and GitHub accept. */
 internal const val MAX_PROBLEM_REPORT_URL_CHARS = 6_000
@@ -54,6 +54,17 @@ private val UNSAFE_CODE_CHARS = Regex("[^A-Za-z0-9 _.:/()=,;+-]")
  * character and long text, so a code stays a short technical label.
  */
 internal fun problemCode(raw: String): String = raw.replace(UNSAFE_CODE_CHARS, "_").trim().take(MAX_PROBLEM_CODE_CHARS)
+
+/**
+ * Why a video got no full transcript: the page's [problem], the download's error kind, then where the
+ * page looked ([PageTranscriptSource.problemDetail]: fixed words and counts), so a report that comes
+ * without a screenshot still shows which step failed.
+ */
+internal fun captionProblemCode(
+    problem: PageTranscriptProblem?,
+    detail: String?,
+    download: String,
+): String = listOfNotNull("page ${problem?.name ?: "none"}", "download $download", detail).joinToString("; ")
 
 /** [entries] with one more problem; the same problem again only counts up. */
 internal fun withProblem(

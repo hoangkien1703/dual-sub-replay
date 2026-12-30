@@ -37,8 +37,10 @@ internal val WEB_PAGE_TOKEN_SCRIPT: String =
       const key = '$PAGE_TOKEN_STATE_KEY';
       if (window[key]) return true;
       const state = window[key] = { tokens: {}, minter: null, minterUntil: 0, starting: null, problem: null, policy: null };
+      // Only the script's own codes: a browser's error message can quote what YouTube sent.
       const code = function(error) {
-        return String((error && error.message) || 'failed').toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 40);
+        const text = String((error && error.message) || '');
+        return /^(?:$PAGE_TOKEN_CODES)$/.test(text) ? text : 'failed';
       };
       const config = function(name) {
         try {
