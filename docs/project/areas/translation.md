@@ -60,6 +60,10 @@ WebVTT sprite references. The hook also skips those references in text tracks.
 Only nonempty tracks reach translation, and a manually attached file takes priority.
 Streaming players add cues to a text track in parts. The hook sends the track again
 when its list changes, and the session keeps the translations it already has.
+`joinTrackParts` puts the parts of one track in one list; a part that says something else at the same
+times is another track and replaces it. When a page or live captions give one line at a time,
+`WebHeardLines` keeps each line with the time it came up, so the list grows as the video plays and a
+line can be played again. `heldLineIndex` keeps a finished line on screen through short pauses.
 Run `tools/test_explore_web_subtitles.cjs` with Node, Playwright and Chromium to
 check the embedded player bridge offline.
 

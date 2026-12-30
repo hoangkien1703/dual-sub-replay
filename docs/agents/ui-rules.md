@@ -327,6 +327,12 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 - Show reader progress, empty pages, partial translations, matching languages and failures. A success indicator requires a rendered translation. Automatic reading is an explicit choice for one HTTPS host in the current browser session.
 - Explore web videos start in Floating. Tap the panel background for Quick settings,
   a word to study it, or the play button to replay. Drag to reposition. Keep layout,
-  timing and file controls in Quick settings with a link to full Settings. Show a
-  compact CC button when the panel is unavailable. The toolbar Translate menu
-  controls webpage reading independently of the saved subtitle languages.
+  timing and file controls in Quick settings with a link to full Settings.
+- **One three-dot menu, no floating subtitle button** (owner picked it, 2026-12-30): the browser bar ends with a
+  three-dot menu holding Subtitles, Translate page and Bookmark. Nothing floats over the video when there is no line.
+  A small dot on the three dots is the only sign that a video has no subtitles. Translate page keeps its own languages.
+- **The subtitle panel must not blink** (owner report 2026-12-30): a finished line stays through a pause of up to
+  10 s before the next one, and 5 s when nothing follows. The panel hides only in a longer silence.
+- **List works like the YouTube panel** (owner ask 2026-12-30): scroll the lines and tap one to hear it again, with
+  the list following from there. Drag the handle to resize it. The X goes back to Floating. The chosen layout stays
+  from page to page in a tab.

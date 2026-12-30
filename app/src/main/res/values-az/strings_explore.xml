@@ -54,6 +54,9 @@
     <string name="explore_float">Üzən</string>
     <string name="explore_dock">Sabit</string>
     <string name="explore_study">Öyrən</string>
+    <string name="explore_list">Siyahı</string>
+    <string name="web_menu_translate_page">Səhifəni tərcümə et</string>
+    <string name="web_menu_remove_bookmark">Əlfəcini sil</string>
     <string name="explore_fit">Sığdır</string>
     <string name="explore_fill">Doldur</string>
     <string name="explore_original">Orijinal</string>

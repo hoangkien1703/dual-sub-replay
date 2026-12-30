@@ -54,6 +54,9 @@
     <string name="explore_float">フローティング</string>
     <string name="explore_dock">固定</string>
     <string name="explore_study">学習</string>
+    <string name="explore_list">リスト</string>
+    <string name="web_menu_translate_page">ページを翻訳</string>
+    <string name="web_menu_remove_bookmark">ブックマークを削除</string>
     <string name="explore_fit">全体表示</string>
     <string name="explore_fill">画面いっぱい</string>
     <string name="explore_original">原寸</string>

@@ -38,7 +38,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -49,9 +48,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -62,6 +58,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -262,7 +259,7 @@ private fun WebPhraseSelection(
                 isPlaying = { session.hasVideo && !session.videoPaused },
             )
         }
-    val lines = remember(session.trackCues, session.translations) { session.trackSegments() }
+    val lines by remember(session) { derivedStateOf(session::trackSegments) }
     BindLocalPhraseActions(
         controller,
         transport,
@@ -345,11 +342,11 @@ private fun WebBrowserContent(
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) session.useSubtitleFile(context, uri, displayName(context, uri))
         }
-    val panel = remember(session, session.pageId) { WebPanel() }
+    val look = remember(session) { WebPanelLook() }
+    val panel = remember(session, session.pageId) { WebPanel(look) }
     val replayLine: (SubtitleSegment) -> Unit = { line ->
         panel.study.learnerSeek(line.startMs)
-        val seekTarget = (line.startMs - session.subtitleOffsetMs).coerceAtLeast(0L)
-        webView.evaluateJavascript(webSeekVideoScript(seekTarget), null)
+        webView.evaluateJavascript(webSeekVideoScript(session.videoMsOf(line.startMs)), null)
     }
     // The video waits while the word's card is read, as YouTube's and a local video's do.
     val onWord: (WordTap) -> Unit = { tap ->
@@ -376,7 +373,7 @@ private fun WebBrowserContent(
             onBack = { if (webView.canGoBack()) webView.goBack() },
             onForward = { if (webView.canGoForward()) webView.goForward() },
             onReloadOrStop = { if (loadProgress < 100) webView.stopLoading() else webView.reload() },
-            translateAction = { WebTranslateAction(session = session, webView = webView) },
+            menu = { WebToolbarMenu(session, webView, onSubtitles = { panel.tools = true }) },
         )
         ReaderStatus(session)
         if (loadProgress in 1..99) {
@@ -584,7 +581,7 @@ private class WebBrowserJsBridge(
         lang: String,
     ) {
         if (endMs < startMs) return
-        mainHandler.post { session.onActiveCue(text, lang) }
+        mainHandler.post { session.onActiveCue(text, lang, startMs, endMs) }
     }
 
     @JavascriptInterface
@@ -612,7 +609,7 @@ private class WebBrowserJsBridge(
 }
 
 @Composable
-private fun WebBrowserToolbar(
+internal fun WebBrowserToolbar(
     address: String,
     onAddressChange: (String) -> Unit,
     onSubmit: (String) -> Unit,
@@ -623,7 +620,7 @@ private fun WebBrowserToolbar(
     onBack: () -> Unit,
     onForward: () -> Unit,
     onReloadOrStop: () -> Unit,
-    translateAction: @Composable () -> Unit,
+    menu: @Composable () -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
     var editing by remember { mutableStateOf(false) }
@@ -709,7 +706,7 @@ private fun WebBrowserToolbar(
                     )
                 }
             }
-            translateAction()
+            menu()
         }
     }
 }
@@ -717,38 +714,23 @@ private fun WebBrowserToolbar(
 private const val WEB_LANG_SOURCE = "source"
 private const val WEB_LANG_TARGET = "target"
 
+/** The three-dot menu, with the Translate page popup opening from the same corner. */
 @Composable
-private fun WebTranslateAction(
+private fun WebToolbarMenu(
     session: WebBrowserSession,
     webView: WebView,
+    onSubtitles: () -> Unit,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     var pickingLanguage by remember { mutableStateOf<String?>(null) }
     Box {
-        IconButton(
-            onClick = { menuOpen = !menuOpen },
-            modifier = Modifier.size(48.dp).testTag("web_browser_bilingual_toggle"),
-        ) {
-            val status = session.readerStatus
-            if (status == R.string.player_translating) {
-                CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
-            } else {
-                Icon(
-                    when (status) {
-                        0 -> Icons.Default.Translate
-                        R.string.reader_done -> Icons.Default.Check
-                        else -> Icons.Default.Warning
-                    },
-                    stringResource(if (status == 0) R.string.web_browser_bilingual_read else status),
-                    tint =
-                        when (status) {
-                            0 -> MaterialTheme.colorScheme.onSurfaceVariant
-                            R.string.reader_done -> MaterialTheme.colorScheme.primary
-                            else -> MaterialTheme.colorScheme.error
-                        },
-                )
-            }
-        }
+        WebPageMenu(
+            session = session,
+            bookmarked = { ExplorePlaces.saved(webView.context, webView.url.orEmpty()) },
+            onSubtitles = onSubtitles,
+            onTranslate = { menuOpen = true },
+            onBookmark = { ExplorePlaces.toggle(webView, session.videoPositionMs) },
+        )
         WebTranslatePopup(
             expanded = menuOpen,
             sourceLanguage = session.readerSource,
@@ -955,14 +937,6 @@ private fun WebVideoControlBar(
     onResetOffset: () -> Unit,
     onToggleLiveAi: () -> Unit,
 ) {
-    val statusText =
-        when (tier) {
-            WebSubtitleTier.TRACK -> stringResource(R.string.web_browser_subs_track)
-            WebSubtitleTier.FILE -> stringResource(R.string.web_browser_subs_file)
-            WebSubtitleTier.DOM -> stringResource(R.string.web_browser_subs_dom)
-            WebSubtitleTier.LIVE_AI -> stringResource(R.string.web_browser_subs_live_ai)
-            WebSubtitleTier.NONE -> stringResource(R.string.web_browser_subs_none)
-        }
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 2.dp) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).testTag("web_browser_video_bar")) {
             FlowRow(
@@ -976,7 +950,11 @@ private fun WebVideoControlBar(
                 ) {
                     Icon(Icons.Default.Subtitles, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(8.dp))
-                    Text(statusText, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
+                    Text(
+                        stringResource(tier.label),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
                 }
                 FilterChip(
                     selected = tier == WebSubtitleTier.FILE,
@@ -1098,14 +1076,6 @@ private fun ReaderOptions(
         }
         dismiss()
     }) { Text(stringResource(R.string.reader_selection)) }
-    var saved by remember(url) { mutableStateOf(ExplorePlaces.saved(view.context, url)) }
-    TextButton(onClick = {
-        saved = ExplorePlaces.toggle(view, session.videoPositionMs)
-        dismiss()
-    }) {
-        Icon(Icons.Default.Star, null)
-        Text(stringResource(if (saved) R.string.my_transcript_remove else R.string.reader_bookmark))
-    }
 }
 
 internal class WebVideoSettings(
@@ -1120,11 +1090,22 @@ internal enum class WebLayout(
 ) {
     FLOATING(R.string.explore_float),
     DOCKED(R.string.explore_dock),
-    STUDY(R.string.explore_study),
+    LIST(R.string.explore_list),
 }
 
-internal class WebPanel {
+/** Where the subtitles sit, kept while the tab goes from page to page. */
+internal class WebPanelLook {
     var layout by mutableStateOf(WebLayout.FLOATING)
+
+    /** The list's part of the height under the browser bar. */
+    var listShare by mutableFloatStateOf(0.5f)
+}
+
+internal class WebPanel(
+    look: WebPanelLook = WebPanelLook(),
+) {
+    var layout by look::layout
+    var listShare by look::listShare
     var tools by mutableStateOf(false)
     var drag by mutableFloatStateOf(0f)
     val study = ExploreStudy()
@@ -1200,25 +1181,15 @@ internal fun ColumnScope.WebVideoArea(
     val original = state.originalVisibility.visible(session.videoPaused)
     val translation = state.translatedVisibility.visible(session.videoPaused)
     val line = if (original || translation) session.currentOverlaySegment() else null
-    val study = panel.layout == WebLayout.STUDY
+    val list = panel.layout == WebLayout.LIST && active && session.hasVideo && (original || translation)
     var areaHeight by remember { mutableIntStateOf(0) }
     var panelHeight by remember { mutableIntStateOf(0) }
     val travel = (areaHeight - panelHeight).coerceAtLeast(0).toFloat()
     val open = { panel.tools = true }
-    Box(Modifier.weight(1f).fillMaxWidth().onSizeChanged { areaHeight = it.height }) {
+    Box(Modifier.weight(if (list) 1f - panel.listShare else 1f).fillMaxWidth().onSizeChanged { areaHeight = it.height }) {
         player()
         if (!active) return@Box
-        if (session.hasVideo && (line == null || study)) {
-            Surface(
-                modifier = Modifier.align(Alignment.BottomEnd).padding(12.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                shape = CircleShape,
-            ) {
-                IconButton(onClick = open, modifier = Modifier.size(48.dp).testTag("web_video_cc")) {
-                    Icon(Icons.Default.Subtitles, stringResource(R.string.player_subtitle_settings))
-                }
-            }
-        } else if (line != null && panel.layout == WebLayout.FLOATING) {
+        if (line != null && panel.layout == WebLayout.FLOATING) {
             WebVideoSubtitleOverlay(
                 line,
                 state,
@@ -1243,64 +1214,9 @@ internal fun ColumnScope.WebVideoArea(
     if (line != null && panel.layout == WebLayout.DOCKED) {
         WebVideoSubtitleOverlay(line, state, session, { replay(line) }, onWord, open, Modifier.heightIn(max = 180.dp))
     }
-    if (study && (original || translation)) {
-        WebStudyPanel(panel, session, state, onSeek, line, transport, onWord)
-    }
-}
-
-@Composable
-private fun ColumnScope.WebStudyPanel(
-    panel: WebPanel,
-    session: WebBrowserSession,
-    state: DualSubUiState,
-    onSeek: (Long) -> Unit,
-    line: SubtitleSegment?,
-    transport: StudyTransport,
-    onWord: (WordTap) -> Unit,
-) {
-    val source = session.resolvedSourceCode()
-    val target = session.targetLanguage
-    var captured by remember(session.tier, source, target) { mutableStateOf(emptyList<SubtitleSegment>()) }
-    LaunchedEffect(line?.originalText) {
-        if (line != null && session.trackCues.isEmpty()) captured = (captured + line).takeLast(120)
-    }
-    val lines =
-        remember(session.trackCues, session.translations, captured) {
-            if (session.trackCues.isEmpty()) {
-                captured.map { it.copy(translatedText = session.translations[it.originalText]) }
-            } else {
-                session.trackSegments()
-            }
-        }
-    val time = shiftedPositionMs(session.videoPositionMs, session.subtitleOffsetMs)
-    val active = if (session.trackCues.isEmpty()) lines.lastIndex else activeLine(lines, time)
-    val seek: (Long) -> Unit = { ms -> onSeek((ms - session.subtitleOffsetMs).coerceAtLeast(0)) }
-    val learnerSeek: (Long) -> Unit = { ms ->
-        panel.study.learnerSeek(ms)
-        seek(ms)
-    }
-    if (session.trackCues.isNotEmpty()) {
-        val held = panel.tools || rememberPhraseSelection().selection != null || state.selectedLearningWord != null
-        StudyPlaybackEffect(panel.study, lines, time, session.videoPaused, held, transport, seek)
-        StudyControls(panel.study, lines, active, learnerSeek)
-    }
-    if (lines.isEmpty()) {
-        Text(stringResource(R.string.web_browser_subs_none))
-    } else {
-        Column(Modifier.weight(1f).fillMaxWidth()) {
-            ExploreLines(
-                state,
-                source,
-                target,
-                panel.study,
-                session.actions,
-                lines,
-                active,
-                learnerSeek,
-                onWord,
-                showOriginal = state.originalVisibility.visible(session.videoPaused),
-                showTranslation = state.translatedVisibility.visible(session.videoPaused),
-            )
+    if (list) {
+        Column(Modifier.weight(panel.listShare).fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
+            WebLineList(panel, session, state, onSeek, transport, onWord, areaHeight)
         }
     }
 }
