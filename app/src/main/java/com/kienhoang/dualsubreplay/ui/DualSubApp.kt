@@ -610,6 +610,7 @@ private fun DualSubExperience(
         }
     val nativeDialogVisible by youtubeNativeDialogVisible.collectAsStateWithLifecycle()
     val playerFrame by youtubePlayerFrame.collectAsStateWithLifecycle()
+    val videoFullscreen by youtubeFullscreenActive.collectAsStateWithLifecycle()
     val pinned = LocalVideoWindow.current?.pinned == true
     // The TV layout opens on TV home and always keeps the panel beside the video.
     val tvLayout = LocalTvLayout.current
@@ -661,19 +662,19 @@ private fun DualSubExperience(
                 color = Color.Transparent,
                 contentColor = MaterialTheme.colorScheme.onSurface,
             ) {
-                // The holiday greeting runs across the whole bar, under the two buttons drawn after it.
-                Box(Modifier.fillMaxWidth().statusBarsPadding()) { HolidayBannerSlot(holiday) }
-                // Top-aligned: a button moved below a corner camera hole leaves the other one where it was.
-                Row(Modifier.fillMaxWidth().statusBarsPadding(), verticalAlignment = Alignment.Top) {
-                    Box(Modifier.clearOfCornerCutout(start = true, TOP_BAR_BUTTON_WIDTH, TOP_BAR_BUTTON_HEIGHT)) { menuButton() }
-                    Spacer(Modifier.weight(1f))
-                    // Translation problems show here instead of interrupting the video: in the
-                    // assistant panel when the assistant is on, otherwise in their own icon.
-                    val tryGoogleAgain = LocalTranslationEngineActions.current?.tryGoogleAgain ?: {}
-                    Box(Modifier.clearOfCornerCutout(start = false, TOP_BAR_BUTTON_WIDTH, TOP_BAR_BUTTON_HEIGHT)) {
+                TopBarCorners(
+                    cutouts = rememberCutoutBoxes(),
+                    modifier = Modifier.statusBarsPadding(),
+                    // The holiday greeting runs across the whole bar, under the two buttons.
+                    behind = { HolidayBannerSlot(holiday) },
+                    start = { menuButton() },
+                    end = {
+                        // Translation problems show here instead of interrupting the video: in the
+                        // assistant panel when the assistant is on, otherwise in their own icon.
+                        val tryGoogleAgain = LocalTranslationEngineActions.current?.tryGoogleAgain ?: {}
                         TopBarAssistantOrIssueButton(state, appProblems(state, tryGoogleAgain, onRetry), tryGoogleAgain, onRetry)
-                    }
-                }
+                    },
+                )
             }
         }) { innerPadding ->
             Box(
@@ -725,6 +726,7 @@ private fun DualSubExperience(
                                             state,
                                             liveCaptionCaptureEnabled,
                                             effectivePlayerMode,
+                                            videoFullscreen,
                                         ),
                                     captionTrackTarget = captionTrackTarget(state),
                                     fullscreenOverlay = fullscreenLearningOverlay,
