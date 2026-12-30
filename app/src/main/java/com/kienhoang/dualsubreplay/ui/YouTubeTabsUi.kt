@@ -584,6 +584,7 @@ private fun TabPicture(tab: BrowserTab) {
         value = TabThumbnails.cached(thumbnailUrl)
         if (value == null && thumbnailUrl != null) value = TabThumbnails.load(thumbnailUrl)
     }
+    val webIcon = if (tab.webBrowser) rememberWebTabIcon(tab.url) else null
     Box(
         Modifier
             .size(width = 64.dp, height = 36.dp)
@@ -592,22 +593,37 @@ private fun TabPicture(tab: BrowserTab) {
         contentAlignment = Alignment.Center,
     ) {
         val image = picture
-        if (image != null) {
-            Image(
-                image,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize().testTag("browser_tab_thumbnail"),
-            )
-        } else {
-            val icon =
-                when (browserTabKind(tab)) {
-                    BrowserTabKind.VIDEO, BrowserTabKind.BILIBILI_VIDEO -> Icons.Default.OndemandVideo
-                    BrowserTabKind.HOME -> Icons.Default.Home
-                    BrowserTabKind.SEARCH -> Icons.Default.Search
-                    BrowserTabKind.OTHER, BrowserTabKind.BILIBILI_PAGE, BrowserTabKind.WEB_BROWSER -> Icons.Default.Public
-                }
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+        when {
+            image != null -> {
+                Image(
+                    image,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize().testTag("browser_tab_thumbnail"),
+                )
+            }
+            webIcon != null -> {
+                WebTabLogo(
+                    icon = webIcon,
+                    size = 24.dp,
+                    modifier = Modifier.testTag("browser_tab_web_logo_${tab.id}"),
+                )
+            }
+            else -> {
+                val icon =
+                    when (browserTabKind(tab)) {
+                        BrowserTabKind.VIDEO, BrowserTabKind.BILIBILI_VIDEO -> Icons.Default.OndemandVideo
+                        BrowserTabKind.HOME -> Icons.Default.Home
+                        BrowserTabKind.SEARCH -> Icons.Default.Search
+                        BrowserTabKind.OTHER, BrowserTabKind.BILIBILI_PAGE, BrowserTabKind.WEB_BROWSER -> Icons.Default.Public
+                    }
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
         }
     }
 }

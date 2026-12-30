@@ -1,5 +1,10 @@
 package com.kienhoang.dualsubreplay.ui
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
@@ -47,6 +53,7 @@ class YouTubeTabsUiTest {
 
     @Before fun foldTheTabList() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
+        WebTabIcons.clear(context)
         studyPreferences(context).edit().remove(DRAWER_TABS_OPEN_PREFERENCE).commit()
         context
             .getSharedPreferences("dual_sub_preferences", 0)
@@ -57,6 +64,7 @@ class YouTubeTabsUiTest {
 
     @After fun clearThemeOverride() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
+        WebTabIcons.clear(context)
         context
             .getSharedPreferences("dual_sub_preferences", 0)
             .edit()
@@ -432,5 +440,118 @@ class YouTubeTabsUiTest {
         compose.waitForIdle()
         saveUiEvidence("tabs-reorder-dragging-light")
         compose.onNodeWithTag("browser_tabs_list").performTouchInput { up() }
+    }
+
+    @Test
+    fun exploreWebTabsShowSiteLogosAndDropOldLogoOnHostChange() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        TabThumbnails.put(browserTabThumbnailUrl(video)!!, syntheticVideoThumbnail())
+        WebTabIcons.put("https://anime.example.org/episode-1", syntheticOpaqueLogo())
+        WebTabIcons.put("https://www.google.com/search?q=japanese", syntheticMulticolorLogo())
+        WebTabIcons.put("https://github.com/hoangkien1703/dual-sub-replay", syntheticDarkTransparentLogo())
+
+        var tabs by mutableStateOf(
+            BrowserTabs()
+                .opened(video, account = 2)!!
+                .withActiveTitle("Lord of the Mysteries Audiobook | Chapters 211-215")
+                .opened("https://anime.example.org/episode-1", webBrowser = true)!!
+                .withActiveTitle("Lord of Mysteries Specials - Episode 1")
+                .opened("https://www.google.com/search?q=japanese", webBrowser = true)!!
+                .withActiveTitle("Google")
+                .opened("https://github.com/hoangkien1703/dual-sub-replay", webBrowser = true)!!
+                .withActiveTitle("GitHub")
+                .opened("https://noicon.example.net/", webBrowser = true)!!
+                .withActiveTitle("No icon site")
+                .switchedTo(3L),
+        )
+        compose.setContent {
+            DualSubTheme {
+                AppNavigation(
+                    onPractice = {},
+                    onSettings = {},
+                    tabs = tabs,
+                    differentTabAccounts = true,
+                ) { menu ->
+                    menu()
+                }
+            }
+        }
+        compose.onNodeWithTag("navigation_menu_button").performClick()
+        compose.onNodeWithTag("open_tabs").performClick()
+        compose.waitForIdle()
+
+        compose.onNodeWithTag("browser_tab_thumbnail", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithTag("browser_tab_web_logo_2", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithTag("browser_tab_web_logo_3", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithTag("browser_tab_web_logo_4", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithTag("browser_tab_web_logo_5", useUnmergedTree = true).assertDoesNotExist()
+        saveUiEvidence("tabs-web-logos-dark")
+
+        // Switch to Light theme to verify contrast backing and logo legibility on light backgrounds.
+        compose.runOnIdle {
+            context
+                .getSharedPreferences("dual_sub_preferences", 0)
+                .edit()
+                .putString(APP_COLOR_THEME_PREFERENCE, AppColorThemeOption.LIGHT.key)
+                .commit()
+        }
+        compose.waitForIdle()
+        saveUiEvidence("tabs-web-logos-light")
+
+        // Navigating to a host without an icon immediately drops the old host's logo.
+        compose.runOnIdle { tabs = tabs.withActiveUrl("https://noicon.example.net/article") }
+        compose.waitForIdle()
+        compose.onNodeWithTag("browser_tab_web_logo_3", useUnmergedTree = true).assertDoesNotExist()
+
+        // Navigating to google.com without www shares the normalized host key with www.google.com.
+        compose.runOnIdle { tabs = tabs.withActiveUrl("https://google.com/") }
+        compose.waitForIdle()
+        compose.onNodeWithTag("browser_tab_web_logo_3", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    private fun syntheticVideoThumbnail(): ImageBitmap {
+        val bitmap = Bitmap.createBitmap(128, 72, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawColor(Color.rgb(24, 34, 52))
+        val accent = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(214, 146, 56) }
+        canvas.drawCircle(64f, 36f, 22f, accent)
+        return bitmap.asImageBitmap()
+    }
+
+    private fun syntheticOpaqueLogo(): WebTabIcon {
+        val bitmap = Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawColor(Color.rgb(244, 117, 33))
+        val white = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+        canvas.drawCircle(24f, 24f, 12f, white)
+        return WebTabIcon(bitmap.asImageBitmap(), WebIconContrast.OPAQUE)
+    }
+
+    private fun syntheticMulticolorLogo(): WebTabIcon {
+        val bitmap = Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val arcRect = RectF(6f, 6f, 42f, 42f)
+        val stroke =
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = 8f
+            }
+        stroke.color = Color.rgb(234, 67, 53)
+        canvas.drawArc(arcRect, 200f, 110f, false, stroke)
+        stroke.color = Color.rgb(251, 188, 5)
+        canvas.drawArc(arcRect, 125f, 75f, false, stroke)
+        stroke.color = Color.rgb(52, 168, 83)
+        canvas.drawArc(arcRect, 30f, 95f, false, stroke)
+        stroke.color = Color.rgb(66, 133, 244)
+        canvas.drawArc(arcRect, 350f, 50f, false, stroke)
+        return WebTabIcon(bitmap.asImageBitmap(), WebIconContrast.NEUTRAL)
+    }
+
+    private fun syntheticDarkTransparentLogo(): WebTabIcon {
+        val bitmap = Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val dark = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(24, 23, 23) }
+        canvas.drawCircle(24f, 24f, 18f, dark)
+        return WebTabIcon(bitmap.asImageBitmap(), WebIconContrast.DARK_ON_TRANSPARENT)
     }
 }

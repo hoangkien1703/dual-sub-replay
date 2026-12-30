@@ -1,8 +1,13 @@
 package com.kienhoang.dualsubreplay.ui
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
@@ -77,6 +82,7 @@ class ExploreUiTest {
 
     @After
     fun forget() {
+        WebTabIcons.clear(context)
         store.saveRecent(emptyList())
         store.deleteTranscript(video.id)
         preferences
@@ -96,10 +102,13 @@ class ExploreUiTest {
         composeRule.waitForIdle()
     }
 
-    private fun showExplore(target: String = "en") {
+    private fun showExplore(
+        target: String = "en",
+        tabs: BrowserTabs = BrowserTabs(),
+    ) {
         composeRule.setContent {
             DualSubTheme {
-                ExplorePage(DualSubUiState(sourcePreference = "ja", targetLanguage = target), actions) {}
+                ExplorePage(DualSubUiState(sourcePreference = "ja", targetLanguage = target, browserTabs = tabs), actions) {}
             }
         }
     }
@@ -127,6 +136,39 @@ class ExploreUiTest {
         saveUiEvidence("explore-home-dark")
         light()
         saveUiEvidence("explore-home-light")
+    }
+
+    @Test
+    fun continueSectionShowsExploreWebTabLogos() {
+        val logoBitmap = Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888)
+        Canvas(logoBitmap).drawCircle(
+            24f,
+            24f,
+            20f,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.rgb(66, 133, 244)
+            },
+        )
+        WebTabIcons.put(
+            "https://www.google.com/search?q=japanese",
+            WebTabIcon(logoBitmap.asImageBitmap(), WebIconContrast.NEUTRAL),
+        )
+        val openTabs =
+            BrowserTabs()
+                .opened("https://m.youtube.com/watch?v=dQw4w9WgXcQ")!!
+                .withActiveTitle("YouTube study video")
+                .opened("https://noicon.example.org/watch", webBrowser = true)!!
+                .withActiveTitle("Example Episode 1")
+                .opened("https://www.google.com/search?q=japanese", webBrowser = true)!!
+                .withActiveTitle("Google")
+        showExplore(tabs = openTabs)
+        waitForRecent(video)
+        composeRule.onNodeWithTag("explore_continue_tab_logo_3", useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithTag("explore_continue_tab_logo_2", useUnmergedTree = true).assertDoesNotExist()
+        composeRule.onNodeWithTag("explore_continue_tab_logo_1", useUnmergedTree = true).assertDoesNotExist()
+        saveUiEvidence("explore-continue-web-logos-dark")
+        light()
+        saveUiEvidence("explore-continue-web-logos-light")
     }
 
     @Test
