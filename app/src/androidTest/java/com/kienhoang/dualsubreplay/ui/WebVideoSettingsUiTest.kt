@@ -147,6 +147,7 @@ class WebVideoSettingsUiTest {
         compose.mainClock.advanceTimeBy(6_000L)
         compose.onNodeWithTag("web_page_menu_dot", useUnmergedTree = true).assertDoesNotExist()
         compose.onNodeWithTag("web_page_menu").performClick()
+        compose.onNodeWithTag("web_menu_bookmark").assertIsDisplayed()
         saveUiEvidence("explore-web-menu")
         compose.onNodeWithTag("web_menu_translate").performClick()
         compose.runOnIdle { assertTrue(translating) }

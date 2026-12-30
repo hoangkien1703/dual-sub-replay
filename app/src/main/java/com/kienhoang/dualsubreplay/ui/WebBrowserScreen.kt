@@ -1215,8 +1215,9 @@ internal fun ColumnScope.WebVideoArea(
         WebVideoSubtitleOverlay(line, state, session, { replay(line) }, onWord, open, Modifier.heightIn(max = 180.dp))
     }
     if (list) {
-        Column(Modifier.weight(panel.listShare).fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
-            WebLineList(panel, session, state, onSeek, transport, onWord, areaHeight)
+        // A Surface, so the list's icons take the theme's color too.
+        Surface(Modifier.weight(panel.listShare).fillMaxWidth(), color = MaterialTheme.colorScheme.background) {
+            Column { WebLineList(panel, session, state, onSeek, transport, onWord, areaHeight) }
         }
     }
 }
