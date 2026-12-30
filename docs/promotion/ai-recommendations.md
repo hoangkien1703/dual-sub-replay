@@ -223,9 +223,7 @@ Reactor, Trancy, LingoTube and Migaku.
 
 Both apps ChatGPT recommended by default have a Google Play listing, and its answer
 showed "Get it on Google Play" buttons. A Play listing is the single biggest step for
-default answers. The closed test is live (`8 of 12` testers on 2026-12-07 — see
-[Discussion #259](https://github.com/hoangkien1703/dual-sub-replay/discussions/259) and
-[growth-plan.md](growth-plan.md)).
+default answers. Linami has been [on Google Play](https://play.google.com/store/apps/details?id=com.kienhoang.dualsubreplay.play) since 2026-12-31.
 
 ## Checking progress
 

@@ -12,13 +12,14 @@
   "nav_faq": "Dúvidas",
   "lang_picker_label": "Idioma",
   "hero": {
-    "pill": "Em breve no Google Play: seja um testador",
+    "pill": "Já no Google Play",
     "h1_before": "Legendas duplas no YouTube. ",
     "h1_accent": "Repita qualquer frase.",
     "lead_before": "Linami é um app Android ",
     "lead_hl": "grátis e código aberto",
     "lead_after": " para aprender idiomas com vídeos do YouTube. Ele mostra legendas em dois idiomas ao mesmo tempo. Toque numa palavra para ver o que ela significa.",
-    "cta_download": "Baixar APK",
+    "cta_play": "Instalar pelo Google Play",
+    "cta_download": "Baixar do GitHub",
     "cta_star": "★ Dar estrela no GitHub",
     "backup_before": "Não conseguiu baixar? ",
     "backup_link": "Tente este link alternativo",
@@ -48,13 +49,20 @@
       }
     ]
   },
-  "tester": {
-    "title": "Linami está chegando ao Google Play",
-    "body": "Quer testar antes de todo mundo? Participar leva só 2 minutos.",
-    "label": "{n} de {goal} testadores até agora",
-    "label_left": "{n} testadores. Dias restantes do teste de 14 dias do Google: {days}",
-    "label_done": "{n} testadores ficaram os 14 dias. Obrigado!",
-    "cta": "Participar do teste"
+  "versions": {
+    "title": "Google Play ou GitHub: qual escolher?",
+    "play_items": [
+      "Instala e atualiza pelo Google Play.",
+      "Login com Google opcional: sincroniza até 200 palavras salvas, seu progresso e suas configurações.",
+      "Traduz no celular, para 59 idiomas."
+    ],
+    "github_items": [
+      "Traduz online para 102 idiomas, ou no celular para 59.",
+      "Explorar e Mods (beta).",
+      "Letras reais de músicas, ajuda com IA e legendas ao vivo com IA.",
+      "Toca com a tela desligada e funciona na Android TV (beta)."
+    ],
+    "move": "São dois apps separados. Para levar suas palavras, seu progresso e suas configurações, abra Configurações → Backup e compartilhamento. Toque em Fazer backup no app antigo e em Restaurar no novo."
   },
   "features": {
     "title": "Aprenda com vídeos reais do YouTube, uma frase de cada vez",
@@ -77,7 +85,7 @@
         "second_image": "tour-translate-portuguese.webp",
         "second_alt": "Legendas em chinês com tradução para português abaixo de um vídeo de compras; as palavras da frase tocando estão coloridas por classe gramatical",
         "title": "Traduza para 102 idiomas",
-        "body": "O Google Tradutor online entrega a melhor qualidade por padrão. Prefere traduzir no celular? Troque para o Google ML Kit, que traduz 59 idiomas offline.",
+        "body": "O Google Tradutor online entrega a melhor qualidade por padrão. Prefere traduzir no celular? Troque para o Google ML Kit, que traduz 59 idiomas offline. A versão do Google Play traduz no celular, para 59 idiomas.",
         "ticks": [
           "As palavras da frase em reprodução são coloridas por classe gramatical.",
           "Adicione uma terceira linha com mais um idioma sempre que quiser."
@@ -101,7 +109,8 @@
         "ticks": [
           "A letra sincronizada vem grátis do LRCLIB, sem chave.",
           "Nenhuma legenda? As legendas com IA funcionam em qualquer vídeo com uma chave grátis do Gemini.",
-          "Coletâneas longas com capítulos recebem a letra música por música."
+          "Coletâneas longas com capítulos recebem a letra música por música.",
+          "Só na versão do GitHub, não na do Google Play."
         ]
       },
       {
@@ -148,7 +157,8 @@
         "title": "Ajuda opcional de IA, com sua própria chave",
         "body": "Pergunte o que uma frase significa, por que é dita assim ou onde fica um ajuste. Adicione uma chave grátis ou paga do Gemini, OpenAI, Claude ou OpenRouter; fica desativado até você adicionar.",
         "ticks": [
-          "Uma tradução parece estranha? Traduza a frase novamente com IA."
+          "Uma tradução parece estranha? Traduza a frase novamente com IA.",
+          "Só na versão do GitHub, não na do Google Play."
         ]
       }
     ],
@@ -164,7 +174,7 @@
       },
       {
         "title": "Continua tocando com a tela apagada",
-        "body": "Bloqueie o celular e continue ouvindo. Controle pelos fones, pela tela de bloqueio ou pela notificação."
+        "body": "Bloqueie o celular e continue ouvindo. Controle pelos fones, pela tela de bloqueio ou pela notificação. Só na versão do GitHub."
       },
       {
         "title": "O YouTube que você já conhece",
@@ -172,7 +182,7 @@
       },
       {
         "title": "Bilibili também (beta)",
-        "body": "Ative o Bilibili nas Configurações para assistir a vídeos do bilibili.com e bilibili.tv com legendas duplas."
+        "body": "Ative o Bilibili nas Configurações para assistir a vídeos do bilibili.com e bilibili.tv com legendas duplas. Só na versão do GitHub."
       },
       {
         "title": "Privado por padrão",
@@ -183,8 +193,7 @@
   },
   "how": {
     "title": "Como assistir ao YouTube com legendas duplas no Android",
-    "steps_first_before": "Baixe ",
-    "steps_first_after": " e abra o arquivo. Se o Android pedir, permita que o navegador instale apps desconhecidos.",
+    "step_install": "Instale o Linami pelo {play}. Ou baixe o {apk} do GitHub e abra o arquivo; se o Android pedir, permita que o navegador instale apps desconhecidos.",
     "steps_rest": [
       "Abra o Linami, escolha seu idioma e pesquise no YouTube normalmente.",
       "Escolha um vídeo com legendas. As legendas originais e traduzidas aparecem abaixo do vídeo, ou ao lado na horizontal.",
@@ -194,7 +203,7 @@
   },
   "android_tv": {
     "title": "Legendas duplas na Android TV (beta)",
-    "body": "O mesmo APK funciona na Android TV e no Google TV. Pesquise no YouTube com o controle remoto, use ◀ ▶ para mudar de linha, ▲ para repetir e OK em uma linha para escolher uma palavra e ver o significado.",
+    "body": "O APK do GitHub também funciona na Android TV e no Google TV. Pesquise no YouTube com o controle remoto, use ◀ ▶ para mudar de linha, ▲ para repetir e OK em uma linha para escolher uma palavra e ver o significado.",
     "shot_alt": "Linami na Android TV: vídeo em japonês no YouTube com painel de legendas ao lado, palavras coloridas e tradução em inglês"
   },
   "faq": {
@@ -214,11 +223,11 @@
       },
       {
         "q": "Quais idiomas são suportados?",
-        "a": "Qualquer idioma de legenda oferecido pelo vídeo pode ser o original. As traduções funcionam para 102 idiomas, incluindo português, inglês, espanhol, japonês, coreano, chinês, alemão, francês e vietnamita; 59 também funcionam offline com o Google ML Kit."
+        "a": "Qualquer idioma de legenda oferecido pelo vídeo pode ser o original. As traduções funcionam para 102 idiomas, incluindo português, inglês, espanhol, japonês, coreano, chinês, alemão, francês e vietnamita; 59 também funcionam offline com o Google ML Kit. A versão do Google Play traduz no celular, para 59 idiomas."
       },
       {
         "q": "Funciona com clipes musicais e vídeos sem legendas?",
-        "a": "Sim. Para músicas, o Linami busca a letra sincronizada de verdade no LRCLIB, de graça e sem chave. Para um vídeo sem nenhuma legenda, a IA pode ouvi-lo e escrever as legendas com a sua própria chave grátis do Gemini. Depois é só traduzir, repetir e salvar palavras como sempre."
+        "a": "Sim. Para músicas, o Linami busca a letra sincronizada de verdade no LRCLIB, de graça e sem chave. Para um vídeo sem nenhuma legenda, a IA pode ouvi-lo e escrever as legendas com a sua própria chave grátis do Gemini. Depois é só traduzir, repetir e salvar palavras como sempre. Só na versão do GitHub."
       },
       {
         "q": "Posso aprender inglês ou japonês com o Linami?",
@@ -230,7 +239,7 @@
       },
       {
         "q": "O Linami está no Google Play?",
-        "a": "Em breve. Agora está em teste fechado no Google Play e qualquer pessoa pode participar como testador. Até lá, baixe o APK oficial na página de lançamentos no GitHub."
+        "a": "Sim. Você pode instalar o Linami pelo Google Play ou baixar o APK oficial na página de lançamentos no GitHub. Explorar, mods, letras de músicas e ajuda com IA só existem na versão do GitHub. São dois apps separados: use Configurações → Backup e compartilhamento para levar suas palavras de um para o outro."
       },
       {
         "q": "Por que o Linami oferece Fazer login com o Google?",
@@ -238,11 +247,11 @@
       },
       {
         "q": "É seguro instalar o Linami?",
-        "a": "O desenvolvedor foi verificado pela verificação de desenvolvedores Android do Google: o Google confirmou a identidade do desenvolvedor e registrou o nome do pacote e a chave de assinatura nessa conta (verifica quem publica o app, não é uma revisão do app). Cada versão oficial é compilada do código aberto no GitHub e assinada com a mesma chave, impressão digital SHA-256 F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C. Sem anúncios e sem telemetria."
+        "a": "O desenvolvedor foi verificado pela verificação de desenvolvedores Android do Google: o Google confirmou a identidade do desenvolvedor e registrou o nome do pacote e a chave de assinatura nessa conta (verifica quem publica o app, não é uma revisão do app). Cada versão oficial é compilada do código aberto no GitHub e assinada com a mesma chave, impressão digital SHA-256 F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C. Sem anúncios e sem telemetria. A impressão digital é da versão do GitHub."
       },
       {
         "q": "A tradução envia minhas legendas para um servidor?",
-        "a": "Por padrão, o texto das legendas vai para o Google Tradutor para oferecer a melhor qualidade. Desative Google Tradutor (online) em Configurações → Tradução e o Google ML Kit traduz no próprio celular."
+        "a": "Por padrão, o texto das legendas vai para o Google Tradutor para oferecer a melhor qualidade. Desative Google Tradutor (online) em Configurações → Tradução e o Google ML Kit traduz no próprio celular. A versão do Google Play sempre traduz no celular."
       }
     ]
   },

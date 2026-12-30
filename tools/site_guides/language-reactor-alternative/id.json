@@ -3,8 +3,8 @@
   "lang": "id",
   "status": "published",
   "source_lang": "en",
-  "source_sha256": "0d85b1e26eccacd0",
-  "date_modified": "2026-12-19",
+  "source_sha256": "6f5a108cff857e8e",
+  "date_modified": "2026-12-31",
   "title": "Alternatif Language Reactor di Android | Linami",
   "description": "Language Reactor belum punya aplikasi Android resmi. Linami hadirkan dual subtitle YouTube, ulang per kalimat, dan kamus gratis tanpa iklan di HP.",
   "og_title": "Alternatif Language Reactor Gratis untuk Android | Linami",
@@ -21,12 +21,14 @@
     "h1_before": "Dual subtitle YouTube di HP Android. ",
     "h1_accent": "Alternatif gratis Language Reactor.",
     "lead": "Language Reactor adalah extension Chrome untuk komputer, jadi tidak bisa langsung dipasang di aplikasi YouTube di HP. Linami adalah aplikasi Android terpisah yang gratis, menampilkan dua bahasa subtitle sekaligus, dan mengulang kalimat mana pun sekali ketuk.",
-    "cta_download": "Unduh APK Resmi",
+    "cta_download": "Unduh dari GitHub",
     "cta_star": "★ Beri Bintang di GitHub",
     "backup_before": "Tidak bisa mengunduh? ",
     "backup_link": "Coba tautan cadangan ini",
     "backup_after": ".",
-    "fineprint": "Android 8.0 ke atas. Tanpa akun, tanpa iklan, tanpa API key."
+    "fineprint": "Android 8.0 ke atas. Tanpa akun, tanpa iklan, tanpa API key.",
+    "versions_note": "Lirik lagu, bantuan AI, dan Jelajahi hanya ada di versi GitHub.",
+    "versions_link": "Lihat perbedaannya"
   },
   "phones": [
     {
@@ -81,7 +83,7 @@
       "type": "steps",
       "heading": "Cara mulai menggunakan Linami di Android",
       "steps_html": [
-        "Unduh <a href=\"https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk\">DualSub-Replay.apk</a> resmi dari GitHub lalu buka file tersebut. Jika diminta, izinkan pemasangan aplikasi dari browser Anda.",
+        "Pasang Linami dari <a href=\"https://play.google.com/store/apps/details?id=com.kienhoang.dualsubreplay.play\">Google Play</a>. Atau unduh <a href=\"https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk\">DualSub-Replay.apk</a> dari GitHub lalu buka; jika Android bertanya, izinkan browser memasang aplikasi tidak dikenal.",
         "Pilih bahasa Anda (Bahasa Indonesia) dan bahasa yang sedang dipelajari (Inggris, Jepang, Korea, Mandarin, Jerman, Spanyol, atau lainnya).",
         "Cari video YouTube langsung di aplikasi, atau tekan Bagikan di aplikasi YouTube lalu pilih Linami.",
         "Tonton dengan dual subtitle, ketuk baris untuk mengulang kalimat, dan ketuk kata untuk menyimpannya."
@@ -118,7 +120,7 @@
   "closing": {
     "heading": "Coba dual subtitle YouTube di HP Anda",
     "body": "Jika Linami membantu proses belajar Anda, memberi bintang di GitHub membantu pelajar lain menemukannya.",
-    "cta_download": "Unduh APK Resmi",
+    "cta_download": "Unduh dari GitHub",
     "cta_star": "★ Beri Bintang di GitHub",
     "cta_home": "Selengkapnya tentang aplikasi"
   },

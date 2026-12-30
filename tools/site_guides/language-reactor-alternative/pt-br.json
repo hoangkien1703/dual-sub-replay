@@ -3,8 +3,8 @@
   "lang": "pt-br",
   "status": "published",
   "source_lang": "en",
-  "source_sha256": "0d85b1e26eccacd0",
-  "date_modified": "2026-12-19",
+  "source_sha256": "6f5a108cff857e8e",
+  "date_modified": "2026-12-31",
   "title": "Alternativa ao Language Reactor no Android | Linami",
   "description": "O Language Reactor não tem app para Android. O Linami traz legendas duplas no YouTube, repetição por frase e dicionário grátis no celular.",
   "og_title": "Alternativa ao Language Reactor para Android | Linami",
@@ -21,12 +21,14 @@
     "h1_before": "Legendas duplas no celular Android. ",
     "h1_accent": "Uma alternativa grátis ao Language Reactor.",
     "lead": "O Language Reactor é uma extensão de navegador para computador, por isso não funciona no app do YouTube no celular. O Linami é um aplicativo Android independente e gratuito que mostra duas legendas ao mesmo tempo no YouTube e repete qualquer frase com um toque.",
-    "cta_download": "Baixar o APK",
+    "cta_download": "Baixar do GitHub",
     "cta_star": "★ Dar estrela no GitHub",
     "backup_before": "O download não iniciou? ",
     "backup_link": "Tente este link alternativo",
     "backup_after": ".",
-    "fineprint": "Android 8.0 ou superior. Sem conta, sem anúncios e sem chave de API."
+    "fineprint": "Android 8.0 ou superior. Sem conta, sem anúncios e sem chave de API.",
+    "versions_note": "Letras de músicas, ajuda com IA e Explorar só existem na versão do GitHub.",
+    "versions_link": "Ver as diferenças"
   },
   "phones": [
     {
@@ -81,7 +83,7 @@
       "type": "steps",
       "heading": "Como migrar do Language Reactor para o celular",
       "steps_html": [
-        "Baixe o <a href=\"https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk\">DualSub-Replay.apk</a> oficial no GitHub e abra o arquivo. Se o Android pedir, permita instalar apps pelo navegador.",
+        "Instale o Linami pelo <a href=\"https://play.google.com/store/apps/details?id=com.kienhoang.dualsubreplay.play\">Google Play</a>. Ou baixe o <a href=\"https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk\">DualSub-Replay.apk</a> do GitHub e abra o arquivo; se o Android pedir, permita que o navegador instale apps desconhecidos.",
         "Escolha o seu idioma (português) e o idioma que você está estudando — inglês, japonês, chinês, coreano, espanhol e outros.",
         "Pesquise vídeos do YouTube direto no aplicativo ou toque em Compartilhar no app do YouTube e escolha Linami.",
         "Assista com legendas duplas, toque em uma linha para repetir a frase e salve vocabulário para revisar depois."
@@ -111,14 +113,14 @@
       },
       {
         "q": "O Linami é realmente gratuito e seguro?",
-        "a": "Sim. O código é aberto sob licença MIT no GitHub, sem anúncios, sem conta e sem rastreamento. Enquanto o teste fechado na Google Play é concluído, baixe apenas o APK oficial das Releases do GitHub."
+        "a": "Sim. O código é aberto sob licença MIT no GitHub, sem anúncios, sem conta e sem rastreamento. Instale pelo Google Play ou baixe apenas o APK oficial das Releases do GitHub."
       }
     ]
   },
   "closing": {
     "heading": "Estude com legendas duplas no seu celular",
     "body": "Se o Linami ajudar nos seus estudos, uma estrela no GitHub ajuda outros estudantes a encontrarem o projeto.",
-    "cta_download": "Baixar o APK",
+    "cta_download": "Baixar do GitHub",
     "cta_star": "★ Dar estrela no GitHub",
     "cta_home": "Mais sobre o aplicativo"
   },

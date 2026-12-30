@@ -12,13 +12,14 @@
   "nav_faq": "Suallar",
   "lang_picker_label": "Dil",
   "hero": {
-    "pill": "Tezliklə Google Play-də: test iştirakçısı olun",
+    "pill": "Artıq Google Play-də",
     "h1_before": "YouTube üçün ikili altyazı. ",
     "h1_accent": "İstənilən cümləni təkrar dinləyin.",
     "lead_before": "Linami YouTube videoları ilə dil öyrənmək üçün ",
     "lead_hl": "pulsuz, açıq mənbəli",
     "lead_after": " Android tətbiqidir. O, altyazıları eyni anda iki dildə göstərir. Mənasını görmək üçün sözə toxunun.",
-    "cta_download": "APK yüklə",
+    "cta_play": "Google Play-dən quraşdır",
+    "cta_download": "GitHub-dan yüklə",
     "cta_star": "★ GitHub-da ulduz ver",
     "backup_before": "Yüklənmir? ",
     "backup_link": "Bu keçidi yoxlayın",
@@ -48,13 +49,20 @@
       }
     ]
   },
-  "tester": {
-    "title": "Linami tezliklə Google Play-də olacaq",
-    "body": "Hamıdan əvvəl sınamaq istəyirsiniz? Qoşulmaq cəmi 2 dəqiqə çəkir.",
-    "label": "İndiyədək {n}/{goal} testçi",
-    "label_left": "{n} testçi. Google-un 14 günlük testinin bitməsinə qalan gün: {days}",
-    "label_done": "{n} testçi 14 günün hamısında qaldı. Təşəkkür edirik!",
-    "cta": "Testçi ol"
+  "versions": {
+    "title": "Google Play, yoxsa GitHub: hansını seçməli?",
+    "play_items": [
+      "Google Play vasitəsilə quraşdırılır və yenilənir.",
+      "İstəyə bağlı Google girişi 200-ə qədər yadda saxlanmış sözü, irəliləyişi və ayarları sinxronlaşdırır.",
+      "Telefonda 59 dilə tərcümə edir."
+    ],
+    "github_items": [
+      "Onlayn 102 dilə, telefonda isə 59 dilə tərcümə edir.",
+      "Kəşf et və Mods (beta).",
+      "Əsl mahnı sözləri, AI köməyi və AI canlı altyazıları.",
+      "Ekran sönülü ikən oxuyur və Android TV-də işləyir (beta)."
+    ],
+    "move": "Bunlar iki ayrı tətbiqdir. Sözləri, irəliləyişi və ayarları köçürmək üçün Ayarlar → Ehtiyat nüsxə və paylaşma bölməsini açın. Köhnə tətbiqdə Ehtiyat nüsxə çıxar, yenisində isə Bərpa et düyməsinə toxunun."
   },
   "features": {
     "title": "Real YouTube videoları ilə cümlə-cümlə dil öyrənin",
@@ -77,7 +85,7 @@
         "second_image": "tour-translate-portuguese.webp",
         "second_alt": "Alış-veriş videosunun altında Çin dilində altyazılar və Portuqal dilinə tərcüməsi; oxunan sətrin sözləri nitq hissələrinə görə rənglənib",
         "title": "102 dilə tərcümə",
-        "body": "Varsayılan olaraq ən yaxşı keyfiyyət üçün onlayn Google Tərcümə işləyir. Tərcümənin telefonda qalmasını istəyirsiniz? 59 dili oflayn tərcümə edən Google ML Kit-ə keçin.",
+        "body": "Varsayılan olaraq ən yaxşı keyfiyyət üçün onlayn Google Tərcümə işləyir. Tərcümənin telefonda qalmasını istəyirsiniz? 59 dili oflayn tərcümə edən Google ML Kit-ə keçin. Google Play versiyası telefonda 59 dilə tərcümə edir.",
         "ticks": [
           "Oxunan cümlədəki sözlər nitq hissələrinə görə rənglənir.",
           "İstədiyiniz vaxt üçüncü sətrə daha bir dil əlavə edə bilərsiniz."
@@ -101,7 +109,8 @@
         "ticks": [
           "Sinxron mahnı sözləri LRCLIB-dən pulsuz gəlir, açar lazım deyil.",
           "Heç bir altyazı yoxdur? Pulsuz Gemini açarı ilə AI altyazıları istənilən videoda işləyir.",
-          "Fəsilləri olan uzun mahnı toplularında sözlər hər mahnı üçün ayrıca gəlir."
+          "Fəsilləri olan uzun mahnı toplularında sözlər hər mahnı üçün ayrıca gəlir.",
+          "Yalnız GitHub versiyasında var, Google Play versiyasında yoxdur."
         ]
       },
       {
@@ -148,7 +157,8 @@
         "title": "Öz açarınızla isteğe bağlı AI köməkçi",
         "body": "Bir cümlənin mənasını, niyə belə deyildiyini və ya bir ayarın yerini soruşun. Gemini, OpenAI, Claude və ya OpenRouter-dən pulsuz və ya ödənişli açar əlavə edin; əlavə etməyincə tamamilə sönülü qalır.",
         "ticks": [
-          "Tərcümə qəribə görünür? Həmin sətri AI ilə yenidən tərcümə edin."
+          "Tərcümə qəribə görünür? Həmin sətri AI ilə yenidən tərcümə edin.",
+          "Yalnız GitHub versiyasında var, Google Play versiyasında yoxdur."
         ]
       }
     ],
@@ -164,7 +174,7 @@
       },
       {
         "title": "Ekran sönülü ikən də oxuyur",
-        "body": "Telefonu kilidləyib dinləməyə davam edin. Qulaqlıqdan, kilid ekranından və ya bildirişdən idarə edin."
+        "body": "Telefonu kilidləyib dinləməyə davam edin. Qulaqlıqdan, kilid ekranından və ya bildirişdən idarə edin. Yalnız GitHub versiyasında."
       },
       {
         "title": "Tanıdığınız YouTube",
@@ -172,7 +182,7 @@
       },
       {
         "title": "Bilibili də var (beta)",
-        "body": "bilibili.com və bilibili.tv videolarını ikili altyazı ilə izləmək üçün Ayarlarda Bilibili-ni aktiv edin."
+        "body": "bilibili.com və bilibili.tv videolarını ikili altyazı ilə izləmək üçün Ayarlarda Bilibili-ni aktiv edin. Yalnız GitHub versiyasında."
       },
       {
         "title": "Varsayılan olaraq məxfi",
@@ -183,8 +193,7 @@
   },
   "how": {
     "title": "Android-də YouTube-u ikili altyazı ilə necə izləmək olar",
-    "steps_first_before": "",
-    "steps_first_after": " faylını yükləyib açın. Android soruşsa, brauzerinizə naməlum tətbiqləri quraşdırmağa icazə verin.",
+    "step_install": "Linami-ni {play} mağazasından quraşdırın. Və ya GitHub-dan {apk} faylını yükləyib açın; Android soruşsa, brauzerinizə naməlum tətbiqləri quraşdırmağa icazə verin.",
     "steps_rest": [
       "Linami tətbiqini açın, dilinizi seçin və YouTube-da həmişəki kimi axtarış edin.",
       "Altyazılı video seçin. Orijinal və tərcümə altyazıları videonun altında, üfüqi rejimdə isə yanında görünəcək.",
@@ -194,7 +203,7 @@
   },
   "android_tv": {
     "title": "Android TV-də ikili altyazılar (beta)",
-    "body": "Eyni APK Android TV və Google TV-də də işləyir. Pultla YouTube axtarın, sətirlər arası keçid üçün ◀ ▶, təkrar üçün ▲, söz seçib mənasını görmək üçün isə sətir üzərində OK düyməsini basın.",
+    "body": "GitHub-dakı APK Android TV və Google TV-də də işləyir. Pultla YouTube axtarın, sətirlər arası keçid üçün ◀ ▶, təkrar üçün ▲, söz seçib mənasını görmək üçün isə sətir üzərində OK düyməsini basın.",
     "shot_alt": "Android TV-də Linami: yanında nitq hissələrinə görə rənglənmiş yaponca altyazı və ingiliscə tərcümə paneli olan video"
   },
   "faq": {
@@ -214,11 +223,11 @@
       },
       {
         "q": "Hansı dillər dəstəklənir?",
-        "a": "YouTube videosunun təqdim etdiyi istənilən altyazı dili orijinal ola bilər. Tərcümələr Azərbaycan, ingilis, yapon, koreya, çin, alman, fransız, ispan və vyetnam dilləri daxil 102 dili əhatə edir; bunlardan 59-u Google ML Kit ilə oflayn da işləyir."
+        "a": "YouTube videosunun təqdim etdiyi istənilən altyazı dili orijinal ola bilər. Tərcümələr Azərbaycan, ingilis, yapon, koreya, çin, alman, fransız, ispan və vyetnam dilləri daxil 102 dili əhatə edir; bunlardan 59-u Google ML Kit ilə oflayn da işləyir. Google Play versiyası telefonda 59 dilə tərcümə edir."
       },
       {
         "q": "Musiqi klipləri və altyazısız videolarla işləyirmi?",
-        "a": "Bəli. Mahnılar üçün Linami əsl sinxron sözləri LRCLIB-dən pulsuz və açarsız tapır. Heç altyazısı olmayan video üçün AI öz pulsuz Gemini açarınızla onu dinləyib altyazı yaza bilər. Sonra həmişəki kimi tərcümə edin, təkrar dinləyin və sözləri yadda saxlayın."
+        "a": "Bəli. Mahnılar üçün Linami əsl sinxron sözləri LRCLIB-dən pulsuz və açarsız tapır. Heç altyazısı olmayan video üçün AI öz pulsuz Gemini açarınızla onu dinləyib altyazı yaza bilər. Sonra həmişəki kimi tərcümə edin, təkrar dinləyin və sözləri yadda saxlayın. Yalnız GitHub versiyasında."
       },
       {
         "q": "Linami ilə ingilis və ya yapon dili öyrənmək olar?",
@@ -230,7 +239,7 @@
       },
       {
         "q": "Linami Google Play-də var?",
-        "a": "Tezliklə. Hazırda Google Play-də qapalı test mərhələsindədir və hər kəs testçi kimi qoşula bilər. O vaxtadək rəsmi APK faylını GitHub buraxılış səhifəsindən yükləyin."
+        "a": "Bəli. Linami-ni Google Play-dən quraşdıra və ya rəsmi APK faylını GitHub buraxılış səhifəsindən yükləyə bilərsiniz. Kəşf et, Mods, mahnı sözləri və AI köməyi yalnız GitHub versiyasındadır. Bunlar iki ayrı tətbiqdir, ona görə sözlərinizi köçürmək üçün Ayarlar → Ehtiyat nüsxə və paylaşma bölməsindən istifadə edin."
       },
       {
         "q": "Linami niyə Google ilə daxil olmağı təklif edir?",
@@ -238,11 +247,11 @@
       },
       {
         "q": "Linami-ni quraşdırmaq təhlükəsizdir?",
-        "a": "Tərtibatçı Google-un Android tərtibatçı yoxlamasından keçib: Google şəxsiyyəti təsdiqləyib və tətbiqin paket adı ilə imza açarını həmin hesaba bağlayıb (bu, yayımçını təsdiqləyir, tətbiqin yoxlanması deyil). Hər rəsmi buraxılış GitHub-dakı açıq koddan yığılır və eyni açarla imzalanır, SHA-256 barmaq izi: F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C. Reklam və analitika yoxdur."
+        "a": "Tərtibatçı Google-un Android tərtibatçı yoxlamasından keçib: Google şəxsiyyəti təsdiqləyib və tətbiqin paket adı ilə imza açarını həmin hesaba bağlayıb (bu, yayımçını təsdiqləyir, tətbiqin yoxlanması deyil). Hər rəsmi buraxılış GitHub-dakı açıq koddan yığılır və eyni açarla imzalanır, SHA-256 barmaq izi: F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C. Reklam və analitika yoxdur. Bu barmaq izi GitHub versiyasına aiddir."
       },
       {
         "q": "Tərcümə altyazılarımı serverə göndərir?",
-        "a": "Varsayılan olaraq ən yaxşı keyfiyyət üçün altyazı mətni Google Tərcüməyə göndərilir. Ayarlar → Tərcümə bölməsində Google Tərcümə (onlayn) seçimini söndürsəniz, Google ML Kit birbaşa telefonda tərcümə edəcək."
+        "a": "Varsayılan olaraq ən yaxşı keyfiyyət üçün altyazı mətni Google Tərcüməyə göndərilir. Ayarlar → Tərcümə bölməsində Google Tərcümə (onlayn) seçimini söndürsəniz, Google ML Kit birbaşa telefonda tərcümə edəcək. Google Play versiyası həmişə telefonda tərcümə edir."
       }
     ]
   },

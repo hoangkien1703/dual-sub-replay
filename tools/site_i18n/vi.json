@@ -18,13 +18,14 @@
     "download": "tai-ve"
   },
   "hero": {
-    "pill": "Sắp có trên Google Play: tham gia thử nghiệm",
+    "pill": "Đã có trên Google Play",
     "h1_before": "Phụ đề song ngữ cho YouTube. ",
     "h1_accent": "Chạm để nghe lại từng câu.",
     "lead_before": "Linami là ứng dụng Android ",
     "lead_hl": "miễn phí, mã nguồn mở",
     "lead_after": " giúp bạn học ngoại ngữ qua video YouTube. Ứng dụng hiện phụ đề bằng hai ngôn ngữ cùng lúc. Chạm vào một từ để xem nghĩa.",
-    "cta_download": "Tải APK",
+    "cta_play": "Tải trên Google Play",
+    "cta_download": "Tải từ GitHub",
     "cta_star": "★ Gắn sao trên GitHub",
     "backup_before": "Không tải được? ",
     "backup_link": "Thử link này",
@@ -54,13 +55,20 @@
       }
     ]
   },
-  "tester": {
-    "title": "Linami sắp có trên Google Play",
-    "body": "Bạn muốn dùng thử trước mọi người? Đăng ký chỉ mất 2 phút.",
-    "label": "Đã có {n}/{goal} người thử nghiệm",
-    "label_left": "{n} người thử nghiệm. Còn {days} ngày nữa là xong 14 ngày thử nghiệm của Google",
-    "label_done": "{n} người thử nghiệm đã ở lại đủ 14 ngày. Cảm ơn các bạn!",
-    "cta": "Tham gia thử nghiệm"
+  "versions": {
+    "title": "Google Play hay GitHub: chọn bản nào?",
+    "play_items": [
+      "Cài đặt và cập nhật qua Google Play.",
+      "Có thể đăng nhập bằng Google để đồng bộ tối đa 200 từ đã lưu, tiến độ và cài đặt.",
+      "Dịch ngay trên điện thoại sang 59 ngôn ngữ."
+    ],
+    "github_items": [
+      "Dịch trực tuyến sang 102 ngôn ngữ, hoặc dịch trên điện thoại sang 59 ngôn ngữ.",
+      "Khám phá và Mods (beta).",
+      "Lời bài hát thật, trợ giúp AI và phụ đề trực tiếp bằng AI.",
+      "Phát khi tắt màn hình và chạy được trên Android TV (beta)."
+    ],
+    "move": "Đây là hai ứng dụng riêng. Để chuyển từ đã lưu, tiến độ và cài đặt, mở Cài đặt → Sao lưu & chia sẻ. Chạm Sao lưu ở ứng dụng cũ, rồi chạm Khôi phục ở ứng dụng mới."
   },
   "features": {
     "title": "Học tiếng Anh và ngoại ngữ qua video YouTube thật",
@@ -83,7 +91,7 @@
         "second_image": "tour-translate-portuguese.webp",
         "second_alt": "Phụ đề tiếng Trung kèm bản dịch tiếng Bồ Đào Nha dưới một video đi mua sắm; các từ của câu đang phát được tô màu theo từ loại",
         "title": "Dịch sang 102 ngôn ngữ",
-        "body": "Mặc định dùng Google Dịch trực tuyến cho chất lượng tốt nhất. Muốn dịch ngay trên điện thoại? Chuyển sang Google ML Kit, dịch được 59 ngôn ngữ không cần gửi đi đâu.",
+        "body": "Mặc định dùng Google Dịch trực tuyến cho chất lượng tốt nhất. Muốn dịch ngay trên điện thoại? Chuyển sang Google ML Kit, dịch được 59 ngôn ngữ không cần gửi đi đâu. Bản Google Play dịch ngay trên điện thoại sang 59 ngôn ngữ.",
         "ticks": [
           "Các từ trong câu đang phát được tô màu theo từ loại.",
           "Thêm dòng thứ ba với một ngôn ngữ nữa khi bạn cần."
@@ -107,7 +115,8 @@
         "ticks": [
           "Lời bài hát khớp thời gian lấy miễn phí từ LRCLIB, không cần khóa.",
           "Video không có phụ đề nào? Phụ đề AI dùng được cho mọi video với khóa Gemini miễn phí.",
-          "Video tổng hợp nhiều bài có chương được lấy lời theo từng bài."
+          "Video tổng hợp nhiều bài có chương được lấy lời theo từng bài.",
+          "Chỉ có ở bản GitHub, không có ở bản Google Play."
         ]
       },
       {
@@ -154,7 +163,8 @@
         "title": "Trợ lý AI tùy chọn, dùng khóa của bạn",
         "body": "Hỏi một câu nghĩa là gì, vì sao lại nói như vậy, hay một cài đặt nằm ở đâu. Thêm khóa miễn phí hoặc trả phí từ Gemini, OpenAI, Claude hay OpenRouter; chưa thêm thì trợ lý vẫn tắt.",
         "ticks": [
-          "Bản dịch trông sai? Dịch lại câu đó bằng AI."
+          "Bản dịch trông sai? Dịch lại câu đó bằng AI.",
+          "Chỉ có ở bản GitHub, không có ở bản Google Play."
         ]
       }
     ],
@@ -170,7 +180,7 @@
       },
       {
         "title": "Nghe tiếp khi tắt màn hình",
-        "body": "Khóa máy mà vẫn nghe tiếp. Phát và tạm dừng bằng tai nghe, màn hình khóa hoặc thông báo."
+        "body": "Khóa máy mà vẫn nghe tiếp. Phát và tạm dừng bằng tai nghe, màn hình khóa hoặc thông báo. Chỉ có ở bản GitHub."
       },
       {
         "title": "Vẫn là YouTube quen thuộc",
@@ -178,7 +188,7 @@
       },
       {
         "title": "Cả Bilibili (beta)",
-        "body": "Bật Bilibili trong Cài đặt để xem video bilibili.com và bilibili.tv với phụ đề song ngữ."
+        "body": "Bật Bilibili trong Cài đặt để xem video bilibili.com và bilibili.tv với phụ đề song ngữ. Chỉ có ở bản GitHub."
       },
       {
         "title": "Riêng tư ngay từ đầu",
@@ -189,8 +199,7 @@
   },
   "how": {
     "title": "Cách xem YouTube với phụ đề song ngữ trên Android",
-    "steps_first_before": "Tải ",
-    "steps_first_after": " và mở tệp. Nếu Android hỏi, hãy cho phép trình duyệt cài ứng dụng không rõ nguồn.",
+    "step_install": "Cài Linami từ {play}. Hoặc tải {apk} từ GitHub rồi mở tệp; nếu Android hỏi, hãy cho phép trình duyệt cài ứng dụng không rõ nguồn.",
     "steps_rest": [
       "Mở Linami, chọn ngôn ngữ và tìm video trên YouTube như bình thường.",
       "Chọn video có phụ đề. Phụ đề gốc và bản dịch hiện dưới video, hoặc bên cạnh khi xoay ngang.",
@@ -199,7 +208,7 @@
   },
   "android_tv": {
     "title": "Phụ đề song ngữ trên Android TV (beta)",
-    "body": "Cùng một tệp APK chạy được trên Android TV và Google TV. Tìm video YouTube bằng điều khiển từ xa, dùng ◀ ▶ để chuyển câu, ▲ để nghe lại, và nhấn OK trên một dòng phụ đề để chọn từ và xem nghĩa.",
+    "body": "Tệp APK từ GitHub cũng chạy được trên Android TV và Google TV. Tìm video YouTube bằng điều khiển từ xa, dùng ◀ ▶ để chuyển câu, ▲ để nghe lại, và nhấn OK trên một dòng phụ đề để chọn từ và xem nghĩa.",
     "shot_alt": "Linami trên Android TV: video YouTube tiếng Nhật với bảng phụ đề bên cạnh, câu tiếng Nhật tô màu theo từ loại kèm bản dịch tiếng Anh"
   },
   "faq": {
@@ -216,7 +225,7 @@
       },
       {
         "q": "Ứng dụng hỗ trợ những ngôn ngữ nào?",
-        "a": "Phụ đề gốc có thể là bất kỳ ngôn ngữ nào video cung cấp. Bản dịch hỗ trợ 102 ngôn ngữ, gồm tiếng Việt, tiếng Anh, tiếng Nhật, tiếng Hàn, tiếng Trung, tiếng Pháp và tiếng Đức; 59 ngôn ngữ trong đó còn dịch được không cần mạng nhờ Google ML Kit."
+        "a": "Phụ đề gốc có thể là bất kỳ ngôn ngữ nào video cung cấp. Bản dịch hỗ trợ 102 ngôn ngữ, gồm tiếng Việt, tiếng Anh, tiếng Nhật, tiếng Hàn, tiếng Trung, tiếng Pháp và tiếng Đức; 59 ngôn ngữ trong đó còn dịch được không cần mạng nhờ Google ML Kit. Bản Google Play dịch ngay trên điện thoại sang 59 ngôn ngữ."
       },
       {
         "q": "Có học tiếng Nhật bằng Linami được không?",
@@ -224,7 +233,7 @@
       },
       {
         "q": "Ứng dụng có dùng được với video ca nhạc và video không có phụ đề không?",
-        "a": "Có. Với bài hát, Linami tìm lời bài hát thật khớp theo thời gian từ LRCLIB, miễn phí và không cần khóa. Với video hoàn toàn không có phụ đề, AI có thể nghe video và viết phụ đề bằng khóa Gemini miễn phí của bạn. Sau đó bạn dịch, nghe lại và lưu từ như bình thường."
+        "a": "Có. Với bài hát, Linami tìm lời bài hát thật khớp theo thời gian từ LRCLIB, miễn phí và không cần khóa. Với video hoàn toàn không có phụ đề, AI có thể nghe video và viết phụ đề bằng khóa Gemini miễn phí của bạn. Sau đó bạn dịch, nghe lại và lưu từ như bình thường. Chỉ có ở bản GitHub."
       },
       {
         "q": "Linami có phải là DualSub Replay không?",
@@ -232,7 +241,7 @@
       },
       {
         "q": "Linami có trên Google Play không?",
-        "a": "Sắp có. Ứng dụng đang thử nghiệm kín trên Google Play và ai cũng có thể tham gia thử nghiệm. Trong lúc chờ, bạn tải tệp APK chính thức từ trang phát hành trên GitHub. Lần đầu cài, Android có thể hỏi bạn cho phép trình duyệt cài ứng dụng."
+        "a": "Có. Bạn có thể cài Linami từ Google Play, hoặc tải tệp APK chính thức từ trang phát hành trên GitHub. Khám phá, Mods, lời bài hát và trợ giúp AI chỉ có ở bản GitHub. Đây là hai ứng dụng riêng, nên hãy dùng Cài đặt → Sao lưu & chia sẻ để chuyển từ đã lưu từ bản này sang bản kia."
       },
       {
         "q": "Vì sao Linami có mục Đăng nhập bằng Google?",
@@ -240,11 +249,11 @@
       },
       {
         "q": "Linami có an toàn không?",
-        "a": "Nhà phát triển đã được xác minh qua chương trình xác minh nhà phát triển Android của Google: Google đã kiểm tra danh tính, và tên gói cùng khóa ký của ứng dụng được đăng ký với tài khoản đó. Đây là xác minh người phát hành, không phải Google kiểm duyệt ứng dụng. Mọi bản phát hành chính thức được build từ mã nguồn mở trên GitHub và ký bằng cùng một khóa, có dấu vân tay SHA-256 F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C. Không quảng cáo, không thu thập dữ liệu phân tích."
+        "a": "Nhà phát triển đã được xác minh qua chương trình xác minh nhà phát triển Android của Google: Google đã kiểm tra danh tính, và tên gói cùng khóa ký của ứng dụng được đăng ký với tài khoản đó. Đây là xác minh người phát hành, không phải Google kiểm duyệt ứng dụng. Mọi bản phát hành chính thức được build từ mã nguồn mở trên GitHub và ký bằng cùng một khóa, có dấu vân tay SHA-256 F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C. Không quảng cáo, không thu thập dữ liệu phân tích. Dấu vân tay này là của bản GitHub."
       },
       {
         "q": "Phụ đề của tôi có bị gửi lên máy chủ để dịch không?",
-        "a": "Mặc định, nội dung phụ đề được gửi tới Google Dịch để có bản dịch tốt nhất. Tắt Google Dịch (trực tuyến) trong Cài đặt → Dịch thì Google ML Kit sẽ dịch ngay trên điện thoại."
+        "a": "Mặc định, nội dung phụ đề được gửi tới Google Dịch để có bản dịch tốt nhất. Tắt Google Dịch (trực tuyến) trong Cài đặt → Dịch thì Google ML Kit sẽ dịch ngay trên điện thoại. Bản Google Play luôn dịch ngay trên điện thoại."
       }
     ]
   },

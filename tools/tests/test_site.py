@@ -16,6 +16,7 @@ import build_site  # noqa: E402
 
 SITE = ROOT / "site"
 BASE_URL = build_site.BASE_URL
+PLAY_URL = build_site.PLAY_URL
 HOME_PATHS = [lang.path for lang in build_site.HOME_LANGUAGES]
 GUIDE_TRANSLATIONS = build_site.load_guide_translations()
 GUIDE_GROUPS = {
@@ -216,7 +217,7 @@ class SiteTest(unittest.TestCase):
                 self.assertEqual(page.summaries, questions)
                 html = (SITE / path).read_text(encoding="utf-8")
                 for entry in faq["mainEntity"]:
-                    self.assertIn("<p>" + entry["acceptedAnswer"]["text"] + "</p>", html)
+                    self.assertIn("<p>" + entry["acceptedAnswer"]["text"].replace("&", "&amp;") + "</p>", html)
 
     def test_local_links_resolve_in_published_site(self):
         images = published_images()
@@ -457,7 +458,11 @@ class SiteTest(unittest.TestCase):
         for path in HOME_PATHS:
             html = (SITE / path / "index.html").read_text(encoding="utf-8")
             hero = html.split('class="hero-copy"', 1)[1].split('class="demo"', 1)[0]
-            self.assertEqual(hero.count('class="btn '), 1, path)
+            self.assertEqual(hero.count('class="btn '), 2, path)
+            play, apk = hero.find(f'class="btn magnet" href="{PLAY_URL}"'), hero.find("DualSub-Replay.apk")
+            self.assertTrue(0 < play < apk, f"{path}: Google Play comes first, GitHub second")
+            self.assertIn('id="versions"', html, path)
+            self.assertNotIn("discussions/259", html, path)
             self.assertIn("data-download-count", hero, path)
             self.assertEqual('id="lesson"' in hero, not bool(path), path)
             self.assertIn('class="save-word"', html, path)

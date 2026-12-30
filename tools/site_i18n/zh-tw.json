@@ -12,13 +12,14 @@
   "nav_faq": "常見問題",
   "lang_picker_label": "選擇語言",
   "hero": {
-    "pill": "即將上架 Google Play：歡迎加入測試",
+    "pill": "已在 Google Play 上架",
     "h1_before": "YouTube 雙語字幕，",
     "h1_accent": "輕點就能重播任何句子。",
     "lead_before": "Linami 是一款",
     "lead_hl": "免費開源",
     "lead_after": "的 Android 應用程式，幫助你透過 YouTube 影片學習語言。它同時顯示兩種語言的字幕，點按單字即可查看釋義。",
-    "cta_download": "下載 APK",
+    "cta_play": "從 Google Play 安裝",
+    "cta_download": "從 GitHub 下載",
     "cta_star": "★ 在 GitHub 給星支持",
     "backup_before": "無法下載？",
     "backup_link": "試試備用連結",
@@ -48,13 +49,20 @@
       }
     ]
   },
-  "tester": {
-    "title": "Linami 即將上架 Google Play",
-    "body": "想比別人更早試用嗎？加入只需 2 分鐘。",
-    "label": "目前已達 {n}/{goal} 位測試者",
-    "label_left": "{n} 位測試者。Google 14 天測試還剩 {days} 天",
-    "label_done": "{n} 位測試者撐完了全部 14 天，謝謝大家！",
-    "cta": "加入測試"
+  "versions": {
+    "title": "Google Play 版還是 GitHub 版？",
+    "play_items": [
+      "透過 Google Play 安裝與更新。",
+      "可選用 Google 登入，同步最多 200 個已儲存單字、學習進度和設定。",
+      "在手機上翻譯成 59 種語言。"
+    ],
+    "github_items": [
+      "線上翻譯成 102 種語言，或在手機上翻譯成 59 種。",
+      "Explore 和 Mods（測試版）。",
+      "真實歌詞、AI 協助和 AI 即時字幕。",
+      "關閉螢幕仍可播放，也能在 Android TV 上使用（測試版）。"
+    ],
+    "move": "這是兩個獨立的應用程式。要轉移單字、進度和設定，請在應用程式中開啟「Settings → Backup & sharing」，在舊的應用程式點「Back up」，再到新的點「Restore」。"
   },
   "features": {
     "title": "用真實的 YouTube 影片學外語，一句一句聽懂",
@@ -77,7 +85,7 @@
         "second_image": "tour-translate-portuguese.webp",
         "second_alt": "購物影片下方的中文字幕與葡萄牙文翻譯，正在播放的句子依詞性上色",
         "title": "支援翻譯為 102 種語言",
-        "body": "預設使用線上 Google 翻譯，品質最自然。想留在手機上處理？可改用 Google ML Kit，離線翻譯 59 種語言。",
+        "body": "預設使用線上 Google 翻譯，品質最自然。想留在手機上處理？可改用 Google ML Kit，離線翻譯 59 種語言。Google Play 版在手機上翻譯，支援 59 種語言。",
         "ticks": [
           "正在播放的句子會依詞性為單字著色。",
           "需要時可再開啟第三行字幕，同時對照第三種語言。"
@@ -101,7 +109,8 @@
         "ticks": [
           "同步歌詞免費來自 LRCLIB，不需要金鑰。",
           "完全沒有字幕？填入免費的 Gemini 金鑰，任何影片都能用 AI 產生字幕。",
-          "有章節的長篇歌曲合輯會逐首取得歌詞。"
+          "有章節的長篇歌曲合輯會逐首取得歌詞。",
+          "僅限 GitHub 版本，Google Play 版本沒有。"
         ]
       },
       {
@@ -148,7 +157,8 @@
         "title": "可選配 AI 助手，自帶金鑰",
         "body": "問問這句話什麼意思、為何這樣說，或某個設定在哪裡。自行填入 Gemini、OpenAI、Claude 或 OpenRouter 的免費或付費金鑰；未填入前完全關閉。",
         "ticks": [
-          "某句翻譯怪怪的？用 AI 重新翻譯這一句。"
+          "某句翻譯怪怪的？用 AI 重新翻譯這一句。",
+          "僅限 GitHub 版本，Google Play 版本沒有。"
         ]
       }
     ],
@@ -164,7 +174,7 @@
       },
       {
         "title": "關閉螢幕繼續聽",
-        "body": "鎖定手機也能繼續聽，支援耳機、鎖定畫面與通知欄控制播放與暫停。"
+        "body": "鎖定手機也能繼續聽，支援耳機、鎖定畫面與通知欄控制播放與暫停。僅限 GitHub 版。"
       },
       {
         "title": "熟悉的 YouTube 操作",
@@ -172,7 +182,7 @@
       },
       {
         "title": "亦支援 Bilibili（測試版）",
-        "body": "在設定中開啟 Bilibili，即可在 bilibili.com 與 bilibili.tv 上使用雙語字幕。"
+        "body": "在設定中開啟 Bilibili，即可在 bilibili.com 與 bilibili.tv 上使用雙語字幕。僅限 GitHub 版。"
       },
       {
         "title": "預設保護隱私",
@@ -183,8 +193,7 @@
   },
   "how": {
     "title": "如何在 Android 上觀看 YouTube 雙語字幕",
-    "steps_first_before": "下載 ",
-    "steps_first_after": " 並開啟安裝。若 Android 詢問，請允許瀏覽器安裝未知應用程式。",
+    "step_install": "從 {play} 安裝 Linami。或從 GitHub 下載 {apk} 並開啟；如果 Android 詢問，請允許瀏覽器安裝不明應用程式。",
     "steps_rest": [
       "開啟 Linami，選擇你的語言，像平常一樣搜尋 YouTube。",
       "點選有字幕的影片，原文字幕與翻譯會顯示在影片下方（橫向時顯示在右側）。",
@@ -194,7 +203,7 @@
   },
   "android_tv": {
     "title": "支援 Android TV 雙語字幕（測試版）",
-    "body": "同一支 APK 也能在 Android TV 與 Google TV 上使用。用遙控器搜尋 YouTube，按 ◀ ▶ 切換句子，按 ▲ 重播當前句，在字幕列按 OK 就能選詞看解釋。",
+    "body": "GitHub 的 APK 也能在 Android TV 與 Google TV 上使用。用遙控器搜尋 YouTube，按 ◀ ▶ 切換句子，按 ▲ 重播當前句，在字幕列按 OK 就能選詞看解釋。",
     "shot_alt": "Android TV 上的 Linami：日語 YouTube 影片旁顯示帶詞性著色與英文翻譯的字幕面板"
   },
   "faq": {
@@ -214,11 +223,11 @@
       },
       {
         "q": "支援哪些語言？",
-        "a": "影片提供的任何字幕語言都能當作原文。翻譯支援 102 種語言，包含繁體中文、簡體中文、英語、日語、韓語、西班牙語、德語、法語與越南語；其中 59 種可透過 Google ML Kit 離線翻譯。"
+        "a": "影片提供的任何字幕語言都能當作原文。翻譯支援 102 種語言，包含繁體中文、簡體中文、英語、日語、韓語、西班牙語、德語、法語與越南語；其中 59 種可透過 Google ML Kit 離線翻譯。Google Play 版在手機上翻譯，支援 59 種語言。"
       },
       {
         "q": "音樂影片和沒有字幕的影片也能用嗎？",
-        "a": "可以。歌曲方面，Linami 會從 LRCLIB 免費查找真正的同步歌詞，不需要金鑰。完全沒有字幕的影片，AI 可以用你自己的免費 Gemini 金鑰聆聽影片並產生字幕。之後照常翻譯、重播和儲存單字。"
+        "a": "可以。歌曲方面，Linami 會從 LRCLIB 免費查找真正的同步歌詞，不需要金鑰。完全沒有字幕的影片，AI 可以用你自己的免費 Gemini 金鑰聆聽影片並產生字幕。之後照常翻譯、重播和儲存單字。僅限 GitHub 版。"
       },
       {
         "q": "可以用 Linami 學日語或英語嗎？",
@@ -230,7 +239,7 @@
       },
       {
         "q": "Linami 有在 Google Play 上架嗎？",
-        "a": "即將上架。目前在 Google Play 進行封閉測試，任何人都能加入測試。在此之前，請先從 GitHub 發布頁下載官方 APK；首次安裝時 Android 可能會詢問是否允許瀏覽器安裝。"
+        "a": "是的。你可以從 Google Play 安裝 Linami，也可以在 GitHub 發布頁下載官方 APK。Explore、Mods、歌詞和 AI 協助只在 GitHub 版提供。這是兩個獨立的應用程式，請用「Settings → Backup & sharing」轉移你的單字。"
       },
       {
         "q": "Linami 為什麼提供「使用 Google 帳號登入」？",
@@ -238,11 +247,11 @@
       },
       {
         "q": "安裝 Linami 安全嗎？",
-        "a": "開發者已通過 Google 的 Android 開發者驗證：Google 已核驗開發者身分，並將應用程式套件名稱與簽署金鑰登記於該帳號（此驗證用於確認發布者身分，並非對應用程式的審核）。每個官方版本都由 GitHub 開源程式碼建置並以相同金鑰簽署，SHA-256 指紋為 F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C。無廣告、無分析追蹤。"
+        "a": "開發者已通過 Google 的 Android 開發者驗證：Google 已核驗開發者身分，並將應用程式套件名稱與簽署金鑰登記於該帳號（此驗證用於確認發布者身分，並非對應用程式的審核）。每個官方版本都由 GitHub 開源程式碼建置並以相同金鑰簽署，SHA-256 指紋為 F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C。無廣告、無分析追蹤。此指紋屬於 GitHub 版。"
       },
       {
         "q": "翻譯時字幕會送到伺服器嗎？",
-        "a": "預設會將字幕文字送至 Google 翻譯以獲得最佳翻譯品質。只要在「設定 → 翻譯」關閉「Google 翻譯（線上）」，就會改由 Google ML Kit 在手機本機翻譯。"
+        "a": "預設會將字幕文字送至 Google 翻譯以獲得最佳翻譯品質。只要在「設定 → 翻譯」關閉「Google 翻譯（線上）」，就會改由 Google ML Kit 在手機本機翻譯。Google Play 版一律在手機上翻譯。"
       }
     ]
   },

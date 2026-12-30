@@ -32,7 +32,7 @@ REPO_URL = "https://github.com/hoangkien1703/dual-sub-replay"
 APK_URL = f"{REPO_URL}/releases/latest/download/DualSub-Replay.apk"
 BACKUP_APK_URL = f"{BASE_URL}DualSub-Replay.apk"
 RELEASES_URL = f"{REPO_URL}/releases/latest"
-TESTERS_URL = f"{REPO_URL}/discussions/259"
+PLAY_URL = "https://play.google.com/store/apps/details?id=com.kienhoang.dualsubreplay.play"
 HELP_EMAIL = "dualsubreplay.help@gmail.com"
 DISCORD_URL = "https://discord.gg/qgcYvwvEw6"  # never expires, no use limit (owner, 2026-12-16)
 
@@ -218,6 +218,19 @@ def home_href(from_lang, to_lang):
     if not to_lang.path:
         return "../"
     return "../" + to_lang.path
+
+
+def render_list_items(items, indent="            "):
+    return "\n".join(f"{indent}<li>{esc(item)}</li>" for item in items)
+
+
+def render_install_step(text):
+    """First install step: {play} and {apk} become the Google Play and GitHub links."""
+    return (
+        esc(text)
+        .replace("{play}", f'<a href="{PLAY_URL}">Google Play</a>')
+        .replace("{apk}", f'<a href="{APK_URL}">DualSub-Replay.apk</a>')
+    )
 
 
 def render_home_picker(current, picker_label, indent="      "):
@@ -427,7 +440,7 @@ def render_home(lang, data, translation_languages):
         "applicationCategory": "EducationalApplication",
         "operatingSystem": data["operating_system"],
         "downloadUrl": APK_URL,
-        "installUrl": RELEASES_URL,
+        "installUrl": PLAY_URL,
         "screenshot": f"{BASE_URL}images/dualsub-replay-full-hd.jpg",
         "image": f"{BASE_URL}images/dualsub-replay-social-preview.png",
         "isAccessibleForFree": True,
@@ -457,7 +470,7 @@ def render_home(lang, data, translation_languages):
     }
 
     hero = data["hero"]
-    tester = data["tester"]
+    versions = data["versions"]
     features = data["features"]
     how = data["how"]
     tv = data["android_tv"]
@@ -534,7 +547,7 @@ def render_home(lang, data, translation_languages):
     cards_html.insert(2, tv_card)
 
     steps_lines = [
-        f'          <li class="reveal">{esc(how["steps_first_before"])}<a href="{APK_URL}">DualSub-Replay.apk</a>{esc(how["steps_first_after"])}</li>'
+        f'          <li class="reveal">{render_install_step(how["step_install"])}</li>'
     ]
     for step in how["steps_rest"]:
         steps_lines.append(f'          <li class="reveal">{esc(step)}</li>')
@@ -661,11 +674,12 @@ def render_home(lang, data, translation_languages):
     <div class="surface" aria-hidden="true"></div>
     <div class="wrap2 hero2">
       <div class="hero-copy">
-        <a class="eyebrow" href="{TESTERS_URL}"><span class="dot" aria-hidden="true"></span>{esc(hero['pill'])}</a>
+        <a class="eyebrow" href="{PLAY_URL}"><span class="dot" aria-hidden="true"></span>{esc(hero['pill'])}</a>
         {headline}
         <p class="lead">{esc(hero['lead_before'])}<mark class="hl">{esc(hero['lead_hl'])}</mark>{esc(hero['lead_after'])}</p>
         <div class="cta2">
-          <a class="btn magnet" href="{APK_URL}"><span>{esc(hero['cta_download'])}</span></a>
+          <a class="btn magnet" href="{PLAY_URL}"><span>{esc(hero['cta_play'])}</span></a>
+          <a class="btn line magnet" href="{APK_URL}"><span>{esc(hero['cta_download'])}</span></a>
         </div>
         <p class="fineprint" data-download-backup hidden>{esc(hero['backup_before'])}<a href="{BACKUP_APK_URL}">{esc(hero['backup_link'])}</a>{esc(hero['backup_after'])}</p>
         <p class="fineprint stats"><strong data-download-count data-suffix="{esc(hero['download_suffix'])}" hidden></strong>{esc(hero['fineprint'])}</p>
@@ -694,18 +708,23 @@ def render_home(lang, data, translation_languages):
       </div>
     </div>
 
-{purpose_block}    <div class="wrap2 tester-wrap">
-      <aside class="tester reveal" aria-labelledby="tester-title">
-        <div>
-          <h2 id="tester-title">{esc(tester['title'])}</h2>
-          <p>{esc(tester['body'])}</p>
-          <div class="tester-meter" data-testers data-testers-src="{root}testers.json" data-label="{esc(tester['label'])}" data-label-left="{esc(tester['label_left'])}" data-label-done="{esc(tester['label_done'])}" hidden>
-            <div class="bar" role="presentation"><span></span></div>
-            <p class="fineprint"></p>
-          </div>
+{purpose_block}    <div class="wrap2 versions" id="versions">
+      <h2 class="reveal">{esc(versions['title'])}</h2>
+      <div class="versions-grid">
+        <div class="version-card reveal">
+          <h3>Google Play</h3>
+          <ul>
+{render_list_items(versions['play_items'])}
+          </ul>
         </div>
-        <a class="button primary" href="{TESTERS_URL}">{esc(tester['cta'])}</a>
-      </aside>
+        <div class="version-card reveal">
+          <h3>GitHub</h3>
+          <ul>
+{render_list_items(versions['github_items'])}
+          </ul>
+        </div>
+      </div>
+      <p class="versions-move reveal">{esc(versions['move'])}</p>
     </div>
 {languages_section}
     <section id="{features_id}">
@@ -761,7 +780,8 @@ def render_home(lang, data, translation_languages):
         </div>
         <p>{esc(dl['body'])}</p>
         <div class="cta2">
-          <a class="btn magnet" href="{APK_URL}"><span>{esc(hero['cta_download'])}</span></a>
+          <a class="btn magnet" href="{PLAY_URL}"><span>{esc(hero['cta_play'])}</span></a>
+          <a class="btn line magnet" href="{APK_URL}"><span>{esc(hero['cta_download'])}</span></a>
           <a class="btn line magnet" href="{REPO_URL}"><span>{esc(hero['cta_star'])}</span></a>{release_notes_btn}
         </div>
         <p class="fineprint" data-download-backup hidden>{esc(hero['backup_before'])}<a href="{BACKUP_APK_URL}">{esc(hero['backup_link'])}</a>{esc(hero['backup_after'])}</p>
@@ -780,7 +800,7 @@ def render_home(lang, data, translation_languages):
   <div class="dl-bar" id="dl-bar" aria-hidden="true">
     <img src="{root}favicon.svg" width="30" height="30" alt="">
     <b>Linami</b>
-    <a class="btn" href="{APK_URL}" tabindex="-1"><span>{esc(hero['cta_download'])}</span></a>
+    <a class="btn" href="{PLAY_URL}" tabindex="-1"><span>{esc(hero['cta_play'])}</span></a>
   </div>
   <script src="{root}downloads.js" defer></script>
   <script src="{root}site.js" defer></script>
@@ -825,7 +845,7 @@ def render_guide_page(lang, data, translations):
         "applicationCategory": "EducationalApplication",
         "operatingSystem": data["operating_system"],
         "downloadUrl": APK_URL,
-        "installUrl": RELEASES_URL,
+        "installUrl": PLAY_URL,
         "image": f"{BASE_URL}images/dualsub-replay-social-preview.png",
         "isAccessibleForFree": True,
         "offers": {
@@ -937,6 +957,7 @@ def render_guide_page(lang, data, translations):
     footer = data["footer"]
     # Build footer guide links from this language's home i18n JSON so links stay consistent and localized.
     home_i18n = json.loads((I18N_DIR / f"{lang.code}.json").read_text(encoding="utf-8"))
+    home_hero = home_i18n["hero"]
     guide_links = []
     for g in home_i18n["footer"]["guides"]:
         g_slug = g["slug"].removeprefix("../")
@@ -998,10 +1019,12 @@ def render_guide_page(lang, data, translations):
         <h1>{esc(hero['h1_before'])}<span>{esc(hero['h1_accent'])}</span></h1>
         <p class="lead">{esc(hero['lead'])}</p>
         <div class="cta">
-          <a class="button primary" href="{APK_URL}">{esc(hero['cta_download'])}</a>
+          <a class="button primary" href="{PLAY_URL}">{esc(home_hero['cta_play'])}</a>
+          <a class="button" href="{APK_URL}">{esc(hero['cta_download'])}</a>
           <a class="button" href="{REPO_URL}">{esc(hero['cta_star'])}</a>
         </div>
         <p class="fineprint" data-download-backup hidden>{esc(hero['backup_before'])}<a href="{BACKUP_APK_URL}">{esc(hero['backup_link'])}</a>{esc(hero['backup_after'])}</p>
+        <p class="fineprint">{esc(hero['versions_note'])} <a href="../#versions">{esc(hero['versions_link'])}</a>.</p>
         <p class="fineprint">{esc(hero['fineprint'])}</p>
       </div>
       <div class="phones">
@@ -1023,7 +1046,8 @@ def render_guide_page(lang, data, translations):
         <h2>{esc(closing['heading'])}</h2>
         <p>{esc(closing['body'])}</p>
         <div class="cta">
-          <a class="button primary" href="{APK_URL}">{esc(closing['cta_download'])}</a>
+          <a class="button primary" href="{PLAY_URL}">{esc(home_hero['cta_play'])}</a>
+          <a class="button" href="{APK_URL}">{esc(closing['cta_download'])}</a>
           <a class="button" href="{REPO_URL}">{esc(closing['cta_star'])}</a>
           <a class="button" href="../">{esc(closing['cta_home'])}</a>
         </div>

@@ -653,67 +653,6 @@ table.compare tr:last-child > * {
   box-shadow: 0 10px 28px rgb(0 197 229 / 0.3);
 }
 
-/* Google Play tester call */
-
-.tester {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 48px;
-  padding: 24px 28px;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background:
-    linear-gradient(120deg, rgb(0 197 229 / 0.12), rgb(127 224 196 / 0.06) 60%, transparent),
-    var(--bg-raised);
-}
-
-.tester h2 {
-  margin: 0 0 6px;
-  font-size: clamp(20px, 2.6vw, 26px);
-  line-height: 1.25;
-}
-
-.tester p {
-  margin: 0;
-  color: var(--muted);
-}
-
-.tester .button {
-  flex: none;
-}
-
-.tester-meter {
-  margin-top: 14px;
-  max-width: 360px;
-}
-
-.tester-meter .bar {
-  height: 8px;
-  border-radius: 999px;
-  background: var(--line);
-  overflow: hidden;
-}
-
-.tester-meter .bar span {
-  display: block;
-  height: 100%;
-  width: calc(var(--progress, 0) * 100%);
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--accent), var(--translation));
-  transform-origin: left;
-  transition: transform 1.2s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.js .tester:not(.in) .tester-meter .bar span {
-  transform: scaleX(0);
-}
-
-.tester-meter .fineprint {
-  margin-top: 6px;
-}
-
 /* Feature tour */
 
 .tour {
@@ -876,12 +815,6 @@ table.compare tr:last-child > * {
 }
 
 @media (max-width: 760px) {
-  .tester {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 20px;
-  }
-
   .tour {
     gap: 48px;
   }

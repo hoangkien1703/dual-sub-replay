@@ -3,8 +3,8 @@
   "lang": "pt-br",
   "status": "published",
   "source_lang": "en",
-  "source_sha256": "ae3ea9a3f6a4a479",
-  "date_modified": "2026-12-19",
+  "source_sha256": "a28ae3b9f1b4215b",
+  "date_modified": "2026-12-31",
   "title": "Melhores Apps Android para Aprender Idiomas com YouTube",
   "description": "Compare 10 apps Android para aprender inglês, japonês, chinês e outros idiomas com vídeos do YouTube: recursos, preços e prós e contras (2026).",
   "og_title": "Melhores apps Android para aprender idiomas com YouTube (2026)",
@@ -26,7 +26,9 @@
     "backup_before": "O download não iniciou? ",
     "backup_link": "Tente este link alternativo",
     "backup_after": ".",
-    "fineprint": "Verificado em outubro de 2026 nas lojas oficiais e sites de cada projeto. Preços em dólar variam por região."
+    "fineprint": "Verificado em outubro de 2026 nas lojas oficiais e sites de cada projeto. Preços em dólar variam por região.",
+    "versions_note": "Letras de músicas, ajuda com IA e Explorar só existem na versão do GitHub.",
+    "versions_link": "Ver as diferenças"
   },
   "phones": [
     {
@@ -48,7 +50,7 @@
       "heading": "Os dez aplicativos lado a lado",
       "headers": ["App", "Como usa o YouTube", "Preço", "Melhor para", "Pontos de atenção"],
       "rows": [
-        ["Linami", "Reproduz qualquer vídeo do YouTube com legendas duplas, repetição de frase e dicionário no toque", "Grátis e open source, sem anúncios", "Estudar qualquer vídeo frase por frase, com gramática (EN/ES/DE/JA/ZH), shadowing e exportação para Anki", "APK oficial no GitHub; teste fechado na Google Play. Somente YouTube."],
+        ["Linami", "Reproduz qualquer vídeo do YouTube com legendas duplas, repetição de frase e dicionário no toque", "Grátis e open source, sem anúncios", "Estudar qualquer vídeo frase por frase, com gramática (EN/ES/DE/JA/ZH), shadowing e exportação para Anki", "No Google Play, ou como APK oficial no GitHub. Somente YouTube."],
         ["4You", "Biblioteca de vídeos curtos + vídeos compartilhados do YouTube ou TikTok em formato de lição", "Grátis com anúncios e compras no app", "Prática guiada diária com dicionário, quizzes e shadowing", "Exibe anúncios; preços de assinatura variam dentro do app."],
         ["LingQ", "Importa vídeos legendados do YouTube como lições de leitura via extensão", "Plano grátis limitado; Premium pago mensalmente", "Ler transcrições e contar palavras conhecidas em vários idiomas", "Foco maior em texto; importação costuma começar no navegador."],
         ["LingoLingo", "Mais de 124 mil vídeos do YouTube por nível, além de links colados", "Teste grátis; depois assinatura mensal ou anual", "Lições niveladas com exercícios e feedback de pronúncia", "Exige assinatura após o período de teste."],
@@ -95,7 +97,7 @@
       "type": "steps",
       "heading": "Comece com o Linami em um minuto",
       "steps_html": [
-        "Baixe o <a href=\"https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk\">DualSub-Replay.apk</a> oficial no GitHub e abra o arquivo.",
+        "Instale o Linami pelo <a href=\"https://play.google.com/store/apps/details?id=com.kienhoang.dualsubreplay.play\">Google Play</a>. Ou baixe o <a href=\"https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk\">DualSub-Replay.apk</a> do GitHub e abra o arquivo; se o Android pedir, permita que o navegador instale apps desconhecidos.",
         "Selecione seu idioma e o idioma que está estudando.",
         "Busque qualquer vídeo no YouTube ou compartilhe do app oficial do YouTube.",
         "Use legendas duplas, repita frases com um toque para shadowing e salve palavras para o Anki."
@@ -132,7 +134,7 @@
   "closing": {
     "heading": "Aprenda com os vídeos que você já assiste",
     "body": "Se o Linami ajudar nos seus estudos, deixe uma estrela no GitHub para apoiar o projeto open source.",
-    "cta_download": "Baixar o APK",
+    "cta_download": "Baixar do GitHub",
     "cta_star": "★ Dar estrela no GitHub",
     "cta_home": "Mais sobre o aplicativo"
   },
