@@ -52,6 +52,23 @@ class PageTranscriptSourceTest {
             result.cancel()
         }
 
+    @Test fun theTargetNamesTheChosenTrackByYouTubesId() =
+        runBlocking {
+            // A creator-written and an auto-generated track of one language: only the id tells them apart.
+            val creator =
+                """{"baseUrl":"https://www.youtube.com/api/timedtext?v=$VIDEO&lang=zh-Hans","languageCode":"zh-Hans",""" +
+                    """"vssId":".zh-Hans","name":{"simpleText":"Chinese"}},"""
+            val both = PAGE_TRACKS.replace("\"captionTracks\":[", "\"captionTracks\":[$creator")
+            listOf(".zh-Hans" to false, "a.zh-Hans" to true).forEach { (id, generated) ->
+                val source = PageTranscriptSource()
+                val waiting = async { source.transcript(VIDEO, CaptionLanguageChoice(listOf("zh-Hans"), null, id), timeoutMs = 50) }
+                val request = awaitRequest(source).also { source.offerTracks(it, both) }
+                assertEquals(id, request.target!!.trackId)
+                assertEquals(generated, request.target!!.generated)
+                assertNull(waiting.await())
+            }
+        }
+
     @Test fun anotherVideoOnThePageIsIgnored() =
         runBlocking {
             val source = PageTranscriptSource()

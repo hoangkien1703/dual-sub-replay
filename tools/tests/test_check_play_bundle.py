@@ -102,6 +102,9 @@ class PlayBundleTests(unittest.TestCase):
             "url.hostname === 'www.google.com' && url.pathname.indexOf('/js/th/') === 0",
             "O43z0dpjhgX20SCx4KAo",
             "url.searchParams.set('pot', token);",
+            "return fetch('/youtubei/v1/get_panel?prettyPrint=false', {",
+            "return send({ panelId: 'PAmodern_transcript_view', params: params })",
+            "const key = '__dualSubTranscriptRequestV1';",
             "https://raw.githubusercontent.com/hoangkien1703/dual-sub-replay/main/remote-config/explore/explore-videos.json",
         ]
         for sample in samples:
@@ -130,6 +133,7 @@ class PlayBundleTests(unittest.TestCase):
         kept = [
             "url.pathname !== '/youtubei/v1/get_transcript') return null;",
             "if (token && state.addToken) state.addToken(url, token);",
+            "state.askTranscript = function() { return false; };",
             "https://m.youtube.com/results?search_query=",
             "/api/timedtext",
             "ytInitialPlayerResponse",
