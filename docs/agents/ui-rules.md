@@ -146,7 +146,8 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 - **Explore web tabs show the website's logo in their thumbnail slot** (owner pick 2026-12-30,
   [spec](../specs/2026-12-30-explore-web-tab-logos.md)): centered inside the `64 × 36 dp` tab pill in the side menu and
   beside open web tabs in **Explore → Files & web → Continue**, never stretched or cropped, falling back to the globe
-  icon when a site has no icon. Logos come directly from WebView (`onReceivedIcon`, never a third-party favicon API),
+  icon when a site has no icon. Logos come directly from WebView (`onReceivedIcon`, never a third-party favicon API,
+  and never `onPageStarted`'s bitmap, which can be the previous site's),
   use a subtle contrast backing only for transparent dark logos on dark themes or transparent light logos on light
   themes, release their RAM cache in the background (`BackgroundMemory`), and keep disk copies in `noBackupFilesDir`
   only for currently open web tabs. Code: `ui/WebTabIcons.kt`; tests `WebTabIconsTest`, `YouTubeTabsUiTest`,
