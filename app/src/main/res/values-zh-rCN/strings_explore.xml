@@ -54,6 +54,9 @@
     <string name="explore_float">悬浮</string>
     <string name="explore_dock">固定</string>
     <string name="explore_study">学习</string>
+    <string name="explore_list">列表</string>
+    <string name="web_menu_translate_page">翻译页面</string>
+    <string name="web_menu_remove_bookmark">取消收藏</string>
     <string name="explore_fit">适应</string>
     <string name="explore_fill">填充</string>
     <string name="explore_original">原始大小</string>

@@ -54,6 +54,9 @@
     <string name="explore_float">Floating</string>
     <string name="explore_dock">Docked</string>
     <string name="explore_study">Study</string>
+    <string name="explore_list">List</string>
+    <string name="web_menu_translate_page">Translate page</string>
+    <string name="web_menu_remove_bookmark">Remove bookmark</string>
     <string name="explore_fit">Fit</string>
     <string name="explore_fill">Fill</string>
     <string name="explore_original">Original</string>

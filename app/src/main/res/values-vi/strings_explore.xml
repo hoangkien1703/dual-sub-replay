@@ -54,6 +54,9 @@
     <string name="explore_float">Nổi</string>
     <string name="explore_dock">Cố định</string>
     <string name="explore_study">Học</string>
+    <string name="explore_list">Danh sách</string>
+    <string name="web_menu_translate_page">Dịch trang</string>
+    <string name="web_menu_remove_bookmark">Xóa đánh dấu</string>
     <string name="explore_fit">Vừa khung</string>
     <string name="explore_fill">Lấp đầy</string>
     <string name="explore_original">Gốc</string>

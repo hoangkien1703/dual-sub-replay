@@ -54,6 +54,9 @@
     <string name="explore_float">플로팅</string>
     <string name="explore_dock">고정</string>
     <string name="explore_study">학습</string>
+    <string name="explore_list">목록</string>
+    <string name="web_menu_translate_page">페이지 번역</string>
+    <string name="web_menu_remove_bookmark">북마크 삭제</string>
     <string name="explore_fit">맞춤</string>
     <string name="explore_fill">채우기</string>
     <string name="explore_original">원본</string>
