@@ -13,10 +13,7 @@ Related docs: [discoverability.md](discoverability.md) · [outreach.md](outreach
 
 ## Phase 1: Now (before public `v2.0.0` Play launch)
 
-- [ ] **Get the last 4 Google Play closed testers (8 → 12)** to start Google's 14-day clock:
-  - Ask in [Discussion #81](https://github.com/hoangkien1703/dual-sub-replay/discussions/81) (most active thread) pointing to [Discussion #259](https://github.com/hoangkien1703/dual-sub-replay/discussions/259).
-  - Ask 2–3 friends or family members with Android phones to keep the test app installed for 14 days.
-  - Optional: post once in `r/AndroidClosedTesting` following its rules and reciprocating tests.
+- [x] **Google Play:** Linami has been [live there](https://play.google.com/store/apps/details?id=com.kienhoang.dualsubreplay.play) since 2026-12-31, so no more testers are needed.
 - [ ] **Add DualSub Replay to AlternativeTo** using the ready-to-paste copy in [ai-recommendations.md](ai-recommendations.md#alternativeto-listing). Tag it as an alternative to **Language Reactor**, **Trancy**, **LingoTube**, and **Migaku**.
 - [ ] **Open pull requests on curated GitHub lists** (drafts in [outreach.md](outreach.md#2-github-lists-pull-requests)):
   - `nakopylov/awesome-immersion` (Mobile section — `jidoujisho` is archived, so a maintained Android option fits cleanly).
@@ -85,9 +82,3 @@ The GitHub `downloads` badge (11.5k on 2026-12-07) sums every release asset down
 | Search clicks & top queries | Google Search Console & Bing Webmaster Tools | Monthly |
 | New device installs & store rating | Google Play Console (once `v2.0.0` is live) | Weekly at launch, then monthly |
 | AI assistant default recommendations | [ai-recommendations.md](ai-recommendations.md#what-chatgpt-said-on-2026-10-20) | Monthly |
-
-### Ready-to-paste tester note (for Discussion #81)
-
-> Quick update: DualSub Replay is now at **8 of 12** testers for the Google Play closed test — only **4 more** people are needed to start the 14-day countdown before it can launch publicly on Google Play.
->
-> If you already use the app (or have a spare Android phone) and can keep the test build installed for 14 days, it takes about 2 minutes to join here: https://github.com/hoangkien1703/dual-sub-replay/discussions/259 (it installs side by side with the GitHub version). Thank you!

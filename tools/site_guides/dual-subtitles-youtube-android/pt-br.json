@@ -3,8 +3,8 @@
   "lang": "pt-br",
   "status": "published",
   "source_lang": "en",
-  "source_sha256": "641634b491bee937",
-  "date_modified": "2026-12-19",
+  "source_sha256": "c1cb3cb63dd62bf2",
+  "date_modified": "2026-12-31",
   "title": "Legendas Duplas no YouTube para Android: 6 Opções (2026)",
   "description": "Como colocar duas legendas ao mesmo tempo no YouTube pelo celular Android. Comparamos Linami, Trancy, LingoTube, Migaku, Dualsub e Language Reactor.",
   "og_title": "Legendas duplas no YouTube para Android: 6 opções comparadas",
@@ -21,12 +21,14 @@
     "h1_before": "Legendas duplas no YouTube para Android. ",
     "h1_accent": "Seis opções comparadas.",
     "lead": "O app oficial do YouTube mostra apenas uma legenda por vez — e a tradução automática substitui a linha original em vez de mostrar as duas. Veja as principais formas de ter legenda bilíngue no celular Android, quanto custa cada uma e para quem serve. Nós criamos o Linami, então linkamos cada fonte para você conferir.",
-    "cta_download": "Baixar o APK",
+    "cta_download": "Baixar do GitHub",
     "cta_star": "★ Dar estrela no GitHub",
     "backup_before": "O download não iniciou? ",
     "backup_link": "Tente este link alternativo",
     "backup_after": ".",
-    "fineprint": "Verificado em outubro de 2026. Preços em dólar podem mudar conforme a região; confira na página de cada app."
+    "fineprint": "Verificado em outubro de 2026. Preços em dólar podem mudar conforme a região; confira na página de cada app.",
+    "versions_note": "Letras de músicas, ajuda com IA e Explorar só existem na versão do GitHub.",
+    "versions_link": "Ver as diferenças"
   },
   "phones": [
     {
@@ -48,7 +50,7 @@
       "heading": "As seis opções lado a lado",
       "headers": ["Opção", "Como funciona no Android", "Preço", "Melhor para", "Pontos de atenção"],
       "rows": [
-        ["Linami", "App Android (APK oficial no GitHub) com o YouTube dentro", "Grátis e código aberto", "Repetir frase por frase, dicionário, gramática offline (EN/ES/DE/JA/ZH) e exportar para o Anki", "Somente YouTube. Em teste fechado na Google Play. Depende das páginas públicas do YouTube."],
+        ["Linami", "App Android no Google Play (ou APK oficial no GitHub) com o YouTube dentro", "Grátis e código aberto", "Repetir frase por frase, dicionário, gramática offline (EN/ES/DE/JA/ZH) e exportar para o Anki", "Somente YouTube. Depende das páginas públicas do YouTube."],
         ["Trancy", "Apps Android e iPhone + extensão de navegador", "Plano grátis; Premium a partir de ~US$ 3,49/mês (varia por região)", "Legenda bilíngue com ferramentas de IA (análise gramatical e prática de fala no Premium)", "No plano grátis há limite de palavras salvas e recursos de IA exigem assinatura."],
         ["LingoTube", "App Android na Google Play para YouTube e arquivos de vídeo", "Grátis, com anúncios", "Legendas duplas com repetição A-B e modo ouvir e falar", "Anúncios na tela; consulta de dicionário depende de outros apps."],
         ["Migaku", "App Android na Google Play + extensão no navegador do PC", "Pago (mensal, anual ou vitalício) após um teste grátis", "Estudantes avançados focados em flashcards e repetição espaçada", "Exige conta e pagamento. No celular o foco é revisar cartões criados no computador."],
@@ -75,7 +77,7 @@
         },
         {
           "title": "Instalar só pela Google Play hoje",
-          "body": "O LingoTube está na Google Play (com anúncios). O Linami está em teste fechado na Play Store; por enquanto o APK vem do GitHub oficial."
+          "body": "O Linami e o LingoTube estão lá. O LingoTube é grátis, com anúncios e repetição A-B; o Linami tem código aberto e repete frase por frase."
         },
         {
           "title": "Transformar vídeos em flashcards do Anki",
@@ -91,7 +93,7 @@
       "type": "steps",
       "heading": "Como ativar duas legendas no YouTube com o Linami",
       "steps_html": [
-        "Baixe o <a href=\"https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk\">DualSub-Replay.apk</a> no celular e abra. Se o Android pedir, autorize a instalação pelo navegador.",
+        "Instale o Linami pelo <a href=\"https://play.google.com/store/apps/details?id=com.kienhoang.dualsubreplay.play\">Google Play</a>. Ou baixe o <a href=\"https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk\">DualSub-Replay.apk</a> do GitHub e abra o arquivo; se o Android pedir, permita que o navegador instale apps desconhecidos.",
         "Selecione português como idioma nativo e o idioma que você deseja aprender.",
         "Pesquise qualquer vídeo dentro do app ou compartilhe um vídeo do app do YouTube para o Linami.",
         "Assista com as duas legendas juntas, toque na frase para repetir e salve palavras para revisar depois."
@@ -121,14 +123,14 @@
       },
       {
         "q": "O Linami já está na Google Play?",
-        "a": "Ainda está em teste fechado na Google Play — qualquer pessoa pode participar como testador. Até o lançamento público, baixe sempre o APK oficial pelas Releases do GitHub."
+        "a": "Sim. Você pode instalar o Linami pelo Google Play ou baixar o APK oficial na página de lançamentos no GitHub. Explorar, mods, letras de músicas e ajuda com IA só existem na versão do GitHub. São dois apps separados: use Configurações → Backup e compartilhamento para levar suas palavras de um para o outro."
       }
     ]
   },
   "closing": {
     "heading": "Experimente legendas duplas no seu celular",
     "body": "Se o app facilitar seus estudos, deixar uma estrela no GitHub ajuda mais pessoas a descobrirem essa alternativa gratuita.",
-    "cta_download": "Baixar o APK",
+    "cta_download": "Baixar do GitHub",
     "cta_star": "★ Dar estrela no GitHub",
     "cta_home": "Mais sobre o aplicativo"
   },
