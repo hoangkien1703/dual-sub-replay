@@ -219,6 +219,10 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   captions, same-language YouTube captions hide while captions the learner picked in another language on YouTube stay
   visible. They stay until the panel has lines (loading, or a failed load), and closing the panel brings them back;
   live subtitles and study modes that hide the lines still hide them all. No setting for it. Code: `pageCaptions` in `ui/CaptionVisibility.kt`.
+  In fullscreen with the subtitle box off they show, because the panel is behind the video there
+  (2026-12-30, [spec](../specs/2026-12-30-fullscreen-captions-and-corner-camera.md)).
+- **The top bar's two buttons stay on one line** (2026-12-30, same spec): a camera hole over one corner moves both
+  down by the same amount. Code: `topBarRoom` and `TopBarCorners` in `ui/CornerCutout.kt`.
 - **Reading guides (Furigana / Pinyin) sit above Japanese kanji and Chinese hanzi** (owner pick 2026-12-28,
   [spec](../specs/2026-12-28-better-dual-subtitles.md)): off by default (owner, 2026-12-29:
   "Off by default"); on, they show in original subtitle lines (kanji-only okurigana alignment via Kuromoji for Japanese; tone-marked pinyin via bundled HanLP data for Chinese; zero extra

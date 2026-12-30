@@ -46,6 +46,21 @@ class CaptionVisibilityTest {
         )
     }
 
+    @Test fun youTubeCaptionsShowInFullscreenWhenTheBoxIsOffThere() {
+        val lines = listOf(SubtitleSegment(0, 0, 1_000, "Hello", "Xin chào"))
+        val state = DualSubUiState(activeVideoId = "dQw4w9WgXcQ", segments = lines)
+        val overlay = PlayerExperienceMode.SCROLL_FRIENDLY_OVERLAY
+        val panel = PlayerExperienceMode.TRANSCRIPT_PANEL
+        // The open panel is behind the fullscreen video, so hiding YouTube's captions left no subtitles at all.
+        listOf(state, state.copy(liveFallback = true)).forEach {
+            assertEquals(PageCaptions.SHOWN, pageCaptions(it, liveCapture = false, panel, fullscreen = true))
+            assertEquals(PageCaptions.SHOWN, pageCaptions(it, liveCapture = true, panel, fullscreen = true))
+        }
+        assertEquals(PageCaptions.HIDDEN_UNLESS_OWN_PICK, pageCaptions(state, liveCapture = true, overlay, fullscreen = true))
+        val dictation = state.copy(studyPlayMode = StudyPlayMode.DICTATION)
+        assertEquals(PageCaptions.HIDDEN, pageCaptions(dictation, liveCapture = false, panel, fullscreen = true))
+    }
+
     @Test fun youTubeCaptionsStayUntilThePanelHasLines() {
         val panel = PlayerExperienceMode.TRANSCRIPT_PANEL
         val loading = DualSubUiState(activeVideoId = "dQw4w9WgXcQ")
