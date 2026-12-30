@@ -20,6 +20,7 @@ class PageTranscriptScriptsTest {
             generated = true,
             baseUrl = "https://www.youtube.com/api/timedtext?v=abcdefghijk",
             attempt = 7,
+            trackId = "a.zh-Hans",
         )
 
     @Test
@@ -35,7 +36,7 @@ class PageTranscriptScriptsTest {
                 """const target = {"videoId":"abcdefghijk","languageCode":"zh-Hans","generated":true,""" +
                     """"baseUrl":${JSONObject.quote(
                         target.baseUrl,
-                    )},"attempt":"7","panelOnly":false,"pageToken":false,"tokenFirst":false};""",
+                    )},"attempt":"7","panelOnly":false,"pageToken":false,"tokenFirst":false,"trackId":"a.zh-Hans"};""",
             ),
         )
         // Every address the page fetches or keeps passes the same YouTube-host, /api/timedtext check.
@@ -79,7 +80,7 @@ class PageTranscriptScriptsTest {
     @Test
     fun aPageTokenIsTriedOnlyWhenAllowedAndStaysInThePage() {
         val script = webPageTranscriptScript(target.copy(pageToken = true))
-        assertTrue(script.contains(""""panelOnly":false,"pageToken":true,"tokenFirst":false};"""))
+        assertTrue(script.contains(""""panelOnly":false,"pageToken":true,"tokenFirst":false,"trackId":"a.zh-Hans"};"""))
         // Still one fetch: the token only joins the same /api/timedtext address, as the web player sends it.
         assertEquals(1, Regex("fetch\\(").findAll(script).count())
         assertTrue(script.contains("url.searchParams.set('pot', token);"))
@@ -95,7 +96,7 @@ class PageTranscriptScriptsTest {
     @Test
     fun automaticAsksPlainlyFirstAndOnAsksWithTheTokenFirst() {
         val script = webPageTranscriptScript(target.copy(pageToken = true, tokenFirst = true))
-        assertTrue(script.contains(""""pageToken":true,"tokenFirst":true};"""))
+        assertTrue(script.contains(""""pageToken":true,"tokenFirst":true,"trackId":"a.zh-Hans"};"""))
         assertTrue(script.contains("state.withToken(job, target, function() { state.plain(job, target, null); });"))
         assertTrue(script.contains("state.plain(job, target, function() { state.withToken(job, target, null); });"))
         // Each way says it got the lines, so Automatic can remember which one YouTube wants.
@@ -126,14 +127,33 @@ class PageTranscriptScriptsTest {
     }
 
     @Test
+    fun aBrowsersErrorMessageNeverReachesAProblemReport() {
+        // JSON.parse quotes the text it can't read: `Unexpected token 'H', "Hello..." is not valid JSON`.
+        val quoted = "unexpected-token--h----hello-private-tex"
+        assertEquals(
+            PageTranscriptReply.Working("panel-missing", "other", "other"),
+            parsePageTranscriptReply(
+                raw("""{"status":"working","step":"panel-missing","token":"$quoted","request":"$quoted"}"""),
+            ),
+        )
+        listOf("worked", "unreadable", "no-times", "no-track", "http-429").forEach {
+            assertEquals(PageTranscriptReply.Working(null, null, it), parsePageTranscriptReply(raw("""{"status":"working","request":"$it"}""")))
+        }
+        listOf(WEB_PAGE_TOKEN_SCRIPT, webPageTranscriptScript(target)).forEach {
+            assertFalse("No raw error message", it.contains(".toLowerCase().replace(/[^a-z0-9-]/g"))
+        }
+    }
+
+    @Test
     fun theTranscriptIsAskedForBeforeAnythingOnThePageIsPressed() {
         val script = webPageTranscriptScript(target)
         val ask = script.indexOf("if (state.askTranscript(job, target)) return;")
         assertTrue(ask > 0)
         assertTrue("Asked before the panel's button is looked for", ask < script.indexOf("button.click();"))
-        // One request per attempt, and never lines whose language is unknown.
+        // One request per attempt, for the track YouTube lists under this id and never for an unnamed one.
         assertTrue(script.contains("if (job.request) return job.request === 'asked'"))
-        assertTrue(script.contains("job.request = 'unsure-language';"))
+        assertTrue(script.contains("page.ask(target.videoId, target.panelOnly ? '' : target.trackId)"))
+        assertTrue(script.contains("if (!target.panelOnly && !target.trackId) {"))
         assertTrue(script.contains("request: job.request || null,"))
     }
 
@@ -161,7 +181,7 @@ class PageTranscriptScriptsTest {
                 ),
             ),
         )
-        assertEquals(PageTranscriptReply.Working(), parsePageTranscriptReply(raw("""{"status":"working","request":"A b","answers":{}}""")))
+        assertEquals(PageTranscriptReply.Working(null, null, "other"), parsePageTranscriptReply(raw("""{"status":"working","request":"A b","answers":{}}""")))
         // Refused and empty answers are counted, never their text.
         assertTrue(WEB_CAPTION_CAPTURE_SCRIPT.contains("capture.note(entry, 200, typeof text !== 'string' || !text.trim());"))
         assertTrue(WEB_CAPTION_CAPTURE_SCRIPT.contains("capture.note(url, response.status, true);"))
@@ -296,7 +316,7 @@ class PageTranscriptScriptsTest {
             parsePageTranscriptReply(raw("""{"status":"working","step":"waiting-for-captions","token":"refused-403"}""")),
         )
         assertEquals(PageTranscriptReply.Working(null, null), parsePageTranscriptReply(raw("""{"status":"working","token":null}""")))
-        assertEquals(PageTranscriptReply.Working(null, null), parsePageTranscriptReply(raw("""{"status":"working","token":"AbC+/="}""")))
+        assertEquals(PageTranscriptReply.Working(null, "other"), parsePageTranscriptReply(raw("""{"status":"working","token":"AbC+/="}""")))
         assertEquals(PageTranscriptReply.Working(null), parsePageTranscriptReply(raw("""{"status":"done","text":""}""")))
         assertEquals(PageTranscriptReply.Working(), parsePageTranscriptReply("null"))
         assertEquals(PageTranscriptReply.Working(), parsePageTranscriptReply(null))

@@ -38,6 +38,8 @@ internal data class PageCaptionTarget(
     val pageToken: Boolean = false,
     /** The page asks with its token first and without it only if that fails (On, or Automatic once a token was needed). */
     val tokenFirst: Boolean = false,
+    /** YouTube's own id of the track (`vssId`) as the page lists it, or empty when it lists none. */
+    val trackId: String = "",
 )
 
 /**
@@ -377,6 +379,7 @@ class PageTranscriptSource(
                 request.attempt,
                 pageToken = pageToken,
                 tokenFirst = pageToken && (mode == PageTokenMode.ON || tokenRemembered),
+                trackId = track.optString("vssId"),
             )
     }
 

@@ -31,10 +31,10 @@ Implemented; a phone check is still open.
 ## Plan
 
 1. `PageTranscriptRequestScript.kt` (GitHub flavor; the Play stub never asks): `POST /youtubei/v1/get_panel`
-   for `PAmodern_transcript_view`. The reply names no track; YouTube gives the one in the request's
-   interface language, so the wanted language is sent as that (46 languages seen to work). When two
-   listed tracks are forms of one language (zh-CN, zh-TW) or creator tracks of the same one, or the language is not on that list, and
-   the video has several languages, the page doesn't ask, because it could get another track.
+   for `PAmodern_transcript_view`, naming the track by the id the page lists for it (`vssId`: `.ja`
+   creator-written, `a.ja` auto-generated). The reply doesn't say which track it holds, and an unknown
+   id gets the video's default, so a listed track without an id is not asked for. A page that lists no
+   track at all asks for the default, and the app finds the language in the lines.
 2. The page job asks before it presses anything for the panel, and waits at most 8 seconds.
 3. The page counts how YouTube answered caption requests; the problem's details and the mailed
    report (`captionProblemCode`) carry the failing step and those counts.
@@ -43,7 +43,9 @@ Implemented; a phone check is still open.
 ## Acceptance criteria
 
 - [x] With every caption answer empty, the page delivers the wanted track's whole transcript.
-- [x] Another language's lines are never used.
+- [x] Another language's lines, or the auto-generated ones for the creator's (and back), are never used.
+- [x] A line without a time is left out, never placed at 0:00.
+- [x] A report never holds a piece of YouTube's answer: every state is one of a fixed list of words.
 - [x] A mailed report names the failing step and how caption requests were answered.
 - [x] The Play build has none of the request.
 - [ ] A normal video still loads its captions on a real phone.
@@ -64,5 +66,7 @@ Implemented; a phone check is still open.
 
 ## Results (fill after implementation)
 
-- Implementation & deviations: as planned.
+- Implementation & deviations: the first version asked by interface language. A review found that this
+  can't tell a creator-written track from an auto-generated one; live, it gave the reported video's
+  auto-generated lines as the creator's, and sometimes another language's. The track's id replaced it.
 - Validation: see the pull request.

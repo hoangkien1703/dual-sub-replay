@@ -11,23 +11,16 @@ internal const val PAGE_TRANSCRIPT_REQUEST_STATE_KEY = "__dualSubTranscriptReque
 internal const val PAGE_TRANSCRIPT_REQUEST_WAIT_MS = 8_000
 
 /**
- * Languages the request reliably gets by naming them as its interface language, each seen on
- * YouTube's phone page (2026-12-29). For others YouTube answers with an error, or could show the
- * video's default track instead.
- */
-private const val PAGE_TRANSCRIPT_REQUEST_LANGUAGES =
-    "ar bg bn ca cs da de el en es et fa fi fil fr gl he hi hr hu hy id it iw ja ko lt lv mn mr my ne nl pl pt ro ru sl sr sv " +
-        "th tr uk ur uz vi zh"
-
-/**
- * Installs `window.__dualSubTranscriptRequestV1.ask(videoId, language)` on a YouTube page: the
+ * Installs `window.__dualSubTranscriptRequestV1.ask(videoId, trackId)` on a YouTube page: the
  * lines of YouTube's transcript panel, asked for by the page itself with the request its desktop
  * "Show transcript" button sends (`/youtubei/v1/get_panel`). It needs no caption address and no
  * proof-of-origin token, so it can work when YouTube answers every caption request with nothing
  * (docs/specs/2026-12-29-transcript-when-captions-come-back-empty.md).
  *
- * The reply doesn't name its track. YouTube shows the one in the interface language of the request,
- * else the video's default, so `language` is sent as that. Fails with a short code.
+ * The request names its track by YouTube's own id (`vssId`: `.ja` creator-written, `a.ja`
+ * auto-generated), because the reply on the phone page doesn't say which track it holds. YouTube
+ * answers an unknown id with the video's default track, so only an id from the page's own track
+ * list may be asked for, and an empty id asks for that default. Fails with a short fixed code (see [PAGE_TRANSCRIPT_REQUEST_CODES]).
  */
 internal val WEB_PAGE_TRANSCRIPT_REQUEST_SCRIPT: String =
     """
@@ -50,47 +43,58 @@ internal val WEB_PAGE_TRANSCRIPT_REQUEST_SCRIPT: String =
         if (Array.isArray(value.runs)) return value.runs.map(function(run) { return (run && run.text) || ''; }).join('');
         return String(value.simpleText || value.content || '');
       };
+      // NaN for anything that is not a time: Number('') and Number(null) are 0, the video's start.
+      const seconds = function(value) {
+        return typeof value === 'number' || (typeof value === 'string' && /^\d+(\.\d+)?$/.test(value)) ? Number(value) : NaN;
+      };
       const stamp = function(value) {
-        const parts = String(value || '').trim().split(/[:.]/).map(Number);
-        if (!parts.length || parts.some(function(part) { return !Number.isFinite(part); })) return NaN;
-        return parts.reduce(function(total, part) { return total * 60 + part; }, 0);
+        const text = String(value || '').trim();
+        if (!/^\d+([:.]\d{2}){1,2}$/.test(text)) return NaN;
+        return text.split(/[:.]/).reduce(function(total, part) { return total * 60 + Number(part); }, 0);
       };
       const lines = function(reply) {
         const found = [];
+        let untimed = 0;
         const walk = function(node, start, depth) {
           if (!node || typeof node !== 'object' || depth > 60) return;
           const command = node.onTap && node.onTap.innertubeCommand;
-          const watch = command && command.watchEndpoint;
-          if (watch && Number.isFinite(Number(watch.startTimeSeconds))) start = Number(watch.startTimeSeconds);
+          if (command && command.watchEndpoint) start = seconds(command.watchEndpoint.startTimeSeconds);
           const segment = node.transcriptSegmentViewModel;
           if (segment) {
-            const seconds = Number.isFinite(start) ? start : stamp(textOf(segment.timestamp));
+            const at = start >= 0 ? start : stamp(textOf(segment.timestamp));
             const text = textOf(segment.simpleText || segment.snippet || segment.text).replace(/\s+/g, ' ').trim();
-            if (text && seconds >= 0) found.push({ startMs: Math.round(seconds * 1000), text: text });
+            // A line without a time is left out: at 0:00 it would play at the wrong moment.
+            if (text && at >= 0) found.push({ startMs: Math.round(at * 1000), text: text });
+            else if (text) untimed++;
             return;
           }
           Object.keys(node).forEach(function(name) { walk(node[name], start, depth + 1); });
         };
         walk(reply && reply.content, NaN, 0);
-        if (!found.length) throw new Error('empty');
+        if (!found.length) throw new Error(untimed ? 'no-times' : 'empty');
         return found;
       };
-      state.ask = function(videoId, language) {
+      // JSON.parse quotes the text it can't read in its message, so that message is never passed on.
+      const parse = function(text) {
+        try { return JSON.parse(text); } catch (_) { throw new Error('unreadable'); }
+      };
+      state.ask = function(videoId, trackId) {
         if (typeof videoId !== 'string' || !/^[A-Za-z0-9_-]{11}$/.test(videoId)) return Promise.reject(new Error('bad-video'));
+        if (typeof trackId !== 'string' || !/^[ -~]{0,100}$/.test(trackId)) return Promise.reject(new Error('no-track'));
         const context = config('INNERTUBE_CONTEXT');
         if (!context) return Promise.reject(new Error('no-context'));
-        const client = Object.assign({}, context.client, language ? { hl: language } : {});
         const headers = { 'content-type': 'application/json' };
         const visitor = config('VISITOR_DATA');
         if (visitor) headers['x-goog-visitor-id'] = String(visitor);
-        // YouTube's own request, as its page writes it: field 149 holds the video id and the panel's kind.
-        const params = btoa('\xaa\x09\x0f\x0a\x0b' + videoId + '\x18\x04');
+        // YouTube's own request, as its page writes it: field 149 holds the video id, the panel's kind and the track.
+        const wanted = '\x0a\x0b' + videoId + '\x18\x04' + (trackId ? '\x32' + String.fromCharCode(trackId.length) + trackId : '');
+        const params = btoa('\xaa\x09' + String.fromCharCode(wanted.length) + wanted);
         return fetch('/youtubei/v1/get_panel?prettyPrint=false', {
           method: 'POST',
           credentials: 'include',
           headers: headers,
           body: JSON.stringify({
-            context: Object.assign({}, context, { client: client }),
+            context: context,
             panelId: 'PAmodern_transcript_view',
             params: params
           })
@@ -99,7 +103,7 @@ internal val WEB_PAGE_TRANSCRIPT_REQUEST_SCRIPT: String =
           return response.text();
         }).then(function(text) {
           if (text.length > $MAX_PAGE_TRANSCRIPT_LENGTH) throw new Error('too-large');
-          return lines(JSON.parse(text));
+          return lines(parse(text));
         });
       };
       return true;
@@ -113,29 +117,6 @@ internal val WEB_PAGE_TRANSCRIPT_REQUEST_SCRIPT: String =
  */
 internal val PAGE_TRANSCRIPT_REQUEST_FUNCTIONS =
     """
-    // The language to ask for, '' for the video's only one, or null when the answer could be another track's.
-    state.requestLanguage = function(target) {
-      if (target.panelOnly) return '';
-      const player = document.getElementById('movie_player');
-      const responses = [];
-      try { if (player && typeof player.getPlayerResponse === 'function') responses.push(player.getPlayerResponse()); } catch (_) {}
-      responses.push(window.ytInitialPlayerResponse || null);
-      const response = responses.find(function(item) {
-        return item && item.captions && item.videoDetails && item.videoDetails.videoId === target.videoId;
-      });
-      const renderer = response && response.captions.playerCaptionsTracklistRenderer;
-      const tracks = renderer && Array.isArray(renderer.captionTracks) ? renderer.captionTracks : [];
-      const codes = tracks.map(function(track) { return String((track && track.languageCode) || ''); });
-      if (codes.indexOf(target.languageCode) < 0) return null;
-      // Several creator-written tracks of one language (one can be romanized): the answer could be any of them.
-      if (tracks.filter(function(track, index) { return codes[index] === target.languageCode && track.kind !== 'asr'; }).length > 1) return null;
-      const others = codes.filter(function(code) { return code !== target.languageCode; });
-      if (!others.length) return '';
-      // Two forms of one language (zh-CN and zh-TW) can't be told apart: YouTube gives one of them for both.
-      const base = target.languageCode.split('-')[0];
-      if (others.some(function(code) { return code.split('-')[0] === base; })) return null;
-      return '$PAGE_TRANSCRIPT_REQUEST_LANGUAGES'.split(' ').indexOf(base) < 0 ? null : target.languageCode;
-    };
     state.askTranscript = function(job, target) {
       if (job.status !== 'working') return false;
       if (job.request) return job.request === 'asked' && Date.now() - job.requested < $PAGE_TRANSCRIPT_REQUEST_WAIT_MS;
@@ -144,15 +125,16 @@ internal val PAGE_TRANSCRIPT_REQUEST_FUNCTIONS =
         job.request = 'not-ready';
         return false;
       }
-      const language = state.requestLanguage(target);
-      if (language === null) {
-        job.request = 'unsure-language';
+      // A listed track without an id: the answer could be another track's, so the page doesn't ask. When the page
+      // lists no track at all (panelOnly), any track helps and the app finds its language in the lines.
+      if (!target.panelOnly && !target.trackId) {
+        job.request = 'no-track';
         return false;
       }
       job.request = 'asked';
       job.requested = Date.now();
       job.step = 'transcript-request';
-      page.ask(target.videoId, language).then(function(lines) {
+      page.ask(target.videoId, target.panelOnly ? '' : target.trackId).then(function(lines) {
         if (job.status !== 'working') return;
         job.request = 'worked';
         state.closePanel(job);
@@ -163,7 +145,9 @@ internal val PAGE_TRANSCRIPT_REQUEST_FUNCTIONS =
           panel: true
         });
       }, function(error) {
-        job.request = String((error && error.message) || 'no-answer').toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 40);
+        // Only the script's own codes: a browser's error message can quote what YouTube sent.
+        const code = String((error && error.message) || '');
+        job.request = /^(?:$PAGE_TRANSCRIPT_REQUEST_CODES)$/.test(code) ? code : 'no-answer';
       });
       return true;
     };

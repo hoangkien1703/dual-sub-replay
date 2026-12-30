@@ -1235,7 +1235,8 @@ internal fun webPageTranscriptScript(target: PageCaptionTarget): String {
     val targetLiteral =
         "{\"videoId\":${JSONObject.quote(target.videoId)},\"languageCode\":${JSONObject.quote(target.languageCode)}," +
             "\"generated\":${target.generated},\"baseUrl\":${JSONObject.quote(target.baseUrl)},\"attempt\":\"${target.attempt}\"," +
-            "\"panelOnly\":${target.panelOnly},\"pageToken\":${target.pageToken},\"tokenFirst\":${target.tokenFirst}}"
+            "\"panelOnly\":${target.panelOnly},\"pageToken\":${target.pageToken},\"tokenFirst\":${target.tokenFirst}," +
+            "\"trackId\":${JSONObject.quote(target.trackId)}}"
     return """
         (function() {
           const host = window.location.hostname.toLowerCase().replace(/\.$/, '');
@@ -1675,10 +1676,10 @@ internal fun parsePageTranscriptReply(rawValue: String?): PageTranscriptReply {
     val json = decodeScriptString(rawValue)?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return PageTranscriptReply.Working()
     val step = json.optString("step").takeIf { it.matches(Regex("[a-z-]{1,40}")) }
     // Android's org.json reads a JSON null as "null" through optString.
-    val token = (json.opt("token") as? String)?.takeIf { it.matches(Regex("[a-z0-9-]{1,40}")) }
+    val token = (json.opt("token") as? String)?.let { fixedCode(it, PAGE_TOKEN_CODES) }
     val text = json.optString("text")
     if (json.optString("status") != "done" || text.isBlank()) {
-        val request = (json.opt("request") as? String)?.takeIf { it.matches(Regex("[a-z0-9-]{1,40}")) }
+        val request = (json.opt("request") as? String)?.let { fixedCode(it, PAGE_TRANSCRIPT_REQUEST_CODES) }
         return PageTranscriptReply.Working(step, token, request, captionAnswers(json.optJSONObject("answers")))
     }
     return PageTranscriptReply.Done(
@@ -1689,6 +1690,24 @@ internal fun parsePageTranscriptReply(rawValue: String?): PageTranscriptReply {
         via = (json.opt("via") as? String)?.takeIf { it in PAGE_TRANSCRIPT_VIAS },
     )
 }
+
+/** How the page's transcript request can go; nothing else reaches the problem's detail or a report. */
+internal const val PAGE_TRANSCRIPT_REQUEST_CODES =
+    "asked|worked|not-ready|no-track|no-context|no-answer|unreadable|no-times|too-large|empty|bad-video|http-[0-9]{1,3}"
+
+/** How the page's proof-of-origin token can go (`PageTokenScript.kt`). */
+internal const val PAGE_TOKEN_CODES =
+    "minting|sent|worked|empty|not-ready|mint-failed|no-context|no-challenge|challenge-[0-9]{1,3}|interpreter-address|" +
+        "interpreter-blocked|no-vm|vm-timeout|vm-failed|no-snapshot|refused-[0-9]{1,3}|no-integrity-token|no-minter|bad-video|failed"
+
+/**
+ * [code] when it is one of [codes], else "other". The app writes these into problem reports, and a
+ * browser's own error message can quote what YouTube sent ("Unexpected token '<', ...").
+ */
+private fun fixedCode(
+    code: String,
+    codes: String,
+): String = if (code.matches(Regex(codes))) code else "other"
 
 /** How YouTube answered the page's caption requests, as in "empty 6, http-429 1"; fixed codes and counts only. */
 private fun captionAnswers(counts: JSONObject?): String? =
