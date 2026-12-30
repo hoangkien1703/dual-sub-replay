@@ -474,6 +474,11 @@ private fun createGeneralWebView(
                     title: String?,
                 ) = onTitle(view.url.orEmpty(), title)
 
+                override fun onReceivedIcon(
+                    view: WebView,
+                    icon: Bitmap,
+                ) = WebTabIcons.remember(context, view.url, icon)
+
                 override fun onShowCustomView(
                     view: View,
                     callback: CustomViewCallback,
@@ -507,6 +512,7 @@ private fun createGeneralWebView(
                     url: String?,
                     favicon: Bitmap?,
                 ) {
+                    if (favicon != null) WebTabIcons.remember(context, url, favicon)
                     session.onPageNavigated()
                     onNavState(url.orEmpty(), view.canGoBack(), view.canGoForward())
                 }

@@ -283,6 +283,7 @@ class AppViewModel internal constructor(
             state = _state,
             onOpenVideo = ::openVideo,
             onClearVideo = ::clearActiveVideo,
+            onTabsChanged = { tabs -> WebTabIcons.prune(application, activeWebTabIconKeys(tabs)) },
         )
 
     private val wordLearning =
@@ -420,6 +421,7 @@ class AppViewModel internal constructor(
 
     init {
         settings.remove(KARAOKE_TIMING_MODE_PREFERENCE)
+        WebTabIcons.prune(application, activeWebTabIconKeys(tabStore.value))
         preferences.registerOnSharedPreferenceChangeListener(visibilityListener)
         settings.readPageTokenMode(pageTranscripts)
         pageTranscripts.onTokenLearned = { needed -> settings.putBoolean(PAGE_TOKEN_NEEDED_PREFERENCE, needed) }
