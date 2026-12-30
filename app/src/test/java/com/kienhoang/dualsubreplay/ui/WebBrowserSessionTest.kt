@@ -93,6 +93,26 @@ class WebBrowserSessionTest {
         }
 
     @Test
+    fun subtitleFilesThatArriveInPiecesKeepEveryLineAndAskForEachTranslationOnce() =
+        runTest(UnconfinedTestDispatcher()) {
+            val asked = mutableListOf<String>()
+            val actions =
+                fakeActions { _, _, lines ->
+                    asked += lines
+                    lines.map { "tr:$it" }
+                }
+            val session = WebBrowserSession(actions, this, "en", "vi") {}
+            session.onVideoState(true, 1_000, 60_000, false)
+            val head = "WEBVTT\nX-TIMESTAMP-MAP=LOCAL:00:00:00.000,MPEGTS:"
+            session.onSubtitlePayload("en", head + "0\n\n00:01.000 --> 00:03.000\n<i>One</i>", "https://a.test/en/1.vtt")
+            session.onSubtitlePayload("en", head + "540000\n\n00:01.000 --> 00:03.000\nTwo", "https://a.test/en/2.vtt")
+            session.onTextTrackCues("en", """[{"s":1000,"e":3000,"t":"<i>One</i>"}]""", "subtitles:English:")
+            assertEquals(listOf("One" to 1_000L, "Two" to 7_000L), session.trackSegments().map { it.originalText to it.startMs })
+            assertEquals(listOf("tr:One", "tr:Two"), session.trackSegments().map { it.translatedText })
+            assertEquals(listOf("One", "Two"), asked)
+        }
+
+    @Test
     fun articleControlsAndPageLanguageAreIndependentOfVideoLanguages() =
         runTest(UnconfinedTestDispatcher()) {
             val session = WebBrowserSession(fakeActions(), this, "en", "vi") {}
