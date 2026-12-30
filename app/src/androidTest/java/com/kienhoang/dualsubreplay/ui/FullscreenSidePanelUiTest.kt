@@ -56,6 +56,7 @@ class FullscreenSidePanelUiTest {
                 page.webChromeClient!!.onShowCustomView(video) {}
             }
             compose.waitUntil(5000) { youtubeFullscreenActive.value && inFullscreen("subtitle_timeline") && video.width > 0 }
+            closeFullscreenNotice()
             compose.waitForIdle()
             assertEquals("Only one panel", 1, compose.onAllNodesWithTag("subtitle_timeline").fetchSemanticsNodes().size)
             val screenWidth = video.rootView.width
