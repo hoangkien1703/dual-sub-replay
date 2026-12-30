@@ -128,6 +128,8 @@ class PageTranscriptScriptsTest {
 
     @Test
     fun aBrowsersErrorMessageNeverReachesAProblemReport() {
+        fun raw(json: String) = JSONObject.quote(json)
+
         // JSON.parse quotes the text it can't read: `Unexpected token 'H', "Hello..." is not valid JSON`.
         val quoted = "unexpected-token--h----hello-private-tex"
         assertEquals(
