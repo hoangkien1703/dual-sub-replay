@@ -16,17 +16,15 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><img src="docs/images/download-for-android.svg" alt="Download Linami for Android, free" width="300" height="72"></a>
+  <a href="https://play.google.com/store/apps/details?id=com.kienhoang.dualsubreplay.play"><img src="docs/images/get-on-google-play.svg" alt="Get Linami on Google Play, free" width="300" height="72"></a>
+  &nbsp;
+  <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><img src="docs/images/download-for-android.svg" alt="Download Linami for Android from GitHub, free" width="300" height="72"></a>
 </p>
 
 <p align="center">
   Android 8.0 or newer · No account · No ads<br>
+  Explore, mods, song lyrics and AI help are only in the GitHub version. <a href="#google-play-or-github">Which one should I pick?</a><br>
   Also try: <a href="https://linamiapp.com/chrome-extension/">Chrome extension</a> · <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/tag/preview">Preview builds</a> (less stable)
-</p>
-
-<p align="center">
-  <a href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Flinamiapp.com%2Ftesters.json" alt="Google Play testers so far. Opens the tester guide"></a><br>
-  <b>Linami is coming to Google Play.</b> Want to try it first? <a href="https://github.com/hoangkien1703/dual-sub-replay/discussions/259">Become a tester</a>: it takes 2 minutes.
 </p>
 
 ## See it in action
@@ -43,13 +41,29 @@
 
 ### How to install
 
-1. Tap the green **Download for Android** button above (or download [`DualSub-Replay.apk`](https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk)) on your phone.
+**From Google Play:** open [Linami on Google Play](https://play.google.com/store/apps/details?id=com.kienhoang.dualsubreplay.play) and tap **Install**. Google Play keeps it up to date.
+
+**From GitHub:**
+
+1. Tap the **GitHub** button above (or download [`DualSub-Replay.apk`](https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk)) on your phone.
 2. When the download finishes, open the file `DualSub-Replay.apk`.
 3. If your phone asks, allow your browser or file manager to **install unknown apps**, then tap **Install**.
 
 Android may show a warning because the app comes from GitHub instead of Google Play. This is normal for apps installed this way. Official versions update the installed app in place. Wondering whether it is safe? See [Is it safe?](#is-it-safe).
 
-**Updating:** open the menu at the top left and tap **Check for updates**. To get new versions without asking, turn on **Settings → Updates & messages → Update automatically**.
+**Updating the GitHub version:** open the menu at the top left and tap **Check for updates**. To get new versions without asking, turn on **Settings → Updates & messages → Update automatically**.
+
+### Google Play or GitHub?
+
+| | Google Play | GitHub |
+| --- | --- | --- |
+| Translation | On your phone, 59 languages | Online, 102 languages, or on your phone, 59 languages |
+| Optional Google sign-in that syncs up to 200 saved words, progress and settings | Yes | No |
+| Explore and mods (beta) | No | Yes |
+| Song lyrics, AI help and AI subtitles | No | Yes |
+| Plays with the screen off; Android TV (beta) | No | Yes |
+
+They are two separate apps, so you can have both. To move your words, progress and settings, open **Settings → Backup & sharing**, tap **Back up** in one app, then **Restore** in the other.
 
 > **About preview builds:** they install as a separate app called **Linami Preview**, so you can keep both. Your saved words do not move between them automatically; use **Saved words → Export** and **Import** to copy them.
 
@@ -180,7 +194,7 @@ It also has **mods**: new colors, your own AI questions and small tools next to 
 
 ### Watch on Android TV (beta)
 
-- The same APK installs on Android TV and Google TV and shows on the TV home screen. On a TV it opens on **TV home**: search YouTube with the remote, continue a tab, or open the YouTube page.
+- The APK from GitHub also installs on Android TV and Google TV and shows on the TV home screen. On a TV it opens on **TV home**: search YouTube with the remote, continue a tab, or open the YouTube page.
 - On a video, OK plays or pauses, ◀ ▶ jump to the previous or next line, ▲ replays the line, and ▼ moves to the subtitles. OK on a subtitle line shows its words as big buttons; pick one for its word card.
 - **Settings → Android TV (beta)** turns the TV layout off. Phones and tablets never use it.
 
@@ -233,9 +247,9 @@ Facts checked in October and November 2026. See the [full comparison](https://li
 
 **Can I sign in to YouTube?** Experimentally. The Google sign-in flow stays inside the app and returns to your video afterwards, but Google does not officially support signing in from embedded WebViews and may reject it with a "browser or app may not be secure" message. The app never pretends to be another browser or copies cookies. (On Android TV it only adds "Mobile" to the WebView's own user agent when it is missing, so YouTube sends its phone site.)
 
-**Does it work on Android TV?** Yes, in beta. Sideload the same APK (for example with the Downloader app) and the app shows on the TV home screen with a remote-friendly layout. See [Watch on Android TV](#watch-on-android-tv-beta).
+**Does it work on Android TV?** Yes, in beta. Sideload the APK from GitHub (for example with the Downloader app) and the app shows on the TV home screen with a remote-friendly layout. See [Watch on Android TV](#watch-on-android-tv-beta).
 
-**Is it on Google Play?** Soon. It is in a closed test now; [become a tester](https://github.com/hoangkien1703/dual-sub-replay/discussions/259) to help it go public. Until then, install the official APK from [GitHub releases](https://github.com/hoangkien1703/dual-sub-replay/releases/latest).
+**Is it on Google Play?** Yes: [Linami on Google Play](https://play.google.com/store/apps/details?id=com.kienhoang.dualsubreplay.play). Some features are only in the GitHub version; see [Google Play or GitHub?](#google-play-or-github)
 
 ## Is it safe?
 
@@ -243,7 +257,7 @@ Facts checked in October and November 2026. See the [full comparison](https://li
 - **One signing key for every release.** Every official APK is built by [GitHub Actions](.github/workflows/release-on-main.yml) from the public code in this repository and signed with the same key. The release job refuses to publish an APK signed with any other key, and Android refuses to install an update signed with a different key over the app you already have. Each release also includes a `DualSub-Replay.apk.sha256` checksum.
 - **Open source, no ads, no tracking.** The source code is public here under the [MIT license](LICENSE). No account is required. There are no ads, analytics or tracking SDKs. See [Privacy](#privacy) for what the app sends and where.
 
-To check that an APK is the official one, compare its signing certificate with this SHA-256 fingerprint:
+To check that an APK is the official one, compare its signing certificate (GitHub version) with this SHA-256 fingerprint:
 
 ```text
 F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C

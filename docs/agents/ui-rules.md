@@ -146,6 +146,15 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   language to watch they can find it easily just by text it instead of wipe to find"). The buttons scroll beside it, so it
   never has to be swiped to. It opens the app's normal language picker with only the languages that have videos, A to Z;
   the picked language's button scrolls into view.
+- **Explore web tabs show the website's logo in their thumbnail slot** (owner pick 2026-12-30,
+  [spec](../specs/2026-12-30-explore-web-tab-logos.md)): centered inside the `64 × 36 dp` tab pill in the side menu and
+  beside open web tabs in **Explore → Files & web → Continue**, never stretched or cropped, falling back to the globe
+  icon when a site has no icon. Logos come directly from WebView (`onReceivedIcon`, never a third-party favicon API,
+  and never `onPageStarted`'s bitmap, which can be the previous site's),
+  use a subtle contrast backing only for transparent dark logos on dark themes or transparent light logos on light
+  themes, release their RAM cache in the background (`BackgroundMemory`), and keep disk copies in `noBackupFilesDir`
+  only for currently open web tabs. Code: `ui/WebTabIcons.kt`; tests `WebTabIconsTest`, `YouTubeTabsUiTest`,
+  `ExploreUiTest`, `WebTabIconsWebViewTest`.
 
 ## AI assistant panel
 
@@ -194,9 +203,11 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 
 - Keep the linked 180×180 app logo centered below the project heading, with badges above the heading. Place the community invitation after the app screenshots.
 
-- **The download button is the Deep Ocean badge with a green Android robot** (owner pick "B1", 2026-12-16):
-  `docs/images/download-for-android.svg`, shown at 300×72, two lines "FREE DOWNLOAD FOR / Android". Keep "Free" on
-  it and keep its link to `releases/latest/download/DualSub-Replay.apk`.
+- **Two download buttons, Google Play first** (owner ask 2026-12-31, when the app went live there):
+  `docs/images/get-on-google-play.svg`, then `docs/images/download-for-android.svg`, both 300×72 in the Deep Ocean
+  badge style (owner pick "B1", 2026-12-16). The GitHub one keeps the green Android robot and its link to
+  `releases/latest/download/DualSub-Replay.apk`. Keep "Free" on both. The Google Play one shows our own logo: never
+  draw, recolor or hotlink Google's. Its official badge may replace ours once the owner has accepted Google's terms.
 
 ## Subtitles
 
@@ -303,7 +314,7 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 - **Full animations on phones too** (owner, 2026-12-18): phones keep the WebGL ocean, GSAP and every effect. Don't
   turn effects off or skip scripts on small screens to save weight; "reduce motion" is the only switch.
 - **Phones get a download bar** (owner picked it, 2026-12-18): on screens up to 760 px wide, a small bar with the app
-  icon and "Download the APK" slides up once the hero has scrolled away, and hides again near the final call to
+  icon and the Google Play button slides up once the hero has scrolled away, and hides again near the final call to
   action and the footer. It must never cover the try-it demo or the hero. On screens up to 430 px it shows only the
   icon and a wider button, never a cut-off name.
 - **On phones the top bar hides while scrolling down** (owner ask 2026-12-18): on screens up to 760 px, the floating
@@ -319,9 +330,9 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   old teal `#13c6d7` or mint `#7fe0c4` on the website. The app's own colors are a separate choice.
 - The holiday looks in `site/site.js` stay a surprise on the website too: never describe them in page text.
 - **Ocean Light above, gemstones below** (owner choice 2026-12-19). Keep the original left-aligned headline,
-  one Android action and live download count. Preserve native page scrolling. Reserve sapphire and aquamarine
+  the two download buttons and live download count. Preserve native page scrolling. Reserve sapphire and aquamarine
   rocks for the final download section. Only display vocabulary that a visitor actually saved in the demo.
-- **GitHub star visibility without crowding the hero** (owner pick 2026-12-19): keep the single Android download button in the hero so the interactive demo stays visible above the fold on phones. Show the navbar GitHub pill with a `★` icon and live star count on phones too (using a compact globe + caret language picker under 430 px), reveal a dismissible post-download `#star-toast` prompt when a visitor taps an APK download link, and keep the full `★ Star on GitHub` button (with live star count) in the closing download section.
+- **GitHub star visibility without crowding the hero** (owner pick 2026-12-19): keep only the two download buttons in the hero (Google Play first, then GitHub, since 2026-12-31) so the interactive demo stays visible above the fold on phones. Show the navbar GitHub pill with a `★` icon and live star count on phones too (using a compact globe + caret language picker under 430 px), reveal a dismissible post-download `#star-toast` prompt when a visitor taps an APK download link, and keep the full `★ Star on GitHub` button (with live star count) in the closing download section.
 
 ### Explore reader and study controls
 

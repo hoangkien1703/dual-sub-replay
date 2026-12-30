@@ -33,6 +33,7 @@ internal class BrowserTabController(
     private val state: MutableStateFlow<DualSubUiState>,
     private val onOpenVideo: (String) -> Unit,
     private val onClearVideo: () -> Unit,
+    private val onTabsChanged: (BrowserTabs) -> Unit = {},
 ) {
     private var leftTabUrl: String? = null
     private var leftTabUrlUntil = 0L
@@ -152,8 +153,11 @@ internal class BrowserTabController(
     private fun isLeftTabReport(url: String): Boolean = url == leftTabUrl && SystemClock.elapsedRealtime() < leftTabUrlUntil
 
     private fun changeTabs(change: (BrowserTabs) -> BrowserTabs) {
+        val before = tabStore.value
         tabStore.update(change)
-        if (state.value.browserTabs != tabStore.value) state.update { it.copy(browserTabs = tabStore.value) }
+        val after = tabStore.value
+        if (state.value.browserTabs != after) state.update { it.copy(browserTabs = after) }
+        if (activeWebTabIconKeys(after) != activeWebTabIconKeys(before)) onTabsChanged(after)
     }
 
     /** The open tab's video starts where it was left when the tab is opened again. */

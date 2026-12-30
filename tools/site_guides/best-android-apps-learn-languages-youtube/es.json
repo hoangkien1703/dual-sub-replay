@@ -3,8 +3,8 @@
   "lang": "es",
   "status": "published",
   "source_lang": "en",
-  "source_sha256": "ae3ea9a3f6a4a479",
-  "date_modified": "2026-12-19",
+  "source_sha256": "a28ae3b9f1b4215b",
+  "date_modified": "2026-12-31",
   "title": "Mejores Apps Android para Aprender Idiomas con YouTube",
   "description": "Comparamos 10 apps Android para aprender inglés, japonés, chino y otros idiomas con videos de YouTube: funciones, precios y limitaciones (2026).",
   "og_title": "Mejores apps Android para aprender idiomas con YouTube (2026)",
@@ -26,7 +26,9 @@
     "backup_before": "¿No inicia la descarga? ",
     "backup_link": "Prueba este enlace alternativo",
     "backup_after": ".",
-    "fineprint": "Verificado en octubre de 2026 en tiendas y páginas oficiales. Los precios en USD varían según el país."
+    "fineprint": "Verificado en octubre de 2026 en tiendas y páginas oficiales. Los precios en USD varían según el país.",
+    "versions_note": "Las letras de canciones, la ayuda con IA y Explorar solo están en la versión de GitHub.",
+    "versions_link": "Ver las diferencias"
   },
   "phones": [
     {
@@ -48,7 +50,7 @@
       "heading": "Las diez apps de un vistazo",
       "headers": ["App", "Qué hace con YouTube", "Precio", "Ideal para", "A tener en cuenta"],
       "rows": [
-        ["Linami", "Reproduce cualquier video de YouTube con subtítulos dobles, repetición de frases y diccionario al toque", "Gratis y código abierto, sin anuncios", "Estudiar cualquier video frase por frase, shadowing, gramática (EN/ES/DE/JA/ZH) y exportar a Anki", "APK oficial en GitHub; prueba cerrada en Google Play. Solo YouTube."],
+        ["Linami", "Reproduce cualquier video de YouTube con subtítulos dobles, repetición de frases y diccionario al toque", "Gratis y código abierto, sin anuncios", "Estudiar cualquier video frase por frase, shadowing, gramática (EN/ES/DE/JA/ZH) y exportar a Anki", "En Google Play, o como APK oficial de GitHub. Solo YouTube."],
         ["4You", "Biblioteca de videos cortos + videos compartidos de YouTube o TikTok convertidos en lecciones", "Gratis con anuncios y compras en la app", "Práctica diaria guiada con cuestionarios y shadowing", "Muestra anuncios; los precios se ven dentro de la app."],
         ["LingQ", "Importa videos de YouTube con subtítulos como lecturas mediante extensión", "Plan gratis limitado; Premium de pago mensual", "Leer transcripciones y llevar conteo de palabras conocidas", "Orientado a lectura; la importación suele hacerse desde navegador."],
         ["LingoLingo", "Más de 124.000 videos de YouTube por nivel y enlaces que pegues", "Prueba gratis; luego suscripción mensual o anual", "Videos nivelados con ejercicios y corrección de pronunciación", "Requiere suscripción tras la prueba."],
@@ -95,7 +97,7 @@
       "type": "steps",
       "heading": "Empieza con Linami en un minuto",
       "steps_html": [
-        "Descarga <a href=\"https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk\">DualSub-Replay.apk</a> oficial desde GitHub y ábrelo.",
+        "Instala Linami desde <a href=\"https://play.google.com/store/apps/details?id=com.kienhoang.dualsubreplay.play\">Google Play</a>. O descarga <a href=\"https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk\">DualSub-Replay.apk</a> de GitHub y ábrelo; si Android lo pide, permite que tu navegador instale aplicaciones desconocidas.",
         "Elige tu idioma y el idioma que estás aprendiendo.",
         "Busca un video en YouTube o compártelo desde la app oficial de YouTube.",
         "Lee subtítulos dobles, toca una línea para practicar shadowing y guarda vocabulario para Anki."
@@ -132,7 +134,7 @@
   "closing": {
     "heading": "Aprende con los videos que ya miras",
     "body": "Si Linami te resulta útil, una estrella en GitHub ayuda a más estudiantes a encontrar este proyecto abierto.",
-    "cta_download": "Descargar el APK",
+    "cta_download": "Descargar de GitHub",
     "cta_star": "★ Dar estrella en GitHub",
     "cta_home": "Más sobre la app"
   },

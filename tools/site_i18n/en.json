@@ -12,13 +12,14 @@
   "nav_faq": "FAQ",
   "lang_picker_label": "Language",
   "hero": {
-    "pill": "Coming to Google Play: become a tester",
+    "pill": "Now on Google Play",
     "h1_before": "Dual subtitles for YouTube. ",
     "h1_accent": "Replay any sentence.",
     "lead_before": "Linami is a ",
     "lead_hl": "free, open-source",
     "lead_after": " Android app for learning languages with YouTube videos. It shows subtitles in two languages at once. Tap a word to see what it means.",
-    "cta_download": "Download for Android",
+    "cta_play": "Get it on Google Play",
+    "cta_download": "Download from GitHub",
     "cta_star": "★ Star on GitHub",
     "backup_before": "Can't download? ",
     "backup_link": "Try this link instead",
@@ -48,13 +49,20 @@
       }
     ]
   },
-  "tester": {
-    "title": "Linami is coming to Google Play",
-    "body": "Want to try it before everyone else? Joining takes 2 minutes.",
-    "label": "{n} of {goal} testers so far",
-    "label_left": "{n} testers. Days left in Google's 14-day test: {days}",
-    "label_done": "{n} testers stayed all 14 days. Thank you!",
-    "cta": "Become a tester"
+  "versions": {
+    "title": "Google Play or GitHub: which one?",
+    "play_items": [
+      "Installs and updates through Google Play.",
+      "Optional Google sign-in syncs up to 200 saved words, your progress and settings.",
+      "Translates on your phone, into 59 languages."
+    ],
+    "github_items": [
+      "Translates online into 102 languages, or on your phone into 59.",
+      "Explore and Mods (beta).",
+      "Real song lyrics, AI help and AI live captions.",
+      "Plays with the screen off, and works on Android TV (beta)."
+    ],
+    "move": "They are two separate apps. To move your words, progress and settings, open Settings → Backup & sharing. Tap Back up in the old app, then Restore in the new one."
   },
   "features": {
     "title": "Learn from real YouTube videos, one sentence at a time",
@@ -77,7 +85,7 @@
         "second_image": "tour-translate-portuguese.webp",
         "second_alt": "Chinese subtitles with Portuguese translations under a shopping video; the playing line's words are colored by part of speech",
         "title": "Translate into 102 languages",
-        "body": "Google Translate online gives the best quality by default. Prefer your phone to do it? Switch to Google ML Kit, which translates 59 languages on the device.",
+        "body": "Google Translate online gives the best quality by default. Prefer your phone to do it? Switch to Google ML Kit, which translates 59 languages on the device. The Google Play version translates on your phone, into 59 languages.",
         "ticks": [
           "Words in the playing line are colored by part of speech.",
           "Add a third line with one more language when you want it."
@@ -101,7 +109,8 @@
         "ticks": [
           "Synced lyrics come free from LRCLIB, with no key needed.",
           "No captions at all? AI subtitles work on any video with a free Gemini key.",
-          "Long music mixes with chapters get their lyrics song by song."
+          "Long music mixes with chapters get their lyrics song by song.",
+          "GitHub version only, not in the Google Play version."
         ]
       },
       {
@@ -148,7 +157,8 @@
         "title": "Optional AI help, with your own key",
         "body": "Ask what a line means, why it is said that way, or where a setting is. Add a free or paid key from Gemini, OpenAI, Claude or OpenRouter. It stays off until you do.",
         "ticks": [
-          "A translation looks wrong? Translate the line again with AI."
+          "A translation looks wrong? Translate the line again with AI.",
+          "GitHub version only, not in the Google Play version."
         ]
       }
     ],
@@ -164,7 +174,7 @@
       },
       {
         "title": "Keeps playing with the screen off",
-        "body": "Lock your phone and keep listening. Play and pause from your earphones, the lock screen or the notification."
+        "body": "Lock your phone and keep listening. Play and pause from your earphones, the lock screen or the notification. GitHub version only."
       },
       {
         "title": "The YouTube you know",
@@ -172,7 +182,7 @@
       },
       {
         "title": "Bilibili too (beta)",
-        "body": "Turn on Bilibili in Settings to watch bilibili.com and bilibili.tv videos with dual subtitles."
+        "body": "Turn on Bilibili in Settings to watch bilibili.com and bilibili.tv videos with dual subtitles. GitHub version only."
       },
       {
         "title": "Private by default",
@@ -183,8 +193,7 @@
   },
   "how": {
     "title": "How to watch YouTube with dual subtitles on Android",
-    "steps_first_before": "Download ",
-    "steps_first_after": " and open it. If Android asks, allow your browser to install unknown apps.",
+    "step_install": "Install Linami from {play}. Or download {apk} from GitHub and open it; if Android asks, allow your browser to install unknown apps.",
     "steps_rest": [
       "Open Linami, pick your language, and search YouTube as usual.",
       "Choose a video with captions. The original and translated subtitles appear under the video, or beside it in landscape.",
@@ -194,7 +203,7 @@
   },
   "android_tv": {
     "title": "Dual subtitles on Android TV (beta)",
-    "body": "The same APK works on Android TV and Google TV. Search YouTube with your remote, then use ◀ ▶ to move between lines, ▲ to replay one, and OK on a subtitle line to pick a word and see its meaning.",
+    "body": "The APK from GitHub also works on Android TV and Google TV. Search YouTube with your remote, then use ◀ ▶ to move between lines, ▲ to replay one, and OK on a subtitle line to pick a word and see its meaning.",
     "shot_alt": "Linami on Android TV: a Japanese YouTube video with the subtitle panel beside it, Japanese lines colored by part of speech with English translations"
   },
   "languages_section": {
@@ -219,11 +228,11 @@
       },
       {
         "q": "Which languages are supported?",
-        "a": "Any caption language a YouTube video offers can be the original. Translations can go into 102 languages, including English, Spanish, Japanese, Korean, Chinese, French, German, and Vietnamese; 59 of them also work offline with Google ML Kit."
+        "a": "Any caption language a YouTube video offers can be the original. Translations can go into 102 languages, including English, Spanish, Japanese, Korean, Chinese, French, German, and Vietnamese; 59 of them also work offline with Google ML Kit. The Google Play version translates on your phone, into 59 languages."
       },
       {
         "q": "Does it work on music videos and videos without subtitles?",
-        "a": "Yes. For songs, Linami looks up the real synced lyrics from LRCLIB, free and with no key. For a video with no captions at all, AI can listen to it and write the subtitles with your own free Gemini key. Then translate, replay and save words as usual."
+        "a": "Yes. For songs, Linami looks up the real synced lyrics from LRCLIB, free and with no key. For a video with no captions at all, AI can listen to it and write the subtitles with your own free Gemini key. Then translate, replay and save words as usual. GitHub version only."
       },
       {
         "q": "Can I learn Japanese with Linami?",
@@ -235,7 +244,7 @@
       },
       {
         "q": "Is Linami on Google Play?",
-        "a": "Soon. It is in a closed test on Google Play now, and anyone can join as a tester. Until then, download the official APK from the GitHub releases page. Android may ask you to allow installs from your browser the first time."
+        "a": "Yes. You can install Linami from Google Play, or download the official APK from the GitHub releases page. Explore, Mods, song lyrics and AI help are only in the GitHub version. The two are separate apps, so use Settings → Backup & sharing to move your words from one to the other."
       },
       {
         "q": "Why does Linami offer Sign in with Google?",
@@ -243,11 +252,11 @@
       },
       {
         "q": "Is Linami safe to install?",
-        "a": "The developer is verified through Google's Android developer verification: Google checked the developer's identity, and the app's package name and signing key are registered to that account. This checks who publishes the app; it is not a review of the app. Every official release is built from the open-source code on GitHub and signed with the same key, with SHA-256 fingerprint F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C. There are no ads and no analytics."
+        "a": "The developer is verified through Google's Android developer verification: Google checked the developer's identity, and the app's package name and signing key are registered to that account. This checks who publishes the app; it is not a review of the app. Every official release is built from the open-source code on GitHub and signed with the same key, with SHA-256 fingerprint F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C. There are no ads and no analytics. The fingerprint is for the GitHub version."
       },
       {
         "q": "Does translation send my subtitles to a server?",
-        "a": "By default, subtitle text goes to Google Translate for the best quality. Turn off Google Translate (online) in Settings → Translation and Google ML Kit translates on your phone instead."
+        "a": "By default, subtitle text goes to Google Translate for the best quality. Turn off Google Translate (online) in Settings → Translation and Google ML Kit translates on your phone instead. The Google Play version always translates on your phone."
       }
     ]
   },

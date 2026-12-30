@@ -447,6 +447,8 @@ private fun createGeneralWebView(
     WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
     val mainHandler = Handler(Looper.getMainLooper())
     var currentFullscreen: GeneralWebFullscreen? = null
+    // The page on screen. A logo belongs to it, not to view.url, which is already the next address while that one loads.
+    var startedUrl: String? = null
     return WebView(context).apply {
         useTabAccount(account)
         layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
@@ -473,6 +475,11 @@ private fun createGeneralWebView(
                     view: WebView,
                     title: String?,
                 ) = onTitle(view.url.orEmpty(), title)
+
+                override fun onReceivedIcon(
+                    view: WebView,
+                    icon: Bitmap,
+                ) = WebTabIcons.remember(context, startedUrl, icon)
 
                 override fun onShowCustomView(
                     view: View,
@@ -507,6 +514,8 @@ private fun createGeneralWebView(
                     url: String?,
                     favicon: Bitmap?,
                 ) {
+                    // favicon is WebView's last logo, often the site before this one's, so it is never saved.
+                    startedUrl = url
                     session.onPageNavigated()
                     onNavState(url.orEmpty(), view.canGoBack(), view.canGoForward())
                 }

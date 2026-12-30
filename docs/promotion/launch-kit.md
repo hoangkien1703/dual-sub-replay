@@ -71,7 +71,7 @@ Title: I made a free Android app that explains the grammar in YouTube subtitles 
 
 I built DualSub Replay to study Japanese from YouTube. It shows the Japanese captions with a translation underneath, and tapping a line jumps the video back so you can hear it again. Tapping a word shows its reading, meaning and part of speech, and explains the grammar around it, such as the particle after it or an ending like 〜てくれました. You can save words with their sentence and review them later or export them to Anki.
 
-It is free, open source and has no account or ads. It is an APK from GitHub, not Google Play yet. I am the developer and would like to hear where the grammar explanations are wrong or missing.
+It is free, open source and has no account or ads. It is on Google Play, and the GitHub version has a few extras. I am the developer and would like to hear where the grammar explanations are wrong or missing.
 
 https://github.com/hoangkien1703/dual-sub-replay
 

@@ -39,9 +39,8 @@ home pages in 12 more languages (`/vi/`, `/zh-cn/`, `/zh-tw/`, `/ja/`, `/ko/`, `
    - Hold broad launches (`r/androidapps`, `r/opensource`, Show HN) for the public Google
      Play `v2.0.0` launch, using the drafts in [launch kit](launch-kit.md) with a short
      native screen recording. Disclose that you built it and ask for feedback, not stars.
-6. **Finish the Google Play launch.** The Play build is in closed testing
-   ([Discussion #259](https://github.com/hoangkien1703/dual-sub-replay/discussions/259));
-   GitHub Releases users update directly via the app's built-in updater.
+6. **Google Play launch: done 2026-12-31.** [Store page](https://play.google.com/store/apps/details?id=com.kienhoang.dualsubreplay.play).
+   GitHub users still update with the app's built-in updater.
 
 ## After a merge that adds site pages
 

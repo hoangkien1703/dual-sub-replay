@@ -12,13 +12,14 @@
   "nav_faq": "FAQ",
   "lang_picker_label": "Langue",
   "hero": {
-    "pill": "Bientôt sur Google Play : devenir testeur",
+    "pill": "Disponible sur Google Play",
     "h1_before": "Doubles sous-titres pour YouTube. ",
     "h1_accent": "Rejouez chaque phrase.",
     "lead_before": "Linami est une app Android ",
     "lead_hl": "gratuite et open source",
     "lead_after": " pour apprendre les langues avec des vidéos YouTube. Elle affiche les sous-titres en deux langues à la fois. Touchez un mot pour voir ce qu'il veut dire.",
-    "cta_download": "Télécharger l'APK",
+    "cta_play": "Installer depuis Google Play",
+    "cta_download": "Télécharger depuis GitHub",
     "cta_star": "★ Étoile sur GitHub",
     "backup_before": "Téléchargement impossible ? ",
     "backup_link": "Essayez ce lien",
@@ -48,13 +49,20 @@
       }
     ]
   },
-  "tester": {
-    "title": "Linami arrive bientôt sur Google Play",
-    "body": "Envie de l'essayer avant tout le monde ? S'inscrire prend 2 minutes.",
-    "label": "{n} testeurs sur {goal} pour l'instant",
-    "label_left": "{n} testeurs. Jours restants du test de 14 jours de Google : {days}",
-    "label_done": "{n} testeurs sont restés les 14 jours. Merci !",
-    "cta": "Devenir testeur"
+  "versions": {
+    "title": "Google Play ou GitHub : quelle version ?",
+    "play_items": [
+      "Installation et mises à jour par Google Play.",
+      "Connexion Google facultative pour synchroniser jusqu'à 200 mots enregistrés, vos progrès et vos réglages.",
+      "Traduit sur le téléphone, en 59 langues."
+    ],
+    "github_items": [
+      "Traduit en ligne en 102 langues, ou sur le téléphone en 59.",
+      "Explore et Mods (bêta).",
+      "Vraies paroles de chansons, aide IA et sous-titres IA en direct.",
+      "Continue écran éteint et fonctionne sur Android TV (bêta)."
+    ],
+    "move": "Ce sont deux apps distinctes. Pour transférer vos mots, vos progrès et vos réglages, ouvrez « Settings → Backup & sharing » dans l'app. Touchez « Back up » dans l'ancienne, puis « Restore » dans la nouvelle."
   },
   "features": {
     "title": "Apprenez avec de vraies vidéos YouTube, une phrase à la fois",
@@ -77,7 +85,7 @@
         "second_image": "tour-translate-portuguese.webp",
         "second_alt": "Sous-titres chinois avec leur traduction en portugais sous une vidéo de shopping ; les mots de la ligne en cours sont colorés selon leur nature",
         "title": "Traduisez vers 102 langues",
-        "body": "Google Traduction en ligne offre la meilleure qualité par défaut. Vous préférez tout garder sur le téléphone ? Passez à Google ML Kit, qui traduit 59 langues hors ligne.",
+        "body": "Google Traduction en ligne offre la meilleure qualité par défaut. Vous préférez tout garder sur le téléphone ? Passez à Google ML Kit, qui traduit 59 langues hors ligne. La version Google Play traduit sur le téléphone, en 59 langues.",
         "ticks": [
           "Les mots de la ligne en cours sont colorés selon leur nature grammaticale.",
           "Ajoutez une troisième ligne dans une autre langue quand vous le souhaitez."
@@ -101,7 +109,8 @@
         "ticks": [
           "Les paroles synchronisées viennent gratuitement de LRCLIB, sans clé.",
           "Aucun sous-titre ? Les sous-titres par IA marchent sur n'importe quelle vidéo avec une clé Gemini gratuite.",
-          "Les longues compilations avec chapitres reçoivent leurs paroles chanson par chanson."
+          "Les longues compilations avec chapitres reçoivent leurs paroles chanson par chanson.",
+          "Uniquement dans la version GitHub, pas dans celle de Google Play."
         ]
       },
       {
@@ -148,7 +157,8 @@
         "title": "Aide IA facultative, avec votre propre clé",
         "body": "Demandez ce qu'une phrase veut dire, pourquoi elle se formule ainsi ou où trouver un réglage. Ajoutez une clé gratuite ou payante Gemini, OpenAI, Claude ou OpenRouter ; tout reste désactivé sinon.",
         "ticks": [
-          "Une traduction paraît étrange ? Retraduisez la ligne avec l'IA."
+          "Une traduction paraît étrange ? Retraduisez la ligne avec l'IA.",
+          "Uniquement dans la version GitHub, pas dans celle de Google Play."
         ]
       }
     ],
@@ -164,7 +174,7 @@
       },
       {
         "title": "Continue écran éteint",
-        "body": "Verrouillez votre téléphone et continuez d'écouter. Contrôlez la lecture depuis vos écouteurs, l'écran de verrouillage ou la notification."
+        "body": "Verrouillez votre téléphone et continuez d'écouter. Contrôlez la lecture depuis vos écouteurs, l'écran de verrouillage ou la notification. Version GitHub uniquement."
       },
       {
         "title": "Le YouTube que vous connaissez",
@@ -172,7 +182,7 @@
       },
       {
         "title": "Bilibili aussi (bêta)",
-        "body": "Activez Bilibili dans les Paramètres pour regarder bilibili.com et bilibili.tv avec doubles sous-titres."
+        "body": "Activez Bilibili dans les Paramètres pour regarder bilibili.com et bilibili.tv avec doubles sous-titres. Version GitHub uniquement."
       },
       {
         "title": "Privé par défaut",
@@ -183,8 +193,7 @@
   },
   "how": {
     "title": "Comment regarder YouTube avec doubles sous-titres sur Android",
-    "steps_first_before": "Téléchargez ",
-    "steps_first_after": " et ouvrez-le. Si Android le demande, autorisez votre navigateur à installer des applis inconnues.",
+    "step_install": "Installez Linami depuis {play}. Ou téléchargez {apk} depuis GitHub et ouvrez-le ; si Android le demande, autorisez votre navigateur à installer des applis inconnues.",
     "steps_rest": [
       "Ouvrez Linami, choisissez votre langue et cherchez sur YouTube comme d'habitude.",
       "Lancez une vidéo sous-titrée. Les sous-titres originaux et traduits apparaissent sous la vidéo, ou à côté en mode paysage.",
@@ -194,7 +203,7 @@
   },
   "android_tv": {
     "title": "Doubles sous-titres sur Android TV (bêta)",
-    "body": "Le même APK fonctionne sur Android TV et Google TV. Cherchez YouTube avec la télécommande, utilisez ◀ ▶ pour changer de ligne, ▲ pour rejouer et OK sur une ligne pour consulter un mot.",
+    "body": "L'APK de GitHub fonctionne aussi sur Android TV et Google TV. Cherchez YouTube avec la télécommande, utilisez ◀ ▶ pour changer de ligne, ▲ pour rejouer et OK sur une ligne pour consulter un mot.",
     "shot_alt": "Linami sur Android TV : vidéo YouTube en japonais avec panneau de sous-titres à côté, mots colorés et traduction anglaise"
   },
   "faq": {
@@ -214,11 +223,11 @@
       },
       {
         "q": "Quelles langues sont prises en charge ?",
-        "a": "Toute langue de sous-titres proposée par une vidéo YouTube peut servir d'original. Les traductions couvrent 102 langues, dont le français, l'anglais, le japonais, le coréen, le chinois, l'espagnol, l'allemand et le vietnamien ; 59 fonctionnent aussi hors ligne avec Google ML Kit."
+        "a": "Toute langue de sous-titres proposée par une vidéo YouTube peut servir d'original. Les traductions couvrent 102 langues, dont le français, l'anglais, le japonais, le coréen, le chinois, l'espagnol, l'allemand et le vietnamien ; 59 fonctionnent aussi hors ligne avec Google ML Kit. La version Google Play traduit sur le téléphone, en 59 langues."
       },
       {
         "q": "Est-ce que ça marche avec les clips et les vidéos sans sous-titres ?",
-        "a": "Oui. Pour les chansons, Linami cherche les vraies paroles synchronisées sur LRCLIB, gratuitement et sans clé. Pour une vidéo sans aucun sous-titre, l'IA peut l'écouter et écrire les sous-titres avec votre propre clé Gemini gratuite. Ensuite, traduisez, réécoutez et enregistrez des mots comme d'habitude."
+        "a": "Oui. Pour les chansons, Linami cherche les vraies paroles synchronisées sur LRCLIB, gratuitement et sans clé. Pour une vidéo sans aucun sous-titre, l'IA peut l'écouter et écrire les sous-titres avec votre propre clé Gemini gratuite. Ensuite, traduisez, réécoutez et enregistrez des mots comme d'habitude. Version GitHub uniquement."
       },
       {
         "q": "Puis-je apprendre l'anglais ou le japonais avec Linami ?",
@@ -230,7 +239,7 @@
       },
       {
         "q": "Linami est-il disponible sur Google Play ?",
-        "a": "Bientôt. L'app est en test fermé sur Google Play et tout le monde peut devenir testeur. En attendant, téléchargez l'APK officiel depuis la page des versions sur GitHub."
+        "a": "Oui. Vous pouvez installer Linami depuis Google Play, ou télécharger l'APK officiel depuis la page des versions sur GitHub. Explore, les mods, les paroles de chansons et l'aide IA sont uniquement dans la version GitHub. Ce sont deux apps distinctes : « Settings → Backup & sharing » permet de transférer vos mots."
       },
       {
         "q": "Pourquoi Linami propose-t-il Se connecter avec Google ?",
@@ -238,11 +247,11 @@
       },
       {
         "q": "Linami est-il sûr à installer ?",
-        "a": "Le développeur est vérifié via la vérification des développeurs Android de Google : Google a vérifié son identité et enregistré le nom du package et la clé de signature sur ce compte (cela vérifie qui publie l'app, pas le contenu de l'app). Chaque version officielle est compilée depuis le code open source sur GitHub et signée avec la même clé, empreinte SHA-256 F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C. Sans publicité ni analytique."
+        "a": "Le développeur est vérifié via la vérification des développeurs Android de Google : Google a vérifié son identité et enregistré le nom du package et la clé de signature sur ce compte (cela vérifie qui publie l'app, pas le contenu de l'app). Chaque version officielle est compilée depuis le code open source sur GitHub et signée avec la même clé, empreinte SHA-256 F6:64:08:5B:13:6E:1F:AC:D9:3F:E0:AB:89:73:48:D3:39:3C:CC:5E:8E:D3:91:93:FA:6D:F3:8C:2B:2A:11:6C. Sans publicité ni analytique. L'empreinte est celle de la version GitHub."
       },
       {
         "q": "La traduction envoie-t-elle mes sous-titres à un serveur ?",
-        "a": "Par défaut, le texte des sous-titres est envoyé à Google Traduction pour une qualité optimale. Désactivez Google Traduction (en ligne) dans Paramètres → Traduction pour que Google ML Kit traduise sur votre téléphone."
+        "a": "Par défaut, le texte des sous-titres est envoyé à Google Traduction pour une qualité optimale. Désactivez Google Traduction (en ligne) dans Paramètres → Traduction pour que Google ML Kit traduise sur votre téléphone. La version Google Play traduit toujours sur le téléphone."
       }
     ]
   },

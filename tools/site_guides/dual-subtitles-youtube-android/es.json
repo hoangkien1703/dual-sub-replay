@@ -3,8 +3,8 @@
   "lang": "es",
   "status": "published",
   "source_lang": "en",
-  "source_sha256": "641634b491bee937",
-  "date_modified": "2026-12-19",
+  "source_sha256": "c1cb3cb63dd62bf2",
+  "date_modified": "2026-12-31",
   "title": "Subtítulos Dobles en YouTube para Android: 6 Opciones",
   "description": "Cómo poner dos subtítulos a la vez en YouTube en Android. Comparamos Linami, Trancy, LingoTube, Migaku, Dualsub para Firefox y Language Reactor.",
   "og_title": "Subtítulos dobles en YouTube para Android: 6 opciones (2026)",
@@ -21,12 +21,14 @@
     "h1_before": "Subtítulos dobles en YouTube para Android. ",
     "h1_accent": "Seis opciones comparadas.",
     "lead": "La app oficial de YouTube solo muestra un idioma de subtítulos a la vez, y la traducción automática reemplaza la línea original en lugar de mostrar ambas. Aquí tienes las seis formas principales de ver subtítulos bilingües en tu móvil o celular Android, con sus fuentes oficiales.",
-    "cta_download": "Descargar el APK",
+    "cta_download": "Descargar de GitHub",
     "cta_star": "★ Dar estrella en GitHub",
     "backup_before": "¿No inicia la descarga? ",
     "backup_link": "Prueba este enlace alternativo",
     "backup_after": ".",
-    "fineprint": "Verificado en octubre de 2026. Los precios en USD pueden variar según el país; confirma en la web de cada app."
+    "fineprint": "Verificado en octubre de 2026. Los precios en USD pueden variar según el país; confirma en la web de cada app.",
+    "versions_note": "Las letras de canciones, la ayuda con IA y Explorar solo están en la versión de GitHub.",
+    "versions_link": "Ver las diferencias"
   },
   "phones": [
     {
@@ -48,7 +50,7 @@
       "heading": "Las seis opciones de un vistazo",
       "headers": ["Opción", "Cómo funciona en Android", "Precio", "Ideal para", "A tener en cuenta"],
       "rows": [
-        ["Linami", "App Android (APK oficial de GitHub) con YouTube integrado", "Gratis y código abierto", "Repetir frase por frase, diccionario, gramática offline (EN/ES/DE/JA/ZH) y exportar a Anki", "Solo YouTube. En prueba cerrada en Google Play. Depende de las páginas públicas de YouTube."],
+        ["Linami", "App Android en Google Play (o APK oficial de GitHub) con YouTube integrado", "Gratis y código abierto", "Repetir frase por frase, diccionario, gramática offline (EN/ES/DE/JA/ZH) y exportar a Anki", "Solo YouTube. Depende de las páginas públicas de YouTube."],
         ["Trancy", "Apps Android/iPhone + extensión de navegador", "Plan gratis; Premium desde ~US$3,49/mes según región", "Subtítulos bilingües con IA (análisis gramatical y práctica oral en Premium)", "El plan gratis limita las palabras guardadas y las funciones de IA requieren Premium."],
         ["LingoTube", "App Android en Google Play para YouTube y archivos locales", "Gratis, con anuncios", "Subtítulos dobles con repetición A-B y modo escucha y repite", "Incluye anuncios; para diccionario requiere apps externas."],
         ["Migaku", "App Android en Google Play + extensión de navegador en PC", "De pago (mensual, anual o de por vida) tras una prueba gratis", "Estudiantes avanzados centrados en tarjetas SRS de repaso", "Requiere cuenta y pago. En el teléfono se usa sobre todo para repasar tarjetas creadas en PC."],
@@ -75,7 +77,7 @@
         },
         {
           "title": "Instalar solo desde Google Play hoy",
-          "body": "LingoTube está en Google Play (con anuncios). Linami está en prueba cerrada; mientras tanto el APK oficial está en GitHub."
+          "body": "Linami y LingoTube están allí. LingoTube es gratis con anuncios y repetición A-B; Linami es de código abierto y repite frase por frase."
         },
         {
           "title": "Crear tarjetas de repaso para Anki",
@@ -91,7 +93,7 @@
       "type": "steps",
       "heading": "Cómo poner dos subtítulos en YouTube con Linami",
       "steps_html": [
-        "Descarga <a href=\"https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk\">DualSub-Replay.apk</a> desde GitHub y ábrelo. Si Android lo pide, permite instalar desde el navegador.",
+        "Instala Linami desde <a href=\"https://play.google.com/store/apps/details?id=com.kienhoang.dualsubreplay.play\">Google Play</a>. O descarga <a href=\"https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk\">DualSub-Replay.apk</a> de GitHub y ábrelo; si Android lo pide, permite que tu navegador instale aplicaciones desconocidas.",
         "Elige español como tu idioma y el idioma que quieres aprender.",
         "Busca un video dentro de la app o comparte cualquier video desde la app oficial de YouTube a Linami.",
         "Mira con subtítulos dobles, toca una línea para repetir la frase y guarda palabras para repasarlas."
@@ -121,14 +123,14 @@
       },
       {
         "q": "¿Linami está en Google Play?",
-        "a": "Está en prueba cerrada en Google Play y cualquiera puede unirse como tester. Hasta su salida pública, descarga el APK oficial desde GitHub Releases."
+        "a": "Sí. Puedes instalar Linami desde Google Play o descargar el APK oficial desde la página de lanzamientos en GitHub. Explorar, los mods, las letras de canciones y la ayuda con IA solo están en la versión de GitHub. Son dos apps distintas: usa Ajustes → Copia de seguridad y compartir para pasar tus palabras de una a otra."
       }
     ]
   },
   "closing": {
     "heading": "Prueba los subtítulos duales en tu teléfono",
     "body": "Si la app te ayuda a aprender, una estrella en GitHub permite que otros estudiantes la encuentren.",
-    "cta_download": "Descargar el APK",
+    "cta_download": "Descargar de GitHub",
     "cta_star": "★ Dar estrella en GitHub",
     "cta_home": "Más sobre la app"
   },
