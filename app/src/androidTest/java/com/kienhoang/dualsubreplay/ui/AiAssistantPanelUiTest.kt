@@ -517,6 +517,21 @@ class AiAssistantPanelUiTest {
         )
     }
 
+    /** Owner ask 2026-12-24: "Explain it more simply" doesn't fit after "hi"; the start suggestions do. */
+    @Test
+    fun aGreetingOffersTheStartSuggestions() {
+        checkedGeminiKey()
+        showTopBarAndPanel(DualSubUiState())
+        composeRule.onNodeWithTag("ai_assistant_button").performClick()
+        composeRule.onNodeWithTag("ai_input").performTextInput("Hi!")
+        composeRule.onNodeWithTag("ai_send_button").performClick()
+        composeRule.onNodeWithTag("ai_reply").assertIsDisplayed()
+        composeRule.onNodeWithTag("ai_chat_list").performScrollToNode(hasTestTag("ai_follow_ups"))
+        composeRule.onAllNodesWithTag("ai_follow_up").assertCountEquals(0)
+        composeRule.onAllNodesWithTag("ai_chip").assertCountEquals(2)
+        saveUiEvidence("ai_panel_after_greeting")
+    }
+
     private val screenLine =
         AiScreenLine(
             original = "明日、学校に行きます。",

@@ -80,6 +80,7 @@ import com.kienhoang.dualsubreplay.assistant.AiAssistantController
 import com.kienhoang.dualsubreplay.assistant.AiAssistantUiState
 import com.kienhoang.dualsubreplay.assistant.AiPanelPage
 import com.kienhoang.dualsubreplay.assistant.AiRole
+import com.kienhoang.dualsubreplay.assistant.answersAiGreeting
 import com.kienhoang.dualsubreplay.assistant.ChatHistoryRetention
 import com.kienhoang.dualsubreplay.assistant.aiProblemContext
 import com.kienhoang.dualsubreplay.assistant.aiSystemPrompt
@@ -425,7 +426,11 @@ private fun AiChatContent(
         aiMessages(aiState, handlers, motion, onRetry)
         val lastId = aiState.messages.lastOrNull()?.id
         if (aiFollowUpsShown(aiState) && (lastId == null || !motion.isRevealing(lastId))) {
-            item(key = "follow_ups") { Box(Modifier.animateItem()) { AiFollowUps(currentLine, enabled = true, onAsk = onAsk) } }
+            item(key = "follow_ups") {
+                Box(Modifier.animateItem()) {
+                    AiFollowUps(currentLine, enabled = true, greeting = answersAiGreeting(messages), onAsk = onAsk)
+                }
+            }
         }
     }
 }

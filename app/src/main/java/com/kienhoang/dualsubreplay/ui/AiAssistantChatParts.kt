@@ -52,6 +52,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -154,12 +155,14 @@ internal fun AiWelcome(
 
 /**
  * Short questions to tap under the last answer (owner ask 2026-12-18): ask for a simpler explanation or an example,
- * and with a line on screen, "Explain the current line", which opens the line card in their place.
+ * and with a line on screen, "Explain the current line", which opens the line card in their place. After a
+ * [greeting] there is nothing to explain yet, so the empty chat's suggestions show instead (owner ask 2026-12-24).
  */
 @Composable
 internal fun AiFollowUps(
     line: AiScreenLine?,
     enabled: Boolean,
+    greeting: Boolean,
     onAsk: (AiQuickQuestion) -> Unit,
 ) {
     var picker by rememberSaveable { mutableStateOf(AiSuggestionPicker.NONE) }
@@ -172,8 +175,12 @@ internal fun AiFollowUps(
         )
     Box(Modifier.fillMaxWidth().testTag("ai_follow_ups")) {
         AiSuggestionPickers(picker, { picker = it }, line, enabled, onAsk) {
-            AiSuggestionChips(questions, enabled, tag = "ai_follow_up") { question ->
-                if (question == lineChip) picker = AiSuggestionPicker.LINE else onAsk(question)
+            if (greeting) {
+                AiWelcomeSuggestions(line, enabled, onAsk, onPicker = { picker = it }, firstIndex = 0)
+            } else {
+                AiSuggestionChips(questions, enabled, tag = "ai_follow_up") { question ->
+                    if (question == lineChip) picker = AiSuggestionPicker.LINE else onAsk(question)
+                }
             }
         }
     }
@@ -334,6 +341,7 @@ private fun rememberAiReply(text: String): AnnotatedString {
                 val style =
                     when (span.style) {
                         AiSpanStyle.BOLD -> SpanStyle(fontWeight = FontWeight.Bold)
+                        AiSpanStyle.ITALIC -> SpanStyle(fontStyle = FontStyle.Italic)
                         AiSpanStyle.CODE -> SpanStyle(fontFamily = FontFamily.Monospace, background = codeBackground)
                     }
                 addStyle(style, span.start, span.end)
