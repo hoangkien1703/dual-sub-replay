@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.FormBody
@@ -290,15 +291,20 @@ private fun comparable(text: String): String =
     }
 
 /** Joins the translated text of every sentence segment in Google's `[[["text","source",…],…],…]` reply; null when blank. */
-internal fun parseGoogleTranslation(body: String): String? {
+internal fun parseGoogleTranslation(body: String): String? = googleReplyArray(body).translationText()
+
+internal fun googleReplyArray(body: String): JSONArray {
     val trimmed = body.trimStart()
     if (!trimmed.startsWith("[")) throw GoogleTranslateException("Google Translate returned a web page instead of a translation.")
-    val segments =
-        try {
-            JSONArray(trimmed).optJSONArray(0)
-        } catch (error: JSONException) {
-            throw GoogleTranslateException("Google Translate returned an unreadable reply.", error)
-        } ?: return null
+    return try {
+        JSONArray(trimmed)
+    } catch (error: JSONException) {
+        throw GoogleTranslateException("Google Translate returned an unreadable reply.", error)
+    }
+}
+
+internal fun JSONArray.translationText(): String? {
+    val segments = optJSONArray(0) ?: return null
     val translated =
         buildString {
             for (index in 0 until segments.length()) {
@@ -364,6 +370,42 @@ class GoogleWebTranslator(
      * it has not failed anywhere yet. The player shows it while it waits for Google in the background.
      */
     val problems: StateFlow<String?> = failures.asStateFlow()
+
+    /** A selected word has its own cache key so a prefetched subtitle cannot supply its dictionary meaning or vice versa. */
+    internal suspend fun translateSelection(
+        sourceLanguageCode: String,
+        targetLanguageCode: String,
+        text: String,
+    ): String? {
+        if (!isDictionaryWord(text) || IS_PLAY_BUILD || GoogleEndpoint.SINGLE !in addresses()) {
+            return translate(sourceLanguageCode, targetLanguageCode, text)
+        }
+        val source = TranslationLanguages.targetCode(sourceLanguageCode)
+        val target = TranslationLanguages.targetCode(targetLanguageCode)
+        val wordKey = "word:$source"
+        cached(wordKey, target, text)?.let { return it }
+        val result = lookUpWord(source, target, text) ?: return translate(source, target, text)
+        remember(wordKey, target, listOf(text), listOf(result.main))
+        otherMeanings.put(source, target, text, result.meanings.joinToString("\n"))
+        return result.main
+    }
+
+    /** A slow or unavailable dictionary should leave the normal cache, address order and subtitle fallback usable. */
+    private suspend fun lookUpWord(
+        source: String,
+        target: String,
+        word: String,
+    ): GoogleWordResult? {
+        if (refusalStreak > 0) return null
+        val code = googleSourceCode(source, target, word)
+        val url = googleTranslateUrl(GoogleEndpoint.SINGLE, code, googleLanguageCode(target), listOf("t", "at", "bd"))
+        return try {
+            val body = withTimeoutOrNull(GOOGLE_WAIT_MOBILE_MS) { send(url, listOf(word)) } ?: return null
+            parseGoogleWord(body, word)?.takeUnless { isSourceEcho(word, it.main, target) }
+        } catch (_: GoogleTranslateException) {
+            null
+        }
+    }
 
     /** [text] through Google, or null when every Google address leaves it blank. */
     suspend fun translate(

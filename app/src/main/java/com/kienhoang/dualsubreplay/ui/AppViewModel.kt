@@ -293,7 +293,7 @@ class AppViewModel internal constructor(
             vocabulary = vocabulary,
             lineCorrections = translations.lineCorrections,
             aiTransport = { aiTransport },
-            translateText = translations::translateText,
+            translateText = translations::translateSelection,
             translateWordsForLinks = translations::translateWordsForLinks,
             askOtherMeanings = translations::otherMeanings,
             videoTitle = ::videoTitle,
@@ -1479,7 +1479,7 @@ class AppViewModel internal constructor(
             transcribe = { wav, lengthMs -> geminiSubtitles.audioPart(wav, lengthMs) },
             translate = { source, target, lines -> translations.translateWordsForLinks(source, target, lines) },
             selectWord = { selection -> _state.update { it.copy(selectedLearningWord = selection) } },
-            translateText = translations::translateText,
+            translateText = translations::translateSelection,
             meaningInContext = { selection, segments -> wordLearning.meaningInContext(selection, segments) },
             saveSelection = { selection, meaning -> wordLearning.saveFromSelection(selection, meaning, videoExample = false) },
         )

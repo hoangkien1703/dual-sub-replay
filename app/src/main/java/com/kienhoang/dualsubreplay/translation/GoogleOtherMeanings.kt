@@ -29,11 +29,43 @@ internal fun parseGoogleOtherMeanings(body: String): List<String> {
         } catch (_: JSONException) {
             return emptyList()
         }
-    val alternatives =
-        root.arrays(ALTERNATIVES_INDEX).flatMap { it.arrays(ALTERNATIVE_TERMS_INDEX) }.map { it.term() }
+    return root.meanings()
+}
+
+private val dictionaryWord = Regex("""[\p{L}\p{M}]+""")
+
+internal fun isDictionaryWord(text: String): Boolean = dictionaryWord.matches(text)
+
+internal data class GoogleWordResult(
+    val main: String,
+    val meanings: List<String>,
+)
+
+internal fun parseGoogleWord(
+    body: String,
+    word: String,
+): GoogleWordResult? {
+    val root = googleReplyArray(body)
+    val primary = root.translationText() ?: return null
+    val alternatives = root.alternatives()
+    val main = root.strongDictionaryMatch(word)?.takeIf { it in alternatives } ?: primary
+    return GoogleWordResult(main, root.meanings(alternatives))
+}
+
+/** Be stricter than the optional list. Require a single sense for this exact form and a strong score. */
+private fun JSONArray.strongDictionaryMatch(word: String): String? {
+    val group = arrays(DICTIONARY_INDEX).singleOrNull() ?: return null
+    if (group.opt(3) != word) return null
+    val entry = group.arrays(DICTIONARY_TERMS_INDEX).singleOrNull() ?: return null
+    return entry.term().takeIf { it.isNotBlank() && entry.optDouble(DICTIONARY_SCORE_INDEX, 0.0) in 0.5..1.0 }
+}
+
+private fun JSONArray.alternatives(): List<String> =
+    arrays(ALTERNATIVES_INDEX).flatMap { it.arrays(ALTERNATIVE_TERMS_INDEX) }.map { it.term() }
+
+private fun JSONArray.meanings(alternatives: List<String> = alternatives()): List<String> {
     val dictionary =
-        root
-            .arrays(DICTIONARY_INDEX)
+        arrays(DICTIONARY_INDEX)
             .flatMap { it.arrays(DICTIONARY_TERMS_INDEX) }
             .map { it.term() to it.optDouble(DICTIONARY_SCORE_INDEX, 0.0) }
             .filter { (_, score) -> score >= MIN_DICTIONARY_SCORE }
