@@ -8,6 +8,10 @@ private const val DEFAULT_CUE_DURATION_MS = 3_000L
 
 private val VTT_OR_SRT_TIME_LINE =
     Regex("""^\s*((?:\d{1,2}:)?\d{1,2}:\d{1,2}(?:[.,]\d{1,3})?)\s*-->\s*((?:\d{1,2}:)?\d{1,2}:\d{1,2}(?:[.,]\d{1,3})?)""")
+private val VTT_STREAM_CLOCK = Regex("""^X-TIMESTAMP-MAP=(.+)$""", RegexOption.MULTILINE)
+private val STREAM_CLOCK_TICKS = Regex("""MPEGTS:(\d{1,12})""")
+private val STREAM_CLOCK_LOCAL = Regex("""LOCAL:([\d:.]+)""")
+private const val STREAM_TICKS_PER_MS = 90L
 private val TTML_PARAGRAPH_REGEX =
     Regex("""<p\b([^>]*)>(.*?)</p>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
 private val TTML_BR_REGEX = Regex("""<br\s*/?>""", RegexOption.IGNORE_CASE)
@@ -62,6 +66,27 @@ internal fun parseWebSubtitleDocument(content: String): List<RawCaptionCue> {
         .filter { it.text.isNotBlank() && it.startMs >= 0L }
         .sortedBy { it.startMs }
         .take(MAX_WEB_SUBTITLE_CUES)
+}
+
+/**
+ * Where the times of a WebVTT part begin on the clock of its stream (HLS `X-TIMESTAMP-MAP`, RFC 8216 section 3.5),
+ * or null without one. Parts whose own times start again from zero differ here, by how far apart they are.
+ */
+internal fun webVttClockMs(content: String): Long? {
+    val map = VTT_STREAM_CLOCK.find(content.take(1_024).replace('\r', '\n'))?.groupValues?.get(1) ?: return null
+    val ticks =
+        STREAM_CLOCK_TICKS
+            .find(map)
+            ?.groupValues
+            ?.get(1)
+            ?.toLongOrNull() ?: return null
+    val local =
+        STREAM_CLOCK_LOCAL
+            .find(map)
+            ?.groupValues
+            ?.get(1)
+            ?.let(::subtitleTimeMs) ?: return null
+    return ticks / STREAM_TICKS_PER_MS - local
 }
 
 private fun isTtmlDocument(text: String): Boolean {
@@ -185,7 +210,7 @@ private fun xmlAttribute(
         ?.groupValues
         ?.getOrNull(1)
 
-private fun cleanSubtitleText(raw: String): String =
+internal fun cleanSubtitleText(raw: String): String =
     raw
         .replace(SUBTITLE_STYLE_CODE, "")
         .replace(HTML_TAG_REGEX, "")

@@ -14,10 +14,12 @@ import com.kienhoang.dualsubreplay.data.PartOfSpeech
 import com.kienhoang.dualsubreplay.data.RawCaptionCue
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.data.WordTap
+import com.kienhoang.dualsubreplay.data.cleanSubtitleText
 import com.kienhoang.dualsubreplay.data.learningSelection
 import com.kienhoang.dualsubreplay.data.parseMyTranscript
 import com.kienhoang.dualsubreplay.data.parseWebSubtitleDocument
 import com.kienhoang.dualsubreplay.data.subtitleFileLanguage
+import com.kienhoang.dualsubreplay.data.webVttClockMs
 import com.kienhoang.dualsubreplay.playback.WebVideoBridge
 import com.kienhoang.dualsubreplay.playback.WebVideoPlayback
 import com.kienhoang.dualsubreplay.translation.TranslationLanguages
@@ -291,23 +293,29 @@ internal class WebBrowserSession(
     ) {
         if (tier == WebSubtitleTier.FILE || liveAiEnabled) return
         val cues = parseWebSubtitleDocument(content)
-        if (cues.isNotEmpty()) acceptTrack(webTrackLanguage(lang, url), cues)
+        // A part without lines still tells where its stream begins.
+        val clockMs = webVttClockMs(content)
+        if (cues.isNotEmpty() || clockMs != null) acceptTrack(webTrackLanguage(lang, url), cues, webTrackSource(url), clockMs)
     }
 
+    /** Cues of one of the video's own text tracks; [track] tells apart two of them in one language. */
     fun onTextTrackCues(
         lang: String,
         cuesJson: String,
+        track: String = "",
     ) {
         if (tier == WebSubtitleTier.FILE || liveAiEnabled) return
         val cues = parseJsonTrackCues(cuesJson)
-        if (cues.isNotEmpty()) acceptTrack(webTrackLanguage(lang), cues)
+        if (cues.isNotEmpty()) acceptTrack(webTrackLanguage(lang), cues, "player:$track")
     }
 
     private fun acceptTrack(
         language: String?,
         cues: List<RawCaptionCue>,
+        source: String,
+        clockMs: Long? = null,
     ) {
-        tracks.put(language, cues, preferredSource ?: sourceLanguage)
+        tracks.put(language, cues, preferredSource ?: sourceLanguage, source, clockMs)
         val selected = tracks.select(preferredSource, targetLanguage) ?: return
         if (selected.second === trackCues) return
         val sameLanguage = sourceLanguage == (preferredSource ?: selected.first)
@@ -718,7 +726,7 @@ private fun parseJsonTrackCues(cuesJson: String): List<RawCaptionCue> =
         val array = JSONArray(cuesJson)
         (0 until array.length()).mapNotNull { index ->
             val obj = array.optJSONObject(index) ?: return@mapNotNull null
-            val text = obj.optString("t").trim()
+            val text = cleanSubtitleText(obj.optString("t"))
             val start = obj.optLong("s", -1L)
             val end = obj.optLong("e", start + 3_000L)
             if (text.isEmpty() || start < 0L) null else RawCaptionCue(start, end.coerceAtLeast(start + 200L), text)

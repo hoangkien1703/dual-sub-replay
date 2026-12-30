@@ -569,8 +569,9 @@ private class WebBrowserJsBridge(
     fun onTextTrackCues(
         lang: String,
         cuesJson: String,
+        track: String,
     ) {
-        mainHandler.post { session.onTextTrackCues(lang, cuesJson) }
+        mainHandler.post { session.onTextTrackCues(lang, cuesJson, track) }
     }
 
     @JavascriptInterface
