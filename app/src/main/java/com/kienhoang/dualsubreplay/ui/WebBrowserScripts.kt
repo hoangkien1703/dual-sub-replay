@@ -6,7 +6,7 @@ internal const val WEB_BROWSER_BRIDGE_NAME = "DualSubWebBridge"
 
 /**
  * Tier 1 + Tier 2 HTML5 video subtitle hook for general websites:
- * - Intercepts `.vtt`, `.srt`, `.ttml`, `.dfxp` responses (and extensionless `WEBVTT`/`-->`
+ * - Intercepts `.vtt`, `.srt`, `.ttml`, `.dfxp`, `.ass`, `.ssa` responses (and extensionless `WEBVTT`/`-->`
  *   payloads) from `fetch` and `XMLHttpRequest`.
  * - Reads `<video>` playback state (including same-origin iframes) and `video.textTracks` cues.
  * - Falls back to a lightweight throttled `MutationObserver` on common DOM caption containers.
@@ -20,8 +20,10 @@ internal val WEB_BROWSER_VIDEO_HOOK_SCRIPT =
       const bridge = window.$WEB_BROWSER_BRIDGE_NAME;
       if (!bridge) return;
 
-      const SUB_RE = /\.(vtt|srt|ttml|dfxp)(\?|#|${'$'})/i;
-      const SUB_CT_RE = /(text\/vtt|application\/ttml|subrip|text\/srt)/i;
+      const SUB_RE = /\.(vtt|srt|ttml|dfxp|ass|ssa)(\?|#|${'$'})/i;
+      const SUB_CT_RE = /(text\/vtt|application\/ttml|subrip|text\/srt|(?:text\/(?:x-)?|application\/x-)(?:ssa|ass)\b)/i;
+      const PREVIEW_CUE = /^\S+#xywh=(?:pixel:)?\d+,\d+,\d+,\d+$/i;
+      const isDialogue = c => c && c.text && !PREVIEW_CUE.test(String(c.text).trim());
       const TEXT_CT_RE = /^(text\/plain|application\/octet-stream|text\/xml|application\/xml|${'$'})/i;
       const SUB_URL_HINT_RE = /(sub|caption|vtt|srt|ttml|timedtext)/i;
       const isSubUrl = function(u, ct) {
@@ -34,7 +36,8 @@ internal val WEB_BROWSER_VIDEO_HOOK_SCRIPT =
       const looksLikeSubBody = function(body) {
         if (!body || body.length < 10) return false;
         const head = body.slice(0, 256).trimStart();
-        return head.startsWith('WEBVTT') || /\d{1,2}:\d{2}[.,]\d{3}\s*-->\s*\d{1,2}:\d{2}/.test(head) || head.indexOf('<tt') !== -1;
+        return /^\[(?:Script Info|Events)\]/i.test(head) || head.startsWith('WEBVTT') ||
+          /\d{1,2}:\d{2}[.,]\d{3}\s*-->\s*\d{1,2}:\d{2}/.test(head) || head.indexOf('<tt') !== -1;
       };
 
       const seenUrls = new Set();
@@ -43,7 +46,8 @@ internal val WEB_BROWSER_VIDEO_HOOK_SCRIPT =
         const key = String(url || '') + ':' + text.length;
         if (seenUrls.has(key)) return;
         seenUrls.add(key);
-        const lang = document.documentElement.lang || '';
+        const track = Array.from(document.querySelectorAll('track[src]')).find(el => el.src === url);
+        const lang = track ? (track.srclang || track.label || '') : '';
         try { bridge.onSubtitlePayload(String(url || ''), lang, String(text)); } catch (_) {}
       };
 
@@ -94,7 +98,7 @@ internal val WEB_BROWSER_VIDEO_HOOK_SCRIPT =
 
       let boundVideo = null;
       let hasTrackCues = false;
-      let lastCueKey = '';
+      const lastCueKeys = new WeakMap();
       const fetchedTrackSrcs = new Set();
 
       const fetchTrackElements = function(video) {
@@ -123,38 +127,42 @@ internal val WEB_BROWSER_VIDEO_HOOK_SCRIPT =
           if (t.mode === 'disabled') { try { t.mode = 'hidden'; } catch (_) {} }
           const cues = t.cues;
           if (cues && cues.length > 0) {
-            foundTrack = true;
-            if (!t.__dsrSent) {
-              t.__dsrSent = true;
-              hasTrackCues = true;
+            // Streaming players add and drop cues while playing, so read the track again only when its list changed.
+            const span = cues.length + ':' + cues[0].startTime + ':' + cues[cues.length - 1].startTime;
+            if (t.__dsrScanned !== span) {
+              t.__dsrScanned = span;
               const out = [];
               for (let j = 0; j < cues.length && j < 4000; j++) {
                 const c = cues[j];
-                if (c && c.text) out.push({ s: Math.round(c.startTime * 1000), e: Math.round(c.endTime * 1000), t: String(c.text) });
+                if (isDialogue(c)) out.push({ s: Math.round(c.startTime * 1000), e: Math.round(c.endTime * 1000), t: String(c.text) });
               }
               if (out.length > 0) {
-                try { bridge.onTextTrackCues(t.language || document.documentElement.lang || '', JSON.stringify(out)); } catch (_) {}
+                t.__dsrSent = true;
+                hasTrackCues = true;
+                try { bridge.onTextTrackCues(t.language || t.label || '', JSON.stringify(out)); } catch (_) {}
               }
             }
+            if (t.__dsrSent) foundTrack = true;
           }
           const active = t.activeCues;
           if (active && active.length > 0) {
-            foundTrack = true;
-            hasTrackCues = true;
             const parts = [];
             let sMs = 0, eMs = 0;
             for (let k = 0; k < active.length; k++) {
               const c = active[k];
-              if (c && c.text) {
+              if (isDialogue(c)) {
                 parts.push(String(c.text));
-                if (k === 0) { sMs = Math.round(c.startTime * 1000); eMs = Math.round(c.endTime * 1000); }
+                if (parts.length === 1) { sMs = Math.round(c.startTime * 1000); eMs = Math.round(c.endTime * 1000); }
               }
             }
+            if (!parts.length) continue;
+            foundTrack = true;
+            hasTrackCues = true;
             const joined = parts.join(' ').replace(/\s+/g, ' ').trim();
-            const key = sMs + ':' + joined;
-            if (joined && key !== lastCueKey) {
-              lastCueKey = key;
-              try { bridge.onActiveCue(sMs, eMs, joined, t.language || document.documentElement.lang || ''); } catch (_) {}
+            const key = (t.language || t.label || '') + ':' + sMs + ':' + joined;
+            if (joined && key !== lastCueKeys.get(t)) {
+              lastCueKeys.set(t, key);
+              try { bridge.onActiveCue(sMs, eMs, joined, t.language || t.label || ''); } catch (_) {}
             }
           }
         }
@@ -194,13 +202,33 @@ internal val WEB_BROWSER_VIDEO_HOOK_SCRIPT =
         if (!v || !v.paused || v.currentTime > 1 || !Number.isFinite(v.duration)) return;
         if (ms > 0 && ms < v.duration * 1000 - 1500) v.currentTime = ms / 1000;
       };
+      // evaluateJavascript runs in the main frame. Route only playback commands to
+      // a direct HTTPS player frame when its video is inaccessible from this document.
+      let embeddedPlayer = null;
+      window.addEventListener('message', function(event) {
+        if (event.data === 'dsr-video-ready' && event.origin.startsWith('https://')) {
+          const frame = Array.from(document.querySelectorAll('iframe')).find(f => f.contentWindow === event.source);
+          if (frame) embeddedPlayer = { frame: frame, origin: event.origin };
+          return;
+        }
+        if (window === window.parent || event.source !== window.parent || !boundVideo) return;
+        const msg = event.data;
+        if (!msg || msg.type !== 'dsr-playback') return;
+        if (typeof msg.pause === 'boolean') window.__dsrStudyPause(msg.pause);
+        else if (Number.isFinite(msg.seek) && msg.seek >= 0) window.__dsrSeekVideo(msg.seek);
+      });
+      const forwardPlayback = function(command) {
+        if (!embeddedPlayer || !embeddedPlayer.frame.isConnected) return;
+        embeddedPlayer.frame.contentWindow.postMessage({ type: 'dsr-playback', ...command }, embeddedPlayer.origin);
+      };
       window.__dsrStudyPause = function(paused) {
         const v = boundVideo || pickVideo();
+        if (!v) return forwardPlayback({ pause: paused });
         if (v) { if (paused) v.pause(); else v.play().catch(function() {}); }
       };
       window.__dsrSeekVideo = function(positionMs) {
         const v = boundVideo || pickVideo();
-        if (!v) return;
+        if (!v) return forwardPlayback({ seek: positionMs });
         try {
           v.currentTime = Math.max(0, Number(positionMs || 0) / 1000);
           if (v.paused) v.play().catch(function() {});
@@ -215,6 +243,10 @@ internal val WEB_BROWSER_VIDEO_HOOK_SCRIPT =
             try { bridge.onVideoState(false, 0, 0, true); } catch (_) {}
           }
           return;
+        }
+        if (v !== boundVideo && window !== window.parent) {
+          // No URL, subtitle, or user data crosses the frame boundary.
+          window.parent.postMessage('dsr-video-ready', '*');
         }
         boundVideo = v;
         readTrackCues(v);

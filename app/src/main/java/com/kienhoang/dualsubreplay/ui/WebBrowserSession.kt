@@ -80,8 +80,9 @@ internal class WebBrowserSession(
     initialTarget: String,
     private val onApplyBilingualDom: (Map<String, String>) -> Unit,
 ) {
-    var sourceLanguage by mutableStateOf(initialSource?.takeIf { it != AUTO_LIVE_LANGUAGE && TranslationLanguages.isSupported(it) })
-        private set
+    private val tracks = WebSubtitleTracks()
+    private var preferredSource = webTrackLanguage(initialSource.orEmpty())
+    private var sourceLanguage by mutableStateOf(preferredSource)
     var targetLanguage by mutableStateOf(initialTarget)
         private set
 
@@ -122,32 +123,42 @@ internal class WebBrowserSession(
         source: String?,
         target: String,
     ) {
-        val cleanSource = source?.takeIf { it != AUTO_LIVE_LANGUAGE && TranslationLanguages.isSupported(it) }
-        if (cleanSource != null && sourceLanguage == null) sourceLanguage = cleanSource
-        if (target != targetLanguage) {
-            targetLanguage = target
-            translations = emptyMap()
-            if (trackCues.isNotEmpty()) translateTrackCues()
+        val preference = webTrackLanguage(source.orEmpty())
+        if (preferredSource == preference && targetLanguage == target) return
+        val sourceChanged = preferredSource != preference
+        preferredSource = preference
+        targetLanguage = target
+        resetTranslations()
+        if (tier == WebSubtitleTier.FILE || liveAiEnabled) {
+            if (sourceChanged) sourceLanguage = preference
+            retrySubtitles()
+        } else {
+            selectTrack()
+            if (tier == WebSubtitleTier.DOM) translateSingleLine(domCaptionText)
         }
     }
+
+    private fun resetTranslations() {
+        trackTranslateJob?.cancel()
+        liveTranslateJob?.cancel()
+        translations = emptyMap()
+        translationFailed = false
+    }
+
+    // Article controls belong to this tab. They must never switch the video's track.
+    var readerSource by mutableStateOf(preferredSource ?: "en")
+        private set
+    var readerTarget by mutableStateOf(initialTarget)
+        private set
 
     fun chooseSourceLanguage(code: String) {
         if (!TranslationLanguages.isSupported(code)) return
         manualSource = true
-        val normalized = TranslationLanguages.normalize(code)
-        if (normalized != sourceLanguage) {
-            sourceLanguage = normalized
-            translations = emptyMap()
-            if (trackCues.isNotEmpty()) translateTrackCues()
-        }
+        readerSource = TranslationLanguages.normalize(code)
     }
 
     fun chooseTargetLanguage(code: String) {
-        if (code != targetLanguage) {
-            targetLanguage = code
-            translations = emptyMap()
-            if (trackCues.isNotEmpty()) translateTrackCues()
-        }
+        readerTarget = code
     }
 
     var readerRun by androidx.compose.runtime.mutableIntStateOf(0)
@@ -197,12 +208,11 @@ internal class WebBrowserSession(
 
     fun onPageNavigated() {
         pageId++
-        translationFailed = false
-        translations = emptyMap()
+        resetTranslations()
+        tracks.clear()
+        sourceLanguage = preferredSource
         setBilingualRead(false)
         manualSource = false
-        trackTranslateJob?.cancel()
-        liveTranslateJob?.cancel()
         hasVideo = false
         videoPositionMs = 0L
         videoDurationMs = 0L
@@ -242,45 +252,72 @@ internal class WebBrowserSession(
         }
     }
 
-    /** Tier 1: intercepted `.vtt` / `.srt` / `.ttml` subtitle file payload. */
+    /** Tier 1: intercepted WebVTT, SRT, TTML or ASS/SSA subtitle file payload. */
     fun onSubtitlePayload(
         lang: String,
         content: String,
+        url: String = "",
     ) {
-        if (tier == WebSubtitleTier.FILE) return
+        if (tier == WebSubtitleTier.FILE || liveAiEnabled) return
         val cues = parseWebSubtitleDocument(content)
-        if (cues.isEmpty()) return
-        adoptPageLanguage(lang)
-        trackCues = cues
-        tier = WebSubtitleTier.TRACK
-        translateTrackCues()
+        if (cues.isNotEmpty()) acceptTrack(webTrackLanguage(lang, url), cues)
     }
 
-    /** Tier 1: cues read directly from `video.textTracks`. */
     fun onTextTrackCues(
         lang: String,
         cuesJson: String,
     ) {
-        if (tier == WebSubtitleTier.FILE) return
-        val parsed = parseJsonTrackCues(cuesJson)
-        if (parsed.isEmpty()) return
-        adoptPageLanguage(lang)
-        trackCues = parsed
-        tier = WebSubtitleTier.TRACK
-        translateTrackCues()
+        if (tier == WebSubtitleTier.FILE || liveAiEnabled) return
+        val cues = parseJsonTrackCues(cuesJson)
+        if (cues.isNotEmpty()) acceptTrack(webTrackLanguage(lang), cues)
     }
 
-    /** Tier 1: active cue text reported directly from `video.textTracks.activeCues`. */
+    private fun acceptTrack(
+        language: String?,
+        cues: List<RawCaptionCue>,
+    ) {
+        tracks.put(language, cues, preferredSource ?: sourceLanguage)
+        val selected = tracks.select(preferredSource, targetLanguage) ?: return
+        if (selected.second === trackCues) return
+        val sameLanguage = sourceLanguage == (preferredSource ?: selected.first)
+        if (tier == WebSubtitleTier.TRACK && trackCues.isNotEmpty() && sameLanguage) {
+            // The same track in more parts: keep its translations, and let a running job pick up the new lines.
+            trackCues = selected.second
+            if (trackTranslateJob?.isActive != true) translateTrackCues()
+        } else {
+            selectTrack()
+        }
+    }
+
+    private fun selectTrack() {
+        val selected = tracks.select(preferredSource, targetLanguage)
+        sourceLanguage = preferredSource ?: selected?.first
+        activeCueText = ""
+        trackCues = selected?.second.orEmpty()
+        tier =
+            when {
+                trackCues.isNotEmpty() -> WebSubtitleTier.TRACK
+                domCaptionText.isNotBlank() -> WebSubtitleTier.DOM
+                else -> WebSubtitleTier.NONE
+            }
+        if (tier == WebSubtitleTier.TRACK) {
+            resetTranslations()
+            translateTrackCues()
+        }
+    }
+
     fun onActiveCue(
         text: String,
         lang: String,
     ) {
-        if (tier == WebSubtitleTier.FILE) return
+        if (tier == WebSubtitleTier.FILE || liveAiEnabled || trackCues.isNotEmpty()) return
+        val code = webTrackLanguage(lang)
+        if (code != null && sourceLanguage != null && code != sourceLanguage) return
         val clean = text.trim()
         if (clean.isEmpty()) return
-        adoptPageLanguage(lang)
+        if (code != null) sourceLanguage = code
         activeCueText = clean
-        if (tier == WebSubtitleTier.NONE || tier == WebSubtitleTier.DOM) tier = WebSubtitleTier.TRACK
+        tier = WebSubtitleTier.TRACK
         translateSingleLine(clean)
     }
 
@@ -308,10 +345,10 @@ internal class WebBrowserSession(
         val parsed = parseMyTranscript(text, videoDurationMs.takeIf { it > 0L }) ?: return R.string.my_transcript_file_no_lines
         if (parsed.format == MyTranscriptFormat.PLAIN) return R.string.explore_file_no_times
         if (liveAiEnabled) stopLiveAi()
+        resetTranslations()
         val fileLang = fileName?.let(::subtitleFileLanguage)
         if (fileLang != null && fileLang != sourceLanguage) {
             sourceLanguage = fileLang
-            translations = emptyMap()
         }
         trackCues = parsed.cues
         activeCueText = ""
@@ -324,17 +361,10 @@ internal class WebBrowserSession(
 
     /** Removes a manually attached subtitle file and falls back to page captions if present. */
     fun clearFileSubtitles() {
-        trackTranslateJob?.cancel()
-        trackCues = emptyList()
+        resetTranslations()
         subtitleOffsetMs = 0L
         fileProblem = null
-        tier =
-            when {
-                liveAiEnabled -> WebSubtitleTier.LIVE_AI
-                activeCueText.isNotBlank() -> WebSubtitleTier.TRACK
-                domCaptionText.isNotBlank() -> WebSubtitleTier.DOM
-                else -> WebSubtitleTier.NONE
-            }
+        selectTrack()
     }
 
     /** Nudges subtitle timing by [deltaMs], clamped to `±30s`. */
@@ -396,7 +426,7 @@ internal class WebBrowserSession(
         language: String?,
     ) {
         if (!liveAiEnabled) return
-        adoptPageLanguage(language.orEmpty())
+        if (preferredSource == null) sourceLanguage = webTrackLanguage(language.orEmpty())
         liveAiText = text
         if (text.isNotBlank()) translateSingleLine(text)
     }
@@ -430,8 +460,8 @@ internal class WebBrowserSession(
         val blocks = parseBilingualBlocks(blocksJson).take(8).filter { it.first.startsWith("${run}_") && it.second.length <= 1000 }
         if (blocks.isEmpty()) return
         adoptPageLanguage(pageLang)
-        val source = resolvedSourceCode()
-        val target = targetLanguage
+        val source = readerSource
+        val target = readerTarget
         if (TranslationLanguages.targetCode(source) == TranslationLanguages.targetCode(target)) {
             readerStatus = R.string.reader_same
             return
@@ -475,12 +505,12 @@ internal class WebBrowserSession(
         val cleanWord = word.trim()
         if (cleanWord.isEmpty()) return
         adoptPageLanguage(pageLang)
-        val source = resolvedSourceCode()
+        val source = readerSource
         val startIdx = sentence.indexOf(cleanWord).coerceAtLeast(0)
         val token = AnalyzedToken(cleanWord, startIdx, startIdx + cleanWord.length, PartOfSpeech.OTHER)
-        val segment = SubtitleSegment(0L, 0L, 0L, sentence.ifBlank { cleanWord }, translations[sentence])
+        val segment = SubtitleSegment(0L, 0L, 0L, sentence.ifBlank { cleanWord }, null)
         val tap = WordTap(token = token, segment = segment, translated = false)
-        actions.selectWord(learningSelection(tap, source, targetLanguage, videoId = null))
+        actions.selectWord(learningSelection(tap, source, readerTarget, videoId = null))
     }
 
     fun onSubtitleWordTap(tap: WordTap) {
@@ -535,7 +565,7 @@ internal class WebBrowserSession(
                 .substringBefore('_')
                 .lowercase()
         if (!manualSource && code.isNotEmpty() && TranslationLanguages.isSupported(code)) {
-            sourceLanguage = TranslationLanguages.normalize(code)
+            readerSource = TranslationLanguages.normalize(code)
         }
     }
 
@@ -551,14 +581,14 @@ internal class WebBrowserSession(
         translationFailed = false
         val source = resolvedSourceCode()
         if (TranslationLanguages.targetCode(source) == TranslationLanguages.targetCode(targetLanguage)) return
-        val cues = trackCues
-        if (cues.isEmpty()) return
-        val lookupMs = shiftedPositionMs(videoPositionMs, subtitleOffsetMs)
+        if (trackCues.isEmpty()) return
         trackTranslateJob =
             scope.launch {
-                val from = cues.indexOfFirst { it.endMs >= lookupMs }.coerceAtLeast(0)
-                val ordered = (cues.drop(from) + cues.take(from)).map { it.text }.distinct()
-                for (batch in ordered.filterNot(translations::containsKey).chunked(MAX_WEB_TRANSLATE_BATCH)) {
+                val asked = mutableSetOf<String>()
+                while (true) {
+                    val batch = nextLinesToTranslate(asked)
+                    if (batch.isEmpty()) break
+                    asked += batch
                     val done = translateBatchSafe(source, targetLanguage, batch)
                     if (done == null || done.size != batch.size || done.any { it.isNullOrBlank() }) translationFailed = true
                     if (done == null) break
@@ -566,6 +596,17 @@ internal class WebBrowserSession(
                         translations + batch.zip(done).mapNotNull { (orig, tr) -> tr?.takeIf { it.isNotBlank() }?.let { orig to it } }
                 }
             }
+    }
+
+    /** The next lines without a translation, from the playing one on. Read afresh, as a track can grow meanwhile. */
+    private fun nextLinesToTranslate(asked: Set<String>): List<String> {
+        val lookupMs = shiftedPositionMs(videoPositionMs, subtitleOffsetMs)
+        val from = trackCues.indexOfFirst { it.endMs >= lookupMs }.coerceAtLeast(0)
+        return (trackCues.drop(from) + trackCues.take(from))
+            .map { it.text }
+            .distinct()
+            .filterNot { it in asked || it in translations }
+            .take(MAX_WEB_TRANSLATE_BATCH)
     }
 
     private fun translateSingleLine(line: String) {

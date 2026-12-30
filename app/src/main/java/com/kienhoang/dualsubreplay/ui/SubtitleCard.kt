@@ -95,6 +95,8 @@ internal fun CompactSubtitleCard(
     onRevealHidden: (() -> Unit)? = null,
     /** Listening practice: a line the learner showed gets a hide icon at its end, which turns it back into dots. */
     onHideLine: (() -> Unit)? = null,
+    /** In Explore's web overlay only, reserve replay for the play button. */
+    onPanelTap: (() -> Unit)? = null,
     /** Live streaming captions: character offset in original text where tentative/growing words start. */
     tentativeStart: Int? = null,
 ) {
@@ -110,7 +112,7 @@ internal fun CompactSubtitleCard(
                 .then(focusModifier)
                 .tvFocusRing()
                 .subtitleLineSurface(active, boxed, SUBTITLE_LINE_CORNER)
-                .clickable(enabled = replayEnabled, onClick = onReplay),
+                .clickable(enabled = replayEnabled, onClick = onPanelTap ?: onReplay),
         colors = CardDefaults.cardColors(Color.Transparent, MaterialTheme.colorScheme.onSurface),
         shape = RoundedCornerShape(SUBTITLE_LINE_CORNER),
     ) {
@@ -118,7 +120,7 @@ internal fun CompactSubtitleCard(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (replayEnabled) ReplayCircle(active, boxed)
+            if (replayEnabled) ReplayControl(active, boxed, onReplay.takeIf { onPanelTap != null })
             if (replayEnabled) Spacer(Modifier.size(10.dp))
             if (hiddenHint != null) {
                 HiddenLineText(hiddenHint, fontScale, Modifier.weight(1f), onRevealHidden)
@@ -150,7 +152,7 @@ internal fun CompactSubtitleCard(
                                 targetLanguage,
                                 stringResource(pendingTranslationTextRes(isDownloadingTranslationModel, translationUnavailable)),
                                 onWordClick,
-                                onReplay,
+                                onPanelTap ?: onReplay,
                             )
                         } else {
                             OriginalCardText(
@@ -169,7 +171,7 @@ internal fun CompactSubtitleCard(
                                 targetLanguage,
                                 isDownloadingTranslationModel,
                                 onWordClick,
-                                onReplay,
+                                onPanelTap ?: onReplay,
                                 tentativeStart,
                             )
                         }
@@ -184,7 +186,7 @@ internal fun CompactSubtitleCard(
                                 rowTranslatedColor,
                                 highlightColor,
                                 onWordClick,
-                                onReplay,
+                                onPanelTap ?: onReplay,
                             )
                         } else {
                             ThirdLineText(third, fontScale, rowTranslatedColor, Modifier.padding(top = 3.dp))
@@ -194,6 +196,21 @@ internal fun CompactSubtitleCard(
             }
             onHideLine?.let { HideLineIconButton(it) }
             loop?.let { LineLoopIconButton(it) }
+        }
+    }
+}
+
+@Composable
+private fun ReplayControl(
+    active: Boolean,
+    boxed: Boolean,
+    replay: (() -> Unit)?,
+) {
+    if (replay == null) {
+        ReplayCircle(active, boxed)
+    } else {
+        IconButton(onClick = replay, modifier = Modifier.testTag("web_video_replay")) {
+            ReplayCircle(active, boxed)
         }
     }
 }

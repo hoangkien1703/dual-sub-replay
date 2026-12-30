@@ -325,3 +325,8 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 - Keep the two Explore actions compact. Show the video and transcript first. Keep file and language management in the settings sheet once subtitles are present. Manual transcript scrolling suspends following until the learner returns to the current line.
 - Use one set of study controls for local and timed web captions. Keep floating, docked and transcript views available. Only start AI on an explicit request.
 - Show reader progress, empty pages, partial translations, matching languages and failures. A success indicator requires a rendered translation. Automatic reading is an explicit choice for one HTTPS host in the current browser session.
+- Explore web videos start in Floating. Tap the panel background for Quick settings,
+  a word to study it, or the play button to replay. Drag to reposition. Keep layout,
+  timing and file controls in Quick settings with a link to full Settings. Show a
+  compact CC button when the panel is unavailable. The toolbar Translate menu
+  controls webpage reading independently of the saved subtitle languages.
