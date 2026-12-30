@@ -19,20 +19,25 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -448,9 +453,7 @@ private fun SelectedWordDialog(
     }
 }
 
-private enum class PlayerPanel { NONE, SIDE, OVER_VIDEO, BUBBLE }
-
-private fun DualSubUiState.playerPanel(
+internal fun DualSubUiState.playerPanel(
     pinned: Boolean,
     nativeDialogVisible: Boolean,
     tvLayout: Boolean,
@@ -617,6 +620,8 @@ private fun DualSubExperience(
     var tvHomeShown by rememberSaveable { mutableStateOf(true) }
     val panel = state.playerPanel(pinned, nativeDialogVisible, tvLayout, configuration.orientation, effectivePlayerMode)
     val sideBySide = panel == PlayerPanel.SIDE
+    val fullscreenPanel =
+        state.fullscreenPanel(videoFullscreen, panel, tvLayout, configuration.orientation, effectivePlayerMode)
     val contentInsets = playerInsets(pinned, configuration.orientation)
     val liveCaptionCaptureEnabled = shouldCaptureCaptionsForPresentation(state, effectivePlayerMode)
 
@@ -689,6 +694,35 @@ private fun DualSubExperience(
                     bubbleArrivalPulse += 1
                     onHideSubtitles()
                 }
+                val dividerAndSidePanel: @Composable RowScope.(WindowInsets) -> Unit = { edge ->
+                    LandscapeSplitDivider(
+                        videoFraction = landscapeVideoFraction,
+                        dragState = splitDragState,
+                        onDragStopped = {
+                            layoutPreferences
+                                .edit()
+                                .putFloat(
+                                    LANDSCAPE_VIDEO_FRACTION_PREFERENCE,
+                                    landscapeVideoFraction,
+                                ).apply()
+                        },
+                    )
+                    SideSubtitlePanel(
+                        state = state,
+                        modifier =
+                            Modifier
+                                .weight(1f - landscapeVideoFraction)
+                                .fillMaxHeight()
+                                .windowInsetsPadding(edge)
+                                .testTag("subtitle_timeline"),
+                        onHide = hideWithBubblePulse,
+                        onSettings = { showQuickSettings = true },
+                        onLongPressSettings = openLayoutSettings,
+                        onRetry = onRetry,
+                        onWordClick = onWordClick,
+                        onReplay = replayTappedLine,
+                    )
+                }
                 // Single call site on purpose: branching around SingleYouTubePage would
                 // leave composition and destroy the persistent WebView on every rotation.
                 // Only closing every tab, or opening a tab of another Google account, replaces it.
@@ -726,10 +760,23 @@ private fun DualSubExperience(
                                             state,
                                             liveCaptionCaptureEnabled,
                                             effectivePlayerMode,
-                                            videoFullscreen,
+                                            fullscreen = videoFullscreen && fullscreenPanel != FullscreenPanel.SIDE,
                                         ),
                                     captionTrackTarget = captionTrackTarget(state),
-                                    fullscreenOverlay = fullscreenLearningOverlay,
+                                    fullscreenOverlay = {
+                                        fullscreenLearningOverlay?.invoke(this)
+                                        if (fullscreenPanel == FullscreenPanel.BUBBLE) {
+                                            FullscreenPanelBubble(bubbleArrivalPulse, onShowSubtitles)
+                                        }
+                                    },
+                                    fullscreenPanel =
+                                        if (fullscreenPanel == FullscreenPanel.SIDE) {
+                                            // Nothing else is at that edge in fullscreen, so a camera there would cover the panel's X.
+                                            { dividerAndSidePanel(WindowInsets.displayCutout.only(WindowInsetsSides.End)) }
+                                        } else {
+                                            null
+                                        },
+                                    fullscreenVideoFraction = landscapeVideoFraction,
                                     modifier =
                                         Modifier
                                             .weight(if (sideBySide) landscapeVideoFraction else 1f)
@@ -742,33 +789,12 @@ private fun DualSubExperience(
                         }
                     }
 
-                    if (sideBySide) {
-                        LandscapeSplitDivider(
-                            videoFraction = landscapeVideoFraction,
-                            dragState = splitDragState,
-                            onDragStopped = {
-                                layoutPreferences
-                                    .edit()
-                                    .putFloat(
-                                        LANDSCAPE_VIDEO_FRACTION_PREFERENCE,
-                                        landscapeVideoFraction,
-                                    ).apply()
-                            },
-                        )
-                        SideSubtitlePanel(
-                            state = state,
-                            modifier =
-                                Modifier
-                                    .weight(1f - landscapeVideoFraction)
-                                    .fillMaxHeight()
-                                    .testTag("subtitle_timeline"),
-                            onHide = hideWithBubblePulse,
-                            onSettings = { showQuickSettings = true },
-                            onLongPressSettings = openLayoutSettings,
-                            onRetry = onRetry,
-                            onWordClick = onWordClick,
-                            onReplay = replayTappedLine,
-                        )
+                    if (fullscreenPanel == FullscreenPanel.SIDE) {
+                        // Behind fullscreen: keep the panel's place, so the page under it isn't laid out again.
+                        Spacer(Modifier.width(12.dp))
+                        Spacer(Modifier.weight(1f - landscapeVideoFraction))
+                    } else if (sideBySide) {
+                        dividerAndSidePanel(WindowInsets(0))
                     }
                 }
 
