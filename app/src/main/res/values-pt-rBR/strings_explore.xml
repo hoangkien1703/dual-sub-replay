@@ -54,6 +54,9 @@
     <string name="explore_float">Flutuante</string>
     <string name="explore_dock">Fixo</string>
     <string name="explore_study">Estudar</string>
+    <string name="explore_list">Lista</string>
+    <string name="web_menu_translate_page">Traduzir página</string>
+    <string name="web_menu_remove_bookmark">Remover favorito</string>
     <string name="explore_fit">Ajustar</string>
     <string name="explore_fill">Preencher</string>
     <string name="explore_original">Original</string>

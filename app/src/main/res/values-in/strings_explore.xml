@@ -54,6 +54,9 @@
     <string name="explore_float">Mengambang</string>
     <string name="explore_dock">Tersemat</string>
     <string name="explore_study">Belajar</string>
+    <string name="explore_list">Daftar</string>
+    <string name="web_menu_translate_page">Terjemahkan halaman</string>
+    <string name="web_menu_remove_bookmark">Hapus markah</string>
     <string name="explore_fit">Sesuaikan</string>
     <string name="explore_fill">Isi</string>
     <string name="explore_original">Asli</string>

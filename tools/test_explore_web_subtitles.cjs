@@ -25,7 +25,7 @@ const script = '[Script Info]\n[Events]\nDialogue: 0,0:00:01.00,0:00:03.00,Defau
             window.files = []; window.languages = [];
             window.DualSubWebBridge = {
                 onSubtitlePayload: (url, lang, text) => { files.push(text); languages.push(lang); },
-                onTextTrackCues: (lang, json) => { window.cues = JSON.parse(json); window.trackLanguage = lang; },
+                onTextTrackCues: (lang, json, name) => { window.cues = JSON.parse(json); window.trackLanguage = lang; window.trackName = name; },
                 onActiveCue: (s, e, text) => window.active = [s, e, text]
             };
             ${hook}
@@ -39,7 +39,7 @@ const script = '[Script Info]\n[Events]\nDialogue: 0,0:00:01.00,0:00:03.00,Defau
             video.pause = () => { window.played = false; };
             const sprite = { text: 'sprite.webp#xywh=0,0,160,90', startTime: 0, endTime: 5 };
             const cues = [sprite, { text: 'Hello', startTime: 1, endTime: 3 }];
-            const track = { kind: 'subtitles', language: 'en', mode: 'showing', cues, activeCues: cues };
+            const track = { kind: 'subtitles', label: 'English', id: '1', language: 'en', mode: 'showing', cues, activeCues: cues };
             Object.defineProperty(document.querySelector('video'), 'textTracks', { value: [track] });
             window.addPart = () => cues.push({ text: 'Later', startTime: 30, endTime: 33 });
             const xhr = new Promise(resolve => {
@@ -61,6 +61,7 @@ const script = '[Script Info]\n[Events]\nDialogue: 0,0:00:01.00,0:00:03.00,Defau
         await frame.waitForFunction(() => window.cues.length === 2, null, { timeout: 5000 });
         assert.deepEqual(await frame.evaluate(() => window.cues[1]), { s: 30000, e: 33000, t: 'Later' });
         assert.equal(await frame.evaluate(() => window.trackLanguage), 'en');
+        assert.equal(await frame.evaluate(() => window.trackName), 'subtitles:English:1');
         assert.deepEqual(await frame.evaluate(() => languages), ['', '', '']);
         await page.evaluate(() => window.__dsrSeekVideo(1250));
         await frame.waitForFunction(() => window.played, null, { timeout: 2000 });

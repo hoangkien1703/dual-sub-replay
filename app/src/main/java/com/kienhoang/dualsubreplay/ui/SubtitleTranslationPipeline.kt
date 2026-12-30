@@ -152,11 +152,24 @@ internal class SubtitleTranslationPipeline(
         state.update(::withGoogleAgain)
     }
 
+    suspend fun translateSelection(
+        source: String,
+        target: String,
+        text: String,
+    ): String = translateUsing(source, target, text) { googleTranslator.translateSelection(source, target, text) }
+
     /** One text through the chosen engine. Subtitle rows use [runStoredTranslation]'s session instead. */
     suspend fun translateText(
         source: String,
         target: String,
         text: String,
+    ): String = translateUsing(source, target, text) { googleTranslator.translate(source, target, text) }
+
+    private suspend fun translateUsing(
+        source: String,
+        target: String,
+        text: String,
+        google: suspend () -> String?,
     ): String {
         val onDevice = translator.supports(source, target)
         // A language without an on-device model stays with Google, even after Google failed once.
@@ -167,7 +180,7 @@ internal class SubtitleTranslationPipeline(
         }
         val translated =
             try {
-                googleTranslator.translate(source, target, text)
+                google()
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {

@@ -17,7 +17,7 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
 - `translation/GoogleWebTranslator.kt` is the default engine (Settings →
   Captions & translation → Google Translate, `translation/TranslationEngine.kt`). It calls Google Translate's
   unofficial web endpoints with its own caches, sending upcoming sentences in one batch request
-  (`translatePlaybackWindow`'s `prefetch`) and retrying short outages; `AppViewModel.translateText` routes every
+  (`translatePlaybackWindow`'s `prefetch`) and retrying short outages; `SubtitleTranslationPipeline` routes every
   translation through the chosen engine. `prefetchInBackground` translates minutes 2 to 5 one request
   at a time while the video plays; the window itself (the next minute) is translated also while paused. A line Google leaves blank is asked again alone and, if still blank, translated on the
   device by itself. If Google repeats a line in a foreign script, the remaining individual attempts
@@ -40,10 +40,17 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
   (`googleSourceCode`), so lines in another language, such as an English clip in a Vietnamese video, are
   translated and the rest come back unchanged (owner request 2026-12-09,
   [spec](../../specs/2026-12-09-translate-other-language-lines-in-same-language-videos.md)).
-- Other meanings of a tapped word (`GoogleWebTranslator.otherMeanings`, `translation/GoogleOtherMeanings.kt`, owner
-  "Build it" 2026-12-28, [spec](../../specs/2026-12-28-other-meanings-in-word-popup.md)) are one extra request to the
-  single-text address, without retries, only while its setting is on (off by default) and for a video on Google, and
-  never count as a Google failure.
+- [Selected words](../../specs/2026-12-30-google-word-lookups.md) in the player and Explore use
+  `GoogleWebTranslator.translateSelection`. For a word made of letters and combining marks,
+  the single-text address returns the translation, dictionary and alternatives together.
+  Only a sole dictionary entry scoring at least 0.5 for that exact form can replace the main
+  translation, and Google must also list it as an alternative. Word cache keys are separate
+  from subtitle keys. An unavailable dictionary or a two-second timeout falls back to ordinary
+  translation without changing the preferred subtitle address.
+- [Other meanings](../../specs/2026-12-28-other-meanings-in-word-popup.md) stay off by default.
+  `GoogleWebTranslator.otherMeanings` reuses the word reply in memory. On a cache miss it can
+  make one extra request after the main meaning appears, only while enabled and on Google.
+  It never retries or counts as a Google failure.
 
 ## Invariants
 
@@ -60,6 +67,15 @@ WebVTT sprite references. The hook also skips those references in text tracks.
 Only nonempty tracks reach translation, and a manually attached file takes priority.
 Streaming players add cues to a text track in parts. The hook sends the track again
 when its list changes, and the session keeps the translations it already has.
+`joinTrackParts` puts the parts of one track in one list, in order of time, also after seeking back; a
+line that two parts share, or that was cut in two where a part ends, is listed once. A part that says
+something else at the same times is another track and replaces it. `WebSubtitleTracks` keeps tracks apart
+by language and by where they came from (`webTrackSource`, never a signed address), so two tracks in one
+language are not mixed, and shows the one that began last. Parts that count from zero are placed by their
+`X-TIMESTAMP-MAP` ([spec](../../specs/2026-12-31-explore-join-subtitle-parts.md)). No site names or rules
+for single sites belong here. When a page or live captions give one line at a time,
+`WebHeardLines` keeps each line with the time it came up, so the list grows as the video plays and a
+line can be played again. `heldLineIndex` keeps a finished line on screen through short pauses.
 Run `tools/test_explore_web_subtitles.cjs` with Node, Playwright and Chromium to
 check the embedded player bridge offline.
 
