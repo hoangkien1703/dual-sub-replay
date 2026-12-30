@@ -58,6 +58,8 @@ WebViews. The hook observes subtitle responses from fetch and XHR, including
 ASS/SSA used by canvas players. `WebSubtitleParser` keeps timed dialogue and skips
 WebVTT sprite references. The hook also skips those references in text tracks.
 Only nonempty tracks reach translation, and a manually attached file takes priority.
+Streaming players add cues to a text track in parts. The hook sends the track again
+when its list changes, and the session keeps the translations it already has.
 Run `tools/test_explore_web_subtitles.cjs` with Node, Playwright and Chromium to
 check the embedded player bridge offline.
 

@@ -127,9 +127,10 @@ internal val WEB_BROWSER_VIDEO_HOOK_SCRIPT =
           if (t.mode === 'disabled') { try { t.mode = 'hidden'; } catch (_) {} }
           const cues = t.cues;
           if (cues && cues.length > 0) {
-            // Avoid rescanning an entire sprite track every 250 ms.
-            if (!t.__dsrSent && t.__dsrScannedCount !== cues.length) {
-              t.__dsrScannedCount = cues.length;
+            // Streaming players add and drop cues while playing, so read the track again only when its list changed.
+            const span = cues.length + ':' + cues[0].startTime + ':' + cues[cues.length - 1].startTime;
+            if (t.__dsrScanned !== span) {
+              t.__dsrScanned = span;
               const out = [];
               for (let j = 0; j < cues.length && j < 4000; j++) {
                 const c = cues[j];

@@ -278,7 +278,15 @@ internal class WebBrowserSession(
     ) {
         tracks.put(language, cues, preferredSource ?: sourceLanguage)
         val selected = tracks.select(preferredSource, targetLanguage) ?: return
-        if (selected.second !== trackCues) selectTrack()
+        if (selected.second === trackCues) return
+        val sameLanguage = sourceLanguage == (preferredSource ?: selected.first)
+        if (tier == WebSubtitleTier.TRACK && trackCues.isNotEmpty() && sameLanguage) {
+            // The same track in more parts: keep its translations, and let a running job pick up the new lines.
+            trackCues = selected.second
+            if (trackTranslateJob?.isActive != true) translateTrackCues()
+        } else {
+            selectTrack()
+        }
     }
 
     private fun selectTrack() {
@@ -573,14 +581,14 @@ internal class WebBrowserSession(
         translationFailed = false
         val source = resolvedSourceCode()
         if (TranslationLanguages.targetCode(source) == TranslationLanguages.targetCode(targetLanguage)) return
-        val cues = trackCues
-        if (cues.isEmpty()) return
-        val lookupMs = shiftedPositionMs(videoPositionMs, subtitleOffsetMs)
+        if (trackCues.isEmpty()) return
         trackTranslateJob =
             scope.launch {
-                val from = cues.indexOfFirst { it.endMs >= lookupMs }.coerceAtLeast(0)
-                val ordered = (cues.drop(from) + cues.take(from)).map { it.text }.distinct()
-                for (batch in ordered.filterNot(translations::containsKey).chunked(MAX_WEB_TRANSLATE_BATCH)) {
+                val asked = mutableSetOf<String>()
+                while (true) {
+                    val batch = nextLinesToTranslate(asked)
+                    if (batch.isEmpty()) break
+                    asked += batch
                     val done = translateBatchSafe(source, targetLanguage, batch)
                     if (done == null || done.size != batch.size || done.any { it.isNullOrBlank() }) translationFailed = true
                     if (done == null) break
@@ -588,6 +596,17 @@ internal class WebBrowserSession(
                         translations + batch.zip(done).mapNotNull { (orig, tr) -> tr?.takeIf { it.isNotBlank() }?.let { orig to it } }
                 }
             }
+    }
+
+    /** The next lines without a translation, from the playing one on. Read afresh, as a track can grow meanwhile. */
+    private fun nextLinesToTranslate(asked: Set<String>): List<String> {
+        val lookupMs = shiftedPositionMs(videoPositionMs, subtitleOffsetMs)
+        val from = trackCues.indexOfFirst { it.endMs >= lookupMs }.coerceAtLeast(0)
+        return (trackCues.drop(from) + trackCues.take(from))
+            .map { it.text }
+            .distinct()
+            .filterNot { it in asked || it in translations }
+            .take(MAX_WEB_TRANSLATE_BATCH)
     }
 
     private fun translateSingleLine(line: String) {

@@ -2,6 +2,7 @@ package com.kienhoang.dualsubreplay.ui
 
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.AiSubtitlePart
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -12,7 +13,9 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class WebBrowserSessionTest {
-    private fun fakeActions(translate: (String, String, List<String>) -> List<String?> = { _, _, lines -> lines.map { "tr:$it" } }) =
+    private fun fakeActions(
+        translate: suspend (String, String, List<String>) -> List<String?> = { _, _, lines -> lines.map { "tr:$it" } },
+    ) =
         ExploreActions(
             transcribe = { _, _ -> AiSubtitlePart("", emptyList()) },
             translate = { src, tgt, lines -> translate(src, tgt, lines) },
@@ -44,6 +47,45 @@ class WebBrowserSessionTest {
             session.onPageNavigated()
             session.updateLanguages("en", "vi")
             assertTrue(session.trackCues.isEmpty())
+        }
+
+    @Test
+    fun trackThatArrivesInPartsKeepsShowingLinesAndItsTranslations() =
+        runTest(UnconfinedTestDispatcher()) {
+            val asked = mutableListOf<String>()
+            val actions =
+                fakeActions { _, _, lines ->
+                    asked += lines
+                    lines.map { "tr:$it" }
+                }
+            val session = WebBrowserSession(actions, this, "en", "vi") {}
+            session.onVideoState(true, 1000, 60_000, false)
+            session.onTextTrackCues("en", """[{"s":0,"e":4000,"t":"One"}]""")
+            assertEquals("tr:One", session.currentOverlaySegment()?.translatedText)
+
+            session.onTextTrackCues("en", """[{"s":0,"e":4000,"t":"One"},{"s":30000,"e":34000,"t":"Two"}]""")
+            session.onActiveCue("Two", "en")
+            assertEquals("tr:One", session.currentOverlaySegment()?.translatedText)
+            session.onVideoState(true, 31_000, 60_000, false)
+            assertEquals("tr:Two", session.currentOverlaySegment()?.translatedText)
+            assertEquals(listOf("One", "Two"), asked)
+        }
+
+    @Test
+    fun partsThatArriveDuringATranslationAreTranslatedToo() =
+        runTest(UnconfinedTestDispatcher()) {
+            val firstReply = CompletableDeferred<Unit>()
+            val actions =
+                fakeActions { _, _, lines ->
+                    if ("One" in lines) firstReply.await()
+                    lines.map { "tr:$it" }
+                }
+            val session = WebBrowserSession(actions, this, "en", "vi") {}
+            session.onVideoState(true, 1000, 60_000, false)
+            session.onTextTrackCues("en", """[{"s":0,"e":4000,"t":"One"}]""")
+            session.onTextTrackCues("en", """[{"s":0,"e":4000,"t":"One"},{"s":30000,"e":34000,"t":"Two"}]""")
+            firstReply.complete(Unit)
+            assertEquals(listOf("tr:One", "tr:Two"), session.trackSegments().map { it.translatedText })
         }
 
     @Test

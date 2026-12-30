@@ -41,6 +41,7 @@ const script = '[Script Info]\n[Events]\nDialogue: 0,0:00:01.00,0:00:03.00,Defau
             const cues = [sprite, { text: 'Hello', startTime: 1, endTime: 3 }];
             const track = { kind: 'subtitles', language: 'en', mode: 'showing', cues, activeCues: cues };
             Object.defineProperty(document.querySelector('video'), 'textTracks', { value: [track] });
+            window.addPart = () => cues.push({ text: 'Later', startTime: 30, endTime: 33 });
             const xhr = new Promise(resolve => {
                 const request = new XMLHttpRequest();
                 request.open('GET', '/track');
@@ -55,6 +56,10 @@ const script = '[Script Info]\n[Events]\nDialogue: 0,0:00:01.00,0:00:03.00,Defau
         assert.deepEqual(await frame.evaluate(() => files), responses);
         assert.deepEqual(await frame.evaluate(() => window.cues), [{ s: 1000, e: 3000, t: 'Hello' }]);
         assert.deepEqual(await frame.evaluate(() => window.active), [1000, 3000, 'Hello']);
+        // A streaming player adds the next part to the same track while the video plays.
+        await frame.evaluate(() => window.addPart());
+        await frame.waitForFunction(() => window.cues.length === 2, null, { timeout: 5000 });
+        assert.deepEqual(await frame.evaluate(() => window.cues[1]), { s: 30000, e: 33000, t: 'Later' });
         assert.equal(await frame.evaluate(() => window.trackLanguage), 'en');
         assert.deepEqual(await frame.evaluate(() => languages), ['', '', '']);
         await page.evaluate(() => window.__dsrSeekVideo(1250));
