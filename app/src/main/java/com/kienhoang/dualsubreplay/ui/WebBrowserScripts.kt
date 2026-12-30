@@ -139,7 +139,8 @@ internal val WEB_BROWSER_VIDEO_HOOK_SCRIPT =
               if (out.length > 0) {
                 t.__dsrSent = true;
                 hasTrackCues = true;
-                try { bridge.onTextTrackCues(t.language || t.label || '', JSON.stringify(out)); } catch (_) {}
+                const name = [t.kind, t.label, t.id].join(':');
+                try { bridge.onTextTrackCues(t.language || t.label || '', JSON.stringify(out), name); } catch (_) {}
               }
             }
             if (t.__dsrSent) foundTrack = true;

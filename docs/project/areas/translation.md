@@ -67,8 +67,13 @@ WebVTT sprite references. The hook also skips those references in text tracks.
 Only nonempty tracks reach translation, and a manually attached file takes priority.
 Streaming players add cues to a text track in parts. The hook sends the track again
 when its list changes, and the session keeps the translations it already has.
-`joinTrackParts` puts the parts of one track in one list; a part that says something else at the same
-times is another track and replaces it. When a page or live captions give one line at a time,
+`joinTrackParts` puts the parts of one track in one list, in order of time, also after seeking back; a
+line that two parts share, or that was cut in two where a part ends, is listed once. A part that says
+something else at the same times is another track and replaces it. `WebSubtitleTracks` keeps tracks apart
+by language and by where they came from (`webTrackSource`, never a signed address), so two tracks in one
+language are not mixed, and shows the one that began last. Parts that count from zero are placed by their
+`X-TIMESTAMP-MAP` ([spec](../../specs/2026-12-31-explore-join-subtitle-parts.md)). No site names or rules
+for single sites belong here. When a page or live captions give one line at a time,
 `WebHeardLines` keeps each line with the time it came up, so the list grows as the video plays and a
 line can be played again. `heldLineIndex` keeps a finished line on screen through short pauses.
 Run `tools/test_explore_web_subtitles.cjs` with Node, Playwright and Chromium to
