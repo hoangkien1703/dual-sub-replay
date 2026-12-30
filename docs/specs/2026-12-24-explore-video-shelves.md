@@ -2,7 +2,8 @@
 
 ## Status
 
-Implemented (GitHub build only) in PR #569, merged 2026-12-25 after the owner tried the test build.
+Implemented in PR #569 for the GitHub build, merged 2026-12-25 after the owner tried the test build. The Play build
+follows in [its own spec](2026-12-31-explore-shelves-in-play-build.md), which replaces what this one says about Play.
 
 ## Context & goals
 

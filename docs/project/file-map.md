@@ -23,6 +23,7 @@ Kotlin paths are under `app/src/main/java/com/kienhoang/dualsubreplay/` unless n
 | Caption fetching & merging | `data/CaptionProvider.kt`, `data/YouTubeCaptionProvider.kt` (+ GitHub-only `src/github/.../data/YouTubeCaptionDownload.kt`), `data/PageFirstCaptionProvider.kt`, `data/SubtitleMerger.kt`, `data/SubtitleStore.kt` |
 | Translators | `translation/GoogleWebTranslator.kt`, `translation/OnDeviceTranslator.kt`, `translation/AiSubtitleTranslator.kt`, `translation/SubtitleTranslator.kt` |
 | Word tap, selection, Anki & Practice | `ui/PhraseSelection.kt`, `ui/TappedLine.kt` (taps while lines move), `ui/WordCardActions.kt`, `ui/PracticeSession.kt`, `data/VocabularyRepository.kt`, `data/AnkiCardLayout.kt` |
+| Explore | `ui/ExplorePage.kt`, `ui/ExploreVideoShelves.kt`, `data/ExploreVideos.kt`, `update/ExploreVideoList.kt` (both builds); GitHub only: `src/github/.../ui/WebBrowser*.kt` and `ui/Web*.kt` (website browser, stub in `src/play`), `mods/` |
 | Learner tokenizers & grammar | `data/LanguageAwareTokenizer.kt`, `data/JapaneseMorphology.kt`, `data/GermanGrammar.kt`, `data/GrammarMeaning.kt`, `app/src/main/learner-data/`, packed by `app/learner-data-packing.gradle.kts` (`data/PosModel.kt`, `data/PackedStrokes.kt`) |
 
 ## AI assistant, settings, theme & updates (`areas/ai.md`, `areas/settings-and-first-launch.md`, `areas/updates-and-reports.md`)

@@ -90,6 +90,7 @@ internal class BrowserTabController(
         url: String = WEB_BROWSER_HOME_URL,
         account: Int = MAIN_TAB_ACCOUNT,
     ): Boolean {
+        if (!WEB_BROWSER_BUILT) return false
         val target = url.takeIf(::isWebBrowserUrl) ?: WEB_BROWSER_HOME_URL
         val opened = rememberActiveTabPosition().opened(target, account, webBrowser = true) ?: return false
         changeTabs { opened }

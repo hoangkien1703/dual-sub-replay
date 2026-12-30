@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { chromium } = require('playwright');
 
-const source = readFileSync('app/src/main/java/com/kienhoang/dualsubreplay/ui/WebBrowserScripts.kt', 'utf8');
+const source = readFileSync('app/src/github/java/com/kienhoang/dualsubreplay/ui/WebBrowserScripts.kt', 'utf8');
 const hook = source.split('internal val WEB_BROWSER_VIDEO_HOOK_SCRIPT')[1].split('"""')[1]
     .replace('$WEB_BROWSER_BRIDGE_NAME', 'DualSubWebBridge').replaceAll("${'$'}", '$');
 const script = '[Script Info]\n[Events]\nDialogue: 0,0:00:01.00,0:00:03.00,Default,,0,0,0,,Hello';

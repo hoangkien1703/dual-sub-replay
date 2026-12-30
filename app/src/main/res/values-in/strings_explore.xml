@@ -63,6 +63,7 @@
     <string name="explore_hide">Sembunyikan terjemahan</string>
     <string name="explore_tab_videos">Video YouTube</string>
     <string name="explore_tab_files">File &amp; web</string>
+    <string name="explore_no_videos">Belum ada video saat ini. Coba lagi nanti.</string>
     <string name="explore_all">Semua</string>
     <string name="explore_all_of">Semua: %1$s</string>
     <string name="explore_level_beginner">Pemula</string>

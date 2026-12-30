@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import explore_videos
 
 ROOT = Path(__file__).resolve().parents[2]
-KOTLIN = ROOT / "app/src/github/java/com/kienhoang/dualsubreplay/data/ExploreVideos.kt"
+KOTLIN = ROOT / "app/src/main/java/com/kienhoang/dualsubreplay/data/ExploreVideos.kt"
 
 VIDEO = {
     "id": "abcdefghijk",

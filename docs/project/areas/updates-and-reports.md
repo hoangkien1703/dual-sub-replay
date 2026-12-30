@@ -45,7 +45,7 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
   addresses, slow background translation (3–60 s), turn Skip ads, Skip sponsors or page-token
   captions off, and show one of the notices in `strings_notices.xml`; it never carries code,
   scripts, selectors or addresses. See [remote-config/README.md](../../../remote-config/README.md).
-- Explore's video list (GitHub build, owner 2026-12-24, [spec](../../specs/2026-12-24-explore-video-shelves.md)):
+- Explore's video list (both builds; the Play build always checks, as it has no Tell me about new versions; owner 2026-12-24, [spec](../../specs/2026-12-24-explore-video-shelves.md)):
   `update/ExploreVideoList.kt` reads `remote-config/explore/explore-videos.json` through the same fetcher when Explore
   opens, at most once a day, only while Tell me about new versions is on; 256 KiB cap, saved outside backups, checked
   entry by entry, shown the next time Explore opens. The APK's own copy is used until then. Facts only: no code,

@@ -5,7 +5,7 @@ import org.json.JSONException
 import org.json.JSONObject
 
 /*
- * Explore's own list of YouTube videos for learners (GitHub build, docs/specs/2026-12-24-explore-video-shelves.md):
+ * Explore's own list of YouTube videos for learners (docs/specs/2026-12-24-explore-video-shelves.md):
  * reading `remote-config/explore/explore-videos.json` and sorting it into shelves. The list holds only facts about
  * each video, never code, captions or addresses. tools/explore_videos.py checks the same rules before a PR merges.
  */
