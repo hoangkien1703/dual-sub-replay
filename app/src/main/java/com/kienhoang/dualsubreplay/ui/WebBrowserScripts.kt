@@ -6,7 +6,7 @@ internal const val WEB_BROWSER_BRIDGE_NAME = "DualSubWebBridge"
 
 /**
  * Tier 1 + Tier 2 HTML5 video subtitle hook for general websites:
- * - Intercepts `.vtt`, `.srt`, `.ttml`, `.dfxp` responses (and extensionless `WEBVTT`/`-->`
+ * - Intercepts `.vtt`, `.srt`, `.ttml`, `.dfxp`, `.ass`, `.ssa` responses (and extensionless `WEBVTT`/`-->`
  *   payloads) from `fetch` and `XMLHttpRequest`.
  * - Reads `<video>` playback state (including same-origin iframes) and `video.textTracks` cues.
  * - Falls back to a lightweight throttled `MutationObserver` on common DOM caption containers.
@@ -20,8 +20,10 @@ internal val WEB_BROWSER_VIDEO_HOOK_SCRIPT =
       const bridge = window.$WEB_BROWSER_BRIDGE_NAME;
       if (!bridge) return;
 
-      const SUB_RE = /\.(vtt|srt|ttml|dfxp)(\?|#|${'$'})/i;
-      const SUB_CT_RE = /(text\/vtt|application\/ttml|subrip|text\/srt)/i;
+      const SUB_RE = /\.(vtt|srt|ttml|dfxp|ass|ssa)(\?|#|${'$'})/i;
+      const SUB_CT_RE = /(text\/vtt|application\/ttml|subrip|text\/srt|(?:text\/(?:x-)?|application\/x-)(?:ssa|ass)\b)/i;
+      const PREVIEW_CUE = /^\S+#xywh=(?:pixel:)?\d+,\d+,\d+,\d+$/i;
+      const isDialogue = c => c && c.text && !PREVIEW_CUE.test(String(c.text).trim());
       const TEXT_CT_RE = /^(text\/plain|application\/octet-stream|text\/xml|application\/xml|${'$'})/i;
       const SUB_URL_HINT_RE = /(sub|caption|vtt|srt|ttml|timedtext)/i;
       const isSubUrl = function(u, ct) {
@@ -34,7 +36,8 @@ internal val WEB_BROWSER_VIDEO_HOOK_SCRIPT =
       const looksLikeSubBody = function(body) {
         if (!body || body.length < 10) return false;
         const head = body.slice(0, 256).trimStart();
-        return head.startsWith('WEBVTT') || /\d{1,2}:\d{2}[.,]\d{3}\s*-->\s*\d{1,2}:\d{2}/.test(head) || head.indexOf('<tt') !== -1;
+        return /^\[(?:Script Info|Events)\]/i.test(head) || head.startsWith('WEBVTT') ||
+          /\d{1,2}:\d{2}[.,]\d{3}\s*-->\s*\d{1,2}:\d{2}/.test(head) || head.indexOf('<tt') !== -1;
       };
 
       const seenUrls = new Set();
@@ -123,33 +126,36 @@ internal val WEB_BROWSER_VIDEO_HOOK_SCRIPT =
           if (t.mode === 'disabled') { try { t.mode = 'hidden'; } catch (_) {} }
           const cues = t.cues;
           if (cues && cues.length > 0) {
-            foundTrack = true;
-            if (!t.__dsrSent) {
-              t.__dsrSent = true;
-              hasTrackCues = true;
+            // Avoid rescanning an entire sprite track every 250 ms.
+            if (!t.__dsrSent && t.__dsrScannedCount !== cues.length) {
+              t.__dsrScannedCount = cues.length;
               const out = [];
               for (let j = 0; j < cues.length && j < 4000; j++) {
                 const c = cues[j];
-                if (c && c.text) out.push({ s: Math.round(c.startTime * 1000), e: Math.round(c.endTime * 1000), t: String(c.text) });
+                if (isDialogue(c)) out.push({ s: Math.round(c.startTime * 1000), e: Math.round(c.endTime * 1000), t: String(c.text) });
               }
               if (out.length > 0) {
+                t.__dsrSent = true;
+                hasTrackCues = true;
                 try { bridge.onTextTrackCues(t.language || document.documentElement.lang || '', JSON.stringify(out)); } catch (_) {}
               }
             }
+            if (t.__dsrSent) foundTrack = true;
           }
           const active = t.activeCues;
           if (active && active.length > 0) {
-            foundTrack = true;
-            hasTrackCues = true;
             const parts = [];
             let sMs = 0, eMs = 0;
             for (let k = 0; k < active.length; k++) {
               const c = active[k];
-              if (c && c.text) {
+              if (isDialogue(c)) {
                 parts.push(String(c.text));
-                if (k === 0) { sMs = Math.round(c.startTime * 1000); eMs = Math.round(c.endTime * 1000); }
+                if (parts.length === 1) { sMs = Math.round(c.startTime * 1000); eMs = Math.round(c.endTime * 1000); }
               }
             }
+            if (!parts.length) continue;
+            foundTrack = true;
+            hasTrackCues = true;
             const joined = parts.join(' ').replace(/\s+/g, ' ').trim();
             const key = sMs + ':' + joined;
             if (joined && key !== lastCueKey) {

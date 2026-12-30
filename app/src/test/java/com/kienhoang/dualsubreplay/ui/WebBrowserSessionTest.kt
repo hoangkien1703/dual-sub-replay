@@ -64,6 +64,22 @@ class WebBrowserSessionTest {
         }
 
     @Test
+    fun previewCuesCannotClaimOrReplaceTheTranslatedDialogue() =
+        runTest(UnconfinedTestDispatcher()) {
+            val session = WebBrowserSession(fakeActions(), this, initialSource = "en", initialTarget = "vi") {}
+            session.onVideoState(present = true, positionMs = 1_500L, durationMs = 30_000L, paused = false)
+            val preview = "WEBVTT\n\n00:00.000 --> 00:05.000\nsprite.webp#xywh=0,0,160,90"
+            session.onSubtitlePayload("en", preview)
+            assertEquals(WebSubtitleTier.NONE, session.tier)
+
+            session.onSubtitlePayload("en", "[Events]\nDialogue: 0,0:00:01.00,0:00:03.00,Default,,0,0,0,,Hello")
+            session.onSubtitlePayload("en", preview)
+            assertEquals(WebSubtitleTier.TRACK, session.tier)
+            assertEquals("Hello", session.trackSegments().single().originalText)
+            assertEquals("tr:Hello", session.currentOverlaySegment()?.translatedText)
+        }
+
+    @Test
     fun fileTierIsNotOverwrittenByIncomingTrackOrDomCaptions() =
         runTest(UnconfinedTestDispatcher()) {
             val session = WebBrowserSession(fakeActions(), this, initialSource = "en", initialTarget = "vi") {}

@@ -242,7 +242,7 @@ internal class WebBrowserSession(
         }
     }
 
-    /** Tier 1: intercepted `.vtt` / `.srt` / `.ttml` subtitle file payload. */
+    /** Tier 1: intercepted WebVTT, SRT, TTML or ASS/SSA subtitle file payload. */
     fun onSubtitlePayload(
         lang: String,
         content: String,
