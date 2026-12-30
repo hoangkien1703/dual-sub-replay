@@ -20,7 +20,7 @@ private val GREETINGS =
     привет, здравствуйте, добрый день, спасибо,
     halo, hai, selamat pagi, selamat siang, selamat malam, terima kasih,
     สวัสดี, สวัสดีครับ, สวัสดีค่ะ, ขอบคุณ, नमस्ते, धन्यवाद, مرحبا, السلام عليكم, شكرا,
-    """.split(',', '\n').mapTo(HashSet()) { it.trim() } - ""
+    """.split(',', '\n').map(String::trim).filterTo(HashSet(), String::isNotEmpty)
 
 private val NOT_WORDS = Regex("[^\\p{L}\\p{M}]+")
 
