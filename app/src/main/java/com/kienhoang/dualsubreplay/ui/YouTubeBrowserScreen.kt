@@ -24,6 +24,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -484,6 +487,8 @@ internal fun SingleYouTubePage(
     pageCaptions: PageCaptions = PageCaptions.SHOWN,
     captionTrackTarget: CaptionTrackTarget? = null,
     fullscreenOverlay: (@Composable BoxScope.() -> Unit)? = null,
+    fullscreenPanel: (@Composable RowScope.() -> Unit)? = null,
+    fullscreenVideoFraction: Float = 1f,
     modifier: Modifier = Modifier,
     account: Int = MAIN_TAB_ACCOUNT,
     tabActions: BrowserTabActions? = null,
@@ -1223,21 +1228,25 @@ internal fun SingleYouTubePage(
             // video here: the word tap bar stayed open until its X (lion737, Discussion #81, 2026-12-04).
             val phraseSelection = rememberPhraseSelection()
             Box(Modifier.fillMaxSize().background(Color.Black).clearPhraseSelectionOnTapElsewhere(phraseSelection)) {
-                AndroidView(
-                    factory = { frameContext ->
-                        (session.view.parent as? ViewGroup)?.removeView(session.view)
-                        OffScreenPlaybackFrame(frameContext) { WebVideoBridge.playback.value.isPlaying() }.apply {
-                            addView(
-                                session.view,
-                                FrameLayout.LayoutParams(
-                                    ViewGroup.LayoutParams.MATCH_PARENT,
-                                    ViewGroup.LayoutParams.MATCH_PARENT,
-                                ),
-                            )
-                        }
-                    },
-                    modifier = Modifier.fillMaxSize(),
-                )
+                // One call site for the video, so opening or closing the panel only resizes it.
+                Row(Modifier.fillMaxSize()) {
+                    AndroidView(
+                        factory = { frameContext ->
+                            (session.view.parent as? ViewGroup)?.removeView(session.view)
+                            OffScreenPlaybackFrame(frameContext) { WebVideoBridge.playback.value.isPlaying() }.apply {
+                                addView(
+                                    session.view,
+                                    FrameLayout.LayoutParams(
+                                        ViewGroup.LayoutParams.MATCH_PARENT,
+                                        ViewGroup.LayoutParams.MATCH_PARENT,
+                                    ),
+                                )
+                            }
+                        },
+                        modifier = Modifier.weight(if (fullscreenPanel == null) 1f else fullscreenVideoFraction).fillMaxHeight(),
+                    )
+                    fullscreenPanel?.invoke(this)
+                }
                 fullscreenOverlay?.invoke(this)
             }
         }
