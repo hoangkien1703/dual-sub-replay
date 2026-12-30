@@ -13,9 +13,7 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class WebBrowserSessionTest {
-    private fun fakeActions(
-        translate: suspend (String, String, List<String>) -> List<String?> = { _, _, lines -> lines.map { "tr:$it" } },
-    ) =
+    private fun fakeActions(translate: (String, String, List<String>) -> List<String?> = { _, _, lines -> lines.map { "tr:$it" } }) =
         ExploreActions(
             transcribe = { _, _ -> AiSubtitlePart("", emptyList()) },
             translate = { src, tgt, lines -> translate(src, tgt, lines) },
@@ -76,10 +74,14 @@ class WebBrowserSessionTest {
         runTest(UnconfinedTestDispatcher()) {
             val firstReply = CompletableDeferred<Unit>()
             val actions =
-                fakeActions { _, _, lines ->
-                    if ("One" in lines) firstReply.await()
-                    lines.map { "tr:$it" }
-                }
+                ExploreActions(
+                    transcribe = { _, _ -> AiSubtitlePart("", emptyList()) },
+                    translate = { _, _, lines ->
+                        if ("One" in lines) firstReply.await()
+                        lines.map { "tr:$it" }
+                    },
+                    selectWord = {},
+                )
             val session = WebBrowserSession(actions, this, "en", "vi") {}
             session.onVideoState(true, 1000, 60_000, false)
             session.onTextTrackCues("en", """[{"s":0,"e":4000,"t":"One"}]""")
