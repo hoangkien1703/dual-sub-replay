@@ -60,5 +60,5 @@ Implemented
 
 ## Results (fill after implementation)
 
-- Implementation & deviations: pending
-- Validation (passed / failed / not run): pending
+- Implementation & deviations: implemented as planned, with a `24 dp` centered slot in Explore's Continue rows so web logos align evenly with Material icon rows.
+- Validation (passed / failed / not run): Python tool tests passed locally (`299` ran); unit tests (`WebTabIconsTest`), formatting/complexity/lint, Play bundle check, offline WebView test (`WebTabIconsWebViewTest`), and Compose Dark/Light screenshot tests (`YouTubeTabsUiTest`, `ExploreUiTest`) run in PR CI (see PR #624). Live websites on a real phone: not run.

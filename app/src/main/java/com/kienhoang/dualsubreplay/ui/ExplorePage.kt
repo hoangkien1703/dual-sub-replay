@@ -293,11 +293,13 @@ private fun ExploreFilesAndWeb(
                 TextButton(onClick = { onTab(tab.id) }) {
                     val webIcon = if (tab.webBrowser) rememberWebTabIcon(tab.url) else null
                     if (webIcon != null) {
-                        WebTabLogo(
-                            icon = webIcon,
-                            size = 22.dp,
-                            modifier = Modifier.testTag("explore_continue_tab_logo_${tab.id}"),
-                        )
+                        Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+                            WebTabLogo(
+                                icon = webIcon,
+                                size = 22.dp,
+                                modifier = Modifier.testTag("explore_continue_tab_logo_${tab.id}"),
+                            )
+                        }
                     } else {
                         Icon(if (tab.webBrowser) Icons.Default.Public else Icons.Default.OndemandVideo, null)
                     }

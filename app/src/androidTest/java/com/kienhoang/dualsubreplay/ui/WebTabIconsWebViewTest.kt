@@ -91,19 +91,23 @@ class WebTabIconsWebViewTest {
 
         WebTabIcons.pruneSync(context, emptySet())
         assertFalse("Pruning closed tabs must remove cached disk icon", expectedFile.exists())
-        assertTrue(WebTabIcons.iconDir(context).listFiles().orEmpty().isEmpty())
+        val remaining = WebTabIcons.iconDir(context).listFiles()
+        assertTrue(remaining.isNullOrEmpty())
     }
 
     private fun startFaviconServer(iconBytes: ByteArray): ServerSocket {
         val socket = ServerSocket(0, 8, InetAddress.getByName("127.0.0.1"))
         server = socket
         running.set(true)
-        Thread {
-            while (running.get()) {
-                val client = runCatching { socket.accept() }.getOrNull() ?: break
-                runCatching { client.use { serveFaviconRequest(it, iconBytes) } }
+        val worker =
+            Thread {
+                while (running.get()) {
+                    val client = runCatching { socket.accept() }.getOrNull() ?: break
+                    runCatching { client.use { serveFaviconRequest(it, iconBytes) } }
+                }
             }
-        }.apply { isDaemon = true }.start()
+        worker.isDaemon = true
+        worker.start()
         return socket
     }
 
@@ -120,16 +124,11 @@ class WebTabIconsWebViewTest {
         val out = socket.getOutputStream()
         val isIcon = requestLine.startsWith("GET /logo.png")
         val contentType = if (isIcon) "image/png" else "text/html; charset=utf-8"
-        val payload =
-            if (isIcon) {
-                iconBytes
-            } else {
-                (
-                    "<!doctype html><html><head><title>Local Site</title>" +
-                        "<link rel=\"icon\" type=\"image/png\" href=\"/logo.png\">" +
-                        "</head><body>Hello</body></html>"
-                ).toByteArray()
-            }
+        val html =
+            "<!doctype html><html><head><title>Local Site</title>" +
+                "<link rel=\"icon\" type=\"image/png\" href=\"/logo.png\">" +
+                "</head><body>Hello</body></html>"
+        val payload = if (isIcon) iconBytes else html.toByteArray()
         val header =
             "HTTP/1.1 200 OK\r\n" +
                 "Content-Type: $contentType\r\n" +
@@ -143,7 +142,8 @@ class WebTabIconsWebViewTest {
     private fun syntheticPngLogo(): ByteArray {
         val bitmap = Bitmap.createBitmap(32, 32, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(66, 133, 244) }
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        paint.color = Color.rgb(66, 133, 244)
         canvas.drawCircle(16f, 16f, 14f, paint)
         return ByteArrayOutputStream().use { out ->
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
