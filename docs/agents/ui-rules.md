@@ -13,6 +13,9 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   read. Names that phones, links and Anki rely on keep the old name for good: the GitHub repository, the website
   address, `DualSub-Replay.apk`, the package name, saved-data names, backup formats and the "DualSub Replay" Anki deck.
   Changing one loses people's words or breaks their updates; `tools/tests/test_app_names.py` checks them.
+- **The current logo stays until the owner says to switch** (owner, 2027-01-01). The owner has chosen a next version
+  of the logo for later; it is kept outside this repo. Until then, use today's logo for every icon, page and picture,
+  and don't swap, redraw or restyle it.
 
 ## Where things show
 
