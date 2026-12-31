@@ -8,7 +8,7 @@ for local files. Keep playback, language selection and file operations tied to t
 
 - Extract the portrait header and reuse the timeline with a local cursor, line loop, translations
   and replay action. Tapping a word or sentence must still act on the file. Scrolling back uses
-  the floating Now playing control. Keep the resize handle and allow closing and reopening the list.
+  the floating Now playing control. Keep the resize handle. Close into the logo bubble and tap it to reopen the list.
 - The gear opens the usual language, third line and visibility controls. Keep file management,
   confirmed removal, timing and explicit AI continuation available there. With no transcript,
   keep import and generation immediately available. Never spend AI quota on opening a menu.

@@ -192,9 +192,11 @@ class ExploreUiTest {
             composeRule.onAllNodes(hasText("Hello, how are you?")).fetchSemanticsNodes().isNotEmpty()
         }
         saveUiEvidence("explore-player-compact")
-        composeRule.onNodeWithTag("subtitle_panel_close").performClick()
+        saveUiMotion("explore-minimize", composeRule) {
+            composeRule.onNodeWithTag("subtitle_panel_close").performClick()
+        }
         composeRule.onNodeWithTag("explore_lines").assertDoesNotExist()
-        composeRule.onNodeWithTag("explore_reopen").performClick()
+        composeRule.onNodeWithTag("show_subtitles").assertIsDisplayed().performClick()
         composeRule.onNodeWithTag("explore_lines").assertIsDisplayed()
         composeRule.onNodeWithContentDescription(context.getString(R.string.player_subtitle_settings)).performClick()
         composeRule.onNodeWithTag("quick_language_settings").assertIsDisplayed()

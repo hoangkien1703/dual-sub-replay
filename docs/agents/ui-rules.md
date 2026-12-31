@@ -344,7 +344,7 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   [spec](../specs/2026-12-31-local-video-shared-panel.md)). Keep import and AI creation visible until
   there is a transcript. Then use the subtitle header, timeline, Now playing pill and gear popup.
   Put replacement and removal under Subtitle source, timing in the popup, and sizing and the local
-  study controls in the video menu. Keep the resize handle and a way to reopen a closed transcript.
+  study controls in the video menu. Keep the resize handle. Close into the floating logo and tap it to reopen.
 - Use one set of study controls for local and timed web captions. Keep floating, docked and transcript views available. Only start AI on an explicit request.
 - Show reader progress, empty pages, partial translations, matching languages and failures. A success indicator requires a rendered translation. Automatic reading is an explicit choice for one HTTPS host in the current browser session.
 - Explore web videos start in Floating. Tap the panel background for Quick settings,

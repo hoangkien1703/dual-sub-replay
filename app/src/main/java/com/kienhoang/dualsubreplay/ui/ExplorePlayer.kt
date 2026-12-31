@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -197,7 +198,7 @@ internal fun ColumnScope.ExploreVideo(
         }
     }
     CompositionLocalProvider(LocalPhraseSelection provides phraseSelection) {
-        Column(Modifier.weight(1f).fillMaxWidth().clearPhraseSelectionOnTapElsewhere(phraseSelection)) {
+        LocalVideoStack(study, big, phraseSelection) {
             LocalVideoPlayer(
                 layout = layout,
                 video = video,
@@ -209,7 +210,7 @@ internal fun ColumnScope.ExploreVideo(
                 pipOptions = pipOptions,
                 loopLine = study.loop.lineId != null,
                 onToggleLoopLine = { study.toggleLoop(segments, shiftedPositionMs(positionMs, session.subtitleOffsetMs)) },
-                modifier = if (big) Modifier.weight(1f) else Modifier.height(height.coerceIn(100f, maxHeight).dp),
+                modifier = if (big || !study.panel) Modifier.weight(1f) else Modifier.height(height.coerceIn(100f, maxHeight).dp),
                 onPlayer = { player = it },
                 onTick = { position, duration ->
                     playing = player?.isPlaying == true
@@ -220,7 +221,7 @@ internal fun ColumnScope.ExploreVideo(
                 onSave = onPosition,
                 onToggleFullscreen = onToggleFullscreen,
             )
-            if (!big) {
+            if (!big && study.panel) {
                 ExploreVideoPanel(
                     state,
                     session,
@@ -239,6 +240,24 @@ internal fun ColumnScope.ExploreVideo(
                     player?.pause()
                     actions.selectWord(localWordSelection(tap, source, session.target))
                 }
+            }
+        }
+    }
+}
+
+/** Keep the native video mounted when the list shrinks into the same logo bubble as YouTube. */
+@Composable
+private fun ColumnScope.LocalVideoStack(
+    study: ExploreStudy,
+    big: Boolean,
+    selection: PhraseSelectionController,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Box(Modifier.weight(1f).fillMaxWidth().clearPhraseSelectionOnTapElsewhere(selection)) {
+        Column(Modifier.fillMaxSize(), content = content)
+        if (!big && !study.panel) {
+            CompositionLocalProvider(LocalBubbleArrivalPulse provides 1) {
+                MovableSubtitleFab(onClick = { study.panel = true })
             }
         }
     }
@@ -268,19 +287,33 @@ private fun ColumnScope.ExploreVideoPanel(
         }
         return
     }
-    if (!study.panel) {
-        TextButton(
-            onClick = { study.panel = true },
-            modifier = Modifier.align(Alignment.CenterHorizontally).testTag("explore_reopen"),
-        ) { Text(stringResource(R.string.player_show_dual_subtitles)) }
-        return
+    val minimize = rememberSubtitleMinimizeState()
+    val scope = rememberCoroutineScope()
+    Column(Modifier.weight(1f).fillMaxWidth().subtitleMinimizeEffect(minimize)) {
+        LocalSubtitleHeader(state, session, actions, onPlayerSettings) {
+            minimize.minimize(scope) { study.panel = false }
+        }
+        if (session.translationFailed) RetrySubtitles(session::translateMissing)
+        if (segments.isEmpty()) {
+            NoLocalSubtitles()
+        } else {
+            LocalTimeline(state, session, study, actions, segments, active, playing, onSeek, onWord)
+        }
     }
-    LocalSubtitleHeader(state, session, actions, onPlayerSettings, onHide = { study.panel = false })
-    if (session.translationFailed) RetrySubtitles(session::translateMissing)
-    if (segments.isEmpty()) {
-        NoLocalSubtitles()
-        return
-    }
+}
+
+@Composable
+private fun ColumnScope.LocalTimeline(
+    state: DualSubUiState,
+    session: ExploreSession,
+    study: ExploreStudy,
+    actions: ExploreActions,
+    segments: List<SubtitleSegment>,
+    active: Int,
+    playing: Boolean,
+    onSeek: (Long) -> Unit,
+    onWord: (WordTap) -> Unit,
+) {
     val source = session.spoken?.let(TranslationLanguages::normalize)
     study.selection?.let { line -> StudySelection(line, source, session.target, onWord) { study.selection = null } }
     val third = thirdStudyLines(state, source, session.target, segments, active, actions)
