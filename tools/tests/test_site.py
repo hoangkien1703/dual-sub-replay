@@ -2,6 +2,7 @@
 
 import json
 import re
+import struct
 import sys
 import unittest
 import xml.etree.ElementTree as ET
@@ -156,6 +157,31 @@ class SiteTest(unittest.TestCase):
                 self.assertEqual([url], canonical)
                 self.assertEqual(url, page.meta.get("og:url"))
                 self.assertTrue(page.meta.get("og:image", "").startswith(BASE_URL + "images/"))
+
+    def test_every_page_offers_a_search_result_icon(self):
+        """Google Search reads PNG and ICO site icons, not SVG, and wants a square larger than 48x48.
+
+        The 48 and 192 sizes are drawn from favicon.svg, the real logo with the wave. Only 16 and 32
+        come from the simpler favicon-tiny.svg, because the wave blurs there. Redraw: tools/search_icons.py.
+        """
+        png = (SITE / "favicon-192.png").read_bytes()
+        self.assertEqual(b"\x89PNG\r\n\x1a\n", png[:8])
+        self.assertEqual((192, 192), struct.unpack(">II", png[16:24]))
+        ico = (SITE / "favicon.ico").read_bytes()
+        self.assertEqual((0, 1, 3), struct.unpack("<HHH", ico[:6]))
+        self.assertEqual([16, 32, 48], sorted(ico[6 + 16 * i] for i in range(3)))
+        checked = 0
+        for path in sorted(SITE.rglob("*.html")):
+            page = parse(path.relative_to(SITE))
+            icons = [link["href"] for link in page.links if link.get("rel") == "icon"]
+            if not icons:
+                continue  # The embedded demo and Google's ownership file have no icon.
+            with self.subTest(path=str(path.relative_to(SITE))):
+                files = [(path.parent / href).resolve() for href in icons]
+                self.assertIn((SITE / "favicon-192.png").resolve(), files)
+                self.assertIn((SITE / "favicon.ico").resolve(), files)
+                checked += 1
+        self.assertGreaterEqual(checked, len(PAGES))
 
     def test_home_hreflang_alternates_are_reciprocal(self):
         expected = {
