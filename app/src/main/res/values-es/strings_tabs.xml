@@ -28,4 +28,13 @@
     <string name="tabs_different_accounts_description">Añade «Nueva pestaña con otra cuenta» en Pestañas. Las cuentas 2 y 3 guardan cada una su propio inicio de sesión de Google; la cuenta 1 es la de siempre. Desactivado: todas las pestañas usan la cuenta 1.</string>
     <string name="tabs_different_accounts_unsupported">Para usar distintas cuentas de Google hace falta un Android System WebView más reciente. Actualízalo desde Google Play.</string>
     <string name="tabs_name_web_browser">Navegador web</string>
+    <string name="tabs_new_tab_default_title">Al abrir una nueva pestaña</string>
+    <string name="tabs_new_tab_default_description">Elige qué se abre al tocar Nueva pestaña. Mantén pulsado Nueva pestaña para elegir otra opción en cualquier momento.</string>
+    <string name="tabs_new_tab_start_page">Página de inicio</string>
+    <string name="tabs_new_tab_more_options">Más opciones de nueva pestaña</string>
+    <string name="tabs_start_youtube_title">YouTube</string>
+    <string name="tabs_start_youtube_body">Ver vídeos con subtítulos dobles</string>
+    <string name="tabs_start_web_body">Leer novelas ligeras, artículos o ver vídeos web</string>
+    <string name="tabs_start_bookmarks">Marcadores</string>
+    <string name="tabs_start_go">Ir</string>
 </resources>

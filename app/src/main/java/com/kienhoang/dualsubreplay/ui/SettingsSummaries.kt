@@ -64,6 +64,7 @@ internal data class SettingsSummaryState(
     val study: StudySettings = StudySettings(),
     val overlayInFullscreen: Boolean = true,
     val ads: AdSkipSettings = AdSkipSettings(),
+    val newTabDefault: NewTabDefault = NewTabDefault.START_PAGE,
     val differentTabAccounts: Boolean = false,
     /** The running Sleep timer, null when it is off; [sleepTimerMinutesLeft] while minutes run. */
     val sleepTimer: SleepTimerChoice? = null,
@@ -141,7 +142,10 @@ internal fun settingsSectionSummary(
                 SummaryPart.Value(R.string.ads_skip_sponsors_title, onOff(state.ads.skipSponsors)),
             )
         MoreSettingsSection.TABS ->
-            listOf(SummaryPart.Value(R.string.tabs_different_accounts_title, onOff(state.differentTabAccounts)))
+            buildList {
+                if (!playStore) add(SummaryPart.Value(R.string.tabs_new_tab_default_title, state.newTabDefault.labelRes))
+                add(SummaryPart.Value(R.string.tabs_different_accounts_title, onOff(state.differentTabAccounts)))
+            }
         MoreSettingsSection.PLAYBACK -> playbackSummary(state)
         MoreSettingsSection.EXPLORE_PIP, MoreSettingsSection.EXPLORE_PIP_SUBTITLES -> exploreSummary(section, state)
         MoreSettingsSection.EXPLORE_MODS -> listOf(SummaryPart.Label(state.modTier.labelRes))
@@ -315,6 +319,7 @@ internal fun <T> rememberStoredSetting(
 internal fun rememberSettingsSummaryState(pageValues: SettingsSummaryState): SettingsSummaryState {
     val study by rememberStudySettings()
     val ads by rememberAdSkipSettings()
+    val newTabDefault by rememberNewTabDefault()
     val differentTabAccounts by rememberDifferentTabAccounts()
     val tvLayout by rememberTvLayout()
     val betaSites by rememberBetaSitesOn()
@@ -348,6 +353,7 @@ internal fun rememberSettingsSummaryState(pageValues: SettingsSummaryState): Set
         study = study,
         overlayInFullscreen = overlayInFullscreen,
         ads = ads,
+        newTabDefault = newTabDefault,
         differentTabAccounts = differentTabAccounts,
         autoPip = autoPip,
         pipCaptions = pipCaptions,

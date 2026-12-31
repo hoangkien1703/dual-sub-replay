@@ -205,6 +205,7 @@ internal enum class AiSetting(
     ALWAYS_SKIP_SPONSORS("always_skip_sponsors"),
 
     /** Settings → YouTube tabs (2026-10-27). */
+    NEW_TAB_DEFAULT("new_tab_default", listOf("start_page", "youtube", "web_browser")),
     DIFFERENT_TAB_ACCOUNTS("different_tab_accounts"),
 
     /** Settings → Playback (2026-11-16). */
@@ -246,6 +247,7 @@ private val AI_SETTINGS_NOT_IN_PLAY_BUILD =
         AiSetting.SKIP_ADS,
         AiSetting.SKIP_SPONSORS,
         AiSetting.ALWAYS_SKIP_SPONSORS,
+        AiSetting.NEW_TAB_DEFAULT,
         AiSetting.UPDATE_REMINDERS,
         AiSetting.APP_AUTO_UPDATE,
         AiSetting.BILIBILI,
@@ -958,6 +960,11 @@ internal fun aiSettingValues(setting: AiSetting): String =
             choiceList(setting.choices) +
                 " (with skip_sponsors on, a seek, a tapped line or a replay that lands in a sponsor part also jumps to its " +
                 "end, so sponsor parts never play; off by default)"
+        AiSetting.NEW_TAB_DEFAULT ->
+            choiceList(setting.choices) +
+                " (New tab opens: what tapping New tab under Tabs opens — start_page shows YouTube, Browse the web, search " +
+                "and bookmarks; youtube opens YouTube directly; web_browser opens Google in Browse the web directly; " +
+                "start_page by default)"
         AiSetting.DIFFERENT_TAB_ACCOUNTS ->
             choiceList(setting.choices) +
                 " (Use different Google accounts: adds New tab with another account under Tabs in the menu, where a tab " +

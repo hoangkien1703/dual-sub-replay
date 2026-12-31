@@ -304,4 +304,46 @@ class BrowserTabsTest {
         assertEquals(video, onlyWebsites.active?.url)
         assertFalse(onlyWebsites.active!!.webBrowser)
     }
+
+    @Test
+    fun startPageTabsSurviveRestartAndAreDroppedInPlayBuild() {
+        val withStart = tabs(video).opened("", startPage = true)!!
+        assertEquals(2, withStart.tabs.size)
+        assertTrue(withStart.active!!.startPage)
+        assertFalse(withStart.active!!.webBrowser)
+        assertEquals(BrowserTabKind.START_PAGE, browserTabKind(withStart.active!!))
+        assertEquals(withStart, decodeBrowserTabs(encodeBrowserTabs(withStart), webBrowserBuilt = true))
+
+        val afterCrash = initialBrowserTabs(encodeBrowserTabs(withStart), lastUrl = video, afterCrash = true)
+        if (WEB_BROWSER_BUILT) {
+            assertTrue(afterCrash.active!!.startPage)
+        } else {
+            assertEquals(YOUTUBE_HOME_URL, afterCrash.active?.url)
+        }
+
+        val playKept = decodeBrowserTabs(encodeBrowserTabs(withStart), webBrowserBuilt = false)!!
+        assertEquals(listOf(video), playKept.tabs.map { it.url })
+        assertEquals(playKept.tabs.single(), playKept.active)
+    }
+
+    @Test
+    fun readyForVideoPageReplacesActiveStartPageInPlace() {
+        val start = tabs(search).opened("", startPage = true)!!
+        val opened = start.readyForVideoPage(video)
+        assertEquals(2, opened.tabs.size)
+        assertEquals(start.activeId, opened.activeId)
+        assertFalse(opened.active!!.startPage)
+        assertFalse(opened.active!!.webBrowser)
+        assertEquals(video, opened.active?.url)
+    }
+
+    @Test
+    fun storedNewTabDefaultDefaultsToStartPageInGitHubAndYouTubeInPlay() {
+        assertEquals(NewTabDefault.START_PAGE, storedNewTabDefault(null, webBrowserBuilt = true))
+        assertEquals(NewTabDefault.START_PAGE, storedNewTabDefault("unknown", webBrowserBuilt = true))
+        assertEquals(NewTabDefault.YOUTUBE, storedNewTabDefault("youtube", webBrowserBuilt = true))
+        assertEquals(NewTabDefault.WEB_BROWSER, storedNewTabDefault("web_browser", webBrowserBuilt = true))
+        assertEquals(NewTabDefault.YOUTUBE, storedNewTabDefault("start_page", webBrowserBuilt = false))
+        assertEquals(NewTabDefault.YOUTUBE, storedNewTabDefault("web_browser", webBrowserBuilt = false))
+    }
 }

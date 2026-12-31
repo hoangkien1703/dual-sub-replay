@@ -89,4 +89,7 @@
     <string name="explore_length_under">Di bawah %1$d mnt</string>
     <string name="explore_length_between">%1$d–%2$d mnt</string>
     <string name="explore_length_over">%1$d mnt atau lebih</string>
+    <string name="web_browser_use_main_youtube">Gunakan YouTube utama untuk subtitle ganda lengkap</string>
+    <string name="web_browser_open_in_youtube">Buka</string>
+    <string name="web_browser_dismiss_youtube_prompt">Tutup</string>
 </resources>

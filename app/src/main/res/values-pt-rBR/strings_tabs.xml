@@ -28,4 +28,13 @@
     <string name="tabs_different_accounts_description">Adiciona “Nova aba com outra conta” em Abas. As contas 2 e 3 guardam cada uma o próprio login do Google; a conta 1 é a de sempre. Desativado: todas as abas usam a conta 1.</string>
     <string name="tabs_different_accounts_unsupported">Contas do Google diferentes precisam de um Android System WebView mais novo. Atualize-o pelo Google Play para usar.</string>
     <string name="tabs_name_web_browser">Navegador da web</string>
+    <string name="tabs_new_tab_default_title">Nova aba abre</string>
+    <string name="tabs_new_tab_default_description">Escolha o que abre ao tocar em Nova aba. Toque e segure Nova aba para escolher outra opção a qualquer momento.</string>
+    <string name="tabs_new_tab_start_page">Página inicial</string>
+    <string name="tabs_new_tab_more_options">Mais opções de nova aba</string>
+    <string name="tabs_start_youtube_title">YouTube</string>
+    <string name="tabs_start_youtube_body">Assista a vídeos com legendas duplas</string>
+    <string name="tabs_start_web_body">Leia light novels, artigos ou assista a vídeos na web</string>
+    <string name="tabs_start_bookmarks">Favoritos</string>
+    <string name="tabs_start_go">Ir</string>
 </resources>

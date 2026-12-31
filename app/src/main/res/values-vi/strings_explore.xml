@@ -89,4 +89,7 @@
     <string name="explore_length_under">Dưới %1$d phút</string>
     <string name="explore_length_between">%1$d–%2$d phút</string>
     <string name="explore_length_over">Từ %1$d phút trở lên</string>
+    <string name="web_browser_use_main_youtube">Dùng YouTube chính để có đầy đủ phụ đề song ngữ</string>
+    <string name="web_browser_open_in_youtube">Mở</string>
+    <string name="web_browser_dismiss_youtube_prompt">Đóng</string>
 </resources>

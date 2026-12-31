@@ -89,4 +89,7 @@
     <string name="explore_length_under">%1$d分未満</string>
     <string name="explore_length_between">%1$d～%2$d分</string>
     <string name="explore_length_over">%1$d分以上</string>
+    <string name="web_browser_use_main_youtube">完全な二言語字幕を使うにはメインの YouTube で開きます</string>
+    <string name="web_browser_open_in_youtube">開く</string>
+    <string name="web_browser_dismiss_youtube_prompt">閉じる</string>
 </resources>

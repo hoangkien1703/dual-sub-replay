@@ -976,7 +976,7 @@ private fun DualSubExperience(
 private fun isNonYouTubeTab(
     activeTab: BrowserTab?,
     exploreActions: ExploreActions?,
-): Boolean = activeTab == null || (activeTab.webBrowser && exploreActions != null)
+): Boolean = activeTab == null || (activeTab.startPage && WEB_BROWSER_BUILT) || (activeTab.webBrowser && exploreActions != null)
 
 @Composable
 private fun NonYouTubeTabPane(
@@ -989,12 +989,20 @@ private fun NonYouTubeTabPane(
     webSettings: WebVideoSettings,
     modifier: Modifier = Modifier,
 ) {
-    if (activeTab == null || exploreActions == null) {
-        EmptyTabsPage(
-            onOpenNewTab = { tabActions.openNew(MAIN_TAB_ACCOUNT) },
-            modifier = modifier,
-            onOpenSite = { url -> tabActions.openSite(url) },
-        )
+    if (activeTab == null || activeTab.startPage || exploreActions == null) {
+        if (WEB_BROWSER_BUILT) {
+            NewTabStartPage(
+                onOpenYouTube = tabActions.chooseYouTube,
+                onOpenWeb = tabActions.chooseWeb,
+                modifier = modifier,
+            )
+        } else {
+            EmptyTabsPage(
+                onOpenNewTab = { tabActions.openNew(MAIN_TAB_ACCOUNT) },
+                modifier = modifier,
+                onOpenSite = { url -> tabActions.openSite(url) },
+            )
+        }
     } else {
         key(activeTab.id, account) {
             WebBrowserScreen(
@@ -1006,6 +1014,7 @@ private fun NonYouTubeTabPane(
                 onPageChanged = onWebBrowserPageChanged,
                 onPageTitle = tabActions.pageTitle,
                 settings = webSettings,
+                onOpenInMainYouTube = tabActions.openFromWebInYouTube,
                 modifier = modifier,
             )
         }

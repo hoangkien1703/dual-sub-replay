@@ -303,6 +303,7 @@ class SubtitleWordHighlightTest {
                 ALWAYS_SKIP_SPONSORS_PREFERENCE,
                 RECENT_TARGET_LANGUAGES_PREFERENCE,
                 DIFFERENT_TAB_ACCOUNTS_PREFERENCE,
+                NEW_TAB_DEFAULT_PREFERENCE,
                 *PIP_KEYS.toTypedArray(),
                 SLEEP_TIMER_QUICK_PREFERENCE,
                 WHOLE_TRANSCRIPT_PREFERENCE,

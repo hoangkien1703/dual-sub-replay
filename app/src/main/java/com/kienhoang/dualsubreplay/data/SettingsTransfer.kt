@@ -223,6 +223,7 @@ internal val SETTING_SPECS: Map<String, SettingSpec> =
         "beta_read_text_on_video" to share(B),
         "beta_bilibili_opened" to backup(B),
         "beta_bilibili_tv_opened" to backup(B),
+        "new_tab_default" to share(S),
         // AI: backups only, so a shared link can never turn on anything that uses an API key.
         "ai_subtitle_translation" to backup(B),
         "ai_subtitle_translation_only" to backup(B),

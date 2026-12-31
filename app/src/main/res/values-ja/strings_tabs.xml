@@ -28,4 +28,13 @@
     <string name="tabs_different_accounts_description">「タブ」に「別のアカウントで新しいタブ」を追加します。アカウント 2 と 3 はそれぞれ別の Google ログインを保持し、アカウント 1 はいつものアカウントです。オフ: すべてのタブがアカウント 1 を使います。</string>
     <string name="tabs_different_accounts_unsupported">別々の Google アカウントを使うには、新しい Android System WebView が必要です。Google Play で更新してください。</string>
     <string name="tabs_name_web_browser">ウェブブラウザ</string>
+    <string name="tabs_new_tab_default_title">新しいタブで開くページ</string>
+    <string name="tabs_new_tab_default_description">「新しいタブ」をタップしたときに開くページを選びます。長押しすると毎回選べます。</string>
+    <string name="tabs_new_tab_start_page">スタートページ</string>
+    <string name="tabs_new_tab_more_options">新しいタブのオプション</string>
+    <string name="tabs_start_youtube_title">YouTube</string>
+    <string name="tabs_start_youtube_body">二言語字幕で動画を見る</string>
+    <string name="tabs_start_web_body">ライトノベルや記事を読む・ウェブ動画を見る</string>
+    <string name="tabs_start_bookmarks">ブックマーク</string>
+    <string name="tabs_start_go">開く</string>
 </resources>
