@@ -43,6 +43,10 @@
         "body": "Repita qualquer frase, toque numa palavra para ver o significado e salve palavras para revisar depois."
       },
       {
+        "title": "Assista aos seus próprios vídeos",
+        "body": "Abra um vídeo salvo no celular e adicione o arquivo de legenda, ou deixe a IA escrever as legendas com sua chave gratuita do Gemini. Só na versão do GitHub (beta)."
+      },
+      {
         "title": "Por que fazer login com o Google?",
         "body": "É opcional e só existe na versão do Google Play. O Linami usa os dados da sua conta do Google só para fazer seu login e sincronizar suas palavras salvas, progresso e configurações entre seus aparelhos.",
         "link": "Política de privacidade"
@@ -59,6 +63,7 @@
     "github_items": [
       "Traduz online para 102 idiomas, ou no celular para 59.",
       "Explorar e Mods (beta).",
+      "Reproduz vídeos e arquivos de áudio salvos no celular, com legendas duplas (beta).",
       "Letras reais de músicas, ajuda com IA e legendas ao vivo com IA.",
       "Toca com a tela desligada e funciona na Android TV (beta)."
     ],

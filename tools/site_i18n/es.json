@@ -43,6 +43,10 @@
         "body": "Repite cualquier frase, toca una palabra para ver su significado y guarda palabras para repasarlas después."
       },
       {
+        "title": "Mira tus propios vídeos",
+        "body": "Abre un vídeo guardado en tu teléfono y añade su archivo de subtítulos, o deja que la IA los escriba con tu clave gratuita de Gemini. Solo en la versión de GitHub (beta)."
+      },
+      {
         "title": "¿Por qué iniciar sesión con Google?",
         "body": "Es opcional y solo está en la versión de Google Play. Linami usa los datos de tu cuenta de Google solo para iniciar tu sesión y sincronizar tus palabras guardadas, tu progreso y tus ajustes entre tus dispositivos.",
         "link": "Política de privacidad"
@@ -59,6 +63,7 @@
     "github_items": [
       "Traduce en línea a 102 idiomas, o en el teléfono a 59.",
       "Explorar y Mods (beta).",
+      "Reproduce vídeos y archivos de audio guardados en tu teléfono, con subtítulos dobles (beta).",
       "Letras reales de canciones, ayuda con IA y subtítulos en directo con IA.",
       "Suena con la pantalla apagada y funciona en Android TV (beta)."
     ],

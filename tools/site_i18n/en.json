@@ -43,6 +43,10 @@
         "body": "Replay any sentence, tap a word to see its meaning, and save words to review later."
       },
       {
+        "title": "Watch your own videos",
+        "body": "Open a video saved on your phone and add its subtitle file, or let AI write the subtitles with your own free Gemini key. Only in the GitHub version (beta)."
+      },
+      {
         "title": "Why Google sign-in?",
         "body": "It is optional and only in the Google Play version. Linami uses your Google account details only to sign you in and keep your saved words, progress and settings in sync between your devices.",
         "link": "Privacy policy"
@@ -59,6 +63,7 @@
     "github_items": [
       "Translates online into 102 languages, or on your phone into 59.",
       "Explore and Mods (beta).",
+      "Plays videos and sound files saved on your phone, with dual subtitles (beta).",
       "Real song lyrics, AI help and AI live captions.",
       "Plays with the screen off, and works on Android TV (beta)."
     ],
