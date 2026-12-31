@@ -960,11 +960,6 @@ internal fun aiSettingValues(setting: AiSetting): String =
             choiceList(setting.choices) +
                 " (with skip_sponsors on, a seek, a tapped line or a replay that lands in a sponsor part also jumps to its " +
                 "end, so sponsor parts never play; off by default)"
-        AiSetting.NEW_TAB_DEFAULT ->
-            choiceList(setting.choices) +
-                " (New tab opens: what tapping New tab under Tabs opens — start_page shows YouTube, Browse the web, search " +
-                "and bookmarks; youtube opens YouTube directly; web_browser opens Google in Browse the web directly; " +
-                "start_page by default)"
         AiSetting.DIFFERENT_TAB_ACCOUNTS ->
             choiceList(setting.choices) +
                 " (Use different Google accounts: adds New tab with another account under Tabs in the menu, where a tab " +
@@ -1087,6 +1082,11 @@ private fun otherSettingValues(setting: AiSetting): String =
 /** What the Word learning and other settings [otherSettingValues] doesn't list take. */
 private fun wordLearningSettingValues(setting: AiSetting): String =
     when (setting) {
+        AiSetting.NEW_TAB_DEFAULT ->
+            choiceList(setting.choices) +
+                " (New tab opens: what tapping New tab under Tabs opens — start_page shows YouTube, Browse the web, search " +
+                "and bookmarks; youtube opens YouTube directly; web_browser opens Google in Browse the web directly; " +
+                "start_page by default)"
         AiSetting.SUBTITLE_READING_GUIDES ->
             choiceList(setting.choices) +
                 " (Reading guides: shows Japanese furigana over kanji and Chinese pinyin over hanzi in original subtitle " +

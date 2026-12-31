@@ -151,38 +151,10 @@ internal fun WebBrowserScreen(
     var canGoForward by remember { mutableStateOf(false) }
     var loadProgress by remember { mutableIntStateOf(100) }
     var fullscreenSession by remember { mutableStateOf<GeneralWebFullscreen?>(null) }
-    var handledNavId by remember { mutableLongStateOf(navigationRequestId) }
 
     val onMainYouTube = isMainYouTubePromptUrl(loadedUrl)
-    LaunchedEffect(onMainYouTube) {
-        if (!onMainYouTube) dismissedYouTubePrompt = false
-    }
-
     val onScreen = remember { MutableStateFlow(true) }
-
-    val session =
-        remember(account, exploreActions) {
-            lateinit var reader: WebBrowserSession
-            reader =
-                WebBrowserSession(
-                    actions = exploreActions,
-                    scope = scope,
-                    initialSource = state.sourcePreference,
-                    initialTarget = state.targetLanguage,
-                    onApplyBilingualDom = { map ->
-                        val run =
-                            map.keys
-                                .first()
-                                .substringBefore('_')
-                                .toIntOrNull()
-                        webViewRef?.evaluateJavascript(applyBilingualTranslationsScript(map)) { count ->
-                            if (run != null) reader.onRendered(run, count.toIntOrNull() ?: 0)
-                        }
-                    },
-                )
-            reader
-        }
-
+    val session = rememberWebBrowserSession(account, exploreActions, state, scope) { webViewRef }
     val webView =
         remember(account, session) {
             createGeneralWebView(
@@ -206,34 +178,19 @@ internal fun WebBrowserScreen(
             )
         }
     webViewRef = webView
-    val dark = !appThemeIsLight()
-    LaunchedEffect(webView, session.readerRun) {
-        if (session.bilingualReadEnabled) {
-            webView.evaluateJavascript(readerScript(session.readerRun, session.readerMode, session.readerScale, dark), null)
-        } else {
-            webView.evaluateJavascript(WEB_BILINGUAL_READER_DISABLE_SCRIPT, null)
-        }
-    }
-
-    LaunchedEffect(navigationRequestId, initialUrl, webView) {
-        if (navigationRequestId == handledNavId) return@LaunchedEffect
-        handledNavId = navigationRequestId
-        val target = initialUrl.takeIf(::isWebBrowserUrl) ?: WEB_BROWSER_HOME_URL
-        addressText = target
-        loadedUrl = target
-        session.onPageNavigated()
-        webView.loadUrl(target)
-    }
-
-    WebBrowserLifecycle(
+    WebBrowserEffects(
         webView = webView,
-        state = state,
         session = session,
-        onScreen = onScreen,
-        fullscreenSession = fullscreenSession,
-        canGoBack = canGoBack,
+        initialUrl = initialUrl,
+        navigationRequestId = navigationRequestId,
+        onMainYouTube = onMainYouTube,
+        onResetDismissed = { dismissedYouTubePrompt = false },
+        onTargetLoaded = {
+            addressText = it
+            loadedUrl = it
+        },
     )
-
+    WebBrowserLifecycle(webView, state, session, onScreen, fullscreenSession, canGoBack)
     WebPhraseSelection(webView, session, state.autoPronounce) { transport ->
         WebBrowserContent(
             settings = settings,
@@ -261,6 +218,68 @@ internal fun WebBrowserScreen(
         )
     }
 }
+
+@Composable
+private fun WebBrowserEffects(
+    webView: WebView,
+    session: WebBrowserSession,
+    initialUrl: String,
+    navigationRequestId: Long,
+    onMainYouTube: Boolean,
+    onResetDismissed: () -> Unit,
+    onTargetLoaded: (String) -> Unit,
+) {
+    var handledNavId by remember { mutableLongStateOf(navigationRequestId) }
+    val dark = !appThemeIsLight()
+    LaunchedEffect(onMainYouTube) {
+        if (!onMainYouTube) onResetDismissed()
+    }
+    LaunchedEffect(webView, session.readerRun) {
+        if (session.bilingualReadEnabled) {
+            webView.evaluateJavascript(readerScript(session.readerRun, session.readerMode, session.readerScale, dark), null)
+        } else {
+            webView.evaluateJavascript(WEB_BILINGUAL_READER_DISABLE_SCRIPT, null)
+        }
+    }
+    LaunchedEffect(navigationRequestId, initialUrl, webView) {
+        if (navigationRequestId == handledNavId) return@LaunchedEffect
+        handledNavId = navigationRequestId
+        val target = initialUrl.takeIf(::isWebBrowserUrl) ?: WEB_BROWSER_HOME_URL
+        onTargetLoaded(target)
+        session.onPageNavigated()
+        webView.loadUrl(target)
+    }
+}
+
+@Composable
+private fun rememberWebBrowserSession(
+    account: Int,
+    exploreActions: ExploreActions,
+    state: DualSubUiState,
+    scope: kotlinx.coroutines.CoroutineScope,
+    webViewProvider: () -> WebView?,
+): WebBrowserSession =
+    remember(account, exploreActions) {
+        lateinit var reader: WebBrowserSession
+        reader =
+            WebBrowserSession(
+                actions = exploreActions,
+                scope = scope,
+                initialSource = state.sourcePreference,
+                initialTarget = state.targetLanguage,
+                onApplyBilingualDom = { map ->
+                    val run =
+                        map.keys
+                            .first()
+                            .substringBefore('_')
+                            .toIntOrNull()
+                    webViewProvider()?.evaluateJavascript(applyBilingualTranslationsScript(map)) { count ->
+                        if (run != null) reader.onRendered(run, count.toIntOrNull() ?: 0)
+                    }
+                },
+            )
+        reader
+    }
 
 /**
  * The tap bar for a web page's subtitles, with the page's own video, languages and lines: the app's

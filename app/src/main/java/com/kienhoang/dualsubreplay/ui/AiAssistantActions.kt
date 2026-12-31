@@ -290,7 +290,6 @@ private fun aiStoredSettingValue(
         AiSetting.SKIP_ADS -> onOff(stored.adSkip.skipAds)
         AiSetting.SKIP_SPONSORS -> onOff(stored.adSkip.skipSponsors)
         AiSetting.ALWAYS_SKIP_SPONSORS -> onOff(stored.adSkip.alwaysSkipSponsors)
-        AiSetting.NEW_TAB_DEFAULT -> stored.newTabDefault
         AiSetting.DIFFERENT_TAB_ACCOUNTS -> onOff(stored.differentTabAccounts)
         AiSetting.TV_LAYOUT -> onOff(stored.tvLayout)
         else -> aiWordSettingValue(stored, setting) ?: aiStudySettingValue(stored.study, setting)
@@ -313,6 +312,7 @@ private fun aiWordSettingValue(
         AiSetting.TAP_BAR_WORD_FORM -> onOff(stored.tapBarWordForm)
         AiSetting.OTHER_MEANINGS -> onOff(stored.otherMeanings)
         AiSetting.LINKED_WORDS -> onOff(stored.linkedWords)
+        AiSetting.NEW_TAB_DEFAULT -> stored.newTabDefault
         AiSetting.SLEEP_TIMER_QUICK -> onOff(stored.sleepTimerInQuickSettings)
         AiSetting.WHOLE_TRANSCRIPT -> onOff(stored.wholeTranscript)
         AiSetting.BILIBILI -> onOff(stored.bilibili)
@@ -795,7 +795,6 @@ internal class AppAiActions(
             AiSetting.PHONE_VOICE -> editor.putBoolean(PHONE_VOICE_PREFERENCE, on)
             AiSetting.MEANING_IN_CONTEXT -> editor.putBoolean(MEANING_IN_CONTEXT_PREFERENCE, on)
             AiSetting.MEANING_ORDER -> editor.putString(MEANING_ORDER_PREFERENCE, storedMeaningOrder(value))
-            AiSetting.NEW_TAB_DEFAULT -> editor.putString(NEW_TAB_DEFAULT_PREFERENCE, storedNewTabDefault(value).storageValue)
             AiSetting.PREPARE_MEANINGS -> editor.putBoolean(PREPARE_MEANINGS_PREFERENCE, on)
             AiSetting.AI_WORD_MATCHING -> editor.putBoolean(AI_WORD_MATCHING_PREFERENCE, on)
             AiSetting.TRANSLATE_AGAIN -> editor.putBoolean(TRANSLATE_AGAIN_PREFERENCE, on)
@@ -865,6 +864,7 @@ internal class AppAiActions(
         value: String,
     ): Boolean {
         when (setting) {
+            AiSetting.NEW_TAB_DEFAULT -> editor.putString(NEW_TAB_DEFAULT_PREFERENCE, storedNewTabDefault(value).storageValue)
             AiSetting.STUDY_REPEAT_PAUSE -> editor.putString(STUDY_REPEAT_PAUSE_PREFERENCE, storedRepeatPause(value).storageValue)
             AiSetting.LISTEN_FIRST_REPLAY -> editor.putBoolean(STUDY_LISTEN_REPLAY_PREFERENCE, value == "on")
             AiSetting.LISTEN_HIDDEN_PLAYS ->
@@ -1070,11 +1070,6 @@ internal class AppAiActions(
             AiSetting.SKIP_ADS -> switch(R.string.ads_skip_ads_title, value)
             AiSetting.SKIP_SPONSORS -> switch(R.string.ads_skip_sponsors_title, value)
             AiSetting.ALWAYS_SKIP_SPONSORS -> switch(R.string.ads_always_skip_sponsors_title, value)
-            AiSetting.NEW_TAB_DEFAULT ->
-                named(
-                    R.string.tabs_new_tab_default_title,
-                    string(storedNewTabDefault(value, webBrowserBuilt = true).labelRes),
-                )
             AiSetting.DIFFERENT_TAB_ACCOUNTS -> switch(R.string.tabs_different_accounts_title, value)
             AiSetting.SLEEP_TIMER_QUICK -> switch(R.string.sleep_timer_quick_title, value)
             AiSetting.WHOLE_TRANSCRIPT -> switch(R.string.whole_transcript_title, value)
@@ -1088,6 +1083,11 @@ internal class AppAiActions(
         value: String,
     ): String =
         when (setting) {
+            AiSetting.NEW_TAB_DEFAULT ->
+                named(
+                    R.string.tabs_new_tab_default_title,
+                    string(storedNewTabDefault(value, webBrowserBuilt = true).labelRes),
+                )
             AiSetting.STUDY_REPEAT_PAUSE -> named(R.string.study_repeat_pause_title, string(storedRepeatPause(value).labelRes))
             AiSetting.HOLIDAY_EFFECTS -> switch(R.string.settings_holiday_effects_title, value)
             AiSetting.LISTEN_HIDDEN_PLAYS, AiSetting.LISTEN_SHOWN_PLAYS -> {
