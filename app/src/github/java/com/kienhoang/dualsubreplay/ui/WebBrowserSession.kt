@@ -34,15 +34,8 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
-import java.util.Locale
 
 internal const val WEB_BROWSER_LIVE_VIDEO_ID = "web_browser_live"
-
-/** Step size for subtitle timing sync nudges (`-0.5s` / `+0.5s`). */
-internal const val SUBTITLE_SYNC_STEP_MS = 500L
-
-/** Maximum subtitle timing offset in either direction (`±30s`). */
-internal const val SUBTITLE_SYNC_MAX_MS = 30_000L
 
 private const val MAX_WEB_TRANSLATE_BATCH = 40
 
@@ -66,25 +59,6 @@ internal enum class WebSubtitleTier(
     FILE(R.string.web_browser_subs_file),
     DOM(R.string.web_browser_subs_dom),
     LIVE_AI(R.string.web_browser_subs_live_ai),
-}
-
-/**
- * Applies a subtitle timing [offsetMs] to [positionMs] (clamped at 0).
- * Positive [offsetMs] shows cues earlier; negative [offsetMs] delays cues.
- */
-internal fun shiftedPositionMs(
-    positionMs: Long,
-    offsetMs: Long,
-): Long = (positionMs + offsetMs).coerceAtLeast(0L)
-
-/** Formats [offsetMs] as a compact signed second label such as `+0.5s`, `-1.0s`, or `0.0s`. */
-internal fun formatSubtitleOffset(offsetMs: Long): String {
-    val seconds = offsetMs / 1_000.0
-    return if (offsetMs > 0L) {
-        String.format(Locale.US, "+%.1fs", seconds)
-    } else {
-        String.format(Locale.US, "%.1fs", seconds)
-    }
 }
 
 /**

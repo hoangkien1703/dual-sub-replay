@@ -74,18 +74,21 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 
 ## Explore (videos on the phone)
 
-- **Explore sits in the side menu between Practice and Progress, in the GitHub build only** (owner pick 2026-12-19,
+- **Explore sits in the side menu between Practice and Progress** (owner pick 2026-12-19,
   "Start fresh PR" after the PR 484 review). It opens a full-screen page: an "Open local video or audio" card that uses
   Android's file picker (an audio file shows a music note where the picture would be), a "Browse the web" card that opens Explore's own web browser tab, and a Recent files list that remembers
-  where each file stopped. Keep it in the GitHub build until
-  the owner decides on Play.
+  where each file stopped.
+- **The Play build's Explore has the YouTube videos only** (owner, 2026-12-31: "update the Play store version to have
+  features we discussed like Explore"; [spec](../specs/2026-12-31-explore-shelves-in-play-build.md)): no tabs, no gear,
+  no files, no websites, no mods. Phone videos may come in a later Play update; the website browser and mods stay in
+  the GitHub build, and `tools/check_play_bundle.py` refuses a Play bundle that carries them.
 - **Explore is marked beta** (owner, 2026-12-19: "add the small “(beta)“ label to it next to "Explore""). A small
   "(beta)" follows the word Explore in the side menu and on the page's title, so people know it may still change.
 - **Explore has its own group in Settings** (owner, 2026-12-20: "i want the Explore in Setting become the whole new
   setting category, not just in "Video", because later we will have more setting for features in Explore"). The
   Explore group sits between Video and App, carries the same small "(beta)" after its heading, and holds one row per
   Explore feature: Floating window (PiP) and PiP subtitles today. New Explore settings go in this group as their own
-  rows, never under Video. Like Explore itself it is GitHub build only and is left out of the TV layout. The gear on
+  rows, never under Video. The group is GitHub build only and is left out of the TV layout. The gear on
   the Explore page opens Settings at this group.
 - **PiP never covers YouTube.** Automatic PiP is for Explore phone videos only. Don't force YouTube to keep playing in
   a floating window or add background-audio tricks for it (YouTube terms and Play policy).
@@ -128,9 +131,9 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   YouTube videos and Files & web, and reopens on the one left open. A label is only shown when we can explain it: the
   level is the one the video's makers give, on their own scale and never converted; for English without one it is
   measured from the words said. Pace is always measured from the captions. YouTube's picture is shown whole with
-  nothing drawn over it, and a tap opens the app's normal YouTube page, never a second player. GitHub build only until
-  the owner decides on Play. Videos are added with a PR to `remote-config/explore/`
-  ([how](../../remote-config/README.md#explores-videos)). Code: `ui/ExploreVideoShelves.kt` (github and play),
+  nothing drawn over it, and a tap opens the app's normal YouTube page, never a second player. Both
+  builds have the shelves; the Play build shows them without the tabs. Videos are added with a PR to `remote-config/explore/`
+  ([how](../../remote-config/README.md#explores-videos)). Code: `ui/ExploreVideoShelves.kt`,
   `data/ExploreVideos.kt`, `update/ExploreVideoList.kt`; tests `ExploreVideosTest`, `ExploreVideoShelvesUiTest`.
 - **Explore's filters are level buttons and one row of menus** (owner, 2026-12-27: "Build the filters";
   [spec](../specs/2026-12-27-explore-video-filters.md)). Levels are buttons, never an A1 to C1 slider: each language

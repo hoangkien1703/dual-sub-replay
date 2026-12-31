@@ -139,9 +139,9 @@ private val VideoPace.labelRes: Int
         }
 
 /**
- * Explore's home in the GitHub build: YouTube videos sorted by level and topic on one tab, the phone's files and the
- * web on the other (docs/specs/2026-12-24-explore-video-shelves.md). A tapped video opens in the app's normal YouTube
- * page, where subtitles and study tools work.
+ * Explore's home: YouTube videos sorted by level and topic on one tab, the phone's files and the web on the other
+ * (docs/specs/2026-12-24-explore-video-shelves.md). The Play build has no [files], so it shows the videos alone. A
+ * tapped video opens in the app's normal YouTube page, where subtitles and study tools work.
  */
 @Composable
 internal fun ExploreHomeTabs(
@@ -149,7 +149,7 @@ internal fun ExploreHomeTabs(
     targetLanguage: String,
     onOpenVideo: (String) -> Unit,
     header: @Composable () -> Unit,
-    files: @Composable () -> Unit,
+    files: (@Composable () -> Unit)?,
 ) {
     val context = LocalContext.current
     val videos by produceState<List<ExploreVideo>?>(null) { value = ExploreVideoList.load(context) }
@@ -164,14 +164,14 @@ internal fun ExploreHomeTabs(
     targetLanguage: String,
     onOpenVideo: (String) -> Unit,
     header: @Composable () -> Unit,
-    files: @Composable () -> Unit,
+    files: (@Composable () -> Unit)?,
 ) {
     // Videos YouTube has taken down leave Explore as soon as their picture is gone.
     val gone = remember { mutableStateListOf<String>() }
     val available = videos.filter { it.id !in gone }
     if (available.isEmpty()) {
         header()
-        files()
+        if (files != null) files() else NoVideos()
         return
     }
     val context = LocalContext.current
@@ -194,8 +194,8 @@ internal fun ExploreHomeTabs(
         return
     }
     header()
-    ExploreTabRow(filesTab) { preferences.edit { putBoolean(EXPLORE_FILES_TAB_PREFERENCE, it) } }
-    if (filesTab) {
+    if (files != null) ExploreTabRow(filesTab) { preferences.edit { putBoolean(EXPLORE_FILES_TAB_PREFERENCE, it) } }
+    if (files != null && filesTab) {
         files()
     } else {
         VideoShelves(
@@ -212,6 +212,16 @@ internal fun ExploreHomeTabs(
             onGone = onGone,
         )
     }
+}
+
+@Composable
+private fun NoVideos() {
+    Text(
+        stringResource(R.string.explore_no_videos),
+        Modifier.padding(16.dp).testTag("explore_no_videos"),
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

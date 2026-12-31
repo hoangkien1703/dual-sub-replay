@@ -105,6 +105,9 @@ import com.kienhoang.dualsubreplay.ui.theme.TextButton
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.json.JSONTokener
 
+/** The website browser is in this build; `src/play` says false (docs/specs/2026-12-31-explore-shelves-in-play-build.md). */
+internal const val WEB_BROWSER_BUILT = true
+
 private val ALL_HTTPS_ORIGINS = setOf("*")
 private val SUBTITLE_MIME_TYPES = arrayOf("text/*", "application/x-subrip", "application/octet-stream", "*/*")
 
@@ -1087,13 +1090,6 @@ private fun ReaderOptions(
         dismiss()
     }) { Text(stringResource(R.string.reader_selection)) }
 }
-
-internal class WebVideoSettings(
-    val source: (String) -> Unit,
-    val target: (String) -> Unit,
-    val visibility: (Boolean, CaptionVisibility) -> Unit,
-    val onOpenAll: () -> Unit,
-)
 
 internal enum class WebLayout(
     val label: Int,

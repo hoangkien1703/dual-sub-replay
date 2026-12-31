@@ -191,8 +191,11 @@ internal fun encodeBrowserTabs(state: BrowserTabs): String =
             },
         ).toString()
 
-/** Saved tabs, or null when none were saved yet or the saved text can't be read. */
-internal fun decodeBrowserTabs(stored: String?): BrowserTabs? {
+/** Saved tabs, or null when none were saved yet or the saved text can't be read. A build without the web browser drops its tabs. */
+internal fun decodeBrowserTabs(
+    stored: String?,
+    webBrowserBuilt: Boolean = WEB_BROWSER_BUILT,
+): BrowserTabs? {
     if (stored.isNullOrBlank()) return null
     return runCatching {
         val json = JSONObject(stored)
@@ -203,7 +206,7 @@ internal fun decodeBrowserTabs(stored: String?): BrowserTabs? {
                 .mapNotNull { item ->
                     val url = item.optString("url")
                     val webBrowser = item.optBoolean("webBrowser", false)
-                    val allowed = if (webBrowser) isWebBrowserUrl(url) else isVideoSiteUrl(url)
+                    val allowed = if (webBrowser) webBrowserBuilt && isWebBrowserUrl(url) else isVideoSiteUrl(url)
                     if (!allowed) return@mapNotNull null
                     BrowserTab(
                         id = item.getLong("id"),

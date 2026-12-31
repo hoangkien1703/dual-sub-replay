@@ -1,7 +1,7 @@
 // Run with Node, Playwright and Chromium. No network or translation service.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
-const source = require('node:fs').readFileSync('app/src/main/java/com/kienhoang/dualsubreplay/ui/WebBrowserScripts.kt','utf8');
+const source = require('node:fs').readFileSync('app/src/github/java/com/kienhoang/dualsubreplay/ui/WebBrowserScripts.kt','utf8');
 const script = source.split('internal fun readerScript')[1].split('"""')[1]
     .replace('$WEB_BROWSER_BRIDGE_NAME','DualSubWebBridge').replace('__RUN__','42').replace('__MODE__','0').replace('__SCALE__','105');
 (async () => {

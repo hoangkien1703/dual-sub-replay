@@ -32,7 +32,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kienhoang.dualsubreplay.R
-import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 import com.kienhoang.dualsubreplay.data.MailboxState
 import com.kienhoang.dualsubreplay.ui.theme.brandBackground
 import com.kienhoang.dualsubreplay.ui.theme.brandColors
@@ -181,21 +180,19 @@ private fun MenuSheet(
                                     onPractice()
                                 },
                             )
-                            // Local videos are in the GitHub build only for now (owner pick 2026-12-19).
-                            if (!IS_PLAY_BUILD) {
-                                NavigationDrawerItem(
-                                    icon = { Icon(Icons.Default.TravelExplore, contentDescription = null) },
-                                    label = {
-                                        ExploreMenuName()
-                                    },
-                                    selected = false,
-                                    modifier = Modifier.menuRowHeight().testTag("open_explore"),
-                                    onClick = {
-                                        closeMenu()
-                                        onExplore()
-                                    },
-                                )
-                            }
+                            // In the Play build Explore has the YouTube videos only (owner 2026-12-31).
+                            NavigationDrawerItem(
+                                icon = { Icon(Icons.Default.TravelExplore, contentDescription = null) },
+                                label = {
+                                    ExploreMenuName()
+                                },
+                                selected = false,
+                                modifier = Modifier.menuRowHeight().testTag("open_explore"),
+                                onClick = {
+                                    closeMenu()
+                                    onExplore()
+                                },
+                            )
                             NavigationDrawerItem(
                                 icon = { Icon(Icons.Default.Insights, contentDescription = null) },
                                 label = { MenuRowName(stringResource(R.string.navigation_progress)) },
