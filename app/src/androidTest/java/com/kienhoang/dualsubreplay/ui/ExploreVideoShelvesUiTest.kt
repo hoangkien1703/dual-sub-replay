@@ -32,6 +32,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -343,6 +344,9 @@ class ExploreVideoShelvesUiTest {
         composeRule.runOnIdle { assertEquals(last, preferences.getString(EXPLORE_VIDEO_LANGUAGE_PREFERENCE, null)) }
         light()
         saveUiEvidence("explore-language-picked-light")
+        // Back at the start, where the next languages fade out beside the search.
+        composeRule.onNodeWithTag("explore_languages").performScrollToIndex(0)
+        saveUiEvidence("explore-language-row-light")
     }
 
     /** A TV remote walks along the language buttons to the search and opens it. */

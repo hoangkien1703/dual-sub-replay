@@ -146,6 +146,8 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   language to watch they can find it easily just by text it instead of wipe to find"). The buttons scroll beside it, so it
   never has to be swiped to. It opens the app's normal language picker with only the languages that have videos, A to Z;
   the picked language's button scrolls into view.
+  The search has the language buttons' own shape, height and outline, with its icon in the theme colour, and its edge
+  lines up with the videos below. The buttons fade out before it instead of being cut (owner ask 2026-12-31).
 - **Explore web tabs show the website's logo in their thumbnail slot** (owner pick 2026-12-30,
   [spec](../specs/2026-12-30-explore-web-tab-logos.md)): centered inside the `64 × 36 dp` tab pill in the side menu and
   beside open web tabs in **Explore → Files & web → Continue**, never stretched or cropped, falling back to the globe
