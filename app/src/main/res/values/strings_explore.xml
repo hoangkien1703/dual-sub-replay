@@ -89,4 +89,25 @@
     <string name="explore_length_under">Under %1$d min</string>
     <string name="explore_length_between">%1$d–%2$d min</string>
     <string name="explore_length_over">%1$d min or more</string>
+    <string name="novel_reader">Novel reader</string>
+    <string name="novel_screen">Read text in images on screen</string>
+    <string name="novel_file">Open EPUB, TXT, PDF or image</string>
+    <string name="novel_micts">Open MiCTS</string>
+    <string name="novel_micts_missing">MiCTS is unavailable.</string>
+    <string name="novel_original">Original</string>
+    <string name="novel_words">Unfamiliar words</string>
+    <string name="novel_theme">App theme</string>
+    <string name="novel_sepia">Sepia</string>
+    <string name="novel_night">Night</string>
+    <string name="novel_serif">Serif</string>
+    <string name="novel_sans">Sans serif</string>
+    <string name="novel_size">Text size</string>
+    <string name="novel_spacing">Line spacing</string>
+    <string name="novel_previous">Previous</string>
+    <string name="novel_stop">Stop reading</string>
+    <string name="novel_ai">Translate top paragraph with AI</string>
+    <string name="novel_glossary">AI glossary</string>
+    <string name="novel_ai_failed">AI translation failed. Check your AI key.</string>
+    <string name="novel_speech_failed">Voice unavailable for this language.</string>
+    <string name="novel_failed">Could not read this page or file.</string>
 </resources>

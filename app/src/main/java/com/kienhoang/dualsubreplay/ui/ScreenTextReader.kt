@@ -263,11 +263,11 @@ private suspend fun readFrame(
 private suspend fun textReaderReady(
     context: Context,
     recognizer: TextRecognizer,
-    videoId: String,
+    videoId: String?,
 ): Boolean {
     val modules = ModuleInstall.getClient(context)
     if (modules.areModulesAvailable(recognizer).await().areModulesAvailable()) return true
-    ScreenTextBridge.phase(videoId, ScreenTextPhase.PREPARING)
+    if (videoId != null) ScreenTextBridge.phase(videoId, ScreenTextPhase.PREPARING)
     modules.installModules(ModuleInstallRequest.newBuilder().addApi(recognizer).build()).await()
     var waited = 0L
     while (waited < SCREEN_TEXT_MODULE_WAIT_MS) {
@@ -275,7 +275,7 @@ private suspend fun textReaderReady(
         delay(SCREEN_TEXT_MODULE_CHECK_MS)
         waited += SCREEN_TEXT_MODULE_CHECK_MS
     }
-    ScreenTextBridge.phase(videoId, ScreenTextPhase.UNAVAILABLE)
+    if (videoId != null) ScreenTextBridge.phase(videoId, ScreenTextPhase.UNAVAILABLE)
     return false
 }
 
@@ -305,3 +305,26 @@ private suspend fun <T> Task<T>.await(): T =
         addOnFailureListener { problem -> if (continuation.isActive) continuation.resumeWithException(problem) }
         addOnCanceledListener { continuation.cancel() }
     }
+
+/** A user-selected still. This never changes the video reader's state. */
+internal suspend fun recognizeStill(
+    context: Context,
+    bitmap: android.graphics.Bitmap,
+    language: String,
+): com.google.mlkit.vision.text.Text {
+    val script =
+        when (language.substringBefore('-')) {
+            "zh" -> ScreenTextScript.CHINESE
+            "ko" -> ScreenTextScript.KOREAN
+            "ja" -> ScreenTextScript.JAPANESE
+            "hi", "mr", "ne" -> ScreenTextScript.DEVANAGARI
+            else -> ScreenTextScript.LATIN
+        }
+    val recognizer = TextRecognition.getClient(recognizerOptions(script))
+    try {
+        check(textReaderReady(context, recognizer, null))
+        return recognizer.process(InputImage.fromBitmap(bitmap, 0)).await()
+    } finally {
+        recognizer.close()
+    }
+}

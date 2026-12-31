@@ -89,4 +89,25 @@
     <string name="explore_length_under">Menos de %1$d min</string>
     <string name="explore_length_between">%1$d–%2$d min</string>
     <string name="explore_length_over">%1$d min o más</string>
+    <string name="novel_reader">Lector de novelas</string>
+    <string name="novel_screen">Leer texto en imágenes de la pantalla</string>
+    <string name="novel_file">Abrir EPUB, TXT, PDF o imagen</string>
+    <string name="novel_micts">Abrir MiCTS</string>
+    <string name="novel_micts_missing">MiCTS no está disponible.</string>
+    <string name="novel_original">Original</string>
+    <string name="novel_words">Palabras desconocidas</string>
+    <string name="novel_theme">Tema de la app</string>
+    <string name="novel_sepia">Sepia</string>
+    <string name="novel_night">Noche</string>
+    <string name="novel_serif">Con remates</string>
+    <string name="novel_sans">Sin remates</string>
+    <string name="novel_size">Tamaño del texto</string>
+    <string name="novel_spacing">Interlineado</string>
+    <string name="novel_previous">Anterior</string>
+    <string name="novel_stop">Parar lectura</string>
+    <string name="novel_ai">Traducir el párrafo superior con IA</string>
+    <string name="novel_glossary">Glosario de IA</string>
+    <string name="novel_ai_failed">Error de traducción. Revisa tu clave de IA.</string>
+    <string name="novel_speech_failed">Voz no disponible para este idioma.</string>
+    <string name="novel_failed">No se pudo leer la página o el archivo.</string>
 </resources>

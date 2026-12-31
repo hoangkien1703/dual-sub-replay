@@ -149,6 +149,7 @@ internal class WebBrowserSession(
     }
 
     // Article controls belong to this tab. They must never switch the video's track.
+    val novel = NovelController()
     var readerSource by mutableStateOf(preferredSource ?: "en")
         private set
     var readerTarget by mutableStateOf(initialTarget)
@@ -158,10 +159,12 @@ internal class WebBrowserSession(
         if (!TranslationLanguages.isSupported(code)) return
         manualSource = true
         readerSource = TranslationLanguages.normalize(code)
+        novel.rememberLanguages(readerSource, readerTarget)
     }
 
     fun chooseTargetLanguage(code: String) {
         readerTarget = code
+        novel.rememberLanguages(readerSource, readerTarget)
     }
 
     var readerRun by androidx.compose.runtime.mutableIntStateOf(0)
@@ -183,7 +186,18 @@ internal class WebBrowserSession(
         view: android.webkit.WebView,
     ) {
         val uri = Uri.parse(url)
-        if (!bilingualReadEnabled && uri.scheme == "https" && autoHost != null && autoHost == uri.host) setBilingualRead(true)
+        novel.host = uri.host?.takeIf { uri.scheme == "https" }
+        novel.host?.let { novel.languages[it] }?.let { (from, to) ->
+            manualSource = true
+            readerSource = from
+            readerTarget = to
+        }
+        novel.ready(url)
+        if (novel.source == null && !bilingualReadEnabled && uri.scheme == "https" && autoHost != null &&
+            autoHost == uri.host
+        ) {
+            setBilingualRead(true)
+        }
         ExplorePlaces.restore(view, url)
     }
 
@@ -210,6 +224,7 @@ internal class WebBrowserSession(
         private set
 
     fun onPageNavigated() {
+        novel.navigate()
         pageId++
         resetTranslations()
         tracks.clear()
@@ -589,7 +604,7 @@ internal class WebBrowserSession(
 
     fun resolvedSourceCode(): String = TranslationLanguages.normalize(sourceLanguage ?: "en")
 
-    private fun adoptPageLanguage(raw: String) {
+    internal fun adoptPageLanguage(raw: String) {
         val code =
             raw
                 .trim()

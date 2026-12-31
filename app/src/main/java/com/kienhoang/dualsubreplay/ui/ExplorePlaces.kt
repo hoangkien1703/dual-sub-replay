@@ -26,6 +26,7 @@ internal object ExplorePlaces {
         .edit()
         .remove(url)
         .remove("video:$url")
+        .remove("reader:$url")
         .apply()
 
     fun toggle(
@@ -44,6 +45,20 @@ internal object ExplorePlaces {
             .putLong("video:$url", position)
             .apply()
         return true
+    }
+
+    fun readerPosition(
+        context: Context,
+        url: String,
+        fallback: Int,
+    ) = prefs(context).getInt("reader:$url", fallback)
+
+    fun saveReaderPosition(
+        context: Context,
+        url: String,
+        row: Int,
+    ) {
+        if (saved(context, url)) prefs(context).edit().putInt("reader:$url", row).apply()
     }
 
     fun videoPosition(view: WebView) = prefs(view.context).getLong("video:${view.url}", 0L)

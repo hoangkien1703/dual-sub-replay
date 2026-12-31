@@ -766,6 +766,7 @@ private fun WebToolbarMenu(
             onDismiss = { menuOpen = false },
         )
     }
+    NovelHost(session, webView)
     pickingLanguage?.let { which ->
         WebTranslateLanguageDialog(
             pickingSource = which == WEB_LANG_SOURCE,
@@ -1051,6 +1052,7 @@ private fun ReaderOptions(
             .parse(url)
             .takeIf { it.scheme == "https" }
             ?.host
+    NovelActions(view, session, dismiss)
     if (session.readerStatus != 0) Text(stringResource(session.readerStatus), style = MaterialTheme.typography.bodySmall)
     listOf(R.string.web_browser_bilingual_read, R.string.reader_only, R.string.reader_clean).forEachIndexed { index, label ->
         TextButton(onClick = {

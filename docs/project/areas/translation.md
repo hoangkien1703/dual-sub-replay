@@ -92,3 +92,9 @@ switching languages. Unlabeled tracks can supply a fallback. The page reader has
 separate language choices. The video panel opens the shared Quick settings dialog.
 When the page has no accessible video, replay and pause can reach a direct HTTPS
 player frame that announced a video. Only playback commands cross that boundary.
+
+## Novel reader in Explore (GitHub build)
+
+In Translate page, Novel reader takes a text snapshot from the current WebView. NovelChapter uses WebNovel’s public book language and adjacent chapter metadata when available. An explicit language wins. Chapter links must be HTTPS on the same host and port. Follow them in the existing browser. ExplorePlaces stores a paragraph index only for an explicit bookmark.
+
+NovelHost also opens a picked file or recognizes the visible WebView on request. NovelBook processes bounded UTF-8 text and EPUB spine documents without running any file content. NovelSource rasterizes one PDF page at a time. ScreenTextReader shares its ML Kit recognizer setup with still images. No screen capture service runs. NovelStudy uses ExploreActions for visible text and remembers translations only while the page is open. One explicit AI tap sends the top paragraph and glossary to the configured translation model. Test extraction with tools/test_novel_reader.cjs.

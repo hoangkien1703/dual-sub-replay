@@ -1,0 +1,14 @@
+# Explore novel reader
+
+Ship in the next GitHub release. The Play build keeps its existing Explore scope.
+Reading a long chapter should not require repeatedly opening a system overlay.
+
+1. Open a clean reader from Translate page. Read visible chapter text in order, follow safe chapter links, choose source and target for the site, change type size, spacing and paper, and resume bookmarked pages.
+2. Tap to switch original and translation, hold to peek, double tap for both. Offer paragraph reveal, word study, progressively hide known words, speech with sentence focus, and an explicit AI action with a glossary. Reuse the selected translator and cache results in memory.
+3. Read user-selected TXT and EPUB files in spine order. Recognize image text locally on request, including visible web content, pictures and scanned PDF pages. Overlay translations without altering pixels. Offer MiCTS as an external action.
+
+Keep book data out of page scripts. Never execute file content, upload images, or start automatic AI. Limit input sizes and page work. Validate chapter extraction and navigation with offline Chromium fixtures, book parsing and reader state with JVM tests, and controls with Compose evidence. Verify recognition, speech, external launch, live sites and gestures on a phone before release.
+
+## Evidence
+
+The offline mobile Chromium test passed. The live public chapter in both locales yielded 97 paragraphs, English and the links for chapters 213 and 215. Both adjacent URLs returned their expected titles. This check loaded HTML and CSS without site scripts. Android device checks and model downloads are separate.

@@ -89,4 +89,25 @@
     <string name="explore_length_under">%1$d dəqiqədən az</string>
     <string name="explore_length_between">%1$d–%2$d dəq</string>
     <string name="explore_length_over">%1$d dəqiqə və daha çox</string>
+    <string name="novel_reader">Roman oxuyucusu</string>
+    <string name="novel_screen">Ekrandakı şəkillərin mətnini oxu</string>
+    <string name="novel_file">EPUB, TXT, PDF və ya şəkil aç</string>
+    <string name="novel_micts">MiCTS aç</string>
+    <string name="novel_micts_missing">MiCTS əlçatan deyil.</string>
+    <string name="novel_original">Orijinal</string>
+    <string name="novel_words">Tanımadığım sözlər</string>
+    <string name="novel_theme">Tətbiq mövzusu</string>
+    <string name="novel_sepia">Sepiya</string>
+    <string name="novel_night">Gecə</string>
+    <string name="novel_serif">Serifli</string>
+    <string name="novel_sans">Serifsiz</string>
+    <string name="novel_size">Mətn ölçüsü</string>
+    <string name="novel_spacing">Sətir aralığı</string>
+    <string name="novel_previous">Əvvəlki</string>
+    <string name="novel_stop">Oxumağı dayandır</string>
+    <string name="novel_ai">Yuxarıdakı abzası Sİ ilə tərcümə et</string>
+    <string name="novel_glossary">Sİ sözlüyü</string>
+    <string name="novel_ai_failed">Tərcümə alınmadı. Sİ açarını yoxlayın.</string>
+    <string name="novel_speech_failed">Bu dil üçün səs əlçatan deyil.</string>
+    <string name="novel_failed">Səhifə və ya fayl oxunmadı.</string>
 </resources>
