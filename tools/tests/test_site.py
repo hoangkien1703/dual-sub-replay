@@ -162,7 +162,7 @@ class SiteTest(unittest.TestCase):
         """Google Search reads PNG and ICO site icons, not SVG, and wants a square larger than 48x48.
 
         The 48 and 192 sizes are drawn from favicon.svg, the real logo with the wave. Only 16 and 32
-        come from the simpler favicon-tiny.svg, because the wave blurs there.
+        come from the simpler favicon-tiny.svg, because the wave blurs there. Redraw: tools/search_icons.py.
         """
         png = (SITE / "favicon-192.png").read_bytes()
         self.assertEqual(b"\x89PNG\r\n\x1a\n", png[:8])
