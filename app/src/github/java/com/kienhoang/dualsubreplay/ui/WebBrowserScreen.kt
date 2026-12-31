@@ -395,6 +395,7 @@ private fun WebBrowserContent(
             active = fullscreenSession == null,
         ) {
             AndroidView(factory = { webView }, modifier = Modifier.fillMaxSize())
+            if (webView is ReadingWebView) WebTextSelection(webView, session)
         }
         if (fullscreenSession != null) {
             Dialog(
@@ -450,7 +451,7 @@ private fun createGeneralWebView(
     var currentFullscreen: GeneralWebFullscreen? = null
     // The page on screen. A logo belongs to it, not to view.url, which is already the next address while that one loads.
     var startedUrl: String? = null
-    return WebView(context).apply {
+    return ReadingWebView(context).apply {
         useTabAccount(account)
         layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         configureGeneralWebSettings(settings)
@@ -458,6 +459,7 @@ private fun createGeneralWebView(
         cookies.setAcceptThirdPartyCookies(this, true)
         addJavascriptInterface(WebBrowserJsBridge(mainHandler, session), WEB_BROWSER_BRIDGE_NAME)
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            WebViewCompat.addDocumentStartJavaScript(this, ENABLE_WEB_SELECTION, ALL_HTTPS_ORIGINS)
             WebViewCompat.addDocumentStartJavaScript(this, WEB_BROWSER_VIDEO_HOOK_SCRIPT, ALL_HTTPS_ORIGINS)
         }
         webChromeClient =
@@ -516,6 +518,7 @@ private fun createGeneralWebView(
                     favicon: Bitmap?,
                 ) {
                     // favicon is WebView's last logo, often the site before this one's, so it is never saved.
+                    clearWord()
                     startedUrl = url
                     session.onPageNavigated()
                     onNavState(url.orEmpty(), view.canGoBack(), view.canGoForward())
@@ -529,6 +532,7 @@ private fun createGeneralWebView(
                     onNavState(url.orEmpty(), view.canGoBack(), view.canGoForward())
                     view.evaluateJavascript(WEB_BROWSER_VIDEO_HOOK_SCRIPT, null)
                     if (url == view.url && url != null) {
+                        view.evaluateJavascript(ENABLE_WEB_SELECTION, null)
                         session.pageReady(url, view)
                     }
                 }
@@ -610,15 +614,6 @@ private class WebBrowserJsBridge(
         blocksJson: String,
     ) {
         mainHandler.post { session.onBilingualBlocks(run, lang, blocksJson) }
-    }
-
-    @JavascriptInterface
-    fun onArticleWordTap(
-        word: String,
-        sentence: String,
-        lang: String,
-    ) {
-        mainHandler.post { session.onArticleWordTap(word, sentence, lang) }
     }
 }
 

@@ -550,6 +550,7 @@ internal class WebBrowserSession(
         word: String,
         sentence: String,
         pageLang: String,
+        translated: Boolean = false,
     ) {
         val cleanWord = word.trim()
         if (cleanWord.isEmpty()) return
@@ -557,8 +558,9 @@ internal class WebBrowserSession(
         val source = readerSource
         val startIdx = sentence.indexOf(cleanWord).coerceAtLeast(0)
         val token = AnalyzedToken(cleanWord, startIdx, startIdx + cleanWord.length, PartOfSpeech.OTHER)
-        val segment = SubtitleSegment(0L, 0L, 0L, sentence.ifBlank { cleanWord }, null)
-        val tap = WordTap(token = token, segment = segment, translated = false)
+        val line = sentence.ifBlank { cleanWord }
+        val segment = if (translated) SubtitleSegment(0L, 0L, 0L, "", line) else SubtitleSegment(0L, 0L, 0L, line, null)
+        val tap = WordTap(token = token, segment = segment, translated = translated)
         actions.selectWord(learningSelection(tap, source, readerTarget, videoId = null))
     }
 
@@ -605,6 +607,10 @@ internal class WebBrowserSession(
     fun resolvedSourceCode(): String = TranslationLanguages.normalize(sourceLanguage ?: "en")
 
     internal fun adoptPageLanguage(raw: String) {
+        readerSource = resolvedReaderLanguage(raw)
+    }
+
+    internal fun resolvedReaderLanguage(raw: String): String {
         val code =
             raw
                 .trim()
@@ -612,8 +618,9 @@ internal class WebBrowserSession(
                 .substringBefore('_')
                 .lowercase()
         if (!manualSource && code.isNotEmpty() && TranslationLanguages.isSupported(code)) {
-            readerSource = TranslationLanguages.normalize(code)
+            return TranslationLanguages.normalize(code)
         }
+        return readerSource
     }
 
     var translationFailed by mutableStateOf(false)

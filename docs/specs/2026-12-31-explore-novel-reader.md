@@ -14,3 +14,7 @@ Keep book data out of page scripts. Never execute file content, upload images, o
 The offline mobile Chromium test passed. The live public chapter in both locales yielded 97 paragraphs, English and the links for chapters 213 and 215. Both adjacent URLs returned their expected titles. This check loaded HTML and CSS without site scripts. Android device checks and model downloads are separate.
 
 Local Android compilation and 182 targeted JVM tests passed before the final scan navigation changes. Additional Compose fixtures cover the bilingual view in both themes and an image overlay. Screen arrows move by 90% of the current WebView height and rescan on demand. A PDF cover with no recognized words still offers page navigation.
+
+## Default web selection
+
+Enable selection in ordinary Explore prose on page load, including sites that suppress text selection. A real tap on a word opens the YouTube tap bar with copy, pronunciation and word lookup. Respect Pronounce tapped words, including when it is off. Long presses keep native selection handles and copy, with a speech action for selected phrases. Support both sides of bilingual pages, with no need to start translation. Skip editable and interactive areas, cancel on scroll or navigation, and never give page JavaScript clipboard or speech commands. Test the scripts in offline Chromium, the word bar and selection in Android fixtures, and real WebNovel markup with both language variants. GitHub build for the next release.

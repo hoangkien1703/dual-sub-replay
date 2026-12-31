@@ -84,6 +84,8 @@ check the embedded player bridge offline.
 
 The browser reader uses a run number to discard old results. WebBrowserScripts observes visible text, new nodes and open shadow roots. WebBrowserSession bounds concurrent translation batches and retries missing results once. The browser acknowledges rendered passages separately from translation requests. A page or language change starts a new run. Reader requests use the existing Explore translator. Automatic reading is opt-in for the current HTTPS host and session. Embedded documents, canvas and image text can be inaccessible.
 
+ReadingWebView enables selection in top-level page text by default. WebSelectionScripts restores native selection and copy for prose. A confirmed Android tap asks the page for a word at the touch point and uses the subtitle toolbar. The speech preference applies to both original and translated words. Native selection keeps the system handles and adds Pronounce for up to 400 characters. No page bridge can trigger these actions. Run tools/test_web_selection.cjs with Chromium for the gesture and language fixtures.
+
 The fixture in tools/test_explore_reader.cjs runs with Playwright and Chromium. Set CHROMIUM to a local Chromium executable if needed. WebBrowserSessionTest covers retries and reader feedback. ExploreStudy shares timed practice with StudyPlaybackDriver. ExplorePlaces stores explicit bookmarks and local video layout preferences outside Android backups. The Continue learning section uses existing browser tabs without retaining a second browsing log.
 
 Explore matches the saved source to track metadata, a language query parameter
