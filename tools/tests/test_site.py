@@ -159,11 +159,17 @@ class SiteTest(unittest.TestCase):
                 self.assertTrue(page.meta.get("og:image", "").startswith(BASE_URL + "images/"))
 
     def test_every_page_offers_a_search_result_icon(self):
-        """Google Search reads PNG and ICO site icons, not SVG, and wants a square larger than 48x48."""
+        """Google Search reads PNG and ICO site icons, not SVG, and wants a square larger than 48x48.
+
+        The 48 and 192 sizes are drawn from favicon.svg, the real logo with the wave. Only 16 and 32
+        come from the simpler favicon-tiny.svg, because the wave blurs there.
+        """
         png = (SITE / "favicon-192.png").read_bytes()
         self.assertEqual(b"\x89PNG\r\n\x1a\n", png[:8])
         self.assertEqual((192, 192), struct.unpack(">II", png[16:24]))
-        self.assertEqual(b"\x00\x00\x01\x00", (SITE / "favicon.ico").read_bytes()[:4])
+        ico = (SITE / "favicon.ico").read_bytes()
+        self.assertEqual((0, 1, 3), struct.unpack("<HHH", ico[:6]))
+        self.assertEqual([16, 32, 48], sorted(ico[6 + 16 * i] for i in range(3)))
         checked = 0
         for path in sorted(SITE.rglob("*.html")):
             page = parse(path.relative_to(SITE))
