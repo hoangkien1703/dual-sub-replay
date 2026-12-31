@@ -43,10 +43,6 @@
         "body": "Putar ulang kalimat mana pun, ketuk kata untuk melihat artinya, dan simpan kata untuk diulang nanti."
       },
       {
-        "title": "Tonton video Anda sendiri",
-        "body": "Buka video yang tersimpan di ponsel dan tambahkan file subtitlenya, atau biarkan AI menulis subtitle dengan kunci Gemini gratis milik Anda. Hanya di versi GitHub (beta)."
-      },
-      {
         "title": "Mengapa login dengan Google?",
         "body": "Ini opsional dan hanya ada di versi Google Play. Linami memakai data akun Google Anda hanya untuk login dan menyinkronkan kata tersimpan, progres, dan pengaturan antarperangkat Anda.",
         "link": "Kebijakan privasi"

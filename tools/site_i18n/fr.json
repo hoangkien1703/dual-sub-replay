@@ -43,10 +43,6 @@
         "body": "Réécoutez n'importe quelle phrase, touchez un mot pour voir son sens et enregistrez des mots à réviser plus tard."
       },
       {
-        "title": "Regarder vos propres vidéos",
-        "body": "Ouvrez une vidéo enregistrée sur votre téléphone et ajoutez son fichier de sous-titres, ou laissez l'IA écrire les sous-titres avec votre clé Gemini gratuite. Dans la version GitHub uniquement (bêta)."
-      },
-      {
         "title": "Pourquoi se connecter avec Google ?",
         "body": "C'est facultatif et réservé à la version Google Play. Linami utilise les données de votre compte Google seulement pour vous connecter et synchroniser vos mots enregistrés, vos progrès et vos réglages entre vos appareils.",
         "link": "Politique de confidentialité"

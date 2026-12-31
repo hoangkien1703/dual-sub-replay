@@ -49,10 +49,6 @@
         "body": "Nghe lại câu bất kỳ, chạm vào một từ để xem nghĩa và lưu từ để ôn lại sau."
       },
       {
-        "title": "Xem video của riêng bạn",
-        "body": "Mở một video lưu trên điện thoại rồi thêm tệp phụ đề, hoặc để AI viết phụ đề bằng khóa Gemini miễn phí của bạn. Chỉ có ở bản GitHub (beta)."
-      },
-      {
         "title": "Vì sao có đăng nhập Google?",
         "body": "Mục này không bắt buộc và chỉ có trong bản trên Google Play. Linami chỉ dùng thông tin tài khoản Google của bạn để đăng nhập và đồng bộ từ đã lưu, tiến độ và cài đặt giữa các thiết bị của bạn.",
         "link": "Chính sách quyền riêng tư"
