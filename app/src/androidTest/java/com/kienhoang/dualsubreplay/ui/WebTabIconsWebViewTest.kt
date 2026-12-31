@@ -122,6 +122,7 @@ class WebTabIconsWebViewTest {
         val page = openSiteWithLargeLogo()
         val logoAsked = CountDownLatch(1)
         val sendLogo = CountDownLatch(1)
+        val nextPageAsked = CountDownLatch(1)
         val sendNextPage = CountDownLatch(1)
         val sites =
             sites() +
@@ -130,14 +131,19 @@ class WebTabIconsWebViewTest {
                     "https://slow.example/logo.png" to {
                         WebResourceResponse("image/png", null, HeldStream(pngLogo(SMALL_LOGO_PX), sendLogo, logoAsked))
                     },
+                    // Holds the whole answer, not only its body: once WebView has the headers it may switch to
+                    // the next page, and that cancels the logo the page before it is still loading.
                     "https://next.example/" to {
-                        WebResourceResponse("text/html", "utf-8", HeldStream(html(null).toByteArray(), sendNextPage))
+                        nextPageAsked.countDown()
+                        sendNextPage.await(30, TimeUnit.SECONDS)
+                        htmlReply(null)
                     },
                 )
         try {
             page.open("https://slow.example/", sites)
             assertTrue("The page must ask for its logo", logoAsked.await(20, TimeUnit.SECONDS))
             page.open("https://next.example/", sites)
+            assertTrue("The next site must be loading", nextPageAsked.await(20, TimeUnit.SECONDS))
             sendLogo.countDown()
 
             waitForLogo("slow.example", SMALL_LOGO_PX)

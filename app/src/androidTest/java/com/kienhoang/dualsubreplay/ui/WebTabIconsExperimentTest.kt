@@ -65,6 +65,12 @@ class WebTabIconsExperimentTest {
 
 
     private val log = java.util.concurrent.ConcurrentLinkedQueue<String>()
+    private val bad = java.util.concurrent.ConcurrentLinkedQueue<String>()
+
+    @Before
+    fun catchCrashes() {
+        Thread.setDefaultUncaughtExceptionHandler { t, e -> bad.add("${t.name}:$e@${e.stackTrace.take(4)}") }
+    }
 
     private fun poll(ms: Long, done: () -> Boolean): Boolean {
         val end = System.currentTimeMillis() + ms
@@ -87,6 +93,7 @@ class WebTabIconsExperimentTest {
         var lostStarted = 0
         var urlIsNext = 0
         for (i in 0 until count) {
+            if (bad.isNotEmpty()) break
             log.clear()
             val logoAsked = CountDownLatch(1)
             val nextAsked = CountDownLatch(1)
@@ -138,19 +145,19 @@ class WebTabIconsExperimentTest {
             if (WebTabIcons.cached("next$i.example") != null) wrong++
         }
         throw AssertionError(
-            "EXP $mode n=$count ok=$ok lost=$lost WRONG=$wrong logoNotAsked=$notAsked nextNotAsked=$nextNotAsked " +
+            "EXP $mode bad=${bad.firstOrNull()?.take(250)} n=$count ok=$ok lost=$lost WRONG=$wrong logoNotAsked=$notAsked nextNotAsked=$nextNotAsked " +
                 "okButNextStarted=$startedBeforeLogo lostAndNextStarted=$lostStarted urlIsNext=$urlIsNext wv=" +
                 WebView.getCurrentWebViewPackage()?.versionName,
         )
     }
 
-    @Test fun modeA() = rounds("A", 100)
+    @Test fun modeA1() = rounds("A", 40)
 
-    @Test fun modeB() = rounds("B", 200)
+    @Test fun modeB1() = rounds("B", 80)
 
-    @Test fun modeC() = rounds("C", 400)
+    @Test fun modeC1() = rounds("C", 80)
 
-    @Test fun modeD() = rounds("D", 200)
+    @Test fun modeC2() = rounds("C", 80)
 
     private fun openSiteWithLargeLogo(): WebView {
         val socket = startFaviconServer(pngLogo(LARGE_LOGO_PX))
@@ -178,7 +185,7 @@ class WebTabIconsExperimentTest {
     ) = compose.runOnUiThread {
         val current = webViewClient
         val browser = if (current is OfflineSites) current.browser else current
-        webViewClient = OfflineSites(browser, sites, log)
+        webViewClient = OfflineSites(browser, sites, log, bad)
         loadUrl(url)
     }
 
@@ -202,7 +209,16 @@ class WebTabIconsExperimentTest {
         val browser: WebViewClient,
         private val sites: Map<String, () -> WebResourceResponse>,
         private val log: java.util.Queue<String>,
+        private val bad: java.util.Queue<String>,
     ) : WebViewClient() {
+        override fun onRenderProcessGone(
+            view: WebView,
+            detail: android.webkit.RenderProcessGoneDetail,
+        ): Boolean {
+            bad.add("rendererGone crashed=${detail.didCrash()} after ${log.toList()}")
+            return true
+        }
+
         override fun shouldInterceptRequest(
             view: WebView,
             request: WebResourceRequest,
