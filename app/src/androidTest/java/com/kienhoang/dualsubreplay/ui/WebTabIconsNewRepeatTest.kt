@@ -179,8 +179,10 @@ class WebTabIconsNewRepeatTest(private val round: Int) {
             compose.waitUntil(20_000L) {
                 compose.runOnUiThread { page.copyBackForwardList().currentItem?.url == "https://next.example/" }
             }
-            // WebView may drop the late logo or still deliver it. Either way the next site must not get it.
             sendLogo.countDown()
+            // WebView may drop a logo this late. If it delivers it, that happens while the next page still loads.
+            runCatching { compose.waitUntil(LATE_LOGO_MS) { WebTabIcons.cached("slow.example") != null } }
+            assertNull("The next site must not get the logo of the one before", WebTabIcons.cached("next.example"))
             restOfNextPage.countDown()
             compose.waitUntil(20_000L) { compose.runOnUiThread { page.progress == 100 } }
 
@@ -379,5 +381,6 @@ class WebTabIconsNewRepeatTest(private val round: Int) {
         const val LOCAL_HOST = "127.0.0.1"
         const val SMALL_LOGO_PX = 32
         const val LARGE_LOGO_PX = 64
+        const val LATE_LOGO_MS = 2_000L
     }
 }
