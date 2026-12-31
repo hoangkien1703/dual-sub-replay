@@ -22,6 +22,7 @@ internal fun saveUiMotion(
     name: String,
     compose: ComposeTestRule,
     durationMs: Long = DEFAULT_MOTION_MS,
+    captureDisplay: Boolean = false,
     start: () -> Unit,
 ) {
     val directory =
@@ -33,7 +34,12 @@ internal fun saveUiMotion(
         val frames = (durationMs / MOTION_FRAME_MS).toInt()
         for (frame in 0..frames) {
             if (frame > 0) compose.mainClock.advanceTimeBy(MOTION_FRAME_MS)
-            if (directory != null) saveFrame(compose, File(directory, "frames-$name.${MOTION_FRAME_MS}ms-%03d.webp".format(frame)))
+            if (directory != null) {
+                val file = File(directory, "frames-$name.${MOTION_FRAME_MS}ms-%03d.webp".format(frame))
+                val image = if (captureDisplay) captureVisibleDisplay() else compose.onRoot().captureToImage().asAndroidBitmap()
+                saveFrame(image, file)
+                if (captureDisplay) image.recycle()
+            }
         }
     } finally {
         compose.mainClock.autoAdvance = true
@@ -41,11 +47,18 @@ internal fun saveUiMotion(
     }
 }
 
+/** A full-screen dialog can cover the activity completely. Compose waits for that hidden
+ * window to redraw, so capture the visible windows together for these clips. */
+private fun captureVisibleDisplay(): Bitmap {
+    val instrumentation = InstrumentationRegistry.getInstrumentation()
+    instrumentation.waitForIdleSync()
+    return checkNotNull(instrumentation.uiAutomation.takeScreenshot())
+}
+
 private fun saveFrame(
-    compose: ComposeTestRule,
+    image: Bitmap,
     file: File,
 ) {
-    val image = compose.onRoot().captureToImage().asAndroidBitmap()
     val height = (image.height.toLong() * MOTION_WIDTH_PX / image.width).toInt().coerceAtLeast(1)
     val scaled = Bitmap.createScaledBitmap(image, MOTION_WIDTH_PX, height, true)
     file.outputStream().use {

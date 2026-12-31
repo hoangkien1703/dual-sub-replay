@@ -10,6 +10,8 @@
     <string name="explore_remove_recent">Quitar %1$s de los videos recientes</string>
     <string name="explore_error">No se puede reproducir este video. Puede que se haya movido o borrado.</string>
     <string name="explore_fullscreen">Pantalla completa</string>
+    <string name="explore_subtitle_source">Origen de subtítulos</string>
+    <string name="explore_source_ai">IA</string>
     <string name="explore_add_subtitles">Añadir archivo de subtítulos</string>
     <string name="explore_remove_subtitles">Quitar subtítulos</string>
     <string name="explore_remove_subtitles_ask">¿Quitar los subtítulos de este video?</string>

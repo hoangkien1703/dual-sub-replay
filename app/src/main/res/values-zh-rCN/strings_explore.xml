@@ -10,6 +10,8 @@
     <string name="explore_remove_recent">从最近的视频中移除 %1$s</string>
     <string name="explore_error">无法播放此视频。它可能已被移动或删除。</string>
     <string name="explore_fullscreen">全屏</string>
+    <string name="explore_subtitle_source">字幕来源</string>
+    <string name="explore_source_ai">AI</string>
     <string name="explore_add_subtitles">添加字幕文件</string>
     <string name="explore_remove_subtitles">移除字幕</string>
     <string name="explore_remove_subtitles_ask">要删除此视频的字幕吗？</string>

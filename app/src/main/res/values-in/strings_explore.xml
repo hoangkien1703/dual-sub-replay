@@ -10,6 +10,8 @@
     <string name="explore_remove_recent">Hapus %1$s dari video terbaru</string>
     <string name="explore_error">Video ini tidak dapat diputar. Mungkin sudah dipindahkan atau dihapus.</string>
     <string name="explore_fullscreen">Layar penuh</string>
+    <string name="explore_subtitle_source">Sumber subtitel</string>
+    <string name="explore_source_ai">AI</string>
     <string name="explore_add_subtitles">Tambahkan file subtitel</string>
     <string name="explore_remove_subtitles">Hapus subtitel</string>
     <string name="explore_remove_subtitles_ask">Hapus subtitle video ini?</string>

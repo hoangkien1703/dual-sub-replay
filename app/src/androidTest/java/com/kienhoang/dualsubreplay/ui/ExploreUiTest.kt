@@ -13,12 +13,15 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.test.platform.app.InstrumentationRegistry
+import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.AiSubtitlePart
 import com.kienhoang.dualsubreplay.data.GEMINI_AUDIO_RATE
 import com.kienhoang.dualsubreplay.data.LocalTranscript
@@ -28,7 +31,9 @@ import com.kienhoang.dualsubreplay.data.RawCaptionCue
 import com.kienhoang.dualsubreplay.data.localVideoId
 import com.kienhoang.dualsubreplay.data.wavFile
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
+import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -85,6 +90,14 @@ class ExploreUiTest {
         WebTabIcons.clear(context)
         store.saveRecent(emptyList())
         store.deleteTranscript(video.id)
+        context
+            .getSharedPreferences("explore_places", Context.MODE_PRIVATE)
+            .edit()
+            .remove("layout_${video.id}mode")
+            .remove("layout_${video.id}")
+            .remove("speed_${video.id}")
+            .remove("sync_${video.id}")
+            .commit()
         preferences
             .edit()
             .remove(APP_COLOR_THEME_PREFERENCE)
@@ -179,13 +192,57 @@ class ExploreUiTest {
             composeRule.onAllNodes(hasText("Hello, how are you?")).fetchSemanticsNodes().isNotEmpty()
         }
         saveUiEvidence("explore-player-compact")
-        composeRule.onNodeWithTag("explore_settings").performClick()
+        saveUiMotion("explore-minimize", composeRule, captureDisplay = true) {
+            composeRule.onNodeWithTag("subtitle_panel_close").performClick()
+        }
+        composeRule.onNodeWithTag("explore_lines").assertDoesNotExist()
+        composeRule.onNodeWithTag("show_subtitles").assertIsDisplayed().performClick()
+        composeRule.onNodeWithTag("explore_lines").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(context.getString(R.string.player_subtitle_settings)).performClick()
+        composeRule.onNodeWithTag("quick_language_settings").assertIsDisplayed()
+        composeRule.onNodeWithTag("source_language_picker").assertIsDisplayed()
+        composeRule.onNodeWithTag("target_language_picker").assertIsDisplayed()
+        composeRule.onNodeWithTag("explore_source").performScrollTo().performClick()
         composeRule.onNodeWithTag("explore_add_subtitles").assertIsDisplayed()
-        composeRule.onNodeWithTag("explore_remove_subtitles").assertIsDisplayed()
-        composeRule.onNodeWithTag("explore_spoken").assertIsDisplayed()
+        composeRule.onNodeWithTag("explore_remove_subtitles").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("explore_sync_later").performScrollTo().assertIsDisplayed()
         saveUiEvidence("explore-video-dark")
         light()
         saveUiEvidence("explore-video-light")
+    }
+
+    @Test
+    fun videoMenuKeepsSizingAndStudyOutOfQuickSettings() {
+        showExplore()
+        openRecent(video)
+        composeRule.waitUntil(10_000L) {
+            composeRule.onAllNodesWithTag("explore_lines").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("explore_video_menu").performClick()
+        composeRule.onNodeWithText(context.getString(R.string.explore_study)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.explore_fit)).assertIsDisplayed()
+        saveUiEvidence("explore-video-menu")
+        composeRule.onNodeWithText(context.getString(R.string.explore_original)).performClick()
+        composeRule.onNodeWithTag("explore_lines").assertIsDisplayed()
+    }
+
+    @Test
+    fun speedAndTimingBelongToTheFileAndRemovalResetsTiming() {
+        runBlocking {
+            fun session() = ExploreSession(context, video, store, actions, this, "ja", "en")
+            val first = session()
+            first.load()
+            first.shiftSubtitleOffset(500L)
+            val reopened = session()
+            reopened.load()
+            assertEquals(500L, reopened.subtitleOffsetMs)
+            reopened.removeSubtitles()
+            assertEquals(0L, reopened.subtitleOffsetMs)
+            val layout = VideoLayout(context, video.id)
+            layout.cycleSpeed()
+            assertEquals(1.25f, VideoLayout(context, video.id).speed, 0f)
+            assertEquals(1f, VideoLayout(context, "different-local-file").speed, 0f)
+        }
     }
 
     /** jhonecard, #81: an MP3 podcast opens like a video, with its lines, and a note where the picture would be. */
@@ -227,15 +284,24 @@ class ExploreUiTest {
         composeRule.waitUntil(10_000L) {
             composeRule.onAllNodes(hasText("Hello, how are you?")).fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("explore_settings").performClick()
+        composeRule.onNodeWithContentDescription(context.getString(R.string.player_subtitle_settings)).performClick()
+        composeRule.onNodeWithTag("quick_language_settings").assertIsDisplayed()
+        composeRule.onNodeWithTag("source_language_picker").assertIsDisplayed()
+        composeRule.onNodeWithTag("target_language_picker").assertIsDisplayed()
+        composeRule.onNodeWithTag("explore_source").performScrollTo().performClick()
         // Next to long language names, the button keeps its one line instead of a letter per line.
-        val remove = composeRule.onNodeWithTag("explore_remove_subtitles").assertIsDisplayed().fetchSemanticsNode()
+        val remove =
+            composeRule
+                .onNodeWithTag("explore_remove_subtitles")
+                .performScrollTo()
+                .assertIsDisplayed()
+                .fetchSemanticsNode()
         val oneLine = with(composeRule.density) { 64.dp.toPx() }
         assertTrue("Remove subtitles is ${remove.size.height}px tall", remove.size.height < oneLine)
 
         composeRule.onNodeWithTag("explore_remove_subtitles").performClick()
         composeRule.onNodeWithTag("explore_remove_subtitles_keep").performClick()
-        composeRule.onNodeWithTag("explore_remove_subtitles").assertIsDisplayed()
+        composeRule.onNodeWithTag("explore_remove_subtitles").performScrollTo().assertIsDisplayed()
 
         composeRule.onNodeWithTag("explore_remove_subtitles").performClick()
         composeRule.onNodeWithTag("explore_remove_subtitles_yes").performClick()

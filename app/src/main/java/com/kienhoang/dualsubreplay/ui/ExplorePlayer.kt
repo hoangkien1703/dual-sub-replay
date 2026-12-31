@@ -17,9 +17,9 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -31,14 +31,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
@@ -112,6 +112,24 @@ private val CONTROLS_LIFT = 64.dp
 private const val SPOKEN = "spoken"
 private const val TARGET = "target"
 
+@Composable
+private fun rememberExploreSession(
+    state: DualSubUiState,
+    video: LocalVideo,
+    store: LocalVideoStore,
+    actions: ExploreActions,
+): ExploreSession {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val learner = state.sourcePreference.takeIf { it != AUTO_LIVE_LANGUAGE && TranslationLanguages.isSupported(it) }
+    val session =
+        remember(video.id) {
+            ExploreSession(context, video, store, actions, scope, learner, state.targetLanguage)
+        }
+    LaunchedEffect(session) { session.load() }
+    return session
+}
+
 /** The playing local video, its subtitle tools and its lines. */
 @Composable
 internal fun ColumnScope.ExploreVideo(
@@ -122,20 +140,16 @@ internal fun ColumnScope.ExploreVideo(
     fullscreen: Boolean,
     onToggleFullscreen: () -> Unit,
     onPosition: (positionMs: Long, durationMs: Long) -> Unit,
+    onBack: () -> Unit,
+    onPlayerSettings: (layout: Boolean) -> Unit,
     pronouncer: WordPronouncer? = null,
     onCurrentLine: (AiScreenLine?) -> Unit = {},
 ) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val activePronouncer = pronouncer ?: rememberWordPronouncer()
     val phraseSelection = remember(video.id) { PhraseSelectionController() }
     var tapBarHeld by remember(video.id) { mutableStateOf(false) }
-    val learner = state.sourcePreference.takeIf { it != AUTO_LIVE_LANGUAGE && TranslationLanguages.isSupported(it) }
-    val session =
-        remember(video.id) {
-            ExploreSession(context, video, store, actions, scope, learner, state.targetLanguage)
-        }
-    LaunchedEffect(session) { session.load() }
+    val session = rememberExploreSession(state, video, store, actions)
     var player by remember { mutableStateOf<LocalVideoView?>(null) }
     var positionMs by remember(video.id) { mutableLongStateOf(resumePosition(video)) }
     val segments = remember(session.transcript, session.translations) { session.segments() }
@@ -178,8 +192,13 @@ internal fun ColumnScope.ExploreVideo(
     val screen = LocalConfiguration.current
     val height = layout.size.playerHeight(layout.height, screen.screenHeightDp, screen.screenWidthDp)
     val maxHeight = (screen.screenHeightDp * .56f).coerceAtLeast(100f)
+    if (!big) {
+        ExploreHeader(video.name, onBack) {
+            VideoMenu(layout, study, segments, active, learnerSeek)
+        }
+    }
     CompositionLocalProvider(LocalPhraseSelection provides phraseSelection) {
-        Column(Modifier.weight(1f).fillMaxWidth().clearPhraseSelectionOnTapElsewhere(phraseSelection)) {
+        LocalVideoStack(study, big, phraseSelection) {
             LocalVideoPlayer(
                 layout = layout,
                 video = video,
@@ -191,7 +210,7 @@ internal fun ColumnScope.ExploreVideo(
                 pipOptions = pipOptions,
                 loopLine = study.loop.lineId != null,
                 onToggleLoopLine = { study.toggleLoop(segments, shiftedPositionMs(positionMs, session.subtitleOffsetMs)) },
-                modifier = if (big) Modifier.weight(1f) else Modifier.height(height.coerceIn(100f, maxHeight).dp),
+                modifier = if (big || !study.panel) Modifier.weight(1f) else Modifier.height(height.coerceIn(100f, maxHeight).dp),
                 onPlayer = { player = it },
                 onTick = { position, duration ->
                     playing = player?.isPlaying == true
@@ -202,7 +221,7 @@ internal fun ColumnScope.ExploreVideo(
                 onSave = onPosition,
                 onToggleFullscreen = onToggleFullscreen,
             )
-            if (!big) {
+            if (!big && study.panel) {
                 ExploreVideoPanel(
                     state,
                     session,
@@ -213,12 +232,32 @@ internal fun ColumnScope.ExploreVideo(
                     active,
                     height,
                     screen.screenHeightDp,
+                    playing,
+                    onPlayerSettings,
                     learnerSeek,
                 ) { tap ->
                     val source = session.spoken ?: return@ExploreVideoPanel
                     player?.pause()
                     actions.selectWord(localWordSelection(tap, source, session.target))
                 }
+            }
+        }
+    }
+}
+
+/** Keep the native video mounted when the list shrinks into the same logo bubble as YouTube. */
+@Composable
+private fun ColumnScope.LocalVideoStack(
+    study: ExploreStudy,
+    big: Boolean,
+    selection: PhraseSelectionController,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Box(Modifier.weight(1f).fillMaxWidth().clearPhraseSelectionOnTapElsewhere(selection)) {
+        Column(Modifier.fillMaxSize(), content = content)
+        if (!big && !study.panel) {
+            CompositionLocalProvider(LocalBubbleArrivalPulse provides 1) {
+                MovableSubtitleFab(onClick = { study.panel = true })
             }
         }
     }
@@ -235,25 +274,121 @@ private fun ColumnScope.ExploreVideoPanel(
     active: Int,
     height: Float,
     screenHeightDp: Int,
+    playing: Boolean,
+    onPlayerSettings: (Boolean) -> Unit,
     onSeek: (Long) -> Unit,
     onWord: (WordTap) -> Unit,
 ) {
     PlayerDivider(layout, height, screenHeightDp)
-    LocalTools(session, layout, study, segments, active, onSeek)
-    if (session.translationFailed) RetrySubtitles(session::translateMissing)
-    if (study.panel) {
-        ExploreLines(
-            state = state,
-            source = session.spoken?.let(TranslationLanguages::normalize),
-            target = session.target,
-            study = study,
-            actions = actions,
-            segments = segments,
-            active = active,
-            onSeek = onSeek,
-            onWord = onWord,
-        )
+    if (session.transcript == null) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            ExploreTools(session)
+            NoLocalSubtitles()
+        }
+        return
     }
+    val minimize = rememberSubtitleMinimizeState()
+    val scope = rememberCoroutineScope()
+    Column(Modifier.weight(1f).fillMaxWidth().subtitleMinimizeEffect(minimize)) {
+        LocalSubtitleHeader(state, session, actions, onPlayerSettings) {
+            minimize.minimize(scope) { study.panel = false }
+        }
+        if (session.translationFailed) RetrySubtitles(session::translateMissing)
+        if (segments.isEmpty()) {
+            NoLocalSubtitles()
+        } else {
+            LocalTimeline(state, session, study, actions, segments, active, playing, onSeek, onWord)
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.LocalTimeline(
+    state: DualSubUiState,
+    session: ExploreSession,
+    study: ExploreStudy,
+    actions: ExploreActions,
+    segments: List<SubtitleSegment>,
+    active: Int,
+    playing: Boolean,
+    onSeek: (Long) -> Unit,
+    onWord: (WordTap) -> Unit,
+) {
+    val source = session.spoken?.let(TranslationLanguages::normalize)
+    study.selection?.let { line -> StudySelection(line, source, session.target, onWord) { study.selection = null } }
+    val third = thirdStudyLines(state, source, session.target, segments, active, actions)
+    val thirdLines =
+        remember(third, segments, state.thirdLanguage) {
+            val rows =
+                if (third.isEmpty()) {
+                    emptyMap()
+                } else {
+                    segments
+                        .mapNotNull { line ->
+                            third[line.originalText]?.let { line.id to it }
+                        }.toMap()
+                }
+            ThirdLines(session.video.id, state.thirdLanguage, rows)
+        }
+    val local =
+        state.localTimelineState(
+            session.video.id,
+            segments,
+            active,
+            source,
+            session.target,
+            playing,
+            study,
+            thirdLines,
+        )
+    CompositionLocalProvider(LocalPlaybackCursor provides null, LocalLineLoop provides study.loop) {
+        Box(Modifier.weight(1f).fillMaxWidth().testTag("explore_lines")) {
+            SubtitleTimeline(local, onWordClick = onWord, onReplay = { onSeek(it.startMs) })
+        }
+    }
+}
+
+/** Share reading preferences without using the page's cursor, seek, translation status or loop. */
+internal fun DualSubUiState.localTimelineState(
+    id: String,
+    lines: List<SubtitleSegment>,
+    active: Int,
+    source: String?,
+    target: String,
+    playing: Boolean,
+    study: ExploreStudy,
+    third: ThirdLines,
+): DualSubUiState =
+    copy(
+        activeVideoId = id,
+        segments = lines,
+        currentIndex = active,
+        activeWordIndex = -1,
+        liveFallback = false,
+        playbackPaused = !playing,
+        pausedSeek = null,
+        studyPlayMode = study.mode,
+        studyReplayShowsLines = false,
+        sourcePreference = source ?: AUTO_LIVE_LANGUAGE,
+        resolvedSourceLanguage = source,
+        targetLanguage = target,
+        thirdLines = third,
+        translatedVisibility = if (study.hidden) CaptionVisibility.NEVER else translatedVisibility,
+        fontScale = fontScale * study.scale,
+        wordLearningEnabled = wordLearningEnabled && source != null,
+        tapToLearnEnabled = tapToLearnEnabled && source != null,
+        isDownloadingTranslationModel = false,
+        translationError = null,
+    )
+
+@Composable
+private fun NoLocalSubtitles() {
+    Text(
+        stringResource(R.string.explore_no_subtitles),
+        Modifier.padding(16.dp).testTag("explore_no_subtitles"),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 /** The line playing at [positionMs], or -1. */
@@ -287,13 +422,13 @@ private fun LocalVideoPlayer(
     var isPlaying by remember(video.id) { mutableStateOf(false) }
     var positionMs by remember(video.id) { mutableLongStateOf(resumePosition(video)) }
     var durationMs by remember(video.id) { mutableLongStateOf(video.durationMs) }
-    var speed by remember(video.id) { mutableFloatStateOf(1.0f) }
     var showOverlayInPortrait by remember(video.id) { mutableStateOf(false) }
     var controlsShowing by remember(video.id) { mutableStateOf(true) }
     var controlsNonce by remember(video.id) { mutableLongStateOf(0L) }
     val view =
         rememberLocalVideoView(
             video = video,
+            initialSpeed = layout.speed,
             onError = { failed = true },
             onSize = { width, height -> layout.size = layout.size.updated(width, height) },
             onPrepared = { mp, dur, plays ->
@@ -340,7 +475,7 @@ private fun LocalVideoPlayer(
         isPlaying = isPlaying,
         positionMs = positionMs,
         durationMs = durationMs,
-        speed = speed,
+        speed = layout.speed,
         loopLine = loopLine,
         showOverlayInPortrait = showOverlayInPortrait,
         controlsShowing = controlsShowing,
@@ -360,8 +495,8 @@ private fun LocalVideoPlayer(
             controlsNonce++
         },
         onCycleSpeed = {
-            speed = nextPlaybackSpeed(speed)
-            view.speed = speed
+            layout.cycleSpeed()
+            view.speed = layout.speed
             controlsNonce++
         },
         onToggleLoopLine = {
@@ -379,6 +514,7 @@ private fun LocalVideoPlayer(
 @Composable
 private fun rememberLocalVideoView(
     video: LocalVideo,
+    initialSpeed: Float,
     onError: () -> Unit,
     onSize: (Int, Int) -> Unit,
     onPrepared: (player: android.media.MediaPlayer, durationMs: Long, plays: Boolean) -> Unit,
@@ -387,6 +523,7 @@ private fun rememberLocalVideoView(
     val context = LocalContext.current
     return remember(video.id) {
         LocalVideoView(context, resumePosition(video)).apply {
+            speed = initialSpeed
             onVideoSize = onSize
             setOnErrorListener { _, _, _ ->
                 playerGone()
@@ -804,13 +941,85 @@ internal fun VideoLine(
     }
 }
 
-/** Add a subtitle file, AI subtitles, collapsible timing sync, and the compact language strip. */
+@Composable
+private fun LocalSubtitleHeader(
+    state: DualSubUiState,
+    session: ExploreSession,
+    actions: ExploreActions,
+    onPlayerSettings: (Boolean) -> Unit,
+    onHide: () -> Unit,
+) {
+    var open by remember { mutableStateOf(false) }
+    val locale = currentInterfaceLocale()
+    val source = session.spoken?.let { languageDisplayName(it, locale) } ?: stringResource(R.string.explore_spoken_unknown)
+    SubtitlePanelHeader(
+        title = stringResource(R.string.player_source_to_target, source, languageDisplayName(session.target, locale)),
+        onSettings = { open = true },
+        onLongPressSettings = { onPlayerSettings(true) },
+        onHide = onHide,
+        note = {
+            session.aiProgress?.let {
+                Text(
+                    stringResource(R.string.ai_subtitles_progress, clockTime(it.doneMs), clockTime(it.totalMs)),
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        },
+    )
+    if (!open) return
+    QuickLanguageSettingsDialog(
+        sourcePreference = session.spoken.orEmpty(),
+        targetLanguage = session.target,
+        availableSourceLanguages = emptyList(),
+        recentTargetLanguages = state.recentTargetLanguages,
+        onSourceChange = session::chooseSpoken,
+        onTargetChange = session::chooseTarget,
+        thirdLine = state.thirdLine,
+        onThirdLineChange = actions.onThirdLineChange,
+        originalVisibility = state.originalVisibility,
+        translatedVisibility = state.translatedVisibility,
+        onCaptionVisibilityChange = actions.onCaptionVisibilityChange,
+        onOpenAllSettings = {
+            open = false
+            onPlayerSettings(false)
+        },
+        localControls = { LocalFileControls(session) },
+        onDismiss = { open = false },
+    )
+}
+
+@Composable
+private fun LocalFileControls(session: ExploreSession) {
+    val transcript = session.transcript ?: return
+    var expanded by remember { mutableStateOf(false) }
+    val ai = transcript.source == LocalTranscriptSource.AI
+    TextButton(
+        onClick = { expanded = !expanded },
+        modifier = Modifier.fillMaxWidth().testTag("explore_source"),
+    ) {
+        Text(stringResource(R.string.explore_subtitle_source), modifier = Modifier.weight(1f))
+        Text(stringResource(if (ai) R.string.explore_source_ai else R.string.ai_attach_file))
+        Icon(Icons.Default.ArrowDropDown, contentDescription = null)
+    }
+    if (expanded || session.aiProgress != null) ExploreTools(session)
+    if (session.aiProgress == null) {
+        ExploreSegmentedSyncBar(session.subtitleOffsetMs, session::shiftSubtitleOffset, session::resetSubtitleOffset)
+        if (ai && !transcript.complete) {
+            TextButton(onClick = session::makeWithAi, modifier = Modifier.testTag("explore_make_ai")) {
+                Text(stringResource(R.string.explore_ai_continue) + " · " + clockTime(transcript.aiDoneUntilMs))
+            }
+        }
+    }
+}
+
+/** Import and explicit AI generation before the first line, file management afterwards. */
 @Composable
 private fun ExploreTools(session: ExploreSession) {
     val context = LocalContext.current
     val transcript = session.transcript
     var askRemove by remember { mutableStateOf(false) }
-    var syncExpanded by remember { mutableStateOf(false) }
     val pickFile =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) session.useSubtitleFile(uri, displayName(context, uri))
@@ -818,27 +1027,17 @@ private fun ExploreTools(session: ExploreSession) {
     Column(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         ExploreActionRow(
             session = session,
-            syncExpanded = syncExpanded,
             onPickFile = { pickFile.launch(arrayOf("text/*", "application/x-subrip", "application/octet-stream", "*/*")) },
             onAskRemove = { askRemove = true },
-            onToggleSync = { syncExpanded = !syncExpanded },
         )
         if (askRemove && transcript != null) {
             RemoveSubtitlesDialog(
                 ai = transcript.source == LocalTranscriptSource.AI,
                 onRemove = {
                     askRemove = false
-                    syncExpanded = false
                     session.removeSubtitles()
                 },
                 onKeep = { askRemove = false },
-            )
-        }
-        if (transcript != null && session.aiProgress == null && syncExpanded) {
-            ExploreSegmentedSyncBar(
-                offsetMs = session.subtitleOffsetMs,
-                onShift = session::shiftSubtitleOffset,
-                onReset = session::resetSubtitleOffset,
             )
         }
         if (transcript == null && session.aiProgress == null) {
@@ -847,17 +1046,15 @@ private fun ExploreTools(session: ExploreSession) {
         session.problem?.let {
             Text(stringResource(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         }
-        ExploreLanguages(session)
+        if (transcript == null) ExploreLanguages(session)
     }
 }
 
 @Composable
 private fun ExploreActionRow(
     session: ExploreSession,
-    syncExpanded: Boolean,
     onPickFile: () -> Unit,
     onAskRemove: () -> Unit,
-    onToggleSync: () -> Unit,
 ) {
     val transcript = session.transcript
     FlowRow(
@@ -881,15 +1078,14 @@ private fun ExploreActionRow(
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
             modifier = Modifier.height(34.dp).testTag("explore_add_subtitles"),
         ) { Text(stringResource(R.string.explore_add_subtitles), style = MaterialTheme.typography.labelMedium) }
-        val unfinishedAi = transcript?.source == LocalTranscriptSource.AI && !transcript.complete
-        if (transcript == null || unfinishedAi) {
+        if (transcript == null) {
             Button(
                 onClick = session::makeWithAi,
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                 modifier = Modifier.height(34.dp).testTag("explore_make_ai"),
             ) {
                 Text(
-                    stringResource(if (unfinishedAi) R.string.explore_ai_continue else R.string.ai_subtitles_make),
+                    stringResource(R.string.ai_subtitles_make),
                     style = MaterialTheme.typography.labelMedium,
                 )
             }
@@ -900,18 +1096,6 @@ private fun ExploreActionRow(
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                 modifier = Modifier.height(34.dp).testTag("explore_remove_subtitles"),
             ) { Text(stringResource(R.string.explore_remove_subtitles), style = MaterialTheme.typography.labelMedium) }
-            FilterChip(
-                selected = syncExpanded || session.subtitleOffsetMs != 0L,
-                onClick = onToggleSync,
-                leadingIcon = { Icon(Icons.Default.Tune, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                label = {
-                    Text(
-                        stringResource(R.string.explore_sync_reset, formatSubtitleOffset(session.subtitleOffsetMs)),
-                        style = MaterialTheme.typography.labelMedium,
-                    )
-                },
-                modifier = Modifier.height(34.dp).testTag("explore_sync_toggle"),
-            )
         }
     }
 }
@@ -1134,12 +1318,21 @@ internal fun ColumnScope.ExploreLines(
     }
 }
 
-private class VideoLayout(
+internal class VideoLayout(
     context: android.content.Context,
     id: String,
 ) {
     private val prefs = context.getSharedPreferences("explore_places", 0)
     private val key = "layout_$id"
+    private val speedKey = "speed_$id"
+    var speed by mutableFloatStateOf(prefs.getFloat(speedKey, 1f).takeIf { it in LOCAL_SPEED_OPTIONS } ?: 1f)
+        private set
+
+    fun cycleSpeed() {
+        speed = nextPlaybackSpeed(speed)
+        prefs.edit().putFloat(speedKey, speed).apply()
+    }
+
     var size by mutableStateOf(ExploreVideoSize())
 
     /** The file has sound and no picture, such as an MP3. */
@@ -1155,44 +1348,40 @@ private class VideoLayout(
             .apply()
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun LocalTools(
-    session: ExploreSession,
+private fun VideoMenu(
     layout: VideoLayout,
     study: ExploreStudy,
     lines: List<SubtitleSegment>,
     active: Int,
     seek: (Long) -> Unit,
 ) {
+    if (layout.soundOnly && lines.isEmpty()) return
     var open by remember { mutableStateOf(false) }
-    if (session.transcript == null) {
-        Column(Modifier.heightIn(max = 220.dp).verticalScroll(rememberScrollState())) { ExploreTools(session) }
-        return
-    }
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        TextButton(onClick = { open = true }, modifier = Modifier.testTag("explore_settings")) {
-            Icon(Icons.Default.Settings, stringResource(R.string.player_subtitle_settings))
-            Text(stringResource(R.string.player_source_to_target, session.spoken ?: "?", session.target), maxLines = 1)
+    Box {
+        IconButton(onClick = { open = true }, modifier = Modifier.testTag("explore_video_menu")) {
+            Icon(Icons.Default.MoreVert, stringResource(R.string.ai_menu_more))
         }
-        Box(Modifier.weight(1f)) { StudyControls(study, lines, active, seek) }
-    }
-    if (open) {
-        ModalBottomSheet(onDismissRequest = { open = false }) {
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
-                ExploreTools(session)
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            if (lines.isNotEmpty()) {
+                StudyControls(study, lines, active) {
+                    open = false
+                    seek(it)
+                }
+            }
+            if (!layout.soundOnly) {
                 FlowRow(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(R.string.explore_fit, R.string.explore_fill, R.string.explore_original).forEachIndexed { i, label ->
-                        FilterChip(selected = layout.mode == i, onClick = {
-                            layout.mode = i
-                            layout.save()
-                        }, label = { Text(stringResource(label)) })
+                        FilterChip(
+                            selected = layout.mode == i,
+                            onClick = {
+                                layout.mode = i
+                                layout.save()
+                                open = false
+                            },
+                            label = { Text(stringResource(label)) },
+                        )
                     }
-                    FilterChip(
-                        selected = study.panel,
-                        onClick = { study.panel = !study.panel },
-                        label = { Text(stringResource(R.string.explore_study)) },
-                    )
                 }
             }
         }

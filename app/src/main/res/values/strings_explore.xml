@@ -10,6 +10,8 @@
     <string name="explore_remove_recent">Remove %1$s from recent videos</string>
     <string name="explore_error">Can\'t play this video. It may have been moved or deleted.</string>
     <string name="explore_fullscreen">Full screen</string>
+    <string name="explore_subtitle_source">Subtitle source</string>
+    <string name="explore_source_ai">AI</string>
     <string name="explore_add_subtitles">Add subtitle file</string>
     <string name="explore_remove_subtitles">Remove subtitles</string>
     <string name="explore_remove_subtitles_ask">Remove this video\'s subtitles?</string>

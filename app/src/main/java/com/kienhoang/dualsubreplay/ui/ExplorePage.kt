@@ -92,6 +92,7 @@ internal fun ExplorePage(
     onOpenVideo: (String) -> Unit = {},
     onTab: (Long) -> Unit = {},
     onOpenSettings: () -> Unit = {},
+    onPlayerSettings: (layout: Boolean) -> Unit = {},
     filesAndWeb: Boolean = !IS_PLAY_BUILD,
     onDismiss: () -> Unit,
 ) {
@@ -163,10 +164,9 @@ internal fun ExplorePage(
                             onClose = close,
                         )
                     } else {
-                        // In picture-in-picture the small window shows only the video and its line.
-                        val pinned = LocalVideoWindow.current?.pinned == true
-                        if (!fullscreen && !pinned) ExploreHeader(video.name, onBack = { open = null })
                         ExploreVideo(
+                            onBack = { open = null },
+                            onPlayerSettings = onPlayerSettings,
                             state = state,
                             actions = actions,
                             store = store,
@@ -413,9 +413,10 @@ private fun RecentVideoRow(
 }
 
 @Composable
-private fun ExploreHeader(
+internal fun ExploreHeader(
     name: String,
     onBack: () -> Unit,
+    menu: @Composable () -> Unit,
 ) {
     Row(Modifier.padding(start = 4.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack, modifier = Modifier.testTag("explore_back")) {
@@ -428,6 +429,7 @@ private fun ExploreHeader(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
+        menu()
     }
 }
 
@@ -455,6 +457,14 @@ private fun forgetVideo(
         // Never held, or already given back.
     }
     store.deleteTranscript(video.id)
+    context
+        .getSharedPreferences("explore_places", Context.MODE_PRIVATE)
+        .edit()
+        .remove("sync_${video.id}")
+        .remove("speed_${video.id}")
+        .remove("layout_${video.id}")
+        .remove("layout_${video.id}mode")
+        .apply()
 }
 
 /** The picked file's name as the file app shows it. */
