@@ -38,7 +38,8 @@ internal val LocalPhoneClock = staticCompositionLocalOf<(ZoneId) -> ZonedDateTim
  */
 @Composable
 internal fun rememberPhoneDate(): LocalDate {
-    val context = LocalContext.current
+    // The app, not the screen: a closed screen drops its receivers by itself, and dropping one twice crashes.
+    val context = LocalContext.current.applicationContext
     val clock = LocalPhoneClock.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var date by remember(clock) { mutableStateOf(clock(ZoneId.systemDefault()).toLocalDate()) }
