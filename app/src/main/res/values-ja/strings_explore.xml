@@ -10,6 +10,8 @@
     <string name="explore_remove_recent">%1$s を最近の動画から削除</string>
     <string name="explore_error">この動画を再生できません。移動または削除された可能性があります。</string>
     <string name="explore_fullscreen">全画面</string>
+    <string name="explore_subtitle_source">字幕のソース</string>
+    <string name="explore_source_ai">AI</string>
     <string name="explore_add_subtitles">字幕ファイルを追加</string>
     <string name="explore_remove_subtitles">字幕を削除</string>
     <string name="explore_remove_subtitles_ask">この動画の字幕を削除しますか？</string>

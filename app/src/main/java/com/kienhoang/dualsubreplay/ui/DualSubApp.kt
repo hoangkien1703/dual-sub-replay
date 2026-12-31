@@ -187,6 +187,7 @@ fun DualSubApp(
     var wordSettingsRequestId by remember { mutableLongStateOf(0L) }
     // The gear on the Explore page opens Settings → Explore → Floating window (PiP).
     var exploreSettingsRequestId by remember { mutableLongStateOf(0L) }
+    var exploreSection by remember { mutableStateOf<MoreSettingsSection?>(null) }
     val aiAssistantHost = LocalAiAssistant.current
     // Settings → Beta → Text on the video (off by default): off, no card offers to read the picture.
     val screenTextOn by ScreenTextSetting.enabled.collectAsStateWithLifecycle()
@@ -277,6 +278,7 @@ fun DualSubApp(
                     aiSettingsRequestId = aiSettingsRequestId + externalAiSettingsRequestId,
                     wordSettingsRequestId = wordSettingsRequestId,
                     exploreSettingsRequestId = exploreSettingsRequestId,
+                    exploreSection = exploreSection,
                     fullscreenLearningOverlay = fullscreenLearningOverlay,
                     onNavigationVisibilityChange = onNavigationVisibilityChange,
                     onPageChanged = viewModel::onYouTubePageChanged,
@@ -363,7 +365,14 @@ fun DualSubApp(
                 onTab = { viewModel.switchTab(it) },
                 onOpenLink = { viewModel.openExploreLink(it) },
                 onOpenVideo = { viewModel.acceptSharedText(VideoKeys.watchUrl(it)) },
-                onOpenSettings = { exploreSettingsRequestId++ },
+                onOpenSettings = {
+                    exploreSection = MoreSettingsSection.EXPLORE_PIP
+                    exploreSettingsRequestId++
+                },
+                onPlayerSettings = { layout ->
+                    exploreSection = if (layout) MoreSettingsSection.LAYOUT else null
+                    exploreSettingsRequestId++
+                },
                 onDismiss = { showExplore = false },
             )
         }
@@ -499,6 +508,7 @@ private fun DualSubExperience(
     aiSettingsRequestId: Long = 0L,
     wordSettingsRequestId: Long = 0L,
     exploreSettingsRequestId: Long = 0L,
+    exploreSection: MoreSettingsSection? = MoreSettingsSection.EXPLORE_PIP,
     fullscreenLearningOverlay: (@Composable BoxScope.() -> Unit)?,
     onNavigationVisibilityChange: (Boolean) -> Unit,
     onPageChanged: (String) -> Unit,
@@ -637,7 +647,7 @@ private fun DualSubExperience(
         showSettings = true
     }
     OnSettingsRequest(exploreSettingsRequestId) {
-        settingsJumpSection = MoreSettingsSection.EXPLORE_PIP
+        settingsJumpSection = exploreSection
         showSettings = true
     }
     // Settings → Beta → Bilibili, first time on: Bilibili opens in a new tab at once (owner pick 2026-11-17).
@@ -1095,39 +1105,14 @@ private fun SubtitlePanel(
                     ) {}
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth().height(52.dp).padding(start = 12.dp, end = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        Icons.Default.ClosedCaption,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        // The logo's gradient (owner pick 2026-11-21); the plain accent for other accents.
-                        modifier = Modifier.size(20.dp).brandTint(brandColors()),
-                    )
-                    Spacer(Modifier.size(10.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            text = sourceDescription(state),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        // Only while something is happening (loading, a problem): no note once the lines are ready.
-                        PanelTitleNote(state)
-                    }
-                    ComprehensionChip()
-                    PanelSettingsButton(onClick = onSettings, onLongClick = onLongPressSettings, size = 48.dp, iconSize = 24.dp)
-                    IconButton(onClick = minimizeAndHide, modifier = Modifier.testTag("subtitle_panel_close")) {
-                        Icon(
-                            Icons.Default.Close,
-                            contentDescription = stringResource(R.string.player_hide_dual_subtitles),
-                            tint = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-                }
+                SubtitlePanelHeader(
+                    title = sourceDescription(state),
+                    onSettings = onSettings,
+                    onLongPressSettings = onLongPressSettings,
+                    onHide = minimizeAndHide,
+                    note = { PanelTitleNote(state) },
+                    actions = { ComprehensionChip() },
+                )
             }
             // Flat subtitle lines need no line under the header.
             if (!LocalFlatSubtitleLines.current) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -1146,6 +1131,51 @@ private fun SubtitlePanel(
                     else -> TimelineWithAiTranscriptBanner(state, onWordClick, onReplay)
                 }
             }
+        }
+    }
+}
+
+/** Same caption label, gear and close target for YouTube and files on the phone. */
+@Composable
+internal fun SubtitlePanelHeader(
+    title: String,
+    onSettings: () -> Unit,
+    onLongPressSettings: () -> Unit,
+    onHide: () -> Unit,
+    note: @Composable () -> Unit = {},
+    actions: @Composable () -> Unit = {},
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().height(52.dp).padding(start = 12.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            Icons.Default.ClosedCaption,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            // The logo's gradient (owner pick 2026-11-21); the plain accent for other accents.
+            modifier = Modifier.size(20.dp).brandTint(brandColors()),
+        )
+        Spacer(Modifier.size(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            // Only while something is happening (loading, a problem): no note once the lines are ready.
+            note()
+        }
+        actions()
+        PanelSettingsButton(onClick = onSettings, onLongClick = onLongPressSettings, size = 48.dp, iconSize = 24.dp)
+        IconButton(onClick = onHide, modifier = Modifier.testTag("subtitle_panel_close")) {
+            Icon(
+                Icons.Default.Close,
+                contentDescription = stringResource(R.string.player_hide_dual_subtitles),
+                tint = MaterialTheme.colorScheme.onSurface,
+            )
         }
     }
 }

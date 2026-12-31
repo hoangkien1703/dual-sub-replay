@@ -1478,6 +1478,8 @@ class AppViewModel internal constructor(
     /** Explore's local videos: Gemini hears a clip only on a tap, and lines go through the chosen translator. */
     internal val exploreActions =
         ExploreActions(
+            onThirdLineChange = ::setThirdLine,
+            onCaptionVisibilityChange = ::setCaptionVisibility,
             transcribe = { wav, lengthMs -> geminiSubtitles.audioPart(wav, lengthMs) },
             translate = { source, target, lines -> translations.translateWordsForLinks(source, target, lines) },
             selectWord = { selection -> _state.update { it.copy(selectedLearningWord = selection) } },

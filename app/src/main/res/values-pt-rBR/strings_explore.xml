@@ -10,6 +10,8 @@
     <string name="explore_remove_recent">Remover %1$s dos vídeos recentes</string>
     <string name="explore_error">Não é possível reproduzir este vídeo. Ele pode ter sido movido ou apagado.</string>
     <string name="explore_fullscreen">Tela cheia</string>
+    <string name="explore_subtitle_source">Origem das legendas</string>
+    <string name="explore_source_ai">IA</string>
     <string name="explore_add_subtitles">Adicionar arquivo de legendas</string>
     <string name="explore_remove_subtitles">Remover legendas</string>
     <string name="explore_remove_subtitles_ask">Remover as legendas deste vídeo?</string>

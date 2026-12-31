@@ -10,6 +10,8 @@
     <string name="explore_remove_recent">%1$s videosunu son videolardan sil</string>
     <string name="explore_error">Bu video oynadıla bilmir. Köçürülmüş və ya silinmiş ola bilər.</string>
     <string name="explore_fullscreen">Tam ekran</string>
+    <string name="explore_subtitle_source">Altyazı mənbəyi</string>
+    <string name="explore_source_ai">Sİ</string>
     <string name="explore_add_subtitles">Altyazı faylı əlavə et</string>
     <string name="explore_remove_subtitles">Altyazını sil</string>
     <string name="explore_remove_subtitles_ask">Bu videonun altyazıları silinsin?</string>

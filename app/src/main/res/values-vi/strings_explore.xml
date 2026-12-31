@@ -10,6 +10,8 @@
     <string name="explore_remove_recent">Xóa %1$s khỏi video gần đây</string>
     <string name="explore_error">Không phát được video này. Có thể nó đã bị chuyển hoặc xóa.</string>
     <string name="explore_fullscreen">Toàn màn hình</string>
+    <string name="explore_subtitle_source">Nguồn phụ đề</string>
+    <string name="explore_source_ai">AI</string>
     <string name="explore_add_subtitles">Thêm tệp phụ đề</string>
     <string name="explore_remove_subtitles">Xóa phụ đề</string>
     <string name="explore_remove_subtitles_ask">Xóa phụ đề của video này?</string>

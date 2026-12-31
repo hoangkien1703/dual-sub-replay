@@ -705,6 +705,7 @@ internal fun QuickLanguageSettingsDialog(
     onOpenMyTranscript: (() -> Unit)? = null,
     webVideo: Boolean = false,
     webControls: (@Composable () -> Unit)? = null,
+    localControls: (@Composable () -> Unit)? = null,
     onDismiss: () -> Unit,
 ) {
     val languagePicker = remember { LanguagePickerState() }
@@ -714,7 +715,13 @@ internal fun QuickLanguageSettingsDialog(
     val autoLabel = stringResource(R.string.settings_source_language_auto)
     val shortAutoLabel = stringResource(R.string.settings_source_language_auto_short)
     val interfaceLocale = currentInterfaceLocale()
-    val sourceChoices = dialogSourceChoices(availableSourceLanguages, autoLabel, webVideo)
+    val sourceChoices =
+        if (localControls != null) {
+            // A subtitle file has no YouTube tracks or automatic language detection.
+            TranslationLanguages.choices().map { LanguageChoice(it.code, languageDisplayName(it.code, interfaceLocale)) }
+        } else {
+            dialogSourceChoices(availableSourceLanguages, autoLabel, webVideo)
+        }
     val pickerOpen =
         showLanguagePickerIfOpen(
             picker = languagePicker,
@@ -748,7 +755,12 @@ internal fun QuickLanguageSettingsDialog(
                 Spacer(Modifier.height(12.dp))
                 CompactLanguageRows(
                     // "Auto" alone fits beside its label; the picker's list still says "Auto (recommended)".
-                    sourceLabel = sourceLanguageLabel(sourcePreference, sourceChoices, shortAutoLabel, interfaceLocale),
+                    sourceLabel =
+                        if (localControls != null && sourcePreference.isBlank()) {
+                            stringResource(R.string.explore_spoken_unknown)
+                        } else {
+                            sourceLanguageLabel(sourcePreference, sourceChoices, shortAutoLabel, interfaceLocale)
+                        },
                     targetLanguage = targetLanguage,
                     thirdLine = thirdLine,
                     onPick = languagePicker::open,
@@ -756,8 +768,12 @@ internal fun QuickLanguageSettingsDialog(
                 Spacer(Modifier.height(16.dp))
                 ShowWhilePlayingRow(originalVisibility, translatedVisibility, onCaptionVisibilityChange)
                 webControls?.invoke()
-                val sleepTimerHere by rememberSleepTimerInQuickSettings()
-                if (sleepTimerHere) SleepTimerRow()
+                if (localControls != null) {
+                    localControls()
+                } else {
+                    val sleepTimerHere by rememberSleepTimerInQuickSettings()
+                    if (sleepTimerHere) SleepTimerRow()
+                }
                 QuickPopupFooterLinks(onOpenWholeTranscript, onOpenMyTranscript, onOpenAllSettings)
             }
         }

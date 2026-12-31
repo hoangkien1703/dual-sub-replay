@@ -51,6 +51,8 @@ internal class ExploreActions(
     val meaningInContext: suspend (LearningWordSelection, List<SubtitleSegment>) -> ContextMeaning = { _, _ -> ContextMeaning.None },
     /** Saves a tap-bar selection from Explore to Practice. */
     val saveSelection: (suspend (LearningWordSelection, String) -> com.kienhoang.dualsubreplay.data.SavedWord)? = null,
+    val onThirdLineChange: (ThirdLineChoice) -> Unit = {},
+    val onCaptionVisibilityChange: (Boolean, CaptionVisibility) -> Unit = { _, _ -> },
 )
 
 /** How far Gemini got with a local video's sound. */
@@ -94,6 +96,9 @@ internal class ExploreSession(
     var problem by mutableStateOf<Int?>(null)
         private set
 
+    private val places = context.getSharedPreferences("explore_places", Context.MODE_PRIVATE)
+    private val syncKey = "sync_${video.id}"
+
     /** Timing offset applied when matching cues to video playback, clamped to `±30s`. */
     var subtitleOffsetMs by mutableLongStateOf(0L)
         private set
@@ -112,6 +117,7 @@ internal class ExploreSession(
     suspend fun load() {
         val saved = withContext(Dispatchers.IO) { store.transcript(video.id) }
         transcript = saved
+        if (saved != null) subtitleOffsetMs = places.getLong(syncKey, 0L).coerceIn(-SUBTITLE_SYNC_MAX_MS, SUBTITLE_SYNC_MAX_MS)
         saved?.language?.let { spoken = it }
         translateMissing()
     }
@@ -139,10 +145,12 @@ internal class ExploreSession(
 
     fun shiftSubtitleOffset(deltaMs: Long) {
         subtitleOffsetMs = (subtitleOffsetMs + deltaMs).coerceIn(-SUBTITLE_SYNC_MAX_MS, SUBTITLE_SYNC_MAX_MS)
+        places.edit().putLong(syncKey, subtitleOffsetMs).apply()
     }
 
     fun resetSubtitleOffset() {
         subtitleOffsetMs = 0L
+        places.edit().remove(syncKey).apply()
     }
 
     /** Uses the subtitle file [uri] (named [fileName]); its name may say the spoken language. */
@@ -170,7 +178,7 @@ internal class ExploreSession(
         val language = fileName?.let(::subtitleFileLanguage) ?: spoken
         if (language != spoken) translations = emptyMap()
         spoken = language
-        subtitleOffsetMs = 0L
+        resetSubtitleOffset()
         save(LocalTranscript(LocalTranscriptSource.FILE, language, parsed.cues))
         translateMissing()
         return null
@@ -182,7 +190,7 @@ internal class ExploreSession(
         translateJob?.cancel()
         transcript = null
         translations = emptyMap()
-        subtitleOffsetMs = 0L
+        resetSubtitleOffset()
         problem = null
         scope.launch(Dispatchers.IO) { store.deleteTranscript(video.id) }
     }
