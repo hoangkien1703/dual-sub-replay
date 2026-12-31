@@ -21,19 +21,22 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.translation.onDeviceTranslationUsesMlKit
 
 // Google's credit for the translations ML Kit makes on the phone. ML Kit's terms ask apps to follow
 // https://docs.cloud.google.com/translate/attribution: say by the translations that Google made them,
 // and show Google's disclaimer in the app. The words stay in English, as Google writes them.
 
 /**
- * The translations on screen come from Google's translator on the phone (ML Kit): the only one in the
+ * The translations on screen come from Google's translator on the phone (ML Kit): the default in the
  * Google Play build, and "On this device only" or the stand-in for Google's site in the GitHub build.
- * Not when YouTube's own translated captions stand in.
+ * Not when YouTube's own translated captions stand in, and not when Mozilla's Bergamot engine
+ * translates a pair directly without ML Kit.
  */
 internal fun DualSubUiState.showsOnDeviceTranslations(): Boolean =
     !translatesWithGoogle() &&
         !(onDeviceFallback && youTubeTranslationFallback) &&
+        onDeviceTranslationUsesMlKit(resolvedSourceLanguage, targetLanguage) &&
         translatedVisibility != CaptionVisibility.NEVER &&
         (liveTranslated != null || segments.any { it.translatedText != null })
 
@@ -90,6 +93,8 @@ internal fun PanelTitleNote(state: DualSubUiState) {
             state.translationEngine,
             state.onDeviceFallback,
             state.youTubeTranslationFallback,
+            state.resolvedSourceLanguage,
+            state.targetLanguage,
         ) { state.showsOnDeviceTranslations() }
     if (credited) TranslationCredit()
 }

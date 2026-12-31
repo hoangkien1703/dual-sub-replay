@@ -12,16 +12,19 @@ private val TRADITIONAL_CHINESE_REGIONS = setOf("tw", "hk", "mo")
 data class TranslationLanguageOption(
     val code: String,
     val name: String,
-    /** ML Kit has a model for it; the rest translate only online (Google or AI) and through YouTube. */
+    /** Available on-device on every supported CPU (ML Kit model, or ML Kit Simplified Chinese + HanLP script conversion for zh-TW). */
     val onDevice: Boolean = true,
+    /** Available on-device on 64-bit devices through Mozilla's Bergamot engine (models downloaded on demand). */
+    val bergamotOnDevice: Boolean = false,
     /** Other English names people (and the AI assistant) use for it, such as "Chinese" for Simplified Chinese. */
     val aliases: List<String> = emptyList(),
 )
 
 object TranslationLanguages {
     /**
-     * Every subtitle translation language: the on-device (ML Kit) ones, and the ones only Google and
-     * the AI services translate ([TranslationLanguageOption.onDevice] false, owner pick 2026-11-02).
+     * Every subtitle translation language: the on-device ones (ML Kit's 59, Traditional Chinese via
+     * ML Kit + HanLP, and 6 Mozilla Firefox Translations languages on 64-bit devices), plus the
+     * remaining online-only ones (Google, AI, and YouTube).
      */
     val all: List<TranslationLanguageOption> = listOf(
         TranslationLanguageOption("af", "Afrikaans"),
@@ -30,18 +33,18 @@ object TranslationLanguages {
         TranslationLanguageOption("ar", "Arabic"),
         TranslationLanguageOption("hy", "Armenian", onDevice = false),
         TranslationLanguageOption("as", "Assamese", onDevice = false),
-        TranslationLanguageOption("az", "Azerbaijani", onDevice = false),
-        TranslationLanguageOption("eu", "Basque", onDevice = false),
+        TranslationLanguageOption("az", "Azerbaijani", onDevice = false, bergamotOnDevice = true),
+        TranslationLanguageOption("eu", "Basque", onDevice = false, bergamotOnDevice = true),
         TranslationLanguageOption("be", "Belarusian"),
         TranslationLanguageOption("bn", "Bengali"),
-        TranslationLanguageOption("bs", "Bosnian", onDevice = false),
+        TranslationLanguageOption("bs", "Bosnian", onDevice = false, bergamotOnDevice = true),
         TranslationLanguageOption("bg", "Bulgarian"),
         TranslationLanguageOption("my", "Burmese", onDevice = false),
         TranslationLanguageOption("ca", "Catalan"),
         // Chinese keeps its old code "zh" for Simplified, so an earlier pick of "Chinese" stays the same;
-        // Traditional is online only: ML Kit's one Chinese model writes Simplified (owner pick 2026-11-20).
+        // Traditional ("zh-TW") translates on-device via ML Kit's Chinese model + bundled HanLP s2t/t2tw tables.
         TranslationLanguageOption("zh", "Chinese (Simplified)", aliases = listOf("Chinese", "Simplified Chinese")),
-        TranslationLanguageOption("zh-TW", "Chinese (Traditional)", onDevice = false, aliases = listOf("Traditional Chinese")),
+        TranslationLanguageOption("zh-TW", "Chinese (Traditional)", onDevice = true, aliases = listOf("Traditional Chinese")),
         TranslationLanguageOption("hr", "Croatian"),
         TranslationLanguageOption("cs", "Czech"),
         TranslationLanguageOption("da", "Danish"),
@@ -82,7 +85,7 @@ object TranslationLanguages {
         TranslationLanguageOption("mk", "Macedonian"),
         TranslationLanguageOption("mg", "Malagasy", onDevice = false),
         TranslationLanguageOption("ms", "Malay"),
-        TranslationLanguageOption("ml", "Malayalam", onDevice = false),
+        TranslationLanguageOption("ml", "Malayalam", onDevice = false, bergamotOnDevice = true),
         TranslationLanguageOption("mt", "Maltese"),
         TranslationLanguageOption("mi", "Maori", onDevice = false),
         TranslationLanguageOption("mr", "Marathi"),
@@ -99,7 +102,7 @@ object TranslationLanguages {
         TranslationLanguageOption("ru", "Russian"),
         TranslationLanguageOption("sm", "Samoan", onDevice = false),
         TranslationLanguageOption("gd", "Scottish Gaelic", onDevice = false),
-        TranslationLanguageOption("sr", "Serbian", onDevice = false),
+        TranslationLanguageOption("sr", "Serbian", onDevice = false, bergamotOnDevice = true),
         TranslationLanguageOption("sn", "Shona", onDevice = false),
         TranslationLanguageOption("sd", "Sindhi", onDevice = false),
         TranslationLanguageOption("si", "Sinhala", onDevice = false),
@@ -120,7 +123,7 @@ object TranslationLanguages {
         TranslationLanguageOption("tk", "Turkmen", onDevice = false),
         TranslationLanguageOption("uk", "Ukrainian"),
         TranslationLanguageOption("ur", "Urdu"),
-        TranslationLanguageOption("ug", "Uyghur", onDevice = false),
+        TranslationLanguageOption("ug", "Uyghur", onDevice = false, bergamotOnDevice = true),
         TranslationLanguageOption("uz", "Uzbek", onDevice = false),
         TranslationLanguageOption("vi", "Vietnamese"),
         TranslationLanguageOption("cy", "Welsh"),
@@ -189,16 +192,25 @@ object TranslationLanguages {
     fun displayName(code: String?): String =
         find(code)?.name ?: code.orEmpty().uppercase().ifBlank { "Unknown" }
 
-    internal fun choices(playStore: Boolean = IS_PLAY_BUILD): List<TranslationLanguageOption> =
-        if (playStore) all.filter { it.onDevice } else all
+    internal fun choices(
+        playStore: Boolean = IS_PLAY_BUILD,
+        bergamotSupported: Boolean = BergamotNative.isSupported(),
+    ): List<TranslationLanguageOption> = if (playStore) all.filter { it.onDevice || (bergamotSupported && it.bergamotOnDevice) } else all
 
     internal fun availableTarget(
         code: String,
         playStore: Boolean = IS_PLAY_BUILD,
-    ): Boolean = if (playStore) hasOnDeviceModel(code) else isSupported(code)
+        bergamotSupported: Boolean = BergamotNative.isSupported(),
+    ): Boolean = if (playStore) hasOnDeviceModel(code, bergamotSupported) else isSupported(code)
 
     fun isSupported(code: String): Boolean = find(code) != null
 
-    /** [code] has an on-device model, so the video can move off Google when Google fails. */
-    fun hasOnDeviceModel(code: String): Boolean = find(code)?.onDevice == true
+    /** [code] can translate on this device, so the video can move off Google when Google fails. */
+    fun hasOnDeviceModel(
+        code: String,
+        bergamotSupported: Boolean = BergamotNative.isSupported(),
+    ): Boolean {
+        val option = find(code) ?: return false
+        return option.onDevice || (bergamotSupported && option.bergamotOnDevice)
+    }
 }
