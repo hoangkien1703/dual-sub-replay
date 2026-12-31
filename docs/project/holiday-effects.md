@@ -2,8 +2,11 @@
 
 Every seasonal look in the app, in one place, for people and agents. They all turn on and off by themselves each
 year by the **phone's own date** (each time zone gets its own day), so no release is needed to start or stop them.
+The logo follows that date while the app stays open: at midnight, on return to the app, and when the time or time zone
+changes, with no restart (`rememberPhoneDate`; owner report 2027-01-01). Read today there, never in a `remember`.
 Code: `ui/HolidayCalendar.kt` (dates and rules), `ui/HolidayEffects.kt` (overlay, banner, setting),
 `ui/HolidayFireworks.kt` (fireworks),
+`ui/PhoneDate.kt` (today's date for the logo),
 `ui/LunarNewYear.kt` (Lunar New Year days), `ui/HolidayLogo.kt` (the logo looks; art from
 `tools/holiday_logo_art.py`), `site/site.js` (website). Specs:
 [2026-12-14-yearly-holiday-effects](../specs/2026-12-14-yearly-holiday-effects.md),
