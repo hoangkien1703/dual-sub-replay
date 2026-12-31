@@ -66,7 +66,8 @@ internal class BrowserTabController(
         url: String,
         title: String?,
     ) {
-        if (state.value.browserTabs.active?.startPage == true) return
+        val activeTab = state.value.browserTabs.active
+        if (activeTab?.startPage == true) return
         if (isLeftTabReport(url)) return
         val name = browserTabTitle(title)
         changeTabs { it.withActiveTitle(name) }
