@@ -5,7 +5,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -57,9 +56,9 @@ internal class HolidayLogoLayers(
 internal fun rememberHolidayLogoLayers(withSnowflakes: Boolean): HolidayLogoLayers? {
     val forced = LocalHolidayLogoDate.current
     val test = rememberHolidayTestDate()
-    val today = remember(forced, test) { forced ?: test ?: LocalDate.now() }
     val culture = LocalHolidayLogoCulture.current ?: HolidayLogoCulture.culture ?: test?.let { HOLIDAY_TEST_LUNAR_CULTURE }
     if (!rememberHolidayEffectsOn()) return null
+    val today = forced ?: test ?: rememberPhoneDate()
     val look = holidayLogoLookOn(today, culture) ?: return null
     val darkPlate = MaterialTheme.colorScheme.onPrimary.luminance() < 0.5f
     val layers =
