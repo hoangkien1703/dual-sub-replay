@@ -17,6 +17,7 @@ For historical releases (v0.9.7 and earlier) that bundled the optional downloade
 Current releases bundle only:
 - AndroidX / Jetpack Compose libraries: Apache-2.0.
 - Google ML Kit Translate: Google APIs Terms of Service / Apache-2.0.
+- Mozilla Bergamot translator (`libdualsub_bergamot.so`, `arm64-v8a`, compiled from [mozilla/translations](https://github.com/mozilla/translations) commit `69455acaecbe8650cdba988dbcf7c10ca20e7c48` and [PCRE2](https://github.com/PCRE2Project/pcre2) `pcre2-10.44` via `tools/build_bergamot.sh`, for offline Azerbaijani, Bosnian, Basque, Malayalam, Serbian, and Uyghur on 64-bit devices): Bergamot translator and on-demand Firefox Translations models under [Mozilla Public License 2.0](https://www.mozilla.org/en-US/MPL/2.0/); Marian NMT under MIT; ssplit-cpp, SentencePiece, and Ruy under Apache-2.0; PCRE2 under BSD-3-Clause with the PCRE2 exception.
 - Google ML Kit text recognition through Google Play services (`com.google.android.gms:play-services-mlkit-text-recognition*`; the model is downloaded by Play services, not bundled): ML Kit Terms of Service / Google APIs Terms of Service.
 - Square OkHttp: Apache-2.0. It includes the [Public Suffix List](https://publicsuffix.org), under the [Mozilla Public License 2.0](https://mozilla.org/MPL/2.0/).
 - Google Play In-App Updates (`com.google.android.play:app-update`, Google Play build only): Play Core Software Development Kit Terms of Service ([terms](https://developer.android.com/guide/playcore#license)).
@@ -38,7 +39,7 @@ Current releases bundle only:
 
 - Chinese learner data (data files only, no library code), copied at build time from Maven Central into the APK's `assets/learner-data/`:
   - jieba's Chinese word list (`dict.txt` in `com.huaban:jieba-analysis:1.0.2`, an Apache-2.0 jar): MIT, copyright (c) 2013 Sun Junyi. The app keeps the words seen at least 4 times, sorted.
-  - HanLP's pinyin and traditional-to-simplified tables (`pinyin.txt`, `t2s.txt` in `com.hankcs:hanlp:portable-1.8.6`): Apache-2.0, copyright hankcs.
+  - HanLP's pinyin and Chinese script conversion tables (`pinyin.txt`, `t2s.txt`, `s2t.txt`, `t2tw.txt` in `com.hankcs:hanlp:portable-1.8.6`): Apache-2.0, copyright hankcs.
 
 The HSK levels of the Chinese grammar points are taken from the grammar syllabus and word list of the *Chinese Proficiency Grading Standards for International Chinese Language Education* (GF0025-2021), as published in [ivankra/hsk30](https://github.com/ivankra/hsk30) (MIT). Only the level numbers are used; the lists are not part of the app.
 

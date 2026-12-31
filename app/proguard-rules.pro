@@ -14,3 +14,8 @@
 # build that includes the library, which no build made from this repository does.
 -if class androidx.credentials.CredentialManager
 -keep class androidx.credentials.playservices.** { *; }
+
+# Keep Mozilla Bergamot JNI symbol names so R8 never renames native methods bound in libdualsub_bergamot.so.
+-keep class com.kienhoang.dualsubreplay.translation.BergamotNative {
+    native <methods>;
+}

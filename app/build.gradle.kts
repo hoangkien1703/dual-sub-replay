@@ -77,6 +77,8 @@ abstract class LearnerLanguageData : DefaultTask() {
                 "dict.txt" to "zh-words.txt",
                 "data/dictionary/pinyin/pinyin.txt" to "zh-pinyin.txt",
                 "data/dictionary/tc/t2s.txt" to "zh-t2s.txt",
+                "data/dictionary/tc/s2t.txt" to "zh-s2t.txt",
+                "data/dictionary/tc/t2tw.txt" to "zh-t2tw.txt",
             )
         val directory = output.dir("learner-data").get().asFile
         directory.deleteRecursively()
