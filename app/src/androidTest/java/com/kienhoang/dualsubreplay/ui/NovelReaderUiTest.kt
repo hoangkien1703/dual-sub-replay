@@ -17,6 +17,13 @@ class NovelReaderUiTest {
     @get:Rule
     val compose = createComposeRule()
 
+    private fun tapTranslation() {
+        compose.onNodeWithTag("novel_toggle").performTouchInput { click() }
+        // detectTapGestures defers a single tap until the double tap window closes.
+        compose.mainClock.advanceTimeBy(650)
+        compose.waitForIdle()
+    }
+
     @Test
     fun toggleAndReadBothLanguages() {
         val lines =
@@ -34,7 +41,7 @@ class NovelReaderUiTest {
             }
         }
         compose.onNodeWithText(lines.keys.first()).assertIsDisplayed()
-        compose.onNodeWithTag("novel_toggle").performClick()
+        tapTranslation()
         compose.onNodeWithText(lines.values.first()).assertIsDisplayed()
         compose.onNodeWithText(lines.keys.first()).assertDoesNotExist()
         compose.onNodeWithTag("novel_BOTH").performScrollTo().performClick()
@@ -54,7 +61,7 @@ class NovelReaderUiTest {
         } finally {
             compose.runOnIdle { preferences.edit().putString(APP_COLOR_THEME_PREFERENCE, original).commit() }
         }
-        compose.onNodeWithTag("novel_toggle").performClick()
+        tapTranslation()
         compose.onNodeWithText(lines.values.first()).assertDoesNotExist()
     }
 
@@ -70,9 +77,9 @@ class NovelReaderUiTest {
                 NovelReader(page, study, "Page 1", 0, {}, null, null, {})
             }
         }
-        compose.onNodeWithTag("novel_toggle").performClick()
+        tapTranslation()
         compose.onAllNodesWithText("Hồ").onFirst().assertIsDisplayed()
-        compose.onNodeWithTag("novel_toggle").performClick()
+        tapTranslation()
         compose.onNodeWithText("Hồ").assertDoesNotExist()
         org.junit.Assert.assertEquals(0, bitmap.getPixel(40, 40))
     }
