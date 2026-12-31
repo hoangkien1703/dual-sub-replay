@@ -98,7 +98,7 @@ internal class ReadingWebView(
         oldt: Int,
     ) {
         super.onScrollChanged(l, t, oldl, oldt)
-        clearWord()
+        if (l != oldl || t != oldt) clearWord()
     }
 
     private fun query(

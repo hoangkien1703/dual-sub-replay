@@ -1,6 +1,9 @@
 package com.kienhoang.dualsubreplay.ui
 
 import android.annotation.SuppressLint
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.MotionEvent
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.layout.Box
@@ -10,10 +13,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.test.platform.app.InstrumentationRegistry
 import com.kienhoang.dualsubreplay.data.AiSubtitlePart
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import org.junit.Assert.assertEquals
@@ -29,6 +32,7 @@ class WebTextSelectionUiTest {
     @Test
     fun tapWithoutTranslationUsesSubtitleBarOnAnUnselectablePage() {
         val ready = AtomicBoolean()
+        lateinit var page: ReadingWebView
         val heard = mutableListOf<Pair<String, String>>()
         val selected = mutableListOf<Pair<String, String>>()
         val controller =
@@ -48,6 +52,7 @@ class WebTextSelectionUiTest {
                 val view =
                     remember {
                         ReadingWebView(context).apply {
+                            page = this
                             settings.javaScriptEnabled = true
                             webViewClient =
                                 object : WebViewClient() {
@@ -62,7 +67,7 @@ class WebTextSelectionUiTest {
                         }
                     }
                 CompositionLocalProvider(LocalPhraseSelection provides controller) {
-                    Box(Modifier.fillMaxSize().testTag("web_prose")) {
+                    Box(Modifier.fillMaxSize()) {
                         AndroidView({ view }, Modifier.fillMaxSize())
                         WebTextSelection(view, session)
                     }
@@ -70,7 +75,7 @@ class WebTextSelectionUiTest {
             }
         }
         compose.waitUntil(15000) { ready.get() }
-        compose.onNodeWithTag("web_prose").performTouchInput { click(center) }
+        tapRenderedWord(page)
         compose.waitUntil(10000) { compose.onAllNodesWithTag("phrase_action_bar").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("phrase_copy").assertIsDisplayed()
         compose.onNodeWithTag("phrase_pronounce").assertIsDisplayed()
@@ -84,6 +89,35 @@ class WebTextSelectionUiTest {
         }
         compose.onNodeWithTag("phrase_close").performClick()
         compose.onNodeWithTag("phrase_action_bar").assertDoesNotExist()
+    }
+
+    // Android's GestureDetector schedules long presses against system uptime. Send a real
+    // touchscreen tap after WebView has laid out the text, independently of the Compose clock.
+    private fun tapRenderedWord(view: ReadingWebView) {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val laidOut = AtomicBoolean()
+        val point = IntArray(2)
+        compose.waitUntil(15000) {
+            instrumentation.runOnMainSync {
+                if (view.hasWindowFocus() && view.width > 0 && view.height > 0 && !laidOut.get()) {
+                    view.getLocationOnScreen(point)
+                    point[0] += view.width / 2
+                    point[1] += view.height / 2
+                    view.evaluateJavascript(
+                        "document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.tagName === 'P'",
+                    ) { result -> laidOut.set(result == "true") }
+                }
+            }
+            laidOut.get()
+        }
+        val down = SystemClock.uptimeMillis()
+        for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+            if (action == MotionEvent.ACTION_UP) Thread.sleep(40)
+            val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, point[0].toFloat(), point[1].toFloat(), 0)
+            event.source = InputDevice.SOURCE_TOUCHSCREEN
+            instrumentation.sendPointerSync(event)
+            event.recycle()
+        }
     }
 
     private companion object {
