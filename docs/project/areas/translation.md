@@ -60,7 +60,8 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
 
 ## Explore web video captions
 
-Explore installs `WebBrowserScripts` at document start in HTTPS frames on supported
+GitHub build only: the browser's files are in `src/github`, with an empty stub in `src/play`
+([spec](../../specs/2026-12-31-explore-shelves-in-play-build.md)). Explore installs `WebBrowserScripts` at document start in HTTPS frames on supported
 WebViews. The hook observes subtitle responses from fetch and XHR, including
 ASS/SSA used by canvas players. `WebSubtitleParser` keeps timed dialogue and skips
 WebVTT sprite references. The hook also skips those references in text tracks.

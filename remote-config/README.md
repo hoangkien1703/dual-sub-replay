@@ -98,7 +98,8 @@ it with the switches, check the signature against the key built into the app, an
 ## Explore's videos
 
 [`explore/explore-videos.json`](explore/explore-videos.json) lists the YouTube videos Explore sorts by level and topic in
-the GitHub build ([spec](../docs/specs/2026-12-24-explore-video-shelves.md)). It holds only facts about each video, never
+both builds ([spec](../docs/specs/2026-12-24-explore-video-shelves.md)), so a change here also reaches Google Play users
+without a review by Google: only videos fine for age 13 and up. It holds only facts about each video, never
 code, captions or addresses. The APK carries a copy, so keep that folder to this one file. Phones read the newest one
 from `main` when Explore opens, at most once a day, while Tell me about new versions is on, and show it the next time
 Explore opens. An entry the app can't use is skipped; a file without any usable video changes nothing.

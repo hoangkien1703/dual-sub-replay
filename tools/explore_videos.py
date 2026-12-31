@@ -4,7 +4,7 @@ Checks the videos shown in Explore and measures how fast and how hard a video is
 (docs/specs/2026-12-24-explore-video-shelves.md, GitHub build only).
 
 The list is remote-config/explore/explore-videos.json. Phones read it from `main`, so a video is added, fixed or taken out
-with a normal PR and no new APK. The rules below mirror src/github/.../data/ExploreVideos.kt.
+with a normal PR and no new APK. The rules below mirror src/main/.../data/ExploreVideos.kt.
 
     check [FILE]                  prints every rule the list breaks; exits 1 if there is one
     measure LANGUAGE TRANSCRIPT   prints the pace (and, for English, the word level) of one video

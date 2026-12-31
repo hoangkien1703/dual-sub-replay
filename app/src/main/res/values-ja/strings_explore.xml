@@ -63,6 +63,7 @@
     <string name="explore_hide">翻訳を隠す</string>
     <string name="explore_tab_videos">YouTube動画</string>
     <string name="explore_tab_files">ファイルとウェブ</string>
+    <string name="explore_no_videos">今は動画がありません。後でもう一度お試しください。</string>
     <string name="explore_all">すべて</string>
     <string name="explore_all_of">すべて：%1$s</string>
     <string name="explore_level_beginner">初級</string>

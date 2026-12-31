@@ -63,6 +63,7 @@
     <string name="explore_hide">Ẩn bản dịch</string>
     <string name="explore_tab_videos">Video YouTube</string>
     <string name="explore_tab_files">Tệp &amp; web</string>
+    <string name="explore_no_videos">Hiện chưa có video nào. Hãy thử lại sau.</string>
     <string name="explore_all">Tất cả</string>
     <string name="explore_all_of">Tất cả: %1$s</string>
     <string name="explore_level_beginner">Cơ bản</string>

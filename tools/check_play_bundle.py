@@ -72,8 +72,11 @@ FORBIDDEN_DEX_MARKERS = (
     ("dsrModBridge", "Explore Mods beta (widget bridge)"),
     ("dsrModPage", "Explore Mods beta (mod browser message object)"),
     ("dsr-mod-pages", "Explore Mods beta (mod browser profile)"),
-    # Explore's video shelves: GitHub build first (docs/specs/2026-12-24-explore-video-shelves.md)
-    ("explore-videos.json", "Explore video shelves (video list)"),
+    # Explore's website browser stays in the GitHub build (docs/specs/2026-12-31-explore-shelves-in-play-build.md);
+    # Explore's YouTube video shelves are in both.
+    ("DualSubWebBridge", "Explore website browser (page message object)"),
+    ("__dsrWebVideoHookInstalled", "Explore website browser (video subtitle script)"),
+    ("__dsrBilingual", "Explore website browser (page translation script)"),
 )
 
 # Fully-qualified source class names (or exact prefixes before '$') that must not appear in the
@@ -113,9 +116,16 @@ FORBIDDEN_MAPPING_CLASSES = (
     "com.kienhoang.dualsubreplay.mods.ModSitesKt",
     "com.kienhoang.dualsubreplay.mods.ModPageScriptsKt",
     "com.kienhoang.dualsubreplay.ui.ModPageBrowserKt",
-    "com.kienhoang.dualsubreplay.data.ExploreVideosKt",
-    "com.kienhoang.dualsubreplay.data.ExploreVideo",
-    "com.kienhoang.dualsubreplay.update.ExploreVideoList",
+    "com.kienhoang.dualsubreplay.ui.WebBrowserSession",
+    "com.kienhoang.dualsubreplay.ui.WebBrowserSessionKt",
+    "com.kienhoang.dualsubreplay.ui.WebBrowserScriptsKt",
+    "com.kienhoang.dualsubreplay.ui.WebSubtitleTracks",
+    "com.kienhoang.dualsubreplay.ui.WebSubtitleTracksKt",
+    "com.kienhoang.dualsubreplay.ui.WebHeardLines",
+    "com.kienhoang.dualsubreplay.ui.WebHeardLinesKt",
+    "com.kienhoang.dualsubreplay.ui.WebLineListKt",
+    "com.kienhoang.dualsubreplay.ui.WebPageMenuKt",
+    "com.kienhoang.dualsubreplay.ui.WebPanelLook",
 )
 
 
@@ -206,7 +216,7 @@ def main() -> int:
     print(
         f"Play bundle DEX OK: {dex_count} DEX file(s), {string_count:,} string(s){checked_mapping}; "
         f"no self-updater, ad/sponsor skipping, screen-off service, Bilibili beta, live AI captions, "
-        f"YouTube token or private YouTube endpoint code."
+        f"YouTube token, private YouTube endpoint, Explore Mods or website browser code."
     )
     return 0
 

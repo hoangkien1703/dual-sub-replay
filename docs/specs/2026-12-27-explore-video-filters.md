@@ -2,7 +2,8 @@
 
 ## Status
 
-Implemented (GitHub build only) in PR #602, merged 2026-12-27 after the owner tried build 1927 on a phone.
+Implemented in PR #602, merged 2026-12-27 after the owner tried build 1927 on a phone; in the Play build with
+[the shelves](2026-12-31-explore-shelves-in-play-build.md).
 
 ## Context & goals
 

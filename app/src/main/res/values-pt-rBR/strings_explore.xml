@@ -63,6 +63,7 @@
     <string name="explore_hide">Ocultar tradução</string>
     <string name="explore_tab_videos">Vídeos do YouTube</string>
     <string name="explore_tab_files">Arquivos e web</string>
+    <string name="explore_no_videos">Nenhum vídeo no momento. Tente de novo mais tarde.</string>
     <string name="explore_all">Todos</string>
     <string name="explore_all_of">Todos: %1$s</string>
     <string name="explore_level_beginner">Iniciante</string>

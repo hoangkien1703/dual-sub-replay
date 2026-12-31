@@ -105,7 +105,10 @@ class PlayBundleTests(unittest.TestCase):
             "return fetch('/youtubei/v1/get_panel?prettyPrint=false', {",
             "return send({ panelId: 'PAmodern_transcript_view', params: params })",
             "const key = '__dualSubTranscriptRequestV1';",
-            "https://raw.githubusercontent.com/hoangkien1703/dual-sub-replay/main/remote-config/explore/explore-videos.json",
+            "https://mod.dsr.local/",
+            "DualSubWebBridge",
+            "if (window.__dsrWebVideoHookInstalled) return;",
+            "(function(){ if (window.__dsrBilingual?.stop) window.__dsrBilingual.stop(); })();",
         ]
         for sample in samples:
             with self.subTest(sample=sample):
@@ -123,10 +126,25 @@ class PlayBundleTests(unittest.TestCase):
             "com.kienhoang.dualsubreplay.ui.LiveAudioCaptionReaderKt -> x.e:\n"
             "com.kienhoang.dualsubreplay.data.YouTubeCaptionProvider$fetch$1 -> x.f:\n"
             "com.kienhoang.dualsubreplay.data.YouTubePlayerClient -> x.g:\n"
-            "com.kienhoang.dualsubreplay.update.ExploreVideoList$load$2 -> x.h:\n"
+            "com.kienhoang.dualsubreplay.ui.WebBrowserSession$translate$1 -> x.h:\n"
+            "com.kienhoang.dualsubreplay.ui.WebPageMenuKt -> x.i:\n"
         )
         found = check_play_bundle.mapping_problems(mapping)
-        self.assertEqual(7, len(found), found)
+        self.assertEqual(8, len(found), found)
+
+    def test_explores_youtube_shelves_are_allowed(self):
+        # Owner 2026-12-31: the Play build has Explore's YouTube videos, and an empty stub where the browser would be.
+        strings = check_play_bundle.dex_strings(
+            make_dex(["https://raw.githubusercontent.com/hoangkien1703/dual-sub-replay/main/remote-config/explore/explore-videos.json"])
+        )
+        self.assertEqual([], check_play_bundle.dex_problems(strings))
+        mapping = (
+            "com.kienhoang.dualsubreplay.data.ExploreVideo -> x.a:\n"
+            "com.kienhoang.dualsubreplay.update.ExploreVideoList -> x.b:\n"
+            "com.kienhoang.dualsubreplay.ui.ExploreVideoShelvesKt -> x.c:\n"
+            "com.kienhoang.dualsubreplay.ui.WebBrowserScreenKt -> x.d:\n"
+        )
+        self.assertEqual([], check_play_bundle.mapping_problems(mapping))
 
     def test_page_captions_the_play_build_keeps_pass(self):
         # The Play build still reads the captions YouTube's own player loads, and opens YouTube's results page.

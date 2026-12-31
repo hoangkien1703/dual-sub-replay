@@ -270,6 +270,14 @@ class BrowserTabsTest {
     }
 
     @Test
+    fun aBuildWithoutTheWebBrowserDropsItsTabs() {
+        val withWeb = tabs(video).opened("https://example.com/", webBrowser = true)!!
+        val kept = decodeBrowserTabs(encodeBrowserTabs(withWeb), webBrowserBuilt = false)!!
+        assertEquals(listOf(video), kept.tabs.map { it.url })
+        assertEquals(kept.tabs.single(), kept.active)
+    }
+
+    @Test
     fun aSharedVideoOpensInAVideoTabWhileAWebsiteTabIsOpen() {
         val website = tabs(search).opened("https://example.com/", webBrowser = true)!!
         val shared = website.readyForVideoPage(video)

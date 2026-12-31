@@ -137,7 +137,10 @@ class ExploreVideoShelvesUiTest {
 
     private val opened = mutableListOf<String>()
 
-    private fun showShelves(shown: List<ExploreVideo> = videos) {
+    private fun showShelves(
+        shown: List<ExploreVideo> = videos,
+        withFiles: Boolean = true,
+    ) {
         composeRule.setContent {
             DualSubTheme {
                 Surface(Modifier.fillMaxSize()) {
@@ -148,7 +151,7 @@ class ExploreVideoShelvesUiTest {
                             targetLanguage = "vi",
                             onOpenVideo = { opened += it },
                             header = { Text("Explore", Modifier.padding(16.dp), style = MaterialTheme.typography.headlineSmall) },
-                            files = { Text("Files here") },
+                            files = if (withFiles) ({ Text("Files here") }) else null,
                         )
                     }
                 }
@@ -365,9 +368,7 @@ class ExploreVideoShelvesUiTest {
         composeRule.onNodeWithTag("explore_tab_videos").assertDoesNotExist()
     }
 
-    /** The page itself with the list the APK carries, so a list that is not packed is caught here. */
-    @Test
-    fun theRealListOpensInExplore() {
+    private fun showRealList(filesAndWeb: Boolean) {
         // Update checks off, and a picture for each video in sight: this test must not need the network either.
         preferences.edit().putBoolean(UPDATE_REMINDERS_PREFERENCE, false).commit()
         val shipped = runBlocking { ExploreVideoList.load(context) }
@@ -385,12 +386,19 @@ class ExploreVideoShelvesUiTest {
                             translate = { _, _, lines -> lines.map { null } },
                             selectWord = {},
                         ),
+                    filesAndWeb = filesAndWeb,
                 ) {}
             }
         }
         composeRule.waitUntil(10_000L) {
             composeRule.onAllNodes(hasTestTag("explore_videos")).fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    /** The page itself with the list the APK carries, so a list that is not packed is caught here. */
+    @Test
+    fun theRealListOpensInExplore() {
+        showRealList(filesAndWeb = true)
         composeRule.onNodeWithTag("explore_language_ja").assertIsSelected()
         composeRule.onNodeWithTag("explore_all_beginner").assertIsDisplayed()
         saveUiEvidence("explore-real-list-dark")
@@ -400,5 +408,33 @@ class ExploreVideoShelvesUiTest {
         composeRule.onNodeWithTag("explore_sort").assertIsDisplayed()
         composeRule.onNodeWithTag("explore_topic").assertIsSelected()
         saveUiEvidence("explore-real-list-all-dark")
+    }
+
+    /** The Play build's Explore: the same shelves, and no way to files, websites, mods or their settings. */
+    @Test
+    fun thePlayBuildShowsTheVideosAlone() {
+        // Files left open in another build must not hide the videos.
+        preferences.edit().putBoolean(EXPLORE_FILES_TAB_PREFERENCE, true).commit()
+        showRealList(filesAndWeb = false)
+        composeRule.onNodeWithTag("explore_all_beginner").assertIsDisplayed()
+        listOf("explore_tab_videos", "explore_tab_files", "explore_settings", "explore_home").forEach {
+            composeRule.onNodeWithTag(it).assertDoesNotExist()
+        }
+        saveUiEvidence("explore-play-dark")
+        composeRule.onNodeWithTag("explore_all_beginner").performClick()
+        composeRule.onNodeWithTag("explore_sort").assertIsDisplayed()
+        saveUiEvidence("explore-play-all-dark")
+        closeSystemDialogs()
+        Espresso.pressBack()
+        light()
+        composeRule.onNodeWithTag("explore_videos").assertIsDisplayed()
+        saveUiEvidence("explore-play-light")
+    }
+
+    @Test
+    fun thePlayBuildSaysWhenThereIsNoVideo() {
+        showShelves(emptyList(), withFiles = false)
+        composeRule.onNodeWithTag("explore_no_videos").assertIsDisplayed()
+        saveUiEvidence("explore-play-no-videos-dark")
     }
 }

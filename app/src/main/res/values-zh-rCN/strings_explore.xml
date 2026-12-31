@@ -63,6 +63,7 @@
     <string name="explore_hide">隐藏译文</string>
     <string name="explore_tab_videos">YouTube 视频</string>
     <string name="explore_tab_files">文件和网页</string>
+    <string name="explore_no_videos">现在没有视频。请稍后再试。</string>
     <string name="explore_all">全部</string>
     <string name="explore_all_of">全部：%1$s</string>
     <string name="explore_level_beginner">初级</string>

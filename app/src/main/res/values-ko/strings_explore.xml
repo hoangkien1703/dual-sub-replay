@@ -63,6 +63,7 @@
     <string name="explore_hide">번역 숨기기</string>
     <string name="explore_tab_videos">YouTube 동영상</string>
     <string name="explore_tab_files">파일 및 웹</string>
+    <string name="explore_no_videos">지금은 동영상이 없습니다. 나중에 다시 시도해 주세요.</string>
     <string name="explore_all">전체</string>
     <string name="explore_all_of">전체: %1$s</string>
     <string name="explore_level_beginner">초급</string>

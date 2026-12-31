@@ -63,6 +63,7 @@
     <string name="explore_hide">Tərcüməni gizlət</string>
     <string name="explore_tab_videos">YouTube videoları</string>
     <string name="explore_tab_files">Fayllar və veb</string>
+    <string name="explore_no_videos">Hazırda video yoxdur. Sonra yenidən yoxlayın.</string>
     <string name="explore_all">Hamısı</string>
     <string name="explore_all_of">Hamısı: %1$s</string>
     <string name="explore_level_beginner">Başlanğıc</string>
