@@ -346,6 +346,8 @@ class ExploreVideoShelvesUiTest {
         saveUiEvidence("explore-language-picked-light")
         // Back at the start, where the next languages fade out beside the search.
         composeRule.onNodeWithTag("explore_languages").performScrollToIndex(0)
+        // Asking for the button also lets the scroll reach the screen before the picture.
+        composeRule.onNodeWithTag("explore_language_ja").assertIsDisplayed()
         saveUiEvidence("explore-language-row-light")
     }
 
