@@ -113,6 +113,7 @@ import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.data.DictationCheck
 import com.kienhoang.dualsubreplay.data.soundReplayClip
 import com.kienhoang.dualsubreplay.translation.TranslationLanguages
+import com.kienhoang.dualsubreplay.translation.onDeviceTranslationUsesMlKit
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import com.kienhoang.dualsubreplay.ui.theme.brandColors
 import com.kienhoang.dualsubreplay.ui.theme.brandTint
@@ -431,7 +432,12 @@ private fun SelectedWordDialog(
                 if (existingWord != null) existingWord.deck else rememberedDeck(context, selection.wordLanguage)?.takeIf { it in namedDecks },
             )
         }
-        CompositionLocalProvider(LocalOnDeviceMeaning provides !state.translatesWithGoogle()) {
+        CompositionLocalProvider(
+            LocalOnDeviceMeaning provides (
+                !state.translatesWithGoogle() &&
+                    onDeviceTranslationUsesMlKit(selection.wordLanguage, selection.meaningLanguage)
+            ),
+        ) {
             WordLearningDialog(
                 selection = selection,
                 existingWord = existingWord,
