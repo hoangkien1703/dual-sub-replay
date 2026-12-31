@@ -644,6 +644,8 @@ def render_home(lang, data, translation_languages):
   <meta name="description" content="{esc(data['description'])}">
   <link rel="canonical" href="{url}">
 {chr(10).join(hreflangs)}
+  <link rel="icon" href="{root}favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="{root}favicon-192.png" type="image/png" sizes="192x192">
   <link rel="icon" href="{root}favicon-tiny.svg" type="image/svg+xml">
   <link rel="preload" href="{root}fonts/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{root}styles.css">
@@ -990,6 +992,8 @@ def render_guide_page(lang, data, translations):
   <meta name="description" content="{esc(data['description'])}">
   <link rel="canonical" href="{url}">
 {chr(10).join(hreflangs)}
+  <link rel="icon" href="{root}favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="{root}favicon-192.png" type="image/png" sizes="192x192">
   <link rel="icon" href="{root}favicon-tiny.svg" type="image/svg+xml">
   <link rel="stylesheet" href="{root}styles.css">
   <meta name="theme-color" content="#0b1c20">

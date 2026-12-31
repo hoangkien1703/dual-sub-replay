@@ -2,6 +2,7 @@
 
 import json
 import re
+import struct
 import sys
 import unittest
 import xml.etree.ElementTree as ET
@@ -156,6 +157,25 @@ class SiteTest(unittest.TestCase):
                 self.assertEqual([url], canonical)
                 self.assertEqual(url, page.meta.get("og:url"))
                 self.assertTrue(page.meta.get("og:image", "").startswith(BASE_URL + "images/"))
+
+    def test_every_page_offers_a_search_result_icon(self):
+        """Google Search reads PNG and ICO site icons, not SVG, and wants a square larger than 48x48."""
+        png = (SITE / "favicon-192.png").read_bytes()
+        self.assertEqual(b"\x89PNG\r\n\x1a\n", png[:8])
+        self.assertEqual((192, 192), struct.unpack(">II", png[16:24]))
+        self.assertEqual(b"\x00\x00\x01\x00", (SITE / "favicon.ico").read_bytes()[:4])
+        checked = 0
+        for path in sorted(SITE.rglob("*.html")):
+            page = parse(path.relative_to(SITE))
+            icons = [link["href"] for link in page.links if link.get("rel") == "icon"]
+            if not icons:
+                continue  # The embedded demo and Google's ownership file have no icon.
+            with self.subTest(path=str(path.relative_to(SITE))):
+                files = [(path.parent / href).resolve() for href in icons]
+                self.assertIn((SITE / "favicon-192.png").resolve(), files)
+                self.assertIn((SITE / "favicon.ico").resolve(), files)
+                checked += 1
+        self.assertGreaterEqual(checked, len(PAGES))
 
     def test_home_hreflang_alternates_are_reciprocal(self):
         expected = {
