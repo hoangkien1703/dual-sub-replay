@@ -22,7 +22,7 @@ Implemented
 - Before: Every Explore web browser tab displayed the generic globe icon (`Icons.Default.Public`) in the side menu's **Tabs** list and in **Explore → Files & web → Continue**.
 - After: Once Explore's WebView receives a site's icon, that site's logo renders cleanly centered inside the `64 × 36 dp` pill in **Tabs** (with rounded corners, never stretched) and beside the tab in **Explore → Files & web → Continue**. Navigating a tab to another host drops the previous host's logo immediately; closing a tab prunes any cached disk icon no longer used by an open web tab.
 - Invariants:
-  - **Own logo only**: the bitmap `onPageStarted` passes is WebView's last icon, often the previous site's, so it is never saved. A logo is filed under the page that started last, not `WebView.url`, which already names the next site while it loads.
+  - **Own logo only**: the bitmap `onPageStarted` passes is WebView's last icon, often the previous site's, so it is never saved. A logo is filed under the page that finished loading last, because WebView asks for a page's logo only then. `WebView.url` and the page that started last can both already be the next site, and a logo can arrive before `onPageStarted` or `onPageFinished` is reported, so a loaded page is read from WebView itself (2026-12-31).
   - **Privacy / no tracking**: Zero network requests outside the page WebView is already loading; cached files use SHA-256 hashed filenames under `noBackupFilesDir/web-tab-icons` (excluded from backups) and only persist for currently open web tabs.
   - **Background memory** (`docs/quality-and-performance.md`): In-memory bitmap cache implements `Releasable` and registers with `BackgroundMemory`; icons reload transparently from local disk when needed again.
   - **Theme rules** (`docs/agents/pr-and-testing-guide.md`): Uses `MaterialTheme.colorScheme` roles only (no hex literals), verified in both Dark (Deep Ocean) and Light themes.
@@ -34,7 +34,7 @@ Implemented
    - Pure host-key normalization (`webTabIconKey`), hashed filename helper, active-host extraction (`activeWebTabIconKeys`), pixel-contrast classification (`classifyWebIconContrast`), and bounded bitmap scaling.
    - `WebTabIcons` singleton (`Releasable`, registered with `BackgroundMemory`) managing an in-memory `LruCache`, a `StateFlow` revision counter for Compose reactivity, and serialized disk read/write/prune in `noBackupFilesDir/web-tab-icons`.
    - `rememberWebTabIcon` and `WebTabLogo` composables for centered rendering with theme-aware contrast backing only when needed.
-2. Wire WebView capture in `ui/WebBrowserScreen.kt` (`WebChromeClient.onReceivedIcon`, filed under the page `WebViewClient.onPageStarted` last named) and disk pruning on tab changes/startup in `ui/BrowserTabController.kt` + `ui/AppViewModel.kt`.
+2. Wire WebView capture in `ui/WebBrowserScreen.kt` (`WebChromeClient.onReceivedIcon`, filed under the page that finished loading last) and disk pruning on tab changes/startup in `ui/BrowserTabController.kt` + `ui/AppViewModel.kt`.
 3. Render `WebTabLogo` inside `TabPicture` in `ui/YouTubeTabsUi.kt` and inside open web tab rows in `ui/ExplorePage.kt`.
 4. Add unit tests (`WebTabIconsTest`), Compose + WebView instrumented tests with Dark/Light `saveUiEvidence` screenshots (`YouTubeTabsUiTest`, `ExploreUiTest`, `WebTabIconsWebViewTest`), and record the agreed UI rule in `docs/agents/ui-rules.md`.
 

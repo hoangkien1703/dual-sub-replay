@@ -67,6 +67,7 @@ private const val AI_FILL_MAX_ROWS = 240
  */
 internal class SubtitleTranslationPipeline(
     private val application: Application,
+    private val bergamotModelDirectory: File,
     private val scope: CoroutineScope,
     private val state: MutableStateFlow<DualSubUiState>,
     private val playbackCursor: MutableStateFlow<PlaybackCursor>,
@@ -80,7 +81,11 @@ internal class SubtitleTranslationPipeline(
     private val text: (Int, Array<out Any>) -> String,
     private val languageName: (String) -> String,
 ) {
-    val translator = OnDeviceTranslator(cacheDirectory = File(application.cacheDir, "subtitle-translations"))
+    val translator =
+        OnDeviceTranslator(
+            cacheDirectory = File(application.cacheDir, "subtitle-translations"),
+            bergamotModelDirectory = bergamotModelDirectory,
+        )
     val googleTranslator =
         GoogleWebTranslator(
             cacheDirectory = File(application.cacheDir, "google-translations"),

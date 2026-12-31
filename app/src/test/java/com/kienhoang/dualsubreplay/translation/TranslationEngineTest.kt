@@ -8,10 +8,20 @@ class TranslationEngineTest {
         listOf(null, "unknown", "google_web", "on_device").forEach {
             assertEquals(TranslationEngine.ON_DEVICE, storedTranslationEngine(it, playStore = true))
         }
-        assertEquals(TranslationLanguages.all.filter { it.onDevice }, TranslationLanguages.choices(playStore = true))
+        assertEquals(
+            TranslationLanguages.all.filter { it.onDevice || it.bergamotOnDevice },
+            TranslationLanguages.choices(playStore = true, bergamotSupported = true),
+        )
+        assertEquals(
+            TranslationLanguages.all.filter { it.onDevice },
+            TranslationLanguages.choices(playStore = true, bergamotSupported = false),
+        )
         assertEquals(TranslationLanguages.all, TranslationLanguages.choices(playStore = false))
-        assertEquals(false, TranslationLanguages.availableTarget("az", playStore = true))
-        assertEquals(true, TranslationLanguages.availableTarget("az", playStore = false))
+        assertEquals(true, TranslationLanguages.availableTarget("az", playStore = true, bergamotSupported = true))
+        assertEquals(false, TranslationLanguages.availableTarget("az", playStore = true, bergamotSupported = false))
+        assertEquals(true, TranslationLanguages.availableTarget(TRADITIONAL_CHINESE, playStore = true, bergamotSupported = false))
+        assertEquals(false, TranslationLanguages.availableTarget("kk", playStore = true, bergamotSupported = true))
+        assertEquals(true, TranslationLanguages.availableTarget("kk", playStore = false))
         assertEquals(true, TranslationLanguages.availableTarget("vi", playStore = true))
     }
 

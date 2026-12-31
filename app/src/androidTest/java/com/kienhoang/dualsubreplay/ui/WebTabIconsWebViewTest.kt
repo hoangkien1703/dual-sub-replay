@@ -122,6 +122,7 @@ class WebTabIconsWebViewTest {
         val page = openSiteWithLargeLogo()
         val logoAsked = CountDownLatch(1)
         val sendLogo = CountDownLatch(1)
+        val nextPageAsked = CountDownLatch(1)
         val sendNextPage = CountDownLatch(1)
         val sites =
             sites() +
@@ -130,14 +131,19 @@ class WebTabIconsWebViewTest {
                     "https://slow.example/logo.png" to {
                         WebResourceResponse("image/png", null, HeldStream(pngLogo(SMALL_LOGO_PX), sendLogo, logoAsked))
                     },
+                    // Holds the whole answer, not only its body: once WebView has the headers it may switch to
+                    // the next page, and that cancels the logo the page before it is still loading.
                     "https://next.example/" to {
-                        WebResourceResponse("text/html", "utf-8", HeldStream(html(null).toByteArray(), sendNextPage))
+                        nextPageAsked.countDown()
+                        sendNextPage.await(30, TimeUnit.SECONDS)
+                        htmlReply(null)
                     },
                 )
         try {
             page.open("https://slow.example/", sites)
             assertTrue("The page must ask for its logo", logoAsked.await(20, TimeUnit.SECONDS))
             page.open("https://next.example/", sites)
+            assertTrue("The next site must be loading", nextPageAsked.await(20, TimeUnit.SECONDS))
             sendLogo.countDown()
 
             waitForLogo("slow.example", SMALL_LOGO_PX)
@@ -145,6 +151,46 @@ class WebTabIconsWebViewTest {
         } finally {
             sendLogo.countDown()
             sendNextPage.countDown()
+        }
+    }
+
+    @Test
+    fun aLogoThatArrivesAfterTheNextSiteOpenedIsNotGivenToIt() {
+        val page = openSiteWithLargeLogo()
+        val logoAsked = CountDownLatch(1)
+        val sendLogo = CountDownLatch(1)
+        val restOfNextPage = CountDownLatch(1)
+        val sites =
+            sites() +
+                mapOf(
+                    "https://slow.example/" to { htmlReply("/logo.png") },
+                    "https://slow.example/logo.png" to {
+                        WebResourceResponse("image/png", null, HeldStream(pngLogo(SMALL_LOGO_PX), sendLogo, logoAsked))
+                    },
+                    "https://next.example/" to {
+                        WebResourceResponse("text/html", "utf-8", HeldStream(html(null).toByteArray(), restOfNextPage))
+                    },
+                )
+        try {
+            page.open("https://slow.example/", sites)
+            assertTrue("The page must ask for its logo", logoAsked.await(20, TimeUnit.SECONDS))
+            page.open("https://next.example/", sites)
+            compose.waitUntil(20_000L) {
+                compose.runOnUiThread { page.copyBackForwardList().currentItem?.url == "https://next.example/" }
+            }
+            sendLogo.countDown()
+            // WebView may drop a logo this late. If it delivers it, that happens while the next page still loads.
+            runCatching { compose.waitUntil(LATE_LOGO_MS) { WebTabIcons.cached("slow.example") != null } }
+            assertNull("The next site must not get the logo of the one before", WebTabIcons.cached("next.example"))
+            restOfNextPage.countDown()
+            compose.waitUntil(20_000L) { compose.runOnUiThread { page.progress == 100 } }
+
+            page.open("https://small.example/", sites)
+            waitForLogo("small.example", SMALL_LOGO_PX)
+            assertNull("The next site must not get the logo of the one before", WebTabIcons.cached("next.example"))
+        } finally {
+            sendLogo.countDown()
+            restOfNextPage.countDown()
         }
     }
 
@@ -330,5 +376,6 @@ class WebTabIconsWebViewTest {
         const val LOCAL_HOST = "127.0.0.1"
         const val SMALL_LOGO_PX = 32
         const val LARGE_LOGO_PX = 64
+        const val LATE_LOGO_MS = 2_000L
     }
 }
