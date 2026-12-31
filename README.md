@@ -12,8 +12,7 @@
 </p>
 
 <p align="center">
-  <b>Learn a language with YouTube.</b> Watch with two subtitles, replay any sentence and tap a word to see its meaning.<br>
-  Works with <a href="#explore-beta-other-websites-and-your-own-videos">videos saved on your phone</a> too (GitHub version).
+  <b>Learn a language with YouTube.</b> Watch with two subtitles, replay any sentence and tap a word to see its meaning.
 </p>
 
 <p align="center">
