@@ -103,7 +103,7 @@ internal fun NovelReader(
             }
             Box(Modifier.align(Alignment.BottomEnd).padding(16.dp)) { TranslateBubble(study) }
         }
-        if (study.hasTranslation && !study.hasAiAnswer) TranslationCredit(Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+        if (study.hasTranslation && study.onDevice) TranslationCredit(Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
     }
 }
 

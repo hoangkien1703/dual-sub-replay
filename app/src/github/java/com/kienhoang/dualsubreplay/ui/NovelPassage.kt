@@ -172,11 +172,14 @@ internal fun NovelImage(
     val rows = page.book.rows
     val mode = study.options.mode
     LaunchedEffect(mode, study.retry) {
-        if (mode == NovelMode.TRANSLATED || mode == NovelMode.BOTH) study.translate(rows)
+        if (rows.isNotEmpty() && (mode == NovelMode.TRANSLATED || mode == NovelMode.BOTH)) study.translate(rows)
     }
-    BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(bitmap.width.toFloat() / bitmap.height)) {
+    val ratio = bitmap.width.toFloat() / bitmap.height
+    BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(ratio.coerceIn(.25f, 8f))) {
         Image(bitmap.asImageBitmap(), null, Modifier.fillMaxSize())
-        val scale = maxWidth / bitmap.width.toFloat()
+        val scale = minOf(maxWidth / bitmap.width.toFloat(), maxHeight / bitmap.height.toFloat())
+        val left = (maxWidth - scale * bitmap.width.toFloat()) / 2f
+        val top = (maxHeight - scale * bitmap.height.toFloat()) / 2f
         page.regions.forEachIndexed { index, box ->
             var held by remember { mutableStateOf(false) }
             val local = study.mode(index)
@@ -185,15 +188,16 @@ internal fun NovelImage(
             val overlay = study.value(rows[index])?.takeIf { show }
             Box(
                 Modifier
-                    .absoluteOffset(scale * box.left.toFloat(), scale * box.top.toFloat())
+                    .absoluteOffset(left + scale * box.left.toFloat(), top + scale * box.top.toFloat())
                     .width((scale * box.width().toFloat()).coerceAtLeast(36.dp))
-                    .heightIn(min = scale * box.height().toFloat())
+                    .height((scale * box.height().toFloat()).coerceAtLeast(12.dp))
                     .readerGesture(tap = { study.reveal(index) }, hold = { held = it }),
             ) {
                 if (overlay != null) {
                     Text(
                         overlay,
-                        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(2.dp),
+                        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).padding(horizontal = 1.dp),
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                         color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 13.sp,
                         lineHeight = 16.sp,

@@ -12,3 +12,5 @@ Keep book data out of page scripts. Never execute file content, upload images, o
 ## Evidence
 
 The offline mobile Chromium test passed. The live public chapter in both locales yielded 97 paragraphs, English and the links for chapters 213 and 215. Both adjacent URLs returned their expected titles. This check loaded HTML and CSS without site scripts. Android device checks and model downloads are separate.
+
+Local Android compilation and 182 targeted JVM tests passed before the final scan navigation changes. Additional Compose fixtures cover the bilingual view in both themes and an image overlay. Screen arrows move by 90% of the current WebView height and rescan on demand. A PDF cover with no recognized words still offers page navigation.

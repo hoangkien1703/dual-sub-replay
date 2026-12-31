@@ -51,12 +51,13 @@ internal class NovelStudy(
     val to = session.readerTarget
     val same = TranslationLanguages.targetCode(from) == TranslationLanguages.targetCode(to)
     private val cache = mutableStateMapOf<String, String>()
-    val hasTranslation get() = cache.isNotEmpty()
+    var hasTranslation by mutableStateOf(false)
+        private set
     private val overrides = mutableStateMapOf<Int, NovelMode>()
     private val translations = Semaphore(2)
     var peek by mutableStateOf(false)
     var speaking by mutableStateOf<Int?>(null)
-    var hasAiAnswer by mutableStateOf(false)
+    val onDevice = session.novel.onDevice
     var aiBusy by mutableStateOf(false)
     var problem by mutableIntStateOf(0)
     var retry by mutableIntStateOf(0)
@@ -95,7 +96,10 @@ internal class NovelStudy(
                 missing.forEachIndexed { i, key ->
                     val value = result?.getOrNull(i)
                     if (!value.isNullOrBlank()) {
-                        if (!cache.containsKey(key)) store(key, value)
+                        if (!cache.containsKey(key)) {
+                            store(key, value)
+                            hasTranslation = true
+                        }
                     } else {
                         problem = R.string.reader_partial
                     }
@@ -130,7 +134,6 @@ internal class NovelStudy(
                         ).trim()
                 }
             require(answer.length in 1..5000)
-            hasAiAnswer = true
             store(text, answer)
             overrides[index] = NovelMode.BOTH
         } catch (cancel: CancellationException) {

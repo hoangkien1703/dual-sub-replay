@@ -25,6 +25,7 @@ internal class NovelController {
     val positions = linkedMapOf<String, Int>()
     val languages = mutableMapOf<String, Pair<String, String>>()
     var host: String? = null
+    var onDevice = false
 
     fun rememberLanguages(
         from: String,
@@ -105,7 +106,7 @@ internal fun NovelHost(
                     delay(180)
                     val loaded = loadNovel(view, url, source, session.readerSource)
                     if (source.kind == NovelKind.PAGE) session.adoptPageLanguage(loaded.book.language)
-                    if (loaded.book.rows.isEmpty()) error = R.string.reader_empty else page = loaded
+                    if (loaded.book.rows.isEmpty() && loaded.bitmap == null) error = R.string.reader_empty else page = loaded
                 } catch (cancel: CancellationException) {
                     throw cancel
                 } catch (_: Exception) {
@@ -134,36 +135,68 @@ internal fun NovelHost(
                     val book = loaded.book
                     val start = controller.positions[key] ?: ExplorePlaces.readerPosition(view.context, key, book.start)
 
-                    fun move(
-                        link: String?,
-                        offset: Int,
-                    ): (() -> Unit)? {
-                        if (link != null) {
-                            return {
-                                controller.pending = link
-                                controller.source = null
-                                view.loadUrl(link)
+                    val previous = controller.turn(view, source, loaded, -1)
+                    val next = controller.turn(view, source, loaded, 1)
+                    val heading = if (loaded.pages > 1) "${source.page + 1} / ${loaded.pages} · $title" else title
+                    if (book.rows.isEmpty()) {
+                        BlankScan(loaded, study, previous, next, close)
+                    } else {
+                        NovelReader(loaded, study, heading, if (loaded.bitmap == null) start else 0, { row ->
+                            if (loaded.bitmap == null) {
+                                if (controller.positions.size >= 64) controller.positions.remove(controller.positions.keys.first())
+                                controller.positions[key] = row
+                                ExplorePlaces.saveReaderPosition(view.context, key, row)
                             }
-                        }
-                        if (source.page + offset in 0 until loaded.pages) {
-                            return {
-                                controller.source =
-                                    source.copy(
-                                        page = source.page + offset,
-                                    )
-                            }
-                        }
-                        return null
+                        }, previous, next, close)
                     }
-                    NovelReader(loaded, study, title, if (loaded.bitmap == null) start else 0, { row ->
-                        if (loaded.bitmap == null) {
-                            if (controller.positions.size >= 64) controller.positions.remove(controller.positions.keys.first())
-                            controller.positions[key] = row
-                            ExplorePlaces.saveReaderPosition(view.context, key, row)
-                        }
-                    }, move(book.previous, -1), move(book.next, 1), close)
                 }
             }
         }
+    }
+}
+
+/** Continue a scan one viewport at a time, after a deliberate tap. Do not run a capture loop. */
+private fun NovelController.turn(
+    view: WebView,
+    current: NovelSource,
+    page: NovelPage,
+    offset: Int,
+): (() -> Unit)? {
+    if (current.kind == NovelKind.SCREEN) {
+        if (!view.canScrollVertically(offset)) return null
+        return {
+            view.scrollBy(0, offset * view.height * 9 / 10)
+            source = current.copy(page = current.page + offset)
+        }
+    }
+    val link = if (offset < 0) page.book.previous else page.book.next
+    if (link != null) {
+        return {
+            pending = link
+            source = null
+            view.loadUrl(link)
+        }
+    }
+    if (current.page + offset !in 0 until page.pages) return null
+    return { source = current.copy(page = current.page + offset) }
+}
+
+@Composable
+private fun BlankScan(
+    page: NovelPage,
+    study: NovelStudy,
+    previous: (() -> Unit)?,
+    next: (() -> Unit)?,
+    close: () -> Unit,
+) {
+    Column(Modifier.safeDrawingPadding()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(enabled = previous != null, onClick = { previous?.invoke() }) { Text(stringResource(R.string.novel_previous)) }
+            TextButton(enabled = next != null, onClick = { next?.invoke() }) { Text(stringResource(R.string.dictation_next)) }
+            Spacer(Modifier.weight(1f))
+            CloseIconButton(close)
+        }
+        Text(stringResource(R.string.reader_empty))
+        NovelImage(page, study)
     }
 }

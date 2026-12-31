@@ -288,6 +288,7 @@ private fun WebBrowserLifecycle(
     canGoBack: Boolean,
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
+    session.novel.onDevice = !state.translatesWithGoogle()
     LaunchedEffect(state.sourcePreference, state.targetLanguage) {
         session.updateLanguages(state.sourcePreference, state.targetLanguage)
     }

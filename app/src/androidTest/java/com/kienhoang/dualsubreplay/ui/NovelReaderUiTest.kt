@@ -1,9 +1,13 @@
 package com.kienhoang.dualsubreplay.ui
 
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Rect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.test.platform.app.InstrumentationRegistry
 import com.kienhoang.dualsubreplay.data.AiSubtitlePart
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import org.junit.Rule
@@ -37,7 +41,39 @@ class NovelReaderUiTest {
         compose.onNodeWithText(lines.keys.first()).assertIsDisplayed()
         compose.onNodeWithText(lines.values.first()).assertIsDisplayed()
         saveUiEvidence("explore-novel-bilingual")
+        val preferences =
+            InstrumentationRegistry.getInstrumentation().targetContext.getSharedPreferences(
+                "dual_sub_preferences",
+                Context.MODE_PRIVATE,
+            )
+        val original = preferences.getString(APP_COLOR_THEME_PREFERENCE, null)
+        try {
+            compose.runOnIdle { preferences.edit().putString(APP_COLOR_THEME_PREFERENCE, AppColorThemeOption.LIGHT.key).commit() }
+            compose.waitForIdle()
+            saveUiEvidence("explore-novel-bilingual-light")
+        } finally {
+            compose.runOnIdle { preferences.edit().putString(APP_COLOR_THEME_PREFERENCE, original).commit() }
+        }
         compose.onNodeWithTag("novel_toggle").performClick()
         compose.onNodeWithText(lines.values.first()).assertDoesNotExist()
+    }
+
+    @Test
+    fun imageOverlayLeavesOriginalBitmapAlone() {
+        val bitmap = Bitmap.createBitmap(400, 240, Bitmap.Config.ARGB_8888)
+        val page = NovelPage(NovelBook(listOf("Lake")), bitmap, listOf(Rect(30, 30, 330, 110)))
+        val actions = ExploreActions({ _, _ -> AiSubtitlePart("", emptyList()) }, { _, _, rows -> rows.map { "Hồ" } }, {})
+        compose.setContent {
+            DualSubTheme {
+                val scope = rememberCoroutineScope()
+                val study = remember { NovelStudy(WebBrowserSession(actions, scope, "en", "vi") {}, NovelOptions()) }
+                NovelReader(page, study, "Page 1", 0, {}, null, null, {})
+            }
+        }
+        compose.onNodeWithTag("novel_toggle").performClick()
+        compose.onAllNodesWithText("Hồ").onFirst().assertIsDisplayed()
+        compose.onNodeWithTag("novel_toggle").performClick()
+        compose.onNodeWithText("Hồ").assertDoesNotExist()
+        org.junit.Assert.assertEquals(0, bitmap.getPixel(40, 40))
     }
 }
