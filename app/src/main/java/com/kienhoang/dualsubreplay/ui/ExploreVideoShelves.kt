@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -37,9 +38,11 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,15 +57,23 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -534,9 +545,10 @@ private fun VideoLanguageChips(
     LaunchedEffect(selected) { row.showWhole(languages.indexOf(selected)) }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         LazyRow(
-            Modifier.weight(1f).testTag("explore_languages"),
+            Modifier.weight(1f).fadeWhereMoreFollows(row).testTag("explore_languages"),
             state = row,
-            contentPadding = PaddingValues(start = 16.dp, end = 8.dp),
+            // As wide as the fade, so a picked button that scrolls into view stops clear of it.
+            contentPadding = PaddingValues(start = 16.dp, end = LANGUAGE_ROW_FADE),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             items(languages, key = { it }) { code ->
@@ -548,9 +560,7 @@ private fun VideoLanguageChips(
                 )
             }
         }
-        IconButton(onClick = { searching = true }, modifier = Modifier.padding(end = 4.dp).testTag("explore_language_search")) {
-            Icon(Icons.Default.Search, stringResource(R.string.player_search_languages))
-        }
+        LanguageSearchButton(onClick = { searching = true })
     }
     if (searching) {
         VideoLanguageSearch(languages, selected, onPick = {
@@ -559,6 +569,48 @@ private fun VideoLanguageChips(
         }, onDismiss = { searching = false })
     }
 }
+
+/** The search in the shape, height and outline of the language buttons beside it, its edge in line with the videos below. */
+@Composable
+private fun LanguageSearchButton(onClick: () -> Unit) {
+    val source = remember { MutableInteractionSource() }
+    Surface(
+        onClick = onClick,
+        modifier =
+            Modifier
+                // The touch area is 4 dp wider than the button on each side, which leaves 16 dp in all.
+                .padding(end = 12.dp)
+                .testTag("explore_language_search")
+                .semantics { role = Role.Button }
+                .pressScaled(rememberPressScale(source)),
+        shape = FilterChipDefaults.shape,
+        color = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.primary,
+        border = FilterChipDefaults.filterChipBorder(enabled = true, selected = false),
+        interactionSource = source,
+    ) {
+        Box(Modifier.size(width = 40.dp, height = FilterChipDefaults.Height), contentAlignment = Alignment.Center) {
+            Icon(Icons.Default.Search, stringResource(R.string.player_search_languages), Modifier.size(20.dp))
+        }
+    }
+}
+
+private val LANGUAGE_ROW_FADE = 20.dp
+
+/** Fades the end of a row that scrolls on, instead of cutting a button in half. */
+private fun Modifier.fadeWhereMoreFollows(row: LazyListState): Modifier =
+    graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen).drawWithContent {
+        drawContent()
+        if (row.canScrollForward) {
+            val fade =
+                Brush.horizontalGradient(
+                    listOf(Color.Black, Color.Transparent),
+                    startX = size.width - LANGUAGE_ROW_FADE.toPx(),
+                    endX = size.width,
+                )
+            drawRect(fade, blendMode = BlendMode.DstIn)
+        }
+    }
 
 @Composable
 private fun VideoLanguageSearch(
