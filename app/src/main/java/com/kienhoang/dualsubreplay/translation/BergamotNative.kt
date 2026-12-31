@@ -1,6 +1,7 @@
 package com.kienhoang.dualsubreplay.translation
 
 import android.os.Build
+import com.kienhoang.dualsubreplay.BuildConfig
 
 /** Native inference operations for Mozilla Bergamot, abstracted so unit tests can run on the JVM. */
 internal interface BergamotEngine {
@@ -32,7 +33,10 @@ internal object BergamotNative {
     private var loaded: Boolean? = null
 
     /**
-     * Whether the native Bergamot library is available on this device.
+     * Whether this device's CPU supports the bundled 64-bit Bergamot library. Checks ABI metadata
+     * only so startup, Settings, and non-Bergamot playback never pay the CPU/RAM cost of loading
+     * the native library; [ensureLoaded] loads it lazily on first Bergamot translation.
+     *
      * On JVM unit tests (`Build.SUPPORTED_ABIS == null`) returns true so tests cover the 64-bit
      * catalog and routing; pass `bergamotSupported = false` to test 32-bit behavior.
      */
@@ -40,6 +44,14 @@ internal object BergamotNative {
         loaded?.let { return it }
         val abis = Build.SUPPORTED_ABIS
         if (abis == null || abis.isEmpty()) return true
+        val abis64 = Build.SUPPORTED_64_BIT_ABIS ?: return false
+        return "arm64-v8a" in abis64 || (BuildConfig.DEBUG && "x86_64" in abis64)
+    }
+
+    /** Loads `libdualsub_bergamot.so` lazily on first Bergamot translation. */
+    fun ensureLoaded(): Boolean {
+        loaded?.let { return it }
+        if (!isSupported()) return false
         return synchronized(this) {
             loaded?.let { return@synchronized it }
             val ok =
@@ -90,7 +102,7 @@ internal object BergamotNative {
         }
 
     private fun requireLoaded() {
-        if (!isSupported()) {
+        if (!ensureLoaded()) {
             throw IllegalStateException("Offline translation for this language requires a 64-bit device.")
         }
     }

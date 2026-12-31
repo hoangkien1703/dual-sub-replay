@@ -11,7 +11,8 @@ import org.junit.Test
 class BergamotNativeLoadTest {
     @Test
     fun loadsBergamotNativeLibraryOn64BitDevice() {
-        assertTrue("Expected libdualsub_bergamot.so to load on 64-bit device", BergamotNative.isSupported())
+        assertTrue("Expected Bergamot ABI support on 64-bit device", BergamotNative.isSupported())
+        assertTrue("Expected libdualsub_bergamot.so to load on 64-bit device", BergamotNative.ensureLoaded())
     }
 
     @Test
