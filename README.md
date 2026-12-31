@@ -16,8 +16,8 @@
 </p>
 
 <p align="center">
-  <a href="https://play.google.com/store/apps/details?id=com.kienhoang.dualsubreplay.play"><img src="docs/images/get-on-google-play.svg" alt="Get Linami on Google Play, free" width="300" height="72"></a>
-  &nbsp;
+  <a href="https://play.google.com/store/apps/details?id=com.kienhoang.dualsubreplay.play"><img src="docs/images/google-play-badge.svg" alt="Get it on Google Play" width="243" height="72"></a>
+  &nbsp;&nbsp;&nbsp;
   <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/latest/download/DualSub-Replay.apk"><img src="docs/images/download-for-android.svg" alt="Download Linami for Android from GitHub, free" width="300" height="72"></a>
 </p>
 
@@ -352,7 +352,7 @@ The app you download (the APK) is distributed under GPL-3.0, because it includes
 
 The MIT license covers the code, not the name. Please don't call your app "Linami" or "DualSub Replay", use its logo, or present your app as made, approved or supported by this project without written permission. A fork should use its own name, icon and Android package name (not `com.kienhoang.dualsubreplay`). Saying "based on Linami" with a link here is welcome.
 
-This project is independently implemented and is not affiliated with 1Letters, YouTube, or Google.
+This project is independently implemented and is not affiliated with 1Letters, YouTube, or Google. Google Play and the Google Play logo are trademarks of Google LLC.
 
 ## The story behind our logo
 

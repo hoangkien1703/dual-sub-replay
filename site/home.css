@@ -1317,7 +1317,7 @@ html:not(.js) .step-shots img,
     pointer-events: auto;
   }
 
-  .dl-bar img {
+  .dl-bar > img {
     flex: none;
     border-radius: 8px;
   }
@@ -1330,12 +1330,28 @@ html:not(.js) .step-shots img,
     text-overflow: ellipsis;
   }
 
-  .dl-bar .btn {
-    flex: none;
-    min-height: 46px;
-    margin-left: auto;
-    padding: 0 20px;
-    font-size: 15px;
+  .dl-bar .play-badge {
+    margin: 4px 4px 4px auto;
+  }
+
+  /* On phones the buttons stack, so all of them take the badge's width and none looks bigger than Google Play. */
+  .cta2:has(.play-badge) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .final .cta2:has(.play-badge) {
+    align-items: center;
+  }
+
+  .cta2 .play-badge img {
+    width: 243px;
+    height: 72px;
+  }
+
+  .cta2:has(.play-badge) .btn {
+    width: 243px;
+    padding: 0 16px;
   }
 }
 
@@ -1443,10 +1459,6 @@ html:not(.js) .step-shots img,
     width: 100%;
   }
 
-  .dl-bar .btn {
-    width: auto;
-  }
-
   .nav2 {
     padding-left: 12px;
   }
@@ -1480,15 +1492,6 @@ html:not(.js) .step-shots img,
   .nav2 .gh span:not([hidden]) {
     padding-left: 6px;
     font-size: 13px;
-  }
-
-  /* No room for the name next to the button: show the icon and a wider button instead of a cut-off name. */
-  .dl-bar b {
-    display: none;
-  }
-
-  .dl-bar .btn {
-    flex: 1;
   }
 }
 

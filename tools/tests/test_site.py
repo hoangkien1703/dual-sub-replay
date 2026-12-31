@@ -458,8 +458,8 @@ class SiteTest(unittest.TestCase):
         for path in HOME_PATHS:
             html = (SITE / path / "index.html").read_text(encoding="utf-8")
             hero = html.split('class="hero-copy"', 1)[1].split('class="demo"', 1)[0]
-            self.assertEqual(hero.count('class="btn '), 2, path)
-            play, apk = hero.find(f'class="btn magnet" href="{PLAY_URL}"'), hero.find("DualSub-Replay.apk")
+            self.assertEqual(hero.count('class="btn '), 1, path)
+            play, apk = hero.find(f'class="play-badge" href="{PLAY_URL}"'), hero.find("DualSub-Replay.apk")
             self.assertTrue(0 < play < apk, f"{path}: Google Play comes first, GitHub second")
             self.assertIn('id="versions"', html, path)
             self.assertNotIn("discussions/259", html, path)
@@ -470,6 +470,20 @@ class SiteTest(unittest.TestCase):
             self.assertIn('id="word-total"', html, path)
         for name in ("images/ocean-light.webp", "images/ocean-floor.webp", "sample/lesson.mp4"):
             self.assertTrue((SITE / name).is_file(), name)
+
+    def test_google_play_badge_matches_the_page_language(self):
+        for page in SITE.rglob("index.html"):
+            html = page.read_text(encoding="utf-8")
+            badges = re.findall(r'class="play-badge" href="([^"]+)"[^>]*><img src="([^"]+)"[^>]* alt="([^"]+)"', html)
+            if not badges:
+                continue
+            first = page.relative_to(SITE).parts[0]
+            code = first if (SITE / "images/google-play" / f"{first}.svg").is_file() else "en"
+            for href, src, alt in badges:
+                self.assertEqual(PLAY_URL, href, page)
+                self.assertEqual(SITE / f"images/google-play/{code}.svg", (page.parent / src).resolve(), page)
+                self.assertTrue(alt, page)
+            self.assertIn(build_site.PLAY_TRADEMARK, html, page)
 
     def test_home_demo_lines_are_prefilled(self):
         demo = build_site.load_demo_data()

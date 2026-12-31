@@ -312,6 +312,24 @@ details.lang-picker[open] .lang-caret {
   color: var(--accent-ink);
 }
 
+/* Google's official badge (site/images/google-play). Its rules: never recolor, crop or restyle it, keep it at least
+   28px high with a quarter of its height clear on every side, and never smaller than another store's badge. */
+.play-badge {
+  display: inline-flex;
+  flex: none;
+  border-radius: 9px;
+}
+
+.play-badge img {
+  display: block;
+}
+
+.cta:has(.play-badge),
+.cta2:has(.play-badge) {
+  gap: 16px;
+  align-items: center;
+}
+
 .fineprint {
   font-size: 14px;
   color: var(--muted);

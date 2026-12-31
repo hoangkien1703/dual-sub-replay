@@ -207,11 +207,15 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 
 - Keep the linked 180×180 app logo centered below the project heading, with badges above the heading. Place the community invitation after the app screenshots.
 
-- **Two download buttons, Google Play first** (owner ask 2026-12-31, when the app went live there):
-  `docs/images/get-on-google-play.svg`, then `docs/images/download-for-android.svg`, both 300×72 in the Deep Ocean
-  badge style (owner pick "B1", 2026-12-16). The GitHub one keeps the green Android robot and its link to
-  `releases/latest/download/DualSub-Replay.apk`. Keep "Free" on both. The Google Play one shows our own logo: never
-  draw, recolor or hotlink Google's. Its official badge may replace ours once the owner has accepted Google's terms.
+- **Two download buttons, Google Play first** (owner ask 2026-12-31, when the app went live there): Google's official
+  badge `docs/images/google-play-badge.svg` at 243×72, then our own `docs/images/download-for-android.svg` at 300×72 in
+  the Deep Ocean badge style (owner pick "B1", 2026-12-16). The GitHub one keeps the green Android robot, "Free" and its
+  link to `releases/latest/download/DualSub-Replay.apk`.
+- **Google's badge, on the README and the website, is used exactly as Google gives it** (owner accepted its terms
+  2026-12-31): one file per language in `site/images/google-play/`, never recolored, redrawn, cropped, animated or
+  hotlinked. At least 28px high, a quarter of its height clear on every side, and never shorter than the GitHub button
+  beside it. The page's footer says "Google Play and the Google Play logo are trademarks of Google LLC." A new website
+  language needs its badge from Google's Partner Marketing Hub; downloading there is the owner's step.
 
 ## Subtitles
 

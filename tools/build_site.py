@@ -33,6 +33,7 @@ APK_URL = f"{REPO_URL}/releases/latest/download/DualSub-Replay.apk"
 BACKUP_APK_URL = f"{BASE_URL}DualSub-Replay.apk"
 RELEASES_URL = f"{REPO_URL}/releases/latest"
 PLAY_URL = "https://play.google.com/store/apps/details?id=com.kienhoang.dualsubreplay.play"
+PLAY_TRADEMARK = "Google Play and the Google Play logo are trademarks of Google LLC."
 HELP_EMAIL = "dualsubreplay.help@gmail.com"
 DISCORD_URL = "https://discord.gg/qgcYvwvEw6"  # never expires, no use limit (owner, 2026-12-16)
 
@@ -203,6 +204,15 @@ def guide_url(lang_code, slug):
 
 def esc(text):
     return html.escape(str(text), quote=False).replace('"', "&quot;")
+
+
+def play_badge(lang, label, root, height, attrs=""):
+    """Google's official badge, one unaltered file per language in site/images/google-play/."""
+    width = round(height * 238.96 / 70.87)
+    return (
+        f'<a class="play-badge" href="{PLAY_URL}"{attrs}><img src="{root}images/google-play/{lang.code}.svg" '
+        f'width="{width}" height="{height}" alt="{esc(label)}"></a>'
+    )
 
 
 def app_translation_languages():
@@ -678,7 +688,7 @@ def render_home(lang, data, translation_languages):
         {headline}
         <p class="lead">{esc(hero['lead_before'])}<mark class="hl">{esc(hero['lead_hl'])}</mark>{esc(hero['lead_after'])}</p>
         <div class="cta2">
-          <a class="btn magnet" href="{PLAY_URL}"><span>{esc(hero['cta_play'])}</span></a>
+          {play_badge(lang, hero['cta_play'], root, 60)}
           <a class="btn line magnet" href="{APK_URL}"><span>{esc(hero['cta_download'])}</span></a>
         </div>
         <p class="fineprint" data-download-backup hidden>{esc(hero['backup_before'])}<a href="{BACKUP_APK_URL}">{esc(hero['backup_link'])}</a>{esc(hero['backup_after'])}</p>
@@ -780,7 +790,7 @@ def render_home(lang, data, translation_languages):
         </div>
         <p>{esc(dl['body'])}</p>
         <div class="cta2">
-          <a class="btn magnet" href="{PLAY_URL}"><span>{esc(hero['cta_play'])}</span></a>
+          {play_badge(lang, hero['cta_play'], root, 60)}
           <a class="btn line magnet" href="{APK_URL}"><span>{esc(hero['cta_download'])}</span></a>
           <a class="btn line magnet" href="{REPO_URL}"><span>{esc(hero['cta_star'])}</span></a>{release_notes_btn}
         </div>
@@ -794,13 +804,14 @@ def render_home(lang, data, translation_languages):
       <p>{esc(footer['guides_label'])}{guides_links}</p>
       <p>{esc(footer['license_before'])}<a href="{REPO_URL}#license-reuse-and-the-name">{esc(footer['license_link'])}</a>{esc(footer['license_after'])}<a href="{REPO_URL}/blob/main/PRIVACY.md">{esc(footer['privacy_label'])}</a> · <a href="{root}privacy/">{esc(footer['privacy_label'])} (Google Play)</a> · <a href="{REPO_URL}/issues">{esc(footer['report_label'])}</a> · <a href="{DISCORD_URL}">Discord</a> · <a href="mailto:{HELP_EMAIL}">{HELP_EMAIL}</a></p>
       <p>{esc(footer['disclaimer'])}</p>
+      <p lang="en">{PLAY_TRADEMARK}</p>
       <p class="kien-note"{kien_lang_attr}>{KIEN_NOTE}</p>
     </div>
   </footer>
   <div class="dl-bar" id="dl-bar" aria-hidden="true">
     <img src="{root}favicon.svg" width="30" height="30" alt="">
     <b>Linami</b>
-    <a class="btn" href="{PLAY_URL}" tabindex="-1"><span>{esc(hero['cta_play'])}</span></a>
+    {play_badge(lang, hero['cta_play'], root, 46, ' tabindex="-1"')}
   </div>
   <script src="{root}downloads.js" defer></script>
   <script src="{root}site.js" defer></script>
@@ -1019,7 +1030,7 @@ def render_guide_page(lang, data, translations):
         <h1>{esc(hero['h1_before'])}<span>{esc(hero['h1_accent'])}</span></h1>
         <p class="lead">{esc(hero['lead'])}</p>
         <div class="cta">
-          <a class="button primary" href="{PLAY_URL}">{esc(home_hero['cta_play'])}</a>
+          {play_badge(lang, home_hero['cta_play'], root, 52)}
           <a class="button" href="{APK_URL}">{esc(hero['cta_download'])}</a>
           <a class="button" href="{REPO_URL}">{esc(hero['cta_star'])}</a>
         </div>
@@ -1046,7 +1057,7 @@ def render_guide_page(lang, data, translations):
         <h2>{esc(closing['heading'])}</h2>
         <p>{esc(closing['body'])}</p>
         <div class="cta">
-          <a class="button primary" href="{PLAY_URL}">{esc(home_hero['cta_play'])}</a>
+          {play_badge(lang, home_hero['cta_play'], root, 52)}
           <a class="button" href="{APK_URL}">{esc(closing['cta_download'])}</a>
           <a class="button" href="{REPO_URL}">{esc(closing['cta_star'])}</a>
           <a class="button" href="../">{esc(closing['cta_home'])}</a>
@@ -1061,6 +1072,7 @@ def render_guide_page(lang, data, translations):
       <p>{esc(footer['guides_label'])}{guides_line}</p>
       <p>{esc(footer['license_before'])}<a href="{REPO_URL}#license-reuse-and-the-name">{esc(footer['license_link'])}</a>{esc(footer['license_after'])}<a href="{REPO_URL}/blob/main/PRIVACY.md">{esc(footer['privacy_label'])}</a> · <a href="{REPO_URL}/issues">{esc(footer['report_label'])}</a> · <a href="{DISCORD_URL}">Discord</a> · <a href="mailto:{HELP_EMAIL}">{HELP_EMAIL}</a></p>
       <p>{esc(footer['disclaimer'])}</p>
+      <p lang="en">{PLAY_TRADEMARK}</p>
     </div>
   </footer>
   <script src="{root}downloads.js" defer></script>
