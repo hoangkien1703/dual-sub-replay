@@ -103,7 +103,8 @@ private fun alreadyShows(
  * Event driven: sleeps when the window is ready or the app is backgrounded. A paused video still
  * gets its window translated (the current row, then the next minute), so lines show before play.
  *
- * Original rows keep following playback when translation fails: [onTranslationFailure] reports the
+ * Original rows keep following playback while a translation is slow and when it fails:
+ * [onTranslationFailure] reports the
  * error once, and no further row is translated until [CaptionPlaybackRequest.translationAttempt]
  * changes, so a failing model is not retried in a loop.
  *
@@ -163,11 +164,12 @@ internal suspend fun translatePlaybackWindow(
             }
             continue
         }
-        // Keep the sole translator in flight, but follow new seeks from disk and cache.
+        // Keep the sole translator in flight, but follow playback and new seeks from disk and cache.
         val displayed = rows
+        val displayedIndices = indices
         val watching =
             launch {
-                showSeeksWhileTranslating(store, requests, request, displayed, known, upgrades, onWindow)
+                followPlaybackWhileTranslating(store, requests, request, displayedIndices, displayed, known, upgrades, onWindow)
             }
         rows =
             try {
@@ -188,10 +190,11 @@ internal suspend fun translatePlaybackWindow(
             } finally {
                 watching.cancel()
             }
-        // An in-flight task may finish after a seek/pause. Cache it, but never publish at the wrong position.
-        if (requests.value.enabled && requests.value.seekGeneration == request.seekGeneration) {
-            onWindow(rows, nextWindowTranslation(rows, requests.value) != null)
-        }
+        // An in-flight task may finish after a seek/pause, or once playback has left this window. Keep its
+        // result, but never publish at the wrong position: the next turn reads the window playing now.
+        val latest = requests.value
+        val stillHere = latest.seekGeneration == request.seekGeneration && store.windowIndices(latest.timeMs) == indices
+        if (latest.enabled && stillHere) onWindow(rows, nextWindowTranslation(rows, latest) != null)
     }
 }
 
@@ -206,23 +209,33 @@ private suspend fun SubtitleStore.windowRows(
     }
 }
 
-/** Display only. Never start another translation, mutate the queue, or revive a superseded seek. */
-private suspend fun showSeeksWhileTranslating(
+/**
+ * Shows the window of the position playing now while one translation is still awaited: after a seek, and
+ * as playback moves on. A slow translation outlasting the shown minute used to leave no caption at all.
+ *
+ * Display only. Never start another translation, mutate the queue, or revive a superseded seek.
+ */
+private suspend fun followPlaybackWhileTranslating(
     store: SubtitleStore,
     requests: StateFlow<CaptionPlaybackRequest>,
     initial: CaptionPlaybackRequest,
+    initialIndices: IntRange,
     rows: List<SubtitleSegment>,
     known: ((Long) -> String?)?,
     upgrades: TranslationUpgrades?,
     onWindow: (List<SubtitleSegment>, Boolean) -> Unit,
 ) {
     var generation = initial.seekGeneration
+    var shown = initialIndices
     while (true) {
-        val target = requests.first { it.enabled && it.seekGeneration != generation }
-        generation = target.seekGeneration
-        val window = store.windowRows(store.windowIndices(target.timeMs), rows, known)
+        val target =
+            requests.first { it.enabled && (it.seekGeneration != generation || store.windowIndices(it.timeMs) != shown) }
+        val indices = store.windowIndices(target.timeMs)
+        val window = store.windowRows(indices, rows, known)
         val latest = requests.value
-        if (!latest.enabled || latest.seekGeneration != generation) continue
+        if (!latest.enabled || latest.seekGeneration != target.seekGeneration) continue
+        generation = target.seekGeneration
+        shown = indices
         val visible = if (upgrades == null) window else withUpgrades(window, upgrades)
         onWindow(visible, nextWindowTranslation(visible, latest) != null)
     }
