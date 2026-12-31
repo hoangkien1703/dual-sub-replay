@@ -35,6 +35,7 @@ import java.net.Socket
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.concurrent.thread
 
 /**
  * Offline WebView test proving Explore's WebBrowserScreen captures a page's favicon via
@@ -235,7 +236,9 @@ class WebTabIconsNewRepeatTest(private val round: Int) {
             Thread {
                 while (running.get()) {
                     val client = runCatching { socket.accept() }.getOrNull() ?: break
-                    runCatching { client.use { serveFaviconRequest(it, iconBytes) } }
+                    // WebView may open a spare connection and send nothing on it. Each one gets its own thread,
+                    // so a silent connection never keeps the page or its logo waiting.
+                    thread(isDaemon = true) { runCatching { client.use { serveFaviconRequest(it, iconBytes) } } }
                 }
             }
         worker.isDaemon = true
@@ -280,9 +283,12 @@ class WebTabIconsNewRepeatTest(private val round: Int) {
     }
 
     companion object {
+        const val LAST = 100
+        val bad = java.util.concurrent.ConcurrentLinkedQueue<String>()
+
         @JvmStatic
         @org.junit.runners.Parameterized.Parameters(name = "{0}")
-        fun rounds() = (1..50).toList()
+        fun rounds() = (1..LAST).toList()
 
         const val LOCAL_HOST = "127.0.0.1"
         const val SMALL_LOGO_PX = 32

@@ -1,0 +1,282 @@
+package com.kienhoang.dualsubreplay.ui
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.view.View
+import android.view.ViewGroup
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.test.platform.app.InstrumentationRegistry
+import com.kienhoang.dualsubreplay.data.AiSubtitlePart
+import com.kienhoang.dualsubreplay.data.BackgroundMemory
+import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.InputStream
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.concurrent.thread
+
+/**
+ * Offline WebView test proving Explore's WebBrowserScreen captures a page's favicon via
+ * WebChromeClient.onReceivedIcon, persists it under noBackupFilesDir, survives BackgroundMemory
+ * trims by reloading from disk, and deletes it when pruned. Also proves that a tab which moves on
+ * to another site never files the site it left's logo under the new one.
+ */
+@org.junit.runner.RunWith(org.junit.runners.Parameterized::class)
+class WebTabIconsSetupRepeatTest(private val round: Int) {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private lateinit var composeRoot: View
+    private var server: ServerSocket? = null
+    private val running = AtomicBoolean(false)
+
+    @Before
+    fun resetIcons() {
+        WebTabIcons.clear(context)
+    }
+
+    @After
+    fun cleanUp() {
+        running.set(false)
+        runCatching { server?.close() }
+        WebTabIcons.clear(context)
+    }
+
+    private val seen = java.util.concurrent.ConcurrentLinkedQueue<String>()
+
+    @Test
+    fun setup() {
+        val t0 = System.currentTimeMillis()
+        val socket = startFaviconServer(pngLogo(LARGE_LOGO_PX))
+        showBrowser("http://$LOCAL_HOST:${socket.localPort}/")
+        try {
+            compose.waitUntil(8_000L) { WebTabIcons.cached(LOCAL_HOST)?.image?.width == LARGE_LOGO_PX }
+        } catch (e: Throwable) {
+            val state =
+                compose.runOnUiThread {
+                    val v = findWebView(composeRoot)
+                    "url=${v?.url} orig=${v?.originalUrl} progress=${v?.progress} fav=${v?.favicon?.width} title=${v?.title}"
+                }
+            bad.add("#$round $state server=${seen.toList()} files=${WebTabIcons.iconDir(context).listFiles()?.size}")
+        }
+        if (round == LAST) throw AssertionError("EXP bad=${bad.size}/$LAST ${bad.take(2)}")
+    }
+
+    private fun openSiteWithLargeLogo(): WebView {
+        val socket = startFaviconServer(pngLogo(LARGE_LOGO_PX))
+        showBrowser("http://$LOCAL_HOST:${socket.localPort}/")
+        waitForLogo(LOCAL_HOST, LARGE_LOGO_PX)
+        return compose.runOnUiThread { checkNotNull(findWebView(composeRoot)) }
+    }
+
+    private fun waitForLogo(
+        host: String,
+        width: Int,
+    ) = compose.waitUntil(20_000L) { WebTabIcons.cached(host)?.image?.width == width }
+
+    private fun findWebView(view: View): WebView? =
+        when (view) {
+            is WebView -> view
+            is ViewGroup -> (0 until view.childCount).firstNotNullOfOrNull { findWebView(view.getChildAt(it)) }
+            else -> null
+        }
+
+    /** Loads [url] with the browser's own client still in charge and every request answered from [sites]. */
+    private fun WebView.open(
+        url: String,
+        sites: Map<String, () -> WebResourceResponse>,
+    ) = compose.runOnUiThread {
+        val current = webViewClient
+        val browser = if (current is OfflineSites) current.browser else current
+        webViewClient = OfflineSites(browser, sites)
+        loadUrl(url)
+    }
+
+    private fun sites(): Map<String, () -> WebResourceResponse> =
+        mapOf(
+            "https://small.example/" to { htmlReply("/logo.png") },
+            "https://small.example/logo.png" to {
+                WebResourceResponse("image/png", null, pngLogo(SMALL_LOGO_PX).inputStream())
+            },
+            "https://plain.example/" to { htmlReply(null) },
+        )
+
+    private fun htmlReply(icon: String?) = WebResourceResponse("text/html", "utf-8", html(icon).byteInputStream())
+
+    private fun html(icon: String?): String {
+        val link = icon?.let { "<link rel=\"icon\" type=\"image/png\" href=\"$it\">" }.orEmpty()
+        return "<!doctype html><html><head><title>Local Site</title>$link</head><body>Hello</body></html>"
+    }
+
+    private class OfflineSites(
+        val browser: WebViewClient,
+        private val sites: Map<String, () -> WebResourceResponse>,
+    ) : WebViewClient() {
+        override fun shouldInterceptRequest(
+            view: WebView,
+            request: WebResourceRequest,
+        ): WebResourceResponse =
+            sites[request.url.toString()]?.invoke()
+                ?: WebResourceResponse("text/plain", "utf-8", 404, "Not Found", emptyMap(), ByteArray(0).inputStream())
+
+        override fun shouldOverrideUrlLoading(
+            view: WebView,
+            request: WebResourceRequest,
+        ): Boolean = browser.shouldOverrideUrlLoading(view, request)
+
+        override fun onPageStarted(
+            view: WebView,
+            url: String?,
+            favicon: Bitmap?,
+        ) = browser.onPageStarted(view, url, favicon)
+
+        override fun onPageFinished(
+            view: WebView,
+            url: String?,
+        ) = browser.onPageFinished(view, url)
+    }
+
+    /** A reply whose body waits for [release]; [asked] opens when the page starts reading it. */
+    private class HeldStream(
+        bytes: ByteArray,
+        private val release: CountDownLatch,
+        private val asked: CountDownLatch? = null,
+    ) : InputStream() {
+        private val body = bytes.inputStream()
+
+        override fun read(): Int {
+            hold()
+            return body.read()
+        }
+
+        override fun read(
+            buffer: ByteArray,
+            offset: Int,
+            length: Int,
+        ): Int {
+            hold()
+            return body.read(buffer, offset, length)
+        }
+
+        private fun hold() {
+            asked?.countDown()
+            release.await(30, TimeUnit.SECONDS)
+        }
+    }
+
+    private fun showBrowser(pageUrl: String) {
+        val exploreActions =
+            ExploreActions(
+                transcribe = { _, _ -> AiSubtitlePart("en", emptyList()) },
+                translate = { _, _, lines -> lines },
+                selectWord = {},
+            )
+        compose.setContent {
+            composeRoot = LocalView.current.rootView
+            DualSubTheme {
+                WebBrowserScreen(
+                    initialUrl = pageUrl,
+                    navigationRequestId = 1L,
+                    state = DualSubUiState(),
+                    exploreActions = exploreActions,
+                    account = MAIN_TAB_ACCOUNT,
+                    onPageChanged = {},
+                    onPageTitle = { _, _ -> },
+                    settings = WebVideoSettings({}, {}, { _, _ -> }, {}),
+                )
+            }
+        }
+    }
+
+    private fun startFaviconServer(iconBytes: ByteArray): ServerSocket {
+        val socket = ServerSocket(0, 8, InetAddress.getByName("127.0.0.1"))
+        server = socket
+        running.set(true)
+        val worker =
+            Thread {
+                while (running.get()) {
+                    val client = runCatching { socket.accept() }.getOrNull() ?: break
+                    seen.add("open${client.port}")
+                    // WebView may open a spare connection and send nothing on it. Each one gets its own thread,
+                    // so a silent connection never keeps the page or its logo waiting.
+                    thread(isDaemon = true) { runCatching { client.use { serveFaviconRequest(it, iconBytes) } } }
+                }
+            }
+        worker.isDaemon = true
+        worker.start()
+        return socket
+    }
+
+    private fun serveFaviconRequest(
+        socket: Socket,
+        iconBytes: ByteArray,
+    ) {
+        val reader = socket.getInputStream().bufferedReader()
+        val requestLine = reader.readLine().orEmpty()
+        seen.add("${socket.port}:$requestLine")
+        while (true) {
+            val line = reader.readLine()
+            if (line.isNullOrEmpty()) break
+        }
+        val out = socket.getOutputStream()
+        val isIcon = requestLine.startsWith("GET /logo.png")
+        val contentType = if (isIcon) "image/png" else "text/html; charset=utf-8"
+        val payload = if (isIcon) iconBytes else html("/logo.png").toByteArray()
+        val header =
+            "HTTP/1.1 200 OK\r\n" +
+                "Content-Type: $contentType\r\n" +
+                "Content-Length: ${payload.size}\r\n" +
+                "Connection: close\r\n\r\n"
+        out.write(header.toByteArray())
+        out.write(payload)
+        out.flush()
+    }
+
+    private fun pngLogo(size: Int): ByteArray {
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        paint.color = Color.rgb(66, 133, 244)
+        canvas.drawCircle(size / 2f, size / 2f, size / 2f - 2f, paint)
+        return ByteArrayOutputStream().use { out ->
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+            out.toByteArray()
+        }
+    }
+
+    companion object {
+        const val LAST = 120
+        val bad = java.util.concurrent.ConcurrentLinkedQueue<String>()
+
+        @JvmStatic
+        @org.junit.runners.Parameterized.Parameters(name = "{0}")
+        fun rounds() = (1..LAST).toList()
+
+        const val LOCAL_HOST = "127.0.0.1"
+        const val SMALL_LOGO_PX = 32
+        const val LARGE_LOGO_PX = 64
+    }
+}

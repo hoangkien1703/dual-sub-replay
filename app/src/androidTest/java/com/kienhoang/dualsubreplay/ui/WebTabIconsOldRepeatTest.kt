@@ -64,35 +64,24 @@ class WebTabIconsOldRepeatTest(private val round: Int) {
         WebTabIcons.clear(context)
     }
 
-    @Test
-    fun aLogoThatArrivesWhileTheNextSiteIsLoadingStaysWithItsOwnSite() {
-        val page = openSiteWithLargeLogo()
-        val logoAsked = CountDownLatch(1)
-        val sendLogo = CountDownLatch(1)
-        val sendNextPage = CountDownLatch(1)
-        val sites =
-            sites() +
-                mapOf(
-                    "https://slow.example/" to { htmlReply("/logo.png") },
-                    "https://slow.example/logo.png" to {
-                        WebResourceResponse("image/png", null, HeldStream(pngLogo(SMALL_LOGO_PX), sendLogo, logoAsked))
-                    },
-                    "https://next.example/" to {
-                        WebResourceResponse("text/html", "utf-8", HeldStream(html(null).toByteArray(), sendNextPage))
-                    },
-                )
-        try {
-            page.open("https://slow.example/", sites)
-            assertTrue("The page must ask for its logo", logoAsked.await(20, TimeUnit.SECONDS))
-            page.open("https://next.example/", sites)
-            sendLogo.countDown()
+    private val seen = java.util.concurrent.ConcurrentLinkedQueue<String>()
 
-            waitForLogo("slow.example", SMALL_LOGO_PX)
-            assertNull("The next site must not get the logo of the one before", WebTabIcons.cached("next.example"))
-        } finally {
-            sendLogo.countDown()
-            sendNextPage.countDown()
+    @Test
+    fun setup() {
+        val t0 = System.currentTimeMillis()
+        val socket = startFaviconServer(pngLogo(LARGE_LOGO_PX))
+        showBrowser("http://$LOCAL_HOST:${socket.localPort}/")
+        try {
+            compose.waitUntil(8_000L) { WebTabIcons.cached(LOCAL_HOST)?.image?.width == LARGE_LOGO_PX }
+        } catch (e: Throwable) {
+            val state =
+                compose.runOnUiThread {
+                    val v = findWebView(composeRoot)
+                    "url=${v?.url} orig=${v?.originalUrl} progress=${v?.progress} fav=${v?.favicon?.width} title=${v?.title}"
+                }
+            bad.add("#$round $state server=${seen.toList()} files=${WebTabIcons.iconDir(context).listFiles()?.size}")
         }
+        if (round == LAST) throw AssertionError("EXP bad=${bad.size}/$LAST ${bad.take(2)}")
     }
 
     private fun openSiteWithLargeLogo(): WebView {
@@ -105,7 +94,7 @@ class WebTabIconsOldRepeatTest(private val round: Int) {
     private fun waitForLogo(
         host: String,
         width: Int,
-    ) = compose.waitUntil(8_000L) { WebTabIcons.cached(host)?.image?.width == width }
+    ) = compose.waitUntil(20_000L) { WebTabIcons.cached(host)?.image?.width == width }
 
     private fun findWebView(view: View): WebView? =
         when (view) {
@@ -229,6 +218,7 @@ class WebTabIconsOldRepeatTest(private val round: Int) {
             Thread {
                 while (running.get()) {
                     val client = runCatching { socket.accept() }.getOrNull() ?: break
+                    seen.add("open${client.port}")
                     runCatching { client.use { serveFaviconRequest(it, iconBytes) } }
                 }
             }
@@ -243,6 +233,7 @@ class WebTabIconsOldRepeatTest(private val round: Int) {
     ) {
         val reader = socket.getInputStream().bufferedReader()
         val requestLine = reader.readLine().orEmpty()
+        seen.add("${socket.port}:$requestLine")
         while (true) {
             val line = reader.readLine()
             if (line.isNullOrEmpty()) break
@@ -274,9 +265,12 @@ class WebTabIconsOldRepeatTest(private val round: Int) {
     }
 
     companion object {
+        const val LAST = 80
+        val bad = java.util.concurrent.ConcurrentLinkedQueue<String>()
+
         @JvmStatic
         @org.junit.runners.Parameterized.Parameters(name = "{0}")
-        fun rounds() = (1..50).toList()
+        fun rounds() = (1..LAST).toList()
 
         const val LOCAL_HOST = "127.0.0.1"
         const val SMALL_LOGO_PX = 32

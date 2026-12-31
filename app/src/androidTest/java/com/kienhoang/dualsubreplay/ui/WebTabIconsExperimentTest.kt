@@ -151,13 +151,8 @@ class WebTabIconsExperimentTest {
         )
     }
 
-    @Test fun modeA1() = rounds("A", 40)
+    @Test fun modeA1() = rounds("A", 60)
 
-    @Test fun modeB1() = rounds("B", 80)
-
-    @Test fun modeC1() = rounds("C", 80)
-
-    @Test fun modeC2() = rounds("C", 80)
 
     private fun openSiteWithLargeLogo(): WebView {
         val socket = startFaviconServer(pngLogo(LARGE_LOGO_PX))
@@ -309,7 +304,7 @@ class WebTabIconsExperimentTest {
             Thread {
                 while (running.get()) {
                     val client = runCatching { socket.accept() }.getOrNull() ?: break
-                    runCatching { client.use { serveFaviconRequest(it, iconBytes) } }
+                    kotlin.concurrent.thread(isDaemon = true) { runCatching { client.use { serveFaviconRequest(it, iconBytes) } } }
                 }
             }
         worker.isDaemon = true
