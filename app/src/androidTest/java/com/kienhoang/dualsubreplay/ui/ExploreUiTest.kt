@@ -192,7 +192,7 @@ class ExploreUiTest {
             composeRule.onAllNodes(hasText("Hello, how are you?")).fetchSemanticsNodes().isNotEmpty()
         }
         saveUiEvidence("explore-player-compact")
-        saveUiMotion("explore-minimize", composeRule) {
+        saveUiMotion("explore-minimize", composeRule, captureDisplay = true) {
             composeRule.onNodeWithTag("subtitle_panel_close").performClick()
         }
         composeRule.onNodeWithTag("explore_lines").assertDoesNotExist()
