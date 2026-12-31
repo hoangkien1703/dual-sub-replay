@@ -31,6 +31,35 @@ class AiMarkdownTest {
         assertEquals(listOf("写真を撮る"), styled(formatted, AiSpanStyle.CODE))
     }
 
+    /** Seen on the owner's phone 2026-12-24: answers showed "*to feel*" with its stars. */
+    @Test
+    fun italicLosesItsStars() {
+        val formatted = formatAiReply("**感じる** means *to feel*. 「*気*」は*き*と読む。")
+        assertEquals("感じる means to feel. 「気」はきと読む。", formatted.text)
+        assertEquals(listOf("to feel", "気", "き"), styled(formatted, AiSpanStyle.ITALIC))
+        assertEquals(listOf("感じる"), styled(formatted, AiSpanStyle.BOLD))
+    }
+
+    @Test
+    fun boldAndItalicHoldEachOther() {
+        val both = formatAiReply("***really***")
+        assertEquals("really", both.text)
+        assertEquals(listOf("really"), styled(both, AiSpanStyle.BOLD))
+        assertEquals(listOf("really"), styled(both, AiSpanStyle.ITALIC))
+        val inside = formatAiReply("- **気 (*ki*)** and **the word *ki*** too")
+        assertEquals("• 気 (ki) and the word ki too", inside.text)
+        assertEquals(listOf("ki", "ki"), styled(inside, AiSpanStyle.ITALIC))
+        assertEquals(listOf("気 (ki)", "the word ki"), styled(inside, AiSpanStyle.BOLD))
+        assertEquals("**not bold**", formatAiReply("`**not bold**`").text)
+    }
+
+    @Test
+    fun starsThatAreNotItalicStay() {
+        listOf("2 * 3 * 4", "2*3*4", "a * b", "*open", "5* hotel, 4* hotel", "f*** it").forEach {
+            assertEquals(it, formatAiReply(it).text)
+        }
+    }
+
     @Test
     fun unclosedMarkersStayAsWritten() {
         assertEquals("2 ** 3 and a ` tick", formatAiReply("2 ** 3 and a ` tick").text)
