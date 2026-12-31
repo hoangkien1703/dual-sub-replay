@@ -35,7 +35,6 @@ import java.net.Socket
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
-import kotlin.concurrent.thread
 
 /**
  * Offline WebView test proving Explore's WebBrowserScreen captures a page's favicon via
@@ -152,6 +151,44 @@ class WebTabIconsWebViewTest {
         } finally {
             sendLogo.countDown()
             sendNextPage.countDown()
+        }
+    }
+
+    @Test
+    fun aLogoThatArrivesAfterTheNextSiteOpenedIsNotGivenToIt() {
+        val page = openSiteWithLargeLogo()
+        val logoAsked = CountDownLatch(1)
+        val sendLogo = CountDownLatch(1)
+        val restOfNextPage = CountDownLatch(1)
+        val sites =
+            sites() +
+                mapOf(
+                    "https://slow.example/" to { htmlReply("/logo.png") },
+                    "https://slow.example/logo.png" to {
+                        WebResourceResponse("image/png", null, HeldStream(pngLogo(SMALL_LOGO_PX), sendLogo, logoAsked))
+                    },
+                    "https://next.example/" to {
+                        WebResourceResponse("text/html", "utf-8", HeldStream(html(null).toByteArray(), restOfNextPage))
+                    },
+                )
+        try {
+            page.open("https://slow.example/", sites)
+            assertTrue("The page must ask for its logo", logoAsked.await(20, TimeUnit.SECONDS))
+            page.open("https://next.example/", sites)
+            compose.waitUntil(20_000L) {
+                compose.runOnUiThread { page.copyBackForwardList().currentItem?.url == "https://next.example/" }
+            }
+            // WebView may drop the late logo or still deliver it. Either way the next site must not get it.
+            sendLogo.countDown()
+            restOfNextPage.countDown()
+            compose.waitUntil(20_000L) { compose.runOnUiThread { page.progress == 100 } }
+
+            page.open("https://small.example/", sites)
+            waitForLogo("small.example", SMALL_LOGO_PX)
+            assertNull("The next site must not get the logo of the one before", WebTabIcons.cached("next.example"))
+        } finally {
+            sendLogo.countDown()
+            restOfNextPage.countDown()
         }
     }
 
@@ -289,9 +326,7 @@ class WebTabIconsWebViewTest {
             Thread {
                 while (running.get()) {
                     val client = runCatching { socket.accept() }.getOrNull() ?: break
-                    // WebView may open a spare connection and send nothing on it. Each one gets its own thread,
-                    // so a silent connection never keeps the page or its logo waiting.
-                    thread(isDaemon = true) { runCatching { client.use { serveFaviconRequest(it, iconBytes) } } }
+                    runCatching { client.use { serveFaviconRequest(it, iconBytes) } }
                 }
             }
         worker.isDaemon = true

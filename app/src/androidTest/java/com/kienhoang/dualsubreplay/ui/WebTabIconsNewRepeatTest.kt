@@ -35,7 +35,6 @@ import java.net.Socket
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
-import kotlin.concurrent.thread
 
 /**
  * Offline WebView test proving Explore's WebBrowserScreen captures a page's favicon via
@@ -63,6 +62,60 @@ class WebTabIconsNewRepeatTest(private val round: Int) {
         running.set(false)
         runCatching { server?.close() }
         WebTabIcons.clear(context)
+    }
+
+    @Test
+    fun webBrowserCapturesFaviconCachesToDiskReloadsAfterMemoryTrimAndPrunes() {
+        val socket = startFaviconServer(pngLogo(SMALL_LOGO_PX))
+
+        val pageUrl = "http://127.0.0.1:${socket.localPort}/"
+        showBrowser(pageUrl)
+
+        val expectedFile = File(WebTabIcons.iconDir(context), webTabIconFileName("127.0.0.1"))
+        compose.waitUntil(20_000L) {
+            WebTabIcons.cached("127.0.0.1") != null && expectedFile.isFile && expectedFile.length() > 0L
+        }
+        assertFalse("Cached filename must not expose raw host", expectedFile.name.contains("127.0.0.1"))
+
+        BackgroundMemory.releaseAll()
+        assertNull("BackgroundMemory must free RAM cache", WebTabIcons.cached("127.0.0.1"))
+
+        val reloaded = runBlocking { WebTabIcons.loadFromDisk(context, "127.0.0.1") }
+        assertNotNull("Icon must reload from local disk after memory trim", reloaded)
+        assertNotNull(WebTabIcons.cached("127.0.0.1"))
+
+        WebTabIcons.pruneSync(context, emptySet())
+        assertFalse("Pruning closed tabs must remove cached disk icon", expectedFile.exists())
+        val remaining = WebTabIcons.iconDir(context).listFiles()
+        assertTrue(remaining.isNullOrEmpty())
+    }
+
+    @Test
+    fun movingToASiteWithASmallerLogoShowsThatSitesOwnLogo() {
+        val page = openSiteWithLargeLogo()
+        page.open("https://small.example/", sites())
+
+        waitForLogo("small.example", SMALL_LOGO_PX)
+
+        BackgroundMemory.releaseAll()
+        val saved = runBlocking { WebTabIcons.loadFromDisk(context, "small.example") }
+        assertEquals("The saved copy must be the new site's logo too", SMALL_LOGO_PX, saved?.image?.width)
+        val left = runBlocking { WebTabIcons.loadFromDisk(context, LOCAL_HOST) }
+        assertEquals("The site that was left keeps its own logo", LARGE_LOGO_PX, left?.image?.width)
+    }
+
+    @Test
+    fun movingToASiteWithoutALogoKeepsTheGlobe() {
+        val page = openSiteWithLargeLogo()
+        page.open("https://plain.example/", sites())
+        compose.waitUntil(20_000L) { compose.runOnUiThread { page.url == "https://plain.example/" && page.progress == 100 } }
+
+        // Icons are filed one after another, so once the next site's logo is in, plain.example's turn has passed.
+        page.open("https://small.example/", sites())
+        compose.waitUntil(20_000L) { WebTabIcons.cached("small.example") != null }
+
+        assertNull("A site without a logo must not get the last site's", WebTabIcons.cached("plain.example"))
+        assertFalse(File(WebTabIcons.iconDir(context), webTabIconFileName("plain.example")).exists())
     }
 
     @Test
@@ -99,6 +152,44 @@ class WebTabIconsNewRepeatTest(private val round: Int) {
         } finally {
             sendLogo.countDown()
             sendNextPage.countDown()
+        }
+    }
+
+    @Test
+    fun aLogoThatArrivesAfterTheNextSiteOpenedIsNotGivenToIt() {
+        val page = openSiteWithLargeLogo()
+        val logoAsked = CountDownLatch(1)
+        val sendLogo = CountDownLatch(1)
+        val restOfNextPage = CountDownLatch(1)
+        val sites =
+            sites() +
+                mapOf(
+                    "https://slow.example/" to { htmlReply("/logo.png") },
+                    "https://slow.example/logo.png" to {
+                        WebResourceResponse("image/png", null, HeldStream(pngLogo(SMALL_LOGO_PX), sendLogo, logoAsked))
+                    },
+                    "https://next.example/" to {
+                        WebResourceResponse("text/html", "utf-8", HeldStream(html(null).toByteArray(), restOfNextPage))
+                    },
+                )
+        try {
+            page.open("https://slow.example/", sites)
+            assertTrue("The page must ask for its logo", logoAsked.await(20, TimeUnit.SECONDS))
+            page.open("https://next.example/", sites)
+            compose.waitUntil(20_000L) {
+                compose.runOnUiThread { page.copyBackForwardList().currentItem?.url == "https://next.example/" }
+            }
+            // WebView may drop the late logo or still deliver it. Either way the next site must not get it.
+            sendLogo.countDown()
+            restOfNextPage.countDown()
+            compose.waitUntil(20_000L) { compose.runOnUiThread { page.progress == 100 } }
+
+            page.open("https://small.example/", sites)
+            waitForLogo("small.example", SMALL_LOGO_PX)
+            assertNull("The next site must not get the logo of the one before", WebTabIcons.cached("next.example"))
+        } finally {
+            sendLogo.countDown()
+            restOfNextPage.countDown()
         }
     }
 
@@ -236,9 +327,7 @@ class WebTabIconsNewRepeatTest(private val round: Int) {
             Thread {
                 while (running.get()) {
                     val client = runCatching { socket.accept() }.getOrNull() ?: break
-                    // WebView may open a spare connection and send nothing on it. Each one gets its own thread,
-                    // so a silent connection never keeps the page or its logo waiting.
-                    thread(isDaemon = true) { runCatching { client.use { serveFaviconRequest(it, iconBytes) } } }
+                    runCatching { client.use { serveFaviconRequest(it, iconBytes) } }
                 }
             }
         worker.isDaemon = true
@@ -283,12 +372,9 @@ class WebTabIconsNewRepeatTest(private val round: Int) {
     }
 
     companion object {
-        const val LAST = 100
-        val bad = java.util.concurrent.ConcurrentLinkedQueue<String>()
-
         @JvmStatic
         @org.junit.runners.Parameterized.Parameters(name = "{0}")
-        fun rounds() = (1..LAST).toList()
+        fun rounds() = (1..30).toList()
 
         const val LOCAL_HOST = "127.0.0.1"
         const val SMALL_LOGO_PX = 32

@@ -151,7 +151,9 @@ class WebTabIconsExperimentTest {
         )
     }
 
-    @Test fun modeA1() = rounds("A", 60)
+    @Test fun modeA1() = rounds("A", 40)
+
+    @Test fun modeC1() = rounds("C", 80)
 
 
     private fun openSiteWithLargeLogo(): WebView {

@@ -82,7 +82,7 @@ class WebTabIconsSetupRepeatTest(private val round: Int) {
                 }
             bad.add("#$round $state server=${seen.toList()} files=${WebTabIcons.iconDir(context).listFiles()?.size}")
         }
-        if (round == LAST) throw AssertionError("EXP bad=${bad.size}/$LAST ${bad.take(2)}")
+        if (round == LAST && bad.isNotEmpty()) throw AssertionError("EXP bad=${bad.size}/$LAST ${bad.take(2)}")
     }
 
     private fun openSiteWithLargeLogo(): WebView {
