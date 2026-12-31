@@ -60,6 +60,7 @@ Android may show a warning because the app comes from GitHub instead of Google P
 | Translation | On your phone, 59 languages | Online, 102 languages, or on your phone, 59 languages |
 | Optional Google sign-in that syncs up to 200 saved words, progress and settings | Yes | No |
 | Explore and mods (beta) | No | Yes |
+| Videos and sound files saved on your phone (beta) | No | Yes |
 | Song lyrics, AI help and AI subtitles | No | Yes |
 | Plays with the screen off; Android TV (beta) | No | Yes |
 
@@ -75,6 +76,7 @@ Linami is a free, open-source **dual subtitles app for YouTube on Android**. It 
 - **Repeat without scrubbing.** Tap a subtitle line and the video jumps back to that exact moment.
 - **Learn the words you hear.** Tap a word for its meaning, part of speech, pronunciation and, for English, Spanish, German, Japanese and Chinese, the grammar around it.
 - **Learn from songs too.** Music videos get their real synced lyrics, and a video with no captions at all can get subtitles written by AI.
+- **Watch your own videos.** Open a video or sound file saved on your phone and study it with two subtitles (GitHub version, beta).
 - **Remember them.** Save words with their original sentence and review them with spaced repetition.
 - **Stay private.** No account is required. There is no tracking or advertising. Translation uses Google Translate by default, or turn it off and your phone translates on its own.
 
