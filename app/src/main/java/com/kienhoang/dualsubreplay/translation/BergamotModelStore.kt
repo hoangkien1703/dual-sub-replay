@@ -8,9 +8,11 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import org.json.JSONException
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 internal const val BERGAMOT_MODELS_DIRECTORY = "translation-models"
@@ -29,6 +31,9 @@ internal class BergamotModelStore(
     private var catalog: Map<BergamotPair, BergamotModel>? = null
     private val pairLocks = mutableMapOf<BergamotPair, Mutex>()
 
+    /** Files whose SHA-256 was checked since the app started, so each is read in full only once. */
+    private val verifiedFiles: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
     private fun pairLock(pair: BergamotPair): Mutex = synchronized(pairLocks) { pairLocks.getOrPut(pair) { Mutex() } }
 
     /** Returns the model's local config, downloading any missing or damaged file first. */
@@ -44,11 +49,15 @@ internal class BergamotModelStore(
         onDownloadingChange: ((Boolean) -> Unit)?,
     ): String =
         withContext(Dispatchers.IO) {
+            // A model on this device keeps working offline, even after Mozilla lists a newer version.
+            installedModel(pair)?.let { installed ->
+                if (damagedOrMissing(installed).isEmpty()) return@withContext localConfig(installed)
+            }
             val model =
                 loadCatalog()[pair]
                     ?: throw IllegalArgumentException("No offline model translates ${pair.source} to ${pair.target}.")
-            val pairDirectory = File(directory, "${pair.key}/${model.version}").apply { mkdirs() }
-            val missing = model.files.filterNot { File(pairDirectory, it.name).isComplete(it) }
+            val pairDirectory = modelDirectory(model).apply { mkdirs() }
+            val missing = damagedOrMissing(model)
             if (missing.isNotEmpty()) {
                 onDownloadingChange?.invoke(true)
                 try {
@@ -58,13 +67,62 @@ internal class BergamotModelStore(
                 }
                 removeOtherVersions(pair, keep = pairDirectory)
             }
-            bergamotModelConfig(
-                modelPath = File(pairDirectory, model.model.name).absolutePath,
-                lexicalShortlistPath = File(pairDirectory, model.lexicalShortlist.name).absolutePath,
-                sourceVocabularyPath = File(pairDirectory, model.sourceVocabulary.name).absolutePath,
-                targetVocabularyPath = File(pairDirectory, model.targetVocabulary.name).absolutePath,
-            )
+            writeAtomically(File(pairDirectory, INSTALLED_FILE), installedModelJson(model))
+            localConfig(model)
         }
+
+    private fun modelDirectory(model: BergamotModel) = File(directory, "${model.pair.key}/${model.version}")
+
+    private fun localConfig(model: BergamotModel): String {
+        val pairDirectory = modelDirectory(model)
+        return bergamotModelConfig(
+            modelPath = File(pairDirectory, model.model.name).absolutePath,
+            lexicalShortlistPath = File(pairDirectory, model.lexicalShortlist.name).absolutePath,
+            sourceVocabularyPath = File(pairDirectory, model.sourceVocabulary.name).absolutePath,
+            targetVocabularyPath = File(pairDirectory, model.targetVocabulary.name).absolutePath,
+        )
+    }
+
+    /** The newest version of [pair] that finished downloading, or null when there is none. */
+    private fun installedModel(pair: BergamotPair): BergamotModel? =
+        File(directory, pair.key)
+            .listFiles()
+            .orEmpty()
+            .mapNotNull { versionDirectory ->
+                val installed = File(versionDirectory, INSTALLED_FILE)
+                if (!installed.isFile) return@mapNotNull null
+                runCatching { parseInstalledModel(pair, versionDirectory.name, installed.readText()) }.getOrNull()
+            }.maxWithOrNull { left, right -> compareModelVersions(left.version, right.version) }
+
+    /**
+     * Files of [model] to download again. The engine can close the app on a damaged file, so each file's
+     * SHA-256 is checked once before its first use after the app starts, not only its size.
+     */
+    private suspend fun damagedOrMissing(model: BergamotModel): List<BergamotFile> {
+        val pairDirectory = modelDirectory(model)
+        return model.files.filterNot { expected ->
+            val file = File(pairDirectory, expected.name)
+            file.isComplete(expected) && (file.path in verifiedFiles || file.matches(expected))
+        }
+    }
+
+    private suspend fun File.matches(expected: BergamotFile): Boolean {
+        val digest = MessageDigest.getInstance("SHA-256")
+        inputStream().use { input ->
+            val buffer = ByteArray(BUFFER_BYTES)
+            while (true) {
+                currentCoroutineContext().ensureActive()
+                val read = input.read(buffer)
+                if (read < 0) break
+                digest.update(buffer, 0, read)
+            }
+        }
+        val matches = digest.hex().equals(expected.sha256, ignoreCase = true)
+        if (matches) verifiedFiles += path
+        return matches
+    }
+
+    private fun MessageDigest.hex(): String = digest().joinToString("") { "%02x".format(it) }
 
     /**
      * Checks disk only (no network) for whether [pair] already has a downloaded model on this device.
@@ -72,6 +130,10 @@ internal class BergamotModelStore(
      */
     suspend fun isDownloadedLocally(pair: BergamotPair): Boolean =
         withContext(Dispatchers.IO) {
+            installedModel(pair)?.let { installed ->
+                val pairDirectory = modelDirectory(installed)
+                if (installed.files.all { File(pairDirectory, it.name).isComplete(it) }) return@withContext true
+            }
             val cachedCatalog = loadCachedCatalogOnly()
             if (cachedCatalog != null) {
                 val model = cachedCatalog[pair] ?: return@withContext false
@@ -90,7 +152,13 @@ internal class BergamotModelStore(
 
     /** Deletes every downloaded version of [pair]. */
     suspend fun remove(pair: BergamotPair) {
-        pairLock(pair).withLock { withContext(Dispatchers.IO) { File(directory, pair.key).deleteRecursively() } }
+        pairLock(pair).withLock {
+            withContext(Dispatchers.IO) {
+                val pairRoot = File(directory, pair.key)
+                verifiedFiles.removeAll { File(it).startsWith(pairRoot) }
+                pairRoot.deleteRecursively()
+            }
+        }
     }
 
     private fun loadCachedCatalogOnly(): Map<BergamotPair, BergamotModel>? {
@@ -107,14 +175,25 @@ internal class BergamotModelStore(
         catalog?.let { return it }
         val cached = File(directory, CATALOG_FILE)
         val fresh = cached.isFile && System.currentTimeMillis() - cached.lastModified() < CATALOG_MAX_AGE_MS
-        val json =
-            if (fresh) {
-                cached.readText()
-            } else {
-                runCatching { fetchCatalog().also { writeAtomically(cached, it) } }
-                    .getOrElse { error -> if (cached.isFile) cached.readText() else throw error }
+        if (fresh) parseCachedCatalog(cached)?.let { return it.also { parsed -> catalog = parsed } }
+        // Parse before saving: an unreadable reply must not replace a good list for the next seven days.
+        val parsed =
+            try {
+                val json = fetchCatalog()
+                parseBergamotCatalog(json, attachmentBaseUrl)
+                    .ifEmpty { throw IOException("The translation model list could not be read.") }
+                    .also { writeAtomically(cached, json) }
+            } catch (error: IOException) {
+                parseCachedCatalog(cached) ?: throw error
+            } catch (error: JSONException) {
+                parseCachedCatalog(cached) ?: throw IOException("The translation model list could not be read.", error)
             }
-        return parseBergamotCatalog(json, attachmentBaseUrl).also { catalog = it }
+        return parsed.also { catalog = it }
+    }
+
+    private fun parseCachedCatalog(cached: File): Map<BergamotPair, BergamotModel>? {
+        if (!cached.isFile) return null
+        return runCatching { parseBergamotCatalog(cached.readText(), attachmentBaseUrl) }.getOrNull()?.ifEmpty { null }
     }
 
     private fun fetchCatalog(): String {
@@ -146,6 +225,8 @@ internal class BergamotModelStore(
                             digest.update(buffer, 0, read)
                             output.write(buffer, 0, read)
                         }
+                        // Reach storage before the rename, so a sudden power loss can't leave an empty file.
+                        output.fd.sync()
                     }
                 }
             }
@@ -153,7 +234,7 @@ internal class BergamotModelStore(
             partial.delete()
             throw error
         }
-        val actual = digest.digest().joinToString("") { "%02x".format(it) }
+        val actual = digest.hex()
         if (totalRead != file.size || !actual.equals(file.sha256, ignoreCase = true)) {
             partial.delete()
             throw IOException("A downloaded translation model was damaged. Retry to download it again.")
@@ -163,6 +244,7 @@ internal class BergamotModelStore(
             partial.delete()
             throw IOException("A translation model could not be saved.")
         }
+        verifiedFiles += destination.path
     }
 
     private fun removeOtherVersions(
@@ -187,6 +269,7 @@ internal class BergamotModelStore(
 
     private companion object {
         const val CATALOG_FILE = "catalog.json"
+        const val INSTALLED_FILE = "installed.json"
         const val CATALOG_MAX_AGE_MS = 7L * 24 * 60 * 60 * 1000
         const val BUFFER_BYTES = 64 * 1024
 

@@ -127,6 +127,32 @@ private fun completeModel(
     return BergamotModel(pair, version, model, lexicalShortlist, sourceVocabulary, targetVocabulary)
 }
 
+/** What a finished download holds, so it can be checked and used without Mozilla's list. */
+internal fun installedModelJson(model: BergamotModel): String {
+    fun entry(file: BergamotFile) = JSONObject().put("name", file.name).put("sha256", file.sha256).put("size", file.size)
+    return JSONObject()
+        .put("model", entry(model.model))
+        .put("lex", entry(model.lexicalShortlist))
+        .put("srcvocab", entry(model.sourceVocabulary))
+        .put("trgvocab", entry(model.targetVocabulary))
+        .toString()
+}
+
+internal fun parseInstalledModel(
+    pair: BergamotPair,
+    version: String,
+    json: String,
+): BergamotModel? {
+    val entries = JSONObject(json)
+    val files =
+        listOf("model", "lex", "srcvocab", "trgvocab").associateWith { type ->
+            val entry = entries.getJSONObject(type)
+            BergamotFile(type, entry.getString("name"), url = "", sha256 = entry.getString("sha256"), size = entry.getLong("size"))
+        }
+    if (files.values.any { !isSafeFileName(it.name) }) return null
+    return completeModel(pair, version, files)
+}
+
 /** Compares versions such as "1.0", "2.1" and "1.0a1"; a pre-release sorts below its release. */
 internal fun compareModelVersions(
     left: String,
