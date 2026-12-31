@@ -18,7 +18,7 @@ Implemented
 - A "Google Play or GitHub" section compares the two and explains Settings → Backup & sharing.
 - The lyrics guide keeps GitHub first, because the Play version has no synced lyrics.
 - Never say on public pages that the Play version has Explore, mods, lyrics, AI help, screen-off playback or TV.
-- The Play button is our own. Google's official badge needs the owner to accept Google's terms before download.
+- The Play button is Google's official badge in the page's language, unaltered (rules: `docs/agents/ui-rules.md`, README).
 
 ## Plan
 
@@ -31,7 +31,8 @@ Implemented
 - [x] The Play link comes before the APK link on all 13 homepages (test).
 - [x] No page links to the tester discussion (test).
 - [x] Structured data matches the visible FAQ (test).
-- [ ] After the merge: the live site shows both buttons and the Play link opens Linami.
+- [x] Each page shows the badge of its own language and Google's trademark line (test).
+- [x] After the merge: the live site shows both buttons and the Play link opens Linami.
 
 ## Validation plan
 
@@ -48,5 +49,6 @@ Implemented
 
 ## Results (fill after implementation)
 
-- Implementation & deviations: text buttons instead of Google's badge (see above).
-- Validation: all local checks above passed; live check waits for the merge.
+- Implementation & deviations: the first version (PR 627) used our own text buttons; the owner then downloaded Google's
+  badge in all 13 languages and it replaced them.
+- Validation: all local checks above passed; the first version was checked live on 2026-12-31.
