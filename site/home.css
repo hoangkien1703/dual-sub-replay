@@ -736,7 +736,7 @@ html:not(.js) .nojs-shot {
   text-align: center;
 }
 
-/* Google Play version or GitHub version: what each one has */
+/* Google Play version or GitHub version: which one to get */
 .versions {
   padding: 24px 0 40px;
   scroll-margin-top: 90px;
@@ -750,13 +750,9 @@ html:not(.js) .nojs-shot {
   text-align: center;
 }
 
-.versions-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-}
-
 .version-card {
+  max-width: 46em;
+  margin: 0 auto;
   padding: 24px 28px;
   border: 1px solid var(--glass-line);
   border-radius: 20px;
@@ -765,19 +761,12 @@ html:not(.js) .nojs-shot {
     var(--glass);
 }
 
-.version-card h3 {
-  margin: 0 0 12px;
-  font-size: 22px;
-}
-
-.version-card ul {
+.version-card p {
   margin: 0;
-  padding-left: 20px;
-  color: var(--muted);
 }
 
-.version-card li + li {
-  margin-top: 8px;
+.version-card p + p {
+  margin-top: 12px;
 }
 
 .versions-move {
@@ -788,11 +777,6 @@ html:not(.js) .nojs-shot {
 }
 
 @media (max-width: 760px) {
-  .versions-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-  }
-
   .version-card {
     padding: 20px;
   }

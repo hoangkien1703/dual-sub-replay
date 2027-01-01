@@ -15,9 +15,11 @@ Implemented
 ## User-visible behavior & invariants
 
 - Both buttons show in the hero, the closing section and the guides. The phone download bar opens Google Play.
-- A "Google Play or GitHub" section compares the two and explains Settings → Backup & sharing.
+- A short "Which one should I get?" note explains both and Settings → Backup & sharing. It replaced the comparison
+  table on 2027-01-01 (owner: the table made the Play version less attractive).
 - The lyrics guide keeps GitHub first, because the Play version has no synced lyrics.
-- Never say on public pages that the Play version has Explore, mods, lyrics, AI help, screen-off playback or TV.
+- The Play version has Explore's YouTube shelves since 2.0.0. Never say on public pages that it has Explore's web
+  browser, videos saved on the phone, mods, lyrics, AI help, screen-off playback or TV.
 - The Play button is Google's official badge in the page's language, unaltered (rules: `docs/agents/ui-rules.md`, README).
 
 ## Plan
