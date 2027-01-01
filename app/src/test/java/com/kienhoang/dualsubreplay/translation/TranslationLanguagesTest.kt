@@ -8,7 +8,7 @@ import org.junit.Test
 
 class TranslationLanguagesTest {
     @Test
-    fun exposesUniqueMlKitLanguageCodes() {
+    fun exposesUniqueLanguageCodes() {
         assertTrue(TranslationLanguages.all.size > 50)
         assertEquals(
             TranslationLanguages.all.size,
@@ -22,18 +22,26 @@ class TranslationLanguagesTest {
     }
 
     @Test
-    fun onDeviceFlagMatchesMlKitModels() {
-        TranslationLanguages.all.forEach { option ->
-            assertEquals(option.code, TranslateLanguage.fromLanguageTag(option.code) != null, option.onDevice)
-        }
-        // Every ML Kit language is offered.
+    fun onDeviceFlagsMatchMlKitTraditionalChineseAndBergamot() {
+        val expectedUniversal = TranslateLanguage.getAllLanguages().toSet() + TRADITIONAL_CHINESE
         assertEquals(
-            TranslateLanguage.getAllLanguages().toSet(),
+            expectedUniversal,
             TranslationLanguages.all
                 .filter { it.onDevice }
                 .map { it.code }
                 .toSet(),
         )
+        assertEquals(
+            BERGAMOT_EXTRA_LANGUAGES,
+            TranslationLanguages.all
+                .filter { it.bergamotOnDevice }
+                .map { it.code }
+                .toSet(),
+        )
+        // 59 ML Kit + Traditional Chinese + 6 Mozilla Bergamot = 66 offline languages on 64-bit devices.
+        assertEquals(66, TranslationLanguages.choices(playStore = true, bergamotSupported = true).size)
+        // 32-bit devices gracefully fall back to ML Kit + Traditional Chinese = 60 offline languages.
+        assertEquals(60, TranslationLanguages.choices(playStore = true, bergamotSupported = false).size)
     }
 
     @Test
@@ -56,11 +64,10 @@ class TranslationLanguagesTest {
     }
 
     @Test
-    fun traditionalChineseTranslatesOnlineInItsOwnScript() {
-        // ML Kit's one Chinese model writes Simplified: Traditional never moves to the device.
+    fun traditionalChineseTranslatesOnDeviceAndOnlineInItsOwnScript() {
         assertTrue(TranslationLanguages.hasOnDeviceModel("zh"))
-        assertFalse(TranslationLanguages.hasOnDeviceModel(TRADITIONAL_CHINESE))
-        assertFalse(TranslationLanguages.hasOnDeviceModel("zh-Hant"))
+        assertTrue(TranslationLanguages.hasOnDeviceModel(TRADITIONAL_CHINESE, bergamotSupported = false))
+        assertTrue(TranslationLanguages.hasOnDeviceModel("zh-Hant", bergamotSupported = false))
         assertEquals("zh-CN", googleLanguageCode("zh"))
         assertEquals("zh-TW", googleLanguageCode(TRADITIONAL_CHINESE))
         assertEquals("zh-Hans", TranslationLanguages.youTubeTranslationCode("zh"))
@@ -82,10 +89,13 @@ class TranslationLanguagesTest {
     }
 
     @Test
-    fun offersOnlineOnlyLanguagesSuchAsAzerbaijani() {
+    fun bergamotExtraLanguagesAreOnDeviceOn64BitAndOnlineOnlyLanguagesRemainOnline() {
         assertTrue(TranslationLanguages.isSupported("az"))
-        assertFalse(TranslationLanguages.hasOnDeviceModel("az"))
-        assertTrue(TranslationLanguages.hasOnDeviceModel("tr"))
+        assertTrue(TranslationLanguages.hasOnDeviceModel("az", bergamotSupported = true))
+        assertFalse(TranslationLanguages.hasOnDeviceModel("az", bergamotSupported = false))
+        assertTrue(TranslationLanguages.hasOnDeviceModel("tr", bergamotSupported = false))
+        assertTrue(TranslationLanguages.isSupported("kk"))
+        assertFalse(TranslationLanguages.hasOnDeviceModel("kk", bergamotSupported = true))
         assertEquals("Azerbaijani", TranslationLanguages.displayName("az-Latn"))
         assertEquals("az", googleLanguageCode("az"))
     }

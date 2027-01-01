@@ -231,6 +231,7 @@ class AppViewModel internal constructor(
     private val translations =
         SubtitleTranslationPipeline(
             application = application,
+            bergamotModelDirectory = File(application.filesDir, "translation-models"),
             scope = viewModelScope,
             state = _state,
             playbackCursor = _playbackCursor,

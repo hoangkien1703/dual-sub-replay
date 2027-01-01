@@ -108,6 +108,56 @@ class CaptionTranslationCancellationTest {
             }
         }
 
+    /** One translation slower than the shown minute left no line to show (user report 2026-12-31). */
+    @Test
+    fun captionsKeepFollowingPlaybackWhileOneTranslationIsStillPending() =
+        runBlocking {
+            withStore { store ->
+                val requests = MutableStateFlow(CaptionPlaybackRequest(0, paused = false, enabled = true))
+                val shown = MutableStateFlow(emptyList<SubtitleSegment>())
+                val started = CompletableDeferred<Unit>()
+                val release = CompletableDeferred<Unit>()
+                var calls = 0
+                var released = false
+                val job =
+                    launch {
+                        translatePlaybackWindow(store, requests, { text ->
+                            if (++calls == 2) {
+                                started.complete(Unit)
+                                release.await()
+                            }
+                            "translated: $text"
+                        }) { window, _ ->
+                            // The late answer must not bring back the window it was asked for.
+                            if (released) check(window.any { requests.value.timeMs in it.startMs until it.endMs })
+                            shown.value = window
+                        }
+                    }
+                try {
+                    withTimeout(5000) {
+                        started.await()
+                        // Playback runs on for three minutes, second by second and without a seek.
+                        for (second in 1..180) {
+                            val timeMs = second * 1000L
+                            requests.value = requests.value.copy(timeMs = timeMs)
+                            val window = shown.first { rows -> rows.any { timeMs in it.startMs until it.endMs } }
+                            check(window.size <= MAX_WINDOW_SEGMENTS)
+                            // A line translated before the wait keeps its translation while it is in the window.
+                            window.firstOrNull { it.id == 0L }?.let { check(it.translatedText == "translated: Caption 0") }
+                        }
+                        check(calls == 2) // Still only the one translation in flight.
+                        released = true
+                        release.complete(Unit)
+                        val playing =
+                            shown.first { rows -> rows.any { 180_000L in it.startMs until it.endMs && it.translatedText != null } }
+                        check(playing.none { it.id == 1L })
+                    }
+                } finally {
+                    job.cancelAndJoin()
+                }
+            }
+        }
+
     @Test
     fun seekDropsTheOldQueueAndNeverPublishesItsLateResult() =
         runBlocking {

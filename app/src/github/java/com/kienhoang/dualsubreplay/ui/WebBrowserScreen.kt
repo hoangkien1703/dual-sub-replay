@@ -498,8 +498,9 @@ private fun createGeneralWebView(
     WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
     val mainHandler = Handler(Looper.getMainLooper())
     var currentFullscreen: GeneralWebFullscreen? = null
-    // The page on screen. A logo belongs to it, not to view.url, which is already the next address while that one loads.
-    var startedUrl: String? = null
+    // The page that finished loading last. WebView asks for a page's logo only then, so a logo belongs to it, not to
+    // view.url or the page that started last: both can already be the next site.
+    var loadedUrl: String? = null
     return WebView(context).apply {
         useTabAccount(account)
         layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
@@ -530,7 +531,11 @@ private fun createGeneralWebView(
                 override fun onReceivedIcon(
                     view: WebView,
                     icon: Bitmap,
-                ) = WebTabIcons.remember(context, startedUrl, icon)
+                ) {
+                    // A logo can overtake onPageStarted and onPageFinished, so a loaded page is read from WebView itself.
+                    if (view.progress == PAGE_LOADED_PROGRESS) loadedUrl = view.copyBackForwardList().currentItem?.url
+                    WebTabIcons.remember(context, loadedUrl, icon)
+                }
 
                 override fun onShowCustomView(
                     view: View,
@@ -566,7 +571,6 @@ private fun createGeneralWebView(
                     favicon: Bitmap?,
                 ) {
                     // favicon is WebView's last logo, often the site before this one's, so it is never saved.
-                    startedUrl = url
                     session.onPageNavigated()
                     onNavState(url.orEmpty(), view.canGoBack(), view.canGoForward())
                 }
@@ -575,6 +579,7 @@ private fun createGeneralWebView(
                     view: WebView,
                     url: String?,
                 ) {
+                    loadedUrl = url
                     cookies.flush()
                     onNavState(url.orEmpty(), view.canGoBack(), view.canGoForward())
                     view.evaluateJavascript(WEB_BROWSER_VIDEO_HOOK_SCRIPT, null)
@@ -775,6 +780,7 @@ internal fun WebBrowserToolbar(
     }
 }
 
+private const val PAGE_LOADED_PROGRESS = 100
 private const val WEB_LANG_SOURCE = "source"
 private const val WEB_LANG_TARGET = "target"
 
