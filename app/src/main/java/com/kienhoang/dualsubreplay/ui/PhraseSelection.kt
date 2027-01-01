@@ -1218,6 +1218,39 @@ private fun lineSideUnlessCentered(
 
 private fun TextStyle.centeredIf(centered: Boolean): TextStyle = if (centered) copy(textAlign = TextAlign.Center) else this
 
+/** Web prose uses the subtitle toolbar, but only an explicit lookup sends page text for a meaning. */
+@Composable
+internal fun PageWordBar(
+    text: String,
+    language: String,
+    x: Float,
+    y: Float,
+    actions: PhraseActions,
+    close: () -> Unit,
+    lookup: () -> Unit,
+) {
+    val halfLine = with(LocalDensity.current) { 16.dp.toPx() }
+    PhraseActionBar(
+        selection = Rect(x, y - halfLine, x, y + halfLine),
+        phrase = text,
+        copyText = text,
+        avoid = null,
+        reading = null,
+        speechMessage = actions.speechMessage(),
+        dictionaryNote = null,
+        quickTranslate = null,
+        meaningInSentence = null,
+        meaningInSentenceFirst = false,
+        withDictionary = true,
+        onTranslate = lookup,
+        buttons = actions.buttons,
+        onPickedFromList = actions.pickedFromList,
+        onPronounce = { actions.pronounceIn(text, language) },
+        outside = actions.outsideLookups(text, false, language),
+        onClose = close,
+    )
+}
+
 @Composable
 private fun PhraseActionBar(
     selection: Rect,
