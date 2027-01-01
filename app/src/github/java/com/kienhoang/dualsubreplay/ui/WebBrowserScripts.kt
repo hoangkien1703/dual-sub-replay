@@ -440,38 +440,9 @@ private val READER_TEMPLATE =
           (mode === 2 ? '.dsr-original,.dsr-bilingual-tr{font:normal __SCALE__%/1.65 sans-serif!important;max-width:65ch!important;text-align:start!important;padding:.45em!important;color:__INK__!important;background:__PAPER__!important}' : '') +
           '@media(prefers-reduced-motion:no-preference){.dsr-bilingual-tr{animation:dsrShow .15s ease-out}@keyframes dsrShow{from{opacity:0}}}';
         (root === document.body ? document.head : root).appendChild(style);
-        root.addEventListener('click',wordClickHandler,false);
         changes.observe(root,{subtree:true,childList:true,characterData:true});
         dirty.add(root);
       }
-      const wordClickHandler = function(ev) {
-            if (!ev || ev.defaultPrevented || !window.getSelection().isCollapsed) return;
-            const target = ev.composedPath()[0];
-            if (!target || target.closest('a, button, input, textarea, select, video, .dsr-bilingual-tr')) return;
-            const block = target.closest('[data-dsr-id]');
-            if (!block) return;
-            let range = null;
-            if (document.caretRangeFromPoint) {
-              range = document.caretRangeFromPoint(ev.clientX, ev.clientY);
-            } else if (document.caretPositionFromPoint) {
-              const pos = document.caretPositionFromPoint(ev.clientX, ev.clientY);
-              if (pos) {
-                range = document.createRange();
-                range.setStart(pos.offsetNode, pos.offset);
-              }
-            }
-            if (!range || !range.startContainer || range.startContainer.nodeType !== 3) return;
-            const txt = range.startContainer.textContent || '';
-            const off = range.startOffset;
-            let s = off, e = off;
-            const wordChar = /[\p{L}\p{N}'’-]/u;
-            while (s > 0 && wordChar.test(txt.charAt(s - 1))) s--;
-            while (e < txt.length && wordChar.test(txt.charAt(e))) e++;
-            const word = txt.slice(s, e).trim();
-            if (!word || word.length > 48) return;
-            const sentence = (block.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 400);
-            try { bridge.onArticleWordTap(word, sentence, document.documentElement.lang || ''); } catch (_) {}
-          };
       attach(document.body);
       update();
       window.__dsrBilingual = {
@@ -504,7 +475,6 @@ private val READER_TEMPLATE =
           changes.disconnect();
           records.forEach(clear);
           roots.forEach(root=>{
-            root.removeEventListener('click',wordClickHandler,false);
             (root === document.body ? document.head : root).querySelectorAll('.dsr-reader-style').forEach(s=>s.remove());
           });
           delete window.__dsrBilingual;

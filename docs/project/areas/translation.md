@@ -89,7 +89,11 @@ check the embedded player bridge offline.
 
 ## Explore web reading
 
+WebTranslateSheet starts with Bilingual Read selected. The recommendation stays with that mode when the checkmark moves. PageTranslationDraft holds edits until Translate or Apply. Closing drops the draft. Automatic translation applies only to the chosen HTTPS host in this tab. Reader, scan and file shortcuts take the language pair without enabling automatic translation. Translate selection is the fourth shortcut.
+
 The browser reader uses a run number to discard old results. WebBrowserScripts observes visible text, new nodes and open shadow roots. WebBrowserSession bounds concurrent translation batches and retries missing results once. The browser acknowledges rendered passages separately from translation requests. A page or language change starts a new run. Reader requests use the existing Explore translator. Automatic reading is opt-in for the current HTTPS host and session. Embedded documents, canvas and image text can be inaccessible.
+
+ReadingWebView enables selection in top-level page text by default. WebSelectionScripts restores native selection and copy for prose. A confirmed Android tap asks the page for a word at the touch point and uses the subtitle toolbar. The speech preference applies to both original and translated words. Native selection keeps the system handles and adds Pronounce for up to 400 characters. No page bridge can trigger these actions. Run tools/test_web_selection.cjs with Chromium for the gesture and language fixtures.
 
 The fixture in tools/test_explore_reader.cjs runs with Playwright and Chromium. Set CHROMIUM to a local Chromium executable if needed. WebBrowserSessionTest covers retries and reader feedback. ExploreStudy shares timed practice with StudyPlaybackDriver. ExplorePlaces stores explicit bookmarks and local video layout preferences outside Android backups. The Continue learning section uses existing browser tabs without retaining a second browsing log.
 
@@ -99,3 +103,9 @@ switching languages. Unlabeled tracks can supply a fallback. The page reader has
 separate language choices. The video panel opens the shared Quick settings dialog.
 When the page has no accessible video, replay and pause can reach a direct HTTPS
 player frame that announced a video. Only playback commands cross that boundary.
+
+## Novel reader in Explore (GitHub build)
+
+In Translate page, Novel reader takes a text snapshot from the current WebView. NovelChapter reads only the visible text and ordinary previous and next links, with no code for a single site. The languages come from Translate page. Chapter links must be HTTPS on the same host and port. Follow them in the existing browser. ExplorePlaces stores a paragraph index only for an explicit bookmark.
+
+NovelHost also opens a picked file or recognizes the visible WebView on request. NovelBook processes bounded UTF-8 text and EPUB spine documents without running any file content. NovelSource rasterizes one PDF page at a time. ScreenTextReader shares its ML Kit recognizer setup with still images. No screen capture service runs. NovelStudy uses ExploreActions for visible text and remembers translations only while the page is open. One explicit AI tap sends the top paragraph and glossary to the configured translation model. Test extraction with tools/test_novel_reader.cjs.

@@ -149,6 +149,7 @@ internal class WebBrowserSession(
     }
 
     // Article controls belong to this tab. They must never switch the video's track.
+    val novel = NovelController()
     var readerSource by mutableStateOf(preferredSource ?: "en")
         private set
     var readerTarget by mutableStateOf(initialTarget)
@@ -158,10 +159,12 @@ internal class WebBrowserSession(
         if (!TranslationLanguages.isSupported(code)) return
         manualSource = true
         readerSource = TranslationLanguages.normalize(code)
+        novel.rememberLanguages(readerSource, readerTarget)
     }
 
     fun chooseTargetLanguage(code: String) {
         readerTarget = code
+        novel.rememberLanguages(readerSource, readerTarget)
     }
 
     var readerRun by androidx.compose.runtime.mutableIntStateOf(0)
@@ -178,12 +181,33 @@ internal class WebBrowserSession(
     var autoHost by mutableStateOf<String?>(null)
     private var manualSource = false
 
+    /** A new page began to load. [host] is known at once, so a choice made while it loads belongs to this site. */
+    fun pageStarted(host: String?) {
+        onPageNavigated()
+        useSiteLanguages(host)
+    }
+
+    private fun useSiteLanguages(host: String?) {
+        novel.host = host
+        novel.host?.let { novel.languages[it] }?.let { (from, to) ->
+            manualSource = true
+            readerSource = from
+            readerTarget = to
+        }
+    }
+
     fun pageReady(
         url: String,
         view: android.webkit.WebView,
     ) {
         val uri = Uri.parse(url)
-        if (!bilingualReadEnabled && uri.scheme == "https" && autoHost != null && autoHost == uri.host) setBilingualRead(true)
+        useSiteLanguages(httpsHost(url))
+        novel.ready(url)
+        if (novel.source == null && !bilingualReadEnabled && uri.scheme == "https" && autoHost != null &&
+            autoHost == uri.host
+        ) {
+            setBilingualRead(true)
+        }
         ExplorePlaces.restore(view, url)
     }
 
@@ -210,6 +234,7 @@ internal class WebBrowserSession(
         private set
 
     fun onPageNavigated() {
+        novel.navigate()
         pageId++
         resetTranslations()
         tracks.clear()
@@ -535,6 +560,7 @@ internal class WebBrowserSession(
         word: String,
         sentence: String,
         pageLang: String,
+        translated: Boolean = false,
     ) {
         val cleanWord = word.trim()
         if (cleanWord.isEmpty()) return
@@ -542,8 +568,9 @@ internal class WebBrowserSession(
         val source = readerSource
         val startIdx = sentence.indexOf(cleanWord).coerceAtLeast(0)
         val token = AnalyzedToken(cleanWord, startIdx, startIdx + cleanWord.length, PartOfSpeech.OTHER)
-        val segment = SubtitleSegment(0L, 0L, 0L, sentence.ifBlank { cleanWord }, null)
-        val tap = WordTap(token = token, segment = segment, translated = false)
+        val line = sentence.ifBlank { cleanWord }
+        val segment = if (translated) SubtitleSegment(0L, 0L, 0L, "", line) else SubtitleSegment(0L, 0L, 0L, line, null)
+        val tap = WordTap(token = token, segment = segment, translated = translated)
         actions.selectWord(learningSelection(tap, source, readerTarget, videoId = null))
     }
 
@@ -589,7 +616,11 @@ internal class WebBrowserSession(
 
     fun resolvedSourceCode(): String = TranslationLanguages.normalize(sourceLanguage ?: "en")
 
-    private fun adoptPageLanguage(raw: String) {
+    internal fun adoptPageLanguage(raw: String) {
+        readerSource = resolvedReaderLanguage(raw)
+    }
+
+    internal fun resolvedReaderLanguage(raw: String): String {
         val code =
             raw
                 .trim()
@@ -597,8 +628,9 @@ internal class WebBrowserSession(
                 .substringBefore('_')
                 .lowercase()
         if (!manualSource && code.isNotEmpty() && TranslationLanguages.isSupported(code)) {
-            readerSource = TranslationLanguages.normalize(code)
+            return TranslationLanguages.normalize(code)
         }
+        return readerSource
     }
 
     var translationFailed by mutableStateOf(false)
@@ -694,6 +726,8 @@ internal class WebBrowserSession(
             null
         }
 }
+
+internal fun httpsHost(url: String?): String? = url?.let(Uri::parse)?.takeIf { it.scheme == "https" }?.host
 
 private fun parseJsonTrackCues(cuesJson: String): List<RawCaptionCue> =
     runCatching {
