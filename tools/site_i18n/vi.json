@@ -56,20 +56,10 @@
     ]
   },
   "versions": {
-    "title": "Google Play hay GitHub: chọn bản nào?",
-    "play_items": [
-      "Cài đặt và cập nhật qua Google Play.",
-      "Có thể đăng nhập bằng Google để đồng bộ tối đa 200 từ đã lưu, tiến độ và cài đặt.",
-      "Dịch ngay trên điện thoại sang 59 ngôn ngữ."
-    ],
-    "github_items": [
-      "Dịch trực tuyến sang 102 ngôn ngữ, hoặc dịch trên điện thoại sang 59 ngôn ngữ.",
-      "Khám phá và Mods (beta).",
-      "Phát video và tệp âm thanh lưu trên điện thoại, kèm phụ đề song ngữ (beta).",
-      "Lời bài hát thật, trợ giúp AI và phụ đề trực tiếp bằng AI.",
-      "Phát khi tắt màn hình và chạy được trên Android TV (beta)."
-    ],
-    "move": "Đây là hai ứng dụng riêng. Để chuyển từ đã lưu, tiến độ và cài đặt, mở Cài đặt → Sao lưu & chia sẻ. Chạm Sao lưu ở ứng dụng cũ, rồi chạm Khôi phục ở ứng dụng mới."
+    "title": "Nên chọn bản nào?",
+    "play": "Google Play là cách dễ nhất: ứng dụng tự cập nhật, và bạn có thể đăng nhập bằng Google để đồng bộ tối đa 200 từ đã lưu, tiến độ và cài đặt.",
+    "github": "Bản GitHub dành cho người muốn thử sớm các tính năng beta, như Mods và video lưu trên điện thoại.",
+    "move": "Đây là hai ứng dụng riêng nên bạn có thể dùng cả hai. Để chuyển từ đã lưu, tiến độ và cài đặt, mở Cài đặt → Sao lưu & chia sẻ. Chạm Sao lưu ở ứng dụng cũ, rồi chạm Khôi phục ở ứng dụng mới."
   },
   "features": {
     "title": "Học tiếng Anh và ngoại ngữ qua video YouTube thật",
@@ -242,7 +232,7 @@
       },
       {
         "q": "Linami có trên Google Play không?",
-        "a": "Có. Bạn có thể cài Linami từ Google Play, hoặc tải tệp APK chính thức từ trang phát hành trên GitHub. Khám phá, Mods, lời bài hát và trợ giúp AI chỉ có ở bản GitHub. Đây là hai ứng dụng riêng, nên hãy dùng Cài đặt → Sao lưu & chia sẻ để chuyển từ đã lưu từ bản này sang bản kia."
+        "a": "Có. Bạn có thể cài Linami từ Google Play, hoặc tải tệp APK chính thức từ trang phát hành trên GitHub. Mods, lời bài hát và trợ giúp AI chỉ có ở bản GitHub. Bản Google Play dịch ngay trên điện thoại sang 59 ngôn ngữ. Đây là hai ứng dụng riêng, nên hãy dùng Cài đặt → Sao lưu & chia sẻ để chuyển từ đã lưu từ bản này sang bản kia."
       },
       {
         "q": "Vì sao Linami có mục Đăng nhập bằng Google?",

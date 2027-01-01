@@ -50,20 +50,10 @@
     ]
   },
   "versions": {
-    "title": "Google Play or GitHub: which one?",
-    "play_items": [
-      "Installs and updates through Google Play.",
-      "Optional Google sign-in syncs up to 200 saved words, your progress and settings.",
-      "Translates on your phone, into 59 languages."
-    ],
-    "github_items": [
-      "Translates online into 102 languages, or on your phone into 59.",
-      "Explore and Mods (beta).",
-      "Plays videos and sound files saved on your phone, with dual subtitles (beta).",
-      "Real song lyrics, AI help and AI live captions.",
-      "Plays with the screen off, and works on Android TV (beta)."
-    ],
-    "move": "They are two separate apps. To move your words, progress and settings, open Settings → Backup & sharing. Tap Back up in the old app, then Restore in the new one."
+    "title": "Which one should I get?",
+    "play": "Google Play is the easiest: it updates by itself, and you can sign in with Google to sync up to 200 saved words, your progress and settings.",
+    "github": "The GitHub version is for people who want to try beta features early, such as mods and videos saved on your phone.",
+    "move": "They are separate apps, so you can have both. To move your words, progress and settings, open Settings → Backup & sharing. Tap Back up in the old app, then Restore in the new one."
   },
   "features": {
     "title": "Learn from real YouTube videos, one sentence at a time",
@@ -245,7 +235,7 @@
       },
       {
         "q": "Is Linami on Google Play?",
-        "a": "Yes. You can install Linami from Google Play, or download the official APK from the GitHub releases page. Explore, Mods, song lyrics and AI help are only in the GitHub version. The two are separate apps, so use Settings → Backup & sharing to move your words from one to the other."
+        "a": "Yes. You can install Linami from Google Play, or download the official APK from the GitHub releases page. Mods, song lyrics and AI help are only in the GitHub version. The Google Play version translates on your phone, into 59 languages. The two are separate apps, so use Settings → Backup & sharing to move your words from one to the other."
       },
       {
         "q": "Why does Linami offer Sign in with Google?",

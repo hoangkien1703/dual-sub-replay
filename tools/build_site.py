@@ -722,19 +722,9 @@ def render_home(lang, data, translation_languages):
 
 {purpose_block}    <div class="wrap2 versions" id="versions">
       <h2 class="reveal">{esc(versions['title'])}</h2>
-      <div class="versions-grid">
-        <div class="version-card reveal">
-          <h3>Google Play</h3>
-          <ul>
-{render_list_items(versions['play_items'])}
-          </ul>
-        </div>
-        <div class="version-card reveal">
-          <h3>GitHub</h3>
-          <ul>
-{render_list_items(versions['github_items'])}
-          </ul>
-        </div>
+      <div class="version-card reveal">
+        <p>{esc(versions['play'])}</p>
+        <p>{esc(versions['github'])}</p>
       </div>
       <p class="versions-move reveal">{esc(versions['move'])}</p>
     </div>

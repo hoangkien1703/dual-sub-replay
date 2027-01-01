@@ -488,6 +488,8 @@ class SiteTest(unittest.TestCase):
             play, apk = hero.find(f'class="play-badge" href="{PLAY_URL}"'), hero.find("DualSub-Replay.apk")
             self.assertTrue(0 < play < apk, f"{path}: Google Play comes first, GitHub second")
             self.assertIn('id="versions"', html, path)
+            note = html.split('id="versions"', 1)[1].split('class="versions-move', 1)[0]
+            self.assertIn("200", note, f"{path}: the sync limit belongs beside the sign-in promise")
             self.assertNotIn("discussions/259", html, path)
             self.assertIn("data-download-count", hero, path)
             self.assertEqual('id="lesson"' in hero, not bool(path), path)

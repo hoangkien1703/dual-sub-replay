@@ -27,8 +27,8 @@
     "backup_link": "Prueba este enlace alternativo",
     "backup_after": ".",
     "fineprint": "Android 8.0 o posterior. Sin cuenta, sin anuncios y sin clave API.",
-    "versions_note": "Las letras de canciones, la ayuda con IA y Explorar solo están en la versión de GitHub.",
-    "versions_link": "Ver las diferencias"
+    "versions_note": "Las letras de canciones y la ayuda con IA solo están en la versión de GitHub.",
+    "versions_link": "Ver cuál elegir"
   },
   "phones": [
     {
