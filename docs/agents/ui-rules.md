@@ -179,9 +179,14 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   modes. Bilingual Read starts selected and always keeps its Recommended badge, also when another mode is ticked. Novel
   reader, Scan screen, Open file and Translate selection sit under Translate. No button that only opens another app
   (MiCTS was removed, owner 2027-01-01). Nothing changes until Translate or Apply is pressed. GitHub build only. Code: `ui/WebTranslateSheet.kt`; test `WebTranslateSheetUiTest`.
-- **A tapped word on a website opens the same bar as the subtitles**, and follows Pronounce tapped words. Words with a
-  number in them are never spoken by themselves, because they can be codes or account numbers. Code:
-  `ui/WebTextSelection.kt`; test `WebTextSelectionTest`.
+- **Use the subtitle bar for both taps and long presses on website prose** (owner, 2027-01-01).
+  Keep Android's handles. Hide the bar when the range moves and translate the final selection.
+  Follow Pronounce tapped words for single words. Phrases wait for the speaker. Selections
+  containing digits need an explicit tap for speech or translation because they can contain
+  codes. Keep Share and Select all in the list and leave editing controls to Android.
+  Selected text always has controls: after a scroll the bar returns, without speaking or translating again.
+  A selection may include links; text being typed never gets the bar. Select all needs a long press.
+  See `ui/WebTextSelection.kt` and [the spec](../specs/2027-01-01-browser-selection-bar.md).
 - **No code written for one novel site** (owner, 2027-01-01): the novel reader uses the visible text and ordinary
   previous and next links only, because such sites' terms can forbid getting around copy limits. Use made-up sites in
   tests and examples. Code: `ui/NovelChapter.kt`.

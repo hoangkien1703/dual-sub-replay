@@ -31,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -92,6 +93,7 @@ import com.kienhoang.dualsubreplay.data.AnalyzedToken
 import com.kienhoang.dualsubreplay.data.JapaneseDictionaryStatus
 import com.kienhoang.dualsubreplay.data.JapaneseMorphology
 import com.kienhoang.dualsubreplay.data.LanguageAwareTokenizer
+import com.kienhoang.dualsubreplay.data.LearningWordSelection
 import com.kienhoang.dualsubreplay.data.PartOfSpeech
 import com.kienhoang.dualsubreplay.data.RubyGuide
 import com.kienhoang.dualsubreplay.data.SavedWord
@@ -100,6 +102,7 @@ import com.kienhoang.dualsubreplay.data.WordTap
 import com.kienhoang.dualsubreplay.data.knownWordKey
 import com.kienhoang.dualsubreplay.data.knownWordLanguage
 import com.kienhoang.dualsubreplay.data.learningSourceLanguage
+import com.kienhoang.dualsubreplay.data.savedWordFrom
 import com.kienhoang.dualsubreplay.ui.theme.IconButton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -1218,27 +1221,29 @@ private fun lineSideUnlessCentered(
 
 private fun TextStyle.centeredIf(centered: Boolean): TextStyle = if (centered) copy(textAlign = TextAlign.Center) else this
 
-/** Web prose uses the subtitle toolbar, but only an explicit lookup sends page text for a meaning. */
+/** The reader supplies its own language pair, independent of any video on the page. */
 @Composable
 internal fun PageWordBar(
-    text: String,
-    language: String,
-    x: Float,
-    y: Float,
+    word: LearningWordSelection,
+    bounds: Rect,
     actions: PhraseActions,
+    translate: (suspend () -> String)?,
+    share: () -> Unit,
+    selectAll: (() -> Unit)?,
     close: () -> Unit,
     lookup: () -> Unit,
 ) {
-    val halfLine = with(LocalDensity.current) { 16.dp.toPx() }
+    val text = word.token.text
+    val language = word.wordLanguage
     PhraseActionBar(
-        selection = Rect(x, y - halfLine, x, y + halfLine),
+        selection = bounds,
         phrase = text,
         copyText = text,
         avoid = null,
         reading = null,
         speechMessage = actions.speechMessage(),
         dictionaryNote = null,
-        quickTranslate = null,
+        quickTranslate = translate,
         meaningInSentence = null,
         meaningInSentenceFirst = false,
         withDictionary = true,
@@ -1246,7 +1251,13 @@ internal fun PageWordBar(
         buttons = actions.buttons,
         onPickedFromList = actions.pickedFromList,
         onPronounce = { actions.pronounceIn(text, language) },
-        outside = actions.outsideLookups(text, false, language),
+        outside = actions.outsideLookups(text, word.translated, language),
+        ankiCard = translate?.let { { meaning -> savedWordFrom(word, meaning, online = false) } },
+        menuExtras =
+            listOfNotNull(
+                PhraseAction(Icons.Default.Share, R.string.milestone_share, "share", onClick = share),
+                selectAll?.let { PhraseAction(Icons.Default.TextFields, android.R.string.selectAll, "select_all", onClick = it) },
+            ),
         onClose = close,
     )
 }
@@ -1277,6 +1288,7 @@ private fun PhraseActionBar(
     quickQuery: String = phrase,
     baseFormNote: String? = null,
     otherMeanings: (suspend () -> List<String>)? = null,
+    menuExtras: List<PhraseAction> = emptyList(),
 ) {
     // The third pick of an action from the ▾ list in a day puts its icon in this bar too, not only the next one.
     var shown by remember(buttons) { mutableStateOf(buttons) }
@@ -1326,6 +1338,7 @@ private fun PhraseActionBar(
                         *outside.actions(),
                         onTranslateAgain?.let(::translateAgainAction),
                     ).filterNotNull()
+                        .plus(menuExtras)
                         .shownIn(shown)
                 val ankiAction = actions.firstOrNull { it.tag == TapBarButton.ANKI.tag }
                 controllerWords?.let { BindControllerWordActions(it, phrase, meaning, ankiAction, meaningInSentenceFirst, withDictionary) }
