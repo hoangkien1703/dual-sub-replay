@@ -18,6 +18,7 @@ import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.data.WordTap
 import com.kienhoang.dualsubreplay.data.cleanSubtitleText
 import com.kienhoang.dualsubreplay.data.learningSelection
+import com.kienhoang.dualsubreplay.data.pageTextLanguage
 import com.kienhoang.dualsubreplay.data.parseMyTranscript
 import com.kienhoang.dualsubreplay.data.parseWebSubtitleDocument
 import com.kienhoang.dualsubreplay.data.subtitleFileLanguage
@@ -182,6 +183,7 @@ internal class WebBrowserSession(
     private var rendered = false
     var autoHost by mutableStateOf<String?>(null)
     private var manualSource = false
+    private var proseRun = -1
 
     /** A new page began to load. [host] is known at once, so a choice made while it loads belongs to this site. */
     fun pageStarted(host: String?) {
@@ -520,7 +522,11 @@ internal class WebBrowserSession(
         if (!bilingualReadEnabled || run != readerRun || blocksJson.length > 64000) return
         val blocks = parseBilingualBlocks(blocksJson).take(8).filter { it.first.startsWith("${run}_") && it.second.length <= 1000 }
         if (blocks.isEmpty()) return
-        adoptPageLanguage(pageLang)
+        if (proseRun != run) adoptPageLanguage(pageLang)
+        // A language picked by hand stays. Otherwise the text decides, not the language of the site's menus.
+        // A short line that can't tell keeps what the lines before it showed.
+        proseRun = run
+        if (!manualSource) readerSource = pageTextLanguage("", "", blocks.joinToString("\n") { it.second }, readerSource)
         val source = readerSource
         val target = readerTarget
         if (TranslationLanguages.targetCode(source) == TranslationLanguages.targetCode(target)) {
@@ -575,9 +581,12 @@ internal class WebBrowserSession(
         sentence: String,
         pageLang: String,
         translated: Boolean,
+        nearby: String = "",
     ): LearningWordSelection {
-        val source = resolvedReaderLanguage(pageLang)
         val line = sentence.takeIf { cleanWord in it } ?: cleanWord
+        // The app's own translation is in the other language, so only the page's text around it can tell.
+        val own = if (translated) "" else cleanWord
+        val source = pageTextLanguage(own, if (translated) "" else line, nearby, resolvedReaderLanguage(pageLang))
         val startIdx = line.indexOf(cleanWord)
         val token = AnalyzedToken(cleanWord, startIdx, startIdx + cleanWord.length, PartOfSpeech.OTHER)
         val segment = if (translated) SubtitleSegment(0L, 0L, 0L, "", line) else SubtitleSegment(0L, 0L, 0L, line, null)

@@ -29,6 +29,8 @@ internal data class WebWord(
     val bounds: BarRect? = null,
     /** The bar is back for a selection it already showed, so it stays quiet. */
     val again: Boolean = false,
+    /** Prose around the text, only to tell its language. It never leaves the phone. */
+    val nearby: String = "",
 ) {
     /** A number can be a code or an account, so it is only spoken (maybe by an online voice) when the speaker is tapped. */
     val automaticLookup: Boolean
@@ -44,7 +46,7 @@ internal fun parseWebWord(
     y: Float,
     phrase: Boolean,
 ): WebWord? {
-    if (json.length > 6000) return null
+    if (json.length > 12000) return null
     val result = runCatching { JSONObject(json) }.getOrNull() ?: return null
     val text = result.optString("text").trim()
     if (text.isBlank() || text.length > 400 || (!phrase && !WEB_WORD.matches(text))) return null
@@ -57,6 +59,7 @@ internal fun parseWebWord(
         result.optBoolean("translated"),
         x,
         y,
+        nearby = result.optString("near").take(700),
     )
 }
 
@@ -322,7 +325,7 @@ internal fun WebTextSelection(
     val word = view.word ?: return
     BackHandler { view.clearWord() }
     key(word, session.readerSource, session.readerTarget) {
-        val selected = remember { session.articleSelection(word.text, word.line, word.language, word.translated) }
+        val selected = remember { session.articleSelection(word.text, word.line, word.language, word.translated, word.nearby) }
         val language = selected.wordLanguage
         val halfLine = with(LocalDensity.current) { 16.dp.toPx() }
         LaunchedEffect(word) { controller.actions.selectIn(word.text, language, word.speaksItself) }

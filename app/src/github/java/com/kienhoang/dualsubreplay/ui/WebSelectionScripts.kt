@@ -53,6 +53,22 @@ internal const val ENABLE_WEB_SELECTION = """
     const lang = el.closest('[lang]')?.lang || '';
     return {lang:lang.slice(0,32),translated:!!el.closest('.dsr-bilingual-tr')};
   }
+  // The declared language is often the menus', so Android checks it against the page's own prose around the text.
+  function near(el) {
+    const block = sentenceBlock(el);
+    const walk = document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+    const read = step => {
+      let text = '';
+      walk.currentNode = block;
+      for (let i=0; i<200 && text.length<300 && walk[step](); i++) {
+        const node = walk.currentNode, parent = node.parentElement;
+        if (!/\p{L}/u.test(node.data) || !readable(parent) || parent.closest('script,style,noscript,.dsr-bilingual-tr')) continue;
+        text += node.data.trim().slice(0,300) + '\n';
+      }
+      return text.slice(0,300);
+    };
+    return read('nextNode') + '\n' + read('previousNode');
+  }
   window.__linamiTextHit = (fx,fy) => {
     const sel = getSelection();
     if (!sel) return null;
@@ -72,7 +88,7 @@ internal const val ENABLE_WEB_SELECTION = """
       const start = textAt(range.startContainer);
       const first = meta(start);
       if (first.translated !== meta(textAt(range.endContainer)).translated) return null;
-      return {text,line:around(sentenceBlock(start).innerText || text,text),...first};
+      return {text,line:around(sentenceBlock(start).innerText || text,text),near:near(start),...first};
     }
     if (!sel.isCollapsed) return null;
     const v = window.visualViewport;
@@ -109,7 +125,7 @@ internal const val ENABLE_WEB_SELECTION = """
       range.setStart(node,a); range.setEnd(node,b);
       if (window.CSS?.highlights && window.Highlight) CSS.highlights.set('linami-word',new Highlight(range));
       const text = raw.slice(a,b);
-      return {text,line:around(sentenceBlock(el).innerText || raw,text),...meta(el)};
+      return {text,line:around(sentenceBlock(el).innerText || raw,text),near:near(el),...meta(el)};
     }
     return null;
   };

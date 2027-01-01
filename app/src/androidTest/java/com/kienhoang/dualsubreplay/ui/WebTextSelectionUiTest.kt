@@ -66,6 +66,8 @@ class WebTextSelectionUiTest {
         compose.onNodeWithTag("phrase_pronounce").assertIsDisplayed()
         compose.runOnIdle { assertEquals("Phrases wait for the speaker", 1, spoken.count { it }) }
         saveUiEvidence("explore-web-selection-paragraphs")
+        compose.onNodeWithTag("phrase_pronounce").performClick()
+        compose.runOnIdle { assertEquals("The text's language, not the page's", "en", heard.last().second) }
     }
 
     private lateinit var page: ReadingWebView
@@ -252,10 +254,11 @@ class WebTextSelectionUiTest {
           return {x,y,word,box:box.toJSON(),width:innerWidth,height:innerHeight};
         })()"""
 
-        const val PAGE = """<!DOCTYPE html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1">
+        // English text on a page that calls itself Indonesian, as sites with translated menus do.
+        const val PAGE = """<!DOCTYPE html><html lang="id"><head><meta name="viewport" content="width=device-width,initial-scale=1">
           <style>body{user-select:none;margin:0}p{margin:180px 0 0;text-align:center;font:32px serif;user-select:none!important}</style>
           </head><body><p>Lantern</p>
-          <p style="margin-top:32px;font-size:22px">Boats rest near the <a href="/harbor">harbor</a> until the evening tide returns.</p>
+          <p style="margin-top:32px;font-size:22px">The boats rest near the <a href="/harbor">harbor</a> until the evening tide returns, and it is quiet.</p>
           <div style="height:2000px"></div></body></html>"""
     }
 }

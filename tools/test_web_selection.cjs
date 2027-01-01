@@ -22,6 +22,10 @@ const script = source.split('"""')[1];
         });
         assert.equal((await hit('p')).text,'Sunlight');
         assert.equal((await hit('p')).lang,'id');
+        // The page says Indonesian. Its prose goes along to tell the real language, without translations, links or typed text.
+        const near = (await hit('p')).near;
+        assert.match(near,/Sunlight/);
+        for (const hidden of ['nghiêng','Link','Editing','Press','Private','preventDefault']) assert.ok(!near.includes(hidden),hidden);
         assert.equal((await hit('.dsr-bilingual-tr')).text,'nghiêng');
         assert.equal((await hit('.dsr-bilingual-tr')).translated,true);
         assert.ok((await hit('div:last-of-type')).text.length);
@@ -43,7 +47,8 @@ const script = source.split('"""')[1];
             getSelection().setBaseAndExtent(el.lastChild, el.lastChild.length, el.firstChild, 0);
             return window.__linamiTextHit(null, null);
         });
-        assert.deepEqual(await selection('#phrase'), {text:"Light through the trees",line:"Light through the trees",lang:"en",translated:false});
+        const plain = ({near, ...rest}) => { assert.ok(near.length <= 601); return rest; };
+        assert.deepEqual(plain(await selection('#phrase')), {text:"Light through the trees",line:"Light through the trees",lang:"en",translated:false});
         // Encyclopedias and news link words inside a sentence, and novel sites put comment buttons between paragraphs.
         const part = (from, to) => page.evaluate(([from, to]) => {
             const find = text => {
@@ -54,7 +59,7 @@ const script = source.split('"""')[1];
             getSelection().setBaseAndExtent(a, a.data.indexOf(from), b, b.data.indexOf(to) + to.length);
             return window.__linamiTextHit(null, null);
         }, [from, to]);
-        assert.deepEqual(await part('near', 'quietly'), {text:'near the harbor quietly',line:'Boats rest near the harbor quietly.',lang:'id',translated:false});
+        assert.deepEqual(plain(await part('near', 'quietly')), {text:'near the harbor quietly',line:'Boats rest near the harbor quietly.',lang:'id',translated:false});
         assert.equal((await part('near', 'harbor')).text, 'near the harbor');
         assert.match((await part('First', 'scene')).text, /^First scene/);
         assert.match((await part('First', 'Second')).text, /^First scene\.[^]*Second$/);

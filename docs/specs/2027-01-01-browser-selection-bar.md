@@ -18,7 +18,8 @@ controls while retaining WebView selection handles.
 - Keep Copy, Translate, Pronounce, dictionaries, configured Anki and external lookups.
   Include Share and Select all in the list. Keep Android editing and unsupported selections intact.
 - After a scroll or a touch on the page, show the bar again for the same selection without speaking
-  or translating it twice. Keep links inside a selection, and the sentence of a held word for Anki.
+  or translating it twice. Use the language of the text, not the one the site declares for its menus,
+  for speech, translation, dictionaries and Anki. Keep links inside a selection, and the sentence of a held word for Anki.
 - Keep clipboard, speech and lookup under Android control. Ignore stale results after a gesture
   or navigation. Explain automatic translation in the privacy notice. No new setting or AI request.
 

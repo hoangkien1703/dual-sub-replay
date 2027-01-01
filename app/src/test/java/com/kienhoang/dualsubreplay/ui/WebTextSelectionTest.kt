@@ -82,4 +82,28 @@ class WebTextSelectionTest {
             session.chooseSourceLanguage("fr")
             assertEquals("fr", session.resolvedReaderLanguage("en"))
         }
+
+    @Test
+    fun englishOnAPageWithIndonesianMenusStaysEnglishEverywhere() =
+        runTest {
+            val asked = mutableListOf<String>()
+            val actions =
+                ExploreActions({ _, _ -> AiSubtitlePart("", emptyList()) }, { text, from, _ ->
+                    asked += from
+                    text.map { "dịch" }
+                }, {})
+            val session = WebBrowserSession(actions, this, "ja", "vi") {}
+            val prose = "The keeper walked to the harbor with a lamp, and it was quiet. She knew that the boats were in."
+            for (text in listOf("keeper", "Chapter 7: The Quiet Harbor")) {
+                val hit = parseWebWord("""{"text":"$text","line":"$text","lang":"id","near":"$prose"}""", 0f, 0f, true)!!
+                // The voice, translation, dictionaries and Anki card all read these two.
+                val card = session.articleSelection(hit.text, hit.line, hit.language, false, hit.nearby)
+                assertEquals("en", card.wordLanguage)
+                assertEquals("vi", card.meaningLanguage)
+            }
+            // The app's own translation under it: Vietnamese words, explained in English.
+            val translation = session.articleSelection("đèn", "chiếc đèn", "id", true, prose)
+            assertEquals("vi", translation.wordLanguage)
+            assertEquals("en", translation.meaningLanguage)
+        }
 }
