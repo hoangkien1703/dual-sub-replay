@@ -32,10 +32,84 @@ private const val EMPTY_WHILE_LOADING_MS = 60_000L
 private const val WATCHED_MS = 60_000L
 
 /**
+ * Maximum wait before a priority-0 idle callback runs while m.youtube.com is still showing its empty
+ * shell. Watch-page startup schedules two sequential priority-0 stages via `requestIdleCallback(..., {
+ * timeout: 3000 })`, and higher-priority jobs cancel and restart that wait; capping the rolling wait
+ * prevents a busy page from sitting black past [EMPTY_AFTER_LOAD_MS] (issue #649, 2027-01-01).
+ */
+private const val SHELL_IDLE_TIMEOUT_MS = 250
+
+/** Stops capping idle timeouts this long after the first capped wait, even if YouTube renames its shell. */
+private const val SHELL_IDLE_WAKE_WINDOW_MS = 15_000
+
+private val SHELL_DATA_STATES = setOf("waiting", "used", "none")
+
+/**
+ * Caps `requestIdleCallback` timeouts while m.youtube.com still shows its empty `.ghost-header` shell
+ * without `ytm-mobile-topbar-renderer` (docs/specs/2027-01-01-blank-youtube-tab-recovery.md).
+ * Tracks cumulative wait across cancellations with a positive floor (`1 ms`, since `0` disables timeouts
+ * per spec), resets after each fired callback, and turns into a direct pass-through once the top bar
+ * renders or [SHELL_IDLE_WAKE_WINDOW_MS] elapses. Installed at document start on YouTube pages.
+ */
+internal val WEB_SHELL_IDLE_WAKE_SCRIPT: String =
+    """
+    (function() {
+      const host = window.location.hostname.toLowerCase().replace(/\.${'$'}/, '');
+      if (window.location.protocol !== 'https:' ||
+          !(host === 'youtube.com' || host.endsWith('.youtube.com'))) return false;
+      if (window.__dualSubShellWake) return true;
+      const state = { wakes: 0, errors: 0 };
+      window.__dualSubShellWake = state;
+      window.addEventListener('error', function() { state.errors += 1; });
+      window.addEventListener('unhandledrejection', function() { state.errors += 1; });
+      const origRic = window.requestIdleCallback;
+      if (typeof origRic !== 'function') return true;
+      let done = false;
+      let firstWakeAt = 0;
+      let waitingSince = 0;
+      const isEmptyShell = function() {
+        if (done) return false;
+        if (firstWakeAt && Date.now() - firstWakeAt > $SHELL_IDLE_WAKE_WINDOW_MS) {
+          done = true;
+          return false;
+        }
+        if (document.hidden) return false;
+        if (document.querySelector('ytm-mobile-topbar-renderer')) {
+          done = true;
+          return false;
+        }
+        return !!document.querySelector('ytm-header .ghost-header');
+      };
+      window.requestIdleCallback = function(callback, options) {
+        if (typeof callback === 'function' && isEmptyShell()) {
+          const now = Date.now();
+          const remaining = waitingSince ? Math.max(1, $SHELL_IDLE_TIMEOUT_MS - (now - waitingSince)) : $SHELL_IDLE_TIMEOUT_MS;
+          const requested = options && typeof options.timeout === 'number' && options.timeout > 0
+            ? options.timeout : Infinity;
+          if (requested > remaining) {
+            if (!firstWakeAt) firstWakeAt = now;
+            if (!waitingSince) waitingSince = now;
+            const capped = options && typeof options === 'object'
+              ? Object.assign({}, options, { timeout: remaining })
+              : { timeout: remaining };
+            return origRic.call(window, function(deadline) {
+              waitingSince = 0;
+              state.wakes += 1;
+              return callback.call(this, deadline);
+            }, capped);
+          }
+        }
+        return origRic.apply(window, arguments);
+      };
+      return true;
+    })();
+    """.trimIndent()
+
+/**
  * Looks at whether YouTube filled its page in. m.youtube.com sends an empty shell (a `ghost-header`
- * where its top bar goes) that its own script replaces on the first drawn frame; the player starts
- * without waiting, so a page that got no frame plays its video with nothing around it (seen on the live
- * page 2026-12-24, docs/specs/2026-12-24-blank-youtube-page.md). `frames` counts from the first look.
+ * where its top bar goes) that its own script replaces once frames and idle work run; the player starts
+ * without waiting, so a stalled page plays its video with nothing around it (2026-12-24 and issue #649).
+ * `frames` counts from the first look; `data`, `idle` and `errors` are fixed words/counts only.
  */
 internal val WEB_PAGE_SHELL_SCRIPT: String =
     """
@@ -48,11 +122,18 @@ internal val WEB_PAGE_SHELL_SCRIPT: String =
         state.waiting = true;
         window.requestAnimationFrame(function() { state.waiting = false; state.frames += 1; });
       }
+      const wake = window.__dualSubShellWake;
+      const data = typeof window.getInitialData === 'function' || typeof window.getDataPromise === 'function'
+        ? 'waiting'
+        : (window.ytInitialData ? 'used' : 'none');
       return {
         empty: !!document.querySelector('ytm-header .ghost-header') &&
           !document.querySelector('ytm-mobile-topbar-renderer'),
         loaded: document.readyState === 'complete',
-        frames: state.frames
+        frames: state.frames,
+        data: data,
+        idle: wake && typeof wake.wakes === 'number' ? wake.wakes : 0,
+        errors: wake && typeof wake.errors === 'number' ? wake.errors : 0
       };
     })();
     """.trimIndent()
@@ -61,17 +142,28 @@ internal data class PageShell(
     val empty: Boolean,
     val loaded: Boolean,
     val frames: Int,
+    val data: String = "none",
+    val idleWakes: Int = 0,
+    val errors: Int = 0,
 )
 
 internal fun parsePageShell(raw: String?): PageShell? {
     if (raw.isNullOrBlank() || raw == "null") return null
     return runCatching {
         val json = JSONObject(raw)
-        PageShell(json.getBoolean("empty"), json.getBoolean("loaded"), json.getInt("frames"))
+        val data = json.optString("data", "none").takeIf { it in SHELL_DATA_STATES } ?: "none"
+        PageShell(
+            empty = json.getBoolean("empty"),
+            loaded = json.getBoolean("loaded"),
+            frames = json.getInt("frames"),
+            data = data,
+            idleWakes = json.optInt("idle", 0).coerceAtLeast(0),
+            errors = json.optInt("errors", 0).coerceAtLeast(0),
+        )
     }.getOrNull()
 }
 
-internal enum class BlankPageStep { LOOK_AGAIN, RELOAD, DONE }
+internal enum class BlankPageStep { LOOK_AGAIN, RELOAD, WAKE_AND_RELOAD, DONE }
 
 /**
  * Decides when an empty YouTube page is loaded again, and notes it in the problem log (never which
@@ -84,6 +176,7 @@ internal class BlankPageWatch(
     private var openedAt = 0L
     private var emptySince: Long? = null
     private var loadedSince: Long? = null
+    private var lastFrames = 0
     private var reloaded = false
     private var gaveUp = false
 
@@ -96,6 +189,7 @@ internal class BlankPageWatch(
     fun restartWait() {
         emptySince = null
         loadedSince = null
+        lastFrames = 0
     }
 
     fun onLook(
@@ -113,13 +207,14 @@ internal class BlankPageWatch(
             return BlankPageStep.DONE
         }
         if (gaveUp) return BlankPageStep.DONE
+        // Frames can also stop after the first few, so only a new one since the last look counts.
+        val drawing = page.frames > lastFrames
+        lastFrames = page.frames
         val since = emptySince ?: now.also { emptySince = it }
         val loaded = if (page.loaded) loadedSince ?: now.also { loadedSince = it } else null
         val stuck = (loaded != null && now - loaded >= EMPTY_AFTER_LOAD_MS) || now - since >= EMPTY_WHILE_LOADING_MS
         if (!stuck) return BlankPageStep.LOOK_AGAIN
-        val facts =
-            "frames ${page.frames}, loaded ${yesNo(page.loaded)}, view shown ${yesNo(viewShown)}, " +
-                "${(now - openedAt + 500) / 1_000} s after opening"
+        val facts = formatFacts(page, now, viewShown)
         if (reloaded) {
             report("still empty after a reload; $facts")
             reloaded = false
@@ -128,8 +223,17 @@ internal class BlankPageWatch(
         }
         report("empty page reloaded; $facts")
         reloaded = true
-        return BlankPageStep.RELOAD
+        return if (drawing && viewShown) BlankPageStep.RELOAD else BlankPageStep.WAKE_AND_RELOAD
     }
+
+    private fun formatFacts(
+        page: PageShell,
+        now: Long,
+        viewShown: Boolean,
+    ): String =
+        "frames ${page.frames}, loaded ${yesNo(page.loaded)}, view shown ${yesNo(viewShown)}, " +
+            "data ${page.data}, idle ${page.idleWakes}, errors ${page.errors}, " +
+            "${(now - openedAt + 500) / 1_000} s after opening"
 
     private fun yesNo(value: Boolean): String = if (value) "yes" else "no"
 }
@@ -144,7 +248,7 @@ internal fun BlankPageRepair(
     loads: Int,
     onScreen: StateFlow<Boolean>,
     videoFullscreen: Boolean,
-    onReload: () -> Unit,
+    onReload: (wakeSurface: Boolean) -> Unit,
 ) {
     val watch = remember { BlankPageWatch() }
     val fullscreen by rememberUpdatedState(videoFullscreen)
@@ -163,19 +267,22 @@ internal fun BlankPageRepair(
                 val page = if (isYouTubeWebUrl(webView.url.orEmpty())) webView.pageShell() else null
                 step = watch.onLook(page, SystemClock.elapsedRealtime(), webView.isOnScreen())
             }
-            if (step == BlankPageStep.RELOAD) reload()
+            if (step == BlankPageStep.RELOAD) reload(false)
+            if (step == BlankPageStep.WAKE_AND_RELOAD) reload(true)
         }
     }
 }
 
 /**
- * Tells WebView anew that its page is on screen, so it draws frames again, then loads the page again.
- * Called only while the app is on screen.
+ * Loads the page again; when [wakeSurface] is true (no new frames or a hidden view), tells WebView anew
+ * that its page is on screen first so it draws frames again. Called only while the app is on screen.
  */
-internal fun WebView.wakeAndReload() {
-    onPause()
-    onResume()
-    dispatchWindowVisibilityChanged(View.VISIBLE)
+internal fun WebView.wakeAndReload(wakeSurface: Boolean = true) {
+    if (wakeSurface) {
+        onPause()
+        onResume()
+        dispatchWindowVisibilityChanged(View.VISIBLE)
+    }
     reload()
 }
 
