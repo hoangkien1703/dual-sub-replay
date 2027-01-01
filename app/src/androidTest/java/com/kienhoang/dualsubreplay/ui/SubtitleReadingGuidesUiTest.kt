@@ -22,6 +22,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.CaptionLanguage
 import com.kienhoang.dualsubreplay.data.ChineseMorphology
+import com.kienhoang.dualsubreplay.data.LearnerData
 import com.kienhoang.dualsubreplay.data.RubyGuide
 import com.kienhoang.dualsubreplay.data.SubtitleReadingGuides
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
@@ -171,6 +172,8 @@ class SubtitleReadingGuidesUiTest {
     @Test
     fun chinesePinyinRendersFromBundledDictionary() {
         preferences.edit().putBoolean(SUBTITLE_READING_GUIDES_PREFERENCE, true).commit()
+        // Set here, not left to an earlier test class: which classes share a process depends on how CI splits them.
+        LearnerData.useAssets(context.assets)
         assertTrue(ChineseMorphology.awaitReady())
         val rows =
             listOf(
