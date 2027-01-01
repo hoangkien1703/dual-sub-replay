@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -47,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -54,13 +56,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kienhoang.dualsubreplay.R
+import com.kienhoang.dualsubreplay.ui.theme.BUTTON_SAPPHIRE
 import com.kienhoang.dualsubreplay.ui.theme.IconButton
+import com.kienhoang.dualsubreplay.ui.theme.LocalLogoTouches
 import com.kienhoang.dualsubreplay.ui.theme.OutlinedButton
 import com.kienhoang.dualsubreplay.ui.theme.pressScaled
 import com.kienhoang.dualsubreplay.ui.theme.rememberPressScale
+import com.kienhoang.dualsubreplay.ui.theme.sapphireCornerBrush
+import com.kienhoang.dualsubreplay.ui.theme.selectedRowBrush
 
 /**
  * Resolves a Start page search/URL submission: direct YouTube links go to main YouTube so they get
@@ -128,12 +135,10 @@ internal fun NewTabStartPage(
                 onQueryChange = { query = it },
                 onSubmit = submit,
             )
-            StartPageChoiceCard(
+            StartPageYouTubeHeroCard(
                 title = stringResource(R.string.tabs_start_youtube_title),
                 subtitle = stringResource(R.string.tabs_start_youtube_body),
                 icon = Icons.Default.OndemandVideo,
-                iconContainer = MaterialTheme.colorScheme.primaryContainer,
-                iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
                 testTag = "start_page_youtube",
                 onClick = { onOpenYouTube(YOUTUBE_HOME_URL) },
             )
@@ -176,6 +181,10 @@ internal fun NewTabStartPage(
     }
 }
 
+private val YOUTUBE_HERO_MIN_HEIGHT = 188.dp
+private const val YOUTUBE_HERO_BORDER_ALPHA = 0.55f
+private const val YOUTUBE_HERO_SUBTITLE_ALPHA = 0.82f
+
 @Composable
 private fun StartPageSearchBar(
     query: String,
@@ -200,6 +209,76 @@ private fun StartPageSearchBar(
         keyboardActions = KeyboardActions(onSearch = { onSubmit() }, onGo = { onSubmit() }),
         modifier = Modifier.fillMaxWidth().arrowsLeave().testTag("start_page_search"),
     )
+}
+
+@Composable
+private fun StartPageYouTubeHeroCard(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    testTag: String,
+    onClick: () -> Unit,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val scale = rememberPressScale(interaction)
+    val iconShape = RoundedCornerShape(16.dp)
+    val iconFill =
+        if (LocalLogoTouches.current) {
+            sapphireCornerBrush(MaterialTheme.colorScheme.primary, BUTTON_SAPPHIRE)
+        } else {
+            SolidColor(MaterialTheme.colorScheme.primary)
+        }
+    val cardFill = selectedRowBrush(MaterialTheme.colorScheme.primaryContainer)
+    Card(
+        onClick = onClick,
+        interactionSource = interaction,
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = YOUTUBE_HERO_BORDER_ALPHA)),
+        modifier = Modifier.fillMaxWidth().pressScaled(scale).testTag(testTag),
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = YOUTUBE_HERO_MIN_HEIGHT)
+                .background(cardFill)
+                .padding(horizontal = 24.dp, vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Box(
+                Modifier
+                    .size(56.dp)
+                    .clip(iconShape)
+                    .background(iconFill),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(30.dp),
+                )
+            }
+            Spacer(Modifier.height(14.dp))
+            Text(
+                title,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = YOUTUBE_HERO_SUBTITLE_ALPHA),
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
 }
 
 @Composable

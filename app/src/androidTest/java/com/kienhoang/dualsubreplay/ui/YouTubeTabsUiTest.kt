@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
@@ -37,6 +38,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.height
 import androidx.test.platform.app.InstrumentationRegistry
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
 import org.junit.After
@@ -538,6 +540,12 @@ class YouTubeTabsUiTest {
         compose.onNodeWithTag("start_page_youtube").assertIsDisplayed()
         compose.onNodeWithTag("start_page_web").assertIsDisplayed()
         compose.onNodeWithTag("start_page_bookmarks").assertIsDisplayed()
+        val youtubeHeight = compose.onNodeWithTag("start_page_youtube").getUnclippedBoundsInRoot().height
+        val webHeight = compose.onNodeWithTag("start_page_web").getUnclippedBoundsInRoot().height
+        assertTrue(
+            "Expected YouTube hero card ($youtubeHeight) to be much taller than Browse the web ($webHeight)",
+            youtubeHeight >= webHeight * 1.6f,
+        )
         saveUiEvidence("start-page-dark")
 
         compose.runOnIdle {

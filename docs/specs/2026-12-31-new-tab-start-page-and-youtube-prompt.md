@@ -86,3 +86,12 @@ Implemented (owner approved Option A layout 1, YouTube-in-web-browser prompt bar
 - "Open" keeps the website tab's Google account. With all 10 tabs open it takes the website's place, never another tab's.
 - "New tab with another account" uses the picked account in Browse the web too.
 - A Start page tab never counts as the YouTube home page or as the TV layout's YouTube page.
+
+## YouTube hero card sizing (owner pick Option B, 2027-01-01)
+
+- **Goal:** Visually prioritize YouTube over Browse the web on the Start page without adding new strings or changing tap behavior.
+- **Design:** YouTube becomes a centered, stacked hero card (`heightIn(min = 188.dp)`, ~2× its original height) with the theme's `primaryContainer` surface (`selectedRowBrush` sapphire corner in Deep Ocean), an accented `primary` border, a `56 dp` brand-filled icon tile (`onPrimary` icon tint), and `headlineSmall` title over its subtitle. **Browse the web** keeps its original horizontal `StartPageChoiceCard` height and calm `surfaceContainerLow` styling.
+- **Acceptance criteria:**
+  - [ ] `start_page_youtube` is roughly double the height of `start_page_web` (`youtubeBounds.height >= webBounds.height * 1.6f`) in `YouTubeTabsUiTest`.
+  - [ ] Both `start-page-dark` and `start-page-light` screenshots show crisp contrast, balanced spacing, and visible Bookmarks.
+  - [ ] Play build stays untouched (`WEB_BROWSER_BUILT = false`, `tools/check_play_bundle.py` green).

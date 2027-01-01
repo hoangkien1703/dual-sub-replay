@@ -161,12 +161,13 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   only for currently open web tabs. Code: `ui/WebTabIcons.kt`; tests `WebTabIconsTest`, `YouTubeTabsUiTest`,
   `ExploreUiTest`, `WebTabIconsWebViewTest`.
 - **New tabs open a Start page by default in the GitHub build** (owner pick 2026-12-31,
-  [spec](../specs/2026-12-31-new-tab-start-page-and-youtube-prompt.md)): first launch after the welcome screens still
-  opens YouTube directly; tapping **+ New tab** (or closing every tab) opens a Start page with a search/URL bar, a
-  **YouTube** card, a **Browse the web** card, enabled Beta sites, and saved web bookmarks (`ExplorePlaces`). Choosing
-  an option replaces the Start page tab in-place. **Settings → Video → YouTube tabs → New tab opens** switches
-  **+ New tab** between Start page (default), YouTube, and Browse the web, and long-pressing **+ New tab** opens a
-  quick menu with all three. GitHub build only; Play build keeps opening YouTube directly. Code:
+  [spec](../specs/2026-12-31-new-tab-start-page-and-youtube-prompt.md); YouTube hero card pick Option B 2027-01-01):
+  first launch after the welcome screens still opens YouTube directly; tapping **+ New tab** (or closing every tab)
+  opens a Start page with a search/URL bar, a 2× tall accented centered **YouTube** hero card (to prioritize YouTube),
+  a calmer **Browse the web** card at its original height, enabled Beta sites, and saved web bookmarks
+  (`ExplorePlaces`). Choosing an option replaces the Start page tab in-place. **Settings → Video → YouTube tabs → New
+  tab opens** switches **+ New tab** between Start page (default), YouTube, and Browse the web, and long-pressing **+
+  New tab** opens a quick menu with all three. GitHub build only; Play build keeps opening YouTube directly. Code:
   `app/src/github/java/.../ui/NewTabStartPage.kt`, `ui/YouTubeTabAccounts.kt`, `ui/YouTubeTabsUi.kt`.
 - **Visiting YouTube inside Browse the web shows a slim inline prompt bar** (owner pick 2026-12-31, same spec):
   placed right below the browser address bar (never floating over the video, hidden in fullscreen), recommending main
