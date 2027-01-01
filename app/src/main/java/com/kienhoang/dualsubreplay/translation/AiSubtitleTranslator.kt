@@ -200,9 +200,11 @@ internal fun aiTranslationJsonObjectFormat(): String = JSONObject().put("type", 
 internal fun aiTranslationRequest(
     context: List<String>,
     sentences: List<AiSentence>,
+    characterNames: JSONObject? = null,
 ): String =
     JSONObject()
         .put("context", JSONArray(context))
+        .put("characterNames", characterNames)
         .put(
             "sentences",
             JSONArray().apply {
@@ -219,8 +221,11 @@ internal fun aiTranslationRequest(
 internal fun parseAiTranslationReply(
     reply: String,
     sentences: List<AiSentence>,
+    onNames: (JSONArray) -> Unit = {},
 ): List<List<String>?> {
     val items = aiBareAnswerList(reply) ?: aiSentencesList(reply)
+    val last = items.optJSONObject(items.length() - 1)
+    if (last?.opt("id") == 0) last.optJSONArray("rows")?.let(onNames)
     val byId = HashMap<Int, JSONObject>()
     for (index in 0 until items.length()) {
         val item = items.optJSONObject(index) ?: continue
@@ -686,20 +691,21 @@ internal class AiSubtitleTranslator(
         val pending = batch.filter { needsAsking(source, target, it.text) }
         if (pending.isEmpty() || now() < restUntil) return false
         val context = recent.getOrPut(model) { mutableMapOf() }
+        val glossary = if (model is VideoTranslationModel) loadGlossary(source, target) else null
         val found = ConcurrentHashMap<String, String>()
-        val translated = ConcurrentHashMap.newKeySet<Int>()
+        val translated = ConcurrentHashMap<Int, List<String>>()
         val inSourceLanguage = ConcurrentHashMap.newKeySet<Int>()
 
         fun keep(
             index: Int,
             rows: List<String>,
         ) {
-            if (index in translated) return
+            if (translated.containsKey(index)) return
             if (isAnswerInSourceLanguage(rows, pending[index].text, target)) {
                 inSourceLanguage += index
                 return
             }
-            if (!translated.add(index)) return
+            if (translated.putIfAbsent(index, rows) != null) return
             val entries = aiTranslationEntries(pending[index], rows)
             entries.forEach { (text, translation) -> cache.put(source, target, text, translation) }
             found += entries
@@ -713,8 +719,8 @@ internal class AiSubtitleTranslator(
                         TranslationLanguages.normalize(languages.first),
                         TranslationLanguages.targetCode(languages.second),
                         again,
-                    ),
-                    aiTranslationRequest(context[scoped].orEmpty(), pending),
+                    ) + if (glossary != null) "\n$CHARACTER_NAME_GUIDANCE" else "",
+                    aiTranslationRequest(context[scoped].orEmpty(), pending, glossary?.json()),
                 ) { piece -> reader.add(piece).forEach { (index, rows) -> keep(index, rows) } }
             } catch (error: IOException) {
                 if (halveOnTimeout && translated.isEmpty() && pending.size > 1 && isTimeout(error)) {
@@ -723,15 +729,16 @@ internal class AiSubtitleTranslator(
                 }
                 restUntil = now() + AI_FAILURE_REST_MS
                 // Sentences that arrived before the failure stay; the others are asked again after the rest.
-                translated.forEach { attempted += attemptKey(source, target, pending[it].text) }
+                translated.keys.forEach { attempted += attemptKey(source, target, pending[it].text) }
                 save(scoped, found)
                 throw error
             }
         pending.forEach { attempted += attemptKey(source, target, it.text) }
         // A reply that did not stream, or a sentence the reader could not place, is read whole.
+        var suggestions: JSONArray? = null
         val whole =
             try {
-                parseAiTranslationReply(reply, pending)
+                parseAiTranslationReply(reply, pending) { suggestions = it }
             } catch (error: AiTranslationException) {
                 if (found.isNotEmpty() || inSourceLanguage.isNotEmpty()) {
                     emptyList()
@@ -745,8 +752,9 @@ internal class AiSubtitleTranslator(
                 }
             }
         whole.forEachIndexed { index, rows -> if (rows != null) keep(index, rows) }
-        save(scoped, found)
-        val untranslated = inSourceLanguage.filterNot { it in translated }.sorted().map { pending[it] }
+        val learned = glossary?.takeIf { it.learn(suggestions, pending, translated) }
+        save(scoped, found, learned)
+        val untranslated = inSourceLanguage.filterNot { translated.containsKey(it) }.sorted().map { pending[it] }
         askAgainInTargetLanguage(model, languages, scoped, untranslated, again, translatedSome = found.isNotEmpty(), asked = pending.size)
         context[scoped] = pending.takeLast(AI_CONTEXT_SENTENCES).map { it.text }
         failure.value = null
@@ -812,10 +820,29 @@ internal class AiSubtitleTranslator(
         }
     }
 
+    /** The glossary shares the translation cache's eviction limits. Only its local key includes the video ID. */
+    private suspend fun loadGlossary(
+        source: String,
+        target: String,
+    ): AiCharacterGlossary {
+        val key = "names:$source"
+        val saved =
+            cache.get(key, target, "")
+                ?: withContext(Dispatchers.IO) { diskCache?.get(key, target, "") }?.also { cache.put(key, target, "", it) }
+        return AiCharacterGlossary(saved)
+    }
+
     private suspend fun save(
         scoped: Pair<String, String>,
         found: Map<String, String>,
+        glossary: AiCharacterGlossary? = null,
     ) = withContext(Dispatchers.IO) {
+        if (glossary != null) {
+            val key = "names:${scoped.first}"
+            val saved = glossary.json().toString()
+            cache.put(key, scoped.second, "", saved)
+            diskCache?.put(key, scoped.second, "", saved)
+        }
         found.forEach { (text, translation) -> diskCache?.put(scoped.first, scoped.second, text, translation) }
     }
 

@@ -24,6 +24,7 @@ import com.kienhoang.dualsubreplay.translation.GoogleWebTranslator
 import com.kienhoang.dualsubreplay.translation.OnDeviceTranslator
 import com.kienhoang.dualsubreplay.translation.TranslationEngine
 import com.kienhoang.dualsubreplay.translation.TranslationLanguages
+import com.kienhoang.dualsubreplay.translation.VideoTranslationModel
 import com.kienhoang.dualsubreplay.translation.aiSentences
 import com.kienhoang.dualsubreplay.translation.awaitWithin
 import com.kienhoang.dualsubreplay.translation.googleAddressMemory
@@ -449,11 +450,12 @@ internal class SubtitleTranslationPipeline(
         val ai =
             if (state.value.aiTranslation) {
                 withContext(Dispatchers.IO) {
-                    application.aiTranslationModel(
-                        state.value.aiTranslationModel,
-                        state.value.aiTranslationThinking,
-                        aiTransport(),
-                    )
+                    application
+                        .aiTranslationModel(
+                            state.value.aiTranslationModel,
+                            state.value.aiTranslationThinking,
+                            aiTransport(),
+                        )?.let { VideoTranslationModel(it, videoId) }
                 }
             } else {
                 null
