@@ -49,6 +49,22 @@ class TranslationUpgradesTest {
         assertEquals("Chưa dịch.", upgraded[3].translatedText)
     }
 
+    @Test fun anEarlierPartialLineIsReplacedByTheCompleteTranslation() {
+        val partial = listOf(googleRows.last().copy(translatedText = "Chưa"))
+        assertEquals("Chưa dịch.", withUpgrades(partial) { ai[it] }.single().translatedText)
+    }
+
+    @Test fun preciseRowBreaksReplaceAnEarlierSplitEvenWhenTheWordsMatch() {
+        val earlier =
+            listOf(
+                googleRows[0].copy(translatedText = "Thực tế là có hai chuyện khác nhau đang diễn ra"),
+                googleRows[1].copy(translatedText = "cùng lúc."),
+            )
+        val upgraded = withUpgrades(earlier) { ai[it] }
+        assertEquals(ai[prefix], upgraded[0].translatedText)
+        assertEquals("đang diễn ra cùng lúc.", upgraded[1].translatedText)
+    }
+
     @Test fun rowsAlreadyShowingTheAiTranslationStayAsTheyAre() {
         val upgraded = withUpgrades(googleRows) { ai[it] }
         // Without the prefix the cut would be proportional; the shown rows already read as the AI's, so they are kept.
