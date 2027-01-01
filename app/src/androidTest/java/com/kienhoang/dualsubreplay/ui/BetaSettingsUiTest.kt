@@ -109,7 +109,7 @@ class BetaSettingsUiTest {
                     accounts += account
                     true
                 },
-                openSite = { url ->
+                openSite = { url, _ ->
                     sites += url
                     true
                 },

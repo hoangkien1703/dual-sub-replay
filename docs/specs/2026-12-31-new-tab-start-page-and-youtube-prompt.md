@@ -78,3 +78,11 @@ Implemented (owner approved Option A layout 1, YouTube-in-web-browser prompt bar
   - Local: `python3 -m unittest discover -s tools/tests -p 'test_*.py' -v` passed (302 OK, 8 skipped); `python3 tools/check_agent_docs.py` passed.
   - PR #643 CI: `formatCheck`, `complexityCheck`, `lint`, `build-play-bundle` (including `check_play_bundle.py`), `build-preview-release`, CodeQL, unit tests, and 8 managed-device shards — running on final head after aligning test assertions to `VideoKeys.watchUrl`'s canonical `www.youtube.com` URL; Light & Dark UI screenshots inspected (`start-page-dark`, `start-page-light`, `tabs-new-tab-quick-menu`, `web-youtube-prompt-dark`, `web-youtube-prompt-light`).
   - Physical phone / live YouTube: pending owner verification on the PR preview APK.
+
+## Review fixes (Claude, 2027-01-01)
+
+- "Open" follows YouTube's own page changes (`history.pushState`), so it opens the video on screen, not the page the tab first loaded.
+- A link's start time and playlist are kept. Where the video is now wins over the link's start time.
+- "Open" keeps the website tab's Google account. With all 10 tabs open it takes the website's place, never another tab's.
+- "New tab with another account" uses the picked account in Browse the web too.
+- A Start page tab never counts as the YouTube home page or as the TV layout's YouTube page.

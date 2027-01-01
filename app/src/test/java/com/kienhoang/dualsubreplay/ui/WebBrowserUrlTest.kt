@@ -77,4 +77,25 @@ class WebBrowserUrlTest {
         )
         assertEquals(null, mainYouTubeRedirectUrl("https://www.google.com/"))
     }
+
+    @Test
+    fun aYouTubeLinkKeepsItsStartTimeAndPlaylist() {
+        assertEquals(
+            "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=90s",
+            mainYouTubeRedirectUrl("https://youtu.be/dQw4w9WgXcQ?t=90"),
+        )
+        assertEquals(
+            "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PL_abc-123&t=83s",
+            mainYouTubeRedirectUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PL_abc-123&index=2&t=1m23s"),
+        )
+        // Where the video is now wins over the link's old start time.
+        assertEquals(
+            "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=300s",
+            mainYouTubeRedirectUrl("https://youtu.be/dQw4w9WgXcQ?t=90", positionMs = 300_000L),
+        )
+        assertEquals(
+            "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+            mainYouTubeRedirectUrl("https://youtu.be/dQw4w9WgXcQ?list=%22%3E"),
+        )
+    }
 }

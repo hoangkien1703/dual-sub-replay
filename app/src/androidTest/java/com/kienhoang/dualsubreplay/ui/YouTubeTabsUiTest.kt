@@ -578,6 +578,7 @@ class YouTubeTabsUiTest {
         var startOpens = 0
         var youtubeOpens = 0
         val siteOpens = mutableListOf<String>()
+        val siteAccounts = mutableListOf<Int>()
         val actions =
             BrowserTabActions(
                 openNew = {
@@ -588,14 +589,21 @@ class YouTubeTabsUiTest {
                     startOpens++
                     true
                 },
-                openSite = { url ->
+                openSite = { url, account ->
                     siteOpens += url
+                    siteAccounts += account
                     true
                 },
             )
         compose.setContent {
             DualSubTheme {
-                AppNavigation(onPractice = {}, onSettings = {}, tabs = twoTabs(), tabActions = actions) { menu -> menu() }
+                AppNavigation(
+                    onPractice = {},
+                    onSettings = {},
+                    tabs = twoTabs(),
+                    differentTabAccounts = true,
+                    tabActions = actions,
+                ) { menu -> menu() }
             }
         }
         compose.onNodeWithTag("navigation_menu_button").performClick()
@@ -630,6 +638,12 @@ class YouTubeTabsUiTest {
         compose.onNodeWithTag("navigation_menu_button").performClick()
         compose.onNodeWithTag("new_tab").performScrollTo().performClick()
         compose.runOnIdle { assertEquals(listOf(WEB_BROWSER_HOME_URL, WEB_BROWSER_HOME_URL), siteOpens) }
+
+        // "New tab with another account" keeps the picked account in Browse the web too.
+        compose.onNodeWithTag("navigation_menu_button").performClick()
+        compose.onNodeWithTag("new_tab_other_account").performScrollTo().performClick()
+        compose.onNodeWithTag("new_tab_account_2").performClick()
+        compose.runOnIdle { assertEquals(listOf(MAIN_TAB_ACCOUNT, MAIN_TAB_ACCOUNT, 2), siteAccounts) }
     }
 
     @Test

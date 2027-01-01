@@ -575,6 +575,16 @@ private fun createGeneralWebView(
                     onNavState(url.orEmpty(), view.canGoBack(), view.canGoForward())
                 }
 
+                /** YouTube and other one-page sites change the address without loading a page, so this is the only sign of it. */
+                override fun doUpdateVisitedHistory(
+                    view: WebView,
+                    url: String?,
+                    isReload: Boolean,
+                ) {
+                    super.doUpdateVisitedHistory(view, url, isReload)
+                    onNavState(url.orEmpty(), view.canGoBack(), view.canGoForward())
+                }
+
                 override fun onPageFinished(
                     view: WebView,
                     url: String?,

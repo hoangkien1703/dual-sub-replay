@@ -16,6 +16,7 @@ private val MAIN_YOUTUBE_PROMPT_HOSTS = setOf("youtube.com", "www.youtube.com", 
 
 private val DOMAIN_LIKE_REGEX =
     Regex("""^(?:localhost(?::\d+)?|\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?|[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+(?::\d+)?)(?:[/?#].*)?$""")
+private val PLAYLIST_PARAMETER = Regex("""[?&]list=([A-Za-z0-9_-]{2,64})(?=[&#]|$)""")
 private val WEBVIEW_TOKEN_REGEX = Regex(""";\s*wv\b""")
 
 /** True when [url] is a valid `http` or `https` web address with a non-blank host. */
@@ -82,7 +83,8 @@ internal fun isMainYouTubePromptUrl(url: String?): Boolean {
 
 /**
  * Normalizes a main YouTube URL visited in Browse the web into an HTTPS URL ready for main YouTube,
- * carrying [positionMs] forward on video pages when past 5 s. Returns null for non-YouTube URLs.
+ * carrying [positionMs] forward on video pages when past 5 s. Before the video has played, the link's own start time
+ * counts instead, and a playlist stays. Returns null for non-YouTube URLs.
  */
 internal fun mainYouTubeRedirectUrl(
     url: String?,
@@ -92,7 +94,9 @@ internal fun mainYouTubeRedirectUrl(
     val trimmed = url!!.trim()
     val videoId = YouTubeUrlParser.extractVideoId(trimmed)
     if (videoId != null) {
-        return watchUrlAt(VideoKeys.watchUrl(videoId), positionMs)
+        val startMs = if (positionMs > 0L) positionMs else (YouTubeUrlParser.extractStartSeconds(trimmed) ?: 0) * 1_000L
+        val playlist = PLAYLIST_PARAMETER.find(trimmed)?.groupValues?.get(1)?.let { "&list=$it" }.orEmpty()
+        return watchUrlAt(VideoKeys.watchUrl(videoId) + playlist, startMs)
     }
     val httpsUrl =
         if (trimmed.startsWith("http://", ignoreCase = true)) {

@@ -91,6 +91,7 @@ internal class BrowserTabController(
     /** Replaces the open Start page tab with a YouTube/video tab, or opens a new one when no Start page is active. */
     fun openFromStartPageYouTube(url: String = YOUTUBE_HOME_URL): Boolean {
         if (!isVideoSiteUrl(url)) return false
+        rememberLinkStart(url)
         val active = state.value.browserTabs.active
         if (active?.startPage == true) {
             changeTabs { it.withActive { tab -> BrowserTab(tab.id, url, account = tab.account) } }
@@ -126,15 +127,19 @@ internal class BrowserTabController(
         val videoId = YouTubeUrlParser.extractVideoId(url)
         if (videoId != null && positionMs >= 5_000L) {
             videoPositions.remember(videoId, positionMs, System.currentTimeMillis())
-        }
-        val active = state.value.browserTabs.active
-        if (closeCurrentWebTab && active?.webBrowser == true) {
-            changeTabs { it.withActive { tab -> BrowserTab(tab.id, url, account = tab.account) } }
         } else {
-            changeTabs { it.readyForVideoPage(url) }
+            rememberLinkStart(url)
         }
+        changeTabs { it.webTabToVideoPage(url, closeCurrentWebTab) }
         showActiveTab()
         return true
+    }
+
+    /** A start time in the link itself wins over where the video was left. */
+    private fun rememberLinkStart(url: String) {
+        val videoId = YouTubeUrlParser.extractVideoId(url) ?: return
+        val seconds = YouTubeUrlParser.extractStartSeconds(url) ?: return
+        videoPositions.remember(videoId, seconds * 1_000L, System.currentTimeMillis())
     }
 
     /** A new tab at [url] (New tab → Bilibili, or a Beta site's first opening), opened at once. */

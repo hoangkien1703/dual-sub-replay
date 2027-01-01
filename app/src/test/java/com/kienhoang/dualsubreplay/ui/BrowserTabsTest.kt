@@ -338,6 +338,25 @@ class BrowserTabsTest {
     }
 
     @Test
+    fun aWebsiteTabMovesToYouTubeWithItsAccountAndNeverTakesAnotherTabsPlace() {
+        val web = tabs(search).opened("https://m.youtube.com/", account = 2, webBrowser = true)!!
+        val added = web.webTabToVideoPage(video, replace = false)
+        assertEquals(3, added.tabs.size)
+        assertEquals(BrowserTab(id = added.activeId!!, url = video, account = 2), added.active)
+        val replaced = web.webTabToVideoPage(video, replace = true)
+        assertEquals(listOf(search, video), replaced.tabs.map { it.url })
+        assertEquals(BrowserTab(id = web.activeId!!, url = video, account = 2), replaced.active)
+
+        var full = tabs(search)
+        while (full.tabs.size < MAX_BROWSER_TABS - 1) full = full.opened(search)!!
+        full = full.opened("https://m.youtube.com/", webBrowser = true)!!
+        val moved = full.webTabToVideoPage(video, replace = false)
+        assertEquals(full.tabs.dropLast(1), moved.tabs.dropLast(1))
+        assertEquals(video, moved.active?.url)
+        assertFalse(moved.active!!.webBrowser)
+    }
+
+    @Test
     fun storedNewTabDefaultDefaultsToStartPageInGitHubAndYouTubeInPlay() {
         assertEquals(NewTabDefault.START_PAGE, storedNewTabDefault(null, webBrowserBuilt = true))
         assertEquals(NewTabDefault.START_PAGE, storedNewTabDefault("unknown", webBrowserBuilt = true))

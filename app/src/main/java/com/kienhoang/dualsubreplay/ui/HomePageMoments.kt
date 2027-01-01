@@ -36,8 +36,12 @@ internal fun isYouTubeHomeUrl(url: String?): Boolean {
     return youTube && uri.rawPath.orEmpty().let { it.isEmpty() || it == "/" }
 }
 
-/** True while the YouTube home page shows: no video open and the page is YouTube's home. */
-internal fun DualSubUiState.onYouTubeHome(): Boolean = activeVideoId == null && isYouTubeHomeUrl(browserUrl)
+/**
+ * True while the YouTube home page shows: no video open and the page is YouTube's home. A Start page tab keeps the last
+ * page's address, so it never counts.
+ */
+internal fun DualSubUiState.onYouTubeHome(): Boolean =
+    activeVideoId == null && browserTabs.active?.startPage != true && isYouTubeHomeUrl(browserUrl)
 
 /**
  * Whether the main screen shows the YouTube home page (on a TV, the app's own TV home), published to

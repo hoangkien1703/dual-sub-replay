@@ -107,12 +107,17 @@ internal fun tvContinueTabs(tabs: BrowserTabs): List<BrowserTab> = tabs.tabs.fil
 
 /**
  * The tab "YouTube page" shows: the open tab unless it holds the open video, else a tab already off
- * any video, so pressing it again does not pile up tabs. Null opens a new tab.
+ * any video, so pressing it again does not pile up tabs. A Start page or a website is not YouTube's page. Null opens a
+ * new tab.
  */
 internal fun tvYouTubePageTab(
     tabs: BrowserTabs,
     videoOpen: Boolean,
-): Long? = tabs.active?.takeUnless { videoOpen }?.id ?: tabs.tabs.firstOrNull { browserTabThumbnailUrl(it.url) == null }?.id
+): Long? {
+    val youTubeTabs = tabs.tabs.filterNot { it.startPage || it.webBrowser }
+    val open = youTubeTabs.firstOrNull { it.id == tabs.activeId }.takeUnless { videoOpen }
+    return (open ?: youTubeTabs.firstOrNull { browserTabThumbnailUrl(it.url) == null })?.id
+}
 
 /** "Channel · 12:34 · 1.2M views": the parts YouTube gave. */
 internal fun tvVideoDetails(video: YouTubeVideoResult): String =

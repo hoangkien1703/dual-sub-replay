@@ -131,7 +131,7 @@ internal class BrowserTabActions(
     val openStartPage: ((account: Int) -> Boolean)? = null,
     val openInNew: (url: String) -> Boolean = { false },
     /** New tab → Bilibili or Browse the web: a new tab at a site's home page, opened at once. */
-    val openSite: (url: String) -> Boolean = { false },
+    val openSite: (url: String, account: Int) -> Boolean = { _, _ -> false },
     /** Start page → YouTube / Beta site: replaces the open Start page tab in place. */
     val chooseYouTube: (url: String) -> Unit = {},
     /** Start page → Browse the web / bookmark / search: replaces the open Start page tab in place. */
@@ -150,7 +150,7 @@ internal fun browserTabActions(viewModel: AppViewModel) =
         openNew = { account -> viewModel.openNewTab(account) },
         openStartPage = { account -> viewModel.openStartPageTab(account) },
         openInNew = viewModel::openInNewTab,
-        openSite = { url -> viewModel.openNewTabAt(url) },
+        openSite = { url, account -> viewModel.openNewTabAt(url, account) },
         chooseYouTube = { url -> viewModel.openFromStartPageYouTube(url) },
         chooseWeb = { url -> viewModel.openFromStartPageWeb(url) },
         openFromWebInYouTube = { url, positionMs, closeCurrentWebTab ->
@@ -203,7 +203,7 @@ internal fun DrawerTabsSection(
                 differentAccounts = differentAccounts,
                 onNewTab = { account -> if (actions.openNew(account)) closeDrawer() },
                 onStartPage = actions.openStartPage?.let { openStart -> { account -> if (openStart(account)) closeDrawer() } },
-                onNewSite = { url -> if (actions.openSite(url)) closeDrawer() },
+                onNewSite = { url, account -> if (actions.openSite(url, account)) closeDrawer() },
             )
         }
     }
@@ -361,7 +361,7 @@ private fun NewTabRows(
     differentAccounts: Boolean,
     onNewTab: (account: Int) -> Unit,
     onStartPage: ((account: Int) -> Unit)? = null,
-    onNewSite: (url: String) -> Unit,
+    onNewSite: (url: String, account: Int) -> Unit,
 ) {
     val betaSites by rememberBetaSitesOn()
     if (full) {
@@ -380,7 +380,7 @@ private fun NewTabRows(
             when (defaultChoice) {
                 NewTabDefault.START_PAGE -> onStartPage(account)
                 NewTabDefault.YOUTUBE -> onNewTab(account)
-                NewTabDefault.WEB_BROWSER -> onNewSite(WEB_BROWSER_HOME_URL)
+                NewTabDefault.WEB_BROWSER -> onNewSite(WEB_BROWSER_HOME_URL, account)
             }
         }
         Box {
@@ -404,8 +404,8 @@ private fun NewTabRows(
                 onDismiss = { quickMenu = false },
                 onStartPage = { onStartPage(MAIN_TAB_ACCOUNT) },
                 onYouTube = { onNewTab(MAIN_TAB_ACCOUNT) },
-                onWebBrowser = { onNewSite(WEB_BROWSER_HOME_URL) },
-                onBetaSite = onNewSite,
+                onWebBrowser = { onNewSite(WEB_BROWSER_HOME_URL, MAIN_TAB_ACCOUNT) },
+                onBetaSite = { url -> onNewSite(url, MAIN_TAB_ACCOUNT) },
             )
         }
         if (differentAccounts) {
@@ -414,7 +414,7 @@ private fun NewTabRows(
         return
     }
     if (betaSites.isNotEmpty()) {
-        NewTabSiteMenu(betaSites, differentAccounts, onNewTab, onNewSite)
+        NewTabSiteMenu(betaSites, differentAccounts, onNewTab, onNewSite = { url -> onNewSite(url, MAIN_TAB_ACCOUNT) })
         return
     }
     TabMenuRow(Icons.Default.Add, stringResource(R.string.tabs_new_tab), "new_tab") { onNewTab(MAIN_TAB_ACCOUNT) }

@@ -90,6 +90,19 @@ data class BrowserTabs(
         return copy(activeId = videoTab.id).withActiveUrl(url)
     }
 
+    /**
+     * The open website tab's YouTube page [url] in the app's own YouTube player, with the same account. It gets a new
+     * tab, or takes the website's place when [replace] is set or no more tabs fit, so no other tab is lost.
+     */
+    fun webTabToVideoPage(
+        url: String,
+        replace: Boolean,
+    ): BrowserTabs {
+        val web = active?.takeIf { it.webBrowser } ?: return readyForVideoPage(url)
+        val added = if (replace) null else opened(url, web.account)
+        return added ?: withActive { BrowserTab(it.id, url, account = it.account) }
+    }
+
     fun switchedTo(id: Long): BrowserTabs = if (tabs.any { it.id == id }) copy(activeId = id) else this
 
     /** Moves the tab at [fromIndex] to [toIndex], keeping the open tab as it is. */

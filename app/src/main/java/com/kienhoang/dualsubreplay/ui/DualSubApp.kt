@@ -657,7 +657,7 @@ private fun DualSubExperience(
         showSettings = true
     }
     // Settings → Beta → Bilibili, first time on: Bilibili opens in a new tab at once (owner pick 2026-11-17).
-    OpenBetaSiteWhenFirstOn(tabActions.openSite) { showSettings = false }
+    OpenBetaSiteWhenFirstOn({ url -> tabActions.openSite(url, MAIN_TAB_ACCOUNT) }) { showSettings = false }
     val differentTabAccounts by rememberDifferentTabAccounts()
     val snackbars = remember { SnackbarHostState() }
     val pageTabActions = rememberPageTabActions(tabActions, state.browserTabs, snackbars)
@@ -1006,7 +1006,7 @@ private fun NonYouTubeTabPane(
             EmptyTabsPage(
                 onOpenNewTab = { tabActions.openNew(MAIN_TAB_ACCOUNT) },
                 modifier = modifier,
-                onOpenSite = { url -> tabActions.openSite(url) },
+                onOpenSite = { url -> tabActions.openSite(url, MAIN_TAB_ACCOUNT) },
             )
         }
     } else {
