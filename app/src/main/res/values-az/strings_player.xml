@@ -22,6 +22,7 @@
     <string name="player_translation_unavailable">Tərcümə mümkün deyil</string>
     <string name="player_live_subtitles_status">Canlı altyazılar · %1$s</string>
     <string name="player_waiting_next_caption">Növbəti altyazı gözlənilir…</string>
+    <string name="player_no_captions_until">%1$s vaxtına qədər altyazı yoxdur</string>
     <string name="player_now_playing">İndi oynayır · %1$s</string>
     <string name="player_active_subtitle">Aktiv altyazı</string>
     <string name="player_subtitle">Altyazı</string>

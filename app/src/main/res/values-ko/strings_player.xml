@@ -22,6 +22,7 @@
     <string name="player_translation_unavailable">번역을 사용할 수 없어요</string>
     <string name="player_live_subtitles_status">실시간 자막 · %1$s</string>
     <string name="player_waiting_next_caption">다음 자막을 기다리는 중…</string>
+    <string name="player_no_captions_until">%1$s까지 자막이 없습니다</string>
     <string name="player_now_playing">지금 재생 중 · %1$s</string>
     <string name="player_active_subtitle">현재 자막</string>
     <string name="player_subtitle">자막</string>

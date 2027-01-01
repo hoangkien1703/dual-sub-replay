@@ -22,6 +22,7 @@
     <string name="player_translation_unavailable">Tradução indisponível</string>
     <string name="player_live_subtitles_status">Legendas ao vivo · %1$s</string>
     <string name="player_waiting_next_caption">Aguardando a próxima legenda…</string>
+    <string name="player_no_captions_until">Sem legendas até %1$s</string>
     <string name="player_now_playing">Tocando agora · %1$s</string>
     <string name="player_active_subtitle">Legenda ativa</string>
     <string name="player_subtitle">Legenda</string>

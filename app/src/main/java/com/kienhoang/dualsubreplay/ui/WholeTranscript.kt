@@ -51,6 +51,9 @@ internal class WholeTranscript(
 ) {
     val size: Int get() = store.size
 
+    /** See [SubtitleStore.longGapEndAfter]. */
+    fun longGapEndAfter(timeMs: Long): Long? = store.longGapEndAfter(timeMs)
+
     private val lock = Mutex()
     private val pages =
         object : LinkedHashMap<Int, List<SubtitleSegment>>(WHOLE_TRANSCRIPT_PAGES_KEPT, 0.75f, true) {

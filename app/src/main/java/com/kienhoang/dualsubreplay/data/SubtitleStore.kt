@@ -25,6 +25,9 @@ internal const val SUBTITLE_LOOK_BEHIND_MS = 60_000L
  */
 internal const val MAX_WINDOW_SEGMENTS = 128
 
+/** Two captions starting at least this far apart have a long gap between them: singing, music or silence. */
+internal const val LONG_CAPTION_GAP_MS = 30_000L
+
 /**
  * Only timestamps and file offsets stay in memory; text and word timings live on disk.
  *
@@ -58,6 +61,18 @@ internal class SubtitleStore private constructor(
         val first = upperBound(fromMs)
         val last = minOf(upperBound(toMs) - 1, first + maxRows - 1)
         return if (first > last) IntRange.EMPTY else first..last
+    }
+
+    /**
+     * When the captions come back, if [timeMs] is in a long gap ([LONG_CAPTION_GAP_MS] from one
+     * caption's start, or the video's, to the next); null otherwise and after the last caption.
+     * The next caption can be far outside the shown window, so this looks at the whole track.
+     */
+    fun longGapEndAfter(timeMs: Long): Long? {
+        val next = upperBound(timeMs)
+        if (next >= size) return null
+        val previousStart = if (next == 0) 0L else starts[next - 1]
+        return starts[next].takeIf { it - previousStart >= LONG_CAPTION_GAP_MS }
     }
 
     private fun upperBound(timeMs: Long): Int {

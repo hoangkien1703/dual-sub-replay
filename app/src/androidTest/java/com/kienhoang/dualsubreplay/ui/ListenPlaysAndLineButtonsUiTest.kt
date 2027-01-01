@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
@@ -141,6 +142,30 @@ class ListenPlaysAndLineButtonsUiTest {
         composeRule.onNodeWithTag("overlay_next_line").performClick()
         assertEquals(1, previous)
         assertEquals(1, nexts)
+    }
+
+    @Test
+    fun aLongGapSaysWhenTheCaptionsReturn() {
+        val state =
+            DualSubUiState(
+                activeVideoId = "dQw4w9WgXcQ",
+                segments = listOf(SubtitleSegment(1, 4_780_000, 4_783_000, "Line")),
+                captionGapEndMs = 4_897_000,
+            )
+        composeRule.setContent {
+            DualSubTheme {
+                LearningSubtitleOverlay(
+                    content = learningOverlayContent(state)!!,
+                    fontScale = 1f,
+                    lineButtons = OverlayLineButtons(onPrevious = {}, onNext = {}),
+                    onSettings = {},
+                    onClose = {},
+                )
+            }
+        }
+        composeRule.onNodeWithText("No captions until 1:21:37").assertIsDisplayed()
+        composeRule.waitForIdle()
+        saveUiEvidence("overlay-long-caption-gap", composeRule.onNodeWithTag("learning_subtitle_overlay").captureToImage())
     }
 
     @Test

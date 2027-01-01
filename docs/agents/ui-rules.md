@@ -250,6 +250,11 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   [spec](../specs/2026-12-30-side-panel-in-fullscreen.md)): the same panel, divider and width as in landscape, no
   setting of its own. Its X gives the video the whole screen and leaves the dimmed bubble. Held upright, with
   **Landscape split view** off, or on a TV, fullscreen stays the video alone. Code: `ui/FullscreenSidePanel.kt`.
+- **A long gap in the captions names the time they return** (owner, 2027-01-01: "yes do it"): when a video has no
+  captions for a while (a song, music, silence), the subtitle line says "No captions until 1:21:37" instead of "Waiting
+  for the next caption…", so the app does not look stuck. Only for gaps of 30 seconds or more between two captions'
+  starts; short pauses keep the old words. Code: `longGapEndAfter` in `data/SubtitleStore.kt`, `betweenLinesText` in
+  `ui/CaptionPresentation.kt`.
 - **The top bar's two buttons stay on one line** (2026-12-30, same spec): a camera hole over one corner moves both
   down by the same amount. Code: `topBarRoom` and `TopBarCorners` in `ui/CornerCutout.kt`.
 - **Reading guides (Furigana / Pinyin) sit above Japanese kanji and Chinese hanzi** (owner pick 2026-12-28,
