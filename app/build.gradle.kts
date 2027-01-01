@@ -340,11 +340,11 @@ android {
 }
 
 dependencies {
-    implementation(platform("androidx.compose:compose-bom:2026.11.01"))
-    androidTestImplementation(platform("androidx.compose:compose-bom:2026.11.01"))
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
+    androidTestImplementation(platform("androidx.compose:compose-bom:2026.12.00"))
 
     implementation("androidx.profileinstaller:profileinstaller:1.4.1")
-    implementation("androidx.core:core-ktx:1.19.1")
+    implementation("androidx.core:core-ktx:1.20.0")
     implementation("androidx.webkit:webkit:1.18.0")
     // Report a problem opens GitHub in an in-app browser tab (owner request 2026-10-30).
     implementation("androidx.browser:browser:1.10.0")
@@ -393,7 +393,7 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     // PosModelTest compares the packed part-of-speech models with these originals; tests only.
     listOf("en", "es", "de").forEach { testImplementation("org.apache.opennlp:opennlp-models-pos-$it:1.3.0") { isTransitive = false } }
-    testImplementation("org.json:json:20260814")
+    testImplementation("org.json:json:20261213")
     // Virtual time for the AI request budget tests (minutes of pacing run in milliseconds); tests only.
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
