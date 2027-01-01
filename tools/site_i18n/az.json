@@ -50,20 +50,10 @@
     ]
   },
   "versions": {
-    "title": "Google Play, yoxsa GitHub: hansını seçməli?",
-    "play_items": [
-      "Google Play vasitəsilə quraşdırılır və yenilənir.",
-      "İstəyə bağlı Google girişi 200-ə qədər yadda saxlanmış sözü, irəliləyişi və ayarları sinxronlaşdırır.",
-      "Telefonda 59 dilə tərcümə edir."
-    ],
-    "github_items": [
-      "Onlayn 102 dilə, telefonda isə 59 dilə tərcümə edir.",
-      "Kəşf et və Mods (beta).",
-      "Telefonda saxlanmış video və səs fayllarını ikidilli altyazı ilə oynadır (beta).",
-      "Əsl mahnı sözləri, AI köməyi və AI canlı altyazıları.",
-      "Ekran sönülü ikən oxuyur və Android TV-də işləyir (beta)."
-    ],
-    "move": "Bunlar iki ayrı tətbiqdir. Sözləri, irəliləyişi və ayarları köçürmək üçün Ayarlar → Ehtiyat nüsxə və paylaşma bölməsini açın. Köhnə tətbiqdə Ehtiyat nüsxə çıxar, yenisində isə Bərpa et düyməsinə toxunun."
+    "title": "Hansını seçməli?",
+    "play": "Google Play ən asan yoldur: tətbiq özü yenilənir və Google ilə daxil olub 200-ə qədər yadda saxlanmış sözü, irəliləyişi və ayarları sinxronlaşdıra bilərsiniz.",
+    "github": "GitHub versiyası Mods və telefonda saxlanmış videolar kimi beta funksiyaları erkən sınamaq istəyənlər üçündür.",
+    "move": "Bunlar ayrı tətbiqlərdir, ona görə hər ikisini saxlaya bilərsiniz. Sözləri, irəliləyişi və ayarları köçürmək üçün Ayarlar → Ehtiyat nüsxə və paylaşma bölməsini açın. Köhnə tətbiqdə Ehtiyat nüsxə çıxar, yenisində isə Bərpa et düyməsinə toxunun."
   },
   "features": {
     "title": "Real YouTube videoları ilə cümlə-cümlə dil öyrənin",
@@ -240,7 +230,7 @@
       },
       {
         "q": "Linami Google Play-də var?",
-        "a": "Bəli. Linami-ni Google Play-dən quraşdıra və ya rəsmi APK faylını GitHub buraxılış səhifəsindən yükləyə bilərsiniz. Kəşf et, Mods, mahnı sözləri və AI köməyi yalnız GitHub versiyasındadır. Bunlar iki ayrı tətbiqdir, ona görə sözlərinizi köçürmək üçün Ayarlar → Ehtiyat nüsxə və paylaşma bölməsindən istifadə edin."
+        "a": "Bəli. Linami-ni Google Play-dən quraşdıra və ya rəsmi APK faylını GitHub buraxılış səhifəsindən yükləyə bilərsiniz. Mods, mahnı sözləri və AI köməyi yalnız GitHub versiyasındadır. Google Play versiyası telefonda 59 dilə tərcümə edir; azərbaycan dili hələ onların arasında deyil. Bunlar iki ayrı tətbiqdir, ona görə sözlərinizi köçürmək üçün Ayarlar → Ehtiyat nüsxə və paylaşma bölməsindən istifadə edin."
       },
       {
         "q": "Linami niyə Google ilə daxil olmağı təklif edir?",

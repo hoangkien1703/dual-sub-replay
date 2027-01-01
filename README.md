@@ -23,7 +23,7 @@
 
 <p align="center">
   Android 8.0 or newer · No account · No ads<br>
-  Explore, mods, song lyrics and AI help are only in the GitHub version. <a href="#google-play-or-github">Which one should I pick?</a><br>
+  Mods, song lyrics and AI help are only in the GitHub version. <a href="#which-one">Which one should I get?</a><br>
   Also try: <a href="https://linamiapp.com/chrome-extension/">Chrome extension</a> · <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/tag/preview">Preview builds</a> (less stable)
 </p>
 
@@ -53,18 +53,9 @@ Android may show a warning because the app comes from GitHub instead of Google P
 
 **Updating the GitHub version:** open the menu at the top left and tap **Check for updates**. To get new versions without asking, turn on **Settings → Updates & messages → Update automatically**.
 
-### Google Play or GitHub?
+<a id="which-one"></a>**Which one should I get?** Google Play is the easiest: it updates by itself, and you can sign in with Google to sync up to 200 saved words, your progress and settings. The GitHub version is for people who want to try beta features early, such as mods and videos saved on your phone. They are separate apps, so you can have both.
 
-| | Google Play | GitHub |
-| --- | --- | --- |
-| Translation | On your phone, 59 languages | Online, 102 languages, or on your phone, 59 languages |
-| Optional Google sign-in that syncs up to 200 saved words, progress and settings | Yes | No |
-| Explore and mods (beta) | No | Yes |
-| Videos and sound files saved on your phone (beta) | No | Yes |
-| Song lyrics, AI help and AI subtitles | No | Yes |
-| Plays with the screen off; Android TV (beta) | No | Yes |
-
-They are two separate apps, so you can have both. To move your words, progress and settings, open **Settings → Backup & sharing**, tap **Back up** in one app, then **Restore** in the other.
+To move your words, progress and settings between them, open **Settings → Backup & sharing**, tap **Back up** in one app, then **Restore** in the other.
 
 > **About preview builds:** they install as a separate app called **Linami Preview**, so you can keep both. Your saved words do not move between them automatically; use **Saved words → Export** and **Import** to copy them.
 
@@ -107,7 +98,7 @@ If Linami helps your learning, consider [starring the repository](https://github
 - Browse and search the real mobile YouTube site inside the app, or share a YouTube link (watch, Shorts, live, embed, or `youtu.be`) to Linami.
 - Captions load automatically, manual or auto-generated, in any language the video offers.
 - No captions, but subtitles burned into the picture? Tap **Read the text on the video** and the phone reads them as the video plays, so you can translate them and tap their words like normal captions. On videos whose automatic captions are worse, pick **Text on the video** in the Original language list. It runs on the device with Google ML Kit (needs Google Play services).
-- Translations go into any of 102 languages. The 59 that Google ML Kit supports can also translate offline: download their models ahead of time in **Settings → Translation → Languages on this device**. The rest, such as Azerbaijani, Kazakh, Uzbek, Armenian and Burmese, translate online with Google Translate or AI.
+- Translations go into any of 102 languages. The 59 that Google ML Kit supports can also translate offline: download their models ahead of time in **Settings → Translation → Languages on this device**. The rest, such as Azerbaijani, Kazakh, Uzbek, Armenian and Burmese, translate online with Google Translate or AI. The Google Play version translates only on your phone, into those 59.
 - Short caption fragments are merged into readable sentences, and the current one is highlighted. On eligible auto-generated captions, the spoken word is highlighted too.
 - Want a third language? Turn on **Settings → Subtitle text → Third subtitle line** (off by default) to add one more translation under each subtitle.
 
@@ -140,7 +131,7 @@ If Linami helps your learning, consider [starring the repository](https://github
   </tr>
 </table>
 
-Open **Explore (beta)** in the side menu. GitHub version only for now (not in the Google Play version).
+Open **Explore (beta)** in the side menu. In both versions it has shelves of YouTube videos to pick from by level and topic. Everything below is only in the GitHub version for now.
 It also has **mods**: new colors, your own AI questions and small tools next to the video. See [How to use mods](https://linamiapp.com/mods/).
 
 - **Videos on other websites:** tap **Browse the web** and open a site such as Vimeo. Its video gets dual subtitles from the page's own captions, or from a subtitle file you add (.srt, .vtt or .lrc). Tap the subtitle to hear the line again, and pick **Floating**, **Docked** or **Study** for where the lines sit.
@@ -254,7 +245,7 @@ Facts checked in October and November 2026. See the [full comparison](https://li
 
 **Does it work on Android TV?** Yes, in beta. Sideload the APK from GitHub (for example with the Downloader app) and the app shows on the TV home screen with a remote-friendly layout. See [Watch on Android TV](#watch-on-android-tv-beta).
 
-**Is it on Google Play?** Yes: [Linami on Google Play](https://play.google.com/store/apps/details?id=com.kienhoang.dualsubreplay.play). Some features are only in the GitHub version; see [Google Play or GitHub?](#google-play-or-github)
+**Is it on Google Play?** Yes: [Linami on Google Play](https://play.google.com/store/apps/details?id=com.kienhoang.dualsubreplay.play). Some features are only in the GitHub version; see [Which one should I get?](#which-one)
 
 ## Is it safe?
 

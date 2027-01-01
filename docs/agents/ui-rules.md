@@ -235,6 +235,9 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 
 - Keep the linked 180×180 app logo centered below the project heading, with badges above the heading. Place the community invitation after the app screenshots.
 
+- **No Google Play and GitHub comparison table** (owner, 2027-01-01: the table made the Play version less attractive):
+  the README and website use a short "Which one should I get?" note, Google Play first. Keep the 200-word sync limit
+  beside the sign-in promise, and keep naming what is only in the GitHub version in the FAQ.
 - **Two download buttons, Google Play first** (owner ask 2026-12-31, when the app went live there): Google's official
   badge `docs/images/google-play-badge.svg` at 243×72, then our own `docs/images/download-for-android.svg` at 300×72 in
   the Deep Ocean badge style (owner pick "B1", 2026-12-16). The GitHub one keeps the green Android robot, "Free" and its

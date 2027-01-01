@@ -27,8 +27,8 @@
     "backup_link": "Coba tautan cadangan ini",
     "backup_after": ".",
     "fineprint": "Dicek Oktober 2026. Harga dalam USD dapat berubah sesuai wilayah; periksa halaman resmi masing-masing aplikasi.",
-    "versions_note": "Lirik lagu, bantuan AI, dan Jelajahi hanya ada di versi GitHub.",
-    "versions_link": "Lihat perbedaannya"
+    "versions_note": "Lirik lagu dan bantuan AI hanya ada di versi GitHub.",
+    "versions_link": "Lihat pilih yang mana"
   },
   "phones": [
     {
@@ -123,7 +123,7 @@
       },
       {
         "q": "Apakah Linami sudah tersedia di Google Play?",
-        "a": "Ya. Anda bisa memasang Linami dari Google Play atau mengunduh APK resmi dari halaman rilis GitHub. Jelajahi, Mods, lirik lagu, dan bantuan AI hanya ada di versi GitHub. Keduanya aplikasi terpisah, jadi gunakan Pengaturan → Cadangan & berbagi untuk memindahkan kata Anda."
+        "a": "Ya. Anda bisa memasang Linami dari Google Play atau mengunduh APK resmi dari halaman rilis GitHub. Mods, lirik lagu, dan bantuan AI hanya ada di versi GitHub. Versi Google Play menerjemahkan di ponsel ke 59 bahasa. Keduanya aplikasi terpisah, jadi gunakan Pengaturan → Cadangan & berbagi untuk memindahkan kata Anda."
       }
     ]
   },

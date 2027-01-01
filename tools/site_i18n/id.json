@@ -50,20 +50,10 @@
     ]
   },
   "versions": {
-    "title": "Google Play atau GitHub: pilih yang mana?",
-    "play_items": [
-      "Dipasang dan diperbarui lewat Google Play.",
-      "Login Google opsional: menyinkronkan hingga 200 kata tersimpan, progres, dan pengaturan.",
-      "Menerjemahkan di ponsel ke 59 bahasa."
-    ],
-    "github_items": [
-      "Menerjemahkan online ke 102 bahasa, atau di ponsel ke 59 bahasa.",
-      "Jelajahi dan Mods (beta).",
-      "Memutar video dan file audio yang tersimpan di ponsel, dengan subtitle ganda (beta).",
-      "Lirik lagu asli, bantuan AI, dan teks langsung dengan AI.",
-      "Tetap diputar saat layar mati dan berjalan di Android TV (beta)."
-    ],
-    "move": "Keduanya aplikasi terpisah. Untuk memindahkan kata, progres, dan pengaturan, buka Pengaturan → Cadangan & berbagi. Ketuk Cadangkan di aplikasi lama, lalu Pulihkan di aplikasi baru."
+    "title": "Pilih yang mana?",
+    "play": "Google Play paling mudah: aplikasi diperbarui sendiri, dan Anda bisa login dengan Google untuk menyinkronkan hingga 200 kata tersimpan, progres, dan pengaturan.",
+    "github": "Versi GitHub untuk Anda yang ingin mencoba fitur beta lebih awal, seperti Mods dan video yang tersimpan di ponsel.",
+    "move": "Keduanya aplikasi terpisah, jadi Anda bisa memasang keduanya. Untuk memindahkan kata, progres, dan pengaturan, buka Pengaturan → Cadangan & berbagi. Ketuk Cadangkan di aplikasi lama, lalu Pulihkan di aplikasi baru."
   },
   "features": {
     "title": "Belajar dari video YouTube nyata, satu kalimat demi satu kalimat",
@@ -240,7 +230,7 @@
       },
       {
         "q": "Apakah Linami ada di Google Play?",
-        "a": "Ya. Anda bisa memasang Linami dari Google Play atau mengunduh APK resmi dari halaman rilis GitHub. Jelajahi, Mods, lirik lagu, dan bantuan AI hanya ada di versi GitHub. Keduanya aplikasi terpisah, jadi gunakan Pengaturan → Cadangan & berbagi untuk memindahkan kata Anda."
+        "a": "Ya. Anda bisa memasang Linami dari Google Play atau mengunduh APK resmi dari halaman rilis GitHub. Mods, lirik lagu, dan bantuan AI hanya ada di versi GitHub. Versi Google Play menerjemahkan di ponsel ke 59 bahasa. Keduanya aplikasi terpisah, jadi gunakan Pengaturan → Cadangan & berbagi untuk memindahkan kata Anda."
       },
       {
         "q": "Mengapa Linami menyediakan Login dengan Google?",

@@ -50,20 +50,10 @@
     ]
   },
   "versions": {
-    "title": "Google Play ou GitHub : quelle version ?",
-    "play_items": [
-      "Installation et mises à jour par Google Play.",
-      "Connexion Google facultative pour synchroniser jusqu'à 200 mots enregistrés, vos progrès et vos réglages.",
-      "Traduit sur le téléphone, en 59 langues."
-    ],
-    "github_items": [
-      "Traduit en ligne en 102 langues, ou sur le téléphone en 59.",
-      "Explore et Mods (bêta).",
-      "Lit les vidéos et les fichiers audio enregistrés sur votre téléphone, avec des doubles sous-titres (bêta).",
-      "Vraies paroles de chansons, aide IA et sous-titres IA en direct.",
-      "Continue écran éteint et fonctionne sur Android TV (bêta)."
-    ],
-    "move": "Ce sont deux apps distinctes. Pour transférer vos mots, vos progrès et vos réglages, ouvrez « Settings → Backup & sharing » dans l'app. Touchez « Back up » dans l'ancienne, puis « Restore » dans la nouvelle."
+    "title": "Quelle version choisir ?",
+    "play": "Google Play est le plus simple : l'app se met à jour toute seule, et vous pouvez vous connecter avec Google pour synchroniser jusqu'à 200 mots enregistrés, vos progrès et vos réglages.",
+    "github": "La version GitHub s'adresse à ceux qui veulent essayer tôt les fonctions bêta, comme les mods et les vidéos enregistrées sur votre téléphone.",
+    "move": "Ce sont deux apps distinctes : vous pouvez garder les deux. Pour transférer vos mots, vos progrès et vos réglages, ouvrez « Settings → Backup & sharing » dans l'app. Touchez « Back up » dans l'ancienne, puis « Restore » dans la nouvelle."
   },
   "features": {
     "title": "Apprenez avec de vraies vidéos YouTube, une phrase à la fois",
@@ -240,7 +230,7 @@
       },
       {
         "q": "Linami est-il disponible sur Google Play ?",
-        "a": "Oui. Vous pouvez installer Linami depuis Google Play, ou télécharger l'APK officiel depuis la page des versions sur GitHub. Explore, les mods, les paroles de chansons et l'aide IA sont uniquement dans la version GitHub. Ce sont deux apps distinctes : « Settings → Backup & sharing » permet de transférer vos mots."
+        "a": "Oui. Vous pouvez installer Linami depuis Google Play, ou télécharger l'APK officiel depuis la page des versions sur GitHub. Les mods, les paroles de chansons et l'aide IA sont uniquement dans la version GitHub. La version Google Play traduit sur le téléphone, en 59 langues. Ce sont deux apps distinctes : « Settings → Backup & sharing » permet de transférer vos mots."
       },
       {
         "q": "Pourquoi Linami propose-t-il Se connecter avec Google ?",
