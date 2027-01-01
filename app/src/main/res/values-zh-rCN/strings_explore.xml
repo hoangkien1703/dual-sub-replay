@@ -47,7 +47,15 @@
     <string name="reader_done">网页已翻译</string>
     <string name="reader_only">仅译文</string>
     <string name="reader_clean">阅读模式</string>
-    <string name="reader_auto">在此标签页自动翻译 %1$s</string>
+    <string name="reader_both_hint">在原文下方显示译文</string>
+    <string name="reader_only_hint">只显示译文（%1$s）</string>
+    <string name="reader_clean_hint">更大的字号和行距</string>
+    <string name="reader_auto_site">自动翻译此网站</string>
+    <string name="reader_auto">%1$s · 仅限此标签页</string>
+    <string name="reader_swap">交换语言</string>
+    <string name="reader_scan">扫描屏幕</string>
+    <string name="reader_file">打开文件</string>
+    <string name="reader_optional_app">可选应用</string>
     <string name="reader_select">请先选择文本。</string>
     <string name="reader_selection">翻译选中内容</string>
     <string name="reader_bookmark">收藏</string>

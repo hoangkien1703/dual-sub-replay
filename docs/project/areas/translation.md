@@ -89,6 +89,8 @@ check the embedded player bridge offline.
 
 ## Explore web reading
 
+WebTranslateSheet starts with Bilingual Read selected. The recommendation stays with that mode when the checkmark moves. PageTranslationDraft holds edits until Translate or Apply. Closing drops the draft. Automatic translation applies only to the chosen HTTPS host in this tab. Reader, scan and file shortcuts take the language pair without enabling automatic translation. More holds the selection lookup and optional MiCTS launcher.
+
 The browser reader uses a run number to discard old results. WebBrowserScripts observes visible text, new nodes and open shadow roots. WebBrowserSession bounds concurrent translation batches and retries missing results once. The browser acknowledges rendered passages separately from translation requests. A page or language change starts a new run. Reader requests use the existing Explore translator. Automatic reading is opt-in for the current HTTPS host and session. Embedded documents, canvas and image text can be inaccessible.
 
 ReadingWebView enables selection in top-level page text by default. WebSelectionScripts restores native selection and copy for prose. A confirmed Android tap asks the page for a word at the touch point and uses the subtitle toolbar. The speech preference applies to both original and translated words. Native selection keeps the system handles and adds Pronounce for up to 400 characters. No page bridge can trigger these actions. Run tools/test_web_selection.cjs with Chromium for the gesture and language fixtures.

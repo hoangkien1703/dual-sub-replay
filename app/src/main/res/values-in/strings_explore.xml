@@ -47,7 +47,15 @@
     <string name="reader_done">Halaman diterjemahkan</string>
     <string name="reader_only">Hanya terjemahan</string>
     <string name="reader_clean">Mode baca</string>
-    <string name="reader_auto">Otomatis terjemahkan %1$s di tab ini</string>
+    <string name="reader_both_hint">Terjemahan di bawah teks asli</string>
+    <string name="reader_only_hint">Hanya terjemahan (%1$s)</string>
+    <string name="reader_clean_hint">Teks lebih besar dan spasi lebih lebar</string>
+    <string name="reader_auto_site">Terjemahkan situs ini otomatis</string>
+    <string name="reader_auto">%1$s · Hanya di tab ini</string>
+    <string name="reader_swap">Tukar bahasa</string>
+    <string name="reader_scan">Pindai layar</string>
+    <string name="reader_file">Buka file</string>
+    <string name="reader_optional_app">Aplikasi opsional</string>
     <string name="reader_select">Pilih teks dulu.</string>
     <string name="reader_selection">Terjemahkan pilihan</string>
     <string name="reader_bookmark">Markah</string>

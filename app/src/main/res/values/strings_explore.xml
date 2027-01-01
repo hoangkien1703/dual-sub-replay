@@ -47,7 +47,15 @@
     <string name="reader_done">Page translated</string>
     <string name="reader_only">Translation only</string>
     <string name="reader_clean">Reading mode</string>
-    <string name="reader_auto">Auto-translate %1$s in this tab</string>
+    <string name="reader_both_hint">Original with translation below</string>
+    <string name="reader_only_hint">Show only %1$s</string>
+    <string name="reader_clean_hint">Larger text and wider spacing</string>
+    <string name="reader_auto_site">Auto-translate this site</string>
+    <string name="reader_auto">%1$s · This tab only</string>
+    <string name="reader_swap">Swap languages</string>
+    <string name="reader_scan">Scan screen</string>
+    <string name="reader_file">Open file</string>
+    <string name="reader_optional_app">Optional app</string>
     <string name="reader_select">Select text on the page first.</string>
     <string name="reader_selection">Translate selection</string>
     <string name="reader_bookmark">Bookmark</string>

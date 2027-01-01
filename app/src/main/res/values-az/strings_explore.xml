@@ -47,7 +47,15 @@
     <string name="reader_done">Səhifə tərcümə edildi</string>
     <string name="reader_only">Yalnız tərcümə</string>
     <string name="reader_clean">Oxu rejimi</string>
-    <string name="reader_auto">Bu vərəqdə %1$s avtomatik tərcümə edilsin</string>
+    <string name="reader_both_hint">Tərcümə orijinalın altında</string>
+    <string name="reader_only_hint">Yalnız tərcümə (%1$s)</string>
+    <string name="reader_clean_hint">İri mətn və geniş sətir aralığı</string>
+    <string name="reader_auto_site">Bu saytı avtomatik tərcümə et</string>
+    <string name="reader_auto">%1$s · Yalnız bu vərəqdə</string>
+    <string name="reader_swap">Dillərin yerini dəyiş</string>
+    <string name="reader_scan">Ekranı skan et</string>
+    <string name="reader_file">Fayl aç</string>
+    <string name="reader_optional_app">İstəyə bağlı tətbiq</string>
     <string name="reader_select">Əvvəl mətn seçin.</string>
     <string name="reader_selection">Seçiləni tərcümə et</string>
     <string name="reader_bookmark">Əlfəcin</string>

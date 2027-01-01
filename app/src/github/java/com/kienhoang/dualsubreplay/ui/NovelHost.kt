@@ -1,17 +1,11 @@
 package com.kienhoang.dualsubreplay.ui
 
-import android.content.ComponentName
-import android.content.Intent
 import android.webkit.WebView
-import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.ui.theme.TextButton
@@ -24,7 +18,7 @@ internal class NovelController {
     val options = NovelOptions()
     val positions = linkedMapOf<String, Int>()
     val languages = mutableMapOf<String, Pair<String, String>>()
-    var host: String? = null
+    var host by mutableStateOf<String?>(null)
     var onDevice = false
 
     fun rememberLanguages(
@@ -43,44 +37,6 @@ internal class NovelController {
         if (url == pending) source = NovelSource(NovelKind.PAGE)
         pending = null
     }
-}
-
-@Composable
-internal fun NovelActions(
-    view: WebView,
-    session: WebBrowserSession,
-    dismiss: () -> Unit,
-) {
-    val controller = session.novel
-
-    fun open(source: NovelSource) {
-        dismiss()
-        session.setBilingualRead(false)
-        controller.options.mode = NovelMode.ORIGINAL
-        controller.source = source
-    }
-    val pick =
-        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            if (uri?.scheme == "content") open(NovelSource(NovelKind.FILE, uri))
-        }
-    TextButton(onClick = {
-        open(NovelSource(NovelKind.PAGE))
-    }, modifier = Modifier.testTag("novel_open")) { Text(stringResource(R.string.novel_reader)) }
-    TextButton(onClick = { open(NovelSource(NovelKind.SCREEN)) }) { Text(stringResource(R.string.novel_screen)) }
-    TextButton(onClick = {
-        pick.launch(arrayOf("text/plain", "application/epub+zip", "application/pdf", "image/*"))
-    }) { Text(stringResource(R.string.novel_file)) }
-    TextButton(onClick = {
-        dismiss()
-        val context = view.context
-        val launched =
-            listOf("com.parallelc.micts", "com.parallelc.micts.preview2").any { name ->
-                runCatching {
-                    context.startActivity(Intent.makeMainActivity(ComponentName(name, "com.parallelc.micts.ui.activity.MainActivity")))
-                }.isSuccess
-            }
-        if (!launched) Toast.makeText(context, R.string.novel_micts_missing, Toast.LENGTH_SHORT).show()
-    }) { Text(stringResource(R.string.novel_micts)) }
 }
 
 @Composable

@@ -47,7 +47,15 @@
     <string name="reader_done">페이지 번역 완료</string>
     <string name="reader_only">번역만</string>
     <string name="reader_clean">읽기 모드</string>
-    <string name="reader_auto">이 탭에서 %1$s 자동 번역</string>
+    <string name="reader_both_hint">원문 아래에 번역 표시</string>
+    <string name="reader_only_hint">번역만 표시(%1$s)</string>
+    <string name="reader_clean_hint">더 큰 글자와 넓은 줄 간격</string>
+    <string name="reader_auto_site">이 사이트 자동 번역</string>
+    <string name="reader_auto">%1$s · 이 탭에서만</string>
+    <string name="reader_swap">언어 바꾸기</string>
+    <string name="reader_scan">화면 스캔</string>
+    <string name="reader_file">파일 열기</string>
+    <string name="reader_optional_app">선택 사항인 외부 앱</string>
     <string name="reader_select">먼저 텍스트를 선택하세요.</string>
     <string name="reader_selection">선택 항목 번역</string>
     <string name="reader_bookmark">북마크</string>

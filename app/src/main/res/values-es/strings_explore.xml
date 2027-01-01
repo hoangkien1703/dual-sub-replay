@@ -47,7 +47,15 @@
     <string name="reader_done">Página traducida</string>
     <string name="reader_only">Solo traducción</string>
     <string name="reader_clean">Modo lectura</string>
-    <string name="reader_auto">Traducir %1$s en esta pestaña automáticamente</string>
+    <string name="reader_both_hint">Traducción debajo del original</string>
+    <string name="reader_only_hint">Solo la traducción (%1$s)</string>
+    <string name="reader_clean_hint">Texto más grande y más espaciado</string>
+    <string name="reader_auto_site">Traducir este sitio automáticamente</string>
+    <string name="reader_auto">%1$s · Solo en esta pestaña</string>
+    <string name="reader_swap">Intercambiar idiomas</string>
+    <string name="reader_scan">Escanear pantalla</string>
+    <string name="reader_file">Abrir archivo</string>
+    <string name="reader_optional_app">Aplicación opcional</string>
     <string name="reader_select">Primero selecciona texto.</string>
     <string name="reader_selection">Traducir selección</string>
     <string name="reader_bookmark">Guardar marcador</string>

@@ -113,6 +113,36 @@ class WebBrowserSessionTest {
         }
 
     @Test
+    fun readingChoicesAreStagedAndNeverToggleAnotherSite() =
+        runTest {
+            val session = WebBrowserSession(fakeActions(), this, "en", "vi") {}
+            session.autoHost = "books.example"
+            val draft = PageTranslationDraft(session, "other.example")
+            assertEquals(0, draft.mode)
+            assertEquals(false, draft.automatic)
+            draft.swap()
+            draft.mode = 2
+            draft.scale = 125
+            assertEquals("en", session.readerSource)
+            assertEquals(0, session.readerMode)
+            assertEquals(false, session.bilingualReadEnabled)
+            draft.applyTo(session)
+            assertEquals("vi", session.readerSource)
+            assertEquals("en", session.readerTarget)
+            assertEquals(2, session.readerMode)
+            assertEquals(125, session.readerScale)
+            assertEquals("books.example", session.autoHost)
+            assertTrue(session.bilingualReadEnabled)
+            draft.automatic = true
+            draft.applyTo(session)
+            assertEquals("other.example", session.autoHost)
+            draft.automatic = false
+            draft.applyTo(session)
+            assertNull(session.autoHost)
+            session.setBilingualRead(false)
+        }
+
+    @Test
     fun articleControlsAndPageLanguageAreIndependentOfVideoLanguages() =
         runTest(UnconfinedTestDispatcher()) {
             val session = WebBrowserSession(fakeActions(), this, "en", "vi") {}

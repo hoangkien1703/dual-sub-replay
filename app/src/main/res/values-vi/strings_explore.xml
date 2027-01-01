@@ -47,7 +47,15 @@
     <string name="reader_done">Đã dịch trang</string>
     <string name="reader_only">Chỉ bản dịch</string>
     <string name="reader_clean">Chế độ đọc</string>
-    <string name="reader_auto">Tự dịch %1$s trong thẻ này</string>
+    <string name="reader_both_hint">Bản dịch bên dưới bản gốc</string>
+    <string name="reader_only_hint">Chỉ hiện bản dịch (%1$s)</string>
+    <string name="reader_clean_hint">Chữ lớn và giãn dòng hơn</string>
+    <string name="reader_auto_site">Tự động dịch trang này</string>
+    <string name="reader_auto">%1$s · Chỉ trong thẻ này</string>
+    <string name="reader_swap">Đảo ngôn ngữ</string>
+    <string name="reader_scan">Quét màn hình</string>
+    <string name="reader_file">Mở tệp</string>
+    <string name="reader_optional_app">Ứng dụng tùy chọn</string>
     <string name="reader_select">Hãy chọn văn bản trên trang trước.</string>
     <string name="reader_selection">Dịch phần đã chọn</string>
     <string name="reader_bookmark">Đánh dấu</string>

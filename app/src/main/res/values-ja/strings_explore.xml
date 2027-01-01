@@ -47,7 +47,15 @@
     <string name="reader_done">翻訳済み</string>
     <string name="reader_only">翻訳のみ</string>
     <string name="reader_clean">リーダーモード</string>
-    <string name="reader_auto">このタブで %1$s を自動翻訳</string>
+    <string name="reader_both_hint">原文の下に訳文を表示</string>
+    <string name="reader_only_hint">訳文のみ表示（%1$s）</string>
+    <string name="reader_clean_hint">文字を大きくして行間を広げる</string>
+    <string name="reader_auto_site">このサイトを自動翻訳</string>
+    <string name="reader_auto">%1$s · このタブのみ</string>
+    <string name="reader_swap">言語を入れ替える</string>
+    <string name="reader_scan">画面をスキャン</string>
+    <string name="reader_file">ファイルを開く</string>
+    <string name="reader_optional_app">任意の外部アプリ</string>
     <string name="reader_select">先にテキストを選択してください。</string>
     <string name="reader_selection">選択範囲を翻訳</string>
     <string name="reader_bookmark">ブックマーク</string>
