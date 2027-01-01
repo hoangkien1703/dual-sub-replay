@@ -23,6 +23,13 @@ class HomePageMomentsTest {
     }
 
     @Test
+    fun aStartPageTabIsNotTheYouTubeHomePage() {
+        val home = DualSubUiState(browserUrl = YOUTUBE_HOME_URL, browserTabs = BrowserTabs().opened(YOUTUBE_HOME_URL)!!)
+        assertTrue(home.onYouTubeHome())
+        assertFalse(home.copy(browserTabs = home.browserTabs.opened("", startPage = true)!!).onYouTubeHome())
+    }
+
+    @Test
     fun aCardWaitsForTheHomePageThenStaysWhateverPageOpens() {
         // Nothing to show, or not on the home page yet: it waits.
         assertFalse(homeCardShows(ready = false, onHome = true, shownOnHome = false, putAway = false))

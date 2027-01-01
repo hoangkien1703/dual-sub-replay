@@ -38,4 +38,64 @@ class WebBrowserUrlTest {
         assertEquals("raiplay.it", webBrowserDisplayHost("https://www.raiplay.it/video/123"))
         assertEquals("bbc.com", webBrowserDisplayHost("https://m.bbc.com/news"))
     }
+
+    @Test
+    fun detectsMainYouTubePromptUrlsAndExcludesOtherHosts() {
+        assertTrue(isMainYouTubePromptUrl("https://m.youtube.com/"))
+        assertTrue(isMainYouTubePromptUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ"))
+        assertTrue(isMainYouTubePromptUrl("https://youtube.com/results?search_query=japanese"))
+        assertTrue(isMainYouTubePromptUrl("https://youtu.be/dQw4w9WgXcQ"))
+        assertFalse(isMainYouTubePromptUrl("https://accounts.google.com/ServiceLogin"))
+        assertFalse(isMainYouTubePromptUrl("https://accounts.youtube.com/RotateCookiesPage"))
+        assertFalse(isMainYouTubePromptUrl("https://music.youtube.com/watch?v=dQw4w9WgXcQ"))
+        assertFalse(isMainYouTubePromptUrl("https://studio.youtube.com/"))
+        assertFalse(isMainYouTubePromptUrl("https://www.google.com/search?q=youtube"))
+        assertFalse(isMainYouTubePromptUrl("javascript:alert(1)"))
+    }
+
+    @Test
+    fun buildsMainYouTubeRedirectUrlWithCanonicalVideoAndPosition() {
+        assertEquals(
+            "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=125s",
+            mainYouTubeRedirectUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ", positionMs = 125_400L),
+        )
+        assertEquals(
+            "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s",
+            mainYouTubeRedirectUrl("https://youtu.be/dQw4w9WgXcQ", positionMs = 42_000L),
+        )
+        assertEquals(
+            "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+            mainYouTubeRedirectUrl("https://m.youtube.com/watch?v=dQw4w9WgXcQ", positionMs = 2_000L),
+        )
+        assertEquals(
+            "https://m.youtube.com/results?search_query=japanese",
+            mainYouTubeRedirectUrl("https://m.youtube.com/results?search_query=japanese", positionMs = 90_000L),
+        )
+        assertEquals(
+            "https://www.youtube.com/",
+            mainYouTubeRedirectUrl("http://www.youtube.com/"),
+        )
+        assertEquals(null, mainYouTubeRedirectUrl("https://www.google.com/"))
+    }
+
+    @Test
+    fun aYouTubeLinkKeepsItsStartTimeAndPlaylist() {
+        assertEquals(
+            "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=90s",
+            mainYouTubeRedirectUrl("https://youtu.be/dQw4w9WgXcQ?t=90"),
+        )
+        assertEquals(
+            "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PL_abc-123&t=83s",
+            mainYouTubeRedirectUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PL_abc-123&index=2&t=1m23s"),
+        )
+        // Where the video is now wins over the link's old start time.
+        assertEquals(
+            "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=300s",
+            mainYouTubeRedirectUrl("https://youtu.be/dQw4w9WgXcQ?t=90", positionMs = 300_000L),
+        )
+        assertEquals(
+            "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+            mainYouTubeRedirectUrl("https://youtu.be/dQw4w9WgXcQ?list=%22%3E"),
+        )
+    }
 }

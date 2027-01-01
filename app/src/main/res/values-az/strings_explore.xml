@@ -96,6 +96,9 @@
     <string name="explore_length_under">%1$d dəqiqədən az</string>
     <string name="explore_length_between">%1$d–%2$d dəq</string>
     <string name="explore_length_over">%1$d dəqiqə və daha çox</string>
+    <string name="web_browser_use_main_youtube">Tam ikili altyazı üçün əsas YouTube-dan istifadə edin</string>
+    <string name="web_browser_open_in_youtube">Aç</string>
+    <string name="web_browser_dismiss_youtube_prompt">Bağla</string>
     <string name="novel_reader">Roman oxuyucusu</string>
     <string name="novel_screen">Ekrandakı şəkillərin mətnini oxu</string>
     <string name="novel_file">EPUB, TXT, PDF və ya şəkil aç</string>

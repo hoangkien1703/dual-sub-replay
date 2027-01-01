@@ -96,6 +96,9 @@
     <string name="explore_length_under">Menos de %1$d min</string>
     <string name="explore_length_between">%1$d–%2$d min</string>
     <string name="explore_length_over">%1$d min o más</string>
+    <string name="web_browser_use_main_youtube">Usa el YouTube principal para subtítulos dobles completos</string>
+    <string name="web_browser_open_in_youtube">Abrir</string>
+    <string name="web_browser_dismiss_youtube_prompt">Cerrar</string>
     <string name="novel_reader">Lector de novelas</string>
     <string name="novel_screen">Leer texto en imágenes de la pantalla</string>
     <string name="novel_file">Abrir EPUB, TXT, PDF o imagen</string>

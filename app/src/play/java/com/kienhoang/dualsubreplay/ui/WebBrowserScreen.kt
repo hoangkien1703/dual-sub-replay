@@ -20,5 +20,6 @@ internal fun WebBrowserScreen(
     onPageChanged: (String) -> Unit,
     onPageTitle: (String, String?) -> Unit,
     settings: WebVideoSettings,
+    onOpenInMainYouTube: (url: String, positionMs: Long, closeCurrentWebTab: Boolean) -> Unit = { _, _, _ -> },
     modifier: Modifier = Modifier,
 ) = Unit

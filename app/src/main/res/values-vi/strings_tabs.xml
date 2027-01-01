@@ -28,4 +28,13 @@
     <string name="tabs_different_accounts_description">Thêm “Thẻ mới với tài khoản khác” trong mục Thẻ. Tài khoản 2 và 3 mỗi tài khoản giữ đăng nhập Google riêng; Tài khoản 1 là tài khoản bạn vẫn dùng. Tắt: mọi thẻ dùng Tài khoản 1.</string>
     <string name="tabs_different_accounts_unsupported">Dùng nhiều tài khoản Google cần Android System WebView mới hơn. Hãy cập nhật nó trên Google Play để dùng.</string>
     <string name="tabs_name_web_browser">Trình duyệt web</string>
+    <string name="tabs_new_tab_default_title">Thẻ mới sẽ mở</string>
+    <string name="tabs_new_tab_default_description">Chọn trang mở khi chạm Thẻ mới. Nhấn giữ Thẻ mới để chọn tùy chọn khác bất cứ lúc nào.</string>
+    <string name="tabs_new_tab_start_page">Trang bắt đầu</string>
+    <string name="tabs_new_tab_more_options">Thêm tùy chọn thẻ mới</string>
+    <string name="tabs_start_youtube_title">YouTube</string>
+    <string name="tabs_start_youtube_body">Xem video với phụ đề song ngữ</string>
+    <string name="tabs_start_web_body">Đọc light novel, bài viết hoặc xem video trên web</string>
+    <string name="tabs_start_bookmarks">Dấu trang</string>
+    <string name="tabs_start_go">Mở</string>
 </resources>

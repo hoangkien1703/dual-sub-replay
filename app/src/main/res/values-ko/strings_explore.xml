@@ -96,6 +96,9 @@
     <string name="explore_length_under">%1$d분 미만</string>
     <string name="explore_length_between">%1$d~%2$d분</string>
     <string name="explore_length_over">%1$d분 이상</string>
+    <string name="web_browser_use_main_youtube">전체 이중 자막을 사용하려면 기본 YouTube에서 여세요</string>
+    <string name="web_browser_open_in_youtube">열기</string>
+    <string name="web_browser_dismiss_youtube_prompt">닫기</string>
     <string name="novel_reader">소설 리더</string>
     <string name="novel_screen">화면 이미지의 글자 읽기</string>
     <string name="novel_file">EPUB, TXT, PDF 또는 이미지 열기</string>

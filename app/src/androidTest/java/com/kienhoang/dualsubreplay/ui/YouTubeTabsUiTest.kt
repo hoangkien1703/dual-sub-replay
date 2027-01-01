@@ -28,11 +28,14 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextClearance
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.platform.app.InstrumentationRegistry
 import com.kienhoang.dualsubreplay.ui.theme.DualSubTheme
@@ -54,7 +57,11 @@ class YouTubeTabsUiTest {
     @Before fun foldTheTabList() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         WebTabIcons.clear(context)
-        studyPreferences(context).edit().remove(DRAWER_TABS_OPEN_PREFERENCE).commit()
+        studyPreferences(context)
+            .edit()
+            .remove(DRAWER_TABS_OPEN_PREFERENCE)
+            .remove(NEW_TAB_DEFAULT_PREFERENCE)
+            .commit()
         context
             .getSharedPreferences("dual_sub_preferences", 0)
             .edit()
@@ -65,6 +72,7 @@ class YouTubeTabsUiTest {
     @After fun clearThemeOverride() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         WebTabIcons.clear(context)
+        studyPreferences(context).edit().remove(NEW_TAB_DEFAULT_PREFERENCE).commit()
         context
             .getSharedPreferences("dual_sub_preferences", 0)
             .edit()
@@ -507,6 +515,173 @@ class YouTubeTabsUiTest {
         compose.runOnIdle { tabs = tabs.withActiveUrl("https://google.com/") }
         compose.waitForIdle()
         compose.onNodeWithTag("browser_tab_web_logo_3", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun newTabStartPageOffersYouTubeWebSearchAndBookmarksInDarkAndLightThemes() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        WebTabIcons.put("syosetu.com", syntheticOpaqueLogo())
+        val openedYouTube = mutableListOf<String>()
+        val openedWeb = mutableListOf<String>()
+        val bookmarks = listOf("https://syosetu.com/novel/123", "https://nhk.or.jp/news/easy")
+        compose.setContent {
+            DualSubTheme {
+                NewTabStartPage(
+                    onOpenYouTube = { openedYouTube += it },
+                    onOpenWeb = { openedWeb += it },
+                    initialBookmarks = bookmarks,
+                    modifier = Modifier.fillMaxSize().safeDrawingPadding(),
+                )
+            }
+        }
+        compose.onNodeWithTag("new_tab_start_page").assertIsDisplayed()
+        compose.onNodeWithTag("start_page_youtube").assertIsDisplayed()
+        compose.onNodeWithTag("start_page_web").assertIsDisplayed()
+        compose.onNodeWithTag("start_page_bookmarks").assertIsDisplayed()
+        saveUiEvidence("start-page-dark")
+
+        compose.runOnIdle {
+            context
+                .getSharedPreferences("dual_sub_preferences", 0)
+                .edit()
+                .putString(APP_COLOR_THEME_PREFERENCE, AppColorThemeOption.LIGHT.key)
+                .commit()
+        }
+        compose.waitForIdle()
+        saveUiEvidence("start-page-light")
+
+        compose.onNodeWithTag("start_page_youtube").performClick()
+        compose.onNodeWithTag("start_page_web").performClick()
+        compose.onNodeWithTag("start_page_search").performTextInput("japanese light novel")
+        compose.onNodeWithTag("start_page_search_go").performClick()
+        compose.onNodeWithTag("start_page_search").performTextClearance()
+        compose.onNodeWithTag("start_page_search").performTextInput("https://youtu.be/dQw4w9WgXcQ")
+        compose.onNodeWithTag("start_page_search_go").performClick()
+        compose.onNodeWithTag("start_page_bookmark_syosetu.com/novel/123").performClick()
+        compose.runOnIdle {
+            assertEquals(listOf(YOUTUBE_HOME_URL, "https://www.youtube.com/watch?v=dQw4w9WgXcQ"), openedYouTube)
+            assertEquals(
+                listOf(
+                    WEB_BROWSER_HOME_URL,
+                    "https://www.google.com/search?q=japanese+light+novel",
+                    "https://syosetu.com/novel/123",
+                ),
+                openedWeb,
+            )
+        }
+    }
+
+    @Test
+    fun newTabDefaultSettingAndLongPressMenuControlNewTabBehavior() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val prefs = studyPreferences(context)
+        var startOpens = 0
+        var youtubeOpens = 0
+        val siteOpens = mutableListOf<String>()
+        val siteAccounts = mutableListOf<Int>()
+        val actions =
+            BrowserTabActions(
+                openNew = {
+                    youtubeOpens++
+                    true
+                },
+                openStartPage = {
+                    startOpens++
+                    true
+                },
+                openSite = { url, account ->
+                    siteOpens += url
+                    siteAccounts += account
+                    true
+                },
+            )
+        compose.setContent {
+            DualSubTheme {
+                AppNavigation(
+                    onPractice = {},
+                    onSettings = {},
+                    tabs = twoTabs(),
+                    differentTabAccounts = true,
+                    tabActions = actions,
+                ) { menu -> menu() }
+            }
+        }
+        compose.onNodeWithTag("navigation_menu_button").performClick()
+        compose.onNodeWithTag("open_tabs").performClick()
+
+        // Default opens Start page.
+        compose.onNodeWithTag("new_tab").performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(1, startOpens) }
+
+        // Long-press shows the quick menu with Start page, YouTube, and Browse the web.
+        compose.onNodeWithTag("navigation_menu_button").performClick()
+        compose.onNodeWithTag("new_tab").performScrollTo().performTouchInput { longClick() }
+        compose.onNodeWithTag("new_tab_choice_start_page").assertIsDisplayed()
+        compose.onNodeWithTag("new_tab_choice_youtube").assertIsDisplayed()
+        compose.onNodeWithTag("new_tab_choice_web_browser").assertIsDisplayed()
+        saveUiEvidence("tabs-new-tab-quick-menu")
+        compose.onNodeWithTag("new_tab_choice_web_browser").performClick()
+        compose.runOnIdle { assertEquals(listOf(WEB_BROWSER_HOME_URL), siteOpens) }
+
+        // Changing the setting to YouTube makes tap open YouTube directly.
+        compose.runOnIdle {
+            prefs.edit().putString(NEW_TAB_DEFAULT_PREFERENCE, NewTabDefault.YOUTUBE.storageValue).commit()
+        }
+        compose.onNodeWithTag("navigation_menu_button").performClick()
+        compose.onNodeWithTag("new_tab").performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(1, youtubeOpens) }
+
+        // Changing the setting to Browse the web makes tap open Google directly.
+        compose.runOnIdle {
+            prefs.edit().putString(NEW_TAB_DEFAULT_PREFERENCE, NewTabDefault.WEB_BROWSER.storageValue).commit()
+        }
+        compose.onNodeWithTag("navigation_menu_button").performClick()
+        compose.onNodeWithTag("new_tab").performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(listOf(WEB_BROWSER_HOME_URL, WEB_BROWSER_HOME_URL), siteOpens) }
+
+        // "New tab with another account" keeps the picked account in Browse the web too.
+        compose.onNodeWithTag("navigation_menu_button").performClick()
+        compose.onNodeWithTag("new_tab_other_account").performScrollTo().performClick()
+        compose.onNodeWithTag("new_tab_account_2").performClick()
+        compose.runOnIdle { assertEquals(listOf(MAIN_TAB_ACCOUNT, MAIN_TAB_ACCOUNT, 2), siteAccounts) }
+    }
+
+    @Test
+    fun webYouTubePromptBarShowsInDarkAndLightAndTriggersOpenOrDismiss() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        var opened = 0
+        var dismissed = 0
+        compose.setContent {
+            DualSubTheme {
+                androidx.compose.material3.Surface(Modifier.fillMaxSize()) {
+                    Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+                        WebYouTubePromptBar(
+                            onOpen = { opened++ },
+                            onDismiss = { dismissed++ },
+                        )
+                    }
+                }
+            }
+        }
+        compose.onNodeWithTag("web_youtube_prompt_bar").assertIsDisplayed()
+        saveUiEvidence("web-youtube-prompt-dark")
+
+        compose.runOnIdle {
+            context
+                .getSharedPreferences("dual_sub_preferences", 0)
+                .edit()
+                .putString(APP_COLOR_THEME_PREFERENCE, AppColorThemeOption.LIGHT.key)
+                .commit()
+        }
+        compose.waitForIdle()
+        saveUiEvidence("web-youtube-prompt-light")
+
+        compose.onNodeWithTag("web_youtube_prompt_open").performClick()
+        compose.onNodeWithTag("web_youtube_prompt_dismiss").performClick()
+        compose.runOnIdle {
+            assertEquals(1, opened)
+            assertEquals(1, dismissed)
+        }
     }
 
     private fun syntheticVideoThumbnail(): ImageBitmap {

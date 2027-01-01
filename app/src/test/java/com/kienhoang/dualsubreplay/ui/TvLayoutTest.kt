@@ -133,6 +133,10 @@ class TvLayoutTest {
         assertEquals(2L, tvYouTubePageTab(tabs, videoOpen = false))
         assertNull(tvYouTubePageTab(BrowserTabs(listOf(video), activeId = 2), videoOpen = true))
         assertNull(tvYouTubePageTab(BrowserTabs(), videoOpen = false))
+        val start = BrowserTab(id = 3, url = "", startPage = true)
+        val website = BrowserTab(id = 4, url = "https://example.com/", webBrowser = true)
+        assertNull("A Start page is not YouTube's page", tvYouTubePageTab(BrowserTabs(listOf(video, start), 3), videoOpen = false))
+        assertEquals(1L, tvYouTubePageTab(BrowserTabs(listOf(start, website, home), activeId = 4), videoOpen = false))
     }
 
     @Test

@@ -28,4 +28,13 @@
     <string name="tabs_different_accounts_description">在“标签页”下添加“用其他账号打开新标签页”。账号 2 和 3 各自保留自己的 Google 登录；账号 1 是你平常用的账号。关闭时：所有标签页都使用账号 1。</string>
     <string name="tabs_different_accounts_unsupported">使用不同的 Google 账号需要较新的 Android System WebView。请在 Google Play 中更新后使用。</string>
     <string name="tabs_name_web_browser">网页浏览器</string>
+    <string name="tabs_new_tab_default_title">新标签页默认打开</string>
+    <string name="tabs_new_tab_default_description">选择点按“新标签页”时打开的内容。长按“新标签页”可随时选择其他选项。</string>
+    <string name="tabs_new_tab_start_page">起始页</string>
+    <string name="tabs_new_tab_more_options">更多新标签页选项</string>
+    <string name="tabs_start_youtube_title">YouTube</string>
+    <string name="tabs_start_youtube_body">使用双语字幕观看视频</string>
+    <string name="tabs_start_web_body">阅读轻小说、文章或观看网页视频</string>
+    <string name="tabs_start_bookmarks">收藏</string>
+    <string name="tabs_start_go">前往</string>
 </resources>

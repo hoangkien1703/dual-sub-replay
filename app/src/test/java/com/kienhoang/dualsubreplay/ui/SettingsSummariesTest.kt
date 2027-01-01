@@ -172,7 +172,17 @@ class SettingsSummariesTest {
             listOf(value(R.string.ads_skip_ads_title, on = true), value(R.string.ads_skip_sponsors_title, on = false)),
             summary(MoreSettingsSection.ADS, state),
         )
-        assertEquals(listOf(value(R.string.tabs_different_accounts_title, on = true)), summary(MoreSettingsSection.TABS, state))
+        assertEquals(
+            listOf(
+                SummaryPart.Value(R.string.tabs_new_tab_default_title, R.string.tabs_new_tab_start_page),
+                value(R.string.tabs_different_accounts_title, on = true),
+            ),
+            settingsSectionSummary(MoreSettingsSection.TABS, state, playStore = false),
+        )
+        assertEquals(
+            listOf(value(R.string.tabs_different_accounts_title, on = true)),
+            settingsSectionSummary(MoreSettingsSection.TABS, state, playStore = true),
+        )
         assertEquals(listOf(SummaryPart.Label(R.string.settings_color_navy)), summary(MoreSettingsSection.COLORS, state))
         assertEquals(listOf(value(R.string.updates_auto_title, on = true)), summary(MoreSettingsSection.UPDATES, state))
         assertEquals(listOf(value(R.string.tv_layout_title, on = true)), summary(MoreSettingsSection.BETA, state))
