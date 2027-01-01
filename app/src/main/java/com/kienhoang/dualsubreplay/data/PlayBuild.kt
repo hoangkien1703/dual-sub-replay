@@ -18,7 +18,9 @@ import com.kienhoang.dualsubreplay.BuildConfig
  *   YouTube's Innertube search: the Play build uses player-loaded captions and the transcript panel
  *   (docs/specs/2026-12-17-play-page-captions-only.md),
  * - Explore's files from the phone, website browser and mods: Explore has its YouTube videos only
- *   (docs/specs/2026-12-31-explore-shelves-in-play-build.md).
+ *   (docs/specs/2026-12-31-explore-shelves-in-play-build.md),
+ * - Mozilla's offline translation engine and its six languages, until the library is rebuilt from source
+ *   (docs/specs/2027-01-01-play-without-mozilla-engine.md).
  *
  * Each part of the app asks the small function next to its own code, with this value as the default,
  * so unit tests can check both builds. GitHub-only implementations live in `src/github/java` (compiled

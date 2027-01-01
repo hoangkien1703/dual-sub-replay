@@ -10,20 +10,3 @@ THIS SERVICE MAY CONTAIN TRANSLATIONS POWERED BY GOOGLE. GOOGLE DISCLAIMS ALL WA
 
 Read the text on the video uses Google ML Kit text recognition through Google Play services,
 under the same ML Kit Terms of Service and Google APIs Terms of Service.
-
-EXTRA OFFLINE LANGUAGES (MOZILLA FIREFOX TRANSLATIONS / BERGAMOT)
-
-On 64-bit devices, offline translation for Azerbaijani, Bosnian, Basque, Malayalam, Serbian, and
-Uyghur uses Mozilla's Bergamot engine with Firefox Translations models downloaded on demand from
-Firefox Remote Settings (https://firefox.settings.services.mozilla.com/). Source and build script:
-app/src/main/cpp/ and tools/build_bergamot.sh in https://github.com/hoangkien1703/dual-sub-replay.
-
-Components compiled into libdualsub_bergamot.so:
-- Bergamot translator (mozilla/translations): Mozilla Public License 2.0
-  (https://www.mozilla.org/en-US/MPL/2.0/)
-- Mozilla Firefox Translations models (downloaded on demand): Mozilla Public License 2.0
-- Marian NMT (marian-fork): MIT License
-- ssplit-cpp: Apache License 2.0
-- SentencePiece: Apache License 2.0
-- Ruy: Apache License 2.0
-- PCRE2 (10.44): BSD-3-Clause with the PCRE2 exception

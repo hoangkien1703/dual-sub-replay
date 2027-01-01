@@ -25,6 +25,18 @@ class TranslationEngineTest {
         assertEquals(true, TranslationLanguages.availableTarget("vi", playStore = true))
     }
 
+    @Test fun playHasNoMozillaEngineButKeepsTraditionalChinese() {
+        assertEquals(false, BergamotNative.isSupported(playStore = true))
+        assertEquals(true, BergamotNative.isSupported(playStore = false))
+        val playLanguages =
+            TranslationLanguages
+                .choices(playStore = true, bergamotSupported = BergamotNative.isSupported(playStore = true))
+                .map { it.code }
+        assertEquals(60, playLanguages.size)
+        assertEquals(true, TRADITIONAL_CHINESE in playLanguages)
+        assertEquals(emptyList<String>(), playLanguages.filter { it in BERGAMOT_EXTRA_LANGUAGES })
+    }
+
     @Test fun googleIsTheDefault() {
         assertEquals(TranslationEngine.GOOGLE_WEB, storedTranslationEngine(null))
         assertEquals(TranslationEngine.GOOGLE_WEB, storedTranslationEngine("unknown"))

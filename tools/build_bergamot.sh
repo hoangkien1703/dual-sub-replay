@@ -79,5 +79,5 @@ build_abi() {
   "$READELF_BIN" -l "${out_dir}/libdualsub_bergamot.so" | grep "LOAD"
 }
 
-build_abi "arm64-v8a" "${REPO_ROOT}/app/src/main/jniLibs/arm64-v8a"
+build_abi "arm64-v8a" "${REPO_ROOT}/app/src/github/jniLibs/arm64-v8a"
 build_abi "x86_64" "${REPO_ROOT}/app/src/debug/jniLibs/x86_64"

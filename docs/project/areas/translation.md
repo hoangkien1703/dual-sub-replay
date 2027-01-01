@@ -10,7 +10,8 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
   `BackgroundLoaded`) for offline Traditional Chinese (`zh-TW`) and Mozilla's Bergamot engine
   (`translation/BergamotCatalog.kt`, `BergamotModelStore.kt`, `BergamotNative.kt`, `BergamotTranslator.kt`,
   `Releasable` via `BackgroundMemory`) for 6 extra offline languages (`az`, `bs`, `eu`, `ml`, `sr`, `ug`) on
-  64-bit devices (66 offline languages total; 60 on 32-bit devices). Extra Mozilla models download on demand
+  64-bit devices in the GitHub build only (66 offline languages total; 60 on 32-bit devices and in the Google
+  Play build, [spec](../../specs/2027-01-01-play-without-mozilla-engine.md)). Extra Mozilla models download on demand
   from Firefox Remote Settings with SHA-256 verification into `filesDir/translation-models/` (excluded from
   backups and device transfers), and pairs without English pivot cleanly through English with ML Kit.
   `ui/PlaybackTranslation.kt` and `TranslationCoordinator.kt`

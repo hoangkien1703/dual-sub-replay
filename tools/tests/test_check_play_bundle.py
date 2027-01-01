@@ -159,6 +159,13 @@ class PlayBundleTests(unittest.TestCase):
         strings = check_play_bundle.dex_strings(make_dex(kept))
         self.assertEqual([], check_play_bundle.dex_problems(strings, "base/dex/classes.dex"))
 
+    def test_mozilla_translation_engine_is_caught(self):
+        names = ["base/lib/arm64-v8a/libtranslate_jni.so", "base/lib/arm64-v8a/libdualsub_bergamot.so"]
+        problems = check_play_bundle.native_problems(names)
+        self.assertEqual(1, len(problems))
+        self.assertIn("libdualsub_bergamot.so", problems[0])
+        self.assertEqual([], check_play_bundle.native_problems(names[:1]))
+
     def test_empty_archive_without_dex_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             bundle = Path(tmp) / "empty.aab"

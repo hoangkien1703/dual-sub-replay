@@ -2,6 +2,7 @@ package com.kienhoang.dualsubreplay.translation
 
 import android.os.Build
 import com.kienhoang.dualsubreplay.BuildConfig
+import com.kienhoang.dualsubreplay.data.IS_PLAY_BUILD
 
 /** Native inference operations for Mozilla Bergamot, abstracted so unit tests can run on the JVM. */
 internal interface BergamotEngine {
@@ -24,23 +25,25 @@ internal interface BergamotEngine {
 /**
  * JNI bridge to `app/src/main/cpp/bergamot_jni.cpp`.
  *
- * Prebuilt `libdualsub_bergamot.so` is bundled for 64-bit devices (`arm64-v8a` in release/Play and
- * `x86_64` in debug emulator tests). On 32-bit-only (`armeabi-v7a`) devices [isSupported] returns
- * false so the app gracefully falls back to ML Kit's 59 languages plus Traditional Chinese.
+ * Prebuilt `libdualsub_bergamot.so` is bundled for 64-bit devices in the GitHub build (`arm64-v8a`
+ * from `src/github/jniLibs`, `x86_64` in debug emulator tests). In the Google Play build, which has no
+ * such library, and on 32-bit-only (`armeabi-v7a`) devices [isSupported] returns false, so the app
+ * falls back to ML Kit's 59 languages plus Traditional Chinese.
  */
 internal object BergamotNative {
     @Volatile
     private var loaded: Boolean? = null
 
     /**
-     * Whether this device's CPU supports the bundled 64-bit Bergamot library. Checks ABI metadata
+     * Whether this build has the 64-bit Bergamot library and this device's CPU supports it. Checks ABI metadata
      * only so startup, Settings, and non-Bergamot playback never pay the CPU/RAM cost of loading
      * the native library; [ensureLoaded] loads it lazily on first Bergamot translation.
      *
      * On JVM unit tests (`Build.SUPPORTED_ABIS == null`) returns true so tests cover the 64-bit
      * catalog and routing; pass `bergamotSupported = false` to test 32-bit behavior.
      */
-    fun isSupported(): Boolean {
+    fun isSupported(playStore: Boolean = IS_PLAY_BUILD): Boolean {
+        if (playStore) return false
         loaded?.let { return it }
         val abis = Build.SUPPORTED_ABIS
         if (abis == null || abis.isEmpty()) return true
