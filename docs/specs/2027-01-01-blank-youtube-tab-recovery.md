@@ -25,7 +25,7 @@ Implemented (owner request on [#649](https://github.com/hoangkien1703/dual-sub-r
 - Behavior before / after:
   - Before: returning to a busy watch tab could stay black past 5 s, trigger an `onPause`/`onResume`/`reload` hiccup, and take 10+ s to settle.
   - After: while `ytm-header .ghost-header` is visible and `ytm-mobile-topbar-renderer` is absent (for at most 15 s after the first idle request, and never while `document.hidden`), `window.requestIdleCallback` caps its timeout to a 250 ms rolling wait budget (floor `1 ms`, since `timeout: 0` disables timeouts per spec). Once the top bar renders (or the 15 s window expires), the wrapper becomes a direct pass-through.
-  - `BlankPageRepair` keeps its one-reload guard (never reloads in circles) and only runs the `onPause`/`onResume`/`dispatchWindowVisibilityChanged` surface wake when `frames == 0 || !viewShown`.
+  - `BlankPageRepair` keeps its one-reload guard (never reloads in circles) and only runs the `onPause`/`onResume`/`dispatchWindowVisibilityChanged` surface wake when no new frame came since the last look or `!viewShown`.
   - Problem log lines remain privacy-safe (fixed words and counts only, never URLs, video IDs, titles, or error text).
 - Relevant invariants ([docs/project/areas/player.md](../project/areas/player.md)):
   - Single WebView (`SingleYouTubePage`), works identically in both GitHub and Google Play builds (`tools/check_play_bundle.py` clean).
@@ -40,7 +40,7 @@ Implemented (owner request on [#649](https://github.com/hoangkien1703/dual-sub-r
 2. Install `WEB_SHELL_IDLE_WAKE_SCRIPT` at document start in `SingleYouTubePage` (`YouTubeBrowserScreen.kt`), with a safe `onPageFinished` fallback for WebViews without `DOCUMENT_START_SCRIPT`.
 3. Extend `WEB_PAGE_SHELL_SCRIPT`, `PageShell`, and `BlankPageWatch` (`BlankPageRepair.kt`):
    - Return whitelisted `data` (`waiting` / `used` / `none`), `idle`, and `errors` counts and log them in `Blank YouTube page` entries.
-   - Split `BlankPageStep.RELOAD` (frames already moving on a visible WebView -> `reload()` only) from `BlankPageStep.WAKE_AND_RELOAD` (`frames == 0 || !viewShown` -> `onPause(); onResume(); dispatchWindowVisibilityChanged(View.VISIBLE); reload()`).
+   - Split `BlankPageStep.RELOAD` (frames already moving on a visible WebView -> `reload()` only) from `BlankPageStep.WAKE_AND_RELOAD` (no new frame since the last look, or `!viewShown` -> `onPause(); onResume(); dispatchWindowVisibilityChanged(View.VISIBLE); reload()`).
 4. Add regression tests that fail without the fix:
    - Unit tests in `BlankPageWatchTest.kt` (wake vs plain reload decision, script origin/bounds checks, whitelisted diagnostic parsing and `problemCode` preservation).
    - Offline WebView device test in `BlankPageRepairTest.kt` simulating busy `requestAnimationFrame` frames + two-stage `requestIdleCallback({ timeout: 3000 })` cancelled every 100 ms: verifies hydration on the first load (`loads == 1`, zero reloads, zero blank-page logs).
@@ -80,3 +80,9 @@ Implemented (owner request on [#649](https://github.com/hoangkien1703/dual-sub-r
   - **Passed (local VM):** `python3 -m unittest discover -s tools/tests -p 'test_*.py' -v` (302 tests OK, 8 skipped), `python3 tools/check_agent_docs.py` (OK), Play forbidden-marker check on modified Kotlin files (0 hits).
   - **Deferred to PR CI (local VM cannot reach Maven/Gradle plugin repos):** `./gradlew formatCheck complexityCheck testDebugUnitTest lintDebug assembleDebug assembleDebugAndroidTest`, `build-play-bundle` (`check_play_bundle.py`), and `managed-device-tests` (`BlankPageRepairTest`, `PageCpuUseTest`).
   - **Not run yet:** live YouTube on owner's OnePlus PKG110 (Android 17) via the PR preview APK.
+- Review follow-up 2027-01-01 (Claude): the surface wake now depends on a new frame since the last look, not on
+  `frames == 0`, so a page whose frames stop after the first few still gets the 2026-12-24 recovery. On the live watch
+  page (signed out, mobile page in a desktop test browser, one run each): with 18 ms of work per frame it filled in
+  after 7.2 s without the script and 1.2 s with it; with the processor slowed 15 times, 6.4 s and 4.7 s; without
+  frames it stayed empty both ways. In the GitHub build the page is always told it is visible, so there the 15 s limit,
+  not `document.hidden`, is what bounds the script.

@@ -39,7 +39,7 @@ class BlankPageWatchTest {
     fun aVisiblePageDrawingFramesReloadsWithoutSurfaceWake() {
         val drawing = PageShell(empty = true, loaded = true, frames = 4, data = "waiting", idleWakes = 2, errors = 1)
         watch.onPageStarted(0)
-        (1..4).forEach { assertEquals(BlankPageStep.LOOK_AGAIN, look(drawing, it)) }
+        (1..4).forEach { assertEquals(BlankPageStep.LOOK_AGAIN, look(drawing.copy(frames = it - 1), it)) }
         assertEquals(BlankPageStep.RELOAD, look(drawing, 5))
         assertEquals(
             listOf("empty page reloaded; frames 4, loaded yes, view shown yes, data waiting, idle 2, errors 1, 5 s after opening"),
@@ -52,6 +52,14 @@ class BlankPageWatchTest {
         hiddenWatch.onPageStarted(0)
         assertEquals(BlankPageStep.LOOK_AGAIN, hiddenWatch.onLook(drawing, 1_000L, viewShown = false))
         assertEquals(BlankPageStep.WAKE_AND_RELOAD, hiddenWatch.onLook(drawing, 5_000L, viewShown = false))
+    }
+
+    @Test
+    fun aPageWhoseFramesStoppedPartWayStillWakesTheSurface() {
+        val stopped = PageShell(empty = true, loaded = true, frames = 2)
+        watch.onPageStarted(0)
+        (1..4).forEach { assertEquals(BlankPageStep.LOOK_AGAIN, look(stopped, it)) }
+        assertEquals(BlankPageStep.WAKE_AND_RELOAD, look(stopped, 5))
     }
 
     @Test

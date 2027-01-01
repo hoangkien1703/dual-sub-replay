@@ -176,6 +176,7 @@ internal class BlankPageWatch(
     private var openedAt = 0L
     private var emptySince: Long? = null
     private var loadedSince: Long? = null
+    private var lastFrames = 0
     private var reloaded = false
     private var gaveUp = false
 
@@ -188,6 +189,7 @@ internal class BlankPageWatch(
     fun restartWait() {
         emptySince = null
         loadedSince = null
+        lastFrames = 0
     }
 
     fun onLook(
@@ -205,6 +207,9 @@ internal class BlankPageWatch(
             return BlankPageStep.DONE
         }
         if (gaveUp) return BlankPageStep.DONE
+        // Frames can also stop after the first few, so only a new one since the last look counts.
+        val drawing = page.frames > lastFrames
+        lastFrames = page.frames
         val since = emptySince ?: now.also { emptySince = it }
         val loaded = if (page.loaded) loadedSince ?: now.also { loadedSince = it } else null
         val stuck = (loaded != null && now - loaded >= EMPTY_AFTER_LOAD_MS) || now - since >= EMPTY_WHILE_LOADING_MS
@@ -218,7 +223,7 @@ internal class BlankPageWatch(
         }
         report("empty page reloaded; $facts")
         reloaded = true
-        return if (page.frames == 0 || !viewShown) BlankPageStep.WAKE_AND_RELOAD else BlankPageStep.RELOAD
+        return if (drawing && viewShown) BlankPageStep.RELOAD else BlankPageStep.WAKE_AND_RELOAD
     }
 
     private fun formatFacts(
@@ -269,7 +274,7 @@ internal fun BlankPageRepair(
 }
 
 /**
- * Loads the page again; when [wakeSurface] is true (no frames or hidden window), tells WebView anew
+ * Loads the page again; when [wakeSurface] is true (no new frames or a hidden view), tells WebView anew
  * that its page is on screen first so it draws frames again. Called only while the app is on screen.
  */
 internal fun WebView.wakeAndReload(wakeSurface: Boolean = true) {
