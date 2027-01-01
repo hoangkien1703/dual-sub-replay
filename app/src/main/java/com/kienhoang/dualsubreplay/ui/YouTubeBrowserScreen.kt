@@ -645,6 +645,7 @@ internal fun SingleYouTubePage(
                 WebViewCompat.addDocumentStartJavaScript(this, WEB_SEARCH_ON_TOP_SCRIPT, VIDEO_SITE_DOCUMENT_START_ORIGINS)
                 WebViewCompat.addDocumentStartJavaScript(this, WEB_FULLSCREEN_TAP_SCRIPT, VIDEO_SITE_DOCUMENT_START_ORIGINS)
                 WebViewCompat.addDocumentStartJavaScript(this, WEB_AUTO_UNMUTE_SCRIPT, VIDEO_SITE_DOCUMENT_START_ORIGINS)
+                WebViewCompat.addDocumentStartJavaScript(this, WEB_SHELL_IDLE_WAKE_SCRIPT, VIDEO_SITE_DOCUMENT_START_ORIGINS)
                 WebViewCompat.addDocumentStartJavaScript(this, WEB_PLAYBACK_SNAPSHOT_INSTALL_SCRIPT, VIDEO_SITE_DOCUMENT_START_ORIGINS)
             }
 
@@ -764,6 +765,7 @@ internal fun SingleYouTubePage(
                         view.evaluateJavascript(WEB_SEARCH_ON_TOP_SCRIPT, null)
                         view.evaluateJavascript(WEB_FULLSCREEN_TAP_SCRIPT, null)
                         view.evaluateJavascript(WEB_AUTO_UNMUTE_SCRIPT, null)
+                        view.evaluateJavascript(WEB_SHELL_IDLE_WAKE_SCRIPT, null)
                         view.evaluateJavascript(webCaptionTrackSyncScript(currentCaptionTrackTarget), null)
                         view.evaluateJavascript(
                             webLiveCaptionConfigurationScript(currentLiveCaptionCaptureEnabled),
@@ -892,9 +894,9 @@ internal fun SingleYouTubePage(
         loads = pageLoads,
         onScreen = onScreen,
         videoFullscreen = fullscreenSession != null,
-        onReload = {
+        onReload = { wakeSurface ->
             resumeKeeper.expectReload()
-            webView.wakeAndReload()
+            webView.wakeAndReload(wakeSurface)
         },
     )
     DisposableEffect(webView) {
