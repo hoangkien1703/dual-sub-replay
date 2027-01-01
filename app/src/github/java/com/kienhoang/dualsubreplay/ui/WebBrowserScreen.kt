@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,7 +36,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -45,10 +43,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -97,10 +93,8 @@ import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.data.WordTap
 import com.kienhoang.dualsubreplay.translation.TranslationLanguages
-import com.kienhoang.dualsubreplay.ui.theme.Button
 import com.kienhoang.dualsubreplay.ui.theme.FilterChip
 import com.kienhoang.dualsubreplay.ui.theme.IconButton
-import com.kienhoang.dualsubreplay.ui.theme.OutlinedButton
 import com.kienhoang.dualsubreplay.ui.theme.TextButton
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.json.JSONTokener
@@ -328,6 +322,7 @@ private fun WebBrowserLifecycle(
     canGoBack: Boolean,
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
+    session.novel.onDevice = !state.translatesWithGoogle()
     LaunchedEffect(state.sourcePreference, state.targetLanguage) {
         session.updateLanguages(state.sourcePreference, state.targetLanguage)
     }
@@ -445,6 +440,7 @@ private fun WebBrowserContent(
             active = fullscreenSession == null,
         ) {
             AndroidView(factory = { webView }, modifier = Modifier.fillMaxSize())
+            if (webView is ReadingWebView) WebTextSelection(webView, session)
         }
         if (fullscreenSession != null) {
             Dialog(
@@ -501,7 +497,7 @@ private fun createGeneralWebView(
     // The page that finished loading last. WebView asks for a page's logo only then, so a logo belongs to it, not to
     // view.url or the page that started last: both can already be the next site.
     var loadedUrl: String? = null
-    return WebView(context).apply {
+    return ReadingWebView(context).apply {
         useTabAccount(account)
         layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         configureGeneralWebSettings(settings)
@@ -509,6 +505,7 @@ private fun createGeneralWebView(
         cookies.setAcceptThirdPartyCookies(this, true)
         addJavascriptInterface(WebBrowserJsBridge(mainHandler, session), WEB_BROWSER_BRIDGE_NAME)
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            WebViewCompat.addDocumentStartJavaScript(this, ENABLE_WEB_SELECTION, ALL_HTTPS_ORIGINS)
             WebViewCompat.addDocumentStartJavaScript(this, WEB_BROWSER_VIDEO_HOOK_SCRIPT, ALL_HTTPS_ORIGINS)
         }
         webChromeClient =
@@ -571,7 +568,8 @@ private fun createGeneralWebView(
                     favicon: Bitmap?,
                 ) {
                     // favicon is WebView's last logo, often the site before this one's, so it is never saved.
-                    session.onPageNavigated()
+                    clearWord()
+                    session.pageStarted(httpsHost(url))
                     onNavState(url.orEmpty(), view.canGoBack(), view.canGoForward())
                 }
 
@@ -594,6 +592,7 @@ private fun createGeneralWebView(
                     onNavState(url.orEmpty(), view.canGoBack(), view.canGoForward())
                     view.evaluateJavascript(WEB_BROWSER_VIDEO_HOOK_SCRIPT, null)
                     if (url == view.url && url != null) {
+                        view.evaluateJavascript(ENABLE_WEB_SELECTION, null)
                         session.pageReady(url, view)
                     }
                 }
@@ -675,15 +674,6 @@ private class WebBrowserJsBridge(
         blocksJson: String,
     ) {
         mainHandler.post { session.onBilingualBlocks(run, lang, blocksJson) }
-    }
-
-    @JavascriptInterface
-    fun onArticleWordTap(
-        word: String,
-        sentence: String,
-        lang: String,
-    ) {
-        mainHandler.post { session.onArticleWordTap(word, sentence, lang) }
     }
 }
 
@@ -791,162 +781,50 @@ internal fun WebBrowserToolbar(
 }
 
 private const val PAGE_LOADED_PROGRESS = 100
-private const val WEB_LANG_SOURCE = "source"
-private const val WEB_LANG_TARGET = "target"
 
-/** The three-dot menu, with the Translate page popup opening from the same corner. */
 @Composable
 private fun WebToolbarMenu(
     session: WebBrowserSession,
     webView: WebView,
     onSubtitles: () -> Unit,
 ) {
-    var menuOpen by remember { mutableStateOf(false) }
-    var pickingLanguage by remember { mutableStateOf<String?>(null) }
-    Box {
-        WebPageMenu(
+    var menuOpen by remember(session.pageId) { mutableStateOf(false) }
+    WebPageMenu(
+        session = session,
+        bookmarked = { ExplorePlaces.saved(webView.context, webView.url.orEmpty()) },
+        onSubtitles = onSubtitles,
+        onTranslate = { menuOpen = true },
+        onBookmark = { ExplorePlaces.toggle(webView, session.videoPositionMs) },
+    )
+    if (menuOpen) {
+        WebTranslateSheet(
             session = session,
-            bookmarked = { ExplorePlaces.saved(webView.context, webView.url.orEmpty()) },
-            onSubtitles = onSubtitles,
-            onTranslate = { menuOpen = true },
-            onBookmark = { ExplorePlaces.toggle(webView, session.videoPositionMs) },
-        )
-        WebTranslatePopup(
-            expanded = menuOpen,
-            sourceLanguage = session.readerSource,
-            targetLanguage = session.readerTarget,
-            bilingualEnabled = session.bilingualReadEnabled,
-            options = { ReaderOptions(session, webView) { menuOpen = false } },
-            onPickSource = {
-                menuOpen = false
-                pickingLanguage = WEB_LANG_SOURCE
-            },
-            onPickTarget = {
-                menuOpen = false
-                pickingLanguage = WEB_LANG_TARGET
-            },
-            onSetBilingual = { enabled ->
-                session.setBilingualRead(enabled)
-                if (!enabled) session.autoHost = null
-                menuOpen = false
-            },
-            onDismiss = { menuOpen = false },
+            host = session.novel.host,
+            onSelection = { translateWebSelection(webView, session) },
+            dismiss = { menuOpen = false },
         )
     }
-    pickingLanguage?.let { which ->
-        WebTranslateLanguageDialog(
-            pickingSource = which == WEB_LANG_SOURCE,
-            selectedCode = if (which == WEB_LANG_SOURCE) session.readerSource else session.readerTarget,
-            onSelect = { code ->
-                if (which == WEB_LANG_SOURCE) session.chooseSourceLanguage(code) else session.chooseTargetLanguage(code)
-                pickingLanguage = null
-                if (session.bilingualReadEnabled) {
-                    session.setBilingualRead(true)
-                } else {
-                    menuOpen = true
-                }
-            },
-            onDismiss = { pickingLanguage = null },
-        )
-    }
+    NovelHost(session, webView)
 }
 
-@Composable
-private fun WebTranslatePopup(
-    expanded: Boolean,
-    sourceLanguage: String,
-    targetLanguage: String,
-    bilingualEnabled: Boolean,
-    options: @Composable () -> Unit,
-    onPickSource: () -> Unit,
-    onPickTarget: () -> Unit,
-    onSetBilingual: (Boolean) -> Unit,
-    onDismiss: () -> Unit,
+private fun translateWebSelection(
+    view: WebView,
+    session: WebBrowserSession,
 ) {
-    val locale = currentInterfaceLocale()
-    DropdownMenu(
-        expanded = expanded,
-        onDismissRequest = onDismiss,
-        modifier = Modifier.widthIn(min = 248.dp).testTag("web_browser_translate_popup"),
-    ) {
-        Column(
-            Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Default.Translate,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(18.dp),
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    stringResource(R.string.practice_translate),
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.weight(1f),
-                )
-                IconButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.size(28.dp).testTag("web_browser_translate_close"),
-                ) {
-                    Icon(Icons.Default.Close, stringResource(R.string.dialog_close), modifier = Modifier.size(18.dp))
-                }
-            }
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                OutlinedButton(
-                    onClick = onPickSource,
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                    modifier = Modifier.weight(1f).height(34.dp).testTag("web_browser_translate_source"),
-                ) {
-                    Text(
-                        languageDisplayName(sourceLanguage, locale),
-                        style = MaterialTheme.typography.labelMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                Icon(
-                    Icons.AutoMirrored.Filled.ArrowForward,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(16.dp),
-                )
-                OutlinedButton(
-                    onClick = onPickTarget,
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                    modifier = Modifier.weight(1f).height(34.dp).testTag("web_browser_translate_target"),
-                ) {
-                    Text(
-                        languageDisplayName(targetLanguage, locale),
-                        style = MaterialTheme.typography.labelMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-            options()
-            if (bilingualEnabled) {
-                OutlinedButton(
-                    onClick = { onSetBilingual(false) },
-                    modifier = Modifier.fillMaxWidth().height(36.dp).testTag("web_browser_translate_off"),
-                ) { Text(stringResource(R.string.ai_action_off)) }
-            } else {
-                Button(
-                    onClick = { onSetBilingual(true) },
-                    modifier = Modifier.fillMaxWidth().height(36.dp).testTag("web_browser_translate_on"),
-                ) { Text(stringResource(R.string.practice_translate)) }
-            }
+    view.evaluateJavascript("window.getSelection().toString().trim().slice(0,400)") { result ->
+        val phrase = runCatching { JSONTokener(result).nextValue() as? String }.getOrNull().orEmpty()
+        if (phrase.isNotBlank()) {
+            session.onArticleWordTap(phrase, phrase, "")
+        } else {
+            android.widget.Toast
+                .makeText(view.context, R.string.reader_select, android.widget.Toast.LENGTH_SHORT)
+                .show()
         }
     }
 }
 
 @Composable
-private fun WebTranslateLanguageDialog(
+internal fun WebTranslateLanguageDialog(
     pickingSource: Boolean,
     selectedCode: String,
     onSelect: (String) -> Unit,
@@ -1104,58 +982,6 @@ internal fun SubtitleSyncRow(
             modifier = Modifier.testTag("${testTagPrefix}_later"),
         ) { Text(stringResource(R.string.explore_sync_later)) }
     }
-}
-
-@Composable
-private fun ReaderOptions(
-    session: WebBrowserSession,
-    view: WebView,
-    dismiss: () -> Unit,
-) {
-    val url = view.url.orEmpty()
-    val host =
-        android.net.Uri
-            .parse(url)
-            .takeIf { it.scheme == "https" }
-            ?.host
-    if (session.readerStatus != 0) Text(stringResource(session.readerStatus), style = MaterialTheme.typography.bodySmall)
-    listOf(R.string.web_browser_bilingual_read, R.string.reader_only, R.string.reader_clean).forEachIndexed { index, label ->
-        TextButton(onClick = {
-            session.readerMode = index
-            session.setBilingualRead(true)
-            dismiss()
-        }) {
-            if (index == session.readerMode) Icon(Icons.Default.Check, null)
-            Text(stringResource(label))
-        }
-    }
-    if (session.readerMode == 2) {
-        androidx.compose.material3.Slider(
-            value = session.readerScale.toFloat(),
-            onValueChange = { session.readerScale = it.toInt() },
-            valueRange = 85f..160f,
-            onValueChangeFinished = { if (session.bilingualReadEnabled) session.setBilingualRead(true) },
-        )
-    }
-    if (host != null) {
-        FilterChip(selected = session.autoHost == host, onClick = {
-            session.autoHost = if (session.autoHost == host) null else host
-            if (session.autoHost != null) session.setBilingualRead(true)
-        }, label = { Text(stringResource(R.string.reader_auto, host)) })
-    }
-    TextButton(onClick = {
-        view.evaluateJavascript("window.getSelection().toString().trim().slice(0,400)") { result ->
-            val phrase = runCatching { JSONTokener(result).nextValue() as? String }.getOrNull().orEmpty()
-            if (phrase.isNotBlank()) {
-                session.onArticleWordTap(phrase, phrase, "")
-            } else {
-                android.widget.Toast
-                    .makeText(view.context, R.string.reader_select, android.widget.Toast.LENGTH_SHORT)
-                    .show()
-            }
-        }
-        dismiss()
-    }) { Text(stringResource(R.string.reader_selection)) }
 }
 
 internal enum class WebLayout(

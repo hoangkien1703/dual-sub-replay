@@ -405,7 +405,7 @@ internal class SubtitleTranslationPipeline(
     /** Clears the subtitles while the track is prepared again; [keepRows] (only the engine changed) leaves them showing. */
     private fun showPreparingSubtitles(keepRows: Boolean) {
         if (!keepRows) {
-            playbackCursor.update { it.copy(currentIndex = -1, activeWordIndex = -1) }
+            playbackCursor.update { it.copy(currentIndex = -1, activeWordIndex = -1, captionGapEndMs = null) }
         }
         state.update {
             if (keepRows) {
@@ -785,7 +785,8 @@ internal class SubtitleTranslationPipeline(
                 currentState.wordHighlightEnabled -> activeWordIndex(rows, index, nowMs)
                 else -> -1
             }
-        playbackCursor.update { it.copy(currentIndex = nextIndex, activeWordIndex = nextWordIndex) }
+        val gapEndMs = if (nextIndex < 0) openTranscript.value?.longGapEndAfter(nowMs) else null
+        playbackCursor.update { it.copy(currentIndex = nextIndex, activeWordIndex = nextWordIndex, captionGapEndMs = gapEndMs) }
         state.update { current ->
             if (!isCurrentLoad(current, videoId, generation)) return@update current
             current.copy(

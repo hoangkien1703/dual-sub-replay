@@ -22,6 +22,7 @@
     <string name="player_translation_unavailable">翻訳を利用できません</string>
     <string name="player_live_subtitles_status">ライブ字幕 · %1$s</string>
     <string name="player_waiting_next_caption">次の字幕を待っています…</string>
+    <string name="player_no_captions_until">%1$s まで字幕はありません</string>
     <string name="player_now_playing">再生中 · %1$s</string>
     <string name="player_active_subtitle">再生中の字幕</string>
     <string name="player_subtitle">字幕</string>

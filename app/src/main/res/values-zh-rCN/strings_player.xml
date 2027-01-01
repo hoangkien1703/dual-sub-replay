@@ -22,6 +22,7 @@
     <string name="player_translation_unavailable">翻译不可用</string>
     <string name="player_live_subtitles_status">实时字幕 · %1$s</string>
     <string name="player_waiting_next_caption">正在等待下一条字幕…</string>
+    <string name="player_no_captions_until">%1$s 之前没有字幕</string>
     <string name="player_now_playing">正在播放 · %1$s</string>
     <string name="player_active_subtitle">当前字幕</string>
     <string name="player_subtitle">字幕</string>

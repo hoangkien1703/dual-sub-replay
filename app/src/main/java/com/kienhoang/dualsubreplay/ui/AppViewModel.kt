@@ -648,9 +648,10 @@ class AppViewModel internal constructor(
         val index = position?.segmentIndex ?: -1
         val wordIndex = position?.wordIndex ?: -1
         val cursor = _playbackCursor.value
-        if (index != cursor.currentIndex || wordIndex != cursor.activeWordIndex) {
+        val gapEndMs = if (index < 0) openTranscript.value?.longGapEndAfter(timeMs) else null
+        if (index != cursor.currentIndex || wordIndex != cursor.activeWordIndex || gapEndMs != cursor.captionGapEndMs) {
             val indexChanged = index != cursor.currentIndex
-            _playbackCursor.update { it.copy(currentIndex = index, activeWordIndex = wordIndex) }
+            _playbackCursor.update { it.copy(currentIndex = index, activeWordIndex = wordIndex, captionGapEndMs = gapEndMs) }
             if (indexChanged && index >= 0) {
                 wordLearning.prepareMeaningsAhead(index)
                 wordLearning.prepareWordLinks(index)
@@ -1832,7 +1833,11 @@ class AppViewModel internal constructor(
         }
         playbackRequests.value = CaptionPlaybackRequest()
         _playbackCursor.update { cursor ->
-            if (preserveLive) cursor.copy(currentIndex = -1, activeWordIndex = -1) else PlaybackCursor()
+            if (preserveLive) {
+                cursor.copy(currentIndex = -1, activeWordIndex = -1, captionGapEndMs = null)
+            } else {
+                PlaybackCursor()
+            }
         }
         _state.update {
             it.copy(

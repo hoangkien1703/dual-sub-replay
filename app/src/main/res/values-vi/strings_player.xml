@@ -22,6 +22,7 @@
     <string name="player_translation_unavailable">Không có bản dịch</string>
     <string name="player_live_subtitles_status">Phụ đề trực tiếp · %1$s</string>
     <string name="player_waiting_next_caption">Đang chờ câu phụ đề tiếp theo…</string>
+    <string name="player_no_captions_until">Không có phụ đề cho đến %1$s</string>
     <string name="player_now_playing">Đang phát · %1$s</string>
     <string name="player_active_subtitle">Phụ đề đang phát</string>
     <string name="player_subtitle">Phụ đề</string>

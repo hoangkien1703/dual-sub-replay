@@ -174,6 +174,17 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   (`>= 5 s`), and switches to main YouTube (replacing the web tab when it has no back history, or keeping it when
   `canGoBack` is true). **✕** hides the bar until the learner leaves YouTube for another site and returns. GitHub build
   only. Code: `WebYouTubePromptBar` in `app/src/github/java/.../ui/WebBrowserScreen.kt`, `ui/WebBrowserUrl.kt`.
+- **Translate page in Explore's browser is the "Modes first" sheet** (owner pick, design A, 2027-01-01,
+  [spec](../specs/2026-12-31-explore-novel-reader.md)): the two languages with a swap button on top, then the three reading
+  modes. Bilingual Read starts selected and always keeps its Recommended badge, also when another mode is ticked. Novel
+  reader, Scan screen, Open file and Translate selection sit under Translate. No button that only opens another app
+  (MiCTS was removed, owner 2027-01-01). Nothing changes until Translate or Apply is pressed. GitHub build only. Code: `ui/WebTranslateSheet.kt`; test `WebTranslateSheetUiTest`.
+- **A tapped word on a website opens the same bar as the subtitles**, and follows Pronounce tapped words. Words with a
+  number in them are never spoken by themselves, because they can be codes or account numbers. Code:
+  `ui/WebTextSelection.kt`; test `WebTextSelectionTest`.
+- **No code written for one novel site** (owner, 2027-01-01): the novel reader uses the visible text and ordinary
+  previous and next links only, because such sites' terms can forbid getting around copy limits. Use made-up sites in
+  tests and examples. Code: `ui/NovelChapter.kt`.
 
 ## AI assistant panel
 
@@ -264,6 +275,11 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   [spec](../specs/2026-12-30-side-panel-in-fullscreen.md)): the same panel, divider and width as in landscape, no
   setting of its own. Its X gives the video the whole screen and leaves the dimmed bubble. Held upright, with
   **Landscape split view** off, or on a TV, fullscreen stays the video alone. Code: `ui/FullscreenSidePanel.kt`.
+- **A long gap in the captions names the time they return** (owner, 2027-01-01: "yes do it"): when a video has no
+  captions for a while (a song, music, silence), the subtitle line says "No captions until 1:21:37" instead of "Waiting
+  for the next caption…", so the app does not look stuck. Only for gaps of 30 seconds or more between two captions'
+  starts; short pauses keep the old words. Code: `longGapEndAfter` in `data/SubtitleStore.kt`, `betweenLinesText` in
+  `ui/CaptionPresentation.kt`.
 - **The top bar's two buttons stay on one line** (2026-12-30, same spec): a camera hole over one corner moves both
   down by the same amount. Code: `topBarRoom` and `TopBarCorners` in `ui/CornerCutout.kt`.
 - **Reading guides (Furigana / Pinyin) sit above Japanese kanji and Chinese hanzi** (owner pick 2026-12-28,
