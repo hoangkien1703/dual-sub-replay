@@ -1229,7 +1229,7 @@ internal fun PageWordBar(
     actions: PhraseActions,
     translate: (suspend () -> String)?,
     share: () -> Unit,
-    selectAll: () -> Unit,
+    selectAll: (() -> Unit)?,
     close: () -> Unit,
     lookup: () -> Unit,
 ) {
@@ -1254,9 +1254,9 @@ internal fun PageWordBar(
         outside = actions.outsideLookups(text, word.translated, language),
         ankiCard = translate?.let { { meaning -> savedWordFrom(word, meaning, online = false) } },
         menuExtras =
-            listOf(
+            listOfNotNull(
                 PhraseAction(Icons.Default.Share, R.string.milestone_share, "share", onClick = share),
-                PhraseAction(Icons.Default.TextFields, android.R.string.selectAll, "select_all", onClick = selectAll),
+                selectAll?.let { PhraseAction(Icons.Default.TextFields, android.R.string.selectAll, "select_all", onClick = it) },
             ),
         onClose = close,
     )

@@ -17,6 +17,8 @@ controls while retaining WebView selection handles.
   reversing it on bilingual translations. Respect automatic speech and the number safeguard.
 - Keep Copy, Translate, Pronounce, dictionaries, configured Anki and external lookups.
   Include Share and Select all in the list. Keep Android editing and unsupported selections intact.
+- After a scroll or a touch on the page, show the bar again for the same selection without speaking
+  or translating it twice. Keep links inside a selection, and the sentence of a held word for Anki.
 - Keep clipboard, speech and lookup under Android control. Ignore stale results after a gesture
   or navigation. Explain automatic translation in the privacy notice. No new setting or AI request.
 
@@ -32,7 +34,8 @@ WebTextSelectionUiTest in PR CI. Check drag, speech and system menu behavior on 
 
 ## Results
 
-Offline Chromium fixtures passed for taps, reverse selection across bold text, translated
-lines, interactive controls and the size limit. The changed Kotlin files passed ktlint.
+Offline Chromium fixtures passed for taps, reverse selection across bold text and links, translated
+lines, editors and the size limit. A review found that scrolling left selected text with no controls;
+WebTextSelectionUiTest now drags the page and waits for the bar. The changed Kotlin files passed ktlint.
 Digit-containing text waits for explicit lookup as well as speech to avoid sending account
 numbers to an online service. Android checks and physical touch validation remain separate.

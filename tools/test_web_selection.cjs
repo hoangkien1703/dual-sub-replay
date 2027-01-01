@@ -34,6 +34,8 @@ const script = source.split('"""')[1];
         await page.evaluate(() => {
             document.body.insertAdjacentHTML("beforeend", `
                 <p id="phrase" lang="en">Light <b>through</b> the trees</p>
+                <p id="linked">Boats rest near the <a href="/harbor">harbor</a> quietly.</p>
+                <div><p>First scene.</p><button>7</button><p>Second scene.</p></div>
                 <p id="mixed">Before <span contenteditable>Editing</span> after</p>
                 <p id="too-long">${"x".repeat(401)}</p>`);
         });
@@ -41,9 +43,23 @@ const script = source.split('"""')[1];
             getSelection().setBaseAndExtent(el.lastChild, el.lastChild.length, el.firstChild, 0);
             return window.__linamiTextHit(null, null);
         });
-        assert.deepEqual(await selection('#phrase'), {text:"Light through the trees",lang:"en",translated:false});
+        assert.deepEqual(await selection('#phrase'), {text:"Light through the trees",line:"Light through the trees",lang:"en",translated:false});
+        // Encyclopedias and news link words inside a sentence, and novel sites put comment buttons between paragraphs.
+        const part = (from, to) => page.evaluate(([from, to]) => {
+            const find = text => {
+                const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+                while (walk.nextNode()) if (walk.currentNode.data.includes(text)) return walk.currentNode;
+            };
+            const a = find(from), b = find(to);
+            getSelection().setBaseAndExtent(a, a.data.indexOf(from), b, b.data.indexOf(to) + to.length);
+            return window.__linamiTextHit(null, null);
+        }, [from, to]);
+        assert.deepEqual(await part('near', 'quietly'), {text:'near the harbor quietly',line:'Boats rest near the harbor quietly.',lang:'id',translated:false});
+        assert.equal((await part('near', 'harbor')).text, 'near the harbor');
+        assert.match((await part('First', 'scene')).text, /^First scene/);
+        assert.match((await part('First', 'Second')).text, /^First scene\.[^]*Second$/);
         assert.equal((await selection('.dsr-bilingual-tr')).translated, true);
-        for (const selector of ['#mixed','#too-long','form p','[contenteditable] p','button span','a span']) {
+        for (const selector of ['#mixed','#too-long','form p','[contenteditable] p']) {
             assert.equal(await selection(selector), null, selector);
         }
         console.log('Web selection fixtures passed');

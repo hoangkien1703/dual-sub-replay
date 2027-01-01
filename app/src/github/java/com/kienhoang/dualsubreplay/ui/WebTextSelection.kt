@@ -27,13 +27,15 @@ internal data class WebWord(
     val x: Float,
     val y: Float,
     val bounds: BarRect? = null,
+    /** The bar is back for a selection it already showed, so it stays quiet. */
+    val again: Boolean = false,
 ) {
     /** A number can be a code or an account, so it is only spoken (maybe by an online voice) when the speaker is tapped. */
     val automaticLookup: Boolean
         get() = text.none(Char::isDigit)
 
     val speaksItself: Boolean
-        get() = automaticLookup && WEB_WORD.matches(text)
+        get() = automaticLookup && !again && WEB_WORD.matches(text)
 }
 
 internal fun parseWebWord(
@@ -58,6 +60,9 @@ internal fun parseWebWord(
     )
 }
 
+/** How long a scroll must rest before the bar returns to a selection. */
+private const val SETTLE_MS = 300L
+
 private val WEB_WORD = Regex("""[\p{L}\p{M}\p{N}'’-]{1,64}""")
 
 /** The existing Explore WebView. Observe genuine taps without consuming site gestures or exposing speech through the bridge. */
@@ -71,6 +76,10 @@ internal class ReadingWebView(
     private var touching = false
     private var revision = 0L
     private var downRevision = 0L
+
+    /** The text the bar last showed for a long press, until the next long press. */
+    private var shown: String? = null
+    private val settle = Runnable { selection?.settle() }
     private val taps =
         GestureDetector(
             context,
@@ -79,6 +88,10 @@ internal class ReadingWebView(
                     resetBar()
                     downRevision = revision
                     return true
+                }
+
+                override fun onLongPress(e: MotionEvent) {
+                    shown = null
                 }
 
                 override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
@@ -99,8 +112,18 @@ internal class ReadingWebView(
         if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
             touching = false
             selection?.release()
+            settleSoon()
         }
         return handled
+    }
+
+    /**
+     * A scroll or a touch on the page hides the bar, but Android keeps the text selected and asks
+     * for no new menu. Without this the selection would be left with handles and no controls.
+     */
+    private fun settleSoon() {
+        removeCallbacks(settle)
+        if (selection != null) postDelayed(settle, SETTLE_MS)
     }
 
     fun clearWord() {
@@ -122,7 +145,10 @@ internal class ReadingWebView(
         oldt: Int,
     ) {
         super.onScrollChanged(l, t, oldl, oldt)
-        if (l != oldl || t != oldt) resetBar()
+        if (l != oldl || t != oldt) {
+            resetBar()
+            settleSoon()
+        }
     }
 
     private fun query(
@@ -150,12 +176,11 @@ internal class ReadingWebView(
         return super.startActionMode(ReadingSelection(callback), type)
     }
 
+    /** Selects the whole page through Android's own action, which only a long press has. */
     fun selectPage() {
         val current = selection
         resetBar()
-        if (current?.selectAll() != true) {
-            evaluateJavascript("document.execCommand('selectAll')", null)
-        }
+        current?.selectAll()
     }
 
     /**
@@ -195,18 +220,32 @@ internal class ReadingWebView(
 
         fun release() {
             if (!pending || touching || selection !== this) return
-            pending = false
+            // Stays pending until the page answers. A scroll meanwhile drops the answer and settle() asks again.
             query(null, bounds.exactCenterX(), bounds.exactCenterY()) { hit ->
-                if (selection !== this) return@query
-                if (hit == null || bounds.isEmpty) {
-                    showNativeMenu()
-                } else {
-                    word =
-                        hit.copy(
-                            bounds = BarRect(bounds.left.toFloat(), bounds.top.toFloat(), bounds.right.toFloat(), bounds.bottom.toFloat()),
-                        )
-                }
+                if (!pending || selection !== this) return@query
+                pending = false
+                if (hit == null || bounds.isEmpty) showNativeMenu() else show(hit)
             }
+        }
+
+        /** Shows the bar again once the page rests, only for the text it already showed: never for half a drag. */
+        fun settle() {
+            if (nativeMenu || touching || selection !== this) return
+            mode.invalidateContentRect()
+            if (pending) return release()
+            if (word != null || !bounds.intersects(0, 0, width, height)) return
+            query(null, bounds.exactCenterX(), bounds.exactCenterY()) { hit ->
+                if (hit != null && hit.text == shown && selection === this && word == null) show(hit)
+            }
+        }
+
+        private fun show(hit: WebWord) {
+            word =
+                hit.copy(
+                    bounds = BarRect(bounds.left.toFloat(), bounds.top.toFloat(), bounds.right.toFloat(), bounds.bottom.toFloat()),
+                    again = hit.text == shown,
+                )
+            shown = hit.text
         }
 
         private fun showNativeMenu() {
@@ -225,7 +264,10 @@ internal class ReadingWebView(
                 super.onGetContentRect(mode, view, outRect)
             }
             if (nativeMenu) return
-            if (!bounds.isEmpty && bounds != outRect) resetBar()
+            if (!bounds.isEmpty && bounds != outRect) {
+                resetBar()
+                settleSoon()
+            }
             bounds.set(outRect)
             // Android hides a floating toolbar outside its originating view. Keep the menu
             // intact so unsupported selections can immediately use the real controls.
@@ -253,6 +295,7 @@ internal class ReadingWebView(
         override fun onDestroyActionMode(mode: ActionMode) {
             if (selection === this) {
                 selection = null
+                removeCallbacks(settle)
                 resetBar()
             }
             delegate.onDestroyActionMode(mode)
@@ -275,6 +318,8 @@ internal fun WebTextSelection(
     session: WebBrowserSession,
 ) {
     val controller = rememberPhraseSelection()
+    // The bar leaves and returns as the page scrolls. Its last meaning stays, so the text isn't sent again.
+    val known = remember { arrayOfNulls<Pair<List<String>, String>>(1) }
     val word = view.word ?: return
     BackHandler { view.clearWord() }
     key(word, session.readerSource, session.readerTarget) {
@@ -288,12 +333,18 @@ internal fun WebTextSelection(
             actions = controller.actions,
             translate =
                 if (word.automaticLookup) {
-                    { session.actions.translateText(language, selected.meaningLanguage, word.text) }
+                    {
+                        val asked = listOf(language, selected.meaningLanguage, word.text)
+                        known[0]?.takeIf { it.first == asked }?.second
+                            ?: session.actions.translateText(language, selected.meaningLanguage, word.text).also {
+                                if (it.isNotBlank()) known[0] = asked to it
+                            }
+                    }
                 } else {
                     null
                 },
             share = { view.context.shareSelection(word.text) },
-            selectAll = view::selectPage,
+            selectAll = if (word.bounds != null) view::selectPage else null,
             close = view::clearWord,
         ) {
             view.clearWord()

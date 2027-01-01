@@ -184,6 +184,8 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   Follow Pronounce tapped words for single words. Phrases wait for the speaker. Selections
   containing digits need an explicit tap for speech or translation because they can contain
   codes. Keep Share and Select all in the list and leave editing controls to Android.
+  Selected text always has controls: after a scroll the bar returns, without speaking or translating again.
+  A selection may include links; text being typed never gets the bar. Select all needs a long press.
   See `ui/WebTextSelection.kt` and [the spec](../specs/2027-01-01-browser-selection-bar.md).
 - **No code written for one novel site** (owner, 2027-01-01): the novel reader uses the visible text and ordinary
   previous and next links only, because such sites' terms can forbid getting around copy limits. Use made-up sites in

@@ -13,11 +13,21 @@ internal const val ENABLE_WEB_SELECTION = """
     '[role=navigation],[role=toolbar],[aria-hidden=true],[hidden],[draggable=true]';
   const readable = el => el && !el.isContentEditable && !el.closest(controls) &&
       el.closest(prose) && !el.closest('[inert]');
+  // A selection is a deliberate choice, so links and buttons inside a paragraph may be part of it. Typed text never is.
+  const typed = 'input,textarea,select,form,[contenteditable],[role=textbox]';
+  const selectable = el => el && !el.isContentEditable && !el.closest(typed) && el.closest(prose) && !el.closest('[inert]');
+  const sentenceBlock = el => el.closest('p,h1,h2,h3,h4,h5,h6,li,blockquote,.dsr-bilingual-tr') || el;
+  function around(block,text) {
+    const begin = Math.max(0,block.indexOf(text)-160);
+    return block.slice(begin,begin+400);
+  }
   function install() {
     if (!document.head || document.getElementById('linami-web-selection')) return;
     const style = document.createElement('style');
     style.id = 'linami-web-selection';
-    style.textContent = ':is(' + prose + '):not(:is(' + controls + '),:is(' + controls + ') *)' +
+    // Links within a paragraph too, or a copied or translated sentence would silently lose those words.
+    style.textContent = ':is(' + prose + '):not(:is(' + controls + '),:is(' + controls + ') *),' +
+        ':is(p,li,blockquote,td,dd,figcaption) :is(a,a *)' +
         '{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}' +
         '::highlight(linami-word){background:rgba(68,169,244,.42)}';
     document.head.appendChild(style);
@@ -48,20 +58,21 @@ internal const val ENABLE_WEB_SELECTION = """
     if (!sel) return null;
     if (fx === null) {
       const el = textAt(sel.anchorNode);
-      if (sel.isCollapsed || !readable(el) || !readable(textAt(sel.focusNode))) return null;
+      if (sel.isCollapsed || !selectable(el) || !selectable(textAt(sel.focusNode))) return null;
       const text = sel.toString().trim();
       if (!text || text.length > 400 || !sel.rangeCount) return null;
       const range = sel.getRangeAt(0);
       // Readable endpoints alone do not exclude a form in the middle of the selection.
       const root = range.commonAncestorContainer;
       if (root.nodeType === 1) {
-        for (const control of root.querySelectorAll(controls)) {
+        for (const control of root.querySelectorAll(typed)) {
           if (range.intersectsNode(control)) return null;
         }
       }
-      const first = meta(textAt(range.startContainer));
+      const start = textAt(range.startContainer);
+      const first = meta(start);
       if (first.translated !== meta(textAt(range.endContainer)).translated) return null;
-      return {text,...first};
+      return {text,line:around(sentenceBlock(start).innerText || text,text),...first};
     }
     if (!sel.isCollapsed) return null;
     const v = window.visualViewport;
@@ -97,11 +108,8 @@ internal const val ENABLE_WEB_SELECTION = """
       if (b-a>64) return null;
       range.setStart(node,a); range.setEnd(node,b);
       if (window.CSS?.highlights && window.Highlight) CSS.highlights.set('linami-word',new Highlight(range));
-      const block = el.closest('p,h1,h2,h3,h4,h5,h6,li,blockquote,.dsr-bilingual-tr') || el;
       const text = raw.slice(a,b);
-      const line = block.innerText || raw;
-      const begin = Math.max(0,line.indexOf(text)-160);
-      return {text,line:line.slice(begin,begin+400),...meta(el)};
+      return {text,line:around(sentenceBlock(el).innerText || raw,text),...meta(el)};
     }
     return null;
   };

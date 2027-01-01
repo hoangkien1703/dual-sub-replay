@@ -34,6 +34,25 @@ class WebTextSelectionTest {
     }
 
     @Test
+    fun aBarThatReturnsAfterAScrollStaysQuiet() {
+        val word = parseWebWord("""{"text":"lantern"}""", 0f, 0f, true)!!
+        assertTrue(word.speaksItself)
+        assertFalse(word.copy(again = true).speaksItself)
+        assertTrue(word.copy(again = true).automaticLookup)
+    }
+
+    @Test
+    fun aHeldWordKeepsItsSentenceForTheCard() =
+        runTest {
+            val actions = ExploreActions({ _, _ -> AiSubtitlePart("", emptyList()) }, { _, _, _ -> null }, {})
+            val session = WebBrowserSession(actions, this, "en", "vi") {}
+            val held = parseWebWord("""{"text":"lantern","line":"The lantern glows."}""", 0f, 0f, true)!!
+            val card = session.articleSelection(held.text, held.line, "en", false)
+            assertEquals("The lantern glows.", card.segment?.originalText)
+            assertNull(card.videoId)
+        }
+
+    @Test
     fun phraseUsesReaderLanguagesAndPreservesCardContext() =
         runTest {
             val actions = ExploreActions({ _, _ -> AiSubtitlePart("", emptyList()) }, { _, _, _ -> null }, {})

@@ -39,21 +39,53 @@ class WebTextSelectionUiTest {
     @Test
     fun nativeLongPressUsesSubtitleBarAndPageActions() = exerciseSelection(longPress = true)
 
+    @Test
+    fun barReturnsQuietlyAfterTheSelectionScrolls() {
+        openPageAndTouchWord(longPress = true)
+        val before = compose.runOnIdle { page.word!!.bounds!!.top }
+        swipeUp(page)
+        compose.waitUntil(10000) { page.word != null }
+        compose.onNodeWithTag("phrase_action_bar").assertIsDisplayed()
+        compose.onNodeWithText("Đèn lồng").assertIsDisplayed()
+        compose.runOnIdle {
+            assertEquals("Lantern", page.word!!.text)
+            assertTrue("The bar follows the text", page.word!!.bounds!!.top < before)
+            assertEquals("Spoken once", 1, spoken.count { it })
+            assertEquals("Sent to the translator once", 1, requests.size)
+        }
+    }
+
+    @Test
+    fun selectAllKeepsTheBarForShortPagesWithLinks() {
+        openPageAndTouchWord(longPress = true)
+        compose.onNodeWithTag("phrase_all_actions").performClick()
+        compose.onNodeWithTag("phrase_menu_select_all").performClick()
+        compose.waitUntil(10000) { page.word?.text?.contains("near the harbor until") == true }
+        compose.onNodeWithTag("phrase_pronounce").assertIsDisplayed()
+        compose.runOnIdle { assertEquals("Phrases wait for the speaker", 1, spoken.count { it }) }
+        saveUiEvidence("explore-web-selection-paragraphs")
+    }
+
+    private lateinit var page: ReadingWebView
+    private val heard = mutableListOf<Pair<String, String>>()
+    private val selected = mutableListOf<Pair<String, String>>()
+    private val spoken = mutableListOf<Boolean>()
+    private val requests = mutableListOf<Triple<String, String, String>>()
+
     @SuppressLint("SetJavaScriptEnabled")
-    private fun exerciseSelection(longPress: Boolean) {
+    private fun openPageAndTouchWord(longPress: Boolean) {
         val ready = CountDownLatch(1)
-        lateinit var page: ReadingWebView
-        val heard = mutableListOf<Pair<String, String>>()
-        val selected = mutableListOf<Pair<String, String>>()
         val controller =
             PhraseSelectionController().apply {
                 actions =
                     PhraseActions(
                         pronounceIn = { word, lang -> heard.add(word to lang) },
-                        selectIn = { word, lang, _ -> selected.add(word to lang) },
+                        selectIn = { word, lang, single ->
+                            selected.add(word to lang)
+                            spoken.add(single)
+                        },
                     )
             }
-        val requests = mutableListOf<Triple<String, String, String>>()
         val actions =
             ExploreActions(
                 { _, _ -> AiSubtitlePart("", emptyList()) },
@@ -98,6 +130,10 @@ class WebTextSelectionUiTest {
         assertTrue("Page loaded", ready.await(20, TimeUnit.SECONDS))
         touchRenderedWord(page, longPress)
         compose.waitUntil(10000) { compose.onAllNodesWithTag("phrase_action_bar").fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    private fun exerciseSelection(longPress: Boolean) {
+        openPageAndTouchWord(longPress)
         compose.onNodeWithTag("phrase_copy").assertIsDisplayed()
         compose.onNodeWithTag("phrase_pronounce").assertIsDisplayed()
         compose.onNodeWithText("Đèn lồng").assertIsDisplayed()
@@ -130,6 +166,12 @@ class WebTextSelectionUiTest {
             compose.onNodeWithTag("phrase_menu_share").assertExists()
             compose.onNodeWithTag("phrase_menu_select_all").assertExists()
             compose.onNodeWithTag("phrase_menu_dictionaries").assertExists()
+            compose.onNodeWithTag("phrase_menu_pronounce").performClick()
+        }
+        if (!longPress) {
+            compose.onNodeWithTag("phrase_all_actions").performClick()
+            compose.onNodeWithTag("phrase_menu_share").assertExists()
+            compose.onNodeWithTag("phrase_menu_select_all").assertDoesNotExist()
             compose.onNodeWithTag("phrase_menu_pronounce").performClick()
         }
         compose.onNodeWithTag("phrase_close").performClick()
@@ -171,7 +213,32 @@ class WebTextSelectionUiTest {
         }
     }
 
+    /** A slow real drag over the page: the finger rests before it lifts, so the page doesn't fling. */
+    private fun swipeUp(view: ReadingWebView) {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val corner = IntArray(2)
+        instrumentation.runOnMainSync { view.getLocationOnScreen(corner) }
+        val x = corner[0] + view.width / 2f
+        val start = corner[1] + view.height * 0.85f
+        val down = SystemClock.uptimeMillis()
+        for (step in 0..SWIPE_STEPS + 1) {
+            val action =
+                when (step) {
+                    0 -> MotionEvent.ACTION_DOWN
+                    SWIPE_STEPS + 1 -> MotionEvent.ACTION_UP
+                    else -> MotionEvent.ACTION_MOVE
+                }
+            if (action == MotionEvent.ACTION_UP) Thread.sleep(150L) else Thread.sleep(16L)
+            val y = start - view.height * 0.12f * minOf(step, SWIPE_STEPS) / SWIPE_STEPS
+            val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, y, 0)
+            event.source = InputDevice.SOURCE_TOUCHSCREEN
+            instrumentation.sendPointerSync(event)
+            event.recycle()
+        }
+    }
+
     private companion object {
+        const val SWIPE_STEPS = 12
         const val WORD_BOUNDS = """(() => {
           const range = document.createRange();
           range.selectNodeContents(document.querySelector('p'));
@@ -185,6 +252,8 @@ class WebTextSelectionUiTest {
 
         const val PAGE = """<!DOCTYPE html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1">
           <style>body{user-select:none;margin:0}p{margin:180px 0 0;text-align:center;font:32px serif;user-select:none!important}</style>
-          </head><body><p>Lantern</p></body></html>"""
+          </head><body><p>Lantern</p>
+          <p style="margin-top:32px;font-size:22px">Boats rest near the <a href="/harbor">harbor</a> until the evening tide returns.</p>
+          <div style="height:2000px"></div></body></html>"""
     }
 }
