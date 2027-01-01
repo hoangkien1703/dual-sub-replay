@@ -12,6 +12,7 @@ import java.lang.Character.UnicodeScript
 internal fun lyricsLanguage(
     lines: List<String>,
     guess: String,
+    minShare: Double = 0.0,
 ): String {
     val counts = HashMap<UnicodeScript, Int>()
     lines.forEach { line ->
@@ -24,7 +25,7 @@ internal fun lyricsLanguage(
     val latin = counts[UnicodeScript.LATIN] ?: 0
     if (latin * 2 > letters) {
         // Latin letters: the common words tell English from Spanish; the guess stays when they don't.
-        val words = commonWordLanguage(lines)
+        val words = commonWordLanguage(lines, minShare)
         return when {
             words != null -> if (words == guessBase) guess else words
             ownShare >= HALF -> guess
@@ -41,6 +42,37 @@ internal fun lyricsLanguage(
 }
 
 private const val HALF = 0.5
+
+/** Common words make up about a third of ordinary prose, and a few percent of a language that isn't theirs. */
+private const val PROSE_SHARE = 0.15
+
+/**
+ * The language of [text] on a web page. Sites often name the language of their menus instead: an English
+ * chapter under Indonesian buttons was read by an Indonesian voice (Kien, 2027-01-01). [nearby] is the
+ * prose around it, since a word or a title is too short to tell. [guess] stays when the letters and words
+ * don't clearly point elsewhere. Everything happens on the phone.
+ */
+internal fun pageTextLanguage(
+    text: String,
+    sentence: String,
+    nearby: String,
+    guess: String,
+): String {
+    val language = listOf(nearby, sentence, text).fold(guess) { known, part -> proseLanguage(part, known) }
+    // Chinese characters alone could be either; kana close by means a Japanese page or lesson.
+    val kana = nearby.any { UnicodeScript.of(it.code) == UnicodeScript.HIRAGANA }
+    return if (language == "zh" && guess != "zh" && kana) "ja" else language
+}
+
+private fun proseLanguage(
+    text: String,
+    guess: String,
+): String {
+    val found = lyricsLanguage(listOf(text), guess, PROSE_SHARE)
+    // Malay shares Indonesian's common words, and Afrikaans Dutch's. Without a list of its own, only English is clear enough.
+    val close = guess !in COMMON_WORDS && found in COMMON_WORDS && writingSystems(guess) == setOf(UnicodeScript.LATIN)
+    return if (close && found != "en") guess else found
+}
 
 /** The writing systems [language] is written in: its own letters, or Latin ones. */
 internal fun writingSystems(language: String): Set<UnicodeScript> =
@@ -110,7 +142,10 @@ private fun words(list: String): Set<String> = list.split(' ').toSet()
 private const val MIN_COMMON_WORDS = 4
 
 /** The common words' language, when one language has clearly the most of them; null when they don't say. */
-internal fun commonWordLanguage(lines: List<String>): String? {
+internal fun commonWordLanguage(
+    lines: List<String>,
+    minShare: Double = 0.0,
+): String? {
     val words =
         lines
             .flatMap { it.lowercase().split(Regex("[^\\p{L}']+")) }
@@ -118,6 +153,6 @@ internal fun commonWordLanguage(lines: List<String>): String? {
             .filter { it.isNotEmpty() }
     val scores = COMMON_WORDS.mapValues { (_, list) -> words.count { it in list } }.entries.sortedByDescending { it.value }
     val (best, runnerUp) = scores[0] to scores[1]
-    val clear = best.value >= MIN_COMMON_WORDS && best.value * 2 >= runnerUp.value * 3
+    val clear = best.value >= MIN_COMMON_WORDS && best.value >= words.size * minShare && best.value * 2 >= runnerUp.value * 3
     return best.key.takeIf { clear }
 }

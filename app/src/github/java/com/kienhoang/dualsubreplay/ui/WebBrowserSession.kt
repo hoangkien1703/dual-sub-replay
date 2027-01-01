@@ -9,6 +9,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.AnalyzedToken
+import com.kienhoang.dualsubreplay.data.LanguageAwareTokenizer
+import com.kienhoang.dualsubreplay.data.LearningWordSelection
 import com.kienhoang.dualsubreplay.data.MyTranscriptFormat
 import com.kienhoang.dualsubreplay.data.PartOfSpeech
 import com.kienhoang.dualsubreplay.data.RawCaptionCue
@@ -16,6 +18,7 @@ import com.kienhoang.dualsubreplay.data.SubtitleSegment
 import com.kienhoang.dualsubreplay.data.WordTap
 import com.kienhoang.dualsubreplay.data.cleanSubtitleText
 import com.kienhoang.dualsubreplay.data.learningSelection
+import com.kienhoang.dualsubreplay.data.pageTextLanguage
 import com.kienhoang.dualsubreplay.data.parseMyTranscript
 import com.kienhoang.dualsubreplay.data.parseWebSubtitleDocument
 import com.kienhoang.dualsubreplay.data.subtitleFileLanguage
@@ -180,6 +183,7 @@ internal class WebBrowserSession(
     private var rendered = false
     var autoHost by mutableStateOf<String?>(null)
     private var manualSource = false
+    private var proseRun = -1
 
     /** A new page began to load. [host] is known at once, so a choice made while it loads belongs to this site. */
     fun pageStarted(host: String?) {
@@ -518,7 +522,11 @@ internal class WebBrowserSession(
         if (!bilingualReadEnabled || run != readerRun || blocksJson.length > 64000) return
         val blocks = parseBilingualBlocks(blocksJson).take(8).filter { it.first.startsWith("${run}_") && it.second.length <= 1000 }
         if (blocks.isEmpty()) return
-        adoptPageLanguage(pageLang)
+        if (proseRun != run) adoptPageLanguage(pageLang)
+        // A language picked by hand stays. Otherwise the text decides, not the language of the site's menus.
+        // A short line that can't tell keeps what the lines before it showed.
+        proseRun = run
+        if (!manualSource) readerSource = pageTextLanguage("", "", blocks.joinToString("\n") { it.second }, readerSource)
         val source = readerSource
         val target = readerTarget
         if (TranslationLanguages.targetCode(source) == TranslationLanguages.targetCode(target)) {
@@ -565,13 +573,29 @@ internal class WebBrowserSession(
         val cleanWord = word.trim()
         if (cleanWord.isEmpty()) return
         adoptPageLanguage(pageLang)
-        val source = readerSource
-        val startIdx = sentence.indexOf(cleanWord).coerceAtLeast(0)
+        actions.selectWord(articleSelection(cleanWord, sentence, pageLang, translated))
+    }
+
+    internal fun articleSelection(
+        cleanWord: String,
+        sentence: String,
+        pageLang: String,
+        translated: Boolean,
+        nearby: String = "",
+    ): LearningWordSelection {
+        val line = sentence.takeIf { cleanWord in it } ?: cleanWord
+        // The app's own translation is in the other language, so only the page's text around it can tell.
+        val own = if (translated) "" else cleanWord
+        val source = pageTextLanguage(own, if (translated) "" else line, nearby, resolvedReaderLanguage(pageLang))
+        val startIdx = line.indexOf(cleanWord)
         val token = AnalyzedToken(cleanWord, startIdx, startIdx + cleanWord.length, PartOfSpeech.OTHER)
-        val line = sentence.ifBlank { cleanWord }
         val segment = if (translated) SubtitleSegment(0L, 0L, 0L, "", line) else SubtitleSegment(0L, 0L, 0L, line, null)
-        val tap = WordTap(token = token, segment = segment, translated = translated)
-        actions.selectWord(learningSelection(tap, source, readerTarget, videoId = null))
+        val parts =
+            LanguageAwareTokenizer.tokenizeWordsWithOffsets(cleanWord).map {
+                it.copy(startIndex = it.startIndex + startIdx, endIndex = it.endIndex + startIdx)
+            }
+        val tap = WordTap(token, segment, translated, parts.takeIf { it.size > 1 } ?: listOf(token))
+        return learningSelection(tap, source, readerTarget, videoId = null)
     }
 
     fun onSubtitleWordTap(tap: WordTap) {
