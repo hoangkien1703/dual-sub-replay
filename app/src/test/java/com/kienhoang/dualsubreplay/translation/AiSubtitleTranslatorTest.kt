@@ -112,6 +112,15 @@ class AiSubtitleTranslatorTest {
         assertEquals(listOf(null, null), parseAiTranslationReply("""["Một.", "Hai.", "Ba."]""", sentences))
     }
 
+    @Test fun aRowThatIsOnlyALongNameDoesNotCostTheSentenceItsTranslation() {
+        val name = "Lord of the Mysteries"
+        val sentences = listOf(AiSentence("Today we read $name", listOf("Today we read", name), listOf("Today we read")))
+        val kept = """{"sentences":[{"id":1,"rows":["Hôm nay ta đọc"]},{"id":2,"rows":["$name"]}]}"""
+        assertEquals(listOf(listOf("Hôm nay ta đọc", name)), parseAiTranslationReply(kept, sentences))
+        val copied = """{"sentences":[{"id":1,"rows":["Today we read"]},{"id":2,"rows":["$name"]}]}"""
+        assertEquals(listOf(null), parseAiTranslationReply(copied, sentences))
+    }
+
     @Test fun aNameOrNumberMovedToAnEarlierRowIsNeverShownOrCached() =
         runBlocking {
             for (detail in listOf("Mira", "1875")) {

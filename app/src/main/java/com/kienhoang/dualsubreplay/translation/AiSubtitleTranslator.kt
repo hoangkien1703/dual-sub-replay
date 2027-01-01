@@ -23,9 +23,9 @@ import java.util.concurrent.ConcurrentHashMap
  * Settings → Translation → Translate with AI (off by default, owner request 2026-10-28): the AI service
  * and key from the AI assistant's settings translate subtitles, as 4You's own server does. A request
  * carries a window of sentences, each split into the rows the screen shows, plus the sentences before
- * them as context only. Each timed row has its own ID. The model answers with one translation per row. Rows then get exactly the
- * words meant for them instead of a character-count cut of one Google sentence. Google translates
- * first and stays the fallback (owner request 2026-10-28, "show Google first, then stream"): the
+ * them as context only. Each timed row has its own ID, and the model answers with one translation per
+ * row. Rows then get exactly the words meant for them instead of a character-count cut of one Google
+ * sentence. Google translates first and stays the fallback (owner request 2026-10-28, "show Google first, then stream"): the
  * playing minute shows Google's lines at once, and each sentence switches to the AI's as soon as the
  * model has written it ([AiReplyReader]), so nobody waits for the whole request.
  */
@@ -342,6 +342,8 @@ private class AiRowAnswers(
         rows[offset] = translatedRow(item.optJSONArray("rows") ?: return null, sources[offset]) ?: return null
         if (rows.any { it == null }) return null
         val complete = rows.requireNoNulls().toList()
+        // One row may be a long name kept as it is ("Lord of the Mysteries"); a sentence of copies is not translated.
+        if (complete.indices.all { isSourceEcho(complete[it], listOf(sources[it])) }) return null
         if (hasMisplacedDetail(sources, complete)) return null
         return index to complete
     }
@@ -356,7 +358,7 @@ private fun translatedRow(
     val cleaned =
         (0 until rows.length())
             .map { withoutSourceEcho(cleanAiRow(rows.opt(it) as? String ?: return null), sources) }
-            .filterNot { isSourceEcho(it, sources) }
+            .let { all -> if (all.size > 1) all.filterNot { isSourceEcho(it, sources) } else all }
     return cleaned.singleOrNull()?.takeIf(String::isNotEmpty)
 }
 

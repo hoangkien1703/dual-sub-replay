@@ -39,3 +39,9 @@ and playback code with Android dependencies stubbed. The old code failed the
 misplaced-detail and identical-wording regressions. Ktlint passed for the four
 changed Kotlin files. Full Android checks are tracked on the PR. No live model,
 YouTube or physical phone test. The checks cannot catch every semantic shift.
+
+Claude's review (2027-01-01) kept one older behavior: a row that is only a long name
+written as it is ("Lord of the Mysteries") no longer sends its whole sentence to the
+fallback. Only a sentence made of copies does. The number of requests is unchanged. Replies
+are longer, because every row now carries its own ID, and videos translated before are
+translated once more when they are watched again.
