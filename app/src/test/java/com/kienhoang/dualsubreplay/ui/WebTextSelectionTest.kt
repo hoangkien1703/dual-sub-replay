@@ -18,6 +18,14 @@ class WebTextSelectionTest {
     }
 
     @Test
+    fun numbersWaitForTheSpeaker() {
+        fun tapped(text: String) = parseWebWord("""{"text":"$text"}""", 0f, 0f, false)!!.speaksItself
+        assertTrue(tapped("lantern"))
+        assertFalse(tapped("482913"))
+        assertFalse(tapped("AB12"))
+    }
+
+    @Test
     fun translatedSelectionReversesTheWordCardLanguages() =
         runTest {
             var selected: LearningWordSelection? = null

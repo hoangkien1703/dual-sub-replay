@@ -518,7 +518,7 @@ private fun createGeneralWebView(
                 ) {
                     // favicon is WebView's last logo, often the site before this one's, so it is never saved.
                     clearWord()
-                    session.onPageNavigated()
+                    session.pageStarted(httpsHost(url))
                     onNavState(url.orEmpty(), view.canGoBack(), view.canGoForward())
                 }
 

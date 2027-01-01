@@ -181,17 +181,27 @@ internal class WebBrowserSession(
     var autoHost by mutableStateOf<String?>(null)
     private var manualSource = false
 
-    fun pageReady(
-        url: String,
-        view: android.webkit.WebView,
-    ) {
-        val uri = Uri.parse(url)
-        novel.host = uri.host?.takeIf { uri.scheme == "https" }
+    /** A new page began to load. [host] is known at once, so a choice made while it loads belongs to this site. */
+    fun pageStarted(host: String?) {
+        onPageNavigated()
+        useSiteLanguages(host)
+    }
+
+    private fun useSiteLanguages(host: String?) {
+        novel.host = host
         novel.host?.let { novel.languages[it] }?.let { (from, to) ->
             manualSource = true
             readerSource = from
             readerTarget = to
         }
+    }
+
+    fun pageReady(
+        url: String,
+        view: android.webkit.WebView,
+    ) {
+        val uri = Uri.parse(url)
+        useSiteLanguages(httpsHost(url))
         novel.ready(url)
         if (novel.source == null && !bilingualReadEnabled && uri.scheme == "https" && autoHost != null &&
             autoHost == uri.host
@@ -716,6 +726,8 @@ internal class WebBrowserSession(
             null
         }
 }
+
+internal fun httpsHost(url: String?): String? = url?.let(Uri::parse)?.takeIf { it.scheme == "https" }?.host
 
 private fun parseJsonTrackCues(cuesJson: String): List<RawCaptionCue> =
     runCatching {

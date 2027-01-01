@@ -5,13 +5,17 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ImageDecoder
 import android.graphics.Rect
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
+import android.os.Build
 import android.webkit.WebView
+import androidx.annotation.RequiresApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.max
+import kotlin.math.roundToInt
 
 internal enum class NovelKind { PAGE, SCREEN, FILE }
 
@@ -48,7 +52,21 @@ private fun WebView.visiblePage(): Bitmap {
     return bitmap
 }
 
-private fun Context.image(uri: Uri): Bitmap {
+private fun Context.image(uri: Uri): Bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) uprightImage(uri) else sampledImage(uri)
+
+/** Turns a photo the way the camera held it, so its text can be read. */
+@RequiresApi(Build.VERSION_CODES.P)
+internal fun Context.uprightImage(uri: Uri): Bitmap =
+    ImageDecoder.decodeBitmap(ImageDecoder.createSource(contentResolver, uri)) { decoder, info, _ ->
+        val scale = (MAX_EDGE.toFloat() / max(info.size.width, info.size.height)).coerceAtMost(1f)
+        decoder.setTargetSize(
+            (info.size.width * scale).roundToInt().coerceAtLeast(1),
+            (info.size.height * scale).roundToInt().coerceAtLeast(1),
+        )
+        decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+    }
+
+private fun Context.sampledImage(uri: Uri): Bitmap {
     val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     contentResolver.openInputStream(uri)!!.use { BitmapFactory.decodeStream(it, null, options) }
     require(options.outWidth in 1..65536 && options.outHeight in 1..65536)

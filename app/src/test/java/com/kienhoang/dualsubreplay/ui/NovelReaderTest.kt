@@ -45,11 +45,37 @@ class NovelReaderTest {
 
     @Test
     fun rejectsExternalEntitiesAndOversizeText() {
-        assertThrows(IllegalArgumentException::class.java) { readNovel(archive("""<!DOCTYPE html SYSTEM "file:///x"><html/>"""), true) }
+        val entity = """<!DOCTYPE html [<!ENTITY x SYSTEM "file:///etc/hosts">]><html><body><p>&x;</p></body></html>"""
+        assertEquals(listOf("Lantern"), readNovel(archive(entity), true).rows)
         assertThrows(IllegalArgumentException::class.java) { readNovel(ByteArray(4 * 1024 * 1024 + 1).inputStream(), false) }
     }
 
-    private fun archive(first: String): java.io.InputStream {
+    @Test
+    fun olderBooksWithADoctypeAndHtmlCharactersOpen() {
+        val page =
+            """<?xml version="1.0" encoding="utf-8"?>
+            <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+            <html xmlns="http://www.w3.org/1999/xhtml"><body><p>Caf&eacute;&nbsp;&mdash; it&rsquo;s &amp; &made;oak</p></body></html>"""
+        assertEquals(listOf("Caf\u00E9 \u2014 it\u2019s & oak", "Lantern"), readNovel(archive(page), true).rows)
+    }
+
+    @Test
+    fun aDamagedChapterKeepsTheRestOfTheBook() {
+        val book = readNovel(archive("<html><body><p>Before</p><p>Broken <b>here</p></body></html>"), true)
+        assertEquals(listOf("Before", "Broken here", "Lantern"), book.rows)
+        assertEquals(listOf(0, 2), book.chapters)
+    }
+
+    @Test
+    fun picturesDoNotCountAgainstTheText() {
+        val book = readNovel(archive("<html><body><p>Art</p></body></html>", picture = ByteArray(40 * 1024 * 1024)), true)
+        assertEquals(listOf("Art", "Lantern"), book.rows)
+    }
+
+    private fun archive(
+        first: String,
+        picture: ByteArray? = null,
+    ): java.io.InputStream {
         val bytes = ByteArrayOutputStream()
         ZipOutputStream(bytes).use { zip ->
             fun add(
@@ -58,6 +84,11 @@ class NovelReaderTest {
             ) {
                 zip.putNextEntry(ZipEntry(path))
                 zip.write(text.toByteArray())
+                zip.closeEntry()
+            }
+            picture?.let {
+                zip.putNextEntry(ZipEntry("OEBPS/map.jpg"))
+                zip.write(it)
                 zip.closeEntry()
             }
             add("META-INF/container.xml", """<container><rootfile full-path="OEBPS/book.opf"/></container>""")

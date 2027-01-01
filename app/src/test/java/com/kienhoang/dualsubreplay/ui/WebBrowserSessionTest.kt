@@ -143,6 +143,23 @@ class WebBrowserSessionTest {
         }
 
     @Test
+    fun aLanguagePickedWhileThePageLoadsReplacesTheSitesOldOne() =
+        runTest {
+            val session = WebBrowserSession(fakeActions(), this, "en", "vi") {}
+            session.pageStarted("books.example")
+            session.chooseSourceLanguage("ja")
+            session.pageStarted("other.example")
+            session.chooseSourceLanguage("fr")
+            session.pageStarted("books.example")
+            assertEquals("ja", session.readerSource)
+            val draft = PageTranslationDraft(session, session.novel.host)
+            draft.choose(true, "ko")
+            draft.applyTo(session)
+            assertEquals("ko" to "vi", session.novel.languages["books.example"])
+            session.setBilingualRead(false)
+        }
+
+    @Test
     fun articleControlsAndPageLanguageAreIndependentOfVideoLanguages() =
         runTest(UnconfinedTestDispatcher()) {
             val session = WebBrowserSession(fakeActions(), this, "en", "vi") {}

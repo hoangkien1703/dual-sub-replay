@@ -15,6 +15,10 @@ The offline mobile Chromium test passed. The live public chapter in both locales
 
 Local Android compilation and 182 targeted JVM tests passed before the final scan navigation changes. Additional Compose fixtures cover the bilingual view in both themes and an image overlay. Screen arrows move by 90% of the current WebView height and rescan on demand. A PDF cover with no recognized words still offers page navigation.
 
+## Review fixes, 2027-01-01
+
+[Claude] EPUB 2 books name the XHTML 1.1 DTD and use HTML characters such as `&mdash;`; both refused the whole book. The plain DOCTYPE is now dropped unread, known characters are replaced, and a file with its own declarations is still skipped. A damaged chapter keeps what came before the damage and the other chapters stay. Pictures inside a book no longer count against its size. Photos turn the way the camera held them (Android 9 and later). Languages picked while a page is still loading belong to that site. A tapped word with a number in it is not spoken by itself. Known limits: text files must be UTF-8 and at most 4 MB, and a picked file does not remember its place after the app closes.
+
 ## Default web selection
 
 Enable selection in ordinary Explore prose on page load, including sites that suppress text selection. A real tap on a word opens the YouTube tap bar with copy, pronunciation and word lookup. Respect Pronounce tapped words, including when it is off. Long presses keep native selection handles and copy, with a speech action for selected phrases. Support both sides of bilingual pages, with no need to start translation. Skip editable and interactive areas, cancel on scroll or navigation, and never give page JavaScript clipboard or speech commands. Test the scripts in offline Chromium, the word bar and selection in Android fixtures, and real WebNovel markup with both language variants. GitHub build for the next release.

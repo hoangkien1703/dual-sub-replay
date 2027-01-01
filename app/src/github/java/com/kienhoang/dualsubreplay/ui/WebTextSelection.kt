@@ -22,7 +22,11 @@ internal data class WebWord(
     val translated: Boolean,
     val x: Float,
     val y: Float,
-)
+) {
+    /** A number can be a code or an account, so it is only spoken (maybe by an online voice) when the speaker is tapped. */
+    val speaksItself: Boolean
+        get() = text.none(Char::isDigit)
+}
 
 internal fun parseWebWord(
     json: String,
@@ -210,7 +214,7 @@ internal fun WebTextSelection(
     BackHandler { view.clearWord() }
     key(word) {
         val language = session.languageFor(word)
-        LaunchedEffect(word) { controller.actions.selectIn(word.text, language, true) }
+        LaunchedEffect(word) { controller.actions.selectIn(word.text, language, word.speaksItself) }
         PageWordBar(word.text, language, word.x, word.y, controller.actions, view::clearWord) {
             view.clearWord()
             session.onArticleWordTap(word.text, word.line, word.language, word.translated)

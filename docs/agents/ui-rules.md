@@ -160,6 +160,14 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
   themes, release their RAM cache in the background (`BackgroundMemory`), and keep disk copies in `noBackupFilesDir`
   only for currently open web tabs. Code: `ui/WebTabIcons.kt`; tests `WebTabIconsTest`, `YouTubeTabsUiTest`,
   `ExploreUiTest`, `WebTabIconsWebViewTest`.
+- **Translate page in Explore's browser is the "Modes first" sheet** (owner pick, design A, 2027-01-01,
+  [spec](../specs/2026-12-31-explore-novel-reader.md)): the two languages with a swap button on top, then the three reading
+  modes. Bilingual Read starts selected and always keeps its Recommended badge, also when another mode is ticked. Novel
+  reader, Scan screen and Open file sit under Translate; anything rarer goes under More. Nothing changes until Translate
+  or Apply is pressed. GitHub build only. Code: `ui/WebTranslateSheet.kt`; test `WebTranslateSheetUiTest`.
+- **A tapped word on a website opens the same bar as the subtitles**, and follows Pronounce tapped words. Words with a
+  number in them are never spoken by themselves, because they can be codes or account numbers. Code:
+  `ui/WebTextSelection.kt`; test `WebTextSelectionTest`.
 
 ## AI assistant panel
 

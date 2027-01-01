@@ -2,11 +2,13 @@ package com.kienhoang.dualsubreplay.ui
 
 import org.xml.sax.Attributes
 import org.xml.sax.InputSource
+import org.xml.sax.SAXException
 import org.xml.sax.helpers.DefaultHandler
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.io.StringReader
 import java.net.URI
+import java.nio.charset.CharacterCodingException
 import java.util.zip.ZipInputStream
 import javax.xml.parsers.SAXParserFactory
 
@@ -42,6 +44,9 @@ internal fun novelRows(raw: String): List<String> {
 
 private const val MAX_TEXT = 4 * 1024 * 1024
 
+/** Pictures and fonts are unpacked only to step over them, so this bounds time, not memory. */
+private const val MAX_SKIPPED = 512L * 1024 * 1024
+
 private fun InputStream.bounded(limit: Int): ByteArray {
     val out = ByteArrayOutputStream()
     val buffer = ByteArray(8192)
@@ -50,6 +55,18 @@ private fun InputStream.bounded(limit: Int): ByteArray {
         if (count < 0) return out.toByteArray()
         require(count > 0 && out.size() + count <= limit)
         out.write(buffer, 0, count)
+    }
+}
+
+/** Steps over the rest of this ZIP entry and returns what is left of [allowance]. */
+private fun InputStream.skipEntry(allowance: Long): Long {
+    val buffer = ByteArray(8192)
+    var left = allowance
+    while (true) {
+        val count = read(buffer)
+        if (count < 0) return left
+        left -= count
+        require(count > 0 && left >= 0)
     }
 }
 
@@ -73,17 +90,18 @@ internal fun readNovel(
     }
     val files = mutableMapOf<String, ByteArray>()
     ZipInputStream(input).use { zip ->
-        var left = 32 * 1024 * 1024
+        var skippable = MAX_SKIPPED
         var textLeft = 10 * 1024 * 1024
         var count = 0
         while (true) {
             val item = zip.nextEntry ?: break
             require(++count <= 4096)
-            val bytes = zip.bounded(left.coerceAtMost(8 * 1024 * 1024))
-            left -= bytes.size
-            if (item.name.substringAfterLast('.').lowercase() !in BOOK_EXTENSIONS) continue
+            if (item.name.substringAfterLast('.').lowercase() !in BOOK_EXTENSIONS) {
+                skippable = zip.skipEntry(skippable)
+                continue
+            }
+            val bytes = zip.bounded(minOf(textLeft, MAX_TEXT))
             textLeft -= bytes.size
-            require(textLeft >= 0 && bytes.size <= MAX_TEXT)
             files[item.name] = bytes
         }
     }
@@ -93,7 +111,53 @@ internal fun readNovel(
 private val BOOK_EXTENSIONS = setOf("xml", "opf", "html", "xhtml", "htm")
 private val CHAPTER_HEADING = Regex("""(?i)(chapter|chương|bab|capítulo)\s+\S.{0,140}""")
 
-/** Only parse in-memory UTF-8 XML. Reject DTDs with identifiers, entity declarations and external resources. */
+/** Older books name the XHTML 1.1 or NCX DTD here. It is dropped unread; one with declarations of its own (`[`) stays and is refused. */
+private val PLAIN_DOCTYPE = Regex("""<!DOCTYPE[^>\[]*>""", RegexOption.IGNORE_CASE)
+private val NAMED_ENTITY = Regex("""&([A-Za-z][A-Za-z0-9]{1,31});""")
+private val XML_ENTITIES = setOf("amp", "lt", "gt", "quot", "apos")
+
+/** Names for U+00A0 to U+00FF, in order. */
+private const val LATIN_ENTITIES =
+    "nbsp iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr deg plusmn sup2 sup3 acute " +
+        "micro para middot cedil sup1 ordm raquo frac14 frac12 frac34 iquest Agrave Aacute Acirc Atilde Auml Aring " +
+        "AElig Ccedil Egrave Eacute Ecirc Euml Igrave Iacute Icirc Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml " +
+        "times Oslash Ugrave Uacute Ucirc Uuml Yacute THORN szlig agrave aacute acirc atilde auml aring aelig ccedil " +
+        "egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde ograve oacute ocirc otilde ouml divide oslash " +
+        "ugrave uacute ucirc uuml yacute thorn yuml"
+private val TEXT_ENTITIES =
+    LATIN_ENTITIES.split(' ').withIndex().associate { (index, name) -> name to (0xA0 + index).toChar().toString() } +
+        mapOf(
+            "nbsp" to " ",
+            "shy" to "",
+            "ensp" to " ",
+            "emsp" to " ",
+            "thinsp" to " ",
+            "ndash" to "\u2013",
+            "mdash" to "\u2014",
+            "lsquo" to "\u2018",
+            "rsquo" to "\u2019",
+            "sbquo" to "\u201A",
+            "ldquo" to "\u201C",
+            "rdquo" to "\u201D",
+            "bdquo" to "\u201E",
+            "lsaquo" to "\u2039",
+            "rsaquo" to "\u203A",
+            "bull" to "\u2022",
+            "hellip" to "\u2026",
+            "trade" to "\u2122",
+            "euro" to "\u20AC",
+            "OElig" to "\u0152",
+            "oelig" to "\u0153",
+        )
+
+/** XML knows five named characters, but books use HTML's. One we don't know is left out instead of losing the chapter. */
+private fun withPlainEntities(xml: String): String =
+    NAMED_ENTITY.replace(xml) { match ->
+        val name = match.groupValues[1]
+        if (name in XML_ENTITIES) match.value else TEXT_ENTITIES[name].orEmpty()
+    }
+
+/** Only parse in-memory UTF-8 XML. Refuse entity declarations and external resources. */
 private class EpubText(
     val files: Map<String, ByteArray>,
 ) : DefaultHandler() {
@@ -114,21 +178,34 @@ private class EpubText(
         for (path in spine.mapNotNull(manifest::get).distinct()) {
             if (path !in files) continue
             val start = rows.size
-            parse(path)
+            chapter(path)
             if (rows.size > start) starts.add(start)
         }
         return NovelBook(rows, starts)
     }
 
+    /** A damaged chapter keeps what came before the damage, and never takes the rest of the book with it. */
+    private fun chapter(path: String) {
+        body = false
+        skip = 0
+        line.clear()
+        try {
+            parse(path)
+        } catch (_: SAXException) {
+            flush()
+        } catch (_: CharacterCodingException) {
+            flush()
+        }
+    }
+
     private fun parse(path: String) {
-        val xml =
+        val source =
             files
                 .getValue(path)
                 .decodeToString(throwOnInvalidSequence = true)
                 .removePrefix("\uFEFF")
-                .replace("<!DOCTYPE html>", "")
-                .replace("&nbsp;", " ")
-        require("<!DOCTYPE" !in xml && "<!ENTITY" !in xml)
+        val xml = withPlainEntities(PLAIN_DOCTYPE.replaceFirst(source, ""))
+        if (xml.contains("<!DOCTYPE", ignoreCase = true) || "<!ENTITY" in xml) throw SAXException("Declarations are not read")
         parser.parse(InputSource(StringReader(xml)), this)
     }
 
@@ -149,14 +226,19 @@ private class EpubText(
         }
         when (localName) {
             "rootfile" -> if (opf.isEmpty()) opf = a.getValue("full-path")
-            "item" -> {
-                val link = URI(null, null, "/$opf", null).resolve(a.getValue("href"))
-                if (link.scheme == null && link.authority == null) manifest[a.getValue("id")] = link.path.removePrefix("/")
-            }
+            "item" -> addFile(a)
             "itemref" -> if (a.getValue("linear") != "no") spine.add(a.getValue("idref"))
             "body" -> body = true
             in breaks -> flush()
         }
+    }
+
+    /** One bad address (a stray space or character) must not lose the other files. */
+    private fun addFile(a: Attributes) {
+        val id = a.getValue("id") ?: return
+        val href = a.getValue("href")?.replace(" ", "%20") ?: return
+        val link = runCatching { URI(null, null, "/$opf", null).resolve(href) }.getOrNull() ?: return
+        if (link.scheme == null && link.authority == null) link.path?.let { manifest[id] = it.removePrefix("/") }
     }
 
     override fun characters(
