@@ -141,6 +141,17 @@ private fun listeningOverlayContent(
     )
 }
 
+/** A long gap names the time the captions return, so the box does not look stuck (owner, 2027-01-01). */
+private fun betweenLinesText(
+    gapEndMs: Long?,
+    strings: UiStrings,
+): String =
+    if (gapEndMs == null) {
+        strings.get(R.string.player_waiting_next_caption)
+    } else {
+        strings.get(R.string.player_no_captions_until, clockTime(gapEndMs))
+    }
+
 private fun unfilteredLearningOverlayContent(
     state: DualSubUiState,
     strings: UiStrings,
@@ -191,7 +202,7 @@ private fun unfilteredLearningOverlayContent(
     val betweenLines = state.errorMessage == null && state.statusMessage == null && state.segments.isNotEmpty()
     val status =
         state.errorMessage ?: state.statusMessage
-            ?: if (betweenLines) strings.get(R.string.player_waiting_next_caption) else null
+            ?: if (betweenLines) betweenLinesText(state.captionGapEndMs, strings) else null
     return status?.let {
         LearningOverlayContent(originalText = null, translatedText = null, statusText = it, betweenLines = betweenLines)
     }

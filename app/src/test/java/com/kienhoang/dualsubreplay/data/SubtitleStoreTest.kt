@@ -48,6 +48,27 @@ class SubtitleStoreTest {
         }
 
     @Test
+    fun aLongGapNamesItsEndEvenWhenTheNextCaptionIsOutsideTheWindow() =
+        runBlocking {
+            val rows =
+                listOf(
+                    SubtitleSegment(0, 40_000, 42_000, "First"),
+                    SubtitleSegment(1, 50_000, 52_000, "Before the song"),
+                    SubtitleSegment(2, 167_000, 169_000, "After the song"),
+                )
+            withStore(rows) { store ->
+                check(store.longGapEndAfter(0) == 40_000L)
+                check(store.longGapEndAfter(45_000) == null)
+                check(store.read(store.windowIndices(60_000)).none { it.id == 2L })
+                check(store.longGapEndAfter(60_000) == 167_000L)
+                check(store.longGapEndAfter(166_999) == 167_000L)
+                check(store.longGapEndAfter(167_000) == null)
+                check(store.longGapEndAfter(200_000) == null)
+            }
+            withStore(emptyList()) { store -> check(store.longGapEndAfter(0) == null) }
+        }
+
+    @Test
     fun overlappingSplitCueOrderDoesNotCrashTheLookupIndex() =
         runBlocking {
             val rows =

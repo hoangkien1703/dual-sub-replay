@@ -41,6 +41,7 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
   bounded loading and cancellation when changing long-video behavior.
   The window follows playback also while one translation is still awaited, so a slow translator never leaves the
   line empty ([spec](../../specs/2026-12-31-captions-follow-slow-translation.md)).
+  The window can end before a long gap does, so ask the store (`longGapEndAfter`) when the next caption starts.
   The file is in the cache, which Android empties on a full phone even during a video, so the store
   reads through one handle kept open until `close()`; never open it again by path
   ([spec](../../specs/2026-12-23-subtitles-survive-cache-clearing.md)).

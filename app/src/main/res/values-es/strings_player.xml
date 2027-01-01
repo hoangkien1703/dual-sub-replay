@@ -22,6 +22,7 @@
     <string name="player_translation_unavailable">Traducción no disponible</string>
     <string name="player_live_subtitles_status">Subtítulos en directo · %1$s</string>
     <string name="player_waiting_next_caption">Esperando el siguiente subtítulo…</string>
+    <string name="player_no_captions_until">Sin subtítulos hasta %1$s</string>
     <string name="player_now_playing">Reproduciendo · %1$s</string>
     <string name="player_active_subtitle">Subtítulo activo</string>
     <string name="player_subtitle">Subtítulo</string>

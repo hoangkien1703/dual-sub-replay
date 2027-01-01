@@ -53,6 +53,7 @@ class PlaybackCursorTest {
                 activeWordIndex = 2,
                 liveOriginal = "Hi",
                 liveTranslated = "Xin chào",
+                captionGapEndMs = 90_000,
             )
 
         assertEquals(
@@ -61,6 +62,7 @@ class PlaybackCursorTest {
                 activeWordIndex = 2,
                 liveOriginal = "Hi",
                 liveTranslated = "Xin chào",
+                captionGapEndMs = 90_000,
             ),
             state.playbackCursor(),
         )

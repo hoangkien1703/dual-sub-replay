@@ -117,6 +117,15 @@ class LearningPlayerRootTest {
     }
 
     @Test
+    fun aLongGapSaysWhenTheCaptionsReturn() {
+        val state =
+            DualSubUiState(activeVideoId = "dQw4w9WgXcQ", segments = listOf(SubtitleSegment(1, 4_780_200, 4_783_200, "Line")))
+        val gap = learningOverlayContent(state.withCursor(PlaybackCursor(captionGapEndMs = 4_896_800)), TestUiStrings)!!
+        assertEquals(TestUiStrings.get(R.string.player_no_captions_until, "1:21:36"), gap.statusText)
+        assertTrue(gap.hasLineButtons())
+    }
+
+    @Test
     fun listeningPracticeShowsTheBoxLineAsDotsUntilTappedWhileTheVideoPlays() {
         val videoId = "dQw4w9WgXcQ"
         val segment = SubtitleSegment(4, 1_000, 3_000, "So a change in leader", "Vì vậy, một sự thay đổi")
