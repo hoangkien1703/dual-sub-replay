@@ -59,6 +59,8 @@ class WebTextSelectionUiTest {
     fun selectAllKeepsTheBarForShortPagesWithLinks() {
         openPageAndTouchWord(longPress = true)
         compose.onNodeWithTag("phrase_all_actions").performClick()
+        // Android prepares its own menu again once it has classified the text. The open list must outlast that.
+        SystemClock.sleep(1000L)
         compose.onNodeWithTag("phrase_menu_select_all").performClick()
         compose.waitUntil(10000) { page.word?.text?.contains("near the harbor until") == true }
         compose.onNodeWithTag("phrase_pronounce").assertIsDisplayed()

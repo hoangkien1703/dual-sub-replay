@@ -240,11 +240,10 @@ internal class ReadingWebView(
         }
 
         private fun show(hit: WebWord) {
-            word =
-                hit.copy(
-                    bounds = BarRect(bounds.left.toFloat(), bounds.top.toFloat(), bounds.right.toFloat(), bounds.bottom.toFloat()),
-                    again = hit.text == shown,
-                )
+            val place = BarRect(bounds.left.toFloat(), bounds.top.toFloat(), bounds.right.toFloat(), bounds.bottom.toFloat())
+            // Android can prepare its menu twice for one selection. A new word here would close an open list.
+            if (word?.text == hit.text && word?.bounds == place) return
+            word = hit.copy(bounds = place, again = hit.text == shown)
             shown = hit.text
         }
 
