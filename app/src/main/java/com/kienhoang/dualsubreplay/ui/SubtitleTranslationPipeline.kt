@@ -426,6 +426,20 @@ internal class SubtitleTranslationPipeline(
         }
     }
 
+    private suspend fun videoTranslationModel(videoId: String): AiTranslationModel? {
+        val settings = state.value
+        if (!settings.aiTranslation) return null
+        return withContext(Dispatchers.IO) {
+            val model =
+                application.aiTranslationModel(
+                    settings.aiTranslationModel,
+                    settings.aiTranslationThinking,
+                    aiTransport(),
+                )
+            model?.let { VideoTranslationModel(it, videoId) }
+        }
+    }
+
     /**
      * The Google half of [runStoredTranslation]: [follow] translates the playing minute, sending upcoming
      * sentences in one request that rows then read from the cache, while minutes 2 to 5 fill in the
@@ -447,19 +461,7 @@ internal class SubtitleTranslationPipeline(
         ) -> Unit,
     ) = coroutineScope {
         val (source, target) = languages
-        val ai =
-            if (state.value.aiTranslation) {
-                withContext(Dispatchers.IO) {
-                    application
-                        .aiTranslationModel(
-                            state.value.aiTranslationModel,
-                            state.value.aiTranslationThinking,
-                            aiTransport(),
-                        )?.let { VideoTranslationModel(it, videoId) }
-                }
-            } else {
-                null
-            }
+        val ai = videoTranslationModel(videoId)
         if (ai != null) {
             launch {
                 combine(aiTranslator.problem, aiTranslator.answerProblem, ::Pair).collect { (problem, answer) ->
