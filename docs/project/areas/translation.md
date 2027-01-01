@@ -59,6 +59,14 @@ Part of the [technical context](../tech-stack.md). Paths are relative to
   make one extra request after the main meaning appears, only while enabled and on Google.
   It never retries or counts as a Google failure.
 
+## AI subtitle alignment
+
+[Each timed row has its own ID](../../specs/2027-01-01-ai-subtitle-row-alignment.md).
+The input group number keeps rows of a sentence together for context. Both streaming
+and complete replies use the same reader to collect one translation per ID. A sentence
+with a missing row or a clearly misplaced name or number stays with the fallback.
+The player applies the AI row breaks even when the earlier wording was identical.
+
 ## Invariants
 
 - [Play review candidate](../../specs/2026-12-18-play-review.md) overrides the GitHub defaults below. Play uses device translation and omits generative AI, lyrics lookup and caption URL retries.

@@ -68,7 +68,6 @@ internal fun withUpgrades(
         val texts = rowTranslationTexts(row)
         if (row.sentence != null && !sentences.add(texts)) return@fold current
         val translated = lookup(texts.first())?.trim() ?: return@fold current
-        if (alreadyShows(current, row, translated)) return@fold current
         val prefixes =
             row.sentence?.let {
                 texts
@@ -77,6 +76,7 @@ internal fun withUpgrades(
                     .takeIf { found -> found.all { it != null } }
                     ?.filterNotNull()
             }
+        if (alreadyShows(current, row, translated, prefixes)) return@fold current
         withTranslation(current, index, translated, prefixes)
     }
 }
@@ -86,15 +86,16 @@ private fun alreadyShows(
     rows: List<SubtitleSegment>,
     row: SubtitleSegment,
     translated: String,
+    prefixes: List<String>?,
 ): Boolean {
-    val sentence = row.sentence
-    val parts =
-        if (sentence == null) {
-            listOf(row)
-        } else {
-            rows.filter { other -> other.sentence.let { it != null && it.text == sentence.text && it.cuts == sentence.cuts } }
-        }
+    val sentence = row.sentence ?: return row.translatedText == translated
+    val parts = rows.filter { other -> other.sentence.let { it != null && it.text == sentence.text && it.cuts == sentence.cuts } }
     if (parts.any { it.translatedText == null }) return false
+    // Identical wording can still have different row breaks. Respect newly arrived AI prefixes.
+    if (prefixes != null) {
+        val slices = translationSlices(translated, sentence.text.length, sentence.cuts, prefixes)
+        return parts.all { part -> part.translatedText == slices.getOrNull(checkNotNull(part.sentence).index) }
+    }
     val shown = parts.joinToString("") { it.translatedText.orEmpty() }.filterNot(Char::isWhitespace)
     return shown.isNotEmpty() && shown in translated.filterNot(Char::isWhitespace)
 }
