@@ -95,7 +95,7 @@ class BlankPageWatchTest {
         watch.onPageStarted(50_000)
         look(stillLoading, 51)
         assertEquals(BlankPageStep.LOOK_AGAIN, look(stillLoading, 110))
-        assertEquals(BlankPageStep.RELOAD, look(stillLoading, 111))
+        assertEquals(BlankPageStep.RELOAD, look(stillLoading.copy(frames = 2), 111))
     }
 
     @Test
