@@ -559,7 +559,7 @@ class YouTubeTabsUiTest {
         compose.onNodeWithTag("start_page_search_go").performClick()
         compose.onNodeWithTag("start_page_bookmark_syosetu.com/novel/123").performClick()
         compose.runOnIdle {
-            assertEquals(listOf(YOUTUBE_HOME_URL, "https://m.youtube.com/watch?v=dQw4w9WgXcQ"), openedYouTube)
+            assertEquals(listOf(YOUTUBE_HOME_URL, "https://www.youtube.com/watch?v=dQw4w9WgXcQ"), openedYouTube)
             assertEquals(
                 listOf(
                     WEB_BROWSER_HOME_URL,
@@ -639,11 +639,13 @@ class YouTubeTabsUiTest {
         var dismissed = 0
         compose.setContent {
             DualSubTheme {
-                Box(Modifier.fillMaxSize().safeDrawingPadding()) {
-                    WebYouTubePromptBar(
-                        onOpen = { opened++ },
-                        onDismiss = { dismissed++ },
-                    )
+                androidx.compose.material3.Surface(Modifier.fillMaxSize()) {
+                    Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+                        WebYouTubePromptBar(
+                            onOpen = { opened++ },
+                            onDismiss = { dismissed++ },
+                        )
+                    }
                 }
             }
         }

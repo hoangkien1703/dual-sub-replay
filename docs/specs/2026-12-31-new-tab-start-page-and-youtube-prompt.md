@@ -2,7 +2,7 @@
 
 ## Status
 
-Approved for implementation (owner approved Option A layout 1, YouTube-in-web-browser prompt bar, and `New tab opens` setting with long-press quick menu on 2026-12-31).
+Implemented (owner approved Option A layout 1, YouTube-in-web-browser prompt bar, and `New tab opens` setting with long-press quick menu on 2026-12-31).
 
 ## Context & goals
 
@@ -71,5 +71,10 @@ Approved for implementation (owner approved Option A layout 1, YouTube-in-web-br
 
 ## Results (fill after implementation)
 
-- Implementation & deviations: Pending implementation.
-- Validation (passed / failed / not run): Pending.
+- **Implementation & deviations:**
+  - Implemented GitHub-build `NewTabStartPage` (`app/src/github/java/.../NewTabStartPage.kt`, Play stub in `app/src/play/java/.../NewTabStartPage.kt`), `NewTabDefault` setting (`Settings → Video → YouTube tabs → New tab opens` + `SETTING_SPECS` + `SearchableSetting` + `SettingsSummaries` + `AiActions`/`AiAssistantActions`), long-press `+ New tab` quick menu, and inline `WebYouTubePromptBar` in `WebBrowserScreen.kt` (pauses web video, carries playback timestamp `>= 5 s`, replaces web tab when `!canGoBack` or keeps it when `canGoBack`, dismisses per YouTube visit).
+  - Updated all 9 interface languages, `docs/agents/ui-rules.md`, and `app/src/main/assets/ai/assistant-guide.md`.
+- **Validation (passed / failed / not run):**
+  - Local: `python3 -m unittest discover -s tools/tests -p 'test_*.py' -v` passed (302 OK, 8 skipped); `python3 tools/check_agent_docs.py` passed.
+  - PR #643 CI: `formatCheck`, `complexityCheck`, `lint`, `build-play-bundle` (including `check_play_bundle.py`), `build-preview-release`, CodeQL, unit tests, and 8 managed-device shards — running on final head after aligning test assertions to `VideoKeys.watchUrl`'s canonical `www.youtube.com` URL; Light & Dark UI screenshots inspected (`start-page-dark`, `start-page-light`, `tabs-new-tab-quick-menu`, `web-youtube-prompt-dark`, `web-youtube-prompt-light`).
+  - Physical phone / live YouTube: pending owner verification on the PR preview APK.

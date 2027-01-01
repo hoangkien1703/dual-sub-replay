@@ -56,15 +56,15 @@ class WebBrowserUrlTest {
     @Test
     fun buildsMainYouTubeRedirectUrlWithCanonicalVideoAndPosition() {
         assertEquals(
-            "https://m.youtube.com/watch?v=dQw4w9WgXcQ&t=125s",
+            "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=125s",
             mainYouTubeRedirectUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ", positionMs = 125_400L),
         )
         assertEquals(
-            "https://m.youtube.com/watch?v=dQw4w9WgXcQ&t=42s",
+            "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s",
             mainYouTubeRedirectUrl("https://youtu.be/dQw4w9WgXcQ", positionMs = 42_000L),
         )
         assertEquals(
-            "https://m.youtube.com/watch?v=dQw4w9WgXcQ",
+            "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
             mainYouTubeRedirectUrl("https://m.youtube.com/watch?v=dQw4w9WgXcQ", positionMs = 2_000L),
         )
         assertEquals(
