@@ -571,6 +571,13 @@ internal enum class SearchableSetting(
         setOf(BRIGHT_PLAYING_LINE_PREFERENCE),
     ),
     RESET_COLORS(R.string.settings_reset_colors_title, MoreSettingsSection.COLORS, "reset_colors", emptySet()),
+    NEW_TAB_DEFAULT(
+        R.string.tabs_new_tab_default_title,
+        MoreSettingsSection.TABS,
+        "new_tab_default_setting",
+        setOf(NEW_TAB_DEFAULT_PREFERENCE),
+        alsoFinds = listOf(R.string.tabs_new_tab_start_page, R.string.tabs_site_youtube, R.string.explore_browse_web),
+    ),
     DIFFERENT_TAB_ACCOUNTS(
         R.string.tabs_different_accounts_title,
         MoreSettingsSection.TABS,
@@ -746,6 +753,7 @@ private val SETTINGS_NOT_IN_PLAY_BUILD =
         SearchableSetting.CARD_SENTENCE_SOUND,
         SearchableSetting.TV_LAYOUT,
         SearchableSetting.PHONE_VOICE,
+        SearchableSetting.NEW_TAB_DEFAULT,
     )
 
 /**

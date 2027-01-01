@@ -657,7 +657,7 @@ private fun DualSubExperience(
         showSettings = true
     }
     // Settings → Beta → Bilibili, first time on: Bilibili opens in a new tab at once (owner pick 2026-11-17).
-    OpenBetaSiteWhenFirstOn(tabActions.openSite) { showSettings = false }
+    OpenBetaSiteWhenFirstOn({ url -> tabActions.openSite(url, MAIN_TAB_ACCOUNT) }) { showSettings = false }
     val differentTabAccounts by rememberDifferentTabAccounts()
     val snackbars = remember { SnackbarHostState() }
     val pageTabActions = rememberPageTabActions(tabActions, state.browserTabs, snackbars)
@@ -982,7 +982,7 @@ private fun DualSubExperience(
 private fun isNonYouTubeTab(
     activeTab: BrowserTab?,
     exploreActions: ExploreActions?,
-): Boolean = activeTab == null || (activeTab.webBrowser && exploreActions != null)
+): Boolean = activeTab == null || (activeTab.startPage && WEB_BROWSER_BUILT) || (activeTab.webBrowser && exploreActions != null)
 
 @Composable
 private fun NonYouTubeTabPane(
@@ -995,12 +995,20 @@ private fun NonYouTubeTabPane(
     webSettings: WebVideoSettings,
     modifier: Modifier = Modifier,
 ) {
-    if (activeTab == null || exploreActions == null) {
-        EmptyTabsPage(
-            onOpenNewTab = { tabActions.openNew(MAIN_TAB_ACCOUNT) },
-            modifier = modifier,
-            onOpenSite = { url -> tabActions.openSite(url) },
-        )
+    if (activeTab == null || activeTab.startPage || exploreActions == null) {
+        if (WEB_BROWSER_BUILT) {
+            NewTabStartPage(
+                onOpenYouTube = tabActions.chooseYouTube,
+                onOpenWeb = tabActions.chooseWeb,
+                modifier = modifier,
+            )
+        } else {
+            EmptyTabsPage(
+                onOpenNewTab = { tabActions.openNew(MAIN_TAB_ACCOUNT) },
+                modifier = modifier,
+                onOpenSite = { url -> tabActions.openSite(url, MAIN_TAB_ACCOUNT) },
+            )
+        }
     } else {
         key(activeTab.id, account) {
             WebBrowserScreen(
@@ -1012,6 +1020,7 @@ private fun NonYouTubeTabPane(
                 onPageChanged = onWebBrowserPageChanged,
                 onPageTitle = tabActions.pageTitle,
                 settings = webSettings,
+                onOpenInMainYouTube = tabActions.openFromWebInYouTube,
                 modifier = modifier,
             )
         }

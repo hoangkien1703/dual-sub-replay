@@ -1689,6 +1689,18 @@ class AppViewModel internal constructor(
 
     fun openNewTab(account: Int = MAIN_TAB_ACCOUNT): Boolean = browserTabs.openNewTab(account)
 
+    fun openStartPageTab(account: Int = MAIN_TAB_ACCOUNT): Boolean = browserTabs.openStartPageTab(account)
+
+    fun openFromStartPageYouTube(url: String = YOUTUBE_HOME_URL): Boolean = browserTabs.openFromStartPageYouTube(url)
+
+    fun openFromStartPageWeb(url: String = WEB_BROWSER_HOME_URL): Boolean = browserTabs.openFromStartPageWeb(url)
+
+    fun openFromWebBrowserInYouTube(
+        url: String,
+        positionMs: Long = 0L,
+        closeCurrentWebTab: Boolean = false,
+    ): Boolean = browserTabs.openFromWebBrowserInYouTube(url, positionMs, closeCurrentWebTab)
+
     fun openNewTabAt(
         url: String,
         account: Int = MAIN_TAB_ACCOUNT,

@@ -179,6 +179,7 @@ internal data class AiStoredSettings(
     val messagesFromUs: Boolean = true,
     val holidayEffects: Boolean = true,
     val adSkip: AdSkipSettings = AdSkipSettings(),
+    val newTabDefault: String = NewTabDefault.START_PAGE.storageValue,
     val differentTabAccounts: Boolean = false,
     val sleepTimerInQuickSettings: Boolean = false,
     val wholeTranscript: Boolean = false,
@@ -242,6 +243,7 @@ internal fun readAiStoredSettings(context: Context): AiStoredSettings {
         messagesFromUs = preferences.getBoolean(MESSAGES_FROM_US_PREFERENCE, true),
         holidayEffects = preferences.getBoolean(HOLIDAY_EFFECTS_PREFERENCE, true),
         adSkip = readAdSkipSettings(preferences),
+        newTabDefault = storedNewTabDefault(preferences.getString(NEW_TAB_DEFAULT_PREFERENCE, null)).storageValue,
         differentTabAccounts = preferences.getBoolean(DIFFERENT_TAB_ACCOUNTS_PREFERENCE, false),
         sleepTimerInQuickSettings = preferences.getBoolean(SLEEP_TIMER_QUICK_PREFERENCE, false),
         wholeTranscript = preferences.getBoolean(WHOLE_TRANSCRIPT_PREFERENCE, false),
@@ -310,6 +312,7 @@ private fun aiWordSettingValue(
         AiSetting.TAP_BAR_WORD_FORM -> onOff(stored.tapBarWordForm)
         AiSetting.OTHER_MEANINGS -> onOff(stored.otherMeanings)
         AiSetting.LINKED_WORDS -> onOff(stored.linkedWords)
+        AiSetting.NEW_TAB_DEFAULT -> stored.newTabDefault
         AiSetting.SLEEP_TIMER_QUICK -> onOff(stored.sleepTimerInQuickSettings)
         AiSetting.WHOLE_TRANSCRIPT -> onOff(stored.wholeTranscript)
         AiSetting.BILIBILI -> onOff(stored.bilibili)
@@ -861,6 +864,7 @@ internal class AppAiActions(
         value: String,
     ): Boolean {
         when (setting) {
+            AiSetting.NEW_TAB_DEFAULT -> editor.putString(NEW_TAB_DEFAULT_PREFERENCE, storedNewTabDefault(value).storageValue)
             AiSetting.STUDY_REPEAT_PAUSE -> editor.putString(STUDY_REPEAT_PAUSE_PREFERENCE, storedRepeatPause(value).storageValue)
             AiSetting.LISTEN_FIRST_REPLAY -> editor.putBoolean(STUDY_LISTEN_REPLAY_PREFERENCE, value == "on")
             AiSetting.LISTEN_HIDDEN_PLAYS ->
@@ -1079,6 +1083,11 @@ internal class AppAiActions(
         value: String,
     ): String =
         when (setting) {
+            AiSetting.NEW_TAB_DEFAULT ->
+                named(
+                    R.string.tabs_new_tab_default_title,
+                    string(storedNewTabDefault(value, webBrowserBuilt = true).labelRes),
+                )
             AiSetting.STUDY_REPEAT_PAUSE -> named(R.string.study_repeat_pause_title, string(storedRepeatPause(value).labelRes))
             AiSetting.HOLIDAY_EFFECTS -> switch(R.string.settings_holiday_effects_title, value)
             AiSetting.LISTEN_HIDDEN_PLAYS, AiSetting.LISTEN_SHOWN_PLAYS -> {

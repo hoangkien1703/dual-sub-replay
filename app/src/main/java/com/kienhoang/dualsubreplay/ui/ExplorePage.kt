@@ -285,7 +285,8 @@ private fun ExploreFilesAndWeb(
                 }
             }
         }
-        if (links.isNotEmpty() || tabs.isNotEmpty()) {
+        val continuableTabs = tabs.filterNot { it.startPage }
+        if (links.isNotEmpty() || continuableTabs.isNotEmpty()) {
             item { Text(stringResource(R.string.explore_continue), style = MaterialTheme.typography.titleMedium) }
             items(links) { url ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -301,7 +302,7 @@ private fun ExploreFilesAndWeb(
                     }
                 }
             }
-            items(tabs.reversed()) { tab ->
+            items(continuableTabs.reversed()) { tab ->
                 TextButton(onClick = { onTab(tab.id) }) {
                     val webIcon = if (tab.webBrowser) rememberWebTabIcon(tab.url) else null
                     if (webIcon != null) {

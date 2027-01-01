@@ -15,10 +15,12 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
@@ -125,9 +127,17 @@ internal class BrowserTabActions(
     val move: (fromIndex: Int, toIndex: Int) -> Unit = { _, _ -> },
     /** False when [MAX_BROWSER_TABS] are open. */
     val openNew: (account: Int) -> Boolean = { false },
+    /** Opens the GitHub-build Start page tab, or null when a caller only uses [openNew]. */
+    val openStartPage: ((account: Int) -> Boolean)? = null,
     val openInNew: (url: String) -> Boolean = { false },
-    /** New tab → Bilibili: a new tab at a Beta site's home page, opened at once. */
-    val openSite: (url: String) -> Boolean = { false },
+    /** New tab → Bilibili or Browse the web: a new tab at a site's home page, opened at once. */
+    val openSite: (url: String, account: Int) -> Boolean = { _, _ -> false },
+    /** Start page → YouTube / Beta site: replaces the open Start page tab in place. */
+    val chooseYouTube: (url: String) -> Unit = {},
+    /** Start page → Browse the web / bookmark / search: replaces the open Start page tab in place. */
+    val chooseWeb: (url: String) -> Unit = {},
+    /** Browse the web → Open in main YouTube banner. */
+    val openFromWebInYouTube: (url: String, positionMs: Long, closeCurrentWebTab: Boolean) -> Unit = { _, _, _ -> },
     /** The page at this address got this title. */
     val pageTitle: (url: String, title: String?) -> Unit = { _, _ -> },
 )
@@ -138,8 +148,14 @@ internal fun browserTabActions(viewModel: AppViewModel) =
         close = viewModel::closeTab,
         move = viewModel::moveTab,
         openNew = { account -> viewModel.openNewTab(account) },
+        openStartPage = { account -> viewModel.openStartPageTab(account) },
         openInNew = viewModel::openInNewTab,
-        openSite = { url -> viewModel.openNewTabAt(url) },
+        openSite = { url, account -> viewModel.openNewTabAt(url, account) },
+        chooseYouTube = { url -> viewModel.openFromStartPageYouTube(url) },
+        chooseWeb = { url -> viewModel.openFromStartPageWeb(url) },
+        openFromWebInYouTube = { url, positionMs, closeCurrentWebTab ->
+            viewModel.openFromWebBrowserInYouTube(url, positionMs, closeCurrentWebTab)
+        },
         pageTitle = viewModel::onYouTubePageTitle,
     )
 
@@ -186,7 +202,8 @@ internal fun DrawerTabsSection(
                 full = tabs.full,
                 differentAccounts = differentAccounts,
                 onNewTab = { account -> if (actions.openNew(account)) closeDrawer() },
-                onNewSite = { url -> if (actions.openSite(url)) closeDrawer() },
+                onStartPage = actions.openStartPage?.let { openStart -> { account -> if (openStart(account)) closeDrawer() } },
+                onNewSite = { url, account -> if (actions.openSite(url, account)) closeDrawer() },
             )
         }
     }
@@ -343,7 +360,8 @@ private fun NewTabRows(
     full: Boolean,
     differentAccounts: Boolean,
     onNewTab: (account: Int) -> Unit,
-    onNewSite: (url: String) -> Unit,
+    onStartPage: ((account: Int) -> Unit)? = null,
+    onNewSite: (url: String, account: Int) -> Unit,
 ) {
     val betaSites by rememberBetaSitesOn()
     if (full) {
@@ -355,12 +373,57 @@ private fun NewTabRows(
         )
         return
     }
+    if (WEB_BROWSER_BUILT && onStartPage != null) {
+        val defaultChoice by rememberNewTabDefault()
+        var quickMenu by remember { mutableStateOf(false) }
+        val openDefault: (Int) -> Unit = { account ->
+            when (defaultChoice) {
+                NewTabDefault.START_PAGE -> onStartPage(account)
+                NewTabDefault.YOUTUBE -> onNewTab(account)
+                NewTabDefault.WEB_BROWSER -> onNewSite(WEB_BROWSER_HOME_URL, account)
+            }
+        }
+        Box {
+            TabMenuRow(
+                icon = Icons.Default.Add,
+                text = stringResource(R.string.tabs_new_tab),
+                testTag = "new_tab",
+                onClick = {
+                    if (defaultChoice == NewTabDefault.YOUTUBE && betaSites.isNotEmpty()) {
+                        quickMenu = true
+                    } else {
+                        openDefault(MAIN_TAB_ACCOUNT)
+                    }
+                },
+                onLongClick = { quickMenu = true },
+                longClickLabel = stringResource(R.string.tabs_new_tab_more_options),
+            )
+            NewTabQuickMenu(
+                expanded = quickMenu,
+                betaSites = betaSites,
+                onDismiss = { quickMenu = false },
+                onStartPage = { onStartPage(MAIN_TAB_ACCOUNT) },
+                onYouTube = { onNewTab(MAIN_TAB_ACCOUNT) },
+                onWebBrowser = { onNewSite(WEB_BROWSER_HOME_URL, MAIN_TAB_ACCOUNT) },
+                onBetaSite = { url -> onNewSite(url, MAIN_TAB_ACCOUNT) },
+            )
+        }
+        if (differentAccounts) {
+            OtherAccountNewTabRow(onPick = openDefault)
+        }
+        return
+    }
     if (betaSites.isNotEmpty()) {
-        NewTabSiteMenu(betaSites, differentAccounts, onNewTab, onNewSite)
+        NewTabSiteMenu(betaSites, differentAccounts, onNewTab, onNewSite = { url -> onNewSite(url, MAIN_TAB_ACCOUNT) })
         return
     }
     TabMenuRow(Icons.Default.Add, stringResource(R.string.tabs_new_tab), "new_tab") { onNewTab(MAIN_TAB_ACCOUNT) }
     if (!differentAccounts) return
+    OtherAccountNewTabRow(onPick = onNewTab)
+}
+
+@Composable
+private fun OtherAccountNewTabRow(onPick: (account: Int) -> Unit) {
     var chooseAccount by remember { mutableStateOf(false) }
     Box {
         TabMenuRow(Icons.Default.ManageAccounts, stringResource(R.string.tabs_new_tab_other_account), "new_tab_other_account") {
@@ -373,10 +436,62 @@ private fun NewTabRows(
                     modifier = Modifier.testTag("new_tab_account_$account"),
                     onClick = {
                         chooseAccount = false
-                        onNewTab(account)
+                        onPick(account)
                     },
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun NewTabQuickMenu(
+    expanded: Boolean,
+    betaSites: List<BetaSite>,
+    onDismiss: () -> Unit,
+    onStartPage: () -> Unit,
+    onYouTube: () -> Unit,
+    onWebBrowser: () -> Unit,
+    onBetaSite: (String) -> Unit,
+) {
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss, offset = DpOffset(48.dp, 0.dp)) {
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.tabs_new_tab_start_page)) },
+            leadingIcon = { Icon(Icons.Default.Tab, contentDescription = null) },
+            modifier = Modifier.testTag("new_tab_choice_start_page"),
+            onClick = {
+                onDismiss()
+                onStartPage()
+            },
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.tabs_site_youtube)) },
+            leadingIcon = { Icon(Icons.Default.OndemandVideo, contentDescription = null) },
+            modifier = Modifier.testTag("new_tab_choice_youtube"),
+            onClick = {
+                onDismiss()
+                onYouTube()
+            },
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.explore_browse_web)) },
+            leadingIcon = { Icon(Icons.Default.Public, contentDescription = null) },
+            modifier = Modifier.testTag("new_tab_choice_web_browser"),
+            onClick = {
+                onDismiss()
+                onWebBrowser()
+            },
+        )
+        betaSites.forEach { site ->
+            DropdownMenuItem(
+                text = { Text(stringResource(site.title)) },
+                leadingIcon = { Icon(Icons.Default.Public, contentDescription = null) },
+                modifier = Modifier.testTag("new_tab_site_${site.name.lowercase()}"),
+                onClick = {
+                    onDismiss()
+                    onBetaSite(site.homeUrl)
+                },
+            )
         }
     }
 }
@@ -432,19 +547,33 @@ private fun tabAccountName(account: Int): String =
         stringResource(R.string.tabs_account, account)
     }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun TabMenuRow(
     icon: ImageVector,
     text: String,
     testTag: String,
+    onLongClick: (() -> Unit)? = null,
+    longClickLabel: String? = null,
     onClick: () -> Unit,
 ) {
+    val clickModifier =
+        if (onLongClick != null) {
+            Modifier.combinedClickable(
+                role = Role.Button,
+                onClick = onClick,
+                onLongClick = onLongClick,
+                onLongClickLabel = longClickLabel,
+            )
+        } else {
+            Modifier.clickable(role = Role.Button, onClick = onClick)
+        }
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(24.dp))
-            .clickable(role = Role.Button, onClick = onClick)
+            .then(clickModifier)
             .padding(horizontal = 16.dp)
             .testTag(testTag),
         verticalAlignment = Alignment.CenterVertically,
@@ -559,7 +688,9 @@ private fun BrowserTabRow(
 @Composable
 internal fun browserTabName(tab: BrowserTab): String =
     tab.title.ifBlank {
-        if (tab.webBrowser) {
+        if (tab.startPage) {
+            stringResource(R.string.tabs_new_tab)
+        } else if (tab.webBrowser) {
             webBrowserDisplayHost(tab.url).ifBlank { stringResource(R.string.tabs_name_web_browser) }
         } else {
             stringResource(
@@ -571,6 +702,7 @@ internal fun browserTabName(tab: BrowserTab): String =
                     BrowserTabKind.BILIBILI_VIDEO -> R.string.tabs_name_bilibili_video
                     BrowserTabKind.BILIBILI_PAGE -> R.string.tabs_name_bilibili_page
                     BrowserTabKind.WEB_BROWSER -> R.string.tabs_name_web_browser
+                    BrowserTabKind.START_PAGE -> R.string.tabs_new_tab
                 },
             )
         }
@@ -578,7 +710,7 @@ internal fun browserTabName(tab: BrowserTab): String =
 
 @Composable
 private fun TabPicture(tab: BrowserTab) {
-    val thumbnailUrl = if (tab.webBrowser) null else browserTabThumbnailUrl(tab.url)
+    val thumbnailUrl = if (tab.webBrowser || tab.startPage) null else browserTabThumbnailUrl(tab.url)
     val picture by produceState(TabThumbnails.cached(thumbnailUrl), thumbnailUrl) {
         // The tab moved to another page: drop the old page's picture before loading the new one.
         value = TabThumbnails.cached(thumbnailUrl)
@@ -615,6 +747,7 @@ private fun TabPicture(tab: BrowserTab) {
                         BrowserTabKind.VIDEO, BrowserTabKind.BILIBILI_VIDEO -> Icons.Default.OndemandVideo
                         BrowserTabKind.HOME -> Icons.Default.Home
                         BrowserTabKind.SEARCH -> Icons.Default.Search
+                        BrowserTabKind.START_PAGE -> Icons.Default.Tab
                         BrowserTabKind.OTHER, BrowserTabKind.BILIBILI_PAGE, BrowserTabKind.WEB_BROWSER -> Icons.Default.Public
                     }
                 Icon(

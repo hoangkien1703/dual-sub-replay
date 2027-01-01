@@ -28,4 +28,13 @@
     <string name="tabs_different_accounts_description">탭 아래에 \"다른 계정으로 새 탭\"을 추가합니다. 계정 2와 3은 각각 자체 Google 로그인을 유지하고, 계정 1은 평소 쓰는 계정입니다. 끄면 모든 탭이 계정 1을 사용합니다.</string>
     <string name="tabs_different_accounts_unsupported">다른 Google 계정을 쓰려면 최신 Android System WebView가 필요합니다. Google Play에서 업데이트하세요.</string>
     <string name="tabs_name_web_browser">웹 브라우저</string>
+    <string name="tabs_new_tab_default_title">새 탭 열기 동작</string>
+    <string name="tabs_new_tab_default_description">새 탭을 눌렀을 때 열릴 화면을 선택합니다. 새 탭을 길게 누르면 언제든 다른 항목을 고를 수 있습니다.</string>
+    <string name="tabs_new_tab_start_page">시작 페이지</string>
+    <string name="tabs_new_tab_more_options">새 탭 옵션 더보기</string>
+    <string name="tabs_start_youtube_title">YouTube</string>
+    <string name="tabs_start_youtube_body">이중 자막으로 동영상 보기</string>
+    <string name="tabs_start_web_body">라이트 노벨·기사 읽기 또는 웹 동영상 보기</string>
+    <string name="tabs_start_bookmarks">북마크</string>
+    <string name="tabs_start_go">이동</string>
 </resources>

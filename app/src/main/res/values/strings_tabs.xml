@@ -28,4 +28,13 @@
     <string name="tabs_different_accounts_title">Use different Google accounts</string>
     <string name="tabs_different_accounts_description">Adds “New tab with another account” under Tabs. Accounts 2 and 3 each keep their own Google sign-in; Account 1 is your usual one. Off: every tab uses Account 1.</string>
     <string name="tabs_different_accounts_unsupported">Different Google accounts need a newer Android System WebView. Update it from Google Play to use them.</string>
+    <string name="tabs_new_tab_default_title">New tab opens</string>
+    <string name="tabs_new_tab_default_description">Choose what opens when you tap New tab. Long-press New tab to pick another option anytime.</string>
+    <string name="tabs_new_tab_start_page">Start page</string>
+    <string name="tabs_new_tab_more_options">More new tab options</string>
+    <string name="tabs_start_youtube_title">YouTube</string>
+    <string name="tabs_start_youtube_body">Watch videos with dual subtitles</string>
+    <string name="tabs_start_web_body">Read light novels, articles, or watch web videos</string>
+    <string name="tabs_start_bookmarks">Bookmarks</string>
+    <string name="tabs_start_go">Go</string>
 </resources>

@@ -114,6 +114,7 @@ class PlayBuildTest {
             SearchableSetting.MEANING_IN_CONTEXT,
             SearchableSetting.TV_LAYOUT,
             SearchableSetting.PHONE_VOICE,
+            SearchableSetting.NEW_TAB_DEFAULT,
         ).forEach {
             assertFalse(it.name, it.inBuild(playStore = true))
             assertTrue(it.name, it.inBuild(playStore = false))
@@ -132,6 +133,7 @@ class PlayBuildTest {
             AiSetting.BILIBILI,
             AiSetting.TV_LAYOUT,
             AiSetting.PHONE_VOICE,
+            AiSetting.NEW_TAB_DEFAULT,
         ).forEach { assertFalse(it.key, it in play) }
         assertTrue(AiSetting.MESSAGES_FROM_US in play)
         assertEquals(AiSetting.entries.toList(), aiSettingsInBuild(playStore = false))

@@ -304,4 +304,65 @@ class BrowserTabsTest {
         assertEquals(video, onlyWebsites.active?.url)
         assertFalse(onlyWebsites.active!!.webBrowser)
     }
+
+    @Test
+    fun startPageTabsSurviveRestartAndAreDroppedInPlayBuild() {
+        val withStart = tabs(video).opened("", startPage = true)!!
+        assertEquals(2, withStart.tabs.size)
+        assertTrue(withStart.active!!.startPage)
+        assertFalse(withStart.active!!.webBrowser)
+        assertEquals(BrowserTabKind.START_PAGE, browserTabKind(withStart.active!!))
+        assertEquals(withStart, decodeBrowserTabs(encodeBrowserTabs(withStart), webBrowserBuilt = true))
+
+        val afterCrash = initialBrowserTabs(encodeBrowserTabs(withStart), lastUrl = video, afterCrash = true)
+        if (WEB_BROWSER_BUILT) {
+            assertTrue(afterCrash.active!!.startPage)
+        } else {
+            assertEquals(YOUTUBE_HOME_URL, afterCrash.active?.url)
+        }
+
+        val playKept = decodeBrowserTabs(encodeBrowserTabs(withStart), webBrowserBuilt = false)!!
+        assertEquals(listOf(video), playKept.tabs.map { it.url })
+        assertEquals(playKept.tabs.single(), playKept.active)
+    }
+
+    @Test
+    fun readyForVideoPageReplacesActiveStartPageInPlace() {
+        val start = tabs(search).opened("", startPage = true)!!
+        val opened = start.readyForVideoPage(video)
+        assertEquals(2, opened.tabs.size)
+        assertEquals(start.activeId, opened.activeId)
+        assertFalse(opened.active!!.startPage)
+        assertFalse(opened.active!!.webBrowser)
+        assertEquals(video, opened.active?.url)
+    }
+
+    @Test
+    fun aWebsiteTabMovesToYouTubeWithItsAccountAndNeverTakesAnotherTabsPlace() {
+        val web = tabs(search).opened("https://m.youtube.com/", account = 2, webBrowser = true)!!
+        val added = web.webTabToVideoPage(video, replace = false)
+        assertEquals(3, added.tabs.size)
+        assertEquals(BrowserTab(id = added.activeId!!, url = video, account = 2), added.active)
+        val replaced = web.webTabToVideoPage(video, replace = true)
+        assertEquals(listOf(search, video), replaced.tabs.map { it.url })
+        assertEquals(BrowserTab(id = web.activeId!!, url = video, account = 2), replaced.active)
+
+        var full = tabs(search)
+        while (full.tabs.size < MAX_BROWSER_TABS - 1) full = full.opened(search)!!
+        full = full.opened("https://m.youtube.com/", webBrowser = true)!!
+        val moved = full.webTabToVideoPage(video, replace = false)
+        assertEquals(full.tabs.dropLast(1), moved.tabs.dropLast(1))
+        assertEquals(video, moved.active?.url)
+        assertFalse(moved.active!!.webBrowser)
+    }
+
+    @Test
+    fun storedNewTabDefaultDefaultsToStartPageInGitHubAndYouTubeInPlay() {
+        assertEquals(NewTabDefault.START_PAGE, storedNewTabDefault(null, webBrowserBuilt = true))
+        assertEquals(NewTabDefault.START_PAGE, storedNewTabDefault("unknown", webBrowserBuilt = true))
+        assertEquals(NewTabDefault.YOUTUBE, storedNewTabDefault("youtube", webBrowserBuilt = true))
+        assertEquals(NewTabDefault.WEB_BROWSER, storedNewTabDefault("web_browser", webBrowserBuilt = true))
+        assertEquals(NewTabDefault.YOUTUBE, storedNewTabDefault("start_page", webBrowserBuilt = false))
+        assertEquals(NewTabDefault.YOUTUBE, storedNewTabDefault("web_browser", webBrowserBuilt = false))
+    }
 }

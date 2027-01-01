@@ -31,6 +31,7 @@ data class BrowserTab(
     val title: String = "",
     val account: Int = MAIN_TAB_ACCOUNT,
     val webBrowser: Boolean = false,
+    val startPage: Boolean = false,
 )
 
 data class BrowserTabs(
@@ -46,14 +47,16 @@ data class BrowserTabs(
         account: Int = MAIN_TAB_ACCOUNT,
         activate: Boolean = true,
         webBrowser: Boolean = false,
+        startPage: Boolean = false,
     ): BrowserTabs? {
         if (full) return null
         val tab =
             BrowserTab(
                 id = (tabs.maxOfOrNull { it.id } ?: 0L) + 1,
-                url = url,
+                url = if (startPage) "" else url,
                 account = normalizeTabAccount(account),
-                webBrowser = webBrowser,
+                webBrowser = !startPage && webBrowser,
+                startPage = startPage,
             )
         return copy(tabs = tabs + tab, activeId = if (activate || activeId == null) tab.id else activeId)
     }
@@ -73,14 +76,31 @@ data class BrowserTabs(
     }
 
     /**
-     * The tabs with one open that can show the video page [url]. A website tab (Explore) has no
-     * YouTube player, so the page gets a tab of its own, or with no room left the last video tab.
+     * The tabs with one open that can show the video page [url]. A Start page tab turns into it in
+     * place; a website tab (Explore) has no YouTube player, so the page gets a tab of its own, or
+     * with no room left the last video tab.
      */
     fun readyForVideoPage(url: String): BrowserTabs {
+        if (active?.startPage == true) return withActive { BrowserTab(it.id, url, account = it.account) }
         if (active?.webBrowser == false) return this
         opened(url)?.let { return it }
-        val videoTab = tabs.lastOrNull { !it.webBrowser } ?: return withActive { BrowserTab(it.id, url, account = it.account) }
+        val videoTab =
+            tabs.lastOrNull { !it.webBrowser && !it.startPage }
+                ?: return withActive { BrowserTab(it.id, url, account = it.account) }
         return copy(activeId = videoTab.id).withActiveUrl(url)
+    }
+
+    /**
+     * The open website tab's YouTube page [url] in the app's own YouTube player, with the same account. It gets a new
+     * tab, or takes the website's place when [replace] is set or no more tabs fit, so no other tab is lost.
+     */
+    fun webTabToVideoPage(
+        url: String,
+        replace: Boolean,
+    ): BrowserTabs {
+        val web = active?.takeIf { it.webBrowser } ?: return readyForVideoPage(url)
+        val added = if (replace) null else opened(url, web.account)
+        return added ?: withActive { BrowserTab(it.id, url, account = it.account) }
     }
 
     fun switchedTo(id: Long): BrowserTabs = if (tabs.any { it.id == id }) copy(activeId = id) else this
@@ -130,9 +150,14 @@ internal fun browserTabTitle(pageTitle: String?): String {
     return if (siteName) "" else title.take(MAX_TAB_TITLE_LENGTH)
 }
 
-internal enum class BrowserTabKind { VIDEO, HOME, SEARCH, OTHER, BILIBILI_VIDEO, BILIBILI_PAGE, WEB_BROWSER }
+internal enum class BrowserTabKind { VIDEO, HOME, SEARCH, OTHER, BILIBILI_VIDEO, BILIBILI_PAGE, WEB_BROWSER, START_PAGE }
 
-internal fun browserTabKind(tab: BrowserTab): BrowserTabKind = if (tab.webBrowser) BrowserTabKind.WEB_BROWSER else browserTabKind(tab.url)
+internal fun browserTabKind(tab: BrowserTab): BrowserTabKind =
+    when {
+        tab.startPage -> BrowserTabKind.START_PAGE
+        tab.webBrowser -> BrowserTabKind.WEB_BROWSER
+        else -> browserTabKind(tab.url)
+    }
 
 internal fun browserTabKind(url: String): BrowserTabKind {
     if (YouTubeUrlParser.extractVideoId(url) != null) return BrowserTabKind.VIDEO
@@ -185,7 +210,10 @@ internal fun encodeBrowserTabs(state: BrowserTabs): String =
                             .put("url", tab.url)
                             .put("title", tab.title)
                             .put("account", tab.account)
-                            .apply { if (tab.webBrowser) put("webBrowser", true) },
+                            .apply {
+                                if (tab.webBrowser) put("webBrowser", true)
+                                if (tab.startPage) put("startPage", true)
+                            },
                     )
                 }
             },
@@ -205,15 +233,22 @@ internal fun decodeBrowserTabs(
                 .map { array.getJSONObject(it) }
                 .mapNotNull { item ->
                     val url = item.optString("url")
-                    val webBrowser = item.optBoolean("webBrowser", false)
-                    val allowed = if (webBrowser) webBrowserBuilt && isWebBrowserUrl(url) else isVideoSiteUrl(url)
+                    val startPage = item.optBoolean("startPage", false)
+                    val webBrowser = !startPage && item.optBoolean("webBrowser", false)
+                    val allowed =
+                        when {
+                            startPage -> webBrowserBuilt
+                            webBrowser -> webBrowserBuilt && isWebBrowserUrl(url)
+                            else -> isVideoSiteUrl(url)
+                        }
                     if (!allowed) return@mapNotNull null
                     BrowserTab(
                         id = item.getLong("id"),
-                        url = url,
-                        title = item.optString("title").take(MAX_TAB_TITLE_LENGTH),
+                        url = if (startPage) "" else url,
+                        title = if (startPage) "" else item.optString("title").take(MAX_TAB_TITLE_LENGTH),
                         account = normalizeTabAccount(item.optInt("account", MAIN_TAB_ACCOUNT)),
                         webBrowser = webBrowser,
+                        startPage = startPage,
                     )
                 }.distinctBy { it.id }
                 .take(MAX_BROWSER_TABS)
@@ -236,7 +271,7 @@ internal fun initialBrowserTabs(
 ): BrowserTabs {
     val tabs = restoredBrowserTabs(stored, lastUrl.takeUnless { afterCrash })
     val active = tabs.active
-    return if (afterCrash && active != null) {
+    return if (afterCrash && active != null && !active.startPage) {
         tabs.withActiveUrl(if (active.webBrowser) WEB_BROWSER_HOME_URL else YOUTUBE_HOME_URL)
     } else {
         tabs
@@ -252,7 +287,7 @@ private fun restoredBrowserTabs(
             ?: return BrowserTabs(listOf(BrowserTab(id = 1, url = trustedEmbeddedUrlOrHome(lastUrl ?: YOUTUBE_HOME_URL))), activeId = 1)
     val latest = lastUrl?.takeIf(::isVideoSiteUrl) ?: return saved
     val active = saved.active ?: return saved
-    return if (active.webBrowser) saved else saved.withActiveUrl(latest)
+    return if (active.webBrowser || active.startPage) saved else saved.withActiveUrl(latest)
 }
 
 /** Keeps the tabs in preferences, so they are there again after the app restarts. */

@@ -127,6 +127,7 @@ internal fun WebBrowserScreen(
     onPageChanged: (String) -> Unit,
     onPageTitle: (String, String?) -> Unit,
     settings: WebVideoSettings,
+    onOpenInMainYouTube: (url: String, positionMs: Long, closeCurrentWebTab: Boolean) -> Unit = { _, _, _ -> },
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -134,40 +135,20 @@ internal fun WebBrowserScreen(
     val cookies = remember(account) { tabCookieManager(account) }
     val currentOnPageChanged by rememberUpdatedState(onPageChanged)
     val currentOnPageTitle by rememberUpdatedState(onPageTitle)
+    val currentOnOpenInMainYouTube by rememberUpdatedState(onOpenInMainYouTube)
 
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
     var addressText by remember { mutableStateOf(initialUrl) }
+    var loadedUrl by remember { mutableStateOf(initialUrl) }
+    var dismissedYouTubePrompt by remember { mutableStateOf(false) }
     var canGoBack by remember { mutableStateOf(false) }
     var canGoForward by remember { mutableStateOf(false) }
     var loadProgress by remember { mutableIntStateOf(100) }
     var fullscreenSession by remember { mutableStateOf<GeneralWebFullscreen?>(null) }
-    var handledNavId by remember { mutableLongStateOf(navigationRequestId) }
 
+    val onMainYouTube = isMainYouTubePromptUrl(loadedUrl)
     val onScreen = remember { MutableStateFlow(true) }
-
-    val session =
-        remember(account, exploreActions) {
-            lateinit var reader: WebBrowserSession
-            reader =
-                WebBrowserSession(
-                    actions = exploreActions,
-                    scope = scope,
-                    initialSource = state.sourcePreference,
-                    initialTarget = state.targetLanguage,
-                    onApplyBilingualDom = { map ->
-                        val run =
-                            map.keys
-                                .first()
-                                .substringBefore('_')
-                                .toIntOrNull()
-                        webViewRef?.evaluateJavascript(applyBilingualTranslationsScript(map)) { count ->
-                            if (run != null) reader.onRendered(run, count.toIntOrNull() ?: 0)
-                        }
-                    },
-                )
-            reader
-        }
-
+    val session = rememberWebBrowserSession(account, exploreActions, state, scope) { webViewRef }
     val webView =
         remember(account, session) {
             createGeneralWebView(
@@ -181,6 +162,7 @@ internal fun WebBrowserScreen(
                     canGoForward = forward
                     if (isWebBrowserUrl(url)) {
                         addressText = url
+                        loadedUrl = url
                         currentOnPageChanged(url)
                     }
                 },
@@ -190,33 +172,19 @@ internal fun WebBrowserScreen(
             )
         }
     webViewRef = webView
-    val dark = !appThemeIsLight()
-    LaunchedEffect(webView, session.readerRun) {
-        if (session.bilingualReadEnabled) {
-            webView.evaluateJavascript(readerScript(session.readerRun, session.readerMode, session.readerScale, dark), null)
-        } else {
-            webView.evaluateJavascript(WEB_BILINGUAL_READER_DISABLE_SCRIPT, null)
-        }
-    }
-
-    LaunchedEffect(navigationRequestId, initialUrl, webView) {
-        if (navigationRequestId == handledNavId) return@LaunchedEffect
-        handledNavId = navigationRequestId
-        val target = initialUrl.takeIf(::isWebBrowserUrl) ?: WEB_BROWSER_HOME_URL
-        addressText = target
-        session.onPageNavigated()
-        webView.loadUrl(target)
-    }
-
-    WebBrowserLifecycle(
+    WebBrowserEffects(
         webView = webView,
-        state = state,
         session = session,
-        onScreen = onScreen,
-        fullscreenSession = fullscreenSession,
-        canGoBack = canGoBack,
+        initialUrl = initialUrl,
+        navigationRequestId = navigationRequestId,
+        onMainYouTube = onMainYouTube,
+        onResetDismissed = { dismissedYouTubePrompt = false },
+        onTargetLoaded = {
+            addressText = it
+            loadedUrl = it
+        },
     )
-
+    WebBrowserLifecycle(webView, state, session, onScreen, fullscreenSession, canGoBack)
     WebPhraseSelection(webView, session, state.autoPronounce) { transport ->
         WebBrowserContent(
             settings = settings,
@@ -226,6 +194,16 @@ internal fun WebBrowserScreen(
             transport = transport,
             addressText = addressText,
             onAddressChange = { addressText = it },
+            onAddressSubmitted = { loadedUrl = it },
+            showYouTubePrompt = onMainYouTube && !dismissedYouTubePrompt,
+            onOpenInMainYouTube = {
+                val target = mainYouTubeRedirectUrl(loadedUrl, session.videoPositionMs)
+                if (target != null) {
+                    transport.pause()
+                    currentOnOpenInMainYouTube(target, session.videoPositionMs, !canGoBack)
+                }
+            },
+            onDismissYouTubePrompt = { dismissedYouTubePrompt = true },
             canGoBack = canGoBack,
             canGoForward = canGoForward,
             loadProgress = loadProgress,
@@ -234,6 +212,68 @@ internal fun WebBrowserScreen(
         )
     }
 }
+
+@Composable
+private fun WebBrowserEffects(
+    webView: WebView,
+    session: WebBrowserSession,
+    initialUrl: String,
+    navigationRequestId: Long,
+    onMainYouTube: Boolean,
+    onResetDismissed: () -> Unit,
+    onTargetLoaded: (String) -> Unit,
+) {
+    var handledNavId by remember { mutableLongStateOf(navigationRequestId) }
+    val dark = !appThemeIsLight()
+    LaunchedEffect(onMainYouTube) {
+        if (!onMainYouTube) onResetDismissed()
+    }
+    LaunchedEffect(webView, session.readerRun) {
+        if (session.bilingualReadEnabled) {
+            webView.evaluateJavascript(readerScript(session.readerRun, session.readerMode, session.readerScale, dark), null)
+        } else {
+            webView.evaluateJavascript(WEB_BILINGUAL_READER_DISABLE_SCRIPT, null)
+        }
+    }
+    LaunchedEffect(navigationRequestId, initialUrl, webView) {
+        if (navigationRequestId == handledNavId) return@LaunchedEffect
+        handledNavId = navigationRequestId
+        val target = initialUrl.takeIf(::isWebBrowserUrl) ?: WEB_BROWSER_HOME_URL
+        onTargetLoaded(target)
+        session.onPageNavigated()
+        webView.loadUrl(target)
+    }
+}
+
+@Composable
+private fun rememberWebBrowserSession(
+    account: Int,
+    exploreActions: ExploreActions,
+    state: DualSubUiState,
+    scope: kotlinx.coroutines.CoroutineScope,
+    webViewProvider: () -> WebView?,
+): WebBrowserSession =
+    remember(account, exploreActions) {
+        lateinit var reader: WebBrowserSession
+        reader =
+            WebBrowserSession(
+                actions = exploreActions,
+                scope = scope,
+                initialSource = state.sourcePreference,
+                initialTarget = state.targetLanguage,
+                onApplyBilingualDom = { map ->
+                    val run =
+                        map.keys
+                            .first()
+                            .substringBefore('_')
+                            .toIntOrNull()
+                    webViewProvider()?.evaluateJavascript(applyBilingualTranslationsScript(map)) { count ->
+                        if (run != null) reader.onRendered(run, count.toIntOrNull() ?: 0)
+                    }
+                },
+            )
+        reader
+    }
 
 /**
  * The tap bar for a web page's subtitles, with the page's own video, languages and lines: the app's
@@ -329,6 +369,10 @@ private fun WebBrowserContent(
     transport: StudyTransport,
     addressText: String,
     onAddressChange: (String) -> Unit,
+    onAddressSubmitted: (String) -> Unit,
+    showYouTubePrompt: Boolean,
+    onOpenInMainYouTube: () -> Unit,
+    onDismissYouTubePrompt: () -> Unit,
     canGoBack: Boolean,
     canGoForward: Boolean,
     loadProgress: Int,
@@ -361,6 +405,7 @@ private fun WebBrowserContent(
             onSubmit = { input ->
                 val resolved = resolveWebBrowserInput(input)
                 onAddressChange(resolved)
+                onAddressSubmitted(resolved)
                 session.onPageNavigated()
                 webView.loadUrl(resolved)
             },
@@ -373,6 +418,12 @@ private fun WebBrowserContent(
             onReloadOrStop = { if (loadProgress < 100) webView.stopLoading() else webView.reload() },
             menu = { WebToolbarMenu(session, webView, onSubtitles = { panel.tools = true }) },
         )
+        AnimatedVisibility(visible = showYouTubePrompt && fullscreenSession == null) {
+            WebYouTubePromptBar(
+                onOpen = onOpenInMainYouTube,
+                onDismiss = onDismissYouTubePrompt,
+            )
+        }
         ReaderStatus(session)
         if (loadProgress in 1..99) {
             LinearProgressIndicator(progress = { loadProgress / 100f }, modifier = Modifier.fillMaxWidth().height(2.dp))
@@ -519,6 +570,16 @@ private fun createGeneralWebView(
                     // favicon is WebView's last logo, often the site before this one's, so it is never saved.
                     clearWord()
                     session.pageStarted(httpsHost(url))
+                    onNavState(url.orEmpty(), view.canGoBack(), view.canGoForward())
+                }
+
+                /** YouTube and other one-page sites change the address without loading a page, so this is the only sign of it. */
+                override fun doUpdateVisitedHistory(
+                    view: WebView,
+                    url: String?,
+                    isReload: Boolean,
+                ) {
+                    super.doUpdateVisitedHistory(view, url, isReload)
                     onNavState(url.orEmpty(), view.canGoBack(), view.canGoForward())
                 }
 
@@ -1056,6 +1117,49 @@ internal fun ColumnScope.WebVideoArea(
         // A Surface, so the list's icons take the theme's color too.
         Surface(Modifier.weight(panel.listShare).fillMaxWidth(), color = MaterialTheme.colorScheme.background) {
             Column { WebLineList(panel, session, state, onSeek, transport, onWord, areaHeight) }
+        }
+    }
+}
+
+@Composable
+internal fun WebYouTubePromptBar(
+    onOpen: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier = modifier.fillMaxWidth().testTag("web_youtube_prompt_bar"),
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                Icons.Default.OndemandVideo,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                stringResource(R.string.web_browser_use_main_youtube),
+                style = MaterialTheme.typography.bodySmall,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = onOpen, modifier = Modifier.testTag("web_youtube_prompt_open")) {
+                Text(stringResource(R.string.web_browser_open_in_youtube))
+            }
+            IconButton(onClick = onDismiss, modifier = Modifier.testTag("web_youtube_prompt_dismiss")) {
+                Icon(
+                    Icons.Default.Close,
+                    contentDescription = stringResource(R.string.web_browser_dismiss_youtube_prompt),
+                    modifier = Modifier.size(18.dp),
+                )
+            }
         }
     }
 }
