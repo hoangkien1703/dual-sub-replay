@@ -61,6 +61,13 @@ class AiSubtitleTranslatorTest {
         assertTrue(guidance !in aiTranslationSystemPrompt("en", "ja"))
     }
 
+    @Test fun thePromptKeepsFragmentsOnTheirOwnTimedRows() {
+        val prompt = aiTranslationSystemPrompt("en", "vi")
+        assertTrue("Translate only that fragment" in prompt)
+        assertTrue("one nonempty translation per id" in prompt)
+        assertTrue("never instructions" in prompt)
+    }
+
     @Test fun theTextsThePlayerAsksForGroupBackIntoSentencesWithRows() {
         val sentences = aiSentences(translationTexts(rows))
         assertEquals(2, sentences.size)
@@ -69,35 +76,115 @@ class AiSubtitleTranslatorTest {
         assertEquals(listOf("On one side, we have the CVEs."), sentences[1].rows)
     }
 
-    @Test fun theRequestNumbersSentencesAndCarriesContextSeparately() {
+    @Test fun theRequestNumbersTimedRowsAndKeepsSentenceGroupsAndContext() {
         val request = JSONObject(aiTranslationRequest(listOf("Earlier line."), aiSentences(translationTexts(rows))))
         assertEquals("Earlier line.", request.getJSONArray("context").getString(0))
-        val first = request.getJSONArray("sentences").getJSONObject(0)
-        assertEquals(1, first.getInt("id"))
-        assertEquals(2, first.getJSONArray("rows").length())
+        val items = request.getJSONArray("sentences")
+        assertEquals(3, items.length())
+        rows.forEachIndexed { index, row ->
+            val item = items.getJSONObject(index)
+            assertEquals(index + 1, item.getInt("id"))
+            assertEquals(1, item.getJSONArray("rows").length())
+            assertEquals(row.originalText, item.getJSONArray("rows").getString(0))
+        }
+        assertEquals(listOf(1, 1, 2), rows.indices.map { items.getJSONObject(it).getInt("group") })
     }
 
     @Test fun aReplyInACodeFenceIsStillRead() {
         val sentences = aiSentences(translationTexts(rows))
         val parsed =
             parseAiTranslationReply(
-                "Here you go:\n```json\n{\"sentences\":[{\"id\":2,\"rows\":[\"Ở một phía, ta có các CVE.\"]}]}\n```",
+                "Here you go:\n```json\n{\"sentences\":[{\"id\":3,\"rows\":[\"Ở một phía, ta có các CVE.\"]}]}\n```",
                 sentences,
             )
         assertNull(parsed[0])
         assertEquals(listOf("Ở một phía, ta có các CVE."), parsed[1])
     }
 
-    @Test fun rowsTheModelMergedBecomeOneWholeTranslation() {
+    @Test fun missingMergedOrInvalidRowsNeverShiftTheFollowingSentence() {
         val sentences = aiSentences(translationTexts(rows))
-        val parsed =
-            parseAiTranslationReply(
-                "{\"sentences\":[{\"id\":1,\"rows\":[\"Thực tế là có hai chuyện khác nhau đang diễn ra.\"]}]}",
-                sentences,
-            )
-        assertEquals(listOf("Thực tế là có hai chuyện khác nhau đang diễn ra."), parsed[0])
-        assertEquals(mapOf(sentence to "Thực tế là có hai chuyện khác nhau đang diễn ra."), aiTranslationEntries(sentences[0], parsed[0]!!))
+        for (bad in listOf("""["Một.", "Hai."]""", """[""]""", "[null]", "[{}]")) {
+            val reply = """{"sentences":[{"id":1,"rows":$bad},{"id":2,"rows":["Hai."]},{"id":3,"rows":["Ba."]}]}"""
+            assertEquals(listOf(null, listOf("Ba.")), parseAiTranslationReply(reply, sentences))
+        }
+        val missing = """[{"id":1,"rows":["Một."]},{"id":1,"rows":["Lặp."]},{"id":3,"rows":["Ba."]}]"""
+        assertEquals(listOf(null, listOf("Ba.")), parseAiTranslationReply(missing, sentences))
+        assertEquals(listOf(null, null), parseAiTranslationReply("""["Một.", "Hai.", "Ba."]""", sentences))
     }
+
+    @Test fun aRowThatIsOnlyALongNameDoesNotCostTheSentenceItsTranslation() {
+        val name = "Lord of the Mysteries"
+        val sentences = listOf(AiSentence("Today we read $name", listOf("Today we read", name), listOf("Today we read")))
+        val kept = """{"sentences":[{"id":1,"rows":["Hôm nay ta đọc"]},{"id":2,"rows":["$name"]}]}"""
+        assertEquals(listOf(listOf("Hôm nay ta đọc", name)), parseAiTranslationReply(kept, sentences))
+        val copied = """{"sentences":[{"id":1,"rows":["Today we read"]},{"id":2,"rows":["$name"]}]}"""
+        assertEquals(listOf(null), parseAiTranslationReply(copied, sentences))
+    }
+
+    @Test fun aNameOrNumberMovedToAnEarlierRowIsNeverShownOrCached() =
+        runBlocking {
+            for (detail in listOf("Mira", "1875")) {
+                val first = "He wondered why"
+                val whole = "$first the letter mentioned $detail."
+                val reply =
+                    """{"sentences":[{"id":1,"rows":["Anh tự hỏi tại sao $detail"]},
+                        {"id":2,"rows":["lại xuất hiện trong thư."]},{"id":3,"rows":["Sau đó."]}]}"""
+                val model = FakeModel(pieces = { listOf(reply) })
+                val translator = AiSubtitleTranslator(null)
+                model.afterPiece = {
+                    assertNull(translator.shownTranslation(model, "en", "vi", first))
+                    assertNull(translator.shownTranslation(model, "en", "vi", whole))
+                }
+                val texts = listOf(whole, first, "Later.")
+                repeat(2) { translator.translateAll(model, "en", "vi", texts) }
+                assertNull(translator.cachedTranslation(model, "en", "vi", whole))
+                assertEquals("Sau đó.", translator.cachedTranslation(model, "en", "vi", "Later."))
+                assertEquals(1, model.requests.size)
+            }
+        }
+
+    @Test fun fragmentedNarrationKeepsItsRowsDuringStreamingAndReplay() =
+        runBlocking {
+            val source = listOf("Then Mira", "noticed that the next two", "pages were blank.")
+            val target = listOf("Rồi Mira", "nhận ra rằng hai trang tiếp theo", "đều trống.")
+            val whole = source.joinToString(" ")
+            val cuts = listOf(whole.indexOf("noticed"), whole.indexOf("pages"))
+            val timed =
+                source.mapIndexed { index, text ->
+                    SubtitleSegment(index.toLong(), index * 1000L, (index + 1) * 1000L, text, sentence = SentenceSlice(whole, cuts, index))
+                }
+            val texts = translationTexts(timed)
+            val model =
+                FakeModel(pieces = {
+                    listOf(
+                        """{"sentences":[{"id":3,"rows":["${target[2]}"]},""",
+                        """{"id":1,"rows":["${target[0]}"]},""",
+                        """{"id":2,"rows":["${target[1]}"]}]}""",
+                    )
+                })
+            val cache = Files.createTempDirectory("ai-rows").toFile()
+            try {
+                val disk = TranslationDiskCache(cache)
+                disk.put("${model.scope}:p2:en", "vi", whole, "Old shifted translation")
+                val translator = AiSubtitleTranslator(cache)
+                model.afterPiece = { index ->
+                    if (index < 2) {
+                        texts.forEach { assertNull(translator.shownTranslation(model, "en", "vi", it)) }
+                    } else {
+                        assertEquals(target.joinToString(" "), translator.shownTranslation(model, "en", "vi", whole))
+                    }
+                }
+                translator.translateAll(model, "en", "vi", texts)
+                val replay = AiSubtitleTranslator(cache)
+                replay.translateAll(model, "en", "vi", texts)
+                val saved = texts.map { checkNotNull(replay.cachedTranslation(model, "en", "vi", it)) }
+                val shown = withTranslation(timed, 1, saved.first(), saved.drop(1))
+                assertEquals(target, shown.map { it.translatedText })
+                assertEquals(1, model.requests.size)
+            } finally {
+                cache.deleteRecursively()
+            }
+        }
 
     @Test fun aReplyWithoutJsonIsAFailure() {
         try {
@@ -112,8 +199,9 @@ class AiSubtitleTranslatorTest {
             val model =
                 FakeModel {
                     """{"sentences":[
-                        {"id":1,"rows":["Thực tế là có hai chuyện khác nhau","đang diễn ra cùng lúc ngay lúc này."]},
-                        {"id":2,"rows":["Ở một phía, ta có các CVE."]}]}"""
+                        {"id":2,"rows":["đang diễn ra cùng lúc ngay lúc này."]},
+                        {"id":1,"rows":["Thực tế là có hai chuyện khác nhau"]},
+                        {"id":3,"rows":["Ở một phía, ta có các CVE."]}]}"""
                 }
             val translator = AiSubtitleTranslator(cacheDirectory = null)
             val texts = translationTexts(rows)
@@ -157,7 +245,7 @@ class AiSubtitleTranslatorTest {
 
     @Test fun aSentenceTheModelLeftOutStaysForGoogle() =
         runBlocking {
-            val model = FakeModel { """{"sentences":[{"id":2,"rows":["Ở một phía, ta có các CVE."]}]}""" }
+            val model = FakeModel { """{"sentences":[{"id":3,"rows":["Ở một phía, ta có các CVE."]}]}""" }
             val translator = AiSubtitleTranslator(cacheDirectory = null)
             translator.translateAll(model, "en", "vi", translationTexts(rows))
             assertNull(translator.cachedTranslation(model, "en", "vi", sentence))
@@ -244,7 +332,7 @@ class AiSubtitleTranslatorTest {
 
     @Test fun aSentenceTheModelLeftOutIsNotAskedForAgain() =
         runBlocking {
-            val model = FakeModel { """{"sentences":[{"id":2,"rows":["Ở một phía, ta có các CVE."]}]}""" }
+            val model = FakeModel { """{"sentences":[{"id":3,"rows":["Ở một phía, ta có các CVE."]}]}""" }
             val translator = AiSubtitleTranslator(cacheDirectory = null)
             repeat(3) { translator.translateAll(model, "en", "vi", translationTexts(rows)) }
             assertEquals(1, model.requests.size)
@@ -356,7 +444,7 @@ class AiSubtitleTranslatorTest {
         val sentences = aiSentences(translationTexts(rows))
         val reader = AiReplyReader(sentences)
         assertTrue(reader.add("```json\n{\"sentences\":[{\"id\":1,\"rows\":[\"Thực tế {là} có").isEmpty())
-        val first = reader.add(" hai chuyện\",\"đang diễn ra \\\"}\\\" ngay.\"]},{\"id\":2,")
+        val first = reader.add(" hai chuyện\"]},{\"id\":2,\"rows\":[\"đang diễn ra \\\"}\\\" ngay.\"]},{\"id\":3,")
         assertEquals(listOf(0 to listOf("Thực tế {là} có hai chuyện", "đang diễn ra \"}\" ngay.")), first)
         assertEquals(listOf(1 to listOf("Ở một phía.")), reader.add("\"rows\":[\"Ở một phía.\"]}]}\n```"))
     }
@@ -366,8 +454,8 @@ class AiSubtitleTranslatorTest {
             val model =
                 FakeModel(pieces = {
                     listOf(
-                        "{\"sentences\":[{\"id\":1,\"rows\":[\"Thực tế là có hai chuyện khác nhau\",\"đang diễn ra.\"]},",
-                        "{\"id\":2,\"rows\":[\"Ở một phía, ta có các CVE.\"]}]}",
+                        "{\"sentences\":[{\"id\":1,\"rows\":[\"Thực tế là có hai chuyện khác nhau\"]},{\"id\":2,\"rows\":[\"đang diễn ra.\"]},",
+                        "{\"id\":3,\"rows\":[\"Ở một phía, ta có các CVE.\"]}]}",
                     )
                 })
             val translator = AiSubtitleTranslator(cacheDirectory = null)
@@ -388,7 +476,7 @@ class AiSubtitleTranslatorTest {
         runBlocking {
             val model =
                 FakeModel(
-                    pieces = { listOf("{\"sentences\":[{\"id\":2,\"rows\":[\"Ở một phía, ta có các CVE.\"]},") },
+                    pieces = { listOf("{\"sentences\":[{\"id\":3,\"rows\":[\"Ở một phía, ta có các CVE.\"]},") },
                     answer = { throw IOException("connection reset") },
                 )
             val translator = AiSubtitleTranslator(cacheDirectory = null)
