@@ -292,12 +292,13 @@ android {
         // Explore's list of videos, so the shelves work offline; phones read newer ones from `main`.
         getByName("main").assets.directories.add("../remote-config/explore")
         // GitHub-only features (ad/sponsor skipping, screen-off playback service, self-updater,
-        // Bilibili beta, website browser, mods) compile only into non-Play builds; src/play/java holds no-op stubs.
+        // Bilibili beta, website browser, mods, Mozilla's offline translation engine) compile only into non-Play builds; src/play/java holds no-op stubs.
         // AGP 9 built-in Kotlin reads `kotlin` source directories separately from `java`.
         listOf("debug", "release", "benchmark").forEach { name ->
             getByName(name).apply {
                 kotlin.directories.add("src/github/java")
                 assets.directories.add("src/github/assets")
+                jniLibs.directories.add("src/github/jniLibs")
             }
         }
         // The TV home screen entry (benchmark has a manifest of its own and needs none).

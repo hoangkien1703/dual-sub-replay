@@ -19,7 +19,10 @@ class LicenseAssetsTest {
 
     @Test
     fun onlyThePlayBuildListsThePlayCoreTerms() {
-        assertEquals(LICENSE_ASSETS + GITHUB_LICENSE_ASSET, licenseAssets(playBuild = false))
+        assertEquals(
+            LICENSE_ASSETS + GITHUB_TRANSLATION_LICENSE_ASSET + GITHUB_LICENSE_ASSET,
+            licenseAssets(playBuild = false),
+        )
         assertEquals(LICENSE_ASSETS + PLAY_LICENSE_ASSET, licenseAssets(playBuild = true))
         assertTrue("Play Core" in File("src/play/assets/$PLAY_LICENSE_ASSET").readText())
         assertFalse(File("src/main/assets/$PLAY_LICENSE_ASSET").exists())
@@ -29,6 +32,17 @@ class LicenseAssetsTest {
     fun onlyTheGitHubBuildCreditsSponsorBlock() {
         assertTrue("SponsorBlock" in File("src/github/assets/$GITHUB_LICENSE_ASSET").readText())
         for (name in LICENSE_ASSETS) assertFalse(name, "SponsorBlock" in File("src/main/assets/$name").readText())
+    }
+
+    @Test
+    fun onlyTheGitHubBuildHasMozillasEngineAndItsLicences() {
+        val library = "libdualsub_bergamot.so"
+        assertTrue(library in File("src/github/assets/$GITHUB_TRANSLATION_LICENSE_ASSET").readText())
+        for (name in LICENSE_ASSETS) assertFalse(name, library in File("src/main/assets/$name").readText())
+        assertTrue(File("src/github/jniLibs/arm64-v8a/$library").isFile)
+        for (sources in listOf("src/main", "src/play")) {
+            assertFalse(sources, File(sources).walk().any { it.name == library })
+        }
     }
 
     @Test

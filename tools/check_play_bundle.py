@@ -129,6 +129,10 @@ FORBIDDEN_MAPPING_CLASSES = (
 )
 
 
+# Native libraries that stay in the GitHub build (docs/specs/2027-01-01-play-without-mozilla-engine.md).
+FORBIDDEN_NATIVE_LIBRARIES = (("libdualsub_bergamot.so", "Mozilla offline translation engine"),)
+
+
 def _read_uleb128(data: bytes, pos: int) -> tuple[int, int]:
     result = 0
     shift = 0
@@ -181,18 +185,28 @@ def mapping_problems(mapping_text: str) -> list[str]:
     return [f"mapping.txt: forbidden class {name}" for name in sorted(present)]
 
 
+def native_problems(names: list[str]) -> list[str]:
+    return [
+        f"{name}: forbidden {label}"
+        for name in sorted(names)
+        for library, label in FORBIDDEN_NATIVE_LIBRARIES
+        if name.rsplit("/", 1)[-1] == library
+    ]
+
+
 def bundle_problems(archive_path: Path, mapping_path: Path | None = None) -> tuple[list[str], int, int]:
     found: list[str] = []
     dex_count = 0
     string_count = 0
     with zipfile.ZipFile(archive_path, "r") as archive:
+        found.extend(native_problems(archive.namelist()))
         dex_entries = sorted(
             name
             for name in archive.namelist()
             if name.endswith(".dex") and (name.startswith("base/dex/") or "/" not in name)
         )
         if not dex_entries:
-            return [f"{archive_path.name}: no DEX files found"], 0, 0
+            return [*found, f"{archive_path.name}: no DEX files found"], 0, 0
         for entry in dex_entries:
             dex_count += 1
             strings = dex_strings(archive.read(entry))

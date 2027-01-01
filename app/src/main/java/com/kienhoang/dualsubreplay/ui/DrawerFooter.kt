@@ -42,8 +42,12 @@ internal const val PLAY_LICENSE_ASSET = "licenses/google-play.txt"
 /** Skip sponsors is only in the GitHub build, so only that build credits SponsorBlock. */
 internal const val GITHUB_LICENSE_ASSET = "licenses/sponsorblock.txt"
 
+/** Mozilla's offline translation engine is only in the GitHub build, and so are its licences. */
+internal const val GITHUB_TRANSLATION_LICENSE_ASSET = "licenses/mozilla-translation.txt"
+
 internal fun licenseAssets(playBuild: Boolean = IS_PLAY_BUILD): List<String> =
-    LICENSE_ASSETS + if (playBuild) PLAY_LICENSE_ASSET else GITHUB_LICENSE_ASSET
+    LICENSE_ASSETS +
+        if (playBuild) listOf(PLAY_LICENSE_ASSET) else listOf(GITHUB_TRANSLATION_LICENSE_ASSET, GITHUB_LICENSE_ASSET)
 
 internal const val PROJECT_REPOSITORY_URL = "https://github.com/hoangkien1703/dual-sub-replay"
 

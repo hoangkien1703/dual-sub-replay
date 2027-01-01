@@ -83,3 +83,6 @@ Approved for implementation (owner, 2026-12-31: "ok do all what you recommend an
   - An unreadable model list (for example a Wi-Fi sign-in page) is no longer saved for seven days.
   - For the next engine rebuild (needs the NDK): call `marian::setThrowExceptionOnAbort(true)` when the library loads, so any other engine error reaches the JNI `catch`; add `-ffile-prefix-map`, because the current library contains the build folder's path and a rebuild elsewhere gives a different SHA-256; have `tools/build_bergamot.sh` compare with the recorded SHA-256.
   - Sample subtitle lines to all six languages translate on a PC at 12 to 30 ms each, Japanese to Azerbaijani at about 67 ms. Idioms are often literal, and lines that pivot through English lose more ("she broke up" became "she fell apart").
+- Google Play (2027-01-01): the Play build leaves the Mozilla engine and its six languages out and keeps Traditional
+  Chinese, see [play-without-mozilla-engine](2027-01-01-play-without-mozilla-engine.md). The release library now lives in
+  `app/src/github/jniLibs/arm64-v8a/`.
