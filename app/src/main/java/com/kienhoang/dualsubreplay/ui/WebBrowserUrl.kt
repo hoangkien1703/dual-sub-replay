@@ -95,8 +95,9 @@ internal fun mainYouTubeRedirectUrl(
     val videoId = YouTubeUrlParser.extractVideoId(trimmed)
     if (videoId != null) {
         val startMs = if (positionMs > 0L) positionMs else (YouTubeUrlParser.extractStartSeconds(trimmed) ?: 0) * 1_000L
-        val playlist = PLAYLIST_PARAMETER.find(trimmed)?.groupValues?.get(1)?.let { "&list=$it" }.orEmpty()
-        return watchUrlAt(VideoKeys.watchUrl(videoId) + playlist, startMs)
+        val playlist = PLAYLIST_PARAMETER.find(trimmed)?.groupValues?.get(1)
+        val watchUrl = VideoKeys.watchUrl(videoId)
+        return watchUrlAt(if (playlist == null) watchUrl else "$watchUrl&list=$playlist", startMs)
     }
     val httpsUrl =
         if (trimmed.startsWith("http://", ignoreCase = true)) {
