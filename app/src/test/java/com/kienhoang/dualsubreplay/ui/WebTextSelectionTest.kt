@@ -26,6 +26,30 @@ class WebTextSelectionTest {
     }
 
     @Test
+    fun onlyPlainWordsSpeakAutomaticallyAndPhrasesCanBeTranslated() {
+        val phrase = parseWebWord("""{"text":"light through the trees"}""", 0f, 0f, true)!!
+        assertFalse(phrase.speaksItself)
+        assertTrue(phrase.automaticLookup)
+        assertFalse(parseWebWord("""{"text":"code 123"}""", 0f, 0f, true)!!.automaticLookup)
+    }
+
+    @Test
+    fun phraseUsesReaderLanguagesAndPreservesCardContext() =
+        runTest {
+            val actions = ExploreActions({ _, _ -> AiSubtitlePart("", emptyList()) }, { _, _, _ -> null }, {})
+            val session = WebBrowserSession(actions, this, "en", "vi") {}
+            val phrase = session.articleSelection("les arbres", "Sous les arbres", "fr", false)
+            assertTrue(phrase.isPhrase)
+            assertEquals("fr", phrase.wordLanguage)
+            assertEquals("vi", phrase.meaningLanguage)
+            assertEquals(listOf(5, 9), phrase.parts.map { it.startIndex })
+            val reverse = session.articleSelection("ánh trăng", "ánh trăng", "fr", true)
+            assertEquals("vi", reverse.wordLanguage)
+            assertEquals("fr", reverse.meaningLanguage)
+            assertEquals("ánh trăng", reverse.segment?.translatedText)
+        }
+
+    @Test
     fun translatedSelectionReversesTheWordCardLanguages() =
         runTest {
             var selected: LearningWordSelection? = null

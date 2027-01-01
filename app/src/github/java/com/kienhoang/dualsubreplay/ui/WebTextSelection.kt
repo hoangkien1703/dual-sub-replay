@@ -1,7 +1,9 @@
 package com.kienhoang.dualsubreplay.ui
 
 import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.graphics.Rect
 import android.view.ActionMode
 import android.view.GestureDetector
@@ -12,8 +14,10 @@ import android.view.View
 import android.webkit.WebView
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.*
-import com.kienhoang.dualsubreplay.R
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 import org.json.JSONObject
+import androidx.compose.ui.geometry.Rect as BarRect
 
 internal data class WebWord(
     val text: String,
@@ -22,10 +26,14 @@ internal data class WebWord(
     val translated: Boolean,
     val x: Float,
     val y: Float,
+    val bounds: BarRect? = null,
 ) {
     /** A number can be a code or an account, so it is only spoken (maybe by an online voice) when the speaker is tapped. */
-    val speaksItself: Boolean
+    val automaticLookup: Boolean
         get() = text.none(Char::isDigit)
+
+    val speaksItself: Boolean
+        get() = automaticLookup && WEB_WORD.matches(text)
 }
 
 internal fun parseWebWord(
@@ -59,7 +67,8 @@ internal class ReadingWebView(
 ) : WebView(context) {
     var word by mutableStateOf<WebWord?>(null)
         private set
-    var saySelection: ((WebWord) -> Unit)? = null
+    private var selection: ReadingSelection? = null
+    private var touching = false
     private var revision = 0L
     private var downRevision = 0L
     private val taps =
@@ -67,7 +76,7 @@ internal class ReadingWebView(
             context,
             object : GestureDetector.SimpleOnGestureListener() {
                 override fun onDown(e: MotionEvent): Boolean {
-                    clearWord()
+                    resetBar()
                     downRevision = revision
                     return true
                 }
@@ -84,15 +93,26 @@ internal class ReadingWebView(
         )
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) touching = true
         taps.onTouchEvent(event)
-        return super.dispatchTouchEvent(event)
+        val handled = super.dispatchTouchEvent(event)
+        if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
+            touching = false
+            selection?.release()
+        }
+        return handled
     }
 
     fun clearWord() {
+        selection?.finish()
+        resetBar()
+    }
+
+    private fun resetBar() {
         revision++
-        if (word == null) return
+        val previous = word ?: return
         word = null
-        evaluateJavascript(CLEAR_WEB_WORD, null)
+        if (previous.bounds == null) evaluateJavascript(CLEAR_WEB_WORD, null)
     }
 
     override fun onScrollChanged(
@@ -102,21 +122,21 @@ internal class ReadingWebView(
         oldt: Int,
     ) {
         super.onScrollChanged(l, t, oldl, oldt)
-        if (l != oldl || t != oldt) clearWord()
+        if (l != oldl || t != oldt) resetBar()
     }
 
     private fun query(
         point: String?,
         x: Float,
         y: Float,
-        found: (WebWord) -> Unit,
+        found: (WebWord?) -> Unit,
     ) {
         val current = revision
-        val page = url ?: return
+        val page = url ?: return found(null)
         val args = point ?: "null,null"
         evaluateJavascript("window.__linamiTextHit?.($args)") { response ->
             if (current == revision && isAttachedToWindow && url == page) {
-                parseWebWord(response.orEmpty(), x, y, point == null)?.let(found)
+                found(parseWebWord(response.orEmpty(), x, y, point == null))
             }
         }
     }
@@ -125,79 +145,128 @@ internal class ReadingWebView(
         callback: ActionMode.Callback,
         type: Int,
     ): ActionMode? {
-        clearWord()
+        resetBar()
         if (type != ActionMode.TYPE_FLOATING || onCheckIsTextEditor()) return super.startActionMode(callback, type)
-        val wrapper =
-            PronounceSelection(callback) { mode ->
-                query(null, 0f, 0f) { selected ->
-                    saySelection?.invoke(selected)
-                    mode.finish()
+        return super.startActionMode(ReadingSelection(callback), type)
+    }
+
+    fun selectPage() {
+        val current = selection
+        resetBar()
+        if (current?.selectAll() != true) {
+            evaluateJavascript("document.execCommand('selectAll')", null)
+        }
+    }
+
+    /**
+     * WebView owns the selection, handles and native actions. Chromium moves the content rect
+     * during a handle drag and prepares a fresh menu on release. Only preparation or finger-up
+     * may request a lookup. A pause midway through a drag must never speak the partial selection.
+     */
+    private inner class ReadingSelection(
+        val delegate: ActionMode.Callback,
+    ) : ActionMode.Callback2() {
+        private lateinit var mode: ActionMode
+        private val bounds = Rect()
+        private var nativeMenu = false
+        private var pending = false
+
+        override fun onCreateActionMode(
+            mode: ActionMode,
+            menu: Menu,
+        ): Boolean {
+            if (!delegate.onCreateActionMode(mode, menu)) return false
+            this.mode = mode
+            selection = this
+            return true
+        }
+
+        override fun onPrepareActionMode(
+            mode: ActionMode,
+            menu: Menu,
+        ): Boolean {
+            val changed = delegate.onPrepareActionMode(mode, menu)
+            nativeMenu = onCheckIsTextEditor() || menu.findItem(android.R.id.paste) != null || menu.findItem(android.R.id.cut) != null
+            pending = !nativeMenu
+            bounds.setEmpty()
+            if (pending) post { release() }
+            return changed
+        }
+
+        fun release() {
+            if (!pending || touching || selection !== this) return
+            pending = false
+            query(null, bounds.exactCenterX(), bounds.exactCenterY()) { hit ->
+                if (selection !== this) return@query
+                if (hit == null || bounds.isEmpty) {
+                    showNativeMenu()
+                } else {
+                    word =
+                        hit.copy(
+                            bounds = BarRect(bounds.left.toFloat(), bounds.top.toFloat(), bounds.right.toFloat(), bounds.bottom.toFloat()),
+                        )
                 }
             }
-        return super.startActionMode(wrapper, type)
+        }
+
+        private fun showNativeMenu() {
+            nativeMenu = true
+            mode.invalidateContentRect()
+        }
+
+        override fun onGetContentRect(
+            mode: ActionMode,
+            view: View,
+            outRect: Rect,
+        ) {
+            if (delegate is ActionMode.Callback2) {
+                delegate.onGetContentRect(mode, view, outRect)
+            } else {
+                super.onGetContentRect(mode, view, outRect)
+            }
+            if (nativeMenu) return
+            if (!bounds.isEmpty && bounds != outRect) resetBar()
+            bounds.set(outRect)
+            // Android hides a floating toolbar outside its originating view. Keep the menu
+            // intact so unsupported selections can immediately use the real controls.
+            outRect.set(-2, -2, -1, -1)
+        }
+
+        fun selectAll(): Boolean {
+            val menu = mode.menu
+            val label = context.getString(android.R.string.selectAll)
+            val item =
+                (0 until menu.size()).map(menu::getItem).firstOrNull {
+                    it.itemId == android.R.id.selectAll || it.title?.toString().equals(label, ignoreCase = true)
+                } ?: return false
+            showNativeMenu()
+            return delegate.onActionItemClicked(mode, item)
+        }
+
+        fun finish() = mode.finish()
+
+        override fun onActionItemClicked(
+            mode: ActionMode,
+            item: MenuItem,
+        ) = delegate.onActionItemClicked(mode, item)
+
+        override fun onDestroyActionMode(mode: ActionMode) {
+            if (selection === this) {
+                selection = null
+                resetBar()
+            }
+            delegate.onDestroyActionMode(mode)
+        }
     }
 }
 
-/** Preserve WebView's native handles, copy and system actions, including their positioning. */
-private class PronounceSelection(
-    val delegate: ActionMode.Callback,
-    val speak: (ActionMode) -> Unit,
-) : ActionMode.Callback2() {
-    private val pronounceId = View.generateViewId()
-
-    override fun onCreateActionMode(
-        mode: ActionMode,
-        menu: Menu,
-    ): Boolean {
-        if (!delegate.onCreateActionMode(mode, menu)) return false
-        addSpeech(menu)
-        return true
+private fun Context.shareSelection(text: String) {
+    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+    try {
+        startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    } catch (_: ActivityNotFoundException) {
+        // The selection remains available for Copy.
     }
-
-    override fun onPrepareActionMode(
-        mode: ActionMode,
-        menu: Menu,
-    ): Boolean {
-        val changed = delegate.onPrepareActionMode(mode, menu)
-        addSpeech(menu)
-        return changed
-    }
-
-    private fun addSpeech(menu: Menu) {
-        // Chromium versions can use their own ID for Copy. Do not require android.R.id.copy.
-        if (menu.size() > 0 && menu.findItem(android.R.id.paste) == null &&
-            menu.findItem(android.R.id.cut) == null && menu.findItem(pronounceId) == null
-        ) {
-            menu.add(Menu.NONE, pronounceId, Menu.NONE, R.string.practice_pronounce)
-        }
-    }
-
-    override fun onActionItemClicked(
-        mode: ActionMode,
-        item: MenuItem,
-    ): Boolean {
-        if (item.itemId != pronounceId) return delegate.onActionItemClicked(mode, item)
-        speak(mode)
-        return true
-    }
-
-    override fun onGetContentRect(
-        mode: ActionMode,
-        view: View,
-        outRect: Rect,
-    ) {
-        if (delegate is ActionMode.Callback2) {
-            delegate.onGetContentRect(
-                mode,
-                view,
-                outRect,
-            )
-        } else {
-            super.onGetContentRect(mode, view, outRect)
-        }
-    }
-
-    override fun onDestroyActionMode(mode: ActionMode) = delegate.onDestroyActionMode(mode)
 }
 
 @Composable
@@ -206,23 +275,29 @@ internal fun WebTextSelection(
     session: WebBrowserSession,
 ) {
     val controller = rememberPhraseSelection()
-    DisposableEffect(view, controller) {
-        view.saySelection = { hit -> controller.actions.pronounceIn(hit.text, session.languageFor(hit)) }
-        onDispose { view.saySelection = null }
-    }
     val word = view.word ?: return
     BackHandler { view.clearWord() }
-    key(word) {
-        val language = session.languageFor(word)
+    key(word, session.readerSource, session.readerTarget) {
+        val selected = remember { session.articleSelection(word.text, word.line, word.language, word.translated) }
+        val language = selected.wordLanguage
+        val halfLine = with(LocalDensity.current) { 16.dp.toPx() }
         LaunchedEffect(word) { controller.actions.selectIn(word.text, language, word.speaksItself) }
-        PageWordBar(word.text, language, word.x, word.y, controller.actions, view::clearWord) {
+        PageWordBar(
+            word = selected,
+            bounds = word.bounds ?: BarRect(word.x, word.y - halfLine, word.x, word.y + halfLine),
+            actions = controller.actions,
+            translate =
+                if (word.automaticLookup) {
+                    { session.actions.translateText(language, selected.meaningLanguage, word.text) }
+                } else {
+                    null
+                },
+            share = { view.context.shareSelection(word.text) },
+            selectAll = view::selectPage,
+            close = view::clearWord,
+        ) {
             view.clearWord()
-            session.onArticleWordTap(word.text, word.line, word.language, word.translated)
+            session.actions.selectWord(selected)
         }
     }
-}
-
-private fun WebBrowserSession.languageFor(hit: WebWord): String {
-    if (hit.translated) return readerTarget
-    return resolvedReaderLanguage(hit.language)
 }

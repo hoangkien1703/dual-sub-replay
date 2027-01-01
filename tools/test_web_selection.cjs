@@ -31,6 +31,21 @@ const script = source.split('"""')[1];
         assert.equal((await page.evaluate(()=>window.__linamiTextHit(null,null))).text,'Sunlight');
         await page.evaluate(()=>{ getSelection().removeAllRanges(); document.body.insertAdjacentHTML('beforeend','<p id="new">can’t</p>'); });
         assert.equal((await hit('#new')).text,'can’t');
+        await page.evaluate(() => {
+            document.body.insertAdjacentHTML("beforeend", `
+                <p id="phrase" lang="en">Light <b>through</b> the trees</p>
+                <p id="mixed">Before <span contenteditable>Editing</span> after</p>
+                <p id="too-long">${"x".repeat(401)}</p>`);
+        });
+        const selection = selector => page.locator(selector).first().evaluate(el => {
+            getSelection().setBaseAndExtent(el.lastChild, el.lastChild.length, el.firstChild, 0);
+            return window.__linamiTextHit(null, null);
+        });
+        assert.deepEqual(await selection('#phrase'), {text:"Light through the trees",lang:"en",translated:false});
+        assert.equal((await selection('.dsr-bilingual-tr')).translated, true);
+        for (const selector of ['#mixed','#too-long','form p','[contenteditable] p','button span','a span']) {
+            assert.equal(await selection(selector), null, selector);
+        }
         console.log('Web selection fixtures passed');
     } finally { await browser.close(); }
 })();

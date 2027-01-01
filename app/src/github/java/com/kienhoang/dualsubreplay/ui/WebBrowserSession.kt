@@ -9,6 +9,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.AnalyzedToken
+import com.kienhoang.dualsubreplay.data.LanguageAwareTokenizer
+import com.kienhoang.dualsubreplay.data.LearningWordSelection
 import com.kienhoang.dualsubreplay.data.MyTranscriptFormat
 import com.kienhoang.dualsubreplay.data.PartOfSpeech
 import com.kienhoang.dualsubreplay.data.RawCaptionCue
@@ -565,13 +567,26 @@ internal class WebBrowserSession(
         val cleanWord = word.trim()
         if (cleanWord.isEmpty()) return
         adoptPageLanguage(pageLang)
-        val source = readerSource
-        val startIdx = sentence.indexOf(cleanWord).coerceAtLeast(0)
+        actions.selectWord(articleSelection(cleanWord, sentence, pageLang, translated))
+    }
+
+    internal fun articleSelection(
+        cleanWord: String,
+        sentence: String,
+        pageLang: String,
+        translated: Boolean,
+    ): LearningWordSelection {
+        val source = resolvedReaderLanguage(pageLang)
+        val line = sentence.takeIf { cleanWord in it } ?: cleanWord
+        val startIdx = line.indexOf(cleanWord)
         val token = AnalyzedToken(cleanWord, startIdx, startIdx + cleanWord.length, PartOfSpeech.OTHER)
-        val line = sentence.ifBlank { cleanWord }
         val segment = if (translated) SubtitleSegment(0L, 0L, 0L, "", line) else SubtitleSegment(0L, 0L, 0L, line, null)
-        val tap = WordTap(token = token, segment = segment, translated = translated)
-        actions.selectWord(learningSelection(tap, source, readerTarget, videoId = null))
+        val parts =
+            LanguageAwareTokenizer.tokenizeWordsWithOffsets(cleanWord).map {
+                it.copy(startIndex = it.startIndex + startIdx, endIndex = it.endIndex + startIdx)
+            }
+        val tap = WordTap(token, segment, translated, parts.takeIf { it.size > 1 } ?: listOf(token))
+        return learningSelection(tap, source, readerTarget, videoId = null)
     }
 
     fun onSubtitleWordTap(tap: WordTap) {

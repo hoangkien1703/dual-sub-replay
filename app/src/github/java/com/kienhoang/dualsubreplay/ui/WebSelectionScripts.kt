@@ -2,12 +2,12 @@ package com.kienhoang.dualsubreplay.ui
 
 /**
  * Installed at document start so a site's selection handlers can't swallow a long press first.
- * No bridge. Only the Android view asks for a hit after a finger tap or a menu action.
+ * No bridge. Only the Android view asks for a hit after a finger tap or Android selection.
  */
 internal const val ENABLE_WEB_SELECTION = """
 (() => {
   if (window.top !== window || window.__linamiTextHit) return;
-  const prose = 'p,article,main,section,blockquote,li,figcaption,h1,h2,h3,h4,h5,h6,td,dd,dt,div,span';
+  const prose = 'p,article,main,section,blockquote,li,figcaption,h1,h2,h3,h4,h5,h6,td,dd,dt,div,span,b,strong,i,em,small,mark,u,s,sub,sup';
   const controls = 'a,button,input,textarea,select,option,label,form,nav,video,audio,canvas,svg,summary,' +
     '[contenteditable],[role=button],[role=link],[role=textbox],[role=slider],[role=menuitem],[role=tab],' +
     '[role=navigation],[role=toolbar],[aria-hidden=true],[hidden],[draggable=true]';
@@ -50,7 +50,18 @@ internal const val ENABLE_WEB_SELECTION = """
       const el = textAt(sel.anchorNode);
       if (sel.isCollapsed || !readable(el) || !readable(textAt(sel.focusNode))) return null;
       const text = sel.toString().trim();
-      return text.length <= 400 ? {text,...meta(el)} : null;
+      if (!text || text.length > 400 || !sel.rangeCount) return null;
+      const range = sel.getRangeAt(0);
+      // Readable endpoints alone do not exclude a form in the middle of the selection.
+      const root = range.commonAncestorContainer;
+      if (root.nodeType === 1) {
+        for (const control of root.querySelectorAll(controls)) {
+          if (range.intersectsNode(control)) return null;
+        }
+      }
+      const first = meta(textAt(range.startContainer));
+      if (first.translated !== meta(textAt(range.endContainer)).translated) return null;
+      return {text,...first};
     }
     if (!sel.isCollapsed) return null;
     const v = window.visualViewport;

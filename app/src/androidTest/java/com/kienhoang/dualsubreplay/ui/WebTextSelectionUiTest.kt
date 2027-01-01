@@ -1,9 +1,11 @@
 package com.kienhoang.dualsubreplay.ui
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.os.SystemClock
 import android.view.InputDevice
 import android.view.MotionEvent
+import android.view.ViewConfiguration
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.layout.Box
@@ -31,9 +33,14 @@ class WebTextSelectionUiTest {
     @get:Rule
     val compose = createComposeRule()
 
-    @SuppressLint("SetJavaScriptEnabled")
     @Test
-    fun tapWithoutTranslationUsesSubtitleBarOnAnUnselectablePage() {
+    fun tapOnAnUnselectablePageUsesSubtitleBar() = exerciseSelection(longPress = false)
+
+    @Test
+    fun nativeLongPressUsesSubtitleBarAndPageActions() = exerciseSelection(longPress = true)
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun exerciseSelection(longPress: Boolean) {
         val ready = CountDownLatch(1)
         lateinit var page: ReadingWebView
         val heard = mutableListOf<Pair<String, String>>()
@@ -46,7 +53,17 @@ class WebTextSelectionUiTest {
                         selectIn = { word, lang, _ -> selected.add(word to lang) },
                     )
             }
-        val actions = ExploreActions({ _, _ -> AiSubtitlePart("", emptyList()) }, { _, _, _ -> error("Unexpected page translation") }, {})
+        val requests = mutableListOf<Triple<String, String, String>>()
+        val actions =
+            ExploreActions(
+                { _, _ -> AiSubtitlePart("", emptyList()) },
+                { _, _, _ -> error("Unexpected page translation") },
+                {},
+                translateText = { from, to, text ->
+                    requests.add(Triple(from, to, text))
+                    "Đèn lồng"
+                },
+            )
         compose.setContent {
             DualSubTheme {
                 val scope = rememberCoroutineScope()
@@ -79,11 +96,28 @@ class WebTextSelectionUiTest {
         }
         compose.waitForIdle()
         assertTrue("Page loaded", ready.await(20, TimeUnit.SECONDS))
-        tapRenderedWord(page)
+        touchRenderedWord(page, longPress)
         compose.waitUntil(10000) { compose.onAllNodesWithTag("phrase_action_bar").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("phrase_copy").assertIsDisplayed()
         compose.onNodeWithTag("phrase_pronounce").assertIsDisplayed()
-        saveUiEvidence("explore-web-word")
+        compose.onNodeWithText("Đèn lồng").assertIsDisplayed()
+        compose.runOnIdle {
+            assertEquals(longPress, page.word?.bounds != null)
+            assertEquals(listOf(Triple("en", "vi", "Lantern")), requests)
+        }
+        if (longPress) {
+            val prefs = page.context.getSharedPreferences("dual_sub_preferences", Context.MODE_PRIVATE)
+            val original = prefs.getString(APP_COLOR_THEME_PREFERENCE, null)
+            try {
+                compose.runOnIdle { prefs.edit().putString(APP_COLOR_THEME_PREFERENCE, AppColorThemeOption.LIGHT.key).commit() }
+                compose.waitForIdle()
+                saveUiEvidence("explore-web-selection-light")
+            } finally {
+                compose.runOnIdle { prefs.edit().putString(APP_COLOR_THEME_PREFERENCE, original).commit() }
+            }
+        } else {
+            saveUiEvidence("explore-web-word")
+        }
         compose.onNodeWithTag("phrase_pronounce").performClick()
         compose.onNodeWithTag("phrase_copy").performClick()
         compose.onNodeWithContentDescription("Copied").assertIsDisplayed()
@@ -91,13 +125,23 @@ class WebTextSelectionUiTest {
             assertEquals(listOf("Lantern" to "en"), selected)
             assertEquals(selected, heard)
         }
+        if (longPress) {
+            compose.onNodeWithTag("phrase_all_actions").performClick()
+            compose.onNodeWithTag("phrase_menu_share").assertExists()
+            compose.onNodeWithTag("phrase_menu_select_all").assertExists()
+            compose.onNodeWithTag("phrase_menu_dictionaries").assertExists()
+            compose.onNodeWithTag("phrase_menu_pronounce").performClick()
+        }
         compose.onNodeWithTag("phrase_close").performClick()
         compose.onNodeWithTag("phrase_action_bar").assertDoesNotExist()
     }
 
     // Android's GestureDetector schedules long presses against system uptime. Send a real
     // touchscreen tap after WebView has laid out the text, independently of the Compose clock.
-    private fun tapRenderedWord(view: ReadingWebView) {
+    private fun touchRenderedWord(
+        view: ReadingWebView,
+        longPress: Boolean,
+    ) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val measured = CountDownLatch(1)
         var response = ""
@@ -119,7 +163,7 @@ class WebTextSelectionUiTest {
         closeSystemDialogs()
         val down = SystemClock.uptimeMillis()
         for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
-            if (action == MotionEvent.ACTION_UP) Thread.sleep(40)
+            if (action == MotionEvent.ACTION_UP) Thread.sleep(if (longPress) ViewConfiguration.getLongPressTimeout() + 450L else 40L)
             val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, point[0].toFloat(), point[1].toFloat(), 0)
             event.source = InputDevice.SOURCE_TOUCHSCREEN
             instrumentation.sendPointerSync(event)
