@@ -55,7 +55,6 @@
     <string name="reader_swap">交换语言</string>
     <string name="reader_scan">扫描屏幕</string>
     <string name="reader_file">打开文件</string>
-    <string name="reader_optional_app">可选应用</string>
     <string name="reader_select">请先选择文本。</string>
     <string name="reader_selection">翻译选中内容</string>
     <string name="reader_bookmark">收藏</string>
@@ -100,8 +99,6 @@
     <string name="novel_reader">小说阅读器</string>
     <string name="novel_screen">识别屏幕图片中的文字</string>
     <string name="novel_file">打开 EPUB、TXT、PDF 或图片</string>
-    <string name="novel_micts">打开 MiCTS</string>
-    <string name="novel_micts_missing">无法使用 MiCTS。</string>
     <string name="novel_original">原文</string>
     <string name="novel_words">生词</string>
     <string name="novel_theme">应用主题</string>

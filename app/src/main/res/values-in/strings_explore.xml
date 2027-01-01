@@ -55,7 +55,6 @@
     <string name="reader_swap">Tukar bahasa</string>
     <string name="reader_scan">Pindai layar</string>
     <string name="reader_file">Buka file</string>
-    <string name="reader_optional_app">Aplikasi opsional</string>
     <string name="reader_select">Pilih teks dulu.</string>
     <string name="reader_selection">Terjemahkan pilihan</string>
     <string name="reader_bookmark">Markah</string>
@@ -100,8 +99,6 @@
     <string name="novel_reader">Pembaca novel</string>
     <string name="novel_screen">Baca teks dalam gambar di layar</string>
     <string name="novel_file">Buka EPUB, TXT, PDF atau gambar</string>
-    <string name="novel_micts">Buka MiCTS</string>
-    <string name="novel_micts_missing">MiCTS tidak tersedia.</string>
     <string name="novel_original">Asli</string>
     <string name="novel_words">Kata yang belum dikenal</string>
     <string name="novel_theme">Tema aplikasi</string>

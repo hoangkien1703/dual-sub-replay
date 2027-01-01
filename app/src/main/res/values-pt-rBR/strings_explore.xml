@@ -55,7 +55,6 @@
     <string name="reader_swap">Inverter idiomas</string>
     <string name="reader_scan">Ler tela</string>
     <string name="reader_file">Abrir arquivo</string>
-    <string name="reader_optional_app">App opcional</string>
     <string name="reader_select">Selecione um texto primeiro.</string>
     <string name="reader_selection">Traduzir seleção</string>
     <string name="reader_bookmark">Favorito</string>
@@ -100,8 +99,6 @@
     <string name="novel_reader">Leitor de romances</string>
     <string name="novel_screen">Ler texto em imagens na tela</string>
     <string name="novel_file">Abrir EPUB, TXT, PDF ou imagem</string>
-    <string name="novel_micts">Abrir MiCTS</string>
-    <string name="novel_micts_missing">MiCTS indisponível.</string>
     <string name="novel_original">Original</string>
     <string name="novel_words">Palavras desconhecidas</string>
     <string name="novel_theme">Tema do app</string>

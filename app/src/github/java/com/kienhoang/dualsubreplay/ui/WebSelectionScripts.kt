@@ -40,15 +40,7 @@ internal const val ENABLE_WEB_SELECTION = """
     if (getComputedStyle(el).userSelect==='none') el.style.setProperty('user-select','text','important');
   },{capture:true,passive:true});
   function meta(el) {
-    let lang = el.closest('[lang]')?.lang || '';
-    if (location.hostname === 'm.webnovel.com') {
-      try {
-        const json = document.getElementById('__NEXT_DATA__')?.textContent;
-        if (json && json.length < 2000000) {
-          lang = JSON.parse(json)?.props?.initialProps?.pageProps?.data?.initChapterServer?.bookInfo?.languageName || lang;
-        }
-      } catch (_) {}
-    }
+    const lang = el.closest('[lang]')?.lang || '';
     return {lang:lang.slice(0,32),translated:!!el.closest('.dsr-bilingual-tr')};
   }
   window.__linamiTextHit = (fx,fy) => {

@@ -89,7 +89,7 @@ check the embedded player bridge offline.
 
 ## Explore web reading
 
-WebTranslateSheet starts with Bilingual Read selected. The recommendation stays with that mode when the checkmark moves. PageTranslationDraft holds edits until Translate or Apply. Closing drops the draft. Automatic translation applies only to the chosen HTTPS host in this tab. Reader, scan and file shortcuts take the language pair without enabling automatic translation. More holds the selection lookup and optional MiCTS launcher.
+WebTranslateSheet starts with Bilingual Read selected. The recommendation stays with that mode when the checkmark moves. PageTranslationDraft holds edits until Translate or Apply. Closing drops the draft. Automatic translation applies only to the chosen HTTPS host in this tab. Reader, scan and file shortcuts take the language pair without enabling automatic translation. Translate selection is the fourth shortcut.
 
 The browser reader uses a run number to discard old results. WebBrowserScripts observes visible text, new nodes and open shadow roots. WebBrowserSession bounds concurrent translation batches and retries missing results once. The browser acknowledges rendered passages separately from translation requests. A page or language change starts a new run. Reader requests use the existing Explore translator. Automatic reading is opt-in for the current HTTPS host and session. Embedded documents, canvas and image text can be inaccessible.
 
@@ -106,6 +106,6 @@ player frame that announced a video. Only playback commands cross that boundary.
 
 ## Novel reader in Explore (GitHub build)
 
-In Translate page, Novel reader takes a text snapshot from the current WebView. NovelChapter uses WebNovel’s public book language and adjacent chapter metadata when available. An explicit language wins. Chapter links must be HTTPS on the same host and port. Follow them in the existing browser. ExplorePlaces stores a paragraph index only for an explicit bookmark.
+In Translate page, Novel reader takes a text snapshot from the current WebView. NovelChapter reads only the visible text and ordinary previous and next links, with no code for a single site. The languages come from Translate page. Chapter links must be HTTPS on the same host and port. Follow them in the existing browser. ExplorePlaces stores a paragraph index only for an explicit bookmark.
 
 NovelHost also opens a picked file or recognizes the visible WebView on request. NovelBook processes bounded UTF-8 text and EPUB spine documents without running any file content. NovelSource rasterizes one PDF page at a time. ScreenTextReader shares its ML Kit recognizer setup with still images. No screen capture service runs. NovelStudy uses ExploreActions for visible text and remembers translations only while the page is open. One explicit AI tap sends the top paragraph and glossary to the configured translation model. Test extraction with tools/test_novel_reader.cjs.

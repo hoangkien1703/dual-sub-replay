@@ -16,7 +16,6 @@ internal data class NovelBook(
     val rows: List<String>,
     val chapters: List<Int> = listOf(0),
     val start: Int = 0,
-    val language: String = "",
     val previous: String? = null,
     val next: String? = null,
 )

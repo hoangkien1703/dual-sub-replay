@@ -34,25 +34,9 @@ internal const val NOVEL_CHAPTER = """
     lines.push(line);
   }
   const links = Array.from(document.links).filter(el => visible(el) && el.origin===location.origin);
-  // WebNovel renders the navigation as controls. Only read the public book language and adjacent link metadata.
-  let meta;
-  if (location.hostname === 'm.webnovel.com' && location.protocol === 'https:') {
-    try {
-      const json=document.getElementById('__NEXT_DATA__')?.textContent;
-      if (json && json.length < 2000000) meta=JSON.parse(json)?.props?.initialProps?.pageProps?.data?.initChapterServer;
-    } catch (_) {}
-  }
-  const neighbor = direction => {
-    const info=meta?.chapterInfo;
-    if (!info || !location.pathname.endsWith('_'+info.chapterId)) return '';
-    const id=info[direction+'ChapterId'], name=info[direction+'ChapterName'];
-    if (!/^[1-9][0-9]{1,24}$/.test(id) || typeof name!=='string') return '';
-    const slug=name.toLowerCase().replace(/[^a-z0-9 ]/g,'').trim().replace(/ +/g,'-').slice(0,160);
-    return new URL((slug || 'chapter')+'_'+id,location.href).href;
-  };
   const chapter = (rel,match) => (links.find(a=>a.relList.contains(rel)) ||
-    links.find(a=>match.test((a.getAttribute('aria-label')||a.innerText).trim())))?.href || neighbor(rel==='prev'?'pre':'next');
-  return {lines,start,language:meta?.bookInfo?.languageName || '',prev:chapter('prev',/^(prev(ious)?( chapter)?|chương trước|上一章|前の章|bab sebelumnya)$/i),
+    links.find(a=>match.test((a.getAttribute('aria-label')||a.innerText).trim())))?.href || '';
+  return {lines,start,prev:chapter('prev',/^(prev(ious)?( chapter)?|chương trước|上一章|前の章|bab sebelumnya)$/i),
     next:chapter('next',/^(next( chapter)?|chương sau|chương tiếp theo|下一章|次の章|bab berikutnya)$/i)};
 })()
 """
@@ -89,7 +73,6 @@ internal suspend fun WebView.chapter(url: String): NovelBook {
     }
     return NovelBook(
         rows,
-        language = data.optString("language"),
         start = start,
         previous = chapterLink(url, data.optString("prev")),
         next = chapterLink(url, data.optString("next")),

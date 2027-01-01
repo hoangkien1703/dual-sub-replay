@@ -61,7 +61,6 @@ internal fun NovelHost(
                 try {
                     delay(180)
                     val loaded = loadNovel(view, url, source, session.readerSource)
-                    if (source.kind == NovelKind.PAGE) session.adoptPageLanguage(loaded.book.language)
                     if (loaded.book.rows.isEmpty() && loaded.bitmap == null) error = R.string.reader_empty else page = loaded
                 } catch (cancel: CancellationException) {
                     throw cancel

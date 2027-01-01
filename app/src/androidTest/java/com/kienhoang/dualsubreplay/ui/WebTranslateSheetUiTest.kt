@@ -40,7 +40,7 @@ class WebTranslateSheetUiTest {
                     val scope = rememberCoroutineScope()
                     session = remember { WebBrowserSession(actions, scope, "en", "vi") {} }
                     Surface(Modifier.fillMaxSize()) {
-                        if (open) WebTranslateSheet(session, "m.webnovel.com", { selected = true }, { open = false })
+                        if (open) WebTranslateSheet(session, "novels.example", { selected = true }, { open = false })
                     }
                 }
             }
@@ -55,7 +55,6 @@ class WebTranslateSheetUiTest {
         show()
         compose.onNodeWithTag("reader_mode_0").assertIsSelected()
         compose.onNodeWithTag("reader_auto").assertIsOff()
-        compose.onNodeWithTag("reader_micts").assertDoesNotExist()
         saveUiEvidence("explore-translate-modes")
         tap("reader_mode_1")
         compose.onNodeWithTag("reader_mode_1").assertIsSelected()
@@ -74,7 +73,7 @@ class WebTranslateSheetUiTest {
             assertEquals("vi", session.readerSource)
             assertEquals("en", session.readerTarget)
             assertEquals(1, session.readerMode)
-            assertEquals("m.webnovel.com", session.autoHost)
+            assertEquals("novels.example", session.autoHost)
             open = true
         }
         compose.onNodeWithTag("reader_auto").assertIsOn()
@@ -104,8 +103,6 @@ class WebTranslateSheetUiTest {
         compose.onNodeWithTag("novel_open").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("reader_scan").assertIsDisplayed()
         compose.onNodeWithTag("reader_file").assertIsDisplayed()
-        tap("reader_more")
-        compose.onNodeWithTag("reader_micts").assertIsDisplayed()
         compose.onNodeWithTag("reader_selection").performClick()
         compose.runOnIdle { assertTrue(selected) }
     }

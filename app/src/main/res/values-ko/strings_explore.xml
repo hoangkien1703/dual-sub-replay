@@ -55,7 +55,6 @@
     <string name="reader_swap">언어 바꾸기</string>
     <string name="reader_scan">화면 스캔</string>
     <string name="reader_file">파일 열기</string>
-    <string name="reader_optional_app">선택 사항인 외부 앱</string>
     <string name="reader_select">먼저 텍스트를 선택하세요.</string>
     <string name="reader_selection">선택 항목 번역</string>
     <string name="reader_bookmark">북마크</string>
@@ -100,8 +99,6 @@
     <string name="novel_reader">소설 리더</string>
     <string name="novel_screen">화면 이미지의 글자 읽기</string>
     <string name="novel_file">EPUB, TXT, PDF 또는 이미지 열기</string>
-    <string name="novel_micts">MiCTS 열기</string>
-    <string name="novel_micts_missing">MiCTS를 열 수 없습니다.</string>
     <string name="novel_original">원문</string>
     <string name="novel_words">모르는 단어</string>
     <string name="novel_theme">앱 테마</string>

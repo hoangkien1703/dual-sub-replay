@@ -1,9 +1,5 @@
 package com.kienhoang.dualsubreplay.ui
 
-import android.content.ComponentName
-import android.content.Context
-import android.content.Intent
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -26,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -342,9 +337,6 @@ private fun ReadingTools(
     onSelection: () -> Unit,
     dismiss: () -> Unit,
 ) {
-    val context = LocalContext.current
-    var more by remember { mutableStateOf(false) }
-
     fun open(source: NovelSource) {
         draft.useLanguages(session)
         session.setBilingualRead(false)
@@ -367,38 +359,10 @@ private fun ReadingTools(
         ToolButton(Icons.Default.Description, R.string.reader_file, "reader_file", Modifier.weight(1f), R.string.novel_file) {
             pick.launch(arrayOf("text/plain", "application/epub+zip", "application/pdf", "image/*"))
         }
-        Box(Modifier.weight(1f)) {
-            ToolButton(Icons.Default.MoreHoriz, R.string.ai_menu_more, "reader_more", Modifier.fillMaxWidth()) { more = true }
-            DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.reader_selection)) },
-                    leadingIcon = { Icon(Icons.Default.Translate, null) },
-                    onClick = {
-                        draft.useLanguages(session)
-                        onSelection()
-                        dismiss()
-                    },
-                    modifier = Modifier.testTag("reader_selection"),
-                )
-                DropdownMenuItem(
-                    text = {
-                        Column {
-                            Text(stringResource(R.string.novel_micts))
-                            Text(
-                                stringResource(R.string.reader_optional_app),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    },
-                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.OpenInNew, null) },
-                    onClick = {
-                        dismiss()
-                        launchMiCTS(context)
-                    },
-                    modifier = Modifier.testTag("reader_micts"),
-                )
-            }
+        ToolButton(Icons.Default.Translate, R.string.reader_selection, "reader_selection", Modifier.weight(1f)) {
+            draft.useLanguages(session)
+            onSelection()
+            dismiss()
         }
     }
 }
@@ -430,14 +394,4 @@ private fun ToolButton(
             )
         }
     }
-}
-
-private fun launchMiCTS(context: Context) {
-    val launched =
-        listOf("com.parallelc.micts", "com.parallelc.micts.preview2").any { name ->
-            runCatching {
-                context.startActivity(Intent.makeMainActivity(ComponentName(name, "com.parallelc.micts.ui.activity.MainActivity")))
-            }.isSuccess
-        }
-    if (!launched) Toast.makeText(context, R.string.novel_micts_missing, Toast.LENGTH_SHORT).show()
 }

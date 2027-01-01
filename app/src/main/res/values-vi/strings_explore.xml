@@ -55,7 +55,6 @@
     <string name="reader_swap">Đảo ngôn ngữ</string>
     <string name="reader_scan">Quét màn hình</string>
     <string name="reader_file">Mở tệp</string>
-    <string name="reader_optional_app">Ứng dụng tùy chọn</string>
     <string name="reader_select">Hãy chọn văn bản trên trang trước.</string>
     <string name="reader_selection">Dịch phần đã chọn</string>
     <string name="reader_bookmark">Đánh dấu</string>
@@ -100,8 +99,6 @@
     <string name="novel_reader">Đọc tiểu thuyết</string>
     <string name="novel_screen">Đọc chữ trong ảnh trên màn hình</string>
     <string name="novel_file">Mở EPUB, TXT, PDF hoặc ảnh</string>
-    <string name="novel_micts">Mở MiCTS</string>
-    <string name="novel_micts_missing">Không mở được MiCTS.</string>
     <string name="novel_original">Bản gốc</string>
     <string name="novel_words">Từ chưa biết</string>
     <string name="novel_theme">Giao diện ứng dụng</string>

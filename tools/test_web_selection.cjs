@@ -10,11 +10,10 @@ const script = source.split('"""')[1];
         await page.route("**/*", route => route.fulfill({contentType:"text/html",body:`
             <html lang="id"><head><meta charset="utf-8"><style>*{user-select:none!important;font:20px sans-serif}</style></head>
             <body><script>for(const type of ['selectstart','copy']) window.addEventListener(type,e=>e.preventDefault());</script>
-            <script type="application/json" id="__NEXT_DATA__">{"props":{"initialProps":{"pageProps":{"data":{"initChapterServer":{"bookInfo":{"languageName":"en"}}}}}}}</script>
             <p>Sunlight</p><p class="dsr-bilingual-tr">nghiêng</p><a href="/link"><span>Link</span></a>
             <div contenteditable><p>Editing</p></div><button><span>Press</span></button>
             <form><p>Private</p></form><div>月曜日</div></body></html>`}));
-        await page.goto('https://m.webnovel.com/id/book/test');
+        await page.goto('https://novels.example/book/test');
         const hit = selector => page.locator(selector).first().evaluate(el => {
             const range = document.createRange();
             range.selectNodeContents(el);
@@ -22,7 +21,7 @@ const script = source.split('"""')[1];
             return window.__linamiTextHit((r.right-2)/innerWidth,(r.y+r.height/2)/innerHeight);
         });
         assert.equal((await hit('p')).text,'Sunlight');
-        assert.equal((await hit('p')).lang,'en');
+        assert.equal((await hit('p')).lang,'id');
         assert.equal((await hit('.dsr-bilingual-tr')).text,'nghiêng');
         assert.equal((await hit('.dsr-bilingual-tr')).translated,true);
         assert.ok((await hit('div:last-of-type')).text.length);

@@ -55,7 +55,6 @@
     <string name="reader_swap">言語を入れ替える</string>
     <string name="reader_scan">画面をスキャン</string>
     <string name="reader_file">ファイルを開く</string>
-    <string name="reader_optional_app">任意の外部アプリ</string>
     <string name="reader_select">先にテキストを選択してください。</string>
     <string name="reader_selection">選択範囲を翻訳</string>
     <string name="reader_bookmark">ブックマーク</string>
@@ -100,8 +99,6 @@
     <string name="novel_reader">小説リーダー</string>
     <string name="novel_screen">画面の画像内の文字を読む</string>
     <string name="novel_file">EPUB、TXT、PDF、画像を開く</string>
-    <string name="novel_micts">MiCTS を開く</string>
-    <string name="novel_micts_missing">MiCTS を利用できません。</string>
     <string name="novel_original">原文</string>
     <string name="novel_words">知らない単語</string>
     <string name="novel_theme">アプリのテーマ</string>

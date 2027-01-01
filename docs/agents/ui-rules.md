@@ -163,11 +163,14 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
 - **Translate page in Explore's browser is the "Modes first" sheet** (owner pick, design A, 2027-01-01,
   [spec](../specs/2026-12-31-explore-novel-reader.md)): the two languages with a swap button on top, then the three reading
   modes. Bilingual Read starts selected and always keeps its Recommended badge, also when another mode is ticked. Novel
-  reader, Scan screen and Open file sit under Translate; anything rarer goes under More. Nothing changes until Translate
-  or Apply is pressed. GitHub build only. Code: `ui/WebTranslateSheet.kt`; test `WebTranslateSheetUiTest`.
+  reader, Scan screen, Open file and Translate selection sit under Translate. No button that only opens another app
+  (MiCTS was removed, owner 2027-01-01). Nothing changes until Translate or Apply is pressed. GitHub build only. Code: `ui/WebTranslateSheet.kt`; test `WebTranslateSheetUiTest`.
 - **A tapped word on a website opens the same bar as the subtitles**, and follows Pronounce tapped words. Words with a
   number in them are never spoken by themselves, because they can be codes or account numbers. Code:
   `ui/WebTextSelection.kt`; test `WebTextSelectionTest`.
+- **No code written for one novel site** (owner, 2027-01-01): the novel reader uses the visible text and ordinary
+  previous and next links only, because such sites' terms can forbid getting around copy limits. Use made-up sites in
+  tests and examples. Code: `ui/NovelChapter.kt`.
 
 ## AI assistant panel
 

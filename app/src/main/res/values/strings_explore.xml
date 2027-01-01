@@ -55,7 +55,6 @@
     <string name="reader_swap">Swap languages</string>
     <string name="reader_scan">Scan screen</string>
     <string name="reader_file">Open file</string>
-    <string name="reader_optional_app">Optional app</string>
     <string name="reader_select">Select text on the page first.</string>
     <string name="reader_selection">Translate selection</string>
     <string name="reader_bookmark">Bookmark</string>
@@ -100,8 +99,6 @@
     <string name="novel_reader">Novel reader</string>
     <string name="novel_screen">Read text in images on screen</string>
     <string name="novel_file">Open EPUB, TXT, PDF or image</string>
-    <string name="novel_micts">Open MiCTS</string>
-    <string name="novel_micts_missing">MiCTS is unavailable.</string>
     <string name="novel_original">Original</string>
     <string name="novel_words">Unfamiliar words</string>
     <string name="novel_theme">App theme</string>
