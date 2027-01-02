@@ -104,6 +104,19 @@ class ShadowingUiTest {
     }
 
     @Test
+    fun practiceOpensBeforeAnyPermissionRequestAndDismissesWithoutRecording() {
+        val turn = ShadowingTurn().apply { start("We begin to make a snowman.") {} }
+        composeRule.setContent { DualSubTheme { ShadowingStatusBar(turn) } }
+        composeRule.onNodeWithTag("voice_input").performClick()
+        composeRule.onNodeWithText("We begin to make a snowman.").assertIsDisplayed()
+        composeRule.onNodeWithText("Record").assertIsDisplayed()
+        composeRule.onNodeWithText("Play my voice").assertDoesNotExist()
+        saveUiEvidence("shadowing-practice")
+        composeRule.onNodeWithTag(DIALOG_CLOSE_TAG).performClick()
+        composeRule.runOnIdle { assertFalse(turn.waiting) }
+    }
+
+    @Test
     fun theMicrophoneIsOptional() {
         val info = context.packageManager.getPackageInfo(context.packageName, android.content.pm.PackageManager.GET_CONFIGURATIONS)
         val microphone = info.reqFeatures.orEmpty().single { it.name == "android.hardware.microphone" }

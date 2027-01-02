@@ -21,6 +21,7 @@
     "cta_play": "Installer depuis Google Play",
     "cta_download": "Télécharger depuis GitHub",
     "cta_star": "★ Étoile sur GitHub",
+    "mic_note": "Les deux versions peuvent afficher une alerte concernant le micro. L’enregistrement est facultatif.",
     "backup_before": "Téléchargement impossible ? ",
     "backup_link": "Essayez ce lien",
     "backup_after": ".",

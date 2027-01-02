@@ -13,4 +13,5 @@
     <string name="voice_key">Tambahkan kunci Gemini di Setelan → Asisten AI.</string>
     <string name="voice_error">Periksa izin mikrofon atau layanan suara lalu coba lagi.</string>
     <string name="voice_ai_error">Tidak ada tanggapan. Periksa kunci Gemini, kuota, dan koneksi.</string>
+    <string name="voice_local">Rekam hingga 15 detik. Rekaman tetap di perangkat ini sampai Anda keluar dari latihan.</string>
 </resources>

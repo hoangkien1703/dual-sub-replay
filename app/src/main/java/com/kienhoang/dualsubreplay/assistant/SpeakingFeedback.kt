@@ -58,13 +58,12 @@ internal suspend fun Context.speakingFeedback(
     samples: ShortArray,
 ): String? =
     withContext(Dispatchers.IO) {
-        val keys = StoredGeminiKeys(AiKeyStore(SharedPreferencesSecretStorage(getSharedPreferences(AI_KEYS_PREFERENCES, 0)), aiKeyCipher()))
-        val ids = keys.ids()
-        if (ids.isEmpty()) return@withContext null
+        val store = AiKeyStore(SharedPreferencesSecretStorage(getSharedPreferences(AI_KEYS_PREFERENCES, 0)), aiKeyCipher())
+        val keys = StoredGeminiKeys(store)
+        val selected = store.inUse(AiProvider.GEMINI) ?: keys.ids().firstOrNull() ?: return@withContext null
+        val key = keys.key(selected)?.takeIf(::directVoiceKey) ?: return@withContext null
         val pacer = AiKeyPacer.Shared
-        val choices = ids.associateBy { "${AiProvider.GEMINI.key}/$it" }
-        val id = checkNotNull(pacer.take(choices.keys.toList(), urgent = true))
-        val key = keys.key(choices.getValue(id)) ?: return@withContext null
+        val id = checkNotNull(pacer.take(listOf("${AiProvider.GEMINI.key}/$selected"), urgent = true))
         val body = speakingRequest(target, samples, resources.configuration.locales[0].toLanguageTag())
         ensureActive()
         val (status, reply) =

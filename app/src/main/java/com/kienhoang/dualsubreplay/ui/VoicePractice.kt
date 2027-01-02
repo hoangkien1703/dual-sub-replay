@@ -93,6 +93,14 @@ internal fun SpeakingDialog(
     done: () -> Unit,
     cancel: () -> Unit,
 ) {
+    val offersFeedback =
+        LocalAiAssistant.current
+            ?.controller
+            ?.state
+            ?.collectAsState()
+            ?.value
+            ?.settings
+            ?.enabled == true
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -161,7 +169,7 @@ internal fun SpeakingDialog(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(target)
-                Text(stringResource(R.string.voice_note))
+                Text(stringResource(if (offersFeedback) R.string.voice_note else R.string.voice_local))
                 when (step) {
                     VoiceStep.RECORDING -> TextButton(onClick = { stop.set(true) }) { Text(stringResource(R.string.voice_stop)) }
                     VoiceStep.PLAYING -> Text(stringResource(R.string.voice_playing))
@@ -172,12 +180,14 @@ internal fun SpeakingDialog(
                             TextButton(
                                 onClick = { runStep(VoiceStep.PLAYING) { replayTurn(samples) } },
                             ) { Text(stringResource(R.string.voice_play)) }
-                            TextButton(onClick = {
-                                runStep(VoiceStep.SENDING) {
-                                    feedback = context.speakingFeedback(target, samples)
-                                    if (feedback == null) error = R.string.voice_key
-                                }
-                            }) { Text(stringResource(R.string.voice_send)) }
+                            if (offersFeedback) {
+                                TextButton(onClick = {
+                                    runStep(VoiceStep.SENDING) {
+                                        feedback = context.speakingFeedback(target, samples)
+                                        if (feedback == null) error = R.string.voice_key
+                                    }
+                                }) { Text(stringResource(R.string.voice_send)) }
+                            }
                         }
                     }
                 }

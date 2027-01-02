@@ -13,4 +13,5 @@
     <string name="voice_key">Thêm khóa Gemini trong Cài đặt → Trợ lý AI.</string>
     <string name="voice_error">Không dùng được giọng nói. Hãy kiểm tra quyền micrô hoặc dịch vụ giọng nói rồi thử lại.</string>
     <string name="voice_ai_error">Chưa nhận được góp ý. Hãy kiểm tra khóa Gemini, hạn mức và kết nối.</string>
+    <string name="voice_local">Ghi âm tối đa 15 giây. Bản ghi chỉ nằm trên máy cho đến khi bạn thoát phần luyện nói.</string>
 </resources>

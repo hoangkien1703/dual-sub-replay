@@ -13,4 +13,5 @@
     <string name="voice_key">設定 → AIアシスタントでGeminiキーを追加してください。</string>
     <string name="voice_error">マイクの権限や音声サービスを確認して、もう一度お試しください。</string>
     <string name="voice_ai_error">回答がありません。Geminiキー、利用枠、接続を確認してください。</string>
+    <string name="voice_local">最大15秒録音できます。録音は練習を終了するまで端末内に残ります。</string>
 </resources>

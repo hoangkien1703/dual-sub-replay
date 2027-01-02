@@ -21,6 +21,7 @@
     "cta_play": "Google Play で入手",
     "cta_download": "GitHub からダウンロード",
     "cta_star": "★ GitHub でスターする",
+    "mic_note": "どちらの版でもマイクに関する警告が表示される場合があります。録音は任意です。",
     "backup_before": "ダウンロードできない場合は",
     "backup_link": "こちらのリンクをお試しください",
     "backup_after": "。",

@@ -13,4 +13,5 @@
     <string name="voice_key">Add a Gemini key in Settings → AI assistant.</string>
     <string name="voice_error">Voice unavailable. Check microphone access or your speech service and try again.</string>
     <string name="voice_ai_error">No feedback received. Check your Gemini key, quota and connection.</string>
+    <string name="voice_local">Record up to 15 seconds. The recording stays on this device until you leave practice.</string>
 </resources>

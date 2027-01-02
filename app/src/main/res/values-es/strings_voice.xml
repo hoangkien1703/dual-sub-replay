@@ -13,4 +13,5 @@
     <string name="voice_key">Añade una clave de Gemini en Ajustes → Asistente de IA.</string>
     <string name="voice_error">Comprueba el permiso del micrófono o el servicio de voz e inténtalo de nuevo.</string>
     <string name="voice_ai_error">Sin respuesta. Comprueba tu clave de Gemini, la cuota y la conexión.</string>
+    <string name="voice_local">Graba hasta 15 segundos. La grabación se queda en tu dispositivo hasta que salgas de la práctica.</string>
 </resources>

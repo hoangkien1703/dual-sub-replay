@@ -21,6 +21,7 @@
     "cta_play": "Установить из Google Play",
     "cta_download": "Скачать с GitHub",
     "cta_star": "★ Звезда на GitHub",
+    "mic_note": "В обеих версиях возможно предупреждение о микрофоне. Запись голоса необязательна.",
     "backup_before": "Не скачивается? ",
     "backup_link": "Попробуйте эту ссылку",
     "backup_after": ".",

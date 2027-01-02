@@ -21,6 +21,7 @@
     "cta_play": "Google Play에서 받기",
     "cta_download": "GitHub에서 다운로드",
     "cta_star": "★ GitHub 스타 누르기",
+    "mic_note": "두 버전 모두 마이크 경고가 표시될 수 있습니다. 녹음은 선택 사항입니다.",
     "backup_before": "다운로드가 안 되나요? ",
     "backup_link": "이 링크를 시도해 보세요",
     "backup_after": ".",

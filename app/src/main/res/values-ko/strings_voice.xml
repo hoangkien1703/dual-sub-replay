@@ -13,4 +13,5 @@
     <string name="voice_key">설정 → AI 어시스턴트에서 Gemini 키를 추가하세요.</string>
     <string name="voice_error">마이크 권한이나 음성 서비스를 확인한 후 다시 시도하세요.</string>
     <string name="voice_ai_error">응답이 없습니다. Gemini 키, 할당량, 연결을 확인하세요.</string>
+    <string name="voice_local">최대 15초 동안 녹음합니다. 녹음은 연습을 종료할 때까지 이 기기에만 남습니다.</string>
 </resources>

@@ -13,4 +13,5 @@
     <string name="voice_key">请在设置 → AI 助手中添加 Gemini 密钥。</string>
     <string name="voice_error">请检查麦克风权限或语音服务后重试。</string>
     <string name="voice_ai_error">未收到反馈。请检查 Gemini 密钥、配额和网络。</string>
+    <string name="voice_local">最多录制 15 秒。录音仅保留在本机，退出练习后即清除。</string>
 </resources>

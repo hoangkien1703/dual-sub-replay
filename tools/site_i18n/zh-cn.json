@@ -21,6 +21,7 @@
     "cta_play": "从 Google Play 安装",
     "cta_download": "从 GitHub 下载",
     "cta_star": "★ 在 GitHub 点赞 Star",
+    "mic_note": "两个版本都可能显示麦克风提示。录音并非必需。",
     "backup_before": "无法下载？",
     "backup_link": "试试备用链接",
     "backup_after": "。",
