@@ -18,7 +18,6 @@ SKIP_FOLDERS = (
     "browser-extension/",
     ".github/ISSUE_TEMPLATE/",
     "tools/site_i18n/",
-    "tools/promo-video/",
 )
 # Single files of the same kind. Root-level Markdown files are skipped too (README.md and friends);
 # Markdown inside app/ (the assistant guide) is an app asset and still runs the tests.

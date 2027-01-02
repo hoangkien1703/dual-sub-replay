@@ -24,3 +24,15 @@ ffmpeg -t 19.6 -i docs/media/dualsub-replay-demo.mp4 -vf "fps=12,scale=400:-1:fl
 
 The clip times and headings are in `CLIPS` at the top of the script. Pick lines without filler words such as "uh"
 or "um", because the video shows the subtitles up close.
+
+## Published media and links
+
+The website uses [the social card](../../docs/images/dualsub-replay-social-preview.png) directly.
+Keep its path and 1280×640 dimensions when replacing it. The [poster](../../docs/images/dualsub-replay-promo-poster.jpg),
+[earlier promo video](../../docs/media/dualsub-replay-promo.mp4) and [earlier GIF](../../docs/images/dualsub-replay-demo.gif)
+remain available for existing links. The build above leaves all four files alone.
+The [original project and source clips](https://github.com/hoangkien1703/dual-sub-replay/tree/753ff300228788ccbb4e5aa3b6191d5e9c059bb4/tools/promo-video)
+are in Git history. Its dependencies have known security alerts.
+
+From the repository root, run `node tools/validate-readme-links.mjs --local-only` to check
+the README's local links. Omit `--local-only` to check external URLs too. No npm install is needed.

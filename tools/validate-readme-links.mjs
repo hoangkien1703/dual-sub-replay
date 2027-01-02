@@ -2,8 +2,8 @@ import {existsSync, readFileSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-const toolRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const repoRoot = path.resolve(toolRoot, '..', '..');
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const localOnly = process.argv.includes('--local-only');
 const readme = readFileSync(path.join(repoRoot, 'README.md'), 'utf8');
 const found = new Set();
 
@@ -13,7 +13,9 @@ for (const pattern of [/\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g, /<(?:a|img)\s+[^>]*(?:
 
 let failed = false;
 for (const target of [...found].sort()) {
+  if (/^mailto:/i.test(target)) continue;
   if (/^https?:\/\//i.test(target)) {
+    if (localOnly) continue;
     try {
       const response = await fetch(target, {redirect: 'follow', headers: {'user-agent': 'DualSub-Replay-link-check'}});
       const ok = response.status < 400;

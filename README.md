@@ -332,7 +332,7 @@ See the [technical context](docs/project/tech-stack.md) for the invariants that 
 
 Pull requests run formatting, complexity, unit, lint, build, and managed-device checks, and publish a numbered test APK to the rolling preview release. Merged changes wait on `main` until the owner decides to publish an official release, which ships everything merged since the last one. See [Continuous integration and releases](docs/releasing.md) for versioning, release labels, and recovery.
 
-The landing page in `site/` (13 languages) deploys to GitHub Pages when `site/` or `docs/images/` changes on `main`. The demo video, README GIF, poster and social card are rendered from code in [tools/promo-video](tools/promo-video/README.md).
+The landing page in `site/` (13 languages) deploys to GitHub Pages when `site/` or `docs/images/` changes on `main`. See [README media](tools/readme-video/README.md) for the demo video and GIF build steps and the location of the poster and social card.
 
 ## Contributing and roadmap
 
