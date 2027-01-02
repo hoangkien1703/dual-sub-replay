@@ -73,6 +73,11 @@ class LineAudioScriptsTest {
         assertTrue("state.heard = state.got / rate + floor;" in script)
         assertTrue("return !video.paused || (state.cut !== null && state.heard < state.cut);" in script)
         assertTrue("if (!next && arriving()) return -1;" in script)
+        // Pausing or seeking mid-line trims silence before resume, and pausing before lineEnd never cuts short.
+        assertTrue("document.addEventListener('seeked', wake, true);" in script)
+        assertTrue("document.removeEventListener('seeked', wake, true);" in script)
+        assertTrue("state.resumed = state.context.currentTime;" in script)
+        assertTrue("video.paused && video.currentTime >= lineEnd" in script)
     }
 
     @Test
@@ -86,7 +91,7 @@ class LineAudioScriptsTest {
     fun aClipIsAskedForTheLineWithItsLeadAndTail() {
         val script = webLineAudioClipScript(audioLine("abcdefghijk", 10_000, 12_500)!!)
         assertTrue(originCheck in script)
-        assertTrue("recorder.clip('abcdefghijk', 9.75, 12.9, 12.5)" in script)
+        assertTrue("recorder.clip('abcdefghijk', 9.75, 12.9, 12.5, 10.0)" in script)
     }
 
     @Test

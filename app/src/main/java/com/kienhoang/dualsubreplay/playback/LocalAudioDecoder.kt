@@ -21,6 +21,29 @@ import java.nio.ByteOrder
 /** The video file has no sound track the phone can decode. */
 internal class NoAudioTrackException : IOException("The video has no sound track this phone can read.")
 
+/** Validated audio parameters required to downmix and resample decoded PCM samples. */
+internal data class DecodedAudioFormat(
+    val sampleRate: Int,
+    val channelCount: Int,
+)
+
+/** Rejects missing, zero, or negative sample rate or channel count with [IOException]. */
+internal fun validatedAudioFormat(
+    sampleRate: Int?,
+    channelCount: Int?,
+): DecodedAudioFormat {
+    if (sampleRate == null || sampleRate <= 0 || channelCount == null || channelCount <= 0) {
+        throw IOException("The video's sound format is missing or invalid.")
+    }
+    return DecodedAudioFormat(sampleRate, channelCount)
+}
+
+internal fun MediaFormat.validatedAudioFormat(): DecodedAudioFormat =
+    validatedAudioFormat(integerOrNull(MediaFormat.KEY_SAMPLE_RATE), integerOrNull(MediaFormat.KEY_CHANNEL_COUNT))
+
+private fun MediaFormat.integerOrNull(key: String): Int? =
+    if (containsKey(key)) runCatching { getInteger(key) }.getOrNull() else null
+
 /**
  * Reads the sound of a local video (a picked file's content address) as 16 kHz, one-channel
  * samples, a clip at a time, with the phone's own decoders. Nothing is played or recorded, so no
@@ -60,12 +83,13 @@ internal class LocalAudioDecoder(
                     } ?: throw NoAudioTrackException()
                 extractor.selectTrack(track)
                 val format = extractor.getTrackFormat(track)
+                val initial = format.validatedAudioFormat()
                 val decoder = MediaCodec.createDecoderByType(format.mime())
                 codec = decoder
                 decoder.configure(format, null, null, 0)
                 decoder.start()
                 extractor.seekTo(startMs * MICROS_PER_MS, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
-                decode(extractor, decoder, format, startMs * MICROS_PER_MS, endMs * MICROS_PER_MS)
+                decode(extractor, decoder, initial, startMs * MICROS_PER_MS, endMs * MICROS_PER_MS)
             } catch (error: IllegalStateException) {
                 throw IOException("The phone couldn't decode the video's sound.", error)
             } catch (error: IllegalArgumentException) {
@@ -84,14 +108,13 @@ internal class LocalAudioDecoder(
     private suspend fun decode(
         extractor: MediaExtractor,
         decoder: MediaCodec,
-        trackFormat: MediaFormat,
+        initialFormat: DecodedAudioFormat,
         startUs: Long,
         endUs: Long,
     ): ShortArray {
-        var rate = trackFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
-        var channels = trackFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+        var audio = initialFormat
         var floats = false
-        var resampler = MonoResampler(rate, GEMINI_AUDIO_RATE)
+        var resampler = MonoResampler(audio.sampleRate, GEMINI_AUDIO_RATE)
         val output = ShortChunks()
         val info = MediaCodec.BufferInfo()
         var inputDone = false
@@ -116,12 +139,9 @@ internal class LocalAudioDecoder(
             when {
                 index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
                     val format = decoder.outputFormat
-                    rate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
-                    channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
-                    floats =
-                        format.containsKey(MediaFormat.KEY_PCM_ENCODING) &&
-                        format.getInteger(MediaFormat.KEY_PCM_ENCODING) == AudioFormat.ENCODING_PCM_FLOAT
-                    resampler = MonoResampler(rate, GEMINI_AUDIO_RATE)
+                    audio = format.validatedAudioFormat()
+                    floats = format.integerOrNull(MediaFormat.KEY_PCM_ENCODING) == AudioFormat.ENCODING_PCM_FLOAT
+                    resampler = MonoResampler(audio.sampleRate, GEMINI_AUDIO_RATE)
                 }
                 index >= 0 -> {
                     val buffer = decoder.getOutputBuffer(index)
@@ -135,7 +155,7 @@ internal class LocalAudioDecoder(
                             } else {
                                 ShortArray(info.size / SHORT_BYTES).also { ordered.asShortBuffer().get(it) }
                             }
-                        output.add(resampler.push(downmixToMono(samples, channels)))
+                        output.add(resampler.push(downmixToMono(samples, audio.channelCount)))
                     }
                     decoder.releaseOutputBuffer(index, false)
                     if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) outputDone = true

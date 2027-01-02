@@ -44,7 +44,7 @@ internal fun webLineAudioScript(
  */
 private val WEB_LINE_AUDIO_RECORDER =
     """
-    const state = { context: null, node: null, source: null, stream: null, track: null, video: null, videoId: '', blocks: [], samples: 0, last: null, pausedAt: 0, got: 0, heard: 0, lags: [], lateRun: 0, cut: null };
+    const state = { context: null, node: null, source: null, stream: null, track: null, video: null, videoId: '', blocks: [], samples: 0, last: null, pausedAt: 0, got: 0, heard: 0, lags: [], lateRun: 0, cut: null, resumed: null };
     const pageVideo = function() {
       return document.querySelector('#movie_player video.html5-main-video') || document.querySelector('video.html5-main-video') || document.querySelector('video');
     };
@@ -55,24 +55,32 @@ private val WEB_LINE_AUDIO_RECORDER =
       return path ? path[1] : '';
     };
     const adShowing = function() { return !!document.querySelector('.ad-showing, .ad-interrupting'); };
-    const clear = function() { state.blocks = []; state.samples = 0; state.last = null; };
+    const clear = function() { state.blocks = []; state.samples = 0; state.last = null; state.resumed = null; };
     // The audio clock starts again when the context runs again after a rest.
-    const restart = function() { state.got = 0; state.lags = []; state.lateRun = 0; state.last = null; };
+    const restart = function() { state.got = 0; state.lags = []; state.lateRun = 0; state.last = null; state.resumed = null; };
     const resume = function() {
       if (state.context && state.context.state !== 'running' && state.context.state !== 'closed') state.context.resume().then(restart).catch(function() {});
     };
     // Where the audio clock was when the page video paused, so a block that played before the pause
     // but arrived after it keeps its part before the pause (the line's tail with Pause after each line).
     const paused = function(event) {
-      if (state.context && event && event.target === state.video) state.cut = state.context.currentTime;
+      if (state.context && event && event.target === state.video) {
+        state.cut = state.context.currentTime;
+        state.resumed = null;
+      }
     };
-    // The page video started playing: wake the recorder now rather than on the app's next check. After
-    // a minute of pause the context rests, and a line replayed for a card's sound starts less than a
-    // second before the line, so waiting for the check missed the line's start (lion737, #81, 2026-11-14).
+    // The page video started playing or finished seeking: wake the recorder now rather than on the
+    // app's next check, and mark when playback resumed so pause/seek silence at the start of the
+    // next block is trimmed instead of breaking a mid-line run (lion737, #81, 2026-11-14).
     const wake = function(event) {
       if (!state.context || !event || event.target !== pageVideo()) return;
+      if (event.type === 'seeked' && event.target.paused) return;
       state.pausedAt = 0;
       state.cut = null;
+      if (state.last === null || event.type === 'seeked') {
+        state.last = null;
+        state.resumed = state.context.currentTime;
+      }
       if (event.target !== state.video || !state.stream) attach(event.target);
       else follow();
       resume();
@@ -92,14 +100,16 @@ private val WEB_LINE_AUDIO_RECORDER =
       let late = Math.max(0, lag - floor);
       // Late by a whole block again and again: sound was lost, so the clock starts again and the run breaks.
       state.lateRun = late > length * 0.9 ? state.lateRun + 1 : 0;
-      if (state.lateRun >= 3) { state.lags = [lag]; floor = lag; late = 0; state.lateRun = 0; state.last = null; }
+      if (state.lateRun >= 3) { state.lags = [lag]; floor = lag; late = 0; state.lateRun = 0; state.last = null; state.resumed = null; }
       // The audio clock's time of the newest sound that came in.
       state.heard = state.got / rate + floor;
       const video = state.video;
       if (!video || video.seeking || video.ended || adShowing() || pageVideoId() !== state.videoId) {
         state.last = null;
+        if (video && video.seeking) state.resumed = null;
         return;
       }
+      let offset = 0;
       let keep = input.length;
       let start = 0;
       if (video.paused || video.readyState < 3) {
@@ -111,18 +121,26 @@ private val WEB_LINE_AUDIO_RECORDER =
         }
         start = state.last;
       } else {
-        start = video.currentTime - (late + length) * (video.playbackRate || 1);
+        if (state.last === null && state.resumed !== null) {
+          const blockStart = state.got / rate + floor - length;
+          offset = Math.max(0, Math.min(input.length, Math.floor((state.resumed - blockStart) * rate)));
+          keep = input.length - offset;
+          if (keep === 0) return;
+          state.resumed = null;
+        }
+        const played = keep / rate;
+        start = video.currentTime - (late + played) * (video.playbackRate || 1);
         if (state.last !== null && Math.abs(start - state.last) < 0.25) start = state.last;
       }
       const span = keep / rate * (video.playbackRate || 1);
       const samples = new Int16Array(keep);
       for (let i = 0; i < keep; i++) {
-        const value = Math.max(-1, Math.min(1, input[i]));
+        const value = Math.max(-1, Math.min(1, input[offset + i]));
         samples[i] = value < 0 ? value * 32768 : value * 32767;
       }
       state.blocks.push({ start: start, end: start + span, samples: samples });
       state.samples += samples.length;
-      state.last = keep === input.length ? start + span : null;
+      state.last = video.paused && keep < input.length ? null : start + span;
       const kept = rate * ${LINE_AUDIO_KEPT_MS / 1000};
       while (state.blocks.length > 1 && state.samples - state.blocks[0].samples.length > kept) {
         state.samples -= state.blocks.shift().samples.length;
@@ -169,6 +187,7 @@ private val WEB_LINE_AUDIO_RECORDER =
           // Media events don't bubble, so the document hears them while capturing.
           document.addEventListener('play', wake, true);
           document.addEventListener('playing', wake, true);
+          document.addEventListener('seeked', wake, true);
           document.addEventListener('pause', paused, true);
           document.addEventListener('pointerdown', resume, true);
           document.addEventListener('touchend', resume, true);
@@ -187,7 +206,7 @@ private val WEB_LINE_AUDIO_RECORDER =
         }
         return JSON.stringify({ state: state.context.state, rate: state.context.sampleRate, track: !!state.track, seconds: state.samples / state.context.sampleRate });
       },
-      clip: function(videoId, startSecond, endSecond, lineEnd) {
+      clip: function(videoId, startSecond, endSecond, lineEnd, lineStart) {
         if (videoId !== state.videoId || !state.context || !(endSecond > startSecond)) return null;
         const blocks = state.blocks;
         // A block comes in up to a block's length (0.7 s) after it played. So while the video plays
@@ -199,36 +218,50 @@ private val WEB_LINE_AUDIO_RECORDER =
           return !video.paused || (state.cut !== null && state.heard < state.cut);
         };
         // The last block of an unbroken run of played sound from block [from] that reaches the line's end, or -1.
-        const runEnd = function(from) {
+        const runEnd = function(from, allowNoTail) {
           let at = from;
           while (blocks[at].end < endSecond) {
             const next = blocks[at + 1];
             if (!next || Math.abs(next.start - blocks[at].end) > 0.06) {
               if (!next && arriving()) return -1;
-              // A video paused right at the line's end (Pause after each line) has the line without its tail.
-              return blocks[at].end >= lineEnd - 0.15 ? at : -1;
+              if (!allowNoTail) return -1;
+              if (blocks[at].end >= lineEnd) return at;
+              // A video paused or ended at/after lineEnd (Pause after each line) has the line without its tail.
+              const video = state.video;
+              const atLineEnd = !next && video && (video.ended || (video.paused && video.currentTime >= lineEnd));
+              return atLineEnd && blocks[at].end >= lineEnd - 0.15 ? at : -1;
             }
             at++;
           }
           return at;
         };
-        // The newest run that holds the whole line: a line paused half way and then replayed (a card
-        // sent mid-line) also has an older, broken run, which must not hide the replay.
-        let first = -1;
-        let last = -1;
-        for (let i = blocks.length - 1; i >= 0 && last < 0; i--) {
-          if (blocks[i].end > startSecond && blocks[i].start <= startSecond + 0.05) {
-            last = runEnd(i);
-            first = i;
+        // The newest run that holds the whole line: prefer a full lead+tail run, then a lineStart+tail
+        // run (replayed from the line's start), and only then a paused-at-line-end run without its tail.
+        const findRun = function(wantStart, allowNoTail) {
+          for (let i = blocks.length - 1; i >= 0; i--) {
+            if (blocks[i].end > wantStart && blocks[i].start <= wantStart + 0.05) {
+              const last = runEnd(i, allowNoTail);
+              if (last >= 0) return [i, last, wantStart];
+            }
           }
-        }
-        if (last < 0) return null;
+          return null;
+        };
+        const altStart = typeof lineStart === 'number' && lineStart > startSecond ? lineStart : null;
+        const found =
+          findRun(startSecond, false) ||
+          (altStart !== null ? findRun(altStart, false) : null) ||
+          findRun(startSecond, true) ||
+          (altStart !== null ? findRun(altStart, true) : null);
+        if (!found) return null;
+        const first = found[0];
+        const last = found[1];
+        const clipStart = found[2];
         const pieces = [];
         let total = 0;
         for (let i = first; i <= last; i++) {
           const block = blocks[i];
           const perSecond = block.samples.length / (block.end - block.start);
-          const from = i === first ? Math.max(0, Math.floor((startSecond - block.start) * perSecond)) : 0;
+          const from = i === first ? Math.max(0, Math.floor((clipStart - block.start) * perSecond)) : 0;
           const to = i === last ? Math.min(block.samples.length, Math.ceil((endSecond - block.start) * perSecond)) : block.samples.length;
           if (to > from) { pieces.push(block.samples.subarray(from, to)); total += to - from; }
         }
@@ -258,6 +291,7 @@ private val WEB_LINE_AUDIO_RECORDER =
       stop: function() {
         document.removeEventListener('play', wake, true);
         document.removeEventListener('playing', wake, true);
+        document.removeEventListener('seeked', wake, true);
         document.removeEventListener('pause', paused, true);
         document.removeEventListener('pointerdown', resume, true);
         document.removeEventListener('touchend', resume, true);
@@ -282,12 +316,13 @@ internal fun webLineAudioClipScript(line: AudioLine): String {
     val start = line.windowStartMs / 1000.0
     val end = minOf(line.windowEndMs, line.windowStartMs + LINE_AUDIO_MAX_MS + 1_000) / 1000.0
     val lineEnd = line.endMs / 1000.0
+    val lineStart = line.startMs / 1000.0
     return """
         (function() {
           const host = window.location.hostname.toLowerCase().replace(/\.${'$'}/, '');
           if (window.location.protocol !== 'https:' || !(host === 'youtube.com' || host.endsWith('.youtube.com'))) return null;
           const recorder = window.__dualSubLineAudio;
-          return recorder ? recorder.clip('$safeId', $start, $end, $lineEnd) : null;
+          return recorder ? recorder.clip('$safeId', $start, $end, $lineEnd, $lineStart) : null;
         })();
         """.trimIndent()
 }

@@ -28,7 +28,7 @@ import com.kienhoang.dualsubreplay.data.SavedWord
 import com.kienhoang.dualsubreplay.data.VocabularyRepository
 import com.kienhoang.dualsubreplay.data.audible
 import com.kienhoang.dualsubreplay.data.audioLineOf
-import com.kienhoang.dualsubreplay.data.lineAudioReady
+import com.kienhoang.dualsubreplay.data.lineAudioCandidates
 import com.kienhoang.dualsubreplay.data.linePictureTime
 import com.kienhoang.dualsubreplay.data.parseLinePcm
 import com.kienhoang.dualsubreplay.data.parseLinePicture
@@ -299,17 +299,14 @@ private class PageCardMedia(
         val playback = WebVideoBridge.playback.value?.takeIf { it.videoId == videoId }
         val waiting = if (audio) withContext(Dispatchers.IO) { pending.all() } else emptyList()
         val words = vocabulary.words.value
-        if (playback != null) {
-            if (audio) {
-                val lines =
-                    (words.mapNotNull(::audioLineOf) + waiting.map { it.line })
-                        .filter { it.videoId == videoId && lineAudioReady(it, playback.positionMs, playback.paused) }
-                captureOnce(lines, clipTried, { clips.has(it) }, ::captureClip)
-            }
-            if (picture) {
-                val lines = words.mapNotNull(::pictureLineOf).filter { it.videoId == videoId && linePictureTime(it, playback.positionMs) }
-                captureOnce(lines, pictureTried, { pictures.file(it) != null }, ::capturePicture)
-            }
+        if (audio && videoId != null) {
+            val waitingLines = waiting.map { it.line }.filterTo(HashSet()) { it.videoId == videoId }
+            val lines = lineAudioCandidates(videoId, words, waiting, playback?.positionMs, playback?.paused ?: false)
+            captureOnce(lines, clipTried, { clips.has(it) }, ::captureClip, retryImmediately = waitingLines)
+        }
+        if (playback != null && picture) {
+            val lines = words.mapNotNull(::pictureLineOf).filter { it.videoId == videoId && linePictureTime(it, playback.positionMs) }
+            captureOnce(lines, pictureTried, { pictures.file(it) != null }, ::capturePicture)
         }
         if (waiting.isNotEmpty()) delivery.deliver()
         val now = SystemClock.elapsedRealtime()
@@ -326,16 +323,17 @@ private class PageCardMedia(
         }
     }
 
-    /** Captures each of [lines] not kept yet, asking the page again for one only after [LINE_AUDIO_RETRY_MS]. */
+    /** Captures each of [lines] not kept yet, retrying background lines after [LINE_AUDIO_RETRY_MS] and [retryImmediately] each check. */
     private suspend fun captureOnce(
         lines: List<AudioLine>,
         tried: HashMap<AudioLine, Long>,
         kept: (AudioLine) -> Boolean,
         capture: suspend (AudioLine) -> File?,
+        retryImmediately: Set<AudioLine> = emptySet(),
     ) {
         val now = SystemClock.elapsedRealtime()
         for (line in lines.distinct()) {
-            if (tried[line]?.let { now - it < LINE_AUDIO_RETRY_MS } == true) continue
+            if (line !in retryImmediately && tried[line]?.let { now - it < LINE_AUDIO_RETRY_MS } == true) continue
             if (withContext(Dispatchers.IO) { kept(line) }) continue
             tried[line] = now
             capture(line)
