@@ -123,7 +123,7 @@ jobs:
 
       - name: Set up Gradle cache
         if: needs.changes.outputs.device-tests == 'true'
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       - name: Verify Gradle wrapper
         if: needs.changes.outputs.device-tests == 'true'
@@ -168,7 +168,7 @@ jobs:
         run: sdkmanager "platforms;android-37.2" "build-tools;36.0.0"
 
       - name: Set up Gradle cache
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           # Only checks-and-tests and build-preview-release write caches on main to stay well below
           # GitHub's 10 GB repo cache limit; lint restores those shared dependency/transform caches.
@@ -208,7 +208,7 @@ jobs:
         run: sdkmanager "platforms;android-37.2" "build-tools;36.0.0"
 
       - name: Set up Gradle cache
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       # No signing key here: this job runs the PR's own code, fork PRs too, so the preview APK is
       # signed with this runner's throwaway debug key. pr-preview-auto.yml signs own-branch previews
@@ -347,7 +347,7 @@ jobs:
         run: sdkmanager "platforms;android-37.2" "build-tools;36.0.0"
 
       - name: Set up Gradle cache
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           # Restores main's checks-and-tests/build-preview-release cache instead of writing another ~600 MB copy.
           cache-read-only: true
@@ -456,7 +456,7 @@ jobs:
         run: sdkmanager "platforms;android-37.2" "build-tools;36.0.0" "emulator" "system-images;android-36;default;x86_64"
 
       - name: Set up Gradle cache
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           # Only shard 1 on main writes: it is the one cache that holds the androidTest classpath
           # (Espresso, Compose ui-test, managed-device/UTP artifacts) that no other job resolves.
