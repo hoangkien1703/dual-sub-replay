@@ -19,3 +19,15 @@ Release intent is a feature in both builds, subject to device checks and updated
 Owner confirmed both builds on 2027-01-02. Keep recording available even in builds without the
 assistant. Show the send action only with an enabled assistant. Use the selected Gemini credential
 and a build hook to reject indirect routes before encoding any audio. No automatic key fallback.
+
+## Open UI follow-ups from phone testing
+
+The owner approved the feature after testing [bundle #666](https://github.com/hoangkien1703/dual-sub-replay/pull/666)
+build 2134 and flagged remaining UI work on 2027-01-02. These are suggestions from the
+[PR discussion](https://github.com/hoangkien1703/dual-sub-replay/pull/663#issuecomment-8301735082).
+
+- [ ] Make the sentence stand out from the recording and sharing explanation. Give Record a
+  clear visual priority and reduce the gap to Done. Check short Japanese and longer English lines.
+- [ ] Review the extra Dictate confirmation and the space available for the model name on narrow
+  phones. Keep the online speech disclosure and let learners edit before sending. The speech
+  service controls its own recognition screen.
