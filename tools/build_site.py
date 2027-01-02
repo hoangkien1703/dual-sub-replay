@@ -686,7 +686,6 @@ def render_home(lang, data, translation_languages):
     <div class="surface" aria-hidden="true"></div>
     <div class="wrap2 hero2">
       <div class="hero-copy">
-        <a class="eyebrow" href="{PLAY_URL}"><span class="dot" aria-hidden="true"></span>{esc(hero['pill'])}</a>
         {headline}
         <p class="lead">{esc(hero['lead_before'])}<mark class="hl">{esc(hero['lead_hl'])}</mark>{esc(hero['lead_after'])}</p>
         <div class="cta2">

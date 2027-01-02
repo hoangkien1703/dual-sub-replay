@@ -256,9 +256,6 @@ html:lang(en) .hero2 h1 {
   }
 }
 @media (max-width: 370px) {
-  .hero2 .eyebrow {
-    font-size: 12px;
-  }
   .hero2 .stats {
     font-size: 13px;
   }
@@ -272,9 +269,6 @@ html:lang(en) .hero2 h1 {
   }
   .hero2 .cta2 {
     margin-top: 18px;
-  }
-  .hero2 .eyebrow {
-    margin-bottom: 14px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

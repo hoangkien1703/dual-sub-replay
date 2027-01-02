@@ -238,38 +238,6 @@
   padding: 48px 0 72px;
 }
 
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 22px;
-  padding: 8px 16px;
-  border: 1px solid rgb(46 168 245 / 0.3);
-  border-radius: 999px;
-  background: rgb(9 30 42 / 0.6);
-  color: #c2e0f7;
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.eyebrow:hover {
-  border-color: rgb(46 168 245 / 0.6);
-}
-
-.eyebrow .dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-  animation: dot-pulse 2s infinite;
-}
-
-@keyframes dot-pulse {
-  0% { box-shadow: 0 0 0 0 rgb(46 168 245 / 0.7); }
-  70%, 100% { box-shadow: 0 0 0 10px rgb(46 168 245 / 0); }
-}
-
 .hero2 h1 {
   margin: 0;
   font-size: clamp(40px, 6vw, 78px);
@@ -315,7 +283,6 @@
   from { opacity: 0; transform: translateY(28px) scale(0.97); }
 }
 
-.hero2 .eyebrow,
 .hero2 h1,
 .hero2 .lead,
 .hero2 .cta2,

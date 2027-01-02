@@ -484,6 +484,7 @@ class SiteTest(unittest.TestCase):
         for path in HOME_PATHS:
             html = (SITE / path / "index.html").read_text(encoding="utf-8")
             hero = html.split('class="hero-copy"', 1)[1].split('class="demo"', 1)[0]
+            self.assertNotIn('class="eyebrow"', hero, path)
             self.assertEqual(hero.count('class="btn '), 1, path)
             play, apk = hero.find(f'class="play-badge" href="{PLAY_URL}"'), hero.find("DualSub-Replay.apk")
             self.assertTrue(0 < play < apk, f"{path}: Google Play comes first, GitHub second")
