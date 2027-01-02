@@ -43,6 +43,7 @@ Rules apply in order to apps whose version code is within `min_version_code`..`m
 | `background_translate_pause_seconds` | 3 to 60 | A slower pace for translating minutes 2 to 5 in the background (the app's own is 3 s). Out of range: ignored. |
 | `skip_ads`, `skip_sponsors`, `page_token_captions` | `"off"` or `"default"` | `"off"` turns that feature off whatever the user chose; `"default"` gives it back to the user's setting. |
 | `auto_caption_word_times` | `"off"` or `"default"` | `"off"`: creator-written captions stop loading the auto-generated track for word times and go back to the letter-count highlight. |
+| `voice_practice` | `"off"` or `"default"` | Hides the Shadowing and assistant microphones. Timed turns remain available. |
 | `read_text_on_video` | `"off"` or `"default"` | `"off"`: the no-captions card and the Original language list stop offering to read the text on the video, and a reading in progress stops (its captions load again). |
 | `holiday_effects` | `"off"` or `"default"` | `"off"`: no holiday effects for anyone (New Year fireworks, Christmas snow, Lunar New Year, the Christmas logo hat), whatever the user chose; `"default"` gives it back to their Holiday effects setting. See [docs/project/holiday-effects.md](../docs/project/holiday-effects.md). |
 | `notice` | `youtube_changed`, `google_translate_limited`, `update_recommended` | Shows that notice (its text is in the app's strings, in every interface language). An unknown name shows nothing. |

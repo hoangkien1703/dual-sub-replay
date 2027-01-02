@@ -7,6 +7,23 @@ import org.junit.Test
 
 class ShadowingTurnTest {
     @Test
+    fun practiceHoldsTheExactLineUntilDoneOrCancellation() {
+        val turn = ShadowingTurn()
+        var ends = 0
+        turn.start("line one") { ends++ }
+        turn.openPractice()
+        turn.timeout()
+        assertTrue(turn.waiting)
+        assertEquals("line one", turn.target)
+        turn.cancel()
+        assertFalse(turn.practice)
+        assertEquals(0, ends)
+        turn.start("line two") { ends++ }
+        turn.timeout()
+        assertEquals(1, ends)
+    }
+
+    @Test
     fun theWaitIsTheLineAndAHalfPlusASecondWithinTwoToFifteenSeconds() {
         assertEquals(4_000L, shadowingWaitMs(2_000))
         assertEquals(2_000L, shadowingWaitMs(400))

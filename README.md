@@ -23,6 +23,7 @@
 
 <p align="center">
   Android 8.0 or newer · No account · No ads<br>
+  Both builds support optional microphone practice. Your phone may show a sensitive permission warning. Timed Shadowing works without microphone access.<br>
   Mods, song lyrics and AI help are only in the GitHub version. <a href="#which-one">Which one should I get?</a><br>
   Also try: <a href="https://linamiapp.com/chrome-extension/">Chrome extension</a> · <a href="https://github.com/hoangkien1703/dual-sub-replay/releases/tag/preview">Preview builds</a> (less stable)
 </p>
@@ -147,6 +148,8 @@ It also has **mods**: new colors, your own AI questions and small tools next to 
 - Swipe the subtitle panel away to see the whole YouTube page (likes, comments, recommendations) and bring it back anytime.
 - Rotate to landscape for an edge-to-edge split view: the video on the left and subtitles on the right. Drag the divider to resize it; the app remembers your choice.
 
+In Study tools → Play mode → Shadowing, tap the microphone during your turn. Record and replay up to 15 seconds on your phone. With the AI assistant enabled, send the recording and sentence to Gemini with your own key. Tap Done to continue.
+
 ### Look up words and grammar
 
 <p align="center">
@@ -183,6 +186,8 @@ It also has **mods**: new colors, your own AI questions and small tools next to 
 - It uses your own free or paid API key from Google Gemini, OpenRouter, OpenAI, Claude, OpenCode, or another OpenAI-compatible service. Pick a service in the panel, and **Get a key** opens the page that gives you one. The key is checked before the first question.
 - Under the chat box, **+** adds photos and files (pictures, PDFs, subtitle and text files), and you can switch the model and how long it thinks, as in other chat apps.
 - Your key is encrypted on the phone and never backed up. Chats stay on the phone for 7 days by default. Turn the assistant off completely in **Settings → AI assistant**.
+
+In builds with AI, tap the microphone in the assistant to dictate a draft using your speech service. Check it before sending.
 
 ### Track your progress
 

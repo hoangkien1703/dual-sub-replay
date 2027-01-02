@@ -82,6 +82,7 @@ internal sealed interface StudyAction {
      */
     data class Shadow(
         val lineMs: Long,
+        val target: String,
     ) : StudyAction
 }
 
@@ -566,7 +567,13 @@ internal class StudyPlaybackDriver {
             StudyPlayMode.NEW_WORD_LINES -> StudyAction.Pause.takeIf { line in tick.newWordLines || pauseReplay }
             StudyPlayMode.READ_FIRST -> readNext(tick.segments, line + 1) ?: StudyAction.Pause
             StudyPlayMode.REPEAT_LINE -> repeat(tick, line)
-            StudyPlayMode.SHADOWING -> tick.segments[line].let { StudyAction.Shadow((it.endMs - it.startMs).coerceAtLeast(0)) }
+            StudyPlayMode.SHADOWING ->
+                tick.segments[line].let {
+                    StudyAction.Shadow(
+                        (it.endMs - it.startMs).coerceAtLeast(0),
+                        it.originalText,
+                    )
+                }
             StudyPlayMode.NORMAL -> StudyAction.Pause.takeIf { pauseReplay }
         }
     }
@@ -892,16 +899,17 @@ internal class StudyPlaybackRunner(
     private fun shadow(
         videoId: String,
         lineMs: Long,
+        target: String,
     ) {
         controller.pause()
         val token = ++resumeToken
         shadowingVideo = videoId
-        shadowing.start {
+        shadowing.start(target) {
             val current = liveState?.invoke() ?: state
             if (token == resumeToken && current?.activeVideoId == videoId) controller.play()
         }
         later(shadowingWaitMs(lineMs)) {
-            whenPlayModesFree(token) { shadowing.finish() }
+            whenPlayModesFree(token) { shadowing.timeout() }
         }
     }
 
@@ -1004,7 +1012,7 @@ internal class StudyPlaybackRunner(
             is StudyAction.PlayFromAfter -> playFromAfter(videoId, action.ms, action.waitMs)
             is StudyAction.GapSpeed -> controller.setGapSpeed(action.rate, action.safetyMs)
             StudyAction.NormalSpeed -> controller.setGapSpeed(null, 0L)
-            is StudyAction.Shadow -> shadow(videoId, action.lineMs)
+            is StudyAction.Shadow -> shadow(videoId, action.lineMs, action.target)
             null -> Unit
         }
     }

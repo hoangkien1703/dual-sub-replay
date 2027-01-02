@@ -3,6 +3,8 @@
 Part of the [technical context](../tech-stack.md). Paths are relative to
 [`app/src/main/java/com/kienhoang/dualsubreplay`](../../../app/src/main/java/com/kienhoang/dualsubreplay).
 
+SpeakingFeedback.kt uses a single paced Gemini request on Send, with a WAV and quoted line. Responses are plain text outside chat and actions. Assistant dictation uses Android speech recognition for draft text only.
+
 ## Component boundaries
 
 - `assistant/` is the AI assistant.
