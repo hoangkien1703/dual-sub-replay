@@ -153,6 +153,8 @@ class ExploreUiTest {
     @Test
     fun dictionaryOpensAnEnglishFamily() {
         showExplore("vi")
+        // Explore renders only its header until the video catalog finishes loading.
+        composeRule.waitUntil(10_000L) { composeRule.onAllNodesWithTag("explore_dictionary").fetchSemanticsNodes().isNotEmpty() }
         composeRule.onNodeWithTag("explore_dictionary").performClick()
         composeRule.onNodeWithTag("dictionary_query").performTextInput("port")
         composeRule.waitUntil(10000) { composeRule.onAllNodesWithTag("dictionary_part_port").fetchSemanticsNodes().isNotEmpty() }
