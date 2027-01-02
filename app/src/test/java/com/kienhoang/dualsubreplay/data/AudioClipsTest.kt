@@ -98,4 +98,16 @@ class AudioClipsTest {
         assertEquals(existing + added.last(), joinClipCues(existing, added))
         assertEquals(added, joinClipCues(emptyList(), added))
     }
+
+    @Test
+    fun resamplerAndDownmixerRejectZeroOrNegativeAudioParameters() {
+        for ((from, to) in listOf(0 to 16_000, -48_000 to 16_000, 48_000 to 0, 48_000 to -16_000)) {
+            val error = runCatching { MonoResampler(from, to) }.exceptionOrNull()
+            assertTrue("Expected IllegalArgumentException for $from -> $to, got $error", error is IllegalArgumentException)
+        }
+        for (channels in listOf(0, -1, -2)) {
+            val error = runCatching { downmixToMono(shortArrayOf(1, 2), channels) }.exceptionOrNull()
+            assertTrue("Expected IllegalArgumentException for channels=$channels, got $error", error is IllegalArgumentException)
+        }
+    }
 }

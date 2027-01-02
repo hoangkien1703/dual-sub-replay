@@ -89,6 +89,28 @@ internal fun lineAudioReady(
     return positionMs >= end && positionMs - line.windowEndMs < LINE_AUDIO_KEPT_MS - LINE_AUDIO_MAX_MS
 }
 
+/**
+ * Lines of [videoId] to ask the page recorder for on a check: cards already waiting for their
+ * sentence sound are always asked (the recorder may already hold them even if playback paused or
+ * replayed mid-line), while saved words wait until [lineAudioReady].
+ */
+internal fun lineAudioCandidates(
+    videoId: String,
+    words: List<SavedWord>,
+    waiting: List<PendingCardAudio>,
+    positionMs: Long?,
+    paused: Boolean,
+): List<AudioLine> {
+    val pendingLines = waiting.map { it.line }.filter { it.videoId == videoId }
+    val wordLines =
+        if (positionMs == null) {
+            emptyList()
+        } else {
+            words.mapNotNull(::audioLineOf).filter { it.videoId == videoId && lineAudioReady(it, positionMs, paused) }
+        }
+    return (pendingLines + wordLines).distinct()
+}
+
 /** Sound the page cut: 16-bit mono samples at [sampleRate]. */
 internal class LinePcm(
     val sampleRate: Int,
