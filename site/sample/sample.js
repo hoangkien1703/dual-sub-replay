@@ -336,49 +336,121 @@ async function loadLesson() {
 }
 loadLesson();
 let quiz = false;
+let round = 0;
+const answers = [];
+const questions = [
+  ['just', ['only', 'just', 'still']],
+  ['those', ['those', 'these', 'the']],
+  ['could', ['can', 'would', 'could']],
+];
 function hear() {
-  v.currentTime = 0;
+  v.currentTime = 3 * round;
   v.muted = false;
   soundChosen = true;
   $('#mute').textContent = 'Mute';
   play();
 }
 v.addEventListener('timeupdate', () => {
-  if (quiz && v.currentTime >= 2.5) v.pause();
+  if (quiz && v.currentTime >= 3 * round + 2.8) v.pause();
 });
 
-function challenge() {
-  stopGuide();
+async function shareScore() {
+  const url = 'https://linamiapp.com/#listen';
+  const text = 'I got ' + answers.filter(Boolean).length + '/3 on Linami’s English listening challenge. Can you catch all three words?';
+  const status = $('#share-status');
+  try {
+    if (navigator.share) {
+      await navigator.share({ text, url });
+    } else {
+      await navigator.clipboard.writeText(text + ' ' + url);
+      status.textContent = 'Score and link copied.';
+    }
+  } catch (error) {
+    if (error.name !== 'AbortError') status.textContent = text + ' ' + url;
+  }
+}
+function showScore() {
   openPanel(
-    '<h3>Listen closely</h3><p>We made it ___ in time.</p><button id="hear">▶︎ Hear again</button><small>Which word did you hear?</small><div id="answers"></div><p id="result" role="status"></p>',
+    '<h3>Your score · ' + answers.filter(Boolean).length + '/3</h3><p>One point for each word you caught on the first try.</p>' +
+      '<div class="recap"></div><p id="share-status" role="status"></p>',
     'left',
   );
+  questions.forEach(([word], i) => {
+    const item = document.createElement('span');
+    item.textContent = (answers[i] ? '✓ ' : '↻ ') + word;
+    item.setAttribute('aria-label', word + (answers[i] ? ' correct' : ' review'));
+    $('.recap').append(item);
+  });
+  option(navigator.share ? 'Challenge a friend' : 'Copy score and link', shareScore);
+  panel.lastElementChild.className = 'invite';
+  option('Try again', () => challenge());
+  option('Practice for five minutes', () => {
+    openPanel(
+      '<h3>Five minutes by the sea</h3><ol>' +
+        '<li>1 minute · Listen to the clip without reading. What did the speakers see?</li>' +
+        '<li>2 minutes · Replay each line twice. Pause and say it with the same rhythm.</li>' +
+        '<li>1 minute · Tap a new word and save it.</li>' +
+        '<li>1 minute · Look away and retell the scene. Tomorrow, try a new video in Linami’s Explore tab.</li></ol>',
+      'left',
+    );
+    option('Play the scene', () => {
+      closePanel(false);
+      replay(0);
+    });
+  });
+  const install = document.createElement('a');
+  install.textContent = 'Get Linami on Google Play';
+  install.href = 'https://play.google.com/store/apps/details?id=com.kienhoang.dualsubreplay.play';
+  install.target = '_blank';
+  install.rel = 'noopener noreferrer';
+  panel.append(install);
+}
+function askWord(autoplay) {
+  const [correct, choices] = questions[round];
+  const prompt = cues[round][0].replace(correct, '___');
+  openPanel(
+    '<h3>Listen closely · ' + (round + 1) + '/3</h3><p>' + prompt +
+      '</p><button id="hear">▶︎ Listen</button><small>Which word did you hear?</small>' +
+      '<div id="answers"></div><p id="result" role="status"></p>',
+    'left',
+  );
+  aside.scrollTop = 0;
+  $('#hear').onclick = hear;
+  for (const word of choices) {
+    const button = document.createElement('button');
+    button.textContent = word;
+    button.onclick = () => {
+      if (button.disabled) return;
+      for (const answer of $$('#answers button')) answer.disabled = true;
+      const right = word === correct;
+      answers[round] = right;
+      $('#result').textContent = (right ? 'Correct! ' : 'Listen for “' + correct + '”. ') + dict[correct];
+      option(round === questions.length - 1 ? 'See my score' : 'Next sentence', () => {
+        if (round === questions.length - 1) showScore();
+        else {
+          round++;
+          askWord(true);
+        }
+      });
+      panel.lastElementChild.focus({ preventScroll: true });
+    };
+    $('#answers').append(button);
+  }
+  if (autoplay) hear();
+}
+function challenge(autoplay = true) {
+  stopGuide();
+  pausedOffscreen = false;
   app.classList.add('quiz');
   quiz = true;
+  round = 0;
+  answers.length = 0;
+  askWord(autoplay);
   continueAfter = false;
-  $('#hear').onclick = hear;
-  for (const w of ['only', 'just', 'still']) {
-    const b = document.createElement('button');
-    b.textContent = w;
-    b.onclick = () => {
-      $('#result').textContent =
-        w === 'just'
-          ? 'Exactly! “Just in time” means almost too late.'
-          : 'Listen for the sound at the start of “jump”. Try again.';
-      if (w === 'just' && !$('#done')) {
-        option('Replay with subtitles', () => {
-          closePanel(false);
-          replay(0);
-        });
-        panel.lastElementChild.id = 'done';
-      }
-    };
-    $('#answers').append(b);
-  }
-  hear();
 }
 addEventListener('message', (e) => {
   if (e.origin !== location.origin || e.source !== parent) return;
+  if (e.data === 'invite') challenge(false);
   if (e.data === 'challenge') challenge();
   if (e.data === 'read-words') reportWords();
 });
