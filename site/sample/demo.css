@@ -373,3 +373,38 @@ aside {
 aside.bottom {
   box-shadow: 0 -12px 36px #2ea8f54a;
 }
+.quiz #answers button {
+  flex: 1;
+  padding-inline: 6px;
+  text-align: center;
+}
+.quiz #answers button:disabled {
+  opacity: 0.7;
+}
+.quiz li {
+  margin-block: 12px;
+  line-height: 1.4;
+}
+.quiz #share-status {
+  overflow-wrap: anywhere;
+}
+.recap {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.recap span {
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--blue) 14%, transparent);
+  padding: 6px 10px;
+}
+.quiz #panel button.invite {
+  background: #87e8ff;
+  color: #071e33;
+  font-weight: 700;
+}
+.quiz #panel a {
+  display: inline-block;
+  margin-top: 14px;
+  text-decoration: underline;
+}

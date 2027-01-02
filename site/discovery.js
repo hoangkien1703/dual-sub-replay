@@ -18,6 +18,14 @@
 
   if (sample) {
     const listen = document.querySelector('#listen');
+    function openInvite() {
+      if (location.hash !== '#listen') return;
+      sample.contentWindow.postMessage('invite', location.origin);
+      sample.parentElement.scrollIntoView({ block: 'center' });
+    }
+    sample.addEventListener('load', openInvite, { once: true });
+    window.addEventListener('hashchange', openInvite);
+    openInvite();
     listen.onclick = () => sample.contentWindow.postMessage('challenge', location.origin);
     window.addEventListener('message', (event) => {
       if (event.origin !== location.origin || event.source !== sample.contentWindow) return;

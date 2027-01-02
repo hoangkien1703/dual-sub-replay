@@ -95,4 +95,6 @@ Pull request title: `Add DualSub Replay to Video`
 
 | Date | Where | What was sent | Answer |
 |------|-------|---------------|--------|
-| | | | |
+| 2027-01-02 | English with Greg | Private trial invitation for a British English sentence | Awaiting reply |
+| 2027-01-02 | All Ears English | Private trial invitation for conversational listening | Awaiting reply |
+| 2027-01-02 | Tofugu | Private trial invitation for a Japanese vocabulary exercise | Awaiting reply |
