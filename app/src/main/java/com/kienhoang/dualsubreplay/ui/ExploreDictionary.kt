@@ -40,7 +40,7 @@ internal fun dictionarySelection(
 @Composable
 internal fun ExploreDictionary(
     initialTarget: String,
-    select: (LearningWordSelection) -> Unit,
+    actions: ExploreActions,
     close: () -> Unit,
 ) {
     var target by remember { mutableStateOf(initialTarget) }
@@ -52,7 +52,7 @@ internal fun ExploreDictionary(
         val focus = LocalFocusManager.current
         val lookup: (String) -> Unit = {
             focus.clearFocus()
-            select(dictionarySelection(it, target))
+            actions.selectWord(dictionarySelection(it, target))
         }
         Surface(shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.heightIn(max = 600.dp)) {
             Column(Modifier.padding(16.dp)) {
@@ -92,18 +92,7 @@ internal fun ExploreDictionary(
                         family = it
                     }
                 } else {
-                    Text(stringResource(R.string.dictionary_family, part.forms.first()), style = MaterialTheme.typography.titleMedium)
-                    val words = remember(table, part) { table?.family(part).orEmpty() }
-                    LazyColumn {
-                        items(words) { word ->
-                            Column(Modifier.fillMaxWidth().clickable { lookup(word) }.padding(vertical = 12.dp)) {
-                                Text(word, color = MaterialTheme.colorScheme.primary)
-                                table?.words?.get(word)?.let { parts ->
-                                    Text(parts.joinToString(" + ") { it.label }, style = MaterialTheme.typography.bodySmall)
-                                }
-                            }
-                        }
-                    }
+                    DictionaryFamily(table, part, target, actions, lookup)
                 }
             }
         }

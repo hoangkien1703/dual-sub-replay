@@ -99,7 +99,7 @@ internal fun ExplorePage(
     val context = LocalContext.current
     var dictionary by remember { mutableStateOf(false) }
     if (dictionary) {
-        ExploreDictionary(state.targetLanguage, actions.selectWord) { dictionary = false }
+        ExploreDictionary(state.targetLanguage, actions) { dictionary = false }
     }
     val store = remember(context) { exploreStore(context) }
     var recent by remember { mutableStateOf<List<LocalVideo>>(emptyList()) }

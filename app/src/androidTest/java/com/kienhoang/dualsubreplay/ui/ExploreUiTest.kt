@@ -59,6 +59,16 @@ class ExploreUiTest {
         mapOf(
             "こんにちは、元気ですか？" to "Hello, how are you?",
             "今日は駅まで歩きます。" to "Today I'll walk to the station.",
+            "transport" to "vận chuyển",
+            "deport" to "trục xuất",
+            "deportation" to "sự trục xuất",
+            "export" to "xuất khẩu",
+            "exporting" to "đang xuất khẩu",
+            "import" to "nhập khẩu",
+            "importance" to "tầm quan trọng",
+            "important" to "quan trọng",
+            "importantly" to "một cách quan trọng",
+            "importer" to "nhà nhập khẩu",
         )
 
     private var selected: com.kienhoang.dualsubreplay.data.LearningWordSelection? = null
@@ -148,7 +158,11 @@ class ExploreUiTest {
         composeRule.waitUntil(10000) { composeRule.onAllNodesWithTag("dictionary_part_port").fetchSemanticsNodes().isNotEmpty() }
         composeRule.onNodeWithTag("dictionary_part_port").performClick()
         composeRule.onNodeWithText("transport").assertIsDisplayed()
+        composeRule.onNodeWithText("port — mang").assertIsDisplayed()
+        composeRule.waitUntil(10_000L) { composeRule.onAllNodes(hasText("vận chuyển")).fetchSemanticsNodes().isNotEmpty() }
         saveUiEvidence("explore-dictionary")
+        light()
+        saveUiEvidence("explore-dictionary-light")
         composeRule.onNodeWithText("transport").performClick()
         composeRule.runOnIdle {
             assertEquals("transport", selected?.token?.text)
