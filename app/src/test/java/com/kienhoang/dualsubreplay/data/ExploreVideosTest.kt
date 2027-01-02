@@ -54,6 +54,16 @@ class ExploreVideosTest {
         ).single()
 
     @Test
+    fun dailyPracticeRotatesWithinEachAvailableBand() {
+        val pool = listOf(video(1, "A1"), video(2, "A2"), video(3, "C1"))
+        assertTrue(dailyPicks(emptyList(), 0).isEmpty())
+        assertEquals(dailyPicks(pool, 0), dailyPicks(pool.reversed(), 2))
+        assertEquals(pool[1], dailyPicks(pool, 1)[VideoBand.BEGINNER])
+        assertEquals(pool[2], dailyPicks(pool, 1)[VideoBand.ADVANCED])
+        assertNull(dailyPicks(pool, 1)[VideoBand.INTERMEDIATE])
+    }
+
+    @Test
     fun aGoodVideoKeepsItsFacts() {
         val video = parseExploreVideos(list(entry(1))).single()
         assertEquals("video000001", video.id)

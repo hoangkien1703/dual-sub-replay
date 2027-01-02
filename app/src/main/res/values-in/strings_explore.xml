@@ -123,4 +123,6 @@
     <string name="dictionary_query">Kata bahasa Inggris</string>
     <string name="dictionary_family">Kata dengan %1$s</string>
     <string name="dictionary_sentences">Kalimat tersimpan</string>
+    <string name="daily_practice">Lima menit hari ini</string>
+    <string name="daily_routine">1 menit · Dengarkan tanpa membaca.\n\n2 menit · Putar ulang satu kalimat dan ucapkan tiga kali.\n\n2 menit · Simpan satu kata dan gunakan dalam kalimat baru.</string>
 </resources>

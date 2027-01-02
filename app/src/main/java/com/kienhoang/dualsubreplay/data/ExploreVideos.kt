@@ -259,3 +259,14 @@ private fun channelsTakeTurns(videos: List<ExploreVideo>): List<ExploreVideo> {
     val channels = videos.groupBy { it.channel }.values
     return (0 until channels.maxOf { it.size }).flatMap { turn -> channels.mapNotNull { it.getOrNull(turn) } }
 }
+
+/** Same language, catalog and local day give friends the same exercise without an account. */
+internal fun dailyPicks(
+    videos: List<ExploreVideo>,
+    day: Long,
+): Map<VideoBand, ExploreVideo> =
+    VideoBand.entries
+        .mapNotNull { band ->
+            val pool = videos.filter { it.band == band }.sortedBy { it.id }
+            if (pool.isEmpty()) null else band to pool[Math.floorMod(day, pool.size.toLong()).toInt()]
+        }.toMap()

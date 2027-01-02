@@ -123,4 +123,6 @@
     <string name="dictionary_query">영어 단어</string>
     <string name="dictionary_family">%1$s 포함 단어</string>
     <string name="dictionary_sentences">저장한 예문</string>
+    <string name="daily_practice">오늘의 5분 연습</string>
+    <string name="daily_routine">1분 · 자막 없이 들어 보세요.\n\n2분 · 한 문장을 다시 듣고 세 번 따라 하세요.\n\n2분 · 단어 하나를 저장하고 새 문장을 만들어 보세요.</string>
 </resources>

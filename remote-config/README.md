@@ -41,6 +41,7 @@ Rules apply in order to apps whose version code is within `min_version_code`..`m
 | --- | --- | --- |
 | `google_translate_addresses` | Names from `GoogleEndpoint` in `translation/GoogleWebTranslator.kt`: `BATCH`, `EXTENSION_BATCH`, `SINGLE`, `WEB_BATCH` | The Google Translate addresses to try, in this order; others are not used. Unknown names are ignored; an empty list keeps the app's own order. |
 | `background_translate_pause_seconds` | 3 to 60 | A slower pace for translating minutes 2 to 5 in the background (the app's own is 3 s). Out of range: ignored. |
+| `daily_practice` | `"off"` or `"default"` | Hides the five-minute exercise in Explore. |
 | `skip_ads`, `skip_sponsors`, `page_token_captions` | `"off"` or `"default"` | `"off"` turns that feature off whatever the user chose; `"default"` gives it back to the user's setting. |
 | `auto_caption_word_times` | `"off"` or `"default"` | `"off"`: creator-written captions stop loading the auto-generated track for word times and go back to the letter-count highlight. |
 | `read_text_on_video` | `"off"` or `"default"` | `"off"`: the no-captions card and the Original language list stop offering to read the text on the video, and a reading in progress stops (its captions load again). |

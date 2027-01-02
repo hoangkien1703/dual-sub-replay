@@ -123,4 +123,6 @@
     <string name="dictionary_query">Từ tiếng Anh</string>
     <string name="dictionary_family">Các từ có %1$s</string>
     <string name="dictionary_sentences">Câu đã lưu</string>
+    <string name="daily_practice">5 phút hôm nay</string>
+    <string name="daily_routine">1 phút · Nghe mà không nhìn phụ đề.\n\n2 phút · Nghe lại một câu và nói theo ba lần.\n\n2 phút · Lưu một từ rồi đặt câu mới với từ đó.</string>
 </resources>

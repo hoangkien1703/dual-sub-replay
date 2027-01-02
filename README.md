@@ -131,6 +131,8 @@ If Linami helps your learning, consider [starring the repository](https://github
   </tr>
 </table>
 
+Choose **Five minutes today** in Explore’s video list for a daily pick by level. Listen, repeat a sentence and use one new word. Share sends the exercise and public links through your chosen app.
+
 Open **Explore (beta)** in the side menu. In both versions it has shelves of YouTube videos to pick from by level and topic. Everything below is only in the GitHub version for now.
 It also has **mods**: new colors, your own AI questions and small tools next to the video. See [How to use mods](https://linamiapp.com/mods/).
 

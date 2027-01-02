@@ -36,6 +36,7 @@ internal data class RemoteSwitches(
     /** A slower pace for background translation; null is the app's own 3 s. */
     val backgroundPauseMs: Long? = null,
     val skipAdsOff: Boolean = false,
+    val dailyPracticeOff: Boolean = false,
     val skipSponsorsOff: Boolean = false,
     val pageTokenOff: Boolean = false,
     /** Creator-written captions keep the letter-count highlight instead of borrowing the auto track's word times. */
@@ -93,6 +94,7 @@ private fun RemoteSwitches.withRule(
         result = result.copy(backgroundPauseMs = seconds.takeIf { it in REMOTE_BACKGROUND_PAUSE_SECONDS }?.let { it * 1_000 })
     }
     switches.offSwitch("skip_ads")?.let { result = result.copy(skipAdsOff = it) }
+    switches.offSwitch("daily_practice")?.let { result = result.copy(dailyPracticeOff = it) }
     switches.offSwitch("skip_sponsors")?.let { result = result.copy(skipSponsorsOff = it) }
     switches.offSwitch("page_token_captions")?.let { result = result.copy(pageTokenOff = it) }
     switches.offSwitch("auto_caption_word_times")?.let { result = result.copy(autoCaptionWordTimesOff = it) }

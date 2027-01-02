@@ -123,4 +123,6 @@
     <string name="dictionary_query">Palabra en inglés</string>
     <string name="dictionary_family">Palabras con %1$s</string>
     <string name="dictionary_sentences">Frases guardadas</string>
+    <string name="daily_practice">Cinco minutos hoy</string>
+    <string name="daily_routine">1 min · Escucha sin leer.\n\n2 min · Vuelve a escuchar una frase y repítela tres veces.\n\n2 min · Guarda una palabra y úsala en otra frase.</string>
 </resources>
