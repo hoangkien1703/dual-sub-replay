@@ -1,5 +1,6 @@
 package com.kienhoang.dualsubreplay.ui
 
+import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -29,11 +30,13 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -47,6 +50,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -82,6 +86,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import com.kienhoang.dualsubreplay.R
 import com.kienhoang.dualsubreplay.data.ExploreVideo
+import com.kienhoang.dualsubreplay.data.RemoteSwitchState
 import com.kienhoang.dualsubreplay.data.VideoBand
 import com.kienhoang.dualsubreplay.data.VideoFilter
 import com.kienhoang.dualsubreplay.data.VideoKeys
@@ -89,7 +94,9 @@ import com.kienhoang.dualsubreplay.data.VideoLength
 import com.kienhoang.dualsubreplay.data.VideoPace
 import com.kienhoang.dualsubreplay.data.VideoShelf
 import com.kienhoang.dualsubreplay.data.VideoTopic
+import com.kienhoang.dualsubreplay.data.dailyPicks
 import com.kienhoang.dualsubreplay.data.newestFirst
+import com.kienhoang.dualsubreplay.data.projectShareUrl
 import com.kienhoang.dualsubreplay.data.shelfOrder
 import com.kienhoang.dualsubreplay.data.startVideoLanguage
 import com.kienhoang.dualsubreplay.data.videoChannels
@@ -217,6 +224,7 @@ internal fun ExploreHomeTabs(
                     // Going back to the language you study follows it again when it changes.
                     preferences.edit { putString(EXPLORE_VIDEO_LANGUAGE_PREFERENCE, code.takeIf { it != learning }) }
                 }
+                DailyPractice(shown, onOpenVideo)
             },
             onAll = { all = it },
             onOpenVideo = onOpenVideo,
@@ -785,3 +793,63 @@ private fun videoLanguageName(
     } else {
         languageDisplayName(code, locale)
     }
+
+@Composable
+private fun DailyPractice(
+    videos: List<ExploreVideo>,
+    open: (String) -> Unit,
+) {
+    val switches by RemoteSwitchState.switches.collectAsState()
+    if (switches.dailyPracticeOff || videos.isEmpty()) return
+    var visible by remember { mutableStateOf(false) }
+    val title = stringResource(R.string.daily_practice)
+    TextButton(onClick = { visible = true }, modifier = Modifier.padding(horizontal = 8.dp).testTag("daily_practice")) { Text(title) }
+    if (!visible) return
+    val day = rememberPhoneDate().toEpochDay()
+    val picks = remember(videos, day) { dailyPicks(videos, day) }
+    var band by remember(picks) { mutableStateOf(picks.keys.first()) }
+    val video = picks.getValue(band)
+    val context = LocalContext.current
+    val close = { visible = false }
+    val exercise = stringResource(R.string.daily_routine)
+    AlertDialog(
+        onDismissRequest = close,
+        title = { DialogTitle(title, close) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                ChipRow {
+                    picks.keys.forEach { level ->
+                        FilterChip(
+                            selected = level == band,
+                            onClick = { band = level },
+                            label = { Text(stringResource(level.labelRes)) },
+                            modifier = Modifier.testTag("daily_${level.key}"),
+                        )
+                    }
+                }
+                Text(video.title, style = MaterialTheme.typography.titleMedium)
+                Text(video.channel, style = MaterialTheme.typography.labelMedium)
+                Text(exercise)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                close()
+                open(video.id)
+            }, modifier = Modifier.testTag("daily_start")) {
+                Text(stringResource(R.string.playback_play))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = {
+                val task = listOf(title, VideoKeys.watchUrl(video.id), exercise, projectShareUrl()).joinToString("\n\n")
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, task)
+                try {
+                    context.startActivity(Intent.createChooser(send, title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                } catch (_: android.content.ActivityNotFoundException) {
+                    // The lesson is still available on devices without a share target.
+                }
+            }) { Text(stringResource(R.string.milestone_share)) }
+        },
+    )
+}

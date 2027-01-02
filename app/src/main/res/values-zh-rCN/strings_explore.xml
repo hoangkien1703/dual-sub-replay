@@ -123,4 +123,6 @@
     <string name="dictionary_query">英语单词</string>
     <string name="dictionary_family">含 %1$s 的单词</string>
     <string name="dictionary_sentences">已保存的例句</string>
+    <string name="daily_practice">今天练五分钟</string>
+    <string name="daily_routine">1 分钟 · 不看字幕听。\n\n2 分钟 · 重播一句，跟读三遍。\n\n2 分钟 · 保存一个单词，用它造个新句子。</string>
 </resources>

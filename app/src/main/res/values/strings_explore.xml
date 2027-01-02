@@ -123,4 +123,6 @@
     <string name="dictionary_query">English word</string>
     <string name="dictionary_family">Words with %1$s</string>
     <string name="dictionary_sentences">Saved sentences</string>
+    <string name="daily_practice">Five minutes today</string>
+    <string name="daily_routine">1 min · Listen without reading.\n\n2 min · Replay one line and say it three times.\n\n2 min · Save a word and use it in a new sentence.</string>
 </resources>
