@@ -41,8 +41,7 @@ internal fun validatedAudioFormat(
 internal fun MediaFormat.validatedAudioFormat(): DecodedAudioFormat =
     validatedAudioFormat(integerOrNull(MediaFormat.KEY_SAMPLE_RATE), integerOrNull(MediaFormat.KEY_CHANNEL_COUNT))
 
-private fun MediaFormat.integerOrNull(key: String): Int? =
-    if (containsKey(key)) runCatching { getInteger(key) }.getOrNull() else null
+private fun MediaFormat.integerOrNull(key: String): Int? = if (containsKey(key)) runCatching { getInteger(key) }.getOrNull() else null
 
 /**
  * Reads the sound of a local video (a picked file's content address) as 16 kHz, one-channel
