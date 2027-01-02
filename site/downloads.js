@@ -1,12 +1,14 @@
-// Shows the live total of GitHub release downloads in [data-download-count] elements.
-// Only real downloads count (owner pick 2026-11-11): APKs and update patches of published
+// Shows the combined total of GitHub release downloads and Google Play installs in
+// [data-download-count] elements.
+// Only real GitHub downloads count (owner pick 2026-11-11): APKs and update patches of published
 // releases, not update-info.json (the app's daily update check), .sha256 files or the preview
-// prerelease. tools/download_badge.py counts the README badge the same way.
+// prerelease. tools/download_badge.py counts GitHub the same way and adds Google Play installs
+// daily into download-stats.json and downloads.json.
 (function () {
   var targets = document.querySelectorAll('[data-download-count]');
   if (!targets.length || !window.fetch) return;
 
-  var CACHE_KEY = 'dualsub-download-count-v2';
+  var CACHE_KEY = 'dualsub-download-count-v3';
   var COUNTED = ['.apk', '.patch'];
   var CACHE_MS = 60 * 60 * 1000;
   var API = 'https://api.github.com/repos/hoangkien1703/dual-sub-replay/releases?per_page=100&page=';
@@ -41,19 +43,46 @@
       });
   }
 
-  // The Pages workflow publishes the same count daily. Use it while GitHub
-  // paginates or if the visitor's API quota is exhausted. Never replace an exact total.
-  var badge = new URL('downloads.json', document.currentScript.src);
-  fetch(badge).then(function (r) {
-    if (r.ok) return r.json();
-  }).then(function (data) {
-    if (data && typeof data.message === 'string' && targets[0].hidden) show(data.message);
-  }).catch(function () {});
+  // The Pages workflow publishes daily GitHub + Play totals in download-stats.json and the
+  // README badge in downloads.json. Show the daily total right away, then add the live GitHub
+  // count to the daily Play count once GitHub finishes paginating.
+  var scriptSrc = document.currentScript && document.currentScript.src
+    ? document.currentScript.src
+    : location.href;
+  var statsUrl = new URL('download-stats.json', scriptSrc);
+  var badgeUrl = new URL('downloads.json', scriptSrc);
+  var liveShown = false;
 
-  count(1, 0).then(function (total) {
-    if (!total) return;
-    show(total);
-    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ total: total, at: Date.now() })); } catch (e) {}
+  var statsPromise = fetch(statsUrl).then(function (r) {
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  }).then(function (data) {
+    if (!data || typeof data.total !== 'number') return null;
+    if (!liveShown && data.total > 0) show(data.total);
+    return data;
+  }).catch(function () {
+    return fetch(badgeUrl).then(function (r) {
+      if (r.ok) return r.json();
+    }).then(function (data) {
+      if (data && typeof data.message === 'string' && !liveShown && targets[0].hidden) {
+        show(data.message);
+      }
+      return null;
+    }).catch(function () { return null; });
+  });
+
+  count(1, 0).then(function (githubTotal) {
+    if (!githubTotal) return;
+    return statsPromise.then(function (stats) {
+      var playTotal = stats && typeof stats.play === 'number' && stats.play > 0 ? stats.play : 0;
+      var combined = githubTotal + playTotal;
+      if (stats && typeof stats.total === 'number' && stats.total > combined) {
+        combined = stats.total;
+      }
+      liveShown = true;
+      show(combined);
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ total: combined, at: Date.now() })); } catch (e) {}
+    });
   }).catch(function () {});
 })();
 
