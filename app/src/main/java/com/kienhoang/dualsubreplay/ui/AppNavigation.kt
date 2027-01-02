@@ -85,6 +85,7 @@ internal fun AppNavigation(
                         tabs = tabs,
                         differentTabAccounts = differentTabAccounts,
                         tabActions = tabActions,
+                        draggingTab = draggingTab,
                         onDraggingTabChange = { draggingTab = it },
                         onPractice = onPractice,
                         onExplore = onExplore,
@@ -120,6 +121,7 @@ private fun MenuSheet(
     tabs: BrowserTabs?,
     differentTabAccounts: Boolean,
     tabActions: BrowserTabActions,
+    draggingTab: Boolean,
     onDraggingTabChange: (Boolean) -> Unit,
     onPractice: () -> Unit,
     onExplore: () -> Unit,
@@ -149,7 +151,8 @@ private fun MenuSheet(
                 ) {
                     Column(
                         Modifier
-                            .verticalScroll(drawerScrollState)
+                            // While a tab is held, only its edge scroller should move the menu.
+                            .verticalScroll(drawerScrollState, enabled = !draggingTab)
                             .heightIn(min = maxHeight)
                             .padding(start = 12.dp, end = 12.dp, top = 12.dp),
                         verticalArrangement = Arrangement.SpaceBetween,
