@@ -24,10 +24,13 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
@@ -355,6 +358,10 @@ class YouTubeTabsUiTest {
         val tab3Start = Offset(x = listBounds.width * 0.3f, y = tab3Bounds.center.y - listBounds.top)
         val tab1Target = Offset(x = listBounds.width * 0.3f, y = tab1CenterY)
 
+        val list = compose.onNodeWithTag("browser_tabs_list")
+        val insideScrollableMenu = hasAnyAncestor(hasScrollAction())
+        list.assert(insideScrollableMenu)
+
         // Hold and drag the bottom Account 2 tab up to the top slot, capturing mid-drag evidence.
         compose.onNodeWithTag("browser_tabs_list").performTouchInput {
             down(tab3Start)
@@ -362,12 +369,17 @@ class YouTubeTabsUiTest {
             moveTo(Offset(tab3Start.x, (tab3Start.y + tab1Target.y) / 2f))
         }
         compose.waitForIdle()
+        list.assert(!insideScrollableMenu)
         saveUiEvidence("tabs-reorder-dragging-dark")
 
         compose.onNodeWithTag("browser_tabs_list").performTouchInput {
             moveTo(tab1Target)
-            up()
+            moveTo(Offset(tab1Target.x, -tab1CenterY))
         }
+        compose.waitForIdle()
+        list.assert(!insideScrollableMenu)
+        list.performTouchInput { up() }
+        list.assert(insideScrollableMenu)
         compose.waitForIdle()
 
         compose.runOnIdle {

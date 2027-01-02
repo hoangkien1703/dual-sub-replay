@@ -117,3 +117,17 @@ YouTube tabs live under **Tabs (N)** in the side menu ([2026-10-27 spec](archive
 - **Not run locally (deferred to PR CI / owner phone test):**
   - `pixel2Api36DebugAndroidTest` (`YouTubeTabsUiTest` and Dark/Light mid-drag screenshots) — awaiting PR CI `managed-device-tests`.
   - Physical-device haptics, tall-list scrolling, and uninterrupted live-YouTube playback — awaiting owner preview test.
+
+## 2027-01-02 — Drawer jumps during a long drag
+
+With nine tabs, holding the last row and pulling past the first can send the whole
+menu back to the bottom before release. The reverse jump also happens at the last row.
+
+- Plan: suspend the menu's manual vertical scrolling alongside swipe-to-close while
+  reordering. Keep the same scroll state for the tab list's controlled edge scrolling.
+- Acceptance: holding past either end keeps the row at that end. Releasing commits
+  once, cancellation leaves the order alone and normal menu scrolling returns.
+- Validation: check the scroll action during and after a drag in the Compose test.
+  On a phone, repeat both directions with nine tabs and check edge scrolling.
+  Android checks and phone confirmation are pending.
+- Release intent: patch in the next release.
