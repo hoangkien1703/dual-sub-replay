@@ -18,6 +18,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
@@ -60,11 +61,12 @@ class ExploreUiTest {
             "今日は駅まで歩きます。" to "Today I'll walk to the station.",
         )
 
+    private var selected: com.kienhoang.dualsubreplay.data.LearningWordSelection? = null
     private val actions =
         ExploreActions(
             transcribe = { _, _ -> AiSubtitlePart("ja", emptyList()) },
             translate = { _, _, lines -> lines.map(translations::get) },
-            selectWord = {},
+            selectWord = { selected = it },
         )
 
     @Before
@@ -147,6 +149,13 @@ class ExploreUiTest {
         composeRule.onNodeWithTag("dictionary_part_port").performClick()
         composeRule.onNodeWithText("transport").assertIsDisplayed()
         saveUiEvidence("explore-dictionary")
+        composeRule.onNodeWithText("transport").performClick()
+        composeRule.runOnIdle {
+            assertEquals("transport", selected?.token?.text)
+            assertEquals("en", selected?.wordLanguage)
+            assertEquals("vi", selected?.meaningLanguage)
+            assertEquals(null, selected?.videoId)
+        }
     }
 
     @Test
@@ -188,6 +197,7 @@ class ExploreUiTest {
                 .withActiveTitle("Google")
         showExplore(tabs = openTabs)
         waitForRecent(video)
+        composeRule.onNodeWithTag("explore_home").performScrollToNode(hasText("Google"))
         composeRule.onNodeWithTag("explore_continue_tab_logo_3", useUnmergedTree = true).assertIsDisplayed()
         composeRule.onNodeWithTag("explore_continue_tab_logo_2", useUnmergedTree = true).assertDoesNotExist()
         composeRule.onNodeWithTag("explore_continue_tab_logo_1", useUnmergedTree = true).assertDoesNotExist()

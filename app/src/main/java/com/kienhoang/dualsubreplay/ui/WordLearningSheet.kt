@@ -120,7 +120,7 @@ internal fun WordLearningDialog(
                         WordCardDetails(selection, speechMessage, onSpeechSettings)
                         CharacterSection(selection) { characterPage = it }
                         EnglishWordPartsSection(selection, onLookup = onLookup)
-                        DictionaryExamples(selection, savedWords)
+                        DictionaryExamples(selection, savedWords, onSpeakPart)
                         GrammarExplanations(selection)
                         // The deck shows once there is more than the language's own deck to pick.
                         if (onDeckChange != null && (namedDecks.isNotEmpty() || deck != null)) {

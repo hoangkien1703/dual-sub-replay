@@ -287,34 +287,7 @@ private fun ExploreFilesAndWeb(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item {
-            ExploreCard(
-                onOpenFile,
-                "explore_open_video",
-                Icons.Default.OndemandVideo,
-                R.string.explore_open_video,
-                R.string.explore_open_video_body,
-            )
-        }
-        item {
-            ExploreCard(
-                onOpenWebBrowser,
-                "explore_browse_web",
-                Icons.Default.Public,
-                R.string.explore_browse_web,
-                R.string.explore_browse_web_body,
-            )
-        }
-        item {
-            ExploreCard(
-                onDictionary,
-                "explore_dictionary",
-                Icons.AutoMirrored.Filled.MenuBook,
-                R.string.explore_dictionary,
-                R.string.explore_dictionary_body,
-            )
-        }
-        if (EXPLORE_MODS_BUILT) item { ExploreModsCard() }
+        exploreActions(onOpenFile, onOpenWebBrowser, onDictionary)
         if (recent.isNotEmpty()) {
             item {
                 Text(
@@ -370,6 +343,41 @@ private fun ExploreFilesAndWeb(
             }
         }
     }
+}
+
+private fun androidx.compose.foundation.lazy.LazyListScope.exploreActions(
+    onOpenFile: () -> Unit,
+    onOpenWebBrowser: () -> Unit,
+    onDictionary: () -> Unit,
+) {
+    item {
+        ExploreCard(
+            onOpenFile,
+            "explore_open_video",
+            Icons.Default.OndemandVideo,
+            R.string.explore_open_video,
+            R.string.explore_open_video_body,
+        )
+    }
+    item {
+        ExploreCard(
+            onOpenWebBrowser,
+            "explore_browse_web",
+            Icons.Default.Public,
+            R.string.explore_browse_web,
+            R.string.explore_browse_web_body,
+        )
+    }
+    item {
+        ExploreCard(
+            onDictionary,
+            "explore_dictionary",
+            Icons.AutoMirrored.Filled.MenuBook,
+            R.string.explore_dictionary,
+            R.string.explore_dictionary_body,
+        )
+    }
+    if (EXPLORE_MODS_BUILT) item { ExploreModsCard() }
 }
 
 @Composable

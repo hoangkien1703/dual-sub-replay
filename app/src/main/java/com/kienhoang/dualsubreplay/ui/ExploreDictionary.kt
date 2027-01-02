@@ -83,7 +83,7 @@ internal fun ExploreDictionary(
                         keyboardActions = KeyboardActions(onSearch = { if (valid) lookup(word) }),
                         trailingIcon = {
                             IconButton(onClick = { lookup(word) }, enabled = valid, modifier = Modifier.testTag("dictionary_search")) {
-                                Icon(Icons.Default.Search, stringResource(R.string.practice_translate))
+                                Icon(Icons.Default.Search, stringResource(R.string.ai_action_search_button))
                             }
                         },
                     )
@@ -181,9 +181,15 @@ internal fun savedEnglishExamples(
     val match = Regex("(?<![\\p{L}\\p{N}])" + Regex.escape(word) + "(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE)
     return saved
         .asSequence()
-        .filter { LanguageAwareTokenizer.isEnglishCode(it.wordLanguage) }
-        .mapNotNull { if (it.translated) it.translatedSentence else it.sentence }
-        .filter { match.containsMatchIn(it) }
+        .flatMap { card ->
+            val original = if (card.translated) card.meaningLanguage else card.wordLanguage
+            val translation = if (card.translated) card.wordLanguage else card.meaningLanguage
+            listOfNotNull(
+                card.sentence.takeIf { LanguageAwareTokenizer.isEnglishCode(original) },
+                card.translatedSentence?.takeIf { LanguageAwareTokenizer.isEnglishCode(translation) },
+                card.thirdSentence?.takeIf { LanguageAwareTokenizer.isEnglishCode(card.thirdLanguage) },
+            )
+        }.filter { match.containsMatchIn(it) }
         .distinct()
         .take(3)
         .toList()
@@ -193,6 +199,7 @@ internal fun savedEnglishExamples(
 internal fun DictionaryExamples(
     selection: LearningWordSelection,
     saved: List<SavedWord>,
+    speak: (AnalyzedToken) -> Unit,
 ) {
     if (IS_PLAY_BUILD || selection.isPhrase || !LanguageAwareTokenizer.isEnglishCode(selection.wordLanguage)) return
     val examples by produceState(emptyList<String>(), selection, saved) {
@@ -200,6 +207,13 @@ internal fun DictionaryExamples(
     }
     if (examples.isNotEmpty()) {
         Text(stringResource(R.string.dictionary_sentences), style = MaterialTheme.typography.titleSmall)
-        examples.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        examples.forEachIndexed { index, line ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(line, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                SpeakerButton(stringResource(R.string.practice_play_line), "dictionary_example_$index") {
+                    speak(AnalyzedToken(line, 0, line.length, PartOfSpeech.OTHER))
+                }
+            }
+        }
     }
 }

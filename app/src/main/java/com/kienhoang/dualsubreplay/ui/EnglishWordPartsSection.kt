@@ -68,7 +68,9 @@ internal fun EnglishWordPartsSection(
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.testTag("word_parts_formula"),
                 )
-                var chosen by remember(parts) { mutableStateOf(parts.firstOrNull { it.kind == WordPartKind.ROOT }?.affix) }
+                var chosen by remember(parts) {
+                    mutableStateOf(parts.firstOrNull { it.kind == WordPartKind.ROOT }?.affix ?: parts.firstNotNullOfOrNull { it.affix })
+                }
                 parts.forEachIndexed { index, part ->
                     val modifier = Modifier.testTag("word_part_$index")
                     val action =
