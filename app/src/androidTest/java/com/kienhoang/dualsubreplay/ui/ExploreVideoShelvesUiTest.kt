@@ -161,6 +161,17 @@ class ExploreVideoShelvesUiTest {
     }
 
     @Test
+    fun dailyExerciseOpensTheSelectedLevelWithoutChangingSettings() {
+        showShelves(withFiles = false)
+        composeRule.onNodeWithTag("daily_practice").performClick()
+        composeRule.onNodeWithTag("daily_intermediate").performScrollTo().performClick()
+        composeRule.onNodeWithTag("daily_intermediate").assertIsSelected()
+        saveUiEvidence("explore-daily-practice")
+        composeRule.onNodeWithTag("daily_start").performClick()
+        composeRule.runOnIdle { assertTrue(opened.single() in listOf("sample00004", "sample00005")) }
+    }
+
+    @Test
     fun shelvesShowLevelLengthAndPaceAndOpenTheTappedVideo() {
         showShelves()
         composeRule.onNodeWithTag("explore_language_ja").assertIsSelected()

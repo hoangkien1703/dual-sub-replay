@@ -123,4 +123,6 @@
     <string name="dictionary_query">İngilis sözü</string>
     <string name="dictionary_family">%1$s olan sözlər</string>
     <string name="dictionary_sentences">Saxlanmış cümlələr</string>
+    <string name="daily_practice">Bu gün beş dəqiqə</string>
+    <string name="daily_routine">1 dəq · Oxumadan dinləyin.\n\n2 dəq · Bir cümləni yenidən dinləyin və üç dəfə təkrarlayın.\n\n2 dəq · Bir sözü yadda saxlayın və yeni cümlədə işlədin.</string>
 </resources>

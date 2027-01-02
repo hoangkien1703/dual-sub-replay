@@ -123,4 +123,6 @@
     <string name="dictionary_query">英単語</string>
     <string name="dictionary_family">%1$s を含む単語</string>
     <string name="dictionary_sentences">保存した例文</string>
+    <string name="daily_practice">今日の5分間</string>
+    <string name="daily_routine">1分 · 字幕を見ずに聞きます。\n\n2分 · 一文を再生して3回声に出します。\n\n2分 · 単語を一つ保存し、新しい文を作ります。</string>
 </resources>
