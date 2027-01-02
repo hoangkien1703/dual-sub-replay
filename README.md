@@ -1,5 +1,5 @@
 [![Latest release](https://img.shields.io/github/v/release/hoangkien1703/dual-sub-replay?label=latest)](https://github.com/hoangkien1703/dual-sub-replay/releases/latest)
-[![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Flinamiapp.com%2Fdownloads.json)](https://github.com/hoangkien1703/dual-sub-replay/releases)
+[![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Flinamiapp.com%2Fdownloads.json)](#how-to-install)
 [![Android developer: verified](https://img.shields.io/badge/Android_developer-verified-brightgreen)](#is-it-safe)
 [![Discord](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv10%2Finvites%2FqgcYvwvEw6%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&suffix=%20members&label=Discord&logo=discord&logoColor=white&color=5865F2)](https://discord.gg/qgcYvwvEw6)
 

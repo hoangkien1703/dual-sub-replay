@@ -6,6 +6,7 @@ on:
     paths:
       - "site/**"
       - "docs/images/**"
+      - "tools/download_badge.py"
       - ".github/workflows/pages.yml"
   # Refresh the site's copy of the APK after each release.
   workflow_run:
@@ -75,17 +76,24 @@ jobs:
           gh release download --pattern 'DualSub-Replay.apk' --pattern 'DualSub-Replay.apk.sha256' --dir _site
           (cd _site && sha256sum --check DualSub-Replay.apk.sha256)
 
-      # The README badge reads this file through shields.io's endpoint badge, because shields'
+      # The README badge reads downloads.json through shields.io's endpoint badge, because shields'
       # own GitHub downloads badge reads only the newest 100 releases and counts every file.
-      - name: Count downloads for the README badge
+      # download-stats.json carries the daily GitHub + Google Play breakdown for the website and
+      # acts as a fallback if reading the Google Play listing ever fails.
+      - name: Count downloads for the README badge and site
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           gh api --paginate --slurp "repos/$GH_REPO/releases?per_page=100" \
-            | python3 tools/download_badge.py > _site/downloads.json
+            | python3 tools/download_badge.py \
+                --play-package com.kienhoang.dualsubreplay.play \
+                --previous-stats-url https://linamiapp.com/download-stats.json \
+                --stats-out _site/download-stats.json \
+                > _site/downloads.json
           cat _site/downloads.json
+          cat _site/download-stats.json
 
       # The README's "Google Play testers" badge: the count that play-testers.yml writes into the
       # tester guide, Discussion #259. A failed read gives a "wanted" badge, never a failed deploy.
