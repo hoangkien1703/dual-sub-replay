@@ -693,6 +693,7 @@ def render_home(lang, data, translation_languages):
           {play_badge(lang, hero['cta_play'], root, 60)}
           <a class="btn line magnet" href="{APK_URL}"><span>{esc(hero['cta_download'])}</span></a>
         </div>
+        <p class="fineprint">{esc(hero['mic_note'])}</p>
         <p class="fineprint" data-download-backup hidden>{esc(hero['backup_before'])}<a href="{BACKUP_APK_URL}">{esc(hero['backup_link'])}</a>{esc(hero['backup_after'])}</p>
         <p class="fineprint stats"><strong data-download-count data-suffix="{esc(hero['download_suffix'])}" hidden></strong>{esc(hero['fineprint'])}</p>
       </div>{lesson}
@@ -786,6 +787,7 @@ def render_home(lang, data, translation_languages):
           <a class="btn line magnet" href="{APK_URL}"><span>{esc(hero['cta_download'])}</span></a>
           <a class="btn line magnet" href="{REPO_URL}"><span>{esc(hero['cta_star'])}</span></a>{release_notes_btn}
         </div>
+        <p class="fineprint">{esc(hero['mic_note'])}</p>
         <p class="fineprint" data-download-backup hidden>{esc(hero['backup_before'])}<a href="{BACKUP_APK_URL}">{esc(hero['backup_link'])}</a>{esc(hero['backup_after'])}</p>
       </div>
     </section>

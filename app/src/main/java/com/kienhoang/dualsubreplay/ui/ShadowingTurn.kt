@@ -6,17 +6,35 @@ import androidx.compose.runtime.setValue
 
 /**
  * Shadowing's turn after each line: the video waits while the learner says the line aloud, then
- * plays on. No microphone: the app neither records nor listens (owner decision 2026-12-08).
+ * plays on.
  */
 internal class ShadowingTurn {
     /** True while the video waits for the learner; the panel shows Your turn with Done. */
     var waiting by mutableStateOf(false)
         private set
 
+    var practice by mutableStateOf(false)
+        private set
+    var target by mutableStateOf("")
+        private set
+
+    fun openPractice() {
+        if (waiting) practice = true
+    }
+
+    fun timeout() {
+        if (!practice) finish()
+    }
+
     private var onEnd: (() -> Unit)? = null
 
     /** Starts a turn; [end] runs when it is over (the wait ran out or the learner tapped Done). */
-    fun start(end: () -> Unit) {
+    fun start(
+        line: String = "",
+        end: () -> Unit,
+    ) {
+        practice = false
+        target = line
         onEnd = end
         waiting = true
     }
@@ -32,6 +50,8 @@ internal class ShadowingTurn {
     fun cancel() {
         onEnd = null
         waiting = false
+        practice = false
+        target = ""
     }
 }
 

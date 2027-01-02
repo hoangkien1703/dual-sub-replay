@@ -185,6 +185,12 @@ internal fun AiComposer(
                     AiAttachMenu(enabled = !aiState.sending && drafts.size < MAX_AI_ATTACHMENTS, picker)
                     // The pickers take what is left and give way first, so + and Send always fit.
                     AiComposerModelPickers(aiState, controller, Modifier.weight(1f))
+                    if (!aiState.sending) {
+                        VoiceDraftButton { words ->
+                            text =
+                                listOf(text, words).filter { it.isNotBlank() }.joinToString(" ")
+                        }
+                    }
                     AiSendOrStop(aiState.sending, canSend, onStop = controller::stop, onSend = send)
                 }
             }

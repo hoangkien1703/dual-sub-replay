@@ -21,6 +21,7 @@
     "cta_play": "Get it on Google Play",
     "cta_download": "Download from GitHub",
     "cta_star": "★ Star on GitHub",
+    "mic_note": "Both builds may show a microphone warning. Recording is optional.",
     "backup_before": "Can't download? ",
     "backup_link": "Try this link instead",
     "backup_after": ".",

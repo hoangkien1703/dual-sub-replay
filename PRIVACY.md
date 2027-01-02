@@ -4,6 +4,7 @@ Linami works without an account and has no analytics or advertising SDK. On supp
 
 ## Information handled by the app
 
+- In builds with speaking practice, tapping Record in Shadowing requests microphone access. Linami keeps up to 15 seconds in memory for replay and discards the take when you leave practice or record again. Only tapping Send to Gemini shares the recording and reference line directly with Google under your own Gemini key and its terms. In assistant dictation, your chosen speech service may process audio online. Linami receives editable text and sends it to the assistant only when you tap Send.
 - The embedded YouTube website receives normal browsing and playback requests, subject to Google's and YouTube's policies.
 - The app requests public caption data from YouTube to build the replayable subtitle timeline. It keeps the caption tracks of up to six recently watched videos in its private cache for a day, so reopening one does not download it again; Android may clear that cache at any time.
 - Google ML Kit may download the language models you select. Translation then runs on the device.

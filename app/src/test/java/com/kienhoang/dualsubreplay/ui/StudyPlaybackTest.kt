@@ -612,7 +612,7 @@ class StudyPlaybackTest {
     fun shadowingGivesTheLearnerATurnAfterEachLineWithTheLinesLength() {
         val asked = play(StudyPlaybackDriver(), StudySettings(playMode = StudyPlayMode.SHADOWING), 900, 11_000)
         assertEquals(
-            listOf(StudyAction.Shadow(2_000), StudyAction.Shadow(1_500), StudyAction.Shadow(1_000)),
+            listOf(StudyAction.Shadow(2_000, "first"), StudyAction.Shadow(1_500, "second"), StudyAction.Shadow(1_000, "third")),
             asked.map { it.second },
         )
         assertEquals(3_000 - STUDY_PAUSE_LEAD_MS, asked[0].first, 33.0)
