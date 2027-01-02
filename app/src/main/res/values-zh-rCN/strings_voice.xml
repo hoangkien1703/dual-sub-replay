@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_practice">口语练习</string>
+    <string name="voice_dictate">语音输入</string>
+    <string name="voice_service">语音服务可能会在线处理你的声音。请在发送前检查草稿。</string>
+    <string name="voice_note">在本机录音，最长 15 秒。只有点按发送时，才会使用你的密钥将录音和本句发送给 Gemini。</string>
+    <string name="voice_record">录音</string>
+    <string name="voice_stop">录音中… 停止</string>
+    <string name="voice_play">听自己的声音</string>
+    <string name="voice_playing">播放中…</string>
+    <string name="voice_send">发送给 Gemini 获取建议</string>
+    <string name="voice_wait">正在听录音…</string>
+    <string name="voice_key">请在设置 → AI 助手中添加 Gemini 密钥。</string>
+    <string name="voice_error">请检查麦克风权限或语音服务后重试。</string>
+    <string name="voice_ai_error">未收到反馈。请检查 Gemini 密钥、配额和网络。</string>
+</resources>

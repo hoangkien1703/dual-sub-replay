@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_practice">発音練習</string>
+    <string name="voice_dictate">音声入力</string>
+    <string name="voice_service">音声認識サービスが音声をオンラインで処理する場合があります。送信前に下書きを確認してください。</string>
+    <string name="voice_note">端末で最大15秒録音できます。「送信」を押したときだけ、自分のキーで音声とこの文をGeminiに送ります。</string>
+    <string name="voice_record">録音</string>
+    <string name="voice_stop">録音中… 停止</string>
+    <string name="voice_play">自分の声を聞く</string>
+    <string name="voice_playing">再生中…</string>
+    <string name="voice_send">Geminiに送ってアドバイスをもらう</string>
+    <string name="voice_wait">録音を確認中…</string>
+    <string name="voice_key">設定 → AIアシスタントでGeminiキーを追加してください。</string>
+    <string name="voice_error">マイクの権限や音声サービスを確認して、もう一度お試しください。</string>
+    <string name="voice_ai_error">回答がありません。Geminiキー、利用枠、接続を確認してください。</string>
+</resources>

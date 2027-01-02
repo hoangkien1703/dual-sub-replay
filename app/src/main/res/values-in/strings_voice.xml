@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_practice">Latihan berbicara</string>
+    <string name="voice_dictate">Dikte</string>
+    <string name="voice_service">Layanan suara mungkin memproses suara Anda secara online. Periksa draf sebelum mengirim.</string>
+    <string name="voice_note">Rekam hingga 15 detik di perangkat. Hanya saat Anda mengetuk Kirim, suara dan kalimat ini dikirim ke Gemini dengan kunci Anda.</string>
+    <string name="voice_record">Rekam</string>
+    <string name="voice_stop">Merekam… Berhenti</string>
+    <string name="voice_play">Dengarkan suara saya</string>
+    <string name="voice_playing">Memutar…</string>
+    <string name="voice_send">Kirim ke Gemini untuk mendapat saran</string>
+    <string name="voice_wait">Mendengarkan rekaman…</string>
+    <string name="voice_key">Tambahkan kunci Gemini di Setelan → Asisten AI.</string>
+    <string name="voice_error">Periksa izin mikrofon atau layanan suara lalu coba lagi.</string>
+    <string name="voice_ai_error">Tidak ada tanggapan. Periksa kunci Gemini, kuota, dan koneksi.</string>
+</resources>

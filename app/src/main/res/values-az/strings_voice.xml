@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_practice">Danışıq məşqi</string>
+    <string name="voice_dictate">Səslə yaz</string>
+    <string name="voice_service">Nitq xidməti səsinizi onlayn emal edə bilər. Göndərməzdən əvvəl qaralamanı yoxlayın.</string>
+    <string name="voice_note">Cihazda 15 saniyəyədək səs yazın. Yalnız Göndər düyməsinə toxunduqda səsiniz və bu cümlə açarınızla Gemini xidmətinə göndərilir.</string>
+    <string name="voice_record">Səsi yaz</string>
+    <string name="voice_stop">Yazılır… Dayandır</string>
+    <string name="voice_play">Səsimi dinlə</string>
+    <string name="voice_playing">Səsləndirilir…</string>
+    <string name="voice_send">Məsləhət üçün Gemini xidmətinə göndər</string>
+    <string name="voice_wait">Səs yazısı dinlənilir…</string>
+    <string name="voice_key">Parametrlər → AI köməkçisi bölməsində Gemini açarı əlavə edin.</string>
+    <string name="voice_error">Mikrofon icazəsini və ya nitq xidmətini yoxlayıb yenidən cəhd edin.</string>
+    <string name="voice_ai_error">Cavab alınmadı. Gemini açarını, limiti və bağlantını yoxlayın.</string>
+</resources>

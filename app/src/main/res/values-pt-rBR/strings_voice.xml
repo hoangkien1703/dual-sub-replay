@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_practice">Praticar a fala</string>
+    <string name="voice_dictate">Ditar</string>
+    <string name="voice_service">O serviço de voz pode processar sua voz online. Revise o rascunho antes de enviar.</string>
+    <string name="voice_note">Grave até 15 segundos no aparelho. Só ao tocar em Enviar sua voz e esta frase vão para o Gemini com sua chave.</string>
+    <string name="voice_record">Gravar</string>
+    <string name="voice_stop">Gravando… Parar</string>
+    <string name="voice_play">Ouvir minha voz</string>
+    <string name="voice_playing">Reproduzindo…</string>
+    <string name="voice_send">Enviar ao Gemini para receber dicas</string>
+    <string name="voice_wait">Ouvindo a gravação…</string>
+    <string name="voice_key">Adicione uma chave do Gemini em Configurações → Assistente de IA.</string>
+    <string name="voice_error">Verifique a permissão do microfone ou o serviço de voz e tente novamente.</string>
+    <string name="voice_ai_error">Sem resposta. Verifique sua chave do Gemini, a cota e a conexão.</string>
+</resources>

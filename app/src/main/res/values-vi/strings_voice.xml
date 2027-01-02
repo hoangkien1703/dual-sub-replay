@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_practice">Luyện nói</string>
+    <string name="voice_dictate">Nhập bằng giọng nói</string>
+    <string name="voice_service">Dịch vụ nhận dạng giọng nói có thể xử lý âm thanh trực tuyến. Hãy kiểm tra bản nháp trước khi gửi.</string>
+    <string name="voice_note">Ghi tối đa 15 giây trên máy. Chỉ khi bạn nhấn Gửi, giọng nói và câu này mới được gửi đến Gemini bằng khóa của bạn.</string>
+    <string name="voice_record">Ghi âm</string>
+    <string name="voice_stop">Đang ghi… Dừng</string>
+    <string name="voice_play">Nghe giọng mình</string>
+    <string name="voice_playing">Đang phát…</string>
+    <string name="voice_send">Gửi đến Gemini để nhận góp ý</string>
+    <string name="voice_wait">Đang nghe bản ghi…</string>
+    <string name="voice_key">Thêm khóa Gemini trong Cài đặt → Trợ lý AI.</string>
+    <string name="voice_error">Không dùng được giọng nói. Hãy kiểm tra quyền micrô hoặc dịch vụ giọng nói rồi thử lại.</string>
+    <string name="voice_ai_error">Chưa nhận được góp ý. Hãy kiểm tra khóa Gemini, hạn mức và kết nối.</string>
+</resources>

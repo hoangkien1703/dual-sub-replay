@@ -36,7 +36,8 @@ internal fun ShadowingStatusBar(
     turn: ShadowingTurn,
     modifier: Modifier = Modifier,
 ) {
-    ShadowingStatusContent(waiting = turn.waiting, onDone = turn::finish, modifier = modifier)
+    ShadowingStatusContent(waiting = turn.waiting, onDone = turn::finish, modifier = modifier, onPractice = turn::openPractice)
+    if (turn.practice) SpeakingDialog(turn.target, turn::finish, turn::cancel)
 }
 
 /** [ShadowingStatusBar]'s look: nothing between turns. */
@@ -45,6 +46,7 @@ internal fun ShadowingStatusContent(
     waiting: Boolean,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
+    onPractice: () -> Unit,
 ) {
     if (!waiting) return
     Column(
@@ -55,6 +57,7 @@ internal fun ShadowingStatusContent(
     ) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         ShadowingStatusRow(Icons.Default.RecordVoiceOver, stringResource(R.string.shadowing_your_turn), MaterialTheme.colorScheme.primary) {
+            VoiceButton(R.string.voice_practice, onPractice)
             TextButton(onClick = onDone, modifier = Modifier.testTag("shadowing_done")) {
                 Text(stringResource(R.string.shadowing_done))
             }

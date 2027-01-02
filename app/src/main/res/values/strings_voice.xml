@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_practice">Speaking practice</string>
+    <string name="voice_dictate">Dictate</string>
+    <string name="voice_service">Your speech service may process your voice online. Review the draft before sending.</string>
+    <string name="voice_note">Record up to 15 seconds locally. Only Send shares your voice and this line with Gemini using your key.</string>
+    <string name="voice_record">Record</string>
+    <string name="voice_stop">Recording… Stop</string>
+    <string name="voice_play">Play my voice</string>
+    <string name="voice_playing">Playing…</string>
+    <string name="voice_send">Send to Gemini for feedback</string>
+    <string name="voice_wait">Listening to your take…</string>
+    <string name="voice_key">Add a Gemini key in Settings → AI assistant.</string>
+    <string name="voice_error">Voice unavailable. Check microphone access or your speech service and try again.</string>
+    <string name="voice_ai_error">No feedback received. Check your Gemini key, quota and connection.</string>
+</resources>

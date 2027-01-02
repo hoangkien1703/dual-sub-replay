@@ -147,6 +147,8 @@ It also has **mods**: new colors, your own AI questions and small tools next to 
 - Swipe the subtitle panel away to see the whole YouTube page (likes, comments, recommendations) and bring it back anytime.
 - Rotate to landscape for an edge-to-edge split view: the video on the left and subtitles on the right. Drag the divider to resize it; the app remembers your choice.
 
+In Study tools → Play mode → Shadowing, tap the microphone during your turn. Record and replay up to 15 seconds on your phone. For optional feedback, send the recording and sentence to Gemini with your own key. Tap Done to continue.
+
 ### Look up words and grammar
 
 <p align="center">
@@ -183,6 +185,8 @@ It also has **mods**: new colors, your own AI questions and small tools next to 
 - It uses your own free or paid API key from Google Gemini, OpenRouter, OpenAI, Claude, OpenCode, or another OpenAI-compatible service. Pick a service in the panel, and **Get a key** opens the page that gives you one. The key is checked before the first question.
 - Under the chat box, **+** adds photos and files (pictures, PDFs, subtitle and text files), and you can switch the model and how long it thinks, as in other chat apps.
 - Your key is encrypted on the phone and never backed up. Chats stay on the phone for 7 days by default. Turn the assistant off completely in **Settings → AI assistant**.
+
+Tap the microphone in the assistant to dictate a draft using your speech service. Check it before sending.
 
 ### Track your progress
 

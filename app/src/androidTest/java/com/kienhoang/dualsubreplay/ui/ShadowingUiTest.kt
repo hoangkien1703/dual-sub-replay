@@ -26,7 +26,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 
-/** Settings → Study tools → Play mode → Shadowing (owner pick 2026-12-08): the row under the transcript while the video waits (no microphone). */
+/** Settings → Study tools → Play mode → Shadowing (owner pick 2026-12-08): the row under the transcript while the video waits. */
 class ShadowingUiTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -66,7 +66,7 @@ class ShadowingUiTest {
                 ) {
                     Column(Modifier.fillMaxWidth()) {
                         Box(Modifier.fillMaxWidth().weight(1f)) { SubtitleTimeline(state, onWordClick = {}, onReplay = {}) }
-                        ShadowingStatusContent(waiting(), onDone)
+                        ShadowingStatusContent(waiting(), onDone, onPractice = {})
                     }
                 }
             }
@@ -103,11 +103,11 @@ class ShadowingUiTest {
         }
     }
 
-    /** The app must not ask for the microphone again (owner decision 2026-12-08: ColorOS flags it at install). */
     @Test
-    fun theAppDoesNotAskForTheMicrophone() {
-        val info = context.packageManager.getPackageInfo(context.packageName, android.content.pm.PackageManager.GET_PERMISSIONS)
-        assertFalse(info.requestedPermissions.orEmpty().contains("android.permission.RECORD_AUDIO"))
+    fun theMicrophoneIsOptional() {
+        val info = context.packageManager.getPackageInfo(context.packageName, android.content.pm.PackageManager.GET_CONFIGURATIONS)
+        val microphone = info.reqFeatures.orEmpty().single { it.name == "android.hardware.microphone" }
+        assertFalse(microphone.flags and android.content.pm.FeatureInfo.FLAG_REQUIRED != 0)
     }
 
     private companion object {
