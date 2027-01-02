@@ -218,4 +218,33 @@ class SubtitleFontUiTest {
             .assertTextEquals(context.getString(R.string.settings_subtitle_font_default))
         assertNull(preferences.getString(SUBTITLE_FONT_PREFERENCE, null))
     }
+
+    @Test
+    fun leftoverFontFilesAreCleanedUpOnStartAndWhenAnActiveFontLoads() {
+        // Leftover file with no font set (e.g. app killed mid-copy or after reset) is cleaned on start.
+        fontFolder.mkdirs()
+        val orphan = File(fontFolder, "999").apply { writeBytes(byteArrayOf(1, 2, 3)) }
+        assertTrue(orphan.isFile)
+        showTranscript()
+        composeRule.waitUntil(5_000) { !fontFolder.exists() }
+
+        // Leftover file beside an active font is removed by load() while keeping the active font intact.
+        assertTrue(pickAFont())
+        val activeId = checkNotNull(storedSubtitleFont(preferences.getString(SUBTITLE_FONT_PREFERENCE, null))).id
+        val stray = File(fontFolder, "888").apply { writeBytes(byteArrayOf(4, 5, 6)) }
+        assertTrue(stray.isFile)
+        assertNotNull(SubtitleFonts.load(context))
+        assertFalse(stray.exists())
+        assertTrue(File(fontFolder, activeId).isFile)
+    }
+
+    @Test
+    fun anUnsupportedUriReturnsFalseWithoutCrashingOrDroppingTheActiveFont() {
+        assertTrue(pickAFont())
+        val before = preferences.getString(SUBTITLE_FONT_PREFERENCE, null)
+        assertFalse(SubtitleFonts.pick(context, Uri.parse("http://example.invalid/font.ttf")))
+        assertFalse(SubtitleFonts.pick(context, Uri.parse("content://com.kienhoang.dualsubreplay.missing/font.ttf")))
+        assertEquals(before, preferences.getString(SUBTITLE_FONT_PREFERENCE, null))
+        assertEquals(1, fontFolder.listFiles().orEmpty().size)
+    }
 }

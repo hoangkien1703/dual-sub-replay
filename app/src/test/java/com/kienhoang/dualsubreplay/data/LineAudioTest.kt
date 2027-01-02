@@ -145,4 +145,26 @@ class LineAudioTest {
         assertNull(cardMediaType("abcdefghijk-10000-12500.jpg"))
         assertNull(cardMediaType(null))
     }
+
+    @Test
+    fun waitingCardsAreStillCheckedWhenPausedOrReplayingMidLine() {
+        val line = audioLine("abcdefghijk", 10_000, 12_500)!!
+        val otherVideoLine = audioLine("zyxwvutsrqp", 10_000, 12_500)!!
+        val waiting =
+            listOf(
+                PendingCardAudio(PENDING_ANKIDROID, 1, line, ANKI_SENTENCE_AUDIO_FIELD, "", 100),
+                PendingCardAudio(PENDING_ANKIDROID, 2, otherVideoLine, ANKI_SENTENCE_AUDIO_FIELD, "", 100),
+            )
+        val saved = listOf(word(startMs = 20_000, endMs = 22_000))
+        // Paused mid-line (11.0 s < 12.5 s) or replaying (9.0 s): waiting card is still checked.
+        assertEquals(listOf(line), lineAudioCandidates("abcdefghijk", saved, waiting, positionMs = 11_000, paused = true))
+        assertEquals(listOf(line), lineAudioCandidates("abcdefghijk", saved, waiting, positionMs = 9_000, paused = false))
+        assertEquals(listOf(line), lineAudioCandidates("abcdefghijk", saved, waiting, positionMs = null, paused = false))
+        // Saved words without a waiting card still wait until their line finishes.
+        assertEquals(emptyList<AudioLine>(), lineAudioCandidates("abcdefghijk", saved, emptyList(), positionMs = 21_000, paused = true))
+        assertEquals(
+            listOf(audioLine("abcdefghijk", 20_000, 22_000)!!),
+            lineAudioCandidates("abcdefghijk", saved, emptyList(), positionMs = 22_400, paused = false),
+        )
+    }
 }

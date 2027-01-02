@@ -180,6 +180,44 @@ internal fun commitSubtitleFontCopy(
     return true
 }
 
+/**
+ * Deletes leftover files in [folder]: the whole folder when no font is active ([keepId] is null),
+ * or every entry except [keepId] when one is active. Call only while holding the [SubtitleFonts]
+ * lock so a font being copied is never removed.
+ */
+internal fun cleanSubtitleFontFolder(
+    folder: File,
+    keepId: String?,
+) {
+    if (!folder.exists()) return
+    if (keepId == null) {
+        folder.deleteRecursively()
+        return
+    }
+    folder.listFiles()?.forEach { entry ->
+        if (entry.name != keepId) entry.deleteRecursively()
+    }
+}
+
+/** Copies the font stream opened by [openStream] into [copy]; false when the provider fails or the file is too large. */
+internal fun copySubtitleFont(
+    copy: File,
+    maxBytes: Long = SUBTITLE_FONT_MAX_BYTES,
+    openStream: () -> InputStream?,
+): Boolean =
+    try {
+        openStream()?.use { it.copyFontTo(copy, maxBytes) } ?: false
+    } catch (_: IOException) {
+        // The file can't be read, or the phone is full.
+        false
+    } catch (_: SecurityException) {
+        // The other app no longer shares the file.
+        false
+    } catch (_: IllegalArgumentException) {
+        // Another app's file provider rejected the URI or query.
+        false
+    }
+
 /** The learner's font file. [load] and [pick] read or write storage: call them off the main thread. */
 internal object SubtitleFonts {
     @Volatile
@@ -192,14 +230,16 @@ internal object SubtitleFonts {
     fun load(context: Context): SubtitleFont? {
         val stored = preferences(context).getString(SUBTITLE_FONT_PREFERENCE, null)
         val picked = storedSubtitleFont(stored)
+        val dir = folder(context)
         if (picked == null) {
-            // Taken off here or by "Reset all settings": the copy goes too.
+            // Taken off here, by "Reset all settings", or left behind if the app was killed mid-copy.
             loaded = null
-            folder(context).deleteRecursively()
+            cleanSubtitleFontFolder(dir, keepId = null)
             return null
         }
+        cleanSubtitleFontFolder(dir, keepId = picked.id)
         ready(stored)?.let { return it }
-        loaded = typefaceOf(File(folder(context), picked.id))?.let { SubtitleFont(picked, it) }
+        loaded = typefaceOf(File(dir, picked.id))?.let { SubtitleFont(picked, it) }
         return loaded
     }
 
@@ -220,29 +260,21 @@ internal object SubtitleFonts {
         val folder = folder(context)
         val id = nextSubtitleFontId(folder, nowMs)
         val copy = File(folder, id)
-        var font: SubtitleFont? = null
-        try {
-            folder.mkdirs()
-            val whole = context.contentResolver.openInputStream(uri)?.use { it.copyFontTo(copy) } ?: false
-            val name = subtitleFontName(displayName(context, uri) ?: uri.lastPathSegment)
-            font = (if (whole) typefaceOf(copy) else null)?.let { SubtitleFont(StoredSubtitleFont(id, name), it) }
-        } catch (_: IOException) {
-            // The file can't be read, or the phone is full.
-        } catch (_: SecurityException) {
-            // The other app no longer shares the file.
-        }
+        folder.mkdirs()
+        val whole = copySubtitleFont(copy) { context.contentResolver.openInputStream(uri) }
+        val name = if (whole) subtitleFontName(displayName(context, uri) ?: uri.lastPathSegment) else ""
+        val font = (if (whole) typefaceOf(copy) else null)?.let { SubtitleFont(StoredSubtitleFont(id, name), it) }
         // Only one copy stays: the new font, or after a file that can't be used the one before.
-        val picked = font
-        if (picked == null) {
+        if (font == null) {
             copy.delete()
             return false
         }
         val saved =
             commitSubtitleFontCopy(folder, copy) {
-                preferences(context).edit().putString(SUBTITLE_FONT_PREFERENCE, picked.stored.asPreference()).commit()
+                preferences(context).edit().putString(SUBTITLE_FONT_PREFERENCE, font.stored.asPreference()).commit()
             }
         if (!saved) return false
-        loaded = picked
+        loaded = font
         return true
     }
 
@@ -279,7 +311,7 @@ internal fun rememberSubtitleFont(): SubtitleFont? {
         onDispose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
     }
     LaunchedEffect(stored) {
-        if (stored != null || font != null) font = withContext(Dispatchers.IO) { SubtitleFonts.load(context) }
+        font = withContext(Dispatchers.IO) { SubtitleFonts.load(context) }
     }
     return font
 }

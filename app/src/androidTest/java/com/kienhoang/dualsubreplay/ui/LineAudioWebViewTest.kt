@@ -100,6 +100,49 @@ class LineAudioWebViewTest {
     }
 
     @Test
+    fun aLinePausedHalfWayAndResumedStillGivesItsClip() {
+        var web: WebView? = null
+        try {
+            // The line 4.0-6.0 s pauses at 5.0 s and then resumes without replaying from the start.
+            web = playingFixture(untilSecond = 5.0)
+            evaluate(web!!, "document.querySelector('video').pause()")
+            Thread.sleep(900)
+            evaluate(web!!, "document.querySelector('video').play()")
+            val line = audioLine("abcdefghijk", 4_000, 6_000)!!
+            playTo(web!!, 6.8)
+            val clip = clipOf(web!!, line)
+            assertNotNull("the resumed line has no clip; kept runs ${runs(web!!)}", clip)
+            assertEquals(2.65, clip!!.samples.size.toDouble() / clip.sampleRate, 0.12)
+            assertTrue("the clip is silent", audible(clip))
+        } finally {
+            instrumentation.runOnMainSync { web?.destroy() }
+        }
+    }
+
+    @Test
+    fun aLinePausedJustBeforeItsEndIsNotCutShort() {
+        var web: WebView? = null
+        try {
+            // Pausing ~0.10 s before lineEnd (6.0 s) must not cut a short clip losing the end of the line.
+            web = playingFixture(untilSecond = 5.88)
+            evaluate(web!!, "document.querySelector('video').pause()")
+            val pausedAt = evaluate(web!!, "document.querySelector('video').currentTime")?.toDoubleOrNull() ?: 6.0
+            assumeTrue("the fixture paused too late ($pausedAt s)", pausedAt < 5.99)
+            Thread.sleep(900)
+            val line = audioLine("abcdefghijk", 4_000, 6_000)!!
+            assertEquals("null", evaluate(web!!, webLineAudioClipScript(line)))
+            // Resuming through the tail gives the full clip without exceeding windowEndMs.
+            evaluate(web!!, "document.querySelector('video').play()")
+            playTo(web!!, 6.8)
+            val clip = clipOf(web!!, line)
+            assertNotNull("the finished line has no clip; kept runs ${runs(web!!)}", clip)
+            assertEquals(2.65, clip!!.samples.size.toDouble() / clip.sampleRate, 0.12)
+        } finally {
+            instrumentation.runOnMainSync { web?.destroy() }
+        }
+    }
+
+    @Test
     fun aLineReplayedAfterALongPauseStillGivesItsClip() {
         var web: WebView? = null
         try {

@@ -44,7 +44,8 @@ internal fun downmixToMono(
     samples: ShortArray,
     channels: Int,
 ): ShortArray {
-    if (channels <= 1) return samples
+    require(channels > 0) { "channels must be positive: $channels" }
+    if (channels == 1) return samples
     val frames = samples.size / channels
     return ShortArray(frames) { frame ->
         var sum = 0
@@ -67,6 +68,11 @@ internal class MonoResampler(
     private val fromRate: Int,
     private val toRate: Int,
 ) {
+    init {
+        require(fromRate > 0) { "fromRate must be positive: $fromRate" }
+        require(toRate > 0) { "toRate must be positive: $toRate" }
+    }
+
     /** Where the next output sample falls, in input samples counted from the start of the next piece. */
     private var position = 0.0
     private var previous: Short = 0
