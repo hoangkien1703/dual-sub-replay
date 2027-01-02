@@ -97,6 +97,10 @@ internal fun ExplorePage(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
+    var dictionary by remember { mutableStateOf(false) }
+    if (dictionary) {
+        ExploreDictionary(state.targetLanguage, actions) { dictionary = false }
+    }
     val store = remember(context) { exploreStore(context) }
     var recent by remember { mutableStateOf<List<LocalVideo>>(emptyList()) }
     var open by remember { mutableStateOf<LocalVideo?>(null) }
@@ -133,6 +137,7 @@ internal fun ExplorePage(
                     if (video == null) {
                         ExploreHome(
                             state = state,
+                            onDictionary = { dictionary = true },
                             recent = recent,
                             onTab = {
                                 onTab(it)
@@ -187,6 +192,7 @@ internal fun ExplorePage(
 
 @Composable
 private fun ExploreHome(
+    onDictionary: () -> Unit,
     state: DualSubUiState,
     recent: List<LocalVideo>,
     onTab: (Long) -> Unit,
@@ -208,7 +214,19 @@ private fun ExploreHome(
         header = { ExploreHomeHeader(onOpenSettings.takeIf { filesAndWeb }, onClose) },
         files =
             if (filesAndWeb) {
-                { ExploreFilesAndWeb(recent, state.browserTabs.tabs, onTab, onOpenLink, onOpenFile, onOpenWebBrowser, onPlay, onRemove) }
+                {
+                    ExploreFilesAndWeb(
+                        onDictionary,
+                        recent,
+                        state.browserTabs.tabs,
+                        onTab,
+                        onOpenLink,
+                        onOpenFile,
+                        onOpenWebBrowser,
+                        onPlay,
+                        onRemove,
+                    )
+                }
             } else {
                 null
             },
@@ -236,6 +254,7 @@ private fun ExploreHomeHeader(
 /** Files from the phone, Explore's web browser, mods, and where the learner left off. */
 @Composable
 private fun ExploreFilesAndWeb(
+    onDictionary: () -> Unit,
     recent: List<LocalVideo>,
     tabs: List<BrowserTab>,
     onTab: (Long) -> Unit,
@@ -268,9 +287,7 @@ private fun ExploreFilesAndWeb(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { ExploreCard(onOpenFile, true) }
-        item { ExploreCard(onOpenWebBrowser, false) }
-        if (EXPLORE_MODS_BUILT) item { ExploreModsCard() }
+        exploreActions(onOpenFile, onOpenWebBrowser, onDictionary)
         if (recent.isNotEmpty()) {
             item {
                 Text(
@@ -326,6 +343,41 @@ private fun ExploreFilesAndWeb(
             }
         }
     }
+}
+
+private fun androidx.compose.foundation.lazy.LazyListScope.exploreActions(
+    onOpenFile: () -> Unit,
+    onOpenWebBrowser: () -> Unit,
+    onDictionary: () -> Unit,
+) {
+    item {
+        ExploreCard(
+            onOpenFile,
+            "explore_open_video",
+            Icons.Default.OndemandVideo,
+            R.string.explore_open_video,
+            R.string.explore_open_video_body,
+        )
+    }
+    item {
+        ExploreCard(
+            onOpenWebBrowser,
+            "explore_browse_web",
+            Icons.Default.Public,
+            R.string.explore_browse_web,
+            R.string.explore_browse_web_body,
+        )
+    }
+    item {
+        ExploreCard(
+            onDictionary,
+            "explore_dictionary",
+            Icons.AutoMirrored.Filled.MenuBook,
+            R.string.explore_dictionary,
+            R.string.explore_dictionary_body,
+        )
+    }
+    if (EXPLORE_MODS_BUILT) item { ExploreModsCard() }
 }
 
 @Composable
@@ -497,10 +549,12 @@ internal fun ExploreBetaLabel(modifier: Modifier = Modifier) {
 @Composable
 private fun ExploreCard(
     onClick: () -> Unit,
-    local: Boolean,
+    tag: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: Int,
+    body: Int,
 ) {
     val press = remember { MutableInteractionSource() }
-    val tag = if (local) "explore_open_video" else "explore_browse_web"
     Card(
         onClick = onClick,
         interactionSource = press,
@@ -508,17 +562,16 @@ private fun ExploreCard(
     ) {
         Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                if (local) Icons.Default.OndemandVideo else Icons.Default.Public,
+                icon,
                 null,
                 Modifier.size(36.dp),
                 tint = MaterialTheme.colorScheme.primary,
             )
             Column {
                 Text(
-                    stringResource(if (local) R.string.explore_open_video else R.string.explore_browse_web),
+                    stringResource(title),
                     style = MaterialTheme.typography.titleMedium,
                 )
-                val body = if (local) R.string.explore_open_video_body else R.string.explore_browse_web_body
                 Text(stringResource(body), style = MaterialTheme.typography.bodyMedium)
             }
         }

@@ -118,4 +118,9 @@
     <string name="novel_ai_failed">Tərcümə alınmadı. Sİ açarını yoxlayın.</string>
     <string name="novel_speech_failed">Bu dil üçün səs əlçatan deyil.</string>
     <string name="novel_failed">Səhifə və ya fayl oxunmadı.</string>
+    <string name="explore_dictionary">Lüğət</string>
+    <string name="explore_dictionary_body">İngilis sözlərini axtarın, kökləri, ön və son şəkilçiləri araşdırın.</string>
+    <string name="dictionary_query">İngilis sözü</string>
+    <string name="dictionary_family">%1$s olan sözlər</string>
+    <string name="dictionary_sentences">Saxlanmış cümlələr</string>
 </resources>

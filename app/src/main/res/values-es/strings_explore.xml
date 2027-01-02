@@ -118,4 +118,9 @@
     <string name="novel_ai_failed">Error de traducción. Revisa tu clave de IA.</string>
     <string name="novel_speech_failed">Voz no disponible para este idioma.</string>
     <string name="novel_failed">No se pudo leer la página o el archivo.</string>
+    <string name="explore_dictionary">Diccionario</string>
+    <string name="explore_dictionary_body">Busca palabras en inglés y explora raíces, prefijos y sufijos.</string>
+    <string name="dictionary_query">Palabra en inglés</string>
+    <string name="dictionary_family">Palabras con %1$s</string>
+    <string name="dictionary_sentences">Frases guardadas</string>
 </resources>

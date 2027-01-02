@@ -33,6 +33,16 @@ class EnglishWordPartsTest {
         )
 
     @Test
+    fun familiesMatchAlternateSpellingsAndIncludeTheExample() {
+        val root =
+            table.words
+                .getValue("conspicuous")
+                .first()
+                .affix!!
+        assertEquals(listOf("inspect", "conspicuous"), table.family(root))
+    }
+
+    @Test
     fun aListedWordShowsItsPartsAsSpelled() {
         val parts = englishWordParts(table, "Unhappiness")!!
         assertEquals(listOf("un-", "happy", "-ness"), parts.map { it.label })

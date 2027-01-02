@@ -118,4 +118,9 @@
     <string name="novel_ai_failed">AI 翻訳に失敗しました。キーを確認してください。</string>
     <string name="novel_speech_failed">この言語の音声は利用できません。</string>
     <string name="novel_failed">ページまたはファイルを読み込めません。</string>
+    <string name="explore_dictionary">辞書</string>
+    <string name="explore_dictionary_body">英単語を調べ、語根・接頭辞・接尾辞を学びます。</string>
+    <string name="dictionary_query">英単語</string>
+    <string name="dictionary_family">%1$s を含む単語</string>
+    <string name="dictionary_sentences">保存した例文</string>
 </resources>

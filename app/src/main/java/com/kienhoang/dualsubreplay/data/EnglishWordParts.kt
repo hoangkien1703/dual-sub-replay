@@ -20,6 +20,8 @@ internal object EnglishWordParts {
     /** Changes once the table has loaded, so a card shown before then can look again. */
     val revision get() = table.revision
 
+    fun index() = table.get()
+
     fun awaitReady(timeoutMs: Long = 60_000): Boolean = table.awaitReady(timeoutMs)
 
     /** The parts of [word] (else of its dictionary form [baseForm]), or null when unknown or still loading. */
@@ -67,7 +69,21 @@ internal data class WordPart(
 internal class EnglishWordPartsTable(
     val affixes: Map<String, EnglishAffix>,
     val words: Map<String, List<WordPart>>,
-)
+) {
+    // Build once on the loader thread. Alternate spellings share an id, distinct senses do not.
+    private val families =
+        buildMap<EnglishAffix, MutableList<String>> {
+            for ((word, parts) in words.toSortedMap()) {
+                for (affix in parts.mapNotNull { it.affix }.distinct()) {
+                    // These refer to a share, not the Latin root for carrying.
+                    if (affix.id == "port" && word in setOf("portion", "proportion")) continue
+                    getOrPut(affix) { mutableListOf() }.add(word)
+                }
+            }
+        }
+
+    fun family(affix: EnglishAffix): List<String> = (listOf(affix.example) + families[affix].orEmpty()).distinct()
+}
 
 /** Reads `en-affixes.txt`: "kind id forms pos use meaning_en meaning_vi example" tab-separated lines, "#" comments. */
 internal fun readEnglishAffixes(input: InputStream): Map<String, EnglishAffix> {

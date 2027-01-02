@@ -18,6 +18,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.test.platform.app.InstrumentationRegistry
@@ -57,13 +59,24 @@ class ExploreUiTest {
         mapOf(
             "こんにちは、元気ですか？" to "Hello, how are you?",
             "今日は駅まで歩きます。" to "Today I'll walk to the station.",
+            "transport" to "vận chuyển",
+            "deport" to "trục xuất",
+            "deportation" to "sự trục xuất",
+            "export" to "xuất khẩu",
+            "exporting" to "đang xuất khẩu",
+            "import" to "nhập khẩu",
+            "importance" to "tầm quan trọng",
+            "important" to "quan trọng",
+            "importantly" to "một cách quan trọng",
+            "importer" to "nhà nhập khẩu",
         )
 
+    private var selected: com.kienhoang.dualsubreplay.data.LearningWordSelection? = null
     private val actions =
         ExploreActions(
             transcribe = { _, _ -> AiSubtitlePart("ja", emptyList()) },
             translate = { _, _, lines -> lines.map(translations::get) },
-            selectWord = {},
+            selectWord = { selected = it },
         )
 
     @Before
@@ -138,6 +151,30 @@ class ExploreUiTest {
     }
 
     @Test
+    fun dictionaryOpensAnEnglishFamily() {
+        showExplore("vi")
+        // Explore renders only its header until the video catalog finishes loading.
+        composeRule.waitUntil(10_000L) { composeRule.onAllNodesWithTag("explore_dictionary").fetchSemanticsNodes().isNotEmpty() }
+        composeRule.onNodeWithTag("explore_dictionary").performClick()
+        composeRule.onNodeWithTag("dictionary_query").performTextInput("port")
+        composeRule.waitUntil(10000) { composeRule.onAllNodesWithTag("dictionary_part_port").fetchSemanticsNodes().isNotEmpty() }
+        composeRule.onNodeWithTag("dictionary_part_port").performClick()
+        composeRule.onNodeWithText("transport").assertIsDisplayed()
+        composeRule.onNodeWithText("port — mang").assertIsDisplayed()
+        composeRule.waitUntil(10_000L) { composeRule.onAllNodes(hasText("vận chuyển")).fetchSemanticsNodes().isNotEmpty() }
+        saveUiEvidence("explore-dictionary")
+        light()
+        saveUiEvidence("explore-dictionary-light")
+        composeRule.onNodeWithText("transport").performClick()
+        composeRule.runOnIdle {
+            assertEquals("transport", selected?.token?.text)
+            assertEquals("en", selected?.wordLanguage)
+            assertEquals("vi", selected?.meaningLanguage)
+            assertEquals(null, selected?.videoId)
+        }
+    }
+
+    @Test
     fun homeOffersAVideoFromThePhoneAndRemembersWhereYouStopped() {
         showExplore()
         waitForRecent(video)
@@ -176,6 +213,7 @@ class ExploreUiTest {
                 .withActiveTitle("Google")
         showExplore(tabs = openTabs)
         waitForRecent(video)
+        composeRule.onNodeWithTag("explore_home").performScrollToNode(hasText("Google"))
         composeRule.onNodeWithTag("explore_continue_tab_logo_3", useUnmergedTree = true).assertIsDisplayed()
         composeRule.onNodeWithTag("explore_continue_tab_logo_2", useUnmergedTree = true).assertDoesNotExist()
         composeRule.onNodeWithTag("explore_continue_tab_logo_1", useUnmergedTree = true).assertDoesNotExist()

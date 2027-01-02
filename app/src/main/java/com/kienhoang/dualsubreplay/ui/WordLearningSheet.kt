@@ -55,6 +55,8 @@ internal fun WordLearningDialog(
     onMeaningInContext: suspend () -> ContextMeaning = { ContextMeaning.None },
     /** More → Word card settings: opens Settings at Word learning; hidden when null. */
     onOpenSettings: (() -> Unit)? = null,
+    onLookup: ((String) -> Unit)? = null,
+    savedWords: List<com.kienhoang.dualsubreplay.data.SavedWord> = emptyList(),
 ) {
     val context = LocalContext.current
     val word =
@@ -117,7 +119,8 @@ internal fun WordLearningDialog(
                         WordMeaningSection(word, selection, enabled = !saving.saving) { saving.saved = false }
                         WordCardDetails(selection, speechMessage, onSpeechSettings)
                         CharacterSection(selection) { characterPage = it }
-                        EnglishWordPartsSection(selection)
+                        EnglishWordPartsSection(selection, onLookup = onLookup)
+                        DictionaryExamples(selection, savedWords, onSpeakPart)
                         GrammarExplanations(selection)
                         // The deck shows once there is more than the language's own deck to pick.
                         if (onDeckChange != null && (namedDecks.isNotEmpty() || deck != null)) {
