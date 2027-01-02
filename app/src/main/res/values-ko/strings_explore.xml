@@ -118,4 +118,9 @@
     <string name="novel_ai_failed">AI 번역 실패. AI 키를 확인하세요.</string>
     <string name="novel_speech_failed">이 언어의 음성을 사용할 수 없습니다.</string>
     <string name="novel_failed">페이지나 파일을 읽을 수 없습니다.</string>
+    <string name="explore_dictionary">사전</string>
+    <string name="explore_dictionary_body">영어 단어를 찾고 어근, 접두사, 접미사를 살펴보세요.</string>
+    <string name="dictionary_query">영어 단어</string>
+    <string name="dictionary_family">%1$s 포함 단어</string>
+    <string name="dictionary_sentences">저장한 예문</string>
 </resources>

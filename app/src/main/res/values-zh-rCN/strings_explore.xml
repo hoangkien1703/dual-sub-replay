@@ -118,4 +118,9 @@
     <string name="novel_ai_failed">AI 翻译失败，请检查密钥。</string>
     <string name="novel_speech_failed">此语言的语音不可用。</string>
     <string name="novel_failed">无法读取此页面或文件。</string>
+    <string name="explore_dictionary">词典</string>
+    <string name="explore_dictionary_body">查英语单词，探索词根、前缀和后缀。</string>
+    <string name="dictionary_query">英语单词</string>
+    <string name="dictionary_family">含 %1$s 的单词</string>
+    <string name="dictionary_sentences">已保存的例句</string>
 </resources>

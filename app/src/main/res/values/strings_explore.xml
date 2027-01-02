@@ -118,4 +118,9 @@
     <string name="novel_ai_failed">AI translation failed. Check your AI key.</string>
     <string name="novel_speech_failed">Voice unavailable for this language.</string>
     <string name="novel_failed">Could not read this page or file.</string>
+    <string name="explore_dictionary">Dictionary</string>
+    <string name="explore_dictionary_body">Look up English words and explore roots, prefixes and suffixes.</string>
+    <string name="dictionary_query">English word</string>
+    <string name="dictionary_family">Words with %1$s</string>
+    <string name="dictionary_sentences">Saved sentences</string>
 </resources>

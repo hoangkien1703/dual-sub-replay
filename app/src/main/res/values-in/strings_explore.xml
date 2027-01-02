@@ -118,4 +118,9 @@
     <string name="novel_ai_failed">Terjemahan gagal. Periksa kunci AI.</string>
     <string name="novel_speech_failed">Suara untuk bahasa ini tidak tersedia.</string>
     <string name="novel_failed">Halaman atau file tidak dapat dibaca.</string>
+    <string name="explore_dictionary">Kamus</string>
+    <string name="explore_dictionary_body">Cari kata bahasa Inggris dan jelajahi akar kata, awalan, dan akhiran.</string>
+    <string name="dictionary_query">Kata bahasa Inggris</string>
+    <string name="dictionary_family">Kata dengan %1$s</string>
+    <string name="dictionary_sentences">Kalimat tersimpan</string>
 </resources>

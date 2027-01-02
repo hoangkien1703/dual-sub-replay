@@ -118,4 +118,9 @@
     <string name="novel_ai_failed">Dịch AI thất bại. Hãy kiểm tra khóa AI.</string>
     <string name="novel_speech_failed">Không có giọng đọc cho ngôn ngữ này.</string>
     <string name="novel_failed">Không đọc được trang hoặc tệp này.</string>
+    <string name="explore_dictionary">Từ điển</string>
+    <string name="explore_dictionary_body">Tra từ tiếng Anh và khám phá gốc từ, tiền tố và hậu tố.</string>
+    <string name="dictionary_query">Từ tiếng Anh</string>
+    <string name="dictionary_family">Các từ có %1$s</string>
+    <string name="dictionary_sentences">Câu đã lưu</string>
 </resources>

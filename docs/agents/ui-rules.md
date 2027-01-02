@@ -76,6 +76,7 @@ as the work (owner request 2026-12-16: "remember to automatically write to .md w
     `app/src/play/java`).
 
 ## Explore (videos on the phone)
+- In Files & web, Dictionary follows Browse the web. Keep Mods last among the action cards, above recent files.
 
 - **Explore sits in the side menu between Practice and Progress** (owner pick 2026-12-19,
   "Start fresh PR" after the PR 484 review). It opens a full-screen page: an "Open local video or audio" card that uses

@@ -415,6 +415,34 @@ private fun SelectedWordDialog(
     pronouncer: WordPronouncer,
     onOpenSettings: () -> Unit,
 ) {
+    val history = remember(selection) { androidx.compose.runtime.mutableStateListOf<String>() }
+    val lookup: (String) -> Unit = { word ->
+        if (history.size == 32) history.removeAt(0)
+        history.add(word)
+    }
+    LearningCard(selection, state, savedWords, viewModel, webController, pronouncer, onOpenSettings, lookup) {
+        viewModel.selectLearningWord(null)
+    }
+    history.lastOrNull()?.let { word ->
+        val related = remember(word, selection) { dictionarySelection(word, selection.meaningLanguage) }
+        LearningCard(related, state, savedWords, viewModel, webController, pronouncer, onOpenSettings, lookup) {
+            history.removeAt(history.lastIndex)
+        }
+    }
+}
+
+@Composable
+private fun LearningCard(
+    selection: com.kienhoang.dualsubreplay.data.LearningWordSelection,
+    state: DualSubUiState,
+    savedWords: List<com.kienhoang.dualsubreplay.data.SavedWord>,
+    viewModel: AppViewModel,
+    webController: YouTubeWebController,
+    pronouncer: WordPronouncer,
+    onOpenSettings: () -> Unit,
+    lookup: (String) -> Unit,
+    dismiss: () -> Unit,
+) {
     androidx.compose.runtime.key(selection) {
         androidx.compose.runtime.DisposableEffect(selection) {
             onDispose { pronouncer.stop() }
@@ -457,7 +485,9 @@ private fun SelectedWordDialog(
                 },
                 speechMessage = pronouncer.message,
                 onSpeechSettings = if (pronouncer.showSpeechSettings) pronouncer::openSpeechSettings else null,
-                onDismiss = { viewModel.selectLearningWord(null) },
+                onDismiss = dismiss,
+                onLookup = lookup,
+                savedWords = savedWords,
                 onOpenSettings = onOpenSettings,
                 onSpeakPart = { part ->
                     webController.pause()

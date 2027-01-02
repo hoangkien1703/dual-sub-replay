@@ -18,6 +18,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.test.platform.app.InstrumentationRegistry
@@ -135,6 +136,17 @@ class ExploreUiTest {
     private fun openRecent(video: LocalVideo) {
         waitForRecent(video)
         composeRule.onNodeWithTag("explore_recent_${video.id}").performClick()
+    }
+
+    @Test
+    fun dictionaryOpensAnEnglishFamily() {
+        showExplore("vi")
+        composeRule.onNodeWithTag("explore_dictionary").performClick()
+        composeRule.onNodeWithTag("dictionary_query").performTextInput("port")
+        composeRule.waitUntil(10000) { composeRule.onAllNodesWithTag("dictionary_part_port").fetchSemanticsNodes().isNotEmpty() }
+        composeRule.onNodeWithTag("dictionary_part_port").performClick()
+        composeRule.onNodeWithText("transport").assertIsDisplayed()
+        saveUiEvidence("explore-dictionary")
     }
 
     @Test

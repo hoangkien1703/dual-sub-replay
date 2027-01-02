@@ -1,20 +1,26 @@
 package com.kienhoang.dualsubreplay.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -39,6 +45,7 @@ import com.kienhoang.dualsubreplay.data.kanjiStoryLanguage
 internal fun EnglishWordPartsSection(
     selection: LearningWordSelection,
     playBuild: Boolean = IS_PLAY_BUILD,
+    onLookup: ((String) -> Unit)? = null,
 ) {
     if (playBuild || selection.isPhrase || !LanguageAwareTokenizer.isEnglishCode(selection.wordLanguage)) return
     // The parts come from bundled data that loads on first use.
@@ -61,7 +68,40 @@ internal fun EnglishWordPartsSection(
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.testTag("word_parts_formula"),
                 )
-                parts.forEachIndexed { index, part -> WordPartRow(part, language, Modifier.testTag("word_part_$index")) }
+                var chosen by remember(parts) { mutableStateOf(parts.firstOrNull { it.kind == WordPartKind.ROOT }?.affix) }
+                parts.forEachIndexed { index, part ->
+                    val modifier = Modifier.testTag("word_part_$index")
+                    val action =
+                        if (onLookup == null) {
+                            modifier
+                        } else {
+                            modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    if (part.affix == null) onLookup(part.text) else chosen = part.affix
+                                }.padding(vertical = 10.dp)
+                        }
+                    WordPartRow(part, language, action)
+                }
+                val family = chosen
+                if (family != null && onLookup != null) {
+                    val related =
+                        remember(family, selection) {
+                            EnglishWordParts
+                                .index()
+                                ?.family(family)
+                                .orEmpty()
+                                .filterNot { it.equals(selection.token.text, true) }
+                        }
+                    if (related.isNotEmpty()) {
+                        Text(stringResource(R.string.dictionary_family, family.forms.first()), style = MaterialTheme.typography.labelLarge)
+                        androidx.compose.runtime.key(family) {
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                items(related) { word -> AssistChip(onClick = { onLookup(word) }, label = { Text(word) }) }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -93,7 +133,7 @@ private fun WordPartRow(
 }
 
 @StringRes
-private fun wordPartKindLabel(kind: WordPartKind): Int =
+internal fun wordPartKindLabel(kind: WordPartKind): Int =
     when (kind) {
         WordPartKind.PREFIX -> R.string.word_parts_prefix
         WordPartKind.SUFFIX -> R.string.word_parts_suffix
